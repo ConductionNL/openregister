@@ -27,8 +27,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
 use Exception;
-use InvalidArgumentException;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -55,12 +53,18 @@ use Psr\Log\LoggerInterface;
 class VectorSearchHandler {
 
 	/**
-	 * KNN filter columns and the SQL parameter name each one binds.
+	 * The index-backed pgvector KNN path.
+	 *
+	 * @var VectorKnnSearch
 	 */
-	private const KNN_PARAMETER_NAMES = [
-		'entity_type' => 'entityType',
-		'entity_id' => 'entityId',
-	];
+	private readonly VectorKnnSearch $knn;
+
+	/**
+	 * The PHP cosine fallback.
+	 *
+	 * @var VectorCosineRanking
+	 */
+	private readonly VectorCosineRanking $ranking;
 
 	/**
 	 * Constructor
@@ -74,6 +78,8 @@ class VectorSearchHandler {
 		private readonly PgVectorPlatform $pgVector,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->knn = new VectorKnnSearch(db: $db, pgVector: $pgVector, logger: $logger);
+		$this->ranking = new VectorCosineRanking(logger: $logger);
 	}//end __construct()
 
 	/**
@@ -136,7 +142,7 @@ class VectorSearchHandler {
 	 */
 	private function bestPathResults(VectorQuery $query, float $startTime): array {
 		// Primary path: index-backed SQL KNN on PostgreSQL/pgvector.
-		$knnResults = $this->knnSearch(query: $query);
+		$knnResults = $this->knn->search(query: $query);
 
 		if ($knnResults !== null && $knnResults !== []) {
 			$this->logSemanticSearchCompleted(path: 'pgvector KNN path', run: ['results' => $knnResults, 'startTime' => $startTime]);
@@ -164,7 +170,7 @@ class VectorSearchHandler {
 			return [];
 		}
 
-		$results = array_slice($this->rankVectors(queryEmbedding: $query->embedding, vectors: $vectors), 0, $query->limit);
+		$results = array_slice($this->ranking->rankVectors(queryEmbedding: $query->embedding, vectors: $vectors), 0, $query->limit);
 
 		$this->logSemanticSearchCompleted(path: 'PHP fallback path', run: ['results' => $results, 'startTime' => $startTime]);
 
@@ -246,342 +252,6 @@ class VectorSearchHandler {
 			]
 		);
 	}//end logSemanticSearchCompleted()
-
-	/**
-	 * Score stored vector rows against the query, most similar first.
-	 *
-	 * @param array                            $queryEmbedding Query embedding vector.
-	 * @param array<int, array<string, mixed>> $vectors        Stored vector rows.
-	 *
-	 * @return array<int, array<string, mixed>> One result per usable row.
-	 */
-	private function rankVectors(array $queryEmbedding, array $vectors): array {
-		$results = [];
-		foreach ($vectors as $vector) {
-			$result = $this->scoreVectorRow(queryEmbedding: $queryEmbedding, vector: $vector);
-			if ($result !== null) {
-				$results[] = $result;
-			}
-		}
-
-		usort($results, fn ($a, $b) => $b['similarity'] <=> $a['similarity']);
-
-		return $results;
-	}//end rankVectors()
-
-	/**
-	 * Score one stored vector row against the query.
-	 *
-	 * @param array                $queryEmbedding Query embedding vector.
-	 * @param array<string, mixed> $vector         Stored vector row.
-	 *
-	 * @return array<string, mixed>|null The result, or null when the row holds no usable embedding.
-	 */
-	private function scoreVectorRow(array $queryEmbedding, array $vector): ?array {
-		try {
-			$similarity = $this->similarityTo(queryEmbedding: $queryEmbedding, vector: $vector);
-			if ($similarity === null) {
-				return null;
-			}
-
-			return $this->vectorResult(vector: $vector, similarity: $similarity);
-		} catch (Exception $e) {
-			$this->logUnusableVector(vector: $vector, error: $e);
-			return null;
-		}//end try
-	}//end scoreVectorRow()
-
-	/**
-	 * The cosine similarity of a stored vector row to the query.
-	 *
-	 * @param array                $queryEmbedding Query embedding vector.
-	 * @param array<string, mixed> $vector         Stored vector row.
-	 *
-	 * @return float|null The similarity, or null when the row holds no usable embedding.
-	 *
-	 * @throws InvalidArgumentException When the dimensions differ.
-	 */
-	private function similarityTo(array $queryEmbedding, array $vector): ?float {
-		$storedEmbedding = $this->storedEmbedding(vector: $vector);
-		if ($storedEmbedding === null) {
-			return null;
-		}
-
-		return $this->cosineSimilarity(vector1: $queryEmbedding, vector2: $storedEmbedding);
-	}//end similarityTo()
-
-	/**
-	 * The search result for one scored vector row.
-	 *
-	 * @param array<string, mixed> $vector     Stored vector row.
-	 * @param float                $similarity Its cosine similarity to the query.
-	 *
-	 * @return array<string, mixed> The result.
-	 */
-	private function vectorResult(array $vector, float $similarity): array {
-		return [
-			'vector_id' => $vector['id'],
-			'entity_type' => $vector['entity_type'],
-			'entity_id' => $vector['entity_id'],
-			'similarity' => $similarity,
-			'chunk_index' => $vector['chunk_index'],
-			'total_chunks' => $vector['total_chunks'],
-			'chunk_text' => $vector['chunk_text'],
-			'metadata' => $this->decodedMetadata(vector: $vector),
-			'model' => $vector['embedding_model'],
-			'dimensions' => $vector['embedding_dimensions'],
-		];
-	}//end vectorResult()
-
-	/**
-	 * A vector row's metadata, decoded; empty when it has none.
-	 *
-	 * @param array<string, mixed> $vector Stored vector row.
-	 *
-	 * @return mixed The decoded metadata.
-	 */
-	private function decodedMetadata(array $vector): mixed {
-		$metadata = [];
-		if (empty($vector['metadata']) === false) {
-			$metadata = json_decode($vector['metadata'], true) ?? [];
-		}
-
-		return $metadata;
-	}//end decodedMetadata()
-
-	/**
-	 * Log a vector row that could not be scored.
-	 *
-	 * @param array<string, mixed> $vector Stored vector row.
-	 * @param Exception            $error  Why scoring failed.
-	 *
-	 * @return void
-	 */
-	private function logUnusableVector(array $vector, Exception $error): void {
-		$this->logger->warning(
-			message: '[VectorSearchHandler] Failed to process vector',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'vector_id' => $vector['id'],
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logUnusableVector()
-
-	/**
-	 * The embedding stored in a vector row, or null when it holds none.
-	 *
-	 * The column holds a JSON array; rows from before #14265 a PHP-serialized
-	 * one, still read (without classes, SEC-SVC-9) by EmbeddingCodec.
-	 *
-	 * @param array<string, mixed> $vector Stored vector row.
-	 *
-	 * @return array|null The embedding, or null.
-	 */
-	private function storedEmbedding(array $vector): ?array {
-		return EmbeddingCodec::decode(stored: $vector['embedding']);
-	}//end storedEmbedding()
-
-	/**
-	 * Index-backed SQL KNN search on PostgreSQL via pgvector.
-	 *
-	 * Executes `ORDER BY a.embedding <=> :queryVector LIMIT :limit`
-	 * (cosine-distance operator, ascending = most similar first) against the
-	 * HNSW index on the `openregister_vec_ann` sidecar table (joined to the
-	 * main vectors table for entity data), honouring `entity_type` /
-	 * `entity_id` filters as WHERE predicates. Returns null when the fast path
-	 * is unavailable (non-Postgres platform, missing sidecar, or
-	 * query/sidecar dimension mismatch) or when the KNN query itself fails —
-	 * the caller then uses the PHP fallback.
-	 *
-	 * @param VectorQuery $query The query embedding, limit and filters (entity_type, entity_id)
-	 *
-	 * @return array<int,array<string,mixed>>|null Results, or null when unavailable
-	 *
-	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.1
-	 */
-	private function knnSearch(VectorQuery $query): ?array {
-		$columnDimension = $this->pgVector->getVectorColumnDimension();
-
-		if ($columnDimension === null || count($query->embedding) !== $columnDimension) {
-			return null;
-		}
-
-		$rows = $this->knnRows(statement: $this->knnStatement(query: $query));
-		if ($rows === null) {
-			return null;
-		}
-
-		return array_map(fn (array $row): array => $this->knnResult(row: $row), $rows);
-	}//end knnSearch()
-
-	/**
-	 * The index-backed KNN statement for a query: its SQL, parameters and types.
-	 *
-	 * @param VectorQuery $query The query embedding, limit and filters.
-	 *
-	 * @return KnnStatement The statement.
-	 */
-	private function knnStatement(VectorQuery $query): KnnStatement {
-		$qvec    = $this->pgVector->formatVector($query->embedding);
-		$clauses = $this->knnClauses(filters: $query->filters);
-
-		return new KnnStatement(
-			sql: $this->knnSql(where: $clauses['where'], limit: $query->limit),
-			params: ['qvec' => $qvec] + $clauses['params'],
-			types: $clauses['types']
-		);
-	}//end knnStatement()
-
-	/**
-	 * The KNN WHERE clauses, parameters and types of the entity filters.
-	 *
-	 * @param array $filters Additional filters (entity_type, entity_id).
-	 *
-	 * @return array{where: array<int, string>, params: array<string, mixed>, types: array<string, mixed>}
-	 */
-	private function knnClauses(array $filters): array {
-		$clauses = ['where' => [], 'params' => [], 'types' => []];
-		foreach (array_keys(self::KNN_PARAMETER_NAMES) as $column) {
-			$clause = $this->knnFilter(column: $column, value: ($filters[$column] ?? null));
-			if ($clause !== null) {
-				$clauses['where'][] = $clause['where'];
-				$clauses['params'] += $clause['params'];
-				$clauses['types']  += $clause['types'];
-			}
-		}
-
-		return $clauses;
-	}//end knnClauses()
-
-	/**
-	 * The KNN WHERE clause of one filter: IN for a list, = for a value,
-	 * none for null.
-	 *
-	 * @param string $column The vector column (entity_type or entity_id).
-	 * @param mixed  $value  The filter value.
-	 *
-	 * @return array{where: string, params: array<string, mixed>, types: array<string, mixed>}|null
-	 */
-	private function knnFilter(string $column, mixed $value): ?array {
-		if ($value === null) {
-			return null;
-		}
-
-		// The parameter name; a list takes it plural.
-		$name = self::KNN_PARAMETER_NAMES[$column];
-		if (is_array($value) === true) {
-			return [
-				'where' => 'v.' . $column . ' IN (:' . $name . 's)',
-				'params' => [$name . 's' => $value],
-				'types' => [$name . 's' => IQueryBuilder::PARAM_STR_ARRAY],
-			];
-		}
-
-		return ['where' => 'v.' . $column . ' = :' . $name, 'params' => [$name => $value], 'types' => []];
-	}//end knnFilter()
-
-	/**
-	 * The index-backed KNN statement.
-	 *
-	 * @param array<int, string> $where The WHERE clauses, joined with AND.
-	 * @param int                $limit The result limit (at least 1).
-	 *
-	 * @return string The SQL.
-	 */
-	private function knnSql(array $where, int $limit): string {
-		$whereSql = '';
-		if ($where !== []) {
-			$whereSql = 'WHERE ' . implode(' AND ', $where) . ' ';
-		}
-
-		return 'SELECT v.id, v.entity_type, v.entity_id, v.chunk_index, v.total_chunks, v.chunk_text, '
-			. 'v.metadata, v.embedding_model, v.embedding_dimensions, '
-			. '(a.embedding <=> :qvec::vector) AS distance '
-			. 'FROM ' . PgVectorPlatform::SIDECAR_TABLE . ' a '
-			. 'JOIN *PREFIX*openregister_vectors v ON v.id = a.vector_id '
-			. $whereSql
-			. 'ORDER BY a.embedding <=> :qvec::vector ASC '
-			. 'LIMIT ' . max(1, $limit);
-	}//end knnSql()
-
-	/**
-	 * Run the KNN statement; a failure is logged and yields null.
-	 *
-	 * @param KnnStatement $statement The SQL, parameters and parameter types.
-	 *
-	 * @return array<int, array<string, mixed>>|null The rows, or null on failure.
-	 */
-	private function knnRows(KnnStatement $statement): ?array {
-		try {
-			$result = $this->db->executeQuery($statement->sql, $statement->params, $statement->types);
-			$rows   = $result->fetchAll();
-			$result->closeCursor();
-		} catch (Exception $e) {
-			$this->logKnnFailure(error: $e);
-
-			return null;
-		}
-
-		return $rows;
-	}//end knnRows()
-
-	/**
-	 * Log a failed KNN query; the caller falls back to the PHP scan.
-	 *
-	 * @param Exception $error The failure.
-	 *
-	 * @return void
-	 */
-	private function logKnnFailure(Exception $error): void {
-		$this->logger->warning(
-			message: '[VectorSearchHandler] pgvector KNN query failed, using PHP fallback',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logKnnFailure()
-
-	/**
-	 * One KNN row as a search result.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return array<string, mixed> The result.
-	 */
-	private function knnResult(array $row): array {
-		return [
-			'vector_id' => $row['id'],
-			'entity_type' => $row['entity_type'],
-			'entity_id' => $row['entity_id'],
-			// Cosine distance = 1 - cosine similarity.
-			'similarity' => 1.0 - (float)$row['distance'],
-			'chunk_index' => $row['chunk_index'],
-			'total_chunks' => $row['total_chunks'],
-			'chunk_text' => $row['chunk_text'],
-			'metadata' => $this->knnMetadata(row: $row),
-			'model' => $row['embedding_model'],
-			'dimensions' => $row['embedding_dimensions'],
-		];
-	}//end knnResult()
-
-	/**
-	 * The decoded metadata of a KNN row, empty when it has none.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return array<string, mixed> The metadata.
-	 */
-	private function knnMetadata(array $row): array {
-		if (empty($row['metadata']) === true) {
-			return [];
-		}
-
-		return json_decode($row['metadata'], true) ?? [];
-	}//end knnMetadata()
 
 	/**
 	 * Perform hybrid search combining keyword and semantic (vectors)
@@ -826,7 +496,7 @@ class VectorSearchHandler {
 	 * @return void
 	 */
 	private function applyFetchFilters(IQueryBuilder $qb, array $filters): void {
-		foreach (array_keys(self::KNN_PARAMETER_NAMES) as $column) {
+		foreach (array_keys(VectorKnnSearch::KNN_PARAMETER_NAMES) as $column) {
 			$value = ($filters[$column] ?? null);
 			if ($value === null) {
 				continue;
@@ -840,49 +510,4 @@ class VectorSearchHandler {
 			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
 		}
 	}//end applyFetchFilters()
-
-	/**
-	 * Calculate cosine similarity between two vectors
-	 *
-	 * @param array<float> $vector1 First vector
-	 * @param array<float> $vector2 Second vector
-	 *
-	 * @return float Similarity score (0-1, where 1 is identical)
-	 */
-	private function cosineSimilarity(array $vector1, array $vector2): float {
-		if (count($vector1) !== count($vector2)) {
-			throw new InvalidArgumentException('Vectors must have same dimensions');
-		}
-
-		[$dotProduct, $magnitude1, $magnitude2] = $this->dotAndMagnitudes(vector1: $vector1, vector2: $vector2);
-
-		if ($magnitude1 === 0.0 || $magnitude2 === 0.0) {
-			return 0.0;
-		}
-
-		return $dotProduct / ($magnitude1 * $magnitude2);
-	}//end cosineSimilarity()
-
-	/**
-	 * The dot product of two equal-length vectors and the magnitude of each.
-	 *
-	 * @param array<float> $vector1 First vector
-	 * @param array<float> $vector2 Second vector
-	 *
-	 * @return array{0: float, 1: float, 2: float} The dot product, the first magnitude and the second.
-	 */
-	private function dotAndMagnitudes(array $vector1, array $vector2): array {
-		$dotProduct = 0.0;
-		$magnitude1 = 0.0;
-		$magnitude2 = 0.0;
-		$vectorLength = count($vector1);
-
-		for ($i = 0; $i < $vectorLength; $i++) {
-			$dotProduct += $vector1[$i] * $vector2[$i];
-			$magnitude1 += $vector1[$i] ** 2;
-			$magnitude2 += $vector2[$i] ** 2;
-		}
-
-		return [$dotProduct, sqrt($magnitude1), sqrt($magnitude2)];
-	}//end dotAndMagnitudes()
 }//end class

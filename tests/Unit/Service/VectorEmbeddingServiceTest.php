@@ -30,6 +30,10 @@ class VectorEmbeddingServiceTest extends TestCase {
 	 * Invoke a private/protected method on the handler.
 	 */
 	private function invokeMethod(string $methodName, array $args = []): mixed {
+		if ($methodName === 'cosineSimilarity') {
+			return (new \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorCosineRanking($this->createMock(\Psr\Log\LoggerInterface::class)))->cosineSimilarity(...$args);
+		}
+
 		$method = new ReflectionMethod($this->handler, $methodName);
 		$method->setAccessible(true);
 		return $method->invokeArgs($this->handler, $args);
