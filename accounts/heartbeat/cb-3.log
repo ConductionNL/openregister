@@ -94,3 +94,5 @@
 2026-12-22T09:31:33Z cb-3 end perf-initial-state-rollout-1222 7 apps
 - 2026-12-22T09:31:33Z cb-3 run-end 40m reason:other: lane's remaining app (dossiq) needs a spec delta first, other free lanes are app-* lanes needing a stack build that does not fit the minutes left lanes:perf-initial-state-rollout-1222
 2026-12-22T09:50:57Z cb-3 start
+2026-12-22T09:51:27Z cb-3 end perf-openregister items 0/0 (no open item for openregister)
+- 2026-12-22T09:51:27Z cb-3 run-end 6m reason:other: only perf-openregister taken, it has no open item; next free lanes (perf-dossiq L/M, cov-*) need a full seeded NC stack build and measuring, not started in this short run lanes:perf-openregister
