@@ -534,3 +534,7 @@
 
 ## 2026-12-22T21:01:46Z jc-6 (sonnet) app-humaniq
 - Goal 4: humaniq#1690 (feature/sig-units-humaniq-jc6b-1222 -> feature/refactoring, non-draft): NlAdministratieChecks::tables scope table moved to scopeTable(). Standards 769 OK, mutant killed. Left: NlCaoChecks, PayrollNetPayService units.
+
+## 2026-12-22T23:25Z cb-4 (sonnet) app-humaniq
+- Main a2d74d7e CI queued (no verdict). Goal 4: humaniq#1692 (feature/sig-units-humaniq-cb4-1222 -> feature/refactoring, non-draft): MigrationEntryCleanupService::run, HrDocumentService::renderAndStore, HoursDedupeMigrationEntriesCommand::execute split; new command test (2 mutants killed). tests/Unit 6071 OK.
+- Next: PayrollNetPayService units (class near 1000 LOC), LeaveBalanceProjectionService::recomputeAll, MigrateHoursProcess::run, RetroAdjustmentService::adjustFor. lizard list works (pip install lizard).
