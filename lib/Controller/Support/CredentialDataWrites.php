@@ -77,15 +77,24 @@ final class CredentialDataWrites {
 			return new JSONResponse(['message' => 'Unable to update shares'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		$savedData = $saved->getObject();
-
-		return new JSONResponse(
-			(new CredentialShareRequest(services: $this->services, request: $this->request))->sharePayload(
-				sharedWith: ($savedData[self::SHARED_WITH] ?? []),
-				data: $savedData
-			)
-		);
+		return new JSONResponse($this->payloadOf(saved: $saved));
 	}//end saveShares()
+
+	/**
+	 * The share payload of a saved credential.
+	 *
+	 * @param ObjectEntity $saved The saved credential.
+	 *
+	 * @return array<string, mixed> The share payload.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 */
+	private function payloadOf(ObjectEntity $saved): array {
+		$data  = $saved->getObject();
+		$share = new CredentialShareRequest(services: $this->services, request: $this->request);
+
+		return $share->sharePayload(sharedWith: ($data[self::SHARED_WITH] ?? []), data: $data);
+	}//end payloadOf()
 
 	/**
 	 * Save credential data to the credential row with this uuid.
