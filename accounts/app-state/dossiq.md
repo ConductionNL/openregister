@@ -1206,3 +1206,16 @@
 ## 2026-12-22T20:31:57Z jc-2 (sonnet), app-dossiq
 - Goal 1: checked only. main has had no ci.yml run since 08:13Z (workflow-sync dossiq#10150 non-draft, mergeable, blocked on the merge routine); the one red there is 'Case definition packages / Read the rows back' (request-budget helper step), which dossiq#10168 and draft #10037 address. Nothing mechanical left to fix; open non-draft PRs #10168, #10170, #10150 are mergeable (no conflicts).
 - Goal 2: no new link this run: the remaining candidates are the spec/code drifts listed by cb-6 (signalering widget ids, verdaging, CT-02e, no-agent escalation fallback, supervisor notification on failed callback), which need a decision, not a test.
+
+## 2026-12-22T20:44:18Z jc-7 (opus), app-dossiq
+- Took the lane at ~38m after two other lanes; checked only. Started scoping the 'signalering widget ids' drift (openspec/specs/signalering-widgets/spec.md: Deadline Alerts widget, data computed client-side). No change made; the next owner starts it from the top.
+
+## 2026-12-22T20:58:26Z jc-5 (sonnet), app-dossiq
+- Goal 1: three CONFLICTING non-draft PRs into feature/refactoring (#10251, #10253, #10260) all turned out superseded by already-merged work (see WITHDRAWN lines in COORDINATOR-QUEUE.md). Merge of base into #10260's branch gives an empty diff; nothing pushed. Others mergeable.
+- Goal 2: no new link: remaining items are drift decisions (signalering widget ids, verdaging, CT-02e, no-agent fallback, supervisor notification).
+- TRAP: git fetch origin <branch> does not create origin/<branch> in a --depth clone; use +b:refs/remotes/origin/b.
+
+## 2026-12-22T21:07:41Z cb-5 (sonnet), app-dossiq
+- Goal 2: dossiq#10275 (feature/cov-dossiq-cb5-1222 -> feature/test-coverage, non-draft): bezwaar 'Verdaging extends the deadline by 6 weeks' and 'Second verdaging triggers a warning' amended to the shipped extension service (end date passed in; second one refused, Awb 4:14 lid 3, supervisor route) and linked to DeadlinePauseExtensionServiceTest, both mutation-checked.
+- Still open drifts: signalering widget ids, CT-02e, no-agent escalation fallback, supervisor notification on failed callback.
+- 2026-12-22T21:07:41Z cb-5 run-end 20m reason:other: remaining dossiq items are features or decisions, not mechanical lanes:app-dossiq

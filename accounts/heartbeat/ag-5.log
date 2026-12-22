@@ -49,3 +49,6 @@
 2026-12-22T19:48:46Z ag-5 start
 2026-12-22T20:23:58Z ag-5 end app-learniq green:yes scenarios:+22 (learniq#3563) perf:0 sig:0
 - 2026-12-22T20:23:58Z ag-5 run-end 36m reason:other: learniq coverage batch pushed (#3563), remaining scenarios need seeded data or integriq lanes:app-learniq
+2026-12-22T20:49:34Z ag-5 start
+2026-12-22T21:0xZ ag-5 end app-portaliq green:unchanged scenarios:none perf:0 sig:0
+- 2026-12-22T21:0xZ ag-5 run-end ~15m reason:other: openregister and larpinq saturated, portaliq#4829 conflict needs a product decision; opencatalogi/planninq/stackiq conflicts not examined lanes:app-openregister(released),app-larpinq(released),app-portaliq

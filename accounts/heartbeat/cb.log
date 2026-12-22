@@ -2131,3 +2131,9 @@
 2026-12-22T20:05:04Z cb-5 start
 2026-12-22T20:10:05Z cb-5 end app-openregister green:main CI pending, 0 completed reds scenarios:n/a perf:0 sig:0 (#16517 unblocked)
 - 2026-12-22T20:10:05Z cb-5 run-end 30m reason:other: app-openregister saturated (remaining work needs spec/code decisions per notes), only conflict fixed; other app lanes leased or just worked lanes:app-openregister
+2026-12-22T20:43:51Z cb-2 start
+2026-12-22T20:48:24Z cb-2 end app-buildiq buildiq#2566 three JS units split
+- 2026-12-22T20:48:24Z cb-2 run-end 6m reason:other: container clock lagging (shows ~6 min); three CCN splits pushed lanes:app-buildiq
+2026-12-22T21:05:49Z cb-5 start
+2026-12-22T21:07:41Z cb-5 end app-dossiq green:n/a scenarios:covered +2 (verdaging) perf:0 sig:0
+2026-12-22T21:12:00Z cb-6 start
