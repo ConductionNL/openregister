@@ -604,6 +604,14 @@ unless `"permanent": true`. `bulk: true` writes a whole page in one call
   "match": { "uuid": "{{ uuid }}" }, "fields": { "status": "afgehandeld" } }
 ```
 
+**`openregister.object-note`** (Add a note). Writes a note on the object of
+each item. Keys: `uuid`, `message`, `visibility`, `externalId`, `dedupe`,
+`author`, plus the sync keys `sourceSystem`, `sourceUrl`, `sourceVersion`,
+`metadata`, `createdAt`, `authorName`, `unknownAuthor`, `sourceVisibility`,
+`visibilityMap`, `adopt` and `failFast` ([Synced notes](synced-notes.md)).
+Each item leaves with `_note: {outcome, noteId}`; a note that cannot be written
+fails its item, not the run, unless `failFast` is set.
+
 **`openregister.transition`** (Lifecycle transition). Moves the object through a
 declared lifecycle transition, with the same guards and audit as a direct move.
 Keys: `action` (the transition), `data`, `object` (another object than the
