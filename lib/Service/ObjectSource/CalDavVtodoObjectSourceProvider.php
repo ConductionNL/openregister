@@ -34,7 +34,6 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use OCP\App\IAppManager;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -92,13 +91,6 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	private readonly IAppManager $appManager;
 
 	/**
-	 * Logger for read failures.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param UserTaskListInterface $taskService The CalDAV VTODO read/list service.
@@ -108,10 +100,9 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 */
 	public function __construct(
 		private readonly UserTaskListInterface $taskService,
-		OptionalAppBridge $app,
+		private readonly OptionalAppBridge $app,
 	) {
 		$this->appManager = $app->appManager;
-		$this->logger = $app->logger;
 	}//end __construct()
 
 	/**
@@ -275,7 +266,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 			$result = $this->taskService->listUserTasks(status: ($statuses[0] ?? null), query: new ListQuery(limit: $limit, offset: $offset));
 			return array_values($result['results']);
 		} catch (Throwable $e) {
-			$this->logger->warning('[ObjectSource:caldav-vtodo] could not read VTODOs: ' . $e->getMessage());
+			$this->app->logger->warning('[ObjectSource:caldav-vtodo] could not read VTODOs: ' . $e->getMessage());
 			return [];
 		}
 	}//end readTasks()

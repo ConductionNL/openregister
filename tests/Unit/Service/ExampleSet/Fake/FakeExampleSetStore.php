@@ -244,7 +244,7 @@ class FakeExampleSetStore extends ExampleSetStore {
 	}
 
 	public function create(string $register, string $schema, array $data, ?string $owner = null): array {
-		$this->createdFor[] = OrganisationContext::current();
+		$this->createdFor[] = (new OrganisationContext())->current();
 		if ($this->offers(register: $register, schema: $schema) === false) {
 			return ['id' => '', 'error' => 'no such schema'];
 		}
@@ -256,7 +256,7 @@ class FakeExampleSetStore extends ExampleSetStore {
 		}
 
 		$this->creates++;
-		$this->causes[] = \OCA\OpenRegister\Service\WriteCause::current();
+		$this->causes[] = (new \OCA\OpenRegister\Service\WriteCause())->current();
 		foreach (($this->droppedFields[$register.' '.$schema] ?? []) as $field) {
 			unset($data[$field]);
 		}
@@ -286,7 +286,7 @@ class FakeExampleSetStore extends ExampleSetStore {
 		}
 
 		$this->updates++;
-		$this->causes[] = \OCA\OpenRegister\Service\WriteCause::current();
+		$this->causes[] = (new \OCA\OpenRegister\Service\WriteCause())->current();
 		unset($data['@self'], $data['id']);
 		$this->rows[$ref->register.' '.$ref->schema][$ref->id] = (['id' => $ref->id] + $this->asStored(type: $ref->register.' '.$ref->schema, data: $data));
 

@@ -318,6 +318,7 @@ When a deletion is blocked by RESTRICT, an AuditTrail entry MUST record the bloc
 - **WHEN** deletion of person `person-1` is attempted
 - **THEN** the `DeletionAnalysis.blockers` MUST contain entries from both schemas
 - **AND** the RESTRICT audit entry MUST record all blocking schemas and their counts
+- @e2e exclude a PHP service call (canDelete analysis and its audit row) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\ReferentialIntegrityServiceTest::testARestrictBlockFromTwoSchemasIsAnalysedAndAuditedPerSchema
 
 #### Scenario: Pre-flight deletion analysis
 @e2e exclude a PHP service call (DeleteObject::canDelete() returning a DeletionAnalysis DTO without mutations) with no screen of its own; asserted by PHPUnit
@@ -463,6 +464,7 @@ All referential integrity AuditTrail entries (CASCADE, SET_NULL, SET_DEFAULT, RE
 - **WHEN** CASCADE actions create AuditTrail entries for affected orders and order-lines
 - **THEN** each AuditTrail entry MUST have `user: "admin"` and `userName` set to admin's display name
 - **AND** the user context MUST be consistent across all entries in the cascade chain
+- @e2e exclude audit rows with no screen of their own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailMapperIntegrityActionTest::testEveryRowOfTheChainCarriesTheDeletersNameAndRequest
 
 #### Scenario: API consumer context via JWT
 - **GIVEN** a JWT-authenticated external consumer deletes an object
@@ -474,6 +476,7 @@ All referential integrity AuditTrail entries (CASCADE, SET_NULL, SET_DEFAULT, RE
 - **WHEN** cascade AuditTrail entries are created
 - **THEN** each entry MUST carry `session: "abc123"` and `request: "req-456"`
 - **AND** the `ipAddress` MUST be the IP of the original requesting client
+- @e2e exclude audit rows with no screen of their own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailMapperIntegrityActionTest::testEveryRowOfTheChainCarriesTheDeletersNameAndRequest (session, request and address of the deleting request)
 
 ### Requirement: GDPR right to erasure MUST be reconciled with audit trail retention for deletion records
 

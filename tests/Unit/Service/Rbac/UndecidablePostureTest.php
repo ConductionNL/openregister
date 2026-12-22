@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationControlKeys
  * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationEntry
  * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
+ * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator
  * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap

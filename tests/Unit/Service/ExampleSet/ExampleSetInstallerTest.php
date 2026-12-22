@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
@@ -308,7 +309,7 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 			$this->assertSame(['cause' => 'import', 'run' => 'example-set:demo'], $cause);
 		}
 
-		$this->assertSame('person', \OCA\OpenRegister\Service\WriteCause::current()['cause'], 'the cause ends with the run');
+		$this->assertSame('person', (new \OCA\OpenRegister\Service\WriteCause())->current()['cause'], 'the cause ends with the run');
 	}//end testEveryWriteOfAnInstallAndARefreshIsCausedByTheSet()
 
 	public function testARefreshRewritesTheDeclaredObjectsToTodaysValues(): void {

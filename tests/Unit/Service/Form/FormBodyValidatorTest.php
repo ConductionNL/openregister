@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Form\AllErrorsAllOfKeywordParser
  * @covers \OCA\OpenRegister\Service\Form\AllErrorsAllOfKeyword
  * @covers \OCA\OpenRegister\Service\Form\AllErrorsObjectSchema
+ * @covers \OCA\OpenRegister\Service\Form\ContextDataInfo
  * @uses \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
  * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck

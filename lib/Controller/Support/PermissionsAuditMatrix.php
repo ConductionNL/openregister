@@ -22,12 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Authorization\PermissionMatrixExport;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter;
+use OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubjects;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IUserSession;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 
 /**
  * What the matrix export needs: the exporter, the subjects, and the provenance sources.
@@ -56,4 +59,49 @@ final class PermissionsAuditMatrix {
 		public readonly ITimeFactory $time,
 	) {
 	}//end __construct()
+
+	/**
+	 * Who asked, when, on which instance, at which level and under which deny mode.
+	 *
+	 * @param string $level           `group` or `user`.
+	 * @param string $denyEnforcement The deny enforcement mode at the time of the export.
+	 *
+	 * @return PermissionMatrixProvenance The provenance.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 */
+	public function provenance(string $level, string $denyEnforcement): PermissionMatrixProvenance {
+		return new PermissionMatrixProvenance(
+			generatedAt: $this->time->getDateTime()->format(DATE_ATOM),
+			generatedBy: (string)$this->userSession->getUser()?->getUID(),
+			instanceId: $this->config->getSystemValueString('instanceid', ''),
+			level: $level,
+			denyEnforcement: $denyEnforcement
+		);
+	}//end provenance()
+
+	/**
+	 * Write the administrative audit row naming the export's hash.
+	 *
+	 * @param PermissionMatrixExport $export The sealed export.
+	 * @param string                 $format The format sent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 */
+	public function recordExport(PermissionMatrixExport $export, string $format): void {
+		$this->dispatcher->dispatchTyped(
+			new CriticalActionPerformedEvent(
+				'Authorisation matrix exported by "%s": level %s, format %s, %s rows, sha256 %s',
+				[
+					'user' => $export->provenance->generatedBy,
+					'level' => $export->provenance->level,
+					'format' => $format,
+					'rows' => $export->rowCount(),
+					'sha256' => $export->sha256(),
+				]
+			)
+		);
+	}//end recordExport()
 }//end class

@@ -35,6 +35,13 @@ use Psr\Log\LoggerInterface;
 
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(BagBulkLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Bag\BagRegisterStore::class)]
 #[UsesClass(BagAddressLookup::class)]
 #[UsesClass(BagExtractReader::class)]
 #[UsesClass(RegisterSchemaSlugs::class)]

@@ -166,10 +166,7 @@ class ObjectGraphTransfer {
 	 */
 	private function planRows(GraphTransferRequest $request, string $source): array {
 		$reached = $this->reached(root: $request->root, depth: $request->depth);
-		self::refuseGaps(
-			missing: self::unpolicedSchemas(objects: $reached, policies: $request->policies),
-			foreign: self::foreignUuids(objects: self::movedOf(objects: $reached, policies: $request->policies), source: $source)
-		);
+		(new GraphTransferGaps(reached: $reached, policies: $request->policies, source: $source))->refuse();
 
 		$rows = [self::row(object: $request->root, policy: self::POLICY_MOVE)];
 		foreach ($reached as $object) {
@@ -178,89 +175,6 @@ class ObjectGraphTransfer {
 
 		return $rows;
 	}//end planRows()
-
-	/**
-	 * The schema ids of the reached objects that have no policy.
-	 *
-	 * @param list<ObjectEntity>    $objects  The reached objects.
-	 * @param array<string, string> $policies The policy per schema id.
-	 *
-	 * @return array<string, string> The schema ids, keyed by themselves.
-	 */
-	private static function unpolicedSchemas(array $objects, array $policies): array {
-		$missing = [];
-		foreach ($objects as $object) {
-			$schema = (string)$object->getSchema();
-			if (array_key_exists($schema, $policies) === false) {
-				$missing[$schema] = $schema;
-			}
-		}
-
-		return $missing;
-	}//end unpolicedSchemas()
-
-	/**
-	 * The reached objects whose schema's policy is move.
-	 *
-	 * @param list<ObjectEntity>    $objects  The reached objects.
-	 * @param array<string, string> $policies The policy per schema id.
-	 *
-	 * @return list<ObjectEntity>
-	 */
-	private static function movedOf(array $objects, array $policies): array {
-		return array_values(
-			array_filter(
-				$objects,
-				static fn (ObjectEntity $object): bool => ($policies[(string)$object->getSchema()] ?? null) === self::POLICY_MOVE
-			)
-		);
-	}//end movedOf()
-
-	/**
-	 * The uuids of the objects that belong to another organisation than the source.
-	 *
-	 * @param list<ObjectEntity> $objects The objects to be moved.
-	 * @param string             $source  The organisation the transfer leaves.
-	 *
-	 * @return list<string>
-	 */
-	private static function foreignUuids(array $objects, string $source): array {
-		$foreign = [];
-		foreach ($objects as $object) {
-			if ((string)$object->getOrganisation() !== $source) {
-				$foreign[] = (string)$object->getUuid();
-			}
-		}
-
-		return $foreign;
-	}//end foreignUuids()
-
-	/**
-	 * Refuse a plan that reaches a schema without a policy or moves an object of another organisation.
-	 *
-	 * @param array<string, string> $missing The reached schema ids that have no policy.
-	 * @param list<string>          $foreign The uuids of moved objects that belong to another organisation.
-	 *
-	 * @return void
-	 *
-	 * @throws ObjectGraphTransferRefusal When either list is not empty.
-	 */
-	private static function refuseGaps(array $missing, array $foreign): void {
-		if ($missing !== []) {
-			throw new ObjectGraphTransferRefusal(
-				'Name a policy (move, copy or drop) for the schemas the transfer reaches: '.implode(', ', array_values($missing)),
-				400
-			);
-		}
-
-		if ($foreign !== []) {
-			throw new ObjectGraphTransferRefusal(
-				'These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: '
-				.implode(', ', $foreign),
-				400
-			);
-		}
-	}//end refuseGaps()
 
 	/**
 	 * Run the approved plan: copy, then move, in one transaction, audited in both organisations.

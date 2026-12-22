@@ -14,6 +14,6 @@
 use OCA\OpenRegister\Service\ScriptManifestLoader;
 
 $appId = OCA\OpenRegister\AppInfo\Application::APP_ID;
-ScriptManifestLoader::addEntryScripts($appId, 'graphqlExplorer', $appId.'-graphqlExplorer');
+(new ScriptManifestLoader())->addEntryScripts($appId, 'graphqlExplorer', $appId.'-graphqlExplorer');
 ?>
 <div id="openregister-graphql-explorer" style="height:100%;width:100%"></div>

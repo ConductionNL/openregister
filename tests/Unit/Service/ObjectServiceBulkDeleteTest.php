@@ -169,7 +169,7 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 			);
 
 		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findStoredAcrossAllMagicTables')->willReturn($resolvable);
+		$objectMapper->method('findStoredAcrossAllMagicTablesIncludingDeleted')->willReturn($resolvable);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
@@ -279,7 +279,7 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 		$this->deleteHandler->method('deleteObject')->willReturn(true);
 
 		$outside = $this->service->deleteObjects(uuids: ['uuid-own', 'uuid-foreign'], _rbac: false, _multitenancy: false);
-		$inside = \OCA\OpenRegister\Service\OrganisationContext::run(
+		$inside = (new \OCA\OpenRegister\Service\OrganisationContext())->run(
 			'org-a',
 			fn (): array => $this->service->deleteObjects(uuids: ['uuid-own', 'uuid-foreign'], _rbac: false, _multitenancy: false)
 		);

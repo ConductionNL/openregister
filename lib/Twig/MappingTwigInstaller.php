@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Twig;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Service\MappingServiceInterface;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 
 /**
  * Installs the mapping extension and its runtime loader on a Twig environment.
@@ -62,4 +63,25 @@ final class MappingTwigInstaller implements MappingTwigInstallerInterface {
 			new MappingRuntimeLoader(mappingService: $this->mappingService, mappingMapper: $this->mappingMapper)
 		);
 	}//end installOn()
+
+	/**
+	 * The function names an environment has after installOn(): Twig's core functions and the mapping functions.
+	 *
+	 * @return array<int, string> The names.
+	 *
+	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 */
+	public function functionNames(): array {
+		$names = [];
+		$functions = array_merge(
+			(new CoreExtension())->getFunctions(),
+			(new MappingExtension())->getFunctions(),
+			(new MappingLanguageExtension())->getFunctions()
+		);
+		foreach ($functions as $function) {
+			$names[] = $function->getName();
+		}
+
+		return $names;
+	}//end functionNames()
 }//end class

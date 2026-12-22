@@ -53,6 +53,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape::class)]

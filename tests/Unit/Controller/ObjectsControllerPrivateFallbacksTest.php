@@ -100,7 +100,7 @@ class ObjectsControllerPrivateFallbacksTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}
 
 	private function call(string $method, mixed ...$args): mixed {
@@ -227,10 +227,10 @@ class ObjectsControllerPrivateFallbacksTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('obj-1');
 
-		$this->assertFalse(WriteCause::clientAttemptedFor('obj-1'));
+		$this->assertFalse((new WriteCause())->clientAttemptedFor('obj-1'));
 		$this->call('noteClientSuppliedCause', $object);
 
-		$this->assertTrue(WriteCause::clientAttemptedFor('obj-1'));
+		$this->assertTrue((new WriteCause())->clientAttemptedFor('obj-1'));
 	}
 
 	public function testCopyIncludeIgnoresANonArrayParameter(): void {

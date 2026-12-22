@@ -44,7 +44,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\PhotoLinkServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -57,13 +56,6 @@ use OCP\IRequest;
  */
 class PhotoLinksController extends Controller {
 	use ObjectLinkActionsTrait;
-
-	/**
-	 * Backing service.
-	 *
-	 * @var PhotoLinkServiceInterface
-	 */
-	private readonly PhotoLinkServiceInterface $photoLinkService;
 
 	/**
 	 * OR object resolver.
@@ -80,10 +72,9 @@ class PhotoLinksController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		PhotoLinksControllerServices $services,
+		private readonly PhotoLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->photoLinkService = $services->photoLinkService;
 		$this->objectService = $services->objectService;
 	}//end __construct()
 
@@ -119,7 +110,7 @@ class PhotoLinksController extends Controller {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->listLinkedObject(
 				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->photoLinkService->getLinkedAlbums($object->getUuid()))
+				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->services->photoLinkService->getLinkedAlbums($object->getUuid()))
 			)
 		);
 	}//end indexForObject()
@@ -159,7 +150,7 @@ class PhotoLinksController extends Controller {
 				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
 				action: (new LinkedSourceActions(request: $this->request))->linkById(
 					param: 'albumId',
-					link: fn (ObjectEntity $object, int $albumId) => $this->photoLinkService->linkAlbum($this->linkTargetOf(object: $object), $albumId)
+					link: fn (ObjectEntity $object, int $albumId) => $this->services->photoLinkService->linkAlbum($this->linkTargetOf(object: $object), $albumId)
 				)
 			)
 		);
@@ -198,7 +189,7 @@ class PhotoLinksController extends Controller {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: $this->namedLinkOf(create: $this->photoLinkService->createAndLinkAlbum(...))
+				action: $this->namedLinkOf(create: $this->services->photoLinkService->createAndLinkAlbum(...))
 			)
 		);
 	}//end createAndLinkForObject()
@@ -237,7 +228,7 @@ class PhotoLinksController extends Controller {
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
 				action: (new LinkedSourceActions(request: $this->request))->unlink(
-					unlink: fn (string $uuid) => $this->photoLinkService->unlinkAlbum($uuid, (int)$albumId)
+					unlink: fn (string $uuid) => $this->services->photoLinkService->unlinkAlbum($uuid, (int)$albumId)
 				)
 			)
 		);
@@ -259,7 +250,7 @@ class PhotoLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->photoLinkService->getAvailableAlbums((new LinkedSourceActions(request: $this->request))->search())
+				items: $this->services->photoLinkService->getAvailableAlbums((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()
@@ -274,7 +265,7 @@ class PhotoLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function whenPhotosInstalled(Closure $answer): JSONResponse {
-		if ($this->photoLinkService->isPhotosAvailable() === false) {
+		if ($this->services->photoLinkService->isPhotosAvailable() === false) {
 			return $this->appNotInstalled(appName: 'NC Photos');
 		}
 

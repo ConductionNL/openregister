@@ -62,7 +62,7 @@ final class ObjectUpdate {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function saved(string $uuid): ObjectEntity {
-		return ClientWrite::run(save: fn (): ObjectEntity => $this->target->objectService->saveObject(
+		return (new ClientWrite())->run(save: fn (): ObjectEntity => $this->target->objectService->saveObject(
 			object: $this->object,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $this->target->resolved['register'], schema: $this->target->resolved['schema']),

@@ -192,10 +192,10 @@ class AppointmentAttendeeService implements AppointmentAttendeeServiceInterface 
 	 *
 	 * @throws InvalidArgumentException When the object is unknown.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function answeredObject(string $objectUuid): ObjectEntity {
-		$object = WriteCause::asLookup(fn () => $this->objects->find(id: $objectUuid));
+		$object = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $objectUuid));
 		if ($object === null) {
 			throw new InvalidArgumentException(
 				sprintf("No object '%s' to record an attendee response on.", $objectUuid)
@@ -265,11 +265,11 @@ class AppointmentAttendeeService implements AppointmentAttendeeServiceInterface 
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	#[\Override]
 	public function responsesFor(string $objectUuid): array {
-		$object = WriteCause::asLookup(fn () => $this->objects->find(id: $objectUuid));
+		$object = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $objectUuid));
 
 		if ($object === null) {
 			throw new InvalidArgumentException(

@@ -36,6 +36,7 @@ AppHost/Observability/PrometheusRenderer.php,64,AppHost,Platform,Platform/AppHos
 AppHost/Observability/Source/AppConfigMetricSource.php,29,AppHost,Platform,Platform/AppHost/Observability/Source/AppConfigMetricSource.php,1,,Integrations
 AppHost/Observability/Source/ObjectMetricSource.php,165,AppHost,Platform,Platform/AppHost/Observability/Source/ObjectMetricSource.php,1,,Integrations
 AppHost/Observability/Source/ProviderMetricSource.php,48,AppHost,Platform,Platform/AppHost/Observability/Source/ProviderMetricSource.php,1,,Integrations
+AppHost/Observability/Source/TableCountQuery.php,110,AppHost,Platform,Platform/AppHost/Observability/Source/TableCountQuery.php,0,,Integrations
 AppHost/Observability/Source/TableMetricSource.php,134,AppHost,Platform,Platform/AppHost/Observability/Source/TableMetricSource.php,1,,Integrations
 AppHost/ObservabilityRegistrar.php,136,AppHost,Platform,Platform/AppHost/ObservabilityRegistrar.php,0,,Integrations
 AppHost/Reference/AbstractSchemaReferenceProvider.php,131,AppHost,Platform,Platform/AppHost/Reference/AbstractSchemaReferenceProvider.php,0,,Integrations
@@ -167,6 +168,7 @@ Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configurat
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
+BulkAction/ExportSelectionFile.php,189,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionFile.php,0,,Configuration
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
 BulkAction/RestorePriorValuesAction.php,163,BulkAction,Flows,Flows/BulkAction/RestorePriorValuesAction.php,0,,Processes
 BulkAction/ReversibleBulkActionInterface.php,10,BulkAction,Flows,Flows/BulkAction/ReversibleBulkActionInterface.php,0,,Processes
@@ -175,6 +177,7 @@ BulkAction/RunActionAction.php,83,BulkAction,Flows,Flows/BulkAction/RunActionAct
 BulkAction/SetPropertiesAction.php,40,BulkAction,Flows,Flows/BulkAction/SetPropertiesAction.php,0,,Processes
 BulkAction/TransitionAction.php,102,BulkAction,Flows,Flows/BulkAction/TransitionAction.php,0,,Processes
 Calendar/CalendarEventTransformer.php,199,Calendar,Platform,Platform/Calendar/CalendarEventTransformer.php,0,,Integrations
+Calendar/SourceTimezoneDesignator.php,,Calendar,,,,,Integrations
 Calendar/RegisterCalendar.php,176,Calendar,Platform,Platform/Calendar/RegisterCalendar.php,0,,Integrations
 Calendar/RegisterCalendarProvider.php,100,Calendar,Platform,Platform/Calendar/RegisterCalendarProvider.php,0,,Integrations
 Capabilities/CapabilityRegistrar.php,23,Capabilities,Platform,Platform/Capabilities/CapabilityRegistrar.php,0,,Platform
@@ -325,6 +328,7 @@ Controller/FormLinksController.php,197,Controller,Integrations,Integrations/Cont
 Controller/FormsController.php,223,Controller,Work,Work/Controller/FormsController.php,0,,Processes
 Controller/GdprEntitiesController.php,497,Controller,Flows,Flows/Controller/GdprEntitiesController.php,0,,Processes
 Controller/GitHubIssuesController.php,229,Controller,Configuration,Configuration/Controller/GitHubIssuesController.php,0,,Configuration
+Controller/Support/GitHubFailureResponses.php,10,Controller,Configuration,Configuration/Controller/Support/GitHubFailureResponses.php,0,,Configuration
 Controller/HandoffController.php,80,Controller,Integrations,Integrations/Controller/HandoffController.php,0,,Integrations
 Controller/HardeningController.php,125,Controller,Compliance,Compliance/Controller/HardeningController.php,0,,Compliance
 Controller/HardeningStatementController.php,86,Controller,Compliance,Compliance/Controller/HardeningStatementController.php,0,,Compliance
@@ -399,6 +403,7 @@ Controller/RegistersController.php,1125,Controller,Service,Service/Controller/Re
 Controller/RegistrySubscriptionController.php,83,Controller,Service,Service/Controller/RegistrySubscriptionController.php,0,,Core
 Controller/RegistryUpdatesController.php,70,Controller,Service,Service/Controller/RegistryUpdatesController.php,0,,Core
 Controller/RelationsController.php,284,Controller,Integrations,Integrations/Controller/RelationsController.php,0,,Integrations
+Controller/Support/RelationTimeline.php,12,Controller,Integrations,Integrations/Controller/Support/RelationTimeline.php,0,,Integrations
 Controller/RetentionController.php,295,Controller,Compliance,Compliance/Controller/RetentionController.php,0,,Compliance
 Controller/RevertController.php,66,Controller,Service,Service/Controller/RevertController.php,0,,Core
 Controller/RulesController.php,261,Controller,Flows,Flows/Controller/RulesController.php,0,,Processes
@@ -525,6 +530,7 @@ Controller/Support/FlowCatalogue.php,16,Controller,Flows,Flows/Controller/Suppor
 Controller/Support/FlowControllerServices.php,10,Controller,Flows,Flows/Controller/Support/FlowControllerServices.php,0,,Processes
 Controller/Support/FlowDefinitions.php,14,Controller,Flows,Flows/Controller/Support/FlowDefinitions.php,0,,Processes
 Controller/Support/FlowNodeRunControllerServices.php,12,Controller,Flows,Flows/Controller/Support/FlowNodeRunControllerServices.php,0,,Processes
+Controller/Support/FlowNodeSubjectGate.php,12,Controller,Flows,Flows/Controller/Support/FlowNodeSubjectGate.php,0,,Processes
 Controller/Support/FlowNodeRunExecution.php,14,Controller,Flows,Flows/Controller/Support/FlowNodeRunExecution.php,0,,Processes
 Controller/Support/FlowNodeRunGraph.php,16,Controller,Flows,Flows/Controller/Support/FlowNodeRunGraph.php,0,,Processes
 Controller/Support/FlowNodeRunMappers.php,10,Controller,Flows,Flows/Controller/Support/FlowNodeRunMappers.php,0,,Processes
@@ -562,6 +568,16 @@ Controller/Support/ObjectDraftControllerServices.php,10,Controller,Service,Servi
 Controller/Support/ObjectDraftDomain.php,16,Controller,Service,Service/Controller/Support/ObjectDraftDomain.php,0,,Core
 Controller/Support/ObjectDraftPlatform.php,14,Controller,Service,Service/Controller/Support/ObjectDraftPlatform.php,0,,Core
 Controller/Support/ObjectExport.php,,Controller,,,,,Configuration
+Controller/Support/ExportCall.php,,Controller,,,,,Configuration
+Controller/Support/ExportRowCount.php,,Controller,,,,,Configuration
+Controller/Support/ExportRunLog.php,,Controller,,,,,Configuration
+Controller/Support/ExportServiceLookup.php,,Controller,,,,,Configuration
+Controller/Support/ObjectExportBookkeeping.php,,Controller,,,,,Configuration
+Controller/Support/ObjectExportDesk.php,,Controller,,,,,Configuration
+Controller/Support/ObjectExportFormats.php,,Controller,,,,,Configuration
+Controller/Support/ObjectExportGate.php,,Controller,,,,,Configuration
+Controller/Support/PublicObjectExport.php,,Controller,,,,,Configuration
+Controller/Support/SpreadsheetExportFormats.php,,Controller,,,,,Configuration
 Controller/Support/ObjectGovernanceServices.php,16,Controller,Service,Service/Controller/Support/ObjectGovernanceServices.php,0,,Core
 Controller/Support/ObjectIntegrationRoute.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsAccess.php,,Controller,,,,,Integrations
@@ -917,6 +933,10 @@ Db/OpenProjectLinkMapper.php,23,Db,Integrations,Integrations/Db/OpenProjectLinkM
 Db/Organisation.php,352,Db,Access,Access/Db/Organisation.php,187,60,Core
 Db/OrganisationMapper.php,600,Db,Access,Access/Db/OrganisationMapper.php,138,16,Core
 Db/OrganisationReadCache.php,,Db,,,,,Core
+Db/OrganisationActiveSelection.php,,Db,,,,,Core
+Db/OrganisationHierarchy.php,,Db,,,,,Core
+Db/OrganisationMergeChain.php,,Db,,,,,Core
+Db/OrganisationSaveChecks.php,,Db,,,,,Core
 Db/OrganisationMapperInterface.php,38,Db,Access,Access/Db/OrganisationMapperInterface.php,0,,Core
 Db/OrganisationHierarchyInterface.php,,Db,,,,,Core
 Db/OrganisationListingInterface.php,,Db,,,,,Core
@@ -1511,6 +1531,7 @@ Listener/NotifyPushListener.php,251,Listener,Platform,Platform/Listener/NotifyPu
 Listener/ObjectChangeListener.php,162,Listener,Flows,Flows/Listener/ObjectChangeListener.php,0,,Processes
 Listener/ObjectCleanupListener.php,39,Listener,Service,Service/Listener/ObjectCleanupListener.php,0,412,Core
 Listener/ObjectEventProxyListener.php,263,Listener,Service,Service/Listener/ObjectEventProxyListener.php,1,80,Core
+Listener/ObjectEventTrace.php,150,Listener,Service,Service/Listener/ObjectEventTrace.php,0,,Core
 Listener/ObjectQuotaListener.php,83,Listener,Flows,Flows/Listener/ObjectQuotaListener.php,0,,Processes
 Listener/OcmResourceTypeListener.php,18,Listener,Flows,Flows/Listener/OcmResourceTypeListener.php,0,,Processes
 Listener/PartyMergeListener.php,265,Listener,Flows,Flows/Listener/PartyMergeListener.php,0,,Processes
@@ -1569,6 +1590,7 @@ Mcp/BuiltIn/SchemasToolProvider.php,152,Mcp,Mcp,Mcp/BuiltIn/SchemasToolProvider.
 Mcp/BuiltIn/ToolInvocationRecorder.php,30,Mcp,Mcp,Mcp/BuiltIn/ToolInvocationRecorder.php,0,,Integrations
 Mcp/Command/ContextChatReindexCommand.php,69,Mcp,Mcp,Mcp/Command/ContextChatReindexCommand.php,0,,Integrations
 Mcp/Controller/McpServerController.php,264,Mcp,Mcp,Mcp/Controller/McpServerController.php,0,,Integrations
+Mcp/Controller/Support/McpInitializeHandler.php,12,Mcp,Mcp,Mcp/Controller/Support/McpInitializeHandler.php,0,,Integrations
 Mcp/Controller/Support/McpServerControllerServices.php,10,Mcp,Mcp,Mcp/Controller/Support/McpServerControllerServices.php,0,,Integrations
 Mcp/Controller/Support/McpServerDomain.php,16,Mcp,Mcp,Mcp/Controller/Support/McpServerDomain.php,0,,Integrations
 Mcp/Controller/Support/McpServerPlatform.php,12,Mcp,Mcp,Mcp/Controller/Support/McpServerPlatform.php,0,,Integrations
@@ -1656,6 +1678,7 @@ Notifications/Controller/NotificationBroadcastController.php,140,Notifications,N
 Notifications/Controller/NotificationDeliveryWindowController.php,57,Notifications,Notifications,Notifications/Controller/NotificationDeliveryWindowController.php,0,,Notifications
 Notifications/Controller/NotificationGroupPreferencesController.php,180,Notifications,Notifications,Notifications/Controller/NotificationGroupPreferencesController.php,0,,Notifications
 Notifications/Controller/NotificationHistoryController.php,156,Notifications,Notifications,Notifications/Controller/NotificationHistoryController.php,0,,Notifications
+Notifications/Controller/Support/NotificationHistoryRequest.php,218,Notifications,Notifications,Notifications/Controller/Support/NotificationHistoryRequest.php,0,,Notifications
 Notifications/Controller/NotificationPreferencesController.php,101,Notifications,Notifications,Notifications/Controller/NotificationPreferencesController.php,0,,Notifications
 Notifications/Controller/NotificationSubscriptionsController.php,103,Notifications,Notifications,Notifications/Controller/NotificationSubscriptionsController.php,0,,Notifications
 Notifications/Controller/NotificationTemplatesController.php,79,Notifications,Notifications,Notifications/Controller/NotificationTemplatesController.php,0,,Notifications
@@ -1851,6 +1874,7 @@ Repair/AppRegisterDescriptor.php,,Repair,,,,,Platform
 Repair/BackfillFlowSemanticVersions.php,114,Repair,Flows,Flows/Repair/BackfillFlowSemanticVersions.php,0,,Processes
 Repair/BackfillFlowTriggerIndex.php,86,Repair,Flows,Flows/Repair/BackfillFlowTriggerIndex.php,0,,Processes
 Repair/BackfillFlowVersions.php,124,Repair,Flows,Flows/Repair/BackfillFlowVersions.php,0,,Processes
+Repair/FlowVersionOneBackfill.php,,Repair,Flows,,0,,Processes
 Repair/BackfillTaskSubjectLocation.php,92,Repair,Platform,Platform/Repair/BackfillTaskSubjectLocation.php,0,,Processes
 Repair/CheckFlowTimerInvariants.php,79,Repair,Platform,Platform/Repair/CheckFlowTimerInvariants.php,0,,Processes
 Repair/CreateMissingRegisterFolders.php,43,Repair,Platform,Platform/Repair/CreateMissingRegisterFolders.php,0,,Files
@@ -1884,6 +1908,7 @@ Repair/RegisterOpenRegisterWithDoriath.php,158,Repair,Integrations,Integrations/
 Repair/RegisterRiskLevelMetadata.php,19,Repair,Platform,Platform/Repair/RegisterRiskLevelMetadata.php,0,,Files
 Repair/RemoveRetiredCronJobs.php,45,Repair,Platform,Platform/Repair/RemoveRetiredCronJobs.php,0,,Platform
 Repair/RenameDutchColumns.php,194,Repair,Platform,Platform/Repair/RenameDutchColumns.php,0,,Platform
+Repair/Support/DutchColumnCatalogue.php,150,Repair,Platform,Platform/Repair/Support/DutchColumnCatalogue.php,0,,Platform
 Repair/NarrowMagicJsonColumns.php,,Repair,,,,,Core
 Repair/CreateMissingMagicTableIndexes.php,,Repair,,,,,Core
 Repair/RepointMovedBackgroundJobs.php,47,Repair,Platform,Platform/Repair/RepointMovedBackgroundJobs.php,0,,Platform
@@ -1920,11 +1945,17 @@ Search/Controller/ReportsController.php,106,Search,Search,Search/Controller/Repo
 Search/Controller/ReportTemplateController.php,80,Search,Search,Search/Controller/ReportTemplateController.php,0,,Search
 Search/Controller/Support/ReportGenerationFailures.php,30,Search,Search,Search/Controller/Support/ReportGenerationFailures.php,0,,Search
 Search/Controller/SearchController.php,90,Search,Search,Search/Controller/SearchController.php,0,,Search
+Search/Controller/Support/ViewEdits.php,53,Search,Search,Search/Controller/Support/ViewEdits.php,0,,Search
+Search/Controller/Support/ViewPaging.php,30,Search,Search,Search/Controller/Support/ViewPaging.php,0,,Search
 Search/Controller/Support/ViewPatch.php,49,Search,Search,Search/Controller/Support/ViewPatch.php,0,,Search
+Search/Controller/Support/ViewResponses.php,69,Search,Search,Search/Controller/Support/ViewResponses.php,0,,Search
+Search/Controller/Support/ViewWriteChecks.php,67,Search,Search,Search/Controller/Support/ViewWriteChecks.php,0,,Search
 Search/Controller/ViewsController.php,472,Search,Search,Search/Controller/ViewsController.php,0,,Search
 Search/Db/View.php,159,Search,Search,Search/Db/View.php,0,170,Search
 Search/Db/ViewMapper.php,156,Search,Search,Search/Db/ViewMapper.php,0,183,Search
 Search/Db/ViewMapperInterface.php,18,Search,Search,Search/Db/ViewMapperInterface.php,0,,Search
+Search/FlowTaskEntries.php,125,Search,Platform,Platform/Search/FlowTaskEntries.php,0,,Processes
+Search/FlowTaskInboxQuery.php,92,Search,Platform,Platform/Search/FlowTaskInboxQuery.php,0,,Processes
 Search/FlowTasksProvider.php,150,Search,Platform,Platform/Search/FlowTasksProvider.php,0,,Processes
 Search/Listener/AggregationThresholdListener.php,83,Search,Search,Search/Listener/AggregationThresholdListener.php,0,302,Search
 Search/Listener/ObjectMetricsListener.php,78,Search,Search,Search/Listener/ObjectMetricsListener.php,0,311,Search
@@ -1941,6 +1972,7 @@ Search/SearchScopeCatalog.php,,Search,,,,,Search
 Search/Service/ActivityWindow.php,11,Search,Search,Search/Service/ActivityWindow.php,0,,Search
 Search/Service/Aggregation/AggregateChartData.php,167,Search,Search,Search/Service/Aggregation/AggregateChartData.php,0,,Search
 Search/Service/Aggregation/AggregateReportEnvelope.php,143,Search,Search,Search/Service/Aggregation/AggregateReportEnvelope.php,0,,Search
+Search/Service/Aggregation/AggregateHaving.php,120,Search,Search,Search/Service/Aggregation/AggregateHaving.php,0,,Search
 Search/Service/Aggregation/AggregateReportPeriods.php,180,Search,Search,Search/Service/Aggregation/AggregateReportPeriods.php,0,,Search
 Search/Service/Aggregation/CrossRegisterReport.php,111,Search,Search,Search/Service/Aggregation/CrossRegisterReport.php,0,,Search
 Search/Service/Aggregation/AggregationAnnotationValidator.php,233,Search,Search,Search/Service/Aggregation/AggregationAnnotationValidator.php,0,91,Search
@@ -1964,6 +1996,7 @@ Search/Service/DashboardSizes.php,145,Search,Search,Search/Service/DashboardSize
 Search/Service/ExampleSet/ExampleSetViews.php,177,Search,Search,Search/Service/ExampleSet/ExampleSetViews.php,0,152,Configuration
 Search/Service/Geo/GeoFeatureCollectionBuilder.php,157,Search,Search,Search/Service/Geo/GeoFeatureCollectionBuilder.php,0,171,Search
 Search/Service/Geo/GeoFilter.php,83,Search,Search,Search/Service/Geo/GeoFilter.php,0,,Search
+Search/Service/Geo/MapMarkerGeometry.php,42,Search,Search,Search/Service/Geo/MapMarkerGeometry.php,0,,Search
 Search/Service/Geo/GeoFilterApplier.php,56,Search,Search,Search/Service/Geo/GeoFilterApplier.php,0,366,Search
 Search/Service/Geo/GeoFilterParser.php,65,Search,Search,Search/Service/Geo/GeoFilterParser.php,0,339,Search
 Search/Service/Geo/GeoResponseCrs.php,62,Search,Search,Search/Service/Geo/GeoResponseCrs.php,0,,Search
@@ -2017,6 +2050,8 @@ Search/Service/Vectorization/Handlers/VectorStorageHandler.php,232,Search,Search
 Search/Service/Vectorization/Handlers/VectorStorageHandlerInterface.php,10,Search,Search,Search/Service/Vectorization/Handlers/VectorStorageHandlerInterface.php,0,,Search
 Search/Service/Vectorization/Strategies/VectorizationStrategyInterface.php,8,Search,Search,Search/Service/Vectorization/Strategies/VectorizationStrategyInterface.php,0,,Search
 Search/Service/Vectorization/VectorEmbeddings.php,454,Search,Search,Search/Service/Vectorization/VectorEmbeddings.php,1,49,Search
+Search/Service/Vectorization/VectorEmbeddingRuns.php,454,Search,Search,Search/Service/Vectorization/VectorEmbeddingRuns.php,1,49,Search
+Search/Service/Vectorization/VectorModelMismatch.php,454,Search,Search,Search/Service/Vectorization/VectorModelMismatch.php,1,49,Search
 Search/Service/Vectorization/VectorEmbeddingsInterface.php,21,Search,Search,Search/Service/Vectorization/VectorEmbeddingsInterface.php,0,,Search
 Search/Service/VectorizationService.php,274,Search,Search,Search/Service/VectorizationService.php,0,78,Search
 Search/Service/EmbeddingMaintenanceInterface.php,,Search,,,,,Search
@@ -2155,6 +2190,7 @@ Service/AvgRetentionService.php,237,Service,Compliance,Compliance/Service/AvgRet
 Service/Bag/BagAddressLookup.php,129,Service,Integrations,Integrations/Service/Bag/BagAddressLookup.php,0,,Integrations
 Service/Bag/BagAddressRecord.php,126,Service,Integrations,Integrations/Service/Bag/BagAddressRecord.php,0,,Integrations
 Service/Bag/BagBulkLoader.php,206,Service,Integrations,Integrations/Service/Bag/BagBulkLoader.php,0,,Integrations
+Service/Bag/BagRegisterStore.php,40,Service,Integrations,Integrations/Service/Bag/BagRegisterStore.php,0,,Integrations
 Service/Bag/BagExtractReader.php,142,Service,Integrations,Integrations/Service/Bag/BagExtractReader.php,0,,Integrations
 Service/Bag/BagExtractSource.php,46,Service,Integrations,Integrations/Service/Bag/BagExtractSource.php,0,,Integrations
 Service/BookmarkDraft.php,24,Service,Integrations,Integrations/Service/BookmarkDraft.php,0,,Integrations
@@ -2221,6 +2257,7 @@ Service/Case/CaseAnchorReader.php,53,Service,Work,Work/Service/Case/CaseAnchorRe
 Service/Case/CaseBusinessStateWriter.php,56,Service,Work,Work/Service/Case/CaseBusinessStateWriter.php,0,,Processes
 Service/Case/CasePlanAuthorizationService.php,117,Service,Work,Work/Service/Case/CasePlanAuthorizationService.php,0,,Processes
 Service/Case/CasePlanCascade.php,273,Service,Work,Work/Service/Case/CasePlanCascade.php,0,,Processes
+Service/Case/CaseRepetition.php,,Service,,,,,Processes
 Service/Case/CasePlanDefinition.php,225,Service,Work,Work/Service/Case/CasePlanDefinition.php,0,,Processes
 Service/Case/CasePlanEnsurer.php,274,Service,Work,Work/Service/Case/CasePlanEnsurer.php,0,,Processes
 Service/Case/CasePlanItemTimers.php,178,Service,Work,Work/Service/Case/CasePlanItemTimers.php,0,,Processes
@@ -2265,7 +2302,7 @@ Service/Config/Types/FlowShareableConfigType.php,107,Service,Configuration,Confi
 Service/Config/Types/GenericObjectShareableConfigType.php,78,Service,Configuration,Configuration/Service/Config/Types/GenericObjectShareableConfigType.php,0,,Configuration
 Service/Config/Types/RegisterSchemaShareableConfigType.php,51,Service,Configuration,Configuration/Service/Config/Types/RegisterSchemaShareableConfigType.php,0,,Configuration
 Service/Configuration/AdministratorOwnedFields.php,17,Service,Configuration,Configuration/Service/Configuration/AdministratorOwnedFields.php,0,,Configuration
-Service/Configuration/AppImport.php,18,Service,Configuration,Configuration/Service/Configuration/AppImport.php,0,,Configuration
+Kernel/Contracts/Value/AppImport.php,18,Kernel,,,,,Kernel
 Service/Configuration/AppImportJobRecorder.php,136,Service,Configuration,Configuration/Service/Configuration/AppImportJobRecorder.php,0,211,Configuration
 Service/Configuration/AttributionFormatter.php,44,Service,Configuration,Configuration/Service/Configuration/AttributionFormatter.php,0,,Configuration
 Service/Configuration/CacheHandler.php,39,Service,Configuration,Configuration/Service/Configuration/CacheHandler.php,0,,Configuration
@@ -2674,6 +2711,7 @@ Service/Flow/FlowRunSubjectRecorder.php,116,Service,Flows,Flows/Service/Flow/Flo
 Service/Flow/FlowRunSubjects.php,74,Service,Flows,Flows/Service/Flow/FlowRunSubjects.php,0,,Processes
 Service/Flow/FlowRunVersionPin.php,108,Service,Flows,Flows/Service/Flow/FlowRunVersionPin.php,0,,Processes
 Service/Flow/FlowRunnableGuard.php,53,Service,Flows,Flows/Service/Flow/FlowRunnableGuard.php,0,,Processes
+Service/Flow/FlowScheduleCron.php,60,Service,Flows,Flows/Service/Flow/FlowScheduleCron.php,0,,Processes
 Service/Flow/FlowScheduleService.php,143,Service,Flows,Flows/Service/Flow/FlowScheduleService.php,0,,Processes
 Service/Flow/FlowSemanticVersion.php,100,Service,Flows,Flows/Service/Flow/FlowSemanticVersion.php,0,,Processes
 Service/Flow/FlowSend.php,80,Service,Flows,Flows/Service/Flow/FlowSend.php,0,,Processes
@@ -2913,6 +2951,7 @@ Service/Import/CsvControlBytes.php,,Service,,,,,Configuration
 Service/Import/ImportPreviewRefusedException.php,6,Service,Configuration,Configuration/Service/Import/ImportPreviewRefusedException.php,0,,Configuration
 Service/Import/ImportPreviewService.php,426,Service,Configuration,Configuration/Service/Import/ImportPreviewService.php,0,,Configuration
 Service/Import/InstanceSetJobsServices.php,,Service,,,,,Configuration
+Service/Import/InstanceSetUnlistedObjects.php,,Service,,,,,Configuration
 Service/Import/MatchLookupFailedException.php,6,Service,Configuration,Configuration/Service/Import/MatchLookupFailedException.php,0,492,Core
 Service/Import/MatchResolver.php,116,Service,Configuration,Configuration/Service/Import/MatchResolver.php,0,241,Core
 Service/Import/MatchQuery.php,,Service,,,,,Core
@@ -2984,6 +3023,7 @@ Service/Integration/Providers/OpenProjectProvider.php,150,Service,Integrations,I
 Service/Integration/Providers/PhotosProvider.php,62,Service,Integrations,Integrations/Service/Integration/Providers/PhotosProvider.php,0,,Integrations
 Service/Integration/Providers/PollsProvider.php,135,Service,Integrations,Integrations/Service/Integration/Providers/PollsProvider.php,0,,Integrations
 Service/Integration/Providers/SharesProvider.php,336,Service,Integrations,Integrations/Service/Integration/Providers/SharesProvider.php,0,,Integrations
+Service/Integration/Providers/ShareRow.php,120,Service,Integrations,Integrations/Service/Integration/Providers/ShareRow.php,0,,Integrations
 Service/Integration/Providers/TalkProvider.php,231,Service,Integrations,Integrations/Service/Integration/Providers/TalkProvider.php,0,,Integrations
 Service/Integration/Providers/TalkRoomScope.php,9,Service,Integrations,Integrations/Service/Integration/Providers/TalkRoomScope.php,0,,Integrations
 Service/Integration/Providers/TimeProvider.php,145,Service,Integrations,Integrations/Service/Integration/Providers/TimeProvider.php,0,,Integrations
@@ -3028,6 +3068,7 @@ Service/Lifecycle/LifecycleTransitionResolver.php,37,Service,Flows,Flows/Service
 Service/Lifecycle/LifecycleTransitionsValidator.php,168,Service,Flows,Flows/Service/Lifecycle/LifecycleTransitionsValidator.php,8,,Processes
 Service/Lifecycle/LifecycleWriteBoundary.php,46,Service,Flows,Flows/Service/Lifecycle/LifecycleWriteBoundary.php,0,,Processes
 Service/Lifecycle/StateConditionEvaluator.php,143,Service,Flows,Flows/Service/Lifecycle/StateConditionEvaluator.php,0,,Processes
+Service/Lifecycle/StateRefusalOperand.php,204,Service,Flows,Flows/Service/Lifecycle/StateRefusalOperand.php,0,,Processes
 Service/Lifecycle/StateFieldRuleResolver.php,230,Service,Flows,Flows/Service/Lifecycle/StateFieldRuleResolver.php,4,,Processes
 Service/Lifecycle/StateFieldRuleScope.php,14,Service,Flows,Flows/Service/Lifecycle/StateFieldRuleScope.php,0,,Processes
 Service/Lifecycle/StateFieldRules.php,46,Service,Flows,Flows/Service/Lifecycle/StateFieldRules.php,4,,Core
@@ -3041,6 +3082,8 @@ Service/MailboxPage.php,30,Service,Integrations,Integrations/Service/MailboxPage
 Service/ManifestService.php,241,Service,Configuration,Configuration/Service/ManifestService.php,0,,Configuration
 Service/MapLinkService.php,198,Service,Integrations,Integrations/Service/MapLinkService.php,0,,Integrations
 Service/MappingService.php,428,Service,Integrations,Integrations/Service/MappingService.php,5,50,Integrations
+Service/MappingNativeValue.php,,Service,,,,,Integrations
+Service/MappingRuleShape.php,,Service,,,,,Integrations
 Service/MassValidationRun.php,300,Service,Configuration,Configuration/Service/MassValidationRun.php,0,,Configuration
 Service/Mcp/McpAgentScope.php,111,Service,Configuration,Configuration/Service/Mcp/McpAgentScope.php,0,257,Integrations
 Service/Mcp/McpAgentScopeServices.php,60,Service,Configuration,Configuration/Service/Mcp/McpAgentScopeServices.php,60,,Integrations
@@ -3102,6 +3145,13 @@ Service/Object/DeletionStore.php,,Service,,,,,Core
 Service/Object/DeletionRecording.php,,Service,,,,,Core
 Service/Object/DeletionChecks.php,,Service,,,,,Core
 Service/Object/DeletionDelegates.php,,Service,,,,,Core
+Service/Object/CascadeChildren.php,,Service,,,,,Core
+Service/Object/CascadeScope.php,,Service,,,,,Core
+Service/Object/CascadeShapes.php,,Service,,,,,Core
+Service/Object/DeletedObjectCaches.php,,Service,,,,,Core
+Service/Object/ExternalObjectDelete.php,,Service,,,,,Core
+Service/Object/ObjectRemoval.php,,Service,,,,,Core
+Service/Object/ObjectSoftRemoval.php,,Service,,,,,Core
 Service/Object/DeletionGraph/DeletionGraphNode.php,13,Service,Service,Service/Object/DeletionGraph/DeletionGraphNode.php,0,,Core
 Service/Object/DeletionGraph/DeletionGraphStep.php,17,Service,Service,Service/Object/DeletionGraph/DeletionGraphStep.php,0,,Core
 Service/Object/DeletionGraph/DeletionGraphWalk.php,42,Service,Service,Service/Object/DeletionGraph/DeletionGraphWalk.php,0,,Core
@@ -3113,6 +3163,8 @@ Service/Object/DraftCallerRule.php,19,Service,Service,Service/Object/DraftCaller
 Service/Object/DraftDiscard.php,56,Service,Service,Service/Object/DraftDiscard.php,6,,Core
 Service/Object/DraftExpiry.php,225,Service,Service,Service/Object/DraftExpiry.php,0,,Core
 Service/Object/DraftFinder.php,97,Service,Service,Service/Object/DraftFinder.php,0,284,Core
+Service/Object/DraftFinderLifecycle.php,97,Service,Service,Service/Object/DraftFinderLifecycle.php,0,284,Core
+Service/Object/DraftFinderLookup.php,97,Service,Service,Service/Object/DraftFinderLookup.php,0,284,Core
 Service/Object/DraftListLens.php,59,Service,Service,Service/Object/DraftListLens.php,0,,Core
 Service/Object/DraftOwner.php,53,Service,Service,Service/Object/DraftOwner.php,2,388,Kernel
 Service/Object/DraftRemovalRecord.php,63,Service,Service,Service/Object/DraftRemovalRecord.php,0,,Core
@@ -3151,6 +3203,7 @@ Service/Object/CopyPayload.php,,Service,,,,,Core
 Service/Object/CopyObject.php,,Service,,,,,Core
 Service/Object/CopyFiles.php,,Service,,,,,Files
 Service/Object/DraftService.php,133,Service,Service,Service/Object/DraftService.php,0,,Core
+Service/Object/DraftLiveData.php,,Service,,,,,Core
 Service/Object/DraftAccess.php,,Service,,,,,Core
 Service/Object/NewDraft.php,,Service,,,,,Core
 Service/Object/MovedObjectLookup.php,71,Service,Service,Service/Object/MovedObjectLookup.php,0,,Core
@@ -3319,6 +3372,7 @@ Service/ObjectSource/ObjectSourceRegistry.php,40,Service,Service,Service/ObjectS
 Service/ObjectSource/SourcedObjectBinding.php,,Service,,,,,Kernel
 Service/ObjectSource/SourcedTable.php,,Service,,,,,Kernel
 Service/ObjectSource/OrganisationObjectSourceProvider.php,220,Service,Service,Service/ObjectSource/OrganisationObjectSourceProvider.php,0,,Core
+Service/ObjectSource/OrganisationSourceAccess.php,,Service,,,,,Core
 Service/ObjectSource/OrganisationPublication.php,45,Service,Service,Service/ObjectSource/OrganisationPublication.php,0,,Core
 Service/ObjectSource/TablesColumnMapper.php,217,Service,Service,Service/ObjectSource/TablesColumnMapper.php,0,,Core
 Service/ObjectSource/TablesObjectSourceProvider.php,162,Service,Service,Service/ObjectSource/TablesObjectSourceProvider.php,0,,Core
@@ -3410,6 +3464,7 @@ Service/Rbac/AggregateVisibility.php,76,Service,Access,Access/Service/Rbac/Aggre
 Service/Rbac/AnonymousEnvelope.php,39,Service,Platform,Platform/Service/Rbac/AnonymousEnvelope.php,0,,Core
 Service/Rbac/AuthorizationDenyValidator.php,123,Service,Service,Service/Rbac/AuthorizationDenyValidator.php,0,,Core
 Service/Rbac/AuthorizationRuleEvaluator.php,90,Service,Access,Access/Service/Rbac/AuthorizationRuleEvaluator.php,0,,Core
+Service/Rbac/ClaimReach.php,10,Service,Access,Access/Service/Rbac/ClaimReach.php,0,,Core
 Service/Rbac/ClassificationCaller.php,43,Service,Access,Access/Service/Rbac/ClassificationCaller.php,0,,Core
 Service/Rbac/ClassificationDeclarationValidator.php,230,Service,Access,Access/Service/Rbac/ClassificationDeclarationValidator.php,0,,Core
 Service/Rbac/ClassificationLimits.php,126,Service,Access,Access/Service/Rbac/ClassificationLimits.php,0,,Core
@@ -3451,6 +3506,8 @@ Service/Rbac/InheritedGrantLister.php,76,Service,Access,Access/Service/Rbac/Inhe
 Service/Rbac/MatrixRowWhere.php,70,Service,Access,Access/Service/Rbac/MatrixRowWhere.php,0,,Core
 Service/Rbac/MatrixRowsFromApps.php,109,Service,Access,Access/Service/Rbac/MatrixRowsFromApps.php,0,,Core
 Service/Rbac/MemberOfResolver.php,185,Service,Access,Access/Service/Rbac/MemberOfResolver.php,1,,Core
+Service/Rbac/MemberOfRowFilter.php,161,Service,Access,Access/Service/Rbac/MemberOfRowFilter.php,0,,Core
+Service/Rbac/MemberOfRowReader.php,114,Service,Access,Access/Service/Rbac/MemberOfRowReader.php,0,,Core
 Service/Rbac/MetadataConditionFindings.php,115,Service,Service,Service/Rbac/MetadataConditionFindings.php,0,,Core
 Service/Rbac/ObjectAccessHistory.php,89,Service,Access,Access/Service/Rbac/ObjectAccessHistory.php,0,,Core
 Service/Rbac/ObjectAccessReport.php,82,Service,Access,Access/Service/Rbac/ObjectAccessReport.php,0,,Core
@@ -3607,6 +3664,7 @@ Service/SchemaImport/SchemaDialectImporter.php,10,Service,Service,Service/Schema
 Service/SchemaImport/SchemaImportService.php,103,Service,Service,Service/SchemaImport/SchemaImportService.php,0,279,Core
 Service/SchemaImport/SchemaOrgImporter.php,157,Service,Service,Service/SchemaImport/SchemaOrgImporter.php,0,,Core
 Service/SchemaImport/SchemaOrgSnapshot.php,177,Service,Service,Service/SchemaImport/SchemaOrgSnapshot.php,0,,Core
+Service/SchemaImport/SchemaOrgReleaseIndex.php,,Service,,,,,Core
 Service/SchemaImport/ThreeWayMerge.php,77,Service,Service,Service/SchemaImport/ThreeWayMerge.php,0,,Core
 Service/SchemaService.php,1026,Service,Configuration,Configuration/Service/SchemaService.php,0,,Configuration
 Service/Schemas/ApprovalChainDeclarations.php,84,Service,Service,Service/Schemas/ApprovalChainDeclarations.php,0,,Kernel
@@ -3621,7 +3679,8 @@ Service/Schemas/RandomSequenceCode.php,82,Service,Service,Service/Schemas/Random
 Service/Schemas/PropertySourceDeclaration.php,109,Service,Service,Service/Schemas/PropertySourceDeclaration.php,0,,Core
 Service/Schemas/PropertyTitles.php,80,Service,Service,Service/Schemas/PropertyTitles.php,0,,Core
 Service/Schemas/PropertySourceException.php,5,Service,Service,Service/Schemas/PropertySourceException.php,0,,Core
-Service/Schemas/PropertyValidatorHandler.php,756,Service,Service,Service/Schemas/PropertyValidatorHandler.php,2,28,Core
+Service/Schemas/PropertyDeleteAndLanguageRules.php,163,Service,Service,Service/Schemas/PropertyDeleteAndLanguageRules.php,0,,Core
+Service/Schemas/PropertyValidatorHandler.php,740,Service,Service,Service/Schemas/PropertyValidatorHandler.php,2,28,Core
 Service/Schemas/PropertyVocabulary.php,136,Service,Service,Service/Schemas/PropertyVocabulary.php,0,,Core
 Service/Schemas/PropertyVocabularyException.php,12,Service,Service,Service/Schemas/PropertyVocabularyException.php,0,486,Kernel
 Service/Schemas/ReferenceFilterDeclaration.php,113,Service,Service,Service/Schemas/ReferenceFilterDeclaration.php,0,251,Core
@@ -3629,6 +3688,7 @@ Service/Schemas/ReferenceFilterException.php,23,Service,Service,Service/Schemas/
 Service/Schemas/ReferenceFilterOperandGuard.php,55,Service,Work,Work/Service/Schemas/ReferenceFilterOperandGuard.php,0,,Core
 Service/Schemas/ReferenceOptionsReader.php,69,Service,Service,Service/Schemas/ReferenceOptionsReader.php,0,,Core
 Service/Schemas/RegisterModelService.php,344,Service,Service,Service/Schemas/RegisterModelService.php,0,,Core
+Service/Schemas/ModelEdgeMatches.php,,Service,,,,,Core
 Service/Schemas/RepeatingGroupDeclarationValidator.php,65,Service,Service,Service/Schemas/RepeatingGroupDeclarationValidator.php,0,,Core
 Service/Schemas/SchemaCacheHandler.php,334,Service,Service,Service/Schemas/SchemaCacheHandler.php,0,63,Core
 Service/Schemas/ScopedPropertyDeclaration.php,60,Service,Service,Service/Schemas/ScopedPropertyDeclaration.php,0,351,Kernel
@@ -3665,6 +3725,7 @@ Service/ForeignIdentifierRegistry.php,,Service,,,,,Core
 Service/SequenceService.php,107,Service,Configuration,Configuration/Service/SequenceService.php,1,259,Processes
 Service/Serializer/RegisterSerializer.php,110,Service,Service,Service/Serializer/RegisterSerializer.php,0,,Core
 Service/ServiceRegistrar.php,209,Service,Access,Access/Service/ServiceRegistrar.php,0,,Core
+Service/Settings/CacheClearReports.php,100,Service,Configuration,Configuration/Service/Settings/CacheClearReports.php,0,,Configuration
 Service/Settings/CacheSettingsHandler.php,414,Service,Configuration,Configuration/Service/Settings/CacheSettingsHandler.php,0,,Configuration
 Service/Settings/ConfigurationSettingsHandler.php,351,Service,Configuration,Configuration/Service/Settings/ConfigurationSettingsHandler.php,0,,Configuration
 Service/Settings/FileSettingsHandler.php,144,Service,Configuration,Configuration/Service/Settings/FileSettingsHandler.php,0,148,Configuration
@@ -3868,6 +3929,7 @@ Controller/Support/ObjectTask.php,12,Controller,Work,Work/Controller/Support/Obj
 Controller/Support/OrganisationScopeFilter.php,18,Controller,Flows,Flows/Controller/Support/OrganisationScopeFilter.php,0,,Processes
 Controller/Support/PartyObjectAccess.php,69,Controller,Work,Work/Controller/Support/PartyObjectAccess.php,0,,Processes
 Controller/Support/RuleReplayRequest.php,12,Controller,Flows,Flows/Controller/Support/RuleReplayRequest.php,0,,Processes
+Controller/Support/RuleRequestParams.php,12,Controller,Flows,Flows/Controller/Support/RuleRequestParams.php,0,,Processes
 Controller/Support/SchemaRule.php,11,Controller,Flows,Flows/Controller/Support/SchemaRule.php,0,,Processes
 Controller/Support/SyncWatermark.php,38,Controller,Service,Service/Controller/Support/SyncWatermark.php,0,,Core
 Controller/Support/TaskCompletionCommand.php,12,Controller,Work,Work/Controller/Support/TaskCompletionCommand.php,0,,Processes
@@ -3999,6 +4061,7 @@ Service/File/UrlFileSource.php,,Service,,,,,Files
 Service/File/UrlStreamOpener.php,,Service,,,,,Files
 Service/Flow/,,Service,,,,,Processes
 Service/Form/,,Service,,,,,Processes
+Service/Form/ContextDataInfo.php,,Service,,,,,Processes
 Service/Form/PublicFormDefinition.php,,Service,,,,,Processes
 Service/Gdpr/,,Service,,,,,Compliance
 Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php,249,Service,Compliance,Compliance/Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php,0,,Compliance
@@ -4132,6 +4195,7 @@ Command/PlannedSchemaSplit.php,,Command,,,,,Configuration
 Command/PruneRetiredSchemasPass.php,,Command,,,,,Core
 Command/PruneRetiredSchemasRun.php,,Command,,,,,Core
 Command/PurgeCandidate.php,,Command,,,,,Core
+Command/PurgeCandidates.php,,Command,,,,,Core
 Command/PurgeRun.php,,Command,,,,,Core
 Command/RegisterRepairOptions.php,,Command,,,,,Core
 Command/ResetToShippedRun.php,,Command,,,,,Configuration
@@ -4261,7 +4325,9 @@ Db/ProcessingPurpose/ProcessingPurposeFieldTypes.php,,Db,,,,,Compliance
 Db/ProcessingPurposeMapperInterface.php,,Db,,,,,Compliance
 Db/RecordTemplateMapperInterface.php,,Db,,,,,Configuration
 Db/RegisterActionStepGuard.php,,Db,,,,,Core
+Db/RegisterDeleteGuard.php,,Db,,,,,Core
 Db/RegisterIdentifierLookup.php,,Db,,,,,Core
+Db/RegisterLinkedSchemas.php,,Db,,,,,Core
 Db/RegisterLookup.php,,Db,,,,,Core
 Db/RegisterMapperServices.php,,Db,,,,,Core
 Db/RegisterMissDiagnostics.php,,Db,,,,,Core
@@ -4400,6 +4466,8 @@ Listener/ValidatesPreWriteObject.php,,Listener,,,,,Core
 Listener/ViewAlertAudience.php,,Listener,,,,,Processes
 Listener/ViewAlertDeliveryRun.php,,Listener,,,,,Processes
 Listener/ViewAlertMail.php,,Listener,,,,,Processes
+Listener/ViewAlertMailer.php,,Listener,,,,,Processes
+Listener/ViewAlertNotifier.php,,Listener,,,,,Processes
 Repair/FlowNodeTypeRewrite.php,,Repair,,,,,Processes
 Repair/FlowTimerRegisterPathInterface.php,,Repair,,,,,Processes
 Repair/FlowVersionBackfillTally.php,,Repair,,,,,Processes
@@ -4409,6 +4477,8 @@ Repair/MagicTableSweepRun.php,,Repair,,,,,Platform
 Repair/MigrateRegisterFlowsRun.php,,Repair,,,,,Platform
 Repair/MigratedFlowOrigins.php,,Repair,,,,,Core
 Repair/OpenSpecialRightsToEveryone.php,,Repair,,,,,Core
+Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
+Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
 Repair/PerformerField.php,,Repair,,,,,Processes
 Repair/PerformerTyping.php,,Repair,,,,,Processes
 Repair/PhantomFlowPurgeRun.php,,Repair,,,,,Processes
@@ -4612,6 +4682,7 @@ Service/ScheduledReportStores.php,,Service,,,,,Configuration
 Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Core
 Service/SchemaCascade.php,,Service,,,,,Compliance
 Service/SchemaDeletionStores.php,,Service,,,,,Compliance
+Service/SchemaMagicTables.php,,Service,,,,,Compliance
 Service/SchemaObjectTally.php,,Service,,,,,Core
 Service/SchemaProperty.php,,Service,,,,,Core
 Service/SchemaSplitRun.php,,Service,,,,,Configuration
@@ -4634,6 +4705,7 @@ Service/ShareLinkServiceInterface.php,,Service,,,,,Integrations
 Service/ShareListingRun.php,,Service,,,,,Integrations
 Service/ShareRequest.php,,Service,,,,,Integrations
 Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
+Service/SharedDeclarationRow.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
 Service/SharedSchemaUse.php,,Service,,,,,Configuration
@@ -4679,6 +4751,7 @@ Service/WebhookDelivery.php,,Service,,,,,Integrations
 Service/WebhookDispatchServices.php,,Service,,,,,Integrations
 Service/WebhookEvent.php,,Service,,,,,Integrations
 Service/WebhookStores.php,,Service,,,,,Integrations
+Service/WholeTableRowLock.php,,Service,,,,,Compliance
 Service/WholeTableRows.php,,Service,,,,,Compliance
 Service/WorkPackageDraft.php,,Service,,,,,Integrations
 Service/WritePhase.php,,Service,,,,,Core
@@ -4703,6 +4776,7 @@ Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStore.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStoreInterface.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSweeper.php,,Service,,,,,Compliance
+Service/Retention/ExpiredSweepOutcomes.php,189,Service,,,0,,Compliance
 BackgroundJob/ExpiredObjectSweepJob.php,,BackgroundJob,,,,,Compliance
 Command/ExpirySweepCommand.php,,Command,,,,,Compliance
 Listener/SchemaAuthorizationAuditListener.php,,Listener,,,,,Compliance
@@ -4819,6 +4893,7 @@ Service/Flow/FlowProgressPeriod.php,,Service,,,,,Processes
 Service/Flow/FlowProgressService.php,,Service,,,,,Processes
 Service/Flow/FlowProgressTaskReads.php,,Service,,,,,Processes
 Service/Flow/FlowStepAttempts.php,,Service,,,,,Processes
+Service/Flow/FlowStepConditionReader.php,,Service,,,,,Processes
 Service/Flow/FlowStepFailure.php,,Service,,,,,Processes
 Service/Flow/FlowStepRetry.php,,Service,,,,,Processes
 Service/Lifecycle/GraphMoveCatalogue.php,402,Service,Flows,Flows/Service/Lifecycle/GraphMoveCatalogue.php,0,,Processes
@@ -4884,6 +4959,9 @@ Service/File/PdfImageBurner.php,,Service,,,,,Files
 Service/File/PdfPageBlanker.php,,Service,,,,,Files
 Service/File/TiffBytes.php,,Service,,,,,Files
 Service/File/TiffCodec.php,,Service,,,,,Files
+Service/File/TiffColourModel.php,,Service,,,,,Files
+Service/File/TiffEncoder.php,,Service,,,,,Files
+Service/File/TiffLayoutCheck.php,,Service,,,,,Files
 Service/File/TiffLzwDecoder.php,,Service,,,,,Files
 Service/File/TiffPageRows.php,,Service,,,,,Files
 Service/File/TiffPageShape.php,,Service,,,,,Files
@@ -4949,6 +5027,7 @@ Service/Anonymisation/DetectorVersionReader.php,49,Service,Compliance,Compliance
 Service/Object/RelationAddressRewrite.php,42,Service,Service,Service/Object/RelationAddressRewrite.php,0,,Core
 Service/Object/RelationAddressRewriteInterface.php,6,Service,Service,Service/Object/RelationAddressRewriteInterface.php,0,,Core
 Files/Service/TextExtraction/ArchiveExtraction.php,146,Files,Files,Files/Service/TextExtraction/ArchiveExtraction.php,0,,Files
+Files/Service/TextExtraction/ArchiveMemberReader.php,117,Files,Files,Files/Service/TextExtraction/ArchiveMemberReader.php,0,,Files
 Files/Service/TextExtraction/ArchiveTextExtractor.php,271,Files,Files,Files/Service/TextExtraction/ArchiveTextExtractor.php,0,,Files
 Files/Service/TextExtraction/ArchiveContainers.php,134,Files,Files,Files/Service/TextExtraction/ArchiveContainers.php,0,,Files
 Files/Service/TextExtraction/ArchiveReading.php,,Files,,,,,Files
@@ -4982,6 +5061,7 @@ Controller/Support/EntityChangesPage.php,,Controller,,,,,Core
 Controller/Support/EncodedJsonResponse.php,,Controller,,,,,Core
 Controller/Support/RevalidatedJson.php,,Controller,,,,,Core
 Listener/SlotOccupantAuditListener.php,97,Listener,Access,Access/Listener/SlotOccupantAuditListener.php,0,,Core
+Listener/SlotOccupantChange.php,,Listener,Access,,0,,Core
 Service/Rbac/PartyRoleSlotResolver.php,87,Service,Access,Access/Service/Rbac/PartyRoleSlotResolver.php,0,,Core
 Service/Rbac/PartyRelationshipGrantResolver.php,,Service,,,,,Core
 Service/Rbac/PartyRelationship.php,,Service,,,,,Core
@@ -5109,6 +5189,19 @@ Files/Controller/Support/ChunkedUploadControllerServices.php,,Files,,,,,Files
 Files/Controller/Support/ChunkedUploadIoServices.php,,Files,,,,,Files
 Files/Controller/Support/RawRequestBody.php,,Files,,,,,Files
 Controller/Support/WebhookOwnership.php,,Controller,,,,,Integrations
+Controller/Support/WebhookActionRef.php,,Controller,,,,,Integrations
+Controller/Support/WebhookAccess.php,,Controller,,,,,Integrations
+Controller/Support/WebhookDesks.php,,Controller,,,,,Integrations
+Controller/Support/WebhookFailedDelivery.php,,Controller,,,,,Integrations
+Controller/Support/WebhookFailures.php,,Controller,,,,,Integrations
+Controller/Support/WebhookLogViews.php,,Controller,,,,,Integrations
+Controller/Support/WebhookOwned.php,,Controller,,,,,Integrations
+Controller/Support/WebhookPreviews.php,,Controller,,,,,Integrations
+Controller/Support/WebhookRedelivery.php,,Controller,,,,,Integrations
+Controller/Support/WebhookRefusals.php,,Controller,,,,,Integrations
+Controller/Support/WebhookRepliesTrait.php,,Controller,,,,,Integrations
+Controller/Support/WebhookRetries.php,,Controller,,,,,Integrations
+Controller/Support/WebhookTestDelivery.php,,Controller,,,,,Integrations
 Service/Webhook/OwnedWebhookValidator.php,,Service,,,,,Integrations
 Service/Webhook/WebhookMappingRunner.php,,Service,,,,,Integrations
 Service/Webhook/WebhookPayloadBuilder.php,,Service,,,,,Integrations
@@ -5117,6 +5210,7 @@ Service/Anonymisation/DetectorEvaluation.php,233,Service,Compliance,Compliance/S
 Service/Anonymisation/DetectorEvaluationService.php,92,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluationService.php,0,,Compliance
 Service/Anonymisation/DetectorEvaluationStore.php,87,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluationStore.php,0,,Compliance
 Service/Anonymisation/EvaluationCorpus.php,128,Service,Compliance,Compliance/Service/Anonymisation/EvaluationCorpus.php,0,,Compliance
+Service/Anonymisation/EvaluationCorpusReader.php,,Service,,,,,Compliance
 Command/EvaluateDetectorCommand.php,,Command,,,,,Compliance
 BackgroundJob/IdentifierSchemeMigrationJob.php,,BackgroundJob,,,,,Core
 Controller/IdentifierSchemeMigrationsController.php,,Controller,,,,,Core
@@ -5149,6 +5243,7 @@ Kernel/Contracts/FileOwnerLookupInterface.php,,Kernel,,,,,Kernel
 Service/Import/RecordImport/FailedRowExport.php,,Service,,,,,Core
 Service/Import/RecordImport/ImportProgress.php,,Service,,,,,Core
 Controller/RecordImportController.php,,Controller,,,,,Core
+Controller/Support/RecordImportInput.php,,Controller,,,,,Core
 AppHost/Observability/MetricsAccessGuard.php,,AppHost,,,,,Integrations
 Search/Service/SearchMetricsReader.php,,Search,,,,,Integrations
 Service/Observability/SearchMetricsProvider.php,,Service,,,,,Integrations
@@ -5233,6 +5328,8 @@ Service/Rbac/RelationshipGrantDeclaration.php,,Service,,,,,Core
 Service/Rbac/BreakGlassPolicy.php,45,Service,Access,Access/Service/Rbac/BreakGlassPolicy.php,0,,Core
 Service/Rbac/BreakGlassHistory.php,,Service,,,,,Core
 Service/Rbac/BreakGlassService.php,190,Service,Access,Access/Service/Rbac/BreakGlassService.php,0,,Core
+Service/Rbac/BreakGlassTakeReads.php,190,Service,Access,Access/Service/Rbac/BreakGlassTakeReads.php,0,,Core
+Service/Rbac/BreakGlassTakeSteps.php,190,Service,Access,Access/Service/Rbac/BreakGlassTakeSteps.php,0,,Core
 Service/Rbac/BreakGlassTake.php,67,Service,Access,Access/Service/Rbac/BreakGlassTake.php,0,,Core
 Service/Archival/DestructionListConflictRefresh.php,160,Service,Compliance,Compliance/Service/Archival/DestructionListConflictRefresh.php,0,,Compliance
 Service/Archival/LinkConflictsNotAcknowledgedException.php,75,Service,Compliance,Compliance/Service/Archival/LinkConflictsNotAcknowledgedException.php,0,,Compliance
@@ -5590,6 +5687,7 @@ Kernel/Contracts/SourceHarvesterInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SourceHarvestRefused.php,,Kernel,,,,,Kernel
 Kernel/Contracts/StoredFlowWriterInterface.php,,Kernel,,,,,Kernel
 Service/Sync/SourceHarvester.php,,Service,,,,,Integrations
+Service/Flow/ScheduleIdentityCheck.php,,Service,,,,,Processes
 Service/Flow/StoredFlowWriter.php,,Service,,,,,Processes
 Service/Dmn/UnaryTestValue.php,,Service,,,,,Kernel
 Service/Dmn/ResolvedInputs.php,,Service,,,,,Kernel
@@ -5666,6 +5764,7 @@ Service/Organisation/ObjectGraphTransferRefusal.php,,Service,,,,,Core
 Service/Organisation/GraphTransferJournal.php,,Service,,,,,Core
 Service/Organisation/GraphTransferPorts.php,,Service,,,,,Core
 Service/Organisation/GraphTransferRequest.php,,Service,,,,,Core
+Service/Organisation/GraphTransferGaps.php,,Service,,,,,Core
 Search/Service/Aggregation/TimeseriesDateRangeFilter.php,,Search,,,,,Search
 Service/Authorization/ActingHumanGuard.php,,Service,,,,,Core
 Service/Authorization/ActingHumanGuardInterface.php,,Service,,,,,Core
@@ -5697,6 +5796,7 @@ Kernel/Contracts/ReadRuleMatch.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ReadRuleResolverInterface.php,,Kernel,,,,,Kernel
 Service/Audit/ReadRuleCaller.php,,Service,Core,,0,,Core
 Service/Audit/ReadRuleCallers.php,,Service,Core,,0,,Core
+Service/Audit/ReadRuleRequests.php,,Service,Core,,0,,Core
 Migration/Version1Date20261124210000.php,,Migration,,,,,Compliance
 Contract/FileTextReaderInterface.php,53,Contract,Contract,Contract/FileTextReaderInterface.php,0,,Kernel
 Files/Service/TextExtraction/FileTextReader.php,119,Files,Files,Files/Service/TextExtraction/FileTextReader.php,0,,Files
@@ -5926,6 +6026,7 @@ Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
 Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
 Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
+Service/Audit/TombstoneEntryLinks.php,,Service,,,,,Compliance
 Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance
 Listener/BrokerSessionNonceListener.php,,Listener,,,,,Integrations
 Service/Deferral/DeferredEntryStore.php,,Service,,,,,Core
@@ -5941,10 +6042,41 @@ Kernel/Contracts/Core/ObjectListingInterface.php,,Kernel,,,,,Core
 Search/Controller/GeoController.php,,Search,,,,,Search
 Controller/Support/AdminGroupMembership.php,,Controller,,,,,Compliance
 Controller/Support/ApiTokenProbe.php,,Controller,,,,,Configuration
+Controller/Support/ApiTokenUserRequests.php,,Controller,,,,,Configuration
 Controller/Support/ArchivalNominationSubject.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewAnswer.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewEntry.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAccess.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalListCreation.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalListViews.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalNominationDesk.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalRepliesTrait.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalReviewAssignments.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalReviewDesk.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalReviewQueue.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAnswerRequest.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAnswerRecorder.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAnswerChecks.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAnswerCarrier.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalEntryReads.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalOverriddenAnswer.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalEntryRoute.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalReclassification.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalDesks.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectRef.php,,Controller,,,,,Compliance
+Controller/Support/AuditListParams.php,,Controller,,,,,Compliance
+Controller/Support/AuditRepliesTrait.php,,Controller,,,,,Compliance
+Controller/Support/AuditHistoryObject.php,,Controller,,,,,Compliance
+Controller/Support/AuditExports.php,,Controller,,,,,Compliance
+Controller/Support/AuditPagingTrait.php,,Controller,,,,,Compliance
+Controller/Support/AuditOffsetPages.php,,Controller,,,,,Compliance
+Controller/Support/AuditObjectTrails.php,,Controller,,,,,Compliance
+Controller/Support/AuditTrailReads.php,,Controller,,,,,Compliance
+Controller/Support/AuditLookupFailure.php,,Controller,,,,,Compliance
+Controller/Support/AuditObjectLogPages.php,,Controller,,,,,Compliance
+Controller/Support/AuditObjectLogs.php,,Controller,,,,,Compliance
+Controller/Support/AuditTrailDesks.php,,Controller,,,,,Compliance
+Controller/Support/AppStoreCacheFiles.php,,Controller,,,,,Configuration
 Controller/Support/BulkTranslation.php,,Controller,,,,,Configuration
 Controller/Support/CacheSettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ChatFamilyControllerInterface.php,,Controller,,,,,Platform
@@ -5954,9 +6086,12 @@ Controller/Support/ConfigurationSettingsControllerServices.php,,Controller,,,,,C
 Controller/Support/ConversationChange.php,,Controller,,,,,Platform
 Controller/Support/CredentialCaller.php,,Controller,,,,,Integrations
 Controller/Support/CredentialUpdateTarget.php,,Controller,,,,,Integrations
+Controller/Support/CredentialUpdates.php,,Controller,,,,,Integrations
 Controller/Support/CredentialBrokerCalls.php,,Controller,,,,,Integrations
+Controller/Support/CredentialDataWrites.php,,Controller,,,,,Integrations
 Controller/Support/CredentialDeletion.php,,Controller,,,,,Integrations
 Controller/Support/CredentialListing.php,,Controller,,,,,Integrations
+Controller/Support/CredentialMints.php,,Controller,,,,,Integrations
 Controller/Support/CredentialOrganisationGate.php,,Controller,,,,,Integrations
 Controller/Support/CredentialProviderAdmission.php,,Controller,,,,,Integrations
 Controller/Support/CredentialProviderListings.php,,Controller,,,,,Integrations
@@ -6219,6 +6354,9 @@ Service/PropertyRevealRecorder.php,,Service,,,,,Core
 Db/MagicMapper/MagicRowHydrator.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableNames.php,,Db,,,,,Core
 Controller/Support/FederatedShareReach.php,,Controller,,,,,Integrations
+Controller/Support/FederatedObjectChanges.php,,Controller,,,,,Integrations
+Controller/Support/FederatedObjectCreates.php,,Controller,,,,,Integrations
+Controller/Support/FederatedShareLookup.php,,Controller,,,,,Integrations
 Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
 Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
 Db/MagicMapper/MagicPacketSizing.php,,Db,,,,,Core
@@ -6227,3 +6365,21 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Controller/FlowTransferController.php,,Controller,,,,,Processes
+Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
+Service/MappingUserResolver.php,,Service,,,,,Integrations
+Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
+Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
+Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
+Service/Lifecycle/LifecycleTransientInputs.php,,Service,,,,,Processes
+Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
+Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
+Files/Service/NoteSourceVersions.php,,Files,,,,,Files
+Files/Service/NoteSyncGuard.php,,Files,,,,,Files
+Files/Service/NoteSyncOrder.php,,Files,,,,,Files
+Files/Service/NoteSyncing.php,,Files,,,,,Files
+Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
+Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
+Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes

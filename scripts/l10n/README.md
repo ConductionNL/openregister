@@ -3,6 +3,8 @@
 Everything for `l10n/*.js` (the **frontend** catalogue, read by `OC.L10N.register` →
 `t()` / `n()`). The backend `l10n/*.json` set is a separate concern with a separate
 consumer (PHP `IL10N`) and no scanner yet.
+The one backend script here is `backend-en.js`: it writes the shipped `l10n/en.json` from
+the hand-kept `l10n/source/en.json` without identity entries (`--check` is the CI gate).
 
 **Read `docs/l10n-workflow.md` first.** It is the runbook: the pass in order, what to
 do when any of these scripts refuses, and the traps catalogue. This file is the

@@ -133,7 +133,7 @@ class AuditTrailMapperBulkTest extends TestCase {
 	// -------------------------------------------------------------------------
 
 	public function testBuildAuditTrailInsideAnOrganisationContextNamesTheOrganisation(): void {
-		$trail = \OCA\OpenRegister\Service\OrganisationContext::run(
+		$trail = (new \OCA\OpenRegister\Service\OrganisationContext())->run(
 			'org-a',
 			fn (): AuditTrail => $this->mapper->buildEntry(change: new AuditedChange(old: $this->makeObject('obj-1'), new: null, action: 'delete'))
 		);
@@ -150,7 +150,7 @@ class AuditTrailMapperBulkTest extends TestCase {
 			identity: new \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity(mechanism: 'bearer', token: new \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier(id: 'tok-1'), consumer: new \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier(name: 'portal'))
 		);
 
-		$trail = \OCA\OpenRegister\Service\OrganisationContext::run(
+		$trail = (new \OCA\OpenRegister\Service\OrganisationContext())->run(
 			'org-a',
 			fn (): AuditTrail => $this->mapper->buildEntry(change: new AuditedChange(old: $this->makeObject('obj-1'), new: null, action: 'delete'))
 		);

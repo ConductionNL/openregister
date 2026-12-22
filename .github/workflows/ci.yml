@@ -61,7 +61,7 @@ jobs:
       enable-maintainability-floor: true
       hydra-gates-e2e-anchor-blocking: true
       enable-sbom: true
-      frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "format", "check:schema-l10n", "test:newman-route-ratchet", "typecheck"]'
+      frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "test:l10n:backend-en", "format", "check:schema-l10n", "test:newman-route-ratchet", "typecheck"]'
       enable-path-filtering: true
       reduce-pr-matrix: true
       reduce-pr-base-branches: '["main"]'

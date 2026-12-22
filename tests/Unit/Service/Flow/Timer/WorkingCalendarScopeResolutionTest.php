@@ -62,6 +62,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Flow\Timer\TermDiagnostic
  * @covers \OCA\OpenRegister\Service\Flow\Timer\TermQuery
  * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory
+ * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviders
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\RegisterWorkingPatternProvidersEvent
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackoutRefusal

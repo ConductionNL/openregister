@@ -166,7 +166,7 @@ class NoCeilingRegressionTest extends TestCase {
 				];
 
 				$this->assertSame(
-					FlowExpression::isTrue(logic: $condition, data: $document),
+					(new FlowExpression())->isTrue(logic: $condition, data: $document),
 					$dialect->holds(node: $condition, document: $document),
 					'The dialect changed the meaning of ' . json_encode($condition)
 					. ' for ' . json_encode($object)

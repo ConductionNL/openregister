@@ -269,4 +269,29 @@ final class RegisterIdentifierLookup {
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * The identifier match: uuid or slug case-insensitively, and the numeric id for a numeric identifier.
+	 *
+	 * @param IQueryBuilder $qb         The query the parameters are bound to.
+	 * @param string        $identifier The identifier.
+	 *
+	 * @return \OCP\DB\QueryBuilder\ICompositeExpression The OR of the matches.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 */
+	public function identifierConditions(IQueryBuilder $qb, string $identifier): \OCP\DB\QueryBuilder\ICompositeExpression {
+		$lower = strtolower($identifier);
+		$conditions = $qb->expr()->orX(
+			$qb->expr()->eq($qb->func()->lower('uuid'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR)),
+			$qb->expr()->eq($qb->func()->lower('slug'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR))
+		);
+		if (is_numeric($identifier) === true) {
+			$conditions->add(
+				$qb->expr()->eq('id', $qb->createNamedParameter(value: (int)$identifier, type: IQueryBuilder::PARAM_INT))
+			);
+		}
+
+		return $conditions;
+	}//end identifierConditions()
 }//end class

@@ -116,7 +116,7 @@ class EntityPlanePublicGrantTest extends TestCase {
 	}
 
 	private function anonymously(object $host, string $action, string $entityType): bool {
-		return AnonymousEvaluationContext::run(static fn (): bool => $host->decide($action, $entityType));
+		return (new AnonymousEvaluationContext())->run(static fn (): bool => $host->decide($action, $entityType));
 	}
 
 	public function testAPublicGrantAdmitsAnAnonymousCallerAndItsAbsenceRefusesPerVerb(): void {

@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges

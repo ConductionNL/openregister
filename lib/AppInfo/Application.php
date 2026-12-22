@@ -149,7 +149,7 @@ class Application extends App implements IBootstrap {
 		RegisteredRelease::record(infoXml: __DIR__ . '/../../appinfo/info.xml');
 
 		// Aliases go straight onto this app's container: Nextcloud's queue for them drains in quadratic time.
-		DirectServiceAliases::bind(container: $this->aliasContainer());
+		(new DirectServiceAliases())->bind(container: $this->aliasContainer());
 		try {
 			// Old names of classes that moved to a component directory.
 			ClassAliasMap::fromFile()->apply(context: $context);
@@ -158,7 +158,7 @@ class Application extends App implements IBootstrap {
 			$this->registerBindingsAndMappers(context: $context);
 			$this->registerProvidersAndListeners(context: $context);
 		} finally {
-			DirectServiceAliases::bind(container: null);
+			(new DirectServiceAliases())->bind(container: null);
 		}
 
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.out');
@@ -320,6 +320,7 @@ class Application extends App implements IBootstrap {
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
 		IntegrationRegistrar::bootFederation(server: $server);
 		RbacRegistrar::bootDeclaredVerbs(server: $server);
+		FlowRegistrar::boot(server: $server);
 	}//end bootRegistries()
 
 	/**

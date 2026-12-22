@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\AnalyticsLinkServiceInterface;
+use OCA\OpenRegister\Service\AnalyticsReportDraft;
+use OCP\IRequest;
 
 /**
  * The collaborators of AnalyticsLinksController, wired by DI autowiring.
@@ -47,4 +49,22 @@ final class AnalyticsLinksControllerServices {
 		public readonly ObjectOperationsInterface $objectService,
 	) {
 	}//end __construct()
+
+	/**
+	 * The report the request body asks to create: its name and optional type.
+	 *
+	 * @param IRequest $request The request.
+	 *
+	 * @return AnalyticsReportDraft The draft; an empty name when the body names none.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 */
+	public function reportDraftFrom(IRequest $request): AnalyticsReportDraft {
+		$type = $request->getParam('type');
+		if ($type === null || $type === '') {
+			return new AnalyticsReportDraft(name: (string)$request->getParam('name', ''));
+		}
+
+		return new AnalyticsReportDraft(name: (string)$request->getParam('name', ''), type: (int)$type);
+	}//end reportDraftFrom()
 }//end class

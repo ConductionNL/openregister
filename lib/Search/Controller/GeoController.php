@@ -33,10 +33,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Geo\FeatureShape;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilderInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory;
-use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsInterface;
 use OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
@@ -167,7 +165,7 @@ class GeoController extends Controller {
 
 		$crs = GeoResponseCrsFactory::fromAccept(accept: $this->request->getHeader('Accept-Crs'));
 		if ($crs->isServable() === false) {
-			return new JSONResponse(data: $crs->refusal(), statusCode: Http::STATUS_NOT_ACCEPTABLE);
+			return new JSONResponse(data: $crs->refusal(), statusCode: 406);
 		}
 
 		$params = $this->request->getParams();
@@ -182,7 +180,7 @@ class GeoController extends Controller {
 		// application/json content type is kept (NC's Content-Type
 		// override requires the full container); the @self envelope is
 		// omitted so the body is consumable directly by GIS clients.
-		return $this->geoCollectionResponse(collection: $collection, crs: $crs);
+		return $this->geoCollectionResponse(collection: $crs->applyTo(collection: $collection), contentCrs: $crs->contentCrs());
 	}//end geoJson()
 
 	/**
@@ -216,7 +214,7 @@ class GeoController extends Controller {
 
 		$crs = GeoResponseCrsFactory::fromAccept(accept: $this->request->getHeader('Accept-Crs'));
 		if ($crs->isServable() === false) {
-			return new JSONResponse(data: $crs->refusal(), statusCode: Http::STATUS_NOT_ACCEPTABLE);
+			return new JSONResponse(data: $crs->refusal(), statusCode: 406);
 		}
 
 		$params = $this->request->getParams();
@@ -227,22 +225,21 @@ class GeoController extends Controller {
 			request: new GetFeatureRequest(geoProperty: $this->geoPropertyParam(params: $params), maxFeatures: $this->wfsMaxFeatures(params: $params))
 		);
 
-		return $this->geoCollectionResponse(collection: $response, crs: $crs);
+		return $this->geoCollectionResponse(collection: $crs->applyTo(collection: $response), contentCrs: $crs->contentCrs());
 	}//end wfs()
 
 	/**
-	 * A FeatureCollection in the requested CRS, naming that CRS when one was asked for.
+	 * A FeatureCollection already in the requested CRS, naming that CRS when one was asked for.
 	 *
-	 * @param array<string, mixed>    $collection The collection, in WGS84.
-	 * @param GeoResponseCrsInterface $crs        The negotiated CRS.
+	 * @param array<string, mixed> $collection The collection, in the negotiated CRS.
+	 * @param string|null          $contentCrs The CRS to name in Content-Crs, or null for none.
 	 *
 	 * @return JSONResponse The response.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-015
 	 */
-	private function geoCollectionResponse(array $collection, GeoResponseCrsInterface $crs): JSONResponse {
-		$response   = new JSONResponse(data: $crs->applyTo(collection: $collection));
-		$contentCrs = $crs->contentCrs();
+	private function geoCollectionResponse(array $collection, ?string $contentCrs): JSONResponse {
+		$response = new JSONResponse(data: $collection);
 		if ($contentCrs !== null) {
 			$response->addHeader('Content-Crs', $contentCrs);
 		}

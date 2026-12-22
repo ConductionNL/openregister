@@ -267,7 +267,7 @@ class MagicRbacHandlerApplyFiltersGoldenTest extends TestCase {
 		try {
 			$apply = fn () => $handler->applyRbacFilters((new RbacFilterCall(qb: $this->recordingBuilder(), schema: $schema))->forAction($call[0])->onTable($call[1]));
 			if ($uid === '@anonymous') {
-				\OCA\OpenRegister\Service\AnonymousEvaluationContext::run($apply);
+				(new \OCA\OpenRegister\Service\AnonymousEvaluationContext())->run($apply);
 			} else {
 				$apply();
 			}

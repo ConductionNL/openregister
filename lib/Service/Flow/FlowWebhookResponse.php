@@ -207,12 +207,12 @@ final class FlowWebhookResponse {
 		$jsons = array_map(static fn (array $item): array => (array)($item[FlowItems::JSON] ?? []), $items);
 		$body = ($jsons[0] ?? []);
 		if (array_key_exists('body', $response) === true) {
-			$document = FlowExpression::documentFor(
+			$document = (new FlowExpression())->documentFor(
 				item: ($items[0] ?? []),
 				options: new FlowExpressionDataOptions(itemCount: count($items), context: ($run->getContext() ?? []))
 			);
 			$document['items'] = $jsons;
-			$body = FlowExpression::evaluate($response['body'], $document);
+			$body = (new FlowExpression())->evaluate($response['body'], $document);
 		}
 
 		$headers = [];

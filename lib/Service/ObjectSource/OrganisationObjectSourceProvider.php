@@ -118,6 +118,13 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	];
 
 	/**
+	 * Whether the acting user may read or administer an organisation.
+	 *
+	 * @var OrganisationSourceAccess
+	 */
+	private readonly OrganisationSourceAccess $access;
+
+	/**
 	 * Wire the mapper and the acting-user services.
 	 *
 	 * @param OrganisationMapperInterface  $organisationMapper  The organisation mapper.
@@ -141,6 +148,12 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 		private readonly OrganisationServiceInterface $organisationService,
 		private readonly ?OrganisationPublication $publication=null,
 	) {
+		$this->access = new OrganisationSourceAccess(
+			actingUser: $actingUser,
+			organisationService: $organisationService,
+			logger: $logger,
+			publication: $publication
+		);
 	}//end __construct()
 
 	/**
@@ -211,7 +224,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
-		if ($this->mayRead(organisation: $organisation) === false) {
+		if ($this->access->mayRead(organisation: $organisation) === false) {
 			return null;
 		}
 
@@ -220,7 +233,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 		// detail page offers Edit to them alone. One record, one check; the
 		// list path does not pay it per row.
 		$entity   = $this->toObjectEntity(binding: $binding, organisation: $organisation);
-		$mayWrite = $this->mayWrite(organisation: $organisation);
+		$mayWrite = $this->access->mayWrite(organisation: $organisation);
 		$entity->setCan(['update' => $mayWrite, 'manage' => $mayWrite]);
 
 		return $entity;
@@ -380,7 +393,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 			);
 		}
 
-		if ($this->mayWrite(organisation: $organisation) === false) {
+		if ($this->access->mayWrite(organisation: $organisation) === false) {
 			// Deliberately the same message shape as the absent case above would
 			// give an outsider nothing to distinguish them by — but an
 			// administrator reading the log needs the difference, so it is logged.
@@ -513,37 +526,6 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	}//end nullableString()
 
 	/**
-	 * Whether the acting user may write this organisation.
-	 *
-	 * Membership is enough to READ the projection; writing needs ownership.
-	 * `isOrganisationAdmin()` is OpenRegister's own answer to that question
-	 * (instance admin, or the organisation's owner), so the projection and the
-	 * rest of the app agree on who administers an organisation.
-	 *
-	 * @param Organisation $organisation The organisation being written.
-	 *
-	 * @return bool True when the acting user administers it.
-	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
-	 */
-	private function mayWrite(Organisation $organisation): bool {
-		if ($this->actingUser->userSession->getUser() === null) {
-			return false;
-		}
-
-		try {
-			return $this->organisationService->isOrganisationAdmin(
-				organisationUuid: (string)$organisation->getUuid()
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[ObjectSource:organisation-source] could not check write authority: ' . $e->getMessage()
-			);
-			return false;
-		}
-	}//end mayWrite()
-
-	/**
 	 * The projected fields of one organisation.
 	 *
 	 * Empty values are omitted rather than written as null, so a consumer can
@@ -577,49 +559,6 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 
 		return $data;
 	}//end project()
-
-	/**
-	 * Whether the acting user may read this organisation's projection.
-	 *
-	 * @param Organisation $organisation The organisation being read.
-	 *
-	 * @return bool True when the acting user may read it.
-	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
-	 */
-	private function mayRead(Organisation $organisation): bool {
-		if ($this->mayReadAsMember(organisation: $organisation) === true) {
-			return true;
-		}
-
-		return $this->publication?->isPublished(uuid: (string)$organisation->getUuid()) === true;
-	}//end mayRead()
-
-	/**
-	 * Whether the acting user is an administrator or a member of this organisation.
-	 *
-	 * @param Organisation $organisation The organisation being read.
-	 *
-	 * @return bool True for an administrator or a member, false otherwise and on any failure.
-	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
-	 */
-	private function mayReadAsMember(Organisation $organisation): bool {
-		$acting = $this->actingUser->userSession->getUser();
-		if ($acting === null) {
-			return false;
-		}
-
-		try {
-			if ($this->actingUser->groupManager->isAdmin($acting->getUID()) === true) {
-				return true;
-			}
-
-			return $organisation->hasUser($acting->getUID());
-		} catch (Throwable $e) {
-			return false;
-		}
-	}//end mayReadAsMember()
 
 	/**
 	 * The organisations visible to the acting user, failing closed to an empty list.

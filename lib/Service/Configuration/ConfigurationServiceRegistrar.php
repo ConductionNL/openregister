@@ -57,7 +57,7 @@ final class ConfigurationServiceRegistrar {
 		}
 
 		// The search settings API reads the search backend settings through Search's contract.
-		DirectServiceAliases::alias(context: $context, alias: SearchBackendSettingsInterface::class, target: SearchBackendHandler::class);
+		(new DirectServiceAliases())->alias(context: $context, alias: SearchBackendSettingsInterface::class, target: SearchBackendHandler::class);
 
 		// The reference-card declaration check runs inside the schema save, in its slot of SchemaDeclarationOrder.
 		$context->registerEventListener(SchemaDeclarationChecksEvent::class, ReferenceCardDeclarationCheckListener::class);

@@ -43,7 +43,7 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end tearDown()
 
 	/**
@@ -160,7 +160,7 @@ class ObjectServiceMapperAdapterAccessGoldenTest extends TestCase {
 		$service->expects($this->once())->method('find')->willReturnCallback(
 			static function (...$args) use (&$findArgs, &$cause, $existing): ObjectEntity {
 				$findArgs = FindCallShape::find(args: $args);
-				$cause = WriteCause::current()['cause'];
+				$cause = (new WriteCause())->current()['cause'];
 				return $existing;
 			}
 		);

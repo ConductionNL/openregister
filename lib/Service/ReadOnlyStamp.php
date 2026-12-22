@@ -45,6 +45,10 @@ namespace OCA\OpenRegister\Service;
 /**
  * A scope naming one object and the readOnly fields an engine stamps on it.
  *
+ * The frames are one request-wide static stack. openregister's own callers use
+ * an instance (around()/permits()); the static run()/allows() pair stays as the
+ * class-name entry the apps that call it use (pipelinq, dossiq).
+ *
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
  */
 final class ReadOnlyStamp {
@@ -57,10 +61,43 @@ final class ReadOnlyStamp {
 	private static array $frames = [];
 
 	/**
-	 * This class is a static scope holder and must not be instantiated.
+	 * A stamp for one object's fields; with no arguments, an instance that only reads the frames.
+	 *
+	 * @param string       $uuid       The object the engine writes.
+	 * @param list<string> $properties The top-level fields the engine owns on it.
 	 */
-	private function __construct() {
+	public function __construct(
+		private readonly string $uuid='',
+		private readonly array $properties=[],
+	) {
 	}//end __construct()
+
+	/**
+	 * Run a callable while this stamp's fields of its object may be written despite `readOnly`.
+	 *
+	 * @param callable $operation The write.
+	 *
+	 * @return mixed Whatever the callable returns.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
+	 */
+	public function around(callable $operation) {
+		return self::run(uuid: $this->uuid, properties: $this->properties, operation: $operation);
+	}//end around()
+
+	/**
+	 * Whether an open stamp lets this field of this object skip the readOnly comparison.
+	 *
+	 * @param string|null $uuid     The object being written; null (a create) never matches.
+	 * @param string      $property The top-level field.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
+	 */
+	public function permits(?string $uuid, string $property): bool {
+		return self::allows(uuid: $uuid, property: $property);
+	}//end permits()
 
 	/**
 	 * Run a callable while the named fields of one object may be stamped despite `readOnly`.

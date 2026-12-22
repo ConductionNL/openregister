@@ -49,6 +49,7 @@ use TypeError;
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
  *
  * @covers \OCA\OpenRegister\Controller\Settings\ApiTokenSettingsController
+ * @covers \OCA\OpenRegister\Controller\Support\ApiTokenUserRequests
  * @uses \OCA\OpenRegister\Controller\Support\ApiTokenSettingsControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\ApiTokenProbe
  * @uses \OCA\OpenRegister\Controller\Support\ConnectionReporting

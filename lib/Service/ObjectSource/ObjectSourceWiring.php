@@ -237,9 +237,7 @@ final class ObjectSourceWiring {
 			);
 		}
 
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 	}//end register()
 
 	/**

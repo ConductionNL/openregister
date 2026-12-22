@@ -34,6 +34,7 @@ use Psr\Log\NullLogger;
  * A `match` clause reads the plain object data of an object that has no match envelope.
  *
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
+ * @covers \OCA\OpenRegister\Service\Audit\ReadRuleRequests
  * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
  * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCaller
  * @uses \OCA\OpenRegister\Service\Audit\RuleDigest

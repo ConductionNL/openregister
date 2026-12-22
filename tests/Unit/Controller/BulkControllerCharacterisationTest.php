@@ -178,7 +178,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 	public function testDeleteSchemaAnswers404ForAnUnknownSchema(): void {
 		$this->asAdmin();
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('nope'));
-		$this->objectService->expects($this->never())->method('deleteObjectsOfTable');
+		$this->objectService->expects($this->never())->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'));
 
 		$response = $this->controller->deleteSchema('1', '9');
 
@@ -194,7 +194,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 	public function testDeleteSchemaObjectsAnswers404ForAnUnknownSchema(): void {
 		$this->asAdmin();
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('nope'));
-		$this->objectService->expects($this->never())->method('deleteObjectsOfTable');
+		$this->objectService->expects($this->never())->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'));
 
 		$response = $this->controller->deleteSchemaObjects('1', '9');
 
@@ -232,7 +232,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schema(2));
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->request->method('getParams')->willReturn([]);
-		$this->objectService->method('deleteObjectsOfTable')->willThrowException(new \RuntimeException('x'));
+		$this->objectService->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'))->willThrowException(new \RuntimeException('x'));
 		$this->objectService->method('deleteObjectsByRegister')->willThrowException(new \RuntimeException('y'));
 		$logged = [];
 		$this->logger->method('error')->willReturnCallback(
@@ -265,7 +265,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->request->method('getParams')->willReturn([]);
 		$refusal = new ArchivalImmutableException('kept');
-		$this->objectService->method('deleteObjectsOfTable')->willThrowException($refusal);
+		$this->objectService->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'))->willThrowException($refusal);
 		$this->objectService->method('deleteObjectsByRegister')->willThrowException($refusal);
 
 		$this->assertSame(403, $this->controller->deleteSchema('1', '2')->getStatus());
@@ -299,8 +299,8 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->request->method('getParams')->willReturn(['hardDelete' => 'true']);
 		$this->request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($key === 'hardDelete') ? 'true' : $default);
 		$this->objectService->expects($this->once())
-			->method('deleteObjectsOfTable')
-			->with($this->callback(static fn ($table): bool => $table->register === 1 && $table->schema === 2), true)
+			->method('hardDeleteObjectsOfTable')
+			->with($this->callback(static fn ($table): bool => $table->register === 1 && $table->schema === 2))
 			->willReturn(['deleted_count' => 2, 'deleted_uuids' => ['u1', 'u2'], 'schema_id' => 2]);
 
 		$data = $this->controller->deleteSchemaObjects('meldingen-register', 'meldingen')->getData();

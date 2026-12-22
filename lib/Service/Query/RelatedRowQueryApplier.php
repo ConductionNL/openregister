@@ -628,7 +628,8 @@ class RelatedRowQueryApplier {
 			// replaces `*PREFIX*` with the instance's (`oc_` by default).
 			table: '*PREFIX*'.$source->tableName,
 			outerAlias: self::OUTER_ALIAS,
-			storage: RelatedRowExistsClause::STORAGE_COLUMNS
+			storage: RelatedRowExistsClause::STORAGE_COLUMNS,
+			textColumns: $source->textColumns()
 		);
 
 		// 🔴 THE ACCESS PREDICATE FOR THE RELATED SCHEMA, NOT THE OUTER ONE.

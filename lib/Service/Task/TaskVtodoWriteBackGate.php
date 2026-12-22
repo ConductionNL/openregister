@@ -42,10 +42,10 @@ use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt;
+use OCA\OpenRegister\Service\Task\WriteBack\WriteBackPerformer;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackTaskResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 
 /**
  * The write-back gate.
@@ -71,16 +71,16 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskServiceInterface  $tasks     The authorized lifecycle: the ONLY thing that mutates a task.
 	 * @param WriteBackTaskResolver $resolver  Resolves the task the VTODO names, refusing visibly.
 	 * @param TaskCalendarProjector $projector Renders the engine's truth back over a write.
 	 * @param WriteBackRefusal      $refusal   Makes a refusal visible: audit, restore, notice, log.
+	 * @param WriteBackPerformer    $performer Runs an admitted verb through the authorized lifecycle, the ONLY thing that mutates a task.
 	 */
 	public function __construct(
-		private readonly TaskServiceInterface $tasks,
 		private readonly WriteBackTaskResolver $resolver,
 		private readonly TaskCalendarProjector $projector,
 		private readonly WriteBackRefusal $refusal,
+		private readonly WriteBackPerformer $performer,
 	) {
 
 	}//end __construct()
@@ -148,32 +148,8 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 		$attempt = new WriteBackAttempt(taskUuid: $taskUuid, task: $task, verb: $act->verb, actor: $act->actor);
 		$this->assertCalendarVerb(attempt: $attempt);
 
-		return $this->performOrRefuse(attempt: $attempt);
+		return $this->performer->performOrRefuse(attempt: $attempt);
 	}//end request()
-
-	/**
-	 * Perform an admitted calendar verb; a refusal from the lifecycle is
-	 * recorded as a refused write-back and rethrown.
-	 *
-	 * @param WriteBackAttempt $attempt The admitted attempt.
-	 *
-	 * @return Task The task after the verb.
-	 *
-	 * @throws TaskAccessDeniedException When the lifecycle denies the verb.
-	 * @throws TaskConflictException|TaskValidationException When it refuses it.
-	 */
-	private function performOrRefuse(WriteBackAttempt $attempt): Task {
-		try {
-			return $this->perform(attempt: $attempt);
-		} catch (TaskAccessDeniedException $denied) {
-			// The lifecycle audited this denial already (authorizeOrRecord).
-			$this->refusal->refuseRecorded(attempt: $attempt, reason: $denied->getMessage());
-			throw $denied;
-		} catch (TaskConflictException | TaskValidationException $refused) {
-			$this->refusal->refuse(attempt: $attempt, reason: $refused->getMessage());
-			throw $refused;
-		}
-	}//end performOrRefuse()
 
 	/**
 	 * Whether a document is a projected VTODO.
@@ -251,21 +227,4 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 			throw $denied;
 		}
 	}//end assertCalendarVerb()
-
-	/**
-	 * Run the verb through the authorized lifecycle.
-	 *
-	 * @param WriteBackAttempt $attempt The attempt, its verb one of VERBS.
-	 *
-	 * @return Task The task after the verb.
-	 *
-	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
-	 */
-	private function perform(WriteBackAttempt $attempt): Task {
-		if ($attempt->verb === 'cancel') {
-			return $this->tasks->cancel(ref: new TaskActorRef(uuid: $attempt->taskUuid, actor: $attempt->actor), reason: 'Cancelled from the calendar.');
-		}
-
-		return $this->tasks->completeWithAnswer(uuid: $attempt->taskUuid, answer: new TaskAnswer(outcome: 'done'), actor: $attempt->actor);
-	}//end perform()
 }//end class

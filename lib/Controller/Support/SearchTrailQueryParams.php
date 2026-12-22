@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
+use OCA\OpenRegister\Service\SearchPeriod;
 use OCP\IRequest;
 
 /**
@@ -72,6 +73,30 @@ final class SearchTrailQueryParams {
 			'to' => $this->dateParam(params: $params, name: 'to'),
 		];
 	}//end all()
+
+	/**
+	 * The date range of the request, as a search period; an invalid date is ignored.
+	 *
+	 * @return SearchPeriod The period.
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	public function period(): SearchPeriod {
+		$params = $this->request->getParams();
+
+		return new SearchPeriod(from: $this->dateParam(params: $params, name: 'from'), to: $this->dateParam(params: $params, name: 'to'));
+	}//end period()
+
+	/**
+	 * The next and previous page links of a listing, rewritten from the URI of the request.
+	 *
+	 * @return SearchTrailPageLinks The links.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+	 */
+	public function pageLinks(): SearchTrailPageLinks {
+		return new SearchTrailPageLinks(currentUrl: $this->request->getRequestUri());
+	}//end pageLinks()
 
 	/**
 	 * The limit, offset and page of the request; a page without an offset sets the offset.

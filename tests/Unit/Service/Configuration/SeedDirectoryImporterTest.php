@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
@@ -73,12 +74,13 @@ class SeedDirectoryImporterTest extends TestCase {
 		mkdir($this->dir, 0777, true);
 		mkdir($this->outside, 0777, true);
 		$this->setting = $this->dir;
-		WriteCause::reset();
+		(new WriteCause())->reset();
 
 		$this->importer = $this->createMock(AppConfigurationImporterInterface::class);
-		$this->importer->method('importFromApp')->willReturnCallback(
-			function (string $appId, array $data, string $version, bool $force = false): array {
-				$frame           = WriteCause::current();
+		$this->importer->method('importApp')->willReturnCallback(
+			function (AppImport $import): array {
+				[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
+				$frame           = (new WriteCause())->current();
 				$this->imports[] = ['appId' => $appId, 'data' => $data, 'version' => $version, 'force' => $force, 'cause' => $frame['cause'], 'run' => $frame['run']];
 				if ($this->importBehaviour !== null) {
 					return ($this->importBehaviour)($appId, $data);
@@ -93,7 +95,7 @@ class SeedDirectoryImporterTest extends TestCase {
 	protected function tearDown(): void {
 		FunctionShadow::reset();
 		$this->removeTree(path: dirname($this->dir));
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end tearDown()
 
 	private function removeTree(string $path): void {
@@ -178,7 +180,7 @@ class SeedDirectoryImporterTest extends TestCase {
 		self::assertSame(SeedReport::STATUS_SUCCESS, $report->status());
 		self::assertSame(1, $report->files[0]['counts']['registers']['imported']);
 		self::assertSame(2, $report->files[1]['counts']['objects']['imported']);
-		self::assertSame(WriteCause::PERSON, WriteCause::current()['cause'], 'the seed frame is closed after the run');
+		self::assertSame(WriteCause::PERSON, (new WriteCause())->current()['cause'], 'the seed frame is closed after the run');
 	}//end testFilesImportInLexicalOrder()
 
 	public function testASecondRunUpdatesOrSkips(): void {

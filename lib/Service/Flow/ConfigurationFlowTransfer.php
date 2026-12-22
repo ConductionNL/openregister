@@ -46,6 +46,8 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		'description' => 'setDescription',
 		'app' => 'setApp',
 		'applicationSlug' => 'setApplicationSlug',
+		'slug' => 'setSlug',
+		'configuration' => 'setConfiguration',
 		'trigger' => 'setTrigger',
 		'triggerRegister' => 'setTriggerRegister',
 		'triggerSchema' => 'setTriggerSchema',
@@ -151,9 +153,41 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * from its own version history; an ordinal exported from the source
 	 * instance means nothing here and must never be written verbatim. Instead
 	 * an existing flow is only touched when its graph actually differs from
-	 * the import, or $force is set — the same signal
+	 * the import (reimportFlow() rewrites it regardless) — the same signal
 	 * {@see \OCA\OpenRegister\Service\Flow\FlowService::save()} uses to decide
 	 * whether a definition changed.
+	 *
+	 * @param array       $data         The flow data from the JSON config.
+	 * @param string|null $owner        The owner stamped on a newly created flow.
+	 * @param string|null $organisation The organisation stamped on a newly created flow.
+	 *
+	 * @return Flow|null The imported flow entity, or null if skipped.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	#[\Override]
+	public function importFlow(array $data, ?string $owner = null, ?string $organisation = null): ?Flow {
+		return $this->importFlowEntry(data: $data, owner: $owner, organisation: $organisation, force: false);
+	}//end importFlow()
+
+	/**
+	 * Import one flow and re-publish it even when its graph is unchanged (a forced configuration import).
+	 *
+	 * @param array       $data         The flow data from the JSON config.
+	 * @param string|null $owner        The owner stamped on a newly created flow.
+	 * @param string|null $organisation The organisation stamped on a newly created flow.
+	 *
+	 * @return Flow|null The imported flow entity, or null if skipped.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	#[\Override]
+	public function reimportFlow(array $data, ?string $owner = null, ?string $organisation = null): ?Flow {
+		return $this->importFlowEntry(data: $data, owner: $owner, organisation: $organisation, force: true);
+	}//end reimportFlow()
+
+	/**
+	 * Import one flow; an unchanged graph is left alone unless forced.
 	 *
 	 * @param array       $data         The flow data from the JSON config.
 	 * @param string|null $owner        The owner stamped on a newly created flow.
@@ -161,13 +195,8 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * @param bool        $force        Re-publish even when the graph is unchanged.
 	 *
 	 * @return Flow|null The imported flow entity, or null if skipped.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Force flag to override the unchanged-graph skip
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	#[\Override]
-	public function importFlow(array $data, ?string $owner = null, ?string $organisation = null, bool $force = false): ?Flow {
+	private function importFlowEntry(array $data, ?string $owner, ?string $organisation, bool $force): ?Flow {
 		$uuid = $this->importedUuid(data: $data);
 		if ($uuid === null) {
 			return null;
@@ -183,7 +212,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		$flow->setUpdated(new DateTime());
 
 		return $this->publishImportedFlow(flow: $this->persistFlow(flow: $flow, isNew: ($existingFlow === null)));
-	}//end importFlow()
+	}//end importFlowEntry()
 
 	/**
 	 * The trimmed uuid of an imported flow, or null (logged) when it has none.
@@ -430,6 +459,10 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * A flow the publish guard refuses (a dead-end node, or any other refusal)
 	 * stays a draft and the reason is logged; an import never marks a flow
 	 * published past that guard.
+	 *
+	 * This is the one import that publishes on purpose: it installs the flows
+	 * an app ships in its register configuration, and those must be live after
+	 * install. A user-driven import (upload, paste, package) lands drafts only.
 	 *
 	 * @param Flow $flow The flow to publish.
 	 *

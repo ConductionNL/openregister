@@ -42,7 +42,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * The draft lifecycle short of promotion.
@@ -103,23 +102,7 @@ class DraftService implements DraftPreviewInterface {
 			throw new InvalidArgumentException('This object already has a draft with the key "' . $key . '".');
 		}
 
-		$now = new DateTime();
-		$draft = new DraftVersion();
-		$draft->setUuid(Uuid::v4()->toRfc4122());
-		$draft->setObjectUuid($objectUuid);
-		$draft->setObjectRegister(self::idOrNull(value: $object->getRegister()));
-		$draft->setObjectSchema(self::idOrNull(value: $object->getSchema()));
-		$draft->setDraftKey($key);
-		$draft->setName(trim($new->name));
-		if (trim($new->name) === '') {
-			$draft->setName($key);
-		}
-
-		$draft->setCreatedBy($new->actor);
-		$draft->setBaseVersion(self::idOrNull(value: $object->getVersion()));
-		$draft->setDelta(self::deltaAgainst(live: self::liveData(object: $object), changes: $new->changes));
-		$draft->setCreated($now);
-		$draft->setUpdated($now);
+		$draft = (new DraftLiveData(object: $object))->newDraft(new: $new, key: $key);
 
 		return $this->drafts->insert(entity: $draft);
 	}//end create()
@@ -141,7 +124,7 @@ class DraftService implements DraftPreviewInterface {
 		$this->assertMayAccess(draft: $draft, access: $access);
 
 		$merged = array_replace(($draft->getDelta() ?? []), $changes);
-		$draft->setDelta(self::deltaAgainst(live: self::liveData(object: $access->object), changes: $merged));
+		$draft->setDelta((new DraftLiveData(object: $access->object))->delta(changes: $merged));
 		$draft->setUpdated(new DateTime());
 
 		return $this->drafts->update(entity: $draft);
@@ -286,7 +269,7 @@ class DraftService implements DraftPreviewInterface {
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
 	public function merged(ObjectEntity $object, DraftVersion $draft): array {
-		return array_replace(self::liveData(object: $object), ($draft->getDelta() ?? []));
+		return (new DraftLiveData(object: $object))->merged(delta: ($draft->getDelta() ?? []));
 	}//end merged()
 
 	/**
@@ -447,59 +430,4 @@ class DraftService implements DraftPreviewInterface {
 				->about(object: $access->object, register: null)
 		);
 	}//end mayWrite()
-
-	/**
-	 * The fields of `changes` whose value differs from the live data.
-	 *
-	 * @param array<string, mixed> $live    The live data.
-	 * @param array<string, mixed> $changes The proposed values.
-	 *
-	 * @return array<string, mixed> The delta.
-	 */
-	private static function deltaAgainst(array $live, array $changes): array {
-		$delta = [];
-		foreach ($changes as $field => $value) {
-			$field = (string)$field;
-			if ($field === '' || $field[0] === '@' || in_array($field, ['id', 'uuid'], true) === true) {
-				continue;
-			}
-
-			if (array_key_exists($field, $live) === true && $live[$field] === $value) {
-				continue;
-			}
-
-			$delta[$field] = $value;
-		}
-
-		return $delta;
-	}//end deltaAgainst()
-
-	/**
-	 * The object's own data, without metadata.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return array<string, mixed> The data.
-	 */
-	private static function liveData(ObjectEntity $object): array {
-		$data = $object->getObject();
-
-		unset($data['@self']);
-		return $data;
-	}//end liveData()
-
-	/**
-	 * A scalar id as a string, or null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The id.
-	 */
-	private static function idOrNull(mixed $value): ?string {
-		if (is_string($value) === true || is_int($value) === true) {
-			return (string)$value;
-		}
-
-		return null;
-	}//end idOrNull()
 }//end class

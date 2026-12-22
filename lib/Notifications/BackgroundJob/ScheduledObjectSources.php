@@ -20,8 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\BackgroundJob;
 
+use OCA\OpenRegister\Kernel\Contracts\BusinessCalendarInterface;
 use OCA\OpenRegister\Kernel\Contracts\BusinessTimeInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator;
+use OCA\OpenRegister\Notifications\Service\Notification\ReminderPlan;
+use RuntimeException;
 
 /**
  * Where the scheduled notification scan finds its schemas and objects, and how it filters them.
@@ -42,4 +45,56 @@ final readonly class ScheduledObjectSources {
 		public ?BusinessTimeInterface $businessTime = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The business-time calculator a reminder counts its offsets with.
+	 *
+	 * @return BusinessTimeInterface The calculator and its working calendars.
+	 *
+	 * @throws RuntimeException When no business time is wired.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function requireBusinessTime(): BusinessTimeInterface {
+		if ($this->businessTime === null) {
+			throw new RuntimeException('it counts its offsets and no business-time calculator is available');
+		}
+
+		return $this->businessTime;
+	}//end requireBusinessTime()
+
+	/**
+	 * The working calendar an organisation counts business units on.
+	 *
+	 * @param string|null $organisation The organisation, or null for the default calendar.
+	 *
+	 * @return BusinessCalendarInterface The calendar.
+	 *
+	 * @throws RuntimeException When no business time is wired.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function calendarFor(?string $organisation): BusinessCalendarInterface {
+		return $this->requireBusinessTime()->calendarFor(organisation: $organisation);
+	}//end calendarFor()
+
+	/**
+	 * The working calendar a reminder plan counts its business units on, or null when it counts none.
+	 *
+	 * @param ReminderPlan $plan         The plan.
+	 * @param string|null  $organisation The object's organisation, which picks the calendar.
+	 *
+	 * @return BusinessCalendarInterface|null The calendar.
+	 *
+	 * @throws RuntimeException When the plan needs one and no business time is wired.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function calendarForPlan(ReminderPlan $plan, ?string $organisation): ?BusinessCalendarInterface {
+		if ($plan->needsCalendar() === false) {
+			return null;
+		}
+
+		return $this->calendarFor(organisation: $organisation);
+	}//end calendarForPlan()
 }//end class

@@ -141,7 +141,7 @@ class MagicMapperCarrierEntriesDirectTest extends TestCase {
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_3_7');
 		$mapper->method('tableExistsForRegisterSchema')->willReturn(false);
 
-		$this->assertSame(0, $mapper->deleteAllIn($this->table(), true));
+		$this->assertSame(0, $mapper->hardDeleteAllIn($this->table()));
 	}//end testDeletingAllOfAMissingTableDeletesNothingAndWarns()
 
 	public function testARelationBatchWithoutUuidsFindsNothingWithoutLookingForTheTable(): void {

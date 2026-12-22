@@ -31,7 +31,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCA\OpenRegister\Service\Rules\ConditionEvaluation;
-use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
 use OCA\OpenRegister\Service\Rules\NamedConditionScope;
@@ -405,11 +404,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
 	private function conditionHolds(mixed $node, ConditionEvaluation $evaluation): bool {
-		try {
-			return $this->named->holds(node: $node, evaluation: $evaluation);
-		} catch (ConditionRefusedException) {
-			return true;
-		}
+		return $this->named->holdsOrUnresolved(node: $node, evaluation: $evaluation);
 	}//end conditionHolds()
 
 	/**

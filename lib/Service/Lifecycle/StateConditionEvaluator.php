@@ -27,15 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
-use OCA\OpenRegister\Service\Rules\ConditionJudgement;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCA\OpenRegister\Service\Rules\ConditionEvaluation;
 use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
 use OCA\OpenRegister\Service\Rules\NamedConditionScope;
-use OCA\OpenRegister\Service\Rules\ConditionTracer;
-use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 
 /**
  * One rule per state, instead of the same rule on every edge.
@@ -72,11 +69,11 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	public const CODE_EXIT = 'lifecycle-state-exit-refused';
 
 	/**
-	 * Names the clause that decided a refusal.
+	 * Names the operand a refused condition turned on.
 	 *
-	 * @var ConditionTracer
+	 * @var StateRefusalOperand
 	 */
-	private readonly ConditionTracer $tracer;
+	private readonly StateRefusalOperand $operand;
 
 	/**
 	 * Resolves `$condition` references in an entry or exit condition.
@@ -99,11 +96,11 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 */
 	public function __construct(
 		private readonly StateFieldRuleResolver $resolver,
-		private readonly ConditionDialect $dialect,
+		ConditionDialect $dialect,
 		?NamedConditionEvaluator $named = null,
 	) {
-		$this->tracer = new ConditionTracer(dialect: $dialect);
-		$this->named  = ($named ?? new NamedConditionEvaluator(dialect: $dialect, library: new NamedConditionLibrary()));
+		$this->operand = new StateRefusalOperand(dialect: $dialect);
+		$this->named   = ($named ?? new NamedConditionEvaluator(dialect: $dialect, library: new NamedConditionLibrary()));
 	}//end __construct()
 
 	/**
@@ -230,7 +227,7 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 * @return array<string, mixed> The structured refusal.
 	 */
 	private function refusalFor(array $failure, array $annotation): array {
-		$operand = $this->operandOf(failure: $failure);
+		$operand = $this->operand->of(failure: $failure);
 		$refusal = [
 			'code' => self::codeFor(key: $failure['key']),
 			'field' => $this->resolver->fieldOf(annotation: $annotation),
@@ -259,37 +256,6 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 
 		return self::CODE_ENTRY;
 	}//end codeFor()
-
-	/**
-	 * The property the clause that refused reads, or null when none is nameable.
-	 *
-	 * The tracer names the operand for a comparison and for the clauses of
-	 * an `and`, but not for the single-argument `{"!!": {"var": "x"}}`
-	 * idiom the lifecycle docs themselves use: its walk iterates a list of
-	 * arguments, and that shape's argument is one object rather than a
-	 * list, so the reference is never reached. Falling back to a local walk
-	 * keeps the promise that a refusal names the clause that failed.
-	 * Naming it here rather than widening ConditionTracer is deliberate:
-	 * that file belongs to the rules engine and is owned by another lane.
-	 *
-	 * @param array<string, mixed> $failure The failed declaration and its document.
-	 *
-	 * @phpstan-param StateConditionFailure $failure
-	 *
-	 * @return string|null The reference path.
-	 */
-	private function operandOf(array $failure): ?string {
-		$trace = $this->tracer->trace(
-			judgement: new ConditionJudgement(
-				condition: $failure['condition'],
-				document: $failure['document'],
-				verdict: RuleVocabulary::VERDICT_REFUSED,
-				message: $failure['message']
-			)
-		);
-
-		return ($trace->getOperand() ?? $this->decidingReference(node: $failure['condition'], document: $failure['document']));
-	}//end operandOf()
 
 	/**
 	 * The condition and its message, in either declared shape.
@@ -333,118 +299,6 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 
 		return $value;
 	}//end nonEmptyString()
-
-	/**
-	 * The property the clause that failed reads, walked locally.
-	 *
-	 * Only consulted when {@see ConditionTracer} named nothing, which happens
-	 * for the single-argument `{"!!": {"var": "x"}}` idiom the lifecycle docs
-	 * themselves use: the tracer's walk iterates a LIST of arguments, and that
-	 * shape's argument is one object rather than a list.
-	 *
-	 * An `and` is descended into the first clause that does not hold, because
-	 * naming a clause that DID hold is worse than naming nothing: it sends the
-	 * reader to a field that is already filled in. An `or` failed in all of its
-	 * clauses, so the first one is as good an answer as any.
-	 *
-	 * @param mixed $node The condition node.
-	 * @param array<string, mixed> $document The evaluation document.
-	 *
-	 * @return string|null The reference path, or null when the condition reads nothing.
-	 */
-	private function decidingReference(mixed $node, array $document): ?string {
-		if (self::isJunction(node: $node) === false) {
-			return self::firstReferenceOf(node: $node);
-		}
-
-		$found = $this->failingClause(junction: $node, document: $document);
-		if ($found === []) {
-			return null;
-		}
-
-		return $this->decidingReference(node: $found[0], document: $document);
-	}//end decidingReference()
-
-	/**
-	 * Whether a node is a single `and` or `or` over a list of clauses.
-	 *
-	 * @param mixed $node The condition node.
-	 *
-	 * @return bool True when it is.
-	 */
-	private static function isJunction(mixed $node): bool {
-		return is_array($node) === true && count($node) === 1
-			&& in_array(array_key_first($node), ['and', 'or'], true) === true
-			&& is_array($node[array_key_first($node)]) === true;
-	}//end isJunction()
-
-	/**
-	 * The clause of a junction to descend into: an `and`'s first clause that does not hold, an `or`'s first.
-	 *
-	 * @param array<string, array<mixed>> $junction The `and` or `or` node.
-	 * @param array<string, mixed>        $document The evaluation document.
-	 *
-	 * @return array<int, mixed> The clause as a one-item list, or an empty list when there is none.
-	 */
-	private function failingClause(array $junction, array $document): array {
-		$op = array_key_first($junction);
-		foreach ($junction[$op] as $clause) {
-			if ($op === 'or' || $this->dialect->holds(node: $clause, document: $document) === false) {
-				return [$clause];
-			}
-		}
-
-		return [];
-	}//end failingClause()
-
-	/**
-	 * The first property a condition reads, by its declared path.
-	 *
-	 * Both dialects are walked: JSONLogic spells a reference `var`, the JSON
-	 * AST spells it `prop`.
-	 *
-	 * @param mixed $node The condition node.
-	 *
-	 * @return string|null The reference path, or null when the condition reads nothing.
-	 */
-	private static function firstReferenceOf(mixed $node): ?string {
-		if (is_array($node) === false) {
-			return null;
-		}
-
-		foreach ($node as $key => $value) {
-			$found = self::referenceUnder(key: $key, value: $value);
-			if ($found !== null) {
-				return $found;
-			}
-		}
-
-		return null;
-	}//end firstReferenceOf()
-
-	/**
-	 * The reference one node entry declares, or the first one nested in it.
-	 *
-	 * A `var` or `prop` entry is a reference, never descended into, even when
-	 * its path is unusable.
-	 *
-	 * @param int|string $key   The entry key.
-	 * @param mixed      $value The entry value.
-	 *
-	 * @return string|null The reference path.
-	 */
-	private static function referenceUnder(int|string $key, mixed $value): ?string {
-		if ($key !== 'var' && $key !== 'prop') {
-			return self::firstReferenceOf(node: $value);
-		}
-
-		$path = $value;
-		if (is_array($value) === true) {
-			$path = ($value[0] ?? null);
-		}
-
-		return self::nonEmptyString(value: $path);
-	}//end referenceUnder()
 
 	/**
 	 * The sentence a refusal carries when the author declared none.

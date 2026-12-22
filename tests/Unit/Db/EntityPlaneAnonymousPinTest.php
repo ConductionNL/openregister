@@ -110,7 +110,7 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	#[DataProvider('mappers')]
 	public function testAnAnonymousCallerIsRefusedEveryVerb(string $class, string $entityType): void {
 		foreach (self::VERBS as $verb) {
-			$decision = AnonymousEvaluationContext::run(static fn (): bool => self::decide(class: $class, verb: $verb, entityType: $entityType));
+			$decision = (new AnonymousEvaluationContext())->run(static fn (): bool => self::decide(class: $class, verb: $verb, entityType: $entityType));
 
 			$this->assertFalse($decision, $entityType . ' ' . $verb . ' must refuse an anonymous caller');
 		}
@@ -129,7 +129,7 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	public function testAnAnonymousEvaluationIsRefusedEvenInsideASystemOperation(string $class, string $entityType): void {
 		foreach (self::VERBS as $verb) {
 			$decision = (new SystemOperationContext())->run(
-				static fn (): bool => AnonymousEvaluationContext::run(static fn (): bool => self::decide(class: $class, verb: $verb, entityType: $entityType))
+				static fn (): bool => (new AnonymousEvaluationContext())->run(static fn (): bool => self::decide(class: $class, verb: $verb, entityType: $entityType))
 			);
 
 			$this->assertFalse($decision, $entityType . ' ' . $verb . ' must refuse an anonymous evaluation inside a system operation');

@@ -47,7 +47,12 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Search\Controller\ViewsController
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewEdits
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPaging
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewResponses
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
  * @covers \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @covers \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
  * @uses \OCA\OpenRegister\Exception\ViewAlertRecipientException

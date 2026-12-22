@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\AppHost\Observability\Source;
 
 /**
  * The allowlisted table a tableCount descriptor counts and the filters it
- * declares. Built and consumed by {@see TableMetricSource} only.
+ * declares. Built and consumed by {@see TableCountQuery} only.
  *
  * @spec openspec/specs/apphost-observability/spec.md
  */

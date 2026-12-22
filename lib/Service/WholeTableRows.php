@@ -33,8 +33,6 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
-use OCP\IDBConnection;
-use PDO;
 
 /**
  * Reads every row a whole-table delete is about to remove.
@@ -49,24 +47,16 @@ final class WholeTableRows {
 	private const CHUNK_SIZE = 500;
 
 	/**
-	 * How long the delete waits for a row another writer holds, on PostgreSQL.
-	 *
-	 * PostgreSQL waits without limit by default; MariaDB and MySQL give up after
-	 * innodb_lock_wait_timeout (50 s). Past it the delete fails and rolls back whole.
-	 */
-	public const LOCK_TIMEOUT = '50s';
-
-	/**
 	 * @param ObjectReaderInterface $reader Reads the rows of the magic table.
 	 * @param ObjectTablesInterface $tables Names the magic table and says whether it exists.
 	 * @param ObjectAccessInterface $access Refuses a file write on an archived or frozen object.
-	 * @param IDBConnection         $db     Holds the rows of the table.
+	 * @param WholeTableRowLock     $lock   Holds the rows of the table until the transaction ends.
 	 */
 	public function __construct(
 		private readonly ObjectReaderInterface $reader,
 		private readonly ObjectTablesInterface $tables,
 		private readonly ObjectAccessInterface $access,
-		private readonly IDBConnection $db,
+		private readonly WholeTableRowLock $lock,
 	) {
 	}//end __construct()
 
@@ -95,7 +85,7 @@ final class WholeTableRows {
 			return;
 		}
 
-		$this->holdRows(register: $register, schema: $schema);
+		$this->lock->hold(register: $register, schema: $schema);
 		foreach ($this->all(register: $register, schema: $schema) as $object) {
 			$this->access->assertFileWritable(object: $object);
 			if ($object->isLocked() === true) {
@@ -103,37 +93,6 @@ final class WholeTableRows {
 			}
 		}
 	}//end assertNoneKept()
-
-	/**
-	 * Take a row lock on every row of the table, until the transaction ends.
-	 *
-	 * A plain read holds nothing: a lock or freeze committed after it would be missed.
-	 * SQLite has no row locks and no FOR UPDATE, and it runs one writer at a time.
-	 * On PostgreSQL the wait for a held row is bounded for the rest of the transaction.
-	 *
-	 * @param Register $register The register context.
-	 * @param Schema   $schema   The schema context.
-	 *
-	 * @return void
-	 */
-	private function holdRows(Register $register, Schema $schema): void {
-		$provider = $this->db->getDatabaseProvider();
-		if ($provider === IDBConnection::PLATFORM_SQLITE) {
-			return;
-		}
-
-		if ($provider === IDBConnection::PLATFORM_POSTGRES) {
-			$this->db->executeStatement("SET LOCAL lock_timeout = '".self::LOCK_TIMEOUT."'");
-		}
-
-		$query = $this->db->getQueryBuilder();
-		$query->select('_uuid')
-			->from($this->tables->getTableNameForRegisterSchema(register: $register, schema: $schema))
-			->where($query->expr()->eq('_register', $query->createNamedParameter($register->getId(), PDO::PARAM_INT)))
-			->andWhere($query->expr()->eq('_schema', $query->createNamedParameter($schema->getId(), PDO::PARAM_INT)));
-
-		$this->db->executeQuery($query->getSQL().' FOR UPDATE', $query->getParameters(), $query->getParameterTypes())->closeCursor();
-	}//end holdRows()
 
 	/**
 	 * How many rows of the table are frozen, archived or locked.

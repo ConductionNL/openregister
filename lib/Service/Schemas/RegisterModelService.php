@@ -76,7 +76,7 @@ class RegisterModelService {
 			$nodes[$id] = self::node(schema: $schema, external: false);
 		}
 
-		$edges = self::withoutInverseTwins(edges: $this->schemaEdges(own: $own));
+		$edges = (new ModelEdgeMatches())->withoutInverseTwins(edges: $this->schemaEdges(own: $own));
 
 		return ['nodes' => array_values($this->withExternalNodes(nodes: $nodes, edges: $edges)), 'edges' => $edges];
 	}//end model()
@@ -179,7 +179,7 @@ class RegisterModelService {
 		$added = [];
 		foreach (self::declaredRelations(schema: $schema) as $entry) {
 			$edge = $this->declaredEdge(from: $from, entry: $entry);
-			if ($edge !== null && self::drawn(edge: $edge, edges: $edges) === false) {
+			if ($edge !== null && (new ModelEdgeMatches())->drawn(edge: $edge, edges: $edges) === false) {
 				$added[] = $edge;
 			}
 		}
@@ -255,89 +255,6 @@ class RegisterModelService {
 			'dangling' => ($to === null),
 		];
 	}//end edge()
-
-	/**
-	 * Whether an edge with the same start, end and name is already drawn.
-	 *
-	 * @param array<string, mixed>       $edge  The edge.
-	 * @param list<array<string, mixed>> $edges The edges drawn so far.
-	 *
-	 * @return bool
-	 */
-	private static function drawn(array $edge, array $edges): bool {
-		foreach ($edges as $other) {
-			if (self::sameLink(edge: $edge, other: $other) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end drawn()
-
-	/**
-	 * Whether two edges share start and name and end at the same schema or the same reference.
-	 *
-	 * @param array<string, mixed> $edge  The edge.
-	 * @param array<string, mixed> $other An edge drawn earlier.
-	 *
-	 * @return bool
-	 */
-	private static function sameLink(array $edge, array $other): bool {
-		return $other['from'] === $edge['from'] && $other['property'] === $edge['property']
-			&& ($other['to'] === $edge['to'] || $other['target'] === $edge['target']);
-	}//end sameLink()
-
-	/**
-	 * The edges, without the second half of each inverse pair.
-	 *
-	 * A link declared on both ends (`a.x` inversedBy `y`, `b.y` inversedBy `x`)
-	 * is one line with two labels, so the second edge is left out.
-	 *
-	 * @param list<array<string, mixed>> $edges The edges.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private static function withoutInverseTwins(array $edges): array {
-		$kept = [];
-		foreach ($edges as $edge) {
-			if (self::hasInverseTwin(edge: $edge, kept: $kept) === false) {
-				$kept[] = $edge;
-			}
-		}
-
-		return $kept;
-	}//end withoutInverseTwins()
-
-	/**
-	 * Whether an edge kept earlier is the other half of this edge's inverse pair.
-	 *
-	 * @param array<string, mixed>       $edge The edge.
-	 * @param list<array<string, mixed>> $kept The edges kept so far.
-	 *
-	 * @return bool
-	 */
-	private static function hasInverseTwin(array $edge, array $kept): bool {
-		foreach ($kept as $earlier) {
-			if (self::isInverseTwin(edge: $edge, earlier: $earlier) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasInverseTwin()
-
-	/**
-	 * Whether two edges link the same schemas in opposite directions, each naming the other as its inverse.
-	 *
-	 * @param array<string, mixed> $edge    The edge.
-	 * @param array<string, mixed> $earlier An edge kept earlier.
-	 *
-	 * @return bool
-	 */
-	private static function isInverseTwin(array $edge, array $earlier): bool {
-		return $edge['to'] !== null && $earlier['from'] === $edge['to'] && $earlier['to'] === $edge['from']
-			&& $earlier['inverse'] === $edge['property'] && $edge['inverse'] === $earlier['property'];
-	}//end isInverseTwin()
 
 	/**
 	 * The reference of a property and whether it links one or many.

@@ -426,10 +426,10 @@ class VocabularyImportService implements VocabularyImporterInterface {
 	 * @return void
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function applyRelationFieldsToDraft(string $uuid, array $relations): void {
-		$existing = WriteCause::asLookup(fn () => $this->objectService->find(
+		$existing = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $uuid,
 			options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA_CONCEPT)
 		));

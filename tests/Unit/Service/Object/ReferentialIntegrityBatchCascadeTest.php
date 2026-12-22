@@ -211,10 +211,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		// Targets are reversed by applyDeletionActions (deepest first).
 		$this->objectMapper->expects($this->once())
 			->method('findStoredAcrossAllMagicTables')
-			->with(
-				$this->equalTo(['uuid-3', 'uuid-2', 'uuid-1']),
-				$this->equalTo(false)
-			)
+			->with($this->equalTo(['uuid-3', 'uuid-2', 'uuid-1']))
 			->willReturn($entities);
 
 		$capturedDeleted = [];
@@ -359,7 +356,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->objectMapper->expects($this->once())
 			->method('findStoredAcrossAllMagicTables')
-			->with($this->equalTo(['uuid-1']), $this->equalTo(false))
+			->with($this->equalTo(['uuid-1']))
 			->willReturn([$entity]);
 
 		$this->objectMapper->expects($this->once())

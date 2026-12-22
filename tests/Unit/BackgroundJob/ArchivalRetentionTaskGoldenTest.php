@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  *
  * @covers \OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask
  * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
+ * @uses   \OCA\OpenRegister\Service\Archival\RetentionClock
  * @uses   \OCA\OpenRegister\Service\Archival\RetentionConditionEvaluator
  * @uses   \OCA\OpenRegister\BackgroundJob\ArchivalSweep
  * @uses   \OCA\OpenRegister\BackgroundJob\ArchivalRowExpiry

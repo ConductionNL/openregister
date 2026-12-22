@@ -60,7 +60,7 @@ class AlertRecipientsGoldenTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		return $resolver->refusedRecipients(
+		return $resolver->alertRecipients()->refusedRecipients(
 			reached: new ReachedView(
 				view: ['owner' => 'anna', 'isPublic' => false, 'sharedWith' => [['group' => 'sales', 'mode' => 'read'], ['group' => 'hr', 'mode' => 'write']]],
 				reach: $reach

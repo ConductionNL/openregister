@@ -94,15 +94,15 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 		$seen = $this->service->runForOrganisation(
 			'org-a',
 			fn (): array => [
-				OrganisationContext::current(),
-				AnonymousEvaluationContext::isActive(),
+				(new OrganisationContext())->current(),
+				(new AnonymousEvaluationContext())->isActive(),
 				$this->current,
 			]
 		);
 
 		$this->assertSame(['org-a', true, null], $seen);
-		$this->assertFalse(OrganisationContext::isActive());
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 		$this->assertSame('admin', $this->current?->getUID(), 'the session user is back afterwards');
 	}//end testTheCallableActsForTheOrganisationAsAnAnonymousCaller()
 
@@ -137,7 +137,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 		}
 
 		$this->assertFalse($ran);
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 	}//end testAnUnknownOrganisationIsRefusedBeforeTheCallableRuns()
 
 	public function testAThrowRestoresTheContextAndTheUser(): void {
@@ -155,7 +155,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 			$this->assertSame('write failed', $e->getMessage());
 		}
 
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 		$this->assertSame('bob', $this->current?->getUID());
 	}//end testAThrowRestoresTheContextAndTheUser()
 
@@ -163,8 +163,8 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 		$seen = $this->service->runForOrganisation(
 			'org-a',
 			fn (): array => [
-				$this->service->runForOrganisation('org-b', static fn (): ?string => OrganisationContext::current()),
-				OrganisationContext::current(),
+				$this->service->runForOrganisation('org-b', static fn (): ?string => (new OrganisationContext())->current()),
+				(new OrganisationContext())->current(),
 			]
 		);
 

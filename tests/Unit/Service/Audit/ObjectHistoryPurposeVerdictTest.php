@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
@@ -128,9 +130,8 @@ final class ObjectHistoryPurposeVerdictTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				$redactor,
-				$registers
+				new ObjectHistoryPurpose($registers, $guard)
 			),
-			$guard,
 			$this->createMock(ReadEventVisibility::class)
 		);
 	}//end history()

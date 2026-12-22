@@ -92,7 +92,7 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 		$result = $this->ownedBy(userId: $userId)->executeQuery();
 		$rows   = [];
 		while (($row = $result->fetch()) !== false) {
-			$rows[] = $this->portable(view: View::fromRow($row));
+			$rows[] = $this->portable(view: (new View())->withRow(row: $row));
 		}
 
 		$result->closeCursor();

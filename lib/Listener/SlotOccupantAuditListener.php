@@ -45,11 +45,8 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\AbstractPersonLinkEvent;
-use OCA\OpenRegister\Event\PersonLinkedEvent;
-use OCA\OpenRegister\Event\PersonUnlinkedEvent;
 use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 use OCP\AppFramework\Db\Entity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -145,10 +142,11 @@ class SlotOccupantAuditListener implements IEventListener {
 	 * @return void
 	 */
 	private function record(AbstractPersonLinkEvent $event, ContactLinkInterface&Entity $link, string $objectUuid): void {
+		$change = new SlotOccupantChange(event: $event, link: $link);
 		$object = $this->readObject(objectUuid: $objectUuid);
-		$slots = [];
+		$slots  = [];
 		if ($object !== null) {
-			$slots = PartyRoleSlots::slotsNamedIn(block: $object->getAuthorization());
+			$slots = $change->slotsOn(object: $object);
 			if ($slots === []) {
 				// No slot on this object: the role grants nobody anything, so
 				// changing its occupant moved no access.
@@ -158,17 +156,9 @@ class SlotOccupantAuditListener implements IEventListener {
 
 		$this->audit->recordObjectEvent(
 			event: new ObjectAuditEvent(
-				object: ($object ?? $this->standIn(link: $link, objectUuid: $objectUuid)),
+				object: ($object ?? $change->standIn(objectUuid: $objectUuid)),
 				action: self::ACTION,
-				context: [
-					'change' => self::changeOf(event: $event),
-					'role' => $link->getRole(),
-					'user' => $link->getUserId(),
-					'validFrom' => $link->getValidFrom()?->format('Y-m-d'),
-					'validUntil' => $link->getValidUntil()?->format('Y-m-d'),
-					'slots' => $slots,
-					'objectRead' => ($object !== null),
-				]
+				context: $change->context(slots: $slots, objectRead: ($object !== null))
 			)
 		);
 	}//end record()
@@ -187,55 +177,4 @@ class SlotOccupantAuditListener implements IEventListener {
 			return null;
 		}
 	}//end readObject()
-
-	/**
-	 * An entity naming the link's object, for an entry when the object could not be read.
-	 *
-	 * @param ContactLinkInterface&Entity $link       The link.
-	 * @param string      $objectUuid The object's uuid.
-	 *
-	 * @return ObjectEntity The stand-in.
-	 */
-	private function standIn(ContactLinkInterface&Entity $link, string $objectUuid): ObjectEntity {
-		$object = new ObjectEntity();
-		$object->setUuid($objectUuid);
-		$object->setRegister(self::idOrNull(id: $link->getRegisterId()));
-		$object->setSchema(self::idOrNull(id: $link->getSchemaId()));
-
-		return $object;
-	}//end standIn()
-
-	/**
-	 * A stored id as the entity's string form, or null when there is none.
-	 *
-	 * @param mixed $id The id.
-	 *
-	 * @return string|null The id.
-	 */
-	private static function idOrNull(mixed $id): ?string {
-		if (is_int($id) === false && is_string($id) === false) {
-			return null;
-		}
-
-		return (string)$id;
-	}//end idOrNull()
-
-	/**
-	 * What happened to the link.
-	 *
-	 * @param AbstractPersonLinkEvent $event The event.
-	 *
-	 * @return string `linked`, `unlinked` or `updated`.
-	 */
-	private static function changeOf(AbstractPersonLinkEvent $event): string {
-		if ($event instanceof PersonLinkedEvent) {
-			return 'linked';
-		}
-
-		if ($event instanceof PersonUnlinkedEvent) {
-			return 'unlinked';
-		}
-
-		return 'updated';
-	}//end changeOf()
 }//end class

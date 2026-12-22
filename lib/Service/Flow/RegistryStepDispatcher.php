@@ -109,7 +109,7 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 
 		// A step-level condition gates which items the node runs on; the
 		// step's log entry says how many it left out (integriq#1969).
-		$condition = FlowStepCondition::fromStep(step: $call->step);
+		$condition = (new FlowStepConditionReader())->fromStep(step: $call->step);
 		if ($condition === null) {
 			return $this->runNode(call: $call);
 		}

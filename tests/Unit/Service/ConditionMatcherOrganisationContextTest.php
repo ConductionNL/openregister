@@ -45,7 +45,7 @@ class ConditionMatcherOrganisationContextTest extends TestCase {
 		$organisations = $this->createMock(OrganisationService::class);
 		$organisations->method('getActiveOrganisation')->willReturnCallback(
 			static function (): ?Organisation {
-				$uuid = OrganisationContext::current();
+				$uuid = (new OrganisationContext())->current();
 				if ($uuid === null) {
 					return null;
 				}
@@ -66,9 +66,9 @@ class ConditionMatcherOrganisationContextTest extends TestCase {
 		);
 
 		$seen = [$matcher->resolveDynamicValue(value: '$organisation')];
-		$seen[] = OrganisationContext::run('org-a', static fn (): mixed => $matcher->resolveDynamicValue(value: '$organisation'));
-		$seen[] = OrganisationContext::run('org-b', static fn (): mixed => $matcher->resolveDynamicValue(value: '$activeOrganisation.uuid'));
-		$seen[] = OrganisationContext::run('org-a', static fn (): mixed => $matcher->resolveDynamicValue(value: ['$eq' => '$organisation']));
+		$seen[] = (new OrganisationContext())->run('org-a', static fn (): mixed => $matcher->resolveDynamicValue(value: '$organisation'));
+		$seen[] = (new OrganisationContext())->run('org-b', static fn (): mixed => $matcher->resolveDynamicValue(value: '$activeOrganisation.uuid'));
+		$seen[] = (new OrganisationContext())->run('org-a', static fn (): mixed => $matcher->resolveDynamicValue(value: ['$eq' => '$organisation']));
 		$seen[] = $matcher->resolveDynamicValue(value: '$organisation');
 
 		$this->assertSame([null, 'org-a', 'org-b', ['$eq' => 'org-a'], null], $seen);
@@ -82,7 +82,7 @@ class ConditionMatcherOrganisationContextTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$seen = OrganisationContext::run(
+		$seen = (new OrganisationContext())->run(
 			'org-a',
 			static fn (): array => [$matcher->resolveDynamicValue(value: '$userId'), $matcher->resolveDynamicValue(value: '$user.uid')]
 		);

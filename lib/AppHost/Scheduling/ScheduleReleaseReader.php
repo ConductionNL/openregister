@@ -171,7 +171,7 @@ class ScheduleReleaseReader {
 		}
 
 		try {
-			return WriteCause::asLookup(fn () => $this->objects->find(
+			return (new WriteCause())->asLookup(fn () => $this->objects->find(
 				id: $uuid,
 				options: new ObjectFindOptions(register: $register, schema: $schema),
 				_rbac: false,

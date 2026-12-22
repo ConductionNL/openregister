@@ -284,10 +284,10 @@ class FileRestrictionPathsTest extends TestCase {
 		$handler->setFileService($this->fileService);
 
 		try {
-			if ($publishedOnly === null) {
-				$handler->createObjectFilesZip($this->object);
+			if ($publishedOnly === false) {
+				$handler->createObjectAllFilesZip($this->object);
 			} else {
-				$handler->createObjectFilesZip($this->object, null, $publishedOnly);
+				$handler->createObjectFilesZip($this->object);
 			}
 		} catch (Exception $e) {
 			$this->assertSame('No files found for this object', $e->getMessage());

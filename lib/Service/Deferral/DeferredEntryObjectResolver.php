@@ -97,13 +97,13 @@ class DeferredEntryObjectResolver implements DeferredEntryObjectResolverInterfac
 	 *
 	 * @return ObjectEntity|null The entity, or null when it cannot be resolved.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findQuietly(string $uuid, array $entry): ?ObjectEntity {
 		$options = $this->findOptions(entry: $entry);
 
 		try {
-			return WriteCause::asLookup(fn () => $this->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $uuid,
 				options: $options,
 				_rbac: false,

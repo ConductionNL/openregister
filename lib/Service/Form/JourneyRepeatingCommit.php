@@ -634,7 +634,7 @@ final class JourneyRepeatingCommit {
 
 		$hex = hash(
 			'sha256',
-			implode("\n", ['journey-item', $step->journeyId, $step->stepId, self::identityOf(submitter: $step->submitter), $step->reference, $name, $item])
+			implode("\n", ['journey-item', $step->journeyId, $step->stepId, $step->submitter->identity(), $step->reference, $name, $item])
 		);
 
 		return self::uuidV8(hex: $hex);
@@ -653,25 +653,6 @@ final class JourneyRepeatingCommit {
 
 		return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
 	}//end uuidV8()
-
-	/**
-	 * Who runs it, as the stamp reads it: the user, the asserted owner, or anonymous.
-	 *
-	 * @param FormSubmitter $submitter The submitter.
-	 *
-	 * @return string The identity.
-	 */
-	private static function identityOf(FormSubmitter $submitter): string {
-		if ($submitter->subject !== null) {
-			return 'user:' . $submitter->subject->getUID();
-		}
-
-		if ($submitter->owner !== null) {
-			return 'owner:' . $submitter->owner->value();
-		}
-
-		return 'anonymous';
-	}//end identityOf()
 
 	/**
 	 * Whether every one of these objects exists.
