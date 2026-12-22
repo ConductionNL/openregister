@@ -1,1 +1,1 @@
-2026-12-22T15:38:00Z jc-5 (sonnet) conflicts #16703/#16574 resolved, #16733 verified + queued READY
+2026-12-22T15:55:33Z cc-3 released or-phpmd-size-2, no code: 116 open phpmd PRs already saturate CI; free class Db/TranslationMapper needs the ag-7 plan (too big for the 20 min left)
