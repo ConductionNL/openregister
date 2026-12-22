@@ -22,3 +22,17 @@ The run listing, which does not load the log, SHALL NOT carry `summary` or `mode
 - **WHEN** the flow is dry-run
 - **THEN** the later step's outcomes leave out the `_write` records it inherited, so the summary counts each write once
 - @e2e exclude PHPUnit FlowWriteOutcomesTest::testAnInheritedWriteIsNotCountedAgain
+
+### Requirement: A sub-flow run names the run that called it (REQ-FESR-021)
+
+A run queued by a sub-flow step SHALL record the calling run's uuid as its `parentRunUuid`, so a run can be
+traced to its children. Any other run SHALL have no parent. Rolling the children's outcomes into the parent's
+summary builds on this link.
+
+#### Scenario: a child run is traceable to its parent
+
+- **GIVEN** a run that calls a sub-flow
+- **WHEN** the child run is queued
+- **THEN** the child's `parentRunUuid` is the calling run's uuid
+- @e2e exclude PHPUnit FlowRunRowTest::testASubFlowRunNamesItsParentRun
+
