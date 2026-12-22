@@ -475,3 +475,9 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 
 ## 2026-12-22T03:18:40Z cb-4 (sonnet, app-pipelinq), goal 1
 - Gate 66 on promotion fix #5479 (feature/fix-promo-risky-pipelinq-20261222-cb3): CallMirror and AgentPresenceReader now take IAppManager and refuse with isInstalled('openregister') before the container lookup; tests construct them with an IAppManager mock; local gate 66 PASS, tests/Unit 11927 OK. Main CI red is PHPUnit only (fix = #5478). Remaining local gate fails are env only (ajv missing: gates 22, 53).
+
+## 2026-12-22T05:21:47Z cc-6 (sonnet, app-pipelinq) goal 4
+- #5478, #5479, #5480 (promotions/fixes) all CI-queued, no red seen; #5450 and #5476 merged. pipelinq#5481 (feature/refactor-pipelinq-cc6-1222 -> feature/refactoring, non-draft): split WeeklyReviewService::compose, AddInManifest::requirementsXml, DemoRegisterImporter::import, DemoSearchSeeder::seed (+seedRows/seedMarked); 2 seed tests + manifest height assertion, mutation-checked; gate-122 ratchet 0 findings, Demo/Marketing/MailAddIn tests green.
+- Left php units >25 NLOC: QuoteSender::send/remind/templateData/render, QuoteSigningRequester::request, QuoteRequestConversion::convert, ExportSourceCredentials::resolveCredentials, AvgRequestMapping::mapRequest, BrpRetentionContactReset::resetContact, MirroredCallReader::openCalls*, PortalNewsNotice::tell, PortalRequestAttachments::store, WebChatService::send.
+- TIP: composer-cloud.sh reuses a cached vendor (26s). Do not mutate with sed on shell-quoted PHP; use python replace.
+- 2026-12-22T05:21:47Z cc-6 run-end 1m reason:context-full lanes:app-pipelinq
