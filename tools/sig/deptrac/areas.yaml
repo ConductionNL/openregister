@@ -4808,6 +4808,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleOffEdgeSubject[.]php$'
         - type: directory
+          value: 'lib/Service/Lifecycle/LifecycleTransientInputs[.]php$'
+        - type: directory
           value: 'lib/Service/Lifecycle/LifecycleRuleCaller[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleRuleCheck[.]php$'

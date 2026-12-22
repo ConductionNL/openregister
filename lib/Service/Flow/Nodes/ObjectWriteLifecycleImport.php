@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCP\IL10N;
 use RuntimeException;
@@ -74,6 +75,48 @@ final class ObjectWriteLifecycleImport {
 
 		return $this->platform->lifecycleKeeper->keepingStates(operation: $insert);
 	}//end create()
+
+	/**
+	 * Run an update with the item's transient inputs held for the lifecycle actions of the transition it makes.
+	 *
+	 * @param ObjectWriteItem          $item  The item: its resolved inputs and the matched object.
+	 * @param callable(): ObjectEntity $write The update.
+	 *
+	 * @return ObjectEntity The updated object.
+	 *
+	 * @throws RuntimeException When the item has inputs and this OpenRegister cannot carry them.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-passes-transient-transition-inputs-to-the-apps-lifecycle-actions-req-fesr-019
+	 */
+	public function withInputs(ObjectWriteItem $item, callable $write): ObjectEntity {
+		if ($item->inputs === [] || $item->matched === null) {
+			return $write();
+		}
+
+		$held = $this->inputCarrier();
+		$uuid = (string)$item->matched->getUuid();
+		$held->hold(uuid: $uuid, inputs: $item->inputs);
+		try {
+			return $write();
+		} finally {
+			$held->release(uuid: $uuid);
+		}
+	}//end withInputs()
+
+	/**
+	 * The service that carries transient inputs to the lifecycle actions.
+	 *
+	 * @return LifecycleTransientInputsInterface
+	 *
+	 * @throws RuntimeException When this OpenRegister cannot carry them.
+	 */
+	private function inputCarrier(): LifecycleTransientInputsInterface {
+		if ($this->platform->transientInputs === null) {
+			throw new RuntimeException($this->l10n->t('This object-write step passes transition inputs, and this OpenRegister cannot.'));
+		}
+
+		return $this->platform->transientInputs;
+	}//end inputCarrier()
 
 	/**
 	 * Move the matched object to the state the payload carries, when the schema has a lifecycle and the state changes.

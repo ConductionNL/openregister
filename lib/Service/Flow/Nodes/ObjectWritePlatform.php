@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
+use OCA\OpenRegister\Kernel\Contracts\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCP\IAppConfig;
@@ -40,6 +41,7 @@ final class ObjectWritePlatform {
 	 * @param LifecycleStatesKeeperInterface|null $lifecycleKeeper Lets a `lifecycle: import` create keep its state.
 	 * @param LifecycleOffEdgeMoveInterface|null  $lifecycleMove   Moves a `lifecycle: import` update's state.
 	 * @param ValidateObjectInterface|null        $validator       Validates a dry run's simulated write as the real save does.
+	 * @param LifecycleTransientInputsInterface|null $transientInputs Carries an update's `inputs` to the lifecycle actions.
 	 */
 	public function __construct(
 		public readonly IUserManager $userManager,
@@ -47,6 +49,7 @@ final class ObjectWritePlatform {
 		public readonly ?LifecycleStatesKeeperInterface $lifecycleKeeper = null,
 		public readonly ?LifecycleOffEdgeMoveInterface $lifecycleMove = null,
 		public readonly ?ValidateObjectInterface $validator = null,
+		public readonly ?LifecycleTransientInputsInterface $transientInputs = null,
 	) {
 	}//end __construct()
 }//end class

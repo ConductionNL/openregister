@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutorInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
 use OCP\EventDispatcher\Event;
@@ -62,6 +63,7 @@ class LifecycleActionListener implements IEventListener {
 		private readonly LifecycleEditReader $edits,
 		private readonly LifecycleActionExecutorInterface $executor,
 		private readonly LoggerInterface $logger,
+		private readonly ?LifecycleTransientInputsInterface $transientInputs=null,
 	) {
 	}//end __construct()
 
@@ -165,15 +167,17 @@ class LifecycleActionListener implements IEventListener {
 	 */
 	private function run(LifecycleAttempt $attempt, array $actions): void {
 		$newData = $attempt->edit->getNewData();
+		$inputs  = $this->unstoredInputs(attempt: $attempt, newData: $newData);
 		$result  = $this->executor->run(
 			actions: $actions,
 			payload: new TransitionPayload(
 				transition: $attempt->action,
-				objectData: $newData,
+				objectData: ($newData + $inputs),
 				previousData: $attempt->edit->getOldData(),
 				object: $attempt->edit->object()
 			)
 		);
+		$result = array_diff_key($result, $inputs);
 
 		if ($result !== $newData) {
 			$attempt->edit->object()->setObject($result);
@@ -183,4 +187,22 @@ class LifecycleActionListener implements IEventListener {
 			sprintf('[LifecycleActionListener] executed %d action(s) for transition "%s".', count($actions), $attempt->action)
 		);
 	}//end run()
+
+	/**
+	 * The transient inputs held for this object that its data does not carry; they reach the actions and are never saved.
+	 *
+	 * @param LifecycleAttempt     $attempt The matched transition.
+	 * @param array<string, mixed> $newData The data about to be saved.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-passes-transient-transition-inputs-to-the-apps-lifecycle-actions-req-fesr-019
+	 */
+	private function unstoredInputs(LifecycleAttempt $attempt, array $newData): array {
+		if ($this->transientInputs === null) {
+			return [];
+		}
+
+		return array_diff_key($this->transientInputs->inputsFor(uuid: $attempt->edit->uuid()), $newData);
+	}//end unstoredInputs()
 }//end class

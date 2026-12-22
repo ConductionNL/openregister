@@ -212,6 +212,7 @@ final class FlowWiring {
 		LifecycleTransitionInterface::class => TransitionEngine::class,
 		LifecycleOffEdgeMoveInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove::class,
 		\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
+		\OCA\OpenRegister\Kernel\Contracts\LifecycleTransientInputsInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs::class,
 		LifecycleActionsInterface::class => TransitionEngine::class,
 		ExpressionDefaultsInterface::class => ExpressionDefaults::class,
 		ObjectWatchMarkersInterface::class => WatcherService::class,

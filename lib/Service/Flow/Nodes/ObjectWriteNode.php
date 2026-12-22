@@ -982,6 +982,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 */
 	private function resolveItem(ObjectWritePlan $plan, ObjectWriteItem $item): void {
 		$item->payload = $this->payloads()->build(plan: $plan, json: $item->json);
+		$item->inputs  = $this->payloads()->inputs(plan: $plan, json: $item->json);
 		$item->matched = $this->saveTarget(plan: $plan, json: $item->json);
 		if ($plan->operation === self::OP_UPSERT && $item->matched === null) {
 			$item->insertUuid = $this->matcher()->insertUuid(plan: $plan, json: $item->json);
@@ -1183,18 +1184,32 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return ObjectEntity The written object.
 	 */
 	private function persist(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
+		if ($item->matched !== null) {
+			return $this->lifecycle->withInputs(item: $item, write: fn (): ObjectEntity => $this->persistUpdate(plan: $plan, item: $item));
+		}
+
 		if ($plan->sync->importsLifecycle() === false) {
 			return $this->persistValidated(plan: $plan, item: $item);
 		}
 
-		if ($item->matched === null) {
-			return $this->lifecycle->create(insert: fn (): ObjectEntity => $this->persistValidated(plan: $plan, item: $item));
+		return $this->lifecycle->create(insert: fn (): ObjectEntity => $this->persistValidated(plan: $plan, item: $item));
+	}//end persist()
+
+	/**
+	 * Update the matched object; under `lifecycle: import` a changed state is moved off the edges first.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item; its payload and match are resolved.
+	 *
+	 * @return ObjectEntity The updated object.
+	 */
+	private function persistUpdate(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
+		if ($plan->sync->importsLifecycle() === true) {
+			$this->lifecycle->beforeUpdate(plan: $plan, item: $item);
 		}
 
-		$this->lifecycle->beforeUpdate(plan: $plan, item: $item);
-
 		return $this->persistValidated(plan: $plan, item: $item);
-	}//end persist()
+	}//end persistUpdate()
 
 	/**
 	 * Insert, replace or patch one item's object, with the lifecycle's own checks.

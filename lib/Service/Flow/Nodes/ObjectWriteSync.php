@@ -63,7 +63,7 @@ final class ObjectWriteSync {
 	 *
 	 * @var list<string>
 	 */
-	public const CONFIG_KEYS = ['keep', 'compare', 'lifecycle', 'itemOutcomes'];
+	public const CONFIG_KEYS = ['keep', 'compare', 'lifecycle', 'itemOutcomes', 'inputs'];
 
 	/**
 	 * The keep rule.
@@ -94,6 +94,13 @@ final class ObjectWriteSync {
 	public readonly bool $itemOutcomes;
 
 	/**
+	 * The transient inputs an update carries to the lifecycle actions, as a mapping templated per item.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $inputs;
+
+	/**
 	 * The step's outcome counts so far.
 	 *
 	 * @var array<string, int>
@@ -117,7 +124,23 @@ final class ObjectWriteSync {
 		$this->lifecycle = $this->chosen(value: ($config['lifecycle'] ?? null), allowed: self::LIFECYCLES);
 		$this->keep = new ObjectWriteKeep(rule: $keep);
 		$this->itemOutcomes = (($config['itemOutcomes'] ?? false) === true);
+		$this->inputs = $this->mapping(value: ($config['inputs'] ?? []));
 	}//end __construct()
+
+	/**
+	 * A mapping, or an empty one when the value is not an object.
+	 *
+	 * @param mixed $value The configured value.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function mapping(mixed $value): array {
+		if (is_array($value) === false || array_is_list($value) === true) {
+			return [];
+		}
+
+		return $value;
+	}//end mapping()
 
 	/**
 	 * Whether the step imports lifecycle states.

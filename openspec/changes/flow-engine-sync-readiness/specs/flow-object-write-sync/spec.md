@@ -148,3 +148,30 @@ list that goes stale when the app adds a property. A non-boolean `unmapped` SHAL
 - **THEN** the write carries the new `title` and the stored `notes` and `owner`
 - @e2e exclude PHPUnit ObjectWriteKeepTest::testUnmappedKeepsEveryFieldTheMappingDoesNotOwn
 
+
+### Requirement: Object-write passes transient transition inputs to the app's lifecycle actions (REQ-FESR-019)
+
+object-write SHALL accept `inputs`, a mapping shaped like `fields` whose values are templated against the
+item. On an update (with `lifecycle: validate` or `import`), the resolved inputs SHALL reach the lifecycle
+actions of the transition that update makes, as keys of the payload those actions read (the way a
+transition's declared `inputs` reach them), and SHALL NOT be stored, compared or counted as a change. An
+input the item does not resolve is omitted. A key the stored object already carries is not overridden. An
+app's own rules stay in force: an action that requires an input still refuses a move that lacks it. When
+this OpenRegister cannot carry transient inputs, a step that has some SHALL fail rather than write without
+them. `inputs` SHALL be an object, and SHALL be refused on a delete and in bulk mode. A create runs no
+transition actions, so a create carries no inputs.
+
+#### Scenario: an imported closing move carries the result the app asks for
+
+- **GIVEN** a stored case in `open`, a lifecycle whose `open -> closed` transition runs an action that refuses
+  to close without a `resultType` input, and a step with `lifecycle: import` and `inputs: {resultType: "{{result}}"}`
+- **WHEN** the step writes an item with `status: closed` and `result: granted`
+- **THEN** the action reads `resultType: granted`, the case closes, and `resultType` is not stored
+- @e2e exclude PHPUnit LifecycleTransientInputsTest::testAHeldInputReachesTheActionAndIsNotSaved and ObjectWriteNodeSyncTest::testInputsReachTheOffEdgeMoveOfALifecycleImport
+
+#### Scenario: an input the action does not consume is never stored
+
+- **GIVEN** a held input `note` and a transition whose actions leave it in the payload
+- **WHEN** the update is saved
+- **THEN** the saved object has no `note`
+- @e2e exclude PHPUnit LifecycleTransientInputsTest::testAnUnconsumedInputIsNeverSaved

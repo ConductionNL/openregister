@@ -56,6 +56,13 @@ final class ObjectWriteItem
 	public array $payload = [];
 
 	/**
+	 * The transient inputs an update carries to the lifecycle actions, resolved from the item; never stored.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $inputs = [];
+
+	/**
 	 * The stored object the item matched, if any.
 	 *
 	 * @var ObjectEntity|null

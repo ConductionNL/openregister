@@ -99,6 +99,14 @@ class ObjectWriteNodeSyncTest extends TestCase {
 	private ?LifecycleStatesKeeperInterface $keeper = null;
 	private ?LifecycleOffEdgeMoveInterface $move = null;
 	private ?ValidateObjectInterface $validator = null;
+	private ?\OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs $inputs = null;
+
+	/**
+	 * The inputs held for the object while it was patched, per patch.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $heldWhilePatching = [];
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -122,6 +130,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		});
 		$this->objects->method('patchObject')->willReturnCallback(function (ObjectPatch $patch): ObjectEntity {
 			$this->writes[] = ['patch', $patch->objectId, $patch->data];
+			$this->heldWhilePatching[] = ($this->inputs?->inputsFor(uuid: $patch->objectId) ?? []);
 			return $this->entity(uuid: $patch->objectId, data: array_replace($this->table[$patch->objectId] ?? [], $patch->data));
 		});
 		$this->objects->method('saveObject')->willReturnCallback(function (array $object, ObjectSaveOptions $options): ObjectEntity {
@@ -156,7 +165,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 
 		return new ObjectWriteNode(
 			new ObjectWriteStores($this->objects, $registers, $schemas),
-			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move, $this->validator),
+			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move, $this->validator, $this->inputs),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);
 	}//end node()
@@ -340,6 +349,55 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		self::assertSame(['patch', 'save'], array_column($this->writes, 0));
 	}//end testLifecycleImportCreatesInTheImportScopeAndMovesAChangedStateOffTheEdges()
 
+	public function testInputsAreHeldWhileTheMatchIsUpdatedAndNeverWritten(): void {
+		$this->inputs = new \OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs();
+		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'open']];
+
+		$this->node()->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-1', 'status' => 'closed', 'result' => 'granted']), FlowItems::item(json: ['key' => 'AQ-2', 'status' => 'open'])],
+			config: $this->config(['fields' => ['sourceId' => '{{key}}', 'status' => '{{status}}'], 'inputs' => ['resultType' => '{{result}}', 'unset' => '{{missing}}']]),
+			context: ['runAs' => 'alice']
+		));
+
+		self::assertSame([['resultType' => 'granted']], $this->heldWhilePatching);
+		self::assertSame(['patch', 'save'], array_column($this->writes, 0));
+		self::assertArrayNotHasKey('resultType', $this->writes[0][2]);
+		self::assertArrayNotHasKey('resultType', $this->writes[1][2]);
+		self::assertSame([], $this->inputs->inputsFor(uuid: 'u-1'));
+	}//end testInputsAreHeldWhileTheMatchIsUpdatedAndNeverWritten()
+
+	public function testInputsReachTheOffEdgeMoveOfALifecycleImport(): void {
+		$this->schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status']]);
+		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'open']];
+		$this->inputs = new \OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs();
+		$held = [];
+		$this->move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
+		$this->move->expects($this->once())->method('moveOffTheEdges')->willReturnCallback(function (string $uuid) use (&$held): ObjectEntity {
+			$held = $this->inputs->inputsFor(uuid: $uuid);
+			return $this->entity(uuid: $uuid, data: []);
+		});
+
+		$this->node()->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-1', 'status' => 'closed', 'result' => 'granted'])],
+			config: $this->config(['fields' => ['sourceId' => '{{key}}', 'status' => '{{status}}'], 'lifecycle' => 'import', 'inputs' => ['resultType' => '{{result}}']]),
+			context: ['runAs' => 'alice', 'flowId' => 'f-1', 'runUuid' => 'r-1']
+		));
+
+		self::assertSame(['resultType' => 'granted'], $held);
+		self::assertSame([], $this->inputs->inputsFor(uuid: 'u-1'));
+	}//end testInputsReachTheOffEdgeMoveOfALifecycleImport()
+
+	public function testInputsWithoutTheCarrierFailLoudly(): void {
+		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'open']];
+		$this->expectException(RuntimeException::class);
+
+		$this->node()->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-1', 'result' => 'granted'])],
+			config: $this->config(['fields' => ['sourceId' => '{{key}}'], 'inputs' => ['resultType' => '{{result}}']]),
+			context: ['runAs' => 'alice']
+		));
+	}//end testInputsWithoutTheCarrierFailLoudly()
+
 	public function testLifecycleImportWithoutTheImportScopeFailsLoudly(): void {
 		$this->table = [];
 		$this->expectException(RuntimeException::class);
@@ -361,6 +419,9 @@ class ObjectWriteNodeSyncTest extends TestCase {
 			'keep fields not a list' => [['keep' => ['fields' => 'identifier']]],
 			'keep propertiesByName names not a list' => [['keep' => ['propertiesByName' => ['path' => 'properties', 'names' => 'x']]]],
 			'itemOutcomes not a boolean' => [['itemOutcomes' => 'yes']],
+			'inputs not an object' => [['inputs' => ['resultType']]],
+			'inputs as text' => [['inputs' => 'resultType']],
+			'inputs in bulk mode' => [['inputs' => ['resultType' => '{{result}}'], 'bulk' => true, 'match' => [['property' => 'uuid', 'value' => '{{key}}']]]],
 			'keep in bulk mode' => [['keep' => ['fields' => ['identifier']], 'bulk' => true, 'match' => [['property' => 'uuid', 'value' => '{{key}}']]]],
 		];
 	}//end refusedSyncConfigurations()

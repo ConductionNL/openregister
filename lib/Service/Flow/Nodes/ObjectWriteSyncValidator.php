@@ -43,7 +43,7 @@ final class ObjectWriteSyncValidator {
 	}//end __construct()
 
 	/**
-	 * Check the sync options: `keep`, `compare`, `lifecycle` and `itemOutcomes`.
+	 * Check the sync options: `keep`, `compare`, `lifecycle`, `itemOutcomes` and `inputs`.
 	 *
 	 * `keep`, `compare` and `lifecycle` decide what a save writes, so a delete
 	 * refuses them, and the bulk path, which writes a page in one call without
@@ -59,10 +59,7 @@ final class ObjectWriteSyncValidator {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md
 	 */
 	public function validate(array $config, string $operation): void {
-		$this->refuseIf(
-			broken: $this->malformedKeep(keep: ($config['keep'] ?? [])) === true,
-			message: $this->l10n->t('"keep" must be an object with "fields" (a list), "propertiesByName" ({path, names}) and "tagPrefixes" (a list).')
-		);
+		$this->refuseMalformedShapes(config: $config);
 		$this->refuseOutOfVocabulary(config: $config, key: 'compare');
 		$this->refuseOutOfVocabulary(config: $config, key: 'lifecycle');
 		$this->refuseIf(
@@ -71,6 +68,43 @@ final class ObjectWriteSyncValidator {
 		);
 		$this->refuseOutOfScope(config: $config, operation: $operation);
 	}//end validate()
+
+	/**
+	 * Refuse a `keep` rule or an `inputs` mapping of the wrong shape.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When either is malformed.
+	 */
+	private function refuseMalformedShapes(array $config): void {
+		$this->refuseIf(
+			broken: $this->malformedKeep(keep: ($config['keep'] ?? [])) === true,
+			message: $this->l10n->t('"keep" must be an object with "fields" (a list), "propertiesByName" ({path, names}) and "tagPrefixes" (a list).')
+		);
+		$this->refuseIf(
+			broken: $this->malformedInputs(config: $config) === true,
+			message: $this->l10n->t('"inputs" must be an object that maps each input name to a value.')
+		);
+	}//end refuseMalformedShapes()
+
+	/**
+	 * Whether `inputs` is set and is not an object of names to values.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return bool
+	 */
+	private function malformedInputs(array $config): bool {
+		if (array_key_exists('inputs', $config) === false) {
+			return false;
+		}
+
+		$inputs = $config['inputs'];
+
+		return is_array($inputs) === false || ($inputs !== [] && array_is_list($inputs) === true);
+	}//end malformedInputs()
 
 	/**
 	 * Refuse a `compare` or `lifecycle` value outside its vocabulary.
@@ -101,14 +135,14 @@ final class ObjectWriteSyncValidator {
 	 * @throws UnexpectedValueException When they have no meaning here.
 	 */
 	private function refuseOutOfScope(array $config, string $operation): void {
-		$shaping = array_intersect(['keep', 'compare', 'lifecycle'], array_keys($config));
+		$shaping = array_intersect(['keep', 'compare', 'lifecycle', 'inputs'], array_keys($config));
 		$this->refuseIf(
 			broken: $shaping !== [] && $operation === ObjectWriteNode::OP_DELETE,
-			message: $this->l10n->t('"keep", "compare" and "lifecycle" have no meaning for a delete step.')
+			message: $this->l10n->t('"keep", "compare", "lifecycle" and "inputs" have no meaning for a delete step.')
 		);
 		$this->refuseIf(
 			broken: $shaping !== [] && ($config['bulk'] ?? false) === true,
-			message: $this->l10n->t('"keep", "compare" and "lifecycle" are not available in bulk mode; the bulk path does not read each stored object.')
+			message: $this->l10n->t('"keep", "compare", "lifecycle" and "inputs" are not available in bulk mode; the bulk path does not read each stored object.')
 		);
 	}//end refuseOutOfScope()
 
