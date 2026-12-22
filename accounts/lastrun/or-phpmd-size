@@ -1,1 +1,1 @@
-2026-12-22T20:32:21Z jc-8 DeepLinkRegistryService TPM 12->10 (openregister#16769 READY non-draft); Schema TPM 12 next needs the settle protocol pairs folded (authorizationUnchecked/acceptCheckedAuthorization are interface methods)
+2026-12-22T23:22:58Z jc-7 openregister#16788 TPM 4->0 (SourceMapper, AuditTrailRecorder, TextExtractionService, SyncRecordMapper); #16491 main merged in
