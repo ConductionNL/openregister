@@ -1,1 +1,1 @@
-2026-12-22T20:38:03Z ag-3 no change: needs visual stack
+2026-12-22T22:42:31Z ag-4 no change: item 1 already shipped (tokens in place, no login-box::after left in overrides); items 2/6 remaining (nav entry, unified-search, header-menu trigger, --header-height repeated in 5-7 override files) need the per-set computed-style harness; not started
