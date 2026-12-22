@@ -453,3 +453,6 @@
 
 ## 2026-12-22T15:47:28Z jc-4 (sonnet) app-launchpad check
 - main 60d5199b no failed check run; no dirty non-draft PR (#4614/#4611 clean, rest unknown). Nothing to do; released.
+
+## 2026-12-22T16:58:24Z jc-5 (sonnet) app-launchpad check
+- main 60d5199b no failed check run; no dirty non-draft PR but dependabot. Fleet sweep: mains with reds all have a fix PR or are infra (integriq#5016 schema-l10n, decidiq Newman env, opencatalogi image); hermiq#2469 stays withdrawn. Nothing to do; released.
