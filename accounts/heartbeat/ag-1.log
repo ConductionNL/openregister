@@ -7,3 +7,6 @@
 - 2026-12-22T06:53:38Z ag-1 run-end 28m reason:other: one big PR (3 controllers) pushed with all local gates green; remaining AuditTrail clusters need a fresh branch/context lanes:app-openregister
 2026-12-22T07:23:40Z ag-1 start
 2026-12-22T09:21:48Z ag-1 start
+2026-12-22T09:42:37Z ag-1 end app-openregister #16678 DraftFinder split
+2026-12-22T09:46:56Z ag-1 end app-openregister #16678 #16679 DraftFinder+BreakGlassService CBO splits
+- 2026-12-22T09:46:56Z ag-1 run-end 27m reason:context-full lanes:app-openregister

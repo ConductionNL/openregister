@@ -1,0 +1,16 @@
+# perf-l10n-nextcloud-native-1222: design (cc-7, 2026-12-22, step 1 only, no code yet)
+
+## Today (nextcloud-vue development)
+- src/l10n/index.js statically imports all 37 l10n/<lang>.json and registerTranslations() registers the reader's one under app id `nextcloud-vue` (translations + `_s_::_p_` plural keys from pluralEntries()). It also applies the axios defaults; mountCnApp() calls it. ~7.5k call sites use `t('nextcloud-vue', ...)` / `n('nextcloud-vue', ...)`.
+- Only nl and en carry real content (nl ~4.3k strings + ~100 plurals); the other 35 are near-empty. So the static nl import is the whole cost.
+- @nextcloud/l10n 3.x keeps every app's catalogue in `globalThis._oc_l10n_registry_translations[appId]` and `_oc_l10n_registry_plural_functions[appId]` (getAppTranslations() exists but is NOT exported from the index). Nextcloud loads the rendering app's own `l10n/<lang>.js` for the reader's language only (TemplateResponse -> addTranslations(appId)).
+
+## Smallest route (proposal)
+1. **Build-time merge, per app.** A script shipped in the package, `node_modules/@conduction/nextcloud-vue/scripts/merge-library-l10n.mjs <appL10nDir>`, run by each app's `scripts/build-l10n-js.js` right before it writes `l10n/<lang>.js`: it adds the library's translations + `_s_::_p_` plural keys (same rule as pluralEntries()) to the BROWSER catalogue only (never the PHP `l10n/<lang>.json` slice). App keys win on a collision. 17 apps have scripts/build-l10n-js.js (openregister has its own apply.js tooling: needs its own hook). The apps' check:l10n-js (regenerate-and-compare) then covers it for free.
+2. **Runtime alias, no bundle.** `registerTranslations({ appId })` (new optional arg; mountCnApp passes its appId): when `_oc_l10n_registry_translations[appId]` holds a library marker key, `register('nextcloud-vue', <those entries>)` and copy the plural function -> zero bundled bytes, synchronous, so first paint is translated. The merge step writes one marker key (e.g. `__nextcloud-vue-l10n__` = library version) so the runtime knows the merge happened.
+3. **Unmigrated apps (non-breaking).** Without the marker, fall back to the bundled catalogues, but via `import()` per language (lazy chunk) instead of 37 static imports, so even unmigrated apps stop shipping nl to every reader. Cost: strings rendered before the chunk resolves read English for a moment; registerTranslations stays sync and returns the promise for callers that want to await it (mountCnApp can await before mount).
+4. **Tests (nextcloud-vue):** alias path registers from the app registry with no import(); fallback path loads only the reader's chunk; plural keys identical to pluralEntries(); merge script output stable and app-key-wins.
+5. **Order:** nextcloud-vue PR to development (script + runtime + lazy fallback) -> release -> one app PR each to feature/performance (bump pin, hook merge into build-l10n-js, pass appId), biggest bundles first; measure main bundle before/after with a production build (numbers go to PERF-HANDOFF.md, not this branch).
+
+## Open question for the builder
+- The `en` catalogue: English readers need no strings (keys are English); the merge step should skip identity entries for `en` like the apps' own en.js builds do.

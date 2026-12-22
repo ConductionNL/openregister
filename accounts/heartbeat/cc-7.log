@@ -112,3 +112,6 @@
 2026-12-22T09:22:21Z cc-7 start
 2026-12-22T09:29:24Z cc-7 end contract-flag-args-1221 BooleanArgumentFlag: 39->36 (openregister#16674); #16537 main merged in
 2026-12-22T09:38:39Z cc-7 end portal-boards-conduction-1220 portaliq#4849 main merged in, READY
+2026-12-22T09:45:22Z cc-7 end portal-signed-in-load-1222 portaliq#4903 READY (task 2); task 1 waterfall analysed
+2026-12-22T09:46:31Z cc-7 end perf-l10n-nextcloud-native-1222 0/17, design only
+- 2026-12-22T09:46:46Z cc-7 run-end 25m reason:context-full (four lanes worked, context large after openregister + portaliq + nextcloud-vue reads) lanes:contract-flag-args-1221(openregister#16674 READY, BAF 39->36; #16537 main merged in),portal-boards-conduction-1220(portaliq#4849 main merged in, READY),portal-signed-in-load-1222(portaliq#4903 READY task 2; task 1 waterfall analysed),perf-l10n-nextcloud-native-1222(design only)
