@@ -3523,6 +3523,7 @@ Service/Rbac/SchemaManageGate.php,80,Service,Access,Access/Service/Rbac/SchemaMa
 Service/Rbac/ScopeAudit.php,58,Service,Access,Access/Service/Rbac/ScopeAudit.php,0,,Core
 Service/Rbac/SettingsChangeAuditor.php,143,Service,Access,Access/Service/Rbac/SettingsChangeAuditor.php,0,195,Core
 Service/Rbac/ShareGrantAttributes.php,66,Service,Access,Access/Service/Rbac/ShareGrantAttributes.php,0,,Core
+Service/Rbac/SharePageReader.php,,Service,Access,Access/Service/Rbac/SharePageReader.php,0,,Core
 Service/Rbac/ShareTimeWriter.php,24,Service,Access,Access/Service/Rbac/ShareTimeWriter.php,0,,Core
 Service/Rbac/StoredRuleBlocks.php,66,Service,Service,Service/Rbac/StoredRuleBlocks.php,0,,Core
 Service/Rbac/TokenGrant.php,109,Service,Access,Access/Service/Rbac/TokenGrant.php,0,,Core
@@ -4450,6 +4451,7 @@ Repair/OpenSpecialRightsToEveryone.php,,Repair,,,,,Core
 Repair/PerformerField.php,,Repair,,,,,Processes
 Repair/PerformerTyping.php,,Repair,,,,,Processes
 Repair/PhantomFlowPurgeRun.php,,Repair,,,,,Processes
+Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
 Repair/RegisterDescriptorImport.php,,Repair,,,,,Integrations
 Repair/ReportUnpublishedSchedules.php,,Repair,,,,,Processes
 Repair/SchemaListing.php,,Repair,,,,,Core
@@ -6285,3 +6287,6 @@ Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
 Controller/FlowTransferController.php,,Controller,,,,,Processes
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
+Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
+Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
