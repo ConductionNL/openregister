@@ -63,8 +63,6 @@ final class GithubSyncRulesTest extends TestCase {
 			'organisation repositories' => ['GET', '/orgs/acme/repos?per_page=100'],
 			'organisation webhooks' => ['GET', '/orgs/acme/hooks'],
 			'one organisation webhook' => ['GET', '/orgs/acme/hooks/42'],
-			'register the webhook' => ['POST', '/orgs/acme/hooks'],
-			'remove the webhook' => ['DELETE', '/orgs/acme/hooks/42'],
 			'comment on an issue' => ['POST', '/repos/acme/app/issues/7/comments'],
 		];
 	}//end syncCalls()
@@ -80,6 +78,8 @@ final class GithubSyncRulesTest extends TestCase {
 			'organisation settings' => ['PATCH', '/orgs/acme'],
 			'delete an organisation' => ['DELETE', '/orgs/acme'],
 			'rewrite an organisation webhook' => ['PATCH', '/orgs/acme/hooks/42'],
+			'register an organisation webhook' => ['POST', '/orgs/acme/hooks'],
+			'remove an organisation webhook' => ['DELETE', '/orgs/acme/hooks/42'],
 			'delete a comment' => ['DELETE', '/repos/acme/app/issues/comments/9'],
 		];
 	}//end refusedCalls()
