@@ -85,6 +85,19 @@ final class OasIntegrityValidator
 	}//end __construct()
 
 	/**
+	 * The `x-nl-api-design-rules` marker: which NL API Design Rules the document meets, from the report of its validation.
+	 *
+	 * @param OasValidationReport $report The report of the document's validation.
+	 *
+	 * @return array<string, mixed> The marker.
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md
+	 */
+	public function conformanceMarker(OasValidationReport $report): array {
+		return (new NlGovConformance())->marker(report: $report);
+	}//end conformanceMarker()
+
+	/**
 	 * Validate a generated document's integrity: repair dangling references,
 	 * check server URLs, make operationIds unique, reconcile tags, check the
 	 * NLGov rules and, when a validator is wired, the OAS 3.1 meta-schema.

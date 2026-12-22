@@ -34,21 +34,15 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
 use Exception;
-use OCA\OpenRegister\Service\Oas\NlGovConformance;
 use OCA\OpenRegister\Service\Oas\OasByKeyPaths;
 use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
 use OCA\OpenRegister\Service\Oas\OasIntegrityValidator;
 use OCA\OpenRegister\Service\Oas\OasIssueLog;
 use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Oas\OasPropertySanitizer;
 use OCA\OpenRegister\Service\Oas\OasRbacAnnotator;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
-use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
-use OCP\IURLGenerator;
-use Psr\Log\LoggerInterface;
 
 /**
  * OasService generates OpenAPI Specification documentation
@@ -83,38 +77,11 @@ class OasService implements OasServiceInterface {
 	private array $oas = [];
 
 	/**
-	 * Register mapper
+	 * Register and schema mappers, URL generator and the optional logger.
 	 *
-	 * Handles database operations for register entities.
-	 *
-	 * @var RegisterMapperInterface Register mapper instance
+	 * @var OasSources
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * Schema mapper
-	 *
-	 * Handles database operations for schema entities.
-	 *
-	 * @var SchemaMapperInterface Schema mapper instance
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * URL generator
-	 *
-	 * Generates absolute URLs for API endpoints in OAS documentation.
-	 *
-	 * @var IURLGenerator URL generator instance
-	 */
-	private readonly IURLGenerator $urlGenerator;
-
-	/**
-	 * Logger for validation messages (optional).
-	 *
-	 * @var LoggerInterface|null Logger or null
-	 */
-	private readonly ?LoggerInterface $logger;
+	private readonly OasSources $sources;
 
 	/**
 	 * Validation report for the most recent createOas() invocation.
@@ -412,10 +379,7 @@ class OasService implements OasServiceInterface {
 		// Logs an unchanged document's issues once within the hour, not on every request; null logs every time.
 		private readonly ?OasIssueLog $issueLog = null,
 	) {
-		$this->registerMapper = $sources->registerMapper;
-		$this->schemaMapper = $sources->schemaMapper;
-		$this->urlGenerator = $sources->urlGenerator;
-		$this->logger = $sources->logger;
+		$this->sources = $sources;
 		$this->propertySanitizer = new OasPropertySanitizer();
 		$this->wireCollaborators(propertyRbac: $propertyRbac);
 	}//end __construct()
@@ -433,8 +397,8 @@ class OasService implements OasServiceInterface {
 		$this->report = new OasValidationReport();
 		$this->integrityValidator = new OasIntegrityValidator(metaValidator: $this->metaValidator, metaSchemaCheck: $this->metaSchemaCheck);
 		$this->rbacAnnotator = new OasRbacAnnotator(
-			registerMapper: $this->registerMapper,
-			logger: $this->logger,
+			registerMapper: $this->sources->registerMapper,
+			logger: $this->sources->logger,
 			propertyRbac: $propertyRbac
 		);
 	}//end wireCollaborators()
@@ -518,7 +482,7 @@ class OasService implements OasServiceInterface {
 		$this->oas = OasExtendedTypes::withUsedComponents(oas: $this->oas);
 
 		$this->assertOasValid(strict: $strict);
-		$this->oas['x-nl-api-design-rules'] = (new NlGovConformance())->marker(report: $this->report);
+		$this->oas['x-nl-api-design-rules'] = $this->integrityValidator->conformanceMarker(report: $this->report);
 
 		return $this->oas;
 	}//end generateOas()
@@ -571,10 +535,10 @@ class OasService implements OasServiceInterface {
 	 */
 	private function registersFor(?string $registerId): array {
 		if ($registerId !== null) {
-			return [$this->registerMapper->find($registerId, _rbac: false, _multitenancy: false)];
+			return [$this->sources->registerMapper->find($registerId, _rbac: false, _multitenancy: false)];
 		}
 
-		return $this->registerMapper->findAll(_multitenancy: false);
+		return $this->sources->registerMapper->findAll(_multitenancy: false);
 	}//end registersFor()
 
 	/**
@@ -607,7 +571,7 @@ class OasService implements OasServiceInterface {
 		}
 
 		$schemas = [];
-		foreach ($this->schemaMapper->findMultiple(array_unique($schemaIds), _rbac: false, _multitenancy: false) as $schema) {
+		foreach ($this->sources->schemaMapper->findMultiple(array_unique($schemaIds), _rbac: false, _multitenancy: false) as $schema) {
 			$schemas[$schema->getId()] = $schema;
 		}
 
@@ -631,7 +595,7 @@ class OasService implements OasServiceInterface {
 	private function anchorServerUrls(): void {
 		$this->oas['servers'] = [
 			[
-				'url' => $this->urlGenerator->getAbsoluteURL('/apps/openregister/api'),
+				'url' => $this->sources->urlGenerator->getAbsoluteURL('/apps/openregister/api'),
 				'description' => 'OpenRegister API Server',
 			],
 		];
@@ -656,7 +620,7 @@ class OasService implements OasServiceInterface {
 	private function absoluteFlowUrls(array $flow): array {
 		foreach (['authorizationUrl', 'tokenUrl', 'refreshUrl'] as $urlKey) {
 			if (isset($flow[$urlKey]) === true && str_starts_with((string)$flow[$urlKey], '/') === true) {
-				$flow[$urlKey] = $this->urlGenerator->getAbsoluteURL((string)$flow[$urlKey]);
+				$flow[$urlKey] = $this->sources->urlGenerator->getAbsoluteURL((string)$flow[$urlKey]);
 			}
 		}
 
@@ -831,23 +795,23 @@ class OasService implements OasServiceInterface {
 	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	private function logValidationIssues(): void {
-		if ($this->logger === null || $this->report->isEmpty() === true) {
+		if ($this->sources->logger === null || $this->report->isEmpty() === true) {
 			return;
 		}
 
 		if ($this->issueLog !== null) {
-			$this->issueLog->log(logger: $this->logger, issues: $this->report->getIssues());
+			$this->issueLog->log(logger: $this->sources->logger, issues: $this->report->getIssues());
 			return;
 		}
 
 		foreach ($this->report->getIssues() as $issue) {
 			$context = ['path' => $issue['path'], 'code' => $issue['code']];
 			if ($issue['severity'] === OasValidationReport::SEVERITY_ERROR) {
-				$this->logger->error('OAS validation: ' . $issue['message'], $context);
+				$this->sources->logger->error('OAS validation: ' . $issue['message'], $context);
 				continue;
 			}
 
-			$this->logger->warning('OAS validation: ' . $issue['message'], $context);
+			$this->sources->logger->warning('OAS validation: ' . $issue['message'], $context);
 		}
 	}//end logValidationIssues()
 
@@ -1588,12 +1552,7 @@ class OasService implements OasServiceInterface {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function withUpsertOnKey(array $operation, object $schema): array {
-		if (method_exists($schema, 'getConfiguration') === false) {
-			return $operation;
-		}
-
-		$keys = (new UniqueConstraintEvaluator())->upsertKeys(configuration: $schema->getConfiguration());
-
+		$keys = OasByKeyPaths::upsertKeys(schema: $schema);
 		if ($keys === []) {
 			return $operation;
 		}
@@ -1752,7 +1711,7 @@ class OasService implements OasServiceInterface {
 	private function validateOasIntegrity(): void {
 		$metaSchemaError = $this->integrityValidator->validate(oas: $this->oas, report: $this->report);
 		if ($metaSchemaError !== null) {
-			$this->logger?->warning(
+			$this->sources->logger?->warning(
 				'[OasService] meta-schema validation pass errored: ' . $metaSchemaError,
 				['file' => __FILE__, 'line' => __LINE__]
 			);
