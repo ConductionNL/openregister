@@ -5876,9 +5876,21 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ArchivalReviewQueue[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/AuditHistoryObject[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditListParams[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditLookupFailure[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditObjectLogPages[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditObjectLogs[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/AuditObjectRef[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditQueryControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditRepliesTrait[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditReportServices[.]php$'
         - type: directory

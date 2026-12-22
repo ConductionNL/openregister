@@ -32,7 +32,10 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\AuditHistoryObject;
 use OCA\OpenRegister\Controller\Support\AuditListParams;
+use OCA\OpenRegister\Controller\Support\AuditObjectLogs;
+use OCA\OpenRegister\Controller\Support\AuditRepliesTrait;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
@@ -42,7 +45,6 @@ use OCA\OpenRegister\Controller\Support\AuditObjectRef;
 use OCA\OpenRegister\Controller\Support\AuditTrailControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageServiceInterface;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReadersInterface;
@@ -52,13 +54,7 @@ use OCA\OpenRegister\Service\Audit\TrailPageOptions;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
 use OCA\OpenRegister\Service\LogService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ExternalDatabaseFailureInterface;
-use OCA\OpenRegister\Controller\Support\ResultWindow;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use Psr\Log\LoggerInterface;
@@ -67,8 +63,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use DateTimeImmutable;
-use DateTimeZone;
 use InvalidArgumentException;
 
 /**
@@ -89,6 +83,7 @@ use InvalidArgumentException;
  */
 class AuditTrailController extends Controller {
 	use HandlesExceptionsTrait;
+	use AuditRepliesTrait;
 
 	/**
 	 * The log service
@@ -175,6 +170,20 @@ class AuditTrailController extends Controller {
 	private readonly AuditListParams $listParams;
 
 	/**
+	 * Serves the audit log of one object.
+	 *
+	 * @var AuditObjectLogs
+	 */
+	private readonly AuditObjectLogs $objectLogs;
+
+	/**
+	 * Finds the object an audit history is read for.
+	 *
+	 * @var AuditHistoryObject
+	 */
+	private readonly AuditHistoryObject $history;
+
+	/**
 	 * Constructor for AuditTrailController
 	 *
 	 * @param IRequest $request The request object
@@ -197,6 +206,8 @@ class AuditTrailController extends Controller {
 		$this->historyForReaders = $services->readers->historyForReaders;
 		$this->revealMasker = $services->readers->revealMasker;
 		$this->listParams = new AuditListParams(request: $request);
+		$this->objectLogs = new AuditObjectLogs(services: $services, request: $request);
+		$this->history = new AuditHistoryObject(services: $services);
 	}//end __construct()
 
 	/**
@@ -677,7 +688,7 @@ class AuditTrailController extends Controller {
 
 		// DOELBINDING (#3976): an administrator's read of the history answers the object's
 		// data as the object GET does, so it needs the purpose the object GET needs.
-		$refusal = $this->purposeRefusal(register: $object->register, schema: $object->schema);
+		$refusal = $this->history->purposeRefusal(register: $object->register, schema: $object->schema);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -701,7 +712,7 @@ class AuditTrailController extends Controller {
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 		} catch (\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
-			return $this->ambiguousIdentifier(id: $object->id);
+			return self::ambiguousIdentifier(id: $object->id);
 		}//end try
 	}//end adminObjectLogs()
 
@@ -729,28 +740,6 @@ class AuditTrailController extends Controller {
 	}//end adminObjectLogsPage()
 
 	/**
-	 * The 409 an identifier two objects of the register and schema hold answers.
-	 *
-	 * Same body as the object routes (#4037): neither object's history is returned,
-	 * and no uuid is named.
-	 *
-	 * @param string $id The identifier from the path.
-	 *
-	 * @return JSONResponse HTTP 409 `ambiguous-identifier`.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-slug-lookup-that-matches-more-than-one-object-in-a-register-and-schema-must-be-refused-as-ambiguous
-	 */
-	private function ambiguousIdentifier(string $id): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'message' => sprintf('Identifier "%s" matches more than one object in this register and schema', $id),
-				'error' => 'ambiguous-identifier',
-			],
-			statusCode: 409
-		);
-	}//end ambiguousIdentifier()
-
-	/**
 	 * One object's history for a non-admin, when they may read the object.
 	 *
 	 * @param AuditObjectRef $object The object the history is of.
@@ -771,7 +760,7 @@ class AuditTrailController extends Controller {
 		} catch (\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
 			// A reader gets the 409 an administrator gets: the identifier is ambiguous
 			// whoever asks, and the body names neither object.
-			return $this->ambiguousIdentifier(id: $object->id);
+			return self::ambiguousIdentifier(id: $object->id);
 		}
 
 		if ($page === null) {
@@ -817,320 +806,8 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
 	public function objectLogs(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
-		if ($this->inAdminGroup() === false) {
-			return $this->logsForReader(ref: $ref);
-		}
-
-		$refusal = $this->adminLogsRefusal(ref: $ref, objectService: $objectService);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->logsPage(id: $id, objectService: $objectService);
+		return $this->objectLogs->forObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), objectService: $objectService);
 	}//end objectLogs()
-
-	/**
-	 * Why an administrator may not read this object's logs: the purpose (DOELBINDING #3976,
-	 * as on the audit-trails route) or the object's lookup; null when the page may be read.
-	 *
-	 * @param ObjectRef                 $ref           The object.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 *
-	 * @return JSONResponse|null The refusal, or null.
-	 */
-	private function adminLogsRefusal(ObjectRef $ref, ObjectOperationsInterface $objectService): ?JSONResponse {
-		$refusal = $this->purposeRefusal(register: (string)$ref->register, schema: (string)$ref->schema);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$object = $this->historyObjectAt(ref: $ref, objectService: $objectService);
-		if ($object instanceof JSONResponse) {
-			return $object;
-		}
-
-		return null;
-	}//end adminLogsRefusal()
-
-	/**
-	 * The object of a register/schema-scoped history route, or the error response.
-	 *
-	 * Sets the register and schema context first, fetches the object by ID/UUID only (no
-	 * register/schema filter yet) and answers 404 when it lives elsewhere.
-	 *
-	 * @param ObjectRef                 $ref           The register, schema and object id of the route.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 *
-	 * @return ObjectEntity|JSONResponse The object, or the error response.
-	 */
-	private function historyObjectAt(ObjectRef $ref, ObjectOperationsInterface $objectService): ObjectEntity|JSONResponse {
-		$register = (string)$ref->register;
-		$schema   = (string)$ref->schema;
-		$objectService->setRegister(register: $register);
-		$objectService->setSchema(schema: $schema);
-
-		$object = $this->historyObject(id: $ref->id, objectService: $objectService);
-		if ($object instanceof JSONResponse) {
-			return $object;
-		}
-
-		if (self::livesAt(object: $object, route: self::resolvedRoute(route: [$register, $schema], objectService: $objectService)) === false) {
-			$msg = 'Object does not belong to specified register/schema';
-			return new JSONResponse(data: ['message' => $msg], statusCode: 404);
-		}
-
-		return $object;
-	}//end historyObjectAt()
-
-	/**
-	 * The refusal when the caller's purpose does not cover the route's register and schema.
-	 *
-	 * @param string $register The register of the route.
-	 * @param string $schema   The schema of the route.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the purpose is allowed.
-	 */
-	private function purposeRefusal(string $register, string $schema): ?JSONResponse {
-		try {
-			$this->historyForReaders->enforcePurposeOnRoute(register: $register, schema: $schema);
-		} catch (PurposeRefusedException $refusal) {
-			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
-		}
-
-		return null;
-	}//end purposeRefusal()
-
-	/**
-	 * Whether the session user is in the `admin` group, as the object API decides it.
-	 *
-	 * @return bool False without a session user.
-	 *
-	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
-	 */
-	private function inAdminGroup(): bool {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user);
-	}//end inAdminGroup()
-
-	/**
-	 * The paging, filters, order and search of this request, as the object API reads them.
-	 *
-	 * @return array{query: ListQuery, page: int|null, search: string|null} The request's listing.
-	 */
-	private function listingConfig(): array {
-		$params = $this->request->getParams();
-
-		unset($params['id']);
-		unset($params['_route']);
-
-		$listing = ['query' => ListQuery::fromParams(params: $params), 'page' => null, 'search' => null];
-		if (($params['page'] ?? $params['_page'] ?? null) !== null) {
-			$listing['page'] = (int)($params['page'] ?? $params['_page']);
-		}
-
-		if (($params['_search'] ?? null) !== null) {
-			$listing['search'] = (string)$params['_search'];
-		}
-
-		return $listing;
-	}//end listingConfig()
-
-	/**
-	 * The object whose history an administrator asks for.
-	 *
-	 * @param string                    $id            The object ID or UUID.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 *
-	 * @return ObjectEntity|JSONResponse The object, or the answer when it cannot be read.
-	 */
-	private function historyObject(string $id, ObjectOperationsInterface $objectService): ObjectEntity|JSONResponse {
-		try {
-			$object = (new WriteCause())->asLookup(fn () => $objectService->find(id: $id));
-		} catch (MultipleObjectsReturnedException $e) {
-			return $this->ambiguousIdentifier(id: $id);
-		} catch (\Exception $e) {
-			return $this->historyLookupFailure(failure: $e);
-		}
-
-		return ($object ?? new JSONResponse(data: ['message' => 'Object not found'], statusCode: 404));
-	}//end historyObject()
-
-	/**
-	 * Answer an object history lookup that failed with a 404, logging anything but a plain miss.
-	 *
-	 * @param \Exception $failure The failure.
-	 *
-	 * @return JSONResponse The 404 answer.
-	 *
-	 * @throws ExternalDatabaseFailureInterface For ObjectSourceErrorMiddleware to answer.
-	 */
-	private function historyLookupFailure(\Exception $failure): JSONResponse {
-		if ($failure instanceof ExternalDatabaseFailureInterface) {
-			throw $failure;
-		}
-
-		if ($failure instanceof DoesNotExistException === false) {
-			$this->logger->error(
-				message: '[AuditTrailController] Object history lookup failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $failure->getMessage()]
-			);
-		}
-
-		return new JSONResponse(data: ['message' => 'Object not found'], statusCode: 404);
-	}//end historyLookupFailure()
-
-	/**
-	 * Whether an object's stored register and schema are the given ones, ignoring case.
-	 *
-	 * @param ObjectEntity $object The object.
-	 * @param array        $route  The register and schema to compare with.
-	 *
-	 * @return bool
-	 */
-	private static function livesAt(ObjectEntity $object, array $route): bool {
-		return strtolower((string)$object->getRegister()) === strtolower($route[0])
-			&& strtolower((string)$object->getSchema()) === strtolower($route[1]);
-	}//end livesAt()
-
-	/**
-	 * The ids a route's register and schema resolved to; a part that did not resolve stays as named.
-	 *
-	 * @param array                     $route         The register and schema on the route.
-	 * @param ObjectOperationsInterface $objectService The object service, with the route set.
-	 *
-	 * @return array The register and schema.
-	 */
-	private static function resolvedRoute(array $route, ObjectOperationsInterface $objectService): array {
-		return [
-			(string)($objectService->getCurrentRegisterEntity()?->getId() ?? $route[0]),
-			(string)($objectService->getCurrentSchemaEntity()?->getId() ?? $route[1]),
-		];
-	}//end resolvedRoute()
-
-	/**
-	 * One page of an object's audit log, masked for explicit-reveal values.
-	 *
-	 * @param string                    $id            The object ID or UUID.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 *
-	 * @return JSONResponse The page.
-	 */
-	private function logsPage(string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		$config = $this->listingConfig();
-		$query = $config['query'];
-		$logs = $objectService->getLogs(uuid: $id, filters: $query->filters);
-
-		// An explicit-reveal value reads masked for an administrator too.
-		if ($this->revealMasker !== null) {
-			$logs = $this->revealMasker->mask(entries: $logs);
-		}
-
-		$window = new ResultWindow(total: count($logs), limit: $query->limit, offset: $query->offset, page: $config['page']);
-		$paginated = $window->over(results: $logs);
-
-		return new JSONResponse(data: array_merge($paginated, $this->pageLinks(page: (int)$paginated['page'], pages: (int)$paginated['pages'])));
-	}//end logsPage()
-
-	/**
-	 * The `next` link while a later page exists and the `prev` link past the first, on this request's URI.
-	 *
-	 * @param int $page  The current page.
-	 * @param int $pages The number of pages.
-	 *
-	 * @return array{next?: string, prev?: string} The links that apply.
-	 */
-	private function pageLinks(int $page, int $pages): array {
-		$targets = [];
-		if ($page < $pages) {
-			$targets['next'] = ($page + 1);
-		}
-
-		if ($page > 1) {
-			$targets['prev'] = ($page - 1);
-		}
-
-		$uri = $this->request->getRequestUri();
-
-		return array_map(
-			static fn (int $target): string => self::linkToPage(uri: $uri, target: $target),
-			$targets
-		);
-	}//end pageLinks()
-
-	/**
-	 * The URI with its `page` (or `_page`) parameter set to the target page, appended when absent.
-	 *
-	 * @param string $uri    The request URI.
-	 * @param int    $target The page to link to.
-	 *
-	 * @return string The link.
-	 */
-	private static function linkToPage(string $uri, int $target): string {
-		$count  = 0;
-		$linked = (string)preg_replace('/([?&]_?page=)[^&]*/', '${1}'.$target, $uri, -1, $count);
-		if ($count > 0) {
-			return $linked;
-		}
-
-		$separator = '?';
-		if (str_contains($linked, '?') === true) {
-			$separator = '&';
-		}
-
-		return $linked.$separator.'page='.$target;
-	}//end linkToPage()
-
-	/**
-	 * One object's history for a non-admin on the object API route, when they may read the object.
-	 *
-	 * @param ObjectRef $ref The register, the schema and the object ID or UUID, as the route names them.
-	 *
-	 * @return JSONResponse 200 with the redacted page, 404 when the object is not readable to this caller,
-	 *                      or the doelbinding refusal.
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
-	 */
-	private function logsForReader(ObjectRef $ref): JSONResponse {
-		try {
-			$page = $this->historyForReaders->page(ref: $ref, params: $this->readerPageParams());
-		} catch (ReadPurposeRefusalInterface $refusal) {
-			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
-		} catch (MultipleObjectsReturnedException $e) {
-			// The 409 an administrator gets on this route (#4037), not a 500.
-			return $this->ambiguousIdentifier(id: $ref->id);
-		}
-
-		if ($page === null) {
-			// The answer the object GET gives a caller who may not read the object.
-			return new JSONResponse(data: ['message' => 'Object not found'], statusCode: 404);
-		}
-
-		return new JSONResponse(data: $page);
-	}//end logsForReader()
-
-	/**
-	 * The paging, filter, sort and search parameters of a reader's history page, from the listing config.
-	 *
-	 * @return array{limit: mixed, offset: mixed, page: mixed, filters: mixed, sort: mixed, search: mixed}
-	 */
-	private function readerPageParams(): array {
-		$config = $this->listingConfig();
-		$query  = $config['query'];
-
-		return [
-			'limit' => $query->limit,
-			'offset' => $query->offset,
-			'page' => $config['page'],
-			'filters' => $query->filters,
-			'sort' => $query->sort,
-			'search' => $config['search'],
-		];
-	}//end readerPageParams()
 
 	/**
 	 * Export audit trail logs in specified format
