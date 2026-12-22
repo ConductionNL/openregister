@@ -74,7 +74,7 @@ final class ObjectNoteRequest {
 		}
 
 		$deleted = $this->deletedAtSource(json: $json);
-		$message = $this->messageOf(json: $json, uuid: $uuid, deleted: $deleted);
+		$message = $this->messageOf(json: $json, uuid: $uuid);
 		$source  = $this->sourceOf(json: $json);
 
 		return [
@@ -86,17 +86,16 @@ final class ObjectNoteRequest {
 	/**
 	 * The note text; a comment the source deleted may come without one.
 	 *
-	 * @param array  $json    The item's JSON.
-	 * @param string $uuid    The object, for the message.
-	 * @param bool   $deleted Whether the source deleted the comment.
+	 * @param array  $json The item's JSON.
+	 * @param string $uuid The object, for the message.
 	 *
 	 * @return string The text, empty only for a deleted comment.
 	 *
 	 * @throws RuntimeException When the text renders empty for a comment the source still has.
 	 */
-	private function messageOf(array $json, string $uuid, bool $deleted): string {
+	private function messageOf(array $json, string $uuid): string {
 		$message = $this->text(key: 'message', json: $json);
-		if ($message === null && $deleted === false) {
+		if ($message === null && $this->deletedAtSource(json: $json) === false) {
 			throw new RuntimeException($this->l10n->t('The note text is empty for object %s.', [$uuid]));
 		}
 
