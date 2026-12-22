@@ -43,3 +43,6 @@
 2026-12-22T20:38:03Z ag-3 end thematiq-css-consolidation no change, needs stack
 2026-12-22T21:15:08Z ag-3 end or-phpmd-coupling-2 no change (env cost)
 - 2026-12-22T21:15:08Z ag-3 run-end 38m reason:other: boards-gap blocked on demo image, thematiq-css needs visual stack, or-phpmd consumed run on composer install + whole-lib phpmd; no code pushed lanes:conduction-boards-gap-1217,thematiq-css-consolidation,or-phpmd-coupling-2
+2026-12-22T21:36:54Z ag-3 start
+2026-12-22T21:38:09Z ag-3 end perf-learniq lever already merged, nothing to build
+- 2026-12-22T21:38:09Z ag-3 run-end 26m reason:other: all free lanes saturated (app-openregister per cc-8/cc-6/ag-2 notes; perf-learniq lever already merged #3560; other perf lanes waiting); no code pushed lanes:app-openregister,perf-learniq
