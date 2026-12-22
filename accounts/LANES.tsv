@@ -594,6 +594,6 @@ perf-l10n-nextcloud-native-1222	2	app-lanes/prompts/perf-l10n-nextcloud-native-1
 perf-dialogs-alias-1222	2	app-lanes/prompts/perf-dialogs-alias-1222.md	LANE=perf-dialogs-alias-1222	any
 perf-initial-state-rollout-1222	2	app-lanes/prompts/perf-initial-state-rollout-1222.md	LANE=perf-initial-state-rollout-1222	any
 perf-grant-probe-1222	2	app-lanes/prompts/perf-grant-probe-1222.md	LANE=perf-grant-probe-1222	opus
-portaliq-check-specs-1222	1	app-lanes/prompts/portaliq-check-specs-1222.md	LANE=portaliq-check-specs-1222	opus
+# # done 22 Dec (#4901 merged) portaliq-check-specs-1222	1	app-lanes/prompts/portaliq-check-specs-1222.md	LANE=portaliq-check-specs-1222	opus
 iafc-compare-shapes	0	app-lanes/prompts/iafc-compare-shapes.md	LANE=iafc-compare-shapes	opus
 portal-signed-in-load-1222	1	app-lanes/prompts/portal-signed-in-load-1222.md	LANE=portal-signed-in-load-1222	opus
