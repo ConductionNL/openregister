@@ -5828,19 +5828,37 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/AnonymisationBackendControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ArchivalAccess[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalAnswerSteps[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ArchivalControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ArchivalDecisions[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalListCreation[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalListViews[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ArchivalMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ArchivalNomination[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ArchivalNominationDesk[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ArchivalNominationSubject[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalRepliesTrait[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ArchivalReviewAnswer[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ArchivalReviewAssignments[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalReviewDesk[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ArchivalReviewEntry[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ArchivalReviewQueue[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditObjectRef[.]php$'
         - type: directory
