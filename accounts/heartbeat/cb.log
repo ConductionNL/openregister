@@ -2150,3 +2150,8 @@
 2026-12-22T21:55:26Z cb-7 end app-dossiq green:yes(no conflicts) scenarios:2344->2330 perf:0 sig:0 (vue duplication analysed, in app-state)
 - 2026-12-22T21:55:26Z cb-7 run-end 38m reason:other: one app lane worked to a pushed 14-scenario PR; remaining dossiq candidates need per-scenario investigation and the run is near its 45m mark lanes:app-dossiq
 2026-12-22T22:58:04Z cb-4 start
+2026-12-22T23:02:39Z cb-4 end app-humaniq green:main CI queued scenarios:- perf:0 sig:3 units
+- 2026-12-22T23:02:39Z cb-4 run-end 28m reason:context-full lanes:app-humaniq
+2026-12-22T23:05:00Z cb-5 start
+2026-12-22T23:06:47Z cb-5 end or-phpmd-size-2 no code: no free conflict, remaining classes too large for a safe single run
+- 2026-12-22T23:06:47Z cb-5 run-end 6m reason:other: or-phpmd-size-2 had no conflicting PR and only multi-run refactors left (110 open PRs); stopped rather than start a half-done large refactor lanes:or-phpmd-size-2
