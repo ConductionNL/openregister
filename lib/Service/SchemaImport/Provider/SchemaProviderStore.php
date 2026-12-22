@@ -87,33 +87,54 @@ class SchemaProviderStore {
 	 */
 	public function list(bool $includeDisabled = true): array {
 		$stored = $this->storedRecords();
-		$out = [];
-		foreach ($this->presets->all() as $id => $preset) {
-			$enabled = (bool)($stored[$id]['enabled'] ?? $preset->enabled);
-			$out[] = $preset->withState(enabled: $enabled, hasSecret: $this->hasSecret(id: $id));
-		}
-
-		foreach ($stored as $id => $record) {
-			if ($this->presets->get((string)$id) !== null) {
-				continue;
-			}
-
-			try {
-				$provider = SchemaProvider::fromArray(data: $record);
-			} catch (InvalidArgumentException) {
-				// A record a release no longer accepts is skipped, not fatal.
-				continue;
-			}
-
-			$out[] = $provider->withState(enabled: $provider->enabled, hasSecret: $this->hasSecret(id: $provider->id));
-		}
-
+		$out = array_merge($this->presetStates(stored: $stored), $this->customProviders(stored: $stored));
 		if ($includeDisabled === true) {
 			return $out;
 		}
 
 		return array_values(array_filter($out, static fn (SchemaProvider $provider): bool => $provider->enabled === true));
 	}//end list()
+
+	/**
+	 * Every preset with its stored enabled state and credential flag.
+	 *
+	 * @param array<string, array<string, mixed>> $stored The stored records.
+	 *
+	 * @return array<int, SchemaProvider> The presets.
+	 */
+	private function presetStates(array $stored): array {
+		$out = [];
+		foreach ($this->presets->all() as $id => $preset) {
+			$enabled = (bool)($stored[$id]['enabled'] ?? $preset->enabled);
+			$out[] = $preset->withState(enabled: $enabled, hasSecret: $this->hasSecret(id: $id));
+		}
+
+		return $out;
+	}//end presetStates()
+
+	/**
+	 * Every stored custom provider with its credential flag. A record a release no longer accepts is skipped, not fatal.
+	 *
+	 * @param array<string, array<string, mixed>> $stored The stored records.
+	 *
+	 * @return array<int, SchemaProvider> The custom providers.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaProvider::fromArray is the value object's validating constructor.
+	 */
+	private function customProviders(array $stored): array {
+		$out = [];
+		foreach (array_diff_key($stored, $this->presets->all()) as $record) {
+			try {
+				$provider = SchemaProvider::fromArray(data: $record);
+			} catch (InvalidArgumentException) {
+				continue;
+			}
+
+			$out[] = $provider->withState(enabled: $provider->enabled, hasSecret: $this->hasSecret(id: $provider->id));
+		}
+
+		return $out;
+	}//end customProviders()
 
 	/**
 	 * The nightly check for the admin section: whether it is on, when it last ran and its counts per provider.
@@ -177,7 +198,7 @@ class SchemaProviderStore {
 		$stored = $this->storedRecords();
 		$preset = $this->presets->get($id);
 
-		$record = $this->recordToStore(preset: $preset, data: $data, stored: $stored);
+		$record = $this->recordToStore(preset: $preset, data: $data);
 		$id = (string)$record['id'];
 		$stored[$id] = $record;
 
@@ -240,7 +261,6 @@ class SchemaProviderStore {
 	 *
 	 * @param SchemaProvider|null $preset The preset declaration, or null.
 	 * @param array<string, mixed> $data The requested record.
-	 * @param array<string, array<string, mixed>> $stored The stored records.
 	 *
 	 * @return array<string, mixed> The record.
 	 *
@@ -248,10 +268,10 @@ class SchemaProviderStore {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaProvider::fromArray is the value object's validating constructor.
 	 */
-	private function recordToStore(?SchemaProvider $preset, array $data, array $stored): array {
+	private function recordToStore(?SchemaProvider $preset, array $data): array {
 		if ($preset !== null) {
 			$this->assertPresetUnchanged(preset: $preset, data: $data);
-			$enabled = (bool)($data['enabled'] ?? $stored[$preset->id]['enabled'] ?? $preset->enabled);
+			$enabled = (bool)($data['enabled'] ?? $this->storedRecords()[$preset->id]['enabled'] ?? $preset->enabled);
 
 			return ['id' => $preset->id, 'enabled' => $enabled];
 		}
@@ -283,21 +303,49 @@ class SchemaProviderStore {
 				throw new InvalidArgumentException($field . ': not a provider field');
 			}
 
-			if ($field === 'config' && is_array($value) === true) {
-				foreach ($value as $key => $item) {
-					if (($declared['config'][$key] ?? null) !== $item) {
-						throw new InvalidArgumentException('config.' . $key . ': a preset provider cannot be changed, only turned on or off');
-					}
-				}
-
-				continue;
-			}
-
-			if ($declared[$field] !== $value) {
-				throw new InvalidArgumentException($field . ': a preset provider cannot be changed, only turned on or off');
+			$changed = $this->changedField(field: (string)$field, pair: [$declared[$field], $value]);
+			if ($changed !== null) {
+				throw new InvalidArgumentException($changed . ': a preset provider cannot be changed, only turned on or off');
 			}
 		}
 	}//end assertPresetUnchanged()
+
+	/**
+	 * The name of the first changed path of one preset field, or null when it is unchanged.
+	 * A config object is compared key by key, so a request may repeat part of it.
+	 *
+	 * @param string $field The field.
+	 * @param array{0: mixed, 1: mixed} $pair The declared and the requested value.
+	 *
+	 * @return string|null The changed path (field or config.key).
+	 */
+	private function changedField(string $field, array $pair): ?string {
+		[$declared, $value] = $pair;
+		if ($field === 'config' && is_array($value) === true) {
+			$key = $this->changedKey(pair: [(array)$declared, $value]);
+			return $key === null ? null : 'config.' . $key;
+		}
+
+		return $declared === $value ? null : $field;
+	}//end changedField()
+
+	/**
+	 * The first requested key whose value differs from the declared map, or null.
+	 *
+	 * @param array{0: array<mixed>, 1: array<mixed>} $pair The declared and the requested map.
+	 *
+	 * @return string|null The key.
+	 */
+	private function changedKey(array $pair): ?string {
+		[$declared, $value] = $pair;
+		foreach ($value as $key => $item) {
+			if (($declared[$key] ?? null) !== $item) {
+				return (string)$key;
+			}
+		}
+
+		return null;
+	}//end changedKey()
 
 	/**
 	 * The stored records keyed by id.
