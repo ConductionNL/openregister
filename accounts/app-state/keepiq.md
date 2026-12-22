@@ -515,3 +515,7 @@
 ## 2026-12-22T21:02:34Z cb-4 (sonnet, app-keepiq)
 - Goal 4: keepiq#2396 (feature/refactor-keepiq-cb4-1222b -> feature/refactoring, non-draft): ArchiveCipher::decryptSegments split via decryptSegment; tests/Unit 7310 OK, phpcs clean, mutant on sawFinal killed (returned final flag is an equivalent mutant). Left: BackupService::createBackup/writeArchive, RestoreService::replace (30), SecretService::__construct, SecretController::index/assertCreatable.
 - 2026-12-22T21:02:34Z cb-4 run-end 20m reason:other: one unit done; remaining app lanes saturated or leased lanes:app-keepiq
+
+## 2026-12-22T22:42:24Z cb-1 (sonnet, app-keepiq)
+- Goal 4: keepiq#2397 (feature/refactor-keepiq-cb1-1222 -> feature/refactoring, non-draft): BackupService::createBackup/writeArchive and ShareSaveService::write split; tests/Unit 7310 OK, mutants killed. Left: RestoreService::replace (30), SecretService::__construct, SecretController::index/create, EncryptionSuiteController::compromiseRecovery/forceRevoke, KeyGeneratorService::generateFromRegex. TRAP: git checkout of a file after a mutant also discards uncommitted real edits; commit first.
+- 2026-12-22T22:42:24Z cb-1 run-end 30m reason:context-full lanes:app-planninq,app-keepiq
