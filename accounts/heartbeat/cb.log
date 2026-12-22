@@ -2129,3 +2129,5 @@
 - 2026-12-22T18:44:06Z cb-1 run-end 5m reason:other: sandbox clock shows 5m used, context budget; five units refactored lanes:app-filinq
 2026-12-22T18:58:30Z cb-4 start
 2026-12-22T20:05:04Z cb-5 start
+2026-12-22T20:10:05Z cb-5 end app-openregister green:main CI pending, 0 completed reds scenarios:n/a perf:0 sig:0 (#16517 unblocked)
+- 2026-12-22T20:10:05Z cb-5 run-end 30m reason:other: app-openregister saturated (remaining work needs spec/code decisions per notes), only conflict fixed; other app lanes leased or just worked lanes:app-openregister
