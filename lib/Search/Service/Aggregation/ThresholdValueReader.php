@@ -37,7 +37,7 @@ class ThresholdValueReader {
 	/**
 	 * Wire the aggregation runner.
 	 *
-	 * @param Closure $runner Runs a named aggregation: (ref:, options:) to its result array.
+	 * @param Closure $runner Runs a named aggregation: (ref, options) to its result array.
 	 *
 	 * @return void
 	 */
@@ -58,12 +58,12 @@ class ThresholdValueReader {
 	 */
 	public function read(ThresholdRun $run, string $aggregationName): int|float|null {
 		$result = ($this->runner)(
-			ref: new NamedAggregationRef(
+			new NamedAggregationRef(
 				register: (string)$run->object->getRegister(),
 				schema: (string)$run->schema->getSlug(),
 				name: $aggregationName
 			),
-			options: new NamedAggregationOptions(bypassRbac: true)
+			new NamedAggregationOptions(bypassRbac: true)
 		);
 		$value = ($result['value'] ?? null);
 		if (is_int($value) === false && is_float($value) === false) {

@@ -49,7 +49,7 @@ class SharedDataWriteCheck {
 	 *
 	 * @return bool
 	 *
-	 * @throws Throwable When the caller only consumes either, or a service is missing.
+	 * @throws \Throwable When the caller only consumes either, or a service is missing.
 	 */
 	public function mayWrite(RegisterSchema $table): bool {
 		$shared = $this->container->get(SharedMasterDataService::class);
