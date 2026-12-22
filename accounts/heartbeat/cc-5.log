@@ -80,3 +80,5 @@
 2026-12-22T04:11:35Z cc-5 end app-buildiq green:unchecked scenarios:- perf:0 sig:1 unit
 - 2026-12-22T04:11:35Z cc-5 run-end 28m reason:other: sandbox auto-mode blocks forced duplicate Bash calls, lane list mostly multi-run docker or overlapping PRs; context kept short lanes:conduction-boards-gap-1217(released),or-phpmd-coupling-2(released),app-buildiq
 2026-12-22T05:08:27Z cc-5 start
+2026-12-22T05:18:58Z cc-5 end app-stackiq green:unchecked scenarios:- perf:0 sig:13 units
+- 2026-12-22T05:18:58Z cc-5 run-end 37m reason:other: single lane; composer setup took 12 min, one verified batch pushed lanes:app-stackiq
