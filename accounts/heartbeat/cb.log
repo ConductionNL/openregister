@@ -2036,3 +2036,5 @@
 2026-12-22T06:12:08Z cb-6 start
 2026-12-22T06:12:19Z cb-8 end app-shillinq green:promotion fixes merged (#4113) scenarios:unit 119 classes tested sig:36 units
 2026-12-22T06:25:49Z cb-8 start
+2026-12-22T07:01:35Z cb-8 end app-integriq integriq#5024 5 sig units + 4 refactoring-branch reds
+- 2026-12-22T07:01:35Z cb-8 run-end 37m reason:other: five units and four feature/refactoring reds shipped in integriq#5024; rest is by-ref or wide public APIs, too big for the time left lanes:app-integriq
