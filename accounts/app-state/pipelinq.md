@@ -511,3 +511,7 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 ## 2026-12-22T12:54:42Z ag-5 (sonnet, app-pipelinq) goal 1 + goal 4
 - Goal 1: main CI pending, no conflicting PRs. Goal 4: pipelinq#5493 (feature/refactor-pipelinq-ag5-1222 -> feature/refactoring, non-draft): PartyRelationshipReader::fromEitherSide, RelevanceScorer::fieldsFor, SegmentQueryCompiler::leaf split; 509 unit tests OK, mutation caught, ratchet 0 findings.
 - Left (lizard): WebChatService::send/start, ZgwApiClient::send/translateTransportError, MailTransportService::loadOne/loadDefaultTransport/sendOneDelivery, AcClient::buildScopeMap, SitemapWatchReader::collect. updateLead/updateTicket params are MCP tool args: leave.
+
+## 2026-12-22T14:26:08Z cb-6 (sonnet, app-pipelinq) goal 1
+- Main 6175e532 red: phpmd (coupling TicketListenerRegistrar/CallMirror, MissingImport CallMirror/AgentPresenceReader) + vitest posTotalsSummary (stale selector). pipelinq#5495 (feature/fix-main-green-pipelinq-20261222-cb6 -> main, non-draft) fixes both; local phpmd/phpcs/psalm/670 unit OK. #5484 (vitest fake timers) still open.
+- Left: goal 4 units per gate-122 (WebChatService::send/start, ZgwApiClient::send, MailTransportService::*, AcClient::buildScopeMap, SitemapWatchReader::collect); coverage scenarios per cc-1 notes.

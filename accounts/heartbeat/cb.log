@@ -2095,6 +2095,9 @@
 2026-12-22T13:31:24Z cb-8 end portal-boards-conduction-1220 portaliq#4916 DRAFT (PtTicket Tijdlijn lifecycle; pipelinq timeline block next)
 - 2026-12-22T13:31:24Z cb-8 run-end 44m reason:other: time used (one lane, draft PR portaliq#4916; next step pipelinq page block + render left in lastrun) lanes:portal-boards-conduction-1220
 2026-12-22T13:50:43Z cb-3 start
+2026-12-22T14:44:01Z cb-3 end or-phpmd-coupling-2 ScopesController CBO 24->12 (#16734)
+- 2026-12-22T14:44:01Z cb-3 run-end 55m reason:other: openregister clone took 12 min, one lane done, 45 min reached lanes:or-phpmd-coupling-2
 2026-12-22T13:58:33Z cb-4 start
 2026-12-22T14:07:21Z cb-4 end app-planninq green:yes scenarios:- perf:0 sig:1 unit
 - 2026-12-22T14:07:21Z cb-4 run-end 20m reason:other: remote session budget, one small unit done lanes:app-planninq
+2026-12-22T14:39:25Z cb-1 start

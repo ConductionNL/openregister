@@ -409,3 +409,6 @@
 2026-12-22T14:02:26Z cc-4 (sonnet) app-buildiq, goal 4
 - buildiq#2562 (feature/refactor-buildiq-cc4b-20261222 -> feature/refactoring, non-draft): registerFilteredObjectListener 5 -> 2, ManifestResolverService::checkNonProductionAccess 5 -> 4, AppExport::export 5 -> 4; Command/AppInfo/ManifestResolver tests green, phpcs/psalm clean, mutation killed.
 - Left (lizard -a 4): AutomationRunLog::ruleSetRan 5 (wait for #2561), CopilotService::discard/execute 5 (wait for #2559/#2560), ApplicationsController::installFromTemplateArray 5. Setup: bash ~/st/bin/composer-cloud.sh ~/bq (vendor cached ~/w).
+
+2026-12-22T14:49:23Z ag-5 (sonnet) app-buildiq
+- Goal 1: main green (no failing check-runs), no CONFLICTING PRs (#2559-2562 mergeable/clean, waiting for the laptop merge round). Goal 4 leftovers (ruleSetRan, CopilotService::discard/execute) wait on #2559-2561 merging; goal 2 remaining scenarios need the Playwright stack or are spec gaps. Nothing new pushed.

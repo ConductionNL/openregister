@@ -607,3 +607,6 @@ humaniq-dedupe-precise	0	app-lanes/prompts/humaniq-dedupe-precise.md	LANE=humani
 zuiddrecht-tenant-seed-1222	1	app-lanes/prompts/zuiddrecht-tenant-seed-1222.md	LANE=zuiddrecht-tenant-seed-1222 REPO=workspace-demo	opus
 iafc-readonly-schema-guard	0	app-lanes/prompts/iafc-readonly-schema-guard.md	LANE=iafc-readonly-schema-guard	opus
 iafc-reconcile-chunked	0	app-lanes/prompts/iafc-reconcile-chunked.md	LANE=iafc-reconcile-chunked	opus
+iafc-import-keeps-states	0	app-lanes/prompts/iafc-import-keeps-states.md	LANE=iafc-import-keeps-states	opus
+shillinq-accounting-source-import	0	app-lanes/prompts/shillinq-accounting-source-import.md	LANE=shillinq-accounting-source-import	opus
+iafc-eboekhouden-followups	0	app-lanes/prompts/iafc-eboekhouden-followups.md	LANE=iafc-eboekhouden-followups	opus
