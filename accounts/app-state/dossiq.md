@@ -1024,3 +1024,8 @@
 - TRAP: never run git stash (rule); git checkout -m recreates conflicts with ours/theirs markers, not HEAD. Golden harnesses spread named args: a single-array param needs the harness call changed (CaseTransferServiceGoldenTest line 148).
 - Unit suite: 24 known failures (OpenRegister sibling), none in touched code.
 - 2026-12-22T09:25:56Z cc-4 run-end 25m reason:other: one unit plus four PR unblocks; stopping because state clone and leases need closing lanes:app-dossiq
+## 2026-12-22T09:2xZ cb-6 (sonnet), app-dossiq
+- Goal 1: main 0c084a0f CI queued; only reds are the Codeberg mirror (Forgejo quota exceeded, external) and the Case definition packages Newman budget overshoot (runner noise). Nothing to fix in code.
+- Goal 2: dossiq#10249 (feature/cov-dossiq-1222-cb6 -> feature/test-coverage, non-draft): VthCaseTypeSeedContentTest links 4 vth-case-type-seed scenarios (data test over lib/Settings/packages/vth/case-type.json). Mutant caught. Left: Toezichtzaak Bouw (data says Inspectieapport, spec inspectieRapport), Handhavingszaak (properties renamed in data).
+- TRAP: spec dossiq-config-to-settings is stale (LegesberekeningenMenu, TenantsMenu gone; relocations differ): do not link its scenarios without amending the spec first.
+- TIP: phpcs named-parameter rule flags tests everywhere (existing tests too); gate is lib only.

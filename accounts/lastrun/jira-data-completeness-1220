@@ -1,1 +1,1 @@
-2026-12-22T09:00:21Z cb-8 openregister#16492 tasks 5,6,8 pushed (1f4fac98, draft); left 7 remainder + 9 check:strict
+2026-12-22T09:01:59Z cb-8 #16492 tasks 5,6,8 + 7 refusal tests pushed (3b062632, draft); left full check:strict + live import/rollback, then READY

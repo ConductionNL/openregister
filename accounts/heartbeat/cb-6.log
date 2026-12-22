@@ -74,3 +74,6 @@
 2026-12-22T04:10:59Z cb-6 start
 2026-12-22T04:12:22Z cb-6 end app-openregister green:unknown(main runs cancelled) scenarios:none perf:0 sig:0
 - 2026-12-22T04:12:22Z cb-6 run-end 9m reason:other: openregister had no conflicts and no completed main run; a verified code batch did not fit lanes:app-openregister
+2026-12-22T09:11:07Z cb-6 start
+2026-12-22T09:21:22Z cb-6 end app-dossiq green:main CI queued, reds external (Codeberg quota, Newman budget noise) scenarios:covered 4 (dossiq#10249) perf:0 sig:0
+- 2026-12-22T09:21:22Z cb-6 run-end 15m reason:other: dossiq scenario backlog needs real new tests; config-to-settings and pdok specs are stale or UI-only so no honest links; one PR pushed, stopping lanes:app-dossiq

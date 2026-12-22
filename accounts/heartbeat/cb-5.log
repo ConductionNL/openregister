@@ -78,3 +78,7 @@
 2026-12-22T08:04:55Z cb-5 start
 2026-12-22T08:15:16Z cb-5 end app-pipelinq green:yes(fix #5484) scenarios:n/a perf:0 sig:1 unit
 - 2026-12-22T08:15:16Z cb-5 run-end 12m reason:other: one goal-1 fix and one goal-4 split pushed, stopping to keep the session short lanes:app-pipelinq
+2026-12-22T09:04:42Z cb-5 start
+2026-12-22T09:23:08Z cb-5 end app-shillinq green:n/a scenarios:n/a perf:0 sig:4 units
+- 2026-12-22T09:23:08Z cb-5 run-end 33m reason:other: one PR of four units shipped; remaining CCN 9 units need long reads, session kept short lanes:app-versioniq(released,DONE),app-shillinq
+- 2026-12-22T09:23:15Z cb-5 correction: run-end above was 19m, not 33m
