@@ -71,3 +71,5 @@
 - 2026-12-22T17:50:19Z jc-7 run-end 43m reason:other: merge-train pass (nothing to merge, all programme PRs waiting on CI/laptop), then app-humaniq goal 1 (main reds fixed on humaniq#1679) and goal 4 (humaniq#1685, 30 units, pushed 4 times so stopped adding); the state clone's fetch hung ~8 min at the end (re-cloned) lanes:iafc-merge-train,app-humaniq
 2026-12-22T18:06:33Z jc-7 start
 2026-12-22T18:26:27Z jc-7 end iafc-or-hygiene #16758 monotonic runtime clock, finding 40 recon
+2026-12-22T18:45:47Z jc-7 end or-phpmd-static StaticAccess: 5->2 (#16761)
+- 2026-12-22T18:45:47Z jc-7 run-end 39m reason:other: two lanes done (iafc-or-hygiene openregister#16758 monotonic runtime clock + finding 40 recon; or-phpmd-static #16761 StaticAccess 5->2); the remaining static sites need a constructor change that would not get a tested push in the few minutes left lanes:iafc-or-hygiene,or-phpmd-static
