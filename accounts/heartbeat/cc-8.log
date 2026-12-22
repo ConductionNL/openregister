@@ -77,3 +77,4 @@
 2026-12-21T22:50:18Z cc-8 end app-dossiq green:not re-checked scenarios:covered 2380->2328 uncovered perf:0 sig:0 (#10216)
 - 2026-12-21T22:50:18Z cc-8 run-end 21m reason:context-full lanes:app-dossiq
 2026-12-22T00:29:06Z cc-8 start
+2026-12-22T00:34:27Z cc-8 end launchpad-budget-red-1219 main budget red 1418/1152; proof 50935644305; #4605 draft + 50936092742
