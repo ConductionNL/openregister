@@ -85,3 +85,4 @@
 2026-12-22T02:19:42Z cb-7 start iafc-run-log-size
 2026-12-22T02:37:35Z cb-7 end iafc-run-log-size openregister#16640 opened (2 slices), lane continues
 2026-12-22T02:37:48Z cb-7 start iafc-wp1a-sync-run (3rd pass)
+2026-12-22T02:40:51Z cb-7 end iafc-wp1a-sync-run 3rd pass: validating simulate pushed to #16633

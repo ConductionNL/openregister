@@ -63,3 +63,5 @@ No merges (WORKER.md top rule 3, coordinator decision 19:2xZ): this lane readies
 
 ## Coordinator, 2026-12-22 about 03:00
 - MERGED integriq #5012 (WP2 integriq half: degrade safely) and openregister #16640 (run-log size, first slice; AI footer removed from its body). #16639 (WP2 openregister) is CONFLICTING with main: the merge train resolves it.
+## iafc-wp1a-sync-run, 3rd pass (cb-7, 2026-12-22T02:40:51Z)
+- Draft openregister#16633 +7139129fc: a dry run validates a simulated write like the real save (hard validation only, payload over the match unless replace); a refused write is a failed item with its reason. Flow suite 4,375 OK. Open: inputs (Jira blocker), G-OR15 contract path, lifecycle start-state in simulate, DI check in a real Nextcloud.
