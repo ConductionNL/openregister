@@ -44,3 +44,45 @@ A webhook trigger on a disabled flow SHALL be accepted with an empty `runAs`; ev
 - **GIVEN** that imported flow
 - **WHEN** an administrator enables it without naming `runAs`
 - **THEN** the save is refused with the message that the trigger must carry a `runAs`
+
+### Requirement: A deleted flow keeps no trigger subscription
+
+The trigger-index repair SHALL remove every trigger row whose flow no longer exists, before it derives the rows of the remaining flows, and SHALL leave the rows of every existing flow untouched. A failing sweep SHALL be reported and SHALL NOT stop the derivation.
+
+#### Scenario: Rows of a deleted flow are swept on repair
+- **GIVEN** trigger rows for a flow uuid that has no flow row
+- **WHEN** `occ maintenance:repair` runs
+- **THEN** those rows are removed and the output reports how many
+
+#### Scenario: Live flows keep their rows
+- **GIVEN** trigger rows of flows that exist
+- **WHEN** the sweep runs
+- **THEN** only rows whose `flow_uuid` is not in the flows table are deleted
+
+### Requirement: Only an app's configuration import publishes the flows it ships
+
+A user-driven flow import (an upload, a paste or a package import, in the UI or the API) SHALL land every flow as a draft and SHALL NOT publish it. OpenRegister's own configuration import (`ConfigurationFlowTransfer`, which installs the flows an app ships in its register configuration, including a forced re-import) is the one exception: it SHALL keep publishing an imported flow through the validated publish path, so an app's automations are live after install. A flow the publish guard refuses SHALL stay a draft there too.
+
+#### Scenario: An uploaded flow stays a draft
+- **GIVEN** an administrator uploads a flow package
+- **WHEN** the import completes
+- **THEN** every imported flow is a disabled draft
+
+#### Scenario: An app's shipped flow is live after install
+- **GIVEN** an app whose register configuration ships a valid flow
+- **WHEN** the configuration import installs it
+- **THEN** the flow is published
+
+#### Scenario: A shipped flow the guard refuses stays a draft
+- **GIVEN** a shipped flow with a dead-end node
+- **WHEN** the configuration import installs it
+- **THEN** the flow stays a draft and the refusal is logged
+
+### Requirement: A failed flow in an import leaves nothing behind
+
+A flow import SHALL be applied per flow: each flow is reported with its own action, a flow that fails does not stop the others, and a flow that fails SHALL leave nothing written. When a changed graph on a published flow opens a new draft version and the save of that graph is refused, the new draft SHALL be rolled back with it.
+
+#### Scenario: A refused save rolls its new draft back
+- **GIVEN** an import that changes the graph of a published flow, and a save the flow service refuses
+- **WHEN** the import runs
+- **THEN** that flow is reported `failed` with the reason, no draft version is left on it, and the other flows of the package are still imported
