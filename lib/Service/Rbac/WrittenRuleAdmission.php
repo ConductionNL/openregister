@@ -96,23 +96,30 @@ class WrittenRuleAdmission {
 	 * @return bool True at the first group the block admits.
 	 */
 	private function aGroupAdmits(WrittenRuleRun $run, array $ownList): bool {
-		$userId = $this->callerUid();
-		$object = $run->object;
-		$action = (string)array_key_first($ownList);
 		foreach (['authenticated', ...$this->callerGroups()] as $groupId) {
-			if ($run->handler->hasGroupPermission(
-				request: (new GroupRuleRequest(authorization: $ownList, action: $action))
-					->forGroup(groupId: (string)$groupId, userGroup: null)
-					->forUser(userId: $userId, objectOwner: null)
-					->onObject(data: $object?->getMatchEnvelope(), organisation: $object?->getOrganisation())
-			) === true
-			) {
+			if ($run->handler->hasGroupPermission(request: $this->groupRequest(run: $run, ownList: $ownList)->forGroup(groupId: (string)$groupId, userGroup: null)) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end aGroupAdmits()
+
+	/**
+	 * The rule request that asks whether a group admits the caller; the caller adds the group.
+	 *
+	 * @param WrittenRuleRun       $run     The handler and the record (null for a schema-level question).
+	 * @param array<string, array> $ownList [$action => rules].
+	 *
+	 * @return GroupRuleRequest
+	 */
+	private function groupRequest(WrittenRuleRun $run, array $ownList): GroupRuleRequest {
+		$object = $run->object;
+
+		return (new GroupRuleRequest(authorization: $ownList, action: (string)array_key_first($ownList)))
+			->forUser(userId: $this->callerUid(), objectOwner: null)
+			->onObject(data: $object?->getMatchEnvelope(), organisation: $object?->getOrganisation());
+	}//end groupRequest()
 
 	/**
 	 * The caller's group ids.
