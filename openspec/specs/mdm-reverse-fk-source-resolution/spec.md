@@ -94,8 +94,10 @@ NOT abort the source object's own save/delete.
 - **GIVEN** a reverse-FK master whose golden record currently reflects source S
 - **WHEN** S's mapped attributes are changed and S is saved
 - **THEN** the referenced master's golden record MUST be recomputed to reflect S's new values
+- @e2e exclude the recompute runs in a deferred background job with no screen of its own; asserted by phpunit:Listener\SourceRecordChangeListenerTest::testAnEditedSourceDefersItsMastersRecompute (an edited source defers its master's recompute) and phpunit:BackgroundJob\SourceRecordRecomputeJobTest::testRecomputesEachNamedMasterAndSkipsBlankOnes (the job recomputes each named master)
 
 #### Scenario: A recompute failure does not block the source save
 - **WHEN** the post-save master recompute throws (e.g. the referenced master no longer exists)
 - **THEN** the source object's save MUST still succeed
 - **AND** the failure MUST be logged, not surfaced as a request error
+- @e2e exclude a background failure path with no screen of its own; asserted by phpunit:Listener\SourceRecordChangeListenerTest::testDeferFailureIsSwallowed (a failing deferral is logged and nothing escapes the save) and phpunit:BackgroundJob\SourceRecordRecomputeJobTest::testAStaleMasterIsANoOpAndTheNextMasterIsStillRecomputed (a master that no longer exists does not stop the job)

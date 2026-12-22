@@ -31,9 +31,7 @@ exempt.
 - **WHEN** the schema's objects are listed
 - **THEN** `resolveSource()` MUST return the Source and the provider MUST
   return the external rows, not an empty result
-- **@e2e** exclude requires a live external database + multi-org fixture;
-  asserted by `DbalObjectSourceProviderTest` with a `SourceMapper` stub whose
-  `findForSystem()` returns a cross-org Source
+- @e2e exclude requires a live external database and a multi-organisation fixture; asserted by phpunit:Service\ObjectSource\DbalObjectSourceProviderTest::testResolveSourceUsesSystemLookupAcrossOrganisations (a `SourceMapper` stub whose `findForSystem()` returns a cross-organisation Source; the rows come back and the organisation-filtered lookups are never used)
 
 #### Scenario: Non-system Source reads remain organisation-filtered
 
@@ -59,5 +57,4 @@ denied before `resolveSource()` (and the external database) is ever consulted.
 - **WHEN** they request the schema's objects
 - **THEN** the request MUST fail with the same `NotAuthorizedException` a
   native schema raises, and the external database MUST NOT be queried
-- **@e2e** exclude covered by existing `paginateObjectSource` / read-access-parity
-  tests, unmodified by this change
+- @e2e exclude needs a user without read rights on a dbal-source schema and a live external database; asserted by phpunit:Service\ObjectSource\PaginateObjectSourceTest::testDeniedReadRejectsBeforeProviderIsConsulted (NotAuthorizedException, the provider is never touched)

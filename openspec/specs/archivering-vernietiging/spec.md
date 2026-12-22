@@ -360,6 +360,7 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **AND** an audit trail entry MUST be created for each deletion with action `archival.destroyed`
 - **AND** the audit trail entry MUST record: destruction list UUID, approving archivist, timestamp, selectielijst category
 - **AND** the destruction list itself MUST be retained permanently as an archival record (verklaring van vernietiging)
+- @e2e exclude the deletion runs in a queued job and its audit rows and certificate have no screen; asserted by phpunit:Controller\ArchivalControllerTest::testApproveDestructionListOk (status approved, written back), phpunit:BackgroundJob\DestructionExecutionJobTest::testIsQueuedJob, phpunit:BackgroundJob\DestructionListRunBehaviourTest::testDestroyedObjectIsMarkedAuditedThenDeletedInsideTheDestructionFrame (permanent delete, one archival.destroyed row with list uuid, approvers and category) and ::testCertificateIsSavedInTheArchivalRegisterAndLinkedOnTheList (the list is kept with its certificate)
 
 #### Scenario: Partially reject destruction list in the multi-step workflow
 @e2e exclude no screen exists yet for excluding individual objects from a destruction list; the Archival page approves or rejects a list only as a whole

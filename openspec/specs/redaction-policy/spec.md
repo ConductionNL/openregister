@@ -43,6 +43,7 @@ OpenRegister SHALL ship a `redaction-policy` register with a `termRule` schema (
 - **GIVEN** a detection pre-set to redact by an always rule
 - **WHEN** a reviewer who is not a supervisor or administrator sets it to release
 - **THEN** the change is refused naming the rule; a supervisor with a reason may make it
+- @e2e exclude needs a reviewer, a supervisor and an always rule, which the test stack does not seed; asserted by phpunit:Service\RedactionPolicy\AlwaysMatchOverrideAndKeysDirectTest::testWhoMayReleaseAndWhatTheyNeed (a reviewer is refused naming the rule and needing a supervisor, a supervisor or administrator needs a reason, and with one may release)
 
 ### Requirement: A term list can be scoped to one request (REQ-RPD-002)
 
@@ -103,6 +104,7 @@ A `redactionProfile` SHALL carry `name`, `redact`, `keep`, `termRuleTags`, `meth
 - **GIVEN** an organisation default profile and no profile named or bound
 - **WHEN** a file is anonymised
 - **THEN** the default profile is applied and recorded
+- @e2e exclude the profile choice is recorded on the run, which has no screen of its own; asserted by phpunit:Service\RedactionPolicy\ProfileResolverTest::testTheOrganisationDefaultIsUsedWhenNothingIsNamed and phpunit:Service\RedactionPolicy\ProfileApplierTest::testTheOrganisationDefaultApplies (applied, chosenBy organisationDefault)
 
 ### Requirement: filinq's lists are imported into the engine (REQ-RPD-007)
 
