@@ -100,3 +100,5 @@
 2026-12-18T17:56:52Z jc-5 idle: red-pr-a/c have no held PRs in their repos, red-pr-b's holds (pipelinq#5356, portaliq#4699) were run 6 min ago, burndown-measure not due, build-*/cov-* lanes waiting on merges or no drivable work
 2026-12-22T11:55:34Z jc-5 start
 2026-12-22T12:55:49Z jc-5 start
+2026-12-22T13:30:00Z jc-5 end or-phpmd-coupling-2 CBO: 4 classes cleared (#16714)
+- 2026-12-22T13:30:00Z jc-5 run-end 35m reason:other: sandbox clock; or-phpmd lane worked until the account run budget, remaining CBO classes listed in app-state/openregister.md lanes:or-phpmd-coupling-2

@@ -128,3 +128,5 @@
 2026-12-22T12:01:13Z jc-6 end app-launchpad green:yes scenarios:none perf:0 sig:0
 - 2026-12-22T12:01:13Z jc-6 run-end 11m reason:other: main green and no dirty non-draft PR on versioniq, launchpad, learniq, thematiq, shillinq, keepiq, buildiq, filinq, portaliq; remaining coverage tail needs a stack/second instance per earlier notes lanes:app-versioniq,app-launchpad
 2026-12-22T12:59:07Z jc-6 start
+2026-12-22T13:32:05Z jc-6 end app-humaniq green:yes scenarios:n/a perf:0 sig:8 units
+- 2026-12-22T13:32:05Z jc-6 run-end 36m reason:other: one app lane (humaniq) done, next run continues; budget unchecked beyond start lanes:app-humaniq
