@@ -2013,3 +2013,5 @@
 2026-12-22T03:45:59Z cb-6 end or-phpmd-coupling-2 conflicts: #16502 resolved, #16555 already done by other worker
 - 2026-12-22T03:45:59Z cb-6 run-end 34m reason:other: next lane would need a long composer/stack setup; ended after resolving one CONFLICTING PR, #16491 left to size lane lanes:or-phpmd-coupling-2
 2026-12-22T03:44:07Z cb-2 start
+2026-12-22T03:56:08Z cb-7 end dossiq-autoclose-memory partial (diagnosis in lastrun)
+- 2026-12-22T03:56:08Z cb-7 run-end 43m reason:goal-done-next-app-taken (iafc-or-main-green finished as openregister#16646; dossiq-autoclose-memory started at 39m, only diagnosis fit, notes in lastrun) lanes:iafc-or-main-green,dossiq-autoclose-memory
