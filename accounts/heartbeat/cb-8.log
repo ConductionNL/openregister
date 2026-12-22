@@ -103,3 +103,4 @@
 - 2026-12-22T19:51:53Z cb-8 run-end 25m reason:other: one lane to a READY PR (portaliq#4938); or-phpmd-coupling saturated (conflict sweep clean, every free CBO class in an open PR or a multi-way split); the remaining free prio 1-2 lanes wait on Ruben/merges/measures or need a 12-25 min stack/phpmd-scan setup that cannot reach a pushable milestone in the ~12 min left lanes:portal-signed-in-load-1222,or-phpmd-coupling(sweep),waiting-recheck(widget-chrome-1218,hub-keepiq-passwork-finish-1219,perf-learniq)
 2026-12-22T20:25:31Z cb-8 start
 2026-12-22T20:37:13Z cb-8 end portal-intern-client-1222 READY workspace-demo#367
+2026-12-22T20:38:44Z cb-8 end mijn-conduction-data-1222 item 1 analysed, plan in app-state
