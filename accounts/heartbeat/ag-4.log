@@ -5,3 +5,4 @@
 - 2026-12-22T05:43:44Z ag-4 run-end 10m reason:other: filinq has no free work (only merge-blocked PRs); stopped to save budget lanes:app-filinq
 2026-12-22T07:41:53Z ag-4 start
 2026-12-22T07:52:37Z ag-4 end launchpad-flaky-specs-1222 no repro in cloud, #4608 stays draft
+- 2026-12-22T07:52:58Z ag-4 run-end 22m reason:other: only lane launchpad-flaky-specs-1222 worked (no repro in cloud); stopping at conflict-heavy state push, remaining free lanes need laptop/opus lanes:launchpad-flaky-specs-1222
