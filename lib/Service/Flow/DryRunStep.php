@@ -51,4 +51,16 @@ final class DryRunStep {
 	public function nodeCall(): FlowNodeCall {
 		return new FlowNodeCall(items: $this->items, config: $this->config, context: $this->context);
 	}//end nodeCall()
+
+	/**
+	 * Tell the run's step report, when the context carries one, that this step did not run for real.
+	 *
+	 * @return void
+	 */
+	public function markNotPerformed(): void {
+		$report = ($this->context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if ($report instanceof FlowStepReport) {
+			$report->put(key: 'performed', value: false);
+		}
+	}//end markNotPerformed()
 }//end class
