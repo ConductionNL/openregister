@@ -554,4 +554,5 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 ## 2026-12-22T22:48:11Z jc-4 (sonnet, app-pipelinq) goal 1 + goal 4
 - Goal 1: main fix #5514 still waiting on CI (quality jobs queued), no conflicting PRs.
 - Goal 4: pipelinq#5517 (feature/refactor-pipelinq-jc4-1222 -> feature/refactoring, non-draft): ZgwApiClient::send/translateTransportError (dispatch, decodeBody, errorForStatus), WebChatService::start (openConversation); Zgw+WebChat 181 unit tests OK, 2 mutants caught.
-- Left (lizard NLOC>25): EventEmailService::sendConfirmation, CaseTypeContributionProvider::getCaseTypes (data array), Application boot helpers. TIP: ~/boot.php needs PSR-4 for OCA\Pipelinq\Tests\Unit\ -> tests/Unit/ before Tests\ -> tests/.
+- Also EventEmailService::sendConfirmation (waitlistMail, placeMail) pushed to #5517; Marketing 381 tests same as base, mutant caught.
+- Left (lizard NLOC>25): CaseTypeContributionProvider::getCaseTypes (data array), Application boot helpers. TIP: ~/boot.php needs PSR-4 for OCA\Pipelinq\Tests\Unit\ -> tests/Unit/ before Tests\ -> tests/.
