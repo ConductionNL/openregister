@@ -304,29 +304,29 @@ class SchemaProviderStore {
 			}
 
 			$changed = $this->changedField(field: (string)$field, pair: [$declared[$field], $value]);
-			if ($changed !== null) {
+			if ($changed !== '') {
 				throw new InvalidArgumentException($changed . ': a preset provider cannot be changed, only turned on or off');
 			}
 		}
 	}//end assertPresetUnchanged()
 
 	/**
-	 * The name of the first changed path of one preset field, or null when it is unchanged.
+	 * The name of the first changed path of one preset field, or '' when it is unchanged.
 	 * A config object is compared key by key, so a request may repeat part of it.
 	 *
 	 * @param string $field The field.
 	 * @param array{0: mixed, 1: mixed} $pair The declared and the requested value.
 	 *
-	 * @return string|null The changed path (field or config.key).
+	 * @return string The changed path (field or config.key), '' when unchanged.
 	 */
-	private function changedField(string $field, array $pair): ?string {
+	private function changedField(string $field, array $pair): string {
 		[$declared, $value] = $pair;
 		if ($field === 'config' && is_array($value) === true) {
 			$key = $this->changedKey(pair: [(array)$declared, $value]);
-			return $key === null ? null : 'config.' . $key;
+			return $key === null ? '' : 'config.' . $key;
 		}
 
-		return $declared === $value ? null : $field;
+		return $declared === $value ? '' : $field;
 	}//end changedField()
 
 	/**
