@@ -1,1 +1,1 @@
-2026-12-21T23:54:54Z cc-3 release or-phpmd-size-2 48 or-phpmd PRs open in openregister, none CONFLICTING; no new PR to avoid deepening CI queue
+2026-12-21T23:59:37Z cc-2 or-phpmd-size-2: ~50 or-phpmd PRs already open and queued, adding more only deepens CI queue; none for me to unblock
