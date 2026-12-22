@@ -2044,3 +2044,9 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - Still open from the 20:13Z decision: flow-actions rewrite (6), notification deep links, mdm-frontend, example-sets adopted account, text-extraction-eml PDF items; code: EML decoded display name, WriteCause::CASCADE.
 - SETUP: bash ~/st/bin/composer-cloud.sh . took ~2 min; Architecture tests run with php vendor/bin/phpunit --no-configuration <file> (no NC needed).
 - 2026-12-22T22:25:08Z jc-1 app-openregister saturated per notes, released; taking cov-pipelinq-n-z
+
+## 2026-12-22T22:40Z cb-8 (opus, app-openregister) goal 2
+- EML encoded-word display name is DONE on feature/refactoring (#16771, merged; also the CASCADE frame). Do not redo it; its scenario stays uncovered on feature/test-coverage until that test reaches this branch.
+- openregister#16780 (feature/test-coverage-openregister-cb8-20261222 -> feature/test-coverage, non-draft): gate-19 1055 -> 1046. notificatie-engine nl object_created (spec GET -> WEB, hash route -> object view), mdm-frontend store + no-DOM-reads (2 jest specs), example-sets dossiq handler (spec 18 people -> shipped 43-person cast) + frankendesk accounts, app-manifest valid/invalid/version/exists via tests/validate-manifest.spec.js (validate-manifest.js now reads APP_MANIFEST_PATH and exports structuralLint).
+- NOT linkable, checked: example-sets 'Sharing a saved view' (group woo-en-informatie has 6 members and subAdmin pieter, spec says 3 and Anouk leader: data vs spec drift, needs a decision); 'e-mail address the party gained' (ExampleSetPartiesTest refresh test asserts the note, not the cached e-mail); 'vof keeps its address' and 'team lead reads lead time' assert dossiq answers; app-manifest 'Schema is referenced' (lib/Settings/schemas/app-manifest-v2.schema.json is a copy).
+- SETUP: jest needs npm ci --ignore-scripts (35 s); NC sqlite install + composer-cloud.sh as cc-8.
