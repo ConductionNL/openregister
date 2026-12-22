@@ -1815,6 +1815,7 @@ components:
       - ".*/lib/Service/Rbac/ViewerReachResolverInterface[.]php"
       - ".*/lib/Service/Rbac/WriteOnlyPathWalker[.]php"
       - ".*/lib/Service/Rbac/WriteOnlyValue[.]php"
+      - ".*/lib/Service/Rbac/WrittenRuleAdmission[.]php"
       - ".*/lib/Service/Rbac/WrittenRuleRun[.]php"
       - ".*/lib/Service/Reference/ReferenceCardDeclaration[.]php"
       - ".*/lib/Service/Registers/EntityEventPublisher[.]php"

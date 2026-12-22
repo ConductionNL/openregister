@@ -3598,6 +3598,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/WriteOnlyValue[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/WrittenRuleAdmission[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/WrittenRuleRun[.]php$'
         - type: directory
           value: 'lib/Service/Reference/ReferenceCardDeclaration[.]php$'
