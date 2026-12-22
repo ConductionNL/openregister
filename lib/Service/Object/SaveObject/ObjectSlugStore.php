@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicSlugStoreInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\Schema;
 use Throwable;
 
 /**
@@ -124,6 +125,22 @@ class ObjectSlugStore {
 
 		return $this->registers[$key];
 	}//end register()
+
+	/**
+	 * The register and schema a slug is decided in.
+	 *
+	 * Built here so a writer names only the register and schema, not the scope type.
+	 *
+	 * @param Register|null $register The register (null when it did not resolve).
+	 * @param Schema        $schema   The schema.
+	 *
+	 * @return ObjectSlugScope The scope.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
+	 */
+	public function scope(?Register $register, Schema $schema): ObjectSlugScope {
+		return new ObjectSlugScope(register: $register, schema: $schema);
+	}//end scope()
 
 	/**
 	 * Find a register, logging the failure when it does not resolve.

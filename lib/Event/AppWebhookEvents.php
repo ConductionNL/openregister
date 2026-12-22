@@ -230,4 +230,34 @@ final class AppWebhookEvents {
 		return $entries;
 
 	}//end catalogue()
+
+	/**
+	 * The declared events as event catalogue entries, reached through an instance.
+	 *
+	 * Same registry as {@see AppWebhookEvents::catalogue()}; OpenRegister's own
+	 * callers use this so they need no static access. Other apps keep the static API.
+	 *
+	 * @return list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
+	 */
+	public function entries(): array {
+		return self::catalogue();
+	}//end entries()
+
+	/**
+	 * The payload of a declared app event, reached through an instance.
+	 *
+	 * Same registry as {@see AppWebhookEvents::payloadOf()}.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<string, mixed>|null The payload, or null when the event's class is not declared
+	 *                                   or its payload method returns no array.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
+	 */
+	public function payloadFor(Event $event): ?array {
+		return self::payloadOf(event: $event);
+	}//end payloadFor()
 }//end class

@@ -51,6 +51,7 @@ class SignedInRateLimitSweepTest extends TestCase {
 		'FederationController::deleteObject' => 'remote server',
 		'FederationController::meta' => 'remote server',
 		'FlowWebhookController::receive' => 'inbound webhook',
+		'FlowWebhookController::challenge' => 'inbound webhook address check',
 		'GenericDashboardController::publicPage' => 'public dashboard page',
 		'GenericHealthController::index' => 'health probe',
 		'GenericMetricsController::index' => 'metrics scraper',

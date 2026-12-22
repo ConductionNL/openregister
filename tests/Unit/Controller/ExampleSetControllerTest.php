@@ -71,7 +71,8 @@ class ExampleSetControllerTest extends TestCase {
 			['refresh', false, 'true'],
 			['adopt', [], ['admin', ['nested'], 7]],
 		]);
-		$this->sets->expects($this->once())->method('start')->with('install', 'zuiddrecht', ['admin', '7'], true)
+		$this->sets->expects($this->never())->method('start');
+		$this->sets->expects($this->once())->method('startRefreshingInstall')->with('zuiddrecht', ['admin', '7'])
 			->willReturn(['outcome' => 'queued', 'message' => 'queued', 'run' => ['state' => 'queued']]);
 
 		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller->install(set: 'zuiddrecht')->getStatus());

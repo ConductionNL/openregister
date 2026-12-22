@@ -49,13 +49,6 @@ use Throwable;
 class FlowTriggerService implements FlowTriggerServiceInterface {
 
 	/**
-	 * The events whose trigger nodes can narrow with a filter.
-	 *
-	 * @var array<int, string>
-	 */
-	private const FILTERED_EVENTS = ['object.transitioned', 'object.updated'];
-
-	/**
 	 * Finds flows wired to an event.
 	 *
 	 * @var FlowLocator
@@ -103,7 +96,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		$this->resolvers = $execution->resolvers;
 		$this->runner    = $execution->runner;
 		$this->logger    = $execution->logger;
-		$this->filter    = new FlowTriggerFilter();
+		$this->filter    = new FlowTriggerFilter(locator: $execution->resolvers);
 		$this->inline    = new FlowInlineRun(resolvers: $execution->resolvers, runner: $execution->runner, logger: $execution->logger);
 	}//end __construct()
 
@@ -287,8 +280,9 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	/**
 	 * Whether the flow's published object triggers accept this firing's context.
 	 *
-	 * Only `object.transitioned` and `object.updated` can carry a filter, so
-	 * only they read the published graph. Without a graph reader, or for a
+	 * Only `object.transitioned`, `object.updated` and `object.noteAdded`
+	 * carry an event filter, and `ignoreWritesFrom` matters only for a change
+	 * a flow run wrote, so only those read the published graph. Without a graph reader, or for a
 	 * flow with no published graph, the flow is accepted as before: the run
 	 * service then refuses an unpublished flow on its own terms.
 	 *
@@ -300,14 +294,18 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function acceptedBy(string $flowId, FlowTrigger $trigger): bool {
-		if ($this->published === null || in_array($trigger->event, self::FILTERED_EVENTS, true) === false) {
+		if ($this->published === null) {
+			return true;
+		}
+
+		if ($this->filter->needsGraph(event: $trigger->event, context: $trigger->context) === false) {
 			return true;
 		}
 
 		return $this->filter->accepts(
 			graph: $this->published->graphOf(flowId: $flowId),
 			event: $trigger->event,
-			context: $trigger->context
+			context: ($trigger->context + [FlowTriggerFilter::HOLDER => $flowId])
 		);
 	}//end acceptedBy()
 }//end class

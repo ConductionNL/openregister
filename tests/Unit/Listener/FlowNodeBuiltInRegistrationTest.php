@@ -121,7 +121,7 @@ class FlowNodeBuiltInRegistrationTest extends TestCase {
 		$core = new CoreFlowNodes(
 			new ItemHandlingFlowNodes(new DataShapingFlowNodes(
 				new FieldFlowNodes($this->node(SetFieldsNodeInterface::class), $this->node(ActionInputsNodeInterface::class)),
-				new ItemListFlowNodes($this->node(ExplodeNodeInterface::class), $this->node(FilterNodeInterface::class)),
+				new ItemListFlowNodes($this->node(ExplodeNodeInterface::class), $this->node(FilterNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
 			), new WaitAndBranchFlowNodes(
 				new WaitFlowNodes($this->node(WaitNodeInterface::class), $this->node(AwaitSignalNodeInterface::class)),
 				new BranchFlowNodes($this->node(SwitchNodeInterface::class), $this->node(EndNodeInterface::class)),
@@ -131,7 +131,8 @@ class FlowNodeBuiltInRegistrationTest extends TestCase {
 				new HandOffFlowNodes($this->node(SubFlowNodeInterface::class), $this->node(RouterNodeInterface::class)),
 			), new ObjectFlowNodes(
 				new ObjectChangeFlowNodes($this->node(ObjectWriteNodeInterface::class), $this->node(TransitionNodeInterface::class), $this->node(TagObjectNodeInterface::class)),
-				new ObjectLookupFlowNodes($this->node(LinkObjectNodeInterface::class), $this->node(ObjectReadNodeInterface::class), $this->node(AuditTrailNodeInterface::class), $this->node(ExtendInputNodeInterface::class)),
+				new \OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes($this->node(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface::class)),
+				new ObjectLookupFlowNodes($this->node(LinkObjectNodeInterface::class), $this->node(ObjectReadNodeInterface::class), $this->node(AuditTrailNodeInterface::class), $this->node(ExtendInputNodeInterface::class), $this->node(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface::class)),
 			)),
 		);
 		$actions = new ActionFlowNodes(
@@ -181,7 +182,7 @@ class FlowNodeBuiltInRegistrationTest extends TestCase {
 
 		$listener->handle(new RegisterFlowNodesEvent($registry));
 
-		$this->assertCount(38, $registered);
+		$this->assertCount(45, $registered);
 		$this->assertSame($this->expected, $registered);
 	}
 

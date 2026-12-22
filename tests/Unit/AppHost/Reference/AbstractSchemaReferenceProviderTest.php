@@ -205,6 +205,33 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 	}//end testGetTitleReadsSchemaTitleLive()
 
 	/**
+	 * An administrator renames "Lead" to "Sales Lead": the next request's
+	 * provider shows the new title with no change to the consuming app, and a
+	 * subclass cannot override getTitle().
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-title-reflects-the-schemas-current-title
+	 *
+	 * @return void
+	 */
+	public function testARenamedSchemaRetitlesTheNextRequest(): void {
+		$this->registerMapper->method('find')->willReturn($this->makeRegister(5));
+		$title = 'Lead';
+		$this->schemaMapper->method('find')->willReturnCallback(
+			static function () use (&$title): Schema {
+				$schema = new Schema();
+				$schema->setTitle($title);
+				return $schema;
+			}
+		);
+
+		$before = $this->buildProvider()->getTitle();
+		$title  = 'Sales Lead';
+
+		$this->assertSame(['Lead', 'Sales Lead'], [$before, $this->buildProvider()->getTitle()]);
+		$this->assertTrue((new \ReflectionMethod(AbstractSchemaReferenceProvider::class, 'getTitle'))->isFinal());
+	}//end testARenamedSchemaRetitlesTheNextRequest()
+
+	/**
 	 * Test getTitle() falls back to the raw slug when the schema cannot be resolved.
 	 *
 	 * @return void
@@ -296,6 +323,30 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 		$this->assertNull($provider->resolveReference($url));
 		$this->assertSame($url, $provider->getCachePrefix($url));
 	}//end testDisabledFlagMakesProviderInert()
+
+	/**
+	 * Setting smartPickerEnabled back to true makes the next request's provider
+	 * match and resolve its own schema's URLs again, with no code change.
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-toggling-the-flag-back-on-restores-functionality-without-any-redeployment
+	 *
+	 * @return void
+	 */
+	public function testSwitchingTheFlagBackOnRestoresTheProvider(): void {
+		$this->registerMapper->method('find')->willReturn($this->makeRegister(5));
+		$enabled = false;
+		$this->schemaMapper->method('find')->willReturnCallback(
+			function () use (&$enabled): Schema {
+				return $this->makeSchema(12, $enabled);
+			}
+		);
+		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000';
+
+		$whileOff = $this->buildProvider()->matchReference($url);
+		$enabled  = true;
+
+		$this->assertSame([false, true], [$whileOff, $this->buildProvider()->matchReference($url)]);
+	}//end testSwitchingTheFlagBackOnRestoresTheProvider()
 
 	/**
 	 * Test the class remains instantiable/registered (jsonSerialize still

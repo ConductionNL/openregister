@@ -94,12 +94,11 @@ class ConfigurationFlowTransferTest extends TestCase {
 	 * @param bool               $force         Rewrite an unchanged graph.
 	 */
 	private function importFlow(array $data, ?Configuration $configuration, ?string $owner, bool $force): ?Flow {
-		return $this->transfer->importFlow(
-			data: $data,
-			owner: $owner,
-			organisation: $configuration?->getOrganisation(),
-			force: $force
-		);
+		if ($force === true) {
+			return $this->transfer->reimportFlow(data: $data, owner: $owner, organisation: $configuration?->getOrganisation());
+		}
+
+		return $this->transfer->importFlow(data: $data, owner: $owner, organisation: $configuration?->getOrganisation());
 	}//end importFlow()
 
 	/**

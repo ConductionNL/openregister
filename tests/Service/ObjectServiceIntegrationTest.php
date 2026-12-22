@@ -1400,8 +1400,7 @@ class ObjectServiceIntegrationTest extends TestCase {
 		$this->createTestObject(['name' => 'Schema Delete Test']);
 
 		$result = $this->service->deleteObjectsOfTable(
-			new RegisterSchemaRef(register: $this->testRegister->getId(), schema: $this->testSchema->getId()),
-			false
+			new RegisterSchemaRef(register: $this->testRegister->getId(), schema: $this->testSchema->getId())
 		);
 
 		$this->assertIsArray($result);

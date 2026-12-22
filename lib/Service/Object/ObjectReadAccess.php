@@ -77,7 +77,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	#[\Override]
 	public function readable(string $register, string $schema, string $id): ?ObjectEntity {
@@ -143,7 +143,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-slug-lookup-that-matches-more-than-one-object-in-a-register-and-schema-must-be-refused-as-ambiguous
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	#[\Override]
 	public function readableOrAmbiguous(string $register, string $schema, string $id): ?ObjectEntity {
@@ -162,7 +162,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-slug-lookup-that-matches-more-than-one-object-in-a-register-and-schema-must-be-refused-as-ambiguous
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function readableAt(ObjectRef $ref): ?ObjectEntity {
 		return $this->findReadable(ref: $ref, audit: true);
@@ -180,7 +180,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)       WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess)       (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the `audit` flag of ObjectFindOptions.
 	 */
 	private function findReadable(ObjectRef $ref, bool $audit): ?ObjectEntity {
@@ -195,7 +195,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 			$this->objectService->setRegister(register: $ref->register);
 			$this->objectService->setSchema(schema: $ref->schema);
 
-			return WriteCause::asLookup(fn () => $this->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $ref->id,
 				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, audit: $audit),
 				_rbac: true,

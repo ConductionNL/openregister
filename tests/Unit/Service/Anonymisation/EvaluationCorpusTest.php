@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpus;
+use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpusReader;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(EvaluationCorpus::class)]
+#[CoversClass(EvaluationCorpusReader::class)]
 final class EvaluationCorpusTest extends TestCase {
 
 	private const DIRECTORY = __DIR__ . '/../../../Fixtures/anonymisation-eval/nl-woo-synthetic';
@@ -34,7 +36,7 @@ final class EvaluationCorpusTest extends TestCase {
 	 * @return EvaluationCorpus
 	 */
 	private static function corpus(): EvaluationCorpus {
-		return EvaluationCorpus::fromDirectory(directory: self::DIRECTORY);
+		return (new EvaluationCorpusReader())->read(directory: self::DIRECTORY);
 	}//end corpus()
 
 	public function testTheCorpusIsNamedAndVersioned(): void {
@@ -106,13 +108,13 @@ final class EvaluationCorpusTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('No corpus at');
 
-		EvaluationCorpus::fromDirectory(directory: '/nonexistent-corpus');
+		(new EvaluationCorpusReader())->read(directory: '/nonexistent-corpus');
 	}
 
 	public function testAnAnnotationOfAnUndeclaredTypeIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		EvaluationCorpus::fromArray(
+		(new EvaluationCorpusReader())->fromArray(
 			data: [
 				'name' => 'x',
 				'version' => '1',
@@ -125,7 +127,7 @@ final class EvaluationCorpusTest extends TestCase {
 	public function testACorpusWithoutAVersionIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		EvaluationCorpus::fromArray(data: ['name' => 'x', 'types' => ['EMAIL'], 'documents' => []]);
+		(new EvaluationCorpusReader())->fromArray(data: ['name' => 'x', 'types' => ['EMAIL'], 'documents' => []]);
 	}
 
 	public function testACorpusFileThatIsNotJsonIsRefused(): void {
@@ -134,7 +136,7 @@ final class EvaluationCorpusTest extends TestCase {
 		file_put_contents($directory.'/'.EvaluationCorpus::FILE, 'not json');
 
 		try {
-			EvaluationCorpus::fromDirectory($directory);
+			(new EvaluationCorpusReader())->read($directory);
 			$this->fail('A file that is not JSON was read.');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame($directory.'/'.EvaluationCorpus::FILE.' is not JSON.', $e->getMessage());
@@ -148,6 +150,6 @@ final class EvaluationCorpusTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('A corpus document needs a text.');
 
-		EvaluationCorpus::fromArray(data: ['name' => 'x', 'version' => '1', 'types' => ['EMAIL'], 'documents' => [['gold' => []]]]);
+		(new EvaluationCorpusReader())->fromArray(data: ['name' => 'x', 'version' => '1', 'types' => ['EMAIL'], 'documents' => [['gold' => []]]]);
 	}
 }

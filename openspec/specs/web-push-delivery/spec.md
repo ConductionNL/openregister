@@ -57,6 +57,7 @@ The `WebPushService` SHALL, given a recipient uid and a notification payload, lo
 
 - **WHEN** `WebPushService` is asked to deliver a payload to a recipient with two active subscriptions (e.g. desktop + laptop)
 - **THEN** it POSTs the aes128gcm-encrypted, VAPID-signed payload to both endpoints
+- @e2e exclude covered by tests/Unit/Notifications/Service/WebPush/WebPushServiceDeliveryTest.php::testSuccessfulPushesAreCounted (phpunit)
 
 #### Scenario: Prune a gone subscription
 
@@ -123,6 +124,7 @@ OpenRegister SHALL register an always-loaded frontend script via `BeforeTemplate
 
 - **WHEN** the Service Worker receives a `push` event while all Nextcloud tabs are closed
 - **THEN** it calls `registration.showNotification` with the payload's title, body, icon, badge, actions, tag, and data
+- @e2e exclude covered by src/tests/openregister-push-sw.spec.js 'renders a notification from the JSON payload' (jest)
 
 #### Scenario: notificationclick opens the action's deeplink
 

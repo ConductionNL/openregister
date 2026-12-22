@@ -40,16 +40,25 @@ interface PortalPropertyPolicyInterface {
 	public function readable(array $properties, array $object): array;
 
 	/**
-	 * The properties a portal write would change although their `portal` is not `edit`.
+	 * The properties a merging portal write (PATCH, POST) would change although their `portal` is not `edit`.
 	 *
 	 * @param array<string, mixed>      $properties The schema's property definitions by name.
 	 * @param array<string, mixed>      $incoming   The values the write sends.
 	 * @param array<string, mixed>|null $existing   The stored values, null for a create.
-	 * @param bool                      $replace    Whether the write replaces the object rather than merging.
 	 *
 	 * @return array<int, string> The refused property names; empty when the write may go ahead.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
-	public function refusedChanges(array $properties, array $incoming, ?array $existing, bool $replace = false): array;
+	public function refusedChanges(array $properties, array $incoming, ?array $existing): array;
+
+	/**
+	 * The properties a replacing portal write (PUT) would change although their `portal` is not `edit`;
+	 * a stored value the write leaves out counts as a change.
+	 *
+	 * @param array<string, mixed>      $properties The schema's property definitions by name.
+	 * @param array<string, mixed>      $incoming   The values the write sends.
+	 * @param array<string, mixed>|null $existing   The stored values, null for a create.
+	 *
+	 * @return array<int, string> The refused property names; empty when the write may go ahead.
+	 */
+	public function refusedReplaceChanges(array $properties, array $incoming, ?array $existing): array;
 }//end interface

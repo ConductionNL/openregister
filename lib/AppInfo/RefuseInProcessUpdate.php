@@ -85,7 +85,7 @@ class RefuseInProcessUpdate implements IRepairStep {
 		}
 
 		$onDisk     = $this->appManager->getAppVersion(Application::APP_ID, false);
-		$registered = RegisteredRelease::version();
+		$registered = (new RegisteredRelease())->recorded();
 		if ($registered === $onDisk) {
 			return;
 		}

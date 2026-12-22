@@ -38,7 +38,7 @@ final class DirectServiceAliasesTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		DirectServiceAliases::bind(container: null);
+		(new DirectServiceAliases())->bind(container: null);
 		parent::tearDown();
 	}//end tearDown()
 
@@ -51,7 +51,7 @@ final class DirectServiceAliasesTest extends TestCase {
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->once())->method('registerServiceAlias')->with('Old\\Name', 'New\\Name');
 
-		DirectServiceAliases::alias(context: $context, alias: 'Old\\Name', target: 'New\\Name');
+		(new DirectServiceAliases())->alias(context: $context, alias: 'Old\\Name', target: 'New\\Name');
 	}//end testUnboundAliasGoesToTheContext()
 
 	/**
@@ -74,8 +74,8 @@ final class DirectServiceAliasesTest extends TestCase {
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->never())->method('registerServiceAlias');
 
-		DirectServiceAliases::bind(container: $container);
-		DirectServiceAliases::alias(context: $context, alias: 'Some\\Contract', target: 'Some\\Service');
+		(new DirectServiceAliases())->bind(container: $container);
+		(new DirectServiceAliases())->alias(context: $context, alias: 'Some\\Contract', target: 'Some\\Service');
 
 		// The shared alias answers whatever the container holds under the target.
 		$service = new \stdClass();
@@ -96,8 +96,8 @@ final class DirectServiceAliasesTest extends TestCase {
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->once())->method('registerServiceAlias');
 
-		DirectServiceAliases::bind(container: $container);
-		DirectServiceAliases::bind(container: null);
-		DirectServiceAliases::alias(context: $context, alias: 'A', target: 'B');
+		(new DirectServiceAliases())->bind(container: $container);
+		(new DirectServiceAliases())->bind(container: null);
+		(new DirectServiceAliases())->alias(context: $context, alias: 'A', target: 'B');
 	}//end testUnbindRestoresTheContext()
 }//end class

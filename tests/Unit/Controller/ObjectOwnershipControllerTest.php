@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectOwnershipControllerFactory;
 use OCA\OpenRegister\Controller\ObjectOwnershipController;
@@ -226,7 +227,7 @@ class ObjectOwnershipControllerTest extends TestCase {
 						&& $record->schema instanceof Schema
 						&& $record->object instanceof ObjectEntity
 				),
-				false
+				ClaimReach::Record
 			)
 			->willReturn(
 				[
@@ -285,7 +286,7 @@ class ObjectOwnershipControllerTest extends TestCase {
 			->method('claim')
 			->with(
 				$this->anything(),
-				true
+				ClaimReach::Family
 			)
 			->willReturn(
 				[

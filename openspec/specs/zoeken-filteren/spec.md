@@ -885,12 +885,14 @@ block on both supported databases.
 - **GIVEN** a `case` object with a `caseProperty` row (`case` = the object, `propertyDefinition` = P, `value` = 120) and another case whose row for P has value 80
 - **WHEN** the case list is queried with `_related[caseProperty][case][propertyDefinition]=P` and `_related[caseProperty][case][value][gte]=100`
 - **THEN** only the first case is returned
+- @e2e exclude {a query contract with no screen of its own; asserted by phpunit:Service\Query\RelatedRowPropertyValueDatabaseTest::testACaseIsFoundByThePropertyRowValueAndNotByTextOrder (the applier's SQL run on a database: the case whose row for P holds 120 is found, the one holding 80 is not, on a text-typed value column as dossiq declares it) and ::testABoundBelowBothValuesFindsBothCases}
 
 #### Scenario: an unreadable related row cannot be probed
 
 - **GIVEN** a user with no read scope on `caseProperty`
 - **WHEN** they query cases with a `_related[caseProperty]` block
 - **THEN** no case is returned by that block, and no error reveals the row's existence
+- @e2e exclude {a query contract with no screen of its own; asserted by phpunit:Service\Query\RelatedRowPropertyValueDatabaseTest::testAnUnreadableRelatedRowFindsNoCaseAndRaisesNothing (with the related schema's read predicate FALSE the block returns no case and the query raises nothing)}
 
 ### Requirement: Facets over a related schema's field
 

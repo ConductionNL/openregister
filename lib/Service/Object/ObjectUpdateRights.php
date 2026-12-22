@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\WriteCause;
 /**
  * Loads the object as a lookup and asks the schema-level permission check for `update`.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+ * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
@@ -61,7 +61,7 @@ class ObjectUpdateRights implements ObjectUpdateRightsInterface {
 	#[\Override]
 	public function mayUpdateObject(string $uuid, string $userId): bool {
 		// A lookup for the check, not a person opening the object: no recent read is recorded.
-		$object = WriteCause::asLookup(fn () => $this->objects->find(id: $uuid));
+		$object = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $uuid));
 		if (($object instanceof ObjectEntity) === false) {
 			return false;
 		}

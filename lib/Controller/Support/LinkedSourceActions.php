@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -57,6 +58,24 @@ final class LinkedSourceActions {
 	public function search(): ?string {
 		return $this->optionalString(param: 'search');
 	}//end search()
+
+	/**
+	 * The page of a free-text search: the query from `q`, else `search`, and the `limit` (default 25) and `offset`
+	 * (default 0) params as given; the service clamps them.
+	 *
+	 * @return ListQuery The page.
+	 *
+	 * @spec openspec/specs/integration-xwiki/spec.md
+	 */
+	public function searchPage(): ListQuery {
+		$query = ($this->optionalString(param: 'q') ?? $this->search());
+
+		return new ListQuery(
+			limit: (int)$this->request->getParam('limit', 25),
+			offset: (int)$this->request->getParam('offset', 0),
+			search: $query
+		);
+	}//end searchPage()
 
 	/**
 	 * An optional request param, as a string.

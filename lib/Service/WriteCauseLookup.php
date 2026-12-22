@@ -41,6 +41,6 @@ final class WriteCauseLookup implements LookupReadInterface {
 	 */
 	#[\Override]
 	public function asLookup(callable $operation): mixed {
-		return WriteCause::asLookup(operation: $operation);
+		return (new WriteCause())->asLookup(operation: $operation);
 	}//end asLookup()
 }//end class

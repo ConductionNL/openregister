@@ -110,7 +110,7 @@ final class TaskFormInlineSave {
 	 * @throws TaskSubjectWriteRefusedException When the object no longer exists.
 	 */
 	private function subject(string $objectUuid): ObjectEntity {
-		$object = WriteCause::asLookup(fn () => $this->objects->find(id: $objectUuid));
+		$object = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $objectUuid));
 		if ($object === null) {
 			throw new TaskSubjectWriteRefusedException(
 				message: sprintf('Subject object "%s" no longer exists, so the form values cannot be written.', $objectUuid)

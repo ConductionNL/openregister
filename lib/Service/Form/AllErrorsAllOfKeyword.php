@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Form;
 
 use Opis\JsonSchema\Errors\ValidationError;
-use Opis\JsonSchema\Info\DataInfo;
 use Opis\JsonSchema\Keywords\AllOfKeyword;
 use Opis\JsonSchema\Schema;
 use Opis\JsonSchema\ValidationContext;
@@ -42,13 +41,11 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 	 *
 	 * @param AllOfKeyword $keyword The keyword Opis parsed.
 	 *
-	 * @return self The collecting keyword.
-	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
-	public static function of(AllOfKeyword $keyword): self {
-		return new self($keyword->value);
-	}//end of()
+	public function __construct(AllOfKeyword $keyword) {
+		parent::__construct(value: $keyword->value);
+	}//end __construct()
 
 	/**
 	 * Validate every branch; one error carrying each failing branch's error.
@@ -75,7 +72,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 		return new ValidationError(
 			keyword: 'allOf',
 			schema: $schema,
-			data: DataInfo::fromContext(context: $context),
+			data: (new ContextDataInfo())->of(context: $context),
 			message: 'The data should match all schemas',
 			args: [],
 			subErrors: array_values($errors)

@@ -42,32 +42,37 @@ final class ObjectFilesArchiveTest extends TestCase {
 		$files = $this->createMock(FileService::class);
 		$files->expects($this->once())->method('createObjectFilesZip')->with($object, 'x')->willReturn($zip);
 
-		$this->assertSame($zip, (new ObjectFilesArchive($files))->createZip($object, 'x'));
+		$this->assertSame($zip, (new ObjectFilesArchive($files))->createPublishedFilesZip($object, 'x'));
 	}
 
-	public function testTheZipHoldsPublishedFilesOnlyUnlessTheCallerSaysOtherwise(): void {
+	public function testThePublishedZipHoldsPublishedFilesOnlyAndTheFullZipEveryFile(): void {
 		$object = new ObjectEntity();
 		$zip = ['path' => '/tmp/x.zip', 'filename' => 'x.zip', 'mimeType' => 'application/zip'];
 		$files = $this->createMock(FileService::class);
-		$files->expects($this->exactly(2))->method('createObjectFilesZip')
-			->willReturnCallback(static function (...$args) use (&$flags, $zip): array {
-				$flags[] = $args['publishedOnly'] ?? $args[2] ?? null;
+		$flags = [];
+		$files->expects($this->once())->method('createObjectFilesZip')
+			->willReturnCallback(static function () use (&$flags, $zip): array {
+				$flags[] = true;
 				return $zip;
 			});
-		$flags = [];
+		$files->expects($this->once())->method('createObjectAllFilesZip')
+			->willReturnCallback(static function () use (&$flags, $zip): array {
+				$flags[] = false;
+				return $zip;
+			});
 
-		(new ObjectFilesArchive($files))->createZip($object, 'x');
-		(new ObjectFilesArchive($files))->createZip($object, 'x', false);
+		(new ObjectFilesArchive($files))->createPublishedFilesZip($object, 'x');
+		(new ObjectFilesArchive($files))->createAllFilesZip($object, 'x');
 
 		$this->assertSame([true, false], $flags);
 	}
 
 	public function testAFailingZipReachesTheCaller(): void {
 		$files = $this->createMock(FileService::class);
-		$files->method('createObjectFilesZip')->willThrowException(new \Exception('Disk full'));
+		$files->method('createObjectAllFilesZip')->willThrowException(new \Exception('Disk full'));
 
 		$this->expectExceptionMessage('Disk full');
-		(new ObjectFilesArchive($files))->createZip(new ObjectEntity(), null);
+		(new ObjectFilesArchive($files))->createAllFilesZip(new ObjectEntity(), null);
 	}
 
 	public function testTheDownloadIsOneAuditEntryNamingEveryFile(): void {

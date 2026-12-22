@@ -165,7 +165,7 @@ final class ScopedPropertyDeclaration {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public static function authorizationFor(string $scope): array {
-		return PropertyAuthorization::forScope(scope: $scope);
+		return array_fill_keys(PropertyAuthorization::SCOPE_ACTIONS, [$scope]);
 	}//end authorizationFor()
 
 	/**

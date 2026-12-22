@@ -75,6 +75,28 @@ final class ObjectWritePayload {
 	}//end build()
 
 	/**
+	 * Template the step's `inputs` against one item; an input that does not resolve, or resolves to null, is omitted.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan: its sync options.
+	 * @param array           $json The item's record.
+	 *
+	 * @return array<string, mixed> The inputs, by name.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-passes-transient-transition-inputs-to-the-apps-lifecycle-actions-req-fesr-019
+	 */
+	public function inputs(ObjectWritePlan $plan, array $json): array {
+		$inputs = [];
+		foreach ($plan->sync->inputs as $name => $value) {
+			$resolved = $this->template->resolve(value: $value, json: $json);
+			if ($resolved['resolved'] === true && $resolved['value'] !== null) {
+				$inputs[(string)$name] = $resolved['value'];
+			}
+		}
+
+		return $inputs;
+	}//end inputs()
+
+	/**
 	 * Template one level of a field mapping; a nested map is templated too.
 	 *
 	 * A nested map (`address: {houseNumber: "{{answers.nr}}"}`) is resolved key

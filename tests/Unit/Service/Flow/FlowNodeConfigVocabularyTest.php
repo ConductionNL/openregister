@@ -118,6 +118,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
  */
 class FlowNodeConfigVocabularyTest extends TestCase {
 	use FiltersFlowLevelFindings;
@@ -689,7 +690,7 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 		$byId = array_column($palette, null, 'id');
 
 		$this->assertArrayHasKey('openregister.end', $byId);
-		$this->assertSame(['error', 'message', 'next'], $byId['openregister.end']['configKeys']);
+		$this->assertSame(['error', 'message', 'next', 'scope'], $byId['openregister.end']['configKeys']);
 
 		// An empty declaration must survive as `[]`, not vanish — "reads no
 		// config" and "did not say" are different answers.
