@@ -652,3 +652,7 @@
 ## 2026-12-22T16:10:53Z cc-5 (sonnet), app-portaliq short pass
 - Main d3ed5d6: only reds are Quality Report, Hydra Gates and schema-l10n; #4922 (non-draft, clean-blocked on CI) fixes schema-l10n. #4923/#4921/#4914/#4907/#4904 are clean.
 - CONFLICTING non-draft: #4829 (overview-next-step-card) and #4756 (old fix-main-green-20261219, probably superseded by #4922). #4829 is a semantic conflict, not mechanical: main replaced the stackiq clientMaintenance card in mijn-conduction.json with a type:widget nlOwnMaintenance block, while the PR turns it into a type:collection display:nextStep block (plus ContributionPage.vue nextStepRowsOf vs main's note-finder code, and l10n source en/nl + nl.js). Needs the owner to decide which form wins; merge aborted, nothing pushed.
+
+## 2026-12-22T16:48:38Z jc-8 (opus), portal-boards-commonground-1220
+- READY #4924 (rendered), DRAFT #4926 stacked on it (menu mark on tab siblings), non-draft #4928 (tickets hint off).
+- Stack in ~12 min: NC35 sqlite; TRAP: `occ config:system:set apps_paths 1 ...` on a fresh install replaces the whole apps_paths array (index 0 is gone, occ then says 'apps directory not found'): write both entries into config.php directly. openregister composer --no-dev --prefer-source (~3 min), portaliq bin/composer-cloud.sh (~1 min), shillinq/pipelinq/thematiq dump-autoload, npm ci + build:site (~5 min). Seed with all rows (ARInvoice included) works; sign in with the password form (testid site-signin-password-user + input[type=password]); a page opens at site?portal=<slug>&route=<route>.
