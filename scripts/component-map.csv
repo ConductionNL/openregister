@@ -6586,3 +6586,14 @@ Service/Flow/FlowHopAttemptState.php,,Service,,,,,Processes
 Service/Flow/FlowStepFailureLog.php,,Service,,,,,Processes
 Service/Flow/FlowTransitionChoice.php,,Service,,,,,Processes
 Controller/Support/GdprEntityQueries.php,,Controller,,,,,Processes
+Controller/Support/CredentialCreation.php,,Controller,,,,,Integrations
+Controller/Support/CredentialUpdateWrite.php,,Controller,,,,,Integrations
+Notifications/Controller/Support/TimelineEntryListing.php,,Notifications,,,,,Notifications
+Notifications/Controller/Support/TimelineEntrySearchRequest.php,,Notifications,,,,,Notifications
+Notifications/Controller/Support/TimelineEntryUpdate.php,,Notifications,,,,,Notifications
+Search/Service/Vectorization/Handlers/VectorCosineRanking.php,,Search,,,,,Search
+Search/Service/Vectorization/Handlers/VectorKnnSearch.php,,Search,,,,,Search
+Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
+Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes

@@ -53,20 +53,6 @@ use Psr\Log\LoggerInterface;
 class VectorSearchHandler {
 
 	/**
-	 * The index-backed pgvector KNN path.
-	 *
-	 * @var VectorKnnSearch
-	 */
-	private readonly VectorKnnSearch $knn;
-
-	/**
-	 * The PHP cosine fallback.
-	 *
-	 * @var VectorCosineRanking
-	 */
-	private readonly VectorCosineRanking $ranking;
-
-	/**
 	 * Constructor
 	 *
 	 * @param IDBConnection $db Database connection
@@ -78,9 +64,51 @@ class VectorSearchHandler {
 		private readonly PgVectorPlatform $pgVector,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->knn = new VectorKnnSearch(db: $db, pgVector: $pgVector, logger: $logger);
-		$this->ranking = new VectorCosineRanking(logger: $logger);
 	}//end __construct()
+
+	/**
+	 * The KNN path's results, or null when it is unavailable or its query fails (logged).
+	 *
+	 * @param VectorQuery $query The query embedding, limit and filters.
+	 *
+	 * @return array<int,array<string,mixed>>|null The results, or null.
+	 */
+	private function knnResults(VectorQuery $query): ?array {
+		try {
+			return (new VectorKnnSearch(db: $this->db, pgVector: $this->pgVector))->search(query: $query);
+		} catch (Exception $e) {
+			$this->logKnnFailure(error: $e);
+
+			return null;
+		}
+	}//end knnResults()
+
+	/**
+	 * Log a failed KNN query; the caller falls back to the PHP scan.
+	 *
+	 * @param Exception $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logKnnFailure(Exception $error): void {
+		$this->logger->warning(
+			message: '[VectorSearchHandler] pgvector KNN query failed, using PHP fallback',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logKnnFailure()
+
+	/**
+	 * The PHP cosine fallback.
+	 *
+	 * @return VectorCosineRanking The ranking.
+	 */
+	private function ranking(): VectorCosineRanking {
+		return new VectorCosineRanking(logger: $this->logger);
+	}//end ranking()
 
 	/**
 	 * Perform semantic similarity search
@@ -142,7 +170,7 @@ class VectorSearchHandler {
 	 */
 	private function bestPathResults(VectorQuery $query, float $startTime): array {
 		// Primary path: index-backed SQL KNN on PostgreSQL/pgvector.
-		$knnResults = $this->knn->search(query: $query);
+		$knnResults = $this->knnResults(query: $query);
 
 		if ($knnResults !== null && $knnResults !== []) {
 			$this->logSemanticSearchCompleted(path: 'pgvector KNN path', run: ['results' => $knnResults, 'startTime' => $startTime]);
@@ -170,7 +198,7 @@ class VectorSearchHandler {
 			return [];
 		}
 
-		$results = array_slice($this->ranking->rankVectors(queryEmbedding: $query->embedding, vectors: $vectors), 0, $query->limit);
+		$results = array_slice($this->ranking()->rankVectors(queryEmbedding: $query->embedding, vectors: $vectors), 0, $query->limit);
 
 		$this->logSemanticSearchCompleted(path: 'PHP fallback path', run: ['results' => $results, 'startTime' => $startTime]);
 

@@ -30,12 +30,12 @@ namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 use Exception;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use Psr\Log\LoggerInterface;
 
 /**
  * The primary semantic-search path on PostgreSQL with a populated pgvector ANN sidecar.
  *
- * Returns null whenever the path is unavailable, so the caller falls back to the PHP cosine scan.
+ * Returns null whenever the path is unavailable and throws when the query fails, so the caller
+ * falls back to the PHP cosine scan.
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
  */
@@ -54,12 +54,10 @@ final class VectorKnnSearch {
 	 *
 	 * @param IDBConnection    $db       Database connection
 	 * @param PgVectorPlatform $pgVector pgvector fast-path capability helper
-	 * @param LoggerInterface  $logger   PSR-3 logger
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly PgVectorPlatform $pgVector,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -79,6 +77,8 @@ final class VectorKnnSearch {
 	 *
 	 * @return array<int,array<string,mixed>>|null Results, or null when unavailable
 	 *
+	 * @throws Exception When the KNN query fails.
+	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.1
 	 */
 	public function search(VectorQuery $query): ?array {
@@ -89,9 +89,6 @@ final class VectorKnnSearch {
 		}
 
 		$rows = $this->knnRows(statement: $this->knnStatement(query: $query));
-		if ($rows === null) {
-			return null;
-		}
 
 		return array_map(fn (array $row): array => $this->knnResult(row: $row), $rows);
 	}//end search()
@@ -187,43 +184,21 @@ final class VectorKnnSearch {
 	}//end knnSql()
 
 	/**
-	 * Run the KNN statement; a failure is logged and yields null.
+	 * Run the KNN statement.
 	 *
 	 * @param KnnStatement $statement The SQL, parameters and parameter types.
 	 *
-	 * @return array<int, array<string, mixed>>|null The rows, or null on failure.
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @throws Exception When the query fails; the caller logs it and falls back to the PHP scan.
 	 */
-	private function knnRows(KnnStatement $statement): ?array {
-		try {
-			$result = $this->db->executeQuery($statement->sql, $statement->params, $statement->types);
-			$rows   = $result->fetchAll();
-			$result->closeCursor();
-		} catch (Exception $e) {
-			$this->logKnnFailure(error: $e);
-
-			return null;
-		}
+	private function knnRows(KnnStatement $statement): array {
+		$result = $this->db->executeQuery($statement->sql, $statement->params, $statement->types);
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
 
 		return $rows;
 	}//end knnRows()
-
-	/**
-	 * Log a failed KNN query; the caller falls back to the PHP scan.
-	 *
-	 * @param Exception $error The failure.
-	 *
-	 * @return void
-	 */
-	private function logKnnFailure(Exception $error): void {
-		$this->logger->warning(
-			message: '[VectorSearchHandler] pgvector KNN query failed, using PHP fallback',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logKnnFailure()
 
 	/**
 	 * One KNN row as a search result.
