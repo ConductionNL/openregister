@@ -212,6 +212,18 @@ final class FlowServiceEdgesTest extends TestCase {
 		}
 	}//end testAPublishedFlowRefusesADefinitionChangeButTakesARename()
 
+	public function testASaveRefusesAnExpressionInAnOpenRegisterNodeTemplate(): void {
+		$this->mapper->expects($this->never())->method('update');
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('config "fields.status"');
+		$this->service(uid: 'anja')->save(
+			data: ['nodes' => [['id' => 'w', 'type' => 'openregister.object-write', 'config' => ['fields' => ['status' => "{{ done ? 'closed' : 'open' }}"]]]]],
+			uuid: 'flow-1'
+		);
+	}//end testASaveRefusesAnExpressionInAnOpenRegisterNodeTemplate()
+
 	public function testAWebhookSecretsServiceOfTheWrongKindIsIgnored(): void {
 		$this->services[FlowWebhookSecrets::class] = new \stdClass();
 
