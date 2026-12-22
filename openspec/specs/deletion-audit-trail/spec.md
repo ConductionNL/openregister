@@ -576,6 +576,7 @@ that row.
   referential_integrity` and the full `cascadeContext` key set
 - **AND** no subsequent UPDATE mutates the row
 - **AND** hash-chain verification over the row succeeds
+- @e2e exclude a PHP service call (the audit row of a cascade delete) with no screen of its own; asserted by phpunit:Db\AuditTrailMapperCascadeDeleteRowTest::testACascadeTaggedDeleteIsOneRowWrittenOnce (one row, unsealed so the sweep's later seal is the only write after it)
 
 ### Requirement: Bulk deletion paths MAY persist per-object audit rows with one multi-row INSERT
 
