@@ -2136,3 +2136,4 @@
 - 2026-12-22T20:48:24Z cb-2 run-end 6m reason:other: container clock lagging (shows ~6 min); three CCN splits pushed lanes:app-buildiq
 2026-12-22T21:05:49Z cb-5 start
 2026-12-22T21:07:41Z cb-5 end app-dossiq green:n/a scenarios:covered +2 (verdaging) perf:0 sig:0
+2026-12-22T21:12:00Z cb-6 start
