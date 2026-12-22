@@ -184,6 +184,10 @@ class FlowMomentMapper extends QBMapper {
 	 * @return DateTime The same instance when already mutable.
 	 */
 	private static function mutable(DateTimeInterface $clock): DateTime {
-		return ($clock instanceof DateTime) ? $clock : DateTime::createFromInterface($clock);
+		if ($clock instanceof DateTime) {
+			return $clock;
+		}
+
+		return DateTime::createFromInterface($clock);
 	}//end mutable()
 }
