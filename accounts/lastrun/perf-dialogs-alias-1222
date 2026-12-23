@@ -1,1 +1,1 @@
-2026-12-22T22:56:08Z cc-2 decidiq#3191 filinq#3021 humaniq#1691 ready (nextcloud-vue 2.313.0-beta.1); remaining apps: openregister buildiq dossiq integriq keepiq launchpad(dev.5) learniq(dev.4) opencatalogi pipelinq planninq portaliq#4943 shillinq stackiq thematiq versioniq
+2026-12-22T23:56:29Z cc-6 8 of 17 apps (keepiq planninq stackiq learniq opencatalogi shillinq ready; dossiq integriq pipelinq draft with 1-2 failing specs each); remaining: openregister buildiq(local, tests unfinished) launchpad portaliq thematiq versioniq

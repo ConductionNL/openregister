@@ -432,3 +432,7 @@
 2026-12-22T22:57:48Z jc-5 (sonnet) app-buildiq
 - Goal 1: main green. buildiq#2568 (feature/refactor-buildiq-jc5-20261222 -> feature/refactoring, non-draft): stepFindings 14 -> 8, listFieldsAskedBy callback 13 -> 7; 23 specs green, mutation killed.
 - Left (lizard -C 5): dashboardCanvas fromDashboardCanvas 14, indexViews validateIndexViewConfig 13, i18n validateI18n 13, journeyValidation (anonymous)@298 branchFindings 13, writeFindings 13.
+
+2026-12-23T00:01:10Z jc-6 (sonnet) app-buildiq
+- buildiq#2569 (feature/refactor-buildiq-jc6b-20261223 -> feature/refactoring, non-draft): validateI18n 13, validateIndexViewConfig 13, fromDashboardCanvas 14 split; 15 specs green, mutation killed.
+- Left (lizard -C 5): journeyValidation branchFindings 13, writeFindings 13.

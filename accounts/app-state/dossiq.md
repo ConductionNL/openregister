@@ -1263,3 +1263,17 @@
 - Next owner: remaining ~2277 are mostly browser scenarios and retired-surface specs; look at specs with 5-8 missing (case-access, case-access-control, case-history-surface, people-on-the-case, related-case-linking) for phpunit links.
 - TRAP: the sandbox auto-mode classifier refuses some git push / commit calls once with 'repeat the identical call'; repeat verbatim once, it goes through.
 - 2026-12-22T23:46Z cb-6: also on #10283: case-access 'OpenRegister cannot answer' and case-access-control 'handling team member reads ... may claim one' linked (gate-19 now 2275). More drifts: document-access-exception says detail/download answer 403 but InformatieobjectReader answers 404 (test pins 404), related-case-linking 'A legacy relation' (uuid-only relation gets its title) has no test, case-history surface e2e scenarios cite a spec file without a valid anchor.
+
+## 2026-12-22T23:59:09Z cc-2 (sonnet), app-dossiq
+- Goal 4: dossiq PR for feature/refactor-dossiq-cc2-1222 (#10286 closed by the branch push race, reopened as a new PR) (feature/refactor-dossiq-cc2-1222 -> feature/refactoring, non-draft), 4 commits: mixins/caseIdLoader.js (custody + failed-actions panels, 37-line clone), caseTypeDialog gets busy/error data (duplicate + new-version dialogs), services/refusalAnswer.js answerOf (4 copies of the try/catch in caseRelationApi + subCaseApi), mixins/readsOnPageRefresh.js (3 case type widgets), utils/refusalSentence.refusalOf (3 local copies). eslint, prettier and the touched vitest files green; vitest full run had one date-edge failure (lastDayAgreesEverywhere) unrelated.
+- Left (jscpd --min-lines 8): AssessmentDecisionDialog/CasePublishDialog props (20), CaseAccessTab self-clone, SubCaseCreateModal/SubstitutionFormModal (18), caseActionsHelpers/reminderHelpers (18), caseHelpers/decisionHelpers (18), NewCaseFromMessageDialog/mailCreateDialog/newCaseAction (21).
+
+## 2026-12-23T00:07:09Z cb-5 (sonnet), app-dossiq
+- Goal 4: pushed to feature/refactor-dossiq-cc2-1222 (PR #10287, feature/refactoring): services/assessedRows.js readAssessedRows replaces the duplicate readAssessedDocuments/readAssessedRows in AssessmentDecisionDialog and CasePublishDialog; new assessedRows.spec.js (mutation-checked); eslint, prettier, 11 touched vitest files green.
+- jscpd over src now only reports manifest JSON clones (manifest.json, manifest.d/*.json); SubCaseCreateModal/SubstitutionFormModal no longer clone. Goal 4 for the JS side is done; goal 2 leftovers are the drifts listed above.
+
+## 2026-12-23T00:08:55Z cc-5 (sonnet), app-dossiq
+- Goal 1: dossiq#10288 (feature/fix-main-green-dossiq-20261223 -> main, non-draft): main's PHPUnit job failed only on 4 risky tests; added @uses SilenceSweepCursor (2 test classes) and GuardFailedException (StatusTransitionServiceEnforcementTest). Annotation-only, not run locally (no NC tree). Main also has a red 'Case definition packages' / 'Install packages on a clean instance' run and a red Quality Report: not looked at; next owner starts there.
+
+## 2026-12-23T00:12:00Z cb-6 (sonnet), app-dossiq
+- Goal 1: looked at main's red 'Case definition packages' run (51008124593, 22 Dec 08:13Z). Only failing step is 'Read the rows back': two latency budget asserts (property stemuitslag 314 ms, document type Raadsvoorstel 322 ms vs 300 ms) on a CI runner. Timing flake or a real perf item on the installed packages' read path; not a code bug and no threshold to be moved. Run is older than 10288's base; re-check on a fresh main run before acting. Nothing changed by cb-6.
