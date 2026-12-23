@@ -563,3 +563,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Left: OcrService x2, FinalDocumentService x2, InboundClassificationService x2, PdfService x2, TemplateRenderer x2, CaseSystemDeliveryService x3, DocumentService x4, CorrespondenceService x3, AnonymizeRequestService x3 (class split first), DocumentFinalityRuleService::declareRule.
 - TRAP: golden trace tests (GOLDEN_RECORD=1 rewrites) and RECORDED_BYPASSES move when a _rbac:false save changes file; phpmd class length 1000 / complexity 50 hit SigningService after +9 helpers, so move helpers into a collaborator at once.
 - 2026-12-23T22:02:10Z jc-6 correction: earlier run-end said 27m; actual ~17m. filinq gate-19 6 WARN checked on feature/test-coverage: all sit under requirement-level or hidden exclusions (consent standing-consent-match has a running citation in tests/e2e/workflows/consent-workflow.spec.ts but no visible exclusion line near it; admin-settings x2, document-signing, folder-batch-analysis x2 cited only in comments). Needs a per-requirement exclude split with the gate's parser output; not done. Nothing pushed.
+
+2026-12-23T22:33:43Z ag-2 (sonnet) app-filinq goal 4
+- filinq#3066 (feature/sig-filinq-ag2-1223 -> feature/refactoring, non-draft): TableHtmlRenderer::render and CartesianFrame::render under 25 NLOC (maxRows, truncationNote, gridTicks). tests/unit 10050, only the known bypass failure. Left: PieChartRenderer x2, BarChartRenderer::drawBars, plus the earlier list (OcrService, FinalDocumentService, DocumentService ...).
+- Setup: bash ~/st/bin/composer-cloud.sh ~2 min.
+- 2026-12-23T22:33:43Z ag-2 run-end 16m reason:other: decidiq/hermiq saturated for sonnet, one filinq SIG PR; stopped early, run cut short lanes:app-filinq

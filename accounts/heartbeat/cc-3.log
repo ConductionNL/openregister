@@ -162,3 +162,6 @@
 2026-12-23T21:54:34Z cc-3 start
 2026-12-23T21:55:19Z cc-3 end app-planninq saturated, no code
 - 2026-12-23T21:55:19Z cc-3 run-end 10m reason:other: every free lane saturated or leased or held by others; pipelinq red covered by #5564 lanes:app-planninq
+2026-12-23T22:53:28Z cc-3 start
+2026-12-23T22:57:11Z cc-3 end cov-pipelinq-a-m pipelinq#5578 1 scenario linked
+- 2026-12-23T22:57:11Z cc-3 run-end 33m reason:other: keepiq/learniq saturated (needs portaliq stack), pipelinq cov a-m: 1 honest link, rest weak matches lanes:app-keepiq,app-learniq,cov-pipelinq-a-m

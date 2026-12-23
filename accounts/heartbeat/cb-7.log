@@ -230,3 +230,8 @@
 2026-12-23T19:43:09Z cb-7 end coordinator 4 NOTEs decided, HEALTH unchanged
 - 2026-12-23T19:43:37Z cb-7 run-end 45m reason:other: estimated (container clock reads 23m; the composer source install alone ran a 10-minute timeout); two verified units pushed to shillinq#4191 and one coordinator pass lanes:iafc-eboekhouden-booking,coordinator
 2026-12-23T22:20:11Z cb-7 start
+2026-12-23T22:32:15Z cb-7 end mijn-conduction-build-r2-1222 pipelinq#5575 + portaliq#5038 READY
+- 2026-12-23T22:32:15Z cb-7 run-end 45m reason:other: estimated (container clock reads ~12m, runs behind); two READY build PRs (one per repo) for PtTicketNew lanes:mijn-conduction-build-r2-1222
+- 2026-12-23T22:32:45Z cb-7 CORRECTION: the run-end line above was wrong; the container clock is right (checked against GitHub), only 13m were used; continuing with app-decidiq
+2026-12-23T22:45:15Z cb-7 end app-decidiq decidiq#3218 READY
+- 2026-12-23T22:45:15Z cb-7 run-end 25m reason:other: decidiq's remaining build items need a board (forward dialog) or a decision (absolute majority); the free band-1/2 lanes all wait on merges or Ruben, and the other free work would be a second PR in pipelinq/portaliq/decidiq this run. Three READY build PRs: pipelinq#5575, portaliq#5038, decidiq#3218 lanes:mijn-conduction-build-r2-1222,app-decidiq
