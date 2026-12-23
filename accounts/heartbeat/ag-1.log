@@ -103,3 +103,5 @@
 2026-12-23T20:38:42Z ag-1 end app-filinq green:yes scenarios:n/a perf:0 sig:7 units
 - 2026-12-23T20:38:42Z ag-1 run-end 22m reason:other: portaliq#4846 merged-main by hand, hermiq#2469 withdrawn, filinq#3063 SIG units; remaining free work needs a stack or owner decision, clock-based 45 min not reached lanes:app-planninq,app-portaliq,app-filinq
 2026-12-23T21:21:49Z ag-1 start
+2026-12-23T22:00:01Z ag-1 end or-main-gates-spec-1223 READY or#16905 #16906 #16907 #16908 (gates 14,119,124,46); left 57,49,43,51,54
+- 2026-12-23T22:00:01Z ag-1 run-end 45m reason:other: or-main-gates-spec-1223 4 PRs opened; a full gate run on main takes ~25 min here and the remaining gates (57,49,43,51) need per-method decisions or are owned by other parts; lanes:or-main-gates-spec-1223
