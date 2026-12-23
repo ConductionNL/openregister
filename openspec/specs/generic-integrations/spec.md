@@ -392,6 +392,7 @@ Each service MUST expose a consistent orchestration surface:
 - **WHEN** the picker-source read runs
 - **THEN** it MUST return an empty array rather than throwing
 - **AND** the linked-list read MUST return the cached link-row values unchanged
+- @e2e exclude covered by tests/Unit/Service/CollectiveLinkServiceTest.php::testAnUninstalledPeerAppReturnsCachedRowsUnchangedWithoutARefresh (phpunit)
 
 #### Scenario: Linked-list refreshes stale cached metadata
 - **GIVEN** a link row whose cached metadata is older than the service's staleness window and the peer app is available
