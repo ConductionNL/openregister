@@ -547,3 +547,8 @@
 
 ## 2026-12-23T04:07:16Z ag-5 (sonnet) app-shillinq goal 4
 - Pushed onto #4148: resolveSourceLease, deriveOpinion, indexEntries, refreshForVersion, saleLine to CCN<=7. Full tests/Unit green (15979), phpcs clean (no inline IF). lizard -C 7 warnings 76 -> 71.
+
+## 2026-12-23T04:31:10Z ag-8 (opus), cov-shillinq-a-m
+- shillinq#4155 (feature/cov-shillinq-a-m-ag8-1223 -> feature/test-coverage, non-draft): 13 a-m scenarios linked to existing PHPUnit tests (gate-19 app 1601 -> 1588, a-m 1344 -> 1331). Full phpunit-unit 16201 OK; unlink mutant killed.
+- SPEC DRIFT for the owner (not linkable without a spec delta): 'Schema validator accepts a minimal X' payloads are REJECTED by today's schemas: Service (needs serviceId), FixedAsset (assetCategory), Barcode + InventoryLot (productId, spec says productSku), InventoryValuation (administrationId); SiSaReport / Period / StockMovement slugs do not exist under those names. SEPA (bookkeeping-sepa-direct-debit) Thens name sdd.mandate.* / sdd.prenotification.* error codes the guards never return (they return booleans), so ~10 SEPA scenarios stay open until either the guards return codes or the spec drops them. Moving-average total: spec 1.150,00, test asserts 1149.99.
+- TIP: fuzzy-match scenario titles + THEN tokens against test names AND docblocks (script idea in this note's PR body); remaining a-m hits are mostly partial (UI clauses, error codes) or e2e specs that need a stack to verify.
