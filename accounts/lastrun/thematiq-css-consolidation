@@ -1,1 +1,1 @@
-2026-12-22T23:40:44Z cc-1 no change: items 2/6 still need the per-set computed-style + screenshot harness on a full NC stack (nav entry rules repeat in baarn, frankendesk, kvk, rijkshuisstijl, zuiddrecht, officeeu); a blind CSS move would risk silent regressions; not started
+2026-12-23T00:37:44Z cb-7 thematiq#3711 login card (title, field, submit, SSO) shape as shared --thematiq-login-* token rules, 25 !important fewer, harness 0 diffs; next: header brand name/caption (frankendesk,kvk,zuidwaard,rijkshuisstijl), app-menu heading rows
