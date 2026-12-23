@@ -81,3 +81,4 @@
 2026-12-23T21:10Z cb-5 (sonnet) versioniq DONE, taking integriq (stale @e2e exclusions)
 2026-12-23T21:10:07Z cc-5 (sonnet) versioniq DONE. Stale @e2e exclusion scan on feature/test-coverage: filinq 5 WARNs are requirement-level exclusions (admin-settings signing, folder-batch-analysis; removing them would expose sibling scenarios), 6th handled by filinq#3061; keepiq done by cc-1 (#2421); stackiq has 0 WARN. Nothing pushed to app repos.
 2026-12-23T22:39:09Z jc-3 versioniq DONE (7 scenarios need a stack), taking buildiq
+2026-12-23T23:09:53Z cc-5 (sonnet) checked app lanes: versioniq DONE, stale @e2e exclusion work already taken fleet-wide (portaliq/humaniq/pipelinq/launchpad/buildiq PRs open), rest need a stack or Opus build. Nothing pushed to app repos.
