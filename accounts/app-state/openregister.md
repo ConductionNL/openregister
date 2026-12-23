@@ -2291,3 +2291,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - TIP: ComponentDependencyRulesTest alone takes ~1 min; running all of tests/Unit/Architecture alongside it took >10 min and once gave a spurious testPhpReaderAgreesWithTheScript diff.
 - TIP: lib/Kernel/Contracts/Core/* rows have component Core; an edge INTO lib/Kernel/Contracts/ is always allowed.
 - TIP: ~/st (depth 50) fetches of the state branch now deepen history and hang; use a --filter=blob:none clone.
+- 2026-12-23T15:55Z jc-1: #16861 also links apphost-public-pages x3 (flag alone / prefix alone: PublicPageRoutesGoldenTest, both halves mutation-checked; no-ask route table: RoutesTest), gate-19 -> 1064. TIP: many spec scenarios already have a matching test with no exclude line; grep tests/Unit/<area> for the spec words first.
