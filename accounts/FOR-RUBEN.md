@@ -276,3 +276,12 @@ Proposed build lanes (coordinator queues them):
 - 2026-12-22T15:27:04Z openregister#16730: org webhook write rules (POST/DELETE /orgs/*/hooks) for the github credential provider were held back (change organisation settings); say yes if the organisation sync should manage its own org hook.
 - 2026-12-22T22:09:12Z (pool jc-7, lane launchpad-budget-red-1219) launchpad Workspace, main dispatch 51149173335 (after #4616, nc-vue median-of-10): total now within the +600 allowance (+425). Two first-paint checks still red by small margins: (1) workspace-first-paint (REQ-FPS-007) first useful content 338 ms vs an ABSOLUTE 300 ms limit, while the launchpad-free floor page in the same run shows its own first content at 306 ms, so core Nextcloud alone is over the limit on this runner. Choose: make that limit max(300, floor first content + N) like the ADR-124 check already does, or keep it absolute and accept a red that code cannot fix. (2) ADR-124 first useful content 1085 vs 1006 (+779 vs +700 firstContentAllowanceMs): a code lever is left (carry the 'First thing today' attention count in the page), the lane tries that first.
 - 2026-12-23T09:31:11Z (coordinator pool cc-8) .github#1158 (bot: vendored manifest schema 2.251.0 -> 2.255.0) is green and checked additive (only widened pattern/enums and new optional keys); merging it clears Hydra Gates 22/53 on every integriq PR.
+
+## shillinq-payment-term-setting-1223
+The default payment term is now an app setting (30 days when unset). After the release reaches cloud.conduction.nl, set the Conduction environment to 14 days:
+
+`occ config:app:set shillinq default_payment_term_days --value=14 --type=integer`
+
+Same thing in the UI: Administration settings, Shillinq, Configuration section, field "Default payment term (days)", enter 14 and save.
+
+Note: the CustomerMaster schema default stays 30 (the merged earlier fragment sets it), so a customer created through the register gets an explicit 30. The setting applies to every customer without its own term; to make new customers start at 14 as well, the schema default must be removed or filled on create from the setting (a follow-up).
