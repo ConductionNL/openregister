@@ -1395,3 +1395,5 @@
 - Same PR dossiq#10303: gate-19 now 2248 -> 2232 (16 scenarios). Added: portal-contribution 'A bezwaar cannot arrive as a klacht' (spec names caseType, as shipped) and 'A status cannot be proposed' (dossiq's proposable list), both mutation-checked.
 - Next owner: the remaining dossiq items are mostly UI scenarios (portal-contribution 70, supplier-portal 46, vth-module 40, zaakportaal-mijngemeente 37) that need a stack for Playwright, or unshipped features (milestone-tracking). Tip: check_e2e_coverage.py lists them; look for specs whose Then is a manifest/declaration/catalogue (provable with PHPUnit/vitest without a stack).
 - 2026-12-23T12:27:11Z cc-6 run-end 12m reason:context-full lanes:app-dossiq
+
+- 2026-12-23T12:44:58Z cb-7 (lane cov-dossiq-a-m, beside cb-1 on app-dossiq): taking ONLY the scenarios whose tests need a sibling openregister vendor (CaseTypeRightsEnforcedAccessTest, CaseTypeRuleProjectorTest, StatusEntryRequirementsGuardTest), now runnable here. Branch feature/cov-dossiq-sibling-or-1223 -> feature/test-coverage.
