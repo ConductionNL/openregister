@@ -109,7 +109,7 @@ final class FlowWebhookGate {
 	 * only when the trigger declares it. A bad signature answers the same 404 as an
 	 * unknown address, as it always has; a missing or wrong shared secret answers 401.
 	 *
-	 * @param array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>, identity: string} $target The trigger, whose secret
+	 * @param array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>, identity: string, app: string} $target The trigger, whose secret
 	 *                                                                                                            is checked, and its live node,
 	 *                                                                                                            whose config declares the check.
 	 * @param string                                                                                         $raw    The raw body.
@@ -128,7 +128,7 @@ final class FlowWebhookGate {
 			TriggerWebhookNode::AUTH_SIGNATURE => $this->signatureRefusal(secret: $secret, raw: $raw),
 			TriggerWebhookNode::AUTH_PROFILE => $this->profileRefusal(
 				config: $config,
-				call: new WebhookCall(raw: $raw, headers: $this->headers, actingUserId: $target['identity'])
+				call: new WebhookCall(raw: $raw, headers: $this->headers, actingUserId: $target['identity'], appId: $target['app'])
 			),
 			default => self::notFoundAnswer(),
 		};

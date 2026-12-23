@@ -54,6 +54,13 @@ use Throwable;
  * Accepts a signed call and queues one run of the addressed flow.
  *
  * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ *
+ * @psalm-type WebhookTarget = array{
+ *     trigger: array{flow: string, node: string, secret: string},
+ *     node: array<string, mixed>,
+ *     identity: string,
+ *     app: string
+ * }
  */
 class FlowWebhookController extends Controller {
 
@@ -220,7 +227,7 @@ class FlowWebhookController extends Controller {
 	 * @param string $token The address token.
 	 * @param string $raw   The raw body.
 	 *
-	 * @return JSONResponse|array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>, identity: string}
+	 * @return JSONResponse|WebhookTarget The trigger, its live node, and the flow's credential identity and owning app.
 	 */
 	private function admitted(string $token, string $raw): JSONResponse|array {
 		$trigger = $this->services->targets->secrets->find(token: $token);
@@ -413,8 +420,9 @@ class FlowWebhookController extends Controller {
 	 * @param array{flow: string, node: string, secret: string} $trigger The trigger: its flow and node.
 	 * @param string                                            $token   The address token.
 	 *
-	 * @return array{node: array<string, mixed>, identity: string}|null The trigger node and the identity the flow's
-	 *                                                                  credentials resolve as, or null when it is not live.
+	 * @return array{node: array<string, mixed>, identity: string, app: string}|null The trigger node, the identity the flow's
+	 *                                                                  credentials resolve as and the flow's owning app,
+	 *                                                                  or null when it is not live.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `FlowCredentialIdentity::resolve()` is a named constructor.
 	 */
@@ -437,7 +445,11 @@ class FlowWebhookController extends Controller {
 
 		$runAs = trim((string)($node['config']['runAs'] ?? ''));
 
-		return ['node' => $node, 'identity' => (string)FlowCredentialIdentity::resolve(flow: $flow, runAs: $runAs)];
+		return [
+			'node'     => $node,
+			'identity' => (string)FlowCredentialIdentity::resolve(flow: $flow, runAs: $runAs),
+			'app'      => trim((string)$flow->getApp()),
+		];
 	}//end liveNode()
 
 	/**
