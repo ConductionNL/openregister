@@ -191,3 +191,4 @@ believed.
 - **WHEN** the caller holds no grant for the declared identity
 - **THEN** the step runs with the caller's identity, or is refused
 - **AND** the declared identity is not adopted
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Flow\DelegatedIdentityCalleeDeclarationTest::testADeclaredIdentityWithoutAGrantIsNotAdopted
