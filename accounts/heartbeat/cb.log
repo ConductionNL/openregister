@@ -2255,3 +2255,4 @@
 2026-12-23T19:25:47Z cb-8 start
 2026-12-23T19:40:31Z cb-8 end mijn-conduction-data-1222 READY pipelinq#5569; item 3 fixed on main (rendered)
 - 2026-12-23T19:30:16Z cb-4 run-end 33m reason:other: two app lanes worked (decidiq coverage rest is drift/UI, pipelinq SIG batch pushed as #5567); stopped at 33m to avoid a half-built batch, no lane blocked lanes:app-decidiq,app-pipelinq
+2026-12-23T20:18:30Z cb-7 start
