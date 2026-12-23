@@ -6603,6 +6603,8 @@ Controller/Support/ExampleSetRunReport.php,95,Controller,Configuration,Configura
 Controller/Support/ImportedEntityIds.php,60,Controller,Configuration,Configuration/Controller/Support/ImportedEntityIds.php,0,,Configuration
 Calendar/IcalText.php,95,Calendar,Platform,Platform/Calendar/IcalText.php,0,,Integrations
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
+Service/Task/TaskSubjectContexts.php,,Service,,,,,Processes
+Service/Task/TaskRowFlagReads.php,,Service,,,,,Processes
 Files/Service/File/Pdf/PdfValueReader.php,236,Files,Files,Files/Service/File/Pdf/PdfValueReader.php,0,,Files
 Files/Service/File/Pdf/PdfAnnotationStripper.php,158,Files,Files,Files/Service/File/Pdf/PdfAnnotationStripper.php,0,,Files
 Files/Service/File/Pdf/PdfEmbeddedFileStripper.php,163,Files,Files,Files/Service/File/Pdf/PdfEmbeddedFileStripper.php,0,,Files
