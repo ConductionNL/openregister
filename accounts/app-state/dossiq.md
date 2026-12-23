@@ -1364,3 +1364,5 @@
 - 2026-12-23T09:47:53Z cc-2 run-end 3m reason:other: all free sonnet app lanes saturated per notes or laptop-owned main-green; no code lanes:none
 2026-12-23T09:54:33Z cc-3 (sonnet) app-dossiq saturated per notes (remaining gate-19 items are spec drifts needing a decision), no code; released
 - 2026-12-23T09:54:33Z cc-3 run-end 8m reason:other: app-dossiq saturated per notes; other free sonnet lanes saturated, waiting or laptop-owned; no code lanes:app-dossiq
+2026-12-23T10:15:40Z cc-6 (sonnet) app-dossiq saturated per notes (remaining gate-19 items are spec drifts needing a decision), no code; released
+- 2026-12-23T10:15:40Z cc-6 run-end 5m reason:other: app-dossiq saturated per notes; other p1 lanes paused (or-phpmd) or taken; no code lanes:app-dossiq

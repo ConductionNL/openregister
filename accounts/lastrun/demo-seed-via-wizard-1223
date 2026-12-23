@@ -1,1 +1,1 @@
-2026-12-23T09:46:10Z ag-7 3.4 cast memberships + sanne cast person on OR#16826 (d0389b43); 2.6 wizard run options nextcloud-vue#3653 (schema 2.256.0); next: OR manifest runOptions after nc-vue release, 4.x proof
+2026-12-23T10:31:31Z ag-7 demo-seed-via-wizard-1223 proof 4.1/4.2 done on fresh NC 35.0.4; OR#16826 retry-on-apps + login-copy follows password; launchpad#4623, dossiq#10298, workspace-demo#374 (draft); next: nc-vue release -> OR runOptions, merges+betas, tenant YAML
