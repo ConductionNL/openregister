@@ -212,17 +212,24 @@ class RegisterMappingFunctionsEvent extends Event {
 	 */
 	private static function callableClass(mixed $callable): ?string {
 		if (is_array($callable) === true && isset($callable[0]) === true) {
-			if (is_object($callable[0]) === true) {
-				return $callable[0]::class;
-			}
-
-			return (string)$callable[0];
+			return self::namedClass(callable: $callable[0]) ?? (string)$callable[0];
 		}
 
 		if ($callable instanceof Closure) {
 			return (new ReflectionFunction($callable))->getClosureScopeClass()?->getName();
 		}
 
+		return self::namedClass(callable: $callable);
+	}//end callableClass()
+
+	/**
+	 * The class a `Class::method` string or an invokable object names.
+	 *
+	 * @param mixed $callable The callable.
+	 *
+	 * @return string|null The class name, or null for a plain function name or anything else.
+	 */
+	private static function namedClass(mixed $callable): ?string {
 		if (is_string($callable) === true && str_contains($callable, '::') === true) {
 			return explode('::', $callable)[0];
 		}
@@ -232,5 +239,5 @@ class RegisterMappingFunctionsEvent extends Event {
 		}
 
 		return null;
-	}//end callableClass()
+	}//end namedClass()
 }//end class
