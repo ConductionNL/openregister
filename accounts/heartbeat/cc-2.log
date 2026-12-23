@@ -148,3 +148,5 @@
 2026-12-23T15:47:43Z cc-2 start
 2026-12-23T16:02:47Z cc-2 end app-openregister green:laptop-owned scenarios:covered 1 perf:0 sig:0
 2026-12-23T16:46:16Z cc-2 start
+2026-12-23T17:23:38Z cc-2 end app-app-hermiq green:covered-by-laptop scenarios:none(saturated, drift) perf:0 sig:6 units (hermiq#2574)
+- 2026-12-23T17:23:38Z cc-2 run-end 38m reason:other: SIG units done in hermiq (6 methods), remaining ones (Engine::processMessage ~50 refs, runAgentAsOwner suppressed on purpose) too wide for the time left; openregister/larpinq coverage left is drift/browser lanes:app-hermiq

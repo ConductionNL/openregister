@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-23T16:55:10Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-23T17:25:44Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 buildiq#2539 new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
 buildiq#2572 new red: Frontend Check (format);
 decidiq#3196 not mergeable (CONFLICTING)
@@ -6,10 +6,8 @@ decidiq#3198 new red: Frontend Check (format) Frontend Tests (unit) PHP Quality 
 dossiq#10150 new red: PHP Quality (phpcs);
 dossiq#10170 not mergeable (CONFLICTING)
 hermiq#2516 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
-hermiq#2521 new red: PHP Quality (psalm) Security (composer);
 hermiq#2525 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 hermiq#2527 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
-hermiq#2551 new red: PHP Quality (psalm) Security (composer);
 hermiq#2553 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
 hermiq#2554 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
 humaniq#1698 not mergeable (CONFLICTING)
@@ -41,6 +39,7 @@ openregister#16608 not mergeable (CONFLICTING)
 openregister#16622 not mergeable (CONFLICTING)
 openregister#16623 not mergeable (CONFLICTING)
 openregister#16638 not mergeable (CONFLICTING)
+openregister#16856 not mergeable (CONFLICTING)
 portaliq#4845 not mergeable (CONFLICTING)
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4847 not mergeable (CONFLICTING)

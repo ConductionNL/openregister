@@ -1,1 +1,1 @@
-2026-12-23T16:29:27Z ag-8 PRs launchpad#4631 + nextcloud-vue#3655 READY; left: banner/stat count mismatch + Weer clip need a seeded stack
+2026-12-23T17:24:28Z cb-7 launchpad#4631 250e9d9 Weer card place line kept below the title (safe center, ellipsis); all lane items now on #4631 + nc-vue#3655; left: a rendered before/after on a seeded stack

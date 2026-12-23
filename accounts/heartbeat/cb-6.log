@@ -139,3 +139,6 @@
 2026-12-23T16:12:34Z cb-6 start
 2026-12-23T16:51:31Z cb-6 end launchpad-flaky-specs-1222 full suite green under load, nothing left
 - 2026-12-23T16:51:31Z cb-6 run-end 48m reason:other: or-phpmd lanes paused (62 open phpmd PRs > 40), launchpad flaky lane verified green under load lanes:or-phpmd-size,launchpad-flaky-specs-1222
+2026-12-23T17:12:46Z cb-6 start
+2026-12-23T17:17:27Z cb-6 end app-opencatalogi #3866 5 JS units split
+- 2026-12-23T17:17:27Z cb-6 run-end 8m reason:other: clock shows 8 minutes elapsed, remaining JS units need larger refactors; saved lease released lanes:app-opencatalogi
