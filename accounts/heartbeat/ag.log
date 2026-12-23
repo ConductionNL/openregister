@@ -1948,3 +1948,4 @@
 2026-12-23T01:03:09Z ag-7 start
 2026-12-23T01:28:08Z ag-7 end iafc-eboekhouden-staging-gaps integriq#5075 + shillinq#4146, item 3 open
 2026-12-23T01:29:11Z ag-7 end launchpad-budget-red-1219 recon only (wrap-vs-clip hypothesis logged)
+- 2026-12-23T01:29:18Z ag-7 run-end 26m reason:other: remaining free lanes need a live stack or long CI proof (launchpad budget), phpmd lanes saturated (~120 PRs in the CI queue), app-dossiq saturated; not enough run left to start one lanes:iafc-eboekhouden-staging-gaps,launchpad-budget-red-1219
