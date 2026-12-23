@@ -138,3 +138,5 @@
 - 2026-12-23T07:06:31Z cb-5 run-end 17m reason:other: openregister saturated, opencatalogi/dossiq/portaliq done by others minutes ago, other app lanes leased or saturated lanes:app-openregister,app-opencatalogi
 2026-12-23T10:04:58Z cb-5 start
 2026-12-23T10:05:40Z cb-5 end perf-learniq no buildable item
+2026-12-23T10:18:13Z cb-5 end app-learniq green:pending(#3573,#3574) scenarios:0 perf:0 sig:0
+- 2026-12-23T10:18:13Z cb-5 run-end 56m reason:other: learniq main phpmd fixed in #3574, no further free non-excluded lane in budget lanes:perf-learniq,app-learniq
