@@ -350,6 +350,7 @@ Creating, viewing, promoting, and rolling back versions MUST be governed by the 
 - **WHEN** `medewerker-2` lists versions for `melding-1`
 - **THEN** the draft created by `medewerker-1` MUST NOT be visible to `medewerker-2`
 - **AND** the published version history MUST still be visible
+- @e2e exclude {the draft list is a server-side visibility rule with no screen of its own; asserted by phpunit:Service\Object\DraftServiceTest::testAReaderSeesOnlyTheirOwnDraftsAndAWriterSeesAll (a reader sees only their own drafts, a writer sees all) and phpunit:Service\Object\DraftServiceTest::testFindAnswersADraftOnlyToSomeoneWhoMaySeeIt}
 
 ### Requirement: Search MUST be configurable to include or exclude draft versions
 By default, search queries MUST return only published versions of objects. Users MUST be able to opt in to searching across draft content with an explicit query parameter.
