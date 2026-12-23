@@ -1,1 +1,1 @@
-2026-12-23T04:37:08Z ag-3 (sonnet) perf-dossiq: looked, only Ruben's fan-out remedy choice left; no code
+2026-12-23T07:47:37Z cc-8 perf-dossiq: fan-out remedy no longer waits on Ruben (coordinator DECIDED 06:10Z); CaseDetail widget->library type inventory written on PERF-HANDOFF line 30; next run needs the stack to tag the waterfall per widget and batch in nextcloud-vue

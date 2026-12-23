@@ -166,3 +166,5 @@
 2026-12-23T07:29:17Z cc-8 start
 2026-12-23T07:30:36Z cc-8 end coordinator release-window+1 DECIDED+health
 2026-12-23T07:46:29Z cc-8 end iafc-eboekhouden-booking shillinq#4164 tasks 4,6,7.1
+2026-12-23T07:47:37Z cc-8 end perf-dossiq items 0/2 PR - (inventory for the fan-out lever)
+- 2026-12-23T07:47:37Z cc-8 run-end 34m reason:other: see COORDINATOR-QUEUE lanes:coordinator,iafc-eboekhouden-booking,perf-dossiq
