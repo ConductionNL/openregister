@@ -1,1 +1,1 @@
-2026-12-22T23:35:48Z jc-2 (sonnet) portaliq#4948 4 NLOC units shrunk (provision, updateObject, start, readObject)
+2026-12-23T00:31:47Z jc-8 (opus) portaliq#4950 main green (schema-l10n + phpmd) plus direct tests for the two split classes

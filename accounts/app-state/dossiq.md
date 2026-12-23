@@ -1277,3 +1277,7 @@
 
 ## 2026-12-23T00:12:00Z cb-6 (sonnet), app-dossiq
 - Goal 1: looked at main's red 'Case definition packages' run (51008124593, 22 Dec 08:13Z). Only failing step is 'Read the rows back': two latency budget asserts (property stemuitslag 314 ms, document type Raadsvoorstel 322 ms vs 300 ms) on a CI runner. Timing flake or a real perf item on the installed packages' read path; not a code bug and no threshold to be moved. Run is older than 10288's base; re-check on a fresh main run before acting. Nothing changed by cb-6.
+
+## 2026-12-23T00:32:19Z jc-2 (sonnet), app-dossiq
+- Goal 1: dossiq#10251, #10253, #10260 (into feature/refactoring) were CONFLICTING and are all superseded by equivalent work already on feature/refactoring; WITHDRAWN lines written, no branch changed. main ci.yml shows no red beyond what cc-5/cb-6 noted (10288 open, 'Case definition packages' latency flake).
+- 2026-12-23T00:32:19Z jc-2 run-end 8m reason:other: dossiq has no mechanical work left; lease released, next worker takes another app lane lanes:app-dossiq
