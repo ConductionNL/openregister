@@ -504,3 +504,6 @@
 
 ## 2026-12-23T02:28:25Z jc-1 (sonnet) app-stackiq goal 4
 - stackiq#2955 (feature/sig-units-stackiq-jc1-1223 -> feature/refactoring, non-draft): OrganisationProfileReader::profileTarget (profileIds) and MaintenanceRecipientService::contactPeople (searchContacts) split. Unit suite 5926 OK, phpcs/phpmd/psalm clean, mutants killed. TRAP: EntryTypeService is at CouplingBetweenObjects 13; extracting findEntity from locate tips it to 14 (do not). Left: SettingsService units, ViewImageService::nodesOf, AttestationRoundAccess::isMember, LegacyCatalogueMigrationService::summary, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey.
+
+## 2026-12-23T03:23:27Z ag-1 (sonnet) app-stackiq goal 4
+- stackiq#2956 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): ViewImageService::nodesOf (withGeometry), AttestationRoundAccess::isMember (hasUuid), LegacyCatalogueMigrationService::summary (countDecisions). 54 related tests OK, phpcs lib clean; a new test (node size default/minimum) kills a surviving mutant. Left: SettingsService units, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey.

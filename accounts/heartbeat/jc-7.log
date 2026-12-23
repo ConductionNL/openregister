@@ -97,3 +97,5 @@
 2026-12-23T01:05:59Z jc-7 start
 2026-12-23T01:57:39Z jc-7 end launchpad-flaky-specs-1222 #4613 static imports for 9 specs, 3 loaded sandbox runs green, waits on laptop
 - 2026-12-23T01:57:39Z jc-7 run-end 52m reason:other: about 50 min used on one lane (two parallel loaded full vitest runs took 25 min) lanes:launchpad-flaky-specs-1222
+2026-12-23T03:06:08Z jc-7 start
+2026-12-23T03:29:16Z jc-7 end or-phpmd-static StaticAccess: 2->2 (open #16761/#16773); 15 conflicting PRs merged with main; #16818 fixes main ratchet

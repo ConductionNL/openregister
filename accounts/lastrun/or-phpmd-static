@@ -1,1 +1,1 @@
-2026-12-23T00:45:45Z cb-7 no new work: StaticAccess left is fixed by open #16761/#16773; conflict sweep of 70 or-phpmd PRs: only #16653 dirty, superseded, WITHDRAWN
+2026-12-23T03:29:16Z jc-7 conflict sweep: main merged into 15 CONFLICTING or-phpmd PRs (12 csv-only, #16787/#16703 kept main's equal extractions, #16491 FlowLocator imports); opened #16818 (main ratchet: FlowRunTerminalItems row + regenerated component files); StaticAccess left = #16761/#16773 (ratchet red from main, fixed by #16818)
