@@ -1,1 +1,1 @@
-2026-12-23T00:03:58Z waits on Ruben's decision for task 7 (child context copy proposal) and on main's ratchet red (#16760/#16777) before #16432 can merge
+2026-12-23T02:12:55Z waits on Ruben's decision for task 7 (child context copy) and on #16760/#16777 (main ratchet) CI, both still open+blocked at 02:15Z
