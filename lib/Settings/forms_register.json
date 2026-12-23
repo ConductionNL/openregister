@@ -249,11 +249,13 @@
                                         "properties": {
                                             "forEach": {
                                                 "type": "string",
-                                                "description": "The list answer, in scope at this step, the write repeats over; item.<key> in the mapping reads an item's field."
+                                                "description": "The list answer, in scope at this step, the write repeats over; item.<key> in the mapping reads an item's field.",
+                                                "title": "Repeat for each"
                                             },
                                             "targetBy": {
                                                 "type": "string",
-                                                "description": "The item field whose value picks the target, usually product."
+                                                "description": "The item field whose value picks the target, usually product.",
+                                                "title": "Target chosen by"
                                             },
                                             "targets": {
                                                 "type": "object",
@@ -276,15 +278,18 @@
                                                             "description": "The property typeValue is written onto, in place of the write's typeProperty."
                                                         }
                                                     }
-                                                }
+                                                },
+                                                "title": "Targets"
                                             },
                                             "typeProperty": {
                                                 "type": "string",
-                                                "description": "The property of each item's object its target's typeValue is written onto."
+                                                "description": "The property of each item's object its target's typeValue is written onto.",
+                                                "title": "Type property"
                                             },
                                             "bundle": {
                                                 "type": "boolean",
-                                                "description": "This write is committed first, once, and the items may reference it with { \"$write\": \"<as>\" }."
+                                                "description": "This write is committed first, once, and the items may reference it with { \"$write\": \"<as>\" }.",
+                                                "title": "Commit first"
                                             }
                                         }
                                     }

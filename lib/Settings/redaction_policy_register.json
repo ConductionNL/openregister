@@ -79,13 +79,15 @@
                     "normalized",
                     "bsn",
                     "kvk"
-                  ]
+                  ],
+                  "title": "Match type"
                 },
                 "value": {
                   "type": "string",
                   "description": "The term, or the number (* for any) for bsn and kvk.",
                   "minLength": 1,
-                  "maxLength": 500
+                  "maxLength": 500,
+                  "title": "Match value"
                 }
               }
             }
