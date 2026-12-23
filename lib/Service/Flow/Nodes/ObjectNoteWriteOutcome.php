@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 
 /**
@@ -77,4 +78,27 @@ final class ObjectNoteWriteOutcome {
 
 		return $item;
 	}//end marked()
+
+	/**
+	 * Put a real run's outcome counts on the step report, as a dry run's are.
+	 *
+	 * The items are counted as if marked; the items themselves are left as they
+	 * are, so a later step still sees the `_write` record it inherited.
+	 *
+	 * @param array                $items   The step's output items, each with `_note`.
+	 * @param array<string, mixed> $context The run context, which may carry the step report.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-real-run-reports-its-note-outcome-counts-req-syn-016
+	 */
+	public function report(array $items, array $context): void {
+		$report = ($context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if (($report instanceof FlowStepReport) === false) {
+			return;
+		}
+
+		$marked = array_map(fn (array $item): array => $this->marked(item: $item), $items);
+		$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: (new FlowWriteOutcomes())->countItems(items: $marked));
+	}//end report()
 }//end class

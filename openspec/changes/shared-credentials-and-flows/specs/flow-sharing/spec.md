@@ -23,23 +23,27 @@ the only tenant key and is evaluated independently of the share list
 - **WHEN** a user named in `sharedWith[]` with permission `run` triggers the flow
 - **THEN** a run is queued
 - **AND** the run records the triggering user
+- @e2e exclude {a service rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testOnlyARunShareTriggersTheFlow (the run-share recipient queues one run whose options name them as the user)}
 
 #### Scenario: Recipient with read permission cannot trigger
 
 - **WHEN** a user named in `sharedWith[]` with permission `read` attempts to trigger the flow
 - **THEN** the request is refused
 - **AND** no run is queued
+- @e2e exclude {a service rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testOnlyARunShareTriggersTheFlow (the read-share recipient gets FlowRunRefused before anything is queued) and Db\Flow\FlowSharesTest::testTheViewerRules}
 
 #### Scenario: Recipient cannot edit the flow
 
 - **WHEN** a share recipient attempts to change the flow's nodes, edges, `sharedWith[]`, or credential-identity declaration
 - **THEN** the request is refused
 - **AND** the flow is unchanged
+- @e2e exclude {tenant-free service rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testARecipientCannotEditDeleteOrReshare (a read and a run recipient are refused save, delete and re-share with an owner-only refusal, and the stored share is unchanged)}
 
 #### Scenario: A share cannot cross a tenant boundary
 
 - **WHEN** a user outside the flow's organisation is named in `sharedWith[]`
 - **THEN** the flow is neither visible nor runnable for that user
+- @e2e exclude tenant scoping with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testAShareCannotCrossATenantBoundary (a run-share recipient whose active organisation is another one gets no such flow on find and on run; the same recipient inside the organisation finds it)
 
 ### Requirement: The single-object and list access decisions agree
 
@@ -103,6 +107,7 @@ administrators retain the global bypass they already hold.
 - **WHEN** a user who is not the owner attempts to remove a principal from `sharedWith[]`
 - **THEN** the request is refused
 - **AND** `sharedWith[]` is unchanged
+- @e2e exclude {tenant-free service rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testARecipientCannotEditDeleteOrReshare (a non-owner updateShares is refused with an owner-only message and the share list keeps its permission)}
 
 ### Requirement: A flow declares whose credentials its runs resolve as
 
@@ -128,18 +133,21 @@ recipient gains the *use* of the owner's credential, never sight of it.
 - **WHEN** a flow carries no `credentialIdentity` and a share recipient runs it
 - **THEN** credentials resolve as the triggering user
 - **AND** the run fails closed if that user holds no usable credential
+- @e2e exclude {credential resolution at run time, no screen of its own; asserted by phpunit:Db\Flow\FlowSharesTest::testTheCredentialIdentity, Service\Flow\Nodes\McpClientNodeTest::testWithoutACredentialIdentityTheRunAsUserIsUsed and Service\Credential\CredentialBrokerShareGuardTest::testNonOwnerIsStillDeniedWithNoShareList}
 
 #### Scenario: Owner mode lends the owner's credential
 
 - **WHEN** a flow declares `credentialIdentity: owner` and a share recipient runs it
 - **THEN** credentials resolve as the flow owner
 - **AND** the recipient never receives the secret
+- @e2e exclude {credential resolution at run time, no screen of its own; asserted by phpunit:Db\Flow\FlowSharesTest::testTheCredentialIdentity, Service\Flow\Nodes\McpClientNodeTest::testTheCredentialResolvesAsTheRunsCredentialIdentity and Service\Credential\CredentialBrokerShareGuardTest::testShareRecipientNeverReceivesTheSecret}
 
 #### Scenario: A recipient cannot switch a flow to owner mode
 
 - **WHEN** a share recipient attempts to set `credentialIdentity` to `owner`
 - **THEN** the request is refused
 - **AND** the flow's declaration is unchanged
+- @e2e exclude {a save rule with no screen of its own; asserted by phpunit:Service\Flow\FlowEditableFieldsTest::testNonOwnerCannotChangeCredentialIdentity and Service\Flow\FlowServiceSharingTest::testOnlyTheOwnerSetsTheCredentialIdentity}
 
 ### Requirement: A run records the credential identity it resolved as
 
@@ -152,11 +160,13 @@ run so a lent-credential call is attributable after the fact.
 - **WHEN** a share recipient runs a flow declaring `credentialIdentity: owner`
 - **THEN** the run records the recipient as the triggering identity
 - **AND** separately records the owner as the credential identity
+- @e2e exclude {the run record, no screen of its own; asserted by phpunit:Service\Flow\FlowRunRowTest::testTheRunRecordsItsCredentialIdentity}
 
 #### Scenario: A runner-mode run records one identity in both roles
 
 - **WHEN** a share recipient runs a flow in `runner` mode
 - **THEN** the triggering identity and the credential identity are both that recipient
+- @e2e exclude {the run record, no screen of its own; asserted by phpunit:Service\Flow\FlowRunRowTest::testTheRunRecordsItsCredentialIdentity}
 
 ### Requirement: Run-time credential identity is never settable from request input
 
@@ -171,9 +181,11 @@ the identity a run resolves credentials as.
 - **WHEN** a caller supplies an acting-identity value as a request parameter, header, or body field to the routed broker endpoint
 - **THEN** the value is ignored
 - **AND** the session, where present, remains authoritative
+- @e2e exclude {the broker API, no screen of its own; asserted by phpunit:Service\Credential\CredentialBrokerActingUserTest::testHttpControllerNeverForwardsActingUser and Service\Credential\CredentialBrokerActingUserTest::testSessionIdentityWinsOverActingUserId}
 
 #### Scenario: A sessionless worker resolves the declared identity
 
 - **WHEN** the background worker executes a queued run with no user session
 - **THEN** credentials resolve as the identity the flow's `credentialIdentity` selected
 - **AND** the assertion used is the trusted in-process one, not a request value
+- @e2e exclude {a background worker, no screen of its own; asserted by phpunit:Service\Flow\FlowRunCredentialContextTest::testTheRunsIdentityWinsOverTheContext and Service\Credential\CredentialBrokerActingUserTest::testSessionlessActingUserIsHonored}
