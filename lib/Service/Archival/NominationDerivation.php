@@ -69,12 +69,7 @@ class NominationDerivation {
 		// row 48). The same resolver decides it at creation, so a record is
 		// created and nominated under one category.
 		$archive = $run->archive;
-		$declaration = new CategoryDeclaration(archive: $archive);
-		$classification = (new ClassificationOverride())->effectiveForRecord(
-			declaration: $declaration,
-			data: $run->object->getObject(),
-			retention: $run->object->getRetention()
-		);
+		$classification = $this->categoryOf(run: $run);
 		$run->classification = $classification;
 
 		$found = $this->fromSelectionList(classification: $classification);
@@ -90,6 +85,21 @@ class NominationDerivation {
 
 		return $this->dated(run: $run, found: $found);
 	}//end derive()
+
+	/**
+	 * The effective category: the schema's, unless the record names its own.
+	 *
+	 * @param NominationRun $run The record, its schema and its archiving declaration.
+	 *
+	 * @return string|null The category.
+	 */
+	private function categoryOf(NominationRun $run): ?string {
+		return (new ClassificationOverride())->effectiveForRecord(
+			declaration: new CategoryDeclaration(archive: $run->archive),
+			data: $run->object->getObject(),
+			retention: $run->object->getRetention()
+		);
+	}//end categoryOf()
 
 	/**
 	 * What the selectielijst row for this category decides, if there is one.
@@ -182,12 +192,7 @@ class NominationDerivation {
 	 */
 	private function dated(NominationRun $run, array $found): array {
 		$period = $found['period'];
-		$disposalDate = null;
-		if ($period !== null) {
-			$disposalDate = $this->retentionService->calculateArchiveActionDate(
-				clock: new RetentionClock(object: $run->object, schema: $run->schema, retentionPeriod: $period)
-			);
-		}
+		$disposalDate = $this->disposalDateOf(run: $run, period: $period);
 
 		if ($this->cannotBeCounted(found: $found, disposalDate: $disposalDate) === true) {
 			return $this->unnominatable(reason: 'the retention period ' . $period . ' could not be counted from any date on this record');
@@ -200,6 +205,24 @@ class NominationDerivation {
 		];
 		return $nominated + $found;
 	}//end dated()
+
+	/**
+	 * The disposal date a period gives this record, or null without a period.
+	 *
+	 * @param NominationRun $run    The record and its schema.
+	 * @param string|null   $period The retention period.
+	 *
+	 * @return string|null The date, when it could be counted.
+	 */
+	private function disposalDateOf(NominationRun $run, ?string $period): ?string {
+		if ($period === null) {
+			return null;
+		}
+
+		return $this->retentionService->calculateArchiveActionDate(
+			clock: new RetentionClock(object: $run->object, schema: $run->schema, retentionPeriod: $period)
+		);
+	}//end disposalDateOf()
 
 	/**
 	 * Whether a period was declared but no disposal date could be counted for a record that is not kept forever.

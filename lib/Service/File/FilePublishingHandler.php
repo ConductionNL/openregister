@@ -134,19 +134,25 @@ class FilePublishingHandler {
 
 		$fileNode = $this->publishableFileNode(object: $object, file: $file);
 
-		$this->shares->publishSealedWithWindow(
-			digests: $this->publishedDigests,
-			request: [
-				'object' => $object,
-				'fileNode' => $fileNode,
-				'fileService' => $this->fileService,
-				'window' => ['published' => $now, 'depublished' => $depublished],
-			]
-		);
+		$this->sealAndShare(object: $object, fileNode: $fileNode, window: ['published' => $now, 'depublished' => $depublished]);
 		$this->debug(message: '[FilePublishingHandler] publishFile: Successfully published file: ' . $fileNode->getName());
 		$this->guards->scheduleOriginalCustody(fileNode: $fileNode, object: $object);
 		return $fileNode;
 	}//end publishFile()
+
+	/**
+	 * Record the digest and the audit row, then write the window and create the share.
+	 *
+	 * @param ObjectEntity         $object   The object the file belongs to.
+	 * @param File                 $fileNode The file to publish.
+	 * @param array<string, mixed> $window   The publication window: `published` and `depublished`.
+	 *
+	 * @return void
+	 */
+	private function sealAndShare(ObjectEntity $object, File $fileNode, array $window): void {
+		$request = ['object' => $object, 'fileNode' => $fileNode, 'fileService' => $this->fileService, 'window' => $window];
+		$this->shares->publishSealedWithWindow(digests: $this->publishedDigests, request: $request);
+	}//end sealAndShare()
 
 	/**
 	 * Find the file to publish and refuse it when a party indicator, a restriction or the redaction verdict forbids publication.

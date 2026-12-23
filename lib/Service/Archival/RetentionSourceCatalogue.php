@@ -156,23 +156,52 @@ class RetentionSourceCatalogue {
 			return $sources;
 		}
 
-		try {
-			$holding = [];
-			foreach (array_chunk($sources, self::HOLDING_PROBE_CHUNK, true) as $chunk) {
-				foreach ($this->positionsHoldingRetention(chunk: $chunk) as $position) {
-					$holding[$position] = true;
-				}
-			}
-		} catch (\Throwable $e) {
-			$this->logger->debug(
-				'[RetentionRowScanner] Retention probe failed, scanning every table: ' . $e->getMessage(),
-				['app' => 'openregister']
-			);
+		$holding = $this->probedPositions(sources: $sources);
+		if ($holding === null) {
 			return $sources;
 		}
 
 		return array_values(array_intersect_key($sources, $holding));
 	}//end sourcesHoldingRetention()
+
+	/**
+	 * The positions, keyed, of the sources that hold a retention row; null when the probe fails.
+	 *
+	 * @param array<int, array<string, mixed>> $sources The magic-table sources, in scan order.
+	 *
+	 * @return array<int, bool>|null The holding positions, or null when every source must be kept.
+	 */
+	private function probedPositions(array $sources): ?array {
+		try {
+			return $this->holdingPositions(sources: $sources);
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				'[RetentionRowScanner] Retention probe failed, scanning every table: ' . $e->getMessage(),
+				['app' => 'openregister']
+			);
+			return null;
+		}
+	}//end probedPositions()
+
+	/**
+	 * The positions, keyed, of the sources that hold a retention row.
+	 *
+	 * @param array<int, array<string, mixed>> $sources The magic-table sources, in scan order.
+	 *
+	 * @return array<int, bool> The holding positions.
+	 *
+	 * @throws \Throwable When the probe cannot be run.
+	 */
+	private function holdingPositions(array $sources): array {
+		$holding = [];
+		foreach (array_chunk($sources, self::HOLDING_PROBE_CHUNK, true) as $chunk) {
+			foreach ($this->positionsHoldingRetention(chunk: $chunk) as $position) {
+				$holding[$position] = true;
+			}
+		}
+
+		return $holding;
+	}//end holdingPositions()
 
 	/**
 	 * The positions, among the chunk's keys, of the tables that hold a retention row.
@@ -186,15 +215,7 @@ class RetentionSourceCatalogue {
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
 	 */
 	private function positionsHoldingRetention(array $chunk): array {
-		$qb     = $this->db->getQueryBuilder();
-		$column = $qb->getColumnName(self::MAGIC_RETENTION_COLUMN);
-		$arms   = [];
-		foreach ($chunk as $position => $source) {
-			$arms[] = 'SELECT ' . (int)$position . ' AS probe_index FROM (SELECT 1 AS held FROM '
-				. $qb->getTableName((string)$source['table']) . ' WHERE ' . $column . ' IS NOT NULL LIMIT 1) probe_' . (int)$position;
-		}
-
-		$stmt = $this->db->prepare(implode(' UNION ALL ', $arms));
+		$stmt = $this->db->prepare($this->probeSql(chunk: $chunk));
 		$stmt->execute();
 		$positions = [];
 		while (is_array($row = $stmt->fetch()) === true) {
@@ -204,6 +225,25 @@ class RetentionSourceCatalogue {
 		$stmt->closeCursor();
 		return $positions;
 	}//end positionsHoldingRetention()
+
+	/**
+	 * The UNION ALL probe over a chunk of magic tables.
+	 *
+	 * @param array<int, array<string, mixed>> $chunk Magic-table sources keyed by their position.
+	 *
+	 * @return string The SQL.
+	 */
+	private function probeSql(array $chunk): string {
+		$qb     = $this->db->getQueryBuilder();
+		$column = $qb->getColumnName(self::MAGIC_RETENTION_COLUMN);
+		$arms   = [];
+		foreach ($chunk as $position => $source) {
+			$arms[] = 'SELECT ' . (int)$position . ' AS probe_index FROM (SELECT 1 AS held FROM '
+				. $qb->getTableName((string)$source['table']) . ' WHERE ' . $column . ' IS NOT NULL LIMIT 1) probe_' . (int)$position;
+		}
+
+		return implode(' UNION ALL ', $arms);
+	}//end probeSql()
 
 	/**
 	 * Resolve one source per (register, schema) pair that has a magic table.
@@ -217,17 +257,7 @@ class RetentionSourceCatalogue {
 	private function magicTableSources(): array {
 		$sources   = [];
 		$registers = $this->registers();
-		// One read for every schema magicTableSource() finds below. A failing bulk
-		// read leaves each schema to its own find(), as before the preload: one
-		// unreadable schema skips its pair, it does not fail the whole scan.
-		try {
-			$this->schemaMapper->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
-		} catch (Exception $e) {
-			$this->logger->debug(
-				'[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: ' . $e->getMessage(),
-				['app' => 'openregister']
-			);
-		}
+		$this->preloadSchemas(registers: $registers);
 
 		foreach ($registers as $register) {
 			if (($register instanceof Register) === false) {
@@ -244,6 +274,27 @@ class RetentionSourceCatalogue {
 	}//end magicTableSources()
 
 	/**
+	 * One read for every schema the registers name.
+	 *
+	 * A failing bulk read leaves each schema to its own find(): one unreadable
+	 * schema skips its pair, it does not fail the whole scan.
+	 *
+	 * @param array<int, mixed> $registers The registers.
+	 *
+	 * @return void
+	 */
+	private function preloadSchemas(array $registers): void {
+		try {
+			$this->schemaMapper->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		} catch (Exception $e) {
+			$this->logger->debug(
+				'[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: ' . $e->getMessage(),
+				['app' => 'openregister']
+			);
+		}
+	}//end preloadSchemas()
+
+	/**
 	 * The schema ids the registers name, each once.
 	 *
 	 * @param array<int, mixed> $registers The registers.
@@ -255,26 +306,35 @@ class RetentionSourceCatalogue {
 	private static function schemaIdsOf(array $registers): array {
 		$ids = [];
 		foreach ($registers as $register) {
-			if (($register instanceof Register) === false) {
-				continue;
-			}
-
-			try {
-				$schemaIds = $register->getSchemas();
-			} catch (\Throwable) {
-				// The walk below meets this register and handles it as before; the preload only skips it.
-				continue;
-			}
-
-			foreach ($schemaIds as $schemaId) {
-				if (is_numeric($schemaId) === true) {
-					$ids[(int)$schemaId] = (int)$schemaId;
-				}
+			foreach (self::schemaIdsOfRegister(register: $register) as $schemaId) {
+				$ids[$schemaId] = $schemaId;
 			}
 		}
 
 		return array_values($ids);
 	}//end schemaIdsOf()
+
+	/**
+	 * The numeric schema ids one register names; none when it is no register or cannot be read.
+	 *
+	 * @param mixed $register The register.
+	 *
+	 * @return array<int, int> The ids.
+	 */
+	private static function schemaIdsOfRegister(mixed $register): array {
+		if (($register instanceof Register) === false) {
+			return [];
+		}
+
+		try {
+			$schemaIds = $register->getSchemas();
+		} catch (\Throwable) {
+			// The walk meets this register and handles it as before; the preload only skips it.
+			return [];
+		}
+
+		return array_map('intval', array_filter($schemaIds, 'is_numeric'));
+	}//end schemaIdsOfRegister()
 
 	/**
 	 * Every register, unscoped; none when they cannot be enumerated.

@@ -91,26 +91,51 @@ class CascadeRestoreClassifier {
 	 * @return CascadeRestoreItem Restore, or why not.
 	 */
 	private function classifyDependant(ObjectEntity $object, CascadeRestoreContext $context): CascadeRestoreItem {
-		$now = $context->now;
+		$skip = $this->skipReason(object: $object, context: $context);
+		if ($skip !== null) {
+			return $this->refused(object: $object, verdict: $skip);
+		}
+
+		$verdict = new CascadeVerdict(class: CascadeRestoreService::CLASS_RESTORE, reason: 'deleted with this object');
+
+		return $this->writable(item: $this->item(object: $object, verdict: $verdict), object: $object);
+	}//end classifyDependant()
+
+	/**
+	 * Why a dependant is not restored, when it is not: its class and reason.
+	 *
+	 * @param ObjectEntity           $object  The dependant.
+	 * @param CascadeRestoreContext $context The root and the moment windows are judged at.
+	 *
+	 * @return array{0: string, 1: string}|null The class and the reason, or null when it is restorable.
+	 */
+	private function skipReason(ObjectEntity $object, CascadeRestoreContext $context): ?array {
 		if ($object->isSoftDeleted() === false) {
-			$verdict = new CascadeVerdict(class: CascadeRestoreService::CLASS_ALREADY, reason: 'restored or recreated since');
-			return $this->item(object: $object, verdict: $verdict);
+			return [CascadeRestoreService::CLASS_ALREADY, 'restored or recreated since'];
 		}
 
 		if ($this->deletedWith(object: $object, root: $context->root) === false) {
-			$verdict = new CascadeVerdict(class: CascadeRestoreService::CLASS_ALREADY, reason: 'deleted again later, by another act');
-			return $this->item(object: $object, verdict: $verdict);
+			return [CascadeRestoreService::CLASS_ALREADY, 'deleted again later, by another act'];
 		}
 
-		if ($this->windowPassed(object: $object, now: $now) === true) {
-			$verdict = new CascadeVerdict(class: CascadeRestoreService::CLASS_GONE, reason: 'its recovery window has passed');
-			return $this->item(object: $object, verdict: $verdict);
+		if ($this->windowPassed(object: $object, now: $context->now) === true) {
+			return [CascadeRestoreService::CLASS_GONE, 'its recovery window has passed'];
 		}
 
-		$item = $this->item(object: $object, verdict: new CascadeVerdict(class: CascadeRestoreService::CLASS_RESTORE, reason: 'deleted with this object'));
+		return null;
+	}//end skipReason()
 
-		return $this->writable(item: $item, object: $object);
-	}//end classifyDependant()
+	/**
+	 * The item of a dependant that is not restored.
+	 *
+	 * @param ObjectEntity                $object  The dependant.
+	 * @param array{0: string, 1: string} $verdict The class and the reason.
+	 *
+	 * @return CascadeRestoreItem The item.
+	 */
+	private function refused(ObjectEntity $object, array $verdict): CascadeRestoreItem {
+		return $this->item(object: $object, verdict: new CascadeVerdict(class: $verdict[0], reason: $verdict[1]));
+	}//end refused()
 
 	/**
 	 * Whether a dependant's recovery window has passed at the moment judged.

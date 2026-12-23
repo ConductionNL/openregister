@@ -45,6 +45,23 @@ class NominationRecord {
 	];
 
 	/**
+	 * The assignment entry written on the retention block.
+	 *
+	 * @param NominationRecompute $request        The record, who asked and why.
+	 * @param string              $classification The category assigned.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function assignment(NominationRecompute $request, string $classification): array {
+		return [
+			'classification' => $classification,
+			'actor' => $request->actor,
+			'reason' => $request->reason,
+			'at' => (new DateTimeImmutable())->format('c'),
+		];
+	}//end assignment()
+
+	/**
 	 * Store, or clear, the record's own classification assignment on its retention block.
 	 *
 	 * @param NominationRecompute $request        The record, who asked and why.
@@ -60,12 +77,7 @@ class NominationRecord {
 
 		unset($retention[ClassificationOverride::ASSIGNMENT_KEY]);
 		if ($classification !== null) {
-			$retention[ClassificationOverride::ASSIGNMENT_KEY] = [
-				'classification' => $classification,
-				'actor' => $request->actor,
-				'reason' => $request->reason,
-				'at' => (new DateTimeImmutable())->format('c'),
-			];
+			$retention[ClassificationOverride::ASSIGNMENT_KEY] = $this->assignment(request: $request, classification: $classification);
 		}
 
 		$request->object->setRetention($retention);
