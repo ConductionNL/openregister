@@ -2078,3 +2078,4 @@
 2026-12-23T19:51:18Z ag-5 end app-portaliq green:main-ok scenarios:402->402 perf:0 sig:0
 2026-12-23T19:57:47Z ag-6 start
 2026-12-23T20:04:06Z ag-7 start
+2026-12-23T20:05:04Z ag-7 end iafc-eboekhouden-booking waiting (switches held on coordinator checks + stack merge)
