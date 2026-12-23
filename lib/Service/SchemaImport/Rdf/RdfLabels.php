@@ -36,18 +36,28 @@ use EasyRdf\Resource;
 class RdfLabels {
 
 	/**
-	 * The title predicates, in order.
+	 * The title predicates, in order (full IRIs: EasyRdf knows no sh: prefix).
 	 *
 	 * @var array<int, string>
 	 */
-	private const TITLE = ['rdfs:label', 'sh:name', 'skos:prefLabel', 'dcterms:title'];
+	private const TITLE = [
+		'rdfs:label',
+		'<http://www.w3.org/ns/shacl#name>',
+		'<http://www.w3.org/2004/02/skos/core#prefLabel>',
+		'<http://purl.org/dc/terms/title>',
+	];
 
 	/**
 	 * The description predicates, in order.
 	 *
 	 * @var array<int, string>
 	 */
-	private const DESCRIPTION = ['rdfs:comment', 'sh:description', 'skos:definition', 'dcterms:description'];
+	private const DESCRIPTION = [
+		'rdfs:comment',
+		'<http://www.w3.org/ns/shacl#description>',
+		'<http://www.w3.org/2004/02/skos/core#definition>',
+		'<http://purl.org/dc/terms/description>',
+	];
 
 	/**
 	 * Constructor.

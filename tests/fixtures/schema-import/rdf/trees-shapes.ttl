@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V.
+# The trees vocabulary with a SHACL shape for ex:Boom (and none for ex:Perceel).
+@prefix ex: <https://example.org/vocab/trees#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:Boom a owl:Class ;
+    rdfs:label "Boom"@nl , "Tree"@en .
+
+ex:Perceel a owl:Class ;
+    rdfs:label "Perceel"@nl .
+
+ex:soort rdfs:label "soort"@nl ; rdfs:comment "De boomsoort."@nl .
+
+ex:BoomShape a sh:NodeShape ;
+    sh:targetClass ex:Boom ;
+    sh:property [
+        sh:path ex:soort ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:maxLength 40 ;
+        sh:in ( "eik" "beuk" "linde" )
+    ] , [
+        sh:path ex:plantdatum ;
+        sh:name "Plantdatum"@nl ;
+        sh:datatype xsd:date ;
+        sh:maxCount 1
+    ] , [
+        sh:path ex:staatOp ;
+        sh:class ex:Perceel ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] , [
+        sh:path ex:kenmerk ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[A-Z]+$" ;
+        sh:minLength 2
+    ] , [
+        sh:path ex:hoogte ;
+        sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] ) ;
+        sh:maxCount 1
+    ] , [
+        sh:path [ sh:inversePath ex:bevat ]
+    ] .

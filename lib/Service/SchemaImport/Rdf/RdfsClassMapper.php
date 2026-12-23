@@ -221,7 +221,7 @@ class RdfsClassMapper {
 	}//end parentsOf()
 
 	/**
-	 * The last segment of an IRI (after # or /), camelCased over - and spaces.
+	 * The property name an IRI gives (RdfLocalName).
 	 *
 	 * @param string $iri The IRI.
 	 *
@@ -230,10 +230,7 @@ class RdfsClassMapper {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	public function localName(string $iri): string {
-		$segment = (string) preg_replace('~^.*[#/]~', '', rtrim($iri, '#/'));
-		$parts   = preg_split('~[-\s_]+~', $segment, -1, PREG_SPLIT_NO_EMPTY);
-		$first   = (string) array_shift($parts);
-		return $first.implode('', array_map('ucfirst', $parts));
+		return (new RdfLocalName())->of(iri: $iri);
 	}//end localName()
 
 }//end class

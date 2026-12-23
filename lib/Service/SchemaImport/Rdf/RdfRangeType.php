@@ -87,7 +87,7 @@ class RdfRangeType {
 	 */
 	private function ranges(Resource $property): array {
 		$split = [[], []];
-		foreach (['rdfs:range', 'http://schema.org/rangeIncludes', 'https://schema.org/rangeIncludes'] as $predicate) {
+		foreach (['rdfs:range', '<http://schema.org/rangeIncludes>', '<https://schema.org/rangeIncludes>'] as $predicate) {
 			foreach ($property->allResources($predicate) as $range) {
 				$split[(int) $this->isDatatype(range: $range)][] = (string) $range->getUri();
 			}

@@ -125,9 +125,9 @@ class RdfsClassMapperTest extends TestCase {
 	}
 
 	public function testSchemaOrgDomainAndRangeIncludesAreRead(): void {
-		$graph = $this->turtle("@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\nex:A a rdfs:Class .\nex:naam a rdf:Property ; <https://schema.org/domainIncludes> ex:A ; <https://schema.org/rangeIncludes> xsd:string .");
+		$graph = $this->turtle("@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\nex:A a rdfs:Class .\nex:naam a rdf:Property ; <https://schema.org/domainIncludes> ex:A ; <https://schema.org/rangeIncludes> xsd:date .");
 
-		$this->assertSame(['type' => 'string'], (new RdfsClassMapper())->map($graph, 'https://example.org/v#A')['properties']['naam']);
+		$this->assertSame(['type' => 'string', 'format' => 'date'], (new RdfsClassMapper())->map($graph, 'https://example.org/v#A')['properties']['naam']);
 	}
 
 	public function testAResourceThatIsNotTypedAsAPropertyIsLeftOut(): void {
@@ -187,5 +187,14 @@ class RdfsClassMapperTest extends TestCase {
 		$this->assertSame('ligtInBuurt', $mapper->localName('https://example.org/nummeraanduiding/ligt-in-buurt'));
 		$this->assertSame('staatOp', $mapper->localName('https://example.org/v#staatOp'));
 		$this->assertSame('Boom', $mapper->localName('https://example.org/v/Boom/'));
+	}
+
+	public function testTitlesFallBackToSkosAndDcterms(): void {
+		$graph = $this->turtle("@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n@prefix dct: <http://purl.org/dc/terms/> .\n"
+			."ex:A a owl:Class ; skos:prefLabel \"Boom\"@nl ; dct:description \"Een boom.\"@nl .");
+		$draft = (new RdfsClassMapper())->map($graph, 'https://example.org/v#A');
+
+		$this->assertSame('Boom', $draft['title']);
+		$this->assertSame('Een boom.', $draft['description']);
 	}
 }
