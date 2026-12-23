@@ -28326,3 +28326,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T17:53:25Z perf-own-or-search-grants-1223 (pool cc-8) NEEDS RUBEN security review openregister#16873 (draft into feature/performance): ShareGrantProbe skips ObjectGrantResolver's 12 share reads when the caller has no candidate share row; superset probe, every doubt takes the full walk. Security note in the PR body.
 - 2026-12-23T18:20:26Z app-openregister (pool jc-6) READY openregister#16880
 - 2026-12-23T18:12:03Z ag-7 iafc-eboekhouden-booking (pool ag-7) READY shillinq#4191
+- 2026-12-23T18:31:52Z mijn-conduction-data-1222 (pool cb-8) READY pipelinq#5565
+- 2026-12-23T18:31:52Z mijn-conduction-data-1222 (pool cb-8) NOTE portaliq optionsFrom dependsOn: extras not offered while the dependsOn field is empty, so affectedApp=nvt without environment is refused 422 (follow-up after #4996)
