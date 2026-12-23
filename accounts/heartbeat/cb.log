@@ -2262,3 +2262,5 @@
 2026-12-23T21:02:24Z cb-4 end app-pipelinq green:n/a scenarios:stale-excl 12->3 perf:0 sig:0
 - 2026-12-23T21:02:24Z cb-4 run-end 12m reason:other: remaining free work needs a stack or the gate pairing study; app lanes saturated/leased lanes:app-versioniq(done),app-pipelinq
 2026-12-23T21:20:00Z cb-7 start
+2026-12-23T21:43:48Z cb-7 end app-stackiq green:yes(main da1fbb6) build:stackiq#2986 scenarios:0 perf:0 sig:0
+- 2026-12-23T21:43:48Z cb-7 run-end 45m reason:other: estimated (container clock reads ~24m, unreliable); one build PR stackiq#2986 (one PR per repo); surveyed learniq/hermiq/pipelinq build work for the next Opus owner (learniq: only route removal next release; hermiq: live account checks only) lanes:app-planninq(no open changes),app-stackiq
