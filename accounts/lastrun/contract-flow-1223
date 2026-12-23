@@ -1,1 +1,1 @@
-2026-12-23T06:56:59Z cb-8 analysed: pipelinq quotes+signing exist but only on audience customer; no quote->salesContract; plan step 1 in app-state; no code
+2026-12-23T07:03:20Z cb-8 READY pipelinq#5536 (head aee4e9f): step 1a, client audience gets myQuotes/myQuoteLines/acceptQuote + quotes/quote pages (menu:false); unit 11994 OK. Next: plan step 1.2 (quote kinds, quoteKind/slaPolicyRef/environmentRef, schema bump) and 1.3 (accepted quote -> salesContract), see app-state
