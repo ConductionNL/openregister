@@ -1984,3 +1984,5 @@
 - 2026-12-23T05:35:45Z ag-8 run-end 31m reason:other: portal-boards item shipped (pipelinq#5533 + portaliq#4972 READY), its next board (PtTickets) needs a second PR in portaliq this run, which the one-PR-per-repo rule forbids; app-dossiq and app-buildiq saturated per notes (dossiq now has a waiting file); remaining free lanes are waiting on merges or Ruben lanes:portal-boards-commonground-1220,app-dossiq
 2026-12-23T05:39:41Z ag-7 run-end 41m
 2026-12-23T05:48:45Z ag-5 start
+2026-12-23T06:00:53Z ag-5 end app-learniq green:yes scenarios:covered +2 perf:0 sig:0
+- 2026-12-23T06:00:53Z ag-5 run-end 33m reason:other: remaining learniq scenarios need portaliq+filinq stack; other app lanes saturated lanes:app-learniq
