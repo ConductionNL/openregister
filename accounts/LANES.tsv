@@ -638,3 +638,4 @@ iafc-openregister-main-green	1	app-lanes/prompts/iafc-openregister-main-green.md
 or-schema-sources-l1-merge-1223	0	app-lanes/prompts/or-schema-sources-l1-merge-1223.md		any
 opencatalogi-21-or22-bridge-1223	10	app-lanes/prompts/opencatalogi-21-or22-bridge-1223.md	LANE=opencatalogi-21-or22-bridge-1223 REPO=opencatalogi	opus
 or-compat-ci-job-1223	10	app-lanes/prompts/or-compat-ci-job-1223.md	LANE=or-compat-ci-job-1223 REPO=.github	opus
+launchpad-group-dashboard-edit-1223	10	app-lanes/prompts/launchpad-group-dashboard-edit-1223.md	LANE=launchpad-group-dashboard-edit-1223 REPO=launchpad	opus

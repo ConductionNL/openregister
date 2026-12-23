@@ -513,3 +513,6 @@
 
 ## 2026-12-23T11:49:10Z ag-3 (sonnet) app-launchpad
 - launchpad#4625 (feature/cov-launchpad-ag3-1223 -> feature/test-coverage, non-draft): RunValueObjectsTest for 6 value objects (5 tests green). Remaining untested: PlacedWidget, SubtreeDeletion (need Db entities).
+
+## 2026-12-23T13:42:19Z cc-7 (opus) app-launchpad goal 2
+- launchpad#4627 (feature/cov-launchpad-cc7-1223 -> feature/test-coverage, non-draft): dropped 30 stale scenario-level @e2e exclusions that running e2e tests cite (gate-19 'cites it' WARN 32 -> 2). Left: 2 action-authorization (exclusion sits on the requirement and also covers Fresh install), 32 file-level `@e2e openspec/specs/<x>/spec.md` tags without anchor. Uncovered 153 (biggest: demo-data-showcases 36, embedded-analytics 22, admin-templates 16). calculated-fields 'parse error ... column 19' is client-side only (server takes the compiled AST), so it needs an editor UI test.
