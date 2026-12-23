@@ -2202,3 +2202,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-23T10:46:08Z ag-7 openregister#16773 MERGED (StaticAccess 2->0 on main; with #16761 none left outside the baseline).
 
 - 2026-12-23T10:46:24Z jc-7 or-phpmd-static: openregister#16761 MERGED (StaticAccess 5->2 plus RelationTimeline/AggregateHaving/MapMarkerGeometry). Left: TargetedSchemaChange::onTheServer + EnsureTaskKeyUniqueIndex::schema.
+- 2026-12-23T10:48:47Z cc-7 or-phpmd-size: openregister#16722 MERGED (ObjectIndexMapper TMM 38->ok, WatcherMapper TPM 11->ok; + FlowRunTerminalItems component row).
