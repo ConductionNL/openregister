@@ -1,1 +1,1 @@
-2026-12-23T06:55:05Z cc-7 perf-learniq: learniq#3570 (cohort read windowed, timetable/mine ~220 -> ~87 ms); next lever course read (see PERF-HANDOFF)
+2026-12-23T07:59:25Z cb-8 learniq#3571 (elective course read windowed); next: live measure on the vo set

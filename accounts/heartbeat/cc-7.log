@@ -173,3 +173,5 @@
 - 2026-12-23T07:02:09Z cc-7 run-end 45m reason:other: perf-portaliq waits on portaliq#4943, perf-learniq lever built and pushed (learniq#3570, timetable/mine ~220 -> ~87 ms); remaining time too short for another stack lane lanes:perf-portaliq,perf-learniq
 2026-12-23T07:22:11Z cc-7 start
 2026-12-23T07:38:17Z cc-7 end integriq-tour-sources-step-1223 integriq#5088 nextcloud-vue#3651
+2026-12-23T07:56:44Z cc-7 end demo-seed-via-wizard-1223 3.2 done (OR#16826 e1017bdc, thematiq#3721 87cf027)
+- 2026-12-23T07:56:44Z cc-7 run-end 36m reason:other: two lanes worked (tour fix shipped ready in 2 repos; demo-seed task 3.2 pushed); next demo-seed item (launchpad seed hook) does not fit the ~10 minutes left lanes:integriq-tour-sources-step-1223,demo-seed-via-wizard-1223

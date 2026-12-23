@@ -1338,3 +1338,21 @@
 - #10253 conflicts on 28 Term files because feature/refactoring already carries dc8086c1 (recordEvent 10 -> 1 array); PR's 10 -> 2 variant is superseded. WITHDRAWN line in queue. Nothing pushed to dossiq. Gate-19 candidates unchanged (spec drifts need a decision).
 2026-12-23T07:46:34Z jc-4 (sonnet) app-dossiq saturated per notes, released
 2026-12-23T07:50:00Z cc-2 (sonnet) app-dossiq saturated per notes, released
+2026-12-23T08:00Z jc-5 app-dossiq saturated per notes, released
+2026-12-23T08:01:56Z cc-4 (sonnet) app-dossiq saturated per notes, released
+- 2026-12-23T08:02:12Z cc-4 run-end 9m reason:other: free sonnet lanes saturated (app-dossiq) or blocked (thematiq css needs harness); no code lanes:app-dossiq,thematiq-css-consolidation
+2026-12-23T08:09:35Z cc-5 app-dossiq saturated per notes, released
+2026-12-23T08:11:54Z cb-6 (sonnet) app-dossiq saturated per notes, released
+2026-12-23T08:21:55Z ag-1 (sonnet) app-dossiq saturated per notes (10+ workers released it today; remaining items are spec drifts needing a decision), no code; released
+2026-12-23T08:30:00Z jc-1 (sonnet) app-dossiq saturated per notes, released
+2026-12-23T08:36:36Z ag-3 (sonnet) app-dossiq saturated per notes, no code; released
+2026-12-23T08:50:00Z cb-2 (sonnet) app-dossiq saturated per notes, released
+2026-12-23T08:47:42Z cc-2 (sonnet) app-dossiq saturated per notes, released
+2026-12-23T08:49:32Z ag-5 (sonnet) app-dossiq saturated per notes (remaining gate-19 items are spec drifts), no code; released
+2026-12-23T08:50:40Z cb-3 (sonnet) app-dossiq saturated per notes, no code; released
+2026-12-23T08:58:00Z cc-3 (sonnet) app-dossiq saturated per notes, released
+- 2026-12-23T08:55:33Z jc-5 run-end 3m reason:other: every free sonnet app lane saturated per notes or waiting; no code lanes:none
+2026-12-23T09:01:13Z jc-6 (sonnet) app-dossiq saturated per notes, released
+2026-12-23T09:15:00Z cc-6 (sonnet) app-dossiq saturated per notes, released
+- 2026-12-23T09:15:00Z cc-6 run-end 6m reason:other: app-dossiq saturated per notes (remaining gate-19 items are spec drifts needing a decision); other free app lanes concluded saturated by 10+ workers today; no code lanes:app-dossiq
+- 2026-12-23T09:21:00Z ag-1 run-end 7m reason:other: all free sonnet app lanes saturated per notes (dossiq, hermiq, launchpad, thematiq, pipelinq checked), no code lanes:none

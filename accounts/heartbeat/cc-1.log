@@ -149,3 +149,6 @@
 2026-12-23T06:39:25Z cc-1 start
 2026-12-23T06:39:56Z cc-1 end app-portaliq green:yes scenarios:none perf:0 sig:0
 - 2026-12-23T06:39:56Z cc-1 run-end 5m reason:other: app-portaliq saturated (4 dup PRs pushed by others today, goals 1-2 exhausted for non-browser work), remaining levers need a cold composer stack; all other app lanes ran within the last 90 minutes with the same finding lanes:app-portaliq
+2026-12-23T08:40:13Z cc-1 start
+2026-12-23T08:41:33Z cc-1 end dependabot-majors-1221 0 merged-ready, 1 question (phpunit 13)
+- 2026-12-23T08:41:33Z cc-1 run-end 12m reason:other: p1-3 app lanes saturated per notes (6 main-green apps laptop-owned); dependabot majors found superseded, closed out lanes:dependabot-majors-1221

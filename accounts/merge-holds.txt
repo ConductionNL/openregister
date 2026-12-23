@@ -1,35 +1,28 @@
-# PRs the pool merge held at 2026-12-23T07:02:25Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-23T05:55:51Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+dossiq#10150 new red: PHP Quality (phpcs);
+# PRs the pool merge held at 2026-12-23T08:54:39Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 buildiq#2539 new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
 buildiq#2572 new red: Frontend Check (format);
+decidiq#3196 not mergeable (CONFLICTING)
 decidiq#3198 new red: Frontend Check (format);
-dossiq#10150 new red: PHP Quality (phpcs);
-dossiq#10170 new red: Frontend Check (format) Frontend Tests (unit);
+dossiq#10170 not mergeable (CONFLICTING)
 filinq#2988 new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
-filinq#2992 new red: Hydra Gates;
 filinq#3007 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 filinq#3038 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 hermiq#2516 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 hermiq#2521 new red: PHP Quality (psalm) Security (composer);
 hermiq#2525 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 hermiq#2527 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
-hermiq#2551 new red: PHP Quality (psalm) Security (composer);
-hermiq#2552 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
-humaniq#1698 new red: Hydra Gates;
+humaniq#1655 new red: Hydra Gates Security (composer);
 integriq#4971 not mergeable (CONFLICTING)
 integriq#4978 new red: PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
 integriq#5085 not mergeable (CONFLICTING)
-keepiq#2360 new red: PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
 keepiq#2361 new red: Security (composer);
-keepiq#2407 new red: PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
 larpinq#1408 new red: Frontend Check (format) Frontend Tests (unit);
 larpinq#1430 new red: Frontend Tests (unit);
-launchpad#4577 new red: PHP Quality (phpmd) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
 launchpad#4600 not mergeable (CONFLICTING)
-launchpad#4619 new red: Frontend Check (format) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
 learniq#3521 new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
 learniq#3559 new red: PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, pgsql);
-opencatalogi#3855 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
-opencatalogi#3857 new red: Frontend Check (format) PHP Quality (phpstan) PHP Quality (psalm) Vue Quality (eslint);
 openregister#16507 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16524 new red: Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16531 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
@@ -45,6 +38,7 @@ openregister#16568 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35,
 openregister#16572 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16574 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16578 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16595 new red: Newman API Test Suite;
 openregister#16599 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16601 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16602 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
@@ -58,6 +52,7 @@ openregister#16617 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35,
 openregister#16619 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16620 new red: Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16621 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16622 new red: Newman API Test Suite;
 openregister#16624 new red: Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16628 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16630 new red: Newman API Test Suite PHP Quality (phpcs);
@@ -84,16 +79,46 @@ openregister#16738 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35,
 openregister#16739 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16741 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16742 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16809 new red: Newman API Test Suite;
+openregister#16810 new red: Newman API Test Suite;
 pipelinq#5461 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
-pipelinq#5530 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
-pipelinq#5531 new red: PHP Quality (phpcs) PHP Quality (phpstan);
-pipelinq#5533 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
-planninq#1732 new red: Quality Report Vue Quality (eslint) lint-check;
 portaliq#4845 not mergeable (CONFLICTING)
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4847 not mergeable (CONFLICTING)
 portaliq#4857 new red: Security (composer);
 portaliq#4963 not mergeable (CONFLICTING)
+portaliq#4971 not mergeable (CONFLICTING)
 stackiq#2911 new red: Hydra Gates Security (composer);
-stackiq#2958 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
 thematiq#3715 new red: PHPUnit shards;
+hermiq#2551 new red: PHP Quality (psalm) Security (composer);
+hermiq#2552 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
+humaniq#1698 new red: Hydra Gates;
+integriq#4971 not mergeable (CONFLICTING)
+integriq#5083 not mergeable (CONFLICTING)
+integriq#5085 not mergeable (CONFLICTING)
+keepiq#2360 new red: PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
+launchpad#4577 new red: PHP Quality (phpmd) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
+launchpad#4600 not mergeable (CONFLICTING)
+launchpad#4619 new red: Frontend Check (format) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
+opencatalogi#3857 not mergeable (CONFLICTING)
+openregister#16482 not mergeable (CONFLICTING)
+openregister#16491 not mergeable (CONFLICTING)
+openregister#16545 not mergeable (CONFLICTING)
+openregister#16595 not mergeable (CONFLICTING)
+openregister#16606 not mergeable (CONFLICTING)
+openregister#16777 not mergeable (CONFLICTING)
+openregister#16788 not mergeable (CONFLICTING)
+openregister#16803 not mergeable (CONFLICTING)
+openregister#16812 not mergeable (CONFLICTING)
+openregister#16813 not mergeable (CONFLICTING)
+openregister#16815 not mergeable (CONFLICTING)
+pipelinq#5533 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
+pipelinq#5537 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
+planninq#1732 new red: Quality Report Vue Quality (eslint) lint-check;
+planninq#1733 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Quality Report;
+portaliq#4845 not mergeable (CONFLICTING)
+portaliq#4846 not mergeable (CONFLICTING)
+portaliq#4847 not mergeable (CONFLICTING)
+shillinq#4149 not mergeable (CONFLICTING)
+shillinq#4159 not mergeable (CONFLICTING)
+shillinq#4160 not mergeable (CONFLICTING)

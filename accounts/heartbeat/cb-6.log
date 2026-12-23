@@ -123,3 +123,5 @@
 2026-12-23T06:11:35Z cb-6 start
 2026-12-23T06:12:55Z cb-6 end app-larpinq green:no (scheduled-run reds diagnosed, not fixed) scenarios:none perf:0 sig:0
 - 2026-12-23T06:12:55Z cb-6 run-end 24m reason:other: openregister/buildiq saturated, larpinq scheduled-run reds need a full stack and are noted; no free non-saturated lane worth the stack setup lanes:app-openregister,app-buildiq,app-larpinq
+2026-12-23T08:11:28Z cb-6 start
+2026-12-23T09:12:14Z cb-6 start

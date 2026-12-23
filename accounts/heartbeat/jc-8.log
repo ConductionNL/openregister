@@ -52,3 +52,9 @@
 2026-12-23T06:13:33Z jc-8 start
 2026-12-23T06:45:31Z jc-8 end portal-boards-conduction-1220 READY portaliq#4977 (PtTicket chip looks)
 2026-12-23T06:46:42Z jc-8 end portal-boards-conduction-1220 band probe logged (no PR)
+2026-12-23T08:13:27Z jc-8 start
+2026-12-23T08:16:09Z jc-8 end or-schema-sources-l5 waiting on L1 #16763 (merged main in, conflict fixed)
+2026-12-23T08:38:20Z jc-8 end or-schema-sources-l6 wizard board diff fixed on #16786; waits on L1
+- 2026-12-23T08:38:20Z jc-8 run-end 54m reason:goal-done-next-app-taken (time up) lanes:or-schema-sources-l5,or-schema-sources-l6
+2026-12-23T09:13:53Z jc-8 start
+2026-12-23T09:14:26Z jc-8 end integriq-github-app-connection-1220 still waiting on Ruben, waiting refreshed

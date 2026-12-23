@@ -400,3 +400,6 @@
 
 ## 2026-12-23T07:30Z jc-6 (sonnet) scan only, no code
 - Main 518141a7 red: Newman = only [budget] assertions (POST/GET OpenRegister objects over 100 ms); Playwright: 5 spec failures (player-account-link, store, active-world, event-messages 3.4m, rpg-system) plus all ADR-124 performance-budget specs (6-12 s) in run of 23 Dec 02:xxZ; looks like a slow runner, no cause read from code.
+
+## 2026-12-23T07:58:06Z cb-4 (sonnet, short check)
+- Main 518141a unchanged; only the scheduled run is red (ADR-124 timing, seed latency; needs a stack, per earlier notes). Open #1430 #1428 #1427 #1408 #1297 non-draft, none conflicting. No code.

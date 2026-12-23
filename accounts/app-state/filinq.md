@@ -475,3 +475,9 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 ## 2026-12-23T07:49:16Z jc-4 (sonnet) app-filinq, goal 4
 - filinq#3040 (feature/sig-filinq-jc4-1223 -> feature/refactoring, non-draft): SubjectErasureCertifier::issue, MrzParser::passport, PersonalDataReport::row, LegalHoldCaseRepository::save, ConsentBasisBuilder::entryFor, LibreSignCompletion::syncAll, PseudonymRestoreService::restore, SubjectErasureEraser::erasedCopy under 25 NLOC; touched unit dirs green, mutants killed.
 - Left (lizard -l php -T nloc=25 -w lib): DocumentAgentService::record, DocumentShareService (class cap), SubjectErasurePreview::build, SubjectErasureEraser::eraseFinal, SubjectErasureStore::save, PseudonymRestoreService::produce, FieldPlacements::normaliseOne, FieldPlacementRenderer::render, NativeSigningProvider, SigningCancellationService, GuardianConsentGuard, LibreSignCompletion::sync, ReceiptCaptureService::capture, CvProfileParser::experienceYears, RegistryAnswer::person.
+
+## 2026-12-23T08:09:35Z cc-5 (sonnet) app-filinq goal 4
+- filinq#3041 (feature/sig-filinq-cc5-1223 -> feature/refactoring, non-draft): FieldPlacements::normaliseOne under 25 NLOC (shapeType helper); Signing unit dir 298 green, mutant killed.
+
+2026-12-23T09:09:20Z cc-5 (sonnet) app-filinq goal 4
+- filinq#3043 (feature/sig-filinq-cc5b-1223 -> feature/refactoring, non-draft): SubjectErasureEraser::eraseFinal under 25 NLOC; SubjectErasure unit dir 102 green, mutant killed. Left: same list as jc-4 minus eraseFinal.

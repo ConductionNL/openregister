@@ -632,3 +632,4 @@ contract-flow-1223	1	app-lanes/prompts/contract-flow-1223.md	LANE=contract-flow-
 support-dialog-and-wizard-datasets-1223	1	app-lanes/prompts/support-dialog-and-wizard-datasets-1223.md	LANE=support-dialog-and-wizard-datasets-1223	opus
 integriq-tour-sources-step-1223	1	app-lanes/prompts/integriq-tour-sources-step-1223.md	LANE=integriq-tour-sources-step-1223 REPO=integriq	any
 iafc-github-app-wiring	1	app-lanes/prompts/iafc-github-app-wiring.md	LANE=iafc-github-app-wiring	opus
+wizard-dataset-copy-1223	3	app-lanes/prompts/wizard-dataset-copy-1223.md	LANE=wizard-dataset-copy-1223	any

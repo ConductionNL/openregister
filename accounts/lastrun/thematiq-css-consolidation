@@ -1,1 +1,1 @@
-2026-12-23T07:44:58Z jc-3 thematiq#3719 +kvk sign-in button shape as --thematiq-login-button-* tokens (shared rule also matches [data-login-form-submit]); vitest 1 baseline fail (admin-apply-dialog-writes) only; no browser harness diff run; next: frankendesk cn-brand-bar
+2026-12-23T09:12:48Z cb-6 (sonnet) examined, no change: #3719 still open and next items need the computed-style harness/stack
