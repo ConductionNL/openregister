@@ -1973,3 +1973,6 @@
 2026-12-23T03:42:34Z ag-4 start
 2026-12-23T03:42:55Z ag-4 end app-dossiq saturated, released
 2026-12-23T03:46:31Z ag-4 end cov-portaliq-a-m scenarios:433->424 PR portaliq#4964
+2026-12-23T04:36:43Z ag-3 start
+2026-12-23T04:37:08Z ag-3 end perf-dossiq looked, waiting on Ruben
+2026-12-23T04:37:21Z ag-3 end app-versioniq short check, DONE

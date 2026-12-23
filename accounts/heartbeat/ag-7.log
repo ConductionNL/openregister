@@ -59,3 +59,5 @@
 2026-12-23T00:24:16Z ag-7 or-schema-sources-l6: merged main into openregister#16786 (phpmd.xml exceptions list conflict, union), head ee6503eba5, mergeable again
 2026-12-23T02:57:38Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (tasks.md: main got the design-only version, kept the branch side with Built notes), head 6eb08e28f3, mergeable
 2026-12-23T04:02:45Z ag-7 start
+2026-12-23T04:39:38Z ag-7 end or-phpmd-coupling CouplingBetweenObjects: 189->189 (scan, #16653 withdrawn, FlowRunMapper identified as the one free class)
+- 2026-12-23T04:39:38Z ag-7 run-end 36m reason:other: phpmd scan took 25 of the minutes; the one free CBO class (FlowRunMapper) needs a full-run facade split that does not fit the minutes left lanes:or-phpmd-coupling

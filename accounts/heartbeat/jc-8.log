@@ -45,3 +45,5 @@
 2026-12-23T04:13:19Z jc-8 start
 2026-12-23T04:14:25Z jc-8 end iafc-merge-train pass: nothing new merged, CI queued
 2026-12-23T04:16:28Z jc-8 end portal-boards-commonground-1220 analysis + QUESTION (sub lines), duplicate READY flagged
+2026-12-23T04:29:14Z jc-8 end portal-boards-conduction-1220 READY portaliq#4963 + pipelinq#5526
+2026-12-23T04:30:38Z jc-8 end mijn-conduction-data-1222 item 3 narrowed, no code
