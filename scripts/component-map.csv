@@ -1409,6 +1409,7 @@ Files/Service/TextExtraction/TextExtractionHandlerInterface.php,6,Files,Files,Fi
 Files/Service/TextExtraction/WordExtractor.php,73,Files,Files,Files/Service/TextExtraction/WordExtractor.php,1,,Files
 Files/Service/TextExtraction/WordTextReader.php,145,Files,Files,Files/Service/TextExtraction/WordTextReader.php,0,,Files
 Files/Service/TextExtractionService.php,1142,Files,Files,Files/Service/TextExtractionService.php,28,24,Files
+Files/Service/DocumentChunker.php,,Files,,,,,Files
 Files/Service/TextSplitPass.php,71,Files,Files,Files/Service/TextSplitPass.php,0,,Files
 Files/Service/UploadService.php,104,Files,Files,Files/Service/UploadService.php,0,264,Files
 Formats/BsnFormat.php,40,Formats,Formats,Formats/BsnFormat.php,2,,Kernel
@@ -4048,6 +4049,7 @@ Db/Mapping/,,Db,,,,,Integrations
 Db/ObjectRelation/,,Db,,,,,Core
 Db/Register/,,Db,,,,,Kernel
 Db/Schema/,,Db,,,,,Core
+Db/Schema/AuthorizationCheckState.php,,Db,,,,,Kernel
 Db/Schema/ConfigurationCheck.php,,Db,,,,,Core
 Db/Schema/FacetBlockStamp.php,,Db,,,,,Kernel
 Db/Schema/InversedByNormaliser.php,,Db,,,,,Kernel
@@ -6605,6 +6607,11 @@ Calendar/IcalText.php,95,Calendar,Platform,Platform/Calendar/IcalText.php,0,,Int
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
 Service/Task/TaskSubjectContexts.php,,Service,,,,,Processes
 Service/Task/TaskRowFlagReads.php,,Service,,,,,Processes
+Service/PersonLinkChanges.php,,Service,,,,,Integrations
+Service/PersonLinkContactWriter.php,,Service,,,,,Integrations
+Service/PersonLinkRoles.php,,Service,,,,,Integrations
+Service/SearchTrailListing.php,,Service,,,,,Compliance
+Service/SearchTrailReports.php,,Service,,,,,Compliance
 Files/Service/File/Pdf/PdfValueReader.php,236,Files,Files,Files/Service/File/Pdf/PdfValueReader.php,0,,Files
 Files/Service/File/Pdf/PdfAnnotationStripper.php,158,Files,Files,Files/Service/File/Pdf/PdfAnnotationStripper.php,0,,Files
 Files/Service/File/Pdf/PdfEmbeddedFileStripper.php,163,Files,Files,Files/Service/File/Pdf/PdfEmbeddedFileStripper.php,0,,Files
@@ -6627,3 +6634,7 @@ Service/SchemaImport/Fetch/RedirectFollower.php,31,Service,Service,Service/Servi
 Service/SchemaImport/Fetch/RedirectLocation.php,23,Service,Service,Service/Service/SchemaImport/Fetch/RedirectLocation.php,0,,Core
 Controller/Support/RegisterLanguageCodes.php,,Controller,,,,,Core
 Db/TranslationSourceLanguageBackfill.php,,Db,,,,,Core
+Files/Service/File/DossierFiles.php,,Files,,,,,Files
+Controller/Support/ConsumerTokenGrants.php,,Controller,,,,,Integrations
+Controller/Support/QualityAuditActions.php,,Controller,,,,,Compliance
+Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
