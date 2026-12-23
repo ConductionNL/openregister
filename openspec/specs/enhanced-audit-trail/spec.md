@@ -255,6 +255,7 @@ points at the import, the job, the rule or the originating write that
 produced it. The audit read and the audit export SHALL filter on cause and
 on the named run.
 
+<!-- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Db\AuditTrailImportCauseFilterTest::testTheLoadsEntriesAreReturnedAndNoOthers -->
 #### Scenario: eight hundred records changed by one load
 
 - **GIVEN** an import that updated eight hundred objects
