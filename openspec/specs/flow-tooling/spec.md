@@ -17,6 +17,7 @@ SHALL return one run in full — its status, log, items, context and error — o
 - **GIVEN** stored runs
 - **WHEN** the list is requested
 - **THEN** it returns them with the paging window
+- @e2e exclude {a list query with no screen of its own; asserted by phpunit:Db\FlowRunMapperListGoldenTest::testOutcomesMatchGolden cases 'findAllRuns / defaults' (orderBy id DESC, 50 from 0) and 'findAllRuns / paging' (10 from 20)}
 
 #### Scenario: An unknown run is 404
 
