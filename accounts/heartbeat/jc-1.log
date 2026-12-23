@@ -169,3 +169,4 @@
 2026-12-23T14:23:56Z jc-1 start
 2026-12-23T14:26:07Z jc-1 end app-shillinq green:n/a scenarios:covered 1594->1593 perf:0 sig:0
 - 2026-12-23T14:26:07Z jc-1 run-end 20m reason:other: shillinq remaining scenarios are spec drift, tool budget of this run spent on triage; one PR opened lanes:app-shillinq
+2026-12-23T15:24:30Z jc-1 start

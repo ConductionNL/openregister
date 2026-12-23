@@ -2339,3 +2339,6 @@
 2026-12-23T14:16:39Z cc-6 start
 2026-12-23T15:09:13Z cc-6 end or-main-gates-spec-1223 draft PR openregister#16853, 11 gates fixed
 - 2026-12-23T15:09:13Z cc-6 run-end 55m reason:other: one big lane, rest needs npm/vendor install; state-branch fetch was very slow lanes:or-main-gates-spec-1223
+2026-12-23T15:22:14Z cc-7 start
+2026-12-23T15:22:55Z cc-7 end coordinator decided BBV VAT ledger; health unchanged
+2026-12-23T15:29:58Z cc-8 start
