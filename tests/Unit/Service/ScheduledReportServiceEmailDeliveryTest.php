@@ -81,6 +81,9 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 
 	private IMessage&MockObject $message;
 
+	/** @var array<int, string> Every body line the delivery email template was given. */
+	private array $bodyLines = [];
+
 	private ScheduledReportService $service;
 
 	protected function setUp(): void {
@@ -119,7 +122,14 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		// which return value/expectation applies).
 		$this->message = $this->createMock(IMessage::class);
 		$this->mailer->method('createMessage')->willReturn($this->message);
-		$this->mailer->method('createEMailTemplate')->willReturn($this->createMock(IEMailTemplate::class));
+		$this->bodyLines = [];
+		$template = $this->createMock(IEMailTemplate::class);
+		$template->method('addBodyText')->willReturnCallback(
+			function (string $text): void {
+				$this->bodyLines[] = $text;
+			}
+		);
+		$this->mailer->method('createEMailTemplate')->willReturn($template);
 		$this->mailer->method('createAttachment')->willReturn($this->createMock(IAttachment::class));
 
 		$this->service = new ScheduledReportService(
@@ -255,6 +265,9 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		$this->service->runOne(report: $report);
 
 		self::assertSame('success', $report->getLastStatus());
+		$notice = implode("\n", $this->bodyLines);
+		self::assertStringContainsString('exceeds the 10MB email attachment limit and was not attached', $notice, 'the body says why nothing is attached');
+		self::assertStringContainsString('saved to your Nextcloud Files at Reports/', $notice, 'and where the export went instead');
 	}//end testEmailModeOversizeFallsBackToFilesWithoutAttachment()
 
 	/**

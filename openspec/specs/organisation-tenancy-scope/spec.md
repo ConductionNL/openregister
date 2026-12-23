@@ -96,16 +96,19 @@ widening: updates, bulk saves, deletes, reverts, locks, archives and freezes dec
 - **GIVEN** a caller of organisation `zuiddrecht` with delete rights on the schema
 - **WHEN** it deletes a row owned by the Default Organisation
 - **THEN** the delete MUST be refused
+- @e2e exclude needs a second organisation reading the Default Organisation's shipped configuration, which the test stack does not seed; asserted by phpunit:Service\ObjectServiceDeleteHonoursScopeFlagsTest::testAShippedConfigurationRowReadFromAnotherOrganisationIsNotDeleted (refused, nothing deleted)
 
 #### Scenario: A revert or lock stays with the Default Organisation
 - **GIVEN** a caller of organisation `zuiddrecht` with update rights on the schema
 - **WHEN** it reverts or locks a row owned by the Default Organisation
 - **THEN** the revert or lock MUST be refused and the row MUST be unchanged
+- @e2e exclude needs a second organisation reading the Default Organisation's shipped configuration, which the test stack does not seed; asserted by phpunit:Service\Object\RevertHandlerWriteGuardsTest::testShippedConfigurationOfAnotherOrganisationIsNotReverted (no update, audit or event) and phpunit:Service\Object\LockHandlerUpdatePermissionTest::testShippedConfigurationOfAnotherOrganisationIsNotLocked (no lock written)
 
 #### Scenario: An archive or freeze stays with the Default Organisation
 - **GIVEN** a caller of organisation `zuiddrecht` with update rights on the schema
 - **WHEN** it archives, unarchives, freezes or unfreezes a row owned by the Default Organisation
 - **THEN** the call MUST be refused and the row MUST be unchanged
+- @e2e exclude needs a second organisation reading the Default Organisation's shipped configuration, which the test stack does not seed; asserted by phpunit:Service\Object\ArchiveHandlerTest::testShippedConfigurationReadFromAnotherOrganisationCannotBeArchived, ::testShippedConfigurationReadFromAnotherOrganisationCannotBeUnarchived, ::testShippedConfigurationReadFromAnotherOrganisationCannotBeFrozen and ::testShippedConfigurationReadFromAnotherOrganisationCannotBeUnfrozen (refused, nothing written, the marker unchanged)
 
 #### Scenario: No Default Organisation configured
 - **GIVEN** no Default Organisation in the app configuration, or a configuration that cannot be read
