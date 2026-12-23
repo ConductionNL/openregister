@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Formats;
 /**
  * A schema property as its declaration names it: the property name and its `format` annotation.
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 final class FormattedProperty {
 	/**

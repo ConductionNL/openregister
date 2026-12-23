@@ -553,7 +553,7 @@ export default {
 		 * private targets. An unknown user keeps the administrator's form; the
 		 * server decides either way.
 		 *
-		 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 		 * @return {boolean}
 		 */
 		ownerView() {
@@ -573,7 +573,7 @@ export default {
 		/**
 		 * The registers an owner may scope a webhook to.
 		 *
-		 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 		 * @return {Array<{value: string, label: string}>}
 		 */
 		registerOptions() {
@@ -586,7 +586,7 @@ export default {
 		/**
 		 * The schemas of the chosen register.
 		 *
-		 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 		 * @return {Array<{value: string, label: string}>}
 		 */
 		schemaOptions() {
@@ -1026,7 +1026,7 @@ export default {
 		/**
 		 * Load the registers and schemas an owner scopes a webhook to.
 		 *
-		 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 		 * @return {Promise<void>}
 		 */
 		async loadScopeOptions() {
@@ -1048,7 +1048,7 @@ export default {
 		 * Scope the webhook to a register; its schemas are chosen again.
 		 *
 		 * @param {object|null} option The chosen register option
-		 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 		 */
 		updateScopeRegister(option) {
 			if (!this.webhookItem) {
@@ -1074,7 +1074,7 @@ export default {
 		 * Scope the webhook to schemas of its register.
 		 *
 		 * @param {Array<object>|null} options The chosen schema options
-		 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 		 */
 		updateScopeSchemas(options) {
 			if (!this.webhookItem) {

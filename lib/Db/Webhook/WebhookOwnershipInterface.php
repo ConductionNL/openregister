@@ -41,7 +41,7 @@ interface WebhookOwnershipInterface {
 	 *
 	 * @return Webhook
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	public function createOwnedFromArray(array $data, string $owner): Webhook;
 
@@ -52,7 +52,7 @@ interface WebhookOwnershipInterface {
 	 *
 	 * @return Webhook[]
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	public function findOwnedBy(string $uid): array;
 
@@ -63,7 +63,7 @@ interface WebhookOwnershipInterface {
 	 *
 	 * @return int How many webhooks were disabled
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	public function disableOwnedBy(string $uid): int;
 }//end interface

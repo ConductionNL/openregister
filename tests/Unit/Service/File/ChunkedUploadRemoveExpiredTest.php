@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/chunked-file-upload/spec.md
+ * @spec exclude Unit test of expired chunked-upload cleanup; no capability spec of its own.
  */
 
 declare(strict_types=1);

@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IAppConfig;
 /**
  * Reads, validates and applies the administrative retention.
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
  */
 class AdministrativeRetention {
 
@@ -72,7 +72,7 @@ class AdministrativeRetention {
 	 *
 	 * @return string An ISO 8601 duration.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function period(): string {
 		return (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->period();
@@ -87,7 +87,7 @@ class AdministrativeRetention {
 	 *
 	 * @throws InvalidArgumentException When the period cannot be parsed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function store(string $period): string {
 		return (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->store(period: $period);
@@ -102,7 +102,7 @@ class AdministrativeRetention {
 	 *
 	 * @return AuditTrail The same row, stamped.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function apply(AuditTrail $row): AuditTrail {
 		$period  = $this->period();
@@ -127,7 +127,7 @@ class AdministrativeRetention {
 	 *
 	 * @throws InvalidArgumentException When it is empty or cannot be parsed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function interval(string $period): DateInterval {

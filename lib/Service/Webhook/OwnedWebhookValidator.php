@@ -14,7 +14,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use Throwable;
  * Every lookup that fails refuses: a scope that cannot be checked is not
  * accepted.
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  */
 class OwnedWebhookValidator {
 
@@ -83,7 +83,7 @@ class OwnedWebhookValidator {
 	 * @param WebhookMapperInterface   $webhooks    Counts the webhooks the owner has.
 	 * @param IAppConfig               $appConfig   Holds the per-owner cap.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
@@ -105,7 +105,7 @@ class OwnedWebhookValidator {
 	 * @return array{refusal: array{field: string, message: string}|null, data: array<string, mixed>}
 	 *   The first refusal, or null, and the data with its scope normalised to stored ids.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function check(array $data, string $owner, bool $creating): array {
 		$refusal = $this->eventsRefusal(events: $data['events'] ?? null)

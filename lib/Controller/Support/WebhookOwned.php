@@ -100,7 +100,7 @@ final class WebhookOwned {
 	 *
 	 * @return JSONResponse 201, or 422 naming the refused field.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function createOwned(array $data): JSONResponse {
 		$uid = (string)$this->access->caller()?->getUID();
@@ -149,7 +149,7 @@ final class WebhookOwned {
 	 *
 	 * @throws DoesNotExistException When the webhook does not exist.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function ownedUpdate(int $id, array $data): array|JSONResponse {
 		if ($this->access->isCurrentUserAdmin() === false) {

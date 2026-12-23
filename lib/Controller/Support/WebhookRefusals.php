@@ -113,7 +113,7 @@ final class WebhookRefusals {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	public function ownedRefusal(int $id): ?JSONResponse {
 		if ($this->access->isCurrentUserAdmin() === true) {
@@ -135,7 +135,7 @@ final class WebhookRefusals {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	private function unownedRefusal(int $id): ?JSONResponse {
 		$webhook = $this->webhookOrRefusal(id: $id);

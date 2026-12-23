@@ -3,7 +3,7 @@
  * D-7): only object events, a required register and schemas, and no
  * interception or private-target toggles. An administrator keeps the full form.
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

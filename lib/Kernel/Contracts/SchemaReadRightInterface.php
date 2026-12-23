@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  *
  * Bound to \OCA\OpenRegister\Service\Object\SchemaReadRight.
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/changes/archive/2026-12-05-webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  */
 interface SchemaReadRightInterface {
 

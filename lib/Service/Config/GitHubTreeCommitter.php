@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/federated-config-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -77,7 +77,7 @@ class GitHubTreeCommitter {
 	 *
 	 * @throws RuntimeException When no file is publishable or a GitHub call fails.
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function commit(BrokeredPublishTarget $destination, array $files, string $message): array {
 		$entries = self::safeFiles(files: $files, logger: $this->logger);

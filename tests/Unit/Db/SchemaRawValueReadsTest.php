@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/schema-entity/spec.md
+ * @spec exclude Unit test of the Schema entity raw-value reads; no capability spec of its own.
  */
 
 declare(strict_types=1);

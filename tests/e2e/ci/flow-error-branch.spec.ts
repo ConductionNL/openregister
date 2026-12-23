@@ -18,7 +18,7 @@ import type { APIRequestContext } from '@playwright/test'
  * while it waits. That worker runs at most once a minute, so the spec takes
  * two to three minutes.
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-error-handling/spec.md
+ * @spec openspec/changes/archive/2026-12-05-flow-error-branch-and-step-retry/proposal.md
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'

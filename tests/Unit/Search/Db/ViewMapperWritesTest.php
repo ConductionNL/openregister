@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/views/spec.md
+ * @spec openspec/specs/admin-list-views/spec.md
  */
 
 declare(strict_types=1);
