@@ -1,1 +1,1 @@
-2026-12-23T04:58:10Z cc-8 openregister#16803 (head f3d0292a): + Db/Schema TPM 12 -> 9 (moved from closed #16824 per the phpmd pause); free size classes left: OrganisationService, ExportService, SchemaEvolution
+2026-12-23T12:07:26Z jc-7 or-phpmd-size skipped: pause holds (60 open phpmd PRs), waiting refreshed
