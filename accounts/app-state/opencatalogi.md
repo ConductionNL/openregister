@@ -548,3 +548,7 @@
 - gate-19 on feature/test-coverage still 72: re-checked publication-retention-lifecycle 'Schedule set from the publish dialog': no single-publish dialog with a 'Publish on' picker exists (only MassPublishObjects), so spec drift. Gate script without composer: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py .
 - opencatalogi#3864 (feature/refactor-oc-cb1-20261223 -> feature/refactoring, non-draft): copyObject split into copyPayload/prefixCopyName/copyPublicationData helpers; node old-vs-new harness 90 cases EQUAL. Prettier/eslint/jest not run (no node_modules). Shallow clone TIP: git fetch --depth 50 origin refs/heads/<b>:refs/remotes/origin/<b>.
 - Left JS (nloc>15): state (object.js, catalog.js), _fetchCollection, fetchRelatedData, useFileSelection.
+
+## 2026-12-23T15:38:05Z cb-1 (sonnet) app-opencatalogi, goal 4
+- Main aadb506e CI green. opencatalogi#3865 (feature/refactor-oc-cb1-20261223b -> feature/refactoring, non-draft): languageStates split into two helpers; node harness 27 cases EQUAL. #3864 already merged.
+- Left JS (nloc>15): state (object.js, catalog.js), _fetchCollection, fetchRelatedData (21), copyObject (32), useFileSelection (32).
