@@ -556,3 +556,6 @@
 - Goal 1: main CI green, no conflicting PRs. Goal 2: gate-19 uncovered 145. Found emergency-access 'An unconfirmed contact is not carried' covered by existing tests (see COORDINATOR-QUEUE line); push was refused by auto mode, spec line not landed.
 - Checked and NOT linked: user-sharing 'Recipient's suite is revoked' (EncryptionSuiteRevokedListenerTest only asserts the ShareTarget sweep, not the copies or that originals stay intact); the remaining uncovered list is mostly extension-*, mobile-* and release scenarios.
 - Setup in this sandbox: npm ci ~1 min, composer-cloud.sh ~1 min, check_e2e_coverage.py from /opt/conduction-knowledge/hydra-gates/scripts/lib lists the uncovered scenarios.
+
+## 2026-12-23T10:21:55Z cb-5 (sonnet, app-keepiq)
+- Goal 1: main 24d920d5 red on phpmd (DashboardController coupling 16>13, from the promotion). keepiq#2410 (feature/fix-main-green-keepiq-phpmd-20261223 -> main, non-draft): page render moved to DashboardPage, controller takes it as one dependency (coupling 10); phpmd, psalm, 55 Dashboard/route unit tests green. Verify main after merge.
