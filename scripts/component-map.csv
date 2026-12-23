@@ -3673,7 +3673,6 @@ Service/SchemaService.php,1026,Service,Configuration,Configuration/Service/Schem
 Service/Schemas/ApprovalChainDeclarations.php,84,Service,Service,Service/Schemas/ApprovalChainDeclarations.php,0,,Kernel
 Service/Schemas/CodedChoiceDeclaration.php,36,Service,Service,Service/Schemas/CodedChoiceDeclaration.php,0,,Core
 Service/Schemas/CodedChoiceException.php,23,Service,Service,Service/Schemas/CodedChoiceException.php,0,,Core
-Service/Schemas/PropertyDeleteAndLanguageRules.php,,Service,,,,,Kernel
 Service/Schemas/ExtendingFormDeclaration.php,200,Service,Service,Service/Schemas/ExtendingFormDeclaration.php,0,,Core
 Service/Schemas/FacetResultCacheClearer.php,33,Service,Service,Service/Schemas/FacetResultCacheClearer.php,0,,Core
 Service/Schemas/GeneratedIdentifierDeclaration.php,214,Service,Service,Service/Schemas/GeneratedIdentifierDeclaration.php,0,,Core
