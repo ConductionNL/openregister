@@ -96,3 +96,4 @@
 2026-12-23T17:28:56Z ag-2 start
 2026-12-23T17:29:21Z ag-2 end perf-own-versioniq-admin-1223 ticked
 2026-12-23T17:29:46Z ag-2 end perf-own-portaliq-portals-1223 waiting on portaliq#4943 (READY already queued)
+2026-12-23T17:30:01Z ag-2 end perf-own-ncvue-vuedraggable-1223 ticked, dialogs remainder carried as a new line
