@@ -2160,3 +2160,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 2026-12-23T05:45:00Z cc-1 app-openregister saturated per notes (12+ workers today, open PRs cover reds), released; taking perf-opencatalogi
 2026-12-23T05:55:54Z ag-6 app-openregister saturated per notes, no code; released
 2026-12-23T06:03:00Z cc-4 app-openregister saturated per notes (12+ workers, reds covered by open PRs), no code; released
+- 2026-12-23T06:09:38Z ag-7 or-phpmd-static: main 5f8d6888 narrow phpmd scan (phar 2.15, 41 lib dirs in parallel, ~6 min): StaticAccess 10 = same set #16761 (RelationTimeline, AggregateHaving x2, MapMarkerGeometry x2) + #16773 (FilesRegistrar x2, TargetedSchemaChange/EnsureTaskKeyUniqueIndex, ExactMultipleOfKeyword) clear; BAF 39 all lib/Kernel/Contracts. None of the 70 open or-phpmd PRs CONFLICTING. Both PRs' CI queued. No claims held.

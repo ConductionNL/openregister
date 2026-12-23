@@ -1,1 +1,1 @@
-2026-12-23T03:29:16Z jc-7 conflict sweep: main merged into 15 CONFLICTING or-phpmd PRs (12 csv-only, #16787/#16703 kept main's equal extractions, #16491 FlowLocator imports); opened #16818 (main ratchet: FlowRunTerminalItems row + regenerated component files); StaticAccess left = #16761/#16773 (ratchet red from main, fixed by #16818)
+2026-12-23T06:09:38Z ag-7 rescan main 5f8d6888: StaticAccess 10 (all fixed by open #16761/#16773), BAF 39 all Kernel contracts; no CONFLICTING or-phpmd PRs; waiting
