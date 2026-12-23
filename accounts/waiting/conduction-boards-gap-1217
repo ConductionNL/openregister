@@ -1,1 +1,1 @@
-2026-12-23T05:58:39Z workspace-demo Image run for conduction (workflow_dispatch, publishes to ghcr) after #372 merged 03:55Z; then re-measure
+2026-12-23T09:37:01Z workspace-demo Image run 51299524830 (demo=conduction, main 97268780, dispatched by cc-8 09:36Z; earlier runs took ~30-40 min); then re-measure the conduction boards
