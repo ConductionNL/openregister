@@ -28368,3 +28368,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T20:12:11Z or-main-gates-spec-1223 (pool cc-4) NEEDS RUBEN security review openregister#16896 (draft: confirm of a held grant whose target is gone answers 404 instead of 500; the grant is never applied either way)
 - 2026-12-23T20:15:28Z mijn-conduction-build-r2-1222 (pool ag-7) READY portaliq#5028 (stacked on #5026; merge #5026 first)
 - 2026-12-23T20:15:28Z ag-7 run-end 45m reason:other: estimated (container clock unreliable); booking lane rechecked and set waiting, one board part built lanes:iafc-eboekhouden-booking(waiting),mijn-conduction-build-r2-1222(portaliq#5028)
+- 2026-12-23T20:23:28Z or-main-gates-security-1223 (pool ag-8) READY .github#1159 (now also local-instance collaborators, f4d201d2): openregister gate 7 4 -> 0

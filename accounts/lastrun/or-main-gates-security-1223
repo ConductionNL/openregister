@@ -1,1 +1,1 @@
-2026-12-23T19:41:12Z cc-8 .github#1159 READY: gate 7 19 -> 4 on openregister; left CredentialController x2 + DeletedController x2 (local-variable collaborator shape), see app-state
+2026-12-23T20:23:28Z ag-8 .github#1159 +f4d201d2: gate 7 local-instance collaborators, openregister lib/Controller 4 -> 0; waits merge
