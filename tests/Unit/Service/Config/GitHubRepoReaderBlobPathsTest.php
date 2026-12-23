@@ -14,7 +14,7 @@
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
  */
 
 declare(strict_types=1);

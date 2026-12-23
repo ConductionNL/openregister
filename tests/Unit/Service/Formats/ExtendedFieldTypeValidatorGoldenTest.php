@@ -20,8 +20,8 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-003
+ * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
  */
 
 declare(strict_types=1);

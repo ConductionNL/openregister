@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-export-leaves-instance-bound-values-out
+ * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
  */
 class FlowWebhookTokensTest extends TestCase {
 
