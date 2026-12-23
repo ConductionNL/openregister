@@ -760,3 +760,4 @@
 
 ## 2026-12-23T20:38:40Z cb-1 (sonnet) app-integriq goal 4
 - integriq#5110 (feature/refactor-iq-cb1-20261223 -> feature/refactoring): runTargets.js flowSections, jobSections, synchronizationSections, deletionGuardText, ratioGuardRows, jobTestDescriptor split; vitest 3154 OK. Left in file (7): synchronizationRunMeta, forceDeletionOption, synchronizationRunRequest, jobRunDescriptor, flowSections remainder; PHP SourceCallNode list from jc-6 still open.
+2026-12-23T21:05:18Z cb-5 versioniq DONE, taking integriq
