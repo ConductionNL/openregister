@@ -2089,6 +2089,8 @@ Search/Service/VectorizationRunInterface.php,,Search,,,,,Search
 Search/Service/VectorizationServiceInterface.php,17,Search,Search,Search/Service/VectorizationServiceInterface.php,0,,Search
 Search/Service/ViewPresentationService.php,208,Search,Search,Search/Service/ViewPresentationService.php,0,,Search
 Search/Service/ViewService.php,212,Search,Search,Search/Service/ViewService.php,1,,Search
+Search/Service/ViewPresentationParts.php,,Search,,,,,Search
+Search/Service/KanbanColumnDiscovery.php,,Search,,,,,Search
 Sections/OpenRegisterAdmin.php,25,Sections,Platform,Platform/Sections/OpenRegisterAdmin.php,0,,Platform
 Service/ActivityFilterService.php,211,Service,Integrations,Integrations/Service/ActivityFilterService.php,0,,Integrations
 Service/Aggregation/AggregationRunner.php,2313,Service,Service,Service/Aggregation/AggregationRunner.php,27,21,Core
