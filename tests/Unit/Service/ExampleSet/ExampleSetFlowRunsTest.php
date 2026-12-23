@@ -149,6 +149,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses \OCA\OpenRegister\Service\Task\TaskSeeds
+ * @uses \OCA\OpenRegister\Service\Task\TaskSeedRows
  * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitions
  * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions
  * @uses \OCA\OpenRegister\Service\Flow\FlowNewOwnership

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
+use OCA\OpenRegister\Service\File\EntityFolderRecords;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -68,6 +69,7 @@ class FolderManagementHandlerRegistrationTest extends TestCase {
 		$handler = $factories[FolderManagementHandler::class]($container);
 
 		$this->assertInstanceOf(FolderManagementHandler::class, $handler);
-		$this->assertSame($recorder, (new ReflectionProperty(FolderManagementHandler::class, 'folderRecorder'))->getValue($handler));
+		$records = (new ReflectionProperty(FolderManagementHandler::class, 'records'))->getValue($handler);
+		$this->assertSame($recorder, (new ReflectionProperty(EntityFolderRecords::class, 'folderRecorder'))->getValue($records));
 	}//end testTheRegistrationPassesTheFolderRecorder()
 }//end class
