@@ -170,3 +170,4 @@
 2026-12-23T20:31:15Z cc-6 end app-pipelinq SIG 8 units #5572; app-shillinq main fix #4193
 2026-12-23T21:16:01Z cc-6 start
 2026-12-23T21:19:55Z cc-6 end wizard-dataset-copy-1223 openregister#16903 READY, lane done
+2026-12-23T21:20:24Z cc-6 run-end 12m reason:auto-mode refusals
