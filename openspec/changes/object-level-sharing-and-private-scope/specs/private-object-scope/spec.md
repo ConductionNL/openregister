@@ -18,16 +18,19 @@ schema would refuse, so it can never be used to widen.
 - **WHEN** an object declares the `private` scope and a member of its organisation who is neither its owner nor invited requests it
 - **THEN** the request is denied
 - **AND** the object is absent from that user's list results
+- @e2e exclude {an access contract with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDenyOverGrantChainTest::testAPrivateObjectRefusesACallerTheSchemaAdmits (a member the schema admits is refused the private object without a grant) and Service\Rbac\ObjectScopeReachableRowGoldenTest::testWithoutGrantsTheNotPrivateTermStandsAlone (the list predicate admits only rows that are not private when the caller holds no grant)}
 
 #### Scenario: The owner always reaches their own private object
 
 - **WHEN** the owner of a private object requests it
 - **THEN** it is returned, whatever the schema's group rules say
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerEvaluatePermissionTest.php::testChainGivesTheRecordedVerdict (phpunit; case "private admits owner": the schema rules leave the owner out and the owner is still admitted)
 
 #### Scenario: An administrator always reaches a private object
 
 - **WHEN** a Nextcloud administrator requests a private object
 - **THEN** it is returned
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testAdminIsAdmittedUnconditionally (phpunit; PermissionHandler::privateObjectAdmits delegates to it)
 
 #### Scenario: An absent scope changes nothing
 
@@ -38,6 +41,7 @@ schema would refuse, so it can never be used to widen.
 
 - **WHEN** a schema's rules would refuse a user an action, and a private object of that schema invites them for it
 - **THEN** the request is still denied
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerEvaluatePermissionTest.php::testChainGivesTheRecordedVerdict (phpunit; case "private admits invited": the schema grants read to nobody, the object invites the caller, the verdict stays false)
 
 #### Scenario: a read grant admits the object on its own
 
@@ -45,6 +49,7 @@ schema would refuse, so it can never be used to widen.
 - **THEN** the user may read that object, in a list and on its own
 - **AND** a deny that reaches the user still refuses it, the tenant edge, classification and confidentiality still narrow it, and a draft stays with its owner
 - **AND** a grant for any other action (update, delete) still admits only within the schema's rules
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerReadGrantAdmitsTest.php::testAReadGrantAdmitsTheObjectOnItsOwn, ::testADenyBeatsAReadGrant and ::testAnUpdateGrantStaysWithinTheSchemaRules (phpunit; a read grant admits an object the schema rules refuse, a deny still refuses, an update grant admits only within the rules)
 
 ### Requirement: Owner and administrator admits are evaluated first and unconditionally
 
@@ -63,6 +68,7 @@ object by making it private.
 - **WHEN** an object's scope value is unrecognised
 - **THEN** the owner and administrators are still admitted
 - **AND** no other principal is admitted
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testUnrecognisedValueIsPrivate and tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testOwnerIsAdmittedUnconditionally and tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testAdminIsAdmittedUnconditionally and tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testEverybodyElseIsRefused (phpunit)
 
 ### Requirement: The `private` principal is honoured identically on every enforcement path
 
@@ -83,3 +89,4 @@ leak when under-filtering.
 - **WHEN** an invited principal requests a private object directly and then lists objects of its schema
 - **THEN** the direct request succeeds
 - **AND** the object is present in the list result
+- @e2e exclude {an access contract with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDenyOverGrantChainTest::testAPerObjectGrantOpensAPrivateObject (the direct read is admitted) and Service\Rbac\ObjectScopeReachableRowGoldenTest::testGrantsAreOrEdBesideTheNotPrivateTerm (the list predicate ORs the granted uuids beside the not-private term, so the object is listed)}
