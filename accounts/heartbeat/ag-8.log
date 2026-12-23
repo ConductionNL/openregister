@@ -128,3 +128,5 @@
 2026-12-23T16:29:27Z ag-8 end widget-subscriptions-1223 launchpad#4631 nc-vue#3655 ready
 - 2026-12-23T16:29:53Z ag-8 run-end 42m reason:context-full (container clock reads ~20m, unreliable; estimated) lane widget-subscriptions-1223 to READY launchpad#4631 + nextcloud-vue#3655; next free lane widget-chrome-1218 still waits on the laptop measure lanes:widget-subscriptions-1223
 2026-12-23T17:09:38Z ag-8 start
+2026-12-23T17:21:40Z ag-8 end iafc-eboekhouden-booking integriq#5105 open; 5.2 ticked
+- 2026-12-23T17:21:40Z ag-8 run-end 45m reason:goal-done-next-app-taken (run time reached after one lane; integriq#5105 opened) lanes:iafc-eboekhouden-booking
