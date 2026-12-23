@@ -53,6 +53,7 @@ filter. An object read SHALL return unread counts per sub-resource as one
 map, so a page renders its tab badges without a call per tab.
 
 #### Scenario: an unread-only list pages correctly
+@e2e exclude covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerUnreadPagingTest.php::testAnUnreadOnlyListPagesCorrectly (phpunit)
 
 - **GIVEN** 120 objects of which 30 are unread for this user
 - **WHEN** the list is requested with the unread filter and a page size of 25
