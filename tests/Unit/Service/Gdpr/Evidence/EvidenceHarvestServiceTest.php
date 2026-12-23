@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Evidence;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceHarvestService;
@@ -210,4 +212,44 @@ class EvidenceHarvestServiceTest extends TestCase {
 		$this->assertNotContains('disabled-src', $result['providers']);
 
 	}//end testDisabledProviderSkipped()
+
+	/**
+	 * The harvest asks exactly the registered providers, in registry order, and each one's items reach the case.
+	 *
+	 * @spec openspec/specs/dsar-evidence-collection/spec.md#scenario-a-registered-provider-contributes-evidence
+	 * @spec openspec/specs/dsar-evidence-collection/spec.md#scenario-providers-are-discovered-through-the-registry-not-hard-coded
+	 *
+	 * @return void
+	 */
+	public function testHarvestEnumeratesExactlyTheRegisteredProviders(): void {
+		$case     = $this->caseEntity();
+		$accessor = $this->createMock(CaseObjectAccessor::class);
+		$accessor->method('load')->willReturn($case);
+
+		$savedData = null;
+		$accessor->expects($this->once())
+			->method('save')
+			->willReturnCallback(
+				function ($c, $data) use (&$savedData, $case) {
+					$savedData = $data;
+					return $case;
+				}
+			);
+
+		$registry = new EvidenceSourceRegistry($this->createMock(LoggerInterface::class));
+		$registry->withProviders(
+			[
+				$this->provider('leaf-mail', [new EvidenceItem('leaf-mail', 'sha256:mail')]),
+				$this->provider('leaf-files', [new EvidenceItem('leaf-files', 'sha256:file')]),
+			]
+		);
+
+		$service = new EvidenceHarvestService($registry, $accessor, $this->createMock(LoggerInterface::class));
+		$result  = $service->harvest(caseUuid: '00000000-0000-0000-0000-000000000000');
+
+		$this->assertSame(['leaf-mail', 'leaf-files'], $result['providers']);
+		$this->assertSame(2, $result['appended']);
+		$this->assertSame(['leaf-mail', 'leaf-files'], array_column($savedData['evidence'], 'sourceId'));
+		$this->assertSame(['sha256:mail', 'sha256:file'], array_column($savedData['evidence'], 'contentHash'));
+	}//end testHarvestEnumeratesExactlyTheRegisteredProviders()
 }//end class
