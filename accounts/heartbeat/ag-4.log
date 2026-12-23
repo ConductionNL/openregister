@@ -49,3 +49,4 @@
 2026-12-22T23:57:00Z ag-4 end app-integriq green:n/a scenarios:- perf:0 sig:7 units (#5072)
 2026-12-23T00:05:00Z ag-4 end app-keepiq green:n/a scenarios:- perf:0 sig:1 unit (#2400)
 - 2026-12-23T00:05Z ag-4 run-end 23m reason:other: dossiq saturated, integriq 7 units + keepiq 1 unit done and no sizeable unit left that fits a run; remaining small apps need long setups lanes:app-dossiq,app-integriq,app-keepiq
+2026-12-23T00:42:18Z ag-4 start
