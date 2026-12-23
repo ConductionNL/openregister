@@ -99,9 +99,7 @@ const OLD_SWITCH = {
 
 const NEW_SWITCH = {
 	components: { FormCheckboxField },
-	template: `<FormCheckboxField :modelValue="true" hint="Turn it on">
-		Enabled
-	</FormCheckboxField>`,
+	template: `<FormCheckboxField :modelValue="true" label="Enabled" hint="Turn it on" />`,
 }
 
 const stubs = { NcSelect: SelectStub, NcCheckboxRadioSwitch: SwitchStub }
@@ -177,6 +175,7 @@ describe('FormCheckboxField', () => {
 	it('passes the switch change on', async () => {
 		const onUpdate = jest.fn()
 		const wrapper = mount(FormCheckboxField, {
+			props: { label: 'Enabled' },
 			attrs: { 'onUpdate:modelValue': onUpdate },
 			global: { stubs },
 		})

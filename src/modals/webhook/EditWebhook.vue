@@ -63,12 +63,11 @@
 
 						<FormCheckboxField
 							:modelValue="webhookItem?.enabled !== false"
+							:label="t('openregister', 'Enabled')"
 							:hint="
 								t('openregister', 'Enable or disable this webhook')
 							"
-							@update:modelValue="updateEnabled">
-							{{ t('openregister', 'Enabled') }}
-						</FormCheckboxField>
+							@update:modelValue="updateEnabled" />
 					</div>
 				</SettingsTab>
 
