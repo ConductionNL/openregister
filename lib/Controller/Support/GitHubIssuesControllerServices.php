@@ -29,6 +29,13 @@ namespace OCA\OpenRegister\Controller\Support;
  */
 final class GitHubIssuesControllerServices {
 	/**
+	 * Answers the submit endpoint once the caller is known.
+	 *
+	 * @var GitHubIssueSubmitter
+	 */
+	public readonly GitHubIssueSubmitter $submitter;
+
+	/**
 	 * Bundle the services.
 	 *
 	 * @param GitHubIssuesDomain   $domain   The domain bundle.
@@ -40,5 +47,6 @@ final class GitHubIssuesControllerServices {
 		public readonly GitHubIssuesDomain $domain,
 		public readonly GitHubIssuesPlatform $platform,
 	) {
+		$this->submitter = new GitHubIssueSubmitter(domain: $domain, platform: $platform);
 	}//end __construct()
 }//end class
