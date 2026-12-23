@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  *
  * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 class NotificationRecipientResolverWatchersTest extends TestCase {
 
 	/**
