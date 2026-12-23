@@ -48,6 +48,7 @@ The universal `ConfigurationCard` (`src/components/cards/ConfigurationCard.vue`)
 - **AND** when the response contains a non-empty `results` array, the component SHALL store the first result's `id` in `importedConfigId`
 - **AND** the rendered card SHALL show the "Local" or "External" badge (per `isLocalConfiguration`) instead of "Discovered"
 - **AND** the action menu SHALL show View/Edit/Export/Delete instead of Import
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/cards/ConfigurationCard.spec.js 'becomes the imported configuration once the server has it' (a non-empty results list makes the card the imported configuration, View/Edit/Export/Delete route to their dialogs); the lookup route is now api/v1/configurations?app=, the path in the first THEN is stale}
 
 #### Scenario: Discovered configuration is not imported
 
@@ -56,6 +57,7 @@ The universal `ConfigurationCard` (`src/components/cards/ConfigurationCard.vue`)
 - **THEN** the backend call returns an empty `results` array
 - **AND** `importedConfigId` SHALL remain `null`
 - **AND** the card SHALL render the "Discovered" badge and the Import action
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/cards/ConfigurationCard.spec.js 'offers import and the source when nothing is imported yet' (empty results, importedConfigId null, badges pipelinq and Discovered, Import runs and emits import)}
 
 #### Scenario: Backend lookup fails
 
@@ -64,6 +66,7 @@ The universal `ConfigurationCard` (`src/components/cards/ConfigurationCard.vue`)
 - **THEN** the thrown error SHALL be caught
 - **AND** `importedConfigId` SHALL be set to `null` (assume "not imported")
 - **AND** the card SHALL render as Discovered with an Import action
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/cards/ConfigurationCard.spec.js 'treats a failed or refused lookup as not imported' (a rejected fetch and a not-ok response both leave importedConfigId null and the card shows Discovered with the Import action)}
 
 ### Requirement: REQ-003 — Collapsible settings card MUST toggle on header click and emit a toggle event
 
@@ -105,4 +108,5 @@ The `SettingsSection` wrapper (`src/components/shared/SettingsSection.vue`) acce
 - **WHEN** the component renders
 - **THEN** the description box SHALL display "Quotas are enforced per organisation." verbatim
 - **AND** no characters SHALL be added or removed beyond the entity-escape pass
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/shared/SettingsSection.spec.js 'shows a plain-text detailed description verbatim' (the box text and markup hold the sentence unchanged)}
 
