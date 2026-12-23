@@ -2155,3 +2155,6 @@
 2026-12-22T23:05:00Z cb-5 start
 2026-12-22T23:06:47Z cb-5 end or-phpmd-size-2 no code: no free conflict, remaining classes too large for a safe single run
 - 2026-12-22T23:06:47Z cb-5 run-end 6m reason:other: or-phpmd-size-2 had no conflicting PR and only multi-run refactors left (110 open PRs); stopped rather than start a half-done large refactor lanes:or-phpmd-size-2
+2026-12-23T02:04:42Z cb-5 start
+2026-12-23T02:15:09Z cb-5 end cov-dossiq-a-m scenarios:no change
+- 2026-12-23T02:15:09Z cb-5 run-end 15m reason:other: only drift/browser scenarios left in dossiq a-m, cov lane released lanes:cov-dossiq-a-m
