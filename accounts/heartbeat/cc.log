@@ -2294,3 +2294,4 @@
 2026-12-23T09:50:50Z cc-7 end mijn-conduction-data-1222 READY pipelinq#5540 + portaliq#4986
 2026-12-23T09:37:01Z cc-8 end conduction-boards-gap-1217 Image dispatched, waits on run
 2026-12-23T09:51:36Z cc-8 end perf-dossiq items 0/2 PR none (re-measure + lever moved to nextcloud-vue)
+2026-12-23T09:52:22Z cc-7 run-end 30m
