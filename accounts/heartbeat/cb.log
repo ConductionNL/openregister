@@ -2160,3 +2160,4 @@
 - 2026-12-23T02:15:09Z cb-5 run-end 15m reason:other: only drift/browser scenarios left in dossiq a-m, cov lane released lanes:cov-dossiq-a-m
 2026-12-23T02:19:50Z cb-7 start
 2026-12-23T02:25:09Z cb-8 start
+2026-12-23T02:49:42Z cb-8 end portal-boards-commonground-1220 READY portaliq#4960 shillinq#4151 workspace-demo#371
