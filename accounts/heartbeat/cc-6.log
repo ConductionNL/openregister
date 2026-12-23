@@ -174,3 +174,4 @@
 2026-12-23T22:15:44Z cc-6 start
 - 2026-12-23T22:16:18Z cc-6 run-end 15m reason:other: free lanes all waiting on merges/cancelled-not-red CI, remaining work needs a built stack with no honest Sonnet candidate lanes:promotion-fix-hermiq-performance,perf-own-dossiq-dashboard
 2026-12-23T23:15:19Z cc-6 start
+2026-12-23T23:16:00Z cc-6 end app-dossiq green:covered scenarios:none perf:0 sig:0
