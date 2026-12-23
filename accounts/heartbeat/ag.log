@@ -1977,7 +1977,27 @@
 2026-12-23T04:37:08Z ag-3 end perf-dossiq looked, waiting on Ruben
 2026-12-23T04:37:21Z ag-3 end app-versioniq short check, DONE
 2026-12-23T05:03:18Z ag-7 start
+2026-12-23T05:37:21Z ag-7 end thematiq-css-consolidation thematiq#3719
 2026-12-23T05:10:54Z ag-8 start
 2026-12-23T05:35:02Z ag-8 end portal-boards-commonground-1220 READY pipelinq#5533 + portaliq#4972 (PtStart team line); PtTickets gap list in lastrun
 2026-12-23T05:35:32Z ag-8 end app-dossiq saturated, waiting file
 - 2026-12-23T05:35:45Z ag-8 run-end 31m reason:other: portal-boards item shipped (pipelinq#5533 + portaliq#4972 READY), its next board (PtTickets) needs a second PR in portaliq this run, which the one-PR-per-repo rule forbids; app-dossiq and app-buildiq saturated per notes (dossiq now has a waiting file); remaining free lanes are waiting on merges or Ruben lanes:portal-boards-commonground-1220,app-dossiq
+2026-12-23T05:39:41Z ag-7 run-end 41m
+2026-12-23T05:48:45Z ag-5 start
+2026-12-23T06:00:53Z ag-5 end app-learniq green:yes scenarios:covered +2 perf:0 sig:0
+- 2026-12-23T06:00:53Z ag-5 run-end 33m reason:other: remaining learniq scenarios need portaliq+filinq stack; other app lanes saturated lanes:app-learniq
+2026-12-23T05:55:34Z ag-6 start
+2026-12-23T05:57:23Z ag-6 end app-portaliq portaliq#4974 sig dup
+2026-12-23T06:03:28Z ag-7 start
+2026-12-23T06:09:38Z ag-7 end or-phpmd-static StaticAccess: 10->10 (waiting on #16761/#16773)
+2026-12-23T06:11:01Z ag-7 end coordinator 2 DECIDED + HEALTH
+2026-12-23T06:29:00Z ag-2 start
+2026-12-23T06:28:44Z ag-7 end app-dossiq green:yes scenarios:milestone-tracking +5 linked perf:0 sig:0 units
+2026-12-23T06:29:41Z ag-2 lane app-integriq
+2026-12-23T06:32:52Z ag-2 end app-integriq green:yes scenarios:none perf:0 sig:4 units
+- 2026-12-23T06:32:52Z ag-2 run-end 12m reason:other: remaining free app lanes recently worked/saturated per notes; clock may lag lanes:app-integriq
+2026-12-23T07:56:25Z ag-6 start
+2026-12-23T08:01:40Z ag-6 end app-decidiq green:yes scenarios:0 perf:0 sig:1 class split (#3205)
+- 2026-12-23T08:01:40Z ag-6 run-end 32m reason:context-full lanes:app-dossiq(saturated),app-decidiq
+2026-12-23T08:03:22Z ag-7 start
+2026-12-23T08:10:00Z ag-8 start

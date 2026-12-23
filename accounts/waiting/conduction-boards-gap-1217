@@ -1,1 +1,1 @@
-2026-12-23T03:56:20Z workspace-demo#372 MERGED 03:55Z; waits on the Image workflow (conduction) rebuild, then re-measure
+2026-12-23T05:58:39Z workspace-demo Image run for conduction (workflow_dispatch, publishes to ghcr) after #372 merged 03:55Z; then re-measure

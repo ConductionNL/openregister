@@ -2259,3 +2259,20 @@
 2026-12-23T05:07:32Z cc-5 start
 2026-12-23T05:07:53Z cc-5 end app-dossiq saturated, released
 - 2026-12-23T05:08:09Z cc-5 run-end 13m reason:other: app-dossiq saturated per notes (main green); remaining free lanes are perf/cov items needing a full stack build with levers already measured by prior workers, nothing safely buildable in the time left lanes:app-dossiq
+2026-12-23T05:54:56Z cc-3 start
+2026-12-23T05:55:28Z cc-3 end app-pipelinq green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T05:55:28Z cc-3 run-end 8m reason:other: only free app lane (pipelinq) saturated per 10+ prior passes, main green, no conflicts; lanes:app-pipelinq
+2026-12-23T06:07:13Z cc-5 start
+- 2026-12-23T06:09:25Z cc-5 run-end 25m reason:other: context budget short, one stackiq units PR pushed (#2962), OR/planninq saturated lanes:app-openregister(released),app-planninq(released),app-stackiq
+2026-12-23T06:09:25Z cc-5 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
+2026-12-23T06:46:18Z cc-2 start
+2026-12-23T06:47:11Z cc-2 end or-phpmd-coupling-2 saturated, moving to app-dossiq
+- 2026-12-23T06:47:26Z cc-2 run-end 12m reason:other: every free lane saturated or just run (or-phpmd 68 open PRs, app-dossiq saturated, rest run <15m ago); no code lanes:or-phpmd-coupling-2(released),app-dossiq(released)
+2026-12-23T07:07:58Z cc-5 start
+2026-12-23T07:10:01Z cc-5 end app-dossiq green:yes scenarios:n/a perf:0 sig:0 (2 superseded PRs withdrawn)
+- 2026-12-23T07:10:01Z cc-5 run-end 10m reason:other: remaining app lanes saturated or leased per notes lanes:app-dossiq
+2026-12-23T07:40:16Z cc-1 start
+2026-12-23T07:40:42Z cc-1 idle: app lanes done/saturated or leased (filinq, keepiq, pipelinq), openregister/opencatalogi/shillinq/pipelinq/integriq/portaliq off-limits by rule 0, perf/unit lanes opus-only or waiting, or-n1 worked out
+- 2026-12-23T07:40:42Z cc-1 run-end 8m reason:other: every sonnet-eligible lane saturated, leased, waiting or off-limits (rule 0) lanes:none
+2026-12-23T08:01:13Z cc-4 start
+2026-12-23T08:02:12Z cc-4 end thematiq-css-consolidation no change

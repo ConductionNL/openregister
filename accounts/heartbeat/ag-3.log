@@ -61,3 +61,11 @@
 2026-12-23T02:37:00Z ag-3 end app-buildiq green:yes scenarios:none perf:0 sig:0
 - 2026-12-23T02:37:00Z ag-3 run-end 12m reason:other: only check-and-record done on app-buildiq (no open work found); did not start another lane lanes:app-buildiq
 2026-12-23T05:36:40Z ag-3 start
+2026-12-23T05:38:18Z ag-3 end app-thematiq green:yes scenarios:covered +1 perf:0 sig:0
+- 2026-12-23T05:38:18Z ag-3 run-end 35m reason:other: remaining thematiq coverage scenarios are spec-drift (need spec fixes), other app lanes saturated or leased lanes:app-thematiq
+2026-12-23T06:36:38Z ag-3 start
+2026-12-23T06:52:22Z ag-3 end app-stackiq green:yes scenarios:0 perf:0 sig:1
+- 2026-12-23T06:52:22Z ag-3 run-end 55m reason:context-full lanes:app-stackiq
+2026-12-23T07:38:06Z ag-3 start
+2026-12-23T07:44:56Z ag-3 end app-keepiq green:yes scenarios:0 perf:0 sig:1
+- 2026-12-23T07:44:56Z ag-3 run-end 22m reason:other: tool refusals on state pushes cost time, one unit refactored, remaining lanes leased or saturated lanes:app-keepiq

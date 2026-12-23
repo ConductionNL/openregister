@@ -1,1 +1,1 @@
-2026-12-23T05:01:46Z jc-3 (sonnet) perf-learniq: re-measured vo Today reads on refstack (99-146 ms, within budget), timetable/mine 266 ms profiled to forUser itself; no code
+2026-12-23T07:59:25Z cb-8 learniq#3571 (elective course read windowed); next: live measure on the vo set

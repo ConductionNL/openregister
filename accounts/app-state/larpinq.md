@@ -390,3 +390,16 @@
 
 ## 2026-12-23T04:58:37Z ag-6 (sonnet, short check)
 - Main 518141a7: only the scheduled CI run (01:13Z) red: Newman + E2E jobs, same as cb-2's note (ADR-124 budget timing); PR-event CI green. Open #1428 #1427 #1408 #1297 non-conflicting. Nothing to fix.
+## 2026-12-23T05:46:15Z jc-4 (sonnet, short check)
+- Looked at larpinq main 518141a: scheduled run 51216208975 red on Newman (158215156462) and E2E (158217706256); PR-event CI green. Cause not isolated (job logs show only env setup noise in the grep); still unread: the E2E job's failing spec. Open PRs #1430 #1428 #1427 #1408 #1297 non-conflicting. hermiq/keepiq/pipelinq main: no failed check-runs.
+
+## 2026-12-23T06:12:55Z cb-6 (sonnet) app-larpinq goal 1 (read only, no code)
+- Scheduled CI run 51216208975 on main (01:13Z) is red in two jobs, PR-event CI is green. Newman job 158215156462: the 100 ms request budget (ADR-124) missed by many requests on the slow runner (checkin-code, larping_registration, attendance), setup ones carry dated exceptions. E2E job 158217706256: (a) ADR-124 page budgets: Dashboard/Characters/Players/Events/Items/Skills 375-743 ms over the 748 ms floor, first content 700-1176 ms vs 300 target; (b) data-not-found, probably seeding/index latency: player-account-link.spec.ts:49 row 'e2e-...-Alice' not visible after 20 s, store.spec.ts:283 seededCard (store-results 'Fantasy basisregels') not visible, active-world waitForRequest timeout, event-messages 3.4 m timeout, rpg-system skill page lists required skill (unexpected text). Next owner: reproduce on a stack (PG + php -S) with the e2e ci-seed.sh and read test-results/error-context.md; the page budget is a perf item, not a test fix.
+
+2026-12-23T06:21:29Z ag-1 (sonnet) app-larpinq check: state notes unchanged (scheduled-run red = ADR-124 timing/seed latency, PR-event CI green; needs a stack to reproduce, not started). No code pushed.
+
+## 2026-12-23T07:30Z jc-6 (sonnet) scan only, no code
+- Main 518141a7 red: Newman = only [budget] assertions (POST/GET OpenRegister objects over 100 ms); Playwright: 5 spec failures (player-account-link, store, active-world, event-messages 3.4m, rpg-system) plus all ADR-124 performance-budget specs (6-12 s) in run of 23 Dec 02:xxZ; looks like a slow runner, no cause read from code.
+
+## 2026-12-23T07:58:06Z cb-4 (sonnet, short check)
+- Main 518141a unchanged; only the scheduled run is red (ADR-124 timing, seed latency; needs a stack, per earlier notes). Open #1430 #1428 #1427 #1408 #1297 non-draft, none conflicting. No code.

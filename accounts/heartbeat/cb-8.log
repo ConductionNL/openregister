@@ -119,3 +119,10 @@
 2026-12-23T01:49:37Z cb-8 end launchpad-budget-red-1219 recon, plan for FirstPaintBanner in lane log
 2026-12-23T01:50:19Z cb-8 end launchpad-budget-red-1219 recon, plan in lane log
 2026-12-23T05:26:50Z cb-8 start
+2026-12-23T05:47:10Z cb-8 end cov-dossiq-n-z scenarios:1288->1283 dossiq#10291
+- 2026-12-23T05:47:10Z cb-8 run-end 43m reason:other: 45-minute mark reached after one lane pass (composer --prefer-source took ~20 min) lanes:cov-dossiq-n-z
+2026-12-23T07:27:15Z cb-8 start
+2026-12-23T07:43:09Z cb-8 end support-dialog-and-wizard-datasets-1223 nextcloud-vue#3652
+2026-12-23T07:43:51Z cb-8 start perf-learniq
+2026-12-23T07:59:25Z cb-8 end perf-learniq learniq#3571
+- 2026-12-23T08:01:21Z cb-8 run-end 36m reason:other: two lanes to READY PRs (nextcloud-vue#3652, learniq#3571); every other free priority-1/2 lane is saturated or waits on the laptop or merges (widget-chrome-1218 measure, or-schema-sources-l5 L1 merge, or-phpmd-* saturated, app-openregister/app-dossiq saturated), and perf-learniq's next step is a live vo refstack measure (~20 min setup) that does not fit the ~10 min left lanes:support-dialog-and-wizard-datasets-1223,perf-learniq
