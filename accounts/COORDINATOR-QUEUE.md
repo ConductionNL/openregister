@@ -248,3 +248,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 2026-12-23T15:23:41Z cc-4 (pool cc-4) NOTE app-openregister: openregister#16859 non-draft into feature/test-coverage
 - 2026-12-23T15:26:10Z or-schema-sources-l6 (pool ag-7) NOTE openregister#16786 (ready, ffdca27abf): all CI workflows of the ready-for-review run were cancelled together at 14:36:07Z with no new push, so there is no verdict yet; needs one re-run of its CI when the queue allows (not re-run from the pool).
 - 2026-12-23T15:33:39Z portal-boards-conduction-1220 (pool ag-7) READY pipelinq#5556
+- 2026-12-23T16:46:43Z iafc-integriq-broker-port (pool jc-8) NOTE integriq#5101 ready (non-draft) for the coordinator to merge and cut integriq 0.5.0-beta.7. Acting user of sessionless uses = credential object owner (no new config key).
