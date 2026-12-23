@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Configuration\AppImport;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
 use OCA\OpenRegister\Service\ObjectService;

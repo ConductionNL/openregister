@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
@@ -257,12 +258,12 @@ class DemoDataService implements DemoDataServiceInterface {
 	 * @throws RuntimeException When OpenRegister is not installed.
 	 */
 	private function importDescriptor(array $data): mixed {
-		return $this->configurationService()->importFromApp(
+		return $this->configurationService()->importApp(import: new AppImport(
 			appId: self::CONFIG_APP_ID,
 			data: $data,
 			version: $this->appManager->getAppVersion(AppIdentity::APP_ID),
 			force: true
-		);
+		));
 	}//end importDescriptor()
 
 	/**

@@ -244,3 +244,18 @@ rewrite nothing. Only an un-linked note can be adopted this way, and two candida
 - **WHEN** the step runs as a dry run
 - **THEN** part 1 is `adopted`, nothing is linked or rewritten, and nothing is written
 - @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A real run reports its note outcome counts (REQ-SYN-016)
+
+A note step that really writes SHALL put the same outcome counts on its step report as its
+dry run does (`outcomes`: created, updated, unchanged, skipped, failed, with an adopted note
+counted as updated, a present one as unchanged and an ambiguous or unmatched one as skipped),
+so a backfill can be checked from the run log without a database query. The items it hands on
+are not changed by this: a later step still sees the `_write` record it inherited.
+
+#### Scenario: A real backfill shows its note counts
+- **GIVEN** a note step receiving three items: one new comment, one already present, one that fails
+- **WHEN** the step runs for real
+- **THEN** its step report holds `outcomes` with created 1, unchanged 1 and failed 1
+- **AND** the items carry `_note` and no new `_write` record
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)

@@ -50,3 +50,4 @@
         (`NoteWriterInterface::attributeNote`, `NoteAttribution`), never in a dry run (REQ-SYN-012).
 - [x] 8. Set the source link through the note API (`NoteEditing::update`) for administrators:
       a payload with `sourceLink` links the note (`NoteSourceLinking`, `TimelineAudience::readerIsAdministrator`).
+- [x] 9. A real note run puts the same `outcomes` counts on its step report as its dry run (`ObjectNoteWriteOutcome::report`), without changing its items (REQ-SYN-016, iafc-or-hygiene).
