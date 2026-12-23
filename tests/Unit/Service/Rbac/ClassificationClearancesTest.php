@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The clearance half of a classification block.
  *
+ * @covers \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
  */
 final class ClassificationClearancesTest extends TestCase {
