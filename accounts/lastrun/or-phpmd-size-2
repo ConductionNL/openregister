@@ -1,1 +1,1 @@
-2026-12-23T05:16:22Z cc-7 openregister#16825 (non-draft) ScheduledNotificationJob TooManyMethods 26->ok: fingerprint helpers -> Notifications/BackgroundJob/ScheduledFireFingerprint (optional ctor arg); lane RULES 376->375; no CONFLICTING or-phpmd PRs besides withdrawn #16653 | prev: 2026-12-23T02:12:42Z cc-8 openregister#16816 (non-draft) ListenerRegistrar TooManyMethods 32->25: flow/task/case + publish slots -> Listener/FlowTaskListenerRegistrar (instance methods, order unchange
+2026-12-23T05:25:00Z ag-1 paused-lane or-phpmd-size-2 skipped
