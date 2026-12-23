@@ -73,3 +73,5 @@
 2026-12-23T11:05:32Z ag-7 start
 2026-12-23T11:27:15Z ag-7 end portal-boards-commonground-1220 READY pipelinq#5543 portaliq#4995 (Akkoord geven / Sluiten on the waiting ticket)
 2026-12-23T11:33:19Z ag-7 end mijn-conduction-data-1222 DRAFT portaliq#4996 (item 4b spec + task 1.1)
+2026-12-23T11:36:55Z ag-7 end app-pipelinq pipelinq#5544 5 scenarios
+2026-12-23T11:36:55Z ag-7 run-end 31m
