@@ -3,7 +3,7 @@
 /**
  * A refused folder bind and the reason it was refused, as the audit trail records it.
  *
- * Built by {@see FolderManagementHandler::logFolderAccessDenied()} for each
+ * Built by {@see FolderBindGuard::logFolderAccessDenied()} for each
  * denial and announced as {@see FolderAccessDeniedEvent}; the Compliance
  * listener turns that into the `folder_access_denied` audit entry.
  *
