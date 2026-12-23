@@ -1,1 +1,1 @@
-2026-12-23T22:53:46Z jc-8 thematiq#3722 MERGED (stacked apps menu tile as shared tokens); lane free for the next slice
+2026-12-23T23:04:29Z ag-6 (sonnet) thematiq-css-consolidation: thematiq#3728 (feature/css-upstream-bar-band-inset -> main, non-draft): bar padding-block-start via --thematiq-bar-inset-top in header-workplace.css; frankendesk, kvk, zuidwaard token-only. Harness 6 sets computed padding main vs branch 0 diffs. Next: header padding for other sets, login intro title colour.
