@@ -31,7 +31,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Refuses a webhook route: a destination off the allowlist, a webhook that is not the caller's, one that does not exist.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookRefusals {
 	use WebhookRepliesTrait;

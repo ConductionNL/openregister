@@ -6635,3 +6635,6 @@ Controller/Support/RegisterLanguageCodes.php,,Controller,,,,,Core
 Db/TranslationSourceLanguageBackfill.php,,Db,,,,,Core
 Files/Service/File/DossierFiles.php,,Files,,,,,Files
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Controller/Support/ConsumerTokenGrants.php,,Controller,,,,,Integrations
+Controller/Support/QualityAuditActions.php,,Controller,,,,,Compliance
+Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
