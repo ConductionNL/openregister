@@ -2323,3 +2323,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-23T17:26:43Z ag-6 run-end 80m reason:other: one lane taken, context getting long; pushed #16870 lanes:app-openregister
 - 2026-12-23T17:32:24Z jc-2 (sonnet, app-openregister) goal 1 CLAIM: NoteService CBO 24 (phpmd coupling), branch feature/fix-main-green-openregister-phpmd-coupling-4-20261223-jc2
 - 2026-12-23T17:34:45Z jc-2 RELEASED NoteService claim (CBO 24 -> 23 only; the 12 needed means a facade split into 3+ classes: edit/lock/post/read; PropertyRbacHandler 16 is also already split thin). Not pushed.
+- 2026-12-23T17:35:32Z jc-2 run-end 48m reason:other: versioniq+humaniq DONE/saturated, NoteService CBO 24 needs a 3+ class facade split (released, noted), buildiq stale-exclusion hunt unfinished lanes:app-versioniq,app-humaniq,app-openregister,app-buildiq
