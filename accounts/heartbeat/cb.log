@@ -2224,3 +2224,4 @@
 2026-12-23T12:27:28Z cb-8 start
 2026-12-23T12:35:50Z cb-7 end demo-seed-via-wizard-1223 OR#16826 3 reds fixed, unit ratchet reduced, still red
 - 2026-12-23T12:35:50Z cb-7 run-end 16m reason:other: lane handed back near 45m with the remaining unit-ratchet work listed lanes:demo-seed-via-wizard-1223
+2026-12-23T12:36:08Z cb-7 CORRECTION: previous run-end line was early (16m, not 45m); lane re-leased, continuing the unit ratchet on OR#16826
