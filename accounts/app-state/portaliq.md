@@ -694,3 +694,4 @@
 - Goal 2 candidates seen (not done): portal-intake-form-as-an-object.spec.ts already asserts 'The visitor is told where they are going' (render.destination), 'The citizen is not held on the page' (registered reference in the submit response) and 'An editor adds a topic without a developer' (catalogue topic); they need @e2e anchors after one green Playwright run. 631 scenarios uncovered (report tool, 23 Dec).
 - #4829 still dirty (semantic, needs the owner).
 - TRAP: the depth-50 ~/st fetch stalled ('GitHub is still preparing the older history'); a fresh --filter=blob:none clone worked in seconds.
+- 2026-12-23T00:31:47Z jc-8 portaliq#4950 now also carries PortalBlockLayoutHistoryTest + PortalHeadButtonsTest (8501b74, 2 mutants killed).
