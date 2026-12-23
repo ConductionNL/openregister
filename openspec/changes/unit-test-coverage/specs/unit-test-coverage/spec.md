@@ -6,6 +6,8 @@ status: implemented
 
 ## Purpose
 
+@e2e exclude {test infrastructure spec with no UI surface, as the main openspec/specs/unit-test-coverage spec already declares: its scenarios describe the PHPUnit suite itself and are asserted by composer test:unit and the coverage guard in CI}
+
 Achieve comprehensive unit test code coverage for all PHP source files in OpenRegister's `lib/` directory (excluding `Migration/` and `AppInfo/Application.php`), targeting 75% line and method coverage as the enforced gate with a stretch goal of 100%. This spec defines the testing standards, mocking strategies, coverage enforcement mechanisms, and per-category test requirements that ensure every code path -- happy flows, error branches, edge cases, and boundary conditions -- is exercised by automated tests. Reliable test coverage is essential for Dutch government deployments where untested features lead to regressions, broken APIs, and failed tender compliance (ref: ADR-009 Mandatory Test Coverage).
 
 ## ADDED Requirements
