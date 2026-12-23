@@ -56,3 +56,4 @@
 2026-12-23T02:28:29Z ag-2 end perf-dialogs-alias-1222 openregister needs no PR
 2026-12-23T02:29:01Z ag-2 end app-learniq short check, no code
 - 2026-12-23T02:29:01Z ag-2 run-end 1m reason:other: remaining work (learniq scenarios) needs a ~12 min stack build plus tests, did not fit the remaining budget; no stack started lanes:perf-dialogs-alias-1222,app-learniq
+2026-12-23T03:27:22Z ag-2 start
