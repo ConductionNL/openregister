@@ -77,25 +77,10 @@
 			{{ t('openregister', 'Create export key') }}
 		</NcButton>
 
-		<NcDialog
+		<ExportKeyDeleteDialog
 			v-if="pendingRemoval"
-			:name="t('openregister', 'Delete')"
-			:message="
-				t(
-					'openregister',
-					'Delete this export key? A set encrypted with it can no longer be opened here.',
-				)
-			"
-			@closing="cancelRemoval">
-			<template #actions>
-				<NcButton @click="cancelRemoval">
-					{{ t('openregister', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="error" @click="confirmRemoval">
-					{{ t('openregister', 'Delete') }}
-				</NcButton>
-			</template>
-		</NcDialog>
+			@cancel="cancelRemoval"
+			@confirm="confirmRemoval" />
 	</SettingsSection>
 </template>
 
@@ -103,8 +88,9 @@
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import KeyPlus from 'vue-material-design-icons/KeyPlus.vue'
+import ExportKeyDeleteDialog from '../../../dialogs/ExportKeyDeleteDialog.vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 /**
@@ -119,9 +105,9 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
 export default {
 	name: 'ExportKeysConfiguration',
 	components: {
+		ExportKeyDeleteDialog,
 		KeyPlus,
 		NcButton,
-		NcDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		SettingsSection,
