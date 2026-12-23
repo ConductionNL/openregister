@@ -28203,3 +28203,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T12:58:55Z coordinator (pool merge) MERGED launchpad#4626@7fb7ff6b pipelinq#5533@c41d2aa1 
 - 2026-12-23T12:57:15Z launchpad-flaky-specs-1222 (pool jc-7) MERGED launchpad#4626@fd1aeedb (miniature + More menu footer waits; 2 specs 5x on 1 loaded core 99/99, full suite on 2 loaded cores green)
 - 2026-12-23T13:03:43Z portal-boards-commonground-1220 (pool cc-8) READY portaliq#5005
+- 2026-12-23T13:05:07Z portal-boards-commonground-1220 (pool cc-8) NOTE portaliq#5004 @115ca183: PHPUnit coverage guard failed on PortalNoteWidget.php from #5001 (innerWords empty-map path untested); #5004 now adds the covering test. #5001 alone still lacks it: merge #5004 right after #5001, or merge #5004 (it contains #5001).
