@@ -1,1 +1,1 @@
-2026-12-23T01:17:19Z cb-8 openregister#16502 de-conflicted + phpcs fix pushed (82b72519f); no new class: full-lib phpmd on main 8a9b957b4 hung at 0% CPU after 24 min (killed), so no fresh count this run
+2026-12-23T02:49:08Z ag-7 openregister#16817: size 7 -> 0 (PdfPayloadStripper, MassValidationRun, PollLinkService, FlowService), non-draft
