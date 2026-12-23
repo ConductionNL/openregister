@@ -105,3 +105,4 @@
 - 2026-12-23T16:56:22Z ag-5 run-end 20m reason:other: clock shows ~20m used, ending after one PR with 26 scenarios linked; remaining integriq lanes are unbuilt-feature or spec drift lanes:app-integriq
 2026-12-23T16:58:57Z ag-5 end app-integriq integriq#5102 gate-19 316->263
 - 2026-12-23T16:58:57Z ag-5 run-end 8m reason:other: sandbox clock shows ~8m for the run (earlier 20m figure was wrong); remaining integriq scenarios are browser/unbuilt/spec-drift, stopping after context use lanes:app-integriq
+2026-12-23T17:50:21Z ag-5 start

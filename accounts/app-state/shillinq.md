@@ -671,3 +671,9 @@
 - shillinq#4188 (feature/cov-shillinq-cc6-1223 -> feature/test-coverage, non-draft): api-contract 2 scenarios linked, gate-19 1545 -> 1543 (new OpenApiControllerTest::testTheDescriptionIsReadableWithoutALogin, mutant caught). Mains of keepiq/decidiq/humaniq/buildiq/larpinq/stackiq/planninq/versioniq green; keepiq saturated.
 - cc-6 later: 4188 now also links app-administration read/write settings (gate-19 1541).
 - Next: other small specs in gate-19 (accounts-payable-consolidation, app-administration) not yet read.
+
+## 2026-12-23T17:50:27Z cb-2 (sonnet) app-shillinq goal 2
+- shillinq#4189 (feature/cov-shillinq-cb2b-1223 -> feature/test-coverage, non-draft): gate-19 1539 -> 1537. SourceInvariantScenariosTest gained testTheRetiredObjectStoreFileIsGone (mutant: re-adding object.js fails it) and testEachContractSlugHasExactlyOneFullDefinition; both spec scenarios carry the exclude line.
+- Checked, drift: bcf 'high-value claim' (spec wants lifecycle requires.approval-workflow plus an amount threshold, code has only an approval-chain without threshold), pension DC 480K (no calculation test, only enum), deferred-tax netting (only the gross/net enum is tested).
+- Left cheap-looking: manifest-boot-performance (3), first-time-setup (2), object-store-retirement diff-inspection (2, not testable from repo state).
+- 2026-12-23T17:50:27Z cb-2 run-end 32m reason:other: remaining shillinq scenarios are spec drift or need a stack; one PR pushed lanes:app-buildiq(released),app-shillinq
