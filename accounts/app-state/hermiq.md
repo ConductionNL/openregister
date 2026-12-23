@@ -501,3 +501,6 @@
 2026-12-23T03:56:39Z ag-6 (sonnet) app-hermiq re-check: main green (only Backport skipped), only withdrawn #2469 dirty, rest blocked on review; saturated, released.
 2026-12-23T06:50:29Z ag-5 (sonnet) app-hermiq re-check: main green (only Dependabot update runs fail), 13 blocked on review, only withdrawn #2469 dirty; saturated, released. humaniq/larpinq main CI 'failure' is a scheduled run with jobs skipped, no code cause.
 - 2026-12-23T08:29:34Z app-hermiq goal-1 item (coordinator DECIDED 2026-12-23T08:29:34Z): tour step go-mcp targets nav-item/route Settings, which is not in the base manifest + fragments; after nextcloud-vue#3651 is released, retarget or drop it and add a vitest that every tour target resolves (see integriq#5088).
+
+## 2026-12-23T09:33:33Z jc-2 (sonnet) app-hermiq
+- hermiq#2553 (feature/fix-main-green-hermiq-tour-1223 -> main, non-draft): go-mcp tour step retargeted to McpTools (Settings entry/route does not exist), en+nl strings, new tests/vitest/walkthroughTargets.spec.js (19 pass, check:manifest, test:l10n green). main otherwise green, no conflicts. Goals 2-4 unchanged (browser scenarios / units inside open PRs).

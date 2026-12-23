@@ -586,3 +586,7 @@
 
 ## 2026-12-23T07:59:25Z cb-8 perf-learniq
 - learniq#3571 (feature/perf-courses-window -> feature/performance, non-draft): elective course lessons cut to the window (sessionsForCourses), see PERF-HANDOFF. Not measured live. Composer route (--prefer-source) took ~6 min this run; full tests/Unit ~6 min.
+2026-12-23T09:29:05Z ag-2 (sonnet) perf-learniq: open items need the refstack and a multi-hour learniq Enrolments chain (#3523 already built, nothing new to measure), released, no code
+
+## 2026-12-23T10:00Z jc-3 (sonnet) app-learniq
+- main 26b82eee red after promotion #3568: phpstan (3 errors) fixed in learniq#3573 (non-draft, untested locally: no vendor). Still red: phpmd (EmployerSitePages TooManyMethods 27>25, PortalContributionProvider 1000 lines, PortalHourWeekApproval complexity 52>50, ReadableCopies complexity 50) and Quality Report. Next owner: refactor those four classes.

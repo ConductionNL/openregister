@@ -1,1 +1,1 @@
-2026-12-23T05:58:39Z cb-4 (sonnet) waits: workspace-demo#372 merged but conduction image not rebuilt (last Image run 19 Dec); needs manual Image dispatch
+2026-12-23T09:37:01Z cc-8 dispatched workspace-demo Image conduction (run 51299524830) the lane waited on; nav note in app-state
