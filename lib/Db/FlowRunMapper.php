@@ -23,14 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use InvalidArgumentException;
-use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalItems;
-use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems;
+use OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
-use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -60,7 +56,12 @@ use OCP\IDBConnection;
  * @spec openspec/specs/flow-queue-fairness/spec.md
  */
 class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
-	use StoredMomentTrait;
+	/**
+	 * Terminal handling, filter narrowing and row folding.
+	 *
+	 * @var FlowRunMapperSupport
+	 */
+	private readonly FlowRunMapperSupport $support;
 
 	/**
 	 * Constructor.
@@ -75,9 +76,10 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	public function __construct(
 		IDBConnection $db,
-		private readonly ?RecordEventsInterface $entityEvents = null,
+		?RecordEventsInterface $entityEvents = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_flow_runs', entityClass: FlowRun::class);
+		$this->support = new FlowRunMapperSupport(entityEvents: $entityEvents);
 
 	}//end __construct()
 
@@ -108,18 +110,8 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	#[\Override]
 	public function update(Entity $entity): FlowRun {
-		if ($entity instanceof FlowRun === false) {
-			throw new InvalidArgumentException('FlowRunMapper persists FlowRun entities only.');
-		}
-
-		(new FlowRunTerminalPlaceItems())->compact(run: $entity);
-		$written = parent::update(entity: (new FlowRunTerminalItems())->persistable(run: $entity));
-		$updated = (new FlowRunTerminalItems())->returned(original: $entity, written: $written);
-
-		if ($this->entityEvents !== null && $updated->isTerminal() === true) {
-			$ending = new FlowRunEnding(runUuid: (string)$updated->getUuid(), status: (string)$updated->getStatus());
-			$this->entityEvents->flowRunTerminal(ending: $ending->withFailedWrites(count: $updated->failedWrites()));
-		}
+		$written = parent::update(entity: $this->support->persistable(entity: $entity));
+		$updated = $this->support->finish(original: $entity, written: $written);
 
 		return $updated;
 	}//end update()
@@ -237,7 +229,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	public function findAllRuns(FlowRunListing $listing, FlowRunViewer $viewer): array {
 		$qb = $this->listingPage(listing: $listing);
 
-		$this->narrowToFilter(qb: $qb, filter: $listing->filter);
+		$this->support->narrowToFilter(qb: $qb, filter: $listing->filter);
 		$this->scopeToVisible(qb: $qb, viewer: $viewer);
 
 		return $this->findEntities(query: $qb);
@@ -308,77 +300,6 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 
 		return $qb;
 	}//end listingPage()
-
-	/**
-	 * Narrow a run list by every filter of a run history read.
-	 *
-	 * @param IQueryBuilder $qb     The query being built.
-	 * @param FlowRunFilter $filter The filters.
-	 *
-	 * @return void
-	 */
-	private function narrowToFilter(IQueryBuilder $qb, FlowRunFilter $filter): void {
-		$this->narrowToFlow(qb: $qb, flowId: $filter->flowId);
-		$this->narrowToFlowSet(qb: $qb, flowIds: $filter->flowIds);
-		$this->narrowToSince(qb: $qb, since: $filter->since);
-		$this->narrowToStatus(qb: $qb, status: $filter->status);
-	}//end narrowToFilter()
-
-	/**
-	 * Narrow a run list to one flow.
-	 *
-	 * @param IQueryBuilder $qb     The query being built.
-	 * @param string|null   $flowId One flow; null or empty means no restriction.
-	 *
-	 * @return void
-	 */
-	private function narrowToFlow(IQueryBuilder $qb, string|null $flowId): void {
-		if ($flowId !== null && $flowId !== '') {
-			$qb->andWhere($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)));
-		}
-	}//end narrowToFlow()
-
-	/**
-	 * Narrow a run list to a set of flows.
-	 *
-	 * @param IQueryBuilder      $qb      The query being built.
-	 * @param array<int, string> $flowIds Any of these flows; empty means no restriction.
-	 *
-	 * @return void
-	 */
-	private function narrowToFlowSet(IQueryBuilder $qb, array $flowIds): void {
-		if (empty($flowIds) === false) {
-			$qb->andWhere($qb->expr()->in('flow_id', $qb->createNamedParameter(array_values($flowIds), IQueryBuilder::PARAM_STR_ARRAY)));
-		}
-	}//end narrowToFlowSet()
-
-	/**
-	 * Narrow a run list to runs created since a moment.
-	 *
-	 * @param IQueryBuilder $qb    The query being built.
-	 * @param DateTime|null $since Only runs created at or after this moment.
-	 *
-	 * @return void
-	 */
-	private function narrowToSince(IQueryBuilder $qb, DateTime|null $since): void {
-		if ($since !== null) {
-			$qb->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($since, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
-		}
-	}//end narrowToSince()
-
-	/**
-	 * Narrow a run list to one status.
-	 *
-	 * @param IQueryBuilder $qb     The query being built.
-	 * @param string|null   $status One status; null or empty means no restriction.
-	 *
-	 * @return void
-	 */
-	private function narrowToStatus(IQueryBuilder $qb, string|null $status): void {
-		if ($status !== null && $status !== '') {
-			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($status)));
-		}
-	}//end narrowToStatus()
 
 	/**
 	 * Per flow: its most recent run and how many runs started since a moment.
@@ -1520,26 +1441,8 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			->orderBy('oldest_id', 'ASC')
 			->setMaxResults($limit);
 
-		return self::flowIdsOf(result: $qb->executeQuery());
+		return $this->support->flowIds(qb: $qb);
 	}//end flowsWithQueuedRuns()
-
-	/**
-	 * The flow ids a result's rows carry, in order; the cursor is closed.
-	 *
-	 * @param IResult $result The result.
-	 *
-	 * @return array<int, string> The flow ids.
-	 */
-	private static function flowIdsOf(IResult $result): array {
-		$flowIds = [];
-		while (($row = $result->fetch()) !== false) {
-			$flowIds[] = (string)$row['flow_id'];
-		}
-
-		$result->closeCursor();
-
-		return $flowIds;
-	}//end flowIdsOf()
 
 	/**
 	 * One flow's queued runs, oldest first.
@@ -1762,26 +1665,8 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$this->narrowToProgressWindow(qb: $qb, flowIds: $flowIds, organisation: $organisation, between: [$from, $to]);
 		$qb->groupBy('flow_id', 'status');
 
-		return self::statusCountsOf(result: $qb->executeQuery());
+		return $this->support->statusCounts(qb: $qb);
 	}//end countByStatusInWindow()
-
-	/**
-	 * Run counts by status, keyed by flow id, from a grouped result; the cursor is closed.
-	 *
-	 * @param IResult $result The result.
-	 *
-	 * @return array<string, array<string, int>> The counts.
-	 */
-	private static function statusCountsOf(IResult $result): array {
-		$counts = [];
-		while (($row = $result->fetch()) !== false) {
-			$counts[(string)$row['flow_id']][(string)$row['status']] = (int)$row['total'];
-		}
-
-		$result->closeCursor();
-
-		return $counts;
-	}//end statusCountsOf()
 
 	/**
 	 * When each completed run of the window was created, by run uuid.
@@ -1807,29 +1692,8 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$this->narrowToProgressWindow(qb: $qb, flowIds: [$flowId], organisation: $organisation, between: [$from, $to]);
 		$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(FlowRun::STATUS_COMPLETED)));
 
-		return $this->startsOf(result: $qb->executeQuery());
+		return $this->support->starts(qb: $qb);
 	}//end completedRunStartsInWindow()
-
-	/**
-	 * Creation moments keyed by run uuid, from a result; rows without either are skipped and the cursor is closed.
-	 *
-	 * @param IResult $result The result.
-	 *
-	 * @return array<string, DateTime> The moments.
-	 */
-	private function startsOf(IResult $result): array {
-		$starts = [];
-		while (($row = $result->fetch()) !== false) {
-			$created = $this->storedMoment(value: $row['created'] ?? null);
-			if ($created !== null && (string)($row['uuid'] ?? '') !== '') {
-				$starts[(string)$row['uuid']] = $created;
-			}
-		}
-
-		$result->closeCursor();
-
-		return $starts;
-	}//end startsOf()
 
 	/**
 	 * Narrow a run query to the window's flows, organisation and creation window.

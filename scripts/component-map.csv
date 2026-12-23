@@ -4411,6 +4411,7 @@ Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
 Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
@@ -6554,6 +6555,7 @@ Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
 Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
@@ -6626,6 +6628,7 @@ Service/Oas/OasIntegrityValidator.php,,Service,,,,,Core
 Service/Oas/OasNamingRepair.php,,Service,,,,,Core
 Listener/CredentialSecretPurgeListener.php,,Listener,,,,,Integrations
 Listener/CredentialSecretRemoval.php,,Listener,,,,,Integrations
+Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Service/SchemaImport/Fetch/CredentialHeaders.php,55,Service,Service,Service/Service/SchemaImport/Fetch/CredentialHeaders.php,0,,Core
 Service/SchemaImport/Fetch/FetchRequest.php,17,Service,Service,Service/Service/SchemaImport/Fetch/FetchRequest.php,0,,Core
