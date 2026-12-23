@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(SchemaImportController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition::class)]
