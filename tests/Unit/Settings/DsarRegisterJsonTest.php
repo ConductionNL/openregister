@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Settings;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -81,6 +83,27 @@ class DsarRegisterJsonTest extends TestCase {
 			$this->assertNotSame('', trim((string)($property['description'] ?? '')), $path.' has no description');
 		}
 	}//end testEveryPolicyPackPropertyIsHumanLabelled()
+
+	/**
+	 * Every property of the extended data-subject-request case carries a title for its label and a description for its help text.
+	 *
+	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-every-added-property-is-human-labelled
+	 *
+	 * @return void
+	 */
+	public function testEveryCasePropertyIsHumanLabelled(): void {
+		$case       = $this->schema(file: 'data_subject_request_register.json', schema: 'dataSubjectRequest');
+		$properties = $this->propertiesOf(node: $case, path: 'dataSubjectRequest');
+
+		foreach (['handler', 'receivedAt', 'dueAt', 'closedAt', 'dpiaRequired', 'denialGround', 'regulatorReference'] as $added) {
+			$this->assertArrayHasKey('dataSubjectRequest.'.$added, $properties);
+		}
+
+		foreach ($properties as $path => $property) {
+			$this->assertNotSame('', trim((string)($property['title'] ?? '')), $path.' has no title');
+			$this->assertNotSame('', trim((string)($property['description'] ?? '')), $path.' has no description');
+		}
+	}//end testEveryCasePropertyIsHumanLabelled()
 
 	/**
 	 * The denial ground offers generic kebab-case keys only, with no statutory wording in the schema.
