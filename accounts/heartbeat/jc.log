@@ -86,3 +86,4 @@
 - 2026-12-23T13:32:51Z jc-7 run-end 29m reason:other: context near full after three lanes (portal-boards-conduction READY portaliq#5007, coordinator release status, mijn-conduction-data 1.2 resolver on draft #4996); remaining wiring needs a fresh context lanes:portal-boards-conduction-1220,coordinator,mijn-conduction-data-1222
 2026-12-23T13:38:17Z jc-3 start
 2026-12-23T13:44:27Z jc-3 end app-keepiq sig 3 units (keepiq#2414/2415/2416)
+2026-12-23T13:45:00Z jc-3 end app-keepiq sig 4 units (keepiq#2414-2417)
