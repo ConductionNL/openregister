@@ -170,6 +170,7 @@ class ExportServiceTest extends TestCase {
 		$spreadsheet = $this->service->exportToExcel(request: new ObjectExportRequest(register: $register));
 
 		$this->assertSame(2, $spreadsheet->getSheetCount());
+		$this->assertSame(['schema-a', 'schema-b'], $spreadsheet->getSheetNames());
 	}
 
 	public function testExportToExcelWithObjectData(): void {
