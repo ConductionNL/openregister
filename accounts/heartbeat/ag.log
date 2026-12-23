@@ -1978,3 +1978,7 @@
 2026-12-23T04:37:21Z ag-3 end app-versioniq short check, DONE
 2026-12-23T05:03:18Z ag-7 start
 2026-12-23T05:37:21Z ag-7 end thematiq-css-consolidation thematiq#3719
+2026-12-23T05:10:54Z ag-8 start
+2026-12-23T05:35:02Z ag-8 end portal-boards-commonground-1220 READY pipelinq#5533 + portaliq#4972 (PtStart team line); PtTickets gap list in lastrun
+2026-12-23T05:35:32Z ag-8 end app-dossiq saturated, waiting file
+- 2026-12-23T05:35:45Z ag-8 run-end 31m reason:other: portal-boards item shipped (pipelinq#5533 + portaliq#4972 READY), its next board (PtTickets) needs a second PR in portaliq this run, which the one-PR-per-repo rule forbids; app-dossiq and app-buildiq saturated per notes (dossiq now has a waiting file); remaining free lanes are waiting on merges or Ruben lanes:portal-boards-commonground-1220,app-dossiq
