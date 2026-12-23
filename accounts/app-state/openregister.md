@@ -2172,3 +2172,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 2026-12-23T06:37:58Z cb-1 (sonnet) app-openregister saturated per notes (12+ workers today, reds covered by open PRs #16823/#16818/#16606, coverage PRs #16827/#16828 open), no code; released
 2026-12-23T06:42:39Z ag-4 (sonnet) app-openregister saturated per notes (reds covered by open PRs), no code; released
 - 2026-12-23T06:54:38Z cb-3 (sonnet) goal 2: gate-19 scan on feature/test-coverage 483207205 = 1145 missing. Name-grep of every missing slug against tests/lib finds only object-level-sharing::a-recipient-cannot-re-share (PrivateScopeParityIntegrationTest, live-DB, change-copy spec: not linkable here). Nothing else already tested; the rest need new tests per scenario (e.g. actions::filtered-list has no ActionsController unit test). No code.
+2026-12-23T07:12:48Z cb-6 (sonnet) app-openregister saturated per notes (reds covered by #16818/#16819/#16823/#16606), no code; released

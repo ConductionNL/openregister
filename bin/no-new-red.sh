@@ -11,6 +11,13 @@ runs() { gh api --paginate "repos/$R/commits/$1/check-runs?per_page=100" --jq '.
 head=$(gh api repos/$R/pulls/$n --jq .head.sha) || { echo "pr not readable"; exit 2; }
 # Compare with the PR's own base (nextcloud-vue PRs target development, whose reds differ from main's; ag-8, 16 Dec).
 base=$(gh api repos/$R/pulls/$n --jq .base.ref); base=${base:-main}
+# A PR merges only when tested against the main it lands on (Ruben, 23 Dec 2026): a head behind its base gets the base
+# merged in (update-branch, a merge commit, never a rebase) and waits for its new checks.
+behind=$(gh api "repos/$R/compare/$base...$head" --jq .behind_by 2>/dev/null)
+if [ "${behind:-0}" -gt 0 ]; then
+  gh api -X PUT "repos/$R/pulls/$n/update-branch" >/dev/null 2>&1 && { echo "behind $base by $behind, base merged in, checks rerun"; exit 2; }
+  echo "behind $base by $behind, update-branch refused (conflict?)"; exit 2
+fi
 c=$(runs $head)
 [ -z "$(echo "$c" | grep -vF '${{' | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
 # Cancelled runs are not red: a superseded run is cancelled, and its jobs keep unexpanded matrix names (${{ ... }})

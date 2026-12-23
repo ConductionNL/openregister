@@ -582,3 +582,4 @@
 ## 2026-12-23T06:00:53Z ag-5 (sonnet) app-learniq
 - No CONFLICTING PR, main green. learniq#3569 (feature/exam-schedule-coverage-ag5 -> feature/test-coverage, non-draft): exam-schedule 'planner places an exam' and 'invigilator assigned and confirms' covered in exam-schedule.spec.ts, both mutation-killed. Stack (PG + php -S, ~10 min) worked as in earlier notes.
 - Still uncovered: report-card (4, need portaliq+filinq), competency rekenen link (spec in #3565).
+2026-12-23T07:21:49Z ag-1 (sonnet) app-learniq saturated per notes, released
