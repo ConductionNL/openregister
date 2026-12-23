@@ -33,6 +33,7 @@ succeeds MUST NOT change: a failing advisory annotation still does not abort it.
 - **WHEN** the save completes
 - **THEN** the response MUST include two separate `warnings` entries, one per family, each with its
   own error messages
+- @e2e exclude {a save-time check with no screen of its own; asserted by phpunit:Db\SchemaMapperDiscardedAnnotationsTest::testEachDiscardedFamilyIsListedAndStillLogged (two invalid families on one save give two entries, each with messages)}
 
 #### Scenario: A discarded annotation is still logged, unchanged
 - **GIVEN** a schema save triggers a discarded annotation
