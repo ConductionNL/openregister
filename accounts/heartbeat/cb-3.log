@@ -129,3 +129,5 @@
 - 2026-12-22T23:52:13Z cb-3 run-end 18m reason:other: remaining opencatalogi units are API-bound or need a careful stack (copyObject, _fetchCollection); other app lanes recently run lanes:app-planninq(done),app-opencatalogi
 2026-12-23T00:50:33Z cb-3 start
 2026-12-23T01:01:43Z cb-3 end app-openregister #16808 #16809 #16810 CBO refactors
+- 2026-12-23T01:02:57Z cb-3 run-end 20m reason:other: openregister CBO classes all sit in open PRs after my three; learniq and the other free app lanes need the Playwright stack or spec decisions per their notes, no honest quick test left lanes:app-openregister,app-learniq
+2026-12-23T01:02:57Z cb-3 end app-learniq short check, no code
