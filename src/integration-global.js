@@ -22,7 +22,9 @@
 import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
 import { loadLibraryTranslationsWhenIdle } from './services/libraryTranslations.js'
 
-import './services/axiosDefaults.js'
+// No axiosDefaults import here: nothing at boot sends a request, and the
+// global compilation aliases @nextcloud/axios to src/shims/nextcloud-axios-global.js,
+// which applies the same setting when the first lazy chunk loads axios.
 
 // Register nextcloud-vue's own catalogue so the library's labels follow the
 // reader's language on this page too. Only the reader's language is fetched,
