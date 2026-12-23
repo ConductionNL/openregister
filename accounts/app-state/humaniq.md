@@ -609,3 +609,5 @@
 - Setup: composer install --prefer-source took ~25 min here (phpunit mirror clone); use ~/w cache / composer-cloud.sh.
 
 ## 2026-12-23 ag-3 (sonnet) humaniq#1709 (cov-humaniq-cc7-1223) merged feature/test-coverage in (19 spec files, both sides kept), now clean. humaniq#1698 (feature/performance -> main) still dirty, not touched.
+
+## 2026-12-23 ag-3 humaniq#1698 (feature/performance -> main): merged main in, package-lock.json regenerated (npm install --package-lock-only).
