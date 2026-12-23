@@ -23,13 +23,14 @@
 
 namespace OCA\OpenRegister\Db;
 
-use DateInterval;
 use DateTime;
 use Exception;
 use JsonSerializable;
 use OC\Files\Node\File;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityFieldTypes;
+use OCA\OpenRegister\Db\ObjectEntity\ObjectLocking;
+use OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides;
 use OCA\OpenRegister\Exception\LockedException;
 use OCP\AppFramework\Db\Entity;
 use OCP\IUserSession;
@@ -1675,15 +1676,13 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		$objectArray = array_merge(
 			$this->identityArray(),
 			$this->ownershipArray(),
-			$this->assessmentArray(),
-			$this->lifecycleArray(),
-			$this->workspaceArray()
+			$this->lifecycleArray()
 		);
 
 		$objectArray = $this->mergeTransientRenderFields(objectArray: $objectArray);
 
 		// Use the '@self' values when the object metadata is extended.
-		return $this->applySelfOverrides(objectArray: $objectArray, object: $object);
+		return (new ObjectSelfOverrides(ownOrganisation: $this->organisation))->apply(objectArray: $objectArray, object: $object);
 	}//end getObjectArray()
 
 
@@ -1725,23 +1724,13 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			'authorization' => $this->getAuthorization(),
 			'folder' => $this->folder,
 			'application' => $this->application,
-		];
-	}//end ownershipArray()
-
-	/**
-	 * What has been assessed about the object: validation, quality, place and retention.
-	 *
-	 * @return array<string, mixed> The assessment part of the object array.
-	 */
-	private function assessmentArray(): array {
-		return [
 			'validation' => $this->getValidation(),
 			'quality' => $this->getQuality(),
 			'geo' => $this->getGeo(),
 			'retention' => $this->getRetention(),
 			'tmlo' => $this->getTmlo(),
 		];
-	}//end assessmentArray()
+	}//end ownershipArray()
 
 	/**
 	 * Where the object is in its life: size, timestamps and the deleted, archived and frozen states.
@@ -1759,16 +1748,6 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			'frozen' => $this->getFrozen(),
 			'status' => $this->status,
 			'source' => $this->source,
-		];
-	}//end lifecycleArray()
-
-	/**
-	 * The workspace items linked to the object.
-	 *
-	 * @return array<string, mixed> The workspace part of the object array.
-	 */
-	private function workspaceArray(): array {
-		return [
 			'mail' => $this->getMail(),
 			'contacts' => $this->getContacts(),
 			'notes' => $this->getNotes(),
@@ -1777,54 +1756,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			'talk' => $this->getTalk(),
 			'deck' => $this->getDeck(),
 		];
-	}//end workspaceArray()
-
-	/**
-	 * Apply the '@self' values of an extended object over the object array.
-	 *
-	 * Register, schema, owner and application are taken only when they are
-	 * arrays (expanded). Organisation is taken only as an expanded array that
-	 * names the record's own organisation: access checks read the rendered
-	 * organisation, so the object's data must never change it.
-	 *
-	 * @param array $objectArray The object array.
-	 * @param array $object      The object whose '@self' may carry overrides.
-	 *
-	 * @return array The object array with the overrides applied.
-	 */
-	private function applySelfOverrides(array $objectArray, array $object): array {
-		$self = ($object['@self'] ?? null);
-		if (is_array($self) === false) {
-			return $objectArray;
-		}
-
-		foreach (['register', 'schema', 'owner', 'application'] as $key) {
-			if (is_array($self[$key] ?? null) === true) {
-				$objectArray[$key] = $self[$key];
-			}
-		}
-
-		if ($this->namesOwnOrganisation(organisation: ($self['organisation'] ?? null)) === true) {
-			$objectArray['organisation'] = $self['organisation'];
-		}
-
-		return $objectArray;
-	}//end applySelfOverrides()
-
-	/**
-	 * Whether an expanded '@self' organisation is the record's own organisation.
-	 *
-	 * @param mixed $organisation The '@self' organisation value.
-	 *
-	 * @return bool True for an array whose uuid (or id) equals the record's organisation.
-	 */
-	private function namesOwnOrganisation(mixed $organisation): bool {
-		if (is_array($organisation) === false || $this->organisation === null) {
-			return false;
-		}
-
-		return (string) ($organisation['uuid'] ?? $organisation['id'] ?? '') === $this->organisation;
-	}//end namesOwnOrganisation()
+	}//end lifecycleArray()
 
 	/**
 	 * The record as an access rule's `match` reads it: its data, with `@self` set from its own metadata.
@@ -2172,29 +2104,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			return (string)($lock['user'] ?? 'another user');
 		}
 
-		return self::describeRunHolder(lock: $lock);
+		return (new ObjectLocking())->runHolder(lock: $lock);
 	}//end describeLockHolder()
-
-	/**
-	 * Describe the flow run holding a live RUN lock, for a refusal message.
-	 *
-	 * @param array<string, mixed> $lock The live lock payload.
-	 *
-	 * @return string The holder description.
-	 */
-	private static function describeRunHolder(array $lock): string {
-		$run = trim((string)($lock['runUuid'] ?? ''));
-		if ($run === '') {
-			return 'a flow run that did not record its identity';
-		}
-
-		$runAs = trim((string)($lock['user'] ?? ''));
-		if ($runAs === '') {
-			return sprintf('flow run %s', $run);
-		}
-
-		return sprintf('flow run %s, running as %s', $run, $runAs);
-	}//end describeRunHolder()
 
 	/**
 	 * Get the flow run holding this object, when a run holds it.
@@ -2270,7 +2181,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function acquireLock(IUserSession $userSession, LockTerms $terms=new LockTerms()): bool {
-		return $this->acquireLockAs(ownerId: self::loggedInUid(userSession: $userSession), terms: $terms);
+		return $this->acquireLockAs(ownerId: (new ObjectLocking())->loggedInUid(userSession: $userSession), terms: $terms);
 	}//end acquireLock()
 
 	/**
@@ -2302,106 +2213,18 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 
 		// If already locked, only the holder may extend it.
 		if ($this->isLocked() === true) {
-			$payload = $this->extensionOf(payload: $payload);
+			if ($this->isLockedBySomeoneElse(userId: $payload['user'], runUuid: $payload['runUuid']) === true) {
+				// A LockedException, so the lock endpoint answers 423 with the holder, not a 500.
+				throw (new LockedException(message: sprintf('Object is locked by %s', (string)$this->describeLockHolder())))->heldOn(object: $this);
+			}
+
+			$payload = (new ObjectLocking())->extension(payload: $payload, lock: $this->getLocked());
 		}
 
-		$this->setLocked($this->withExpiration(payload: $payload, now: $now));
+		$this->setLocked((new ObjectLocking())->withExpiration(payload: $payload, now: $now));
 
 		return true;
 	}//end acquireLockAs()
-
-	/**
-	 * The payload that extends the current lock for the caller it was built for.
-	 *
-	 * Two runs under ONE user are told apart here: ownership is not keyed on
-	 * the user alone, so the second run is refused instead of silently
-	 * extending the first's lock and being handed the object.
-	 *
-	 * @param array{kind: string, runUuid: ?string, user: string, process: ?string, created: string, duration: ?int} $payload The
-	 *        caller's new lock payload.
-	 *
-	 * @throws Exception If the lock data is missing
-	 * @throws LockedException If another holder has the lock
-	 *
-	 * @return array The payload keeping the current lock's creation time and, when none is given, its process.
-	 */
-	private function extensionOf(array $payload): array {
-		$lock = $this->getLocked();
-		if ($lock === null) {
-			throw new Exception('Lock data is missing');
-		}
-
-		if ($this->isLockedBySomeoneElse(userId: $payload['user'], runUuid: $payload['runUuid']) === true) {
-			// A LockedException, so the lock endpoint answers 423 with the holder, not a 500.
-			throw (new LockedException(message: sprintf('Object is locked by %s', (string)$this->describeLockHolder())))->heldOn(object: $this);
-		}
-
-		$payload['process'] = ($payload['process'] ?? $lock['process']);
-		$payload['created'] = $lock['created'];
-
-		return $payload;
-	}//end extensionOf()
-
-	/**
-	 * The logged-in user's id.
-	 *
-	 * @param IUserSession $userSession Current user session
-	 *
-	 * @throws Exception If no user is logged in
-	 *
-	 * @return string The user id.
-	 */
-	private static function loggedInUid(IUserSession $userSession): string {
-		$currentUser = $userSession->getUser();
-		if ($currentUser === null) {
-			throw new Exception('No user logged in');
-		}
-
-		return $currentUser->getUID();
-	}//end loggedInUid()
-
-	/**
-	 * The stored shape of a lock.
-	 *
-	 * 🔴 A LOCK WITH NO DURATION CARRIES NO EXPIRATION, AND THAT IS THE WHOLE
-	 * POINT OF THIS METHOD. Both callers used to write
-	 * `now + ('PT' . ($duration ?? 0) . 'S')`, so a lock taken without a
-	 * duration expired at the instant it was taken: `isLocked()` answers
-	 * `$now < $expiration`, which is already false by the time the next
-	 * request arrives. `POST /lock` still answered `locked: true`, because the
-	 * controller writes that literal rather than reading the object back, so
-	 * the caller was told they held a lock that had never held anybody out. A
-	 * second editor was never kept out, the owner's own release answered 404
-	 * naming a lock that was not there, and nothing anywhere said so.
-	 *
-	 * Leaving the key out is not a new convention: `isLocked()` has always
-	 * ended "if no expiration info, treat as permanently locked (until
-	 * explicitly unlocked)", which is exactly what a lock with no duration
-	 * means. The `?? 0` was writing an expiration precisely so that branch
-	 * could never be reached.
-	 *
-	 * @param array{kind: string, runUuid: ?string, user: string, process: ?string, created: mixed, duration: ?int} $payload The
-	 *        lock as stored: kind, holding run, holder, process, first taken, and how long it lasts (null for "until released").
-	 * @param DateTime $now The clock, so a take and an extend agree.
-	 *
-	 * @return array<string, mixed> The payload to store.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	private function withExpiration(array $payload, DateTime $now): array {
-		$duration = $payload['duration'];
-		if ($duration === null) {
-			// No expiration key at all. See the note above: a zero-second one
-			// is not "no expiry", it is "expired".
-			return $payload;
-		}
-
-		$expiration = clone $now;
-		$expiration->add(new DateInterval('PT' . $duration . 'S'));
-		$payload['expiration'] = $expiration->format('c');
-
-		return $payload;
-	}//end withExpiration()
 
 	/**
 	 * Unlock the object
@@ -2424,60 +2247,25 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 */
 	public function unlock(IUserSession $userSession, ?string $runUuid = null, bool $break = false): bool {
 		if ($break === true) {
-			return $this->breakLock();
+			if ($this->isLocked() === true) {
+				$this->setLocked(null);
+			}
+
+			return true;
 		}
 
-		return $this->releaseLock(userSession: $userSession, runUuid: $runUuid);
-	}//end unlock()
-
-	/**
-	 * Release the lock for its holder: the signed-in user, and the run when the lock is run-scoped.
-	 *
-	 * @param IUserSession $userSession Current user session
-	 * @param string|null  $runUuid     Flow run releasing the lock, for a run-scoped lock
-	 *
-	 * @throws Exception Without a signed-in user, or when another holder has the lock
-	 *
-	 * @return true True when the object is unlocked
-	 */
-	private function releaseLock(IUserSession $userSession, ?string $runUuid): bool {
 		if ($this->isLocked() === false) {
 			return true;
 		}
 
-		$currentUser = $userSession->getUser();
-		if ($currentUser === null) {
-			throw new Exception('No user logged in');
-		}
-
-		if ($this->isLockedBySomeoneElse(userId: $currentUser->getUID(), runUuid: $runUuid) === true) {
+		$uid = (new ObjectLocking())->loggedInUid(userSession: $userSession);
+		if ($this->isLockedBySomeoneElse(userId: $uid, runUuid: $runUuid) === true) {
 			throw new Exception(sprintf('Object is locked by %s', (string)$this->describeLockHolder()));
 		}
 
 		$this->setLocked(null);
 		return true;
-	}//end releaseLock()
-
-	/**
-	 * Release the lock regardless of who holds it.
-	 *
-	 * A break has no session requirement. The engine releases a run's locks
-	 * from a terminal-event listener and from the cron sweep, and neither has
-	 * a session: `occ` and background jobs run as nobody. Requiring a user
-	 * there would mean the release layers that exist for crashed runs could
-	 * never fire, which is the whole case they were built for. Authorization
-	 * for a break lives at the call site (administrator, or the engine
-	 * releasing a lock whose holding run it has already matched).
-	 *
-	 * @return true True when the object is unlocked
-	 */
-	private function breakLock(): bool {
-		if ($this->isLocked() === true) {
-			$this->setLocked(null);
-		}
-
-		return true;
-	}//end breakLock()
+	}//end unlock()
 
 	/**
 	 * Check if the object is currently locked
@@ -2489,7 +2277,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			return false;
 		}
 
-		$expiration = $this->lockExpiration();
+		$expiration = (new ObjectLocking())->expirationOf(locked: $this->locked);
 		if ($expiration === null) {
 			// If no expiration info, treat as permanently locked (until explicitly unlocked).
 			return true;
@@ -2497,28 +2285,6 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 
 		return new DateTime() < $expiration;
 	}//end isLocked()
-
-	/**
-	 * The moment the recorded lock expires, or null when it records none.
-	 *
-	 * The current format stores `expiration`; the legacy format stores
-	 * `lockedAt` plus a `duration` in seconds.
-	 *
-	 * @return DateTime|null The expiry, or null for a lock without expiry information.
-	 */
-	private function lockExpiration(): ?DateTime {
-		if (isset($this->locked['expiration']) === true) {
-			return new DateTime($this->locked['expiration']);
-		}
-
-		if (isset($this->locked['lockedAt']) === true && isset($this->locked['duration']) === true) {
-			$expiration = new DateTime($this->locked['lockedAt']);
-			$expiration->add(new DateInterval('PT' . (int)$this->locked['duration'] . 'S'));
-			return $expiration;
-		}
-
-		return null;
-	}//end lockExpiration()
 
 	/**
 	 * Get lock information
@@ -2566,7 +2332,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function softDelete(IUserSession $userSession, SoftDeletion $deletion=new SoftDeletion()): static {
-		$userId = self::loggedInUid(userSession: $userSession);
+		$userId = (new ObjectLocking())->loggedInUid(userSession: $userSession);
 		$this->setDeleted($deletion->metadataFor(userId: $userId, now: new DateTime()));
 
 		return $this;

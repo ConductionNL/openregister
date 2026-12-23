@@ -16,6 +16,7 @@ persisted to OpenRegister storage. The interface MUST NOT expose create/update/d
 - **WHEN** `find(register, schema, id)` is called for that record
 - **THEN** it returns an `ObjectEntity` carrying the record's data with `register`/`schema`/`@self` set
 - **AND** no row is written to any OpenRegister magic table.
+- @e2e exclude the provider contract has no screen of its own; asserted by phpunit:Service\ObjectSource\DbalObjectSourceProviderTest::testAFoundRecordIsAnObjectOfItsRegisterAndSchema (register, schema and @self set, no magic-table id) and phpunit:Service\Object\GetObjectFindGoldenTest::testFindRoutes (a sourced find asks the provider and never the magic table)
 
 #### Scenario: Provider returns null for a missing record
 - **GIVEN** a registered, enabled provider whose source does not hold record `x`
@@ -69,6 +70,7 @@ empty result and log a warning rather than erroring or falling back to the datab
 - **GIVEN** an ordinary schema with no `x-openregister-object-source`
 - **WHEN** its objects are read
 - **THEN** the read goes through MagicMapper exactly as before this change.
+- @e2e exclude a routing rule with no screen of its own; asserted by phpunit:Service\Object\GetObjectFindGoldenTest::testFindRoutes (a schema without an object source is read from the magic table)
 
 #### Scenario: Missing provider degrades to empty, not error
 - **GIVEN** a schema referencing an object-source provider id that is not registered
@@ -154,6 +156,7 @@ degrading to an explained empty result when the source is unavailable.
 - **GIVEN** the same schema and no configured source
 - **WHEN** the object is requested
 - **THEN** the response is an explained unavailable result, not a 500
+- @e2e exclude {an answer shape with no screen of its own; asserted by phpunit:Service\Integration\ExternalRegisterLookupTest::testAStateThatChangesWhenSomebodyActsIsNotCached (bag-adres with no configured source answers state not-configured, uncached) and phpunit:Controller\ExternalRegisterControllerTest::testAnAnswerIsA200CachedForItsState (every lookup state is answered 200 with its explanation, never a 500)}
 
 ### Requirement: An external register record renders on another object
 
