@@ -15,3 +15,8 @@ Then shillinq billing rules (step 2 of the lane prompt), portaliq PtContracts/Pt
 - Step 1.1 done: pipelinq#5536 (feature/client-quotes-in-portal, non-draft, READY head aee4e9f). Golden re-recorded; testEveryStatusColumnNamesEveryStatusInDutch now skips non-ticket collections. No schema change. composer route: cached deps installed in ~1 min.
 - portaliq follow-up once released: mijn-conduction names pipelinq:quotes (Documenten > Contracten 'te tekenen', Overzicht card).
 - Next: 1.2 (quote kinds + quoteKind/slaPolicyRef/environmentRef, bump schema+register above main at READY), then 1.3 (accepted quote -> salesContract).
+
+## 2026-12-23T07:30:12Z jc-8 (opus)
+- Steps 1.2 + 1.3 done: pipelinq#5537 (feature/quote-kinds-to-contract, non-draft, READY head ab1c49ed). salesQuote.quoteKind/slaPolicy/environment/contract; salesQuoteLine.kind + recurringMonthly/oneOff/hoursBundle; salesContract + sourceQuoteRef/quoteKind/slaPolicyRef/environment/signedAt/signedBy/oneOffValue/hoursBought. QuoteAcceptedContractListener -> QuoteContract::make (idempotent via quote.contract). Register 1.17.0.
+- Left in pipelinq: activating the slaPolicy on the environment itself (slaPolicy.customerScope/appliesTo) - the contract only carries slaPolicyRef + environment for now.
+- Next: step 2 shillinq billing rules (starting now in the same run).
