@@ -1,0 +1,54 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use OCA\OpenRegister\Controller\Support\ExampleSetRunReport;
+use PHPUnit\Framework\TestCase;
+
+class ExampleSetRunReportTest extends TestCase {
+	private function start(array $outcomes): callable {
+		return static fn (string $set): array => [
+			'message' => 'm-' . $set,
+			'run'     => 'r-' . $set,
+			'outcome' => $outcomes[$set],
+		];
+	}
+
+	public function testAllQueuedAnswers202(): void {
+		$report  = new ExampleSetRunReport();
+		$started = $report->collect(['a', 'b'], $this->start(['a' => 'queued', 'b' => 'queued']));
+		$answer  = $report->response($started);
+
+		$this->assertSame(202, $answer->getStatus());
+		$this->assertTrue($answer->getData()['success']);
+		$this->assertSame('m-a m-b', $answer->getData()['message']);
+		$this->assertSame('r-a', $answer->getData()['run']);
+	}
+
+	public function testFirstRefusalDecidesTheStatus(): void {
+		$report  = new ExampleSetRunReport();
+		$started = $report->collect(['a', 'b', 'c'], $this->start(['a' => 'queued', 'b' => 'busy', 'c' => 'unknown-set']));
+
+		$this->assertSame(409, $started['code']);
+		$this->assertFalse($report->response($started)->getData()['success']);
+	}
+
+	public function testUnknownOutcomeIsBadRequestAndUnknownSetIsNotFound(): void {
+		$report = new ExampleSetRunReport();
+
+		$this->assertSame(400, $report->collect(['a'], $this->start(['a' => 'weird']))['code']);
+		$this->assertSame(404, $report->collect(['a'], $this->start(['a' => 'unknown-set']))['code']);
+	}
+}

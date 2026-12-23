@@ -167,7 +167,7 @@ class DeleteObject {
 		$this->removal         = new ObjectRemoval($store, $recording, $delegates);
 		$this->softRemoval     = new ObjectSoftRemoval($store, $recording, $delegates);
 		$this->externalDelete  = new ExternalObjectDelete($recording, $delegates);
-		$this->logger          = $recording->audit->logger;
+		$this->logger           = $recording->audit->logger;
 	}//end __construct()
 
 	/**
