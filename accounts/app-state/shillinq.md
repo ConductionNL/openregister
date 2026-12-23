@@ -563,3 +563,7 @@
 
 ## 2026-12-23T05:13:12Z cb-6 (sonnet), app-shillinq goal 1
 - shillinq#4159 (feature/fix-main-green-shillinq-vitest-20261223 -> main, non-draft): 3 quick-draft vitest specs expected the old 30-day term after #4152; fixed, full vitest green except backendL10nKeys (needs #4149). Still red on main: phpmd (not investigated), Quality Report.
+
+##  cb-3 (sonnet) app-shillinq goal 1
+- main red = phpmd (MaterialiseGlTransactionAction 1305 lines / 38 methods), l10n and vitest (fixed by #4149, #4159). shillinq#4160 (feature/fix-main-green-shillinq-phpmd-20261223 -> main, non-draft): FX-at-booking step split into BookingAtRate; phpmd both rulesets clean, phpcs 0, phpstan 0, full phpunit-unit 16003 OK, mutant caught.
+- TIP: composer install --prefer-dist works here (vendor/bin phpmd/phpunit/phpstan). pdepend CBO counts static calls and type hints, so moving a call out of a class means no stray TypedFxRate:: left behind; phpmd StaticAccess flags BookingAtRate::x().
