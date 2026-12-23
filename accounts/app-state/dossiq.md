@@ -1462,3 +1462,9 @@
 - Method: exact slug-vs-test-name matcher (slug equals/contains test name, length ratio >= 0.7) found scenarios whose spec carries a bare '@e2e tests/e2e/<file>' bullet while the test lacks the '// @e2e <spec>::<slug>' anchor; more of these likely remain.
 - Checked, drift (not linked): the-resident-sees-the-decision (decision not listed first), answered-request-not-answered-twice (spec 404, shipped RefusedException), paying-an-advance (spec also demands daily run not raising twice).
 - 2026-12-23T15:41:49Z jc-3 run-end 45m reason:other: context budget, one PR pushed lanes:app-dossiq
+
+## 2026-12-23T15:54:59Z jc-3 update
+- dossiq#10317 now 3 commits, gate-19 2074 -> 2053 (21). 16 more '// @e2e <spec>::<slug>' anchors on e2e tests whose name states the scenario (matcher: scenarios with a bare '@e2e tests/e2e/<file>' bullet vs test names in that file, word overlap >= 0.5, then read the scenario and test body); SessionServiceTest::testOnlyAWaivableSessionIsWaived linked (run green).
+- Setup note: composer-local route worked in ~2 min (phpunit only); /root/w/dossiq is the clone.
+- Left, partial/drift: internal handover custody trail (test has no prior transfer), IntakePolicy unauthenticated melding (test asserts the outcome only, not case + verdict), the-resident-sees-the-decision (order differs), status-transition-engine required field (spec asserts the schema state, e2e asserts the refusal).
+- 2026-12-23T15:54:59Z jc-3 run-end 22m reason:context-full lanes:app-dossiq
