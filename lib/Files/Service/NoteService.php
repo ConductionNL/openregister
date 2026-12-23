@@ -52,6 +52,9 @@ use OCP\IUserSession;
  * @package  OCA\OpenRegister\Service
  */
 class NoteService implements NoteServiceInterface {
+	use NoteSyncing;
+	use NoteChangeAnnouncing;
+
 	/**
 	 * The actor type of a note written with nobody signed in (createEntryNote()).
 	 *
@@ -560,6 +563,7 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		$this->commentsManager->save($comment);
+		$this->announceEdit(comment: $comment);
 
 		return $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)])[0];
 	}//end editNote()
@@ -800,11 +804,13 @@ class NoteService implements NoteServiceInterface {
 	#[\Override]
 	public function deleteNote(int $noteId): void {
 		// A locked note is the record of what was said; it is not removed.
-		if ($this->lockService->isLocked(comment: $this->loadComment(noteId: $noteId)) === true) {
+		$comment = $this->loadComment(noteId: $noteId);
+		if ($this->lockService->isLocked(comment: $comment) === true) {
 			throw new NoteLockedException(noteId: $noteId);
 		}
 
 		$this->commentsManager->delete((string)$noteId);
+		$this->announceDelete(comment: $comment);
 
 		// The note is gone, so its history has nothing left to belong to.
 		$this->versions->forget(noteIds: [$noteId]);

@@ -74,6 +74,15 @@ final class NoteSyncFieldsTest extends TestCase {
 		$this->assertNull((new NoteSyncFields())->authorName($comment));
 	}
 
+	public function testALinkMarkedDeletedAtTheSourceIsReadAsSourceDeleted(): void {
+		$link = ['externalId' => 'c-1', 'metadata' => ['sourceDeleted' => 'true']];
+
+		$this->assertSame(
+			['sourceLink' => $link, 'sourceDeleted' => true],
+			(new NoteSyncFields())->field($this->comment('users', ['sourceLink' => $link]))
+		);
+	}
+
 	public function testAnOlderStringUnderSourceIsNoLink(): void {
 		$this->assertSame([], (new NoteSyncFields())->field($this->comment('users', ['source' => 'berichtenbox', 'sourceLink' => 'x'])));
 	}
