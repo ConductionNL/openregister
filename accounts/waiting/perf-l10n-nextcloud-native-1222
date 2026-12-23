@@ -1,1 +1,1 @@
-2026-12-23T03:28:26Z Phase A PRs (feature/performance) not yet on main (checked cb-8: whenLibraryTranslated.js absent on all 17 app mains, openregister too)
+2026-12-23T05:33:14Z Phase A PRs all merged into feature/performance (18/18) but not yet promoted to main (whenLibraryTranslated.js absent on main; checked cc-8); then nextcloud-vue#3647 READY
