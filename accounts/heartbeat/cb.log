@@ -2215,3 +2215,4 @@
 - 2026-12-23T11:33:08Z cb-6 run-end 29m reason:context-full (container clock lags; long tool-heavy run) lanes:app-decidiq(decidiq#3208, 20 scenarios + 6 modules),app-shillinq(setup only)
 2026-12-23T11:40:23Z cb-7 end app-buildiq green:yes scenarios:120->117 perf:0 sig:0
 - 2026-12-23T11:40:23Z cb-7 run-end 42m reason:other: near 45 min after one app lane with live stack lanes:perf-dossiq(looked),app-buildiq
+2026-12-23T11:49:11Z cb-8 end iafc-eboekhouden-booking shillinq#4170 READY (8.3c3c)
