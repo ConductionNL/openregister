@@ -171,3 +171,5 @@
 2026-12-23T18:02:17Z cc-4 start
 2026-12-23T18:22:11Z cc-4 end app-pipelinq green:yes scenarios:0 perf:0 sig:2 units
 2026-12-23T19:00:19Z cc-4 start
+2026-12-23T19:08:10Z cc-4 end app-stackiq green:yes scenarios:0 perf:0 sig:4 units (stackiq#2980)
+- 2026-12-23T19:08:10Z cc-4 run-end 25m reason:context-full (several large units refactored; container clock lags) lanes:app-stackiq

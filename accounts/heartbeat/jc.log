@@ -124,3 +124,4 @@
 - 2026-12-23T18:52:16Z jc-3 run-end 33m reason:other: build stack and measure took the run; perf-K1 ticked, perf-K1b cause found (openregister IntegrationDashboardWidget enqueues leaf bundles), next lanes need a fresh run to avoid memory kill lanes:perf-own-core-dashboard-floor-1223
 2026-12-23T19:00:24Z jc-6 start
 2026-12-23T19:10:18Z jc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:9 units
+2026-12-23T19:06:45Z jc-7 start
