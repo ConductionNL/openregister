@@ -91,6 +91,10 @@ class FlowRunMapperSupport {
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
 	public function finish(Entity $original, Entity $written): FlowRun {
+		if ($original instanceof FlowRun === false || $written instanceof FlowRun === false) {
+			throw new InvalidArgumentException('FlowRunMapper persists FlowRun entities only.');
+		}
+
 		$updated = (new FlowRunTerminalItems())->returned(original: $original, written: $written);
 
 		if ($this->entityEvents !== null && $updated->isTerminal() === true) {
