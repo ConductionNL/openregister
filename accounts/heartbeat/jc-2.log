@@ -186,3 +186,4 @@
 - 2026-12-23T12:51:13Z jc-2 run-end 50m reason:other: slow composer setup, only 2 scenarios linked lanes:app-openregister
 2026-12-23T13:31:25Z jc-2 start
 2026-12-23T13:45:16Z jc-2 end app-launchpad green:yes scenarios:153->150 plus 28 stale excludes perf:0 sig:0
+2026-12-23T14:35:23Z jc-2 start
