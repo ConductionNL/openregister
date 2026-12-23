@@ -150,27 +150,6 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	}//end find()
 
 	/**
-	 * Finds all sources
-	 *
-	 * Kept for callers outside this lane (SourcesController); builds the ListQuery and delegates.
-	 *
-	 * @param int|null   $limit   The limit of the results, null for all.
-	 * @param int|null   $offset  The offset of the results
-	 * @param array|null $filters The filters to apply
-	 *
-	 * @return Source[]
-	 *
-	 * @throws \Exception If user doesn't have read permission
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\Source>
-	 */
-	#[\Override]
-	public function findAll(int|null $limit=null, int|null $offset=null, array|null $filters=[]): array {
-		$limit = ($limit ?? ListQuery::UNBOUNDED);
-		return $this->findList(query: new ListQuery(limit: $limit, offset: $offset, filters: ($filters ?? [])));
-	}//end findAll()
-
-	/**
 	 * Finds the sources one list query asks for.
 	 *
 	 * @param ListQuery $query The limit (unbounded for all), offset and column filters.
