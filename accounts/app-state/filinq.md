@@ -539,3 +539,4 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 2026-12-23T18:00:29Z cc-3 (sonnet) app-filinq goal 4
 - filinq#3060 (feature/sig-filinq-cc3-1223 -> feature/refactoring, non-draft): SigningAssuranceGate::evidenceForAct, SyncBulkGeneration::run + generateBulkItem, ContractRepository::save, SigningEnvelopeRepository::list under 25 NLOC; tests/unit 10050, only the known SchemaAuthorizationCoverageTest failure. Left: MailArchiveImportService map/runUnit, LibreOffice backend x3, SofficeProcessRunner::pumpUntilExit, charts renderers, plus the lizard list from `lizard -l php -T nloc=25 -w lib`.
 - 2026-12-23T18:00:29Z cc-3 run-end 20m reason:other: one filinq SIG PR pushed, context budget; remaining units noted in app-state lanes:app-filinq
+2026-12-23T18:41:57Z cc-1 filinq (6) and integriq (11) gate-19 WARNs left: requirement-level exclusions, move onto uncited siblings like hermiq#2576
