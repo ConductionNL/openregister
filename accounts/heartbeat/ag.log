@@ -1966,3 +1966,6 @@
 2026-12-23T03:24:53Z ag-7 end or-schema-sources-l6 6.5 specs pushed, waits on L1
 2026-12-23T03:31:10Z ag-7 end portal-boards-commonground-1220 READY portaliq#4961
 - 2026-12-23T03:31:10Z ag-7 run-end 27m reason:goal-done-next-app-taken (45m reached after second lane) lanes:or-schema-sources-l6,portal-boards-commonground-1220
+2026-12-23T03:32:18Z ag-7 end app-dossiq saturated, released
+- 2026-12-23T03:32:18Z ag-7 run-end 28m reason:other: the 03:31 run-end line was premature (27m, misread clock); after it took app-dossiq (saturated), ending at 28m rather than starting a fourth lane with under 10 minutes left lanes:or-schema-sources-l6,portal-boards-commonground-1220,app-dossiq
+- 2026-12-23T03:32:52Z ag-7 run-end 29m reason:other: corrects both earlier run-end lines (clock misread). After app-dossiq (saturated) and the #16786 body update, the free lanes left were perf-learniq (needs the reference stack) and cov-* (need an app Playwright stack); with about 15 minutes left their setup would not outlive this container lanes:or-schema-sources-l6,portal-boards-commonground-1220,app-dossiq
