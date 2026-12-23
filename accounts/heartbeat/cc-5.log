@@ -166,3 +166,5 @@
 2026-12-23T19:24:28Z cc-5 end app-openregister green:no pr#16889 ExampleSetChanges split
 2026-12-23T19:26:52Z cc-5 end app-openregister green:no prs #16889 #16890
 2026-12-23T20:06:52Z cc-5 start
+2026-12-23T20:37:15Z cc-5 end app-pipelinq green:no (main red on schema-l10n, fix #5564 open) scenarios:- perf:0 sig:24 units (pipelinq#5571)
+- 2026-12-23T20:37:15Z cc-5 run-end 33m reason:context-full lanes:app-opencatalogi(saturated, released),app-pipelinq
