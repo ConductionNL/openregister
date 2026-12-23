@@ -2859,6 +2859,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param JSONResponse $response The response of applying the draft.
 	 *
 	 * @return JSONResponse The stored schema without its draft, or the response as given.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the published schema no longer exists
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException when the schema id matches more than one row
 	 */
 	private function withDraftCleared(JSONResponse $response): JSONResponse {
 		$data = $response->getData();

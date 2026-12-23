@@ -83,6 +83,9 @@ final class WebhookTestDelivery {
 	 * @param int $id The webhook id.
 	 *
 	 * @return JSONResponse 200 on success, or the failure with what the latest log says.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the webhook does not exist
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException when the webhook id matches more than one row
 	 */
 	public function deliver(int $id): JSONResponse {
 		$success = $this->deliverPayload(webhook: $this->webhookMapper->find($id));

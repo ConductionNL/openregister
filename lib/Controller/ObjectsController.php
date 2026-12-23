@@ -3386,6 +3386,8 @@ class ObjectsController extends Controller implements
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
 	 * would split it.
+	 *
+	 * @throws \Exception when the object lookup fails
 	 */
 	private function storedForOptions(ReferenceOptionsAsk $ask): ?ObjectEntity {
 		return (new WriteCause())->asLookup(fn () => $this->objectService->find(

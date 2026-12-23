@@ -320,6 +320,9 @@ class ArchivalController extends Controller {
 	 * @param mixed $reason The reason for the hold, already checked non-blank.
 	 *
 	 * @return JSONResponse 202 for a queued schema-wide hold, 200 for a placed one, 400 when no target is named.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the object named by the request does not exist
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException when the identifier matches more than one object
 	 */
 	private function placeLegalHold(array $params, mixed $reason): JSONResponse {
 		// Bulk hold on schema.

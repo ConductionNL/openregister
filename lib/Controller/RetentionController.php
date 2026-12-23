@@ -377,6 +377,9 @@ class RetentionController extends Controller {
 	 * @param string $uuid The object uuid
 	 *
 	 * @return void
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the object is not stored
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException when the identifier matches more than one object
 	 */
 	private function extendObject(string $uuid): void {
 		$object = $this->objectMapper->find($uuid, null, null, false, false, false);

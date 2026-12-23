@@ -335,6 +335,9 @@ class TmloController extends Controller {
 	 * @param string $schema The schema ID or slug
 	 *
 	 * @return JSONResponse The counts, or a 400 when TMLO is off for the register.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the register does not exist
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException when the register id matches more than one row
 	 */
 	private function statusSummary(string $register, string $schema): JSONResponse {
 		$registerEntity = $this->registerMapper->find($register);
