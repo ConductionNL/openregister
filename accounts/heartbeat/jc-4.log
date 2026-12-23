@@ -288,3 +288,5 @@
 2026-12-23T14:09:12Z jc-7 start
 2026-12-23T14:12:53Z jc-8 start
 2026-12-23T14:45:45Z jc-4 start
+2026-12-23T14:48:21Z jc-4 end or-phpmd-size-2 conflict fix openregister#16628
+- 2026-12-23T14:48:21Z jc-4 run-end 25m reason:other: only conflict-fix work was allowed (phpmd pause), contract-flag-args chain waits on open drafts, context budget lanes:or-phpmd-size-2
