@@ -30,3 +30,4 @@
 2026-12-23T03:39:07Z jc-8 end cov-integriq-a-m scenarios:272->268
 2026-12-23T03:40:13Z jc-8 end cov-integriq-n-z scenarios:unchanged (scan, recipe noted)
 - 2026-12-23T03:40:13Z jc-8 run-end 26m reason:other: remaining free work needs a long harness change; stopped with margin after 3 PRs/notes lanes:or-schema-sources-l5,thematiq-css-consolidation,app-openregister,cov-integriq-a-m,cov-integriq-n-z
+2026-12-23T03:42:05Z jc-8 end cov-integriq-n-z scenarios:unchanged (+1 pinning test, bug noted)

@@ -1,1 +1,1 @@
-2026-12-23T03:40:13Z jc-8 no code: n-z leftovers scanned (streamed-file scenarios belong to OR FileService; after-rules failure test recipe in app-state)
+2026-12-23T03:42:05Z jc-8 integriq#5081 +1 test (after-rule failure keeps target+contract), scenario not linked: item counted created not invalid (bug noted)
