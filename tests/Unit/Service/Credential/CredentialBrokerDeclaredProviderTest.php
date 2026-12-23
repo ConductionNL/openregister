@@ -181,6 +181,43 @@ class CredentialBrokerDeclaredProviderTest extends TestCase {
 		$this->broker()->request(credentialId: self::CREDENTIAL, appId: 'alpha', method: 'DELETE', path: '/repos/conduction/hydra');
 	}
 
+	/**
+	 * A path that would put the declared call on another host never gets there: the
+	 * single-slash path rule refuses it before any request leaves the instance.
+	 */
+	public function testAPathThatWouldLeaveTheDeclaredHostIsRefused(): void {
+		$this->declaredEntry(['baseUrl' => 'https://codeberg.org', 'allowRules' => [['method' => 'GET', 'pathPattern' => '*']]]);
+		$this->client->expects($this->never())->method('request');
+		$this->logger->expects($this->once())->method('warning')
+			->with('[CredentialBrokerService] request denied: path must be a single-slash-rooted relative path', ['credential' => '']);
+		$this->expectException(CredentialAccessDeniedException::class);
+		$this->expectExceptionMessage('Request not permitted');
+
+		$this->broker()->request(credentialId: self::CREDENTIAL, appId: 'alpha', method: 'GET', path: '.evil.example/repos/x');
+	}
+
+	/**
+	 * The host-lock guard itself runs for a declared provider: a declared baseUrl whose
+	 * host does not resolve is denied with the host-lock reason.
+	 */
+	public function testTheHostLockAppliesToADeclaredBaseUrl(): void {
+		$this->declaredEntry(['baseUrl' => 'codeberg.org/api/v1']);
+		$this->expectDenial('host-lock violation for provider host ""');
+
+		$this->broker()->request(credentialId: self::CREDENTIAL, appId: 'alpha', method: 'GET', path: '/repos/conduction/hydra');
+	}
+
+	/**
+	 * Admit `alpha:codeberg` with the given entry fields overridden.
+	 *
+	 * @param array<string, mixed> $override Entry fields to replace.
+	 */
+	private function declaredEntry(array $override): void {
+		$this->declared->method('resolve')->with('alpha:codeberg')->willReturn(
+			['status' => 'admitted', 'origin' => 'alpha', 'lane' => 'approval', 'entry' => array_merge(self::ENTRY, $override)]
+		);
+	}
+
 	#[DataProvider('unadmittedStatuses')]
 	public function testADeclarationThatIsNotAdmittedDenies(string $status): void {
 		$this->declared->method('resolve')->willReturn(['status' => $status, 'origin' => 'alpha', 'lane' => '', 'entry' => null]);

@@ -262,6 +262,9 @@ class FlowPortabilityTest extends TestCase {
 				$this->assertArrayNotHasKey('uuid', $data);
 				$this->assertFalse($data['enabled'], 'a new flow arrives disabled');
 				$this->assertSame('sync-issues', $data['slug']);
+				$this->assertSame('tracker', $data['configuration']);
+				$this->assertArrayNotHasKey('owner', $data, 'the importing administrator owns it, not the exporter');
+				$this->assertArrayNotHasKey('organisation', $data, 'the active organisation of the importer holds it');
 				$created = new Flow();
 				$created->setUuid(self::OTHER_UUID);
 				$created->setSlug('sync-issues');
@@ -277,6 +280,53 @@ class FlowPortabilityTest extends TestCase {
 		$this->assertSame(self::OTHER_UUID, $report['flows'][0]['uuid']);
 		$this->assertSame(FlowVersion::STATUS_DRAFT, $report['flows'][0]['lifecycleStatus']);
 	}//end testImportIntoAnotherOrganisationCreatesUnderANewUuid()
+
+	/**
+	 * A preview of a document with two new flows counts two creates and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testPreviewWritesNothing(): void {
+		$first = self::exported($this->stored());
+		$second = self::exported($this->stored(uuid: self::OTHER_UUID));
+		$second['slug'] = 'sync-pulls';
+		$this->instance = [];
+		$this->visible = [];
+		$this->flows->expects($this->never())->method('save');
+		$this->versions->expects($this->never())->method('createDraft');
+		$this->versions->expects($this->never())->method('publish');
+
+		$report = $this->portability()->preview(document: ['flows' => [$first, $second]]);
+
+		$this->assertSame(2, $report['summary']['create']);
+		$this->assertSame(
+			[FlowPortability::ACTION_CREATE, FlowPortability::ACTION_CREATE],
+			array_column($report['flows'], 'action')
+		);
+		$this->assertSame([], $this->instance, 'no flow is stored');
+	}//end testPreviewWritesNothing()
+
+	/**
+	 * Previewing an already imported document again reports every flow unchanged, matched by uuid or slug.
+	 *
+	 * @return void
+	 */
+	public function testASecondPreviewIsUnchanged(): void {
+		$byUuid = self::exported($this->stored());
+		$bySlug = self::exported($this->stored(uuid: self::OTHER_UUID));
+		$bySlug['slug'] = 'sync-pulls';
+		$this->instance[self::OTHER_UUID]->setSlug('sync-pulls');
+		$bySlug['uuid'] = '11111111-2222-4333-8444-555555555555';
+		$this->flows->expects($this->never())->method('save');
+
+		$report = $this->portability()->preview(document: ['flows' => [$byUuid, $bySlug]]);
+
+		$this->assertSame(
+			[FlowPortability::ACTION_UNCHANGED, FlowPortability::ACTION_UNCHANGED],
+			array_column($report['flows'], 'action')
+		);
+		$this->assertSame(['uuid', 'slug'], array_column($report['flows'], 'matchedBy'));
+	}//end testASecondPreviewIsUnchanged()
 
 	/**
 	 * The same flow, unchanged, is matched by uuid and left alone.

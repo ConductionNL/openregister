@@ -89,4 +89,5 @@ The system SHALL expose `requiresPermission() === null`; OpenProject's own ACLs 
 
 - **WHEN** `requiresPermission()` is evaluated for the OpenProject provider
 - **THEN** it MUST return `null` so that OpenProject's own ACLs govern per-WP visibility transitively
+- @e2e exclude {a provider descriptor with no screen of its own; asserted by phpunit:Service\Integration\Providers\LeafProvidersMetadataTest::testOpenProjectProviderMetadata (requiresPermission() is null, so OpenProject's ACLs govern; mutation: a non-null default turns it red)}
 

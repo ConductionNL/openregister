@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Controller\Support\EmailDispatchMessage
  */
 class ScheduledSendControllersTest extends TestCase {
 

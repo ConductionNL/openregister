@@ -720,6 +720,31 @@ class FlowRunControllerTest extends TestCase {
 		$this->controller->summary();
 	}//end testTheSummaryBindsAnOffsetSinceAsUtc()
 
+	/**
+	 * A run read serves the first five items with the exact count; items=full serves every item; the stored run is untouched.
+	 *
+	 * @return void
+	 */
+	public function testARunIsReadAsASampleAndWholeOnDemand(): void {
+		$items = array_map(static fn (int $i): array => ['json' => ['n' => $i]], range(1, 10000));
+		$run = new FlowRun();
+		$run->setUuid('run-1');
+		$run->setFlowId('flow-1');
+		$run->setStatus(FlowRun::STATUS_COMPLETED);
+		$run->setItems($items);
+		$this->mapper->method('findByUuidVisibleTo')->willReturn($run);
+
+		$sampled = $this->controller->show('run-1')->getData();
+		$this->assertSame(array_slice($items, 0, 5), $sampled['items']);
+		$this->assertSame(10000, $sampled['itemCount']);
+		$this->assertTrue($sampled['itemsTruncated']);
+
+		$full = $this->controller->show('run-1', 'full')->getData();
+		$this->assertCount(10000, $full['items']);
+		$this->assertCount(10000, $run->getItems(), 'the stored run is unchanged');
+	}//end testARunIsReadAsASampleAndWholeOnDemand()
+
+
 	public function testResumeSignalsTheSuspendedRunWithTheRequestBody(): void {
 		$run = new FlowRun();
 		$run->setUuid('run-1');

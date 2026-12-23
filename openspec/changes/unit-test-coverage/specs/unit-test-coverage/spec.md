@@ -6,6 +6,8 @@ status: implemented
 
 ## Purpose
 
+@e2e exclude {test infrastructure spec with no UI surface, as the main openspec/specs/unit-test-coverage spec already declares: its scenarios describe the PHPUnit suite itself and are asserted by composer test:unit and the coverage guard in CI}
+
 Achieve comprehensive unit test code coverage for all PHP source files in OpenRegister's `lib/` directory (excluding `Migration/` and `AppInfo/Application.php`), targeting 75% line and method coverage as the enforced gate with a stretch goal of 100%. This spec defines the testing standards, mocking strategies, coverage enforcement mechanisms, and per-category test requirements that ensure every code path -- happy flows, error branches, edge cases, and boundary conditions -- is exercised by automated tests. Reliable test coverage is essential for Dutch government deployments where untested features lead to regressions, broken APIs, and failed tender compliance (ref: ADR-009 Mandatory Test Coverage).
 
 ## ADDED Requirements
@@ -18,16 +20,19 @@ The project SHALL enforce a minimum 75% line and method coverage threshold via `
 - **GIVEN** the current coverage baseline is stored in `.coverage-baseline`
 - **WHEN** a pull request introduces code that reduces line coverage below the baseline
 - **THEN** `composer coverage:check` SHALL exit with code 1 and print a "FAIL: Coverage dropped" message
+- @e2e exclude covered by tests/Unit/Scripts/CoverageGuardScriptTest.php::testADropBelowTheBaselineFails (phpunit; exit 1, message 'FAIL: coverage dropped by 5% below the committed floor.')
 
 #### Scenario: Coverage gate allows improvement
 - **GIVEN** the current coverage baseline is 50%
 - **WHEN** a pull request increases line coverage to 55%
 - **THEN** `composer coverage:check` SHALL exit with code 0 and print "Coverage improved by 5%"
+- @e2e exclude covered by tests/Unit/Scripts/CoverageGuardScriptTest.php::testARiseAboveTheBaselinePasses (phpunit; exit 0, message 'OK: coverage is 5% above the committed floor.')
 
 #### Scenario: Coverage baseline update after improvement
 - **GIVEN** coverage has improved from 50% to 60%
 - **WHEN** `composer coverage:update` is run with the current Clover report
 - **THEN** `.coverage-baseline` SHALL be updated to 60.00
+- @e2e exclude covered by tests/Unit/Scripts/CoverageGuardScriptTest.php::testUpdateBaselineRecordsTheImprovedFigure (phpunit; .coverage-baseline goes from 50.00 to 60.00)
 
 #### Scenario: Coverage reports are generated in multiple formats
 - **GIVEN** the `phpunit-unit.xml` configuration
@@ -38,6 +43,7 @@ The project SHALL enforce a minimum 75% line and method coverage threshold via `
 - **GIVEN** the PHPUnit source configuration excludes `lib/Migration/` and `lib/AppInfo/Application.php`
 - **WHEN** coverage is calculated
 - **THEN** files in those directories SHALL NOT appear in the coverage report as uncovered
+- @e2e exclude covered by tests/Unit/Scripts/CoverageGuardScriptTest.php::testMigrationsAndTheApplicationAreOutsideTheMeasuredSource (phpunit; phpunit.xml and phpunit-unit.xml both exclude lib/Migration/ and lib/AppInfo/Application.php from the measured source)
 
 ### Requirement: All Unit Tests SHALL Use PHPUnit\Framework\TestCase with Comprehensive Mocking
 
@@ -47,6 +53,7 @@ All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and ru
 - **GIVEN** a new test class for `ExampleService`
 - **WHEN** the test class is created
 - **THEN** it SHALL extend `\PHPUnit\Framework\TestCase`, declare typed mock properties using `ClassName&MockObject`, initialize all mocks in `setUp()`, and construct the service under test with all mocked dependencies matching the constructor signature exactly
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAddsTheMembershipAndDropsTheCachedList
 
 #### Scenario: No Nextcloud server dependency in unit tests
 - **GIVEN** any test file in `tests/Unit/`
@@ -66,11 +73,13 @@ Every public method with branching logic (if/else, switch, try/catch, early retu
 - **GIVEN** a service method with an if/else branch based on input validity
 - **WHEN** tests are written for this method
 - **THEN** there SHALL be at least one test for the true branch and one test for the false branch, each with descriptive naming like `testMethodNameWithValidInput` and `testMethodNameWithInvalidInput`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testLeavingTheActiveOrganisationClearsIt and phpunit:Service\OrganisationServiceMembershipTest::testLeavingAnotherOrganisationKeepsTheActiveOne
 
 #### Scenario: Try/catch exception paths are tested via mock throwing
 - **GIVEN** a service method that catches exceptions from a mapper
 - **WHEN** tests are written for the exception path
 - **THEN** the mapper mock SHALL be configured with `willThrowException(new \Exception('msg'))` and the test SHALL verify the catch block behavior (logging, error return, re-throw)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAMissingOrganisationKeepsTheCachedList
 
 #### Scenario: Null and empty input edge cases are covered
 - **GIVEN** a method that accepts optional parameters
@@ -90,21 +99,25 @@ Nextcloud Entity classes use `__call` magic for getters/setters, which PHPUnit 1
 - **GIVEN** a test needs a `Schema` entity with specific field values
 - **WHEN** the entity is constructed
 - **THEN** it SHALL be created via `new Schema()` with setters using positional arguments (`$schema->setTitle('Test')`, not `$schema->setTitle(title: 'Test')`)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapperTest::testGetTableNameForRegisterSchema
 
 #### Scenario: Entity ID set via Reflection
 - **GIVEN** a test needs an entity with a specific ID
 - **WHEN** the ID is set
 - **THEN** it SHALL use `ReflectionProperty` on the `'id'` field since `$id` is `private` in `\OCP\AppFramework\Db\Entity`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\ApplicationTest::testIsManagedByConfigurationTrue
 
 #### Scenario: Broken setter bypassed via ReflectionProperty
 - **GIVEN** an entity setter that uses named arguments internally (e.g., `Register::setSchemas()`)
 - **WHEN** the test needs to set the field value
 - **THEN** it SHALL use `ReflectionProperty` to bypass the broken setter and test the getter separately
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\RegisterTest::testSetSchemasViaReflectionAndGet
 
 #### Scenario: Testable subclass for method overrides
 - **GIVEN** a test needs to control entity behavior (e.g., `hasPropertyAuthorization`)
 - **WHEN** a mock is not possible due to `__call` magic
 - **THEN** the test SHALL define a `TestableClassName extends ClassName` subclass with overridable methods
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapperTest::testIsMagicMappingEnabled
 
 ### Requirement: Use Data Providers for Parameterized Scenarios
 
@@ -114,6 +127,7 @@ When a method accepts variable input and the test logic is the same but values d
 - **GIVEN** Register entity has Created, Updated, and Deleted events
 - **WHEN** tests are written
 - **THEN** a single `RegisterEventsTest` SHALL use `#[DataProvider('registerEventProvider')]` to test all three event classes with shared assertion logic (instanceof Event, getter returns same entity)
+- @e2e exclude {a test-structure rule; met by phpunit:Event\SimpleCrudEventsTest, which runs Register Created/Updated/Deleted (and every other entity's CRUD events) through shared #[DataProvider] tests (testSingleEntityConstructAndGet, testUpdatedEventGetNewEntity, ...)}
 
 #### Scenario: Format validator tested with valid and invalid inputs
 - **GIVEN** `BsnFormat` validates 9-digit BSN numbers with checksum
@@ -133,16 +147,19 @@ Tests SHALL verify not just return values but also that the correct service/mapp
 - **GIVEN** `ObjectService::getObject()` delegates to `MagicMapper::find()`
 - **WHEN** the test calls `getObject(42)`
 - **THEN** the mapper mock SHALL have `expects($this->once())->method('find')->with($this->equalTo(42))`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAddsTheMembershipAndDropsTheCachedList
 
 #### Scenario: Error path verifies logger is called
 - **GIVEN** a service method catches an exception and logs it
 - **WHEN** the exception path is triggered via `willThrowException()`
 - **THEN** the logger mock SHALL have `expects($this->once())->method('error')->with($this->stringContains('failed'))`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Retention\ExpiredObjectSweeperTest::testAnUnfinishedTrailRedactionLeavesTheObjectAlone
 
 #### Scenario: Skip path verifies method is never called
 - **GIVEN** a controller returns early when input validation fails
 - **WHEN** invalid input triggers the early return
 - **THEN** the service mock SHALL have `expects($this->never())->method('create')`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ApplicationsControllerTest::testCreateWithoutANameAnswers400AndCreatesNothing
 
 ### Requirement: Test All Service Classes with Full Branch Coverage (~175 source files)
 
@@ -181,26 +198,31 @@ Controller tests SHALL verify that each CRUD action (`index`, `show`, `create`, 
 - **GIVEN** `ObjectsController::index()` is called with valid pagination parameters
 - **WHEN** the underlying service returns a list of objects
 - **THEN** the controller SHALL return a `JSONResponse` with HTTP 200 and the list data
+- @e2e exclude covered by tests/Unit/Controller/ObjectsControllerTest.php::testIndexReturnsPaginatedResults (phpunit)
 
 #### Scenario: Controller create action returns 201 on success
 - **GIVEN** `RegistersController::create()` is called with valid register data
 - **WHEN** the service successfully creates the register
 - **THEN** the controller SHALL return HTTP 201 with the created entity data
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testCreateReturnsCreatedRegister (phpunit; 201 carrying the created register)
 
 #### Scenario: Controller handles service exception with 500
 - **GIVEN** any controller action
 - **WHEN** the underlying service throws an unhandled `\Exception`
 - **THEN** the controller SHALL return HTTP 500 with an error message and the error SHALL be logged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\AgentsControllerAccessGoldenTest::testIndexFailure
 
 #### Scenario: Controller handles not found with 404
 - **GIVEN** `SchemasController::show()` is called with a non-existent ID
 - **WHEN** the service throws `DoesNotExistException`
 - **THEN** the controller SHALL return HTTP 404
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerTest.php::testShowReturns404OnDoesNotExistException (phpunit)
 
 #### Scenario: Controller handles unauthorized access with 403
 - **GIVEN** a controller action with RBAC or organisation-scoped access
 - **WHEN** called by an unauthorized user (mocked `IUserSession`)
 - **THEN** the controller SHALL return HTTP 403
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\AgentsControllerAccessGoldenTest::testShowAllowedAndRefused
 
 ### Requirement: Test All Db Entities and Mapper Handlers with Full Field Coverage (~65 source files)
 
@@ -210,16 +232,19 @@ Entity tests SHALL cover constructor defaults, getter/setter round-trips for all
 - **GIVEN** any Db entity (e.g., `Register`, `Schema`, `ObjectEntity`, `Organisation`, `Agent`, `Application`, `Configuration`)
 - **WHEN** constructed with no arguments
 - **THEN** all fields SHALL have their documented default values and `getId()` SHALL return null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\SchemaTest::testConstructorDefaults
 
 #### Scenario: Entity JSON serialization includes all fields
 - **GIVEN** an entity with all fields populated including DateTime and JSON array fields
 - **WHEN** `jsonSerialize()` is called
 - **THEN** all fields SHALL appear in the returned array with correct types, DateTime fields SHALL use ISO 8601 format (`->format('c')`), and null optional fields SHALL serialize as null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\RegisterTest::testJsonSerializeStructure, phpunit:Db\RegisterTest::testJsonSerializeDatesFormatted and phpunit:Db\RegisterTest::testJsonSerializeDatesNullWhenNotSet
 
 #### Scenario: MagicMapper RBAC handler applies correct query filters
 - **GIVEN** `MagicRbacHandler` with a user who has restricted data access
 - **WHEN** query building methods are called
 - **THEN** the generated SQL SHALL include the correct WHERE clauses for RBAC filtering and parameter bindings SHALL match
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerApplyFiltersGoldenTest::testApplyRbacFiltersMatchesGolden
 
 #### Scenario: ObjectEntity handlers tested for locked and unlocked states
 - **GIVEN** `LockingHandler` with a locked object
@@ -234,16 +259,19 @@ Event classes follow a predictable CRUD pattern per entity type. Tests SHALL gro
 - **GIVEN** `RegisterCreatedEvent`, `RegisterUpdatedEvent`, `RegisterDeletedEvent`
 - **WHEN** each is constructed with a real Register entity
 - **THEN** each SHALL be an instance of `\OCP\EventDispatcher\Event` and the getter SHALL return the exact same entity instance
+- @e2e exclude {event shapes with no screen of their own; asserted by phpunit:Event\SimpleCrudEventsTest::testSingleEntityExtendsEvent and testSingleEntityConstructAndGet (data sets RegisterCreatedEvent, RegisterDeletedEvent: an OCP Event whose getter returns the same entity) and testUpdatedEventExtendsEvent (data set RegisterUpdatedEvent)}
 
 #### Scenario: Updated events expose both old and new entities
 - **GIVEN** `SchemaUpdatedEvent` constructed with a new Schema and an old Schema
 - **WHEN** getters are called
 - **THEN** `getSchema()` SHALL return the new entity and `getOldSchema()` SHALL return the old entity, and they SHALL be different instances
+- @e2e exclude {an event shape with no screen of its own; asserted by phpunit:Event\SimpleCrudEventsTest::testUpdatedEventGetNewEntity, testUpdatedEventGetOldEntity and testUpdatedEventNewAndOldAreDifferentInstances (data set SchemaUpdatedEvent: getNewSchema() is the new entity, getOldSchema() the old one, two instances)}
 
 #### Scenario: Object events cover all lifecycle stages
 - **GIVEN** Object has 9 event classes: Created, Creating, Updated, Updating, Deleted, Deleting, Locked, Unlocked, Reverted
 - **WHEN** each is constructed and tested
 - **THEN** all 9 SHALL pass construction and getter assertions
+- @e2e exclude {event shapes with no screen of their own; asserted by phpunit:Event\SimpleCrudEventsTest (ObjectCreatedEvent, ObjectDeletedEvent, testObjectUpdatedEventGetObject), phpunit:Event\ObjectStoppableEventsTest::testExtendsEventAndImplementsStoppable (Creating, Updating, Deleting) and phpunit:Event\ObjectSpecialEventsTest (testLockedEventGetObject, testUnlockedEventGetObject, testRevertedEventGetObject)}
 
 ### Requirement: Test All BackgroundJob, Command, Cron, and Listener Classes
 
@@ -255,26 +283,31 @@ Names retired since this requirement was written, and what took their place: `Ca
 - **GIVEN** `WebhookDeliveryJob::run()` is called with an empty argument array
 - **WHEN** the job executes
 - **THEN** it SHALL log the invalid argument via the logger mock and return without looking up a webhook, delivering or throwing
+- @e2e exclude covered by tests/Unit/BackgroundJob/WebhookDeliveryJobTest.php::testAnEmptyArgumentIsLoggedAndNothingIsDelivered (phpunit)
 
 #### Scenario: BackgroundJob handles service exception
 - **GIVEN** `NameCacheWarmupJob::run()` is called and the underlying cache handler throws
 - **WHEN** the exception propagates to the job
 - **THEN** the job SHALL catch it and log the error via `$this->mockLogger->expects($this->once())->method('error')`
+- @e2e exclude covered by tests/Unit/BackgroundJob/NameCacheWarmupJobTest.php::testRunLogsErrorWhenCacheHandlerThrows and tests/Unit/BackgroundJob/NameCacheWarmupJobTest.php::testRunDoesNotPropagateException (phpunit)
 
 #### Scenario: Command returns non-zero exit code on error
 - **GIVEN** `RebuildObjectIndexCommand::execute()` is called with valid arguments
 - **WHEN** the backfill reports tables it could not copy
 - **THEN** the command SHALL write an error naming those tables to the output and return a non-zero exit code
+- @e2e exclude covered by tests/Unit/Command/RebuildObjectIndexCommandTest.php::testAnIncompleteRunNamesTheFailedTablesAndExitsOne (phpunit)
 
 #### Scenario: Listener handles matching event by calling service
 - **GIVEN** `WebhookEventListener::handle()` receives an `ObjectCreatedEvent`
 - **WHEN** the event matches the listener's registered type
 - **THEN** the webhook service mock SHALL be called with the event data
+- @e2e exclude covered by tests/Unit/Listener/WebhookEventListenerTest.php::testObjectCreatedEventDispatchesWebhook (phpunit)
 
 #### Scenario: Listener handles service exception gracefully
 - **GIVEN** `FileChangeListener::handle()` receives a matching event but the service throws
 - **WHEN** the exception occurs during handling
 - **THEN** the listener SHALL catch it and log the error, NOT re-throw it
+- @e2e exclude covered by tests/Unit/Listener/FileChangeListenerTest.php::testAFailingEnqueueIsLoggedAndNotThrown (phpunit)
 
 ### Requirement: Test All Exception and Format Classes
 
@@ -289,11 +322,13 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a DataProvider with BSN test cases
 - **WHEN** `BsnFormat::validate()` is called with each case
 - **THEN** valid 9-digit BSNs with correct 11-proof checksum SHALL pass, and invalid checksums, wrong lengths, non-numeric input, and empty input SHALL fail
+- @e2e exclude covered by tests/Unit/Formats/BsnFormatTest.php::testValidBsn and tests/Unit/Formats/BsnFormatTest.php::testInvalidBsn (phpunit; data providers: wrong checksum, non-numeric, wrong lengths, empty)
 
 #### Scenario: SemVer format validates version strings per SemVer 2.0.0
 - **GIVEN** a DataProvider with version strings
 - **WHEN** `SemVerFormat::validate()` is called
 - **THEN** `"1.0.0"`, `"0.0.0"`, `"1.2.3-alpha"`, `"1.2.3+build"` SHALL be valid, and `"1.0"`, `"v1.0.0"`, `"1.0.0.0"`, `""` SHALL be invalid
+- @e2e exclude covered by tests/Unit/Formats/SemVerFormatTest.php::testAValidVersionIsAccepted and tests/Unit/Formats/SemVerFormatTest.php::testAnInvalidVersionIsRefused (phpunit; data providers over the valid and invalid version strings)
 
 ### Requirement: Test Organisation Service Multi-Tenancy Paths
 
@@ -303,11 +338,13 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a user who is not a member of organisation X
 - **WHEN** `joinOrganisation()` is called
 - **THEN** the mapper SHALL be called to create the membership and the cache SHALL be invalidated
+- @e2e exclude covered by tests/Unit/Service/OrganisationServiceCharacterisationTest.php::testJoinSelf (phpunit; the mapper adds the membership and the cached organisation list is removed from the session)
 
 #### Scenario: User attempts to join already-joined organisation
 - **GIVEN** a user who is already a member of organisation X
 - **WHEN** `joinOrganisation()` is called again
 - **THEN** the service SHALL return without creating a duplicate membership
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAnAlreadyJoinedOrganisationKeepsOneMembership
 
 #### Scenario: Last member leaves organisation
 - **GIVEN** an organisation with only one member
@@ -318,11 +355,13 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a user with a cached active organisation
 - **WHEN** the cache TTL expires
 - **THEN** the next access SHALL re-fetch from the session/database and update the cache
+- @e2e exclude covered by tests/Unit/Service/OrganisationServiceCharacterisationTest.php::testAStaleCacheEntryFallsThroughToTheDatabase (phpunit; an entry older than 900 s, or without timestamp, is not served: the organisation is read from the database and the session is written again)
 
 #### Scenario: Default organisation fallback when none set
 - **GIVEN** a user with no active organisation set
 - **WHEN** `getActiveOrganisation()` is called
 - **THEN** the service SHALL fall back to the default organisation or return null if none exists
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceActiveFromDatabaseGoldenTest::testFetchActiveOrganisationFromDatabaseGolden
 
 ### Requirement: Test Webhook Service Delivery and Retry Logic
 
@@ -332,21 +371,25 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a webhook subscription and an event to deliver
 - **WHEN** the HTTP client returns 200
 - **THEN** the delivery SHALL be marked as successful and no retry SHALL be scheduled
+- @e2e exclude covered by tests/Unit/Service/WebhookDeliveryRecorderGoldenTest.php::testSuccessfulResponse (phpunit; a 2xx marks the delivery successful and schedules no retry)
 
 #### Scenario: Webhook delivery fails with HTTP 500
 - **GIVEN** a webhook delivery attempt
 - **WHEN** the HTTP client returns 500
 - **THEN** a retry SHALL be scheduled via `WebhookDeliveryJob` and the failure SHALL be logged
+- @e2e exclude covered by tests/Unit/Service/WebhookDeliveryRecorderGoldenTest.php::testRejectedStatusSchedulesExponentialRetry (phpunit; a 500 is logged as an error and the next retry is scheduled)
 
 #### Scenario: Webhook delivery retries exhausted
 - **GIVEN** a webhook that has been retried the maximum number of times
 - **WHEN** the next retry also fails
 - **THEN** the delivery SHALL be marked as permanently failed and no further retries SHALL be scheduled
+- @e2e exclude covered by tests/Unit/Service/WebhookDeliveryRecorderGoldenTest.php::testRejectedStatusWithoutRetriesLeft (phpunit; on the last attempt the delivery stays failed and no further retry is scheduled)
 
 #### Scenario: CloudEvents format is correct
 - **GIVEN** an `ObjectCreatedEvent` to format
 - **WHEN** `CloudEventFormatter::format()` is called
 - **THEN** the output SHALL contain `specversion`, `type`, `source`, `id`, `time`, and `data` fields per the CloudEvents 1.0 spec
+- @e2e exclude {a payload shape with no screen of its own; asserted by phpunit:Notifications\Service\Webhook\CloudEventFormatterTest::testFormatAsCloudEventDefaultSource (specversion 1.0, type, source, a v4 uuid id, time and data are present)}
 
 ### Requirement: Test Import and Export Service Handlers
 
@@ -409,6 +452,7 @@ Test methods SHALL follow `test[MethodOrBehavior][Scenario]` naming (e.g., `test
 - **GIVEN** a DataProvider for BSN validation test cases
 - **WHEN** the provider method is named
 - **THEN** it SHALL be named `bsnValidationProvider` or `validAndInvalidBsnProvider` and each case SHALL have a descriptive string key
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapperTest::testGetTableNameForRegisterSchema
 
 ### Requirement: Use Reflection for Private Methods and Final Classes
 
@@ -418,16 +462,19 @@ When a public method delegates to private helpers that contain complex logic wor
 - **GIVEN** a service with a private helper method containing complex validation logic
 - **WHEN** the test needs to verify the private method directly
 - **THEN** it SHALL use `$reflection = new \ReflectionClass($service); $method = $reflection->getMethod('methodName'); $method->setAccessible(true); $result = $method->invoke($service, $args);`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceColumnRulesTest::testMultiIsExplicitOnlyWhenGiven
 
 #### Scenario: Final class used as real instance
 - **GIVEN** a service depends on `Twig\Loader\ArrayLoader` which is `final`
 - **WHEN** the test initializes the Twig environment
 - **THEN** it SHALL use `new ArrayLoader(['template' => 'content'])` instead of `$this->createMock(ArrayLoader::class)`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Twig\MappingTwigInstallerTest::testAnInstalledEnvironmentHasTheMappingExtensionAndRuntime
 
 #### Scenario: Private property accessed for assertion
 - **GIVEN** a test needs to verify internal state after an operation
 - **WHEN** the state is stored in a private property
 - **THEN** `ReflectionProperty` SHALL be used with `setAccessible(true)` to read the value
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunSignalsTest::testTheSeamIsWiredToTheGivenCollaborators
 
 ### Requirement: Resolve phpunit-unit.xml Db Exclusion for Accurate Coverage
 

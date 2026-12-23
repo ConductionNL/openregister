@@ -35,8 +35,10 @@ async function loadSidebarApp() {
 	// The library's labels follow the reader's language, and any sub-component
 	// that uses useIntegrationRegistry() sees the populated singleton even when
 	// the user lands directly on the Mail app. Both are idempotent (ADR-019).
-	registerLibraryTranslations()
+	const libraryTranslationsReady = registerLibraryTranslations()
 	ensureIntegrationRegistry()
+	// Mount after the library's strings arrive: t() is not reactive.
+	await Promise.resolve(libraryTranslationsReady).catch(() => {})
 	return { MailSidebar, createApp, t: l10n.translate, n: l10n.translatePlural }
 }
 
@@ -145,11 +147,17 @@ function mountSidebar() {
 				setTimeout(tryMount, MOUNT_RETRY_INTERVAL)
 				return
 			}
+			// eslint-disable-next-line no-console
+			console.debug(
+				'[OpenRegister] Not a Mail page, skipping sidebar injection',
+			)
 			return
 		}
 
 		// Check if already mounted (works for both expanded and collapsed sidebar).
 		if (document.getElementById(SIDEBAR_ROOT_ID)) {
+			// eslint-disable-next-line no-console
+			console.debug('[OpenRegister] Sidebar already mounted')
 			return
 		}
 
@@ -183,6 +191,8 @@ async function mountSidebarApp() {
 		// per-app — each entry bundle must install `t`/`n` itself.
 		app.mixin({ methods: { t, n } })
 		app.mount(host)
+		// eslint-disable-next-line no-console
+		console.info('[OpenRegister] Mail sidebar mounted successfully')
 		return app
 	} catch (err) {
 		host.remove()

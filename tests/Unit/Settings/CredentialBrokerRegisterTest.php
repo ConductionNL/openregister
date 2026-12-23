@@ -86,4 +86,58 @@ class CredentialBrokerRegisterTest extends TestCase {
 		$this->assertArrayNotHasKey('baseUrl', $entry);
 		$this->assertArrayNotHasKey('allowRules', $entry);
 	}
+
+	/**
+	 * The seeded example credentials (credential-broker 'Example credentials present after
+	 * install'): at least two, each naming a catalogue provider, none carrying a secret,
+	 * all owned by the nil-UUID placeholder.
+	 */
+	public function testTheSeededExampleCredentialsAreSecretLessAndNameACatalogueProvider(): void {
+		$providers = $this->settings('credential-providers.json')['providers'];
+		$seeded    = array_values(
+			array_filter(
+				$this->settings('credential_broker_register.json')['components']['objects'],
+				static fn (array $object): bool => ($object['@self']['schema'] ?? null) === 'brokeredcredential'
+			)
+		);
+
+		$this->assertGreaterThanOrEqual(2, count($seeded));
+		$secretKeys = ['secret', 'token', 'accessToken', 'refreshToken', 'password', 'apiKey', 'clientSecret', 'privateKey'];
+		foreach ($seeded as $credential) {
+			$this->assertArrayHasKey($credential['provider'], $providers, $credential['@self']['slug'] . ' names a catalogue provider');
+			$this->assertSame('00000000-0000-0000-0000-000000000000', $credential['owner']);
+			foreach ($secretKeys as $key) {
+				$this->assertArrayNotHasKey($key, $credential, $credential['@self']['slug'] . ' carries no ' . $key);
+			}
+		}
+	}
+
+	/**
+	 * credential-broker 'the constraint is recorded normatively': the anthropic-cli entry's
+	 * comment says it is personal-scope only, must be rejected at organisation scope, and
+	 * names the Anthropic Terms of Service as the reason.
+	 */
+	public function testTheSubscriptionEntryRecordsItsPersonalScopeConstraint(): void {
+		$comment = $this->settings('credential-providers.json')['providers']['anthropic-cli']['$comment'];
+
+		$this->assertStringContainsString('PERSONAL SCOPE ONLY', $comment);
+		$this->assertStringContainsString('MUST be rejected at organisation scope', $comment);
+		$this->assertStringContainsString('Anthropic Terms of Service', $comment);
+	}
+
+	/**
+	 * credential-broker 'the API-key proxy provider is preferred where it works': the
+	 * `anthropic` entry is a host-locked proxy (zero-knowledge), and the subscription
+	 * entry points at it.
+	 */
+	public function testTheHostLockedApiKeyEntryIsThePreferredAnthropicProvider(): void {
+		$providers = $this->settings('credential-providers.json')['providers'];
+		$proxy     = $providers['anthropic'];
+
+		$this->assertSame('https://api.anthropic.com', $proxy['baseUrl']);
+		$this->assertNotEmpty($proxy['allowRules']);
+		$this->assertNotTrue($proxy['inject_only'] ?? false);
+		$this->assertTrue($providers['anthropic-cli']['inject_only']);
+		$this->assertStringContainsString('Prefer the host-locked `anthropic` proxy entry', $providers['anthropic-cli']['$comment']);
+	}
 }

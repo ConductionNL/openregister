@@ -228,6 +228,19 @@ describe('EntitiesIndex handlers', () => {
 		)
 	})
 
+	it('keeps the bulk selection when the sidebar is toggled twice', () => {
+		navigationStore.sidebarState.entities = false
+		navigationStore.setSidebarState.mockImplementation((key, open) => {
+			navigationStore.sidebarState[key] = open
+		})
+		const state = page(EntitiesIndex, { selectedEntities: [1, 2, 3] })
+		state.toggleSidebar()
+		state.toggleSidebar()
+		navigationStore.setSidebarState.mockReset()
+		expect(state.sidebarOpen).toBe(false)
+		expect(state.selectedEntities).toEqual([1, 2, 3])
+	})
+
 	it('selects every entity in the list, then none', () => {
 		const state = page(EntitiesIndex, {
 			entitiesList: [{ id: 7 }, { id: 9 }],

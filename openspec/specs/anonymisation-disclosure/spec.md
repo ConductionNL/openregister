@@ -29,6 +29,7 @@ Each detection backend (pattern, Presidio, OpenAnonymiser internal and external,
 - **GIVEN** a file anonymised through the regex backend
 - **WHEN** its `AnonymisationLog` row is read
 - **THEN** the row carries the version record the backend reported at that moment
+- @e2e exclude {a stored log row with no screen of its own; asserted by phpunit:Db\AnonymisationLogVersionTest::testARunStoresTheBackendVersionRecord (the stored detector record equals the regex backend's)}
 
 ### Requirement: Precision and recall are measured over a named corpus and published with the detector version (REQ-ADI-002)
 
@@ -81,6 +82,7 @@ The minimum confidence for a detection SHALL be the file setting `anonymisation.
 - **GIVEN** `anonymisation.confidenceThreshold` set to 0.8
 - **WHEN** a text with a 0.6 and a 0.9 finding is detected
 - **THEN** only the 0.9 finding is stored
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/EntityRecognitionDetectInTextTest.php::testTheOrganisationsThresholdDropsWeakerFindings (phpunit)
 
 ### Requirement: Every external call that carries a document's text is recorded per document (REQ-ADI-005)
 
@@ -113,6 +115,7 @@ Every call that sends a document's text, or a part of it, to a service outside t
 - **GIVEN** a DOCX file anonymised with every step on
 - **WHEN** its `AnonymisationLog` row is read
 - **THEN** the anonymiser and the DOCX sanitiser are `ran`, and the PDF steps are `not-applicable`
+- @e2e exclude {a stored log row with no screen of its own; asserted by phpunit:Service\Anonymisation\PipelineStepReportTest::testARunRecordsEveryStepOutcome (a DOCX run: anonymiser and docx-sanitiser ran, the PDF steps not-applicable)}
 
 #### Scenario: a new step cannot hide
 

@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use Exception;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -241,6 +243,22 @@ class NoteServiceLockTest extends TestCase {
 	}
 
 	public function testAnUnlockedNoteIsStillDeleted(): void {
+		$this->note('sanne');
+		$this->comments->expects($this->once())->method('delete')->with('12');
+		$this->versions->expects($this->once())->method('forget')->with([12]);
+
+		$this->service->deleteNote(12);
+	}
+
+	/**
+	 * The documented gap: the service deletes an unlocked note of another author without asking who calls.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#scenario-note-deletion-authorization-gap-known-limitation
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor(): void {
+		$this->signIn('kees');
 		$this->note('sanne');
 		$this->comments->expects($this->once())->method('delete')->with('12');
 		$this->versions->expects($this->once())->method('forget')->with([12]);

@@ -115,6 +115,7 @@ them.
 - **THEN** the row SHALL be marked deleted
 - **AND** `ObjectDeletedEvent` SHALL be dispatched with `isSoft()` true
 - **AND** the flow SHALL run
+- @e2e exclude {an event and its listener with no screen of their own; asserted by phpunit:Service\Object\DeleteObjectTest::testASoftDeleteAnnouncesASoftDeletion (a non-permanent delete updates the row and dispatches ObjectDeletedEvent with isSoft() true) and Listener\FlowTriggerListenerTest::testASoftDeleteFiresTheDeletedTrigger (the soft event fires the object.deleted trigger)}
 
 #### Scenario: a restored object keeps its notes and watchers
 - **GIVEN** an object with notes and watchers

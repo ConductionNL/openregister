@@ -192,7 +192,7 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\ObjectPropertyHistoryInterface::class => StateHistoryMapper::class,
 		TenantUsageMapperInterface::class => TenantUsageMapper::class,
 		TranslationMapperInterface::class => TranslationMapper::class,
-		TranslationSourceLanguageBackfillInterface::class => TranslationMapper::class,
+		TranslationSourceLanguageBackfillInterface::class => TranslationSourceLanguageBackfill::class,
 	];
 
 	/**

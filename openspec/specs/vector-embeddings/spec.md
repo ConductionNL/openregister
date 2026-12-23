@@ -110,6 +110,7 @@ The admin-facing test affordance (`testEmbedding(string $provider, array $config
 - **WHEN** `VectorEmbeddings::generateEmbeddingWithCustomConfig(...)` validates the payload
 - **THEN** an `Exception` with message `API key is required for openai` MUST be thrown
 - **AND** the wrapping `testEmbedding()` MUST catch it and return `['success' => false, 'error' => 'API key is required for openai', 'message' => 'Failed to generate embedding: ...']`
+- @e2e exclude {a settings-test refusal with no screen of its own; asserted by phpunit:Search\Service\Vectorization\VectorEmbeddingsCustomConfigTest::testRefusal (data sets 'openai without key' and 'fireworks blank key': the exception names 'API key is required for <provider>', wrapped as 'Embedding generation failed: ...', and the generator is never reached) and phpunit:Search\Service\Vectorization\VectorEmbeddingsProbeAndBatchTest::testAFailedProbeReportsTheErrorInsteadOfThrowing (testEmbedding answers success false with that error and a 'Failed to generate embedding: ' message)}
 
 #### Scenario: Batch generation tolerates per-text failure
 @e2e exclude a server-side rule (generateBatchEmbeddings() records a per-text failure without aborting the batch) with no screen of its own; asserted by PHPUnit

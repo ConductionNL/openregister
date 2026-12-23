@@ -1428,10 +1428,11 @@ class SchemasControllerTest extends TestCase {
 			]
 		);
 
-		$this->auditTrailMapper->method('statisticsTotals')->willReturn(
-			[
-				'total' => 100,
-			]
+		$this->auditTrailMapper->method('statisticsTotals')->willReturnCallback(
+			function (\OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope $scope): array {
+				$this->assertSame(expected: 1, actual: $scope->schemaId, message: 'the log totals are scoped to the schema');
+				return ['total' => 100];
+			}
 		);
 
 		$this->schemaMapper->method('getRegisterCountPerSchema')->willReturn(
@@ -1447,6 +1448,7 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(50, $data['objectCount']);
 		$this->assertArrayHasKey('objects', $data);
 		$this->assertArrayHasKey('logs', $data);
+		$this->assertSame(expected: 100, actual: $data['logs']['total']);
 	}//end testStatsReturnsSchemaStatistics()
 
 	public function testStatsDefaultsTheObjectKeysAMapperLeavesOut(): void {

@@ -131,6 +131,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schemas\ProcessReviewValidators::class)]
 class SchemaMapperAdministeredValidationTest extends TestCase {
 
 	private function save(array $validations): void {

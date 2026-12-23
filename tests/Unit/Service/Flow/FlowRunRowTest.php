@@ -91,6 +91,7 @@ final class FlowRunRowTest extends TestCase {
 
 		$runner = (new FlowRunRow(attribution: ['user' => 'bram', 'organisation' => 'org-1'], version: 1))->build(flowId: 'flow-1', options: $options);
 		$this->assertSame('bram', $runner->getCredentialIdentity(), 'runner mode: the acting user, never a context value');
+		$this->assertSame('bram', $runner->getTriggeredBy(), 'runner mode: one identity in both roles');
 
 		$lent = (new FlowRunRow(attribution: ['user' => 'bram', 'organisation' => 'org-1'], version: 1, credentialIdentity: 'anja'))->build(flowId: 'flow-1', options: $options);
 		$this->assertSame('anja', $lent->getCredentialIdentity());
