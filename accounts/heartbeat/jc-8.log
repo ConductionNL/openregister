@@ -29,3 +29,5 @@
 2026-12-22T20:41:14Z jc-8 end app-openregister #16770 (spec drift, 8 specs) #16771 (EML From name + cascade cause)
 - 2026-12-22T20:41:26Z jc-8 run-end 28m reason:other: four lanes done this run (coordinator, iafc-or-hygiene recon, or-phpmd-size #16769, app-openregister #16770 #16771); the one item left on app-openregister (pgsql DSN in CI) needs either a .github quality.yml input or a test change whose first CI run would turn an always-skipped live-db test on, which 15 minutes cannot verify; no other free priority-1 lane fits (portal boards need an 8-min stack plus a render) lanes:coordinator,iafc-or-hygiene,or-phpmd-size,app-openregister
 2026-12-22T21:17:16Z jc-8 end coordinator nothing pending since 20:15Z
+- 2026-12-22T21:40:00Z jc-8 run-end 35m reason:other: coordinator had nothing pending; or-phpmd-size took MagicRbacHandler to #16776; remaining size findings needed a Kernel interface split lanes:coordinator,or-phpmd-size (line written late at 2026-12-23T00:03:09Z: the state pushes after 21:17Z were lost)
+2026-12-23T00:03:09Z jc-8 #16776 event: ratchet red was main's stale SIG config (fixed fdf2c7e1); Schema part reverted for modularity
