@@ -183,7 +183,7 @@ parameters:
             identifier: deadCode.unreachable
             path: lib/Listener/FilesSidebarListener.php
 
-        # FlowNodePreflight catches BOTH UnexpectedValueException and
+        # FlowNodeConfigCheck (split out of FlowNodePreflight) catches BOTH UnexpectedValueException and
         # InvalidArgumentException from a third-party node's validateConfig().
         # The docblock at the call site sets out why: either is a defensible
         # spelling of "this argument is wrong", and third-party nodes
@@ -194,7 +194,7 @@ parameters:
         -
             message: '#Dead catch - InvalidArgumentException is never thrown in the try block#'
             identifier: catch.neverThrown
-            path: lib/Service/Flow/FlowNodePreflight.php
+            path: lib/Service/Flow/FlowNodeConfigCheck.php
 
         # ConfigurationMapper::invalidateConfigurationCache() is an INTENTIONAL
         # no-op: organisation lookup was pulled out of the mapper (services do

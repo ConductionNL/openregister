@@ -27,16 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ArchivalImmutableException;
-use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -78,6 +73,8 @@ use Throwable;
  * Moving very large cascades to a background job is deferred, not designed away.
  *
  * @package OCA\OpenRegister\Service
+ *
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-schema-wide-object-deletion-is-available-as-a-bulk-operation
  */
 class SchemaDeletionService implements SchemaTeardownInterface {
 
@@ -110,25 +107,17 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	public const TRIGGER_BULK_REGISTER_DELETE = 'bulk_register_delete';
 
 	/**
-	 * Finds, counts and drops the schema's magic tables.
-	 *
-	 * @var SchemaMagicTables
-	 */
-	private readonly SchemaMagicTables $magicTables;
-
-	/**
 	 * SchemaDeletionService constructor.
 	 *
-	 * @param IDBConnection $db Database connection, for phase-1 transaction control.
-	 * @param SchemaDeletionStores $stores The object, register, schema and audit trail mappers.
-	 * @param LoggerInterface $logger Logger.
+	 * @param SchemaCascadeRun     $cascades The cascade and whole-table delete transactions.
+	 * @param SchemaDeletionStores $stores   The object, register, schema and audit trail mappers.
+	 * @param LoggerInterface      $logger   Logger.
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
+		private readonly SchemaCascadeRun $cascades,
 		private readonly SchemaDeletionStores $stores,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->magicTables = new SchemaMagicTables(stores: $stores, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -185,7 +174,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 
 		$this->rejectIfArchivalImmutable(schema: $schema, operation: 'delete');
 
-		$result = $this->deleteInOneTransaction(run: $run, schemas: [$schema]);
+		$result = $this->cascades->deleteInOneTransaction(run: $run, schemas: [$schema]);
 
 		return ['deleted_count' => $result['deleted_count'], 'deleted_uuids' => $result['deleted_uuids'], 'schema_id' => $schemaId];
 	}//end deleteSchemaObjects()
@@ -291,7 +280,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 			$this->rejectIfArchivalImmutable(schema: $schema, operation: 'delete');
 		}
 
-		$result = $this->deleteInOneTransaction(run: $run, schemas: $schemas);
+		$result = $this->cascades->deleteInOneTransaction(run: $run, schemas: $schemas);
 
 		return ['deleted_count' => $result['deleted_count'], 'deleted_uuids' => $result['deleted_uuids'], 'register_id' => (int)$run->register->getId()];
 	}//end deleteRegisterObjects()
@@ -347,87 +336,15 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 		}
 
 		$schemaId = (int)$schema->getId();
-		$tables = $this->magicTables->forSchema(schema: $schema);
-
-		// ---- Phase 1: one transaction. ----
-		$removed = $this->cascadeInOneTransaction(cascade: new SchemaCascade(schema: $schema, override: $override, tables: $tables));
-
-		// ---- Phase 2: post-commit, best effort. ----
-		$tableDropped = $this->magicTables->drop(tableNames: array_column($tables, 'tableName'), schemaId: $schemaId);
+		$result   = $this->cascades->run(schema: $schema, override: $override);
+		$tableDropped = $result['tableDropped'];
+		$removed  = ['deletedCount' => $result['deletedCount'], 'deletedUuids' => $result['deletedUuids']];
 
 		$done = ['schemaId' => $schemaId, 'schemaSlug' => $schema->getSlug(), 'deletedCount' => $removed['deletedCount'], 'tableDropped' => $tableDropped];
 		$this->logger->info(message: '[SchemaDeletionService] Cascade deleted schema', context: ['file' => __FILE__, 'line' => __LINE__] + $done);
 
 		return ($removed + ['tableDropped' => $tableDropped]);
 	}//end cascadeDeleteSchema()
-
-	/**
-	 * Phase 1 of a cascade: guard or record kept rows, delete the rows and the schema, commit.
-	 *
-	 * @param SchemaCascade $cascade The schema, the override and its magic tables.
-	 *
-	 * @return array{deletedCount: int, deletedUuids: string[]}
-	 *
-	 * @throws Throwable After rolling back, when any step fails.
-	 */
-	private function cascadeInOneTransaction(SchemaCascade $cascade): array {
-		$schema = $cascade->schema;
-		$this->db->beginTransaction();
-		try {
-			$this->recordKeptRowsLifted(schema: $schema, override: $cascade->override);
-			$removed = $this->deleteObjectsOfTables(schema: $schema, tables: $cascade->tables);
-			// The rows are gone, so the mapper guard naturally counts 0 — no force needed.
-			$this->stores->schemaMapper->delete(entity: $schema);
-			$this->db->commit();
-			return $removed;
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			$failed = ['schemaId' => (int)$schema->getId(), 'error' => $e->getMessage()];
-			$this->logger->error(message: '[SchemaDeletionService] Cascade delete rolled back', context: ['file' => __FILE__, 'line' => __LINE__] + $failed);
-			throw $e;
-		}
-	}//end cascadeInOneTransaction()
-
-	/**
-	 * Refuse on a kept row unless the owner lifted that, and record a forced teardown.
-	 *
-	 * @param Schema                 $schema   The schema.
-	 * @param SchemaTeardownOverride $override The owner's acknowledged lifts.
-	 *
-	 * @return void
-	 */
-	private function recordKeptRowsLifted(Schema $schema, SchemaTeardownOverride $override): void {
-		$forcedRows = $this->keptRowsLifted(schema: $schema, override: $override);
-		$this->teardownGuard()->recordForced(schema: $schema, keptRows: $forcedRows);
-	}//end recordKeptRowsLifted()
-
-	/**
-	 * Audit and hard-delete the objects of every table with a register.
-	 *
-	 * @param Schema $schema The schema being torn down.
-	 * @param array<int, array{registerId: int, register: Register|null, tableName: string}> $tables The tables.
-	 *
-	 * @return array{deletedCount: int, deletedUuids: array<int, string>} What was removed.
-	 */
-	private function deleteObjectsOfTables(Schema $schema, array $tables): array {
-		$removed = ['deletedCount' => 0, 'deletedUuids' => []];
-
-		foreach ($tables as $entry) {
-			if ($entry['register'] === null) {
-				// The magic table outlives its register (stale pair). There is no
-				// Register entity to read rows through, so nothing can be audited
-				// or deleted here — but the table is still dropped in phase 2.
-				continue;
-			}
-
-			$run = new TableDeletionRun(register: $entry['register'], hardDelete: true, triggeredBy: self::TRIGGER_SCHEMA_DELETION);
-			$result = $this->deleteObjectsOfPair(run: $run, schema: $schema);
-			$removed['deletedCount'] += $result['deleted_count'];
-			$removed['deletedUuids'] = array_merge($removed['deletedUuids'], $result['deleted_uuids']);
-		}
-
-		return $removed;
-	}//end deleteObjectsOfTables()
 
 	/**
 	 * How many rows of the schema refuse a teardown unless it is forced.
@@ -440,48 +357,12 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 */
 	#[\Override]
 	public function countKeptRows(Schema $schema): int {
-		return $this->teardownGuard()->countKept(
-			tables: $this->magicTables->forSchema(schema: $schema),
-			schema: $schema
-		);
+		return $this->cascades->countKeptRows(schema: $schema);
 	}//end countKeptRows()
 
 	/**
-	 * Refuse the teardown, or report how many kept rows the override lifts.
-	 *
-	 * @param Schema                 $schema   The schema to tear down.
-	 * @param SchemaTeardownOverride $override What the operator lifted.
-	 *
-	 * @return int The kept rows that will be destroyed, 0 when none are lifted.
-	 */
-	private function keptRowsLifted(Schema $schema, SchemaTeardownOverride $override): int {
-		if ($override->keptRows === true) {
-			return $this->countKeptRows(schema: $schema);
-		}
-
-		$this->teardownGuard()->assertNoneKept(
-			tables: $this->magicTables->forSchema(schema: $schema),
-			schema: $schema
-		);
-
-		return 0;
-	}//end keptRowsLifted()
-
-	/**
-	 * How many objects `cascadeDeleteSchema()` would destroy.
-	 *
-	 * THE GUARD AND THE DELETE MUST LOOK AT THE SAME ROWS. They did not: the
-	 * prune command counted through the registers that REFERENCE a schema and
-	 * through `MagicSearchHandler`, which applies RBAC. Both narrow the set.
-	 *
-	 * Under `occ` there is no session, so the RBAC filter reads as Anonymous and
-	 * rows nobody anonymous may see counted as zero. And a schema referenced by
-	 * no register counted zero by construction — which is exactly the state a
-	 * half-pruned schema is left in. Either way the operator read "0 objects,
-	 * safe to delete" and the delete dropped the table.
-	 *
-	 * This counts what the delete enumerates: every magic table resolved for the
-	 * schema, including ones whose register no longer references it.
+	 * How many objects `cascadeDeleteSchema()` would destroy: every row of every magic
+	 * table resolved for the schema, the same rows the delete enumerates.
 	 *
 	 * @param Schema $schema The schema to count for.
 	 *
@@ -491,26 +372,11 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 */
 	#[\Override]
 	public function countObjectsCascadeWouldDelete(Schema $schema): int {
-		$total = 0;
-		foreach ($this->magicTables->forSchema(schema: $schema) as $entry) {
-			$total += $this->magicTables->rowsCascadeWouldDelete(entry: $entry, schema: $schema);
-		}
-
-		return $total;
+		return $this->cascades->countObjectsCascadeWouldDelete(schema: $schema);
 	}//end countObjectsCascadeWouldDelete()
 
 	/**
-	 * Drop the schema's magic tables, but only when they hold no rows at all.
-	 *
-	 * Used by the plain (no-flag, zero-object) delete path so it stops leaving an
-	 * orphan table behind. The emptiness check counts EVERY row, including
-	 * soft-deleted ones — the controller's object count excludes soft-deleted rows,
-	 * so a "0 object" schema may still have tombstones in its table. Dropping such a
-	 * table would destroy those rows with no audit entry, so we keep the table
-	 * instead and log it. The cascade disposition is the audited way to remove them.
-	 *
-	 * Never throws: a failed reclaim of an empty table must not fail the delete that
-	 * already succeeded.
+	 * Drop the schema's magic tables, but only when they hold no rows at all. Never throws.
 	 *
 	 * @param Schema $schema The schema whose tables should be reclaimed.
 	 *
@@ -520,48 +386,8 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 */
 	#[\Override]
 	public function dropEmptyTablesForSchema(Schema $schema): bool {
-		$schemaId = (int)$schema->getId();
-
-		try {
-			$tables = $this->magicTables->forSchema(schema: $schema);
-			$droppable = $this->emptyTableNames(tables: $tables, schemaId: $schemaId);
-			$allDropped = $this->magicTables->drop(tableNames: $droppable, schemaId: $schemaId);
-
-			return ($allDropped === true && count($droppable) === count($tables));
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[SchemaDeletionService] Could not reclaim magic tables of a deleted schema',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId, 'error' => $e->getMessage()]
-			);
-
-			return false;
-		}
+		return $this->cascades->dropEmptyTablesForSchema(schema: $schema);
 	}//end dropEmptyTablesForSchema()
-
-	/**
-	 * The names of the tables that hold no row at all; a non-empty one is kept and logged.
-	 *
-	 * @param array $tables   The schema's magic tables.
-	 * @param int   $schemaId The schema id.
-	 *
-	 * @return string[]
-	 */
-	private function emptyTableNames(array $tables, int $schemaId): array {
-		$droppable = [];
-		foreach ($tables as $entry) {
-			$rowCount = $this->teardownGuard()->countAllRows(tableName: $entry['tableName']);
-			if ($rowCount > 0) {
-				$kept = ['schemaId' => $schemaId, 'tableName' => $entry['tableName'], 'rowCount' => $rowCount];
-				$message = '[SchemaDeletionService] Keeping non-empty magic table of a deleted schema';
-				$this->logger->warning(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $kept);
-				continue;
-			}
-
-			$droppable[] = $entry['tableName'];
-		}
-
-		return $droppable;
-	}//end emptyTableNames()
 
 	/**
 	 * Refuse to destroy the objects of a schema that holds legally retained records.
@@ -611,164 +437,4 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 			operation: $operation
 		);
 	}//end rejectIfArchivalImmutable()
-
-	/**
-	 * The guard of a schema teardown.
-	 *
-	 * @return SchemaTeardownGuard
-	 */
-	private function teardownGuard(): SchemaTeardownGuard {
-		$rows = new WholeTableRows(
-			reader: $this->stores->reader,
-			tables: $this->stores->tables,
-			access: $this->stores->access,
-			lock: new WholeTableRowLock(tables: $this->stores->tables, db: $this->db)
-		);
-		return new SchemaTeardownGuard(rows: $rows, db: $this->db, audit: $this->stores->auditTrailMapper);
-	}//end teardownGuard()
-
-	/**
-	 * Check, audit and delete schemas of one register in one transaction.
-	 *
-	 * Any failure rolls the whole thing back: a committed audit entry always implies a
-	 * deleted object, and a row that refuses the delete leaves every row in place.
-	 *
-	 * @param TableDeletionRun $run     The register, the hard-delete flag and the trigger.
-	 * @param array<Schema>    $schemas The schemas whose objects are deleted.
-	 *
-	 * @return array{deleted_count: int, deleted_uuids: array<int, string>} The deletion result.
-	 *
-	 * @throws Throwable If a row refuses the delete, or the deletion fails.
-	 */
-	private function deleteInOneTransaction(TableDeletionRun $run, array $schemas): array {
-		$this->db->beginTransaction();
-		try {
-			$removed = $this->deleteSchemasOfRegister(run: $run, schemas: $schemas);
-			$this->db->commit();
-			return $removed;
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			$failed = ['registerId' => (int)$run->register->getId(), 'error' => $e->getMessage()];
-			$message = '[SchemaDeletionService] Whole-table delete rolled back';
-			$this->logger->error(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $failed);
-			throw $e;
-		}
-	}//end deleteInOneTransaction()
-
-	/**
-	 * Refuse on any kept row first, then delete every schema's rows of the register.
-	 *
-	 * @param TableDeletionRun $run     The register, the hard-delete flag and the trigger.
-	 * @param array<Schema>    $schemas The schemas whose objects are deleted.
-	 *
-	 * @return array{deleted_count: int, deleted_uuids: string[]}
-	 */
-	private function deleteSchemasOfRegister(TableDeletionRun $run, array $schemas): array {
-		foreach ($schemas as $schema) {
-			$this->teardownGuard()->rows->assertNoneKept(register: $run->register, schema: $schema);
-		}
-
-		$removed = ['deleted_count' => 0, 'deleted_uuids' => []];
-		foreach ($schemas as $schema) {
-			$result = $this->deleteObjectsOfPair(run: $run, schema: $schema);
-			$removed['deleted_count'] += $result['deleted_count'];
-			$removed['deleted_uuids'] = array_merge($removed['deleted_uuids'], $result['deleted_uuids']);
-		}
-
-		return $removed;
-	}//end deleteSchemasOfRegister()
-
-	/**
-	 * Audit and delete every object of one register/schema magic table.
-	 *
-	 * @param TableDeletionRun $run    The register, the hard-delete flag and the trigger.
-	 * @param Schema           $schema The schema whose table is emptied.
-	 *
-	 * @return array{deleted_count: int, deleted_uuids: array<int, string>} The deletion result.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The hard/soft toggle mirrors the mapper primitive it wraps.
-	 */
-	private function deleteObjectsOfPair(TableDeletionRun $run, Schema $schema): array {
-		$register = $run->register;
-
-		if ($this->stores->tables->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
-			return ['deleted_count' => 0, 'deleted_uuids' => []];
-		}
-
-		// Snapshot BEFORE deleting: the mapper primitive returns only a count, so the
-		// pre-deletion state has to be captured here or it is unrecoverable.
-		$deletedUuids = $this->auditObjectsBeforeDeletion(run: $run, schema: $schema);
-		$deletedCount = $this->emptyTable(table: new RegisterSchema(register: $register, schema: $schema), hardDelete: $run->hardDelete);
-
-		return ['deleted_count' => $deletedCount, 'deleted_uuids' => $deletedUuids];
-	}//end deleteObjectsOfPair()
-
-	/**
-	 * Empty one table the way the run asks: remove its rows, or mark them deleted.
-	 *
-	 * @param RegisterSchema $table      The register and schema whose table to empty.
-	 * @param bool           $hardDelete Remove the rows instead of marking them deleted.
-	 *
-	 * @return int The number of objects deleted.
-	 */
-	private function emptyTable(RegisterSchema $table, bool $hardDelete): int {
-		if ($hardDelete === true) {
-			return $this->stores->tables->hardDeleteAllIn(table: $table);
-		}
-
-		return $this->stores->tables->softDeleteAllIn(table: $table);
-	}//end emptyTable()
-
-	/**
-	 * Write one hash-chained audit entry per object, capturing its full pre-delete state.
-	 *
-	 * Resolves the schema-derived audit context once for the whole operation rather
-	 * than once per object. Written through AuditTrailMapper so ADR-003's SHA-256
-	 * hash-chaining is applied at insert time, and inside the caller's transaction so
-	 * a rollback discards it.
-	 *
-	 * @param TableDeletionRun $run    The register, the hard-delete flag and the trigger.
-	 * @param Schema           $schema The schema whose rows are audited.
-	 *
-	 * @return array<int, string> The UUIDs of the audited objects.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Recorded as audit context, not a behaviour switch.
-	 */
-	private function auditObjectsBeforeDeletion(TableDeletionRun $run, Schema $schema): array {
-		$baseContext = $this->cascadeAuditContext(run: $run, schema: $schema);
-
-		$uuids = [];
-		foreach ($this->teardownGuard()->rows->all(register: $run->register, schema: $schema) as $object) {
-			$context = (['snapshot' => $object->jsonSerialize()] + $baseContext);
-			$this->stores->auditTrailMapper->writeObjectEvent(
-				entry: new ObjectAuditEntry(object: $object, action: self::ACTION_CASCADE_DELETE, context: $context)
-			);
-			if ($object->getUuid() !== null) {
-				$uuids[] = (string)$object->getUuid();
-			}
-		}
-
-		return $uuids;
-	}//end auditObjectsBeforeDeletion()
-
-	/**
-	 * The audit context every row of one register-schema delete shares.
-	 *
-	 * @param TableDeletionRun $run    The register, the hard-delete flag and the trigger.
-	 * @param Schema           $schema The schema that triggered the delete.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function cascadeAuditContext(TableDeletionRun $run, Schema $schema): array {
-		// Schema-derived values: resolved ONCE for the whole operation (ADR-009).
-		return [
-			'triggeredBy' => $run->triggeredBy,
-			'hardDelete' => $run->hardDelete,
-			'cascadeContext' => [
-				'triggerSchema' => $schema->getSlug(),
-				'triggerSchemaId' => (int)$schema->getId(),
-				'registerId' => (int)$run->register->getId(),
-			],
-		];
-	}//end cascadeAuditContext()
 }//end class
