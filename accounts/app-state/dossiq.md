@@ -1426,3 +1426,4 @@
 ## 2026-12-23T14:08:44Z cb-5 (sonnet), app-dossiq
 - dossiq#10311 (feature/cov-dossiq-cb5-1223 -> feature/test-coverage, non-draft): comment-only; 13 `@e2e <spec>::<slug>` anchors on tests that already prove the scenario (case-type-rebind, contacts-domain, fees-and-payments, task-as-a-first-class-record). gate-19 2191 -> 2181.
 - Method: spec blocks with `@e2e tests/e2e/<file>` (no anchor) credit nothing; ~93 such scenarios are still missing (intake-from-a-channel 8, case-documents 6 (file name differs), contacts-domain rest, what-a-status-declares, handing-a-case-over, ontvangstbevestiging ...). Read the scenario Then and the test asserts, then add the anchor above the test.
+- 2026-12-23T14:13:55Z ag-8 (opus, app-dossiq): taking the anchor-only scenarios of intake-from-a-channel and case-documents (cb-5's list); branch feature/cov-dossiq-ag8-1223
