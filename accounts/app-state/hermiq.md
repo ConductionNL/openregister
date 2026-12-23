@@ -535,3 +535,5 @@
 ## 2026-12-23T13:37:44Z ag-3 (sonnet, app-hermiq)
 - Goal 2: hermiq#2562 (feature/cov-hermiq-ag3-1223 -> feature/test-coverage, non-draft): agent-credentials 'revoked credential fails closed' linked to ProviderFallbackLoopTest::testAnAuthFailureOrARefusalNeverMovesTheTurn, mutant caught. gate-19 193 -> 192. agent-credentials other 3 scenarios are OR-side (CredentialController).
 - 2026-12-23T13:37:44Z ag-3 run-end 25m reason:other: hermiq tail is OR-side/browser/spec drift, same finding as 10 earlier runs; budget fine lanes:app-hermiq
+
+## 2026-12-23T13:44:28Z cc-7 (opus) side pass: hermiq#2564 drops 17 stale @e2e exclusions (gate-19 'cites it' WARN 26 -> 9; left 8 header-only: agent-credentials x3, skills-marketplace x5, + 1 requirement-level in agent-management-ui).

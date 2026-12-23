@@ -513,3 +513,12 @@
 
 ## 2026-12-23T11:49:10Z ag-3 (sonnet) app-launchpad
 - launchpad#4625 (feature/cov-launchpad-ag3-1223 -> feature/test-coverage, non-draft): RunValueObjectsTest for 6 value objects (5 tests green). Remaining untested: PlacedWidget, SubtreeDeletion (need Db entities).
+
+## 2026-12-23T13:42:19Z cc-7 (opus) app-launchpad goal 2
+- launchpad#4627 (feature/cov-launchpad-cc7-1223 -> feature/test-coverage, non-draft): dropped 30 stale scenario-level @e2e exclusions that running e2e tests cite (gate-19 'cites it' WARN 32 -> 2). Left: 2 action-authorization (exclusion sits on the requirement and also covers Fresh install), 32 file-level `@e2e openspec/specs/<x>/spec.md` tags without anchor. Uncovered 153 (biggest: demo-data-showcases 36, embedded-analytics 22, admin-templates 16). calculated-fields 'parse error ... column 19' is client-side only (server takes the compiled AST), so it needs an editor UI test.
+
+## 2026-12-23T13:45:16Z jc-2 (sonnet) app-launchpad
+- launchpad#4628 (feature/cov-launchpad-jc2-1223 -> feature/test-coverage, non-draft): gate-19 153 -> 150 uncovered, plus 28 stale @e2e exclusions dropped (gate WARN 32 -> 4: action-authorization x2, default-widget-bundle::todays-banner, menu-widget::the-department-pages-guide have an exclude line the slug match did not find; look by hand). Linked: calculated-fields parse-error (parser.spec.js, mutation-checked, + WidgetApiControllerCalculatedFieldsTest), rest-api-reference x2 (two new OpenApiStabilityTest cases, mutation-checked). Spec text synced to what ships.
+- Left: admin-templates REQ-TMPL-005/019/021 scenarios (first-time copy, oldest/shipped-first template wins) describe TemplateService::getApplicableTemplate(), which no longer exists; REQ-DASH-040 serves a template to nobody. That is spec drift needing a requirement rewrite/removal, not a test. Same for container/tabs 'third/fourth level refused' (server limit tested, the picker rule is not shipped), spend-analytics/compliance-audit-panel/enterprise-security-access (widgets not shipped), demo-data-showcases (CSS/visual, need stack).
+- Setup: composer-local route ~8 min here (sources cloned), npm ci 25 s, vendor/bin/phpunit -c phpunit.xml <file>.
+- 2026-12-23T13:45:16Z jc-2 run-end 28m reason:other: remaining launchpad coverage is spec drift or needs a stack; context and token spent on setup lanes:app-launchpad

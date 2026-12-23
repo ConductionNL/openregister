@@ -164,3 +164,5 @@
 2026-12-23T12:54:17Z cc-1 end app-pipelinq green:laptop-owned scenarios:2040->2014 perf:0 sig:0
 - 2026-12-23T12:54:17Z cc-1 run-end 22m reason:context-full lanes:app-pipelinq (planninq and keepiq checked, saturated or spec drift)
 2026-12-23T13:39:11Z cc-1 start
+2026-12-23T13:43:00Z cc-1 end app-portaliq green:laptop scenarios:covered unchanged, 599 stale excludes dropped perf:0 sig:0
+- 2026-12-23T13:43:00Z cc-1 run-end 20m reason:other: stale-exclude sweep finished across 8 apps; remaining gate-19 items need live stack lanes:app-thematiq(saturated),app-portaliq
