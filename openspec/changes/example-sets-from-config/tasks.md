@@ -10,7 +10,7 @@
 - [x] 2.1 Run password on the set's own accounts (install and refresh); ExampleSetRunPasswordTest
 - [ ] 2.2 `{{set:password}}` in appConfig values, fingerprint in the record; ExampleSetAppConfigPasswordTest
 - [x] 2.3 Platform-admin record and hardening, restored on remove (`ExampleSetHardening`, wired in `ExampleSetAdminService`); ExampleSetHardeningTest
-- [ ] 2.4 `registration` block in OpenRegister's fragment; ExampleSetRegistrationTest
+- [x] 2.4 `registration` block in OpenRegister's fragment (`ExampleSetFragmentShape::registration`, `ExampleSetRegistration`); ExampleSetRegistrationTest
 - [ ] 2.5 Seed hook interface and its resolution, apply and revert; ExampleSetSeedHookTest
 - [ ] 2.6 OpenRegister's wizard example-set step offers password, daily and hardening (backend done: `POST /api/example-sets/{set}/install` and OpenRegister's own `load-example-set` step take `password` and `daily`; the wizard form fields in CnSetupWizard still to do)
 

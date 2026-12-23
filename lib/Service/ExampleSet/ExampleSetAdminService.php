@@ -67,6 +67,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @param ExampleSetAdminRuntime             $runtime   App config, job list, lock, crypto, clock and logger.
 	 * @param ExampleSetDailyMarksInterface|null $daily     Marks a set for the daily refresh when a run asks for it.
 	 * @param ExampleSetHardening|null           $hardening Records the platform administrators and keeps group admin to them.
+	 * @param ExampleSetRegistration|null        $signUp    Routes self-registered accounts to the group the set names.
 	 *
 	 * @return void
 	 */
@@ -78,6 +79,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		private readonly ExampleSetAdminRuntime $runtime,
 		private readonly ?ExampleSetDailyMarksInterface $daily=null,
 		private readonly ?ExampleSetHardening $hardening=null,
+		private readonly ?ExampleSetRegistration $signUp=null,
 	) {
 	}//end __construct()
 
@@ -309,6 +311,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		if ($run['action'] === 'remove') {
 			$result = $this->remover->remove(set: $set);
 			$this->hardening?->restore(set: $set);
+			$this->signUp?->revert(set: $set);
 			return $this->finished(run: $run, result: $result, ok: ($result['failed'] === []));
 		}
 
@@ -326,7 +329,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		unset($result['passwords']);
 		$run = $this->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
 		if ($result['refusals'] === []) {
-			$this->afterInstall(run: $run);
+			$run = $this->afterInstall(run: $run, plan: $plan);
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
@@ -343,22 +346,31 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	}//end perform()
 
 	/**
-	 * The daily mark and hardening an install that was not refused asked for.
+	 * The daily mark, hardening and registration an install that was not refused asks for.
 	 *
-	 * @param array<string, mixed> $run The finished record.
+	 * @param array<string, mixed> $run  The finished record.
+	 * @param array<string, mixed> $plan The gathered set.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The record, its result naming the registration outcome.
 	 *
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
-	private function afterInstall(array $run): void {
+	private function afterInstall(array $run, array $plan): array {
+		$set = (string) $run['set'];
 		if (($run['daily'] ?? false) === true) {
-			$this->daily?->mark(set: (string) $run['set'], daily: true);
+			$this->daily?->mark(set: $set, daily: true);
 		}
 
 		if (($run['hardening'] ?? false) === true) {
-			$this->hardening?->harden(set: (string) $run['set']);
+			$this->hardening?->harden(set: $set);
 		}
+
+		if ($this->signUp !== null) {
+			$run['result']['registration'] = $this->signUp->apply(set: $set, block: $this->signUp->declared(plan: $plan));
+		}
+
+		return $run;
 	}//end afterInstall()
 
 	/**
