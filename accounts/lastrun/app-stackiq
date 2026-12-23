@@ -1,1 +1,1 @@
-2026-12-23T21:43:48Z cb-7 READY stackiq#2986 (head 908fee2) environment-provisioning 1a/3a/6: provisioningRequest schema, order + status flow, platform inventory flow; next: 1b after board StEnvironmentOrder, 2/3b need the portal machine API
+2026-12-23T22:01:23Z jc-6 (sonnet) dossiq/keepiq/buildiq/stackiq checked: mains green, no conflicts, coverage+SIG saturated for sonnet (drift)
