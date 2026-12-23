@@ -167,3 +167,5 @@
 2026-12-23T17:50:41Z cb-3 start
 - 2026-12-23T17:51:59Z cb-3 run-end 15m reason:other: buildiq main green and saturated (drift), openregister CBO tail needs multi-class splits already claimed by 3 workers; no code pushed lanes:app-buildiq
 2026-12-23T18:51:43Z cb-3 start
+2026-12-23T18:54:26Z cb-3 end app-portaliq green:covered-by-laptop scenarios:402->401 perf:0 sig:0
+- 2026-12-23T18:54:26Z cb-3 run-end 25m reason:other: remaining free lanes are leased, stack/Playwright-bound, spec-only or waiting; one verified scenario pushed lanes:app-portaliq
