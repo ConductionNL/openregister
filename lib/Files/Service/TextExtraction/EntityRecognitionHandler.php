@@ -50,7 +50,6 @@ use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
 
 /**
  * Entity Recognition Handler.
