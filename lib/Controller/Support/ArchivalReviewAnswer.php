@@ -20,6 +20,8 @@
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
+
 /**
  * A reviewer's answer to one destruction-list entry, as the request gave it.
  *
@@ -43,4 +45,24 @@ final readonly class ArchivalReviewAnswer {
 		public string $reviewer,
 	) {
 	}//end __construct()
+
+	/**
+	 * The audit context of this answer; a destroy says how many link conflicts it overrode.
+	 *
+	 * @param array<mixed> $overridden The link conflicts a destroy overrides.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function decisionContext(array $overridden): array {
+		$context = [
+			'answer' => $this->answer,
+			'reviewer' => $this->reviewer,
+		];
+		// The other answers destroy nothing.
+		if ($this->answer === DestructionReviewServiceInterface::ANSWER_DESTROY) {
+			$context['overriddenConflicts'] = count($overridden);
+		}
+
+		return $context;
+	}//end decisionContext()
 }//end class

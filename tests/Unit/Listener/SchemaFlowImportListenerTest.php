@@ -143,6 +143,18 @@ class SchemaFlowImportListenerTest extends TestCase {
 		$this->assertSame('Triage', $this->inserted[0]->getName());
 		$this->assertSame('case', $this->inserted[0]->getTriggerSchema());
 		$this->assertSame('object.created', $this->inserted[0]->getTrigger());
+		$this->assertSame('openregister', $this->inserted[0]->getApp(), 'a declaration naming no app belongs to openregister');
+	}
+
+	public function testADeclaredFlowBelongsToTheAppThatDeclaresIt(): void {
+		$listener = $this->listener();
+		$this->fire($listener, $this->schema([
+			['name' => 'Sync issues', 'app' => 'integriq', 'trigger' => 'object.updated', 'nodes' => [['id' => 'a']], 'edges' => []],
+		]));
+
+		$this->assertCount(1, $this->inserted);
+		$this->assertSame('integriq', $this->inserted[0]->getApp());
+		$this->assertSame('case', $this->inserted[0]->getTriggerSchema());
 	}
 
 	/**

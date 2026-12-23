@@ -70,6 +70,20 @@ class FlowImportMatcher {
 			}
 		}
 
+		return $this->matchBySlug(slug: $slug, app: $app);
+	}//end match()
+
+	/**
+	 * The flow of the active organisation that holds a slug for an app.
+	 *
+	 * @param string $slug The slug the entry carries, or ''.
+	 * @param string $app  The app the slug is scoped to.
+	 *
+	 * @return array{0: Flow|null, 1: string} The flow and 'slug', or [null, ''] when no flow holds it.
+	 *
+	 * @throws InvalidArgumentException When the slug is held by a flow the caller cannot see.
+	 */
+	private function matchBySlug(string $slug, string $app): array {
 		$organisation = $this->flows->activeOrganisation();
 		if ($organisation === null || $slug === '') {
 			return [null, ''];
@@ -86,7 +100,7 @@ class FlowImportMatcher {
 		}
 
 		return [$flow, 'slug'];
-	}//end match()
+	}//end matchBySlug()
 
 	/**
 	 * The caller's flow with this uuid, or null when it does not exist or is not theirs.

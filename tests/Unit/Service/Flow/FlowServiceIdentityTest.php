@@ -272,6 +272,7 @@ final class FlowServiceIdentityTest extends TestCase {
 		$mapper->expects($this->never())->method('insert');
 
 		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('already has slug "taken"');
 		$this->serviceWith($mapper, $this->organisationContainer())->save(data: ['name' => 'x', 'slug' => 'taken']);
 	}//end testATakenSlugIsRefused()
 
