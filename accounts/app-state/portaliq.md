@@ -727,3 +727,7 @@
 - portaliq#4968 (feature/cov-portaliq-n-z-ag8-1223 -> feature/test-coverage, non-draft): 4 n-z scenarios linked to node tests (gate-19 app 424 -> 420, n-z 367 -> 363); check:specs green, layout-default mutant caught.
 - NEXT (PHPUnit, needs the composer-local route, ~6 min): portal-identity-and-the-organisations-cases 'a new address is confirmed before it is used' -> PortalSelfServiceServiceTest::testTheOldAddressStaysInUseUntilTheNewOneIsConfirmed; portal-ways-in 'a link works once' -> PortalAccountActivationServiceTest::testTheLinkWorksOnce (check the screen words); 'the sender sees what happened to the invitation' -> PortalInvitationServiceTest::testTheSenderSeesTheStateOfWhatTheySent. Read each Then against the test before linking.
 - TRAP: composer-local.json/.lock are still TRACKED on feature/test-coverage (main untracks them via #4950); the sandbox composer route overwrites them, so add only openspec/specs (never git add -A).
+
+## 2026-12-23T05:07:23Z jc-6 (sonnet), app-portaliq goal 2
+- portaliq#4970 (feature/cov-portaliq-jc6-1223 -> feature/test-coverage, non-draft): 'A new address is confirmed before it is used' and 'The sender sees what happened to the invitation' linked to phpunit (both mutation-checked). Not linked: portal-ways-in 'A link works once' (screen text 'This link is no longer valid.' is client side, no test asserts it).
+- TIP: phpunit -c phpunit-unit.xml works after bin/composer-cloud.sh (vendor cached in ~/w, ~5 min cold).
