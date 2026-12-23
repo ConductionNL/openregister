@@ -1,1 +1,1 @@
-2026-12-21T15:33:07Z waits on merge of decidiq#3155 planninq#1712 thematiq#3680 dossiq#10205 launchpad#4595 and a DECIDED on launchpad#4470 phpunit 13 QUESTION
+2026-12-23T05:22:46Z phpunit 10 -> 13 majors (decidiq#3170 planninq#1714 thematiq#3696 dossiq#10244 launchpad#4470) and dossiq#10245 (red PHPUnit) wait on the QUESTION already queued; everything else READY or superseded
