@@ -695,3 +695,9 @@
 - #4829 still dirty (semantic, needs the owner).
 - TRAP: the depth-50 ~/st fetch stalled ('GitHub is still preparing the older history'); a fresh --filter=blob:none clone worked in seconds.
 - 2026-12-23T00:31:47Z jc-8 portaliq#4950 now also carries PortalBlockLayoutHistoryTest + PortalHeadButtonsTest (8501b74, 2 mutants killed).
+
+## 2026-12-23 cb-6 (sonnet), app-portaliq
+- Goal 1: main 06bdfb4 has no failed check-runs; #4950 (fix-main-green, non-draft) still open. Nothing to fix.
+- Goal 2: nothing pushed. docusaurus-plugin-portaliq (9 scenarios) has no code in this repo (plugin lives elsewhere), so no test can cover it here. example-site 'The portal takes the default organisation' needs a clerk-account assertion no existing test makes; the other example-site scenarios are install-by-occ or browser. Remaining 433 are browser/board scenarios needing the Playwright stack.
+- Note: repos are under /home/user (HOME is /root); `python3 /home/user/.github/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report` gives the uncovered list.
+- 2026-12-23 cb-6 run-end reason:other: portaliq saturated for non-browser work, no free lane with mechanical work left lanes:app-dossiq(released),app-portaliq
