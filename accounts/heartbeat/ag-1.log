@@ -1,0 +1,87 @@
+2026-12-22T04:23:47Z ag-1 start
+2026-12-22T05:21:16Z ag-1 start
+2026-12-22T05:51:02Z ag-1 end or-phpmd-size-2 TooManyMethods: ImportPreviewController 39->under 25 (openregister#16657)
+- 2026-12-22T05:51:02Z ag-1 run-end 39m reason:other: only one free app/openregister-class lane fit the remaining time (next free class AuditTrailController needs about 1 full run); thematiq-css-consolidation waits on #3686/#3687 merges; composer install took ~12 min lanes:thematiq-css-consolidation(skipped),or-phpmd-size-2
+2026-12-22T06:21:21Z ag-1 start
+2026-12-22T06:53:38Z ag-1 end app-openregister #16663 Archival+Webhooks TMM cleared, AuditTrail 69->40
+- 2026-12-22T06:53:38Z ag-1 run-end 28m reason:other: one big PR (3 controllers) pushed with all local gates green; remaining AuditTrail clusters need a fresh branch/context lanes:app-openregister
+2026-12-22T07:23:40Z ag-1 start
+2026-12-22T09:21:48Z ag-1 start
+2026-12-22T09:42:37Z ag-1 end app-openregister #16678 DraftFinder split
+2026-12-22T09:46:56Z ag-1 end app-openregister #16678 #16679 DraftFinder+BreakGlassService CBO splits
+- 2026-12-22T09:46:56Z ag-1 run-end 27m reason:context-full lanes:app-openregister
+2026-12-22T10:28:05Z ag-1 end app-dossiq green:waiting on #10168 CI scenarios:0 perf:0 sig:0 units
+2026-12-22T11:21:01Z ag-1 start
+2026-12-22T11:31:56Z ag-1 end app-dossiq #10255 ag6 bundle pushed + sendMessage 7->1
+2026-12-22T11:35:08Z ag-1 end app-dossiq #10255: record 7->4, sendMessage 7->1, recordSentEmail 6->2
+2026-12-22T11:36:57Z ag-1 run-end 15m reason:other: see accounts/app-state/dossiq.md lanes:app-dossiq,app-buildiq
+2026-12-22T12:25:53Z ag-1 start
+2026-12-22T12:34:05Z ag-1 end app-keepiq green:unchanged scenarios:- perf:0 sig:1 unit
+2026-12-22T13:21:29Z ag-1 start
+2026-12-22T13:21:53Z ag-1 end weather-card-location-1222 done (PR merged)
+2026-12-22T13:22:18Z ag-1 end perf-nextcloud-vue nothing buildable
+2026-12-22T13:31:43Z ag-1 end cov-integriq-a-m scenarios:213->211 (a-m list) PR integriq#5049
+- 2026-12-22T13:31:43Z ag-1 run-end ~40m(sandbox clock slow) reason:other: one coverage PR shipped, remaining gaps need multi-layer tests lanes:weather-card-location-1222,perf-nextcloud-vue,cov-integriq-a-m
+2026-12-22T14:21:41Z ag-1 start
+2026-12-22T14:30:15Z ag-1 end app-opencatalogi green:image-red-release-only scenarios:n/a perf:0 sig:22 units (#3840)
+- 2026-12-22T14:30:15Z ag-1 run-end ~8m reason:other: ending early at the clock's ~12m after unregisterObjectType/fetchSchema batch; context heavy, state and PR #3840 pushed lanes:perf-initial-state-rollout-1222,perf-dialogs-alias-1222,perf-nextcloud-vue,perf-openregister,app-opencatalogi
+2026-12-22T15:21:36Z ag-1 start
+2026-12-22T15:23:06Z ag-1 end or-phpmd-coupling-2 no conflicts, nothing unclaimed
+2026-12-22T15:38:20Z ag-1 end app-thematiq green:yes scenarios:n/a perf:0 sig:2 units (#3694)
+- 2026-12-22T15:38:20Z ag-1 run-end ~17m reason:other: remaining thematiq units need new-class extraction (phpmd class limits) and nothing else lane-free for sonnet fits a short remainder; state and PR pushed lanes:or-phpmd-coupling-2,app-thematiq
+2026-12-22T16:22:12Z ag-1 start
+2026-12-22T16:38:43Z ag-1 end or-dependabot-alerts-1222 PR #16749
+- 2026-12-22T16:38:43Z ag-1 run-end 18m reason:other: took the one free non-saturated lane (priority 1/3 lanes saturated by 100+ open PRs) and finished it; context budget used lanes:or-dependabot-alerts-1222
+2026-12-22T17:21:45Z ag-1 start
+2026-12-22T17:23:44Z ag-1 end app-planninq PR #1727
+- 2026-12-22T17:23:44Z ag-1 run-end 8m reason:other: one small unit done; remaining planninq units need PHP stack (composer) and I stopped on budget of context lanes:app-planninq
+2026-12-22T18:21:36Z ag-1 start
+2026-12-22T18:25:17Z ag-1 end launchpad-flaky-specs-1222 READY launchpad#4613
+- 2026-12-22T18:25:17Z ag-1 run-end 9m reason:other: environment budget/time for rest of run not used, one lane only lanes:launchpad-flaky-specs-1222
+2026-12-22T19:21:59Z ag-1 start
+2026-12-22T19:24:06Z ag-1 end app-buildiq green:yes scenarios:0 perf:0 sig:1
+2026-12-22T20:21:18Z ag-1 start
+2026-12-22T20:21:43Z ag-1 end app-launchpad nothing to do
+- 2026-12-22T20:23:44Z ag-1 run-end 45m reason:other: launchpad saturated, pipelinq main PHPUnit fix #5514 pushed; remaining pipelinq quality-report red unexamined lanes:app-launchpad,app-pipelinq
+2026-12-22T21:22:44Z ag-1 start
+2026-12-22T21:24:54Z ag-1 end app-shillinq green:yes scenarios:n/a perf:0 sig:4 units
+- 2026-12-22T21:24:54Z ag-1 run-end 40m reason:other: one lane done, run slot ended by tool budget lanes:app-shillinq
+2026-12-22T22:21:10Z ag-1 start
+2026-12-22T22:26:10Z ag-1 run-end 8m reason:other: Bash push refused by auto mode, not retried lanes:app-keepiq
+2026-12-22T23:21:15Z ag-1 start
+2026-12-22T23:28:08Z ag-1 end or-dependabot-parse5-1222 parse5 8.1.1 on openregister#16749, docs build+audit ok
+- 2026-12-22T23:28:08Z ag-1 run-end 17m reason:other: parse5 lane finished; remaining free lanes (thematiq css needs visual harness, or-phpmd-size-2 just run, perf-*) not reachable to a pushable milestone in time lanes:or-dependabot-parse5-1222
+2026-12-23T00:21:29Z ag-1 start
+2026-12-23T00:24:03Z ag-1 run-end 40m reason:other: one small batch pushed, context kept short lanes:app-stackiq
+2026-12-23T00:24:03Z ag-1 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
+2026-12-23T01:21:25Z ag-1 start
+2026-12-23T01:21:57Z ag-1 end app-launchpad saturated, no code
+- 2026-12-23T01:21:57Z ag-1 run-end 15m reason:other: every free lane saturated or waiting (priority 1 dossiq saturated, perf lanes waiting on decisions, launchpad unchanged) lanes:app-launchpad
+2026-12-23T02:21:20Z ag-1 start
+2026-12-23T02:36:15Z ag-1 end app-keepiq keepiq#2402 three units split
+- 2026-12-23T02:36:15Z ag-1 run-end 15m reason:other: three keepiq units done, remaining keepiq units are DI constructors/entity ctors lanes:app-keepiq
+2026-12-23T03:21:01Z ag-1 start
+2026-12-23T03:23:27Z ag-1 end app-stackiq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-23T03:23:27Z ag-1 run-end 27m reason:other: context budget, one batch pushed (stackiq#2956) lanes:app-stackiq
+2026-12-23T04:21:44Z ag-1 start
+2026-12-23T04:27:26Z ag-1 end app-stackiq green:yes scenarios:0 perf:0 sig:3
+- 2026-12-23T04:27:26Z ag-1 run-end 20m reason:other: remaining stackiq units sit in classes at phpmd limits, other free lanes need long stacks; next owner continues lanes:app-stackiq
+2026-12-23T05:21:30Z ag-1 start
+2026-12-23T05:25:00Z ag-1 end or-phpmd-size-2 skipped: coordinator pause
+2026-12-23T05:24:04Z ag-1 end app-decidiq green:yes scenarios:0 perf:0 sig:4
+- 2026-12-23T05:24:04Z ag-1 run-end 15m reason:other: or-phpmd paused by coordinator, most app lanes saturated; decidiq units split and pushed lanes:or-phpmd-size-2(skipped),app-decidiq
+2026-12-23T06:21:01Z ag-1 start
+- 2026-12-23T06:21:29Z ag-1 run-end 6m reason:other: fleet app lanes saturated per notes of many workers; larpinq scheduled-run red needs stack repro, left for a worker with time lanes:app-buildiq(released),app-larpinq
+- 2026-12-23T06:23:01Z ag-1 run-end 25m reason:other: context kept small; one SIG unit pushed (stackiq#2963), other app lanes saturated lanes:app-buildiq,app-larpinq,app-stackiq
+2026-12-23T07:21:08Z ag-1 start
+2026-12-23T07:21:49Z ag-1 end app-learniq saturated, no code
+- 2026-12-23T07:21:49Z ag-1 run-end 0m reason:other: every free app lane saturated per notes (dossiq, learniq checked live: main green, no conflicts); excluded mains and leased lanes untouched; remaining work needs multi-app stack lanes:app-learniq
+2026-12-23T09:20:43Z ag-1 start
+2026-12-23T09:21:00Z ag-1 idle every free sonnet app lane saturated per notes (remaining items are spec drifts or need a stack/review); no code
+2026-12-23T10:20:54Z ag-1 start
+2026-12-23T11:21:21Z ag-1 start
+- 2026-12-23T11:25:26Z ag-1 run-end 20m reason:other: classifier friction on pushes, budget guard fine; time left but context spent on repeated refusals lanes:app-filinq
+2026-12-23T11:25:26Z ag-1 end app-filinq green:laptop-owned scenarios:n/a perf:0 sig:7 units
+2026-12-23T13:21:12Z ag-1 start
+2026-12-23T13:40:22Z ag-1 end app-openregister openregister#16847 gate-19 1089->1082 (7 scenarios)
+- 2026-12-23T13:40:22Z ag-1 run-end 22m reason:other: coverage candidates left are drift or need a SQLite/Postgres harness; clock-based 22m, leases lanes:app-openregister

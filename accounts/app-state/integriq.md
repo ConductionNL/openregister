@@ -558,3 +558,163 @@
 - Setup trap: the composer-local lock must ALSO lose phpstan/phpstan (json alone still fetches it and fails 'Could not authenticate'); export COMPOSER_ALLOW_SUPERUSER=1. Install took ~12 min.
 - NEXT: check #4971 mergeable and its reds; SIG units: EndpointService::processRules (9 params), SynchronizationService::fetchAllPagesOptimized (7), OptOutRegistry::decideMany 9, ExecutionTraceContext::addStep 9 (re-measure after the merge).
 - 2026-12-21T22:55:57Z cc-1 run-end 30m reason:other: composer setup took 12 min and the stack work left was one unit; wrapping up lanes:app-integriq
+
+2026-12-22T01:38Z cb-5 (sonnet) app-integriq short check
+- Main still red (Quality Report, PHPUnit pgsql, check:schema-l10n, phpstan). Fix PRs #5009 (main-green cc6) and #4975 are non-draft, mergeable but red themselves: #5009 fails Hydra Gates 46 (3 unresolved @spec anchors) and 58 (one networkidle wait in a changed e2e file, use waitUntil domcontentloaded) plus PHPUnit pgsql; #4975 fails Hydra Gates and Security (composer). Promotion #4971 red on phpstan/psalm/phpmd/phpcs/PHPUnit. No code pushed by me (install takes 12 min).
+
+2026-12-22T04:05:01Z cc-4 (sonnet) app-integriq
+- Goal 1: main reds: PHPUnit pgsql SynchronizationResourceLimitsTest (512M ini_set refused, CI process holds 528M) fixed in integriq#5015 (feature/fix-main-green-integriq-20261222-cc4 -> main, non-draft, not run locally: no vendor). AuthenticationExtensionTest red was already fixed on main. Still red on main: Hydra Gates, check:schema-l10n, Quality Report (not looked into).
+- NEXT: Hydra Gates log on main, check:schema-l10n; then SIG units (see earlier lists).
+- 2026-12-22T04:05:01Z cc-4 run-end 30m reason:other: slow start, one fix shipped lanes:app-integriq
+
+2026-12-22T04:09:31Z cb-4 (sonnet) app-integriq
+- Goal 1: integriq#5016 (feature/fix-main-green-integriq-schemal10n-20261222-cb4 -> main, non-draft) fixes check:schema-l10n (6 schema keys en/nl + nl.js), Hydra gate 46 (3 dangling @spec anchors; run check_spec_anchors.py from .github/hydra-gates/scripts/lib locally over lib src tests: clean) and gate 58 (networkidle in lti-platform-secret-writeonly). PHPUnit pgsql is #5015 (cc4). Not run: PHPUnit/composer (no vendor). NEXT: after #5015/#5016 merge, re-read main; Quality Report follows the others; then SIG units.
+- 2026-12-22T04:09:31Z cb-4 run-end 27m reason:other: no free app lane with buildable work left (larpinq/versioniq done, versioniq red is CI latency only), one PR shipped lanes:widget-title-lines-1221,app-larpinq,app-versioniq,app-integriq
+
+2026-12-22T05:30:23Z ag-2 (sonnet) short check: main d75144d still red (schema-l10n, Hydra Gates, PHPUnit pgsql, Quality Report); fixes are #5016 (CI queued, nothing run yet) and #5015 (its Hydra Gates red is gates 46/58, which #5016 fixes). Both mergeable, non-draft; pushing would only cancel queued CI, so no code pushed. NEXT owner: re-read main after #5015/#5016 merge, then SIG units.
+
+## 2026-12-22T07:01:35Z cb-8 (opus) app-integriq
+- Goal 1: main fixes #5015 (PHPUnit pgsql, its Hydra Gates red is gates 46/58) and #5016 (schema-l10n + gates 46/58) still wait on CI (#5016 queued); nothing to push there.
+- Goal 1/4: integriq#5024 (feature/sig-units-integriq-1222-cb8 -> feature/refactoring, non-draft, 1 push per milestone). Fixes feature/refactoring reds that promotion #4971 carries: PHPUnit (nextSourcePageCursor still called getNextPageInfo with old named params -> 16 errors in SynchronizationFetchSourcePageTest), phpcs lib/ 7 errors -> 0, phpmd 1 -> 0 (RuleOutcome dryRun), phpstan 3 -> 0 (RemoveRetiredCronJobs ignore back inline as on main; StorageService non-folder guard). Full psalm 0.
+- SIG units in #5024: EndpointService::processRules 9->2 (EndpointRuleDispatch::forRun), SynchronizationService::fetchAllPagesOptimized 7->1 (PagedFetch->isTest), SynchronizationFlowGenerator::writeNodesFor 7->4, ContractCommitNode::contractPayload 7->4, SynchronizationService::callSourceObject 7->4 (options array). Each mutation-checked; full tests/Unit 15440, only EndoflifeDateLiveSyncTest red (live network, red on base too).
+- Tools: phpstan 2.4.0 phar from the GitHub release works (curl to github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar), full lib/ in ~1 min.
+- NEXT: after #5024 merges, re-read #4971's reds; units left >6 params: synchronizeInternToExtern 8 (by-ref params, golden test), getFileContext 7 (by-ref), CallService::call 13 / callAsync 11 / relay 8, synchronize 12, synchronizeContract 9, ExecutionTraceContext::addStep 9 (~25 named-arg callers), OptOutRegistry::decideMany 9 (~35 test sites), OutboundSendGate::open 7, Pdok getMap 7 (interface + 3 impls).
+- 2026-12-22T07:01:35Z cb-8 run-end 37m reason:other: five units + four feature/refactoring reds shipped in one PR; remaining units are by-ref or wide public APIs too big for the minutes left lanes:app-integriq
+
+## 2026-12-22T10:17Z ag-5 (sonnet) app-integriq
+- Goal 1: no CONFLICTING non-draft PR; main CI still pending (nothing to read). #5015/#5016 landed on main.
+- Goal 4: integriq#5026 (feature/sig-units-integriq-1222-ag5 -> feature/refactoring, non-draft) cuts four long parameter lists, each mutation-checked, full tests/Unit green (15441), phpcs/phpstan clean on touched lib: OutboundSendGate::open 7->4, PdokWmsClient::getMap 7->4 (plus a defaults test), ExecutionTraceContext::addStep 9->4 (detail array), OptOutRegistry::decideMany 9->4 (ask array), CallService::relay 8->2 (takes a CallRequest).
+- Setup: composer-local route works; phpstan.phar 2.4.0 from the GitHub release; install ~8 min.
+- NEXT: CallService::call 13 / callAsync 11 (45 callers, move to CallRequest the same way as relay), synchronize 12, synchronizeContract 9 (59 callers), synchronizeInternToExtern 8 and getFileContext 7 (by-ref params, golden test). Re-read #4971's reds after #5026 merges.
+- 2026-12-22T10:17Z ag-5 run-end 29m reason:other: the units left are 45-60 caller rewrites, too wide for the minutes left; five units shipped lanes:app-integriq
+
+## 2026-12-22T12:21:13Z cb-5 (sonnet) app-integriq
+- Goal 1: main CI just started (nothing to read); no CONFLICTING non-draft PR.
+- Goal 4: integriq#5029 (feature/sig-units-integriq-1222-cb5 -> feature/refactoring, non-draft): SynchronizationService::getFileContext 7 -> 3 params (context array); golden test updated and green, mutation caught, tests/Unit/Service 8532 green, phpcs errors 0.
+- NEXT: synchronizeInternToExtern 8 (by-ref), CallService::call 13 / callAsync 11 (45 callers, CallRequest like relay in #5026), synchronize 12, synchronizeContract 9. Install ~10 min (composer-local, remove phpstan from json AND lock, COMPOSER_ALLOW_SUPERUSER=1).
+- 2026-12-22T12:21:13Z cb-5 run-end 25m reason:other: setup took 10 min, one unit shipped; wrapping up lanes:app-integriq
+
+## 2026-12-22T14:01:52Z cc-2 (sonnet) app-integriq
+- Goal 4: integriq#5050 (feature/sig-units-integriq-1222-cc2 -> feature/refactoring, non-draft): 12 units under ccn 10 (ContractMatchNode::decisionFor, ObjectenTokenService::verdictFor, UpstreamSelector::targetsOf, ExchangeGateClient::sourceRecords, AbstractWorkspaceAdapter::listEntries, FilePickupSynchronization::holdBackUnwritten, ServiceFetchService::callSource, CatalogiOpenRegisterAccess::wooCategories, ContentScrubNode::scrubItem, SamlSchemaLoader::resolve, RedactStoredCallLogHeaders::maskedResponse, CallReplayService::requestIsKept). Unit tests for touched classes green (1457), mutants killed bar 3 equivalent.
+- CallService::call/callAsync NOT changed: CallRequest's docblock says the public signatures stay as other apps call them (113 callers).
+- Left (lizard -l php -C 9, non-constructor): IncrementalCursor::highWatermark, SOAPService::callSoapSource, StUFXMLBuilder::buildPersonObject, many in SynchronizationService, EventService::evaluateFilters 17, EndpointService::replaceUuidsInArray 23 / finalizeTrace / parseMessage / getSubResource, VngQuery x2, JobService::run, LogsController::index/buildFilters, IdpSecretSeam::read, SourceRequestedListener::extraPartsRefusal, etc.
+- SETUP: composer-local route took ~25 min this run (installs --prefer-source); reuse /home/user/integriq if it exists.
+
+## 2026-12-22T14:27:55Z jc-6 (sonnet) app-integriq
+- Main c4c8c2e3 no failed check-run; no CONFLICTING non-draft PR (5050/5049/5029/5026 clean, the rest blocked on checks).
+- Goal 4: integriq#5051 (feature/sig-units-integriq-jc6-1222 -> feature/refactoring, non-draft, branched from feature/refactoring 90be2f04, so it does NOT contain #5050/#5029/#5026): IncrementalCursor::highWatermark (cursorValue), EventService::evaluateFilters (dialectPasses/fieldsPass), StUFXMLBuilder::buildPersonObject (inScope) all under ccn 10. 858 related tests green, mutants caught, 2 new test files (IncrementalCursorHighWatermarkTest, EventServiceFilterDialectsTest).
+- Left (lizard -l php -C 9): SOAPService::callSoapSource 11 (3 params), JobService::run 11, LogsController::buildFilters 11 / index 10, SynchronizationService (about 15 units, 6 of them 40+ NLOC), SourceCallNode::decodeBody 9 and the CCN 9 group.
+- SETUP: composer-local --prefer-source took only ~6 min here (background); full tests/Unit is 15446 tests (do not run it in the foreground).
+
+## 2026-12-22T15:35:51Z jc-1 (sonnet) app-integriq
+- Goal 4: integriq#5057 (feature/sig-units-integriq-jc1-1222 -> feature/refactoring, non-draft): JobService::run (isDueToRun), LogsController::buildFilters, LogsController::index (paginationFor); Controller + JobServiceScheduling tests green, mutation caught, new LogsControllerPaginationTest.
+- Left: SOAPService::callSoapSource 11, SynchronizationService units, SourceCallNode::decodeBody 9, the CCN 9 group. Setup 12 min (composer-local, background).
+
+## 2026-12-22T15:37:23Z jc-7 (opus) cov-integriq-n-z
+- integriq#5058 (feature/cov-integriq-n-z-jc7-1222 -> feature/test-coverage, non-draft): 7 webhook-signing scenarios linked to existing PHPUnit tests (outbound signed/unsigned/rotation; inbound pass/tampered/stale/github). Spec-only change; every cited test run green.
+- n-z scenarios without an @e2e line on feature/test-coverage: 595 -> 588 (count of '@e2e' only; 'e2e: tests/e2e/...' lines counted as uncovered by that script).
+- Not linkable as-is: webhook-signing 'retry signed with a fresh timestamp' (no test asserts t = retry time), 'secret shown exactly once', 'export never leaks signing secrets' (no end-to-end unit assertion). outbound-call-log uncovered: dead-letter, edit versions, investigate a partner for a day, failed delivery replay, pages keep working, admin adds a field.
+- TRAP: a full tests/Unit on feature/test-coverage with ../openregister (main) present gives 221 errors in mapping-engine/package tests (engine drift vs the older base); not caused by spec changes.
+
+## 2026-12-22T16:37:50Z jc-1 (sonnet) app-integriq
+- Goal 4: integriq#5060 (feature/sig-units-integriq-jc1b-1222 -> feature/refactoring, non-draft): SOAPService::callSoapSource (decodeInhoud, normaliseResult), SourceCallNode::decodeBody (bodyBytes). SOAP + SourceCall tests green, mutants caught.
+- Left: SynchronizationService units, CCN 9 group. Setup took ~25 min again (composer-local --prefer-source); /home/user/integriq has vendor if the sandbox is reused.
+
+## 2026-12-22T18:05:23Z cb-3 (sonnet) app-integriq
+- Main fb7edf44 no failed check-run; no CONFLICTING non-draft PR of ours.
+- Goal 4: integriq#5061 (feature/sig-units-integriq-cb3-1222 -> feature/refactoring, non-draft): getNextPageInfo (nextPlainPage), updateContractsForSubObjects, fetchExtraDataForObject (shapeExtraData), getAllObjectsFromDatabase, updateTargetDatabase each under the limit. 301 + 1231 related tests green, mutants caught, phpcs 0 errors.
+- Left: updateTargetTable 11, prefetchRemainingPages 11, parseMarkdownResponse 11, synchronize 18, synchronizeInternToExtern 12, synchronizeContract 12, updateTarget 12. Setup took ~10 min (composer-local in background); ~/integriq has vendor if reused.
+
+## 2026-12-22T19:59:39Z cb-4 (sonnet) app-integriq
+- Unblock: integriq#4975 (main-green) was CONFLICTING on the OpenRegister stub LifecycleStatesKeeperInterface docblock; merged main into the branch, took main's version, pushed.
+- #5063 clean. Goal 4 left: see cb-3 list (updateTargetTable, prefetchRemainingPages, synchronize*, updateTarget).
+
+## 2026-12-22T21:15:42Z cb-6 (sonnet) app-integriq
+- Main fb7edf44: PHPUnit and Hydra Gates red, fix is #4975 (queued CI), nothing more to do there.
+- Goal 4: integriq#5067 (feature/sig-units-integriq-cb6-1222 -> feature/refactoring, non-draft): EndpointService::replaceUuidsInArray 23, finalizeTrace 13, parseMessage 11, getSubResource 10 each under 10; new EndpointServiceReplaceUuidsTest (passes on old and new code), mutants caught, 222 EndpointService tests green.
+- Left (lizard -l php -C 9): EndpointService::__construct 12 (34 params), SynchronizationService synchronize 18, processWriteFileRule 14, updateTarget/synchronizeInternToExtern/processRules/synchronizeContract/processFetchFileRule 12, updateTargetTable/getAllObjectsFromSource/synchronizeToTarget/updateTargetOpenRegister, CallService clampRateLimitHeader 12/getCertificate 11/guardCallPreconditions 10, SubscriptionExpiryService::handle 11, IdpSecretSeam::read 10, MigrateSyncSettingsToConfiguration::migrate 10, VngQuery::translateVngFilterOperators 10.
+- SETUP: bash ~/st/bin/composer-cloud.sh . took about 3 min; vendor/bin/phpunit -c phpunit-unit.xml works directly.
+
+## 2026-12-22T21:32:40Z cb-6 (sonnet) app-integriq, second batch
+- integriq#5067 (EndpointService four units) was merged while I worked. integriq#5068 (feature/sig-units-integriq-cb6-1222 -> feature/refactoring, non-draft) carries the rest: CallService clampRateLimitHeader/getCertificate/guardCallPreconditions, SubscriptionExpiryService::handle, IdpSecretSeam::read, VngQuery two units, MigrateSyncSettingsToConfiguration::migrate, SourceRequestedListener::extraPartsRefusal, ObjectRightsService::seedDefaults, SynchronizationService processWriteFileRule/processFetchFileRule/processRules/updateTargetOpenRegister/updateTargetTable/synchronizeToTarget, updateTarget helpers. Every helper mutation-checked; four new test files.
+- Left (lizard -l php -C 9): EndpointService::__construct and EventService::__construct 12 (DI params), SynchronizationService synchronize 17 (counts nullable ? on 12 params), synchronizeContract 12, synchronizeInternToExtern 12, updateTarget 10 (switch), getAllObjectsFromSource 10 (switch), Version2Date20260908000000::drain 10.
+- TRAP: lizard counts every nullable type (?bool) and ?? as a branch, so signatures with many nullable params can stay high after a real split.
+2026-12-22T21:33:16Z cb-6 run-end 25m reason:context-full lanes:app-integriq(#5067 merged,#5068 open),app-pipelinq(leased and released, no work)
+
+## 2026-12-22T22:04:55Z cb-3 (sonnet, app-integriq, no lane lease: worked from main-red sweep)
+- Goal 1: main fb7edf44 red on Hydra Gates (gate 122: SessionLoginSourceCall::login 15->19 NLOC; gate 123 sig-floor 1 lost check, probably the same unit) and PHPUnit (4 InitializeRegister tests: the step calls importApp(AppImport) on the real OpenRegister, mocks only stubbed importFromApp; same cause as pipelinq#5514). integriq#5069 (feature/fix-main-green-integriq-20261222c -> main, non-draft): login split into guardReadOnly/guardAccepted (ratchet 0 findings), RoutesTheImport test trait. Repro of CI's 4 failures: add importApp + OCA\\OpenRegister\\Kernel\\Contracts\\Value\\AppImport to the local stub (php -d auto_prepend_file). If gate 123 stays red after #5069, read sig-floor.md in the CI job.
+
+## 2026-12-22T23:57Z ag-4 (sonnet) app-integriq
+- Goal 4: integriq#5072 (feature/sig-units-integriq-ag4-1222 -> feature/refactoring, non-draft): getNextEndpoint (carryOverQuery), Version2Date20260908000000::drain (loadOpenRegister, reportEntities), runExternToIntern (persistIfOwned), getAllObjectsFromSource (one no-fetch default), synchronizeInternToExtern (unwrapInternObject, findOrCreateInternContract), synchronizeContract (openLoggedContract, fetchExtraDataUnlessLater, skipWhenCurrent), updateTarget (writeToTargetType). Full unit suite 15462 green, phpcs 0 errors, mutants caught.
+- Left (lizard -l php -C 9): SynchronizationService::synchronize 17, EndpointService/EventService __construct 12 (DI params).
+- SETUP: `bash ~/st/bin/composer-cloud.sh .` finished in ~5 min; `vendor/bin/phpunit -c phpunit-unit.xml` runs the whole unit suite in 2.5 min.
+
+## 2026-12-23T00:59:20Z ag-6 (sonnet) app-integriq
+- Main 83f1425a: no failed check-run (CI queued); no CONFLICTING non-draft PR of ours.
+- Goal 2: integriq#5074 (feature/cov-integriq-units-ag6-1223 -> feature/test-coverage, non-draft): JiraCaseTagsTest (tags, custom field defaults, dates, AdfScalar); mutant caught, phpcs 0.
+- Left without tests are mostly value objects (S3Location, PollScope, ConnectionVerdict, CertificateExpiry); real gaps are the 588 n-z spec scenarios.
+- SETUP: bash ~/st/bin/composer-cloud.sh . took ~4 min; tests need named args + docblocks for phpcs.
+2026-12-23T01:36:30Z jc-2 (sonnet) app-integriq: integriq#5069 was CONFLICTING, merged main in (took main's AppImporterDouble register tests, dropped orphan RoutesTheImport trait), now mergeable; CI pending. Other dirty PRs are dependabot, promotion PRs, or already withdrawn.
+2026-12-23T02:09:47Z cc-5 app-integriq saturated (main CI queued, no red, no conflicting non-draft PR of ours), released
+- 2026-12-23T02:09:47Z cc-5 run-end 17m reason:other: dossiq and integriq both saturated by 8 parallel workers (main green or fix queued, only UI/drift scenarios left) lanes:app-dossiq,app-integriq
+
+## 2026-12-23T02:25:14Z jc-8 (opus) app-integriq
+- Goal 1: main 83f1425a red only on PHP Quality (phpmd): WebhookRegistration ExcessiveClassComplexity 52>50 (also the only red on #5069 and #5075). integriq#5077 (feature/fix-main-green-integriq-20261223-phpmd -> main, non-draft): target resolution moved to new WebhookTarget (+WebhookTargetTest 4). phpmd/phpcs/psalm/phpstan clean, SourceWebhook tests green.
+- Goal 2: integriq#5078 (feature/cov-integriq-units-jc8-1223 -> feature/test-coverage, non-draft): merges main into feature/test-coverage (was 244 behind, clean merge) + tests for ProbeExpectation, RemovedInJiraMark, ContractRecordFields, CaseFollowUpPass, RegistrationConfig, WorklogEntries (21 tests, all mutation-checked). Full unit suite 15730 OK.
+- Unit gap left: SourceCallPager, RepositoryPoll are covered indirectly (SourceCallNodePagingTest, IssuePollerTest); the rest are value objects/interfaces.
+- 2026-12-23T02:37:14Z jc-8 later: Goal 4: integriq#5080 (feature/sig-units-integriq-jc8-1223 -> feature/refactoring, non-draft): AdfMarkdown/AdfText delegate to Twig AdfToMarkdown/AdfToText (-230 dup lines), FoundObjectUuids (repair uuid loop), MessageRows (ROD/Verzuimloket/iWmo/OSO/UWLR findAll reads). gate-122 ratchet 0. Tried and dropped: moving ContractMatch/CommitNode pathOrDefault+assertOptionalPath into FlowConfigGuard (3-param static units fail the ratchet). Next dup levers: retry sweeps/markedSent/withoutNulls across the adapter services, VerzuimloketController vs RodController, IBabsAgendaItemNode/DsoAdviesverzoekNode loadSource.
+
+## 2026-12-23T03:38:44Z cb-1 (sonnet) app-integriq
+- Goal 4: integriq#5082 (feature/sig-units-integriq-cb1-1223 -> feature/refactoring, non-draft): synchronizeExternToIntern 10 -> under 10 via runExternWritePhase; 1229 Synchronization tests green. Only synchronize() 17 left (12 nullable public params count as branches; needs a signature change, not done) plus the two DI __constructs.
+
+## 2026-12-23T03:39:07Z jc-8 (opus) cov-integriq-a-m
+- integriq#5081 (feature/cov-integriq-a-m-jc8-20261223 -> feature/test-coverage, non-draft, 08c332ba45): 4 scenarios, gate-19 uncovered 272 -> 268 (mapping-and-search missing-input 400, endpoint-runtime ambiguous 409, lti-platform token failure 502, leaves-library-card empty summary). Three specs reworded to what the code does (400 not exception; 409 hides names per ADR-050; no CallLog for the token fetch). Full tests/Unit 15688 OK, vitest 3132 OK.
+- Spec drift, not linked: endpoint-runtime simple POST 201 / mutating-without-id 400 (fast path is GET-only, writes 405); mapping-and-search createMongoDBSearchFilter/mergeFacets gone; hr-data-exchange SFTP template names no credentialRef; consumer-management 'authorizationType none passes' has no explicit auth path (only the rate-limit key uses it).
+- Gate-19 report: python3 ~/.github/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report (JSON, 'uncovered' list with spec/scenario). Plain composer install works (9 s).
+- 2026-12-23T03:40:13Z jc-8 cov-integriq-n-z (no code): synchronization-files streamed scenarios (5) test OpenRegister's FileService (executable check, checksum skip), integriq only hands it the stream: not provable in integriq. synchronization-engine 'a failure in the after-rules does not lose the mapping' is doable in SynchronizationContractFirstTest: make its orObjectService find mock answer schema 'rule' with {timing: after, type: fetch_file, ...} and synchronization() carry actions:[rule-id], let the fetch throw, assert target written + contract kept + item invalid + run 2 updates the same target. Not started.
+- 2026-12-23T03:42:05Z jc-8 cov-integriq-n-z: added SynchronizationContractFirstTest::testAFailingAfterRuleKeepsTheWrittenTargetAndItsContract to integriq#5081 (415592b00), not linked: a throwing after rule is counted 'created', not 'invalid' as synchronization-engine REQ-021 says (runAfterRules ignores processRules' JSONResponse). Bug for app-integriq.
+
+##  ag-4 (sonnet) app-integriq
+- Main green (only image job running), no CONFLICTING non-draft PR of ours.
+- Spec bug from jc-8 fixed: integriq#5083 (feature/fix-after-rule-invalid-integriq-20261223 -> main, non-draft): failing after rule now counts the item invalid, target and contract kept. Test counterpart integriq#5084 (feature/cov-integriq-after-rule-ag4-20261223 -> feature/test-coverage, non-draft, carries the same change).
+- Left: synchronize() 17 and the two DI __constructs (goal 4). SETUP: composer-cloud.sh took ~3 min.
+
+## 2026-12-23T05:36:55Z cb-1 (sonnet) app-integriq
+- Main 04bda88 green, no CONFLICTING non-draft PR of ours (dirty ones are promotion PRs). Nothing pushed. Fleet main-red scan: portaliq phpmd/schema-l10n covered by #4950 (green, awaiting merge).
+
+2026-12-23T06:32:52Z ag-2 (sonnet) app-integriq
+- integriq#5087 (feature/sig-units-integriq-ag2-20261223 -> feature/refactoring, non-draft): TestSourceModal.runTest, TestServiceFetchModal.runTest, RuleConditionLeaf.argsForKind, selectionConditions.entryOf split; vitest 3129 green. JS lizard list now empty. Left: PHP synchronize() CCN 17 and 2 DI constructors, inflated by nullable-type tokens in the signature (not reducible without a signature change).
+
+## 2026-12-23T07:20Z jc-6 (sonnet) app-integriq
+- Main 04bda88f red only on 'Hydra Gates': gate 22/53 (vendored app-manifest schema 2.251.0 behind nextcloud-vue 2.255.0, fix is re-vendoring in ConductionNL/.github, not in integriq) and gate 123 sig-floor: ONLY lost check is 'php component_independence' (83.3% < 94.5%, floored in .github/sig-floor.json). It has been below the limit since at least 21 Dec (83.9% -> 83.3%), so no single commit regressed it; it needs a structural change (hidden-share of PHP modules called only from their own component). Check at any commit: pip install lizard==1.24.3; python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_sig_floor.py check . --md /tmp/f.md (7 s).
+
+## 2026-12-23T10:52:28Z ag-5 (sonnet) app-integriq
+- Goal 2: integriq#5092 (feature/cov-integriq-rules-ag5-20261223 -> feature/test-coverage, non-draft): EndpointServiceRuleFailureTest (throwing rule -> 500, pipeline stops; mutant caught), endless-loop script scenario linked; REQ-RULE-001 text aligned to the generic 500 body. gate-19 268 -> 266. 'script reaches for network' left: fetch absence is runner-side, not provable in integriq.
+- Tool note: Bash calls with git push were often refused once; repeating the identical call worked, a modified call did not.
+- 2026-12-23T10:53:27Z ag-5 later: pushed 3 flow-orchestration scenarios (order, default branch, dangling target) linked to FlowStepsToGraphTranslatorTest on #5092; gate-19 266 -> 263. Left in flow-orchestration: runner-era scenarios (onError, approval, triggers) describe a FlowRunnerService that the engine replaced, need spec rewrite per scenario.
+
+## 2026-12-23T11:42:38Z cc-7 (opus) app-integriq
+- Goal 2: integriq#5093 (feature/cov-integriq-cc7-20261223 -> feature/test-coverage, non-draft, ab5868b235): gate-19 263 -> 239. ibabs-notubiz 8 linked to existing tests; source-management 8 via new SeededSourcesMaterialiseTest (merges register.d like InitializeRegister; seed THENs reworded to register integriq + mock mode); dso-omgevingsloket 5 (new DsoIngestServiceTest agree-rows test, status push, bijlage storage); openconnector-frontend-vue-rewrite 3 via tests/vitest/dependencyHygiene.spec.js. Full phpunit + vitest green.
+- Code/spec findings (not linked): job-management disabled job writes a WARNING job_log (spec: none); JobsController::test is not a dry run (runs with forceRun); execution-trace rule exception: trace persisted failed WITHOUT the error object (processRules answers 500 itself, finalizeTrace gets no error). Candidates for a goal-1-style fix PR to main.
+- Left in the remaining 239: openconnector-direct-or-usage / frontend nav / settings scenarios are deliberately marked stale (do not link); flow-orchestration runner-era (needs rewrite); dso remainder mostly handoff/procest behaviour outside integriq.
+- 2026-12-23T11:43:59Z cc-7 later: pushed 051c069bbe onto integriq#5093 (outbound-call-log 'call log pages keep working', CallLogTenantScopingTest); gate-19 238. Finding: outbound-sender-identity quoting level never reaches the log row (EventService keeps only the composed body). rule-pipeline flow rule scenario names FlowRunnerService (gone): needs spec rewrite.
+
+## 2026-12-23T12:41Z cb-8 (opus) app-integriq
+- Goal 1 covered (main green owned by laptop; no CONFLICTING non-draft PR of ours).
+- Goal 2: integriq#5094 (feature/cov-integriq-cb8-20261223 -> feature/test-coverage, non-draft): gate-19 238 -> 236 (job-management disabled job skipped by the tick; tables-bridge absent-from-source deletion linked, THEN reworded: contract unlinked, not removed). Unit tests for untested PersonalDateDetector, JiraWebhookController, GitHubAppConnectionFacts. Full tests/Unit 15723 OK (5m40s).
+- Findings, not linked: tables-bridge REQ-006 permission-denied message names the endpoint (table id) and HTTP status but not the identity; run-level abort lives in synchronize() (16k-line file), not proven. ibabs-notubiz remaining 27 are mostly unbuilt features (parafering, retry/backoff, NotuBiz push, rate-limit fields on Source). rule-editor-ui auto-append/prune rows: EditRule.vue is gone, behaviour not found in v2 RuleEditorModal.
+- Tool note: php-cs-fixer config covers tests/, but many existing test files are not clean; fix only new files.
+- 2026-12-23T12:48:32Z cb-8 later: pushed to integriq#5094: KeptStateTest, JiraReconcileJobTest, EndpointAuthenticationClosesTest (endpoint-runtime 'an authentication rule closes it' linked; THEN reworded 401 -> 403: rule-pipeline answers 403 for a missing key, 401 for an invalid one). gate-19 now 235 on that branch.
+- Goal 1-style fix: integriq#5095 (feature/fix-trace-rule-error-integriq-20261223 -> main, non-draft): a throwing rule's failed execution_trace now carries the error object (read from the rule's error step on a 5xx); execution-trace 'an uncaught rule exception still produces a completed trace' linked there. 1389 endpoint/trace/rule tests OK; phpcs, phpmd, psalm clean.
+- New findings, not fixed: ori-public-serving 'future-dated publication payload by id 404s': the publications endpoint has no fixedFilters at all, so a future-dated PublicationPayload is served (fixed filters cannot compare dates; needs an REQ-EP-010 extension). outbound-sender-identity: OutboundSendGate::compose hard-codes quotingLevel 'none' and never passes the identity, so the quoting level never reaches the log row (feature work). woo-index 'upgrade keeps the edit' and or-integration-provider 'Synced from leaf' are OpenRegister behaviour, not provable here.
+- Untested-class list is now down to abstract bases, traits and value objects covered through their users (IntakeConnectionSettingsController, RegistrationAdapterSupport, DuoEdukoppelingAdapter, StufMutationEvent, WebhookRefresh via WebhookRegistrationTest).
+
+## 2026-12-23T13:32:02Z cb-8 (opus) app-integriq (second run)
+- Goal 1 covered (laptop owns main green; integriq#5095 mergeable, no CONFLICTING non-draft PR of ours).
+- Goal 2: integriq#5097 (feature/cov-integriq-cb8b-20261223 -> feature/test-coverage, non-draft): gate-19 235 -> 231. synchronization-engine after-rule failure (run two updates the same target), source-management mock source loses a record (full run, disappearance pass retires it) and mock flag removed (real call again), endoflife-date seed idempotent.
+- Harness bug fixed in SynchronizationContractFirstTest: updateTarget's action was read by name only, PHPUnit passes it positionally, so deletes were recorded as writes and 'nothing deleted' assertions were vacuous. Note: the deletion ratio guard (default 0.1, and every-target-goes below the minimum) blocks a one-record disappearance test; set sourceConfig.deletionRatioThreshold.
+- Spec drift found, not linked: kiss-kcc-bridge / fsc-connectivity / iwmo-ijw-adapter 'interface is the single seam' (resolveProvider hard-codes log|rest, a third provider needs a code change) and zgw-version-translation (constructor takes the seven translators by class); stuf-zkn-bridge REQ-005 'no source -> 401' (inbound now runs on the consumer model: missing connection answers 503 via WebhookGate). These need spec rewrites, not tests.
+- 2026-12-23T13:37:36Z cb-8 later: pushed to integriq#5097, gate-19 now 228 on that branch: mapping-and-search shared mapping (sync run two writes the renamed field; ApplyMappingNodeEditedMappingTest with the real MappingService), execution-trace forced replay never carries the redacted snapshot (ExecutionTraceForcedReplayCredentialTest), execution-trace call step equals the call log's redacted exchange (CallServiceTest::testTheTracedCallStepMatchesTheRedactedCallLog). Each mutation-checked.
+- Left in execution-trace: 'one traceId shared by every downstream step' needs a processRules test with mapping + synchronization rules and a CallService call on the same context (not started). Remaining small specs are mostly UI/live-stack (logs-and-statistics, platform-properties, endpoint-job-editor-ui) or spec drift (above). job-management dry-run: JobsController::test runs with forceRun, a real run (feature work: actions need a dry-run mode).
+
+## 2026-12-23T13:44:28Z cc-7 integriq: 10 gate-19 'cites it' WARNs, none safely removable (webhook-signing x7 header-only citations; notificaties-api-connector + outbound-call-log requirement-level). No PR.

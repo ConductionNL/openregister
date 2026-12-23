@@ -1,1 +1,1 @@
-2026-12-21T17:54:43Z rn-4 released perf-portaliq (only lever (b) left: needs a design choice, nothing buildable)
+2026-12-23T06:22:58Z cc-7 perf-portaliq: waits on portaliq#4943 merge (beta.1 has #3636+#3644); no code

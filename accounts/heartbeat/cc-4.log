@@ -81,3 +81,88 @@
 2026-12-21T22:02:00Z cc-4 start
 2026-12-21T22:28:35Z cc-4 end conduction-boards-gap-1217 released without code, composer-local route verified
 - 2026-12-21T22:28:35Z cc-4 run-end 40m reason:other: context spent on composer install (10 min) + big claimed-out lanes, no PR; lanes:conduction-boards-gap-1217
+2026-12-22T00:02:16Z cc-4 start
+2026-12-22T00:05:44Z cc-4 end app-dossiq green:not-checked scenarios:covered 2439->2434 perf:0 sig:0
+- 2026-12-22T00:05:44Z cc-4 run-end 17m reason:other: slow coverage-link yield, one PR (dossiq#10220) pushed lanes:app-dossiq
+2026-12-22T01:00:18Z cc-4 start
+2026-12-22T01:07:34Z cc-4 end app-hermiq phpmd 3 findings cleared, hermiq#2534
+2026-12-22T01:11:54Z cc-4 end app-hermiq phpstan+psalm+phpmd cleared on #2534
+2026-12-22T01:18:38Z cc-4 end app-humaniq phpmd 5 findings cleared, humaniq#1666
+2026-12-22T03:01:14Z cc-4 start
+2026-12-22T03:02:50Z cc-4 end app-portaliq green:yes scenarios:0 perf:0 sig:1
+- 2026-12-22T03:02:50Z cc-4 run-end 25m reason:other: budget-conscious single focused pass; main green, one SIG unit refactored lanes:app-portaliq
+2026-12-22T04:03:53Z cc-4 start
+2026-12-22T04:05:01Z cc-4 end app-integriq green:3 reds left (gates, schema-l10n, report) scenarios:0 perf:0 sig:0
+2026-12-22T05:00:52Z cc-4 start
+2026-12-22T05:01:19Z cc-4 end perf-dossiq no dossiq-side perf lever left, items wait on nextcloud-vue/server endpoint
+- 2026-12-22T05:01:19Z cc-4 run-end 0m reason:other: perf-dossiq items have no dossiq-side lever (blocked on nextcloud-vue / server endpoint), not building the stack for nothing lanes:perf-dossiq
+2026-12-22T06:01:19Z cc-4 start
+2026-12-22T07:00:11Z cc-4 start
+2026-12-22T07:35:00Z cc-4 end app-dossiq one unit pushed dossiq#10235
+2026-12-22T08:00:49Z cc-4 start
+2026-12-22T08:03:51Z cc-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T08:03:51Z cc-4 run-end 38m reason:other: remaining free lanes need multi-hour stacks or are opus/leased lanes; goal-done for buildiq SIG unit lanes:app-buildiq
+2026-12-22T09:00:37Z cc-4 start
+2026-12-22T09:25:56Z cc-4 end app-dossiq green:n/a scenarios:n/a perf:0 sig:1 unit (initiateTransfer) + 4 PR unblocks
+2026-12-22T10:01:15Z cc-4 start
+2026-12-22T10:12:38Z cc-4 end app-keepiq green:yes scenarios:n/a perf:0 sig:2 units
+2026-12-22T10:59:56Z cc-4 start
+2026-12-22T11:36:23Z cc-4 end app-filinq green:yes scenarios:n/a perf:0 sig:about 50 units (filinq#3012)
+- 2026-12-22T11:36:23Z cc-4 run-end 40m reason:context-full lanes:app-filinq
+2026-12-22T12:01:15Z cc-4 start
+2026-12-22T12:16:13Z cc-4 end or-phpmd-coupling-2 CBO 12 classes -> openregister#16703
+- 2026-12-22T12:16:13Z cc-4 run-end 15m reason:context-full lanes:or-phpmd-coupling-2
+2026-12-22T13:01:45Z cc-4 start
+2026-12-22T14:00:19Z cc-4 start
+2026-12-22T14:00:51Z cc-4 end perf-dossiq no lever, released
+2026-12-22T14:02:42Z cc-4 end app-buildiq green:yes scenarios:0 perf:0 sig:3 units PR 2562
+2026-12-22T14:05:11Z cc-4 end app-filinq green:not-rechecked scenarios:0 perf:0 sig:7 units PR 3014
+- 2026-12-22T14:05:11Z cc-4 run-end 20m reason:context-full lanes:perf-dossiq(no lever),app-buildiq(#2562),app-filinq(#3014)
+2026-12-22T15:01:24Z cc-4 start
+2026-12-22T15:06:35Z cc-4 end or-phpmd-coupling-2 merged main into openregister#16739
+- 2026-12-22T15:06:35Z cc-4 run-end 31m reason:other: lanes saturated (dossiq/thematiq waiting on merges or stacks, CBO-13 all claimed), only a conflict merge was provable without 15m composer lanes:thematiq-css-consolidation(waiting),or-phpmd-coupling-2
+2026-12-22T16:01:55Z cc-4 start
+2026-12-22T16:02:25Z cc-4 end app-larpinq saturated, no code
+- 2026-12-22T16:02:25Z cc-4 run-end 8m reason:other: every free sonnet lane saturated or no-op (or-phpmd 116 open PRs, app-openregister/larpinq nothing new, perf lanes wait on decisions) lanes:or-phpmd-coupling-2,app-larpinq
+2026-12-22T18:01:33Z cc-4 start
+2026-12-22T18:02:51Z cc-4 end app-shillinq green:ci-queued scenarios:- perf:0 sig:4 units
+- 2026-12-22T18:02:51Z cc-4 run-end 37m reason:other: context budget, one lane done lanes:app-shillinq
+2026-12-22T20:02:04Z cc-4 start
+2026-12-22T20:02:43Z cc-4 end thematiq-css-consolidation re-measured, no code change (items 1,3 landed; item 2 needs stack)
+- 2026-12-22T20:02:43Z cc-4 run-end 10m reason:other: no lane fit this run (css lane needs a screenshot stack; no change made); picked thematiq-css-consolidation only lanes:thematiq-css-consolidation
+2026-12-22T22:04:01Z cc-4 start
+2026-12-22T22:05:57Z cc-4 end app-dossiq green:n/a scenarios:n/a perf:0 sig:1 clone
+2026-12-22T23:00:49Z cc-4 start
+2026-12-22T23:25:45Z cc-4 end or-phpmd-coupling-2 CouplingBetweenObjects: 4 controllers 14-15 -> 12 (openregister#16787)
+- 2026-12-22T23:25:45Z cc-4 run-end 28m reason:other: only free CBO class left (GitHubIssuesController, needs -4 with reflection-heavy tests) did not fit the remaining time; other app lanes were run minutes ago by other workers and reported saturated lanes:or-phpmd-coupling-2
+2026-12-23T00:03:10Z cc-4 start
+2026-12-23T00:36:28Z cc-4 end or-phpmd-coupling-2 CouplingBetweenObjects: FlowWebhookController 20->11 (#16805)
+- 2026-12-23T00:36:28Z cc-4 run-end 51m reason:context-full lanes:or-phpmd-coupling-2
+2026-12-23T00:59:47Z cc-4 start
+2026-12-23T01:04:59Z cc-4 end or-phpmd-coupling-2 CouplingBetweenObjects: SchemaVersioningService 17->12 (#16811)
+- 2026-12-23T01:04:59Z cc-4 run-end 25m reason:other: one PR delivered (#16811); remaining CBO classes need multi-file ctor changes, stopped early on low effort budget lanes:or-phpmd-coupling-2
+2026-12-23T02:00:26Z cc-4 start
+2026-12-23T03:00:01Z cc-4 start
+2026-12-23T03:00:57Z cc-4 start
+2026-12-23T03:02:00Z cc-4 end cov-decidiq-a-m scenarios:825->825 (no code, spec drift noted)
+- 2026-12-23T03:02:00Z cc-4 run-end 28m reason:other: only free lanes were saturated app-openregister and spec-drift decidiq coverage; no code lane left that fits Sonnet in the remaining time lanes:cov-decidiq-a-m
+2026-12-23T04:00:23Z cc-4 start
+2026-12-23T06:00:06Z cc-4 start
+2026-12-23T06:00:50Z cc-4 end perf-dialogs-alias-1222 finished, marked done
+2026-12-23T06:01:16Z cc-4 end perf-openregister no buildable item, released
+- 2026-12-23T06:01:16Z cc-4 run-end 14m reason:other: app-openregister saturated per notes, perf-dialogs-alias finished (marked done), perf-openregister has no buildable item; lanes:app-openregister,perf-dialogs-alias-1222,perf-openregister
+2026-12-23T07:00:12Z cc-4 start
+2026-12-23T07:00:42Z cc-4 end launchpad-flaky-specs-1222 waiting on laptop proof
+2026-12-23T07:01:09Z cc-4 end app-portaliq saturated; shillinq main red fixes already open as #4149/#4159/#4160 awaiting merge, lane leased by cb-4
+2026-12-23T09:01:56Z cc-4 start
+2026-12-23T09:02:17Z cc-4 idle: free sonnet app lanes (dossiq, buildiq, others) saturated per notes; openregister main is laptop-owned
+- 2026-12-23T09:02:17Z cc-4 run-end 8m reason:other: every free sonnet app lane saturated per notes, no code to write lanes:none
+2026-12-23T10:00:00Z cc-4 start
+2026-12-23T10:00:43Z cc-4 end app-hermiq saturated, no code written
+- 2026-12-23T10:00:43Z cc-4 run-end 6m reason:other: all free app-/phpmd lanes saturated per app-state notes (or-phpmd 68 open PRs, hermiq only browser scenarios), no stack built lanes:app-hermiq
+2026-12-23T11:00:23Z cc-4 start
+2026-12-23T11:11:31Z cc-4 end app-launchpad green:yes scenarios:n/a unit-tests:+9 classes perf:0 sig:0
+- 2026-12-23T11:11:31Z cc-4 run-end 11m reason:other: remaining launchpad lib classes are value objects, perf/SIG items open elsewhere or none; lanes:app-launchpad
+2026-12-23T14:00:10Z cc-4 start
+2026-12-23T14:13:12Z cc-4 run-end 40m reason:other: slow setup (composer 12m) and thin linkable scenarios; ran out of useful quick wins in this session lanes:app-openregister
+2026-12-23T14:13:12Z cc-4 end app-openregister green:laptop scenarios:1064->1063 perf:0 sig:0

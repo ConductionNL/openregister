@@ -1,1 +1,1 @@
-2026-12-21T21:51:33Z cc-7 #16624: ViewService, CalendarEventService, FileFormattingHandler CBO -> under 13 (3 -> 0)
+2026-12-23T12:49:34Z ag-1 PR openregister#16842: RetentionRowScanner 15->0, ArchivalNominationService 18/ECC56->0, CascadeRestoreService 20->0 CBO

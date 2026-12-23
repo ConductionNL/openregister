@@ -65,3 +65,80 @@
 2026-12-21T21:46:31Z cb-2 end app-portaliq green:yes(queued) scenarios:none perf:0 sig:0
 - 2026-12-21T21:46:31Z cb-2 run-end 22m reason:other: remaining app lanes only have stack-bound work or are leased; two apps checked, no new code possible without a Nextcloud stack lanes:app-versioniq,app-portaliq
 2026-12-21T23:44:19Z cb-2 start
+2026-12-22T00:01:10Z cb-2 end app-openregister green:n/a scenarios:n/a perf:0 sig:6 units
+- 2026-12-22T00:01:10Z cb-2 run-end 55m reason:other: one openregister batch, composer wait ate 13m lanes:app-openregister
+2026-12-22T00:44:41Z cb-2 start
+2026-12-22T01:04:30Z cb-2 end app-thematiq green:yes scenarios:covered +88 (thematiq#3688) perf:0 sig:0
+- 2026-12-22T01:04:30Z cb-2 run-end 20m reason:other: context kept lean; thematiq coverage batches yielded diminishing matches, no other app lane taken lanes:app-thematiq
+2026-12-22T02:43:49Z cb-2 start
+2026-12-22T02:44:21Z cb-2 end app-launchpad green:no (e2e reds, fix in draft #4605) scenarios:- perf:0 sig:0
+- 2026-12-22T02:44:21Z cb-2 run-end 12m reason:other: launchpad has no buildable work without a stack, e2e reds already have draft fix #4605; token-limited sonnet context lanes:app-launchpad
+2026-12-22T04:44:00Z cb-2 start
+2026-12-22T04:53:35Z cb-2 end app-dossiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T04:53:35Z cb-2 run-end 45m reason:other: one unit batch pushed; remaining dossiq units are wide or DI splits lanes:app-dossiq
+2026-12-22T05:43:27Z cb-2 start
+2026-12-22T05:53:37Z cb-2 end app-keepiq green:no(promotion waits on #2376) scenarios:n/a perf:0 sig:1 unit
+2026-12-22T06:43:24Z cb-2 start
+2026-12-22T06:44:18Z cb-2 end app-larpinq main green, nothing buildable
+- 2026-12-22T06:44:18Z cb-2 run-end 12m reason:other: every free app-* lane checked, main green or only known runner-latency budget reds (versioniq), refactor/coverage tails need a stack or owner decision; no code written lanes:app-larpinq
+2026-12-22T07:43:50Z cb-2 start
+2026-12-22T07:44:48Z cb-2 end app-launchpad check only, main green
+2026-12-22T07:57:28Z cb-2 end app-keepiq green:main-n/a scenarios:none perf:0 sig:1 unit (#2379)
+2026-12-22T09:44:13Z cb-2 start
+2026-12-22T09:46:40Z cb-2 end app-openregister,app-versioniq green:yes scenarios:none perf:0 sig:0 (no conflicting PRs, main churn-cancelled, versioniq done)
+2026-12-22T10:43:31Z cb-2 start
+2026-12-22T10:44:13Z cb-2 end perf-initial-state-rollout-1222 checked, only dossiq open (spec delta)
+2026-12-22T10:53:39Z cb-2 end app-stackiq green:yes scenarios:154->153 perf:0 sig:0
+- 2026-12-22T10:53:39Z cb-2 run-end 50m reason:other: setup 12 min and thin mappable scenarios lanes:perf-initial-state-rollout-1222,app-stackiq
+2026-12-22T12:44:28Z cb-2 start
+2026-12-22T13:24:30Z cb-2 end launchpad-flaky-specs-1222 not reproducible, no change
+- 2026-12-22T13:24:30Z cb-2 run-end 40m reason:other: only lane needed laptop load to reproduce; two 11-min loaded runs used the time, 2 lanes left would not fit lanes:launchpad-flaky-specs-1222
+2026-12-22T13:44:00Z cb-2 start
+2026-12-22T13:44:49Z cb-2 end app-versioniq green:yes scenarios:no-change perf:0 sig:0
+- 2026-12-22T13:44:49Z cb-2 run-end 0m reason:other: versioniq DONE (main green, only dependabot PRs); remaining app lanes had fresh owners/many open PRs and goals needing a stack; no buildable work lanes:app-versioniq
+2026-12-22T14:45:30Z cb-2 start
+2026-12-22T15:00:31Z cb-2 end or-phpmd-coupling-2 CBO: 2 classes -> 0 (#16738)
+2026-12-22T15:01:24Z cb-2 idle-end after or-phpmd-coupling-2
+2026-12-22T15:44:41Z cb-2 start
+2026-12-22T15:53:09Z cb-2 end or-phpmd-size-2 openregister#16745 size: FilePublishingHandler 2->0
+- 2026-12-22T15:53:09Z cb-2 run-end 12m reason:other: size lane saturated (about 80 open phpmd PRs, remaining classes claimed or already fixed on #16491), no verified free class and no lane left that fits a sonnet worker within budget lanes:or-phpmd-size-2
+- 2026-12-22T15:53:19Z cb-2 correction: other app-* lanes were free at stop (app-openregister, app-decidiq, app-hermiq...); the run ended early at about 12 minutes by choice, not for lack of lanes
+2026-12-22T16:45:06Z cb-2 start
+2026-12-22T16:55:56Z cb-2 end or-phpmd-size-2 TooManyMethods: 35->0 (ObjectEntity, openregister#16750)
+- 2026-12-22T16:57:33Z cb-2 run-end 22m reason:other: remaining free size findings (HardeningPolicy, ViewerReachResolver, DeepLinkRegistryService TPM; ExportService, OrganisationService, DocumentProcessingHandler, EntityRecognitionHandler TMM) each need an interface split or 3+ collaborators; no priority-1 lane free (app-dossiq exhausted, coupling-2 analysed 16:39Z); picked up and finished or-phpmd-size-2 openregister#16750 lanes:or-phpmd-size-2
+2026-12-22T18:43:59Z cb-2 start
+2026-12-22T18:46:08Z cb-2 end app-humaniq green:unknown(main CI queued) scenarios:none perf:0 sig:1 unit
+- 2026-12-22T18:46:08Z cb-2 run-end 25m reason:other: humaniq SIG list nearly exhausted and main CI queued; one small unit done, run cut short lanes:app-humaniq
+2026-12-22T19:44:20Z cb-2 start
+2026-12-22T19:44:39Z cb-2 end app-dossiq released unchanged: remaining dossiq candidates are spec/code drift decisions (see app-state), took app-portaliq
+2026-12-22T19:47:51Z cb-2 end app-portaliq green:n/a scenarios:n/a perf:0 sig:4 units
+2026-12-22T22:45:01Z cb-2 start
+2026-12-22T23:02:09Z cb-2 end app-dossiq green:unchecked scenarios:covered 2328->2326 perf:0 sig:0
+2026-12-23T00:43:14Z cb-2 start
+2026-12-23T01:44:33Z cb-2 start
+2026-12-23T01:45:08Z cb-2 end app-hermiq saturated, released
+- 2026-12-23T01:45:08Z cb-2 run-end 7m reason:other: every app lane checked saturated, leased or only browser/open-PR work; no mechanical work left lanes:app-dossiq,app-hermiq
+2026-12-23T02:42:43Z cb-2 start
+2026-12-23T02:43:38Z cb-2 end perf-openregister no buildable item; taking app-larpinq
+2026-12-23T02:44:08Z cb-2 end app-larpinq short check, scheduled run budget-timing red only
+- 2026-12-23T02:44:08Z cb-2 run-end 12m reason:other: every perf-openregister item blocked or other-repo, app-larpinq saturated, further app lanes only just run by other workers lanes:perf-openregister,app-larpinq
+2026-12-23T03:43:40Z cb-2 start
+2026-12-23T03:44:21Z cb-2 end app-pipelinq saturated, no code
+- 2026-12-23T03:44:21Z cb-2 run-end 0m reason:other: every app-* lane released as saturated in the last 90 min (main green, goals 2-4 exhausted per app-state notes), perf/waiting lanes fresh, opus-only lanes not takeable by sonnet; no unblocked work lanes:app-pipelinq
+2026-12-23T04:43:18Z cb-2 start
+2026-12-23T04:43:56Z cb-2 end app-pipelinq saturated, no change
+- 2026-12-23T04:43:56Z cb-2 run-end 6m reason:other: every app-* lane saturated per app-state notes, main CI queued, no conflicts, no code to add lanes:app-pipelinq
+2026-12-23T05:43:33Z cb-2 start
+2026-12-23T05:44:04Z cb-2 end app-launchpad green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T05:44:04Z cb-2 run-end 9m reason:other: only free lane app-launchpad saturated (main green, no conflicts); other app lanes saturated or leased lanes:app-launchpad
+2026-12-23T06:43:58Z cb-2 start
+2026-12-23T07:43:30Z cb-2 start
+2026-12-23T07:46:00Z cb-2 idle all free app lanes saturated per notes within last 2h (dossiq, thematiq, launchpad, stackiq, larpinq, learniq, decidiq, buildiq, hermiq, humaniq, versioniq done, planninq done); filinq/keepiq/pipelinq leased; openregister/opencatalogi/integriq/shillinq/portaliq/pipelinq reserved for laptop (rule 0)
+2026-12-23T07:46:01Z cb-2 run-end 3m reason:other: every free app-* lane marked saturated by workers in the last 2h, no code lanes:none
+2026-12-23T08:43:30Z cb-2 start
+2026-12-23T09:46:53Z cb-2 start
+2026-12-23T09:47:43Z cb-2 end app-planninq saturated, no code
+- 2026-12-23T09:47:43Z cb-2 run-end 13m reason:other: all non-red-main app lanes saturated (DONE) and priority-1 lanes are openregister/dossiq (laptop owns, rule 0) lanes:app-planninq
+2026-12-23T10:43:33Z cb-2 start
+2026-12-23T13:46:11Z cb-2 start
+- 2026-12-23T13:48:25Z cb-2 run-end 25m reason:other: remaining gate-19 items need a live stack or are spec drift across the fleet (many workers report the same); one PR humaniq#1710 lanes:app-humaniq

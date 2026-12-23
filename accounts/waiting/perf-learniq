@@ -1,1 +1,1 @@
-2026-12-21T19:42:16Z waits on learniq#3556 merge (then live re-measure of timetable/mine + today's-changes lever)
+2026-12-23T10:05:40Z remaining learniq perf items need the nginx refstack and a live timetable/mine re-measure after #3570/#3571 merge; nothing new buildable (cb-5)

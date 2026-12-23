@@ -1,1 +1,1 @@
-2026-12-21T12:55:50Z rn-7 pipelinq#5470 corrected: 3 links + 1 test (gate 2106->2103)
+2026-12-23T05:48:48Z cb-7 pipelinq#5534 (non-draft -> feature/test-coverage) 12 n-z scenarios linked (2055->2043), mutation-checked; full tests/Unit 12003 OK, vitest 6456 OK

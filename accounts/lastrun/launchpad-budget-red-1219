@@ -1,1 +1,1 @@
-2026-12-21T20:30:43Z cc-8 dispatched ci.yml 50892261845 on main 19ac5934 after #4594 merged; waits on its budget numbers
+2026-12-23T11:31:32Z ag-8 launchpad#4622 READY (launchpad share of first paint +34->+14 ms); rule now blocked on floor >300 ms, NEEDS RUBEN

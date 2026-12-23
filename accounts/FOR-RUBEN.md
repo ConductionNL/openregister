@@ -262,3 +262,26 @@ Proposed build lanes (coordinator queues them):
 - 2026-12-21T12:17:50Z (coordinator pool rn-7) pre-pool routine 'or-unit-U13' (trig_01D1YJP8Ceqo8QYnD1bxDHHm per the 20 Dec line) still fires hourly and logs HALTED (111 lines, latest 11:30Z): pause or delete it on its account; nothing waits on it.
 - 2026-12-21T14:28:46Z RESOLVED (the 14 Dec 22:21Z item): cb's and cc's pool routines (cb-1..8, cc-1..8) now carry all 26 repos as git sources (Ruben, 21 Dec, via a session on each account). New worker accounts: give every pool routine the same 26 sources (.github, openregister, buildiq, decidiq, design-system, dossiq, filinq, hermiq, humaniq, hydra, integriq, jira-migration, keepiq, larpinq, launchpad, learniq, nextcloud-vue, opencatalogi, pipelinq, planninq, portaliq, shillinq, stackiq, thematiq, versioniq, workspace-demo).
 - 2026-12-21T15:39:25Z RESOLVED (18 Dec 05:33Z GHCR item): workspace-demo-conduction-db and workspace-demo-officeeu-db are both public on GHCR (checked 2026-12-21T15:39:25Z).
+
+## iafc-eboekhouden
+- **What is needed:** the e-Boekhouden REST API token (Beheer → Instellingen → API-token, the REST API, not "API/SOAP (oud)") for Conduction's administration. There is no separate test administration, so the token is for the LIVE books; a test administration would still be welcome if you ever create one.
+- **Where it goes:** only into the credential broker on your local :8080, as an ORGANISATION credential named `eboekhouden-api-token` (provider `generic-apikey`, allowedApps integriq), with a script like `github-token.sh` (token read hidden, POSTed to `/api/credentials` with `scope: organisation`). Never in a chat, a repo or the cloud.
+- **Order:** (1) the read-only source guard PR merges first (integriq, its own PR; the coordinator reads the guard code before merging); (2) the e-Boekhouden package PR, whose source sets `readOnly: true` and declares only its session login and logout; (3) only then, after your go, the first live read on the laptop.
+- 2026-12-22T06:22:50Z coordinator (pool cc-7): openregister#16492 design decided by the coordinator (accepted); no longer needs Ruben.
+- 2026-12-22T07:03:59Z cloud.conduction.nl console (your perf decision of 22 Dec; the cloud session has no shell there): `occ config:system:set no_unsupported_browser_warning --value=true --type=boolean` (saves 60-100 ms on every page).
+- 2026-12-22T11:01:45Z RESOLVED: no_unsupported_browser_warning set on cloud.conduction.nl (Robert, 22 Dec).
+
+## perf-grant-probe-1222
+- 2026-12-22T13:46:22Z openregister#16726 any-grant probe (access control) is ready for your review; merge only after your OK. Draft into feature/performance: hasAnyGrant stops at the first admitted share instead of building the whole grant map; 22 equivalence tests (every share type, both directions), 2 mutation checks caught. Wall-clock before/after on a stack with real shares still to measure.
+- 2026-12-22T15:27:04Z openregister#16730: org webhook write rules (POST/DELETE /orgs/*/hooks) for the github credential provider were held back (change organisation settings); say yes if the organisation sync should manage its own org hook.
+- 2026-12-22T22:09:12Z (pool jc-7, lane launchpad-budget-red-1219) launchpad Workspace, main dispatch 51149173335 (after #4616, nc-vue median-of-10): total now within the +600 allowance (+425). Two first-paint checks still red by small margins: (1) workspace-first-paint (REQ-FPS-007) first useful content 338 ms vs an ABSOLUTE 300 ms limit, while the launchpad-free floor page in the same run shows its own first content at 306 ms, so core Nextcloud alone is over the limit on this runner. Choose: make that limit max(300, floor first content + N) like the ADR-124 check already does, or keep it absolute and accept a red that code cannot fix. (2) ADR-124 first useful content 1085 vs 1006 (+779 vs +700 firstContentAllowanceMs): a code lever is left (carry the 'First thing today' attention count in the page), the lane tries that first.
+- 2026-12-23T09:31:11Z (coordinator pool cc-8) .github#1158 (bot: vendored manifest schema 2.251.0 -> 2.255.0) is green and checked additive (only widened pattern/enums and new optional keys); merging it clears Hydra Gates 22/53 on every integriq PR.
+
+## shillinq-payment-term-setting-1223
+The default payment term is now an app setting (30 days when unset). After the release reaches cloud.conduction.nl, set the Conduction environment to 14 days:
+
+`occ config:app:set shillinq default_payment_term_days --value=14 --type=integer`
+
+Same thing in the UI: Administration settings, Shillinq, Configuration section, field "Default payment term (days)", enter 14 and save.
+
+Note: the CustomerMaster schema default stays 30 (the merged earlier fragment sets it), so a customer created through the register gets an explicit 30. The setting applies to every customer without its own term; to make new customers start at 14 as well, the schema default must be removed or filled on create from the setting (a follow-up).

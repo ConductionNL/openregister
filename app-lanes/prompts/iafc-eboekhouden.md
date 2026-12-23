@@ -50,6 +50,9 @@ Ruben's only token is for Conduction's LIVE e-Boekhouden administration. A singl
 - Its tests include a flow edited after import that tries POST, PUT, PATCH and DELETE.
 - The coordinator merges it only after reading the guard code itself.
 
+## Coordinator review of the guard (integriq #5018, 22 Dec)
+Approved; see the review comment on #5018. When you mark #5018 ready, the coordinator merges it. For the package: the session login and logout go through source calls listed in `readOnlyAllow`, never through an authentication exchange such as SignedJwtExchange, which posts outside CallService and is not guarded. The source ships `readOnly: true`.
+
 ## Ruben's token (never handle it yourself)
 Ruben has stored the token locally (see above); there is no separate test administration. Real answers need it. Write under `## iafc-eboekhouden` in `accounts/FOR-RUBEN.md`:
 - exactly what is needed: the token, which administration, and whether a test administration exists;

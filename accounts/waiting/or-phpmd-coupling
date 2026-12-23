@@ -1,1 +1,1 @@
-2026-12-21T18:53:05Z waits on openregister#16615 and the ~38 open or-phpmd PRs merging; then a fresh CBO scan on main
+2026-12-23T04:39:38Z waits on merge of open CBO PRs (127 open, all blocked); only free class FlowRunMapper needs a full-run facade split, see app-state 04:4x ag-7

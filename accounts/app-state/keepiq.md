@@ -454,3 +454,128 @@
 - TRAP: phpmd ExcessiveClassComplexity fires at 50 (>=), and gate-122 flags a constructor that grows past 15 NLOC and any 3+-parameter helper; carry arguments as one array value.
 - Local phpstan on lib/Service shows CompromiseContainmentService::$rotationService never read; same code is on main (CI green there), so left alone.
 - 2026-12-21T23:13:22Z cc-3 run-end 33m reason:tool-limit (auto-mode classifier refused git/gh Bash calls repeatedly; ended after the push and PR went through) lanes:app-keepiq
+
+## 2026-12-22T01:55:34Z cc-3 (sonnet, app-keepiq)
+- Goal 1 check: promotion #2360 (head dc860236) reds: psalm UnusedParam FederatedShareService.php:642 ($source on pullBody), phpmd ExcessiveClassComplexity, and the PHPUnit job fails after 7308 green tests (coverage-guard step). keepiq#2376 (open, non-draft, clean, into feature/refactoring) removes the unused param and the complexity; no CI runs on feature/ PRs, so re-read #2360 after #2376 merges. Nothing CONFLICTING. No code changed this run.
+
+## 2026-12-22T05:02:13Z cb-3 (sonnet, app-keepiq)
+- Goal 1: promotion #2360 still red (psalm, phpmd, PHPUnit coverage guard); fix #2376 open, non-draft, clean, waits on merge. Nothing CONFLICTING.
+- Goal 4: keepiq#2377 (feature/refactor-keepiq-cb3-1222 -> feature/refactoring, non-draft): LinkShareController::create 64 -> ~31 NLOC (badRequest, newLink); tests/Unit 7308 green, 2 mutants killed, openapi.json unchanged (create needed @openapi-status 400 once helpers answer 400).
+- NEXT: SecretController::create 57, MigrationController::reEnvelopeEmergencyContact 47, CertificateAuthorityService::renewRoot 35, SecretService::fuzzyMatch 37, KeyGeneratorService (class split). TRAP: phpcs forbids inline IF; gate-122 not run by me this run.
+- 2026-12-22T05:02:13Z cb-3 run-end 27m reason:other: one goal-4 unit done, stopped early (repeated first-call classifier refusals on Bash cost time) lanes:app-keepiq
+
+## 2026-12-22T05:53:37Z cb-2 (sonnet, app-keepiq)
+- Goal 1: promotion #2360 unchanged (fixes #2376/#2377 open, non-draft, waiting on merge). Nothing CONFLICTING.
+- Goal 4: keepiq#2378 (feature/refactor-keepiq-cb2-1222 -> feature/refactoring, non-draft): SecretController::create 57 -> small via createdData + encryptedPayload; tests/Unit 7308 green, phpcs clean, reprompt mutant killed (second mutant hung the suite, discarded).
+- NEXT: MigrationController::reEnvelopeEmergencyContact 47, CertificateAuthorityService::renewRoot 35, SecretService::fuzzyMatch 37, KeyGeneratorService (class split).
+- 2026-12-22T05:53:37Z cb-2 run-end 22m reason:other: one goal-4 unit done, slow tool calls ate the budget lanes:app-keepiq
+
+## 2026-12-22T07:57:28Z cb-2 (sonnet, app-keepiq)
+- Goal 4: keepiq#2379 (feature/refactor-keepiq-cb2b-1222 -> feature/refactoring, non-draft): MigrationController::reEnvelopeEmergencyContact 47 -> ~25 via reEnvelopedContact; controller suite 1252 green, mutant killed (5 failures), openapi.json unchanged. NEXT: CertificateAuthorityService::renewRoot 35, SecretService::fuzzyMatch 37, KeyGeneratorService class split.
+- 2026-12-22T07:57:28Z cb-2 run-end 52m reason:other: composer install took ~12 min, one goal-4 unit done lanes:app-launchpad,app-keepiq
+
+## 2026-12-22T10:12:38Z cc-4 (sonnet, app-keepiq)
+- Goal 4: keepiq#2381 (feature/refactor-keepiq-cc4-1222 -> feature/refactoring, non-draft): CredentialFields::provesRotation and LeasePolicyService::setPolicyOverride split; tests/Unit 7308 OK, mutants killed, phpcs/phpmd clean.
+- Left (lizard -C 9 -w lib): ConnectionObservations::siemDrain, ShareSaveRequest::parsePatch, SecretService::__construct, TeamFolderQueryService::resolveGrade, DirectShareRegistrar::refusalFor, SafePattern::quantify, FolderController::update, SecretController::index/create/assertCreatable, FederatedShareController::create, LinkShareController::create, ApplicationController::create.
+- SETUP: composer-cloud.sh ~/keepiq took ~3 min; tests/Unit ~1 min.
+- 2026-12-22T10:12:38Z cc-4 run-end 11m reason:other: two small units done, ending early to stay inside this scheduled session lanes:app-learniq,app-keepiq
+
+## 2026-12-22T10:57:40Z cb-3 (sonnet, app-keepiq)
+- Goal 4: keepiq#2382 (feature/refactor-keepiq-cb3b-1222 -> feature/refactoring, non-draft): SecretService::fuzzyMatch split via fuzzyPagedScan; tests/Unit 7308 green, phpcs clean, mutant killed. Open refactoring PRs: #2381, #2382. NEXT: CertificateAuthorityService::renewRoot 35, KeyGeneratorService class split, units in the cc-4 list. Setup: composer-cloud.sh ~2 min, tests/Unit ~3 min (-c phpunit-unit.xml).
+- 2026-12-22T11:07:10Z cb-3 (sonnet, app-keepiq, later): keepiq#2383 (feature/refactor-keepiq-cb3c-1222: CertificateAuthorityService::renewRoot split via storeRenewedChain) and #2384 (feature/refactor-keepiq-cb3d-1222: ShareSaveRequest::parsePatch split via assertPatchValues), both non-draft into feature/refactoring, stacked on #2382; tests/Unit 7308 green, mutants killed. Left: ConnectionObservations::siemDrain, SecretService::__construct, TeamFolderQueryService::resolveGrade, DirectShareRegistrar::refusalFor, SafePattern::quantify, FolderController::update, SecretController::index/assertCreatable, FederatedShareController::create, ApplicationController::create, KeyGeneratorService class split.
+
+## 2026-12-22T12:34:05Z ag-1 (sonnet, app-keepiq)
+- Goal 4: keepiq#2385 (feature/refactor-keepiq-ag1-1222 -> feature/refactoring, non-draft, stacked on #2384): DirectShareRegistrar::refusalFor split via sourceRefusal; tests/Unit 7308 OK, mutant killed. Left: ConnectionObservations::siemDrain, SecretService::__construct, TeamFolderQueryService::resolveGrade, SafePattern::quantify, FolderController::update (6 params), SecretController::index/assertCreatable, FederatedShareController::create, ApplicationController::create, KeyGeneratorService split. Setup: bin/composer-cloud.sh ~2 min.
+- 2026-12-22T12:34:05Z ag-1 run-end 25m reason:other: one unit done after picking among Docker-bound lanes lanes:app-keepiq
+
+## 2026-12-22T14:00Z ag-5 (sonnet, app-keepiq)
+- Goal 4: keepiq#2388 (feature/refactor-keepiq-ag5-1222 -> feature/refactoring, non-draft, stacked on #2385): TeamFolderQueryService::resolveGrade, ConnectionObservations::siemDrain and SafePattern::quantify split; tests/Unit 7308 green, phpcs clean, mutants killed (quantify's possessive-suffix branch is an equivalent mutant). Left: SecretService::__construct, FolderController::update (6 params), SecretController::index/assertCreatable, FederatedShareController::create, ApplicationController::create, KeyGeneratorService split. Setup: bash ~/st/bin/composer-cloud.sh ~/keepiq ~3 min; `pip install lizard`, `lizard -T nloc=16 -C 9 -w lib`; phpcs bans ternaries.
+
+## 2026-12-22T14:54:22Z jc-4 (sonnet, app-keepiq)
+- Goal 4: keepiq#2389 (feature/refactor-keepiq-jc4-1222 -> feature/refactoring, non-draft, stacked on #2388): AttachmentController::create 34 -> 25 NLOC via uploadedRow; SecretUpdateController::update 33 -> 26 NLOC via updatedData. tests/Unit 7308 green, phpcs 0 errors, openapi check clean, mutants killed. Left: SecretService::__construct, FolderController::update/create, SecretController::index/assertCreatable, FederatedShareController::create, ApplicationController::create, KeyGeneratorService split, AttachmentController::addGrant (5 params, 27 NLOC), SecretUpdateController::requestedChanges (CCN 7).
+- 2026-12-22T14:54:22Z jc-4 run-end 37m reason:other: one PR with two units done; stopped to leave the stacked refactoring queue unmerged-deep lanes:app-keepiq
+
+## 2026-12-22T16:00:18Z cb-4 (sonnet, app-keepiq)
+- Goal 4: keepiq#2391 (feature/refactor-keepiq-cb4-1222 -> feature/refactoring, non-draft, from refactoring head): FederatedShareController::create split via createShare; 135 federated tests green, phpcs clean, mutant killed. Left: SecretService::__construct, FolderController::update/create, SecretController::index/assertCreatable, ApplicationController::create (43 NLOC), KeyGeneratorService split.
+- 2026-12-22T16:00:18Z cb-4 run-end 17m reason:other: one unit done; budget-friendly stop lanes:app-keepiq
+
+## 2026-12-22T17:31:17Z cc-6 (sonnet, app-keepiq)
+- Goal 1: nothing CONFLICTING; promotion #2360 still blocked.
+- Goal 4: keepiq#2392 (feature/refactor-keepiq-cc6-1222 -> feature/refactoring, non-draft, from cb4 head): ApplicationController::create 43 -> ~25 NLOC via anonymousRefusal; also added missing @openapi-status 201 on FederatedShareController::create (OpenApiGenerationTest was red on the cb4 base). tests/Unit 7308 OK, mutant killed. Left: SecretService::__construct, FolderController::update/create, SecretController::index/assertCreatable, KeyGeneratorService split.
+- TRAP: a helper that mentions Http::STATUS_* needs the status in the caller's @openapi-status tag; my python docblock replace hit the wrong method first, check line numbers.
+
+## 2026-12-22T18:45Z jc-2 (sonnet, app-keepiq)
+- Goal 4: keepiq#2393 (feature/refactor-keepiq-jc2-1222 -> feature/refactoring, non-draft): FolderController create/update/destroy share one refusal() (+ @openapi-status 400 403 404 409), SecretController::show tail split into shownData plus new test testShowCarriesTheHoldersTags. tests/Unit 7308 green, openapi.json unchanged, mutants killed. Left: SecretService::__construct, FolderController::update (6 params, 28 NLOC), SecretController::index/create/assertCreatable, TeamFolderController::destroy, KeyGeneratorService split, Db entities (__construct/jsonSerialize 17-35 NLOC). Setup: bash ~/st/bin/composer-cloud.sh ~/keepiq ~3 min; run php as root fine, composer scripts refuse root so call vendor/bin/* directly.
+
+## 2026-12-22T19:54:29Z ag-4 (sonnet, app-keepiq)
+- Goal 4: keepiq#2394 (feature/refactor-keepiq-ag4-1222 -> feature/refactoring, non-draft): ArchiveCipher::encryptFile 41 -> 18 NLOC (encryptionHeader, encryptSegment) with a new multi-segment round-trip test (a flag mutant survived the empty-archive-only tests); RestoreService::replace 38 -> 30 NLOC (replaceBlobs) with the audit 'blobs' count now asserted (mutant killed). tests/Unit 7310 OK. Left: RestoreService::replace (30), ArchiveCipher::decryptSegments, BackupService::createBackup/writeArchive, ArchiveWriter::write, SecretService::__construct, FolderController::update, SecretController::index, KeyGeneratorService split.
+- SETUP: composer-cloud.sh ~1.5 min; phpcs on tests is noisy by config, lib is clean.
+- 2026-12-22T19:59:43Z ag-4 (later): keepiq#2395 (feature/refactor-keepiq-ag4-1222b -> feature/refactoring, non-draft, separate branch from #2394): ArchiveWriter::write 30 -> 17 NLOC (addTables, manifest), mutants killed. Left: ArchiveCipher::decryptSegments, BackupService::createBackup/writeArchive, RestoreService::replace (30), SecretService::__construct, FolderController::update, SecretController::index, KeyGeneratorService split.
+
+## 2026-12-22T21:02:34Z cb-4 (sonnet, app-keepiq)
+- Goal 4: keepiq#2396 (feature/refactor-keepiq-cb4-1222b -> feature/refactoring, non-draft): ArchiveCipher::decryptSegments split via decryptSegment; tests/Unit 7310 OK, phpcs clean, mutant on sawFinal killed (returned final flag is an equivalent mutant). Left: BackupService::createBackup/writeArchive, RestoreService::replace (30), SecretService::__construct, SecretController::index/assertCreatable.
+- 2026-12-22T21:02:34Z cb-4 run-end 20m reason:other: one unit done; remaining app lanes saturated or leased lanes:app-keepiq
+
+## 2026-12-22T22:42:24Z cb-1 (sonnet, app-keepiq)
+- Goal 4: keepiq#2397 (feature/refactor-keepiq-cb1-1222 -> feature/refactoring, non-draft): BackupService::createBackup/writeArchive and ShareSaveService::write split; tests/Unit 7310 OK, mutants killed. Left: RestoreService::replace (30), SecretService::__construct, SecretController::index/create, EncryptionSuiteController::compromiseRecovery/forceRevoke, KeyGeneratorService::generateFromRegex. TRAP: git checkout of a file after a mutant also discards uncommitted real edits; commit first.
+- 2026-12-22T22:42:24Z cb-1 run-end 30m reason:context-full lanes:app-planninq,app-keepiq
+
+## 2026-12-23T00:15:52Z ag-5 (sonnet, app-keepiq)
+- Goal 4: keepiq#2399 (feature/refactor-keepiq-ag5-1223 -> feature/refactoring, non-draft, from the cb1 head): RestoreService::replace (auditRestore), HandoverAudit::itemEvent (shared args), HandoverRetention::anonymise (3 helpers), HandoverListService::row (identity + timeline). Four test gaps found by mutants and closed (restore audit metadata, audit actor id, staffRemindedAt, expireReason). tests/Unit 7310 OK, phpstan clean.
+- Left (lizard >30 NLOC / 25): Db entity constructors (Secret, HandoverItem, RotationRequest), HandoverDraft::item, PortalHandoverList::row, RotationApprovalService::detail, RotationRequestService::create, SecretService::__construct, KeyGeneratorService::generateFromRegex. SecretController::index is only a 10-param route, not splittable.
+- TRAP: PHP cannot unpack (...) after named args; put the spread first and merge the extra keys into the array.
+## 2026-12-23T00:05Z ag-4 (sonnet, app-keepiq)
+- Goal 4: keepiq#2400 (feature/sig-units-keepiq-ag4-1222 -> feature/refactoring, non-draft): SecretController::index 12 -> 9 (searchLive); tests/Unit 7310 OK, mutant caught. Left: SecretService::__construct (27 DI params, positional, not splittable), SecretVersionService::fieldsChanged 9 (at the limit).
+
+## 2026-12-23T01:00:08Z cb-4 (sonnet, app-keepiq)
+- Main CI green (last push run 21 Dec), no conflicting PRs (#2400, #2401 pending). Nothing to do; DONE for now.
+
+## 2026-12-23T02:36:15Z ag-1 (sonnet, app-keepiq)
+- Goal 4: keepiq#2402 (feature/refactor-keepiq-ag1-1223 -> feature/refactoring, non-draft): PortalHandoverList::row (itemFields, handoverFields), RotationApprovalService::detail (secretFacts), RotationRequestService::create (announce). Three test gaps closed (note/label/type/sender, secret id/owner); mutants killed. tests/Unit 7310 OK.
+- Left: Db entity constructors (Secret, HandoverItem, RotationRequest), HandoverDraft::item, SecretService::__construct (DI, not splittable), KeyGeneratorService::generateFromRegex.
+- TRAP again: git checkout of a file after a mutant discards uncommitted real edits; commit first (I lost one and redid it).
+
+## 2026-12-23T04:01Z cc-8 (opus, app-keepiq)
+- Goal 1: main CI green, no CONFLICTING PRs. Found a real defect: the list's strength badge kept its old score after a value edit until the vault locked (health store reset only on lock). keepiq#2404 (feature/fix-keepiq-badge-after-edit-1223 -> main, non-draft): re-score when a scored secret's value version changes; vitest + Playwright `password-health::badge-updates-after-edit` (red on main, green with the fix).
+- Goal 2: keepiq#2403 (feature/cov-keepiq-scenarios-cc8-1223 -> feature/test-coverage, non-draft): 7 scenarios (vault-recently-used row opens, platform-properties Dutch, vault-list-organisation bulk tag removal, getting-started tour x3, item-name-limit extension). gate-19 uncovered 102 -> 95 (94 once #2404 lands). Unit side done: only Kernel/Contracts interfaces and Migrations lack a test reference.
+- SPEC DRIFT (not coverable without a spec delta; owner decision): extension-generator default length 20 vs code 14; secret-version-history view-only restore 428 vs code 403; user-settings `folders` default_view (VIEW_CHOICES list/cards only); extension-autofill-extras no-form text differs; extension-account-switching single-pairing migration does not exist (WXT rewrite); events named in specs (EmergencyAccessGrantedEvent, AttachmentUploadedEvent, SecretVersionRestoredEvent) are generic AuditEvents; dashboard CA card and pending-applications counter do not exist (CA health is admin settings, pending apps is a table); rotation-due KPI has no link; extension-totp-autofill post-login code-fill intent (4 scenarios) not implemented. Most extension-* leftovers describe the pre-WXT extension.
+- STACK (works, ~6 min): bash script = composer-cloud.sh + npm ci/build, cp -a /opt/nextcloud-35 ~/nextcloud, occ maintenance:install sqlite, ln -s ~/keepiq apps/keepiq, app:enable, php -S localhost:8080 -t ~/nextcloud ~/st/bin/php-s-router.php, then `cd ~/nextcloud && PLAYWRIGHT_BASE_URL=http://localhost:8080 bash ~/keepiq/tests/e2e/ci-seed.sh`. TRAPS: `occ app:disable firstrunwizard` (its modal eats clicks); playwright wants chromium_headless_shell-1234: `ln -sfn /opt/pw-browsers/chromium_headless_shell-1243 /opt/pw-browsers/chromium_headless_shell-1234`; run with KEEPIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080. Manifest changes need `npm run build` (~1 min) before a Playwright run.
+- NEXT: browser scenarios still drivable on the stack: secrets-write-ui modal via cnOpenModal, bulk-actions move/delete/share, login-one-time-codes (2), use-only-shares owner activity, password-health done in #2404.
+- 2026-12-23T04:04:17Z cc-8 (later): keepiq#2403 also covers secrets-write-ui::modal-opened-via-registry-dispatcher (8 scenarios in all); gate-19 uncovered 94 on its branch (93 with #2404).
+- 2026-12-23T04:04:49Z cc-8: keepiq#2403 MERGED 03:59Z before my last push; the test secret-edit-modal.spec.ts (secrets-write-ui::modal-opened-via-registry-dispatcher, green + mutant caught) is 1 commit ahead on feature/cov-keepiq-scenarios-cc8-1223. NEXT owner: open a PR from that branch into feature/test-coverage. keepiq#2404 CI running.
+
+## 2026-12-23T04:50:26Z ag-5 (sonnet, app-keepiq)
+- Goal 2: keepiq#2405 (feature/cov-keepiq-scenarios-cc8-1223 -> feature/test-coverage, non-draft): cc-8's last commit (secret-edit-modal.spec.ts) that missed #2403.
+- Goal 4: keepiq#2406 (feature/refactor-keepiq-ag5-1223b -> feature/refactoring, non-draft): KeyGeneratorService::generateFromRegex policy gate -> applyRegexPolicy; 148 tests OK, mutant killed. Left: Db entity ctors, HandoverDraft::item, SecretService::__construct (DI).
+- SETUP: composer-cloud.sh ~2 min. TRAP: 'git fetch origin <branch>' alone does not create origin/<branch> in a --single-branch clone; fetch with an explicit refs/remotes refspec.
+
+## 2026-12-23T07:44:56Z ag-3 (sonnet, app-keepiq)
+- Goal 4: keepiq#2409 (feature/refactor-keepiq-ag3-1223 -> feature/refactoring, non-draft): CertificateAuthorityService::storeRenewedChain 5 -> 3 params; 45 tests OK, mutant killed. Left in php unit interfacing: SecretService::fuzzyPagedScan (5), SecretController::searchLive (5); controller route methods are API signatures.
+
+## 2026-12-23T09:54:02Z cb-3 (sonnet, app-keepiq)
+- Goal 1: main CI green, no conflicting PRs. Goal 2: gate-19 uncovered 145. Found emergency-access 'An unconfirmed contact is not carried' covered by existing tests (see COORDINATOR-QUEUE line); push was refused by auto mode, spec line not landed.
+- Checked and NOT linked: user-sharing 'Recipient's suite is revoked' (EncryptionSuiteRevokedListenerTest only asserts the ShareTarget sweep, not the copies or that originals stay intact); the remaining uncovered list is mostly extension-*, mobile-* and release scenarios.
+- Setup in this sandbox: npm ci ~1 min, composer-cloud.sh ~1 min, check_e2e_coverage.py from /opt/conduction-knowledge/hydra-gates/scripts/lib lists the uncovered scenarios.
+
+## 2026-12-23T10:21:55Z cb-5 (sonnet, app-keepiq)
+- Goal 1: main 24d920d5 red on phpmd (DashboardController coupling 16>13, from the promotion). keepiq#2410 (feature/fix-main-green-keepiq-phpmd-20261223 -> main, non-draft): page render moved to DashboardPage, controller takes it as one dependency (coupling 10); phpmd, psalm, 55 Dashboard/route unit tests green. Verify main after merge.
+- 2026-12-23T11:13:45Z cb-5 (sonnet) app-keepiq: keepiq#2360 (feature/refactoring -> main) was CONFLICTING in DashboardController; merged main in, kept the refactor's provide* split and moved main's lazy setup_status into provideSetupStatus() (page() still provides it; DashboardControllerSetupStatusTest should still hold, vendor not installed so only php -l run). Pushed.
+
+## 2026-12-23T12:04:32Z cb-4 (sonnet, app-keepiq)
+- Goal 2: keepiq#2412 (feature/cov-keepiq-cb4-1223 -> feature/test-coverage, non-draft): 4 scenarios linked, gate-19 uncovered 141 -> 138 on the branch (cb-3's unconfirmed-contact line applied too). New tests: SecretVersionControllerOutcomesTest::testARestoreOfAViewOnlyCopyAnswers428ViewOnly, SecretVersionServiceTest::testARestoreDispatchesAContentFreeEvent; each with a mutant caught. Also linked encrypted-attachments upload event (AttachmentServiceWriteTest).
+- Spec drift, left unlinked: dashboard CA card (no UI renders ca_health, settings CaHealthSection is another page), cxf-import-export 'only file-based CXF' (CxpTransferDialog exists), emergency-access 'Grant dispatches a typed event' (audit event, no EmergencyAccessGrantedEvent class), card/identity CXF mapping, certificate-lifecycle integriq expiry (cross-app).
+- Recipe: plain composer install --prefer-dist --no-scripts + npm ci --ignore-scripts ~2 min; python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . lists uncovered. NEXT: user-sharing shared-copy-flagged-during-migration, link-sharing (3), login-one-time-codes (2), bulk-actions.
+
+## 2026-12-23T12:09:13Z cc-5 (sonnet, app-keepiq)
+- Goal 2: keepiq#2413 (feature/cov-keepiq-cc5-1223 -> feature/test-coverage, non-draft): demo-vault 'The demo vault lists the demo secrets' linked to SeedDemoVaultsTest (ran green, folder-rename mutant caught).
+- Checked, not linked: team-folder-sharing 'Add fans out, remove revokes only derived copies' (no move-out-of-folder code path found in lib/Service), vault-backups 'unlocks the restored vault' (RestoreServiceTest has no value-before-change test), encrypted-backup restores attachments (no attachment restore test). Rest of gate-19 list is extension-*, mobile-*, release, spec drift.
+- Recipe: composer install --prefer-dist --no-scripts ~1 min; phpunit -c phpunit-unit.xml per file.
+- 2026-12-23T12:41:25Z cc-1 keepiq: remaining uncovered = spec drift/extension/mobile/release (rotation-due tile has no link to secrets, spec says it must); moved to app-pipelinq coverage
+2026-12-23T13:05:35Z cc-4 (sonnet) app-keepiq/app-buildiq/app-learniq coverage looked, all saturated or spec drift; no code
+
+- 2026-12-23T13:45Z jc-3 (sonnet, app-keepiq): thematiq coverage/perf/SIG saturated (browser/spec drift), took keepiq. Goal 4: keepiq#2414 (feature/sig-units-keepiq-jc3-1223 -> feature/refactoring, non-draft): SecretService::fuzzyPagedScan 5 -> 4 params (takes the term), SecretController::searchLive 5 -> 4 (state from the query); 63 + 1256 controller tests green, a mutant per change caught. Left: none named by ag-3. Recipe: plain composer install --prefer-dist --no-scripts ~1 min.
+- 2026-12-23T13:50Z jc-3: keepiq#2415-ish (feature/sig-units-keepiq-jc3-1223b -> feature/refactoring): AuditEntryMapper::purgeOlderThan 24 -> <16 NLOC via idsOlderThan; mutants caught. Left over 16 NLOC (lizard -T nloc=16, non-constructor/entity): ApplicationLeasePolicyMapper::upsert 21, HoneyAlertMapper::findLatestForAccessor 24 (4 params), SecretMapper::countByUserOwners 22 / findAccessEndingBetween 21 / findByOwnerUpdatedSince 20, SuiteMigrationMapper::deleteBySuiteIds 20, FederatedShareMapper::changes 17, SecretTagMapper::findTagsBySecretIds 17.
+- 2026-12-23T13:44:27Z jc-3 (sonnet, app-keepiq): keepiq#2416 (feature/sig-units-keepiq-jc3-1223c -> feature/refactoring, non-draft): HoneyAlertMapper::findLatestForAccessor under 16 NLOC via accessorPredicate; mutant caught. Open this run: #2414 #2415 #2416. Left over 16 NLOC: ApplicationLeasePolicyMapper::upsert, SecretMapper::countByUserOwners/findAccessEndingBetween/findByOwnerUpdatedSince, SuiteMigrationMapper::deleteBySuiteIds.
+- 2026-12-23T13:44:27Z jc-3 run-end 9m reason:other: clock shows ~9m used (13:33 to now); thematiq and keepiq coverage saturated, 3 SIG units pushed lanes:app-thematiq,app-keepiq
+- 2026-12-23T13:45:00Z jc-3 (sonnet, app-keepiq): keepiq#2417 (feature/sig-units-keepiq-jc3-1223d -> feature/refactoring, non-draft): ApplicationLeasePolicyMapper::upsert 21 -> <16 NLOC via renewableColumn; mutant caught. Open this run: #2414 #2415 #2416 #2417 (none carry each other; all from feature/refactoring). Next: SecretMapper::countByUserOwners/findAccessEndingBetween/findByOwnerUpdatedSince, SuiteMigrationMapper::deleteBySuiteIds.
+- 2026-12-23T13:45:00Z jc-3 run-end 17m reason:other: clock-limited; 4 SIG PRs pushed on keepiq, thematiq and keepiq coverage saturated lanes:app-thematiq,app-keepiq

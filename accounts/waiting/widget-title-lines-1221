@@ -1,1 +1,0 @@
-2026-12-21T23:41:40Z re-read by cc-1: launchpad nc-widget renders its own header/line only when showHeader!=false; Mail (showHeader:false) line needs a live measure on NC with launchpad; no code change justified without it

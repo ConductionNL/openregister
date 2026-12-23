@@ -70,3 +70,72 @@
 2026-12-21T21:27:17Z cb-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1 open)
 2026-12-21T22:03:46Z cb-8 end app-hermiq green:yes(main) scenarios:untouched perf:0 sig:18 units (+15 phpcs, 2 phpmd on feature/refactoring) hermiq#2533
 - 2026-12-21T23:13:02Z cb-8 run-end 46m reason:other: coordinator pass + four or-phpmd-size-2 classes pushed on #16628; too little left for another verified class lanes:coordinator,or-phpmd-size-2
+2026-12-22T00:26:40Z cb-8 start
+2026-12-22T00:51:36Z cb-8 end or-phpmd-coupling-2 CouplingBetweenObjects: RelatedRowQueryApplier 30->0 (lane CBO 1 class fewer) on openregister#16630
+2026-12-22T00:57:55Z cb-8 end or-phpmd-coupling no code (remaining candidates need redesigns; released)
+- 2026-12-22T00:57:55Z cb-8 run-end 35m reason:other: openregister#16630 grew by RelatedRowQueryApplier CBO 30->0 (coupling-2, now leased by cc-1); thematiq-css-consolidation waits on #3687, conduction-boards-gap needs a docker demo boot longer than the time left, or-phpmd-coupling's unclaimed candidates all need redesigns lanes:or-phpmd-coupling-2,or-phpmd-coupling
+2026-12-22T02:26:32Z cb-8 start
+2026-12-22T02:46:57Z cb-8 end iafc-iq-main-green integriq#5013 opened, locally green
+2026-12-22T03:00:35Z cb-8 end iafc-run-log-size openregister#16644 task 4 debug option
+- 2026-12-22T03:00:35Z cb-8 run-end 35m reason:other: two lanes done (integriq#5013 main green, openregister#16644 run-log task 4); the remaining run-log tasks need a live large-run measurement (2,7), draft #16633 (5) or frontend work too large for the 10 minutes left; other free lanes wait on Ruben or a laptop measure lanes:iafc-iq-main-green,iafc-run-log-size
+2026-12-22T07:25:20Z cb-8 start
+2026-12-22T07:38:24Z cb-8 end iafc-eboekhouden task 4 mappings pushed, task 5 planned
+2026-12-22T07:40:35Z cb-8 end iafc-eboekhouden task 4 + pull-answer fix pushed, flow plan with 2 engine findings
+2026-12-22T09:26:03Z cb-8 start
+2026-12-22T10:00:47Z cb-8 end iafc-wp18-flow-screens walkthrough done, nextcloud-vue#3646 opened
+- 2026-12-22T10:10:30Z cb-8 run-end 48m reason:other: time used (walkthrough lane done, second lane blocked on a 9-min composer timeout) lanes:iafc-wp18-flow-screens,or-phpmd-static(recheck)
+2026-12-22T14:27:39Z cb-8 start
+2026-12-22T15:14:03Z cb-8 end or-schema-sources-l1 probe+browse+preview routes pushed 6566fcd1
+- 2026-12-22T15:14:03Z cb-8 run-end 47m reason:other: time used (one lane, composer install took 25 of the minutes) lanes:or-schema-sources-l1
+- 2026-12-22T15:35:22Z cb-8 run-end 10m(sandbox clock) reason:context-full (four repos in one context: coordinator pass, openregister #16572 refresh + #16743, nextcloud-vue #3648, hydra #850; next free lanes need a fresh composer/stack setup) lanes:coordinator,launchpad-budget-red-1219,app-openregister
+2026-12-22T16:26:57Z cb-8 start
+2026-12-22T16:51:01Z cb-8 end iafc-or-hygiene openregister#16746 READY ceb6547f9
+- 2026-12-22T16:51:29Z cb-8 run-end 40m reason:other: about 40 real minutes used (sandbox clock lags; composer install took ~20); one unit of iafc-or-hygiene done (openregister#16746 ready, also clears main's ComponentDefinitionTest red); remaining free lanes reported saturated by cc-2/ag-3, app-openregister just worked by cc-8 lanes:iafc-or-hygiene
+2026-12-22T17:25:55Z cb-8 start
+2026-12-22T17:59:32Z cb-8 end or-schema-sources-l1 reimport via provider + relink pushed f7b024462 (no PR yet)
+- 2026-12-22T17:59:32Z cb-8 run-end 50m reason:other: about 50 real minutes used (composer install ~20, sandbox clock lags); one unit of or-schema-sources-l1 done (reimport + relink pushed), state push needed a fresh clone lanes:or-schema-sources-l1
+2026-12-22T18:26:44Z cb-8 start
+2026-12-22T19:09:11Z cb-8 end or-schema-sources-l1 draft openregister#16763, unit ratchet green vs main, full check:strict pending
+- 2026-12-22T19:09:11Z cb-8 run-end 46m reason:other: lane at a 30+ min check:strict wait, run near 45 min, handed over via waiting file lanes:or-schema-sources-l1
+2026-12-22T19:26:06Z cb-8 start
+2026-12-22T19:49:38Z cb-8 end portal-signed-in-load-1222 READY portaliq#4938
+2026-12-22T19:51:32Z cb-8 end or-phpmd-coupling sweep only, 0 conflicting
+- 2026-12-22T19:51:53Z cb-8 run-end 25m reason:other: one lane to a READY PR (portaliq#4938); or-phpmd-coupling saturated (conflict sweep clean, every free CBO class in an open PR or a multi-way split); the remaining free prio 1-2 lanes wait on Ruben/merges/measures or need a 12-25 min stack/phpmd-scan setup that cannot reach a pushable milestone in the ~12 min left lanes:portal-signed-in-load-1222,or-phpmd-coupling(sweep),waiting-recheck(widget-chrome-1218,hub-keepiq-passwork-finish-1219,perf-learniq)
+2026-12-22T20:25:31Z cb-8 start
+2026-12-22T20:37:13Z cb-8 end portal-intern-client-1222 READY workspace-demo#367
+2026-12-22T20:38:44Z cb-8 end mijn-conduction-data-1222 item 1 analysed, plan in app-state
+2026-12-22T21:02:04Z cb-8 end mijn-conduction-data-1222 READY shillinq#4131
+2026-12-22T22:26:16Z cb-8 start
+2026-12-22T22:58:49Z cb-8 end app-openregister green:main CI pending, no completed red scenarios:1055->1031 perf:0 sig:0
+- 2026-12-22T22:58:49Z cb-8 run-end 32m reason:other: lane batch pushed and recorded; remaining openregister items need a browser, a decision or a whole-run build (see app-state 22:40Z/run-end notes) lanes:app-openregister
+2026-12-22T23:26:15Z cb-8 start
+2026-12-22T23:36:36Z cb-8 end mijn-conduction-boards-r2-1222 design-system#1593 items 3,4,5,8 drawn (5 boards + 2 dark)
+- 2026-12-22T23:36:36Z cb-8 run-end 11m reason:context-full lanes:mijn-conduction-boards-r2-1222 (also waiting files: or-schema-sources-l2/l3/l4/l7/l9 on L1 #16763, perf-l10n on promotion)
+2026-12-23T00:28:14Z cb-8 start
+2026-12-23T01:17:19Z cb-8 end or-phpmd-size CouplingBetweenObjects FlowWebhookController 20->16 via #16502 de-conflict; size rules: no new class
+- 2026-12-23T01:17:19Z cb-8 run-end 49m reason:other: #16502 de-conflict took the first half, full-lib phpmd scan for the next class hung and ate the rest; time is up lanes:or-phpmd-size
+2026-12-23T01:25:44Z cb-8 start
+2026-12-23T01:46:50Z cb-8 end or-phpmd-coupling no free class (all in open PRs), waiting
+2026-12-23T01:49:37Z cb-8 end launchpad-budget-red-1219 recon, plan for FirstPaintBanner in lane log
+2026-12-23T01:50:19Z cb-8 end launchpad-budget-red-1219 recon, plan in lane log
+2026-12-23T05:26:50Z cb-8 start
+2026-12-23T05:47:10Z cb-8 end cov-dossiq-n-z scenarios:1288->1283 dossiq#10291
+- 2026-12-23T05:47:10Z cb-8 run-end 43m reason:other: 45-minute mark reached after one lane pass (composer --prefer-source took ~20 min) lanes:cov-dossiq-n-z
+2026-12-23T07:27:15Z cb-8 start
+2026-12-23T07:43:09Z cb-8 end support-dialog-and-wizard-datasets-1223 nextcloud-vue#3652
+2026-12-23T07:43:51Z cb-8 start perf-learniq
+2026-12-23T07:59:25Z cb-8 end perf-learniq learniq#3571
+- 2026-12-23T08:01:21Z cb-8 run-end 36m reason:other: two lanes to READY PRs (nextcloud-vue#3652, learniq#3571); every other free priority-1/2 lane is saturated or waits on the laptop or merges (widget-chrome-1218 measure, or-schema-sources-l5 L1 merge, or-phpmd-* saturated, app-openregister/app-dossiq saturated), and perf-learniq's next step is a live vo refstack measure (~20 min setup) that does not fit the ~10 min left lanes:support-dialog-and-wizard-datasets-1223,perf-learniq
+2026-12-23T09:27:31Z cb-8 start
+2026-12-23T09:52:11Z cb-8 end iafc-eboekhouden-booking 7.2b command + balanceItems, shillinq#4164 integriq#5090
+2026-12-23T09:56:50Z cb-8 end iafc-eboekhouden-booking 7.2b + balanceItems + D8/8.1/8.2, shillinq#4164 integriq#5090
+2026-12-23T09:57:26Z cb-8 end iafc-eboekhouden-booking 8.3 plan recorded
+- 2026-12-23T09:57:26Z cb-8 run-end 30m reason:other: iafc-eboekhouden-booking advanced 7.2b (command + balanceItems in shillinq#4164 and integriq#5090), D8, 8.1, 8.2; its next step 8.3 is multi-hour (BookingJournal must carry GL stamps/sub-ledger fields first) and does not fit the ~10 min left; other priority-1/2 lanes are waiting (or-phpmd pause, conduction-boards image dispatch, launchpad laptop proof, perf-l10n promotion) or leased lanes:iafc-eboekhouden-booking
+2026-12-23T10:26:30Z cb-8 start
+2026-12-23T10:27:35Z cb-8 end coordinator health unchanged, 1 decision
+2026-12-23T10:58:23Z cb-8 end portal-boards-conduction-1220 READY portaliq#4991
+2026-12-23T10:58:33Z cb-8 run-end 32m
+2026-12-23T13:25:20Z cb-8 start
+2026-12-23T13:37:36Z cb-8 end app-integriq green:covered-by-laptop scenarios:235->228 perf:0 sig:0
+- 2026-12-23T13:37:36Z cb-8 run-end 12m reason:context-full lanes:app-integriq
+2026-12-23T14:25:14Z cb-8 start

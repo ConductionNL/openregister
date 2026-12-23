@@ -1,1 +1,1 @@
-2026-12-21T17:45:28Z cb-8 integriq#5008 6 n-z scenarios (n-z 101->95), non-draft; processRules save_object Error noted for app-integriq
+2026-12-23T03:42:05Z jc-8 integriq#5081 +1 test (after-rule failure keeps target+contract), scenario not linked: item counted created not invalid (bug noted)

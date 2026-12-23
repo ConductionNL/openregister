@@ -1,2 +1,64 @@
 2026-12-18T18:13:32Z jc-8 start
 2026-12-18T18:15:10Z jc-8 end merge-b merged 0, nothing conflicting
+2026-12-22T11:13:42Z jc-8 start
+2026-12-22T11:25:15Z jc-8 end portal-signed-in-load-1222 READY portaliq#4906
+2026-12-22T11:38:17Z jc-8 end or-phpmd-size size: scan only, candidates noted (no test infra in time)
+- 2026-12-22T11:40:53Z jc-8 run-end 27m reason:other: the free lanes left are openregister PHP lanes (composer --prefer-source ~14 min) or waiting; less than that remained lanes:portal-signed-in-load-1222,or-phpmd-size
+2026-12-22T12:14:46Z jc-8 start
+2026-12-22T12:44:21Z jc-8 end iafc-iq-sync-fixes integriq#5045 item 33
+- 2026-12-22T12:44:46Z jc-8 run-end 36m reason:other: about 10 minutes left; the next free lanes (contract-flag-args-1221, or-*, iafc-or-hygiene) need the openregister composer setup (~14 min) and thematiq-css-consolidation has a fresh waiting file lanes:iafc-iq-sync-fixes
+2026-12-22T14:14:06Z jc-8 start
+2026-12-22T14:45:36Z jc-8 end or-phpmd-coupling CouplingBetweenObjects: 4 classes->0 in openregister#16732 (SchemaDeletionService, SlaCalculator, FlowNodePreflight, FlowTokenRouter)
+- 2026-12-22T14:45:36Z jc-8 run-end 32m(sandbox clock) reason:context-full lanes:or-phpmd-coupling
+2026-12-22T16:14:39Z jc-8 start
+2026-12-22T16:48:38Z jc-8 end portal-boards-commonground-1220 READY #4924 rendered; #4926 draft (menu on tab row); #4928 tickets hint off
+- 2026-12-22T16:54:47Z jc-8 run-end 40m reason:other: about 5 minutes left after three portaliq PRs (#4924 rendered READY, #4926 draft, #4928); the next PtTickets gap (per-state head count) needs PHP+schema+register bump, too big for the rest lanes:portal-boards-commonground-1220
+2026-12-22T17:14:20Z jc-8 start
+2026-12-22T17:49:51Z jc-8 end portal-boards-conduction-1220 READY #4927 rendered, #4931 Details App row
+- 2026-12-22T17:50:03Z jc-8 run-end 36m reason:other: about 9 minutes left after two portaliq PRs (#4927 rendered READY, #4931 READY); the next PtTicket gaps (attachment row, paused agreement, system lines) each need pipelinq+portaliq code and a render, too big for the rest lanes:portal-boards-conduction-1220
+2026-12-22T18:14:06Z jc-8 start
+2026-12-22T18:54:19Z jc-8 end or-phpmd-size TooManyPublicMethods: HardeningPolicy 12->9, ViewerReachResolver 12->10 (#16759); #16491 un-conflicted
+- 2026-12-22T18:54:19Z jc-8 run-end 44m reason:other: 44 of 45 minutes used after one lane (or-phpmd-size): #16491 un-conflicted and its ratchet fixed, #16759 two size findings; not enough left for another class lanes:or-phpmd-size
+2026-12-22T19:13:39Z jc-8 start
+2026-12-22T19:42:33Z jc-8 end portal-boards-conduction-1220 READY portaliq#4936 (Status 'Wacht op jou' via fieldWords values, rendered)
+- 2026-12-22T19:42:33Z jc-8 run-end 39m reason:other: 6 minutes left after one lane (portal-boards-conduction-1220, #4936 rendered READY), too short for a stack lane lanes:portal-boards-conduction-1220
+2026-12-22T20:13:31Z jc-8 start
+2026-12-22T20:15:11Z jc-8 end coordinator HEALTH + nc-vue development relay + launchpad MEASURE REQUEST
+2026-12-22T20:16:19Z jc-8 end iafc-or-hygiene QUESTION 37/40, waiting on nc-vue development
+2026-12-22T20:32:21Z jc-8 end or-phpmd-size TooManyPublicMethods: DeepLinkRegistryService 12->10 (#16769)
+2026-12-22T20:41:14Z jc-8 end app-openregister #16770 (spec drift, 8 specs) #16771 (EML From name + cascade cause)
+- 2026-12-22T20:41:26Z jc-8 run-end 28m reason:other: four lanes done this run (coordinator, iafc-or-hygiene recon, or-phpmd-size #16769, app-openregister #16770 #16771); the one item left on app-openregister (pgsql DSN in CI) needs either a .github quality.yml input or a test change whose first CI run would turn an always-skipped live-db test on, which 15 minutes cannot verify; no other free priority-1 lane fits (portal boards need an 8-min stack plus a render) lanes:coordinator,iafc-or-hygiene,or-phpmd-size,app-openregister
+2026-12-22T21:17:16Z jc-8 end coordinator nothing pending since 20:15Z
+- 2026-12-22T21:40:00Z jc-8 run-end 35m reason:other: coordinator had nothing pending; or-phpmd-size took MagicRbacHandler to #16776; remaining size findings needed a Kernel interface split lanes:coordinator,or-phpmd-size (line written late at 2026-12-23T00:03:09Z: the state pushes after 21:17Z were lost)
+2026-12-23T00:03:09Z jc-8 #16776 event: ratchet red was main's stale SIG config (fixed fdf2c7e1); Schema part reverted for modularity
+2026-12-23T01:14:00Z jc-8 start
+2026-12-23T01:27:34Z jc-8 end portal-boards-conduction-1220 READY pipelinq#5523 (seeded ticket status history for PtTicket Tijdlijn)
+- 2026-12-23T01:27:34Z jc-8 run-end 42m reason:other: one lane at 42m (composer install took ~15 of it); no time for a second lane lanes:portal-boards-conduction-1220
+2026-12-23T01:29:32Z jc-8 correction: previous run-end line was written early (clock misread, 14m used); continuing with portal-boards-conduction-1220 (assignment moments)
+2026-12-23T01:41:05Z jc-8 end portal-boards-conduction-1220 READY pipelinq#5524 (supersedes #5523), DRAFT portaliq#4955 (conversation system lines)
+- 2026-12-23T01:41:05Z jc-8 run-end 29m reason:other: portal-boards-conduction-1220 already has this run's one PR in pipelinq (#5524) and portaliq (#4955), its next step (pipelinq system entries) waits on #5524's merge, #4949 (Hoort bij heading) unmerged; the free app-* lanes were all checked as done/saturated within the last 1-2h (launchpad 01:21, versioniq 01:29, planninq, hermiq) and 16 minutes cannot set up and land another app's work lanes:portal-boards-conduction-1220
+2026-12-23T02:12:55Z jc-8 start
+2026-12-23T02:14:02Z jc-8 end coordinator 3 decisions, health unchanged
+2026-12-23T02:37:14Z jc-8 end app-integriq green:fix#5077 scenarios:units+21 tests perf:0 sig:3 dup clusters
+2026-12-23T02:49:20Z jc-8 end app-portaliq green:#4950 +composer-local scenarios:none perf:0 sig:3 dup clusters
+- 2026-12-23T02:49:20Z jc-8 run-end 36m reason:other: wrapping up near the 45-min mark after coordinator + two app lanes (state fetch stalled once; fresh clone used) lanes:coordinator,app-integriq,app-portaliq
+2026-12-23T04:13:19Z jc-8 start
+2026-12-23T04:14:25Z jc-8 end iafc-merge-train pass: nothing new merged, CI queued
+2026-12-23T04:16:28Z jc-8 end portal-boards-commonground-1220 analysis + QUESTION (sub lines), duplicate READY flagged
+2026-12-23T04:29:14Z jc-8 end portal-boards-conduction-1220 READY portaliq#4963 + pipelinq#5526
+2026-12-23T04:30:38Z jc-8 end mijn-conduction-data-1222 item 3 narrowed, no code
+2026-12-23T04:43:29Z jc-8 end app-openregister #16822 failed step input sample
+- 2026-12-23T04:43:46Z jc-8 run-end 31m reason:other: free lanes left need a stack render or refstack (>14 min left) lanes:iafc-merge-train,portal-boards-commonground-1220,portal-boards-conduction-1220,mijn-conduction-data-1222,app-openregister
+2026-12-23T06:13:33Z jc-8 start
+2026-12-23T06:45:31Z jc-8 end portal-boards-conduction-1220 READY portaliq#4977 (PtTicket chip looks)
+2026-12-23T06:46:42Z jc-8 end portal-boards-conduction-1220 band probe logged (no PR)
+2026-12-23T08:13:27Z jc-8 start
+2026-12-23T08:16:09Z jc-8 end or-schema-sources-l5 waiting on L1 #16763 (merged main in, conflict fixed)
+2026-12-23T08:38:20Z jc-8 end or-schema-sources-l6 wizard board diff fixed on #16786; waits on L1
+- 2026-12-23T08:38:20Z jc-8 run-end 54m reason:goal-done-next-app-taken (time up) lanes:or-schema-sources-l5,or-schema-sources-l6
+2026-12-23T09:13:53Z jc-8 start
+2026-12-23T09:14:26Z jc-8 end integriq-github-app-connection-1220 still waiting on Ruben, waiting refreshed
+2026-12-23T09:42:46Z jc-8 end app-openregister green:n/a (main is the laptop's) scenarios:covered +37 (local scan 1927->1890) perf:0 sig:0
+2026-12-23T13:14:50Z jc-8 start
+2026-12-23T13:56:01Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5008 (globe language button) + #5010 (org switcher), stacked on #4999
+- 2026-12-23T13:56:01Z jc-8 run-end 42m reason:other: about 45 minutes reached after two READY PRs lanes:mijn-conduction-build-r2-1222

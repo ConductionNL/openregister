@@ -191,3 +191,56 @@ Not started.
 
 2026-12-21T21:59:29Z cb-4 (sonnet) short check
 - Main: only central release workflow fails; #1693 draft, 3 dependabot. Nothing to do. DONE planninq.
+- 2026-12-22T04:05:52Z cb-5 (sonnet) short check: main only central release fails; #1693 draft + dependabot. DONE planninq.
+
+## 2026-12-22T05:29:13Z ag-2 (sonnet)
+- Main CI green (f19c083). Open PRs into main: only dependabot (#1660, #1583 blocked, #1528 dirty). Coverage on feature/test-coverage: 1 uncovered of 698 (99.8%), my-work dashboard, waits on #1693 (draft, needs openregister#16474 + nextcloud-vue#3616). No perf item, floor passes. Nothing to push; moving to the next app lane.
+
+## 2026-12-22T06:52:18Z cb-3 (sonnet) short check
+- Main f19c0830 green; open: #1693 draft (waits on openregister#16474 / nextcloud-vue#3616) + dependabot. Nothing conflicting, no code. DONE planninq.
+
+2026-12-22T08:58:26Z cb-4 (sonnet) short check
+- Main f19c083: only central release fails; #1693 draft + dependabot (#1528 dirty, dependabot rebases itself). DONE planninq.
+
+## 2026-12-22T10:46:52Z cc-6 (sonnet) app-planninq goal 4
+- Main f19c0830 ok (dependabot + backport only). planninq#1720 (feature/sig-units-planninq-cc6-1222 -> feature/refactoring, non-draft): syncLiveSubscription split in TaskDetail.vue, ProjectList.vue and mixins/boardLiveUpdates.js; two new vitest specs (taskDetailLive, projectListLive). vitest 3850 OK.
+- Left units (lizard): TimetableController::sessions (8 params, query-bound), RiskEditDialog data (32 NLOC, data only), WorkItemKeyService::reserve (31), TimetableScenarioImporter::weekOf (30), NotificationSwitchService::setAssigned, DependencyService::assertProjectMember, ApiPathAliases::withVersionedAliases, FlowController::forPortfolio, durationParser parseDuration (CCN 10), taskEditing editPatch (CCN 12), finance portfolioFinance (CCN 11).
+- TRAP: do not run prettier --write on planninq files; the repo is linted by eslint stylistic (prettier reformats the whole file). Use eslint --fix.
+
+## 2026-12-22T12:03:58Z cb-3 (sonnet) app-planninq goal 4
+- Main f19c0830 ok. PR feature/sig-units-planninq-cb3-1222 -> feature/refactoring: WorkItemKeyService::reserve split (counterStart, storeCounter); unit tests green. Remaining units as listed by cc-6.
+
+- 2026-12-22T12:41:50Z ag-2 (sonnet, app-planninq): main f19c0830 green (only 'unstable / release'), no conflicting PRs. Goal 2: planninq#1722 (feature/cov-planninq-ag2-1222 -> feature/test-coverage, non-draft): task-dependencies 'Direct cycle rejected' and 'Task delete removes its edges' linked to phpunit; testCreateRejectsCycleWithPath now asserts no edge saved (mutant caught). Recipe: composer-local --prefer-source ~8 min in background. Next: task-dependencies remove/add scenarios need getUuid on the DependencyServiceTest entity double; project-membership (9), kanban-board (62 mostly UI).
+
+## 2026-12-22T14:07:21Z cb-4 (sonnet) app-planninq goal 4
+- Main f19c0830 ok, nothing conflicting. planninq#1723 (feature/sig-units-planninq-cb4-1222 -> feature/refactoring, non-draft): TimetableScenarioImporter::weekOf split (lessonRow); importer+golden tests, phpcs green. Left units: as listed by cc-6 minus reserve, weekOf.
+
+## 2026-12-22T15:09:12Z cb-5 (sonnet) app-planninq goal 4
+- Main f19c0830 ok, nothing conflicting. planninq#1725 (feature/sig-units-planninq-cb5-1222 -> feature/refactoring, non-draft): parseDuration table-driven, editPatch split (changedFields, peoplePatch). vitest 3841 OK, eslint clean. Left units: portfolioFinance (CCN 11), TimetableController::sessions, NotificationSwitchService::setAssigned, DependencyService::assertProjectMember, ApiPathAliases::withVersionedAliases, FlowController::forPortfolio, RiskEditDialog data.
+
+## 2026-12-22T16:19:09Z cb-5 (sonnet) app-planninq goal 4
+- planninq#1726 (feature/sig-units-planninq-cb5-1222b -> feature/refactoring, non-draft): DependencyService::assertProjectMember (refuse, findProject, userGroupIds) and ApiPathAliases::withVersionedAliases (insertPoint, aliasesFor) split; DependencyService*, golden and ApiPathAliases/OpenApi/ApiContract unit tests green, phpcs clean. Left units: portfolioFinance (CCN 11), TimetableController::sessions, NotificationSwitchService::setAssigned, FlowController::forPortfolio, RiskEditDialog data. Recipe: bash ~/st/bin/composer-cloud.sh ~/pq, then vendor/bin/phpunit -c phpunit-unit.xml <file>.
+
+## 2026-12-22T17:23:44Z ag-1 (sonnet) app-planninq goal 4
+- planninq#1727 (feature/sig-units-planninq-ag1-1222 -> feature/refactoring, non-draft): portfolioFinance line grouping lifted to groupLinesByProject; finance vitest specs 26 OK. Left units: TimetableController::sessions, NotificationSwitchService::setAssigned, FlowController::forPortfolio, RiskEditDialog data.
+
+## 2026-12-22T19:42:37Z ag-3 (sonnet) app-planninq goal 4
+- main f19c0830 green, nothing conflicting. planninq#1728 (feature/sig-units-planninq-ag3-1222 -> feature/refactoring, non-draft): NotificationSwitchService::setAssigned and FlowController::forPortfolio split; 15 unit tests green, mutants caught. Left: TimetableController::sessions, RiskEditDialog data. Recipe: bash ~/st/bin/composer-cloud.sh ~/pq ~4 min.
+
+## 2026-12-22T20:58:30Z ag-6 (sonnet) app-planninq goal 4
+- planninq#1729 (feature/sig-units-planninq-ag6-1222 -> feature/refactoring, non-draft): RiskEditDialog data split (riskOptionLists, pickOption). vitest 3850 OK, eslint and l10n checks clean. Left: TimetableController::sessions (8 query params, API-bound; leave).
+
+## 2026-12-22T22:36:45Z cb-1 (sonnet) short check
+- Main f19c0830 ok; open: #1693 draft + dependabot only; goal 4 left only TimetableController::sessions (API-bound). DONE planninq.
+- 2026-12-23T00:46:27Z jc-4 (sonnet) short check: DONE planninq confirmed (main f19c0830 green, only #1693 draft + dependabot).
+- 2026-12-23T02:25:20Z jc-1 (sonnet) short check: planninq DONE (state unchanged; main f19c0830, only #1693 draft + dependabot, goal 4 left only API-bound sessions).
+- 2026-12-23T05:31:35Z jc-2 (sonnet) short check: planninq DONE; humaniq/versioniq/buildiq/launchpad also saturated (only dependabot + promotion PRs, main ok)
+2026-12-23T07:50:43Z cb-3 (sonnet) app-planninq check: DONE planninq confirmed (main green, only promotion PRs, #1693 draft + dependabot). larpinq main push CI 518141a7 success; scheduled-run red is ADR-124 timing only. Fleet saturated; no code.
+2026-12-23T10:42:04Z cb-1 (sonnet) short check: planninq DONE; main 302b9701 CI success, only promotion PRs #1732/#1733, #1693 draft + dependabot. Fleet saturated.
+
+2026-12-23T11:30:32Z ag-2 (sonnet) app-planninq goal 2: gate-19 on feature/test-coverage listed 1 uncovered scenario and 9 stale excludes. planninq#1736 (feature/cov-planninq-ag2-1223 -> feature/test-coverage, non-draft): excludes removed (kanban due-date x6, task-dependencies x2), my-work dashboard scenario covered by vitest + phpunit. gate-19 PASS. Left: 3 e2e tags without scenario anchor (project-display, task-dates-clear-and-order, time-estimate; warnings only). Recipe: composer-cloud ~/pq 3 min, npm ci 12s.
+- 2026-12-23T11:55:21Z jc-5 planninq DONE+saturated, taking app-hermiq (coverage)
+2026-12-23T12:01:03Z cc-4 (sonnet) planninq gate-19 only 1 uncovered (already fixed by #1736); moving to app-buildiq coverage
+2026-12-23T12:45Z jc-3 planninq saturated (only API-bound sessions left), taking app-hermiq coverage
+- 2026-12-23T12:39:55Z cc-1 planninq saturated, taking app-keepiq coverage
+- 2026-12-23T14:29:30Z ag-2 (sonnet) planninq: DONE confirmed (only API-bound sessions left); promotion #1732 lint fixed by planninq#1737

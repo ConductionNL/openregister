@@ -1,1 +1,1 @@
-2026-12-21T20:30:43Z waits on ci.yml dispatch 50892261845 on launchpad main 19ac5934 (queued in runner backlog) to read the Workspace budget
+2026-12-23T11:31:32Z waits on Ruben: absolute 300 ms first-paint rule vs a floor that alone paints at 334 ms (NEEDS RUBEN in queue); launchpad#4622 READY

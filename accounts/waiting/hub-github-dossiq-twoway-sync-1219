@@ -1,1 +1,1 @@
-2026-12-21T18:19:38Z waits on Ruben confirming GitHub App steps (5.2), dd-3 recheck: unchanged; dd-7 recheck: unchanged; dd-5 recheck: unchanged; dd-1 recheck: unchanged; cc-8 recheck: unchanged (2026-12-21T14:24:30Z); rn-7 recheck 2026-12-21T17:16:26Z: unchanged; cb-7 recheck 2026-12-21T18:19:38Z: unchanged (PRs still open/blocked)
+2026-12-23T10:32:19Z Ruben: create the GitHub App (task 5.2, accounts/FOR-RUBEN.md); nothing buildable before it

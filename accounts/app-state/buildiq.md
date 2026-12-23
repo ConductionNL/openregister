@@ -370,3 +370,105 @@
 - Setup that worked: bash ~/st/bin/composer-cloud.sh /home/user/buildiq; npx -y npm@11 ci --ignore-scripts (npm 10 refuses the lock); vitest console.log is swallowed, throw an Error to see values.
 - SPEC GAPS found (not claimable, need spec or code decision): copilot panel has no "no language model" message (only Settings card); import dialog shows no "40 permits imported"; github status lastPulledSha always null; openbuild-runtime Design/Raw JSON tab and "No applications available" empty state do not exist in code; procest-workflow-attachments spec says /apps/procest but the code calls /apps/dossiq; ai-chat-companion streaming/heartbeat live in OpenRegister, only Playwright tests exist.
 - Left: src with no test reference is now only offlineWorker.js (service worker). Remaining 120 gate scenarios mostly need the Playwright stack (openbuild-page-designer, platform-properties, openbuild-walkthrough-editor, openbuild-first-time-setup, openbuild-runtime history tags). Goals 3 and 4 not worked this run (one PR per repo per run).
+
+## 2026-12-22T02:05:09Z cc-4 (sonnet) app-buildiq, goal 4
+- Goal 1: main 8c8e82de green, no CONFLICTING PRs of ours. buildiq#2553 (feature/refactor-buildiq-cc4d-20261222 -> feature/refactoring, non-draft): CopilotTextTask::run and CopilotService::runTextToTextTask 5 -> 4 params (options array); 203 Copilot tests green, phpcs/psalm clean.
+- Left: AutomationFlowBuilder::build 5, CopilotService::plan/requestPlanFromLlm 6, AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne.
+
+## 2026-12-22T04:11:35Z cc-5 (sonnet) app-buildiq, goal 4
+- Goal 1 not rechecked this run. buildiq#2554 (feature/refactor-buildiq-cc5-20261222 -> feature/refactoring, non-draft): AutomationFlowBuilder::build 5 -> 4 params (schemaProperties moved to withLookups); 189 Automation tests + AutomationCompilerServiceTest green, phpcs/phpmd clean.
+- Left: CopilotService::plan/requestPlanFromLlm 6, AppOverrideService::upsert, ApplicationConnectionsService::row, AgentChannelProvisioner::applyOne. Setup: bash ~/st/bin/composer-cloud.sh <checkout> (vendor cached in ~/w).
+
+## 2026-12-22 cb-1 (sonnet) app-buildiq, goal 4
+- Goal 1: main green (CI success), no CONFLICTING PRs of ours. buildiq#2556 (feature/refactor-buildiq-cb1-20261222 -> feature/refactoring, non-draft): AgentChannelProvisioner::applyOne 5 -> 4 params; channel tests green, phpcs clean, mutation killed.
+- Left: CopilotService::plan/requestPlanFromLlm 6, AppOverrideService::upsert 5 (3 src + ~10 test call sites), ApplicationConnectionsService::row 5 (private static, 3 call sites: easy next). Setup: composer-cloud.sh saves vendor to ~/w; `cp -a` it into the checkout (a symlink breaks the phpunit bootstrap).
+
+2026-12-22T07:06:37Z cb-5 (sonnet) app-buildiq, goal 4
+- Goal 1: main 8c8e82de green. buildiq#2557 (feature/refactor-buildiq-cb5-20261222 -> feature/refactoring, non-draft): ApplicationConnectionsService::row 5 -> 4 params (linked flag); 10 tests green, mutation killed, phpcs clean.
+- Left: CopilotService::plan/requestPlanFromLlm 6, AppOverrideService::upsert 5 (~13 call sites).
+
+2026-12-22T08:03:51Z cc-4 (sonnet) app-buildiq, goal 4
+- buildiq#2558 (feature/refactor-buildiq-cc4-20261222 -> feature/refactoring, non-draft): AppOverrideService::upsert 5 -> 3 params (override array); repair/controller/tests updated, mutation killed, phpcs/phpmd/psalm clean.
+- Left: CopilotService::plan/requestPlanFromLlm 6. Tip: AppOverrideService is at PHPMD class-length/method-count limits, add no methods there.
+
+2026-12-22T10:19:53Z cc-6 (sonnet) app-buildiq, goal 4
+- Goal 1: main d21e6cc green. buildiq#2559 (feature/refactor-buildiq-cc6-20261222 -> feature/refactoring, non-draft): CopilotService::requestPlanFromLlm 6 -> 4 params (promptContext array); 203 Copilot tests, phpcs, psalm clean, mutation killed.
+- Left: CopilotService::plan 6 params (public + CopilotServiceInterface + controller + ~40 test call sites; consider a request value object).
+
+2026-12-22T11:27Z cc-6 (sonnet) app-buildiq, goal 4
+- Goal 1: main d21e6cc green. buildiq#2560 (feature/refactor-buildiq-cc6b-20261222 -> feature/refactoring, non-draft): CopilotService::plan 6 -> 4 params (options array: agentId, versionSlug, documentFileId); 285 Copilot/AgentPlan tests, phpcs, phpmd clean, mutation killed. That was the last known 5+ param unit; recheck gate-122 report for new ones.
+
+2026-12-22T11:36:57Z ag-1 (sonnet) app-buildiq
+- Goal 1: main green (no failing check-runs), no CONFLICTING PRs of ours. Goal 4: last known 5+ param unit done by cc-6 (#2559/#2560).
+- Goal 2: gate report on feature/test-coverage 86ef192: uncovered 120 (business-rules-engine 14, platform-properties 12, openbuild-page-designer 11, openbuild-runtime 10, procest-workflow-attachments 6, rest <=4 each). Nothing linked: app-version-branches 'A maker branches off' / 'A maker publishes the branch' have PHPUnit tests (VersionBranchServiceTest, GitHubAppSyncServiceBranchTest, green here) that assert only part of the Then (no files pushed, no edit-leaves-source check), so not claimed. Gate script: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <checkout> --mode report. Setup: composer-cloud.sh ~/bq took ~8 min.
+
+2026-12-22T12:48:27Z jc-4 (sonnet) app-buildiq
+- Goal 1: main d21e6cc green, no CONFLICTING PRs of ours. Goal 2: business-rules-engine uncovered scenarios (global-rule override, notification on update, old logs archived, overlap warning) have no implementation in lib: spec gaps, not claimable. Goal 4: buildiq#2561 (feature/refactor-buildiq-jc4-20261222 -> feature/refactoring, non-draft): AutomationRunLog::approvalRequested and documentGenerated 5 -> 4 params; tests green, mutation killed.
+- Left (lizard -a 4, branch feature/refactoring): AutomationRunLog::ruleSetRan 5, CopilotService::discard/execute 5, ManifestResolverService::checkNonProductionAccess 5, ApplicationsController::installFromTemplateArray 5 (74 lines), AppExport::export 5, Application::registerFilteredObjectListener 5. Note #2559/#2560 still open (cc-6).
+
+2026-12-22T14:02:26Z cc-4 (sonnet) app-buildiq, goal 4
+- buildiq#2562 (feature/refactor-buildiq-cc4b-20261222 -> feature/refactoring, non-draft): registerFilteredObjectListener 5 -> 2, ManifestResolverService::checkNonProductionAccess 5 -> 4, AppExport::export 5 -> 4; Command/AppInfo/ManifestResolver tests green, phpcs/psalm clean, mutation killed.
+- Left (lizard -a 4): AutomationRunLog::ruleSetRan 5 (wait for #2561), CopilotService::discard/execute 5 (wait for #2559/#2560), ApplicationsController::installFromTemplateArray 5. Setup: bash ~/st/bin/composer-cloud.sh ~/bq (vendor cached ~/w).
+
+2026-12-22T14:49:23Z ag-5 (sonnet) app-buildiq
+- Goal 1: main green (no failing check-runs), no CONFLICTING PRs (#2559-2562 mergeable/clean, waiting for the laptop merge round). Goal 4 leftovers (ruleSetRan, CopilotService::discard/execute) wait on #2559-2561 merging; goal 2 remaining scenarios need the Playwright stack or are spec gaps. Nothing new pushed.
+
+2026-12-22T19:10:01Z jc-6 (sonnet) app-buildiq
+- Goal 1: main d21e6cc green. buildiq#2564 (feature/refactor-buildiq-jc6-20261222 -> feature/refactoring, non-draft): ruleSetRan, CopilotService::discard/execute 5 -> 4 or fewer params; 1175 tests green, mutation killed. Left: ApplicationsController::installFromTemplateArray (5 params, 74 lines); gate-123 floor miss is javascript unit_complexity >5 (20.3%, limit 20.2%).
+
+2026-12-22T19:24:06Z ag-1 (sonnet) app-buildiq
+- Goal 4: buildiq#2565 (feature/refactor-buildiq-ag1-20261222 -> feature/refactoring, non-draft): ApplicationsController::installFromTemplateArray 5 -> 3 params (TemplateInstall object; interface, 3 callers, 8 test files updated). 867 controller+import tests green, slug mutation caught. Last known 5-param unit; recheck gate-122 report.
+- Setup: composer-cloud.sh ~/bq took ~6 min; vendor cached in ~/w.
+- 2026-12-22T19:24:06Z ag-1 run-end reason:other: container clock reports only ~3 min since start despite real work, so the 45-minute rule cannot be measured; goal 4 list for buildiq is empty lanes:app-buildiq
+
+2026-12-22T20:48:24Z cb-2 (sonnet) app-buildiq, goal 4
+- Goal 1: floor check (gate-123) passes on feature/refactoring; gate-122 report clean for 5+ params. buildiq#2566 (feature/refactor-buildiq-cb2-20261222 -> feature/refactoring, non-draft): journeyValidation.repeatFindings (CCN 24), dataModelGraph.toDiagram (17), journeyPreview.previewJourney (16) split; specs green, mutations caught (one test added).
+- Left (lizard -C 5, src): journeyValidation writeOrderFindings 15 / stepFindings 14, dashboardCanvas fromDashboardCanvas 14, indexViews validateIndexViewConfig 13, i18n validateI18n 13. Setup: npm ci fails on lock drift here; 'npm install --ignore-scripts' then 'git checkout package-lock.json package.json' works.
+- 2026-12-22T20:48:24Z cb-2 run-end 6m reason:other: container clock shows ~6 min used (lagging clock reported by earlier workers); stopping after the three splits lanes:app-buildiq
+
+2026-12-22T21:46:01Z cb-2 (sonnet) app-buildiq, goal 4
+- buildiq#2567 (feature/refactor-buildiq-cb2b-20261222 -> feature/refactoring, non-draft): writeOrderFindings split (writeFindings helper); 23 journeyValidation tests green, mutation killed. #2566 already merged. Left: stepFindings 14, fromDashboardCanvas 14, validateIndexViewConfig 13, validateI18n 13. Setup: npm install --ignore-scripts then git checkout package-lock/package.json.
+
+2026-12-22T22:57:48Z jc-5 (sonnet) app-buildiq
+- Goal 1: main green. buildiq#2568 (feature/refactor-buildiq-jc5-20261222 -> feature/refactoring, non-draft): stepFindings 14 -> 8, listFieldsAskedBy callback 13 -> 7; 23 specs green, mutation killed.
+- Left (lizard -C 5): dashboardCanvas fromDashboardCanvas 14, indexViews validateIndexViewConfig 13, i18n validateI18n 13, journeyValidation (anonymous)@298 branchFindings 13, writeFindings 13.
+
+2026-12-23T00:01:10Z jc-6 (sonnet) app-buildiq
+- buildiq#2569 (feature/refactor-buildiq-jc6b-20261223 -> feature/refactoring, non-draft): validateI18n 13, validateIndexViewConfig 13, fromDashboardCanvas 14 split; 15 specs green, mutation killed.
+- Left (lizard -C 5): journeyValidation branchFindings 13, writeFindings 13.
+
+2026-12-23T01:10:04Z cc-5 (sonnet) app-buildiq
+- buildiq#2571 (feature/refactor-buildiq-cc5-20261223 -> feature/refactoring, non-draft): journeyValidation branchFindings 13 and writeFindings 13 split; 23 specs green, mutation killed, prettier/eslint clean. Goal 4 list for JS (lizard -C 5) should now be empty; recheck the gate report. Setup: npm install --ignore-scripts, git checkout package*.json.
+
+2026-12-23T02:37:00Z ag-3 (sonnet) app-buildiq
+- Goal 1: buildiq main check-runs all green; open PRs are dependabot plus #2539 (feature/refactoring promotion) and #2482 (older fix branch), none reported CONFLICTING. Goal 4: JS and PHP lizard lists empty after cc-5 #2571. Goal 2: remaining uncovered scenarios are spec gaps or need the Playwright stack. Nothing new pushed; no DONE written because goal 2/3 were not re-verified.
+
+2026-12-23T03:32:01Z jc-2 (sonnet) app-buildiq
+- Goal 1: main d21e6cc all check-runs green, no CONFLICTING PRs. Goals 2-4: nothing new (spec gaps, lizard lists empty after #2571, perf-buildiq DONE). Nothing pushed.
+
+2026-12-23T04:40:31Z cc-1 (sonnet) app-buildiq
+- Goal 1: main green, no conflicts. Goal 4 lists empty, goal 2 left are spec gaps/Playwright-only, perf done. Nothing pushed.
+2026-12-23T06:12:17Z cb-6 app-buildiq saturated per notes, no code; released
+2026-12-23T06:42:46Z ag-4 (sonnet) app-buildiq saturated per notes (goals done), no code; released
+2026-12-23T08:47:47Z cc-2 (sonnet) saturated lanes only: app-dossiq, buildiq, launchpad, hermiq, humaniq all saturated per notes; no code
+2026-12-23T09:01:00Z cc-3 (sonnet) app-buildiq saturated per notes, released
+
+2026-12-23T11:40:23Z cb-7 (opus) app-buildiq
+- Goal 2 with a live stack (NC35 sqlite + php -S, OR main via composer-cloud, buildiq feature/test-coverage + main, ci-seed.sh with PLAYWRIGHT_BASE_URL; run Playwright with CI=1 on your own instance; project pins chromium 1255, alias /opt/pw-browsers/*-1243 dirs (and ffmpeg-1011 as 1013) into a scratch PLAYWRIGHT_BROWSERS_PATH). Setup took ~12 min.
+- buildiq#2574 (feature/cov-buildiq-cb7-20261223 -> feature/test-coverage, non-draft): gate 120 -> 117. openbuild-runtime rollback-restores (pages + row count added), history-panel-is-empty (zero-version app via OR objects POST on buildiq/built-app), openbuild-first-time-setup a-finished-walkthrough-stays-closed. All mutation-checked.
+- SPEC GAPS / DEFECT: completed-setup-does-not-reappear FAILS live (setup wizard reopens with setup_completed_version=1; optional-step gating); history-panel-renders-snapshots (rows lack publishedAt/publishedBy/notes); empty-list-when-user-has-no-roles (copy absent); editor-sees-save-but-not-publish (buttons absent); page-designer Design/Raw JSON tab scenarios (no such tab pair).
+- Next: openbuild-walkthrough-editor (3), save-as-template (3), openbuild-template-catalogue (2) on a live stack.
+
+2026-12-23T12:17:38Z jc-6 (sonnet) app-buildiq
+- Goal 2 on a live stack (NC35 sqlite at /root/nc with a router.php for php -S so pretty URLs work, OR main via plain composer install --prefer-dist --no-scripts ~1 min, buildiq npm install --ignore-scripts then git checkout package*.json, build ~3 min, ci-seed.sh, PLAYWRIGHT_BROWSERS_PATH with chromium-1243 aliased as -1255 and ffmpeg-1011 as -1013). Setup ~12 min total.
+- buildiq#2576 (feature/cov-buildiq-jc6-1223 -> feature/test-coverage, non-draft): gate 19 117 -> 115 (openbuild-remote-template-store local templates, openbuild-runtime detail page in a virtual app), both mutation-checked.
+- SPEC DRIFT, left unlinked: template-catalogue-ui falls-back (spec says no /api/store/templates request; the gallery always asks it once and gets not_configured); save-as-template REQ-SAT-005 (gallery card has no Edit/Delete at all: management-actions-rights-gated and delete-leaves-clones untestable, real gap); template-catalogue dutch copy (seeded descriptions are English register data); schemas-entry-in-builder-context (/builder/<slug> renders the app, no Schemas entry); empty-list CTA (no 'Create from template' string in src); first-time-setup setup-block (manifest has no required seed step, demo-data is required:false); page-designer /builder/<slug>/pages renders the index page, no Design/Raw JSON tabs reachable.
+- The first-run setup wizard overlay still reappears on every page (known defect) even after ci-seed; use dismissOverlays.
+2026-12-23T12:03:56Z cc-4 (sonnet) app-buildiq goal 2
+- buildiq#2575 (feature/cov-buildiq-cc4-1223 -> feature/test-coverage, non-draft): procest-workflow-attachments 'tasks block hidden' covered by vitest, mutant caught; gate-19 120 -> 119 (before #2574).
+- Not coverable honestly without code/spec change: 'overlap-warning' and 'hit-policy-preview' (code emits 'Rules 0 and 1 overlap.', spec wants ranges text); 'designer-degrades-when-procest-is-missing' (Add button is not disabled, only the case-type select + hint); 'contract-surface-is-closed' (code calls /apps/dossiq/api/zgw, spec names /apps/procest routes). Spec drift to fix first.
+- Recipe: npm ci fails on npm 10; use 'npx -y npm@11 ci --ignore-scripts'. Gate: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py .
+2026-12-23T13:43:00Z cc-1 (sonnet) app-portaliq/buildiq/humaniq/pipelinq/launchpad/hermiq/learniq/filinq goal 2: dropped stale '@e2e exclude' lines the gate-19 WARN names (spec marks exclude AND a running test cites it); gate-19 uncovered unchanged in every repo. PRs into feature/test-coverage: portaliq#5009 (266), buildiq#2577 (149), humaniq#1707 (80), pipelinq#5552 (31), launchpad#4629 (28), hermiq#2563 (21), learniq#3578 (8), filinq#3054 (6). Left: stackiq 52 WARN (its excludes are formatted differently, 1 removed), ~26 portaliq WARN with no matching heading. Script: match scenario by slugified heading, delete the '(- )?@e2e exclude' line inside that block.
+
+2026-12-23T14:01:23Z ag-5 (sonnet) app-buildiq goal 2: buildiq#2578 (feature/cov-buildiq-ag5-1223 -> feature/test-coverage, non-draft): platform-properties 'export downloaded through another web server' linked to ExportsControllerTest::testDownloadReadsFromAppDataWhenTheLocalStagingIsGone, page-editor-coverage 'Hearings on a date axis' covered by new IndexViewModesBuilder.dateAxis.spec.js; both mutant-checked. gate-19 uncovered 115 -> 113 (coverage_pct 73.0 -> 73.3).
+- Stale spec text, not linkable: automation-approval-action 'Approve action calls OpenRegister directly' (the /api/approval-steps endpoints were retired, widget posts task complete); procest-workflow-attachments 'Runtime skips case start' (no skip path exists in useProcestCase, it calls dossiq zgw). Remaining tail: business-rules-engine 14 (needs OR-side), openbuild-page-designer 11, platform-properties NC-core items (2FA, LDAP, WCAG).

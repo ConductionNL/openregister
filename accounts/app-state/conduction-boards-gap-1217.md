@@ -12,3 +12,7 @@
 
 ## 2026-12-20T20:32:54Z, rn-7
 - Looked at cc-7's 'Alle zaken vs Mijn zaken' item for conduction-Shell (workspace-demo .github/compdiff/conduction.tsv row conduction-Shell measures /apps/dossiq/cases). dossiq main has no menu item labelled 'My cases': the nav offers Wachtrij (savedView=default:team-queue), Aan mij toegewezen (default:my-work), Alle zaken (/cases). 'My cases' exists only as a default saved view (slug my-cases) and a quick filter. So the harness fix is probably URL /apps/dossiq/cases?savedView=default:my-cases, but whether the demo's nav then marks a 'Mijn zaken' item current needs the demo running (./demo up conduction): verify there before changing the tsv. No change pushed.
+
+## 2026-12-23T09:37:01Z cc-8
+- Dispatched workspace-demo Image (demo=conduction, ref main 97268780, push true) as run 51299524830: the image now carries workspace-demo#372 (merged 03:55Z), the rebuild the 05:58Z waiting line asked for. Next worker: when that run is green, pull TAG=latest and re-measure (BOARDS=conduction-Shell first).
+- On rn-7's 'Alle zaken vs Mijn zaken' item: dossiq main's menu has Your queue, Queue (team-queue), Assigned to me (my-work), My work (MyWorkHome), All cases, but no menu item for the my-cases saved view. So pointing the conduction-Shell row at ?savedView=default:my-cases will not make a 'Mijn zaken' item current; the board's current item needs a dossiq menu entry (or the board follows 'Aan mij toegewezen'). Verify on the running demo before changing either side.

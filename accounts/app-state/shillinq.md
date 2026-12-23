@@ -442,3 +442,185 @@
 ## 2026-12-21T22:38Z cc-6 (sonnet, app-shillinq), goal 4
 - shillinq#4110 (feature/refactor-shillinq-sig-cc6-1221 -> feature/refactoring, non-draft): 8 units split (FefoSort::sortLots, SepaPain008Validator schemaErrors/creditorErrors, ReserveBalances overview/sums, RelationRecords rows/one, RelationLinkService suggestions/matches, RelationBothSidesService::forAdministration, EnsiaCycleSteps createFindings/withStatement). Full unit suite 15877 OK, psalm clean, phpcs clean. Not merged by me.
 - Setup: bash ~/st/bin/composer-cloud.sh ~/shillinq took ~6 min. lizard (-C 9 -L 15) still lists many units; left: SepaPain008Generator write* methods, Application::register*, AppHostRegistration::registerSettings, ReserveBalances chain/yearRow/journalFor, RelationLinkService::link, RelationBothSidesService::csvCell/relation.
+
+2026-12-22T01:30Z cb-5 (sonnet, app-shillinq), goal 1
+- Promotion #4085 (feature/refactoring -> main) was CONFLICTING in tests/Unit/Service/IntercompanyMatchingServiceTest.php only (stub savedObjects: last-wins vs list per schema). Merged origin/main into feature/refactoring (8a465792), kept main's list shape, first test reads end(); full unit 15961 OK, psalm clean. Now mergeable, blocked on checks.
+- Open for the next owner: read #4085 checks once they ran; #4110 clean, #4102/#4001/#3991 drafts.
+- TRAP: `git fetch origin a b` then `git checkout FETCH_HEAD` gives the FIRST ref (main), not the second.
+
+## 2026-12-22T04:24:19Z cc-3 (sonnet, app-shillinq), goal 4
+- Main 91e0fd5b green. shillinq#4111 (feature/refactor-shillinq-sig-cc3-1222 -> feature/refactoring, non-draft; includes #4110 commits): SepaPain008Generator render/writeCreditor/writeTransaction split (openWriter, writeSchemeIdentifier, writeTransactionAmount, writeDebtor), ReserveBalances::chain, RelationLinkService::link (writeLink). Full unit 15961 OK (12.8 min), psalm and phpcs clean.
+- Left: SepaPain008Generator writeGroupHeader/writePaymentBlock/writePaymentType, Application::register*, AppHostRegistration::registerSettings, ReserveBalances yearRow/sums, RelationBothSidesService csvCell/relation.
+
+## 2026-12-22T05:29:00Z cb-8 (opus, app-shillinq), goal 2 unit
+- In progress: branch feature/cov-unit-shillinq-cb8-1222 from feature/test-coverage 32e90e7; tests for the 119 lib classes no test references (list: class name absent from tests/). Vendor via bin/composer-cloud.sh (cache hit, instant).
+- 2026-12-22T05:46:49Z cb-8: shillinq#4112 (feature/cov-unit-shillinq-cb8-1222 -> feature/test-coverage, non-draft): 119 test files for every lib class no test referenced, 284 tests green with pcov+failOnRisky, 9 mutations caught. The 'no test references it' list is now empty apart from interfaces/abstracts/enums/traits. Follow-up bug noted in the PR: RuleTestDataSeedRun counts a GL transaction whose saves all fail as alreadyCompliant.
+- 2026-12-22T05:46:49Z cb-8 goal 1: promotion #4085 (head 8a465792) was red on phpcs (19 long lines), phpstan (4: string-named mappers in FoldExpensesAndHoursIntoProject, emptyFigure ?float), phpmd (4: AccrualBooking unused $asOf, ComplianceTailChecks 36 methods, MaterialiseGlTransactionAction 38 methods/1340 lines) and PHPUnit (2 risky PaymentPlan tests). All fixed on shillinq#4113 (feature/fix-refactoring-promo-gates-shillinq-1222 -> feature/refactoring, non-draft); full suite 15966 green locally with pcov, psalm/phpstan/phpmd/phpcs clean. TIP: a phpunit config copy without the <coverage> report block runs the full suite with pcov in ~3.5 min.
+- 2026-12-22T06:12:19Z cb-8: #4112 and #4113 MERGED (05:53Z). Goal 4 continued: shillinq#4114 (feature/refactor-shillinq-ccn-cb8-1222 -> feature/refactoring, non-draft): 34 units CCN 6-9 -> <=5 in 17 files (list in PR), +2 behaviour tests; full suite 15978 OK with pcov, phpcs/phpstan/psalm clean. Lizard -C 9 now empty in lib; ENSIAXmlExporter::render and ReportScheduleService::validated split in #4113.
+- Report (five-star profile, gate-122 report mode) on feature/refactoring before #4114: php complexity >5 at 11.2% (limit 10.1%), size >15 39.8%, params 3+/5+/7+ 16.6/1.9/0.7% (mostly DI constructors), duplication 5.7%. Next: more CCN>5 units (809 listed by 'lizard -l php lib | awk "$2>=6"'), biggest first; full classes: VATReturnService, WebshopOrderInvoicer, MaterialiseGlTransactionAction at 35 methods.
+- OPEN: phpmd on whole lib/ reports MaterialiseGlTransactionAction ExcessiveClassLength 1340, but not on that file or any lib subset; the count did not move when the file shrank 1445->1371. Check the promotion's phpmd job after #4113.
+
+## 2026-12-22T06:54:54Z ag-4 (sonnet), app-shillinq
+- No code pushed. `composer install --prefer-dist` in the cloud sandbox ran 10+ minutes and left vendor/ incomplete (no vendor/bin, no phpunit/phpunit, no autoload), so nothing could be verified; a half-done WidgetCorsPolicy::allowedOrigin / PaymentLinkCreator::isOwnOrigin split (still CCN 6 after one extract) was reverted. Next owner: use the composer-local --prefer-source route from WORKER.md or bin/composer-cloud.sh on feature/test-coverage; lizard is installed with pip. #4114 still holds 34 units; remaining CCN 6-9 units are listed by lizard -l php lib -C 5 -w.
+
+## 2026-12-22T08:54:26Z ag-4 (sonnet), app-shillinq
+- shillinq#4115 (feature/refactor-shillinq-ccn-ag4-1222 -> feature/refactoring, non-draft): 11 units CCN 6-9 to 5 or less in 9 files. Unit tests of touched classes pass, phpcs and psalm clean.
+- Composer works with the composer-local --prefer-source route (WORKER.md); pip install lizard. Next: more units from lizard -l php lib -C 5 -w (about 760 left; CCN 9 list starts with OpenItemClearingService::unclearedLines, PayoutMatchingService::find, CounterSaleService::invoiceLine).
+
+## 2026-12-22T09:23:08Z cb-5 (sonnet), app-shillinq goal 4
+- shillinq#4116 (feature/refactor-shillinq-ccn-cb5-1222 -> feature/refactoring, non-draft): transitionFor, rowOf, concepts, find split to CCN<=5; 21 test files green, phpcs clean. Left CCN 9 (not in #4115/#4116): OpenItemClearingService::unclearedLines, ChartTemplateService::apply, CounterSaleService::invoiceLine, CbcrCheckRunner::girRecords, SuggestedMappingConfirmation::confirm. Phpunit: vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <file> works after composer-local route (~8 min).
+
+## 2026-12-22T11:02:11Z cc-6 (sonnet) app-shillinq goal 4
+- Main 91e0fd5b ok. shillinq#4118 (feature/refactor-shillinq-cc6-1222 -> feature/refactoring, non-draft): four CCN 9 units to <=5 (OpenItemClearingService::unclearedLines, CbcrCheckRunner::girRecords, SupplierInvoiceImportController::discard, Ib47Controller::prepare). Related tests green, mutants killed. Full tests/Unit not finished in 10 min (slow); targeted filters used.
+- Left CCN 9 (lizard): MaterialiseGlTransactionAction::execute/write (big, risky), JurisdictionLockListener::handle, SuggestedMappingConfirmation::confirm, PaymentRunLockListener::handleUpdate, ChartTemplateService::apply, CounterSaleService::invoiceLine (?? chains), DualGaapDerivationService::deriveOnPost, StatementCalculator::cashFlowMovements.
+- 2026-12-22T11:02:11Z cc-6 run-end 45m reason:goal-done-next-app-taken lanes:app-buildiq,app-pipelinq,app-hermiq,app-humaniq,app-larpinq,app-planninq,app-shillinq
+
+## 2026-12-22T14:36:06Z ag-2 (sonnet) app-shillinq, goal 4
+- Main 91e0fd5b green; no conflicting PRs (#4115/#4116/#4118/#4119 clean).
+- shillinq#4120 (feature/refactor-shillinq-ccn-ag2b-1222 -> feature/refactoring, non-draft): 9 units to CCN<=5 (InterestAllocationService::bookValue, JointArrangementAllocation::assertNotLocked, VatLineStamper::stamp/tariff, DualGaapDerivationService::deriveOnPost, SettingsService::deepMergeConfig, BillableRateService::assignment, XbrlTaxonomyLookup::pick, LeaseDisclosureService::storedTableId). Related unit files green, phpcs/psalm clean.
+- Left CCN 9 not in open PRs: PayoutMatchingService::find, WidgetCorsPolicy::allowedOrigin, PaymentLinkCreator::isOwnOrigin, XbrlTaxonomyLookup/AnnualAccountsXbrlBuilder::concepts; check overlap with #4115/#4116 first. Composer via bin/composer-cloud.sh took ~8 min.
+
+## 2026-12-22T15:48:10Z cc-1 (sonnet) app-shillinq, goal 4
+- shillinq#4123 (feature/refactor-shillinq-ccn-cc1-1222 -> feature/refactoring, non-draft): FxRevaluationService/RealisedFxSettlementService::asArray, InvestmentDeductionController::calculate, PortalJourneyPaymentStepController::ownSubject, AuditSampleController::draw/drawRequest, PortalPaymentInitiationController::initiate all to CCN<=5; 3 survived mutants found and pinned with new tests. Touched tests green, phpcs clean.
+- TRAP: lizard counts each nullable ? in a signature (use T|null). A golden test records getParam call order: do not read the body before an audience refusal.
+- Next: lizard CCN 7-8 controllers outside open PR files (AdministrationTemplateController::refusal, DeferralScheduleController::handle, OpenItemClearingController::clear, GrantAccountabilityController::sisa, CBSSubmissionController::toArray, CashflowHorizonRun::field). Composer: bash ~/st/bin/composer-cloud.sh ~/sh (about 3 min).
+- 2026-12-22T15:49:57Z jc-2 run-end 28m reason:other: remaining lanes just worked by others (opencatalogi 15:39, shillinq cc-1 15:48, dossiq mine), open PRs all mergeable lanes:app-dossiq,app-shillinq
+
+## 2026-12-22T16:38:11Z jc-7 (opus), cov-shillinq-a-m
+- shillinq#4124 (feature/cov-shillinq-a-m-1222-jc7 -> feature/test-coverage, non-draft): 10 a-m scenarios linked to existing PHPUnit tests (gate-19 a-m 1377 -> 1367, app 1643 -> 1633). Full PHPUnit (phpunit-unit.xml) 16201 OK. Mutation: ExtractionRequestController docudeskExtractionId killed.
+- Method: the dd-3/rn-8 matcher (Jaccard of title vs test method words, +0.15 when the test file cites the spec, threshold 0.45) gave 108 candidates; I read the top ~40 and kept 10. Rejected near matches (Then not proven): inventory-valuation-fifo-avg moving-average total (spec 1150.00, test 1149.99: spec or code fix), SEPA FRST/RCUR window scenarios (other dates; the FRST one's title says accepted while its Then says blocked: spec fix), OSS invalid B2B (ossContext not asserted), commercial-invoice-facts partial payment (paidAt not asserted), mixed-mode claim (asserts false only). Candidates 41-107 not read yet.
+- 2026-12-22T16:39:02Z jc-7 addendum: 3 more links on shillinq#4124 (Hybrid export, contract leaf not-found, ConfirmationToken required fields): a-m 1377 -> 1364. Candidates 49-107 of the matcher not read yet.
+
+## 2026-12-22T17:02:24Z cb-4 (sonnet), app-shillinq goal 4
+- shillinq#4125 (feature/refactor-shillinq-ccn-cb4-1222 -> feature/refactoring, non-draft): 8 CCN 9 units to <=5 (StandardsPolicyService::normaliseFrameworks, SubjectCostService::toArray, BadoControleprotocolCalculator::exceptionAxis, PensionValuationPostingService::postForValuation, InvoiceBatchService::assertLine, BudgetScenarioEvaluator::resolveLedgerGroupIndexForAccount, BillableLinesService::tickedHumaniqHours, ENSIAVerklaringGenerator::summariseByDomein). Related unit tests green, phpcs/psalm clean. Left CCN 9 outside open PRs: lib/Lifecycle guards, listeners, lib/Standards/Checks/*, MaterialiseGlTransactionAction, StatementCalculator. TRAP: phpcs wants named args for every internal call and no inline ?:.
+- 2026-12-22T17:44:47Z jc-7: shillinq#4124 MERGED into feature/test-coverage (13 a-m links).
+
+## 2026-12-22T18:02:51Z cc-4 (sonnet), app-shillinq goal 4
+- Main CI of 8f6bb047 still queued (no red to read). shillinq#4126 (feature/refactor-shillinq-ccn-cc4-1222 -> feature/refactoring, non-draft): invalidParameter, violation, fecFieldsPresent, ofacScreened split (CCN 9 -> 7); related unit files green, phpcs no errors. Left CCN 9: PaymentRunLockListener::handleUpdate, JurisdictionLockListener::handle, VatReturnChecks::reverseChargeUnpaired, SustainabilityChecks::ageBandsConsistent, NationalReportingConditions::debtsMaturityValid, InvoiceMentionsTailChecks::hasCategory, VatReturnReportGenerator::preparedReturn, McpVatReturnTools::periodProblem, PayrollGuard::resolvePayroll, StockReservationGuard::findInventoryStock. composer-cloud took ~4 min.
+
+## 2026-12-22T18:58:48Z cb-3 (sonnet), app-shillinq
+- Goal 1: main CI of 8f6bb047 still queued, no red to read. Open PRs #4127/#4085 mergeable (blocked on review only).
+- Goal 2: shillinq#4128 (feature/cov-shillinq-cb3-1222 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 1606 -> 1600. verplichtingenadministratie x4 (last invoice releases, first invoice lowers committed, shortfall refusal, override recorded as afwijking), AR-core x2 (quick draft term, Peppol email fallback; fallback test now asserts the PDF). A mutation in each source was caught.
+- Not linkable (spec vs code differ or Then not asserted): occurrence-count ends profile (code still computes nextRunDate when ended; spec says none scheduled), period-close reopen (no auditor notification in lib), inventory-cogs-posting (spec says accounts 7000/1400 + subLedger, code uses cogs_account/inventory_account config, no subLedger), dunning pause (no-rente-accrual half not asserted), payment-plan 'no reminder' (test checks hasActivePause, not a dunning run), ObjectPaymentRequestValidator 'validates' (asserts true only).
+- Tool: ~/rep.json from check_e2e_coverage.py --mode report plus a Jaccard matcher (test names vs scenario titles, threshold 0.4) gave 223 candidates, top 60 read; most near-misses need a code or spec fix first.
+- TRAP: composer-cloud.sh (bin/) took about 3 min here and caches vendor in ~/w.
+
+## 2026-12-22T19:50:12Z jc-2 (sonnet), cov-shillinq-n-z
+- shillinq#4129 (feature/cov-shillinq-n-z-jc2-1222 -> feature/test-coverage, non-draft): 3 n-z scenarios linked (rate-card user-over-role, spend-by-supplier, spend-by-category); mutations killed; full phpunit-unit 16201 OK. gate-19 uncovered 1606 -> 1603.
+- Matcher over n-z (261 uncovered): top 40 read. Not linkable, need a spec or code fix first: portal-contribution supplier/customer/accountant manifest (spec says label 'Shillinq' and old collection ids, code differs; accountant spec lists financialStatements, code omits it), payment-run clean-run export (test only checks no blocked line), object-payment-requests case validation (asserts true only), recurring-invoicing occurrence count. Candidates 41+ at threshold 0.3 not fully read.
+- Full phpunit-unit run took 10 minutes.
+
+## 2026-12-22T20:03:16Z jc-6 (sonnet), app-shillinq
+- Goal 1: main CI of 8f6bb047 green; no CONFLICTING non-draft PRs of this app.
+- Goal 2: shillinq#4130 (feature/cov-shillinq-jc6-1222 -> feature/test-coverage, non-draft): 2 scenarios linked (clean-run export, handover pack ZIP); mutation in each source killed. Full unit suite not run (spec-only change).
+
+## 2026-12-22T21:24:54Z ag-1 (sonnet), app-shillinq goal 4
+- shillinq#4140 (feature/refactor-shillinq-ccn-ag1-1222 -> feature/refactoring, non-draft): 4 CCN 9 units to <=7 (PaymentRunLockListener::handleUpdate, JurisdictionLockListener::handle, VatReturnChecks::reverseChargeUnpaired, McpVatReturnTools::periodProblem). Listener tests, tests/Unit/Standards (1001) green, phpcs clean, mutation on the owed/deducted split killed. Left CCN 9: SustainabilityChecks::ageBandsConsistent, NationalReportingConditions::debtsMaturityValid, InvoiceMentionsTailChecks::hasCategory, VatReturnReportGenerator::preparedReturn, PayrollGuard::resolvePayroll, StockReservationGuard::findInventoryStock.
+
+## 2026-12-22T22:42:57Z cc-1 (sonnet) app-shillinq goal 4
+- shillinq#4141 (feature/refactor-shillinq-ccn-cc1b-1222 -> feature/refactoring, non-draft): SustainabilityChecks::ageBandsConsistent, NationalReportingConditions::debtsMaturityValid, InvoiceMentionsTailChecks::hasCategory, VatReturnReportGenerator::preparedReturn, PayrollGuard::resolvePayroll split (lizard CCN<=8 list: 11 -> 6). Standards/Lifecycle/Reporting units green, phpcs/psalm clean; a surviving mutant on bandCount pinned with 2 cases.
+- Left CCN 9: MaterialiseGlTransactionAction::execute/write, EuExpenditureGuard::isProcurementBound, StockReservationGuard::findInventoryStock, SaftFileGroups::partyListComplete, StatementCalculator::cashFlowMovements. Then CCN 8 and below via lizard -C 5.
+- 2026-12-22T22:42:57Z cc-1 run-end 8m reason:other: stopped after one batch to save budget; refactor batch pushed lanes:app-shillinq
+
+## 2026-12-23T00:00:57Z jc-5 (sonnet) app-shillinq goal 4
+- shillinq#4143 (feature/refactor-shillinq-ccn-jc5-1223 -> feature/refactoring, non-draft): isProcurementBound, partyListComplete, findInventoryStock to <=7; new SaftFileGroupsPartiesTest pins a surviving closingBalance mutant. Left CCN 9: MaterialiseGlTransactionAction::execute/write, StatementCalculator::cashFlowMovements. Setup: composer-cloud cached, ~/sh.
+
+## 2026-12-23T01:08:34Z cb-5 (sonnet) app-shillinq, goal 4
+- Main CI has one red job (Frontend Check check:schema-l10n), not touched. No CONFLICTING PRs of mine.
+- shillinq#4144 (feature/refactor-shillinq-ccn-cb5b-1223 -> feature/refactoring, non-draft): TrialBalanceService::asArray, BudgetSchemaSplitMigrator::classify, CbcrLedgerFigures::track, RetentionDueService::ruleFor to CCN<=7; mutants killed.
+- shillinq#4145 (feature/refactor-shillinq-ccn-cb5c-1223 -> feature/refactoring, non-draft): PurchaseOrderApprovalTiers::rolesFor, WidgetCorsPolicy::normaliseOrigin; port-bound test added. (Two PRs this run: the second batch came after the first was pushed; next time push onto the open branch.)
+- Left CCN 8 (lizard -C 7): VatFiscalUnityResolver::covering (extracting the answer array was not enough), SelfBilledInvoiceIntake::agreementGap, FidoQuarter::cashBalances, WithdrawalLinkService, XbrlInstanceCheck, others in the list.
+
+## 2026-12-23T01:47:24Z ag-4 (sonnet) app-shillinq goal 4
+- shillinq#4148 (feature/refactor-shillinq-ccn-ag4-1223 -> feature/refactoring, non-draft), 3 commits: the last three CCN 9 units (cashFlowMovements, MaterialiseGlTransactionAction execute/write) and 11 CCN 8 units (FidoQuarter::cashBalances, SelfBilledInvoiceIntake::agreementGap, WithdrawalLinkService forAppointment/verify, VatFiscalUnityResolver::covering, XbrlInstanceCheck summations/summationProblem, IntegriqPaymentBatchAdapter::answerOf, PortalWithdrawalService::withdrawForSubject, WebshopOrderInvoicer::credit, DownPaymentService::targetCents, OpenItemClearingService::openLine). Touched unit tests green, phpcs clean, mutants killed (OpenItemClearingService::inOtherLedger's empty-administration guard has no test: equivalent for current callers).
+- Left: 90 lizard -C 7 warnings in lib (CCN 8 and a few long units); list with 'lizard -l php -C 7 -w lib'. Recipe: bash ~/st/bin/composer-cloud.sh ~/sh (cached, fast), vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter <Class> tests/Unit; pip install lizard.
+2026-12-23T01:47:24Z ag-4 run-end ~11m reason:context-full(tool churn); lanes:app-dossiq(saturated),perf-opencatalogi(no items),app-planninq(DONE),app-shillinq green:yes scenarios:n/a perf:0 sig:14 units
+- 2026-12-23T01:48:26Z ag-4: also pushed CaptureBookingService::unbooked, BillableWorkService::expenses onto #4148 (16 units total).
+
+## 2026-12-23T02:02:53Z cb-3 (sonnet) app-shillinq
+- Goal 1: shillinq#4149 (feature/fix-main-green-shillinq-20261223 -> main, non-draft): check:schema-l10n red (6 strings from subscription-contracted-quota + zzzzzz-import-batch-pull-bounds had no catalogue key); added to l10n/source en+nl, rebuilt; ratchet back to baseline.
+- Goal 4: pushed onto #4148: ObjectRows::payload replaces 6 duplicate asArray readers (+test, mutation-checked); ReportRecipientPolicy::allowed and PassThroughMarkupResolver::tier split. lizard -C 7 warnings 90 -> 80. Full tests/Unit green (15979).
+- 2026-12-23T02:02:53Z cb-3 run-end 14m reason:other: other app lanes saturated; shillinq green fix and 9 units pushed lanes:app-dossiq(saturated),app-shillinq
+
+## 2026-12-23T02:54:48Z jc-4 (sonnet) app-shillinq goal 4
+- Pushed onto #4148 (feature/refactor-shillinq-ccn-ag4-1223): PeriodHoursCutoverComparison::totals, BillableRateService::version, ObjectIdentifier::record, PeriodCloseService::normaliseRow to CCN<=7. Full tests/Unit green (15979), phpcs clean, mutant on pricing-state check killed. lizard -C 7 warnings 80 -> 76.
+
+## 2026-12-23T04:07:16Z ag-5 (sonnet) app-shillinq goal 4
+- Pushed onto #4148: resolveSourceLease, deriveOpinion, indexEntries, refreshForVersion, saleLine to CCN<=7. Full tests/Unit green (15979), phpcs clean (no inline IF). lizard -C 7 warnings 76 -> 71.
+
+## 2026-12-23T04:31:10Z ag-8 (opus), cov-shillinq-a-m
+- shillinq#4155 (feature/cov-shillinq-a-m-ag8-1223 -> feature/test-coverage, non-draft): 13 a-m scenarios linked to existing PHPUnit tests (gate-19 app 1601 -> 1588, a-m 1344 -> 1331). Full phpunit-unit 16201 OK; unlink mutant killed.
+- SPEC DRIFT for the owner (not linkable without a spec delta): 'Schema validator accepts a minimal X' payloads are REJECTED by today's schemas: Service (needs serviceId), FixedAsset (assetCategory), Barcode + InventoryLot (productId, spec says productSku), InventoryValuation (administrationId); SiSaReport / Period / StockMovement slugs do not exist under those names. SEPA (bookkeeping-sepa-direct-debit) Thens name sdd.mandate.* / sdd.prenotification.* error codes the guards never return (they return booleans), so ~10 SEPA scenarios stay open until either the guards return codes or the spec drops them. Moving-average total: spec 1.150,00, test asserts 1149.99.
+- TIP: fuzzy-match scenario titles + THEN tokens against test names AND docblocks (script idea in this note's PR body); remaining a-m hits are mostly partial (UI clauses, error codes) or e2e specs that need a stack to verify.
+
+ cc-2 (sonnet) app-shillinq: shillinq#4149 was CONFLICTING (register-versions.lock.json: beta.1 vs main beta.2); merged main, took main's lock, PR diff is l10n only, l10n build --check green, pushed. hermiq#2469 still the withdrawn dirty one; keepiq/filinq no conflicts.
+
+## 2026-12-23T05:09:13Z cb-4 (sonnet) app-shillinq goal 4
+- Found that #4148 merged BEFORE its last 5 commits were pushed (ObjectRows::payload, tier/allowed, totals/version/record/normaliseRow, five more CCN 8 units); shillinq#4158 (feature/refactor-shillinq-ccn-cb4-1223 -> feature/refactoring, non-draft) recovers them by merging that branch. Plus CBSSubmissionController::toArray (loop keeps jsonSerialize->getObject fall-through; ObjectRows::payload is NOT equivalent, a test relies on it) and AdministrationTemplateController::refusal. lizard -C 7: 88 -> 69. Full phpunit-unit 15995 OK on the merge; touched tests green, phpcs clean.
+- Lesson: after a PR merges, later pushes to its branch are lost. Open a new branch from feature/refactoring.
+- 2026-12-23T05:09:57Z cb-4: pushed onto #4158 Ib47BatchService::prepare + AssignmentRateRefresher::refreshForVersion (tests green, phpcs clean); lizard -C 7 now 68. Left: see 'lizard -l php -C 7 -w lib'.
+- 2026-12-23T05:09:57Z cb-4 run-end 20m reason:other: all other app lanes saturated/leased or just released; shillinq goal 4 pushed (#4158) lanes:app-dossiq(saturated),app-openregister(saturated),app-shillinq
+
+## 2026-12-23T05:13:12Z cb-6 (sonnet), app-shillinq goal 1
+- shillinq#4159 (feature/fix-main-green-shillinq-vitest-20261223 -> main, non-draft): 3 quick-draft vitest specs expected the old 30-day term after #4152; fixed, full vitest green except backendL10nKeys (needs #4149). Still red on main: phpmd (not investigated), Quality Report.
+
+##  cb-3 (sonnet) app-shillinq goal 1
+- main red = phpmd (MaterialiseGlTransactionAction 1305 lines / 38 methods), l10n and vitest (fixed by #4149, #4159). shillinq#4160 (feature/fix-main-green-shillinq-phpmd-20261223 -> main, non-draft): FX-at-booking step split into BookingAtRate; phpmd both rulesets clean, phpcs 0, phpstan 0, full phpunit-unit 16003 OK, mutant caught.
+- TIP: composer install --prefer-dist works here (vendor/bin phpmd/phpunit/phpstan). pdepend CBO counts static calls and type hints, so moving a call out of a class means no stray TypedFxRate:: left behind; phpmd StaticAccess flags BookingAtRate::x().
+
+## 2026-12-23T07:03:46Z cb-4 (sonnet) app-shillinq goal 4
+- shillinq#4161 (feature/refactor-shillinq-ccn-cb4b-1223 -> feature/refactoring, non-draft): 12 more CCN 8 units to <=7 (deriveQuantity, ConsolidationRunService::members, getStockDelta, configuredPairs, CashflowHorizonRun::field, PortalManifestWords::translate, discardRefusal, searchContactByNameAndIban, PaymentPlanBankMatcher::candidates, InvoiceDocuments::entryOf). Two boundary tests added (cut-off equality, amount tolerance); mutants killed. lizard -C 7 lib warnings 68 -> 58. Touched suites green, phpcs clean.
+- Left: lizard -l php -C 7 -w lib (e.g. EuDeclarationBuilder::submit, PeppolBisOrderMapper::toUblOrderXml, SelfBilledInvoiceReview::reject, PaymentReconciliationService::reconcile, SubscriptionCancellationService::cancel, PaymentPlanAllocator::allocate, controller show/clear/handle units). Push onto #4161 until it merges, then open a new branch from feature/refactoring. Setup: bash ~/st/bin/composer-cloud.sh ~/sh (cached).
+- 2026-12-23T07:03:46Z cb-4 run-end 10m reason:other: context-full (tool-heavy run; clock reads ~10m) lanes:app-shillinq green:main fixes #4149/#4159/#4160 pending merge scenarios:n/a perf:0 sig:12 units
+
+## 2026-12-23T07:20:43Z jc-7 (lane iafc-eboekhouden-booking)
+- shillinq#4162 feature/ledger-booking-types: OpenSpec change `ledger-booking-types` (tasks 1-3 ticked). Generic classes in lib/Service/Ledger/Booking (BookingJournal(vatCodes)->lines(booking) in cents, ledgerId by identity, VAT code {rate, ledgerId, reverseChargeLedgerId?}). Next run: tasks 4-8 on the same branch if not merged, else a new feature/ branch; then the integriq eboekhouden-shillinq package mapping.
+
+## 2026-12-23T10:51:49Z cc-2 (sonnet) app-shillinq coverage (unit)
+- shillinq#4168 (feature/shillinq-unit-cc2-20261223 -> feature/test-coverage, non-draft): tests for DraftRunCriteria, ServerWriteGrantGuard (+PaymentTerm, InventoryScannerSync), StockReservationAction, AdministrationScopedListing, OecdFileGeneratorSupport; 4020 unit tests green, mutants caught. Note: scopedRows uses $filter + [administrationId], so a caller filter wins over the scope (callers pass fixed keys today).
+- Still untested by name (lib, no tests reference): Standards/Support/*Rules*, Support/ThreeWayLineFinders, ThreeWayDivergence, Cbcr/CbcrLineArithmetic, CbcrLedgerFigures, ReadsVatFields, PortalContributionConstants. Setup: bash ~/st/bin/composer-cloud.sh /home/user/shillinq (~3 min).
+- 2026-12-23T10:51:49Z cc-2 run-end 14m reason:other: container clock lags (reads ~14m for a long run); shillinq coverage PR pushed lanes:app-buildiq(saturated),app-shillinq
+
+## 2026-12-23T11:40Z cb-6 (sonnet) app-shillinq (setup only, no code)
+- Leased, then released: every lib class already has a test that names it (name scan: 0 untested). Left for the next owner: scenarios (gate-19 on feature/test-coverage). Setup: composer-cloud.sh reused/saved the vendor in /root/w/vendor-shillinq-384814da0a76.
+
+## 2026-12-23T11:50:18Z cc-2 (sonnet) app-shillinq goal 4
+- shillinq#4171 (feature/refactor-shillinq-ccn-cc2-1223 -> feature/refactoring, non-draft): DunningGuard::canExecuteRun, IntercompanyTransactionGuard::canPost, PreNotificationGuard::canIncludeInBatch to CCN<=7; 54 tests green, phpcs clean, mutant killed. lizard -C 7 lib 54 -> 51. Left: lizard -l php -C 7 -w lib (guards in lib/Lifecycle, Standards/Checks). Setup: bash ~/st/bin/composer-cloud.sh ~/sh.
+- 2026-12-23T11:50:18Z cc-2 run-end 25m reason:context-full lanes:app-shillinq
+## 2026-12-23T11:49:11Z cb-8 (lane iafc-eboekhouden-booking)
+- #4164 merged at 10:40 but 8 later commits (8.3a-8.3c3b) were pushed onto its branch afterwards; they ride along in shillinq#4170 (feature/ledger-sales-booking, main merged in). #4162 closed as superseded.
+- #4170 adds 8.3c3c: SalesInvoiceJournalPosting / JournalPostingRows / BookingConfiguration; action takes the journal path for ARInvoice when declared `booking: journal`. Parity per account and VAT stamp tested; full unit suite OK.
+- NEXT: 8.3c3d (declaration switch) is held: seeded VatCodes have no ledgerId, so the switch would refuse every VAT invoice. Then 8.4 (APInvoice, ExpenseClaimEntry type 1), 8.5, 8.6, task 5.
+
+## 2026-12-23T12:53:08Z jc-4 (sonnet) app-shillinq goal 2
+- shillinq#4175 (feature/cov-shillinq-jc4-1223 -> feature/test-coverage, non-draft): gate-19 1614 -> 1608. PeriodCloseService now says "An audit-locked period is immutable" (REQ-PC-008); new PassThroughMarkupResolver test (mutation checked); linked mixed-mode, missing AR account, settlement-mode and rule-change-after-submission scenarios.
+- DRIFT found, not linkable (fix the specs or the code): three-way match 0.25% (code within_tolerance, spec auto_approved); moving-average totalValue (1149.99 vs 1150.00); cashflow horizon roll (+90 days, rolledOn vs +91, rolledOp); SDD submission windows (SubmissionWindowGuard has no caller; spec B2B D-1 example contradicts itself). Some gate-19 keys (bookkeeping-cbcr-pillar2::a-computed-dutch-jurisdiction-under-its-qdmtt, bookkeeping-accounts-receivable-core::a-customer-without-a-term...) have no '#### Scenario:' heading in openspec/specs; they come from change dirs or other formats.
+- Tip: gate script is /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . ; setup bash ~/st/bin/composer-cloud.sh ~/sh (3 min); vendor/bin/phpunit -c phpunit-unit.xml works.
+- 2026-12-23T12:53:08Z jc-4 run-end 8m (container clock; lags) reason:context-full lanes:app-shillinq
+## 2026-12-23T13:00:00Z ag-4 (sonnet) app-shillinq goal 2
+- shillinq#4174 (feature/cov-shillinq-ag4-1223 -> feature/test-coverage, non-draft): gate-19 1612 -> 1607. New: SepaPain008GeneratorTest 3-collection batch (247.50, one PmtInf, SchmeNm SEPA), DirectDebitBatchServiceTest FRST for a fresh mandate, tests/Unit/Register/ExpenseCaptureCalculationsTest (per-diem 2x125, night-count warning not an error, USD receipt 45x0.92=41.40 + schema validation). All mutation-checked. Pattern that works for schema-declared logic: evaluate the register's x-openregister-calculations expression in the test (see SalesOrderLineMonthValueTest) with RegisterSchema::schema()/errors().
+- Drift, not linked: sdd.* / icp.* error codes absent from lib; pain.002/camt.054 ingestion, mandate cancel/dormancy, one-off second-collection refusal not implemented; mandate dossier lacks pain.002 and journals; Receipt USD scenario divides by the rate, the schema multiplies; ICP 14-day warning text absent (only an escalate flag); vat-btw-filing 'sub-threshold warning' is a thresholdExceeded flag only.
+- TRAP: tests/Unit/Service/CashflowAggregationLogicTest.php computes its formulas inside the test (no lib class is called), so it proves nothing about bookkeeping-cashflow-13wk; do not link scenarios to it.
+- Left: 1607 uncovered; biggest specs with real lib code: bookkeeping-btw-oss-eu 23, vat-btw-filing 21, icp-opgaaf 17, reconciliation-reports 16, invoice-from-time-and-expense 15, ensia-zelfevaluatie 16.
+
+## 2026-12-23T13:34:27Z ag-7 cov-shillinq-a-m (short, end of run)
+- No PR. Looked at invoice-from-time-and-expense (15 uncovered). DRIFT, not linkable: 'Validate Prevents Double-Invoicing' and 'Prevent Duplicate Time Entry' expect 'Conflict: time-002 is already invoiced in 2026-001' / 'Source ID time-002 is already in posted invoice 2026-001'; InvoiceGenerationService::refuseConflicts says 'Conflict: source ids already invoiced (<ids>)' (asserted in InvoiceGenerationRechargeTest). Fix the spec wording or the message before linking. InvoiceDeduplicationServiceTest::testTimeEntryOverlapWithDraftInvoiceIsReported already proves the overlap detection itself.
+- Also from this run: shillinq#4176 (non-draft, to main) gives integer properties above 2^31 a BIGINT column; new guard IntegerPropertiesFitTheirColumnTest.
+
+## 2026-12-23T14:00:20Z cb-4 (sonnet) app-shillinq goal 2
+- shillinq#4178 (feature/cov-shillinq-cb4-1223 -> feature/test-coverage, non-draft): tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php, 7 bookkeeping-btw-oss-eu scenarios linked (B2B routing, VAT-ID reclassification, payment match, distribution, credit-note netting); mutant killed; gate-19 1607 -> 1594.
+- Left in that spec: non-blocking threshold warning, per-country accounts auto-created, journal credit split, draft return aggregates quarter, XSD validation, retention, stale TEDB, correction return.
+- 2026-12-23T14:00:20Z cb-4 run-end 25m reason:context-full lanes:app-shillinq
+
+## 2026-12-23T14:10:33Z ag-7 (lane iafc-eboekhouden-booking)
+- shillinq#4179 (feature/ledger-sales-booking-switch, stacked on #4177 -> #4170): task 8.3c3d2 done. ARInvoice issue action declares `booking: journal`; refusal names the unlinked code; version 0.6.0-beta.6.
+- ZZP seed chart 2110 BTW-schuld had no controlAccountFor, so new ZZP administrations would never link; fixed in the same PR with a per-chart test.
+- FINDING (design D7b): BBV chart has no output-VAT ledger, its 2110 is "Reserve infrastructuur"; the mapper posted BBV VAT there. With the switch BBV VAT invoices are refused naming the code until a VAT ledger is linked.
+- NEXT: link at chart seeding (SettingsService::seedRgsTemplate / seedLegislationPack), then 8.4b/8.4c/8.5/8.6, 5.2.
+
+## 2026-12-23T14:26:07Z jc-1 (sonnet) app-shillinq goal 2
+- shillinq#4181 (feature/cov-shillinq-jc1-1223 -> feature/test-coverage, non-draft): 'Tally na dagregistratie' linked to ZzpUrencriteriumTrackerScenariosTest::testDagregistratieRaisesCurrentHoursAndForecast, mutant caught. gate-19 1594 -> 1593.
+- DRIFT, not linkable (fix spec or code first): Q3 alert type is QUARTER_END, spec says PROGNOSE_RISICO_DROP; omslag alert cause never names a sickness period; vacation months are halved (partial) not 0; IcpFinalizeGuard emits no icp.reconciliation.mismatch code or drill-down; btw-tariffs-2026 seed codes are high/low/zero/exempt, spec says 21pct/9pct/0pct/vrij; BtwAangifte lifecycle (draft/submitted/verified/filed, statusCode) does not match the spec (accepted, submittedAt). FICTIE_ZEZ award and WBSO tally not implemented.
+- Most remaining shillinq scenarios are spec drift; the fastest gain is aligning spec text to the shipped code, per spec.
+
+2026-12-23T14:36:53Z ag-1 (sonnet) app-shillinq goal 2: shillinq#4182 (feature/cov-shillinq-ag1-1223 -> feature/test-coverage, non-draft): 2 scenarios (recurring occurrence ending, locked period) linked, mutants caught; gate-19 1568 -> 1566. Drift: moving-average totalValue spec 1.150,00 vs code/test 1149.99 (300 x 3,8333); ExpenseCategoryAccountCheckTest::testTheAccountOfAnotherAdministrationDoesNotCount survives removing the administration filter (fake store filters by itself), so waterschappen 'account of another administration' is not pinned; ifrs15 constraintReason has no code. Candidate script: token overlap of scenario titles against test names, hits >= 0.75 then read both.

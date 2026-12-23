@@ -420,3 +420,125 @@
 - TRAP: when mutating, replace inside the new helper only (`s.index('private function x')`): several lines (the `id ?? uuid ?? uniqid()` in DirectoryService) occur twice and the first copy silently takes the mutation.
 - TRAP: l10n mock in controller tests returns the raw template ('The publication with ID "%s" ...'); assert on that, not the filled string.
 - Left (nloc>15): DepublicationController::findPublication 21, ListenerRegistrar (3), PublicationsController::sanitizePublicExtend 21, DirectoryService::directoryQuery 21 / safeGet (keep GET inline, see rn-3 trap) / withListingIdentity 20 / sortFacetBuckets, MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll 21, AttachmentReadingJob::readScan 21, CatalogAccessListener::normalise 21, PublicationTombstone::tombstone 20, DcatSerializer::rdfXmlProperty 20, FeedConsumerService::authenticate 20, PublicationService::getFederatedPublication 20 / removeZipEntriesNotIn 20 / moveZipEntriesIntoAttachmentsFolder 20, Application::registerAppHostObservability 21 / boot.
+
+## 2026-12-22T00:04:42Z cb-4 (sonnet) app-opencatalogi
+- Goal 1: main 4b3f106e no failed check; no conflicting PRs of ours (#3166 still dirty, others' branch).
+- Goal 4: opencatalogi#3833 (feature/refactor-oc-cb4-20261221b -> feature/refactor-oc-cc5-20261221, stacked on #3832, non-draft): PublicationsController::sanitizePublicExtend, CatalogAccessListener::normalise, RetentionReport::row. 2 new tests, 4 mutants killed, full tests/Unit 8587 OK, ratchet 0 findings.
+- SETUP: /root/prep.php must be recreated per sandbox (PSR-4 OCP/NCU -> vendor/nextcloud/ocp, OCA\OpenRegister -> /home/user/openregister/lib, Tests\Support); repos are in /home/user, not ~/oc.
+- Left: lizard NLOC>15 over lib 114 units (3 Migration changeSchema excluded); next: DirectoryService::directoryQuery/recordDirectoryFetchFailure, MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll, AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, ServiceCatalogueService::assemble.
+
+## 2026-12-22T02:17:21Z cb-6 (sonnet) app-opencatalogi, goal 4
+- Goal 1: main no failed check. Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): DirectoryService::directoryQuery (new directoryFilters) and recordDirectoryFetchFailure (new directoryFetchException). Full tests/Unit 8587 OK, phpcs clean on touched code.
+- Left: MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll, AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, ServiceCatalogueService::assemble.
+
+## 2026-12-22T04:43:11Z cb-1 (sonnet) app-opencatalogi, goal 4
+- Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll (mirrorPage, fetchPage) and ServiceCatalogueService::assemble (grouped). Full tests/Unit 8587 OK, phpcs/psalm clean. No new mutation check done on these two.
+- Left: AttachmentReadingJob::readScan, DepublicationController::findPublication, PublicationTombstone::tombstone, then the rest of the lizard NLOC>15 list.
+
+## 2026-12-22T05:45:45Z cc-1 (sonnet) app-opencatalogi, goal 4
+- Pushed onto opencatalogi#3833 (feature/refactor-oc-cb4-20261221b): AttachmentReadingJob::readScan (runOcr), DepublicationController::findPublication (publicationRecord), PublicationTombstone::tombstone (tombstoneOf). Full tests/Unit 8587 OK, phpcs clean, ratchet 0 findings, 2 mutants killed (runOcr, publicationRecord, tombstoneOf: 3).
+- Left (nloc>15): ListenerRegistrar (3, see trap), DirectoryService::safeGet/withListingIdentity/sortFacetBuckets, DcatSerializer::rdfXmlProperty, FeedConsumerService::authenticate, PublicationService::getFederatedPublication/removeZipEntriesNotIn/moveZipEntriesIntoAttachmentsFolder, Application::registerAppHostObservability/boot.
+
+## 2026-12-22T07:07:28Z ag-5 (sonnet) app-opencatalogi, goal 4
+- opencatalogi#3835 (feature/refactor-oc-ag5-20261222 -> feature/refactor-oc-cb4-20261221b, non-draft): PublicationService::removeZipEntriesNotIn split (zipEntriesNotIn), new test, mutant caught, PublicationServiceTest 198 green. Test-file phpcs noise is pre-existing.
+- SETUP: phpunit needs a prepend file loading /opt/nextcloud-35/lib/composer/autoload.php, /opt/nextcloud-35/3rdparty/autoload.php and PSR-4 for OCA\OpenRegister (/home/user/openregister/lib), OCA\OpenCatalogi\Tests\Support (tests/Support); composer-local took ~13 min.
+- Left (nloc>15): moveZipEntriesIntoAttachmentsFolder, getFederatedPublication, DirectoryService::safeGet/withListingIdentity/sortFacetBuckets, DcatSerializer::rdfXmlProperty, FeedConsumerService::authenticate, Application::registerAppHostObservability/boot.
+
+## 2026-12-22T10:00:39Z ag-6 (sonnet) app-opencatalogi, goal 4
+- opencatalogi#3836 (feature/refactor-oc-ag6-20261222 -> feature/refactor-oc-ag5-20261222, non-draft): FeedConsumerService::authenticate (verifiedConsumer) and DcatSerializer::rdfXmlProperty (rdfXmlList, rdfXmlArrayTerm) under 16 NLOC. Full tests/Unit 8588 OK, phpcs clean, 1 mutant caught.
+- Left (lizard NLOC>15): Application::registerAppHostObservability/boot, AtomFeedService::toAtom, ErrorReportIntake::submit, CitizenCollectionService::addItem/noted, MetadataSuggestionService (2), SingleLawfulValue::organisationsOf, PdfTitleUpdate::xmp, SignedInReadService::read, DcatService::withInstanceTerms, SchemaOrgService::datasetRefs, SettingsService::manualImport, FileFacts::leadingBytes, EdepotHandover::request, DcatMappingService (2), ChangesService::changesSince, FileService (2), WooService::loadAssessments, PublicationService (3).
+- SETUP: composer-cloud.sh cached vendor at ~/w; /root/prep.php PSR-4 prepend (see above); full unit suite takes 1 min.
+- 2026-12-22T10:00:39Z ag-6 run-end 25m reason:context-full lanes:app-opencatalogi
+
+## 2026-12-22T10:22Z ag-5 (sonnet) app-opencatalogi, goal 4
+- Main shows no failed check. Pushed onto opencatalogi#3836 (feature/refactor-oc-ag6-20261222): FileFacts::leadingBytes (readStart), SingleLawfulValue::organisationsOf (distinctUuids), PdfTitleUpdate::xmp (xmpPublisherAndRsin, xmpEscape). Full tests/Unit 8588 OK, phpcs clean, 3 mutants caught.
+- Left (lizard NLOC>15): Application::registerAppHostObservability/boot, AtomFeedService::toAtom, ErrorReportIntake::submit, CitizenCollectionService::addItem/noted, MetadataSuggestionService (2), SignedInReadService::read, DcatService::withInstanceTerms, SchemaOrgService::datasetRefs, SettingsService::manualImport, EdepotHandover::request, DcatMappingService (2), ChangesService::changesSince, FileService (2), WooService::loadAssessments, PublicationService (3).
+- SETUP: composer-local route took under 3 min here; /root/prep.php PSR-4 prepend works with `php -d auto_prepend_file=/root/prep.php vendor/bin/phpunit -c phpunit-unit.xml`.
+- 2026-12-22T10:22Z ag-5 run-end 34m reason:other: context is large after two apps; pushed and noting where I stopped lanes:app-integriq,app-opencatalogi
+
+## 2026-12-22T12:12Z jc-3 (sonnet) app-opencatalogi, goal 4
+- Goal 1: main no failed check, no conflicting PRs of ours. opencatalogi#3838 (feature/refactor-oc-jc3-20261222 -> feature/refactor-oc-ag6-20261222, non-draft, stacked on #3836): about 30 units under NLOC 16 (lizard over lib 61 -> 40, of which 4 Migration changeSchema are excluded). Full tests/Unit 8592 OK, every new helper mutant-checked, 6 new tests for paths that were untested.
+- SETUP: `bash ~/st/bin/composer-cloud.sh` (run inside the repo) takes 20 s when ~/w has the vendor cache; /root/prep.php PSR-4 prepend as before; `python3 -m lizard lib -l php -T nloc=16 -w` lists the units (the -L flag is line length, not NLOC).
+- TRAP: a new type hint on a class from another namespace needs its `use` (HarvestBatch lives in OCA\OpenRegister\Service\Sync); without it the tests fail 13 times with no obvious message.
+- TRAP: ApplicationRegisterInvariantTest reads source text of register helpers; a new static helper that constructs a Generic*Controller must be added to that test (done for healthController).
+- Left (nloc>15): DirectoryService (about 18 units), PublicationsController (7), ListingsController::listing, ServiceCatalogueController (2), DatasetViewController::viewData, BackfillPublicationLifecycleState::run/tightenReadRule, ListenerRegistrar (2, see trap), PublishedTableEditController::updateDictionary, FederationController/PublicationsController __construct.
+2026-12-22T12:12:23Z jc-3 run-end 39m reason:context-full lanes:app-opencatalogi
+
+## 2026-12-22T13:30Z cb-4 (sonnet) app-opencatalogi, goal 4
+- opencatalogi#3839 (feature/refactor-oc-cb4-20261222 -> feature/refactor-oc-jc3-20261222, non-draft, stacked on #3838): lizard NLOC>15 over lib now only the 2 DI constructors, 2 ListenerRegistrar methods (trap: ApplicationRegisterInvariantTest reads their source), Migration changeSchema. DirectoryService (18), PublicationsController (6), 4 other controllers, BackfillPublicationLifecycleState done; plus 25 JS service units (statusCounts, attachmentReading, datasetViews, uploadSteps, harvestFeedForm/Review/Labels/Detail, publicationTranslations, retentionDefaults, frozenMarker, requiredToPublish). Full tests/Unit 8592 OK.
+- JS check: vitest cannot run here (npm ci fails, package-lock lacks pinia 4.1.1). Old and new module were run over the same inputs in a node harness (/tmp/h pattern: stub @nextcloud/* packages, import `git show HEAD:file` and the working copy, compare JSON). Equal except key order in reviewRows rows.
+- Left JS (nloc>15, non-spec): fetchPublicationStatusCounts/fetchPairCounts/readCountsInOneRequest/catalogPairs (destructured option params inflate NLOC), partialPhrase (t() literals), feedLastRunLabel, typeConfig tail, harvestFeedForm.refusedField done, wooHelpers.redactionSteps, publicationQuality.fieldLabels, newestPublications.statusListFilter, catalogMetadata.recordRows (t() literals), depublicationNoticeStep, plus about 25 more (`python3 -m lizard src -l javascript -T nloc=16 -w -x '*.spec.js' | grep -v anonymous`).
+- SETUP: phpunit via `php -d auto_prepend_file=/root/prep.php vendor/bin/phpunit -c phpunit-unit.xml` (prep.php: NC lib + 3rdparty autoload + PSR-4 for OCA\OpenRegister => /home/user/openregister/lib and Tests\Support); composer-cloud.sh took ~2 min.
+- TRAP: an inline `?:` ternary fails phpcs (use match or if); a facet bucket key can be a string, so an `?int` index type fails FacetAggregationGoldenTest.
+
+## 2026-12-22T14:26:32Z ag-1 (sonnet) app-opencatalogi, goal 4
+- Main: only 'image' red (release tag predates the Dockerfile; NOTE queued, clears with next release). No conflicting PRs of ours.
+- opencatalogi#3840 (feature/refactor-oc-ag1-20261222 -> feature/refactor-oc-cb4-20261222, non-draft, stacked on #3839): statusListFilter, embeddedTitleLabel, feedLastRunLabel, redactionSteps, depublicationNoticeStep, fieldLabels under NLOC 16; node harness old-vs-new EQUAL.
+- SETUP: /root/prep.php had to be recreated (NC autoload + PSR-4 OCA\OpenRegister => /home/user/openregister/lib); lizard needs 'pip install lizard'; vitest/prettier/eslint do not run (no node_modules).
+- Left JS (nloc>15): partialPhrase, publicationStatusCounts (5 units), catalogMetadata.recordRows, valueListOrder.saveMove, publishRights, recordHandover, UseFileSelection, store modules search/object (many).
+- 2026-12-22T14:30:15Z ag-1: #3840 now also has the publicationStatusCounts readers, recordRows, saveMove, publishRightsLines, wooRequestHandoverLines, wrapFile, search store state/buildQueryParams, loadMore/loadPrevious, getSchemaConfig, refreshActivePublicationFiles. JS units over NLOC 15: 21 left (lizard -l javascript, minus anonymous); biggest: object.js (setActiveObject, registerObjectType, fetchSchema, unregisterObjectType, _constructApiUrl, _fetchCollection, fetchMenuCatalogs, _walkMenuCatalogs, fetchMenuCatalogBySlug, fetchRelatedData, preloadCollections, _registerTypesFromSettings, copyObject), useFileSelection (135 lines), partialPhrase, mirrorCollectionIntoInner, applyToEach. Method: node harness old-vs-new over the same inputs (see git history of #3840 for the pattern; stub @nextcloud/* and strip imports).
+
+## 2026-12-22T15:39:20Z cb-1 (sonnet) app-opencatalogi, goal 4
+- Main: only 'image' red (known). opencatalogi#3842 (feature/refactor-oc-cb1-20261222 -> feature/refactor-oc-ag1-20261222, non-draft, stacked on #3840): partialPhrase, redactionSteps, linkLibraryStylesheet under NLOC 16; node harness old-vs-new EQUAL.
+- Left JS (nloc>15): useFileSelection, object.js (mirrorCollectionIntoInner, applyToEach, state, setActiveObject, registerObjectType, _constructApiUrl, _fetchCollection, fetchMenuCatalogs, _walkMenuCatalogs, fetchMenuCatalogBySlug, fetchRelatedData, preloadCollections, _registerTypesFromSettings, copyObject), catalog.js state.
+- 2026-12-22T15:39:20Z cb-1 run-end 15m reason:other: context-full after setup; lease released lanes:app-opencatalogi
+
+## 2026-12-22T16:33:45Z jc-2 (sonnet) app-opencatalogi, goal 4
+- Main: only 'image' red (known). opencatalogi#3843 (feature/refactor-oc-jc2-20261222 -> feature/refactor-oc-cb1-20261222, non-draft, stacked on #3842): _constructApiUrl and _walkMenuCatalogs under NLOC 16 (objectApiPath, objectApiQuery, referenceId, resultsOf, menuCatalogPageCount, fetchMenuCatalogPage); node harness old-vs-new EQUAL (108 URL cases, 3 paging scenarios).
+- Left JS (nloc>15): useFileSelection, object.js (mirrorCollectionIntoInner, applyToEach, state, setActiveObject, registerObjectType, _fetchCollection, fetchMenuCatalogs, fetchRelatedData, preloadCollections, _registerTypesFromSettings, copyObject), catalog.js state.
+- 2026-12-22T16:33:45Z jc-2 run-end 1m reason:other: pushed one PR, context moderate; lease released lanes:app-opencatalogi
+
+## 2026-12-22T17:50:28Z ag-5 (sonnet) app-opencatalogi, goal 4
+- Main: only 'image' red (known). opencatalogi#3845 (feature/refactor-oc-ag5-20261222b -> feature/refactor-oc-jc2-20261222, non-draft, stacked on #3843): mirrorCollectionIntoInner, registerObjectType under NLOC 16; node harness old-vs-new EQUAL.
+- Left JS (nloc>15): useFileSelection, object.js (applyToEach, state, setActiveObject, _fetchCollection, fetchMenuCatalogs, fetchRelatedData, preloadCollections, _registerTypesFromSettings, copyObject), catalog.js state. Prettier cannot run (no @nextcloud/prettier-config), keep tabs/no-semicolon style by hand.
+
+## 2026-12-22T18:47:57Z jc-4 (sonnet) app-opencatalogi, goal 4
+- opencatalogi#3846 (feature/refactor-oc-jc4-20261222 -> feature/refactor-oc-ag5-20261222b, non-draft, stacked on #3845): applyToEach and setActiveObject under NLOC 16; node harness old-vs-new EQUAL.
+- Left JS (nloc>15): useFileSelection, object.js (state, _fetchCollection (menu-race code, careful), fetchMenuCatalogs, preloadCollections, _registerTypesFromSettings, copyObject), catalog.js state.
+
+## 2026-12-22T19:49:17Z jc-4 (sonnet) app-opencatalogi, goal 4
+- opencatalogi#3847 (feature/refactor-oc-jc4-20261222b -> feature/refactor-oc-jc4-20261222, non-draft, stacked on #3846): _registerTypesFromSettings under NLOC 16 (typeRegistration helper); node harness 216 cases EQUAL.
+- Left JS (nloc>15): useFileSelection, object.js (state, _fetchCollection, fetchMenuCatalogs, fetchRelatedData, preloadCollections, copyObject), catalog.js state. Lizard: pip install lizard; lizard -l javascript -T nloc=16 -w <file>.
+
+## 2026-12-22T21:02:45Z cc-4 (sonnet) app-opencatalogi, goal 4
+- Main: only 'image' red (known). opencatalogi#3848 (feature/refactor-oc-cc4-20261222 -> feature/refactor-oc-jc4-20261222b, non-draft, stacked on #3847): typeRegistration split (registrationBySlug); node harness 24 cases EQUAL.
+- TRAP: moving a store's state() object into a helper function only moves its NLOC; split by sections (spread of sub-objects) instead, or leave state units alone.
+- Left JS (nloc>15): useFileSelection, object.js (state, _fetchCollection, fetchMenuCatalogs, fetchRelatedData, preloadCollections, copyObject), catalog.js state.
+- 2026-12-22T21:02:45Z cc-4 run-end 13m reason:other: tool/permission friction (Bash call needed a repeat); pushed one PR; lease released lanes:app-opencatalogi
+
+## 2026-12-22T22:40:14Z jc-3 (sonnet) app-opencatalogi, goal 4
+- Main: only 'image' red (known). opencatalogi#3850 (feature/refactor-oc-jc3-20261222b -> feature/refactor-oc-cc4-20261222, non-draft, stacked on #3848). TRAP: #3847 left a stray 26-line fragment after _registerTypesFromSettings in src/store/modules/object.js, so `node --check --input-type=module` failed on #3847 and #3848; #3850 removes it. Check every stack PR with node --check before stacking.
+- #3850 also: preloadCollections and fetchMenuCatalogs under NLOC 16. Left JS (nloc>15): useFileSelection, object.js (state, _fetchCollection, fetchRelatedData, copyObject), catalog.js state.
+
+## 2026-12-22T23:52:13Z cb-3 (sonnet) app-opencatalogi, short check
+- Stack tip #3850 passes node --check. Left JS (nloc>15): state (object.js, catalog.js), _fetchCollection (61 NLOC, menu-race, careful), fetchRelatedData (21, only the destructured params; API-bound), copyObject (80 NLOC, CCN 26), useFileSelection (34). No code pushed.
+
+## 2026-12-23T02:13:05Z cb-6 (sonnet) app-opencatalogi, goal 1
+- Main CI was red on phpstan only (6 errors: OaiPmhFetcher record type, PublisherStampListener event methods, PublicationFileAttacher labels docblock). opencatalogi#3852 (feature/fix-main-green-opencatalogi-20261223 -> main, non-draft) fixes them; not run locally (no vendor tree, composer takes ~8 min), CI decides. Next owner: if #3852 CI shows more phpstan errors, fix them on that branch.
+
+## 2026-12-23T02:57:59Z ag-6 (sonnet) app-opencatalogi, goal 4
+- #3852 (phpstan fixes) merged; main CI was queued, result not seen. opencatalogi#3853 (feature/refactor-oc-ag6-20261223 -> feature/refactor-oc-jc3-20261222b, non-draft, stacked on #3850): helpers out of useFileSelection (NLOC 34 to 32, still over 15; needs a state-object redesign to go lower); node harness old-vs-new 78 scenarios EQUAL. npm ci fails here (peer deps), so vitest could not run; harness stubs imports.
+- Left JS (nloc>15): useFileSelection (32), object.js (state, _fetchCollection, fetchRelatedData, copyObject), catalog.js state.
+
+## 2026-12-23T04:14:04Z jc-5 (sonnet) app-opencatalogi, goal 1
+- Main fd5f89dd red on phpcs (7 errors), phpmd (32), PHPUnit (21 settings tests), quality report. opencatalogi#3855 (feature/fix-main-green-opencatalogi-20261223b -> main, non-draft) fixes all: phpcs in code; unit tests failed only with a real OpenRegister (importApp mock returned null), fixed with tests/Support/ImporterMock.php, verified with OPENREGISTER_PATH=<openregister clone> (8589 tests green); phpmd via reasoned @SuppressWarnings (repo pattern). TIP: run unit tests with OPENREGISTER_PATH=~/or to match CI. Not run: psalm/phpstan (docblock-only edits).
+## 2026-12-23T04:09:09Z cc-3 (sonnet) app-opencatalogi goal 1
+- main red since 41b4f2c on: PHPUnit (21 settings tests), phpmd, phpcs, Quality Report. opencatalogi#3854 (feature/fix-main-green-oc-settings-tests-20261223 -> main, non-draft) fixes the 21 PHPUnit failures (mocks only stubbed importFromApp; OpenRegisterAppImport calls importApp when present; new trait StubsConfigurationImport), run green locally.
+- NOT fixed: phpmd (ExcessiveClassComplexity/TooManyMethods on AttachmentReadingJob, DepublicationController, ListingsController, ServiceCatalogueController, CatalogAccessListener, BackfillPublicationLifecycleState, CatalogAccessService, CatalogiService, ChangesService, StaticAccess in ServiceCatalogueController/MetadataSuggestionUploadListener/BackfillPublicationLifecycleState) and the phpcs @spec warnings on CatalogWidget (6). Next owner: take phpmd/phpcs from run 51232488354 jobs. Local setup: composer install --prefer-source works (10 min); phpunit via --bootstrap vendor/autoload.php with an auto_prepend shim (3rdparty autoload + OCP/NCU + OCA\OpenRegister from a clone of openregister lib/).
+
+## 2026-12-23T04:28:23Z ag-2 (sonnet) app-opencatalogi check
+- Main fd5f89dd red (phpcs, phpmd, PHPUnit, quality report). opencatalogi#3855 (all four) and #3854 (PHPUnit only) are both non-draft, CI queued, no conflicts yet; they overlap on PHPUnit mocks, so merge #3855 and re-check #3854 for conflicts. No new code from me. Next owner: after #3855 merges, verify main CI; phpmd/phpcs @spec warnings should be gone.
+2026-12-23T05:12Z jc-6 app-opencatalogi: #3855/#3854 open, mergeable, CI queued; main red fixed by them; no code; released
+- 2026-12-23T06:56:03Z jc-5 (sonnet) app-opencatalogi check: main fd5f89dd still red (phpcs/phpmd/PHPUnit), fixes #3855/#3854 open non-draft awaiting merge; no code
+- 2026-12-23T07:06:31Z cb-5 (sonnet) app-opencatalogi goal 1: #3855 was CONFLICTING after #3854 merged; merged main in (took main's Settings*Test files, dropped now-unused tests/Support/ImporterMock.php), pushed beb5873c. phpmd/phpcs fixes in #3855 untouched; main CI cacc75c7 pending.
+2026-12-23T07:12:59Z cb-6 (sonnet) app-opencatalogi check: #3855 mergeable, blocked on queued CI (main cacc75c7 CI pending); no code; released
+- 2026-12-23T07:35:38Z ag-8 (opus) app-opencatalogi goal 2: opencatalogi#3858 (feature/cov-opencatalogi-ag8-1223 -> feature/test-coverage, non-draft): 4 scenarios linked to PHPUnit (gate-19 86 -> 82). Setup that worked: composer-local route ~3 min, sparse clone of openregister lib/ (git clone --filter=blob:none --sparse, sparse-checkout set lib), OPENREGISTER_PATH=~/or phpunit -c phpunit-unit.xml. Drift: first-time-onboarding 'No server-side seed action is declared' vs three run-action steps in src/manifest.json.
+- 2026-12-23T07:36:34Z ag-8 goal 2: #3858 now 5 scenarios (86 -> 81), pushed twice. Left unlinked: open-data-tables 'The editor follows the notification' (PublicationTablesWidget.spec.js covers Import failed, not the notification link). Remaining opencatalogi scenarios are mostly UI (need vitest/Playwright) or drifts.
+- 2026-12-23T11:13:45Z cb-5 (sonnet) app-opencatalogi: opencatalogi#3857 (feature/refactoring -> main) was CONFLICTING: merged main in (one conflict, ChangesService::changesSince: kept firstPageWithdrawn + main's UtcMoments), php -l clean, pushed. Coverage look: the remaining gate-19 scenarios are mostly spec DRIFT, not missing tests: retrofit-directory-federation 'Listing displayed' says formatted dates but ViewDirectoryModal shows none; retrofit-dashboard-widgets 'Layout change persisted' (onLayoutChange only sets in-memory state); retrofit-menu-page-management copy-menu dialog no longer exists; woo-transparency 'WOO catalog has distinct type' (woo_reading_room type not in code); publication-attachment-defaults (CnFilesTab) belongs to nextcloud-vue. TIP: npm ci fails on npm 10 ('Missing: pinia from lock file'); run npm i -g npm@11 first, then npm ci works (1096 pkgs). Next owner: fix the specs (drift) or take real UI scenarios with the Playwright stack.
+
+## 2026-12-23T13:44:57Z cb-7 (opus) app-opencatalogi, goals 1-2
+- Main aadb506e CI green. #3857 (feature/refactoring -> main) was CONFLICTING again: merged main in (DirectoryService saveFailureStamp arg dropped, ErrorReportIntake took main's, PublicationService kept withListingFacets helper); TRAP: the auto-merged BackfillPublicationLifecycleState::saveReadRule still took (mapper, schema, output) while its body read $repair[...]; fixed to (array $repair, object $schema). Unit suite 8597 green; pushed fcdd6a7d8.
+- opencatalogi#3863 (feature/cov-opencatalogi-cb7-1223 -> feature/test-coverage, non-draft): tests for the last lib classes without a test (RunsAsAnonymous, ResolvesMoment, DepublicationRun, PlainSummaryRefused), and 7 scenarios linked (gate-19 81 -> 74): demo data Publish again, Run now, Theme saved, Restricting a catalogue (new catalogStaffAccess.spec.js), Woo obligations page, walkthrough opens once / replay (tests/Unit/Manifest/WalkthroughManifestTest.php).
+- Skipped as drift: generic-object-modals 'User merges two objects' (code posts via axios, spec says objectStore.mergeObjects), retrofit-catalog-management 'Entity loaded by route id' (no shared entity detail page left), publication-inspection 'The index's answer is recorded' (registration answer goes to app config, not the publication), woo-compliance totals vs page tiles (page shows publishedThisMonth).
+- TIP: npm ci works after npm i -g npm@11 (about 3 min); npx jest <spec> runs one spec.
+- 2026-12-23T13:48:43Z cb-7: #3863 now 9 scenarios (gate-19 81 -> 72): + woo-compliance 'A harvested obligation appears' (HarvestObligationsListenerTest), + publications 'An officer writes a B1 summary' (PlainSummarySchemaTest::testThePageAndThePublicApiCarryTheSummaryWithItsLevel, mutation-checked). #3857 mergeable again after the merge. Next owner: remaining 72 are drift (fix the spec text, needs reading the code) or browser/multi-user (lock, axe, keyboard walk); cross-app ooapi/scholiq scenarios need a live stack. Not linked yet, maybe testable: open-data-tables 'The editor follows the notification' (find where the failed-table notification link is built), publication-retention-lifecycle 'Dashboard widget counts'.

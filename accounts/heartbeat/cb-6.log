@@ -65,3 +65,71 @@
 2026-12-21T23:12:25Z cb-6 start
 2026-12-21T23:43:37Z cb-6 end app-openregister green:n/a scenarios:n/a perf:0 sig:~20 units (3 pushes)
 - 2026-12-21T23:43:37Z cb-6 run-end 38m reason:other: Bash classifier refusals consumed the tail of the run; app-openregister goal 4 batches pushed on #16629 lanes:app-openregister
+2026-12-22T00:11:57Z cb-6 start
+2026-12-22T00:14:11Z cb-6 end app-dossiq green:yes scenarios:- perf:0 sig:2 units
+2026-12-22T02:12:10Z cb-6 start
+2026-12-22T02:13:02Z cb-6 end app-larpinq main green, nothing to do
+2026-12-22T02:17:21Z cb-6 end app-opencatalogi 2 units split on #3833
+- 2026-12-22T02:17:21Z cb-6 run-end 25m reason:context-full lanes:app-larpinq,app-opencatalogi
+2026-12-22T04:10:59Z cb-6 start
+2026-12-22T04:12:22Z cb-6 end app-openregister green:unknown(main runs cancelled) scenarios:none perf:0 sig:0
+- 2026-12-22T04:12:22Z cb-6 run-end 9m reason:other: openregister had no conflicts and no completed main run; a verified code batch did not fit lanes:app-openregister
+2026-12-22T09:11:07Z cb-6 start
+2026-12-22T09:21:22Z cb-6 end app-dossiq green:main CI queued, reds external (Codeberg quota, Newman budget noise) scenarios:covered 4 (dossiq#10249) perf:0 sig:0
+- 2026-12-22T09:21:22Z cb-6 run-end 15m reason:other: dossiq scenario backlog needs real new tests; config-to-settings and pdok specs are stale or UI-only so no honest links; one PR pushed, stopping lanes:app-dossiq
+2026-12-22T10:11:38Z cb-6 start
+2026-12-22T10:39:01Z cb-6 end launchpad-flaky-specs-1222 no repro on cloud, released
+- 2026-12-22T10:39:01Z cb-6 run-end 38m reason:other: only lane that fit was the laptop-only repro; full suite takes 17 min on 2 loaded cores, no repro lanes:launchpad-flaky-specs-1222
+2026-12-22T11:13:00Z cb-6 start
+2026-12-22T13:14:15Z cb-6 start
+2026-12-22T13:28:10Z cb-6 end app-dossiq #10260 unit tests for 5 untested classes
+2026-12-22T14:12:36Z cb-6 start
+2026-12-22T14:26:08Z cb-6 end app-pipelinq pipelinq#5495 main-green fix
+- 2026-12-22T14:26:08Z cb-6 run-end 24m reason:other: main-green fix pushed as #5495; wrapped after one lane to save context lanes:app-pipelinq
+2026-12-22T15:12:33Z cb-6 start
+2026-12-22T15:14:27Z cb-6 end app-larpinq green:yes scenarios:n/a perf:0 sig:1 unit (larpinq#1426)
+- 2026-12-22T15:14:27Z cb-6 run-end 25m reason:other: every other free app-* lane has only stack-bound work (12-20m composer setup, Playwright) that earlier runs today judged unfinishable; larpinq goal 4 emptied lanes:app-larpinq
+2026-12-22T17:12:17Z cb-6 start
+2026-12-22T17:25:39Z cb-6 end app-dossiq green:main reds unchanged (#10168 blocked) scenarios:covered 2321->2320 perf:0 sig:0
+- 2026-12-22T17:25:39Z cb-6 run-end 13m reason:other: dossiq coverage candidates exhausted and each drift fix needs design work; composer setup took 15m lanes:app-dossiq
+- 2026-12-22T17:25:56Z cb-6 run-end 15m reason:other: openregister lane saturated (many open coverage/size PRs, leftover work is stale-spec rewriting); released it unused lanes:app-dossiq
+2026-12-22T19:12:45Z cb-6 start
+2026-12-22T19:14:19Z cb-6 end app-hermiq merged base into #2546 (conflict resolved)
+- 2026-12-22T19:14:19Z cb-6 run-end 12m reason:other: only conflict work found for hermiq; later runs from the same worker budget left. lanes:app-hermiq
+2026-12-22T20:14:04Z cb-6 start
+2026-12-22T20:16:08Z cb-6 end app-dossiq dossiq#10274 pushed
+2026-12-22T22:14:48Z cb-6 start
+2026-12-22T22:21:10Z cb-6 end app-dossiq green:yes scenarios:none perf:0 sig:1 clone
+- 2026-12-22T22:21:10Z cb-6 run-end 8m reason:other: only sub-15-line clones left in dossiq and no other app lane free at priority 1; ending after one refactor PR lanes:app-dossiq
+2026-12-22T23:11:27Z cb-6 start
+2026-12-22T23:41:51Z cb-6 end app-dossiq green:main reds wait on merge of #10168/#10150 scenarios:covered 2326->2275 perf:0 sig:0
+- 2026-12-22T23:41:51Z cb-6 run-end 36m reason:context-full lanes:app-dossiq
+- 2026-12-22T23:41:59Z cb-6 run-end-note: previous run-end reason should read other: remaining dossiq scenarios are browser or spec/code drifts, no mechanical links left that I could verify
+2026-12-23T00:11:23Z cb-6 start
+2026-12-23T00:12:00Z cb-6 run-end 0m reason:other: only one app-dossiq finding (latency budget flake), no code change; context kept small lanes:app-dossiq
+2026-12-23T00:12:00Z cb-6 end app-dossiq green:1 red left (budget flake) scenarios:- perf:0 sig:0
+2026-12-23T01:12:17Z cb-6 start
+2026-12-23T01:13:47Z cb-6 end app-portaliq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-23T01:13:47Z cb-6 run-end 8m reason:other: dossiq and portaliq saturated (no non-browser work left); container clock unreliable lanes:app-dossiq,app-portaliq
+2026-12-23T02:11:55Z cb-6 start
+2026-12-23T02:13:05Z cb-6 end app-opencatalogi pushed #3852 phpstan fixes for main
+- 2026-12-23T02:13:05Z cb-6 run-end 9m reason:context-full-ish lanes:app-opencatalogi
+2026-12-23T03:11:54Z cb-6 start
+2026-12-23T03:14:30Z cb-6 end app-filinq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-23T03:14:30Z cb-6 run-end 33m reason:other: most app lanes saturated per notes; one filinq SIG PR pushed lanes:app-openregister(released),app-filinq
+2026-12-23T04:12:29Z cb-6 start
+2026-12-23T04:14:26Z cb-6 end app-filinq filinq#3036 one SIG unit
+- 2026-12-23T04:14:26Z cb-6 run-end 14m reason:context-full lanes:app-filinq
+2026-12-23T06:11:35Z cb-6 start
+2026-12-23T06:12:55Z cb-6 end app-larpinq green:no (scheduled-run reds diagnosed, not fixed) scenarios:none perf:0 sig:0
+- 2026-12-23T06:12:55Z cb-6 run-end 24m reason:other: openregister/buildiq saturated, larpinq scheduled-run reds need a full stack and are noted; no free non-saturated lane worth the stack setup lanes:app-openregister,app-buildiq,app-larpinq
+2026-12-23T08:11:28Z cb-6 start
+2026-12-23T09:12:14Z cb-6 start
+2026-12-23T09:28:59Z cb-6 end launchpad-flaky-specs-1222 reproduced, cause found, no fix yet
+- 2026-12-23T09:28:59Z cb-6 run-end 55m reason:other: two lanes examined (thematiq-css-consolidation blocked on #3719/harness; launchpad-flaky-specs reproduced, see lastrun) lanes:thematiq-css-consolidation,launchpad-flaky-specs-1222,app-openregister(skipped)
+2026-12-23T10:11:21Z cb-6 start
+2026-12-23T13:12:45Z cb-6 start
+2026-12-23T13:26:19Z cb-6 end app-dossiq green:laptop-owned scenarios:covered 2214->2212 perf:0 sig:0
+- 2026-12-23T13:26:19Z cb-6 run-end 15m reason:context-full lanes:app-dossiq
+2026-12-23T14:13:10Z cb-6 start
+2026-12-23T14:33:54Z cb-6 end app-openregister openregister#16852 1 scenario linked

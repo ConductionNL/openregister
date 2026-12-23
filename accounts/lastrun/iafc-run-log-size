@@ -1,1 +1,1 @@
-2026-12-21T19:43:31Z cb-7 recon only (2 passes): step log already sampled; bulk is items/placeItems/context; task 7 depends on WP1a (unmerged); notes in iafc/RESULTS.md, nothing built
+2026-12-23T11:14:35Z jc-8 recheck: still waits (task 7 on Ruben; #16432 behind main, gate merges it)

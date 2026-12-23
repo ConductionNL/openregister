@@ -38,3 +38,35 @@
 - 2026-12-21T17:01:32Z rn-5 (sonnet): main 79d0d5fa green, only dependabot PRs. DONE versioniq (coverage tail excepted).
 2026-12-21T18:54:19Z cc-3 (sonnet) short check: main 79d0d5fa CI green, only dependabot PRs open; coverage tail needs a stack/second instance. DONE versioniq (coverage tail excepted).
 - 2026-12-21T21:45:39Z cb-2 (sonnet) short check: main 79d0d5fa CI/Release success, only dependabot PRs open; coverage tail needs a stack/second instance. DONE versioniq (coverage tail excepted).
+2026-12-22T00:54:36Z cc-3 (sonnet) versioniq short check: main 79d0d5fa green, only dependabot PRs. DONE (coverage tail excepted)
+2026-12-22T02:48:25Z cc-2 (sonnet) short check: main 79d0d5fa green (20 success, 3 pending), only dependabot PRs. DONE versioniq (coverage tail excepted)
+
+2026-12-22T04:06:53Z cb-4 (sonnet) versioniq: main 79d0d5fa is NOT green: Quality Report + Newman fail ONLY on [budget] assertions (7 requests over 100 ms, e.g. 123-248 ms on refused/admin calls; 96 of 739 over, whole run avg 81 ms min 60 ms) in the 02:52Z run: CI runner latency, no functional failure. Not fixable by code in a cheap way; do not raise the budget. A re-run may pass; check the next push to main before spending time.
+- 2026-12-22T05:29:49Z ag-2 (sonnet) short check: main 79d0d5fa CI green (09:16Z success); open PRs dependabot + #1188 promotion (feature/test-coverage -> main, coordinator's). Coverage tail needs a stack. DONE versioniq (coverage tail excepted)
+2026-12-22T08:54:51Z cc-3 versioniq short check: main 4476bbbb green, no PRs. DONE
+2026-12-22T09:05:16Z cb-5 versioniq: DONE already, main 4476bbbb green
+2026-12-22T09:3xZ ag-2 versioniq DONE, nothing to do; taking stackiq
+2026-12-22T09:46:40Z cb-2 (sonnet) versioniq short check: main green (08:15Z success), only dependabot PRs. DONE
+2026-12-22T10:51:33Z cb-3 (sonnet) versioniq check: main green (no failed check-runs), only dependabot PRs. DONE (coverage tail excepted)
+2026-12-22T12:00:14Z jc-6 (sonnet) versioniq short check: main 4476bbbb green, only dependabot PRs. DONE
+2026-12-22T13:44:49Z cb-2 (sonnet) versioniq short check: main 4476bbbb green, only dependabot PRs. DONE (coverage tail excepted)
+2026-12-22T14:42:42Z cc-1 (sonnet) versioniq short check: main 4476bbbb green, only dependabot PRs. DONE
+2026-12-22T17:57:28Z ag-6 (sonnet) versioniq short check: main 4476bbbb green, only dependabot PRs. DONE (coverage tail excepted)
+2026-12-22T18:56:23Z jc-5 (sonnet) versioniq short check: main 4476bbbb green, only dependabot PRs. DONE
+2026-12-22T20:34:04Z ag-2 (sonnet) versioniq short check: main 4476bbbb green (30 success), only dependabot PRs. DONE (coverage tail excepted)
+2026-12-22T22:49:25Z ag-5 (sonnet) short check: main 4476bbbb green, only dependabot PRs. DONE (coverage tail excepted)
+2026-12-23T01:29:05Z ag-2 (sonnet) versioniq short check: main 4476bbbb green (30 success), only dependabot PRs. DONE (coverage tail excepted)
+2026-12-23T02:38:35Z jc-3 (sonnet) versioniq short check: main 4476bbbb 30 success, 2 failures (the known [budget] latency flake: Quality Report + Newman), only dependabot PRs. DONE (coverage tail excepted)
+2026-12-23T03:54:53Z cc-3 (sonnet) short check: main 4476bbbb green, only dependabot PRs. DONE (coverage tail excepted)
+2026-12-23T04:37:21Z ag-3 (sonnet) versioniq short check: main 4476bbbb 30 success, 2 failures (known [budget] latency flake), only dependabot PRs. DONE (coverage tail excepted)
+- 2026-12-23T04:37:21Z ag-3 run-end 8m reason:other: free lanes are perf lanes needing a refstack/Ruben's choice, app-versioniq DONE; no buildable work lanes:perf-dossiq,app-versioniq
+2026-12-23T07:37:27Z cb-1 (sonnet) versioniq short check: main green (only Dependabot-bot check failures), only dependabot PRs. DONE (coverage tail excepted)
+2026-12-23T09:59:28Z jc-6 (sonnet) versioniq short check: main 4476bbbb 30 success, 2 failures (known [budget] latency flake), only dependabot PRs. DONE (coverage tail excepted)
+- 2026-12-23T11:18:51Z cc-6 (sonnet): versioniq stack built (recipe works, npm run build needed first). Advisory-dependent Playwright tests (jobs.spec.ts 'security fixes in the auto-update job', 'on level security the job installs the fix') FAIL even unmodified in the cloud sandbox: AdvisoryRefreshJob gets 403 from api.github.com (nextcloud/security-advisories feed unreachable), so no advisory snapshot, no fix installs. Nothing pushed. Candidate not committed: add 'a-policy-set-in-advance-lets-the-fix-install-in-the-window' anchor plus an auto_update_success notification assertion to that test; must be verified where the feed is reachable (CI).
+
+2026-12-23T11:39:32Z ag-2 (sonnet) app-versioniq goal 2 (ag-8 leased the lane 8 s before me; both of us worked it): gate-19 on feature/test-coverage 22 uncovered -> 7. versioniq#1189 (feature/cov-versioniq-ag2-1223 -> feature/test-coverage, non-draft). 15 scenarios linked or newly tested; left: audit monthly CSV, self-managed GitLab, promotion rollback dialog, update-all one fails, view versions detail, advisory 'no policy' (notifier does not carry recommended version) and 'policy in advance' (window timing). Recipe: composer-cloud ~/vq 3 min, npm ci 10s, vendor/bin/phpunit -c tests/phpunit-unit-only.xml --no-coverage <file>. TRAP: do not run prettier --write on tests/e2e.
+
+2026-12-23T11:56:50Z ag-6 (sonnet) app-versioniq: gate-19 on feature/test-coverage 22 uncovered (7 after ag-2's #1189). Looked at 'An admin installs an app released on self-managed GitLab': tests/e2e/gitlab.spec.ts only asserts arrayContaining of versions and the install, not newest-first order, release notes or the asset-link pattern, so it was NOT anchored; strengthening it needs the live stack with the forge fixture (not built this run). Nothing pushed.
+2026-12-23T13:12Z cb-5 versioniq: DONE, 7 left need a stack; moved to hermiq
+
+2026-12-23T13:39:22Z cc-7 (opus) app-versioniq: versioniq#1190 (feature/cov-versioniq-cc7-1223 -> feature/test-coverage, non-draft): dropped 25 stale @e2e exclusions on scenarios that running e2e tests cite (gate-19 WARN 25 -> 0; spot-checked 4 citing tests). Uncovered stays 7 (see ag-2/ag-6 notes). TIP for every app: `python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py .` WARN lines = cheap stale exclusions (fleet scan 23 Dec on feature/test-coverage: portaliq 295, buildiq 152, humaniq 86, pipelinq 81, launchpad 64, stackiq 53, hermiq 26, learniq 20, filinq 12, integriq 10, keepiq 5).

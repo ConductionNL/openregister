@@ -1,1 +1,1 @@
-2026-12-21T12:55:50Z rn-7 shillinq#4103 corrected: 1 link (1663->1662)
+2026-12-23T13:34:27Z ag-7 no PR: invoice-from-time-and-expense dedup scenarios are spec drift (message wording), noted in app-state/shillinq.md | prev: 2026-12-23T04:31:10Z ag-8 cov-shillinq-a-m shillinq#4155 13 scenarios (1344->1331), non-draft

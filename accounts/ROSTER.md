@@ -8,8 +8,8 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 |---|---|---|---|---|
 | gm | COORDINATOR (main laptop profile; back since 2026-12-21T06:27:07Z) | Mon 05:00 |  | coordinating again since 2026-12-21T06:27:07Z (week reset Mon 21 Dec 05:00); cb coordinated 20 Dec 20:24Z to 2026-12-21T06:27:07Z |
 | dd | worker | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | OUT since 2026-12-21T10:56:47Z (last heartbeat dd-2 run-end; week 100% on the 11:07Z usage), back Sat 26 Dec 19:00 |
-| ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | OUT since 2026-12-17T18:28:10Z (last heartbeat; week at 96% on the 15:37Z usage), back Tue 22 Dec 06:00 |
-| jc | worker | Tue 13:00 | env_01YLHY8C83yhz6Fypux5C1nU | OUT since 2026-12-18T18:39:56Z (last heartbeat; week was 66% on 17 Dec, so likely its 5h window or the week), back at the latest Tue 22 Dec 13:00; set BACK when heartbeats resume |
+| ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | active (BACK 2026-12-22T06:22:24Z: heartbeats since 04:49Z after the Tue 22 Dec 06:00 reset; week 1%) |
+| jc | worker | Tue 13:00 | env_01YLHY8C83yhz6Fypux5C1nU | active (BACK 2026-12-22T11:1xZ: heartbeat jc-7 start 11:06Z) |
 | rc | worker (coordinated 19 Dec 21:35Z to 2026-12-20T20:24:43Z) | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | OUT since 2026-12-20T20:41:04Z (last heartbeat rc-3; week at 100% on the 23:08Z usage), back Thu 24 Dec 22:00 |
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | OUT since 2026-12-20T18:31:12Z (last heartbeat cx-7; week at 97% on the 17:07Z usage), back Sat 26 Dec 04:00 |
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | OUT since 2026-12-21T21:30:43Z (last heartbeat rn-6 19:10Z, week at 99-100%), back Sat 26 Dec 10:00 |

@@ -106,6 +106,60 @@ They are on integriq branch `wp7/integration-iq` (an integration branch, never a
     - Consider filtering pull requests out at the source, so the sync doesn't page through every PR: a separate closed-issues read since the window, or GitHub's search API in windows.
     - The step-variable fix: `'{{ settings.backfillClosed }}'`, since step variables are rendered by FlowTemplate, not Twig.
 
+28. **GitHub sync reads the issue SEARCH** (WP7's package change on `wp7/integration-iq`, which supersedes the page-cap idea in item 27).
+    - `/search/issues`, with `q = repo:<repo> is:issue updated:>=<cursor or 2000-01-01>`, sort updated asc, Link-header paging, maxPages 10.
+    - It returns no pull requests (the issues list returned 8,867 PRs in the first 10,000 and drove one Apache worker to 1.4 GB). It returns at most 1,000 per query, so a full read is complete and the cursor moves; the next run takes the rest.
+    - Bring it to #4995 with a test, and document the 1,000-per-query behaviour.
+    - **General rule:** a read capped by maxPages must not advance the cursor, and repeated capped runs then re-read the same pages. Prefer complete windowed reads.
+
+29. **The real Jira run** (WP7's package fixes on `wp7/integration-iq`):
+    - `6e5c1c4b2`: keep lists never hold readOnly properties except the frozen `identifier`. Removed: 69 from case-write, 9 from lead-write, 3 from ticket-write.
+    - `jira-issue-to-case` sends `resultType` when an issue is done (dossiq's closing input). It reaches dossiq only once iafc-wp1a-sync-run ships object-write `inputs`: move `resultType` into `inputs` then.
+    - Bring both to #4995.
+
+30. **Small items from WP7's final report:**
+    - The source test controller drops the early-exit CallLog's code and message; same as item 9.
+    - The package README must name the provider of the webhook-secret credentials (generic-apikey).
+    - The occ source test returns 404 on a probe step for a fine-grained token (probably `/orgs/<org>`). Make the probe work for a fine-grained token, or skip it with a clear reason.
+    - **The integriq code fixes still only on `wp7/integration-iq`:** cherry-pick these onto your PR branches (items 1, 2 and 13): `01b400eec` (CallService), `6f8f0ffa1` (dry-run read nodes, source-call simulation), `efa96a7fb` (contract match in a dry run), `ffb218747` (next-link query).
+    - None of WP7's package changes has unit tests; this lane adds them.
+
+31. **The packages' keep lists become `keep.unmapped: true` plus the frozen fields** (case: identifier and the three relation fields; ticket: agreement; entry: sourceStatus), -269 lines. Case-write passes `inputs {resultType}`. WP7's commit `dd4035831` on `wp7/integration-iq`; it needs `keep.unmapped` and iafc-wp1a-followups' fixes. #4995 is merged, so this is a new PR on main.
+
+32. **Jira case-write convergence** (WP7 `b302fa401` on `wp7/integration-iq`): `statusHistory` renders `'[]'` when empty and is cast with `jsonToArray`, and `currentStatusEnteredAt` is formatted `|date(Y-m-d\TH:i:sP, UTC)`. Bring it to main with a package test (whole seconds in UTC; a list, or an empty list).
+
+33. **A transient provider error fails the whole backfill** (found by the notes idempotence run, 22 Dec). Jira answered 503 on `GET /rest/api/3/issue/44123/watchers`, the children run failed, and the poll failed at issue 443 of 445 (the cursor held, so nothing was lost).
+    - **source-call:** retry with backoff on 429, 502, 503 and 504, honouring `Retry-After` and the source's `retryPolicy`/pace. Use the generic retryPolicy if it exists; make it apply to source-call steps.
+    - **Package:** optional reads (watchers, and comments if a case is still written without them) use `onError: continue` and record the error as `lastError` on the contract, so one optional read never stops the case or the backfill.
+    - Tests: a 503 followed by a 200 is retried; a persistent 503 on watchers lets the case through, with the error recorded.
+
+34. **Tempo leave (from the local leave dry run; WP7 `c7090d450` on `wp7/integration-iq`):**
+    - the author-years aggregate drops `settings`; tempo-leave reads jira-tempo-settings again after the aggregate;
+    - request-write gets `lifecycle: import`;
+    - **Ruben (22 Dec): synced Tempo leave is APPROVED**, existing drafts included;
+    - **userId: resolveUser** (user map, then email, then display name), otherwise KEEP the stored value. Never write an invented id (no `ex-...` fallback);
+    - the reason is labelled with the Tempo account key, as the load did.
+    Bring all of it to main with package tests.
+
+35. **Leave, more (WP7 `d3e9495e4` + `206cc9b38` on `wp7/integration-iq`):**
+    - request-write uses `keep.unmapped`;
+    - userId through resolveUser, then the Jira emailAddress, then the displayName, from one `GET /rest/api/3/user` per group;
+    - the reason is "account <keys>";
+    - the settings are re-read after the periods aggregate as well.
+    Also two open points:
+    - **A period that crosses a year** (e.g. 2026-12-21 → 2027-01-01) is merged when a run reads both years, but a later run that reads only 2027 creates a second, overlapping request from 2027-01-01 (a different uuid). The period identity must be stable whichever years a run reads; derive it from the first day of the contiguous leave, and look one day back across the year boundary.
+    - **Backfill of the other ~410 old drafts** (20 employees, 2021-2026): run tempo-leave per author-year in batches (bounded memory), only after iafc-import-keeps-states lands.
+
+36. **An integriq repair step still uses the removed system-operation facade** (found during `occ upgrade` on the local :8080, 22 Dec). The "stored job class migration" repair step fails with "system-operation context is not available" and writes nothing. openregister removed `SystemOperationCredentials`/`SystemOperationContext` in beta.6 (WP2, #16639, Ruben's Q3). Find every remaining integriq caller (repair steps, background jobs, commands) and move it to the current API (sessionless credentials through `SessionlessCredentials::offeredBy()`, or whatever the repair actually needs). Test that the step runs on an openregister without the facade.
+
+37. **Sick leave by account AND issue (Ruben, 22 Dec).**
+    - Package (generic): `tempo-worklog-to-leave-row` gets the setting `leaveAccountIssues` (default `{}`). An account in `leaveAccounts` gives its leave type only when `leaveAccountIssues` has no entry for that account, or the entry lists the worklog's `issue.id`. Other organisations keep the account-only rule.
+    - Conduction overlay (private jira-migration `integriq-config/mappings/jira-tempo-settings.json`, tempo): `"leaveAccountIssues": {"CONDUCTION": ["17866", "<CON-1702 issue id>"]}`.
+      - CON-2272 "Verzuim" is 17866;
+      - CON-1702 is added because Ruben ruled the 2022 "corona" bookings sick leave.
+      - VERLOF stays account-only (Ruben: VERLOF on CON-2272 is holiday leave).
+    - WP7 has the analysis and a draft. Package and overlay as two small PRs (WP7: integriq `1655b54d0` + `0a1c5f9b2` on `wp7/integration-iq`; jira-migration `wp7/leave-account-issues` `8cc0ce4`, overlay ids 17866 and 16883). The time-entry path (`tempo-worklog-facts`, `tempo-worklog-entry-ids`) must use the SAME gate, or a CONDUCTION worklog off those issues is neither leave nor a time entry. Tests: CONDUCTION on CON-2272 is sick; on CON-1702 it is sick; on another issue it is not leave; VERLOF anywhere is holiday.
+
 ## Checks
 - integriq: its single check:strict run plus `npm run lint`.
 - Open one PR per fix group, and say which merge after which openregister PR.

@@ -71,3 +71,94 @@
 2026-12-21T22:38:50Z cb-1 start
 2026-12-21T23:08:41Z cb-1 end app-openregister #16629 two refactor batches pushed
 2026-12-21T23:36:32Z cb-1 start
+2026-12-21T23:47:47Z cb-1 end app-dossiq green:yes scenarios:none perf:0 sig:1 unit
+- 2026-12-21T23:56:58Z cb-1 run-end 38m reason:other: sandbox composer cost 18m, one unit split pushed (dossiq#10219) lanes:app-dossiq
+2026-12-22T00:37:13Z cb-1 start
+2026-12-22T00:54:00Z cb-1 end or-phpmd-size-2 ViewsController TMM 44->25 (openregister#16631)
+- 2026-12-22T00:54:00Z cb-1 run-end 39m reason:other: second candidate ExampleSetStore needs a shared-reader redesign (not a quick cut), no smaller free class was in the fresh scan, sandbox tool output was filling context lanes:or-phpmd-size-2
+2026-12-22T01:37:04Z cb-1 start
+2026-12-22T01:44:19Z cb-1 end app-dossiq green:yes scenarios:0 perf:0 sig:3 units
+2026-12-22T02:36:57Z cb-1 start
+2026-12-22T03:07:24Z cb-1 end app-openregister green:unchecked scenarios:n/a perf:0 sig:25 units
+- 2026-12-22T03:07:24Z cb-1 run-end 33m reason:context-full lanes:app-openregister
+2026-12-22T03:36:35Z cb-1 start
+2026-12-22T04:08:40Z cb-1 end app-openregister green:1 red fixed (#16645) scenarios:n/a perf:0 sig:ChatController split #16648
+- 2026-12-22T04:08:40Z cb-1 run-end 38m reason:context-full lanes:app-openregister
+2026-12-22T04:37:19Z cb-1 start
+2026-12-22T04:37:59Z cb-1 end widget-title-lines-1221 waiting on live check
+2026-12-22T04:43:11Z cb-1 end app-opencatalogi green:yes scenarios:0 perf:0 sig:2 units
+- 2026-12-22T04:43:11Z cb-1 run-end 38m reason:context-full lanes:widget-title-lines-1221,perf-openregister,app-opencatalogi
+2026-12-22T05:37:08Z cb-1 start
+2026-12-22T05:38:48Z cb-1 end app-buildiq green:yes scenarios:none perf:0 sig:1 unit
+- 2026-12-22T05:38:48Z cb-1 run-end 17m reason:other: context budget, one refactor pushed (buildiq#2556) lanes:app-buildiq
+2026-12-22T06:37:16Z cb-1 start
+2026-12-22T06:45:02Z cb-1 end app-pipelinq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-22T06:45:02Z cb-1 run-end 8m reason:context-full lanes:app-pipelinq
+2026-12-22T07:36:56Z cb-1 start
+2026-12-22T08:13:25Z cb-1 end app-dossiq green:main-green-unchanged scenarios:none perf:0 sig:5 units
+- 2026-12-22T08:13:25Z cb-1 run-end 36m reason:other: one app lane, five units pushed in dossiq#10236; stopped at ~36m, remaining units need larger interface ripples lanes:app-dossiq
+2026-12-22T08:37:18Z cb-1 start
+2026-12-22T08:44:31Z cb-1 end app-openregister conflicts unblocked, 7 PRs
+2026-12-22T12:36:34Z cb-1 start
+2026-12-22T12:46:32Z cb-1 end app-thematiq green:yes scenarios:n/a perf:0 sig:0 (tests for delete units)
+- 2026-12-22T12:46:32Z cb-1 run-end 15m reason:other: one app batch pushed (thematiq#3692), session tool limits; remaining thematiq units need extraction into new classes lanes:app-thematiq
+2026-12-22T15:37:35Z cb-1 start
+2026-12-22T15:39:20Z cb-1 end app-opencatalogi green:yes(image known) scenarios:n/a perf:0 sig:3 units
+2026-12-22T16:37:34Z cb-1 start
+2026-12-22T16:39:32Z cb-1 end app-decidiq decidiq#3186 two units split
+- 2026-12-22T16:39:32Z cb-1 run-end 15m reason:other: most app lanes saturated by parallel workers; one provable unit split pushed, setup cost consumed rest lanes:app-decidiq
+2026-12-22T17:37:35Z cb-1 start
+2026-12-22T17:39:24Z cb-1 end app-openregister openregister#16754 create-path language validation
+- 2026-12-22T17:39:24Z cb-1 run-end 12m reason:other: app-openregister goal-2 batch pushed; remaining scenarios need code/spec decisions, context budget of this scheduled run spent lanes:app-openregister
+2026-12-22T19:37:19Z cb-1 start
+2026-12-22T19:39:21Z cb-1 end app-dossiq dossiq#10272 akkoord refusal lists allowed states
+- 2026-12-22T19:39:21Z cb-1 run-end 22m reason:context-full lanes:app-dossiq (remaining dossiq candidates are spec/code drift decisions)
+2026-12-22T20:41:18Z cb-1 start
+2026-12-22T20:43:07Z cb-1 run-end 12m reason:other: app-openregister saturated (one conflicting PR, already withdrawn; remaining work needs decisions) lanes:app-openregister
+2026-12-22T20:43:07Z cb-1 end app-openregister checked only, no conflicts
+2026-12-22T22:36:18Z cb-1 start
+2026-12-22T22:36:45Z cb-1 end app-planninq green:yes scenarios:none perf:0 sig:0
+2026-12-22T22:42:24Z cb-1 end app-keepiq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-22T22:42:24Z cb-1 run-end 30m reason:context-full lanes:app-planninq,app-keepiq
+2026-12-22T23:37:02Z cb-1 start
+2026-12-22T23:59:12Z cb-1 end or-phpmd-coupling-2 CBO: 2 controllers cleared (#16802)
+- 2026-12-22T23:59:12Z cb-1 run-end 43m reason:other: lane batch done, run budget near limit lanes:or-phpmd-coupling-2
+2026-12-23T00:36:45Z cb-1 start
+2026-12-23T00:37:49Z cb-1 end app-openregister saturated, no code
+- 2026-12-23T00:37:49Z cb-1 run-end 6m reason:other: openregister saturated per 8 earlier notes, no code written; stopped early lanes:app-openregister
+2026-12-23T01:37:55Z cb-1 start
+2026-12-23T01:43:47Z cb-1 end or-phpmd-coupling-2 TaskInboxService CBO 16->0 (#16815)
+- 2026-12-23T01:43:47Z cb-1 run-end 17m reason:other: next free CBO classes need multi-collaborator ctor redesigns (notes in app-state/openregister.md) lanes:or-phpmd-coupling-2
+- 2026-12-23T01:44:14Z cb-1 run-end 7m reason:other: remaining free CBO classes (TaskSeeds, RegistrySubscriptionService, ReindexSelectionService) each need a multi-class redesign that does not fit one pass; plans written in app-state/openregister.md; lane lease released, 1 PR opened (#16815) lanes:or-phpmd-coupling-2
+2026-12-23T02:37:23Z cb-1 start
+2026-12-23T02:38:08Z cb-1 end app-launchpad,app-pipelinq both checked green, nothing to fix
+- 2026-12-23T02:38:08Z cb-1 run-end 8m reason:other: free app lanes checked (launchpad, pipelinq) green and saturated, others leased or checked in the last hour lanes:app-launchpad,app-pipelinq
+2026-12-23T03:36:54Z cb-1 start
+2026-12-23T03:38:44Z cb-1 end app-integriq integriq#5082 one SIG unit
+- 2026-12-23T03:38:44Z cb-1 run-end 27m reason:other: app lanes saturated by parallel workers, one SIG unit shipped (integriq#5082), remaining item needs a public signature change lanes:app-integriq
+2026-12-23T04:36:59Z cb-1 start
+2026-12-23T04:58:47Z cb-1 end app-learniq learniq#3566,#3567 coverage specs
+2026-12-23T05:35:48Z cb-1 start
+2026-12-23T05:36:15Z cb-1 end app-buildiq saturated, released
+2026-12-23T05:36:55Z cb-1 end app-integriq saturated, released
+- 2026-12-23T05:36:55Z cb-1 run-end 20m reason:other: every app main is green or has a green fix PR awaiting the merge round (portaliq #4950); remaining goals are Playwright-stack or spec-gap work lanes:app-buildiq,app-integriq
+2026-12-23T06:37:03Z cb-1 start
+2026-12-23T06:37:58Z cb-1 end app-openregister saturated, no code
+- 2026-12-23T06:37:58Z cb-1 run-end 20m reason:other: every app-* lane saturated/leased and every perf-* lane done/leased/waiting; nothing buildable for sonnet lanes:app-openregister
+2026-12-23T07:36:59Z cb-1 start
+2026-12-23T07:37:27Z cb-1 end app-versioniq green:yes scenarios:none-buildable perf:0 sig:0
+- 2026-12-23T07:37:27Z cb-1 run-end 8m reason:other: app-versioniq DONE (main green, only dependabot PRs); other app lanes just run/leased by peers or owned by laptop (main-green six); no stack-free work left lanes:app-versioniq
+2026-12-23T08:36:06Z cb-1 start
+2026-12-23T08:36:33Z cb-1 idle: sonnet lanes saturated (app-openregister per notes, perf-dossiq/learniq need live stack with no S items, other app-* saturated or done)
+- 2026-12-23T08:36:33Z cb-1 run-end 10m reason:other: no free sonnet lane with buildable work (all app-* saturated/done per notes; perf lanes need opus-sized stack work, only [S] perf item already 'nothing left') lanes:none
+2026-12-23T10:41:31Z cb-1 start
+2026-12-23T10:42:04Z cb-1 end app-planninq green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T10:42:04Z cb-1 run-end 10m reason:other: fleet saturated, planninq DONE, main green, no free goal lanes taken lanes:app-planninq
+2026-12-23T11:37:32Z cb-1 start
+2026-12-23T12:07:48Z cb-1 end shillinq-payment-term-setting-1223 PR shillinq#4172 ready
+- 2026-12-23T12:07:48Z cb-1 run-end 55m reason:other: one large lane done, context budget nearly spent, pushed everything lanes:shillinq-payment-term-setting-1223
+2026-12-23T12:37:39Z cb-1 start
+2026-12-23T12:58:50Z cb-1 end app-dossiq green:laptop scenarios:covered 2248->2236 perf:0 sig:0
+2026-12-23T13:37:33Z cb-1 start
+2026-12-23T13:40:13Z cb-1 end app-filinq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-23T13:40:13Z cb-1 run-end 20m reason:other: classifier friction early, one SIG PR; lanes:app-filinq

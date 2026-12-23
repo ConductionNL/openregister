@@ -73,3 +73,88 @@
 - 2026-12-21T22:05:27Z cb-4 run-end 31m reason:other: free lanes taken were small (planninq done, filinq remaining units hard); PR opened lanes:app-planninq,app-filinq
 2026-12-21T22:59:51Z cb-4 start
 2026-12-21T23:32:53Z cb-4 end app-stackiq green:unknown(main CI queued) scenarios:none perf:0 sig:34 units
+2026-12-22T01:58:06Z cb-4 start
+2026-12-22T02:42:32Z cb-4 end or-phpmd-size-2 openregister#16642 ObjectRelationsController TMM 36->ok
+- 2026-12-22T02:42:32Z cb-4 run-end 48m reason:context-full-ish(composer 25m, one class per run) lanes:or-phpmd-size-2
+2026-12-22T04:03:14Z cb-4 start
+2026-12-22T04:05:52Z cb-4 end widget-title-lines-1221 duplicate of #3639, no new work
+2026-12-22T04:09:31Z cb-4 end app-integriq integriq#5016 shipped
+- 2026-12-22T04:09:51Z cb-4 run-end 16m reason:other: remaining free lanes (perf-*, or-phpmd) need a full Nextcloud/composer stack of 12+ min and notes show other workers already on them; integriq#5016 shipped lanes:widget-title-lines-1221,app-larpinq,app-versioniq,app-integriq
+2026-12-22T04:58:16Z cb-4 start
+2026-12-22T05:17:09Z cb-4 end app-decidiq decidiq#3174 22 units CCN<=5, tests 7087 green
+- 2026-12-22T05:17:09Z cb-4 run-end 26m reason:other: ended early to avoid stalling on a long unattended session; context moderate lanes:app-decidiq
+2026-12-22T05:58:39Z cb-4 start
+2026-12-22T06:14:18Z cb-4 end app-hermiq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-22T06:14:37Z cb-4 run-end 16m reason:other: hermiq main green and its lib classes all tested, only browser coverage and perf/SIG work left (need a stack/opus); other apps' main CI green or just cancelled lanes:app-hermiq
+2026-12-22T06:57:55Z cb-4 start
+2026-12-22T07:17:57Z cb-4 end launchpad-flaky-specs-1222 draft launchpad#4608, flaky not reproducible in cloud
+- 2026-12-22T07:17:57Z cb-4 run-end 55m reason:tool-limit (full-suite load run exceeded 15 min, lane unverifiable in cloud) lanes:launchpad-flaky-specs-1222
+2026-12-22T08:57:06Z cb-4 start
+2026-12-22T08:57:55Z cb-4 end app-larpinq green:yes scenarios:none perf:0 sig:0
+2026-12-22T08:58:26Z cb-4 end app-planninq green:yes scenarios:none perf:0 sig:0
+- 2026-12-22T08:58:26Z cb-4 run-end 14m reason:other: remaining app lanes are DONE-with-nothing-buildable (perf lanes waiting on nextcloud-vue/OR), leased, or recently checked; stopped to save budget lanes:app-larpinq,app-planninq
+2026-12-22T10:59:16Z cb-4 start
+2026-12-22T10:59:57Z cb-4 end app-launchpad green:yes nothing to do
+2026-12-22T11:00:23Z cb-4 end app-thematiq green:yes nothing to do
+- 2026-12-22T11:00:23Z cb-4 run-end 14m reason:other: launchpad and thematiq both green with no conflicting PRs and no stack in this env for coverage work; stopped early lanes:app-launchpad,app-thematiq
+2026-12-22T11:57:51Z cb-4 start
+2026-12-22T12:17:34Z cb-4 end app-stackiq green:yes scenarios:0 perf:0 sig:about 40 units (stackiq#2941)
+- 2026-12-22T12:17:34Z cb-4 run-end 26m reason:context-full lanes:app-stackiq
+2026-12-22T12:59:00Z cb-4 start
+2026-12-22T13:30:00Z cb-4 end app-opencatalogi opencatalogi#3839 sig:~70 units split
+- 2026-12-22T13:29:24Z cb-4 run-end 33m reason:context-full lanes:app-opencatalogi
+2026-12-22T14:58:30Z cb-4 start
+2026-12-22T14:59:07Z cb-4 end app-dossiq green:main blocked on #10168 scenarios:none perf:0 sig:0
+2026-12-22T15:58:14Z cb-4 start
+2026-12-22T16:00:18Z cb-4 end app-keepiq green:yes scenarios:n/a perf:0 sig:1 unit
+2026-12-22T16:58:30Z cb-4 start
+2026-12-22T17:02:24Z cb-4 end app-shillinq green:yes scenarios:n/a perf:0 sig:8 units
+- 2026-12-22T17:02:24Z cb-4 run-end 20m reason:context-full lanes:app-shillinq
+2026-12-22T17:58:37Z cb-4 start
+2026-12-22T18:00:00Z cb-4 end app-openregister no code, saturated
+2026-12-22T18:34:23Z cb-4 end app-decidiq green:not-checked scenarios:n/a perf:0 sig:28 units (decidiq#3187)
+- 2026-12-22T18:34:31Z cb-4 run-end 37m reason:other: app-openregister saturated (no free decision-free work), app-decidiq goal 4 pushed in 8 batches, no further app lane started with under 10 minutes left lanes:app-openregister,app-decidiq
+2026-12-22T19:58:33Z cb-4 start
+2026-12-22T19:59:39Z cb-4 end app-integriq green:n/a scenarios:0 perf:0 sig:0 (#4975 unblocked)
+- 2026-12-22T19:59:39Z cb-4 run-end 10m reason:other: only unblock work done, run stopped early lanes:app-integriq
+2026-12-22T20:57:55Z cb-4 start
+2026-12-22T21:02:34Z cb-4 end app-keepiq green:yes scenarios:0 perf:0 sig:1
+2026-12-22T21:57:22Z cb-4 start
+2026-12-22T21:57:47Z cb-4 end perf-portaliq nothing to build
+2026-12-22T21:57:57Z cb-4 app-hermiq saturated per notes, took app-humaniq
+2026-12-22T23:58:27Z cb-4 start
+2026-12-22T23:59:46Z cb-4 end app-learniq short check, no code, main green, 285 uncovered need stack
+- 2026-12-22T23:59:46Z cb-4 run-end 17m reason:other: only app-learniq was free, its remaining coverage needs a 12-minute stack plus UI tests; stopped without code rather than mark scenarios as excluded without proof lanes:app-learniq
+2026-12-23T00:59:12Z cb-4 start
+2026-12-23T01:00:08Z cb-4 end app-keepiq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-23T01:00:08Z cb-4 run-end 0m reason:other: all app lanes checked, saturated/leased or just run by others, nothing free to change lanes:app-keepiq
+2026-12-23T01:57:17Z cb-4 start
+2026-12-23T02:57:02Z cb-4 start
+2026-12-23T02:59:44Z cb-4 end app-thematiq patch saved, push refused
+2026-12-23T03:00:56Z cb-4 end app-thematiq thematiq#3714
+2026-12-23T03:57:02Z cb-4 start
+2026-12-23T04:58:01Z cb-4 start
+2026-12-23T05:09:13Z cb-4 end app-shillinq shillinq#4158 recovered orphaned commits, 88->69 lizard
+2026-12-23T05:09:57Z cb-4 run-end
+2026-12-23T05:58:04Z cb-4 start
+2026-12-23T05:58:39Z cb-4 end conduction-boards-gap-1217 waiting on Image dispatch
+- 2026-12-23T05:58:39Z cb-4 run-end 8m reason:other: only free sonnet lanes were app-/perf-/cov- stack lanes and the one taken is blocked on an Image dispatch; context kept small, no code changed lanes:conduction-boards-gap-1217
+2026-12-23T06:58:23Z cb-4 start
+2026-12-23T07:03:46Z cb-4 end app-shillinq #4161 12 CCN units refactored, 68->58
+2026-12-23T07:57:27Z cb-4 start
+2026-12-23T07:58:06Z cb-4 end app-larpinq green:scheduled-run-only-red scenarios:- perf:0 sig:0
+- 2026-12-23T07:58:06Z cb-4 run-end 8m reason:other: all free app lanes saturated per notes (larpinq checked, rest taken or saturated within the last hours), no free actionable work lanes:app-larpinq
+2026-12-23T08:58:28Z cb-4 start
+2026-12-23T08:58:52Z cb-4 idle: every free sonnet app/perf lane saturated per notes or on the six main-green repos (rule 0)
+- 2026-12-23T08:58:52Z cb-4 run-end 4m reason:other: all free sonnet lanes saturated per app-state notes (10+ workers released them today), remaining items are spec drifts or need harness; nothing coded lanes:none
+2026-12-23T09:58:20Z cb-4 start
+2026-12-23T09:58:27Z cb-4 idle: free lanes are openregister/dossiq/integriq/portaliq (rule 0, laptop owns main-green) or saturated per notes (thematiq-css examined 09:12Z, no change)
+- 2026-12-23T09:58:27Z cb-4 run-end 2m reason:other: all remaining free lanes are on rule-0 mains or saturated per app-state notes lanes:none
+2026-12-23T11:59:01Z cb-4 start
+2026-12-23T12:04:32Z cb-4 end app-keepiq green:n/a scenarios:covered 141->138 perf:0 sig:0
+- 2026-12-23T12:04:32Z cb-4 run-end 20m reason:other: remaining keepiq gate-19 items are browser/extension/spec-drift, sandbox clock unreliable lanes:app-thematiq(released),app-keepiq(#2412)
+2026-12-23T12:58:12Z cb-4 start
+2026-12-23T13:20:09Z cb-4 end app-portaliq portaliq#5006 gate-19 425->423
+2026-12-23T13:58:23Z cb-4 start
+2026-12-23T14:00:20Z cb-4 end app-shillinq green:laptop scenarios:1607->1594 perf:0 sig:0
+- 2026-12-23T14:00:20Z cb-4 run-end 25m reason:context-full lanes:app-shillinq

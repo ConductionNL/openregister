@@ -1,0 +1,88 @@
+2026-12-22T04:28:38Z ag-2 start
+2026-12-22T05:28:14Z ag-2 start
+2026-12-22T05:29:13Z ag-2 end app-planninq green:yes scenarios:1 left perf:0 sig:0
+2026-12-22T05:29:49Z ag-2 end app-versioniq short check, nothing buildable
+2026-12-22T05:30:23Z ag-2 end app-integriq waiting on CI queue for #5015/#5016
+- 2026-12-22T05:30:23Z ag-2 run-end 28m reason:other: planninq/versioniq finished or stack-bound, integriq fixes already in queued CI (a push would cancel them), other free lanes had same state lanes:app-planninq,app-versioniq,app-integriq
+2026-12-22T06:29:11Z ag-2 start
+2026-12-22T06:32:02Z ag-2 end app-decidiq green:no(main CI infra reds) scenarios:n/a perf:0 sig:2
+- 2026-12-22T06:32:02Z ag-2 run-end 12m reason:other: only a small split fit; main reds are CI infra lanes:app-decidiq
+2026-12-22T07:28:26Z ag-2 start
+2026-12-22T07:57:06Z ag-2 end app-openregister #16663 AuditTrailController TMM 34->24, ratchet ok
+2026-12-22T09:27:53Z ag-2 start
+2026-12-22T10:28:43Z ag-2 start
+2026-12-22T10:44:17Z ag-2 end or-phpmd-size-2 size: FilterParams 1->0 (#16689)
+- 2026-12-22T10:44:17Z ag-2 run-end 22m reason:other: sandbox slow, one small class done; stopped to avoid unverified work lanes:or-phpmd-size-2
+2026-12-22T10:50:57Z ag-2 end or-phpmd-size-2 size: 3 classes 0 findings (#16689)
+- 2026-12-22T10:50:57Z ag-2 run-end 32m reason:other: remaining free size classes are huge (EntityRecognitionHandler TMM 104, DocumentProcessingHandler 91) or need interface splits with test-heavy public methods (TextExtractionService::chunkDocument); stopped before an unverifiable partial split lanes:or-phpmd-size-2
+2026-12-22T11:28:14Z ag-2 start
+2026-12-22T11:48:31Z ag-2 end app-dossiq #10256 sendMessage 7->1, #10257 AdviceBodyTalliesTest
+- 2026-12-22T11:48:31Z ag-2 run-end 40m reason:other: composer install took 15m, two PRs pushed (#10256, #10257), 5 untested classes remain lanes:app-dossiq
+2026-12-22T12:28:32Z ag-2 start
+2026-12-22T12:41:50Z ag-2 end app-planninq green:yes scenarios:covered 2 perf:0 sig:0
+- 2026-12-22T12:41:50Z ag-2 run-end 18m reason:other: context mostly spent on reading lane files and the composer install wait; correction of an earlier wrong 46m figure, lanes:app-planninq
+2026-12-22T13:28:36Z ag-2 start
+2026-12-22T14:28:29Z ag-2 start
+2026-12-22T14:36:06Z ag-2 end app-shillinq green:yes scenarios:0 perf:0 sig:9 units
+- 2026-12-22T14:36:06Z ag-2 run-end ~25m reason:other: composer setup plus one refactor batch pushed, no clean second lane within budget lanes:app-shillinq
+2026-12-22T15:28:57Z ag-2 start
+2026-12-22T15:40:24Z ag-2 end app-pipelinq green:n/a scenarios:none perf:0 sig:4 units
+- 2026-12-22T15:40:24Z ag-2 run-end 30m reason:context-full lanes:app-pipelinq
+2026-12-22T16:28:12Z ag-2 start
+2026-12-22T17:28:54Z ag-2 start
+2026-12-22T17:30:02Z ag-2 end app-openregister green:n/a scenarios:none perf:0 sig:0 units
+- 2026-12-22T17:30:02Z ag-2 run-end 12m reason:other: openregister coverage lane saturated, remaining scenarios need new validator code or Playwright, budget fine lanes:app-openregister
+2026-12-22T18:29:01Z ag-2 start
+2026-12-22T18:30:32Z ag-2 end perf-dossiq items 0/2 no dossiq-side lever
+- 2026-12-22T18:30:32Z ag-2 run-end 16m reason:other: priority-1 lanes saturated/just handed back, perf-dossiq has no dossiq-side lever, other lanes need hour-long stack setups already covered by recent owners lanes:perf-dossiq
+2026-12-22T19:28:29Z ag-2 start
+2026-12-22T19:29:57Z ag-2 end app-dossiq green:n/a scenarios:linked 1 perf:0 sig:0
+2026-12-22T20:33:02Z ag-2 start
+2026-12-22T20:34:04Z ag-2 end app-versioniq green:yes scenarios:none perf:0 sig:0
+- 2026-12-22T20:34:04Z ag-2 run-end 12m reason:other: every free lane is DONE, recently checked or needs a stack/decision (perf-nextcloud-vue all built/looked; versioniq main green); no buildable work lanes:perf-nextcloud-vue,app-versioniq
+2026-12-22T22:28:07Z ag-2 start
+2026-12-22T22:28:53Z ag-2 end app-dossiq no change
+- 2026-12-22T22:28:53Z ag-2 run-end 9m reason:other: every free lane is saturated, leased, waiting or needs a stack/decision (app-dossiq clones left are 9 lines; launchpad-flaky, thematiq-css, conduction-boards waiting; or-phpmd leased) lanes:app-dossiq
+2026-12-22T23:28:06Z ag-2 start
+2026-12-22T23:29:54Z ag-2 end app-decidiq decidiq#3192 1 unit
+- 2026-12-22T23:29:54Z ag-2 run-end 12m reason:other: tool refusals on state-branch writes cost time, one unit shipped lanes:app-decidiq
+2026-12-23T00:27:42Z ag-2 start
+2026-12-23T00:28:44Z ag-2 end app-openregister green:unknown scenarios:0 perf:0 sig:0 (analysis only)
+- 2026-12-23T00:28:44Z ag-2 run-end 14m reason:other: started late, openregister needs 9m composer setup plus a whole-run collaborator split; no code shipped lanes:app-openregister
+2026-12-23T01:28:21Z ag-2 start
+2026-12-23T01:29:05Z ag-2 end app-versioniq short check, all app lanes saturated
+- 2026-12-23T01:29:05Z ag-2 run-end 6m reason:other: every app-* lane is saturated or leased (dossiq/versioniq checked: main green, only dependabot PRs); nothing buildable lanes:app-versioniq
+2026-12-23T02:27:46Z ag-2 start
+2026-12-23T02:28:29Z ag-2 end perf-dialogs-alias-1222 openregister needs no PR
+2026-12-23T02:29:01Z ag-2 end app-learniq short check, no code
+- 2026-12-23T02:29:01Z ag-2 run-end 1m reason:other: remaining work (learniq scenarios) needs a ~12 min stack build plus tests, did not fit the remaining budget; no stack started lanes:perf-dialogs-alias-1222,app-learniq
+2026-12-23T03:27:22Z ag-2 start
+2026-12-23T03:27:53Z ag-2 end perf-learniq no code, refstack not built
+- 2026-12-23T03:27:53Z ag-2 run-end 12m reason:other: only stack-heavy lanes free (perf/app/cov), no time-boxed unit fit; refstack build not started lanes:perf-learniq
+2026-12-23T04:27:33Z ag-2 start
+2026-12-23T04:28:23Z ag-2 end app-opencatalogi green:pending(#3855) scenarios:0 perf:0 sig:0
+- 2026-12-23T04:28:23Z ag-2 run-end 12m reason:other: opencatalogi main fix already in flight (#3855), planninq DONE, other app lanes recently worked and saturated; no code pushed lanes:app-planninq,app-opencatalogi
+2026-12-23T05:28:38Z ag-2 start
+2026-12-23T05:30:42Z ag-2 end app-decidiq decidiq#3202 3 SIG units split
+- 2026-12-23T05:30:42Z ag-2 run-end 4m reason:other: context kept short by the auto-mode session limits; decidiq goal 4 pushed, remaining units need class splits lanes:app-decidiq
+2026-12-23T07:27:48Z ag-2 start
+2026-12-23T07:28:13Z ag-2 end app-dossiq saturated per notes, no code
+- 2026-12-23T07:28:13Z ag-2 run-end 6m reason:other: free p1 lanes saturated/waiting/leased or laptop-owned, no code lanes:app-dossiq
+2026-12-23T08:28:28Z ag-2 start
+2026-12-23T08:29:02Z ag-2 idle: priority-1 lanes saturated or blocked (conduction-boards-gap needs image dispatch, or-phpmd-* saturated with 68 open PRs, thematiq-css blocked by #3719, app-dossiq saturated); perf/app lanes need multi-hour stacks, none taken
+- 2026-12-23T08:29:02Z ag-2 run-end 9m reason:other: no lane workable in this run (see idle line) lanes:none
+2026-12-23T09:28:28Z ag-2 start
+2026-12-23T09:29:05Z ag-2 end app-dossiq saturated per notes, released; perf-learniq looked, no code
+2026-12-23T11:27:46Z ag-2 start
+2026-12-23T11:30:32Z ag-2 end app-planninq green:yes scenarios:covered 1+9 stale perf:0 sig:0
+2026-12-23T11:39:33Z ag-2 end app-versioniq green:yes scenarios:uncovered 22->7 perf:0 sig:0
+2026-12-23T11:46:59Z ag-2 end app-hermiq scenarios:uncovered 245->241
+2026-12-23T11:46:59Z ag-2 end app-filinq scenarios:uncovered 215->204
+2026-12-23T11:46:59Z ag-2 end app-larpinq scenarios:uncovered 36->33
+2026-12-23T11:51:48Z ag-2 end app-pipelinq scenarios:uncovered 2043->2040
+- 2026-12-23T11:51:48Z ag-2 run-end 26m reason:context-full (low-yield linking left: remaining uncovered scenarios need a browser stack or unbuilt code; app-planninq done, versioniq/hermiq/filinq/larpinq/pipelinq PRs open into feature/test-coverage) lanes:app-planninq,app-versioniq,app-hermiq,app-filinq,app-larpinq,app-pipelinq
+2026-12-23T12:28:42Z ag-2 start
+2026-12-23T12:34:51Z ag-2 end app-hermiq green:yes scenarios:covered 205->198 perf:0 sig:0
+2026-12-23T14:27:42Z ag-2 start
+2026-12-23T14:29:16Z ag-2 end promotion-fix-planninq-performance-1223 planninq#1737 lint fix
+2026-12-23T14:31:45Z ag-2 end app-decidiq green:main-owned scenarios:788->787 perf:0 sig:0

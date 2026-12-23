@@ -117,3 +117,79 @@
 2026-12-18T16:46:18Z jc-4 idle: build/fix lanes re-read (keepiq, portaliq, ovf-n1, integriq-n1, or-n1) have nothing buildable; coverage lanes repeatedly exhausted to spec drift with no PR; ended
 2026-12-18T17:45:44Z jc-4 start
 2026-12-18T18:11:06Z jc-4 end thematiq-css-consolidation slice-14 app-menu footer/settings tokens pushed to thematiq#3572, live probe identical
+2026-12-22T11:45:55Z jc-4 start
+2026-12-22T12:12:42Z jc-4 end or-phpmd-size-2 size: 3 classes -> 0 (#16704)
+- 2026-12-22T12:12:42Z jc-4 run-end 40m reason:other: or-phpmd-size-2 done for the hour; DsarCaseController needs more than the remaining minutes lanes:or-phpmd-size-2
+2026-12-22T12:45:45Z jc-4 start
+2026-12-22T12:48:27Z jc-4 end app-buildiq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-22T12:48:27Z jc-4 run-end 38m reason:other: only app lanes left were leased or fresh; one refactor PR done, context cost of the rest outweighed gain lanes:app-buildiq
+2026-12-22T13:46:34Z jc-4 start
+2026-12-22T13:47:21Z jc-4 end perf-opencatalogi items 0/3 waiting on merges
+2026-12-22T13:47:59Z jc-4 end app-learniq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-22T13:47:59Z jc-4 run-end 25m reason:other: remaining work in perf-opencatalogi and app-learniq needs a live stack or waits on merges; recorded lanes:perf-opencatalogi,app-learniq
+2026-12-22T14:45:33Z jc-4 start
+2026-12-22T14:54:22Z jc-4 end app-keepiq green:yes scenarios:0 perf:0 sig:2 units
+- 2026-12-22T14:54:22Z jc-4 run-end 37m reason:other: two units done in keepiq#2389, refactoring stack already 8 PRs deep lanes:app-keepiq
+2026-12-22T15:45:47Z jc-4 start
+2026-12-22T15:47:09Z jc-4 end or-phpmd-coupling-2 nothing unclaimed
+2026-12-22T15:47:28Z jc-4 end app-launchpad green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-22T15:47:28Z jc-4 run-end 8m reason:other: all free lanes checked, openregister phpmd saturated (80+ open PRs, none unclaimed), launchpad green; no code work fits lanes:or-phpmd-coupling-2,app-launchpad
+2026-12-22T16:58:45Z jc-4 start
+2026-12-22T17:06:39Z jc-4 end app-openregister green:yes(all reds have PRs) scenarios:covered +1 perf:0 sig:0
+- 2026-12-22T17:06:39Z jc-4 run-end 16m reason:other: app-openregister coverage yield exhausted (no untested classes left; remaining scenarios need new code, e.g. register language-code validation and import 'Unsupported file type' messages do not exist in lib, or UI tests); other app-* lanes just worked by others within 30 min lanes:app-openregister
+2026-12-22T17:46:08Z jc-4 start
+2026-12-22T17:48:15Z jc-4 end app-openregister #16755 delete audit lastLog
+- 2026-12-22T17:48:15Z jc-4 run-end 25m reason:other: remaining app-openregister scenarios need spec/code decisions, took no further lane lanes:app-openregister
+2026-12-22T18:46:05Z jc-4 start
+2026-12-22T18:47:57Z jc-4 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T18:47:57Z jc-4 run-end 20m reason:context-full lanes:app-opencatalogi
+2026-12-22T19:45:30Z jc-4 start
+- 2026-12-22T19:47:48Z jc-4 run-end 8m reason:other: dossiq coverage candidates are spec/code drift decisions; one linked lanes:app-dossiq
+- 2026-12-22T19:49:17Z jc-4 run-end 12m reason:context-full lanes:app-dossiq,app-opencatalogi
+2026-12-22T19:49:17Z jc-4 end app-opencatalogi green:yes scenarios:dossiq 1 linked perf:0 sig:1 unit
+2026-12-22T20:45:27Z jc-4 start
+2026-12-22T20:49:16Z jc-4 end app-decidiq green:env-only-red scenarios:- perf:0 sig:9 units
+- 2026-12-22T20:49:16Z jc-4 run-end 6m reason:other: clock in sandbox read only ~6 min but context heavy; 3 batches pushed, lane released lanes:app-decidiq
+2026-12-22T21:45:37Z jc-4 start
+2026-12-22T21:46:20Z jc-4 end app-learniq green:yes scenarios:- perf:0 sig:0 units
+- 2026-12-22T21:46:20Z jc-4 run-end 5m reason:context-full (very large project context, stack lane needs >10 min build) lanes:app-learniq
+2026-12-22T22:45:49Z jc-4 start
+- 2026-12-22T22:48:44Z jc-4 end app-pipelinq green:no (main fix #5514 awaiting CI) scenarios:- perf:0 sig:~4 units
+- 2026-12-22T22:48:44Z jc-4 run-end 6m reason:other: lane saved, run stopped early by task-reminder context; lanes:app-pipelinq
+2026-12-22T23:45:32Z jc-4 start
+2026-12-22T23:49:13Z jc-4 lane app-portaliq
+2026-12-22T23:49:38Z jc-4 end app-hermiq,app-portaliq green:yes scenarios:- perf:0 sig:0 units
+- 2026-12-22T23:49:38Z jc-4 run-end 20m reason:other: all free app lanes saturated or needing a decision/stack, no safe unit left; lanes:app-hermiq,app-portaliq
+2026-12-23T00:45:41Z jc-4 start
+2026-12-23T02:44:56Z jc-4 start
+- 2026-12-23T02:54:48Z jc-4 run-end 33m reason:other: one batch of 4 units pushed, context heavy; lanes:app-shillinq
+2026-12-23T03:44:49Z jc-4 start
+2026-12-23T03:45:10Z jc-4 end app-dossiq saturated
+2026-12-23T03:45:28Z jc-4 idle: dossiq, openregister saturated per notes; launchpad, versioniq, hermiq saturated; perf-learniq needs full refstack (claimed none); no free lane worth a start
+- 2026-12-23T03:45:28Z jc-4 run-end 12m reason:other: every free app lane saturated per app-state notes (many releases today), perf-learniq needs a full refstack not startable in the remainder lanes:app-dossiq,app-openregister,perf-learniq(released)
+2026-12-23T04:44:56Z jc-4 start
+2026-12-23T04:45:55Z jc-4 end app-thematiq thematiq#3717 pushed
+- 2026-12-23T04:45:55Z jc-4 run-end 20m reason:other: openregister saturated per notes, only open unpushed work was thematiq patch; context kept short lanes:app-openregister,app-thematiq
+2026-12-23T05:45:23Z jc-4 start
+2026-12-23T05:46:15Z jc-4 idle all app/perf lanes saturated or waiting (fresh waiting files), no conflicting PRs
+- 2026-12-23T05:46:15Z jc-4 run-end 8m reason:other: every free lane is saturated, waiting (fresh waiting files) or leased; mains checked, only larpinq scheduled-run red left unread lanes:none
+2026-12-23T06:46:03Z jc-4 start
+2026-12-23T06:46:27Z jc-4 end app-launchpad green:yes(budget flake) scenarios:none perf:0 sig:0
+- 2026-12-23T06:46:27Z jc-4 run-end 4m reason:other: every other free app/perf lane was released saturated by another worker within the last hour (lastrun <1h, notes say no code); no actionable work lanes:app-launchpad
+2026-12-23T07:46:10Z jc-4 start
+2026-12-23T07:49:16Z jc-4 end app-filinq filinq#3040 8 units under 25 NLOC
+- 2026-12-23T07:49:16Z jc-4 run-end 4m reason:other: clock shows only 4 minutes since start (tool calls fast); one PR with 8 splits pushed, remaining lanes saturated per notes lanes:app-dossiq,app-filinq
+2026-12-23T08:45:34Z jc-4 start
+2026-12-23T08:46:05Z jc-4 idle app-* lanes saturated per notes (dossiq spec drifts need decision; six red mains off-limits), perf lanes need live stack measure by opus; coverage/perf leased or waiting
+- 2026-12-23T08:46:05Z jc-4 run-end 6m reason:other: every free sonnet lane saturated or needs a decision/live stack measure already handed to opus; no code lanes:none
+2026-12-23T09:45:36Z jc-4 start
+2026-12-23T09:46:06Z jc-4 idle: free lanes saturated or main-green/laptop-owned (or-phpmd, app-openregister, app-dossiq), thematiq-css and app-buildiq/perf notes show nothing actionable; others opus-only or leased/waiting
+- 2026-12-23T09:46:06Z jc-4 run-end 6m reason:other: every sonnet-eligible free lane is main-green (laptop-owned) or saturated per its notes; no code written lanes:none
+2026-12-23T10:45:52Z jc-4 start
+2026-12-23T11:03:20Z jc-4 end app-openregister #16836 4 scenarios linked
+- 2026-12-23T11:03:20Z jc-4 run-end 20m reason:other: clock shows ~20m used, remaining openregister coverage scenarios need harnesses or hit spec drift; context kept small lanes:app-openregister
+2026-12-23T11:50:49Z jc-4 start
+2026-12-23T12:02:13Z jc-4 end app-dossiq green:laptop scenarios:-17 drifts perf:0 sig:0
+2026-12-23T12:45:31Z jc-4 start
+2026-12-23T12:53:08Z jc-4 end app-shillinq green:n/a scenarios:covered 1614->1608 perf:0 sig:0
+2026-12-23T13:45:50Z jc-4 start

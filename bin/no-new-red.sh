@@ -11,12 +11,23 @@ runs() { gh api --paginate "repos/$R/commits/$1/check-runs?per_page=100" --jq '.
 head=$(gh api repos/$R/pulls/$n --jq .head.sha) || { echo "pr not readable"; exit 2; }
 # Compare with the PR's own base (nextcloud-vue PRs target development, whose reds differ from main's; ag-8, 16 Dec).
 base=$(gh api repos/$R/pulls/$n --jq .base.ref); base=${base:-main}
+# A PR merges only when tested against the main it lands on (Ruben, 23 Dec 2026). Only a PR that would otherwise merge
+# gets the base merged in (update-branch, a merge commit, never a rebase) and waits for its new checks: updating every
+# behind PR on every round re-ran CI for 100+ PRs per merge.
+ok() {
+  behind=$(gh api "repos/$R/compare/$base...$head" --jq .behind_by 2>/dev/null)
+  [ "${behind:-0}" -gt 0 ] || exit 0
+  gh api -X PUT "repos/$R/pulls/$n/update-branch" >/dev/null 2>&1 && { echo "behind $base by $behind, base merged in, checks rerun"; exit 2; }
+  echo "behind $base by $behind, update-branch refused (conflict?)"; exit 2
+}
 c=$(runs $head)
 [ -z "$(echo "$c" | grep -vF '${{' | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
+# A check whose latest run was cancelled (the round's queue clear, 23 Dec 2026) never tested this head: not green.
+[ -z "$(echo "$c" | grep -vF '${{' | grep -vE "Codeberg|Analyze \(|not yet blocking" | awk -F'\t' '$3=="cancelled"')" ] || { echo "checks cancelled, head not tested"; exit 2; }
 # Cancelled runs are not red: a superseded run is cancelled, and its jobs keep unexpanded matrix names (${{ ... }})
 # that no newer run ever reports again.
 fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|action_required|startup_failure)$/{print $1}' | grep -vF '${{' | grep -vE "Codeberg|Analyze \(|not yet blocking" | norm | sed '/^$/d')
-[ -z "$fails" ] && exit 0
+[ -z "$fails" ] && ok
 cache=${TMPDIR:-/tmp}/no-new-red/${R//\//_}_${base//\//_}; mkdir -p ${cache%/*}
 if [ -n "$(find $cache -mmin -10 2>/dev/null)" ]; then mainfails=$(cat $cache); else
 # A cancelled or skipped run lists no failed jobs, so it would make every red on main look new: take the latest run that finished.
@@ -32,5 +43,5 @@ new=$(comm -23 <(echo "$fails") <(echo "$mainfails") | sed '/^$/d')
 # lines "<owner/repo>#<pr><TAB><check name>" (ag-7, 17 Dec; keepiq#2287 mobile-e2e, DECIDED 16 Dec 22:02Z).
 inh=$(awk -F'\t' -v k="$R#$n" '$1==k{print $2}' "$(dirname "$0")/inherited-reds.txt" 2>/dev/null | norm | sed '/^$/d')
 [ -n "$inh" ] && new=$(comm -23 <(echo "$new" | sort -u) <(echo "$inh") | sed '/^$/d')
-[ -z "$new" ] && exit 0
+[ -z "$new" ] && ok
 echo "new red: $(echo $new | tr '\n' ';')"; exit 1

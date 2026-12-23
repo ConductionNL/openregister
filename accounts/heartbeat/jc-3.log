@@ -126,3 +126,59 @@
 2026-12-18T18:02:16Z jc-3 end main-green-openregister psalm 312->248 on #16436
 2026-12-18T18:04:09Z jc-3 end main-green-openregister second pass psalm 248->236; remaining free lanes need a full stack (cov) or are no-code
 2026-12-18T18:38:43Z jc-3 start
+2026-12-22T11:38:26Z jc-3 start
+2026-12-22T12:12:23Z jc-3 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:30 units opencatalogi#3838
+2026-12-22T12:39:43Z jc-3 start
+2026-12-22T13:01:26Z jc-3 end app-filinq filinq#3013 12 units split, mutant-checked
+- 2026-12-22T13:01:26Z jc-3 run-end 28m reason:context-full lanes:app-filinq
+2026-12-22T14:38:30Z jc-3 start
+2026-12-22T14:41:20Z jc-3 end app-humaniq green:no(#1679 pending) scenarios:- perf:0 sig:5 units
+- 2026-12-22T14:41:20Z jc-3 run-end 25m reason:other: context budget, one app lane done, pushed #1680 lanes:app-humaniq
+2026-12-22T15:38:30Z jc-3 start
+2026-12-22T15:41:02Z jc-3 end app-decidiq green:yes scenarios:n/a perf:0 sig:1 unit (#3185)
+- 2026-12-22T15:41:02Z jc-3 run-end 20m reason:context-full lanes:conduction-boards-gap-1217(released unworked),app-decidiq
+2026-12-22T16:39:05Z jc-3 start
+2026-12-22T16:41:09Z jc-3 end app-dossiq green:yes scenarios:none perf:0 sig:0
+2026-12-22T17:38:56Z jc-3 start
+2026-12-22T17:46:30Z jc-3 end app-portaliq green:yes scenarios:none perf:0 sig:1
+2026-12-22T17:51:23Z jc-3 end app-thematiq green:yes scenarios:none perf:0 sig:1
+- 2026-12-22T17:51:23Z jc-3 run-end 12m reason:context-full lanes:app-portaliq,app-thematiq
+2026-12-22T18:40:45Z jc-3 start
+2026-12-22T19:38:40Z jc-3 start
+2026-12-22T19:43:25Z jc-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T19:43:25Z jc-3 run-end 12m reason:context-full lanes:app-larpinq,app-stackiq
+2026-12-22T20:38:01Z jc-3 start
+2026-12-22T20:38:49Z jc-3 end app-hermiq green:yes scenarios:none perf:0 sig:0 units
+- 2026-12-22T20:38:49Z jc-3 run-end 6m reason:other: app lanes exhausted by earlier workers (only drift decisions or stack-bound work left) lanes:app-dossiq(released),app-hermiq
+2026-12-22T21:38:30Z jc-3 start
+2026-12-22T21:38:48Z jc-3 idle: free lanes saturated (or-phpmd-coupling-2, app-openregister per ag-2/ag-3/jc-1 notes; perf-learniq waits on a live stack; cov/app lanes need a 12 min stack and whole-run work this run could not finish)
+- 2026-12-22T21:38:48Z jc-3 run-end 3m reason:other: no free lane with a small safe change; app-openregister and or-phpmd-coupling-2 saturated per notes, perf-* wait on merges or a live stack lanes:none
+2026-12-22T23:37:38Z jc-3 start
+2026-12-23T00:40:23Z jc-3 start
+2026-12-23T01:00:03Z jc-3 end app-thematiq green:#3710 pending scenarios:covered +32 perf:0 sig:0
+- 2026-12-23T01:00:03Z jc-3 run-end 20m reason:other: context nearly full after 8 test batches, state pushed lanes:app-thematiq
+2026-12-23T01:38:05Z jc-3 start
+2026-12-23T02:37:52Z jc-3 start
+2026-12-23T02:38:35Z jc-3 end app-versioniq short check
+2026-12-23T02:38:53Z jc-3 end app-hermiq saturated, released
+- 2026-12-23T02:38:53Z jc-3 run-end 6m reason:other: the free app lanes I checked (versioniq, hermiq) are saturated, no buildable work without a stack; the sibling lanes were all run within the last 40 minutes lanes:app-versioniq,app-hermiq
+2026-12-23T03:38:11Z jc-3 start
+2026-12-23T04:38:32Z jc-3 start
+2026-12-23T05:01:46Z jc-3 end perf-learniq items 0/2 measured-only; Today reads met, timetable/mine profiled to forUser
+- 2026-12-23T05:01:46Z jc-3 run-end 46m reason:other: perf-learniq ended after the live re-measure and profile; stack setup took 20 of the minutes, next owner reuses the recipe lanes:perf-learniq
+2026-12-23T05:38:13Z jc-3 start
+2026-12-23T06:38:13Z jc-3 start
+2026-12-23T07:00:50Z jc-3 end or-main-required-checks-1223 PR openregister#16829 (phpcs+phpstan fixes)
+- 2026-12-23T07:01:05Z jc-3 run-end 28m reason:other: urgent priority-0 lane done and handed off; remaining free lanes (app-*, perf, phpmd) need a stack or more than the ~15 minutes left, context fairly full lanes:or-main-required-checks-1223
+2026-12-23T07:38:31Z jc-3 start
+2026-12-23T07:44:58Z jc-3 end thematiq-css-consolidation thematiq#3719 kvk submit tokens
+- 2026-12-23T07:44:58Z jc-3 run-end 14m reason:other: one small lane step done, context heavy, stopping early lanes:thematiq-css-consolidation
+2026-12-23T08:38:40Z jc-3 start
+2026-12-23T08:38:55Z jc-3 idle: free sonnet lanes app-dossiq and app-openregister saturated per notes (released within the last 15 min by other workers); the rest leased or waiting; no code
+- 2026-12-23T08:38:55Z jc-3 run-end 6m reason:other: all free sonnet lanes saturated/leased/waiting per notes lanes:none
+2026-12-23T09:40:31Z jc-3 start
+2026-12-23T09:41:10Z jc-3 launchpad saturated; took app-learniq
+- 2026-12-23T09:41:50Z jc-3 run-end 27m reason:other: remaining learniq phpmd work is 4 large class refactors not fitting without a vendor install; other free apps saturated lanes:app-launchpad,app-learniq
+2026-12-23T11:38:17Z jc-3 start
+2026-12-23T11:53:58Z jc-3 end app-openregister green:laptop-owned scenarios:covered 1126->1105 perf:0 sig:0
+- 2026-12-23T11:53:58Z jc-3 run-end 16m reason:context-full lanes:app-openregister

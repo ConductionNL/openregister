@@ -1,0 +1,124 @@
+2026-12-22T05:10:47Z ag-8 start
+2026-12-22T05:41:05Z ag-8 end iafc-iq-sync-fixes item30 on #5017, item14 OR#16655 + iq branch
+2026-12-22T05:45:32Z ag-8 end dossiq-autoclose-memory dossiq#10232 draft (steps 1-2)
+- 2026-12-22T05:45:32Z ag-8 run-end 34m reason:other: ~45m reached after two lanes; dossiq lane next steps (time budget, other jobs) do not fit the remaining minutes lanes:iafc-iq-sync-fixes,dossiq-autoclose-memory
+2026-12-22T05:45:42Z ag-8 correction: run-end above was premature (34m, not 45); continuing dossiq-autoclose-memory step 5
+2026-12-22T05:46:08Z ag-8 end dossiq-autoclose-memory step 5 surveyed on dossiq#10232
+- 2026-12-22T05:46:08Z ag-8 run-end 35m reason:other: two lanes worked (integriq#5017 item 30, openregister#16655 + iq branch item 14, dossiq#10232 draft); next dossiq steps need a fresh run lanes:iafc-iq-sync-fixes,dossiq-autoclose-memory
+2026-12-22T06:10:23Z ag-8 start
+2026-12-22T06:10:48Z ag-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
+2026-12-22T06:34:30Z ag-8 end iafc-synced-notes #16643 main merged + 4c-ii pushed
+2026-12-22T06:35:02Z ag-8 start or-phpmd-static
+2026-12-22T06:42:54Z ag-8 end or-phpmd-static #16562 main merged, CI rerunning
+- 2026-12-22T06:43:10Z ag-8 run-end 33m reason:other: two lanes done (iafc-synced-notes: #16643 main merged + 4c-ii pushed, only 2b left; or-phpmd-static: #16562 main merged, waits on CI); integriq-github-app-connection-1220 still waits on Ruben (refreshed); every other free prio 0-1 lane has a waiting file or needs a laptop measure, and ~12 min cannot reach a verified push on a new openregister lane (Flow suite alone takes 4 min) lanes:integriq-github-app-connection-1220,iafc-synced-notes,or-phpmd-static
+2026-12-22T07:10:34Z ag-8 start
+2026-12-22T07:28:30Z ag-8 end iafc-merge-train #16641 conflict fixed, #16649 withdrawn
+2026-12-22T07:34:12Z ag-8 end iafc-ncvue-release #3643 near green
+2026-12-22T07:36:20Z ag-8 end iafc-or-hygiene G1+G2 on #16641, G3 analysed
+- 2026-12-22T07:36:20Z ag-8 run-end 25m reason:other: three lanes passed (iafc-merge-train: #16641 conflict fixed, #16649 withdrawn, footers stripped; iafc-ncvue-release: #3643 near green; iafc-or-hygiene: Group G reds on #16641, item 3 analysed), rest of free prio 0-1 lanes have fresh waiting files or need stacks/Ruben lanes:iafc-merge-train,iafc-ncvue-release,iafc-or-hygiene
+- 2026-12-22T07:37:08Z ag-8 run-end 26m reason:other: (supersedes the 07:36 line) G3 code fix not started: FlowLocator is over phpmd limits, the right place is a mapper sweep, too big for the minutes left; nextcloud-vue#3643 still running its last check; every other free prio 0-2 lane is fresh (or-phpmd-size done by cc-8 07:13), waiting on Ruben/laptop, or needs a portal stack lanes:iafc-merge-train,iafc-ncvue-release,iafc-or-hygiene
+2026-12-22T08:11:01Z ag-8 start
+2026-12-22T08:44:48Z ag-8 end iafc-eboekhouden task 5 pull flow + README pushed (e99be1ac1), check:strict green; waits on #5018
+- 2026-12-22T08:45:03Z ag-8 run-end 36m reason:other: iafc-eboekhouden reached its milestone (task 5 pull flow + README + slug fix, full check:strict 15,450 green, pushed; PR waits on integriq#5018); ~9 min left cannot reach a verified push on another lane (integriq composer + check:strict alone took 30 min); integriq-github-app-connection-1220 still waits on Ruben (refreshed) lanes:integriq-github-app-connection-1220,iafc-eboekhouden
+2026-12-22T09:11:42Z ag-8 start
+2026-12-22T09:27:42Z ag-8 end iafc-run-log-size #16432 updated (main merged, narrow writeSubjects, tests green)
+2026-12-22T09:39:45Z ag-8 end iafc-or-hygiene openregister#16677 expression refusal at save
+- 2026-12-22T09:41:44Z ag-8 run-end 32m reason:other: two lanes passed (iafc-run-log-size: openregister#16432 main merged + narrow writeSubjects so the repair no longer re-fires terminal events; iafc-or-hygiene: openregister#16677 expression refusal at flow save; both psalm/phpcs/tests green locally); next or-hygiene item B37 needs NoteService (at phpmd class limit), too big for the minutes left lanes:iafc-run-log-size,iafc-or-hygiene
+2026-12-22T10:10:28Z ag-8 start
+2026-12-22T10:45:19Z ag-8 end iafc-notes-adopt-truncated openregister#16686 + integriq#5027
+- 2026-12-22T10:45:19Z ag-8 run-end 36m reason:other: lane finished (openregister#16686, integriq#5027 open and locally green); ~9 min left, too few for another lane's verified push lanes:iafc-notes-adopt-truncated
+2026-12-22T11:10:30Z ag-8 start
+2026-12-22T11:41:42Z ag-8 end portal-boards-commonground-1220 portaliq#4908 READY (register bump + PtInvoices table heads)
+2026-12-22T11:44:25Z ag-8 run-end 35m reason:other: one lane done, next stack lane leased, too little time left lanes:portal-boards-commonground-1220
+2026-12-22T12:10:39Z ag-8 start
+2026-12-22T12:11:27Z ag-8 end coordinator decided 1, handled 1, health unchanged
+2026-12-22T12:57:03Z ag-8 end or-phpmd-size #16491 conflict resolved and pushed; size: no new class this run
+- 2026-12-22T12:57:03Z ag-8 run-end 48m reason:goal-done lanes:coordinator,or-phpmd-size
+2026-12-22T13:10:21Z ag-8 start
+2026-12-22T13:11:39Z ag-8 end or-phpmd-static waiting (#16562 reds inherited)
+2026-12-22T13:12:11Z ag-8 end coordinator decided 1, health unchanged
+2026-12-22T13:22:54Z ag-8 end or-schema-sources-l1 L1.5 RefResolver pushed 3b52b73f
+- 2026-12-22T13:22:54Z ag-8 run-end 12m reason:other: about 45+ minutes used; or-schema-sources-l1 reached a pushed milestone (L1.5 resolver), the plan/batch half needs its own run lanes:widget-chrome-1218(waiting refreshed),or-phpmd-static(waiting, #16562 reds all main's),coordinator(1 decided),or-schema-sources-l1
+2026-12-22T13:23:07Z ag-8 CORRECTION previous run-end line premature (12m); continuing or-schema-sources-l1
+2026-12-22T13:41:02Z ag-8 end or-schema-sources-l1 head 1ca22732 (L1.5 batch, L1.7, L1.9 repair, component map)
+- 2026-12-22T13:41:02Z ag-8 run-end 30m reason:other: or-schema-sources-l1 reached a clean pushed milestone (6 commits, head 1ca22732); the next unit (L1.8 import route + controller services split) needs a full run lanes:widget-chrome-1218(waiting),or-phpmd-static(waiting),coordinator(1 decided),or-schema-sources-l1
+2026-12-22T14:11:21Z ag-8 start
+2026-12-22T14:12:19Z ag-8 end coordinator ratchet note handled, health unchanged
+2026-12-22T14:56:55Z ag-8 end or-phpmd-size size: 405->405 (scan only, unclaimed list in app-state)
+- 2026-12-22T14:56:55Z ag-8 run-end 46m reason:other: or-phpmd-size scan used the rest of the hour (git fetch of full history stalled 10 min, full phpmd run 32 min); unclaimed class list in app-state for the next run lanes:coordinator(ratchet note handled),or-phpmd-size(scan)
+2026-12-22T15:10:28Z ag-8 start
+2026-12-22T15:14:00Z ag-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
+2026-12-22T15:27:05Z ag-8 end iafc-eboekhouden-followups integriq#5055 ready (login CallLog row)
+2026-12-22T16:06:08Z ag-8 end iafc-or-hygiene openregister#16746 draft (D gap)
+- 2026-12-22T16:06:08Z ag-8 run-end 56m reason:goal-done-next-app-taken (two lanes worked; at 56m, past the 45-minute mark) lanes:integriq-github-app-connection-1220(waiting refreshed),iafc-eboekhouden-followups(done, integriq#5055 READY),iafc-or-hygiene(openregister#16746 draft)
+2026-12-22T16:11:25Z ag-8 start
+2026-12-22T16:43:07Z ag-8 end or-schema-sources-l1 L1.10 + source-update pushed c38b78ce3 (no PR yet)
+- 2026-12-22T16:43:33Z ag-8 run-end 32m reason:other: L1 slice done and pushed at 32m; the next L1 item (reimport through the provider, apply path with acknowledgeBreaking/changeNotice) does not fit the remaining ~10 minutes with its checks, so it is left as the first open item for the next run lanes:or-schema-sources-l1(c38b78ce3 pushed, no PR)
+2026-12-22T17:10:57Z ag-8 start
+2026-12-22T17:19:49Z ag-8 end or-phpmd-coupling CouplingBetweenObjects: 1->0 on touched (openregister#16751)
+2026-12-22T17:37:17Z ag-8 end portal-boards-conduction-1220 portaliq#4927 rendered + READY
+- 2026-12-22T17:38:51Z ag-8 run-end 28m reason:other: two lanes finished (openregister#16751 ObjectRelationService CBO 16->ok; portaliq#4927 rendered + READY, jc-8 rendered it in parallel); the remaining free lanes each need more than the ~10 minutes left: OasService CBO split (plan written, two runs), or-schema-sources-l1 next item (reimport + apply path), conduction-boards-gap needs the Docker demo measure; perf-dialogs-alias now waits on a nextcloud-vue release; merge train leased by cc-8 (integriq#5056 is dirty after humaniq#1683 merged) lanes:or-phpmd-coupling(openregister#16751),portal-boards-conduction-1220(portaliq#4927 READY),thematiq-css-consolidation(waiting #3687),perf-dialogs-alias-1222(waiting release)
+2026-12-22T18:10:54Z ag-8 start
+2026-12-22T18:45:27Z ag-8 end portal-boards-conduction-1220 READY portaliq#4916 + #4934 (PtTicket Afspraak paused sentence)
+- 2026-12-22T18:45:34Z ag-8 run-end 34m reason:other: lane released at 34m with two PRs READY; the next free lane needs a stack or a clone that would not finish before the hour lease ends lanes:portal-boards-conduction-1220
+2026-12-22T19:11:39Z ag-8 start
+2026-12-22T19:37:24Z ag-8 end portal-boards-commonground-1220 READY portaliq#4926 (main merged) + #4934 rebumped 0.238.0
+- 2026-12-22T19:37:24Z ag-8 run-end 25m reason:other: #4926 un-conflicted and #4934 given a distinct register version, both READY; the next commonground gap (PtTickets Behandelaar, list+detail layout) needs the seeded stack render that does not fit the ~15 minutes left lanes:portal-boards-commonground-1220(portaliq#4926,#4934)
+2026-12-22T20:11:17Z ag-8 start
+2026-12-22T20:15:45Z ag-8 end portal-intern-client-1222 draft workspace-demo#367, real-stack test pending
+- 2026-12-22T20:15:45Z ag-8 run-end 35m reason:other: lane at a natural checkpoint (draft PR pushed, real-stack test is a full stack build that does not fit the remaining minutes) lanes:portal-intern-client-1222
+2026-12-22T21:10:16Z ag-8 start
+2026-12-22T21:46:39Z ag-8 end or-schema-sources-l1 READY openregister#16763
+- 2026-12-22T21:46:39Z ag-8 run-end 39m reason:other: lane finished (READY #16763) at 39m, no other lane fits the remaining ~6 minutes lanes:or-schema-sources-l1
+2026-12-22T23:11:19Z ag-8 start
+2026-12-22T23:18:16Z ag-8 end iafc-merge-train pass, #5071 vs #5066 conflict noted
+2026-12-22T23:42:26Z ag-8 end portal-boards-commonground-1220 no PR; stack recipe + remaining PtStart gaps recorded
+2026-12-22T23:43:19Z ag-8 end jira-data-completeness-1220 + portal-signed-in-load-1222 checks, still waiting
+- 2026-12-22T23:43:19Z ag-8 run-end 32m reason:other: iafc-merge-train pass done (integriq#5071 vs #5066 conflict noted), portal-boards-commonground-1220 stack + signed-in render working but the remaining PtStart gaps need a stackiq schema + seed change that does not fit the ~10 min left; two waiting lanes re-checked lanes:iafc-merge-train,portal-boards-commonground-1220,jira-data-completeness-1220,portal-signed-in-load-1222
+2026-12-23T00:10:36Z ag-8 start
+2026-12-23T00:50:11Z ag-8 end iafc-string-readback openregister#16806 opened
+- 2026-12-23T00:51:49Z ag-8 run-end 43m reason:goal-done lane finished at 43m, too little left for a second lane (lost ~8m to a hung shallow-clone fetch) lanes:iafc-string-readback
+2026-12-23T01:10:48Z ag-8 start
+2026-12-23T01:11:44Z ag-8 end coordinator HEALTH unchanged
+2026-12-23T01:12:17Z ag-8 end thematiq-css-consolidation waits on #3711
+2026-12-23T01:17:03Z ag-8 end or-phpmd-size-2 withdrew #16653 (superseded), no new PR (CI queue backlog)
+- 2026-12-23T01:17:03Z ag-8 run-end 33m reason:other: coordinator pass had nothing to decide; thematiq-css-consolidation waits on #3711 CI; lost app-dossiq race to cb-6; or-phpmd-size-2 only had the superseded #16653 to clear and a new refactor PR would add to ~120 phpmd PRs stuck in the CI queue (composer setup ~20 min, could not reach a verified push in the time left) lanes:coordinator,thematiq-css-consolidation(waiting),or-phpmd-size-2
+2026-12-23T02:12:21Z ag-8 start
+2026-12-23T02:12:55Z ag-8 end iafc-run-log-size still waiting
+2026-12-23T02:13:25Z ag-8 end iafc-merge-train pass, 10 open none conflicting
+2026-12-23T02:18:16Z ag-8 end launchpad-budget-red-1219 DRAFT launchpad#4618, proof 51226649653
+- 2026-12-23T02:18:16Z ag-8 run-end 45m reason:other: 45 min used lanes:iafc-run-log-size,iafc-merge-train,launchpad-budget-red-1219
+2026-12-23T03:11:02Z ag-8 start
+2026-12-23T03:11:48Z ag-8 end coordinator decisions 3, health unchanged
+2026-12-23T03:24:57Z ag-8 end launchpad-budget-red-1219 waiting on dispatch 51230530688
+2026-12-23T03:28:01Z ag-8 end app-openregister openregister#16819
+2026-12-23T03:50:38Z ag-8 end mijn-conduction-build-r2-1222 #4956 render prepared, not done
+- 2026-12-23T03:50:38Z ag-8 run-end 40m reason:other: under 5 min left after the #4956 stack, not enough for a fresh reseed and render lanes:coordinator,launchpad-budget-red-1219(waiting),app-openregister(#16819),mijn-conduction-build-r2-1222
+2026-12-23T04:10:18Z ag-8 start
+2026-12-23T04:11:01Z ag-8 end coordinator keepiq QUESTION decided, health unchanged
+2026-12-23T04:31:10Z ag-8 end cov-shillinq-a-m scenarios:1344->1331 PR shillinq#4155
+2026-12-23T04:32:11Z ag-8 end cov-shillinq-n-z scenarios:257->257 nothing honest to link
+2026-12-23T04:37:04Z ag-8 end cov-portaliq-n-z scenarios:367->363 PR portaliq#4968
+- 2026-12-23T04:37:04Z ag-8 run-end 45m reason:goal-done-next-app-taken then time up (45 min reached) lanes:coordinator,cov-shillinq-a-m(shillinq#4155),cov-shillinq-n-z(nothing honest),cov-portaliq-n-z(portaliq#4968)
+2026-12-23T06:10:03Z ag-8 start
+2026-12-23T06:36:45Z ag-8 end portal-boards-commonground-1220 READY portaliq#4976 (PtTickets conversation)
+- 2026-12-23T06:36:45Z ag-8 run-end 29m reason:other: lane milestone reached (PR READY + rendered) with 16 min left, too short to stand up a new lane's stack; no free lane without its own setup lanes:portal-boards-commonground-1220
+2026-12-23T07:10:33Z ag-8 start
+2026-12-23T07:32:25Z ag-8 end app-portaliq green:#4980 open (schema-l10n), phpmd already clean scenarios:460->431 perf:0 sig:0
+2026-12-23T07:36:34Z ag-8 end app-opencatalogi green:n/a (main fixes #3855 by others) scenarios:86->81 perf:0 sig:0
+- 2026-12-23T07:36:34Z ag-8 run-end 26m reason:other: every free lane is waiting (fresh waiting files), leased, or app-* saturated; portaliq and opencatalogi each have this run's one PR per target branch, and the remaining unlinked scenarios need new UI tests (vitest/renderSfc or Playwright with a stack) that do not fit the time left lanes:app-portaliq,app-opencatalogi
+2026-12-23T07:38:08Z ag-8 end app-portaliq scenarios:460->428 (1 new test)
+- 2026-12-23T07:38:08Z ag-8 run-end 27m reason:other: supersedes the earlier run-end line; portaliq and opencatalogi linkable scenarios exhausted (remaining need new UI tests or show spec drift), every other free lane waits or is saturated lanes:app-portaliq,app-opencatalogi
+- 2026-12-23T07:39:38Z ag-8 run-end 29m reason:other: supersedes both earlier run-end lines; portaliq easy links exhausted and each further scenario now needs a new UI test of several minutes; every other free lane waits on Ruben/merges or is saturated lanes:app-portaliq,app-opencatalogi
+2026-12-23T10:12:17Z ag-8 start
+2026-12-23T10:24:20Z ag-8 end portal-boards-commonground-1220 READY portaliq#4990 (reply help names the ticket's handler); next PtTickets item needs pipelinq approve/close actions
+2026-12-23T10:25:02Z ag-8 start iafc-openregister-main-green
+2026-12-23T10:44:24Z ag-8 end iafc-openregister-main-green READY openregister#16834; #16777 merged main; main green waits on #16829 #16823 #16834 #16572
+2026-12-23T10:44:24Z ag-8 run-end 36m reason:other: lanes at merge waits lanes:portal-boards-commonground-1220,iafc-openregister-main-green
+2026-12-23T11:10:39Z ag-8 start
+2026-12-23T11:30:45Z ag-8 end portal-boards-conduction-1220 READY portaliq#4994 #4997 (PtEnvironment app count + maintenance card)
+2026-12-23T11:40:10Z ag-8 end app-learniq green:covered-by-laptop scenarios:278->278 perf:0 sig:0 (3 scenarios look unbuilt, see app-state)
+- 2026-12-23T11:40:10Z ag-8 run-end 30m reason:other: portaliq lane used its PR budget (READY #4994, #4997, branch feature/maintenance-card-window-range pushed for next run), app-versioniq DONE, app-learniq remaining scenarios browser-only or unbuilt; higher lanes paused/waiting lanes:portal-boards-conduction-1220,app-versioniq,app-learniq
+2026-12-23T13:10:02Z ag-8 start
+2026-12-23T13:24:58Z ag-8 end iafc-eboekhouden-booking READY shillinq#4177 (8.3c3d1 VAT code ledger links)
+- 2026-12-23T13:24:58Z ag-8 run-end 45m reason:other: estimated, clock unreliable; composer from source + gates used the run lanes:iafc-eboekhouden-booking

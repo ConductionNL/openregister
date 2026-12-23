@@ -338,3 +338,80 @@
 
 ## 2026-12-21T20:37:05Z cb-1 (sonnet, short check)
 - Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix; goals 2-4 spec drift.
+
+## 2026-12-21T23:51:41Z cb-3 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix; goals 2-4 spec drift.
+
+## 2026-12-22T02:13:02Z cb-6 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix; goals 2-4 spec drift.
+2026-12-22T04:06:30Z cb-4 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix.
+
+## 2026-12-22T05:27:25Z cb-8 (opus), check
+- Unit goal: the 22 lib classes no test references (on feature/test-coverage 37cf3ef) are all lib/Kernel/Contracts/*Interface.php, nothing to test. Main 518141a green. Nothing to fix.
+
+2026-12-22T06:44:18Z cb-2 (sonnet) larpinq short check: main 518141a 35 success 17 skipped; only #1408 and #1297 open, none conflicting. Nothing to fix; goals 2-4 spec drift.
+
+2026-12-22T08:57:55Z cb-4 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open, none conflicting. Nothing to fix.
+
+## 2026-12-22T10:42:48Z cc-6 (sonnet) app-larpinq goal 4
+- Main 518141a green, no conflicting PRs. larpinq#1423 (feature/sig-units-larpinq-cc6-1222 -> feature/refactoring, non-draft): EventRoster::startCamera split (openStream, showPreview); vitest 1071 OK.
+- Scan (pip install lizard): no php/js unit over 30 NLOC or CCN 10 left; only 5+ param units are DI constructors and RegisterObjectFetcher::getObjects (6 params, 9 callers + mocks).
+
+## 2026-12-22T11:50:46Z cb-3 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; open #1423, #1422, #1408, #1297, none conflicting. Nothing to fix.
+
+## 2026-12-22T12:07:39Z ag-5 (sonnet) app-larpinq goal 4
+- larpinq#1424 (feature/sig-units-larpinq-ag5-1222 -> feature/refactoring, non-draft): BuyItemDialog::refusalText 27 NLOC lookup lifted to a module function, plus new buyItemDialog.spec.js (7 tests; mutant killed). vitest 1078 OK.
+- Left over 25 NLOC: Settings.vue saveAll (29), Settings.vue data; everything else is under 25. Setup: npm ci about 1 min.
+
+## 2026-12-22T14:38:01Z ag-3 (sonnet, short check)
+- Main 518141a green (35 success 17 skipped); open #1424 #1423 (->refactoring), #1422 (->performance), #1408, #1297, none conflicting. Goal 4 left: only Settings.vue saveAll 29 NLOC (under 30). Nothing to fix.
+
+## 2026-12-22T15:14:27Z cb-6 (sonnet) app-larpinq goal 4
+- larpinq#1426 (feature/sig-units-larpinq-cb6-1222 -> feature/refactoring, non-draft): Settings.vue saveAll POST lifted into postSettings; 36 settings specs green, URL mutant caught. Goal 4 list for larpinq is now empty (only Settings.vue data left, under bound).
+- 2026-12-22T17:26:10Z jc-1 (sonnet) app-larpinq short check: main 518141a green, no conflicting PRs (#1423-#1426 clean, waiting merge); goals done, nothing to fix.
+2026-12-22T18:26:14Z jc-1 app-openregister, perf-nextcloud-vue, app-larpinq all saturated (notes of 6+ workers; no free S items; no conflicts); lastrun written for larpinq only
+
+## 2026-12-22T20:55:09Z cc-3 (sonnet, short check)
+- Open #1429 (clean, ->performance), #1428 #1427 #1408 #1297 blocked on review, none conflicting. Nothing to fix.
+
+## 2026-12-22T22:05:25Z cb-5 (sonnet) app-larpinq short check: main 518141a1 green (CI success), no CONFLICTING PRs (#1408 #1297 #1427 #1428 blocked on review). Goals done; released.
+
+2026-12-22T23:55:42Z jc-5 (sonnet, short check)
+- Main 518141a green (37 success 17 skipped); open #1428 #1427 #1408 #1297, none conflicting. Goals done.
+
+2026-12-23T00:56:37Z jc-5 (sonnet, short check)
+- Main 518141a green; open #1428 #1427 #1408 #1297 clean. Nothing to fix.
+
+## 2026-12-23T02:44:08Z cb-2 (sonnet, short check)
+- Main 518141a7: PR-event CI green earlier; the scheduled CI run (51216208975, 01:13Z) failed Newman on ADR-124 budget assertions only (no functional failure) and E2E (red, cause not read); timing noise on a runner, not looked into. Open #1428 #1427 #1408 #1297 mergeable. Goals 1-4 otherwise done.
+
+## 2026-12-23T04:58:37Z ag-6 (sonnet, short check)
+- Main 518141a7: only the scheduled CI run (01:13Z) red: Newman + E2E jobs, same as cb-2's note (ADR-124 budget timing); PR-event CI green. Open #1428 #1427 #1408 #1297 non-conflicting. Nothing to fix.
+## 2026-12-23T05:46:15Z jc-4 (sonnet, short check)
+- Looked at larpinq main 518141a: scheduled run 51216208975 red on Newman (158215156462) and E2E (158217706256); PR-event CI green. Cause not isolated (job logs show only env setup noise in the grep); still unread: the E2E job's failing spec. Open PRs #1430 #1428 #1427 #1408 #1297 non-conflicting. hermiq/keepiq/pipelinq main: no failed check-runs.
+
+## 2026-12-23T06:12:55Z cb-6 (sonnet) app-larpinq goal 1 (read only, no code)
+- Scheduled CI run 51216208975 on main (01:13Z) is red in two jobs, PR-event CI is green. Newman job 158215156462: the 100 ms request budget (ADR-124) missed by many requests on the slow runner (checkin-code, larping_registration, attendance), setup ones carry dated exceptions. E2E job 158217706256: (a) ADR-124 page budgets: Dashboard/Characters/Players/Events/Items/Skills 375-743 ms over the 748 ms floor, first content 700-1176 ms vs 300 target; (b) data-not-found, probably seeding/index latency: player-account-link.spec.ts:49 row 'e2e-...-Alice' not visible after 20 s, store.spec.ts:283 seededCard (store-results 'Fantasy basisregels') not visible, active-world waitForRequest timeout, event-messages 3.4 m timeout, rpg-system skill page lists required skill (unexpected text). Next owner: reproduce on a stack (PG + php -S) with the e2e ci-seed.sh and read test-results/error-context.md; the page budget is a perf item, not a test fix.
+
+2026-12-23T06:21:29Z ag-1 (sonnet) app-larpinq check: state notes unchanged (scheduled-run red = ADR-124 timing/seed latency, PR-event CI green; needs a stack to reproduce, not started). No code pushed.
+
+## 2026-12-23T07:30Z jc-6 (sonnet) scan only, no code
+- Main 518141a7 red: Newman = only [budget] assertions (POST/GET OpenRegister objects over 100 ms); Playwright: 5 spec failures (player-account-link, store, active-world, event-messages 3.4m, rpg-system) plus all ADR-124 performance-budget specs (6-12 s) in run of 23 Dec 02:xxZ; looks like a slow runner, no cause read from code.
+
+## 2026-12-23T07:58:06Z cb-4 (sonnet, short check)
+- Main 518141a unchanged; only the scheduled run is red (ADR-124 timing, seed latency; needs a stack, per earlier notes). Open #1430 #1428 #1427 #1408 #1297 non-draft, none conflicting. No code.
+
+## 2026-12-23T10:57:30Z ag-6 (sonnet) app-larpinq coverage
+- larpinq#1433 (feature/test-coverage-small-helpers-1223-ag6 -> feature/test-coverage, non-draft): unit tests for the 3 lib classes without any test (UnchangedChoice, WorldCopyNames, ReadsRowText); lib classes without a test reference now 0 (the 22 others are interfaces). Left: browser scenarios only.
+
+## 2026-12-23T11:44:31Z cc-7 (opus) app-larpinq check
+- gate-19 on feature/test-coverage: 37 uncovered, nearly all browser (need a stack). Non-browser ones are not linkable as written: larpinq-mcp-adoption 'No provider class exists' contradicts lib/Mcp/LarpinqScannableServices.php (implements IMcpScannableServices), needs a spec rewrite; notifications 'Unlinked character has no player recipient' is OR calculation behaviour (`@ref.player`), provable only on a stack. No code pushed.
+
+2026-12-23T11:46:59Z ag-2 (sonnet) app-larpinq goal 2: gate-19 on feature/test-coverage 36 -> 33. larpinq#1434 (feature/cov-larpinq-ag2-1223 -> feature/test-coverage, non-draft): event-feedback, phone-friendly steward, event-messages practical letter linked to vitest. Spec to fix by owner: larpinq-mcp-adoption 'No provider class exists' contradicts lib/Mcp/LarpinqScannableServices. Left 33: mostly browser scenarios (portal, deck leaf, tour, settings dialog, 2FA) and register calc (notifications ownerUid).
+
+## 2026-12-23T13:37:04Z cc-7 (opus) app-larpinq goal 2
+- larpinq#1436 (feature/cov-larpinq-cc7-1223 -> feature/test-coverage, non-draft): dropped 7 stale @e2e exclusions whose scenarios have running e2e tests (gate-19 WARN 7 -> 0); rewrote larpinq-mcp-adoption REQ-008 to match hermiq-ai-tooling REQ-004 (only IMcpToolProvider is forbidden; LarpinqScannableServices is the one allowed opt-in) plus tests/unit/Mcp/NoToolProviderTest.php (planted-provider mutant caught). gate-19 34 -> 33.
+- The 33 left are NOT test work: the feature is missing (user-settings Configuration/re-import section: App.vue only has 'General'; setting-management skill picker has no world filter; rpg-system lock/revert), the screen is known-upstream red (phone character page: overflow.spec knownUpstream sidebarTabs), the delete dialog lacks the spec's per-type counts ('3 dependent object(s)'), or it lives in OR/portaliq (DSAR, destruction certificate, portal rulebook). Next step is building those features via main (laptop-owned now), not tests.

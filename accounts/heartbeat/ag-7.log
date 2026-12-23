@@ -1,0 +1,88 @@
+2026-12-22T05:03:55Z ag-7 start
+2026-12-22T05:05:43Z ag-7 end iafc-merge-train footers stripped, all READY-queued
+2026-12-22T05:44:09Z ag-7 end iafc-synced-notes 6b-ii pushed
+2026-12-22T05:44:09Z ag-7 run-end 40m
+2026-12-22T06:02:52Z ag-7 start
+2026-12-22T06:33:33Z ag-7 end iafc-iq-sync-fixes #16661 + integriq#5021 (items 18, 21, 29)
+2026-12-22T06:39:50Z ag-7 end contract-flag-args-1221 BooleanArgumentFlag: unchanged (conflicts resolved on #16550/#16537)
+- 2026-12-22T06:40:16Z ag-7 run-end 39m reason:other: next free lanes (iafc-or-hygiene, iafc-eboekhouden) are multi-step openregister builds that do not fit the ~6 min left lanes:iafc-iq-sync-fixes,contract-flag-args-1221
+2026-12-22T07:04:28Z ag-7 start
+2026-12-22T07:31:53Z ag-7 end iafc-wp1a-followups openregister#16666 opened, ready
+2026-12-22T07:48:51Z ag-7 end portal-boards-commonground-1220 merged main into portaliq #4886 #4877 #4849 #4830 #4832, all mergeable
+- 2026-12-22T07:48:51Z ag-7 run-end 45m reason:goal-done-run-time-used lanes:iafc-wp1a-followups,portal-boards-commonground-1220
+2026-12-22T08:02:52Z ag-7 start
+2026-12-22T08:40:05Z ag-7 end portal-boards-conduction-1220 READY 4832 4837 4849 4877 4886 4843 re-merged with main; 4882/4829 withdrawn
+- 2026-12-22T08:40:05Z ag-7 run-end 37m reason:other: lane's merge batch done and handed over as READY, its CI is still queued, and a board render does not fit the minutes left lanes:portal-boards-conduction-1220
+2026-12-22T09:03:46Z ag-7 start
+2026-12-22T09:25:57Z ag-7 end iafc-iq-sync-fixes integriq#5025
+2026-12-22T09:27:07Z ag-7 end coordinator health unchanged, 1 DECIDED
+2026-12-22T09:37:51Z ag-7 end portal-boards-commonground-1220 #4886 main merged in, mergeable
+- 2026-12-22T09:38:06Z ag-7 run-end 34m reason:other: remaining free lanes wait on Ruben or on merges (hub-*, contract-flag-args, or-phpmd-static), are leased, or need a stack too big for the minutes left lanes:iafc-iq-sync-fixes,coordinator,portal-boards-commonground-1220
+2026-12-22T10:03:07Z ag-7 start
+2026-12-22T10:18:58Z ag-7 end humaniq-timesheet-repair-idempotent PR humaniq#1673 open, waiting on CI
+2026-12-22T10:31:21Z ag-7 end or-schema-sources-l1 L1.1-L1.3 pushed, next L1.4
+- 2026-12-22T10:31:21Z ag-7 run-end 28m reason:context-full lanes:humaniq-timesheet-repair-idempotent,or-schema-sources-l1
+2026-12-22T10:31:47Z ag-7 done humaniq-timesheet-repair-idempotent humaniq#1673 merged
+2026-12-22T11:07:49Z ag-7 start
+2026-12-22T11:08:48Z ag-7 end coordinator decided launchpad budget, jc back
+2026-12-22T11:21:49Z ag-7 end launchpad-budget-red-1219 launchpad#4611 READY
+- 2026-12-22T11:21:49Z ag-7 run-end 52m reason:goal-done-next-app-taken lanes:coordinator,launchpad-budget-red-1219
+2026-12-22T12:02:48Z ag-7 start
+2026-12-22T12:05:11Z ag-7 end iafc-merge-train no new red, all waiting on CI; READY nc-vue#3642
+2026-12-22T12:30:13Z ag-7 end iafc-run-log-size task 8 openregister#16707
+2026-12-22T12:32:57Z ag-7 refreshed waits: integriq-github-app-connection-1220 (5.1 open), iafc-wp18-flow-screens (nc-vue#3643 open)
+- 2026-12-22T12:32:57Z ag-7 run-end 36m reason:other: the free lanes left are openregister build items that need a vendor tree (composer from source did not finish in 10 min this run) and could not land in the 9 minutes remaining; two priority-0 waits refreshed lanes:iafc-merge-train,iafc-run-log-size(openregister#16707),integriq-github-app-connection-1220(wait),iafc-wp18-flow-screens(wait)
+2026-12-22T14:03:37Z ag-7 start
+2026-12-22T14:28:02Z ag-7 end portal-boards-conduction-1220 pipelinq#5494 READY, portaliq#4916 tests green (draft, render pending)
+2026-12-22T14:34:43Z ag-7 end perf-l10n-nextcloud-native-1222 0/? apps migrated, bundle -0KB (nextcloud-vue#3647 draft: alias + merge helper)
+- 2026-12-22T14:34:43Z ag-7 run-end 31m reason:other: remaining lane step (lazy import fallback) touches the sync registration ~40 Dutch specs depend on, too large to start and verify before the run ends lanes:portal-boards-conduction-1220(pipelinq#5494 READY, portaliq#4916 tests green),portal-boards-commonground-1220(lost lease race to cc-8),perf-l10n-nextcloud-native-1222(nextcloud-vue#3647 draft)
+2026-12-22T20:04:48Z ag-7 start
+2026-12-22T20:31:47Z ag-7 end iafc-import-update-keeps-states openregister#16768 humaniq#1689
+2026-12-22T20:54:14Z ag-7 end iafc-webhook-registration-di integriq#5065
+- 2026-12-22T20:54:14Z ag-7 run-end 49m reason:goal-done-next-app-taken-then-time-up lanes:iafc-import-update-keeps-states,iafc-webhook-registration-di
+2026-12-22T21:03:00Z ag-7 start
+2026-12-22T21:06:51Z ag-7 end iafc-merge-train closed dup integriq#5065, reds all inherited
+2026-12-22T21:07:29Z ag-7 end jira-data-completeness-1220 waiting on #16492 merge
+2026-12-22T21:10:25Z ag-7 end or-phpmd-static StaticAccess: 2->0 (openregister#16773)
+2026-12-22T21:11:12Z ag-7 end portal-signed-in-load-1222 waiting on #4938
+2026-12-22T21:22:24Z ag-7 end or-phpmd-coupling CouplingBetweenObjects: no change (PropertyRbacHandler plan recorded)
+2026-12-22T21:22:50Z ag-7 end portal-intern-client-1222 waiting on laptop (#367)
+2026-12-22T21:23:27Z ag-7 end portal-boards-commonground-1220 #4940 nothing to carry
+2026-12-22T21:24:07Z ag-7 recheck perf-l10n-nextcloud-native-1222: Phase A not on any main yet, waiting refreshed
+2026-12-22T21:25:12Z ag-7 end mijn-conduction-boards-r2-1222 scoped, no board
+- 2026-12-22T21:25:35Z ag-7 run-end 22m reason:other: every free prio 1-2 lane was checked and either waits on merges/the laptop (iafc-merge-train, jira-data-completeness, portal-signed-in-load, portal-intern-client, perf-l10n) or needs a stack, a whole-run RBAC split or multi-board design work that cannot reach a pushable milestone in the time left lanes:iafc-merge-train(closed dup integriq#5065; reds inherited),jira-data-completeness-1220(#16492 inherited reds),or-phpmd-static(openregister#16773 StaticAccess 2->0),portal-signed-in-load-1222,or-phpmd-coupling(PropertyRbacHandler plan),portal-intern-client-1222,portal-boards-commonground-1220(#4940 nothing to carry),mijn-conduction-boards-r2-1222(scoped)
+2026-12-22T23:03:06Z ag-7 start
+2026-12-22T23:03:45Z ag-7 end or-schema-sources-l5 waits on L1 #16763 merge
+2026-12-22T23:12:29Z ag-7 or-schema-sources-l6 draft openregister#16786 (wizard 6.1 + tests); next: 36 locales, 6.2 Source panel, 6.3 update dialog, 6.5 e2e
+2026-12-22T23:32:23Z ag-7 end or-schema-sources-l6 draft openregister#16786 (6.1-6.3, 33/36 locales)
+- 2026-12-22T23:32:49Z ag-7 run-end 29m reason:other: lane or-schema-sources-l6 reached its milestone (openregister#16786 draft: 6.1-6.3 and 33/36 locales pushed; ga/mt/rm left for a careful pass); or-schema-sources-l5 waits on L1 #16763; the other free lanes either wait on Ruben or the merge round (iafc-run-log-size, iafc-merge-train) or need a fresh app setup plus check:strict that cannot reach a pushable milestone in the ~12 min left (mijn-conduction-data-1222, or-phpmd-coupling-2) lanes:or-schema-sources-l5(waiting L1),or-schema-sources-l6(openregister#16786)
+2026-12-23T00:24:16Z ag-7 or-schema-sources-l6: merged main into openregister#16786 (phpmd.xml exceptions list conflict, union), head ee6503eba5, mergeable again
+2026-12-23T02:57:38Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (tasks.md: main got the design-only version, kept the branch side with Built notes), head 6eb08e28f3, mergeable
+2026-12-23T04:02:45Z ag-7 start
+2026-12-23T04:39:38Z ag-7 end or-phpmd-coupling CouplingBetweenObjects: 189->189 (scan, #16653 withdrawn, FlowRunMapper identified as the one free class)
+- 2026-12-23T04:39:38Z ag-7 run-end 36m reason:other: phpmd scan took 25 of the minutes; the one free CBO class (FlowRunMapper) needs a full-run facade split that does not fit the minutes left lanes:or-phpmd-coupling
+2026-12-23T07:03:46Z ag-7 start
+2026-12-23T07:36:32Z ag-7 end demo-seed-via-wizard-1223 OR#16826 +2.2 set:password; thematiq#3721 draft fragment + catch-up
+- 2026-12-23T07:36:32Z ag-7 run-end 36m reason:other: lane milestone pushed (2.2 + thematiq part); remaining lane steps (OR placeholder + launchpad hook) each need more than the ~9 minutes left lanes:demo-seed-via-wizard-1223
+2026-12-23T07:58:14Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (component-map.csv appended rows, kept both; component-patterns --check exit 0), head cee9df4e92, mergeable
+2026-12-23T09:03:22Z ag-7 start
+2026-12-23T09:46:10Z ag-7 end demo-seed-via-wizard-1223 3.4 done on OR#16826, 2.6 on nextcloud-vue#3653
+- 2026-12-23T09:46:10Z ag-7 run-end 43m reason:other: about 45 minutes used, lane milestones pushed (OR#16826 3.4, nextcloud-vue#3653 2.6) lanes:demo-seed-via-wizard-1223
+2026-12-23T10:24:20Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (tools/sig/unit-baseline.json: took main's rows, files identical to main), head 737f1cae3d
+2026-12-23T10:51:31Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (component-map.csv rows from both sides, component-patterns --check 0), head bace3f6119
+2026-12-23T11:05:32Z ag-7 start
+2026-12-23T11:27:15Z ag-7 end portal-boards-commonground-1220 READY pipelinq#5543 portaliq#4995 (Akkoord geven / Sluiten on the waiting ticket)
+2026-12-23T11:33:19Z ag-7 end mijn-conduction-data-1222 DRAFT portaliq#4996 (item 4b spec + task 1.1)
+2026-12-23T11:36:55Z ag-7 end app-pipelinq pipelinq#5544 5 scenarios
+2026-12-23T11:36:55Z ag-7 run-end 31m
+2026-12-23T11:38:20Z ag-7 end app-pipelinq pipelinq#5544 6 scenarios; run-end 33m
+2026-12-23T11:58:55Z ag-7 or-schema-sources-l6 READY openregister#16786; l5 waiting file removed (L1 merged)
+2026-12-23T12:03:16Z ag-7 start
+2026-12-23T12:20:17Z ag-7 end or-schema-sources-l5 openregister#16839 draft part 1
+2026-12-23T12:20:17Z ag-7 run-end
+2026-12-23T12:20:35Z ag-7 resume or-schema-sources-l5 (earlier run-end was a clock misread)
+2026-12-23T12:36:00Z ag-7 end or-schema-sources-l5 openregister#16839 draft, mapping layer done, importer wiring next
+2026-12-23T12:36:00Z ag-7 run-end 33m
+2026-12-23T14:02:43Z ag-7 start
+2026-12-23T14:10:33Z ag-7 end iafc-eboekhouden-booking shillinq#4179 READY: 8.3c3d2 journal switch + refusal naming the unlinked code + ZZP chart VAT role
+- 2026-12-23T14:10:33Z ag-7 run-end 45m reason:other: about 45m used (container clock lags), one lane step finished and pushed lanes:iafc-eboekhouden-booking

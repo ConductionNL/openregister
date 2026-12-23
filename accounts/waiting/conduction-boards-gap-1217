@@ -1,0 +1,1 @@
+2026-12-23T13:20:35Z waits on merge of shillinq#4176 (conduction Image run 51299524830 failed on a shillinq integer overflow); then bump SHILLINQ_REF in workspace-demo demos/conduction/apps.env, dispatch Image demo=conduction, re-measure

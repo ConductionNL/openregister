@@ -1,0 +1,17 @@
+
+## 2026-12-22T11:25:15Z jc-8
+- READY portaliq#4906 (branch feature/portal-signed-in-first-frame): catchUpSignedIn runs beside the account; contactPromptWanted joins the account Promise.all; record rows / task count / mandates moved to loadAccountCounts (parallel) and, at boot (enterAccount({countsLater:true})), fill in after the frame. The boot is now about 2 tiers of reads (portal+session+chunks, then account+glossary+contributions); /mijn is pageless.
+- status.php traced: NC core maintenance page (lib/OC.php checkMaintenanceMode -> core-maintenance.js polls /status.php); the mijn-portals Worker 302s it to cloud. Laptop-side Worker fix (NOTE in COORDINATOR-QUEUE).
+- Left: release closedBootHold for a signed-in reader (needs a spec delta on closed-portal "paints once" + board) ONLY if a measured signed-in render after #4906 still exceeds ~1 s; plus the before/after timeline from a local signed-in render.
+
+## 2026-12-22T16:19:42Z jc-7
+- READY portaliq#4925 (feature/portal-signed-in-home-preload): readSession starts import('./components/mijn/MijnHome.vue') when opensOnOverview(site, route) (also / via startRedirect), so the overview chunk loads beside loadAccount's reads instead of after AccountArea mounts. Test tests/site-overview-preload.spec.mjs (check:site-overview-preload).
+- #4909 (lost test commit 2c0a459a) is open, non-draft, all checks green, mergeable_state blocked (review): laptop merge.
+- Remaining serial tiers on the signed-in /mijn path, after #4925 (code reading, not measured): (1) portal+session; (2) loadAccount = contributions + threads + news + contactPrompt + residentMenu (the menu is built from these, so 'Berichten' cannot show before tier 2); hold releases after loadRoute; (3) MijnHome created() -> fetchTasks, and the declared-overview chunks ContributionPage/GridFreeWidget (defineAsyncComponent in MijnHome) load only now, then their block reads (4). Next levers, each a new branch: preload ContributionPage+GridFreeWidget beside tier 2 when the portal declares an overview; start fetchTasks beside loadAccount and hand the page to MijnHome; releasing closedBootHold earlier gains nothing for the menu (it needs tier 2) unless the frame without menu is acceptable (spec delta on 'paints once').
+- 2026-12-22T17:35:06Z jc-7: portaliq#4925 MERGED 17:32Z.
+
+## 2026-12-22T19:49:38Z cb-8
+- READY portaliq#4938 (feature/portal-signed-in-overview-blocks): preloadOverview(site) also imports pages/collections/ContributionPage.vue and, when site.overview has a widget block (overviewPlacesWidget), GridFreeWidget.vue; readSession starts api.fetchTasks() after the portal API for an overview route, handed once to MijnHome via takeOverviewTasks -> AccountArea takeTasks -> MijnHome.loadTasks (later loads fresh; forgetAccount drops it). Tests in site-overview-preload.spec.mjs (5), check:specs 395 OK, build:site OK, PHPUnit 8716 OK.
+- Remaining after #4938 (code reading): the menu ('Berichten') still needs tier 2 (loadAccount: contributions + threads + news + contactPrompt + residentMenu); the declared overview's block reads (tier 4) start when ContributionPage mounts. Next lever: measure on cloud first; releasing closedBootHold before tier 2 needs a spec delta on 'paints once'.
+- 2026-12-22T21:11:12Z ag-7: portaliq#4938 non-draft, no red (10 queued, 7 green); #4909 (lost test commit) merged. Waiting on #4938 merge/release + cloud measurement.
+- 2026-12-23T00:56:14Z cb-8: portaliq#4938 MERGED.

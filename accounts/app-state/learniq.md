@@ -483,3 +483,135 @@
 - Also seen: hermiq#2469 (57 commits, 124 files) conflicts in about 45 files with main, main is green; probably superseded, owner should decide WITHDRAWN.
 ## 2026-12-21T21:13:13Z cb-6 (sonnet) app-learniq short check
 - main CI green (14:32Z); learniq perf PRs #3547/#3551/#3556 open non-draft into feature/performance, no conflicts. Goals 1 and 4 done (SIG units under ccn 10). Coverage (Playwright) and perf (Enrolments over floor+150) both need a live stack; nothing buildable without one. Next owner with a stack: Enrolments chain, then Playwright scenarios.
+
+## 2026-12-22T00:4xZ cc-5 (sonnet) app-learniq
+- learniq#3551 and #3547 (into feature/performance) were CONFLICTING: merged feature/performance in (never rebased); both now mergeable/clean. #3547 needed a code fix: RollCallReader::sessionsWithCancelledOn became private on feature/performance, so FirstTodayReader::sessionsTodayWithCancelled now reads through sessionsWithCancelledOnMany (one batched read), test updated; tests/Unit/Service/Today and Attendance green (phpcs clean on touched files).
+- feature/performance bare still has 5 unit failures (ElectiveSlotsControllerTest::testSlotsMatchGolden, TimetableControllerTest x3 notes, PersonalTimetableGoldenTest::testForUserMatchesGolden), also on #3551's merged tip; not caused by these PRs. Next owner: fix those 5 on a branch from feature/performance.
+## 2026-12-22T00:14:17Z cb-3 (sonnet) app-learniq
+- learniq#3558 (feature/fix-learniq-goldens-cb3-1222 -> feature/performance, non-draft): the 5 unit failures left after #3556 are fixed (lesson-note fake now IN-aware, two goldens re-recorded: only read filters changed). tests/Unit 9357 OK. phpcs reports a named-arguments error at TimetableControllerTest.php:1072, not from this change.
+2026-12-22T02:16:53Z cc-6 (sonnet) learniq check: no CONFLICTING PR (3558/3551/3547 clean into feature/performance), nothing buildable without a stack
+
+## 2026-12-22T05:07:23Z cb-5 (sonnet) app-learniq short check
+- No CONFLICTING non-draft PR (3558/3551/3547 into feature/performance, clean); main container-image runs green. Untested lib classes (EdciCredentialSource, LearningRecordWalk, TimetableFeedOwner, ...) are logic-free data holders, so no unit test is worth writing; remaining coverage is Playwright and needs a live stack, perf needs live measurement.
+
+## 2026-12-22T05:48:11Z cc-2 (sonnet) app-learniq short check
+- No CONFLICTING PR (3558/3551/3547 clean into feature/performance, 3559 blocked on checks), main CI green (21 Dec 13:44Z). Nothing buildable without a live stack.
+
+## 2026-12-22T07:18:11Z cc-5 (sonnet) app-learniq
+- No CONFLICTING PR (3559, 3521, 3393 mergeable), main CI has no failing check-run. Goals 1 and 4 stay done.
+- STACK RECIPE THAT WORKS (about 8 min): cp -a /opt/nextcloud-35 ~/nextcloud; occ maintenance:install --database sqlite; clone openregister into apps/ (composer install --no-dev, npm ci, npm run build; composer prints a post-install script error, vendor is fine); symlink /home/user/learniq into apps/learniq (npm ci, npm run build 75 s); occ app:enable openregister learniq; PHP_CLI_SERVER_WORKERS=8 php -d pcov.enabled=0 -S localhost:8080 ~/st/bin/php-s-router.php.
+- PLAYWRIGHT: learniq's playwright wants chromium revision 1259 but the sandbox has 1243: mkdir ~/pwb; ln -s /opt/pw-browsers/chromium-1243 ~/pwb/chromium-1259 (same for chromium_headless_shell); run with PLAYWRIGHT_BROWSERS_PATH=~/pwb LEARNIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 PLAYWRIGHT_BASE_URL=http://localhost:8080 npx playwright test <spec> --trace off --output <own dir>.
+- app-chrome.spec.ts on this stack: 3 passed, 3 failed (footer glyphs, Marketplace, settings foldout; 3.7 min). Not investigated: could be sandbox or real.
+- Next owner: with the stack up, take uncovered spec scenarios (cov measure needs ~/sig-lanes/cov-measure clones, not set up here) and the 3 app-chrome reds.
+
+## 2026-12-22T08:5xZ ag-2 (sonnet) perf-learniq
+- Stack from the cc-5 recipe worked (NC 35.0.4 sqlite copy, openregister main, learniq feature/performance 55f244d; `learniq:example-set:load vo` takes 7 min on sqlite). All perf PRs (#3544/#3547/#3549/#3550/#3551/#3553/#3554/#3556/#3558) are merged into feature/performance.
+- Measured on the PHP built-in server (about 10x slower than the refstack, settings baseline 339 ms vs 30 ms, so only the over-baseline part is comparable), median of 5 warm: vo-teamleider-02 today/counts 620, dropped 538, school-talks 585, per-year 546; vo-docent-01 timetable/mine 1007, today/absent 675, school-talks 694, review 524.
+- Left lever, not built (needs a new source method, not a one-liner): PersonalTimetableService::forUser passes `to` = null for the learniq source (so every lesson of the year per cohort is read) because todaysChanges needs lessons changed today whatever their date. Add an optional TimetableSource method for `changedAt >= today` sessions (LocalSessionTimetableSource filter `changedAt => ['gte' => ...]`, planninq source returns []), windowed main read + merged changes read, then keep the three goldens (PersonalTimetableGoldenTest, TimetableDirectoryGoldenTest, DisplayScreenBoardGoldenTest) green. Measure timetable/mine before/after on a refstack.
+2026-12-22T10:01:56Z cc-4 (sonnet) app-learniq: lizard -C 9 lib clean, goals 1+4 done, nothing buildable w/o stack
+
+## 2026-12-22T10:59:59Z cc-3 (sonnet) app-learniq perf
+- learniq#3560 (feature/perf-learniq-changed-sessions-cc3 -> feature/performance, non-draft): the ag-2 lever is built. Cohort read keeps the window end; optional ChangedSessionsSource (changedAt gte yesterday) feeds todaysChanges. Units green, mutation checked; NOT measured on a stack (timetable/mine before/after still to do by an owner with a refstack).
+
+## 2026-12-22T12:12:16Z cb-6 (sonnet) app-learniq short check
+- No CONFLICTING PR (3560 clean into feature/performance; 3559/3521 promotions blocked on checks), main CI green (21 Dec 13:44Z). Goals 1 and 4 done; coverage/perf still need a live stack. Not repeating the stack for this lane; #3560 still needs a refstack measurement.
+
+## 2026-12-22T13:47:59Z jc-4 (sonnet) app-learniq short check
+- No CONFLICTING PR (3560 clean; 3559/3521/3393 blocked on checks), main has no failing check-run. Still open: refstack measurement of #3560 (timetable/mine before/after), Playwright coverage; both need the stack recipe above.
+
+## 2026-12-22T15:07:04Z cc-1 (sonnet) app-learniq
+- Stack rebuilt from the cc-5 recipe. Gotchas: global-setup logs in as admin/admin by default, so install the admin with a strong password and pass NC_ADMIN_PASS=<it> (else 6 false reds from brute-force throttle); PLAYWRIGHT_BROWSERS_PATH also needs a chromium_headless_shell-1259 symlink.
+- app-chrome.spec.ts with the right login: 3 pass, same 3 fail (footer list, Marketplace link, settings foldout). Rendered nav shows only an "Advanced" collapsed button and a Help link, no footer list: likely a fresh instance opens on the simple menu profile (src/menu-layout.simple.json) while the spec expects the full layout. Not confirmed; next owner checks which profile a new user gets and whether the spec must switch profile first.
+- No code pushed. main CI has no failing check-run.
+
+## 2026-12-22T16:00:46Z jc-6 (sonnet) app-learniq short check
+- RESOLVED: the 3 app-chrome.spec.ts reds on the sandbox stack are a stack-setup artifact, not product bugs. tests/e2e/ci-seed.sh (line ~157) sets menu_structure=full via the settings API before the suite; a fresh stack runs the simple profile (default), so the footer list / Marketplace / settings foldout are absent. On a sandbox stack, run the ci-seed step (or PUT {"menu_structure":"full"} as in menu-structure-setting-and-brand.spec.ts) before Playwright.
+- Open PRs: 3561/3560 into feature/performance, 3559/3521/3393 promotions; no conflict check repeated beyond list. No code pushed.
+
+## 2026-12-22T17:30:57Z cb-5 (sonnet) app-learniq
+- No CONFLICTING PR (3560/3561 clean into feature/performance; 3559/3521/3393 blocked on checks). Goals 1 and 4 still done. No code pushed.
+- Stack rebuilt (about 10 min: composer --prefer-source for openregister is the slow part, ~4 min; ci-seed with NC_ADMIN_PASS/ADMIN_PASSWORD set works, 224 schemas). Brute-force protection off via occ config:system:set auth.bruteforce.protection.enabled false.
+- Playwright on it: navigation-route-resolution passes; navigation-absence-reports-entry fails in the first test with "apiAs(<persona>): Nextcloud answers as 'undefined' (HTTP 401)" (live-fixtures.ts:87). The same user create + whoami works with curl (basic auth, same password shape Lq-<hex>-9!), so it is something in the playwright context (httpCredentials send:always + storageState) on php -S, not the product. Next owner: debug that first, because every live-fixtures spec (persona users) hits it; only then batch new scenarios.
+- Coverage by slug-match is unreliable here (specs cover scenarios via anchors per file); use cov/measure for the count, not a grep.
+
+## 2026-12-22T18:50:17Z ag-3 (sonnet) app-learniq
+- ROOT CAUSE of the 'apiAs(<uid>): answers as undefined (HTTP 401)' reds: navigation-absence-reports-entry.spec.ts and dashboard-admin-book-conversation.spec.ts hardcoded apiAs('admin','admin'); any stack with another admin password fails. Fixed in learniq#3562 (feature/fix-learniq-e2e-apias-ag3-tc -> feature/test-coverage, non-draft; prettier + eslint clean). With NC_ADMIN_PASS set, navigation-absence 'group teacher' passes (36 s).
+- Still red on a fresh stack after ci-seed (full menu, segment vo): dashboard-admin-book-conversation: nav renders but has no 'Book a conversation' link for admin (manifest.d/guardian-meetings.json:18 item; probably role/feature gating or unseeded conference data). Next owner: check that item's permission/visibility condition.
+- Stack recipe ok (about 12 min incl. openregister build); passwords with '!' work.
+
+## 2026-12-22T20:23:58Z ag-5 (sonnet) app-learniq
+- No CONFLICTING PR, main has no failing check-run. learniq#3563 (feature/fix-learniq-book-conversation-ag5 -> feature/test-coverage, non-draft, mergeable): app-chrome 'settings foldout' spec opens the foldout first (nextcloud-vue builds the entries lazily), plus 22 new scenario tests, each mutation-checked: preferences-api (3), api-contract (6), quiet hours off / refused value / missing endpoint (3), first-time-setup stored preferences (1), ai-locality-guarantee policy save (1), learner-account-merge picker + old account (2), data-exchange admin entries in nl (2). The ai-locality-guarantee spec comment 'NO e2e COVERAGE' now carries an @e2e pointer.
+- STACK ARTIFACTS, not product bugs: dashboard-admin-book-conversation.spec.ts and app-chrome reds on a fresh stack come from (a) Nextcloud's firstrunwizard modal intercepting clicks (occ app:disable firstrunwizard) and (b) segment state left by an earlier spec in the same run (Reports spec shows school cards when 'vo' is still stored). Both pass on a clean run.
+- Stack recipe unchanged and took about 10 min (composer --prefer-source --no-scripts, npm ci, npm run build for openregister and learniq, ci-seed.sh with ADMIN_PASSWORD, NC_ADMIN_PASS, PLAYWRIGHT_BASE_URL, BASE_URL exported). Webpack rebuild after a mutation is 45 s.
+- Product note: the preferences endpoint sanitises keys to [a-z0-9-], so the library's cn_date_display / cn_landing_page are stored as cndatedisplay / cnlandingpage (reads sanitise too, so it is consistent).
+- Slug-matching scenarios from spec headings overcounts uncovered ones: many are covered by in-test '@e2e <spec>::<slug>' anchors or '@e2e exclude' markers. Use the cov measure tool for counts. Still open: exam-schedule 'planner places an exam', competency (3), grading (3), report-card (3), pupil-dossier (4), integrations (needs integriq on the stack).
+
+## 2026-12-22T21:46:20Z jc-4 (sonnet) app-learniq short check
+- No CONFLICTING non-draft PR (3536 is a dirty DRAFT into feature/performance, left alone; 3559/3521/3393 blocked on checks); main 4b19662 has no failing check-run. Goals 1 and 4 done. No code pushed; coverage/perf still need the stack recipe above (#3560 refstack measurement, exam-schedule/competency/grading/report-card/pupil-dossier scenarios).
+
+## 2026-12-22T22:57:19Z ag-6 (sonnet) app-learniq short check
+- No CONFLICTING non-draft PR (3559/3521/3393 and dependabot PRs blocked on checks); main 4b19662 has no failing check-run. Goals 1 and 4 done. No code pushed; coverage and perf still need the stack recipe (exam-schedule, competency, grading, report-card, pupil-dossier scenarios; #3560 refstack measurement).
+
+## 2026-12-22T22:58:11Z cc-3 (sonnet) app-learniq short check
+- Unit gap scan: classes with no test mentioning their name are DTOs/contract interfaces (CohortContactHours, EdciCredentialSource, TimetableFeedOwner, LearningRecordWalk) covered via their consumers; no unit work left. Coverage still needs the stack recipe (exam-schedule, competency, grading, report-card, pupil-dossier). No code pushed.
+
+## 2026-12-22T23:59:46Z cb-4 (sonnet) app-learniq short check
+- No CONFLICTING PR (3564/3559/3521/3393 mergeable), main 4b19662 has no failing check-run. Goals 1 and 4 done. No code pushed.
+- Uncovered scenarios now (check_e2e_coverage.py from /opt/conduction-knowledge/hydra-gates/scripts/lib, --mode report, run in the learniq clone): 285 total; in competency (3), exam-schedule (2), grading 'A training company marks pass or fail', report-card (4). WerkprocesGradeEmitHandlerTest does NOT cover the pass-fail scenario (it is the werkproces path), so no honest exclude marker; needs a Playwright/API test on the stack (branch off feature/test-coverage).
+
+## 2026-12-23T01:10Z cb-3 (sonnet) app-learniq short check, no code
+- Same finding as cb-4: uncovered now 293 (check_e2e_coverage.py report). Checked: 'A criterion with twice the weight counts twice' is computed inside the library CnChoiceMatrix (src/utils/rubricMatrix.js only passes the weight through), so no honest learniq test; exam-schedule 'planner places an exam' / 'invigilator assigned and confirms' are only half covered by ExamSittingPlacementCheckTest/InvigilatorAssignmentCheckTest (the stored + shown-in-overview Then needs the stack), so no exclude marker was written. Needs the stack recipe above.
+
+## 2026-12-23T02:29:01Z ag-2 (sonnet) app-learniq short check, no code
+- Same as cb-3/cb-4: goals 1 and 4 done; remaining uncovered (check_e2e_coverage.py --mode report, run in the clone): competency (skills-gap of a class, groep-5 goals, rekenen link), grading pass-or-fail, report-card (4). All need the nginx+php-fpm+PG stack (cov-lane.md 'Faster stack'), which does not fit in the last 30 minutes of a run: start the stack first thing in a fresh run, then batch these.
+
+## 2026-12-23T03:36:11Z cc-6 (sonnet) app-learniq
+- No CONFLICTING PR; main has no failing check-run. Stack built in about 12 min (php -S + sqlite, openregister + learniq via composer-cloud.sh; sqlite gives HTTP 503 database busy with two Playwright workers, use --workers=1; Playwright browsers need chromium-1259 symlinks to /opt/pw-browsers/*-1243 via PLAYWRIGHT_BROWSERS_PATH; learniq e2e needs LEARNIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080).
+- PRODUCT BUG fixed in learniq#3565 (feature/fix-skills-gap-limit-param-cc6 -> main, non-draft): SkillsGapDashboard.vue sent limit=, OpenRegister needs _limit (plain limit returns an empty list), so the cohort skills-gap view always said it requires no competencies. Two new specs: competency-cohort-skills-gap (red before the fix), competency-subject-link, both mutation-checked.
+- Still uncovered: competency groep-5 goals, grading pass-or-fail, report-card (4), exam-schedule (2). Other views may send plain limit too: grep src for limit: in fetch helpers.
+
+## 2026-12-23T05:00:34Z jc-3 (sonnet) perf-learniq
+- Perf re-measure only, no code pushed: see the new last line of PERF-HANDOFF.md (Today reads 99-146 ms, all within budget; timetable/mine 266 ms with 43 queries, the rest is PHP work, profile next). Learniq feature/performance 04c8f9b has the #3560 changed-sessions lever already.
+2026-12-23T04:58:47Z cb-1 (sonnet) app-learniq
+- learniq#3565 (cc-6 limit fix) still open, mergeable. New: learniq#3566 (grading pass-or-fail, 2 tests, mutation killed) and learniq#3567 (competency groep-5 matrix, mutation killed; includes #3566's commit) into feature/test-coverage, non-draft.
+- Stack lesson: sqlite cannot run the coverage rollup (JSON_CONTAINS missing, rollup logs 'Coverage not recomputed'); use PostgreSQL: service postgresql start, createuser nextcloud, createdb, occ maintenance:install --database pgsql, symlink apps; took ~3 min. Playwright needs PLAYWRIGHT_BROWSERS_PATH dir with chromium-1259 symlinks to the 1243 ones.
+- Spec wording: competency scenario 'groep 5 matrix' says no depth in the cell, requirement and view show '(master)'. Test follows the requirement.
+- Still uncovered: competency rekenen link (spec in #3565), report-card scenarios (need portaliq, filinq and the po example set), exam-schedule (2).
+- 2026-12-23T04:58:47Z cb-1 run-end 26m reason:other: coverage specs pushed, remaining uncovered scenarios need portaliq+filinq stack lanes:app-learniq
+
+## 2026-12-23T06:00:53Z ag-5 (sonnet) app-learniq
+- No CONFLICTING PR, main green. learniq#3569 (feature/exam-schedule-coverage-ag5 -> feature/test-coverage, non-draft): exam-schedule 'planner places an exam' and 'invigilator assigned and confirms' covered in exam-schedule.spec.ts, both mutation-killed. Stack (PG + php -S, ~10 min) worked as in earlier notes.
+- Still uncovered: report-card (4, need portaliq+filinq), competency rekenen link (spec in #3565).
+2026-12-23T07:21:49Z ag-1 (sonnet) app-learniq saturated per notes, released
+
+## 2026-12-23T07:59:25Z cb-8 perf-learniq
+- learniq#3571 (feature/perf-courses-window -> feature/performance, non-draft): elective course lessons cut to the window (sessionsForCourses), see PERF-HANDOFF. Not measured live. Composer route (--prefer-source) took ~6 min this run; full tests/Unit ~6 min.
+2026-12-23T09:29:05Z ag-2 (sonnet) perf-learniq: open items need the refstack and a multi-hour learniq Enrolments chain (#3523 already built, nothing new to measure), released, no code
+
+## 2026-12-23T10:00Z jc-3 (sonnet) app-learniq
+- main 26b82eee red after promotion #3568: phpstan (3 errors) fixed in learniq#3573 (non-draft, untested locally: no vendor). Still red: phpmd (EmployerSitePages TooManyMethods 27>25, PortalContributionProvider 1000 lines, PortalHourWeekApproval complexity 52>50, ReadableCopies complexity 50) and Quality Report. Next owner: refactor those four classes.
+
+## 2026-12-23T10:18:13Z cb-5 (sonnet) app-learniq
+- phpmd reds on main 26b82eee fixed in learniq#3574 (non-draft, feature/fix-main-green-learniq-phpmd-20261223 -> main): EmployerSitePages 27->24 methods, PortalHourWeekApproval complexity via new PortalHourWeekReturn, ReadableCopies via RoomNameList, PortalContributionProvider via StudentAbsenceAction. phpmd, phpcs, psalm (touched files) clean, 2180 related unit tests green. phpstan fix is #3573. Quality Report should go green once both merge.
+- Next: verify main goes green after #3573 + #3574; then coverage (report-card scenarios need portaliq+filinq stack) and perf.
+
+2026-12-23T11:11:46Z jc-6 (sonnet) app-learniq
+- learniq#3575 (feature/cov-jc6 -> feature/test-coverage, non-draft): exclude marker for portal-contribution 'A late arrival' (PortalFieldWordsTest::testAttendanceReadsMinutesLate, green, mutation-killed). Uncovered 279 -> 278.
+- Checked and NOT honest to mark: nextcloud-app 'All menu icons are monochrome' (menu uses MDI names, spec wording stale), rbac-groups decoy/Tier-2 scenarios (register now carries authorization on SupportRequest/Enrolment/GradeEntry, spec stale: needs a spec fix), portal-contribution 'share without an end date' (test wording differs from spec). Composer --prefer-source install of learniq works (~5 min, phpunit then runs).
+- Left: 278 uncovered, most are portal-contribution (64) and dashboard (32) browser scenarios needing the PG + php -S stack.
+
+2026-12-23T11:40:10Z ag-8 (opus) app-learniq: looked only, no code. Uncovered scenarios (gate-19 check_e2e_coverage.py) 300 lines; checked non-browser candidates assignments 'A criterion with twice the weight counts twice' (no server-side weighting found: rubricMatrix.js carries weight but never applies it, likely a real gap, not a test gap), 'Marking a Submission emits a GradeEntry' (no Submission->GradeEntry emitter found in lib/Listener), attendance 'Deadline countdown skips a vacation week' (no AttendanceFlag deadline code in lib), 'The newest lesson comes first' (dashboard, browser). Those three look like unbuilt behaviour, not missing tests: candidates for a build lane. Composer --prefer-source install worked (~4 min).
+
+2026-12-23T12:59:13Z cc-3 (sonnet) app-learniq
+- learniq#3577 (feature/cov-cc3-0 -> feature/test-coverage, non-draft): node tests l10nBuildIgnoresSidecar and boardDetailOptIn, both mutation-killed; uncovered 277 -> 275. No CONFLICTING PR checked beyond list (none of ours). npm run test:js-unit shows 71 failing files without node_modules (not caused by the new tests).
+- Next: remaining uncovered are mostly portal-contribution (63) and dashboard (32) browser scenarios needing the PG + php -S stack.
+
+## 2026-12-23T13:05:35Z cc-4 (sonnet) app-learniq (coverage, no code)
+- Checked gate-19 list (277). Not honest to link: certification 'A row with an unknown learner' (spec says email + Dutch text, code matches on learner reference with English reason: spec drift), 'An expired certificate in the browser' (verdict node test covers data only; headline rendering needs a Playwright run with an expired credential), exam-board 'Evidence attachments are read via the OR attachment list' (negative claim, no code path to test), nextcloud-app 'A page without the board key' (cc-3 #3577 boardDetailOptIn already covers). structureProfile.test.mjs needs node_modules (nextcloud-vue) to run.
+- Left: portal-contribution (63) and dashboard (32) need the PG + php -S stack; spec drift items above need a spec fix first.
+
+## 2026-12-23T13:44:28Z cc-7 (opus) side pass: learniq#3579 drops 13 stale @e2e exclusions (WARN 18 -> 5; left: school-structure 'a year below its norm' header-only, first-time-setup + preferences-api requirement-level).
+
+## 2026-12-23T14:03:45Z cc-2 (sonnet) app-learniq
+- learniq#3580 (feature/cov-cc2-po-rows -> feature/test-coverage, non-draft): ExampleSetPoRowsTest (3 data-level tests, mutation-killed) marks po 'child switcher has two children', 'clean primary school install holds no company rows', 'Vera's group has gym'; enrolment 'leaver's destination school' marked via the extended EnrolmentStatutoryFieldsRegisterTest. gate-19 296 -> 292 lines.
+- Not marked (partly browser): vo 'fresh load carries the lesson, the Wednesday and the store' (data parts: lesson 3 has richText/media/quiz/assignment blocks, 10 lessons, 3 shared-course-package rows; the timetable and store page parts need a browser). Next: more data-level checks on example-sets (vo/mbo), bpv 'Daan has no placement' needs the Today card.

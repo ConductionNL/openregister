@@ -62,3 +62,93 @@
 2026-12-21T23:04:45Z cb-5 start
 2026-12-21T23:09:48Z cb-5 end thematiq-css-consolidation thematiq#3686
 - 2026-12-21T23:09:48Z cb-5 run-end 22m reason:other: one lane taken, no stack in this sandbox for core-apps; stopped after pushing #3686 lanes:thematiq-css-consolidation
+2026-12-22T00:05:34Z cb-5 start
+2026-12-22T00:06:43Z cb-5 end app-launchpad #4601 withdrawn, nothing else buildable
+- 2026-12-22T00:06:43Z cb-5 run-end 12m reason:other: only app-launchpad taken, nothing buildable there; context kept short, other free lanes need a stack lanes:app-launchpad
+2026-12-22T01:04:41Z cb-5 start
+2026-12-22T01:23:11Z cb-5 end app-filinq green:no (promotion coverage guard) scenarios:- perf:0 sig:0
+2026-12-22T01:32:50Z cb-5 end app-shillinq green:pending checks scenarios:- perf:0 sig:0
+2026-12-22T01:33:32Z cb-5 end app-integriq notes only
+- 2026-12-22T01:33:32Z cb-5 run-end 40m reason:other: filinq#3005 phpstan fix, shillinq promotion #4085 conflict cleared, integriq checked (needs a 12 min install, under 10 min left) lanes:app-filinq,app-shillinq,app-integriq
+2026-12-22T04:05:23Z cb-5 start
+2026-12-22T04:05:52Z cb-5 end app-planninq short check
+2026-12-22T07:05:02Z cb-5 start
+2026-12-22T07:06:37Z cb-5 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T07:06:37Z cb-5 run-end 17m reason:other: one small refactor PR done, remaining app-buildiq items are large call-site rewrites; stopping early lanes:app-buildiq
+2026-12-22T08:04:55Z cb-5 start
+2026-12-22T08:15:16Z cb-5 end app-pipelinq green:yes(fix #5484) scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T08:15:16Z cb-5 run-end 12m reason:other: one goal-1 fix and one goal-4 split pushed, stopping to keep the session short lanes:app-pipelinq
+2026-12-22T09:04:42Z cb-5 start
+2026-12-22T09:23:08Z cb-5 end app-shillinq green:n/a scenarios:n/a perf:0 sig:4 units
+- 2026-12-22T09:23:08Z cb-5 run-end 33m reason:other: one PR of four units shipped; remaining CCN 9 units need long reads, session kept short lanes:app-versioniq(released,DONE),app-shillinq
+- 2026-12-22T09:23:15Z cb-5 correction: run-end above was 19m, not 33m
+2026-12-22T10:04:18Z cb-5 start
+2026-12-22T10:04:52Z cb-5 end app-launchpad check only
+2026-12-22T10:05:51Z cb-5 end app-thematiq conflict fix #3687
+2026-12-22T10:09:01Z cb-5 end app-filinq check
+- 2026-12-22T10:09:01Z cb-5 run-end 5m reason:other: 3 app lanes checked (launchpad, thematiq conflict #3687 fixed, filinq), remaining free SIG units need class extractions too big for the context left; context-full lanes:app-launchpad,app-thematiq,app-filinq
+2026-12-22T10:20:04Z cb-5 end app-portaliq green:yes scenarios:- perf:0 sig:2 units (7 and 9-param methods) portaliq#4904
+- 2026-12-22T10:20:04Z cb-5 run-end 16m reason:context-full lanes:app-launchpad,app-thematiq,app-filinq,app-portaliq
+2026-12-22T11:04:45Z cb-5 start
+2026-12-22T12:05:15Z cb-5 start
+2026-12-22T12:21:13Z cb-5 end app-integriq green:n/a scenarios:n/a perf:0 sig:1 unit
+2026-12-22T13:04:27Z cb-5 start
+2026-12-22T13:08:24Z cb-5 end app-openregister green:no (phpmd backlog, 1 more class cleared) scenarios:n/a perf:0 sig:1 units
+2026-12-22T14:05:12Z cb-5 start
+2026-12-22T14:53:39Z cb-5 end or-phpmd-size-2 TooManyMethods: MergeService 80->0 (#16733 draft)
+- 2026-12-22T14:53:39Z cb-5 run-end 48m reason:other: Architecture test run of #16733 still going after 25 min, session time spent lanes:or-phpmd-size-2
+2026-12-22T15:05:56Z cb-5 start
+2026-12-22T15:06:50Z cb-5 end app-dossiq no conflicts, stack-bound
+2026-12-22T15:09:12Z cb-5 end app-planninq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T15:09:12Z cb-5 run-end 20m reason:other: dossiq saturated (no conflicts, stack-bound), planninq 2 JS units done; budget ok but remaining work needs PHP composer setup (12-20m) lanes:app-dossiq,app-planninq
+2026-12-22T16:07:40Z cb-5 start
+2026-12-22T16:19:09Z cb-5 end app-planninq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T16:19:09Z cb-5 run-end 20m reason:other: openregister lane saturated, planninq 2 units split and pushed; sandbox clock shows 20m, ending to save context lanes:app-openregister,app-planninq
+2026-12-22T18:04:36Z cb-5 start
+2026-12-22T18:06:38Z cb-5 end app-pipelinq green:unchecked scenarios:0 perf:0 sig:6 units (pipelinq#5500)
+- 2026-12-22T18:06:38Z cb-5 run-end 30m reason:context-full lanes:app-pipelinq
+- 2026-12-22T18:06:47Z cb-5 correction: previous run-end line was premature (clock shows ~3m used), continuing app-pipelinq
+- 2026-12-22T18:07:23Z cb-5 run-end 3m(sandbox clock; budget guard fine) reason:other: sandbox clock advances slowly, wall minutes unknown; context nearly full after two batches lanes:app-pipelinq
+2026-12-22T19:05:41Z cb-5 start
+2026-12-22T19:08:05Z cb-5 end or-phpmd-coupling-2 merged main into #16622, 8 conflicts on generated baselines queued
+2026-12-22T19:15:51Z cb-5 end app-openregister green:main CI pending, unblocked #16622 #16759 #16750 #16698 #16685 #16684 #16683 #16722 #16760 #16606 decidiq#3185; cc1 + sibling refactor conflicts queued
+- 2026-12-22T19:15:51Z cb-5 run-end 14m reason:other: remaining work is sibling-refactor conflicts and a queued main CI, needs opus judgement, queued lanes:or-phpmd-coupling-2,app-openregister
+2026-12-22T22:04:31Z cb-5 start
+2026-12-22T22:05:25Z cb-5 end app-hermiq,app-larpinq saturated, no conflicts, mains green; no code
+- 2026-12-22T22:05:25Z cb-5 run-end 12m reason:other: every free app lane (openregister, hermiq, larpinq) re-checked saturated per 6+ workers' notes (green mains, no CONFLICTING PRs, remaining goals need spec/code decisions or a live stack); no change produced lanes:app-hermiq,app-larpinq
+2026-12-23T00:05:16Z cb-5 start
+2026-12-23T00:07:09Z cb-5 end app-dossiq green:n/a scenarios:none perf:0 sig:1 unit
+- 2026-12-23T00:07:09Z cb-5 run-end 3m reason:other: sandbox clock showed ~3 min since start; only remaining dossiq clones are manifest JSON, other app lanes not started lanes:app-dossiq
+2026-12-23T01:04:49Z cb-5 start
+2026-12-23T01:08:34Z cb-5 end app-shillinq shillinq#4144 #4145 six units split
+- 2026-12-23T01:08:34Z cb-5 run-end 12m reason:other: two refactor batches pushed, stopping to save budget lanes:app-shillinq
+2026-12-23T03:04:57Z cb-5 start
+2026-12-23T04:04:09Z cb-5 start
+2026-12-23T04:07:02Z cb-5 end app-decidiq green:yes scenarios:none perf:0 sig:2 units (unpushed)
+- 2026-12-23T04:07:02Z cb-5 run-end 14m reason:other: auto mode refused Bash calls (push + phpunit), not retried per rules lanes:app-decidiq
+2026-12-23T05:04:10Z cb-5 start
+2026-12-23T05:04:29Z cb-5 end app-dossiq saturated, released
+2026-12-23T05:38:12Z cb-5 end app-openregister Architecture 81% no failures
+- 2026-12-23T05:38:12Z cb-5 run-end 42m reason:other: openregister Architecture suite slow (25 min cap) and other app lanes saturated lanes:app-dossiq,app-openregister
+2026-12-23T06:04:15Z cb-5 start
+2026-12-23T06:08:17Z cb-5 end app-dossiq dossiq#10292 gate-19 -1
+- 2026-12-23T06:08:17Z cb-5 run-end 25m reason:other: free app lanes saturated or leased, one coverage PR pushed lanes:app-dossiq
+2026-12-23T07:05:40Z cb-5 start
+2026-12-23T07:06:31Z cb-5 end app-opencatalogi #3855 conflict resolved
+- 2026-12-23T07:06:31Z cb-5 run-end 17m reason:other: openregister saturated, opencatalogi/dossiq/portaliq done by others minutes ago, other app lanes leased or saturated lanes:app-openregister,app-opencatalogi
+2026-12-23T10:04:58Z cb-5 start
+2026-12-23T10:05:40Z cb-5 end perf-learniq no buildable item
+2026-12-23T10:18:13Z cb-5 end app-learniq green:pending(#3573,#3574) scenarios:0 perf:0 sig:0
+- 2026-12-23T10:18:13Z cb-5 run-end-pending 14m so far, continuing with the next lane
+2026-12-23T10:21:55Z cb-5 end app-keepiq green:pending(#2410) scenarios:0 perf:0 sig:0
+- 2026-12-23T10:21:55Z cb-5 run-end 17m reason:other: learniq#3574 and keepiq#2410 fix the two red-main phpmd jobs of eligible apps; remaining apps are DONE/saturated or on the laptop's main-green list lanes:perf-learniq,app-learniq,app-planninq(checked),app-keepiq
+2026-12-23T11:04:20Z cb-5 start
+2026-12-23T11:06:48Z cb-5 end contract-flow-1223 pipelinq#5537 conflict fixed
+2026-12-23T11:13:45Z cb-5 end app-opencatalogi green:n/a scenarios:0 perf:0 sig:0 (conflicts fixed: opencatalogi#3857 keepiq#2360 pipelinq#5537)
+- 2026-12-23T11:13:45Z cb-5 run-end 20m reason:other: remaining opencatalogi scenarios are spec drift (needs spec edits or Playwright stack); conflicts fixed in 3 promotion/feature PRs; hermiq#2469 WITHDRAWN-proposed lanes:contract-flow-1223,app-opencatalogi
+2026-12-23T13:05:16Z cb-5 start
+2026-12-23T13:07:25Z cb-5 end app-hermiq green:laptop-owned scenarios:hermiq 1 linked perf:0 sig:0
+- 2026-12-23T13:07:25Z cb-5 run-end 16m reason:other: coverage tails of versioniq/keepiq/hermiq saturated (stack-only, OR-side or spec drift); one scenario linked lanes:app-versioniq,app-hermiq
+2026-12-23T14:06:11Z cb-5 start
+2026-12-23T14:08:44Z cb-5 end app-dossiq green:laptop-owned scenarios:covered 2191->2181 perf:0 sig:0
+- 2026-12-23T14:08:44Z cb-5 run-end 25m reason:other: context budget; one PR pushed lanes:app-dossiq

@@ -68,3 +68,75 @@
 2026-12-21T21:18:44Z cc-3 end or-phpmd-coupling-2 CBO: BreakGlassController 14->12 (#16622)
 2026-12-21T21:22:55Z cc-3 end or-phpmd-coupling-2 CBO: BreakGlassController 14->12 (#16622), ObjectFolderController 18->12 (#16623)
 - 2026-12-21T21:22:55Z cc-3 run-end 29m reason:other: remaining unclaimed CBO classes need ctor redesigns, none doable in the time left lanes:or-phpmd-coupling-2
+2026-12-22T00:54:03Z cc-3 start
+2026-12-22T00:54:36Z cc-3 end app-versioniq green:yes nothing buildable
+2026-12-22T01:02:15Z cc-3 end app-portaliq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-22T01:02:15Z cc-3 run-end 8m reason:other: late start, light effort; versioniq done, portaliq conflicts fixed, remaining work needs Playwright stack lanes:app-versioniq,app-portaliq
+2026-12-22T01:54:22Z cc-3 start
+2026-12-22T01:55:34Z cc-3 end app-keepiq no code, waits on #2376 merge
+- 2026-12-22T01:55:34Z cc-3 run-end 6m reason:other: every free lane either waits on a live measure/merge (boards-gap, widget-title-lines, keepiq #2376) or was taken by another worker; no code pushed lanes:app-keepiq
+2026-12-22T02:53:57Z cc-3 start
+2026-12-22T03:07:23Z cc-3 end app-thematiq green:yes scenarios:+3 perf:0 sig:0
+- 2026-12-22T03:07:23Z cc-3 run-end 30m reason:context-full lanes:app-thematiq
+2026-12-22T04:56:10Z cc-3 start
+2026-12-22T05:12:46Z cc-3 end app-hermiq green:main-yes scenarios:n/a perf:0 sig:2 units(+helpers)
+2026-12-22T05:18:42Z cc-3 end app-thematiq green:yes scenarios:+3 perf:0 sig:0
+- 2026-12-22T05:18:42Z cc-3 run-end 22m reason:other: both app lanes done at what could be verified; remaining work needs long stack builds or product calls lanes:app-hermiq,app-thematiq
+2026-12-22T06:54:30Z cc-3 start
+2026-12-22T07:23:27Z cc-3 end app-openregister green:n/a scenarios:n/a perf:0 sig:1 unit (AuditExports)
+2026-12-22T07:53:27Z cc-3 start
+2026-12-22T07:53:27Z cc-3 start
+2026-12-22T08:06:30Z cc-3 end app-thematiq green:yes scenarios:thematiq#3691 +20 linked perf:0 sig:0
+- 2026-12-22T08:06:30Z cc-3 run-end 14m reason:context-full lanes:app-thematiq
+2026-12-22T09:53:33Z cc-3 start
+2026-12-22T10:22:15Z cc-3 end app-dossiq green:n/a scenarios:0 perf:0 sig:1 unit (#10253)
+- 2026-12-22T10:22:15Z cc-3 run-end 30m reason:other: one unit pushed, rest need big call-site rewrites lanes:app-dossiq
+2026-12-22T10:54:19Z cc-3 start
+2026-12-22T10:54:55Z cc-3 end perf-dialogs-alias-1222 waiting on #3644
+2026-12-22T10:59:59Z cc-3 end app-learniq learniq#3560 perf lever changed-sessions (unmeasured)
+- 2026-12-22T10:59:59Z cc-3 run-end 61m reason:other: one lever built, remaining app lanes were repeatedly checked 'nothing buildable without a stack' lanes:perf-dialogs-alias-1222(waiting),app-learniq
+2026-12-22T11:54:18Z cc-3 start
+2026-12-22T11:57:34Z cc-3 end app-decidiq green:env-only scenarios:n/a perf:0 sig:3 units
+- 2026-12-22T11:57:34Z cc-3 run-end 33m reason:other: short run, one batch pushed, lanes remaining need Docker or opus lanes:app-decidiq
+2026-12-22T12:53:48Z cc-3 start
+2026-12-22T13:16:35Z cc-3 end app-decidiq green:env-only-reds scenarios:n/a perf:0 sig:30+ units (#3182)
+- 2026-12-22T13:16:35Z cc-3 run-end 23m reason:context-full lanes:app-decidiq
+2026-12-22T14:54:22Z cc-3 start
+2026-12-22T14:55:01Z cc-3 end or-phpmd-size-2 no new work; #16733 still needs Architecture tests
+- 2026-12-22T14:55:01Z cc-3 run-end 10m reason:other: only or-phpmd (full-clone refactor, #16733 verify) free at priority 1; low effort run, nothing built lanes:or-phpmd-size-2
+2026-12-22T17:53:41Z cc-3 start
+2026-12-22T17:54:52Z cc-3 end app-openregister no code, main CI pending
+- 2026-12-22T17:54:52Z cc-3 run-end 12m reason:other: app-openregister saturated (main CI only pending/cancelled, remaining scenarios need decisions); other app lanes touched within the last hour; short run, tool refusals on pushes lanes:app-openregister
+2026-12-22T18:53:40Z cc-3 start
+2026-12-22T18:54:26Z cc-3 end or-phpmd-coupling-2 saturated, no code
+- 2026-12-22T18:54:26Z cc-3 run-end 8m reason:other: only free lane was or-phpmd-coupling-2, saturated per cc-1/cc-6 (175 open or-phpmd PRs awaiting merge); sonnet budget kept lanes:or-phpmd-coupling-2
+2026-12-22T19:54:20Z cc-3 start
+2026-12-22T20:54:36Z cc-3 start
+2026-12-22T20:55:09Z cc-3 end app-larpinq saturated; all other lanes leased, done or waiting
+- 2026-12-22T20:55:09Z cc-3 run-end 8m reason:other: every app-*/perf-* lane is saturated or waiting on merges/Ruben; larpinq checked, nothing buildable lanes:app-larpinq
+2026-12-22T22:54:36Z cc-3 start
+2026-12-22T22:55:01Z cc-3 end launchpad-flaky-specs-1222 no work (#4613 waits on laptop)
+2026-12-22T22:57:10Z cc-3 end or-phpmd-size-2 no code, saturated
+2026-12-22T22:58:11Z cc-3 end app-learniq no code
+2026-12-22T23:52:48Z cc-3 start
+2026-12-23T00:12:45Z cc-3 end or-phpmd-size-2 TPM TaskService 11->10 (#16804)
+2026-12-23T00:12:45Z cc-3 run-end 37m reason:other: or-phpmd-size-2 remaining free classes need multi-caller collaborator splits; stopped under 45m with one PR lanes:or-phpmd-size-2
+2026-12-23T00:52:44Z cc-3 start
+2026-12-23T01:07:07Z cc-3 end or-phpmd-size-2 TranslationMapper TPM -> #16812
+- 2026-12-23T01:07:07Z cc-3 run-end 53m reason:context-full-ish, one lane only (10 min composer setup) lanes:or-phpmd-size-2
+2026-12-23T02:54:10Z cc-3 start
+2026-12-23T02:54:56Z cc-3 released app-openregister; taking app-filinq
+2026-12-23T02:57:07Z cc-3 end app-filinq green:yes scenarios:n/a perf:0 sig:4 units (#3034)
+- 2026-12-23T02:57:34Z cc-3 run-end 4m reason:other: auto-mode classifier refused most compound shell calls once each (every call needed a retry), stopped after one PR to avoid a parked prompt lanes:app-openregister(released,saturated),app-filinq(#3034)
+2026-12-23T03:53:59Z cc-3 start
+2026-12-23T04:09:09Z cc-3 end app-pipelinq,app-opencatalogi pipelinq#5528 schema-l10n fix; opencatalogi#3854 phpunit fix; phpmd left
+- 2026-12-23T04:09:09Z cc-3 run-end 32m reason:other: budget of useful free work: remaining app lanes saturated per notes, opencatalogi phpmd needs a dedicated run lanes:app-versioniq,app-pipelinq,app-opencatalogi
+2026-12-23T04:52:59Z cc-3 start
+2026-12-23T06:52:58Z cc-3 start
+2026-12-23T07:54:05Z cc-3 start
+2026-12-23T07:54:52Z cc-3 end thematiq-css-consolidation no-change (saturated, #3719 pending)
+- 2026-12-23T07:54:52Z cc-3 run-end 14m reason:other: only thematiq-css-consolidation was taken and its next slice is brand-specific; rest of top lanes are openregister (laptop-owned, rule 0) or just run lanes:thematiq-css-consolidation
+2026-12-23T11:53:00Z cc-3 start
+2026-12-23T13:54:19Z cc-3 start
+2026-12-23T14:17:25Z cc-3 end thematiq-css-consolidation thematiq#3724
+- 2026-12-23T14:17:42Z cc-3 run-end 26m reason:context-full (one finished PR, thematiq#3724; next thematiq item waits on its merge) lanes:thematiq-css-consolidation

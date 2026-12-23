@@ -48,3 +48,75 @@
 2026-12-18T16:38:25Z jc-7 end env-portal-client-accounts-ui FINISHED e2e green, READY pipelinq#5354
 2026-12-18T16:41:04Z jc-7 end main-green-pipelinq pipelinq#5356 psalm+schema-l10n reds fixed
 2026-12-18T16:41:04Z jc-7 end-run: merge-b portaliq#4695 conflict VERIFIED; env-portal-client-accounts-ui FINISHED (e2e green, READY pipelinq#5354); main-green-pipelinq #5356
+2026-12-22T12:07:16Z jc-7 start
+2026-12-22T12:40:49Z jc-7 end jira-data-completeness-1220 openregister#16492 unit splits done, READY queued
+2026-12-22T12:44:16Z jc-7 end launchpad-flaky-specs-1222 #4608 becdb2c5 miniature renderer pre-load; other specs left
+- 2026-12-22T12:44:16Z jc-7 run-end 41m reason:other: two lanes worked to a push (openregister#16492 READY queued, launchpad#4608 milestone); about 4 min left is too little for another spec fix plus a loaded verification run lanes:jira-data-completeness-1220,launchpad-flaky-specs-1222
+2026-12-22T13:06:14Z jc-7 start
+2026-12-22T13:35:49Z jc-7 end or-phpmd-coupling CouplingBetweenObjects: 5->0 on touched, openregister#16721 READY
+2026-12-22T13:39:24Z jc-7 end or-phpmd-static check only: StaticAccess 0, BooleanArgumentFlag 35 all Kernel contracts -> waiting on contract-flag-args-1221
+- 2026-12-22T13:39:24Z jc-7 run-end 34m reason:other: or-phpmd-coupling worked to a non-draft PR (openregister#16721, five CBO-13 classes, 3 pushes); or-phpmd-static had nothing left outside contract-flag-args-1221 (waiting file); the remaining CBO classes need ctor/interface redesigns (SchemaDeletionService, SurveyInviteNode, ScopedPropertyGovernance) and another push to #16721 would restart its CI, so no new milestone fits the ~10 min left lanes:or-phpmd-coupling,or-phpmd-static
+2026-12-22T14:06:49Z jc-7 start
+2026-12-22T14:23:39Z jc-7 end iafc-merge-train fixed TypedProperty main red on #16723, merged main into #16664
+2026-12-22T14:29:17Z jc-7 end iafc-or-hygiene D1 draft #16730, D2-4 checked
+2026-12-22T14:30:41Z jc-7 end iafc-or-hygiene D gap plan written
+- 2026-12-22T14:30:41Z jc-7 run-end 24m reason:other: left the D-gap listener unbuilt (8+ files across two areas, too big for the rest of the run, plan written down); every other free opus lane above perf was leased lanes:iafc-merge-train,iafc-or-hygiene
+2026-12-22T15:06:36Z jc-7 start
+2026-12-22T15:30:24Z jc-7 end iafc-tempo-reconcile-paged humaniq#1683 + integriq#5056 open
+2026-12-22T15:37:23Z jc-7 end cov-integriq-n-z scenarios:595->588
+- 2026-12-22T15:37:23Z jc-7 run-end 30m reason:other: two lanes done (tempo-reconcile paged: humaniq#1683 + integriq#5056; cov-integriq-n-z: integriq#5058); lost the launchpad-budget-red lease race to cb-8; the free lanes left (or-phpmd-*, boards-gap, perf-*) each need a 10-15 min stack/composer setup that would not fit the remaining minutes lanes:iafc-tempo-reconcile-paged,cov-integriq-n-z
+2026-12-22T17:06:40Z jc-7 start
+2026-12-22T17:09:17Z jc-7 end iafc-merge-train no merges, all waiting on CI
+2026-12-22T17:48:25Z jc-7 end app-humaniq green:fixes on humaniq#1679 (+psalm in #1683/#1684) scenarios:no change perf:0 sig:30 units (#1685)
+- 2026-12-22T17:50:19Z jc-7 run-end 43m reason:other: merge-train pass (nothing to merge, all programme PRs waiting on CI/laptop), then app-humaniq goal 1 (main reds fixed on humaniq#1679) and goal 4 (humaniq#1685, 30 units, pushed 4 times so stopped adding); the state clone's fetch hung ~8 min at the end (re-cloned) lanes:iafc-merge-train,app-humaniq
+2026-12-22T18:06:33Z jc-7 start
+2026-12-22T18:26:27Z jc-7 end iafc-or-hygiene #16758 monotonic runtime clock, finding 40 recon
+2026-12-22T18:45:47Z jc-7 end or-phpmd-static StaticAccess: 5->2 (#16761)
+- 2026-12-22T18:45:47Z jc-7 run-end 39m reason:other: two lanes done (iafc-or-hygiene openregister#16758 monotonic runtime clock + finding 40 recon; or-phpmd-static #16761 StaticAccess 5->2); the remaining static sites need a constructor change that would not get a tested push in the few minutes left lanes:iafc-or-hygiene,or-phpmd-static
+2026-12-22T19:07:37Z jc-7 start
+2026-12-22T19:41:58Z jc-7 end or-phpmd-size conflicts: 3->0 (#16491 #16511 merged up, #16653 withdrawn)
+- 2026-12-22T19:41:58Z jc-7 run-end 40m reason:other: first-every-run conflict sweep of the or-phpmd PRs filled the run (3 CONFLICTING PRs, two large generated-file merges); not enough left for a tested refactor before 45m lanes:or-phpmd-size
+2026-12-22T20:06:31Z jc-7 start
+2026-12-22T20:32:36Z jc-7 end iafc-webhook-registration-di integriq#5064 (flow-unreadable, never silent remove)
+2026-12-22T20:43:40Z jc-7 end portal-boards-commonground-1220 portaliq#4940 READY supersedes #4916 #4934 #4936
+2026-12-22T20:44:18Z jc-7 end app-dossiq checked only
+- 2026-12-22T20:44:18Z jc-7 run-end 37m reason:other: two lanes finished (iafc-webhook-registration-di done: integriq#5064; portal-boards-commonground-1220: portaliq#4940 supersedes #4916/#4934/#4936); app-dossiq taken at ~38m but its open items are drift decisions that need more than the minutes left before 45m lanes:iafc-webhook-registration-di,portal-boards-commonground-1220,app-dossiq
+2026-12-22T22:06:32Z jc-7 start
+2026-12-22T22:10:02Z jc-7 end launchpad-budget-red-1219 dispatch read, total green, first-content reds remain, NEEDS RUBEN
+2026-12-22T22:30:36Z jc-7 end or-phpmd-static StaticAccess: 10->2 (openregister#16761, rest #16773)
+2026-12-22T22:32:02Z jc-7 end mijn-conduction-data-1222 analysis only
+- 2026-12-22T22:32:02Z jc-7 run-end 33m reason:other: two lanes worked (launchpad-budget-red-1219: dispatch 51149173335 read, NEEDS RUBEN on the absolute 300 ms first-paint limit; or-phpmd-static: openregister#16761 StaticAccess 10->2, 0 with #16773); every other free lane was leased, waiting (integriq-github-app on Ruben) or emptied by four app-dossiq runs in the last 30 min; mijn-conduction-data portaliq half needs a design read that cannot reach a verified push in the ~12 min left, analysis written lanes:launchpad-budget-red-1219,or-phpmd-static,mijn-conduction-data-1222
+2026-12-22T23:06:28Z jc-7 start
+2026-12-22T23:22:58Z jc-7 end or-phpmd-size TooManyPublicMethods: 4->0 on touched (openregister#16788)
+- 2026-12-22T23:22:58Z jc-7 run-end 18m reason:context-full (one or-phpmd-size pass: #16491 de-conflicted, #16788 non-draft clearing 4 TooManyPublicMethods; context used heavily by the refactor and test retargeting, state pushed) lanes:or-phpmd-size
+2026-12-23T00:07:02Z jc-7 start
+2026-12-23T00:07:53Z jc-7 end iafc-merge-train no change needed, 4 integriq merges seen
+2026-12-23T00:09:33Z jc-7 end portal-boards-commonground-1220 analysis: remaining gaps cross-collection, plan in lastrun
+2026-12-23T00:17:47Z jc-7 end perf-dialogs-alias-1222 4 of 17 apps checked (already one copy), 0 KB each
+- 2026-12-23T00:17:47Z jc-7 run-end 10m reason:other: about 45 min used; three lanes: iafc-merge-train (pass, 4 integriq merges seen), portal-boards-commonground-1220 (no PR: remaining PtStart gaps are cross-collection, plan in lastrun), perf-dialogs-alias-1222 (launchpad/thematiq/portaliq/versioniq already one copy) lanes:iafc-merge-train,portal-boards-commonground-1220,perf-dialogs-alias-1222,waiting-refresh(widget-chrome-1218,hub-keepiq-passwork-finish-1219,hub-github-dossiq-twoway-sync-1219,integriq-jira-tempo-sync-1220)
+2026-12-23T01:05:59Z jc-7 start
+2026-12-23T01:57:39Z jc-7 end launchpad-flaky-specs-1222 #4613 static imports for 9 specs, 3 loaded sandbox runs green, waits on laptop
+- 2026-12-23T01:57:39Z jc-7 run-end 52m reason:other: about 50 min used on one lane (two parallel loaded full vitest runs took 25 min) lanes:launchpad-flaky-specs-1222
+2026-12-23T03:06:08Z jc-7 start
+2026-12-23T03:29:16Z jc-7 end or-phpmd-static StaticAccess: 2->2 (open #16761/#16773); 15 conflicting PRs merged with main; #16818 fixes main ratchet
+2026-12-23T03:34:13Z jc-7 end app-openregister green:2 reds left (#16818,#16819 open) scenarios:1142->1129 perf:0 sig:0
+2026-12-23T03:35:17Z jc-7 end or-schema-sources-l9 recon only (needs a full run), released
+- 2026-12-23T03:36:37Z jc-7 run-end 32m reason:other: three lanes worked (or-phpmd-static: 15 conflicting PRs merged with main + #16818 for main's ratchet; app-openregister: #16820 gate-19 1142->1128; or-schema-sources-l9: recon only, needs a full run) and the context is large after the 15-PR sweep; every other free lane needs a fresh clone and setup that would not reach a verified push lanes:or-phpmd-static,app-openregister,or-schema-sources-l9
+2026-12-23T05:06:33Z jc-7 start
+2026-12-23T05:07:31Z jc-7 end coordinator health unchanged, nothing open
+2026-12-23T05:36:48Z jc-7 end portal-boards-conduction-1220 READY portaliq#4971 + pipelinq#5526 re-bump
+- 2026-12-23T05:36:48Z jc-7 run-end 30m reason:other: two lanes worked (coordinator: health unchanged, nothing open; portal-boards-conduction-1220: READY portaliq#4971 rendered + pipelinq#5526 re-bumped); the minutes left cannot reach another verified push on a new board lanes:coordinator,portal-boards-conduction-1220
+2026-12-23T06:06:32Z jc-7 start
+2026-12-23T06:38:28Z jc-7 end demo-seed-via-wizard-1223 openregister#16826 draft (spec+trigger+hardening+registration), dossiq#10294 READY
+- 2026-12-23T06:38:45Z jc-7 run-end 33m reason:other: one lane worked through five pushed milestones (openregister#16826 draft: spec, config trigger, run options, hardening, registration; dossiq#10294 READY); the 12 minutes left cannot reach a verified push on another lane (a fresh repo's composer-local install alone takes ~8 min) lanes:demo-seed-via-wizard-1223
+2026-12-23T08:06:58Z jc-7 start
+2026-12-23T08:15:05Z jc-7 end portal-boards-commonground-1220 READY portaliq#4983
+2026-12-23T08:19:26Z jc-7 end iafc-github-app-wiring finished (integriq#5089 +618d64bb)
+2026-12-23T08:19:55Z jc-7 run-end
+2026-12-23T09:07:24Z jc-7 start
+2026-12-23T09:21:11Z jc-7 end portal-boards-commonground-1220 READY portaliq#4985 + pipelinq#5539
+2026-12-23T09:21:30Z jc-7 run-end
+2026-12-23T10:05:48Z jc-7 start
+2026-12-23T10:13:03Z jc-7 end portal-boards-conduction-1220 READY portaliq#4988
+2026-12-23T10:23:39Z jc-7 end app-openregister green:laptop-owned scenarios:+19 perf:0 sig:0
+- 2026-12-23T10:24:00Z jc-7 run-end 19m reason:context-full (two lanes done: portaliq#4988 READY, openregister#16833 19 scenarios; context heavy from repo instructions + scans) lanes:portal-boards-conduction-1220,app-openregister

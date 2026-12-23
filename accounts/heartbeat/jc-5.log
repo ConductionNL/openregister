@@ -98,3 +98,74 @@
 2026-12-18T17:23:34Z jc-5 end cov-pw-keepiq covered 257 -> 270 (keepiq#2320, #2321 merged into feature/test-coverage)
 2026-12-18T17:55:26Z jc-5 start
 2026-12-18T17:56:52Z jc-5 idle: red-pr-a/c have no held PRs in their repos, red-pr-b's holds (pipelinq#5356, portaliq#4699) were run 6 min ago, burndown-measure not due, build-*/cov-* lanes waiting on merges or no drivable work
+2026-12-22T11:55:34Z jc-5 start
+2026-12-22T12:55:49Z jc-5 start
+2026-12-22T13:30:00Z jc-5 end or-phpmd-coupling-2 CBO: 4 classes cleared (#16714)
+- 2026-12-22T13:30:00Z jc-5 run-end 35m reason:other: sandbox clock; or-phpmd lane worked until the account run budget, remaining CBO classes listed in app-state/openregister.md lanes:or-phpmd-coupling-2
+2026-12-22T13:55:27Z jc-5 start
+2026-12-22T13:56:02Z jc-5 end perf-portaliq nothing to build
+2026-12-22T13:57:35Z jc-5 end cov-portaliq-a-m only Playwright scenarios left, nothing built
+- 2026-12-22T13:57:35Z jc-5 run-end 28m reason:other: perf lanes drained (portaliq item library-side), cov-portaliq-a-m only Playwright render scenarios, dependabot-majors only phpunit13/major questions already queued; no cheap lane left for a sonnet worker lanes:perf-portaliq,cov-portaliq-a-m
+2026-12-22T14:55:27Z jc-5 start
+2026-12-22T15:38:00Z jc-5 end or-phpmd-size-2 conflicts resolved, #16733 verified
+- 2026-12-22T15:38:00Z jc-5 run-end 44m reason:other: remaining phpmd work needs more than the minutes left (MergeService verification used the run), lanes:or-phpmd-size-2
+2026-12-22T15:56:20Z jc-5 start
+2026-12-22T15:57:59Z jc-5 end app-openregister saturated
+2026-12-22T15:59:23Z jc-5 end app-hermiq main green, #2343 unblocked, #2469 withdrawn
+2026-12-22T16:55:21Z jc-5 start
+2026-12-22T16:58:24Z jc-5 end app-launchpad green:yes scenarios:none perf:0 sig:0
+- 2026-12-22T16:58:24Z jc-5 run-end 3m reason:other: every app main green or has an open fix PR, no dirty non-draft PR, goals 2-4 need a stack and prior owners found nothing cheap lanes:app-launchpad
+2026-12-22T17:55:57Z jc-5 start
+2026-12-22T18:32:46Z jc-5 end or-phpmd-size-2 #16491 already resolved by another worker, nothing pushed
+- 2026-12-22T18:32:46Z jc-5 run-end 40m reason:other: one lane or-phpmd-size-2, #16491 fix duplicated by another worker before my push lanes:or-phpmd-size-2
+2026-12-22T18:55:51Z jc-5 start
+2026-12-22T18:56:23Z jc-5 end app-versioniq main green, DONE
+2026-12-22T19:06:51Z jc-5 end app-pipelinq green:yes scenarios:n/a perf:0 sig:22 units (#5501 merged, #5502 open)
+- 2026-12-22T19:06:51Z jc-5 run-end 21m reason:other: pipelinq goal 4 batch done and merged within minutes; further batches would need a second PR (one PR per repo per run), remaining units are blocked by method caps or untestable here lanes:app-versioniq,app-hermiq,app-pipelinq
+2026-12-22T19:56:15Z jc-5 start
+2026-12-22T20:11:27Z jc-5 end app-thematiq 7 scenarios linked, push refused by auto mode, patch saved
+- 2026-12-22T20:11:27Z jc-5 run-end 35m reason:other: push/PR refused by auto mode, patch saved in state branch lanes:app-pipelinq-earlier,app-thematiq
+2026-12-22T20:56:48Z jc-5 start
+2026-12-22T20:58:26Z jc-5 end app-dossiq green:main-blocked-on-merge scenarios:covered 0 perf:0 sig:0
+- 2026-12-22T20:58:26Z jc-5 run-end 14m reason:other: every app-* lane is saturated (only spec/code drift decisions left; other lanes waiting or leased), nothing mechanical free lanes:app-dossiq
+2026-12-22T21:55:21Z jc-5 start
+2026-12-22T21:59:14Z jc-5 end app-portaliq green:main-ok scenarios:covered 0 perf:0 sig:2 units (portaliq#4945)
+- 2026-12-22T21:59:14Z jc-5 run-end 20m reason:other: clock unreliable; one lane unit pushed, remaining units need parameter-list redesigns lanes:app-portaliq
+2026-12-22T22:55:26Z jc-5 start
+2026-12-22T22:57:48Z jc-5 end app-buildiq green:yes scenarios:0 perf:0 sig:2 units
+- 2026-12-22T22:57:48Z jc-5 run-end 12m reason:other: container clock lags per earlier workers, one PR done lanes:app-buildiq
+2026-12-22T23:55:10Z jc-5 start
+2026-12-22T23:55:42Z jc-5 end app-larpinq green:yes nothing to fix
+2026-12-23T00:00:57Z jc-5 end app-shillinq green:yes scenarios:0 perf:0 sig:3 units
+- 2026-12-23T00:00:57Z jc-5 run-end 28m reason:other: container clock lags, one PR done; budget low-priority remaining lanes saturated lanes:app-larpinq,app-shillinq
+2026-12-23T00:55:45Z jc-5 start
+2026-12-23T00:56:37Z jc-5 end app-dossiq,app-larpinq saturated, nothing to fix
+- 2026-12-23T00:56:37Z jc-5 run-end 15m reason:other: app-dossiq and app-larpinq saturated per notes and checks, other app lanes leased or recently done with nothing free lanes:app-dossiq,app-larpinq
+2026-12-23T01:55:30Z jc-5 start
+2026-12-23T02:09:55Z jc-5 end or-phpmd-coupling-2 saturated, all CBO in open PRs
+- 2026-12-23T02:10:06Z jc-5 run-end 17m reason:other: only free lane or-phpmd-coupling-2 had every CBO class already in an open PR; app lanes (planninq, buildiq, integriq, hermiq) saturated per notes and main checks, nothing free lanes:or-phpmd-coupling-2
+2026-12-23T02:55:06Z jc-5 start
+2026-12-23T03:55:04Z jc-5 start
+2026-12-23T03:55:25Z jc-5 end app-launchpad nothing to do
+2026-12-23T04:14:04Z jc-5 end app-opencatalogi #3855 main-green fix
+- 2026-12-23T04:14:04Z jc-5 run-end 50m reason:other: context filling after one big main-green fix; pushed #3855 lanes:app-launchpad,app-opencatalogi
+2026-12-23T04:55:30Z jc-5 start
+2026-12-23T04:56:00Z jc-5 end perf-nextcloud-vue no change
+- 2026-12-23T04:56:00Z jc-5 run-end 10m reason:other: app-openregister, app-dossiq and perf-nextcloud-vue all saturated per notes (many releases today, open fixes #16818/#16819/#16823 already filed); no code lanes:app-openregister,perf-nextcloud-vue
+2026-12-23T05:55:12Z jc-5 start
+2026-12-23T06:55:28Z jc-5 start
+2026-12-23T06:56:03Z jc-5 end app-opencatalogi no change, fixes await merge
+- 2026-12-23T06:56:03Z jc-5 run-end 8m reason:other: every app/perf lane either run saturated within the last hour, leased, waiting or done; opencatalogi main-green fixes #3854/#3855 await merge lanes:app-opencatalogi
+2026-12-23T07:55:40Z jc-5 start
+- 2026-12-23T07:56:20Z jc-5 run-end 10m reason:other: every free app lane saturated per notes (dossiq, thematiq checked, main green, no conflicts; remaining work is spec drift or browser stack needing a decision), no code lanes:app-dossiq,app-thematiq
+2026-12-23T09:55:22Z jc-5 start
+2026-12-23T09:55:59Z jc-5 end app-buildiq saturated, no code
+- 2026-12-23T09:55:59Z jc-5 run-end 10m reason:other: all app lanes saturated per notes within the last hour or leased (buildiq main CI green, no conflicts); nothing actionable without a decision lanes:app-buildiq
+2026-12-23T10:56:05Z jc-5 start
+2026-12-23T11:02:52Z jc-5 end app-hermiq green:yes scenarios:covered 261->220 uncovered perf:0 sig:0 (hermiq#2555)
+- 2026-12-23T11:02:52Z jc-5 run-end 10m reason:other: hermiq goal 2 batch pushed (hermiq#2555); session clock showed ~10 min elapsed, context filling, remaining scenarios need per-scenario test reading lanes:app-hermiq
+2026-12-23T12:55:44Z jc-5 start
+2026-12-23T13:08:27Z jc-5 end or-phpmd-static StaticAccess 0 on main
+2026-12-23T13:56:24Z jc-5 start
+2026-12-23T13:58:18Z jc-5 end app-portaliq green:laptop scenarios:423->420 perf:0 sig:0
+- 2026-12-23T13:58:18Z jc-5 run-end 24m reason:other: remaining portaliq/versioniq gate-19 items need a live stack or are spec drift lanes:app-versioniq,app-portaliq

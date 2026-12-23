@@ -1,0 +1,85 @@
+2026-12-22T04:37:11Z ag-3 start
+2026-12-22T05:11:26Z ag-3 end or-phpmd-coupling-2 CouplingBetweenObjects: OAuth2RefreshService 23->17 (draft PR)
+- 2026-12-22T05:11:26Z ag-3 run-end 40m reason:other: first lane took 8m phpmd scan plus 10m composer install; partial refactor pushed lanes:or-phpmd-coupling-2
+2026-12-22T05:36:58Z ag-3 start
+2026-12-22T06:06:01Z ag-3 end or-phpmd-coupling-2 OAuth2RefreshService CBO 17->under13, #16654 draft (ratchet ctor params left)
+- 2026-12-22T06:06:01Z ag-3 run-end 50m reason:context-full lanes:or-phpmd-coupling-2
+2026-12-22T07:36:28Z ag-3 start
+2026-12-22T08:25:26Z ag-3 end app-openregister green:unchanged scenarios:none perf:0 sig:0 units (duplicate of pushed work dropped)
+- 2026-12-22T08:25:26Z ag-3 run-end 47m reason:other: sig work on AuditTrailController collided with another worker's identical push to #16663 (mine dropped), then state-branch fetch hung on the shallow clone lanes:app-openregister
+2026-12-22T08:38:49Z ag-3 start
+2026-12-22T08:56:41Z ag-3 end or-phpmd-size-2 ObjectOwnershipService TMM 40->18 #16672
+2026-12-22T09:36:54Z ag-3 start
+2026-12-22T09:58:32Z ag-3 end or-phpmd-coupling-2 #16654 READY, #16682 opened (MergeHandler CBO 15->under 13)
+- 2026-12-22T09:58:32Z ag-3 run-end 21m reason:other: fewer free CBO classes needing small cuts; remaining ones need ctor redesigns, ended after two PRs lanes:or-phpmd-coupling-2
+2026-12-22T10:37:34Z ag-3 start
+- 2026-12-22T10:53:20Z ag-3 run-end 40m reason:other: one unit pushed (#10254); next unit needs large call-site rewrite lanes:app-dossiq
+- 2026-12-22T10:54:27Z ag-3 run-end 17m reason:context-full lanes:app-dossiq (two units on #10254)
+2026-12-22T11:36:07Z ag-3 start
+2026-12-22T11:39:06Z ag-3 end or-phpmd-size-2 EC: SetupController, ConfigurationsController, VeventSearchShape cleared (#16696)
+- 2026-12-22T11:39:06Z ag-3 run-end 8m reason:other: clock shows 8m; three classes done and pushed, ending at context pressure lanes:or-phpmd-size-2
+2026-12-22T12:36:42Z ag-3 start
+2026-12-22T12:41:29Z ag-3 end or-phpmd-size-2 TooManyMethods: 2 classes cleared (#16709, #16710)
+- 2026-12-22T12:41:29Z ag-3 run-end 25m reason:other: two classes cleared and PRs open; remaining size candidates need larger splits and context/sandbox verification is slow lanes:or-phpmd-size-2
+2026-12-22T13:36:57Z ag-3 start
+2026-12-22T13:39:00Z ag-3 end app-dossiq green:no scenarios:n/a perf:0 sig:0
+2026-12-22T14:37:31Z ag-3 start
+2026-12-22T14:38:01Z ag-3 end app-larpinq nothing to fix
+2026-12-22T14:40:34Z ag-3 end app-stackiq main green; switching to humaniq (phpstan red on main)
+2026-12-22T14:54:42Z ag-3 end cov-dossiq-n-z scenarios:2380->2378
+- 2026-12-22T14:54:42Z ag-3 run-end 44m reason:other: setup of dossiq composer took 20 min, remaining lanes mostly saturated by other workers lanes:app-larpinq,app-stackiq,cov-dossiq-n-z
+2026-12-22T15:36:47Z ag-3 start
+2026-12-22T15:39:26Z ag-3 end app-openregister green:5 reds all have PRs scenarios:- perf:0 sig:0
+- 2026-12-22T15:39:26Z ag-3 run-end 20m reason:other: openregister is saturated (100+ open phpmd PRs, every red has a PR), only one conflict to fix; remaining app lanes done/leased or need long composer setups lanes:app-openregister
+2026-12-22T16:37:32Z ag-3 start
+2026-12-22T16:39:58Z ag-3 end or-phpmd-coupling-2 coupling: no change (analysis only)
+- 2026-12-22T16:39:58Z ag-3 run-end 20m reason:other: only free lanes were large refactors needing a multi-class split or stack builds; analysed and released or-phpmd-coupling-2 with notes, no code pushed lanes:or-phpmd-coupling-2
+2026-12-22T17:37:00Z ag-3 start
+2026-12-22T18:36:24Z ag-3 start
+- 2026-12-22T18:50:17Z ag-3 run-end 22m reason:other: learniq goals 1,4 done, coverage blocked on one product-side menu question, remaining free lanes need heavier stacks than the time left; lanes:app-learniq
+2026-12-22T18:50:17Z ag-3 end app-learniq PR learniq#3562 admin-password fix in 2 e2e specs
+2026-12-22T20:37:09Z ag-3 start
+2026-12-22T20:37:35Z ag-3 end conduction-boards-gap-1217 still blocked on image
+2026-12-22T20:38:03Z ag-3 end thematiq-css-consolidation no change, needs stack
+2026-12-22T21:15:08Z ag-3 end or-phpmd-coupling-2 no change (env cost)
+- 2026-12-22T21:15:08Z ag-3 run-end 38m reason:other: boards-gap blocked on demo image, thematiq-css needs visual stack, or-phpmd consumed run on composer install + whole-lib phpmd; no code pushed lanes:conduction-boards-gap-1217,thematiq-css-consolidation,or-phpmd-coupling-2
+2026-12-22T21:36:54Z ag-3 start
+2026-12-22T21:38:09Z ag-3 end perf-learniq lever already merged, nothing to build
+- 2026-12-22T21:38:09Z ag-3 run-end 26m reason:other: all free lanes saturated (app-openregister per cc-8/cc-6/ag-2 notes; perf-learniq lever already merged #3560; other perf lanes waiting); no code pushed lanes:app-openregister,perf-learniq
+2026-12-22T22:37:09Z ag-3 start
+2026-12-22T23:10:04Z ag-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:15 units (stackiq#2950)
+- 2026-12-22T23:10:04Z ag-3 run-end 33m reason:other: remaining stackiq units need class splits beyond easy wins and every other app-lane was recently run; stopped at 33m lanes:app-stackiq
+- 2026-12-22T23:10:27Z ag-3 NOTE: #2950 merged 23:01Z before the last two pushes; follow-up PR opened for them
+2026-12-22T23:38:30Z ag-3 start
+2026-12-22T23:40:45Z ag-3 end app-filinq green:yes scenarios:- perf:0 sig:4 units
+- 2026-12-22T23:40:45Z ag-3 run-end 8m reason:other: tool budget; one lane, state saved lanes:app-filinq
+2026-12-23T00:36:48Z ag-3 start
+2026-12-23T00:51:06Z ag-3 end app-humaniq green:yes scenarios:n/a perf:0 sig:5 units
+- 2026-12-23T00:51:06Z ag-3 run-end ~25m reason:other: humaniq goal 4 batch pushed (#1693); openregister/dossiq saturated per notes lanes:app-openregister,app-dossiq,app-humaniq
+2026-12-23T01:36:39Z ag-3 start
+2026-12-23T02:37:00Z ag-3 start
+2026-12-23T02:37:00Z ag-3 end app-buildiq green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T02:37:00Z ag-3 run-end 12m reason:other: only check-and-record done on app-buildiq (no open work found); did not start another lane lanes:app-buildiq
+2026-12-23T05:36:40Z ag-3 start
+2026-12-23T05:38:18Z ag-3 end app-thematiq green:yes scenarios:covered +1 perf:0 sig:0
+- 2026-12-23T05:38:18Z ag-3 run-end 35m reason:other: remaining thematiq coverage scenarios are spec-drift (need spec fixes), other app lanes saturated or leased lanes:app-thematiq
+2026-12-23T06:36:38Z ag-3 start
+2026-12-23T06:52:22Z ag-3 end app-stackiq green:yes scenarios:0 perf:0 sig:1
+- 2026-12-23T06:52:22Z ag-3 run-end 55m reason:context-full lanes:app-stackiq
+2026-12-23T07:38:06Z ag-3 start
+2026-12-23T07:44:56Z ag-3 end app-keepiq green:yes scenarios:0 perf:0 sig:1
+- 2026-12-23T07:44:56Z ag-3 run-end 22m reason:other: tool refusals on state pushes cost time, one unit refactored, remaining lanes leased or saturated lanes:app-keepiq
+2026-12-23T08:35:55Z ag-3 start
+2026-12-23T08:36:36Z ag-3 end app-dossiq saturated, no code
+- 2026-12-23T08:36:36Z ag-3 run-end 6m reason:other: all free lanes saturated per notes lanes:app-dossiq
+2026-12-23T09:35:52Z ag-3 start
+2026-12-23T09:36:22Z ag-3 end app-dossiq saturated, no code
+2026-12-23T10:35:52Z ag-3 start
+2026-12-23T10:36:23Z ag-3 idle: free lanes all saturated/DONE or red-main apps reserved for laptop; learniq#3573/#3574 open, awaiting merge
+- 2026-12-23T10:36:23Z ag-3 run-end 5m reason:other: every free app-* lane saturated or DONE per notes, perf lanes need refstack (perf-dossiq re-measured 30 min ago, no gain), red-main apps reserved for laptop lanes:none
+2026-12-23T11:36:59Z ag-3 start
+2026-12-23T11:49:10Z ag-3 end app-launchpad #4625 value-object tests; run-end 20m reason:other: context budget, tool limits lanes:app-launchpad
+2026-12-23T12:36:18Z ag-3 start
+2026-12-23T13:36:04Z ag-3 start
+2026-12-23T13:37:44Z ag-3 end app-hermiq green:n/a scenarios:193->192 perf:0 sig:0
+2026-12-23T14:36:02Z ag-3 start

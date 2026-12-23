@@ -1,0 +1,1 @@
+2026-12-22T11:57:13Z jc-7 humaniq#1675 merged 11:35Z: cleanup removes only undated aggregate rows (deterministic uuid or pre-fix repair shape), shadowed only by dated entries, refuses dated removals, dry run shows samples; origin proposal in PR body awaits Ruben
