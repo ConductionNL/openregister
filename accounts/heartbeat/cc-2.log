@@ -132,3 +132,5 @@
 2026-12-23T07:49:02Z cc-2 end app-stackiq green:yes scenarios:- perf:0 sig:1 unit
 - 2026-12-23T07:49:02Z cc-2 run-end 22m reason:context-full lanes:app-dossiq,app-stackiq
 2026-12-23T08:47:19Z cc-2 start
+2026-12-23T08:47:47Z cc-2 end app-dossiq green:yes scenarios:- perf:0 sig:0 saturated
+- 2026-12-23T08:47:47Z cc-2 run-end 9m reason:other: every free sonnet app lane saturated per notes (main green, remaining items are spec drifts or blocked on review/release), no code lanes:app-dossiq
