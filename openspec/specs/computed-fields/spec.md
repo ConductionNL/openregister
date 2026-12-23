@@ -1173,6 +1173,7 @@ evaluator's own dispatch, so an operator added to the evaluator appears
 without a second edit.
 
 #### Scenario: an expression builder offers what the engine has
+<!-- @e2e exclude covered by PHPUnit OperatorCatalogueTest::testCatalogueMatchesTheEvaluatorDispatch and ::testEveryRowCarriesArityOperandsResultAndASentence (phpunit). -->
 
 - **GIVEN** an evaluator accepting arithmetic, comparison, logical, string and date operators
 - **WHEN** the operator catalogue is read
@@ -1197,6 +1198,7 @@ reads SHALL be derived from the expression itself, and circular dependency
 detection SHALL run on the derived list.
 
 #### Scenario: an administrator tries an expression before committing it
+<!-- @e2e exclude covered by PHPUnit CalculationsControllerTest::testAnUnsavedDateCalculationAnswersTheResultingDateAndWritesNothing (phpunit). -->
 
 - **GIVEN** an unsaved calculation that adds six weeks to `ontvangstdatum`
 - **WHEN** it is evaluated against a sample payload holding that date
