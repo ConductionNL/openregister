@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
+
 /**
  * Imports the configuration an app ships, from its decoded JSON data.
  *
@@ -29,6 +31,19 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 interface AppConfigurationImportInterface {
+
+	/**
+	 * Import the configuration an app ships, version-checked unless the import says it is forced.
+	 *
+	 * @param AppImport $import The app, its decoded configuration, its version and whether it is forced.
+	 *
+	 * @return array The import results (registers, schemas, objects, ...).
+	 *
+	 * @throws \Exception If the import fails.
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	public function importApp(AppImport $import): array;
 
 	/**
 	 * Import configuration from an app's JSON data, with version checking unless forced.
@@ -41,6 +56,8 @@ interface AppConfigurationImportInterface {
 	 * @return array The import results (registers, schemas, objects, ...).
 	 *
 	 * @throws \Exception If the import fails.
+	 *
+	 * @deprecated Use importApp(new AppImport(...)); the force flag goes once no app passes it.
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */

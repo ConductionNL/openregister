@@ -163,11 +163,13 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-performs-the-steps-that-only-read-req-fesr-001
 	 */
 	private function perform(IFlowNode $node, array $step, DryRunStep $dryRunStep): array {
+		$context = array_replace($dryRunStep->context, [FlowStepDispatcher::HANDED_CONTEXT_KEY => $this]);
 		if ($this->performer !== null) {
-			return $this->performer->dispatch(step: $step, items: $dryRunStep->items, context: $dryRunStep->context);
+			return $this->performer->dispatch(step: $step, items: $dryRunStep->items, context: $context);
 		}
 
-		return (new FlowNodeInvoker())->execute(node: $node, call: $dryRunStep->nodeCall());
+		$call = new DryRunStep(nodeId: $dryRunStep->nodeId, config: $dryRunStep->config, items: $dryRunStep->items, context: $context);
+		return (new FlowNodeInvoker())->execute(node: $node, call: $call->nodeCall());
 	}//end perform()
 
 	/**
