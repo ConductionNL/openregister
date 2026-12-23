@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationStatisticsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\SyncedNoteTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
@@ -90,6 +91,7 @@ use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
+use OCA\OpenRegister\Notifications\Service\Timeline\SyncedNoteTimeline;
 use OCA\OpenRegister\Notifications\Service\WebPush\HexIconService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\App\IAppManager;
@@ -149,6 +151,7 @@ final class NotificationsWiring {
 		ScheduledMessagesInterface::class => ScheduledMessageScheduler::class,
 		NotificationStatisticsInterface::class => NotificationStatistics::class,
 		TimelineSeedInterface::class => TimelineSeeds::class,
+		SyncedNoteTimelineInterface::class => SyncedNoteTimeline::class,
 	];
 
 	/**
