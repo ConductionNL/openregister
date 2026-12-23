@@ -232,3 +232,4 @@
 2026-12-23T22:20:11Z cb-7 start
 2026-12-23T22:32:15Z cb-7 end mijn-conduction-build-r2-1222 pipelinq#5575 + portaliq#5038 READY
 - 2026-12-23T22:32:15Z cb-7 run-end 45m reason:other: estimated (container clock reads ~12m, runs behind); two READY build PRs (one per repo) for PtTicketNew lanes:mijn-conduction-build-r2-1222
+- 2026-12-23T22:32:45Z cb-7 CORRECTION: the run-end line above was wrong; the container clock is right (checked against GitHub), only 13m were used; continuing with app-decidiq
