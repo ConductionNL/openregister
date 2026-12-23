@@ -513,3 +513,6 @@
 
 ## 2026-12-23T05:26:15Z cc-6 (sonnet) app-stackiq goal 4
 - stackiq#2960 (feature/sig-units-stackiq-cc6-1223 -> feature/refactoring, non-draft): ArchiMateService::checkRoundTrip (storedObjects), CmdbExportImportService::archiveSheet (archiveKeys) and onePerKey (groupedByKey, mostVisible) split. 1137 Cmdb/ArchiMate unit tests OK, phpcs clean. Left: SettingsService::configureGroups/getEmailConfigFocused/deepMergeConfig.
+
+## 2026-12-23T06:04:24Z jc-6 (sonnet) app-stackiq goal 4
+- Main f4abd5f: only Dependabot reds. stackiq#2961 (feature/sig-units-stackiq-jc6-1223 -> feature/refactoring, non-draft): SettingsService::configureGroups, getEmailConfigFocused, deepMergeConfig split. Unit suite 5967 OK, phpcs/phpmd clean, 4 of 5 mutants killed (time() in email config is never asserted). Left: the lizard 16-19 list (e.g. CmdbWorkbookReader::temporaryCopy at class length limit, OrganizationSyncService x4, FacetService x3, ArchiMateImportService x4, AttestationService x2).
