@@ -74,11 +74,15 @@ through the label channel.
 - **WHEN** it is inspected for hydra-schema write capability
 - **THEN** no tool that mutates a hydra object MUST be present
 
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolGrantResolverArgumentScopeTest::testRegressionSchemaWildcardGrantsReadVerbsOnly
+
 #### Scenario: Grants that resolve to nothing are reported
 - **GIVEN** the seeded agent names grants, does not use the explicit no-tools sentinel, and resolves to zero tools because the register it names is absent or a slug is misspelled
 - **WHEN** its grants are resolved against the live catalog
 - **THEN** the resolution MUST be reported as a misconfiguration
 - **AND** the agent MUST NOT be silently run as a chat-only agent
+
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolGrantResolverArgumentScopeTest::testRegressionMisspelledSchemaGrantIsReported
 
 #### Scenario: A deliberately tool-less agent is not reported
 - **GIVEN** an agent whose grants are the explicit no-tools sentinel
