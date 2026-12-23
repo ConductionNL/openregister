@@ -863,6 +863,10 @@ Db/MagicMapper/LinkedEntityRef.php,,Db,,,,,Kernel
 Db/MagicMapper/DeletedLens.php,33,Db,Service,Service/Db/MagicMapper/DeletedLens.php,0,,Core
 Db/MagicMapper/FacetLabelLookup.php,31,Db,Service,Service/Db/MagicMapper/FacetLabelLookup.php,0,,Core
 Db/MagicMapper/MagicBulkHandler.php,457,Db,Service,Service/Db/MagicMapper/MagicBulkHandler.php,0,,Core
+Db/MagicMapper/ComparableFilterValue.php,60,Db,Service,Service/Db/MagicMapper/ComparableFilterValue.php,0,,Core
+Db/MagicMapper/MagicExpiredRowPurge.php,100,Db,Service,Service/Db/MagicMapper/MagicExpiredRowPurge.php,0,,Core
+Db/MagicMapper/MagicUpsertLog.php,100,Db,Service,Service/Db/MagicMapper/MagicUpsertLog.php,0,,Core
+Db/MagicMapper/MagicUpsertStatement.php,100,Db,Service,Service/Db/MagicMapper/MagicUpsertStatement.php,0,,Core
 Db/MagicMapper/MagicBulkSaveGroup.php,14,Db,Service,Service/Db/MagicMapper/MagicBulkSaveGroup.php,0,,Core
 Db/MagicMapper/MagicBulkUpsertSql.php,34,Db,Service,Service/Db/MagicMapper/MagicBulkUpsertSql.php,0,,Core
 Db/MagicMapper/MagicCatalogueCache.php,,Db,,,,,Core
@@ -1599,6 +1603,9 @@ Mcp/BuiltIn/IntegrationsToolProvider.php,153,Mcp,Mcp,Mcp/BuiltIn/IntegrationsToo
 Mcp/BuiltIn/ObjectsToolProvider.php,128,Mcp,Mcp,Mcp/BuiltIn/ObjectsToolProvider.php,0,,Integrations
 Mcp/BuiltIn/RegistersToolProvider.php,124,Mcp,Mcp,Mcp/BuiltIn/RegistersToolProvider.php,0,,Integrations
 Mcp/BuiltIn/SchemaDerivedToolProvider.php,516,Mcp,Mcp,Mcp/BuiltIn/SchemaDerivedToolProvider.php,0,,Integrations
+Mcp/BuiltIn/DerivedToolResults.php,100,Mcp,Mcp,Mcp/BuiltIn/DerivedToolResults.php,0,,Integrations
+Mcp/BuiltIn/DerivedToolArguments.php,100,Mcp,Mcp,Mcp/BuiltIn/DerivedToolArguments.php,0,,Integrations
+Mcp/BuiltIn/DerivedToolDescriptors.php,100,Mcp,Mcp,Mcp/BuiltIn/DerivedToolDescriptors.php,0,,Integrations
 Mcp/BuiltIn/SchemasToolProvider.php,152,Mcp,Mcp,Mcp/BuiltIn/SchemasToolProvider.php,0,,Integrations
 Mcp/BuiltIn/ToolInvocationRecorder.php,30,Mcp,Mcp,Mcp/BuiltIn/ToolInvocationRecorder.php,0,,Integrations
 Mcp/Command/ContextChatReindexCommand.php,69,Mcp,Mcp,Mcp/Command/ContextChatReindexCommand.php,0,,Integrations

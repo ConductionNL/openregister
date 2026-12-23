@@ -870,6 +870,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/ChildCountQuery[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/ComparableFilterValue[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/ConditionGroup[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/ConditionGroupParser[.]php$'
@@ -981,6 +983,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicEntityLockInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicEntityWriterInterface[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicExpiredRowPurge[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicFacetFieldLabel[.]php$'
         - type: directory
@@ -1203,6 +1207,10 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicUnprocessedUploads[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicUpsertChunkRun[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicUpsertLog[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicUpsertStatement[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicUuidReaderInterface[.]php$'
         - type: directory
@@ -6830,9 +6838,15 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedSearchPage[.]php$'
         - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolArguments[.]php$'
+        - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolCall[.]php$'
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolDefinition[.]php$'
+        - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolDescriptors[.]php$'
+        - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolResults[.]php$'
         - type: directory
           value: 'lib/Mcp/BuiltIn/IntegrationsToolProvider[.]php$'
         - type: directory
