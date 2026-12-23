@@ -10,9 +10,11 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminRuntime;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetLock;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -36,6 +38,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	private IJobList&MockObject $jobs;
 	private ExampleSetLock&MockObject $lock;
 	private LoggerInterface&MockObject $logger;
+	private ExampleSetDailyMarksInterface&MockObject $daily;
 	private ExampleSetAdminService $service;
 
 	protected function setUp(): void {
@@ -50,6 +53,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->lock      = $this->createMock(ExampleSetLock::class);
 		$this->lock->method('busy')->willReturn('busy');
 		$this->logger    = $this->createMock(LoggerInterface::class);
+		$this->daily     = $this->createMock(ExampleSetDailyMarksInterface::class);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default=''): string => ($this->config[$key] ?? $default));
@@ -71,6 +75,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 			installer: $this->installer,
 			remover: $this->remover,
 			runtime: new ExampleSetAdminRuntime(appConfig: $appConfig, jobs: $this->jobs, lock: $this->lock, crypto: $crypto, time: $time, logger: $this->logger),
+			daily: $this->daily,
 		);
 	}
 
@@ -225,5 +230,59 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 		$this->service->runQueued(set: 'conduction');
 		$this->assertNull($this->service->activeRun(set: 'conduction'));
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 */
+	public function testARunPasswordIsSealedWhileQueuedAndReachesTheInstallerOnly(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$queued = $this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(password: 'Demo-2026!'));
+
+		$this->assertArrayNotHasKey('password', $queued['run']);
+		$this->assertStringNotContainsString('Demo-2026!', $this->config['example_set_run_zuiddrecht']);
+		$this->assertArrayNotHasKey('password', $this->service->activeRun(set: 'zuiddrecht'));
+
+		$this->installer->expects($this->once())->method('install')
+			->with($this->callback(static fn (ExampleSetInstallInput $input): bool => $input->password === 'Demo-2026!'))
+			->willReturn(['refusals' => [], 'ok' => true, 'passwords' => ['pieter' => 'Demo-2026!']]);
+		$this->service->runQueued(set: 'zuiddrecht');
+
+		$stored = json_decode($this->config['example_set_run_zuiddrecht'], true);
+		$this->assertArrayNotHasKey('password', $stored);
+		$this->assertArrayNotHasKey('passwords', $stored);
+		$this->assertStringNotContainsString('Demo-2026!', $this->config['example_set_run_zuiddrecht']);
+		$this->assertArrayNotHasKey('passwords', $this->service->status(set: 'zuiddrecht'));
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 */
+	public function testADailyRunMarksTheSetAfterAnInstallThatWasNotRefused(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
+		$this->daily->expects($this->once())->method('mark')->with('zuiddrecht', true);
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(daily: true));
+		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	public function testARefusedDailyRunMarksNothing(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->installer->method('install')->willReturn(['refusals' => ['bad'], 'ok' => false]);
+		$this->daily->expects($this->never())->method('mark');
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(daily: true));
+		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	public function testRunOptionsAreReadFromAConfigEntry(): void {
+		$options = ExampleSetRunOptions::fromConfigEntry(entry: ['daily' => true, 'password' => 'x']);
+		$this->assertSame('x', $options->password);
+		$this->assertTrue($options->daily);
+
+		$loose = ExampleSetRunOptions::fromConfigEntry(entry: ['daily' => 'yes', 'password' => 5]);
+		$this->assertSame('', $loose->password);
+		$this->assertFalse($loose->daily);
 	}
 }

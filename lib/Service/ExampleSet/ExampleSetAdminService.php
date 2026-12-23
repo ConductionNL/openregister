@@ -64,7 +64,8 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @param ExampleSetRecordInterface    $record    Says whether a set is loaded.
 	 * @param ExampleSetInstallerInterface $installer Checks and installs a plan.
 	 * @param ExampleSetRemoverInterface   $remover   Removes a set.
-	 * @param ExampleSetAdminRuntime       $runtime   App config, job list, lock, crypto, clock and logger.
+	 * @param ExampleSetAdminRuntime             $runtime   App config, job list, lock, crypto, clock and logger.
+	 * @param ExampleSetDailyMarksInterface|null $daily     Marks a set for the daily refresh when a run asks for it.
 	 *
 	 * @return void
 	 */
@@ -74,6 +75,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		private readonly ExampleSetInstallerInterface $installer,
 		private readonly ExampleSetRemoverInterface $remover,
 		private readonly ExampleSetAdminRuntime $runtime,
+		private readonly ?ExampleSetDailyMarksInterface $daily=null,
 	) {
 	}//end __construct()
 
@@ -109,15 +111,17 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @param string             $action One of ACTIONS.
 	 * @param string             $set    The set id.
-	 * @param array<int, string> $adopt  Existing account ids an install may use (install and check only).
+	 * @param array<int, string>        $adopt   Existing account ids an install may use (install and check only).
+	 * @param ExampleSetRunOptions|null $options The password and daily mark of an install.
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[\Override]
-	public function start(string $action, string $set, array $adopt=[]): array {
-		return $this->begin(action: $action, set: $set, adopt: $adopt, refresh: false);
+	public function start(string $action, string $set, array $adopt=[], ?ExampleSetRunOptions $options=null): array {
+		return $this->begin(action: $action, set: $set, adopt: $adopt, refresh: false, options: $options);
 	}//end start()
 
 	/**
@@ -141,11 +145,12 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @param string             $action  One of ACTIONS.
 	 * @param string             $set     The set id.
 	 * @param array<int, string> $adopt   Existing account ids an install may use.
-	 * @param bool               $refresh Rewrite objects the set already holds (install only).
+	 * @param bool                      $refresh Rewrite objects the set already holds (install only).
+	 * @param ExampleSetRunOptions|null $options The password and daily mark of an install.
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 */
-	private function begin(string $action, string $set, array $adopt, bool $refresh): array {
+	private function begin(string $action, string $set, array $adopt, bool $refresh, ?ExampleSetRunOptions $options=null): array {
 		if (in_array($action, self::ACTIONS, true) === false) {
 			return ['outcome' => 'unknown-action', 'message' => 'No example-set run is called "'.$action.'".', 'run' => null];
 		}
@@ -159,7 +164,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		try {
-			return $this->queue(action: $action, set: $set, adopt: $adopt, refresh: $refresh);
+			return $this->queue(action: $action, set: $set, adopt: $adopt, refresh: $refresh, options: ($options ?? new ExampleSetRunOptions()));
 		} finally {
 			$this->runtime->lock->release(set: $set);
 		}
@@ -171,11 +176,12 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @param string             $action  The run.
 	 * @param string             $set     The set id.
 	 * @param array<int, string> $adopt   Adopted account ids.
-	 * @param bool               $refresh Whether an install refreshes.
+	 * @param bool                 $refresh Whether an install refreshes.
+	 * @param ExampleSetRunOptions $options The password (sealed until the run starts) and daily mark.
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 */
-	private function queue(string $action, string $set, array $adopt, bool $refresh): array {
+	private function queue(string $action, string $set, array $adopt, bool $refresh, ExampleSetRunOptions $options): array {
 		$held = $this->readRun(set: $set);
 		if ($held !== null && in_array(($held['state'] ?? ''), self::ACTIVE, true) === true) {
 			return [
@@ -192,7 +198,12 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			'adopt'    => array_values(array_filter(array_map('strval', $adopt), static fn (string $uid): bool => $uid !== '')),
 			'refresh'  => $refresh,
 			'queuedAt' => $this->runtime->time->getTime(),
+			'daily'    => $options->daily,
 		];
+		if ($options->password !== '') {
+			$run['password'] = $this->runtime->crypto->encrypt($options->password);
+		}
+
 		$this->writeRun(run: $run);
 		$this->runtime->jobs->add(ExampleSetRunJob::class, ['set' => $set]);
 
@@ -260,12 +271,14 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return;
 		}
 
+		$password = $this->takePassword(run: $run);
+		unset($run['password']);
 		$run['state']     = 'running';
 		$run['startedAt'] = $this->runtime->time->getTime();
 		$this->writeRun(run: $run);
 
 		try {
-			$run = $this->perform(run: $run);
+			$run = $this->perform(run: $run, password: $password);
 		} catch (Throwable $e) {
 			$this->runtime->logger->error(
 				'[ExampleSetAdminService] The '.$run['action'].' of an example set failed',
@@ -283,11 +296,12 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	/**
 	 * Run the check, install or removal and fold its result into the run.
 	 *
-	 * @param array<string, mixed> $run The running record.
+	 * @param array<string, mixed> $run      The running record.
+	 * @param string               $password The run password, '' for one per new account.
 	 *
 	 * @return array<string, mixed> The finished record.
 	 */
-	private function perform(array $run): array {
+	private function perform(array $run, string $password=''): array {
 		$set = (string) $run['set'];
 		if ($run['action'] === 'remove') {
 			$result = $this->remover->remove(set: $set);
@@ -302,10 +316,19 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$plan['refresh'] = (($run['refresh'] ?? false) === true);
-		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
 		$passwords       = (array) ($result['passwords'] ?? []);
 		unset($result['passwords']);
 		$run = $this->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
+		if (($run['daily'] ?? false) === true && $result['refusals'] === [] && $this->daily !== null) {
+			$this->daily->mark(set: $set, daily: true);
+		}
+
+		// A run password is the one the caller chose; only made ones are handed out.
+		if ($password !== '') {
+			$passwords = [];
+		}
+
 		if ($passwords !== []) {
 			$run['passwords']    = $this->runtime->crypto->encrypt(json_encode($passwords, JSON_THROW_ON_ERROR));
 			$run['newAccounts'] = array_keys($passwords);
@@ -313,6 +336,31 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 
 		return $run;
 	}//end perform()
+
+	/**
+	 * The run password, unsealed; '' when the run has none or it cannot be read.
+	 *
+	 * @param array<string, mixed> $run The queued record.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 */
+	private function takePassword(array $run): string {
+		if (is_string($run['password'] ?? null) === false || $run['password'] === '') {
+			return '';
+		}
+
+		try {
+			return $this->runtime->crypto->decrypt($run['password']);
+		} catch (Throwable $e) {
+			$this->runtime->logger->warning(
+				'[ExampleSetAdminService] The run password of an example set could not be read; new accounts get one each',
+				['app' => AppIdentity::APP_ID, 'set' => (string) ($run['set'] ?? ''), 'exception' => $e->getMessage()]
+			);
+			return '';
+		}
+	}//end takePassword()
 
 	/**
 	 * A run record marked done.
@@ -364,7 +412,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$run['passwordsWaiting'] = isset($run['passwords']);
-		unset($run['passwords']);
+		unset($run['passwords'], $run['password']);
 		return $run;
 	}//end publicRun()
 

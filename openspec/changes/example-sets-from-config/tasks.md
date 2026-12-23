@@ -1,10 +1,10 @@
 # Tasks: example-sets-from-config
 
 ## 1. OpenRegister: the trigger
-- [ ] 1.1 `ExampleSetRunOptions` (password, daily, hardening) and the optional parameter on `ExampleSetAdminServiceInterface::start()`; seal the password in the queued run, drop it at start
-- [ ] 1.2 `ExampleSetConfigTriggerJob` (TimedJob, 300 s), registered in `info.xml`; fingerprints, `example_set_config_applied`, refusal waits for a changed line
-- [ ] 1.3 The run writes its outcome back to `example_set_config_applied` when it finishes; `daily` goes through `ExampleSetDailyMarksInterface::mark()`
-- [ ] 1.4 Unit tests: ExampleSetConfigTriggerJobTest, ExampleSetRunOptionsTest
+- [x] 1.1 `ExampleSetRunOptions` (password and daily; hardening joins with 2.3) and the optional parameter on `ExampleSetAdminServiceInterface::start()`; seal the password in the queued run, drop it at start
+- [x] 1.2 `ExampleSetConfigTriggerJob` (TimedJob, 300 s), registered in `info.xml`; fingerprints, `example_set_config_applied`, refusal waits for a changed line
+- [x] 1.3 The trigger folds a finished run's outcome into `example_set_config_applied` on its next tick (`ExampleSetConfigTrigger::settle`); `daily` goes through `ExampleSetDailyMarksInterface::mark()`
+- [x] 1.4 Unit tests: ExampleSetConfigTriggerJobTest, ExampleSetRunOptionsTest
 
 ## 2. OpenRegister: set-level parts
 - [ ] 2.1 Run password on the set's own accounts (install and refresh); ExampleSetRunPasswordTest
