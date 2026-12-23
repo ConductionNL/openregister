@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores;
 use OCA\OpenRegister\Service\Flow\PreviewStepDispatcher;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleStatesKeeper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Object\ObjectWriteValidation;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
@@ -457,7 +458,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'open']];
 
 		$this->keeper = $this->createMock(LifecycleStatesKeeperInterface::class);
-		$this->keeper->expects($this->once())->method('keepingStates')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+		$this->keeper->expects($this->exactly(2))->method('keepingStates')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
 		$this->move->expects($this->once())->method('moveOffTheEdges')
 			->with('u-1', 'closed', 'openregister', 'Imported by flow f-1, run r-1.')
@@ -493,6 +494,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		$this->schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status']]);
 		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'open']];
 		$this->inputs = new \OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs();
+		$this->keeper = new LifecycleStatesKeeper();
 		$held = [];
 		$this->move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
 		$this->move->expects($this->once())->method('moveOffTheEdges')->willReturnCallback(function (string $uuid) use (&$held): ObjectEntity {
@@ -509,6 +511,61 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		self::assertSame(['resultType' => 'granted'], $held);
 		self::assertSame([], $this->inputs->inputsFor(uuid: 'u-1'));
 	}//end testInputsReachTheOffEdgeMoveOfALifecycleImport()
+
+	public function testALifecycleImportUpdateRunsInTheImportScopeSoAnAppListenerSeesIt(): void {
+		$this->schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status']]);
+		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'draft'], 'u-2' => ['sourceId' => 'AQ-2', 'status' => 'approved']];
+		$keeper = new LifecycleStatesKeeper();
+		$this->keeper = $keeper;
+		$seen = [];
+		$this->move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
+		$this->move->expects($this->once())->method('moveOffTheEdges')->willReturnCallback(function (string $uuid) use ($keeper, &$seen): ObjectEntity {
+			// An app-style listener on the transition asks whether the write is an import.
+			$seen[] = ['move', $keeper->isKeepingStates()];
+			return $this->entity(uuid: $uuid, data: []);
+		});
+		$this->objects = $this->createMock(ObjectService::class);
+		$this->objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
+		$this->objects->method('findAll')->willReturnCallback(fn (array $config = []): array => array_values(array_map(
+			fn (string $uuid): ObjectEntity => $this->entity(uuid: $uuid, data: $this->table[$uuid]),
+			array_keys(array_filter($this->table, static fn (array $row): bool => $row['sourceId'] === ($config['filters']['sourceId'] ?? null)))
+		)));
+		$this->objects->method('patchObject')->willReturnCallback(function (ObjectPatch $patch) use ($keeper, &$seen): ObjectEntity {
+			$seen[] = ['patch', $keeper->isKeepingStates()];
+			return $this->entity(uuid: $patch->objectId, data: $patch->data);
+		});
+
+		$this->node()->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-1', 'status' => 'approved', 'note' => 'x']), FlowItems::item(json: ['key' => 'AQ-2', 'status' => 'approved', 'note' => 'y'])],
+			config: $this->config(['fields' => ['sourceId' => '{{key}}', 'status' => '{{status}}', 'note' => '{{note}}'], 'lifecycle' => 'import']),
+			context: ['runAs' => 'alice', 'flowId' => 'f-1', 'runUuid' => 'r-1']
+		));
+
+		self::assertSame([['move', true], ['patch', true], ['patch', true]], $seen);
+		self::assertFalse($keeper->isKeepingStates());
+	}//end testALifecycleImportUpdateRunsInTheImportScopeSoAnAppListenerSeesIt()
+
+	public function testAnUpdateWithoutLifecycleImportRunsOutsideTheImportScope(): void {
+		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'draft']];
+		$keeper = new LifecycleStatesKeeper();
+		$this->keeper = $keeper;
+		$seen = [];
+		$this->objects = $this->createMock(ObjectService::class);
+		$this->objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
+		$this->objects->method('findAll')->willReturn([$this->entity(uuid: 'u-1', data: $this->table['u-1'])]);
+		$this->objects->method('patchObject')->willReturnCallback(function (ObjectPatch $patch) use ($keeper, &$seen): ObjectEntity {
+			$seen[] = $keeper->isKeepingStates();
+			return $this->entity(uuid: $patch->objectId, data: $patch->data);
+		});
+
+		$this->node()->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['key' => 'AQ-1', 'status' => 'approved'])],
+			config: $this->config(['fields' => ['sourceId' => '{{key}}', 'status' => '{{status}}']]),
+			context: ['runAs' => 'alice']
+		));
+
+		self::assertSame([false], $seen);
+	}//end testAnUpdateWithoutLifecycleImportRunsOutsideTheImportScope()
 
 	public function testInputsWithoutTheCarrierFailLoudly(): void {
 		$this->table = ['u-1' => ['sourceId' => 'AQ-1', 'status' => 'open']];
