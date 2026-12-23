@@ -2036,3 +2036,6 @@
 - 2026-12-23T12:55:22Z ag-1 run-end 36m reason:other: four CBO classes cleared on openregister#16842; next free CBO classes are multi-run (ExampleSetStore 26, BaseImportRun 35) or already in open phpmd PRs; remaining lanes leased/laptop-owned lanes:or-phpmd-coupling,or-phpmd-coupling-2
 2026-12-23T13:02:30Z ag-7 start
 2026-12-23T13:06:26Z ag-7 end demo-seed-via-wizard-1223 READY openregister#16844
+2026-12-23T13:20:35Z ag-7 end conduction-boards-gap-1217 READY shillinq#4176
+2026-12-23T13:28:41Z ag-2 start
+2026-12-23T13:30:48Z ag-7 end portal-boards-commonground-1220 READY pipelinq#5545

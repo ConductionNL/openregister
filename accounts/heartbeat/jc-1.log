@@ -163,3 +163,6 @@
 2026-12-23T12:24:30Z jc-1 start
 - 2026-12-23T12:42:30Z jc-1 end app-filinq green:laptop scenarios:202->199 perf:0 sig:0
 - 2026-12-23T12:42:30Z jc-1 run-end 19m reason:context-full lanes:app-filinq
+2026-12-23T13:24:08Z jc-1 start
+2026-12-23T13:28:52Z jc-1 end or-phpmd-size-2 ExportService TMM 79->63 (#16846)
+- 2026-12-23T13:28:52Z jc-1 run-end 4m reason:other: fixed one phpmd lane then stopped early; other free lanes need Nextcloud stack, context pressure lanes:or-phpmd-size-2
