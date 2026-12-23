@@ -505,3 +505,8 @@
 ## 2026-12-23T09:54:06Z ag-8 (lane launchpad-budget-red-1219)
 - launchpad#4622 DRAFT first-paint: Workspace preloads nextcloud-vue.css + launchpad-main.css instead of render-blocking links (floor 282 vs page 316 ms on main 51251038905). Proof dispatch 51302851696.
 2026-12-23T10:28:48Z ag-2 (sonnet) app-launchpad check: main f4100a9b no failed check, no conflicts; released
+
+## 2026-12-23T11:11:31Z cc-4 (sonnet) app-launchpad
+- Main-green for launchpad is clean; spec-stale coverage left alone. Took unit coverage: launchpad#4624 (feature/cov-launchpad-cc4-1223 -> feature/test-coverage, non-draft): tests for TemplateRolloutSummary, StoreRegistryBanner, ShippedTemplateRegisters, FeedRefreshRun, ShippedTemplateArchive, InstalledShippedTemplate, ShippedTemplateTexts, GuardsActions, AnswersAnnouncementRequests (28 tests, mutation-checked). Left untested in lib/ (no test mentions the class name): only pure value objects (BulkMoveRun, BulkDeleteRun, BulkReindexRun, WeatherQuery, SubtreeDeletion, PlacedWidget, PublicationWindow, ShowcaseInstallOptions, PublicShareVisit, GroupDashboardTarget, FilesWidgetUploadTarget, ShippedTemplateUpdateRun, WeatherProviderCall, TemplateResyncTally, StoreDescriptorBuilder needs OpenRegister classes).
+- SIG: lizard over lib/ finds no unit over NLOC 60 / McCabe 10 / 5 params except declarative migrations; nothing worth refactoring.
+- TIP: no phpunit in the cloud image: composer install --no-scripts --prefer-source works here; run tests with --no-configuration and a boot.php (NC 3rdparty autoload + vendor autoload + PSR-4 for OCA\LaunchPad).
