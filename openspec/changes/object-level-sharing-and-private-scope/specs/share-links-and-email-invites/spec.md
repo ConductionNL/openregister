@@ -70,8 +70,10 @@ second, parallel decision path.
 - **WHEN** an object is shared with a principal on a remote instance
 - **THEN** that principal is admitted at the granted permission
 - **AND** the decision is taken by the same evaluator that decides a local grant
+- @e2e exclude covered by tests/Unit/Service/Rbac/RemoteGrantObjectReaderTest.php::testTheGrantedObjectIsServedWithTheAccountlessProjection (phpunit); same evaluator: tests/Unit/Service/Rbac/FederatedPrincipalVocabularyTest.php::testTheResolverTreatsRemoteTypesAsPrincipals
 
 #### Scenario: Revoking a federated grant denies it
 
 - **WHEN** a federated grant is revoked
 - **THEN** the remote principal is denied
+- @e2e exclude covered by tests/Unit/Service/Rbac/RemoteGrantObjectReaderTest.php::testAnUnknownTokenIsRefused (phpunit); the origin drops a revoked grant: tests/Unit/Service/Rbac/RemoteSharedObjectsTest.php::testARevokedGrantDropsOut
