@@ -117,7 +117,6 @@ class RuleEvaluationPointTest extends TestCase {
 		// The permanent delete. The flag only skips the mapper's ObjectDeletingEvent:
 		// DeleteObject::delete() has dispatched that same event through
 		// assertDeletable() before the folder goes, so the guards answer once.
-		// ObjectRemoval holds that mapper call since DeleteObject was split (ce733df2).
 		'ObjectRemoval.php' => 'DeleteObject::delete() already asked the guards; the mapper must not ask a second time',
 	];
 

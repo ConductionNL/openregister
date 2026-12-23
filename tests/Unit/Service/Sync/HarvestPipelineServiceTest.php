@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\SyncExecution;
 use OCA\OpenRegister\Db\SyncFailure;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordMapper;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\ObjectService;
 use GuzzleHttp\Client;
@@ -88,6 +90,9 @@ class HarvestPipelineServiceTest extends TestCase {
 
 	private SyncRecordMapper&MockObject $syncRecordMapper;
 
+	/** @var SyncRecordTombstonesInterface&MockObject */
+	private SyncRecordTombstonesInterface&MockObject $tombstones;
+
 	private MappingMapper&MockObject $mappingMapper;
 
 	private MappingService&MockObject $mappingService;
@@ -98,6 +103,8 @@ class HarvestPipelineServiceTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->syncRecordMapper = $this->createMock(SyncRecordMapper::class);
+		$this->tombstones       = $this->createMock(SyncRecordTombstonesInterface::class);
+		$this->syncRecordMapper->method('tombstones')->willReturn($this->tombstones);
 		$this->mappingMapper = $this->createMock(MappingMapper::class);
 		$this->mappingService = $this->createMock(MappingService::class);
 		$this->objectService = $this->createMock(ObjectService::class);
@@ -413,7 +420,7 @@ class HarvestPipelineServiceTest extends TestCase {
 			checkpoint: 'cursor-9'
 		));
 		$this->syncRecordMapper->method('findByExternalId')->willReturn(null);
-		$this->syncRecordMapper->method('markTombstones')->willReturn(0);
+		$this->tombstones->method('markTombstones')->willReturn(0);
 		$written = [];
 		$this->syncRecordMapper->expects($this->exactly(3))->method('createPending')->willReturnCallback(
 			function (SyncExecution $execution, string $externalId) use (&$written): SyncRecord {
@@ -446,7 +453,7 @@ class HarvestPipelineServiceTest extends TestCase {
 		));
 		$this->syncRecordMapper->method('findByExternalId')->willReturn(null);
 		// An incomplete run tombstones nothing.
-		$this->syncRecordMapper->expects($this->never())->method('markTombstones');
+		$this->tombstones->expects($this->never())->method('markTombstones');
 		$this->savesNewObjects();
 		$source = $this->makeSource();
 		$source->setMaxItemsPerRun(2);
@@ -475,8 +482,8 @@ class HarvestPipelineServiceTest extends TestCase {
 		));
 		$this->syncRecordMapper->method('findByExternalId')->willReturn(null);
 		$seen = null;
-		$this->syncRecordMapper->expects($this->once())->method('markTombstones')->willReturnCallback(
-			function (int $sourceId, array $seenIds, \DateTime $at) use (&$seen): int {
+		$this->tombstones->expects($this->once())->method('markTombstones')->willReturnCallback(
+			function (TombstoneMoment $moment, array $seenIds) use (&$seen): int {
 				$seen = $seenIds;
 				// ds-4 was neither returned nor named: the mapper tombstones it.
 				return 1;
@@ -521,7 +528,7 @@ class HarvestPipelineServiceTest extends TestCase {
 		$previous->setRawData(['id' => 'ds-3', 'title' => 'Good']);
 		$previous->setLastAppliedAt($applied);
 		$this->syncRecordMapper->method('findByExternalId')->willReturn($previous);
-		$this->syncRecordMapper->method('markTombstones')->willReturn(0);
+		$this->tombstones->method('markTombstones')->willReturn(0);
 		$failed = null;
 		$this->syncRecordMapper->expects($this->once())->method('recordFailure')->willReturnCallback(
 			function (SyncRecord $rec, SyncFailure $failure) use (&$failed): SyncRecord {
@@ -552,7 +559,7 @@ class HarvestPipelineServiceTest extends TestCase {
 			errors: [['externalId' => 'ds-9', 'message' => 'refused']]
 		));
 		$this->syncRecordMapper->method('findByExternalId')->willReturn(null);
-		$this->syncRecordMapper->method('markTombstones')->willReturn(0);
+		$this->tombstones->method('markTombstones')->willReturn(0);
 		$failed = null;
 		$this->syncRecordMapper->method('recordFailure')->willReturnCallback(
 			function (SyncRecord $rec, SyncFailure $failure) use (&$failed): SyncRecord {
@@ -580,7 +587,7 @@ class HarvestPipelineServiceTest extends TestCase {
 			errors: [['externalId' => null, 'message' => 'page 2 failed']]
 		));
 		$this->syncRecordMapper->method('findByExternalId')->willReturn(null);
-		$this->syncRecordMapper->expects($this->never())->method('markTombstones');
+		$this->tombstones->expects($this->never())->method('markTombstones');
 		$this->savesNewObjects();
 
 		$summary = $this->batchPipeline()->run(new HarvestRun($this->makeSource(), $fetcher, 'exec-b6'));

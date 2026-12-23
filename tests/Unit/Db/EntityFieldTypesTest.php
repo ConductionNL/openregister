@@ -62,7 +62,7 @@ final class EntityFieldTypesTest extends TestCase {
 	private const TRANSIENT_FIELDS = [
 		'ObjectEntity' => [
 			'relevance', 'urn', 'translationCompleteness', 'archivalRetention', 'retentionClocks', 'registryState',
-			'fieldRules', 'readOnlyProperties', 'identityKey', 'confidentiality', 'watching', 'watcherCount',
+			'fieldRules', 'readOnlyProperties', 'droppedProperties', 'identityKey', 'confidentiality', 'watching', 'watcherCount',
 			'unread', 'unreadCounts', 'watchNotify', 'viewedAt', 'childCount', 'parentHidden', 'matchedFile',
 			'matchedFileId', 'matchedMember', 'can', 'processingActivityId', 'importJobId', 'droppedProperties',
 		],
