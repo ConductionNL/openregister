@@ -39,9 +39,8 @@ final class PersonLinkContactWriter {
 	/**
 	 * Write the link for a payload.
 	 *
-	 * @param PersonLinkTarget     $target  The object linked to.
-	 * @param string|null          $role    The role.
-	 * @param array<string, mixed> $payload `userId`, or `addressbookId` and `contactUri`.
+	 * @param PersonLinkPlacement  $placement The object linked to, and the role.
+	 * @param array<string, mixed> $payload   `userId`, or `addressbookId` and `contactUri`.
 	 *
 	 * @return ContactLink The link.
 	 *
@@ -49,24 +48,46 @@ final class PersonLinkContactWriter {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
-	public function write(PersonLinkTarget $target, ?string $role, array $payload): ContactLink {
+	public function write(PersonLinkPlacement $placement, array $payload): ContactLink {
+		$target = $placement->target;
 		$userId = trim((string)($payload['userId'] ?? ''));
 		if ($userId !== '') {
 			return $this->targets->userLinks->write(
 				request: new UserLinkRequest(objectUuid: $target->objectUuid, registerId: $target->registerId, schemaId: $target->schemaId, userId: $userId),
-				role: $role
+				role: $placement->role
 			);
 		}
 
+		return $this->linkCard(placement: $placement, payload: $payload);
+	}//end write()
+
+	/**
+	 * Write an addressbook contact link, keeping the vCard in step.
+	 *
+	 * @param PersonLinkPlacement  $placement The object linked to, and the role.
+	 * @param array<string, mixed> $payload   `addressbookId` and `contactUri`.
+	 *
+	 * @return ContactLink The link.
+	 *
+	 * @throws Exception 400 when the payload names no contact.
+	 */
+	private function linkCard(PersonLinkPlacement $placement, array $payload): ContactLink {
 		$addressbookId = (int)($payload['addressbookId'] ?? 0);
 		$contactUri    = trim((string)($payload['contactUri'] ?? ''));
 		if ($addressbookId <= 0 || $contactUri === '') {
 			throw new Exception('Either userId or addressbookId+contactUri is required', 400);
 		}
 
+		$target = $placement->target;
+
 		return $this->targets->contacts->linkCard(
 			card: new ContactCardRef(addressbookId: $addressbookId, contactUri: $contactUri),
-			placement: new ContactPlacement(objectUuid: $target->objectUuid, registerId: $target->registerId, schemaId: $target->schemaId, role: $role)
+			placement: new ContactPlacement(
+				objectUuid: $target->objectUuid,
+				registerId: $target->registerId,
+				schemaId: $target->schemaId,
+				role: $placement->role
+			)
 		);
-	}//end write()
+	}//end linkCard()
 }//end class

@@ -144,7 +144,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 		$role = $this->roles->roleOf(payload: $payload);
 		$this->roles->assertAllowed(schemaId: $target->schemaId, role: $role);
 
-		$link = $this->writer->write(target: $target, role: $role, payload: $payload);
+		$link = $this->writer->write(placement: $this->roles->placement(target: $target, payload: $payload), payload: $payload);
 
 		$link = $this->changes->applyPeriodAndNote(link: $link, payload: $payload);
 		$this->events->linked(link: $link);

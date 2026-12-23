@@ -89,16 +89,41 @@ final class PersonLinkRoles {
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function assertAllowed(?int $schemaId, ?string $role): void {
-		$vocabulary = $this->vocabulary(schemaId: $schemaId);
-		if ($role === null || $vocabulary === []) {
-			return;
+		$keys = array_map(static fn (array $entry): string => $entry['key'], $this->vocabulary(schemaId: $schemaId));
+		if ($role !== null) {
+			$this->assertInKeys(keys: $keys, role: $role);
 		}
+	}//end assertAllowed()
 
-		$keys = array_map(static fn (array $entry): string => $entry['key'], $vocabulary);
-		if (in_array($role, $keys, true) === true) {
+	/**
+	 * Refuse a role a non-empty list of keys does not name.
+	 *
+	 * @param array<int, string> $keys The allowed keys, empty when the schema declares none.
+	 * @param string             $role The role.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception 400 naming the allowed keys.
+	 */
+	private function assertInKeys(array $keys, string $role): void {
+		if ($keys === [] || in_array($role, $keys, true) === true) {
 			return;
 		}
 
 		throw new Exception('Role "' . $role . '" is not one of: ' . implode(', ', $keys), 400);
-	}//end assertAllowed()
+	}//end assertInKeys()
+
+	/**
+	 * Where a person is linked: the object and the role the payload names.
+	 *
+	 * @param PersonLinkTarget     $target  The object.
+	 * @param array<string, mixed> $payload The payload carrying the role.
+	 *
+	 * @return PersonLinkPlacement The placement.
+	 *
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 */
+	public function placement(PersonLinkTarget $target, array $payload): PersonLinkPlacement {
+		return new PersonLinkPlacement(target: $target, role: $this->roleOf(payload: $payload));
+	}//end placement()
 }//end class

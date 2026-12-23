@@ -56,19 +56,31 @@ final class PersonLinkChanges {
 			return [$this->findLink(ref: $ref)];
 		}
 
-		$contactUid = $ref->contactUid;
-		$found      = array_values(
-			array_filter(
-				$this->links->findByObjectUuid($ref->objectUuid),
-				static fn (ContactLink $link): bool => $link->getContactUid() === $contactUid
-			)
-		);
+		$found = $this->linksOfPerson(ref: $ref);
 		if ($found === []) {
 			throw new Exception('Contact link not found', 404);
 		}
 
 		return $found;
 	}//end unlinkTargets()
+
+	/**
+	 * Every link of the person on the object, whatever the role.
+	 *
+	 * @param PersonLinkRef $ref The object and the person.
+	 *
+	 * @return array<int, ContactLink> The links.
+	 */
+	private function linksOfPerson(PersonLinkRef $ref): array {
+		$contactUid = $ref->contactUid;
+
+		return array_values(
+			array_filter(
+				$this->links->findByObjectUuid($ref->objectUuid),
+				static fn (ContactLink $link): bool => $link->getContactUid() === $contactUid
+			)
+		);
+	}//end linksOfPerson()
 
 	/**
 	 * Set validity and note from a payload; a key absent is left alone, null or '' clears.
@@ -164,24 +176,28 @@ final class PersonLinkChanges {
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function findLink(PersonLinkRef $ref): ContactLink {
-		$objectUuid = $ref->objectUuid;
-		$contactUid = $ref->contactUid;
-		$role       = $ref->role;
-		$link       = null;
-		if ($role !== null) {
-			$link = $this->links->findByObjectContactAndRole(ref: $ref);
-		}
-
-		if ($role === null) {
-			$link = $this->links->findByObjectAndContact(objectUuid: $objectUuid, contactUid: $contactUid);
-		}
-
+		$link = $this->lookup(ref: $ref);
 		if ($link === null) {
 			throw new Exception('Contact link not found', 404);
 		}
 
 		return $link;
 	}//end findLink()
+
+	/**
+	 * The stored link: the role's when the ref names one, else the person's first.
+	 *
+	 * @param PersonLinkRef $ref The object, the person and the role or null.
+	 *
+	 * @return ContactLink|null The link, null when there is none.
+	 */
+	private function lookup(PersonLinkRef $ref): ?ContactLink {
+		if ($ref->role !== null) {
+			return $this->links->findByObjectContactAndRole(ref: $ref);
+		}
+
+		return $this->links->findByObjectAndContact(objectUuid: $ref->objectUuid, contactUid: $ref->contactUid);
+	}//end lookup()
 
 	/**
 	 * A date from a payload value, null when empty or unreadable.
