@@ -113,4 +113,18 @@ class RdfShapeMapperTest extends TestCase {
 		$this->assertSame(['type' => 'string'], $draft['properties']['naam']);
 		$this->assertSame('A', $draft['title']);
 	}
+
+	/**
+	 * REQ-SIE-007: the SHACL draft carries the same JSON-LD context as the RDFS draft: @vocab, type and the term map.
+	 */
+	public function testTheShapeDraftCarriesTheJsonLdContext(): void {
+		$graph = (new RdfDocumentParser())->parse((string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees.ttl'));
+		$graph->parse((string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees-shapes.ttl'), 'turtle');
+
+		$draft = (new RdfShapeMapper())->map($graph, 'https://example.org/vocab/trees#Boom');
+
+		$this->assertSame('https://example.org/vocab/trees#', $draft['jsonld']['@vocab']);
+		$this->assertSame('https://example.org/vocab/trees#Boom', $draft['jsonld']['type']);
+		$this->assertSame('https://example.org/vocab/trees#soort', $draft['jsonld']['properties']['soort']);
+	}
 }

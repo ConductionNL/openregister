@@ -81,6 +81,7 @@ class RdfShapeProperty {
 		$schema = $typed['schema'] + $this->constraints(shape: $shape) + $this->headings(shape: $shape, path: $path);
 		return [
 			'name' => (new RdfLocalName())->of(iri: (string) $path->getUri()),
+			'iri' => (string) $path->getUri(),
 			'required' => $this->number(shape: $shape, term: 'minCount') >= 1,
 			'array' => $many,
 			'schema' => $this->wrap(schema: $schema, many: $many),

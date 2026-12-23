@@ -86,9 +86,17 @@ class RdfShapeMapper {
 		}
 
 		$draft = ['properties' => [], 'required' => [], 'references' => [], 'warnings' => []];
+		$terms = [];
 		foreach ($shape->allResources('<'.RdfShapeProperty::SH.'property>') as $propertyShape) {
-			$draft = $this->add(draft: $draft, mapped: $this->properties->of(shape: $propertyShape));
+			$mapped = $this->properties->of(shape: $propertyShape);
+			$draft  = $this->add(draft: $draft, mapped: $mapped);
+			if ($mapped !== null) {
+				$terms[$mapped['name']] = $mapped['iri'];
+			}
 		}
+
+		$vocab = (string) preg_replace('~[^#/]*$~', '', $classIri);
+		$draft['jsonld'] = ['@vocab' => $vocab, 'type' => $classIri, 'properties' => $terms];
 
 		return $this->heading(class: $graph->resource($classIri), shape: $shape) + $draft;
 	}//end map()
