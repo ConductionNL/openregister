@@ -769,3 +769,5 @@
 
 ## 2026-12-23T22:35:35Z ag-8 (opus) app-integriq goal 4
 - integriq#5113 (feature/refactor-iq-ag8-20261223 -> feature/refactoring, non-draft): runTargets.js remainder split (synchronizationRunMeta flags/counts, forceDeletionOption incrementalModeGuard, shared synchronizationTestRequest, jobRunDescriptor forceRunOption). vitest 3154 OK, golden snapshot unchanged, eslint/prettier clean. runTargets.js list from cb-1 is now done; flowSections remainder not re-measured.
+
+- 2026-12-23T22:38:21Z jc-7 (opus) app-integriq goal 1: integriq#5114 (feature/fix-main-green-integriq-pki-framework -> main, non-draft) bumps spomky-labs/pki-framework 1.6.4 -> 1.6.5 (GHSA-p4fv-3wh4-fgcj, Security (composer) audit); lock only, content-hash unchanged. Nothing else done in integriq this run.
