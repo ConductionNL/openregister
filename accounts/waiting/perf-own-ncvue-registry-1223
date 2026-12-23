@@ -1,0 +1,1 @@
+2026-12-23T18:45:37Z waits on nextcloud-vue#3657 merge + a published release containing dist/esm/utils/lazyLoader.js; then OR branch feature/global-script-no-vue gets the bump + PR (see app-state)

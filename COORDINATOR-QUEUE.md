@@ -28332,3 +28332,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T18:29:27Z app-openregister (pool jc-8) WITHDRAWN openregister#16649 superseded by 4be9105125d (main reads a missing actor id as an empty author name)
 - 2026-12-23T18:29:27Z app-openregister (pool jc-8) WITHDRAWN openregister#16638 superseded by main (merging main into it leaves an empty diff)
 - 2026-12-23T18:29:27Z app-openregister (pool jc-8) NOTE openregister#16874 (cb-1) and #16878 (jc-4) both split ExampleSetStore, each in its own way; only one can merge, withdraw the other
+- 2026-12-23T18:45:37Z perf-own-ncvue-registry-1223 (pool cb-7) READY nextcloud-vue#3657 (OpenSpec registry-lazy-loader-descriptors: built-in descriptors register without evaluating Vue; jest 26,415 green). After merge please publish a dev release: OR branch feature/global-script-no-vue then drops openregister-integration-global.js 175,423 -> 81,061 B.
