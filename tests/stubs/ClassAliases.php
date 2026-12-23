@@ -86,6 +86,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Search\\Command\\SearchIndexCommand', 'OCA\\OpenRegister\\Command\\SearchIndexCommand');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\AggregationController', 'OCA\\OpenRegister\\Controller\\AggregationController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\AttachTargetsController', 'OCA\\OpenRegister\\Controller\\AttachTargetsController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\ComplianceReportController', 'OCA\\OpenRegister\\Controller\\ComplianceReportController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\ContactSearchController', 'OCA\\OpenRegister\\Controller\\ContactSearchController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\CrossRegisterReportController', 'OCA\\OpenRegister\\Controller\\CrossRegisterReportController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\DashboardController', 'OCA\\OpenRegister\\Controller\\DashboardController');
@@ -149,7 +150,6 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'OCA\\OpenRegister\\Controller\\TimelineEntriesController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\ViewsController', 'OCA\\OpenRegister\\Controller\\ViewsController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\WebPushController', 'OCA\\OpenRegister\\Controller\\WebPushController');
-	class_alias('OCA\\OpenRegister\\Search\\Controller\\ComplianceReportController', 'OCA\\OpenRegister\\Controller\\ComplianceReportController');
 	class_alias('OCA\\OpenRegister\\Mcp\\Db\\Agent', 'OCA\\OpenRegister\\Db\\Agent');
 	class_alias('OCA\\OpenRegister\\Mcp\\Db\\AgentMapper', 'OCA\\OpenRegister\\Db\\AgentMapper');
 	class_alias('OCA\\OpenRegister\\Files\\Db\\AnonymisationLog', 'OCA\\OpenRegister\\Db\\AnonymisationLog');
