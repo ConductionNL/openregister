@@ -119,3 +119,7 @@
 2026-12-22T22:43:34Z cc-5 end or-phpmd-size-2 TooManyMethods EntityRecognitionHandler: 104->73 (#16781)
 - 2026-12-22T22:43:34Z cc-5 run-end 38m reason:context-full lanes:or-phpmd-size-2
 2026-12-22T23:08:15Z cc-5 start
+2026-12-23T00:07:17Z cc-5 start
+2026-12-23T00:08:55Z cc-5 end app-dossiq green:pr#10288 (risky tests) scenarios:none perf:0 sig:0
+- 2026-12-23T00:08:55Z cc-5 run-end 1m reason:context-full lanes:app-dossiq
+- 2026-12-23T00:09:12Z cc-5 run-end-note: the 1m above is a clock artefact; stopped after the main-green PR because the remaining reds (Newman 'Case definition packages' failures, Quality Report maintainability) need the NC stack + long composer install; next owner of app-dossiq starts there. reason:other lanes:app-dossiq
