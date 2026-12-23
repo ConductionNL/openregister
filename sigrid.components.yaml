@@ -351,6 +351,7 @@ components:
       - ".*/lib/Controller/Support/RegisterDownloads[.]php"
       - ".*/lib/Controller/Support/RegisterGitHubPublisher[.]php"
       - ".*/lib/Controller/Support/RegisterIntegrations[.]php"
+      - ".*/lib/Controller/Support/RegisterLanguageCodes[.]php"
       - ".*/lib/Controller/Support/RegisterMappers[.]php"
       - ".*/lib/Controller/Support/RegisterServices[.]php"
       - ".*/lib/Controller/Support/RegisterStatistics[.]php"
