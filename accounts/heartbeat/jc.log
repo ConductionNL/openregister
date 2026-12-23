@@ -1,2 +1,17 @@
 2026-12-22T21:06:33Z jc-7 start
 2026-12-22T21:13:58Z jc-8 start
+2026-12-22T21:46:53Z jc-7 end iafc-webhook-test-findings items 7+8 pushed to integriq#5066 (items 2, 9 open)
+- 2026-12-22T21:46:53Z jc-7 run-end 42m reason:other: one lane unit done and pushed (integriq#5066 items 7+8, full suite green); item 2 needs an OpenRegister interface plus an integriq change, too large for the ~3 min left lanes:jira-data-completeness-1220(waiting refreshed),or-phpmd-static(lost race to ag-7),iafc-webhook-test-findings
+2026-12-22T22:13:17Z jc-8 start
+2026-12-22T22:14:06Z jc-8 end coordinator 3 decisions, accounts unchanged
+2026-12-22T22:18:58Z jc-8 end app-openregister green:n/a(#16775 pending CI) scenarios:1058->1055 perf:0 sig:0
+- 2026-12-22T22:18:58Z jc-8 run-end ~45m reason:other: two lanes done (coordinator decisions, one coverage PR), container clock unreliable and remaining openregister items are multi-scenario rewrites that do not fit the time left lanes:coordinator,app-openregister(#16778)
+2026-12-22T22:38:12Z jc-3 start
+2026-12-22T22:40:14Z jc-3 end app-opencatalogi #3850
+- 2026-12-22T22:40:14Z jc-3 run-end 30m reason:other: boards-gap and perf-openregister had nothing buildable; one app-opencatalogi PR pushed; context moderate lanes:conduction-boards-gap-1217,perf-openregister,app-opencatalogi
+2026-12-22T23:13:27Z jc-8 start
+2026-12-22T23:15:34Z jc-8 end coordinator 2 decisions, accounts unchanged
+2026-12-22T23:19:56Z jc-8 end launchpad-budget-red-1219 launchpad#4617 draft + dispatch 51196196980
+- 2026-12-22T23:20:21Z jc-8 run-end 38m reason:other: about 38 minutes used (estimated, container clock lags); contract-flag-args checked (all four PRs still unmerged, waiting refreshed), coordinator done, launchpad-budget-red diagnostic pushed with dispatch; the remaining free lanes were worked within the hour and need a stack cycle longer than the ~7 minutes left lanes:contract-flag-args-1221(waiting),coordinator(2 decisions),launchpad-budget-red-1219(launchpad#4617 draft, dispatch 51196196980)
+2026-12-23T00:13:10Z jc-8 start
+2026-12-23T00:13:57Z jc-8 end coordinator portaliq main-red decision, health unchanged

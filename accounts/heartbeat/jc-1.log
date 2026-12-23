@@ -125,3 +125,9 @@
 - 2026-12-22T19:25:13Z jc-1 run-end 6m reason:other: every sonnet-eligible lane is waiting, saturated per fresh worker notes, or needs a decision (QUESTIONs already queued) lanes:thematiq-css-consolidation,conduction-boards-gap-1217,app-dossiq,or-phpmd-coupling-2,perf-*
 2026-12-22T20:24:36Z jc-1 start
 2026-12-22T20:25:42Z jc-1 end or-phpmd-coupling-2 no change: NoteService CBO 24 needs ~11 couplings removed (a single extraction cannot reach it), whole-run job; all other free lanes saturated or need a stack
+2026-12-22T22:24:20Z jc-1 start
+2026-12-22T22:28:57Z jc-1 end cov-pipelinq-n-z #5516 2 scenarios
+- 2026-12-22T22:28:57Z jc-1 run-end 30m reason:other: free lanes saturated or spec drift; one cov PR pushed lanes:app-openregister(released),cov-pipelinq-n-z
+2026-12-22T23:24:03Z jc-1 start
+2026-12-22T23:24:39Z jc-1 end app-launchpad green:yes-pending-rerun scenarios:none perf:0 sig:0
+- 2026-12-22T23:24:39Z jc-1 run-end 11m reason:other: only free lanes were app-* with no actionable work (launchpad fix #4605 merged, no dirty PRs, checks pending) lanes:app-launchpad

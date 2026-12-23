@@ -628,3 +628,23 @@
 ## 2026-12-22T19:59:39Z cb-4 (sonnet) app-integriq
 - Unblock: integriq#4975 (main-green) was CONFLICTING on the OpenRegister stub LifecycleStatesKeeperInterface docblock; merged main into the branch, took main's version, pushed.
 - #5063 clean. Goal 4 left: see cb-3 list (updateTargetTable, prefetchRemainingPages, synchronize*, updateTarget).
+
+## 2026-12-22T21:15:42Z cb-6 (sonnet) app-integriq
+- Main fb7edf44: PHPUnit and Hydra Gates red, fix is #4975 (queued CI), nothing more to do there.
+- Goal 4: integriq#5067 (feature/sig-units-integriq-cb6-1222 -> feature/refactoring, non-draft): EndpointService::replaceUuidsInArray 23, finalizeTrace 13, parseMessage 11, getSubResource 10 each under 10; new EndpointServiceReplaceUuidsTest (passes on old and new code), mutants caught, 222 EndpointService tests green.
+- Left (lizard -l php -C 9): EndpointService::__construct 12 (34 params), SynchronizationService synchronize 18, processWriteFileRule 14, updateTarget/synchronizeInternToExtern/processRules/synchronizeContract/processFetchFileRule 12, updateTargetTable/getAllObjectsFromSource/synchronizeToTarget/updateTargetOpenRegister, CallService clampRateLimitHeader 12/getCertificate 11/guardCallPreconditions 10, SubscriptionExpiryService::handle 11, IdpSecretSeam::read 10, MigrateSyncSettingsToConfiguration::migrate 10, VngQuery::translateVngFilterOperators 10.
+- SETUP: bash ~/st/bin/composer-cloud.sh . took about 3 min; vendor/bin/phpunit -c phpunit-unit.xml works directly.
+
+## 2026-12-22T21:32:40Z cb-6 (sonnet) app-integriq, second batch
+- integriq#5067 (EndpointService four units) was merged while I worked. integriq#5068 (feature/sig-units-integriq-cb6-1222 -> feature/refactoring, non-draft) carries the rest: CallService clampRateLimitHeader/getCertificate/guardCallPreconditions, SubscriptionExpiryService::handle, IdpSecretSeam::read, VngQuery two units, MigrateSyncSettingsToConfiguration::migrate, SourceRequestedListener::extraPartsRefusal, ObjectRightsService::seedDefaults, SynchronizationService processWriteFileRule/processFetchFileRule/processRules/updateTargetOpenRegister/updateTargetTable/synchronizeToTarget, updateTarget helpers. Every helper mutation-checked; four new test files.
+- Left (lizard -l php -C 9): EndpointService::__construct and EventService::__construct 12 (DI params), SynchronizationService synchronize 17 (counts nullable ? on 12 params), synchronizeContract 12, synchronizeInternToExtern 12, updateTarget 10 (switch), getAllObjectsFromSource 10 (switch), Version2Date20260908000000::drain 10.
+- TRAP: lizard counts every nullable type (?bool) and ?? as a branch, so signatures with many nullable params can stay high after a real split.
+2026-12-22T21:33:16Z cb-6 run-end 25m reason:context-full lanes:app-integriq(#5067 merged,#5068 open),app-pipelinq(leased and released, no work)
+
+## 2026-12-22T22:04:55Z cb-3 (sonnet, app-integriq, no lane lease: worked from main-red sweep)
+- Goal 1: main fb7edf44 red on Hydra Gates (gate 122: SessionLoginSourceCall::login 15->19 NLOC; gate 123 sig-floor 1 lost check, probably the same unit) and PHPUnit (4 InitializeRegister tests: the step calls importApp(AppImport) on the real OpenRegister, mocks only stubbed importFromApp; same cause as pipelinq#5514). integriq#5069 (feature/fix-main-green-integriq-20261222c -> main, non-draft): login split into guardReadOnly/guardAccepted (ratchet 0 findings), RoutesTheImport test trait. Repro of CI's 4 failures: add importApp + OCA\\OpenRegister\\Kernel\\Contracts\\Value\\AppImport to the local stub (php -d auto_prepend_file). If gate 123 stays red after #5069, read sig-floor.md in the CI job.
+
+## 2026-12-22T23:57Z ag-4 (sonnet) app-integriq
+- Goal 4: integriq#5072 (feature/sig-units-integriq-ag4-1222 -> feature/refactoring, non-draft): getNextEndpoint (carryOverQuery), Version2Date20260908000000::drain (loadOpenRegister, reportEntities), runExternToIntern (persistIfOwned), getAllObjectsFromSource (one no-fetch default), synchronizeInternToExtern (unwrapInternObject, findOrCreateInternContract), synchronizeContract (openLoggedContract, fetchExtraDataUnlessLater, skipWhenCurrent), updateTarget (writeToTargetType). Full unit suite 15462 green, phpcs 0 errors, mutants caught.
+- Left (lizard -l php -C 9): SynchronizationService::synchronize 17, EndpointService/EventService __construct 12 (DI params).
+- SETUP: `bash ~/st/bin/composer-cloud.sh .` finished in ~5 min; `vendor/bin/phpunit -c phpunit-unit.xml` runs the whole unit suite in 2.5 min.

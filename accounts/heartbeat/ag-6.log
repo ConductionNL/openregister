@@ -30,3 +30,14 @@
 - 2026-12-22T19:57:35Z ag-6 run-end 12m reason:other: push/PR on dossiq refused by auto mode, not retried lanes:app-dossiq
 2026-12-22T20:56:29Z ag-6 start
 2026-12-22T20:58:30Z ag-6 end app-planninq planninq#1729 RiskEditDialog split
+2026-12-22T21:18:20Z ag-6 end app-stackiq stackiq#2949 12 units split
+- 2026-12-22T21:18:20Z ag-6 run-end 25m reason:other: context heavy after two lanes, state pushed lanes:app-planninq(#1729),app-stackiq(#2949)
+2026-12-22T21:56:31Z ag-6 start
+2026-12-22T21:59:54Z ag-6 end app-dossiq green:unchanged scenarios:n/a perf:0 sig:1 unit (dossiq#10277)
+- 2026-12-22T21:59:54Z ag-6 run-end 16m reason:other: context heavy; clock-verified 16m, one clean refactor shipped lanes:or-phpmd-coupling-2(saturated),app-dossiq(#10277)
+2026-12-22T22:56:37Z ag-6 start
+2026-12-22T22:57:19Z ag-6 end app-learniq green:yes scenarios:none perf:0 sig:0
+- 2026-12-22T22:57:19Z ag-6 run-end 9m reason:other: app-learniq green and conflict-free, remaining coverage/perf work needs a 10+ min stack build with low yield; stopped early without taking another lane lanes:app-learniq
+2026-12-22T23:56:12Z ag-6 start
+2026-12-22T23:58:05Z ag-6 end app-pipelinq green:no(#5514 pending) scenarios:0 perf:0 sig:1 unit
+- 2026-12-22T23:58:05Z ag-6 run-end 14m reason:other: tool refusals by auto-mode classifier cost the run lanes:app-pipelinq

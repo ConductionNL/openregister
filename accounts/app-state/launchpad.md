@@ -472,3 +472,10 @@
 
 ## 2026-12-22T20:30Z ag-1 (sonnet) app-launchpad check
 - main 1e849517 CI queued (no failed check run yet); open non-draft PRs are dependabot, #4600 phpunit-attributes, #4577 promotion. Remaining coverage items spec-stale per cb-6. Nothing taken; released.
+2026-12-22T21:5xZ cb-3 released app-launchpad: main CI queued, no failed check, no conflicts; moved to thematiq (phpmd red on main)
+
+## 2026-12-22T21:53:58Z cc-3 (sonnet) app-launchpad check
+- main 1e849517: one failed check, 'quality / Integration Tests (Newman)' (run 51149173335): 18+ '[budget] ... answers within 100 ms' assertions on PUT/GET admin/allowed-sites, image-hosts, public-start; no functional failure. Looks like runner timing (cold cache), needs a live stack to confirm; do not raise budgets. No CONFLICTING non-draft PR (dependabot + #4600/#4577 blocked on checks). Released.
+
+## 2026-12-22T23:24:39Z jc-1 (sonnet) app-launchpad check
+- main 1e849517 e2e shard failures are first-visit template specs; fix #4605 is merged since (run predates it), no CONFLICTING non-draft PR. Nothing to do; released.

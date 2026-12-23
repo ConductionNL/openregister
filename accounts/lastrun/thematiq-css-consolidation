@@ -1,1 +1,1 @@
-2026-12-22T20:38:03Z ag-3 no change: needs visual stack
+2026-12-22T23:40:44Z cc-1 no change: items 2/6 still need the per-set computed-style + screenshot harness on a full NC stack (nav entry rules repeat in baarn, frankendesk, kvk, rijkshuisstijl, zuiddrecht, officeeu); a blind CSS move would risk silent regressions; not started

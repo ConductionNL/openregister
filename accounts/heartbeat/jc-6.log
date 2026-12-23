@@ -1317,3 +1317,10 @@
 2026-12-22T20:59:32Z jc-6 start
 2026-12-22T21:01:46Z jc-6 end app-humaniq green:n/a scenarios:- perf:0 sig:1 unit
 - 2026-12-22T21:01:46Z jc-6 run-end 17m reason:other: only one small unit left that fits; openregister/dossiq saturated, rest of lanes leased or already worked this hour lanes:app-openregister,app-humaniq
+2026-12-22T22:01:30Z jc-6 start
+2026-12-22T22:03:13Z jc-6 end app-filinq green:yes scenarios:- perf:0 sig:2 units
+- 2026-12-22T22:03:13Z jc-6 run-end 14m reason:other: filinq saturated with open refactor PRs (11 open), openregister/dossiq saturated per notes, remaining lanes need larger stacks; one small PR pushed lanes:app-filinq
+2026-12-22T22:58:50Z jc-6 start
+2026-12-22T23:58:59Z jc-6 start
+2026-12-23T00:01:10Z jc-6 end app-buildiq green:yes scenarios:- perf:0 sig:3 units
+- 2026-12-23T00:01:10Z jc-6 run-end 8m reason:other: container clock lags; other app lanes leased or just worked by others, one PR pushed lanes:app-buildiq

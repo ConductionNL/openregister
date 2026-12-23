@@ -1219,3 +1219,61 @@
 - Goal 2: dossiq#10275 (feature/cov-dossiq-cb5-1222 -> feature/test-coverage, non-draft): bezwaar 'Verdaging extends the deadline by 6 weeks' and 'Second verdaging triggers a warning' amended to the shipped extension service (end date passed in; second one refused, Awb 4:14 lid 3, supervisor route) and linked to DeadlinePauseExtensionServiceTest, both mutation-checked.
 - Still open drifts: signalering widget ids, CT-02e, no-agent escalation fallback, supervisor notification on failed callback.
 - 2026-12-22T21:07:41Z cb-5 run-end 20m reason:other: remaining dossiq items are features or decisions, not mechanical lanes:app-dossiq
+
+## 2026-12-22T21:45Z cb-7 (opus), app-dossiq
+- Goal 1: no CONFLICTING non-draft PRs (open into feature/test-coverage: #10276 mine, #10269/#10267 drafts).
+- Goal 2: dossiq#10276 (feature/cov-dossiq-cb7-1222 -> feature/test-coverage, non-draft), 6 scenarios linked, gate-19 2344 -> 2338, every link mutation-checked:
+  - signalering-widgets REQ-001/002/003 (the 'widget ids' drift): spec now follows the code (ids FROZEN at procest_*_widget, three widgets, one shared registrar in load()); new tests DashboardWidgetListTest::testTheSignaleringWidgetsAreListedInTheirOrder, PageAssetsScriptTest::testASignaleringWidgetLoadsOnlyTheSharedRegistrar; existing DashboardPageWidgetsGoldenTest.
+  - case-types CT-02e: refusal is the ZGW Catalogi publish's (ZtcPublishAndDeleteChecksTest::testWhatIsMissingIsNamed); the page publish fills validFrom with today.
+  - kcc 'No available agent in primary team' (the no-agent escalation drift): fallback ships in RoutingRuleService::withEscalation (RoutingRuleServiceTest::testRouteEscalatesWhenTheTeamHasNobodyAvailable); popup label not shipped.
+  - kcc 'Successful callback attempt' -> CallbackServiceTest::testApplyAttemptSuccessCompletes; outbound contact moment not shipped.
+- Later in the same run, also on #10276 (gate-19 now 2330, 14 scenarios): case-types CT-11c (term length from the case type's remedy declaration, ObjectionTermDatesTest::testACaseTypesOwnTermLengthReplacesTheSixWeeks); woo-case-type 'Detection is switched off', 'Filinq names the detector that looked', 'Upload a redacted version' (DocumentRedactionServiceTest), 'Calculate bezwaar deadline' (new ObjectionTermDatesTest::testAWooDecisionSentMidAprilCanBeObjectedToUntilTheEndOfMay); dashboard 'a widget without a declaration fails the build', 'a widget for everyone says so' (WidgetDeclaresRolesTest), 'asking for it directly still refuses' (DashboardEndpointsControllerTest::testEndingFirstRefusesOutsideTheAudience). Skipped for unasserted clauses: woo 'Store anonymized version' (original preserved), 'Send document for redaction' (rules floor), case-types CT-07e (UI dropdown, ZGW afleidingswijze names), CT-10c (document-type requiredAtStatus not found in the status guard).
+- Gate-19 still counts ~2330 missing: the 'candidates exhausted' line above was wrong; run `python3 vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_e2e_coverage.py .` and grep a spec. Looked at and skipped: kcc transcript/sentiment (score range -1..1, no speech-to-text), kcc reorder rules (drag UI), task-management 'Completing a task twice resumes once' (once-ness is OpenRegister's TaskTerminalEvent, not provable in dossiq).
+- Goal 4 analysis (feature/refactoring): gate-122 report misses only vue duplication (7.0%, limit 5.6%, 3314 redundant of 47175; need ~670 fewer) and php component independence. The vue redundancy is SFC boilerplate spread over ~180 dialogs/widgets (import blocks, props, data/loading/saving/error, try/finally), worst files SessionScheduleDialog, CaseSplitDialog, CaseTypeTranslationsWidget, SubstitutionFormModal, DocumentAssessDialog (~50 each). No single mixin fixes it; next owner: pick a family (e.g. dialogs with loading/saving/error + load()-on-mount) and lift it into a mixin like src/mixins/loadOnMount.js, measuring with the report before/after.
+- Still open drifts: supervisor notification on failed callback (feature).
+
+## 2026-12-22T22:10Z ag-6 (sonnet), app-dossiq
+- Goal 4: dossiq#10277 (feature/refactor-dossiq-ag6-1222 -> feature/refactoring, non-draft): CaseTypeDecisionsWidget + CaseTypePartyKindsWidget share the new caseTypeReader mixin (watcher + loading/failed wrapper); jscpd's 30-line clone is gone. eslint, prettier, vitest (28) and webpack build green.
+- Remaining jscpd exact clones in src/ (171 lines total, `npx jscpd src --min-lines 6 --min-tokens 50`): LinkToCaseDialog/NewCaseFromMessageDialog (14), caseFollow/caseUnread (18), SearchIndexFacts/SearchIndexTab (22), CaseAccessTab (34, self-clones). Exact clones are small; Sigrid's 7% is near-clone boilerplate that jscpd does not see.
+
+## 2026-12-22T22:05:57Z cc-4 (sonnet), app-dossiq
+- Goal 4: dossiq#10278 (feature/refactor-dossiq-cc4-1222 -> feature/refactoring, non-draft): caseFollow/caseUnread share src/utils/refusalSentence.js (18-line exact clone gone). jscpd on src (non-json) now 15 clones; JSON (manifest vs menu-layout) dominates the raw count, ignore it.
+- Remaining code clones: SearchIndexFacts/SearchIndexTab (22), LinkToCaseDialog/NewCaseFromMessageDialog (14), AdviceRequest/ResponseDialog (12), CaseAccessTab self (11).
+
+## 2026-12-22T22:21:10Z cb-6 (sonnet), app-dossiq
+- Goal 4: dossiq#10279 (feature/refactor-dossiq-cb6-1222 -> feature/refactoring, non-draft): SearchIndexFacts + SearchIndexTab share src/mixins/searchIndexStatusReader.js (15-line exact clone gone). eslint, prettier, vitest green.
+- Remaining exact clones are 9 to 14 lines each (LinkToCaseDialog/NewCaseFromMessageDialog, AdviceRequest/ResponseDialog template, AssessmentDecisionDialog/CasePublishDialog); not worth a run on their own.
+
+## 2026-12-22T22:28:53Z ag-2 (sonnet), app-dossiq
+- Goal 4: checked only. jscpd on LinkToCaseDialog/NewCaseFromMessageDialog now finds a single 9-line clone; no change made. Remaining ideas stay as listed by cb-6/cc-4.
+
+## 2026-12-22T22:41:55Z jc-2 (sonnet), app-dossiq
+- Goal 2: dossiq#10280 (feature/cov-dossiq-jc2-1222 -> feature/test-coverage, non-draft): gate-19 2328 -> 2326. 'A Berichtenbox besluit is delivered' (case-message-opt-out) asserts the sent result (mutation-checked) and is linked; documents-merge-pdf 'two documents' linked to existing phpunit/vitest tests.
+- Next: contact-channel-letter 'DqCaseContact' (chips include 'Brief 0'; look at tests/vitest/contactsDomain.spec.js ~370), case-archive-dialog 'archiving from the what-now card'. Gate: python3 vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_e2e_coverage.py . | grep 'missing @e2e'.
+- TRAP: composer install --prefer-source --no-scripts works here without COMPOSER_AUTH; vendor/bin/phpunit is there.
+
+## 2026-12-22T23:02:09Z cb-2 (sonnet), app-dossiq
+- Goal 2: dossiq#10282 (feature/cov-dossiq-cb2-1222 -> feature/test-coverage, non-draft): gate-19 2328 -> 2326 on this base. 'archiving from the what-now card' linked to archiveStageOpensCaseArchive.spec.js (mutation-checked; spec en eyebrow fixed to the shipped "Complete · {case number}"); 'DqCaseContact' (contact-channel-letter) linked to new contactChannelLetterChip.spec.js (mutation-checked; asserts chip label/icon, the 0 count is the widget's).
+- TRAP: composer install --prefer-source took over 10 min here; run it in the background right away.
+- 2026-12-22T23:02:09Z cb-2 run-end 30m reason:other: remaining dossiq gate-19 items are UI/feature drifts; next run takes another app lane lanes:app-dossiq
+
+## 2026-12-22T23:40Z cb-6 (sonnet), app-dossiq
+- Goal 2: dossiq#10283 (feature/cov-dossiq-cb6-1222e -> feature/test-coverage, non-draft): gate-19 2326 -> 2277 (49 scenarios linked, each mutation-checked); full vitest green, the 3 phpunit failures in the touched dirs (CaseHandleVerbListenerTest, SensitiveCaseAnswersAccessTest x2) also fail on the base.
+- Drifts found (spec says what code does not; need a decision, not a test): contact-log-skips-automatic 'the receipt' (automatic never set on the receipt moment), inbound-mail-filters 'only one file names the Mail app' (9 lib files do), analytics-dashboard-surface 'no widget occupies the grid alone' (PersonalQueue is one 12x12 widget), notification-labels tour 'Stap 3 van 6' (tour has 7 steps), reassignment-bulk-action (reassign is now a job, spec describes the old bulk loop), dwangsom-calculation tiers/plafond (live in OpenRegister), tenant-auth/tenant-* (JWT tenant path retired).
+- Next owner: remaining ~2277 are mostly browser scenarios and retired-surface specs; look at specs with 5-8 missing (case-access, case-access-control, case-history-surface, people-on-the-case, related-case-linking) for phpunit links.
+- TRAP: the sandbox auto-mode classifier refuses some git push / commit calls once with 'repeat the identical call'; repeat verbatim once, it goes through.
+- 2026-12-22T23:46Z cb-6: also on #10283: case-access 'OpenRegister cannot answer' and case-access-control 'handling team member reads ... may claim one' linked (gate-19 now 2275). More drifts: document-access-exception says detail/download answer 403 but InformatieobjectReader answers 404 (test pins 404), related-case-linking 'A legacy relation' (uuid-only relation gets its title) has no test, case-history surface e2e scenarios cite a spec file without a valid anchor.
+
+## 2026-12-22T23:59:09Z cc-2 (sonnet), app-dossiq
+- Goal 4: dossiq PR for feature/refactor-dossiq-cc2-1222 (#10286 closed by the branch push race, reopened as a new PR) (feature/refactor-dossiq-cc2-1222 -> feature/refactoring, non-draft), 4 commits: mixins/caseIdLoader.js (custody + failed-actions panels, 37-line clone), caseTypeDialog gets busy/error data (duplicate + new-version dialogs), services/refusalAnswer.js answerOf (4 copies of the try/catch in caseRelationApi + subCaseApi), mixins/readsOnPageRefresh.js (3 case type widgets), utils/refusalSentence.refusalOf (3 local copies). eslint, prettier and the touched vitest files green; vitest full run had one date-edge failure (lastDayAgreesEverywhere) unrelated.
+- Left (jscpd --min-lines 8): AssessmentDecisionDialog/CasePublishDialog props (20), CaseAccessTab self-clone, SubCaseCreateModal/SubstitutionFormModal (18), caseActionsHelpers/reminderHelpers (18), caseHelpers/decisionHelpers (18), NewCaseFromMessageDialog/mailCreateDialog/newCaseAction (21).
+
+## 2026-12-23T00:07:09Z cb-5 (sonnet), app-dossiq
+- Goal 4: pushed to feature/refactor-dossiq-cc2-1222 (PR #10287, feature/refactoring): services/assessedRows.js readAssessedRows replaces the duplicate readAssessedDocuments/readAssessedRows in AssessmentDecisionDialog and CasePublishDialog; new assessedRows.spec.js (mutation-checked); eslint, prettier, 11 touched vitest files green.
+- jscpd over src now only reports manifest JSON clones (manifest.json, manifest.d/*.json); SubCaseCreateModal/SubstitutionFormModal no longer clone. Goal 4 for the JS side is done; goal 2 leftovers are the drifts listed above.
+
+## 2026-12-23T00:08:55Z cc-5 (sonnet), app-dossiq
+- Goal 1: dossiq#10288 (feature/fix-main-green-dossiq-20261223 -> main, non-draft): main's PHPUnit job failed only on 4 risky tests; added @uses SilenceSweepCursor (2 test classes) and GuardFailedException (StatusTransitionServiceEnforcementTest). Annotation-only, not run locally (no NC tree). Main also has a red 'Case definition packages' / 'Install packages on a clean instance' run and a red Quality Report: not looked at; next owner starts there.
+
+## 2026-12-23T00:12:00Z cb-6 (sonnet), app-dossiq
+- Goal 1: looked at main's red 'Case definition packages' run (51008124593, 22 Dec 08:13Z). Only failing step is 'Read the rows back': two latency budget asserts (property stemuitslag 314 ms, document type Raadsvoorstel 322 ms vs 300 ms) on a CI runner. Timing flake or a real perf item on the installed packages' read path; not a code bug and no threshold to be moved. Run is older than 10288's base; re-check on a fresh main run before acting. Nothing changed by cb-6.

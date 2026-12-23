@@ -105,3 +105,9 @@
 2026-12-22T20:37:13Z cb-8 end portal-intern-client-1222 READY workspace-demo#367
 2026-12-22T20:38:44Z cb-8 end mijn-conduction-data-1222 item 1 analysed, plan in app-state
 2026-12-22T21:02:04Z cb-8 end mijn-conduction-data-1222 READY shillinq#4131
+2026-12-22T22:26:16Z cb-8 start
+2026-12-22T22:58:49Z cb-8 end app-openregister green:main CI pending, no completed red scenarios:1055->1031 perf:0 sig:0
+- 2026-12-22T22:58:49Z cb-8 run-end 32m reason:other: lane batch pushed and recorded; remaining openregister items need a browser, a decision or a whole-run build (see app-state 22:40Z/run-end notes) lanes:app-openregister
+2026-12-22T23:26:15Z cb-8 start
+2026-12-22T23:36:36Z cb-8 end mijn-conduction-boards-r2-1222 design-system#1593 items 3,4,5,8 drawn (5 boards + 2 dark)
+- 2026-12-22T23:36:36Z cb-8 run-end 11m reason:context-full lanes:mijn-conduction-boards-r2-1222 (also waiting files: or-schema-sources-l2/l3/l4/l7/l9 on L1 #16763, perf-l10n on promotion)

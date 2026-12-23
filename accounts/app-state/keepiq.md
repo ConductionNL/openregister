@@ -515,3 +515,14 @@
 ## 2026-12-22T21:02:34Z cb-4 (sonnet, app-keepiq)
 - Goal 4: keepiq#2396 (feature/refactor-keepiq-cb4-1222b -> feature/refactoring, non-draft): ArchiveCipher::decryptSegments split via decryptSegment; tests/Unit 7310 OK, phpcs clean, mutant on sawFinal killed (returned final flag is an equivalent mutant). Left: BackupService::createBackup/writeArchive, RestoreService::replace (30), SecretService::__construct, SecretController::index/assertCreatable.
 - 2026-12-22T21:02:34Z cb-4 run-end 20m reason:other: one unit done; remaining app lanes saturated or leased lanes:app-keepiq
+
+## 2026-12-22T22:42:24Z cb-1 (sonnet, app-keepiq)
+- Goal 4: keepiq#2397 (feature/refactor-keepiq-cb1-1222 -> feature/refactoring, non-draft): BackupService::createBackup/writeArchive and ShareSaveService::write split; tests/Unit 7310 OK, mutants killed. Left: RestoreService::replace (30), SecretService::__construct, SecretController::index/create, EncryptionSuiteController::compromiseRecovery/forceRevoke, KeyGeneratorService::generateFromRegex. TRAP: git checkout of a file after a mutant also discards uncommitted real edits; commit first.
+- 2026-12-22T22:42:24Z cb-1 run-end 30m reason:context-full lanes:app-planninq,app-keepiq
+
+## 2026-12-23T00:15:52Z ag-5 (sonnet, app-keepiq)
+- Goal 4: keepiq#2399 (feature/refactor-keepiq-ag5-1223 -> feature/refactoring, non-draft, from the cb1 head): RestoreService::replace (auditRestore), HandoverAudit::itemEvent (shared args), HandoverRetention::anonymise (3 helpers), HandoverListService::row (identity + timeline). Four test gaps found by mutants and closed (restore audit metadata, audit actor id, staffRemindedAt, expireReason). tests/Unit 7310 OK, phpstan clean.
+- Left (lizard >30 NLOC / 25): Db entity constructors (Secret, HandoverItem, RotationRequest), HandoverDraft::item, PortalHandoverList::row, RotationApprovalService::detail, RotationRequestService::create, SecretService::__construct, KeyGeneratorService::generateFromRegex. SecretController::index is only a 10-param route, not splittable.
+- TRAP: PHP cannot unpack (...) after named args; put the spread first and merge the extra keys into the array.
+## 2026-12-23T00:05Z ag-4 (sonnet, app-keepiq)
+- Goal 4: keepiq#2400 (feature/sig-units-keepiq-ag4-1222 -> feature/refactoring, non-draft): SecretController::index 12 -> 9 (searchLive); tests/Unit 7310 OK, mutant caught. Left: SecretService::__construct (27 DI params, positional, not splittable), SecretVersionService::fieldsChanged 9 (at the limit).

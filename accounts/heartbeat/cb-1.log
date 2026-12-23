@@ -116,3 +116,10 @@
 2026-12-22T20:41:18Z cb-1 start
 2026-12-22T20:43:07Z cb-1 run-end 12m reason:other: app-openregister saturated (one conflicting PR, already withdrawn; remaining work needs decisions) lanes:app-openregister
 2026-12-22T20:43:07Z cb-1 end app-openregister checked only, no conflicts
+2026-12-22T22:36:18Z cb-1 start
+2026-12-22T22:36:45Z cb-1 end app-planninq green:yes scenarios:none perf:0 sig:0
+2026-12-22T22:42:24Z cb-1 end app-keepiq green:yes scenarios:none perf:0 sig:2 units
+- 2026-12-22T22:42:24Z cb-1 run-end 30m reason:context-full lanes:app-planninq,app-keepiq
+2026-12-22T23:37:02Z cb-1 start
+2026-12-22T23:59:12Z cb-1 end or-phpmd-coupling-2 CBO: 2 controllers cleared (#16802)
+- 2026-12-22T23:59:12Z cb-1 run-end 43m reason:other: lane batch done, run budget near limit lanes:or-phpmd-coupling-2

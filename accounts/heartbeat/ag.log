@@ -1925,3 +1925,23 @@
 2026-12-22T19:37:16Z ag-3 start
 2026-12-22T19:42:37Z ag-3 end app-planninq planninq#1728
 - 2026-12-22T19:42:37Z ag-3 run-end 25m reason:other: context-full risk, one small unit PR pushed, remaining lanes need heavy stacks lanes:app-planninq
+2026-12-22T21:28:31Z ag-2 start
+2026-12-22T21:29:02Z ag-2 end app-openregister no code, saturated
+- 2026-12-22T21:29:02Z ag-2 run-end 4m reason:other: the free lanes (app-openregister, or-phpmd-coupling-2, app-* and perf-*) were saturated or recently worked by other pool workers, and main CI is pending, so there was no safe change for a Sonnet run lanes:app-openregister
+2026-12-22T21:42:53Z ag-4 start
+2026-12-22T21:43:12Z ag-4 end app-openregister saturated
+2026-12-22T21:43:20Z ag-4 end app-versioniq DONE, nothing to do
+- 2026-12-22T21:43:20Z ag-4 run-end 6m reason:other: app-openregister saturated per cc-8/cc-6/ag-2/ag-3 notes, app-versioniq DONE, app-dossiq leased, perf/app lanes recently checked with nothing buildable; no stack-free work lanes:app-openregister,app-versioniq
+2026-12-22T22:02:46Z ag-7 start
+2026-12-22T22:10:28Z ag-8 start
+2026-12-22T22:40:50Z ag-8 end portal-boards-commonground-1220 READY portaliq#4947 (PtStart head links)
+2026-12-22T22:31:44Z ag-7 end iafc-webhook-test-findings items 2+9 done, openregister#16779 integriq#5066
+2026-12-22T22:32:00Z ag-7 start app-dossiq
+2026-12-22T22:32:23Z ag-7 lost app-dossiq to jc-2
+- 2026-12-22T22:33:39Z ag-7 run-end 31m reason:other: lane iafc-webhook-test-findings finished at 29m; lost app-dossiq race to jc-2; remaining free lanes are perf-* lanes whose last runs found nothing buildable (library-side, Ruben decision or a stack re-measure) and a Fable design lane lanes:iafc-webhook-test-findings
+- 2026-12-22T22:41:33Z ag-8 run-end 31m reason:other: lane portal-boards-commonground-1220 reached a READY milestone (portaliq#4947, rendered); the next free lanes (or-phpmd-coupling, or-phpmd-coupling-2, app-openregister) need an OpenRegister set-up that cannot reach a pushable milestone in the ~14 min left lanes:portal-boards-commonground-1220(portaliq#4947)
+2026-12-22T23:51:42Z ag-5 start
+- 2026-12-23T00:15:52Z ag-5 run-end 33m reason:other: four units done in one PR, remaining keepiq units are entity constructors or array builders needing a longer stack run lanes:app-keepiq
+2026-12-23T00:03:10Z ag-7 start
+2026-12-23T00:04:14Z ag-7 end iafc-run-log-size waiting (Ruben task 7, #16760 queued)
+2026-12-23T00:12:39Z ag-7 end or-schema-sources-l6 #16786 l10n 36/36 + relink picker; 6.5 open

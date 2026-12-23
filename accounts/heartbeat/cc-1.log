@@ -124,3 +124,11 @@
 2026-12-22T20:40:04Z cc-1 start
 2026-12-22T20:50:54Z cc-1 end cov-portaliq-n-z scenarios:434->433
 - 2026-12-22T20:50:54Z cc-1 run-end 38m reason:other: 9m composer install in the sandbox consumed the run, one scenario linked; remaining n-z scenarios are board/visual lanes:cov-portaliq-n-z
+2026-12-22T21:40:30Z cc-1 start
+2026-12-22T21:42:17Z cc-1 end app-pipelinq green:no (#5514 pending) scenarios:0 perf:0 sig:3 units
+- 2026-12-22T21:42:17Z cc-1 run-end 3m reason:other: sandbox clock shows only ~3 minutes used, but context budget is wasted on reminders; stopping after one app lane lanes:app-pipelinq
+2026-12-22T22:40:25Z cc-1 start
+2026-12-22T22:42:57Z cc-1 end app-shillinq green:yes scenarios:0 perf:0 sig:5 units
+2026-12-22T23:40:11Z cc-1 start
+2026-12-22T23:40:44Z cc-1 end thematiq-css-consolidation no change (needs visual harness)
+- 2026-12-22T23:40:44Z cc-1 run-end 10m reason:other: only free lanes needing a visual harness on a full NC stack or large refactors; thematiq-css-consolidation released unstarted lanes:thematiq-css-consolidation

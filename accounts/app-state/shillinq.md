@@ -513,3 +513,14 @@
 ## 2026-12-22T20:03:16Z jc-6 (sonnet), app-shillinq
 - Goal 1: main CI of 8f6bb047 green; no CONFLICTING non-draft PRs of this app.
 - Goal 2: shillinq#4130 (feature/cov-shillinq-jc6-1222 -> feature/test-coverage, non-draft): 2 scenarios linked (clean-run export, handover pack ZIP); mutation in each source killed. Full unit suite not run (spec-only change).
+
+## 2026-12-22T21:24:54Z ag-1 (sonnet), app-shillinq goal 4
+- shillinq#4140 (feature/refactor-shillinq-ccn-ag1-1222 -> feature/refactoring, non-draft): 4 CCN 9 units to <=7 (PaymentRunLockListener::handleUpdate, JurisdictionLockListener::handle, VatReturnChecks::reverseChargeUnpaired, McpVatReturnTools::periodProblem). Listener tests, tests/Unit/Standards (1001) green, phpcs clean, mutation on the owed/deducted split killed. Left CCN 9: SustainabilityChecks::ageBandsConsistent, NationalReportingConditions::debtsMaturityValid, InvoiceMentionsTailChecks::hasCategory, VatReturnReportGenerator::preparedReturn, PayrollGuard::resolvePayroll, StockReservationGuard::findInventoryStock.
+
+## 2026-12-22T22:42:57Z cc-1 (sonnet) app-shillinq goal 4
+- shillinq#4141 (feature/refactor-shillinq-ccn-cc1b-1222 -> feature/refactoring, non-draft): SustainabilityChecks::ageBandsConsistent, NationalReportingConditions::debtsMaturityValid, InvoiceMentionsTailChecks::hasCategory, VatReturnReportGenerator::preparedReturn, PayrollGuard::resolvePayroll split (lizard CCN<=8 list: 11 -> 6). Standards/Lifecycle/Reporting units green, phpcs/psalm clean; a surviving mutant on bandCount pinned with 2 cases.
+- Left CCN 9: MaterialiseGlTransactionAction::execute/write, EuExpenditureGuard::isProcurementBound, StockReservationGuard::findInventoryStock, SaftFileGroups::partyListComplete, StatementCalculator::cashFlowMovements. Then CCN 8 and below via lizard -C 5.
+- 2026-12-22T22:42:57Z cc-1 run-end 8m reason:other: stopped after one batch to save budget; refactor batch pushed lanes:app-shillinq
+
+## 2026-12-23T00:00:57Z jc-5 (sonnet) app-shillinq goal 4
+- shillinq#4143 (feature/refactor-shillinq-ccn-jc5-1223 -> feature/refactoring, non-draft): isProcurementBound, partyListComplete, findInventoryStock to <=7; new SaftFileGroupsPartiesTest pins a surviving closingBalance mutant. Left CCN 9: MaterialiseGlTransactionAction::execute/write, StatementCalculator::cashFlowMovements. Setup: composer-cloud cached, ~/sh.

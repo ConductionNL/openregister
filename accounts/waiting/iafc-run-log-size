@@ -1,1 +1,1 @@
-2026-12-22T19:25:02Z waits on: openregister#16432 CI + merge; task 7 (child context copy by reference) needs Ruben's decision
+2026-12-23T00:03:58Z waits on Ruben's decision for task 7 (child context copy proposal) and on main's ratchet red (#16760/#16777) before #16432 can merge
