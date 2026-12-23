@@ -5104,6 +5104,9 @@ Service/File/ImageBurner.php,,Service,,,,,Files
 Service/File/ImageDetection.php,,Service,,,,,Files
 Service/File/ImageRedactionRecords.php,,Service,,,,,Files
 Service/File/ImageRedactionService.php,,Service,,,,,Files
+Service/File/ImageRegionStore.php,,Service,,,,,Files
+Service/File/ImageRegionBurning.php,,Service,,,,,Files
+Service/File/ImageRegionDetection.php,,Service,,,,,Files
 Service/File/ImageRedactionTools.php,,Service,,,,,Files
 Service/File/ImageRegion.php,,Service,,,,,Kernel
 Service/File/ImageRegionDetectorRegistry.php,,Service,,,,,Files

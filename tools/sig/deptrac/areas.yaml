@@ -7542,7 +7542,13 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ImageRedactionTools[.]php$'
         - type: directory
+          value: 'lib/Service/File/ImageRegionBurning[.]php$'
+        - type: directory
+          value: 'lib/Service/File/ImageRegionDetection[.]php$'
+        - type: directory
           value: 'lib/Service/File/ImageRegionDetectorRegistry[.]php$'
+        - type: directory
+          value: 'lib/Service/File/ImageRegionStore[.]php$'
         - type: directory
           value: 'lib/Service/File/MalwareScanGate[.]php$'
         - type: directory
