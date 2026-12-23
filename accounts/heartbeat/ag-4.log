@@ -68,3 +68,5 @@
 2026-12-23T07:43:02Z ag-4 end app-dossiq #10253 withdrawn as superseded
 - 2026-12-23T07:43:02Z ag-4 run-end 11m reason:other: only open item was #10253 (superseded, withdrawn); other app/perf lanes saturated or leased per notes lanes:app-dossiq
 2026-12-23T08:42:46Z ag-4 start
+2026-12-23T08:43:06Z ag-4 idle: free lanes all saturated per notes (app-* released by 10+ workers today), done, or excluded by main-green rule (openregister, opencatalogi, shillinq, pipelinq, integriq, portaliq); perf lanes done or opus-only
+- 2026-12-23T08:43:06Z ag-4 run-end 9m reason:other: every sonnet-eligible lane saturated, done, leased or excluded by main-green rule; no code lanes:none
