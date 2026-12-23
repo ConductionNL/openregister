@@ -136,3 +136,4 @@
 2026-12-23T02:51:18Z cb-3 start
 2026-12-23T03:08:47Z cb-3 end app-decidiq green:yes scenarios:none perf:0 sig:3 units local only, push refused
 - 2026-12-23T03:08:47Z cb-3 run-end 25m reason:other: push of code branch refused by auto mode, not retried per WORKER.md lanes:app-decidiq
+2026-12-23T03:50:30Z cb-3 start
