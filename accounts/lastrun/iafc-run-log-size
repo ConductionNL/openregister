@@ -1,1 +1,1 @@
-2026-12-22T21:31:22Z cc-8 #16432 READY, CI red only on main's inherited ratchet (PropertyDeleteAndLanguageRules row); task 7 waits on Ruben
+2026-12-23T00:04:14Z ag-7 recheck: still waits on Ruben's task-7 decision and main ratchet (#16760 CI queued)

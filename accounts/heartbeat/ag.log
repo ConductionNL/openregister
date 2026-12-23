@@ -1942,3 +1942,6 @@
 - 2026-12-22T22:41:33Z ag-8 run-end 31m reason:other: lane portal-boards-commonground-1220 reached a READY milestone (portaliq#4947, rendered); the next free lanes (or-phpmd-coupling, or-phpmd-coupling-2, app-openregister) need an OpenRegister set-up that cannot reach a pushable milestone in the ~14 min left lanes:portal-boards-commonground-1220(portaliq#4947)
 2026-12-22T23:51:42Z ag-5 start
 - 2026-12-23T00:15:52Z ag-5 run-end 33m reason:other: four units done in one PR, remaining keepiq units are entity constructors or array builders needing a longer stack run lanes:app-keepiq
+2026-12-23T00:03:10Z ag-7 start
+2026-12-23T00:04:14Z ag-7 end iafc-run-log-size waiting (Ruben task 7, #16760 queued)
+2026-12-23T00:12:39Z ag-7 end or-schema-sources-l6 #16786 l10n 36/36 + relink picker; 6.5 open
