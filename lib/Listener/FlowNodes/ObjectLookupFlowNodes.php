@@ -1,7 +1,8 @@
 <?php
 
 /**
- * The steps that find, create-or-link and read objects, read their audit trail and extend references.
+ * The steps that find, create-or-link and read objects, read their audit trail, extend references
+ * and read the state of another app's entity.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -24,12 +25,14 @@ namespace OCA\OpenRegister\Listener\FlowNodes;
 
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNodeInterface;
 
 /**
- * The steps that find, create-or-link and read objects, read their audit trail and extend references.
+ * The steps that find, create-or-link and read objects, read their audit trail, extend references
+ * and read the state of another app's entity.
  *
  * Listed in registration order.
  *
@@ -43,12 +46,14 @@ final readonly class ObjectLookupFlowNodes {
 	 * @param ObjectReadNodeInterface  $objectRead  The built-in "Read objects" node.
 	 * @param AuditTrailNodeInterface  $auditTrail  The built-in "Read audit trail" node.
 	 * @param ExtendInputNodeInterface $extendInput The built-in "Extend references" node.
+	 * @param EntityReadNodeInterface  $entityRead  The built-in "Read entity state" node.
 	 */
 	public function __construct(
 		private LinkObjectNodeInterface $linkObject,
 		private ObjectReadNodeInterface $objectRead,
 		private AuditTrailNodeInterface $auditTrail,
 		private ExtendInputNodeInterface $extendInput,
+		private EntityReadNodeInterface $entityRead,
 	) {
 	}//end __construct()
 
@@ -63,6 +68,7 @@ final readonly class ObjectLookupFlowNodes {
 			$this->objectRead,
 			$this->auditTrail,
 			$this->extendInput,
+			$this->entityRead,
 		];
 
 	}//end nodes()

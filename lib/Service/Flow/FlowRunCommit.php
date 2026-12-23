@@ -249,8 +249,9 @@ class FlowRunCommit {
 	}//end firingStreamRef()
 
 	/**
-	 * The marking after a firing: one token off each consumed place, one on
-	 * each taken place.
+	 * The marking after a firing: off each consumed place, every token whose
+	 * stream the firing folded in (one when it folded none), and one on each
+	 * taken place.
 	 *
 	 * @param array<string, int> $marking The marking read inside the lock.
 	 * @param FlowFiring         $firing  The firing.
@@ -258,10 +259,11 @@ class FlowRunCommit {
 	 * @return array<string, int> The marking after.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	private static function markingAfter(array $marking, FlowFiring $firing): array {
 		foreach ($firing->froms as $from) {
-			$marking[$from] = (($marking[$from] ?? 0) - 1);
+			$marking[$from] = (($marking[$from] ?? 0) - $firing->tokensTakenFrom(place: $from));
 			if ($marking[$from] <= 0) {
 				unset($marking[$from]);
 			}
