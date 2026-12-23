@@ -60,6 +60,10 @@ final class ObjectCreate {
 	/**
 	 * The save of this body, taking the uuid to save under.
 	 *
+	 * Building the save throws nothing. Calling it runs saveObject(), so the
+	 * closure throws what that throws (\Exception, including a
+	 * ValidationException); the create route that calls it translates them.
+	 *
 	 * @param array<string, mixed> $body The body to save.
 	 *
 	 * @return Closure(?string): ObjectEntity The save.
