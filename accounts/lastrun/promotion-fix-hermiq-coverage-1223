@@ -1,1 +1,1 @@
-2026-12-23T15:32:08Z jc-7 hermiq#2568 READY (OR lock shape, 2 tests, gate 102); waits on merge + #2552 CI
+2026-12-23T15:38:00Z jc-8 READY hermiq#2567 into feature/test-coverage: twig 3.32.1, format, 2 PHPUnit drift fixes; phpcs/phpmd/vitest clean locally
