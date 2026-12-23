@@ -1533,6 +1533,8 @@ Listener/FormBodyValidationListener.php,239,Listener,Work,Work/Listener/FormBody
 Listener/FormDestinationSchemaListener.php,64,Listener,Work,Work/Listener/FormDestinationSchemaListener.php,0,340,Processes
 Listener/FrozenNodeWriteListener.php,192,Listener,Flows,Flows/Listener/FrozenNodeWriteListener.php,0,,Processes
 Listener/FrozenObjectDeleteGuardListener.php,73,Listener,Flows,Flows/Listener/FrozenObjectDeleteGuardListener.php,0,,Processes
+Listener/GeneratedIdentifierDeclarations.php,137,Listener,Service,Service/Listener/GeneratedIdentifierDeclarations.php,0,,Core
+Listener/GeneratedIdentifierFreeze.php,141,Listener,Service,Service/Listener/GeneratedIdentifierFreeze.php,0,,Core
 Listener/GeneratedIdentifierListener.php,191,Listener,Service,Service/Listener/GeneratedIdentifierListener.php,0,125,Core
 Listener/GrantableRightsInvalidationListener.php,29,Listener,Access,Access/Listener/GrantableRightsInvalidationListener.php,0,450,Core
 Listener/HandoffLifecycleListener.php,62,Listener,Flows,Flows/Listener/HandoffLifecycleListener.php,0,,Processes
@@ -2998,6 +3000,11 @@ Service/History/StateHistoryRebuild.php,97,Service,Service,Service/History/State
 Service/Import/ConflictPolicy.php,80,Service,Configuration,Configuration/Service/Import/ConflictPolicy.php,0,,Configuration
 Service/Import/CsvControlBytes.php,,Service,,,,,Configuration
 Service/Import/ImportPreviewRefusedException.php,6,Service,Configuration,Configuration/Service/Import/ImportPreviewRefusedException.php,0,,Configuration
+Service/Import/ImportRowDecider.php,222,Service,Configuration,Configuration/Service/Import/ImportRowDecider.php,0,,Configuration
+Service/Import/ImportBatchWriter.php,256,Service,Configuration,Configuration/Service/Import/ImportBatchWriter.php,0,,Configuration
+Service/Import/ImportSaveOptions.php,70,Service,Configuration,Configuration/Service/Import/ImportSaveOptions.php,0,,Configuration
+Service/Import/ImportRowFrame.php,43,Service,Configuration,Configuration/Service/Import/ImportRowFrame.php,0,,Configuration
+Service/Import/ImportWriteSinks.php,45,Service,Configuration,Configuration/Service/Import/ImportWriteSinks.php,0,,Configuration
 Service/Import/ImportPreviewService.php,426,Service,Configuration,Configuration/Service/Import/ImportPreviewService.php,0,,Configuration
 Service/Import/InstanceSetJobsServices.php,,Service,,,,,Configuration
 Service/Import/InstanceSetUnlistedObjects.php,,Service,,,,,Configuration
@@ -6596,6 +6603,8 @@ Controller/Support/ExampleSetRunReport.php,95,Controller,Configuration,Configura
 Controller/Support/ImportedEntityIds.php,60,Controller,Configuration,Configuration/Controller/Support/ImportedEntityIds.php,0,,Configuration
 Calendar/IcalText.php,95,Calendar,Platform,Platform/Calendar/IcalText.php,0,,Integrations
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
+Service/Task/TaskSubjectContexts.php,,Service,,,,,Processes
+Service/Task/TaskRowFlagReads.php,,Service,,,,,Processes
 Service/PersonLinkChanges.php,,Service,,,,,Integrations
 Service/PersonLinkContactWriter.php,,Service,,,,,Integrations
 Service/PersonLinkRoles.php,,Service,,,,,Integrations
@@ -6611,6 +6620,8 @@ Service/MassValidationOutcome.php,278,Service,Configuration,Configuration/Servic
 Service/MassValidationLog.php,209,Service,Configuration,Configuration/Service/MassValidationLog.php,0,,Configuration
 Service/PollRecordWriter.php,247,Service,Integrations,Integrations/Service/PollRecordWriter.php,0,,Integrations
 Service/PollRowReader.php,259,Service,Integrations,Integrations/Service/PollRowReader.php,0,,Integrations
+Service/Oas/OasIntegrityValidator.php,,Service,,,,,Core
+Service/Oas/OasNamingRepair.php,,Service,,,,,Core
 Listener/CredentialSecretPurgeListener.php,,Listener,,,,,Integrations
 Listener/CredentialSecretRemoval.php,,Listener,,,,,Integrations
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
@@ -6620,3 +6631,4 @@ Service/SchemaImport/Fetch/GuardedFetchTransport.php,24,Service,Service,Service/
 Service/SchemaImport/Fetch/RedirectFollower.php,31,Service,Service,Service/Service/SchemaImport/Fetch/RedirectFollower.php,0,,Core
 Service/SchemaImport/Fetch/RedirectLocation.php,23,Service,Service,Service/Service/SchemaImport/Fetch/RedirectLocation.php,0,,Core
 Controller/Support/RegisterLanguageCodes.php,,Controller,,,,,Core
+Db/TranslationSourceLanguageBackfill.php,,Db,,,,,Core
