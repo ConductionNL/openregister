@@ -1447,3 +1447,9 @@
 - Next candidates (checked, not done): case-flow-human-steps AskPerson tests are skipped without a sibling OpenRegister vendor; getting-started-tour step 2/3 texts; termijn-reporting annual dwangsom (spec lists fields that are not shipped); mandaat-matrix escalation (spec drift, see above); signalering-widgets (getDeadlineAlerts etc. not shipped).
 - 2026-12-23T15:09:42Z jc-2 run-end 39m reason:other: pool switched from planninq (saturated) to dossiq coverage, ended at the 45-minute mark of work with notes written lanes:app-planninq(released),app-dossiq
 - 2026-12-23T15:13:35Z ag-8 (opus, app-dossiq, 2nd run today): taking sociaal-domein specs (jeugdwet, participatiewet, wmo, avg-consent) and subsidieverlening-keten; branch feature/cov-dossiq-ag8b-1223
+
+## 2026-12-23T15:30:31Z ag-8 (opus), app-dossiq, 2nd run today
+- dossiq#10316 (feature/cov-dossiq-ag8b-1223 -> feature/test-coverage, non-draft): gate-19 2118 -> 2092 (26). New SocialDomainCaseTypesTest cases (jeugdwet term/references/BSN, wmo meeting list), new PackageStatusBarAndPublicWordsTest (beleidsdossier bar, handelsregister public words), stronger re-integration example test; all mutation-checked. Links: sociaal-domein jeugdwet/participatiewet/wmo, first-time-setup setup_status x3, woo intake from dossier + requester, custody trail, publication without dossier, Add document.
+- Drift/unshipped (not linked): subsidieverlening-keten (no OverpaymentDetectedEvent, TAM/AGVV events), dmn-decision-tables (OR evaluates), jeugdwet vernietigingsdatum, avg-consent export/revocation.
+- Trap: HOME is /root here; ~/dossiq is /root/dossiq, while /home/user/dossiq is a separate pre-existing checkout. Write files with absolute /root paths.
+- Tools: slug-vs-test-name scorer + scenario/test viewer were quick to write (see method above); a test's '@spec ...#scenario-<slug>' does not count for gate-19, only '@e2e' lines do.
