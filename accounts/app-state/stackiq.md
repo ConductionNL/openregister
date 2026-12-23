@@ -519,3 +519,6 @@
 
 ## 2026-12-23T06:09:25Z cc-5 (sonnet) app-stackiq goal 4
 - stackiq#2962 (feature/sig-units-stackiq-cc5-1223 -> feature/refactoring, non-draft): SharedOrganisationSchema::resolve (adoptSharedOrganisation) and CatalogueSchemaIds::logSchemaLookup (one context array) split. CatalogueLocator+SharedOrganisation unit 77 OK, phpcs clean, 2 mutants killed (the fromCache one only by CatalogueLocatorLookupOrderTest). Left (lizard NLOC>=16, lib/): Application::resolveVoorzieningenRegisterId 23, LegacyCatalogueMatcher::__construct 23, FederationService::applyMirrors 22, RegisteredByFromOrganisation::apply 29, EmailSettings::getEmailSettings/updateEmailSettings, VoorzieningenRegisterLookup::find/configuredRegister, ConfiguredSchemaIds::fromAmef, ArchiMateImportControl::cancel, SeedNaturalKeys::heldKeys, AvailabilityDayWriter x3, EnvironmentHealthService x2. Run: lizard lib -l php -T nloc=16 -w.
+
+2026-12-23T06:23:01Z ag-1 (sonnet) app-stackiq goal 4
+- stackiq#2963 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): RegisteredByFromOrganisation::apply logging lifted into logApplied; unit 10 OK, orgType mutant killed. Left: rest of the lizard NLOC>=16 list in cc-5's note. Setup: bin/composer-cloud.sh ~/stackiq.
