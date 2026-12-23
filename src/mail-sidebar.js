@@ -143,13 +143,11 @@ function mountSidebar() {
 	const tryMount = () => {
 		if (!isMailAppPage()) {
 			retries++
-			retryOrSkip(retries, tryMount)
+			retryOrGiveUp(retries, tryMount)
 			return
 		}
 
-		if (!isSidebarMounted()) {
-			whenMessageOpens(mountSidebarApp)
-		}
+		mountUnlessPresent()
 	}
 
 	tryMount()
@@ -159,9 +157,11 @@ function mountSidebar() {
  * Schedule another mount attempt, or give up once the retries are spent.
  *
  * @param {number} retries The attempts made so far.
- * @param {Function} tryMount The mount attempt to schedule.
+ * @param {() => void} tryMount The attempt to schedule.
+ *
+ * @spec openspec/specs/mail-sidebar/spec.md
  */
-function retryOrSkip(retries, tryMount) {
+function retryOrGiveUp(retries, tryMount) {
 	if (retries < MOUNT_MAX_RETRIES) {
 		setTimeout(tryMount, MOUNT_RETRY_INTERVAL)
 		return
@@ -171,29 +171,19 @@ function retryOrSkip(retries, tryMount) {
 }
 
 /**
- * Whether the sidebar host is already on the page (expanded or collapsed).
+ * Mount the sidebar when the next message opens, unless it is already there.
  *
- * @return {boolean} True if the sidebar is mounted.
+ * @spec openspec/specs/mail-sidebar/spec.md
  */
-function isSidebarMounted() {
-	if (!document.getElementById(SIDEBAR_ROOT_ID)) {
-		return false
+function mountUnlessPresent() {
+	// Check if already mounted (works for both expanded and collapsed sidebar).
+	if (document.getElementById(SIDEBAR_ROOT_ID)) {
+		// eslint-disable-next-line no-console
+		console.debug('[OpenRegister] Sidebar already mounted')
+		return
 	}
-	// eslint-disable-next-line no-console
-	console.debug('[OpenRegister] Sidebar already mounted')
-	return true
-}
 
-/**
- * Create the sidebar's host element and attach it to document.body.
- *
- * @return {HTMLElement} The host.
- */
-function claimSidebarHost() {
-	const host = document.createElement('div')
-	host.id = SIDEBAR_ROOT_ID
-	document.body.appendChild(host)
-	return host
+	whenMessageOpens(mountSidebarApp)
 }
 
 /**
@@ -204,20 +194,11 @@ function claimSidebarHost() {
  */
 async function mountSidebarApp() {
 	// Claim the host first, so a second tryMount() during the load sees it.
-	const host = claimSidebarHost()
+	const host = document.createElement('div')
+	host.id = SIDEBAR_ROOT_ID
+	document.body.appendChild(host)
 	try {
-		const { MailSidebar, createApp, t, n } = await loadSidebarApp()
-		// Vue 2 allowed `$mount()` with no argument — it rendered off-DOM
-		// and exposed the result as `app.$el`, which the caller then
-		// appended. Vue 3's `mount()` REQUIRES a host element and returns
-		// the root component instance, not the element, so create the host
-		// ourselves, give it the id, attach it, and mount into it.
-		const app = createApp(MailSidebar)
-		// ⚠️ Vue 2's `Vue.mixin()` was GLOBAL, so main.js's single call
-		// reached every instance on the page. Vue 3's `app.mixin()` is
-		// per-app — each entry bundle must install `t`/`n` itself.
-		app.mixin({ methods: { t, n } })
-		app.mount(host)
+		const app = mountInto(host, await loadSidebarApp())
 		// eslint-disable-next-line no-console
 		console.info('[OpenRegister] Mail sidebar mounted successfully')
 		return app
@@ -225,6 +206,28 @@ async function mountSidebarApp() {
 		host.remove()
 		console.error('[OpenRegister] Mail sidebar mount failed:', err)
 	}
+}
+
+/**
+ * Create the sidebar app and mount it into its host.
+ *
+ * @param {HTMLElement} host The element the app mounts into.
+ * @param {object} loaded The lazily loaded sidebar component, createApp and the l10n helpers.
+ * @return {object} The mounted app.
+ */
+function mountInto(host, loaded) {
+	// Vue 2 allowed `$mount()` with no argument — it rendered off-DOM
+	// and exposed the result as `app.$el`, which the caller then
+	// appended. Vue 3's `mount()` REQUIRES a host element and returns
+	// the root component instance, not the element, so create the host
+	// ourselves, give it the id, attach it, and mount into it.
+	const app = loaded.createApp(loaded.MailSidebar)
+	// ⚠️ Vue 2's `Vue.mixin()` was GLOBAL, so main.js's single call
+	// reached every instance on the page. Vue 3's `app.mixin()` is
+	// per-app — each entry bundle must install `t`/`n` itself.
+	app.mixin({ methods: { t: loaded.t, n: loaded.n } })
+	app.mount(host)
+	return app
 }
 
 // Wait for DOM to be ready.

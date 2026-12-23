@@ -1254,6 +1254,7 @@
   "lib/Service/Schema/IncomingDefinition.php",
   "lib/Service/Schema/SchemaChangeRecord.php",
   "lib/Service/Schema/SchemaChangeSet.php",
+  "lib/Service/Schema/SchemaChangelogRecorder.php",
   "lib/Service/Schema/SchemaDiffService.php",
   "lib/Service/Schema/SchemaMigrationPlanner.php",
   "lib/Service/Schema/SchemaMigrationService.php",
@@ -2130,6 +2131,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16980,
- "total_loc": 594873,
+ "total_loc": 594868,
  "violation_degree": 0.0018
 }
