@@ -71,7 +71,7 @@ class RdfClassDraft {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	public function draft(Graph $graph, string $classIri): array {
-		$rdfs = $this->classes->map(graph: $graph, classIri: $classIri) + ['required' => []];
+		$rdfs = $this->rdfs(graph: $graph, classIri: $classIri) + ['required' => []];
 		if ($this->options->preferShapes === false) {
 			return $rdfs;
 		}
@@ -83,5 +83,23 @@ class RdfClassDraft {
 
 		return $shaped + ['parents' => $rdfs['parents']];
 	}//end draft()
+
+	/**
+	 * The RDFS and OWL draft, with the ancestors' properties when the options ask for them.
+	 *
+	 * @param Graph  $graph    The parsed document.
+	 * @param string $classIri The class IRI.
+	 *
+	 * @return array<string, mixed> The draft.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+	 */
+	private function rdfs(Graph $graph, string $classIri): array {
+		if ($this->options->includeAncestors === true) {
+			return $this->classes->mapWithAncestors(graph: $graph, classIri: $classIri);
+		}
+
+		return $this->classes->map(graph: $graph, classIri: $classIri);
+	}//end rdfs()
 
 }//end class

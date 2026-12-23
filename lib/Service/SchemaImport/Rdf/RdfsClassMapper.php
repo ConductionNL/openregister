@@ -79,39 +79,97 @@ class RdfsClassMapper {
 	 */
 	public function map(Graph $graph, string $classIri): array {
 		$class = $graph->resource($classIri);
+		return $this->draftOf(class: $class, domains: [$class]);
+	}//end map()
+
+	/**
+	 * The draft of one class with the properties of its ancestors too ("include ancestors").
+	 *
+	 * @param Graph  $graph    The parsed document.
+	 * @param string $classIri The class IRI.
+	 *
+	 * @return array<string, mixed> The draft, as map() gives it.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	public function mapWithAncestors(Graph $graph, string $classIri): array {
+		$class = $graph->resource($classIri);
+		return $this->draftOf(class: $class, domains: array_merge([$class], $this->ancestorsOf(class: $class)));
+	}//end mapWithAncestors()
+
+	/**
+	 * The draft of a class whose properties are those of the given domain classes.
+	 *
+	 * @param Resource             $class   The class.
+	 * @param array<int, Resource> $domains The class and, with ancestors, its ancestors.
+	 *
+	 * @return array<string, mixed> The draft.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function draftOf(Resource $class, array $domains): array {
+		$iri   = (string) $class->getUri();
 		$draft = ['properties' => [], 'references' => [], 'warnings' => []];
-		foreach ($this->propertiesOf(graph: $graph, class: $class) as $property) {
+		foreach ($this->propertiesOf(graph: $class->getGraph(), domains: $domains) as $property) {
 			$draft = $this->addProperty(draft: $draft, property: $property);
 		}
 
 		return [
-			'title' => (string) ($this->labels->title($class) ?? $this->localName(iri: $classIri)),
+			'title' => (string) ($this->labels->title($class) ?? $this->localName(iri: $iri)),
 			'description' => (string) $this->labels->description($class),
 			'parents' => $this->parentsOf(class: $class),
-			'configuration' => $this->markers(classIri: $classIri),
+			'configuration' => $this->markers(classIri: $iri),
 		] + $draft;
-	}//end map()
+	}//end draftOf()
 
 	/**
-	 * The property resources whose domain names the class, each once, in IRI order.
+	 * Every ancestor through rdfs:subClassOf (named, not a stop class), ten levels at most, each once.
 	 *
-	 * @param Graph    $graph The graph.
 	 * @param Resource $class The class.
+	 *
+	 * @return array<int, Resource> The ancestors.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function ancestorsOf(Resource $class): array {
+		$found = [];
+		$level = [$class];
+		for ($depth = 0; $depth < 10 && $level !== []; $depth++) {
+			$next = [];
+			foreach ($level as $node) {
+				foreach ($this->parentsOf(class: $node) as $parentIri) {
+					$next[$parentIri] = $node->getGraph()->resource($parentIri);
+				}
+			}
+
+			$level = array_values(array_diff_key($next, $found));
+			$found = $found + $next;
+		}
+
+		return array_values($found);
+	}//end ancestorsOf()
+
+	/**
+	 * The property resources whose domain names one of the classes, each once, in IRI order.
+	 *
+	 * @param Graph                $graph   The graph.
+	 * @param array<int, Resource> $domains The classes.
 	 *
 	 * @return array<string, Resource> The properties by IRI.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
-	private function propertiesOf(Graph $graph, Resource $class): array {
+	private function propertiesOf(Graph $graph, array $domains): array {
 		$found = [];
-		foreach (['rdfs:domain', 'http://schema.org/domainIncludes', 'https://schema.org/domainIncludes'] as $predicate) {
-			foreach ($graph->resourcesMatching($predicate, $class) as $property) {
-				if ($this->isProperty(resource: $property) === true) {
+		foreach ($domains as $domain) {
+			foreach (['rdfs:domain', 'http://schema.org/domainIncludes', 'https://schema.org/domainIncludes'] as $predicate) {
+				foreach ($graph->resourcesMatching($predicate, $domain) as $property) {
 					$found[(string) $property->getUri()] = $property;
 				}
 			}
 		}
 
+		$found = array_filter($found, fn (Resource $property): bool => $this->isProperty(resource: $property));
 		ksort($found);
 		return $found;
 	}//end propertiesOf()

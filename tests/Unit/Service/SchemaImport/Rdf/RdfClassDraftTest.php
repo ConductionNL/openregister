@@ -96,4 +96,26 @@ class RdfClassDraftTest extends TestCase {
 		$this->assertSame('Tree', $english->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom')['title']);
 		$this->assertSame('Tree', $english->draft($this->graph('trees.ttl'), self::EX.'Boom')['title']);
 	}
+
+	public function testAncestorsAddTheirPropertiesWhenAskedFor(): void {
+		$direct    = (new RdfClassDraft())->draft($this->graph('trees.ttl'), self::EX.'Loofboom');
+		$inherited = $this->drafter(new RdfDraftOptions(['includeAncestors' => true]))->draft($this->graph('trees.ttl'), self::EX.'Loofboom');
+
+		$this->assertSame([], $direct['properties']);
+		$this->assertSame(['plantdatum', 'soort'], array_keys($inherited['properties']));
+		$this->assertSame(['staatOp'], array_column($inherited['references'], 'property'));
+		$this->assertSame([self::EX.'Boom'], $inherited['parents']);
+	}
+
+	public function testAncestorsStopAtTheStopClassesAndAtACycle(): void {
+		$graph = (new RdfDocumentParser())->parse(
+			"@prefix ex: <https://example.org/v#> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+			."ex:A a owl:Class ; rdfs:subClassOf ex:B .\nex:B a owl:Class ; rdfs:subClassOf ex:A , owl:Thing .\n"
+			."ex:b a owl:DatatypeProperty ; rdfs:domain ex:B ; rdfs:range xsd:string .\nex:t a owl:DatatypeProperty ; rdfs:domain owl:Thing ; rdfs:range xsd:string .",
+			['format' => 'turtle']
+		);
+		$draft = $this->drafter(new RdfDraftOptions(['includeAncestors' => true]))->draft($graph, 'https://example.org/v#A');
+
+		$this->assertSame(['b'], array_keys($draft['properties']));
+	}
 }

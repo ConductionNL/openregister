@@ -25,7 +25,7 @@ use EasyRdf\Graph;
 
 /**
  * The provider settings that steer RdfClassDraft: `preferShapes` (default true), the parsed
- * `shapesUrl` document when the provider names one, and `labelLanguages` (default nl, en).
+ * `shapesUrl` document when the provider names one, `labelLanguages` (default nl, en) and `includeAncestors` (default off).
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
  */
@@ -46,6 +46,13 @@ class RdfDraftOptions {
 	public readonly ?Graph $shapes;
 
 	/**
+	 * Whether the RDFS reading takes the properties of the class's ancestors too.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $includeAncestors;
+
+	/**
 	 * Titles and descriptions in the provider's language order.
 	 *
 	 * @var RdfLabels
@@ -55,11 +62,12 @@ class RdfDraftOptions {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $record The fields by name: preferShapes, shapes, labelLanguages (all optional).
+	 * @param array<string, mixed> $record The fields by name: preferShapes, shapes, labelLanguages, includeAncestors (all optional).
 	 */
 	public function __construct(array $record=[]) {
 		$this->preferShapes = ($record['preferShapes'] ?? true) !== false;
 		$this->shapes       = $record['shapes'] ?? null;
+		$this->includeAncestors = ($record['includeAncestors'] ?? false) === true;
 		$this->labels       = new RdfLabels(languages: $record['labelLanguages'] ?? ['nl', 'en']);
 	}//end __construct()
 
