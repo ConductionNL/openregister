@@ -125,5 +125,7 @@
 2026-12-23T19:00:24Z jc-6 start
 2026-12-23T19:10:18Z jc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:9 units
 2026-12-23T19:06:45Z jc-7 start
+2026-12-23T19:25:12Z jc-6 end app-integriq green:yes scenarios:- perf:0 sig:~15 units
 2026-12-23T19:13:41Z jc-8 start
 2026-12-23T19:27:26Z jc-8 end conduction-boards-gap-1217 shillinq#4176 updated with main
+2026-12-23T19:24:31Z jc-1 start
