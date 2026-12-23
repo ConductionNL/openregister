@@ -16,6 +16,7 @@ Lets OpenRegister users save the configuration of an object search — selected 
 The search sidebar (`SearchSideBar.vue`) MUST expose a saved-view surface backed by `viewsStore` and the `/api/views` endpoints. A "view" persists a reusable query configuration — `registers`, `schemas`, `searchTerms`, `facetFilters`, and `enabledFacets` — under a user-supplied `name` and optional `description`, with `isPublic` and `isDefault` flags. The sidebar MUST support: listing available views (`viewOptions` / `selectedViewValue` computeds drawn from `viewsStore.getAllViews`), creating a view (`saveView` → `viewsStore.createView`), updating the active view (`updateActiveView` → `viewsStore.updateView`), activating a view (`handleViewChange` / `loadView` → `viewsStore.fetchView` then `applyViewConfiguration`), and deleting a view (`confirmDeleteView` / `confirmDeleteActiveView` stage `viewToDelete`; `handleDeleteClose` refreshes the list and clears the active view if it was deleted). Applying a view (`applyViewConfiguration`) MUST read the stored config (supporting both the new `query` and legacy `configuration` key), repopulate the sidebar's selection state, set it as the active view via `viewsStore.setActiveView`, and re-run the search when `canSearch` is satisfied. Only query parameters MUST be persisted — never transient UI state such as pagination, sorting, or visible columns.
 
 #### Scenario: Saving the current search as a new view persists only query parameters
+<!-- @e2e exclude Covered by jest src/sidebars/search/SearchSideBar.savedViews.spec.js ('creates the view with the trimmed name, reloads and resets the form'). -->
 - **GIVEN** the user has selected registers, schemas, search terms, and facet filters and entered a view name
 - **WHEN** `saveView()` runs
 - **THEN** `viewsStore.createView` MUST be called with `{ name, description, isPublic, isDefault, configuration: { registers, schemas, searchTerms, facetFilters, enabledFacets } }`
@@ -23,6 +24,7 @@ The search sidebar (`SearchSideBar.vue`) MUST expose a saved-view surface backed
 - **AND** pagination, sorting, and visible-column state MUST NOT be included in the persisted configuration
 
 #### Scenario: Activating a view re-applies its configuration to the live search
+<!-- @e2e exclude Covered by jest src/sidebars/search/SearchSideBar.methods.spec.js ('loads and applies a chosen view') and SearchSideBar.savedViews.spec.js ('applies the scope, terms and facets of a view and searches'). -->
 - **GIVEN** a saved view with a stored `query` (or legacy `configuration`) block
 - **WHEN** the user selects it and `handleViewChange(option)` resolves `viewsStore.fetchView`
 - **THEN** `applyViewConfiguration(view)` MUST repopulate `selectedRegisters`, `selectedSchemas`, `searchTerms`, `facetFilters`, and `enabledFacets` from the stored config
@@ -41,6 +43,7 @@ The search sidebar (`SearchSideBar.vue`) MUST expose a saved-view surface backed
 The search sidebar MUST let a signed-in user favorite a view, automatically apply the configured default view on mount, and filter/sort the view list. `isFavorited(view)` MUST return true when the current user's uid appears in `view.favoredBy`. `toggleFavorite(view)` MUST add or remove the current user's uid from `favoredBy` via a `PATCH /api/views/{id}` request carrying only the updated `favoredBy` array, then refresh the list; when no user is signed in it MUST surface a notification and make no request. On mount, when `viewsStore.getDefaultView` returns a view, the sidebar MUST apply it via `applyViewConfiguration`. `filteredViews` MUST filter the list by a case-insensitive substring match against name and description, then sort favorited views first and alphabetically by name within each group.
 
 #### Scenario: Toggling favorite patches only the favoredBy array
+<!-- @e2e exclude Covered by jest src/sidebars/search/SearchSideBar.savedViews.spec.js ('adds the current user to the favourites with a PATCH'). -->
 - **GIVEN** a signed-in user viewing a view they have not favorited
 - **WHEN** `toggleFavorite(view)` runs
 - **THEN** a `PATCH /api/views/{id}` request MUST be sent with a body containing only `favoredBy` extended by the current user's uid
@@ -59,6 +62,7 @@ The search sidebar MUST let a signed-in user favorite a view, automatically appl
 - **THEN** `applyViewConfiguration(defaultView)` MUST be invoked
 
 #### Scenario: The view list is filtered and favorite-sorted
+<!-- @e2e exclude Covered by jest src/sidebars/search/SearchSideBar.savedViews.spec.js ('lists favourites first, then by name, after the search filter'). -->
 - **GIVEN** the user types a query into the view search box and some views are favorited
 - **WHEN** `filteredViews` recomputes
 - **THEN** only views whose name or description contains the query (case-insensitive) MUST be returned

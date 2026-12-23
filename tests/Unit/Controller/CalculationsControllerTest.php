@@ -212,4 +212,28 @@ class CalculationsControllerTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(2, $response->getData()['value']);
 	}
+
+	/**
+	 * An unsaved date calculation answers the resulting date and writes no schema.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsavedDateCalculationAnswersTheResultingDateAndWritesNothing(): void {
+		$this->schemaMapper->expects($this->never())->method($this->anything());
+		$this->registerMapper->expects($this->never())->method($this->anything());
+		$this->objectMapper->expects($this->never())->method($this->anything());
+
+		$response = $this->controller(
+			[
+				'calculation' => [
+					'type'       => 'string',
+					'expression' => ['dateAdd' => ['date' => ['prop' => 'ontvangstdatum'], 'amount' => 6, 'unit' => 'weeks']],
+				],
+				'object'      => ['ontvangstdatum' => '2026-01-05'],
+			]
+		)->evaluate();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('2026-02-16', substr((string) $response->getData()['value'], 0, 10));
+	}//end testAnUnsavedDateCalculationAnswersTheResultingDateAndWritesNothing()
 }

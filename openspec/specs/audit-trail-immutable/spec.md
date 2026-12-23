@@ -836,6 +836,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 Every create, update and delete of an OpenRegister `Organisation` SHALL write one audit trail row through the sealing insert path, with action `organisation.created`, `organisation.updated` or `organisation.deleted`, the organisation's uuid, the acting user or `system`, the cause and run, and for an update each changed field as a path with old and new value. The same masking and size cap as schema rows SHALL apply. A save that changes nothing SHALL write no row.
 
 #### Scenario: a renamed organisation is recorded with who and when
+<!-- @e2e exclude Covered by PHPUnit OrganisationLifecycleAuditTest::testAnEditWritesTheFieldsThatChanged (row, user, moment, name old/new) and AuditTrailActionPrefixTest (administrative view filter). -->
 - **GIVEN** organisation `Gemeente Voorbeeld` and a functional administrator
 - **WHEN** the administrator renames it to `Gemeente Voorbeeld-Noord` on the organisation page
 - **THEN** the audit trail holds a row with action `organisation.updated`, the administrator as user, the moment, and a field entry with path `name`, the old and the new name

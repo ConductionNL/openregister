@@ -221,12 +221,14 @@ When the admin has not yet explicitly chosen an entity recognition method, the s
 The system SHALL store an `openAnonymiserSource` setting with values `internal` (default) or `external`. When `internal`, OpenRegister SHALL reach the OpenAnonymiser ExApp through AppAPI's signed request mechanism (`PublicFunctions::exAppRequest`) resolved by ExApp app id — NOT via a plain HTTP host:port — because ExApps reject unsigned requests. When `external`, OpenRegister SHALL issue a plain HTTP request to the operator-entered `openAnonymiserApiEndpoint`. The AppAPI dependency SHALL be resolved lazily so OpenRegister remains functional (degrading to its fallback) when AppAPI is absent. The admin UI SHALL present the source as a radio choice ("built-in / recommended" vs "external endpoint"), defaulting to internal when an ExApp is detected, with a test-connection action for each.
 
 #### Scenario: Internal source calls the ExApp via AppAPI
+<!-- @e2e exclude covered by PHPUnit EntityRecognitionHandlerBehaviourTest::testInternalOpenAnonymiserAnswerIsUsedWithoutTheEndpoint (the ExApp call is made, the configured endpoint is never reached) and AnonymisationBackendExAppRequestTest::testAJsonAnswerIsDecoded (the call goes through AppAPI exAppRequest to /api/v1/analyze) (phpunit). -->
 - **GIVEN** `openAnonymiserSource` is `internal` and a healthy OpenAnonymiser ExApp is enabled
 - **WHEN** entity recognition runs with the `openanonymiser` method
 - **THEN** the request is issued via AppAPI `exAppRequest` to the resolved ExApp app id
 - **AND** no plain HTTP request to a configured endpoint is made
 
 #### Scenario: External source calls the configured endpoint
+<!-- @e2e exclude covered by PHPUnit EntityRecognitionHandlerBehaviourTest::testExternalOpenAnonymiserSendsBasicAuthAndReadsPiiEntities (a plain HTTP request to the configured endpoint, the ExApp is never asked) (phpunit). -->
 - **GIVEN** `openAnonymiserSource` is `external` and `openAnonymiserApiEndpoint` is set
 - **WHEN** entity recognition runs with the `openanonymiser` method
 - **THEN** a plain HTTP request is issued to `{openAnonymiserApiEndpoint}/api/v1/analyze`

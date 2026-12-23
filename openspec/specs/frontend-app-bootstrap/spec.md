@@ -26,6 +26,7 @@ in any single store MUST NOT abort the others or crash the app, and the layer
 MUST expose whether the essential data is loaded.
 
 #### Scenario: First mount hot-loads the shell's stores
+<!-- @e2e exclude Covered by jest src/services/AppInitializationService.spec.js ('loads the shell stores...' and 'takes the active organisation from the list it just read...'). -->
 
 - **GIVEN** a freshly mounted `App` with empty stores
 - **WHEN** `mounted()` calls `initializeAppData()`
@@ -42,18 +43,21 @@ MUST expose whether the essential data is loaded.
 - @e2e exclude {the store bootstrap has no screen of its own; asserted by jest:src/services/AppInitializationService.spec.js 'asks for the active organisation when the list answer does not carry it' and 'fetches the active organisation when the list is loaded but none is active' (getActiveOrganisation, the /api/organisations/active read, called once)}
 
 #### Scenario: Already-loaded stores are not re-fetched on the normal path
+<!-- @e2e exclude Covered by jest src/services/AppInitializationService.spec.js ('skips stores that are already loaded'). -->
 
 - **GIVEN** stores that already hold data
 - **WHEN** `initializeAppData()` runs again
 - **THEN** each already-populated store SHALL be skipped rather than re-fetched
 
 #### Scenario: Force reload always refreshes
+<!-- @e2e exclude Covered by jest src/services/AppInitializationService.spec.js ('force-refreshes every store even when already loaded'). -->
 
 - **GIVEN** populated stores
 - **WHEN** `reloadAppData()` is called (e.g. on organisation switch)
 - **THEN** every store SHALL be refreshed regardless of current state
 
 #### Scenario: A single store failure does not abort startup
+<!-- @e2e exclude Covered by jest src/services/AppInitializationService.spec.js ('logs, and does not rethrow, a failing store load' and the isAppDataLoaded cases). -->
 
 - **GIVEN** one store load that rejects
 - **WHEN** `initializeAppData()` runs
@@ -98,6 +102,7 @@ object: its labels, and its description/category/labels enrichment. Each operati
 target the object-scoped file endpoint and MUST raise on a non-OK HTTP response.
 
 #### Scenario: Labels are replaced via the labels endpoint
+<!-- @e2e exclude Covered by jest src/services/fileMetadata.spec.js (updateFileLabels PUT body, empty array clears). -->
 
 - **GIVEN** `updateFileLabels({ registerId, schemaId, objectId, fileId, labels })`
 - **WHEN** the client runs
@@ -106,6 +111,7 @@ target the object-scoped file endpoint and MUST raise on a non-OK HTTP response.
 - **AND** an empty array SHALL clear all labels
 
 #### Scenario: Partial metadata update skips unspecified fields
+<!-- @e2e exclude Covered by jest src/services/fileMetadata.spec.js ('null fields are NOT sent', 'explicit empty values are sent'). -->
 
 - **GIVEN** `updateFileMetadata({ ..., description, category, labels })` where some
   fields are `null`
@@ -115,6 +121,7 @@ target the object-scoped file endpoint and MUST raise on a non-OK HTTP response.
 - **AND** an empty string / empty array SHALL explicitly clear that field
 
 #### Scenario: HTTP failure raises
+<!-- @e2e exclude Covered by jest src/services/fileMetadata.spec.js ('throws on non-OK response', HTTP status in message). -->
 
 - **GIVEN** any of the file-metadata calls receiving a non-OK response
 - **WHEN** the response resolves

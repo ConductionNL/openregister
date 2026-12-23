@@ -43,6 +43,7 @@ SHALL NOT pass the items through unchanged — a transformation that silently do
 nothing is indistinguishable from one that ran.
 
 #### Scenario: A mapping node reshapes the item list
+<!-- @e2e exclude covered by PHPUnit MapNodeTest::testItReshapesEveryItem (the item leaves with the mapped shape and without the input keys) and ::testItMapsPerItemNotPerList (phpunit). -->
 - **WHEN** a flow runs an `openregister.map` step whose mapping renames `a` to `b`
 - **THEN** the items leaving the step carry `b`, the items entering it carried `a`, and the step is recorded as completed.
 
