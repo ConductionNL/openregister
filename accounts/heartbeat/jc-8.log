@@ -37,3 +37,8 @@
 2026-12-23T01:29:32Z jc-8 correction: previous run-end line was written early (clock misread, 14m used); continuing with portal-boards-conduction-1220 (assignment moments)
 2026-12-23T01:41:05Z jc-8 end portal-boards-conduction-1220 READY pipelinq#5524 (supersedes #5523), DRAFT portaliq#4955 (conversation system lines)
 - 2026-12-23T01:41:05Z jc-8 run-end 29m reason:other: portal-boards-conduction-1220 already has this run's one PR in pipelinq (#5524) and portaliq (#4955), its next step (pipelinq system entries) waits on #5524's merge, #4949 (Hoort bij heading) unmerged; the free app-* lanes were all checked as done/saturated within the last 1-2h (launchpad 01:21, versioniq 01:29, planninq, hermiq) and 16 minutes cannot set up and land another app's work lanes:portal-boards-conduction-1220
+2026-12-23T02:12:55Z jc-8 start
+2026-12-23T02:14:02Z jc-8 end coordinator 3 decisions, health unchanged
+2026-12-23T02:37:14Z jc-8 end app-integriq green:fix#5077 scenarios:units+21 tests perf:0 sig:3 dup clusters
+2026-12-23T02:49:20Z jc-8 end app-portaliq green:#4950 +composer-local scenarios:none perf:0 sig:3 dup clusters
+- 2026-12-23T02:49:20Z jc-8 run-end 36m reason:other: wrapping up near the 45-min mark after coordinator + two app lanes (state fetch stalled once; fresh clone used) lanes:coordinator,app-integriq,app-portaliq

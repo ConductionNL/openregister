@@ -130,3 +130,6 @@
 2026-12-23T01:43:47Z cb-1 end or-phpmd-coupling-2 TaskInboxService CBO 16->0 (#16815)
 - 2026-12-23T01:43:47Z cb-1 run-end 17m reason:other: next free CBO classes need multi-collaborator ctor redesigns (notes in app-state/openregister.md) lanes:or-phpmd-coupling-2
 - 2026-12-23T01:44:14Z cb-1 run-end 7m reason:other: remaining free CBO classes (TaskSeeds, RegistrySubscriptionService, ReindexSelectionService) each need a multi-class redesign that does not fit one pass; plans written in app-state/openregister.md; lane lease released, 1 PR opened (#16815) lanes:or-phpmd-coupling-2
+2026-12-23T02:37:23Z cb-1 start
+2026-12-23T02:38:08Z cb-1 end app-launchpad,app-pipelinq both checked green, nothing to fix
+- 2026-12-23T02:38:08Z cb-1 run-end 8m reason:other: free app lanes checked (launchpad, pipelinq) green and saturated, others leased or checked in the last hour lanes:app-launchpad,app-pipelinq

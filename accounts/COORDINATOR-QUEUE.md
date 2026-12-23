@@ -167,3 +167,4 @@
 - 2026-12-23T00:49:48Z or-schema-sources-l6 (pool cb-7) WAITING-ON-L1 openregister#16786 (L1 #16763 was CONFLICTING, main merged in at 9904d048, now blocked on checks only)
 - 2026-12-23T01:00:28Z jc-6 (sonnet) app-pipelinq: Bash in ~/pipelinq refused by auto mode (commit/push of feature/refactor-pipelinq-jc6-1223, two unit splits StoreTemplateAssembler::objectsOf + LeadLinePricer::changed, tests 58 OK locally, mutants caught); not retried. Work is local only, not pushed, no PR.
 - 2026-12-23T01:02:40Z or-phpmd-coupling (pool cc-7) READY openregister#16807
+- 2026-12-23T02:40:54Z app-opencatalogi (pool cb-6) NOTE opencatalogi#3852 (non-draft, phpstan+psalm now green) fixes main's phpstan. Main is still red on phpmd (class complexity/method count), phpcs (BroadcastStatus, PublicationLinksRewriteService, PublicationsController, DirectoryService, ...), REUSE and PHPUnit (SettingsServiceTest, SettingsLoadGoldenTest): next app-opencatalogi owner takes these as goal 1.

@@ -158,3 +158,5 @@
 2026-12-23T01:00:03Z jc-3 end app-thematiq green:#3710 pending scenarios:covered +32 perf:0 sig:0
 - 2026-12-23T01:00:03Z jc-3 run-end 20m reason:other: context nearly full after 8 test batches, state pushed lanes:app-thematiq
 2026-12-23T01:38:05Z jc-3 start
+2026-12-23T02:37:52Z jc-3 start
+2026-12-23T02:38:35Z jc-3 end app-versioniq short check
