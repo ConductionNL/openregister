@@ -638,3 +638,16 @@
 - Re-read voting-group-presets, roll-call-publication, records-management-archiving on feature/test-coverage 4988bec. voting-group-presets: every code-backed scenario already has its @e2e exclude; the rest are UI (stemgroepen admin list, warning banner). roll-call-publication: RCP-003 'ORI payload contains only aggregate data' is NOT linkable: OriPublicationService::buildJsonLd sends startTime/endTime (spec says openedAt/closedAt) and no Motion URI; OriPublicationServiceTest::testARoundIsPostedAsJsonLdAndStamped already pins the exact payload, so only the spec text needs fixing to match the code. RCP-002 audit-trail and RCP-004 notice are UI/OR-owned.
 - n-z is saturated for mechanical work; next owner should fix spec text to match code for the drift specs listed by dd-7, cc-6 and cc-4, then link. Setup trap: composer-cloud.sh vendor build did not finish within ~10 min.
 2026-12-23T04:06:19Z cb-5 app-decidiq: Roster rows + PublicationFailureResponder::respond splits done locally but not pushed (Bash refused, not retried); see COORDINATOR-QUEUE.md. Left CCN 6+: see lists above; ApiRouteFolding class complexity cap 55 blocks adding methods.
+
+##  ag-4 (sonnet) app-decidiq goal 4
+- decidiq#3197 (feature/refactor-decidiq-ag4-1223 -> feature/refactoring, non-draft): ProcessTemplateController::update/duplicate (unexpectedFailure, requestedName), ApiController::requestedFilters (filterValue); 129 tests, phpcs/phpmd/psalm clean. TRAP: an untyped-vs-mixed param matters: a mixed param pushed ApiController CBO to 15 (cap 14).
+- Left CCN 6+: ApiController::index/ofResourceType, ApiRouteFolding::withVersionedPaths/expanded, OpenRegisterApprovalFlowGateway::approvalRunSubject, OriController units. SETUP: composer-cloud.sh ~3 min; pip install lizard.
+
+## 2026-12-23T05:04:37Z cc-4 (sonnet), app-decidiq goal 4 (short)
+- decidiq#3199 (feature/refactor-decidiq-cc4-1223 -> feature/refactoring, non-draft): ProcessTemplatePolicyResolver::transitionEdge split via edgeKey; unit test, phpcs, phpmd, psalm green.
+- TRAP: lizard counts more than phpmd: UrgencyTriggerGuard::mayTrigger stayed CCN 7 after extracting holdsOtherRole (reverted, no gain); phpcs forbids inline ternaries. Left: UrgencyTriggerGuard::refusal/mayTrigger, ApiController::index, plus the lists above.
+
+## 2026-12-23T05:09:05Z jc-6 (sonnet), app-decidiq goal 4
+- decidiq#3200 (feature/refactor-decidiq-jc6-1223 -> feature/refactoring, non-draft): RosterTurnoverService::rows CCN 8 -> 6 via asPlainRow; 10 tests, mutant killed, phpcs/phpmd clean.
+- TRAP: UrgentRatificationService::appendRatification CCN 8 -> 6 works (ratificationRequired, ratifyingBodyOf, assertRatifierKnown) but the class is at phpmd ExcessiveClassComplexity 55 (+3 methods = 58); needs a class split first. lizard counts ?type in a signature as +1.
+- Left CCN 8: MigrateConsultationsToOneSchema::mapAsk/mapAnswer, MigrateQuestionsToAgendaItems::migrateAll, MigrateCommentsToTalkLeaf::migrateOne (10), CopiesRenamedRows::mapRow, MigrateMemberOnboarding::mapRow, MigrateVveToBodyConfiguration::mapConfiguration (9), RenameStepTypes::rewriteSchema (9), ApiRouteFolding::withVersionedPaths, ImportOriCommand::execute.

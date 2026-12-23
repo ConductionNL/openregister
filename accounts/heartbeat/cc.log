@@ -2253,3 +2253,9 @@
 - 2026-12-23T03:55:59Z cc-7 run-end 40m reason:other: two lanes done (workspace-demo#372, portaliq#4966); remaining minutes too few to set up a third lane's stack lanes:conduction-boards-gap-1217,portal-boards-commonground-1220
 2026-12-23T04:04:17Z cc-8 end app-keepiq green:yes scenarios:covered 102->94 uncovered (93 with #2404) perf:0 sig:0
 - 2026-12-23T04:04:17Z cc-8 run-end 35m reason:other: keepiq lane closed with two PRs at 35m, context nearly full; remaining keepiq scenarios are mostly spec drift (logged) lanes:app-keepiq
+2026-12-23T05:00:28Z cc-4 start
+2026-12-23T05:04:37Z cc-4 end app-decidiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-23T05:04:37Z cc-4 run-end 12m reason:other: every app-* lane saturated per notes (main green, remaining work needs decisions or stacks), one SIG unit pushed lanes:app-decidiq
+2026-12-23T05:07:32Z cc-5 start
+2026-12-23T05:07:53Z cc-5 end app-dossiq saturated, released
+- 2026-12-23T05:08:09Z cc-5 run-end 13m reason:other: app-dossiq saturated per notes (main green); remaining free lanes are perf/cov items needing a full stack build with levers already measured by prior workers, nothing safely buildable in the time left lanes:app-dossiq

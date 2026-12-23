@@ -507,3 +507,6 @@
 
 ## 2026-12-23T03:23:27Z ag-1 (sonnet) app-stackiq goal 4
 - stackiq#2956 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): ViewImageService::nodesOf (withGeometry), AttestationRoundAccess::isMember (hasUuid), LegacyCatalogueMigrationService::summary (countDecisions). 54 related tests OK, phpcs lib clean; a new test (node size default/minimum) kills a surviving mutant. Left: SettingsService units, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey.
+
+## 2026-12-23T04:27:26Z ag-1 (sonnet) app-stackiq goal 4
+- stackiq#2957 (feature/sig-units-stackiq-ag1-1223b -> feature/refactoring, non-draft): SettingsService::getObjectsCounts, unresolvedSchemaSlugs, mailTestEmail split. 1056 settings tests OK, phpcs/phpmd clean, mutant killed. Left: SettingsService::configureGroups/getEmailConfigFocused/deepMergeConfig, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey. Setup ~/sq + bin/composer-cloud.sh took ~4 min.
