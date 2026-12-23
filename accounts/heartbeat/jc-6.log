@@ -1338,3 +1338,6 @@
 - 2026-12-23T04:01:34Z jc-6 run-end 24m reason:other: auto mode refused push/PR calls repeatedly (rule 3) lanes:app-thematiq
 2026-12-23T05:59:11Z jc-6 start
 2026-12-23T06:04:24Z jc-6 end app-stackiq green:yes(dependabot only) scenarios:- perf:0 sig:3 units
+2026-12-23T06:07:17Z jc-6 end app-decidiq green:yes scenarios:- perf:0 sig:2 units
+- 2026-12-23T06:07:17Z jc-6 run-end 8m reason:other: remaining app lanes saturated or leased, two small SIG batches done lanes:app-stackiq,app-decidiq
+2026-12-23T06:07:30Z jc-6 (sonnet) lease released after check: thematiq remaining work is spec-drift fixes needing a stack, not taken

@@ -659,3 +659,7 @@
 ## 2026-12-23T05:30:42Z ag-2 (sonnet), app-decidiq goal 4
 - decidiq#3202 (feature/refactor-decidiq-ag2-1223 -> feature/refactoring, non-draft): MigrateCommentsToTalkLeaf::migrateOne (10 -> 5) and MigrateConsultationsToOneSchema::mapAsk/mapAnswer under CCN 6; Migration unit dir 197 green, 2 mutants killed, phpcs/phpmd clean.
 - Left CCN 7-9: MigrateQuestionsToAgendaItems::migrateAll, RenameStepTypes::rewriteSchema, MigrateTheLastTwoDutchNames::mapRow, ImportOriCommand::execute, ApiRouteFolding, UrgencyTriggerGuard.
+
+## 2026-12-23T06:07:17Z jc-6 (sonnet), app-decidiq goal 4
+- decidiq#3203 (feature/refactor-decidiq-jc6-1223b -> feature/refactoring, non-draft): MigrateQuestionsToAgendaItems::migrateAll (migrateSchema, typeIdFor) and RenameStepTypes::rewriteSchema (renamedSteps) split. Unit suite 7174 OK; a new test kills two surviving mutants. TRAP: phpcs forbids inline ternaries (use if/return); lizard counts || and && each.
+- Left CCN 7+: MigrateTheLastTwoDutchNames::mapRow, ImportOriCommand::execute, ApiRouteFolding, UrgencyTriggerGuard, UrgentRatificationService (needs class split first).
