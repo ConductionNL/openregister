@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ContactService;
+use OCA\OpenRegister\Service\PersonLinkChanges;
 use OCA\OpenRegister\Service\PersonLinkEvents;
 use OCA\OpenRegister\Service\PersonLinkRef;
 use OCA\OpenRegister\Service\PersonLinkService;
@@ -86,7 +87,16 @@ final class PersonLinkServicePrivateHelpersTest extends TestCase {
 	 * @return mixed
 	 */
 	private function call(string $method, array $args): mixed {
-		return (new \ReflectionMethod(PersonLinkService::class, $method))->invokeArgs($this->service, $args);
+		// The link lookup and change helpers moved to PersonLinkChanges, which the service builds itself.
+		$owner = $this->service;
+		$class = PersonLinkService::class;
+		if (method_exists(PersonLinkService::class, $method) === false) {
+			$property = new \ReflectionProperty(PersonLinkService::class, 'changes');
+			$owner    = $property->getValue($this->service);
+			$class    = PersonLinkChanges::class;
+		}
+
+		return (new \ReflectionMethod($class, $method))->invokeArgs($owner, $args);
 	}//end call()
 
 	/**

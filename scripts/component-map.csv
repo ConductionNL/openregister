@@ -6605,6 +6605,11 @@ Calendar/IcalText.php,95,Calendar,Platform,Platform/Calendar/IcalText.php,0,,Int
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
 Service/Task/TaskSubjectContexts.php,,Service,,,,,Processes
 Service/Task/TaskRowFlagReads.php,,Service,,,,,Processes
+Service/PersonLinkChanges.php,,Service,,,,,Integrations
+Service/PersonLinkContactWriter.php,,Service,,,,,Integrations
+Service/PersonLinkRoles.php,,Service,,,,,Integrations
+Service/SearchTrailListing.php,,Service,,,,,Compliance
+Service/SearchTrailReports.php,,Service,,,,,Compliance
 Files/Service/File/Pdf/PdfValueReader.php,236,Files,Files,Files/Service/File/Pdf/PdfValueReader.php,0,,Files
 Files/Service/File/Pdf/PdfAnnotationStripper.php,158,Files,Files,Files/Service/File/Pdf/PdfAnnotationStripper.php,0,,Files
 Files/Service/File/Pdf/PdfEmbeddedFileStripper.php,163,Files,Files,Files/Service/File/Pdf/PdfEmbeddedFileStripper.php,0,,Files
