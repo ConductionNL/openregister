@@ -636,3 +636,10 @@
 - FINDING: ZZP chart's input VAT is 1210, so ZZP purchase codes stay unlinked (listed). Reverse-charge codes need reverseChargeLedgerId, which no hint names: left for a bookkeeper.
 - Fixed inherited reds on #4179: RGS seed golden re-recorded; register-versions.lock records 0.6.0-beta.6 (VatCode 0.1.1). Full unit suite 16403 OK.
 - NEXT: 8.4b (deductible split after the journal, golden parity vs mapApInvoice, switch APInvoice post) on #4173's branch; 8.4c ExpenseClaimEntry; 8.5; 8.6; task 5.2 integriq mapping. The ledgerHint schema description still says "a seeded sales code" (register text only; fix with the next register version move).
+
+## 2026-12-23T15:47:34Z cb-8 (lane iafc-eboekhouden-booking)
+- Pushed 2 commits onto shillinq#4173 (feature/ledger-purchase-booking, READY, head cfef8209; stacked on #4170):
+  - 8.4b1 DeductibleShareRows (split after the journal: private share + its recalculated VAT to the private-share account, that VAT off the following input VAT row; leftover refused), PurchaseInvoiceJournalPosting, JournalPostingRows stamps the reverse-charge owed row (stampOwed). Golden parity per account and per VAT stamp (tariff|kind|box) vs mapApInvoice: two tariffs, rounding, reverse charge, private share by account/line, RC+private, credit note, no tax code.
+  - 8.4c1 ExpenseClaimBooking (claim's mapped lines as type 1 on the payable). Action dispatch is now one method declaredPosting over JournalPostings (sales/purchase/expense) to keep phpmd TooManyMethods 35 and CBO 19 at base.
+- FINDING D8c: receipts name no tariff, so receipt input VAT is posted unstamped (never in box 5b) on both paths.
+- NEXT: 8.4b2 switch APInvoice post to booking: journal and 8.4c2 ExpenseClaimEntry post (after #4179's purchase links merge; both need a register version move); 8.5 bank matches (types 3-6); 8.6 JournalEntry as type 7; 5.2 integriq mapping.
