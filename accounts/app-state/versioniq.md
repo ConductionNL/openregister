@@ -77,3 +77,4 @@
 2026-12-23T19:50Z jc-4 versioniq DONE, taking portaliq (stale @e2e exclusions)
 2026-12-23T19:55Z jc-4 versioniq DONE (7 coverage scenarios need a stack)
 2026-12-23T21:02Z cb-4 versioniq DONE, taking pipelinq (stale @e2e exclusions)
+2026-12-23T21:05Z jc-6 versioniq DONE, taking launchpad (stale @e2e exclusions)

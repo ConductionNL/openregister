@@ -1540,3 +1540,7 @@
 - Goal 4: dossiq#10324 (feature/refactor-dossiq-cb7-1223 -> feature/refactoring, non-draft) moves the load/revoke methods SubstitutionSettings and SubstitutionAdmin both had into src/mixins/substitutionList.js, logged through src/logger.js (3 no-console suppressions removed). Mutation-checked.
 - Next: the remaining duplicate pairs from ag-8's list (CaseFinding/CaseSession, Advice dialogs, RenameDutch* migrations).
 - 2026-12-23T20:52:53Z cb-7 run-end 40m reason:other: a hung state-branch fetch cost about 8 minutes; notes pushed before the time ran out lanes:app-dossiq
+
+## 2026-12-23T21:02:06Z cc-3 (sonnet), app-dossiq
+- dossiq#10325 (feature/cov-dossiq-cc3b-1223 -> feature/test-coverage, non-draft): performance-hardening 'Manifest prop is markRaw'd' linked to performanceHardeningBoot.spec.js (ran green), gate-19 1958 -> 1957. Checked, not linkable: milestone-tracking overdue/deadline/bottleneck/phase-time (UI or placeholder: getDurationAnalytics returns an empty list), case-documents-merge (filinq does the merge), admin-settings empty-case-type-list (UI empty state).
+- Sonnet coverage on dossiq is exhausted by name matching; next owner needs a stack for Playwright or Opus for build/perf.
