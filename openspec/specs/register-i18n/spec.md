@@ -519,6 +519,7 @@ The register settings page MUST include a language configuration section where a
 - **GIVEN** register `producten` with languages `["nl", "en"]` where `nl` is the default (first in list)
 - **WHEN** the admin attempts to remove `nl`
 - **THEN** the action SHALL be blocked with message: `t('openregister', 'The default language cannot be removed. Change the default language first.')`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/i18n/RegisterLanguagesEditor.spec.js 'refuses to remove the default language and says why' (nothing emitted, the message shown)}
 
 #### Scenario: Reorder languages to change default
 - **GIVEN** register `producten` with languages `["nl", "en"]`

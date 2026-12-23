@@ -149,6 +149,7 @@ menu SHALL be the same as before.
 - **GIVEN** a row whose menu is not mounted
 - **WHEN** the stand-in is activated
 - **THEN** the action menu SHALL open and its trigger SHALL have focus
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/shared/ActionMenu.spec.js 'opens the menu when the stand-in is activated directly' (entries shown, the menu toggle has focus)}
 
 ### Requirement: Register and schema cards mount their header action menu on demand
 
@@ -181,6 +182,7 @@ be the same as before.
 - **GIVEN** a card whose header menu is not mounted
 - **WHEN** the stand-in is activated
 - **THEN** the header action menu SHALL open and receive focus
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/cards/RegisterSchemaCard.render.spec.js 'opens the header menu when its stand-in is activated directly' (the header menu mounts and its trigger has focus)}
 
 ### Requirement: Admin index views with a detail sidebar MUST expose a `toggleSidebar()` method bound to `NcAppContent.show-details`
 
