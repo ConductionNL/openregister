@@ -169,3 +169,4 @@
 2026-12-23T05:38:13Z jc-3 start
 2026-12-23T06:38:13Z jc-3 start
 2026-12-23T07:00:50Z jc-3 end or-main-required-checks-1223 PR openregister#16829 (phpcs+phpstan fixes)
+- 2026-12-23T07:01:05Z jc-3 run-end 28m reason:other: urgent priority-0 lane done and handed off; remaining free lanes (app-*, perf, phpmd) need a stack or more than the ~15 minutes left, context fairly full lanes:or-main-required-checks-1223
