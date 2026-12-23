@@ -583,3 +583,6 @@
 - No CONFLICTING PR, main green. learniq#3569 (feature/exam-schedule-coverage-ag5 -> feature/test-coverage, non-draft): exam-schedule 'planner places an exam' and 'invigilator assigned and confirms' covered in exam-schedule.spec.ts, both mutation-killed. Stack (PG + php -S, ~10 min) worked as in earlier notes.
 - Still uncovered: report-card (4, need portaliq+filinq), competency rekenen link (spec in #3565).
 2026-12-23T07:21:49Z ag-1 (sonnet) app-learniq saturated per notes, released
+
+## 2026-12-23T07:59:25Z cb-8 perf-learniq
+- learniq#3571 (feature/perf-courses-window -> feature/performance, non-draft): elective course lessons cut to the window (sessionsForCourses), see PERF-HANDOFF. Not measured live. Composer route (--prefer-source) took ~6 min this run; full tests/Unit ~6 min.

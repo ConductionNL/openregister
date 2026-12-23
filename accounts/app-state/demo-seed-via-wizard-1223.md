@@ -25,3 +25,9 @@ Open design question Q1 (design.md) in COORDINATOR-QUEUE.
 - Local test route: move the clone to /opt/nextcloud-35/apps-extra/<app> and run phpunit -c phpunit-unit-local.xml (OR); plain phpunit-unit.xml fails without OCP autoload.
 - 2026-12-23T07:36:32Z ag-7 end: thematiq#3721 now holds fragment + catch-up job (head 417740e, draft). OR#16826 head deefb535 (2.2 + design/tasks naming core_theming_follows_set).
 Next (in order): 1) pieter walkthrough pref: add an OR placeholder `{{app:<id>.version}}` (NAMED_KINDS 'app' -> context 'apps' from IAppManager in ExampleSetPrerequisites::context) and a userPreferences entry in thematiq's fragment (user {{cast:<pieter key>.uid}}, key apps_menu_walkthrough_seen_version); 2) 2.5 seed hook + 3.1 launchpad; 3) 3.4 cast memberships + core lang; 4) 2.6 wizard fields; 5) proof 4.x.
+
+## 2026-12-23T07:56:44Z cc-7 (run 3)
+- Pieter walkthrough pref done. OR#16826 e1017bdc: `{{app:<id>.version}}` (NAMED_KINDS 'app' -> context 'apps'), filled by new ExampleSetAppVersions (IAppManager getEnabledApps/getAppVersion), injected into ExampleSetPrerequisites as optional 5th ctor arg (kept out of ExampleSetInstance: phpmd ExcessiveClassComplexity there is already 66 on the branch). Delta spec requirement + tasks 3.2 ticked. ExampleSet suite 1868 OK.
+- thematiq#3721 87cf027: zuiddrecht fragment gains userPreferences entry (user {{cast:pieter.uid}}, key apps_menu_walkthrough_seen_version, value {{app:thematiq.version}}).
+- Note: OR tests run ~7 min for the ExampleSet filter in this sandbox (phpunit-unit-local.xml from /opt/nextcloud-35/apps-extra/openregister).
+Next (in order): 2.5 seed hook + 3.1 launchpad; 3.4 cast memberships + core lang; 2.6 wizard fields (nc-vue); proof 4.x on fresh NC 35.0.4.
