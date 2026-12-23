@@ -293,3 +293,4 @@
 2026-12-23T15:46:02Z jc-4 start
 2026-12-23T15:57:14Z jc-4 end app-learniq green:yes scenarios:282->281 perf:0 sig:0
 2026-12-23T16:01:49Z jc-4 end app-portaliq green:main-not-checked scenarios:441->440
+- 2026-12-23T16:01:58Z jc-4 run-end 18m reason:other: remaining gate-19 scenarios in learniq/portaliq/thematiq need the PG+php -S stack or a spec fix; 2 PRs opened (learniq#3584, portaliq#5017), no stack built lanes:app-learniq,app-portaliq
