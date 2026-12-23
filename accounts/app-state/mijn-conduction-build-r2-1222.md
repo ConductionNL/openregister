@@ -32,3 +32,9 @@
 - TRAPS: example-site.spec refuses a site prop that is not a meta field (label on nlLanguageNav); widget-tokens.spec refuses a scoped style block on a widget not in design D5's list, so reuse utrecht classes instead.
 - FINDING: the portal site has no dark theme (no colour-scheme handling in src/site), so the board's display select (light/dark/device) has nothing to switch yet.
 - NEXT: Beveiliging (2FA state + sessions: needs a PortalAccountSelf endpoint over NC 2FA + app tokens), display select after dark tokens, render /account signed in at 1440/390.
+
+## 2026-12-23T20:49:23Z cc-7 (opus)
+- portaliq#5030 (feature/mijn-conduction-strip-cards, non-draft, head f3452f39): PtStripCards. New widget src/site/widgets/nlOwnPrepaidHours (prepaidHours.js pure, tests/prepaid-hours.spec.mjs as check:prepaid-hours). Site page /documenten/strippenkaarten nl+en reads shillinq myStripCards (not listable, one-hop via CustomerMaster); folder added to all six Mappen lists and the two portal.blockNotes aside notes.
+- A new site widget must be registered in: widgets/index.js, loaders.js (map + list), coverage.js, src/lib/widgetLabels.js AND lib/Service/Cms/PlainWidgetLabels.php (site-plain spec compares them), src/shared/i18n/widgets/{nl,en,fr,de}.json (label + description), widget-tokens.spec list when it has a scoped style; every site prop must be a meta field (example-site spec refused 'limit' until added). Words go in src/site/components/mijn/strings.js (4 languages). Folder lists are pinned in three specs: mijn-conduction-site-links, own-record-list, client-portal-chrome.
+- TRAP: a token fallback must be a token or system colour (widget-tokens refused var(--x, bold)).
+- Not done: bookings table (needs shillinq bookings collection, task 4 of portal-client-strip-cards), strip-card figure on Overzicht, signed-in render.
