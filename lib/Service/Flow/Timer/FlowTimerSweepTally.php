@@ -63,8 +63,8 @@ class FlowTimerSweepTally {
 	/**
 	 * Add to one of the work counters.
 	 *
-	 * @param string $counter `expiriesFired`, `rungsFired`, `taskTimeouts` or `errors`.
-	 * @param int    $amount  How much work was done.
+	 * @param 'expiriesFired'|'rungsFired'|'taskTimeouts'|'errors' $counter The work counter.
+	 * @param int                                                  $amount  How much work was done.
 	 *
 	 * @return void
 	 *

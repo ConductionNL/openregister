@@ -65,6 +65,8 @@ final class MappingLoopKeyVisitor implements NodeVisitorInterface {
 	 *
 	 * @return Node The node.
 	 *
+	 * @inheritDoc
+	 *
 	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
@@ -88,6 +90,8 @@ final class MappingLoopKeyVisitor implements NodeVisitorInterface {
 	 * @param Environment $env  The environment.
 	 *
 	 * @return Node The node.
+	 *
+	 * @inheritDoc
 	 *
 	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
