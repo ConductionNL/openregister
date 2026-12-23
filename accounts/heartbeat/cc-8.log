@@ -170,3 +170,4 @@
 - 2026-12-23T07:47:37Z cc-8 run-end 34m reason:other: see COORDINATOR-QUEUE lanes:coordinator,iafc-eboekhouden-booking,perf-dossiq
 2026-12-23T07:59:39Z cc-8 end iafc-eboekhouden-booking integriq#5090 + 3 seed codes
 - 2026-12-23T07:59:39Z cc-8 run-end 31m reason:other: see COORDINATOR-QUEUE lanes:coordinator,iafc-eboekhouden-booking,perf-dossiq
+2026-12-23T11:28:07Z cc-8 start
