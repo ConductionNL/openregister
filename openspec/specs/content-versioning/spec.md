@@ -18,9 +18,10 @@ Each create or update operation on an object MUST increment the object's semanti
 #### Scenario: Version increment on first creation
 - **GIVEN** a user creates a new object in schema `meldingen` with title `Geluidsoverlast`
 - **WHEN** the object is saved via `SaveObject`
-- **THEN** the object MUST be assigned version `1.0.0`
+- **THEN** the object MUST be assigned version `0.0.1` (`ObjectVersionHandler::INITIAL_VERSION`; stored objects already carry it, so the starting version stays frozen)
 - **AND** `AuditTrailMapper.createAuditTrail()` MUST record the creation with action `create`
 - **AND** the audit trail entry MUST store the full object snapshot in the `changed` field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test that stamps a new object; asserted by phpunit:Service\Object\ObjectVersionHandlerTest::testStampsInitialVersionOnAnUnversionedEntity
 
 #### Scenario: Version increment on update
 - **GIVEN** object `melding-1` is at version `1.0.3`
@@ -258,6 +259,7 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
 - **WHEN** the audit trail entry is created
 - **THEN** the `user` MUST be `System`
 - **AND** the `changed` field MUST include the trigger context as documented in the deletion-audit-trail spec: `{"triggerObject": "person-1", "triggerSchema": "person"}`
+- @e2e exclude no screen: the cascade audit row is written server-side; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailTriggerObjectTest::testASystemInitiatedCascadeIsAttributedToSystemAndNamesItsTrigger
 
 ### Requirement: Version storage MUST use a delta strategy for drafts and full snapshots for published versions
 
@@ -348,6 +350,7 @@ Creating, viewing, promoting, and rolling back versions MUST be governed by the 
 - **WHEN** `medewerker-2` lists versions for `melding-1`
 - **THEN** the draft created by `medewerker-1` MUST NOT be visible to `medewerker-2`
 - **AND** the published version history MUST still be visible
+- @e2e exclude {the draft list is a server-side visibility rule with no screen of its own; asserted by phpunit:Service\Object\DraftServiceTest::testAReaderSeesOnlyTheirOwnDraftsAndAWriterSeesAll (a reader sees only their own drafts, a writer sees all) and phpunit:Service\Object\DraftServiceTest::testFindAnswersADraftOnlyToSomeoneWhoMaySeeIt}
 
 ### Requirement: Search MUST be configurable to include or exclude draft versions
 By default, search queries MUST return only published versions of objects. Users MUST be able to opt in to searching across draft content with an explicit query parameter.

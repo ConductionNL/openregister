@@ -32,12 +32,14 @@ UUID is the only tenant key, and a type-based check would create a second one.
 - **WHEN** its OIN, TOOI, RSIN, KvK and logo are recorded
 - **THEN** they are stored on the organisation row itself
 - **AND** the same UUID identifies the party as both a tenant and a publisher.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testPublisherIdentifiersAreColumnsOfTheOrganisationRow (phpunit; OIN, TOOI, RSIN, KvK and logo are updated fields of the organisation row and serialise under its own UUID)
 
 #### Scenario: The identity facet is optional
 
 - **GIVEN** an organisation created only as a tenant
 - **WHEN** it is persisted with no statutory identifiers
 - **THEN** the write succeeds and every identity field reads back as null.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testATenantOnlyOrganisationReadsEveryIdentityFieldAsNull (phpunit; a row with no identifiers reads oin, tooi, rsin, kvk and image back as null)
 
 ### Requirement: A merged organisation resolves to its survivor (REQ-ORG-102)
 
@@ -61,6 +63,7 @@ prevent.
 - **GIVEN** organisation A merged into B, and B merged into C
 - **WHEN** a caller resolves A
 - **THEN** C is returned.
+- @e2e exclude covered by tests/Unit/Db/OrganisationMapperBehaviourTest.php::testMergeTargetFollowsTheChainToItsEnd and tests/Unit/Db/OrganisationMapperTenancyGoldenTest.php::testResolveMergeTarget (phpunit; a -> b -> c resolves to c)
 
 #### Scenario: A cycle does not hang and does not fail open
 
@@ -68,6 +71,7 @@ prevent.
 - **WHEN** a caller resolves A
 - **THEN** resolution stops on a real, loadable organisation
 - **AND** the cycle is logged as a data defect.
+- @e2e exclude covered by tests/Unit/Db/OrganisationMapperBehaviourTest.php::testMergeTargetStopsAtACycleAndWarns (phpunit; a -> b -> a stops on the loaded organisation b and logs the cycle) and tests/Unit/Db/OrganisationMapperTenancyGoldenTest.php::testResolveMergeTargetStopsOnACycle (phpunit)
 
 #### Scenario: An unresolvable link keeps the last verified UUID
 
@@ -94,6 +98,7 @@ every read of a row with a lifecycle timestamp a 500.
   and `merged_at` as database strings
 - **WHEN** the row is hydrated into an organisation
 - **THEN** each is a `DateTime` preserving the stored instant.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testFromRowCastsDatetimeColumnsToDateTimeObjects (phpunit; provisioned_at, suspended_at, deprovisioned_at and merged_at hydrate to DateTime with the stored instant)
 
 ### Requirement: The tenancy columns the entity already declared exist (REQ-ORG-104)
 
@@ -119,6 +124,7 @@ failing.
 - **WHEN** `storageQuota`, `bandwidthQuota` and `requestQuota` are updated on an
   organisation
 - **THEN** the write succeeds rather than returning a 500.
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by phpunit:Controller\OrganisationControllerTest::testUpdateSuccessWithQuotaFields (storageQuota, bandwidthQuota and requestQuota are written and the update answers 200, not 500) and ::testUpdateSavesTheNestedQuotaTheEditDialogSends}
 
 ### Requirement: The schema change is additive (REQ-ORG-105)
 
@@ -133,6 +139,7 @@ uuid/slug rather than minting new ones.
 - **GIVEN** an instance where the migration already ran
 - **WHEN** it runs again
 - **THEN** no column or index is added a second time and no row is modified.
+- @e2e exclude covered by tests/Unit/Migration/Version1Date20260828100000Test.php::testAFullyMigratedTableWritesNothing and tests/Unit/Migration/Version1Date20260828100000Test.php::testOnlyWhatIsMissingIsAdded (phpunit; a migrated table gets no column or index a second time; the step only adds columns, so no row is touched)
 
 ### Requirement: A leaf app's organisations are adopted, not re-created (REQ-ORG-106)
 
@@ -163,12 +170,14 @@ not.
 - **GIVEN** a leaf organisation object with uuid `abc`
 - **WHEN** it is adopted
 - **THEN** the resulting Organisation carries uuid `abc`.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testApplyInsertsTheRowKeepingItsUuid and ::testTheUuidIsPreserved (the inserted Organisation carries the leaf row's uuid)}
 
 #### Scenario: A second run adopts nothing
 
 - **GIVEN** an instance where the adoption already ran
 - **WHEN** it runs again
 - **THEN** every row is skipped as already adopted and nothing is written.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testAnAlreadyAdoptedRowIsSkipped (an adopted uuid is reported 'already adopted', skipped=1, and insert is never called)}
 
 #### Scenario: The same OIN records a merge rather than collapsing
 
@@ -177,12 +186,14 @@ not.
 - **WHEN** the leaf row is adopted
 - **THEN** it is created with its own uuid and `mergedInto` set to the existing
   organisation's uuid.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testASharedOinFindsTheMergeTarget, ::testTheMergeIsRecordedOnTheAdoptedRow (own uuid kept, mergedInto the survivor's uuid) and ::testAMatchingIdentifierRecordsAMerge (the applied run reports the merge)}
 
 #### Scenario: Two organisations sharing only a name are not merged
 
 - **GIVEN** two organisations with the same name and no shared legal identifier
 - **WHEN** one is adopted
 - **THEN** no merge is recorded.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testASharedNameNeverMerges (the same name with no shared OIN, RSIN or KvK finds no merge target)}
 
 #### Scenario: Properties with no column are named before the write
 
@@ -190,3 +201,4 @@ not.
   declare
 - **WHEN** the adoption runs
 - **THEN** that property is reported as one that will not be carried over.
+- @e2e exclude {an occ command contract with no screen of its own; asserted by phpunit:Command\AdoptLeafOrganisationsCommandTest::testUndeclaredPropertiesAreReportedBeforeTheWrite (the run names the two properties without a column before it writes)}
