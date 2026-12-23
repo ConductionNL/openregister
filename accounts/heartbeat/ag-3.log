@@ -77,3 +77,4 @@
 2026-12-23T10:35:52Z ag-3 start
 2026-12-23T10:36:23Z ag-3 idle: free lanes all saturated/DONE or red-main apps reserved for laptop; learniq#3573/#3574 open, awaiting merge
 - 2026-12-23T10:36:23Z ag-3 run-end 5m reason:other: every free app-* lane saturated or DONE per notes, perf lanes need refstack (perf-dossiq re-measured 30 min ago, no gain), red-main apps reserved for laptop lanes:none
+2026-12-23T11:36:59Z ag-3 start
