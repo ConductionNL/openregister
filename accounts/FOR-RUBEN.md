@@ -285,3 +285,4 @@ The default payment term is now an app setting (30 days when unset). After the r
 Same thing in the UI: Administration settings, Shillinq, Configuration section, field "Default payment term (days)", enter 14 and save.
 
 Note: the CustomerMaster schema default stays 30 (the merged earlier fragment sets it), so a customer created through the register gets an explicit 30. The setting applies to every customer without its own term; to make new customers start at 14 as well, the schema default must be removed or filled on create from the setting (a follow-up).
+- 2026-12-23T18:46:31Z (coordinator pool cb-7) Security review openregister#16873 (draft into feature/performance, lane perf-own-or-search-grants-1223): ShareGrantProbe skips ObjectGrantResolver's 12 share reads when the caller has no candidate share row; the security note is in the PR body. If it holds, mark it ready; the lane does the rest.
