@@ -26,3 +26,9 @@
   - The account menu's built-in entry is ownAreaLink (src/site/lib/residentArea.js, ACCOUNT_ROUTE /mijn, label t('My area')); #4999 (accountEntryFirst, open) puts it first. The board wants the Account entry to open the account page: either a headerTools option naming that entry's route (e.g. accountRoute '/account', default /mijn, read in App.vue line ~83/97 where ownAreaLink and hrefForRoute('/mijn') are passed) or a menuItems entry /account; the cc-8 note says a menuItems 'Account' duplicates, so prefer the option, after #4999/#5010 merge.
   - Plan: site pages /account (nl, en) with nlLinkList side rail (Mijn gegevens, Meldingen, Taal en weergave, Beveiliging, link to /team), nlOwnAccount, nlOwnNotices; Taal en weergave and Beveiliging need new widgets (language ChoiceCards + theme select on NC user settings; 2FA state + sessions status list). Extend tests/mijn-conduction-site-links.spec.mjs with /account.
 - 2026-12-23T19:37:10Z portaliq#5026 (jc-8): first PtAccount PR, see lastrun.
+
+## 2026-12-23T20:15:28Z ag-7 (opus)
+- portaliq#5028 (feature/mijn-conduction-account-language, non-draft, head d91e0e1, STACKED on #5026): nlLanguageNav props cards/heading/descriptions draw the portal's locales as ChoiceCards inside a utrecht fieldset; choose() opens addressOfChoice (cards.js). Site /account nl+en gets mc-account-language + rail link. tests/language-cards.spec.mjs as check:language-cards.
+- TRAPS: example-site.spec refuses a site prop that is not a meta field (label on nlLanguageNav); widget-tokens.spec refuses a scoped style block on a widget not in design D5's list, so reuse utrecht classes instead.
+- FINDING: the portal site has no dark theme (no colour-scheme handling in src/site), so the board's display select (light/dark/device) has nothing to switch yet.
+- NEXT: Beveiliging (2FA state + sessions: needs a PortalAccountSelf endpoint over NC 2FA + app tokens), display select after dark tokens, render /account signed in at 1440/390.
