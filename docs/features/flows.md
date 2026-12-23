@@ -458,19 +458,22 @@ merges items that share the `key` value; the later branch wins a collision.
 `unique` drops later items whose `key` value was already seen. Put
 `"join": true` on the merge node when it must wait for every branch.
 
-**`openregister.aggregate`** (Aggregate). Groups the items by one or more fields and
-reduces each group to one item. Keys: `groupBy` (a list of fields; empty means one
-group of all items) and `reducers` (required: output field => `{"op", "path"}`, with
-`op` one of `sum`, `min`, `max`, `count`, `collect` or `ranges`). `ranges` takes
-`dateField`, an optional `valueField` and `gapDays`, and merges days at most
-`gapDays` apart, so per-day bookings become periods without a code step.
+**`openregister.aggregate`** (Aggregate). Groups the items and reduces each
+group to one item. Keys: `groupBy` (a list of fields; empty makes one group of
+all items) and `reducers` (required, output field => `{"op", "path"}`). `op` is
+`sum`, `min`, `max`, `count`, `collect` or `ranges`; `ranges` takes `dateField`,
+an optional `valueField` and `gapDays`, and merges days at most `gapDays` apart.
 
-**`openregister.anti-join`** (Anti-join). Compares two sets that arrive as one list,
-for example after a merge of two branches. Keys: `sideField` and `rightValue`
-(required: items whose side field holds that value are the right side, the rest the
-left), `leftKey` (required), `rightKey` (defaults to `leftKey`), `emit` (`unmatched`,
-the default: left items with no right match; `matched`; or `all`, every left item
-marked) and `matchedField` (the mark for `all`, default `matched`).
+```json
+{ "groupBy": ["author.accountId"], "reducers": { "hours": { "op": "sum", "path": "timeSpent" } } }
+```
+
+**`openregister.anti-join`** (Anti-join). Compares two sides that arrive as one
+list, for a reconcile. Keys: `rightValue` (required: items whose `sideField`, or
+branch, holds it are the right side; every other item is left), `leftKey`
+(required), `rightKey` (default `leftKey`), `sideField`, `emit` (`unmatched`,
+the default, `matched` or `all`), `matchedField` (with `all`, default
+`matched`) and `refuseEmptyRight` (fail when the right side is empty).
 
 **`openregister.decision-table`** (Evaluate a decision table). Applies a table of
 rules to each item and writes the outcome onto it. Keys: `table` (inline) or
@@ -628,6 +631,12 @@ each item. Keys: `uuid`, `message`, `visibility`, `externalId`, `dedupe`,
 `visibilityMap`, `adopt`, `adoptAuthor`, `sync`, `deleted` and `failFast` ([Synced notes](synced-notes.md)).
 Each item leaves with `_note: {outcome, noteId}`; a note that cannot be written
 fails its item, not the run, unless `failFast` is set.
+
+**`openregister.object-follow`** (Follow an object). Makes a user follow the
+object of each item. Keys: `uuid` (default: the item's object), `userId`
+(required, placeholders allowed) and `notify`. The follower must be an enabled
+account that may read the object; otherwise the item leaves with
+`_follow.outcome: refused`, not a failed run. An existing follow is kept.
 
 **`openregister.transition`** (Lifecycle transition). Moves the object through a
 declared lifecycle transition, with the same guards and audit as a direct move.

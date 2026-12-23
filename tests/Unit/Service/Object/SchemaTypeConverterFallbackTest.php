@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -51,10 +52,11 @@ class SchemaTypeConverterFallbackTest extends TestCase {
 	public function testABracketedStringIsDecodedOnlyWhenItIsValidJson(): void {
 		$converter = new SchemaTypeConverter();
 
-		$this->assertSame('[oops', $converter->convertValue(value: '[oops', schemaType: 'string'));
-		$this->assertSame('{}x', $converter->convertValue(value: '{}x', schemaType: 'string'));
-		$this->assertSame(['a' => 1], $converter->convertValue(value: ' {"a":1}', schemaType: 'string'));
-		$this->assertSame('plain', $converter->convertValue(value: 'plain', schemaType: 'string'));
+		$type = SchemaTypeConverterInterface::DECODED_STRING;
+		$this->assertSame('[oops', $converter->convertValue(value: '[oops', schemaType: $type));
+		$this->assertSame('{}x', $converter->convertValue(value: '{}x', schemaType: $type));
+		$this->assertSame(['a' => 1], $converter->convertValue(value: ' {"a":1}', schemaType: $type));
+		$this->assertSame('plain', $converter->convertValue(value: 'plain', schemaType: $type));
 	}//end testABracketedStringIsDecodedOnlyWhenItIsValidJson()
 
 	/**

@@ -119,6 +119,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeRule::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 class AnnotationNotificationDispatcherRuleReachTest extends TestCase {
 
 	/**

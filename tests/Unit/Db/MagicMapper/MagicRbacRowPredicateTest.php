@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ConditionMatcher;
@@ -47,7 +48,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 
 /**
- * `buildRbacRowPredicateSql()` and `callerQualifiesForAction()`.
+ * `RbacRowPredicate::forCall()` and `callerQualifiesForAction()`.
  */
 class MagicRbacRowPredicateTest extends TestCase {
 	private const SELF_RULE = ['group' => 'authenticated', 'match' => ['learnerId' => '$userId']];
@@ -120,7 +121,7 @@ class MagicRbacRowPredicateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdminGetsNoPredicate(): void {
-		$predicate = $this->handlerFor('root', ['admin'])->buildRbacRowPredicateSql((new RbacAccessCall(schema: $this->schemaWith(['read' => ['instructors']]))));
+		$predicate = (new RbacRowPredicate($this->handlerFor('root', ['admin'])))->forCall((new RbacAccessCall(schema: $this->schemaWith(['read' => ['instructors']]))));
 
 		$this->assertNull($predicate);
 	}//end testAnAdminGetsNoPredicate()
@@ -131,7 +132,7 @@ class MagicRbacRowPredicateTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAuthenticatedSelfRuleNarrowsToTheCallersRows(): void {
-		$predicate = $this->handlerFor('learner-a', ['students'])->buildRbacRowPredicateSql((new RbacAccessCall(schema: $this->schemaWith(['read' => ['instructors', self::SELF_RULE]]))));
+		$predicate = (new RbacRowPredicate($this->handlerFor('learner-a', ['students'])))->forCall((new RbacAccessCall(schema: $this->schemaWith(['read' => ['instructors', self::SELF_RULE]]))));
 
 		$this->assertNotNull($predicate);
 		$this->assertStringContainsString("`learner_id` = 'learner-a'", $predicate);
@@ -144,7 +145,7 @@ class MagicRbacRowPredicateTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerNoRuleAdmitsIsNotGivenAnEmptyPredicate(): void {
-		$predicate = $this->handlerFor('outsider', ['students'])->buildRbacRowPredicateSql((new RbacAccessCall(schema: $this->schemaWith(['read' => ['instructors']]))));
+		$predicate = (new RbacRowPredicate($this->handlerFor('outsider', ['students'])))->forCall((new RbacAccessCall(schema: $this->schemaWith(['read' => ['instructors']]))));
 
 		$this->assertNotNull($predicate);
 		$this->assertNotSame('', trim($predicate));

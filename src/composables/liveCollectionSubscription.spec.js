@@ -127,3 +127,62 @@ describe('ensureLiveObjectType', () => {
 		expect(objectStore.registerObjectType).not.toHaveBeenCalled()
 	})
 })
+
+describe('the object list follows its collection', () => {
+	/**
+	 * A list view on `type` with the live methods bound to it.
+	 *
+	 * @param {string} type The collection type in scope
+	 * @return {object} The view
+	 */
+	function listView(type) {
+		const vm = {
+			type,
+			liveHandle: null,
+			liveType: '',
+			livePendingType: '',
+			liveEpoch: 0,
+		}
+		for (const [name, method] of Object.entries(methods)) {
+			vm[name] = method.bind(vm)
+		}
+		return vm
+	}
+
+	beforeEach(() => {
+		stores(
+			{
+				'zaken-meldingen': { register: 1, schema: 2 },
+				'zaken-vergunningen': { register: 1, schema: 3 },
+			},
+			{ id: 1, slug: 'zaken' },
+			{ id: 2, slug: 'meldingen' },
+		)
+		objectStore.subscribe = jest.fn((type) => Promise.resolve(`handle-${type}`))
+		objectStore.unsubscribe = jest.fn()
+	})
+
+	it('subscribes once to the collection in scope and keeps its handle', async () => {
+		const vm = listView('zaken-meldingen')
+		await vm.syncLiveSubscription()
+		await vm.syncLiveSubscription()
+
+		expect(objectStore.subscribe).toHaveBeenCalledTimes(1)
+		expect(objectStore.subscribe).toHaveBeenCalledWith('zaken-meldingen')
+		expect(vm.liveHandle).toBe('handle-zaken-meldingen')
+		expect(objectStore.unsubscribe).not.toHaveBeenCalled()
+	})
+
+	it('releases the old collection before following a new one', async () => {
+		const vm = listView('zaken-meldingen')
+		await vm.syncLiveSubscription()
+		vm.type = 'zaken-vergunningen'
+		await vm.syncLiveSubscription()
+
+		expect(objectStore.unsubscribe).toHaveBeenCalledWith(
+			'handle-zaken-meldingen',
+		)
+		expect(objectStore.subscribe).toHaveBeenLastCalledWith('zaken-vergunningen')
+		expect(vm.liveHandle).toBe('handle-zaken-vergunningen')
+	})
+})
