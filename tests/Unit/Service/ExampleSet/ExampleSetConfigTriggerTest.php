@@ -126,6 +126,34 @@ class ExampleSetConfigTriggerTest extends TestCase {
 		$this->assertCount(2, $this->started);
 	}
 
+	public function testARunDeadForFortyFiveMinutesIsRetriedNotLeftForTwoHours(): void {
+		$this->system = ['zuiddrecht' => ['daily' => true]];
+		$this->trigger->tick();
+		$this->active['zuiddrecht']      = true;
+		$this->activeSince['zuiddrecht'] = ['startedAt' => (time() - 2700)];
+		$this->runs['zuiddrecht']        = ['state' => 'running'];
+
+		$report = $this->trigger->tick();
+
+		$run = json_decode($this->appValues['example_set_run_zuiddrecht'], true);
+		$this->assertSame('failed', $run['state']);
+		$this->assertStringContainsString('memory_limit', $run['error']);
+		$this->assertSame(['zuiddrecht' => 'queued'], $report);
+		$this->assertLessThanOrEqual(1800, ExampleSetConfigTrigger::ABANDONED_AFTER);
+	}
+
+	public function testARunStartedTwentyMinutesAgoIsStillWaitedFor(): void {
+		$this->system = ['zuiddrecht' => ['daily' => true]];
+		$this->trigger->tick();
+		$this->active['zuiddrecht']      = true;
+		$this->activeSince['zuiddrecht'] = ['startedAt' => (time() - 1200)];
+
+		$this->trigger->tick();
+
+		$this->assertArrayNotHasKey('example_set_run_zuiddrecht', $this->appValues);
+		$this->assertCount(1, $this->started);
+	}
+
 	public function testARecentlyStartedRunIsLeftAlone(): void {
 		$this->system = ['zuiddrecht' => ['daily' => true]];
 		$this->trigger->tick();
