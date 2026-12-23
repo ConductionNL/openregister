@@ -254,3 +254,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T17:24:28Z widget-subscriptions-1223 (pool cb-7) READY launchpad#4631 nextcloud-vue#3655 widget-subscriptions-1223 Weer card clip fixed (250e9d9, safe center); all lane items in; laptop: a before/after shot of the Vandaag board for the PR body
 - 2026-12-23T17:21:40Z iafc-eboekhouden-booking (pool ag-8) READY integriq#5105 (check:strict all green, 15,720 tests)
 - 2026-12-23T17:50Z ag-3 NOTE: dirty and NOT resolved (real code conflicts, need an owner): hermiq#2573, hermiq#2469, keepiq#2360, launchpad#4600, opencatalogi#3166 (38 l10n files + lib). Union-merge is only safe for openspec spec files.
+- 2026-12-23T18:01:06Z or-main-gates-spec-1223 (pool ag-5) NOTE PR #16853 gets gate 13 fixed (ExportKeyDeleteDialog extracted); eslint/prettier not run (no node_modules); still draft, gates 49 (15) open
