@@ -2228,6 +2228,7 @@ Service/BookmarkLinkService.php,293,Service,Integrations,Integrations/Service/Bo
 Service/BulkActionRegistry.php,75,Service,Flows,Flows/Service/BulkActionRegistry.php,0,328,Processes
 Service/BulkJob/BulkJobExecutor.php,277,Service,Flows,Flows/Service/BulkJob/BulkJobExecutor.php,0,,Processes
 Service/BulkJob/BulkJobGuards.php,75,Service,Flows,Flows/Service/BulkJob/BulkJobGuards.php,0,,Processes
+Service/BulkJob/BulkJobRules.php,248,Service,Flows,Flows/Service/BulkJob/BulkJobRules.php,0,,Processes
 Service/BulkJob/BulkJobReversal.php,104,Service,Flows,Flows/Service/BulkJob/BulkJobReversal.php,0,,Processes
 Service/BulkJob/BulkJobService.php,290,Service,Flows,Flows/Service/BulkJob/BulkJobService.php,2,,Processes
 Service/BulkJob/BulkJobControlInterface.php,,Service,,,,,Processes
@@ -3836,6 +3837,7 @@ Service/SharedSchemaDedupeService.php,225,Service,Configuration,Configuration/Se
 Service/Sharing/AccessLinkActs.php,36,Service,Access,Access/Service/Sharing/AccessLinkActs.php,1,,Core
 Service/Sharing/AccessLinkMintGuard.php,85,Service,Access,Access/Service/Sharing/AccessLinkMintGuard.php,0,,Core
 Service/Sharing/AccessLinkService.php,266,Service,Access,Access/Service/Sharing/AccessLinkService.php,1,,Core
+Service/Sharing/AccessLinkTermsValidator.php,263,Service,Access,Access/Service/Sharing/AccessLinkTermsValidator.php,0,,Core
 Service/Sharing/AccessLinkManagementInterface.php,,Service,,,,,Core
 Service/Sharing/AccessLinkReaderInterface.php,,Service,,,,,Core
 Service/Sharing/AccessLinkUsageInterface.php,,Service,,,,,Core
