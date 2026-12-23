@@ -136,3 +136,6 @@
 2026-12-23T08:07:21Z cc-5 start
 2026-12-23T08:09:35Z cc-5 end app-filinq #3041 FieldPlacements refactor; dossiq saturated
 - 2026-12-23T08:09:35Z cc-5 run-end 12m reason:other: other free app lanes saturated per notes or laptop-owned mains; one unit refactor pushed lanes:app-dossiq,app-filinq
+2026-12-23T09:07:32Z cc-5 start
+2026-12-23T09:09:20Z cc-5 end app-filinq filinq#3043 eraseFinal split
+- 2026-12-23T09:09:20Z cc-5 run-end 14m reason:other: context kept short; one sig unit done, other free lanes saturated per notes lanes:app-filinq
