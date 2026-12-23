@@ -131,3 +131,4 @@
 2026-12-23T13:12:45Z cb-6 start
 2026-12-23T13:26:19Z cb-6 end app-dossiq green:laptop-owned scenarios:covered 2214->2212 perf:0 sig:0
 - 2026-12-23T13:26:19Z cb-6 run-end 15m reason:context-full lanes:app-dossiq
+2026-12-23T14:13:10Z cb-6 start
