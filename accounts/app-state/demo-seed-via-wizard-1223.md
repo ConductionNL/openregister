@@ -41,3 +41,4 @@ Next (in order):
 2. 2.6 wizard fields (nextcloud-vue CnSetupWizard example-set step: password, daily, hardening).
 3. 4.x proof on fresh NC 35.0.4 (needs OR#16826 + thematiq#3721 + launchpad#4621 + dossiq#10294 together).
 - Tip: the ~/st --depth 50 clone's fetch hung ("GitHub is still preparing the older history"); a fresh `git clone --filter=blob:none --single-branch --branch sig-pipeline/state` worked in seconds.
+- 2026-12-23T08:54:49Z ag-7: launchpad#4621 CI was red on gate 122 (DemoSeedHook::apply 25 NLOC / McCabe 6 / 3 params, load 3 params) and 5 risky DemoLoadCommandTest cases (missing @uses DemoSeedHook). Fixed in 6a7b778: the hook contract is now apply(seed, options) with options.accounts (+ password), load(seedId, options); OR#16826 follows in 43a54227 (interface + ExampleSetSeedHooks + test, 5 OK). CI re-running on 6a7b778.
