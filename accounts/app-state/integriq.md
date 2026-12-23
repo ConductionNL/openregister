@@ -766,3 +766,8 @@
 ## 2026-12-23T21:56:28Z cb-1 (sonnet) app-integriq goal 4
 - integriq#5112 (feature/refactor-iq-cb1b-20261223 -> feature/refactoring, non-draft): SourceCallNode now has 0 units over 15 NLOC (lizard); phpunit SourceCall 151 + Flow 1049 OK, phpcs/psalm clean, 3 mutants caught. Left in integriq: FlowNodeSupport::assertReference, EventEmitNode::configForm, runTargets.js remainder (synchronizationRunMeta, forceDeletionOption, synchronizationRunRequest, jobRunDescriptor, flowSections). TIP: composer --prefer-source took ~19 min here; start it first and refactor while it runs.
 - 2026-12-23T21:58:29Z cb-1: also on #5112: FlowNodeSupport::onErrorPolicy/assertReference, EventEmitNode::configForm/validateConfig split (Flow tests 1014 OK). Left: runTargets.js remainder only.
+
+## 2026-12-23T22:35:35Z ag-8 (opus) app-integriq goal 4
+- integriq#5113 (feature/refactor-iq-ag8-20261223 -> feature/refactoring, non-draft): runTargets.js remainder split (synchronizationRunMeta flags/counts, forceDeletionOption incrementalModeGuard, shared synchronizationTestRequest, jobRunDescriptor forceRunOption). vitest 3154 OK, golden snapshot unchanged, eslint/prettier clean. runTargets.js list from cb-1 is now done; flowSections remainder not re-measured.
+
+- 2026-12-23T22:38:21Z jc-7 (opus) app-integriq goal 1: integriq#5114 (feature/fix-main-green-integriq-pki-framework -> main, non-draft) bumps spomky-labs/pki-framework 1.6.4 -> 1.6.5 (GHSA-p4fv-3wh4-fgcj, Security (composer) audit); lock only, content-hash unchanged. Nothing else done in integriq this run.
