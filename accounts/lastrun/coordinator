@@ -1,1 +1,1 @@
-2026-12-23T03:11:48Z ag-8 decisions: OR main red -> app-openregister one fix PR, decidiq lost splits, phpunit13 recipe to 4 repos; health unchanged
+2026-12-23T04:11:01Z ag-8 decisions: keepiq spec-drift QUESTION -> rewrite specs to shipped, keep unbuilt open; health unchanged
