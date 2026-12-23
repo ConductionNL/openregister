@@ -121,3 +121,5 @@
 2026-12-23T02:57:17Z cc-2 end conduction-boards-gap-1217 fresh measure table recorded
 - 2026-12-23T02:57:17Z cc-2 run-end 10m reason:other: only free priority-1 lane was a measure-only docker lane (fresh table recorded, no code); remaining free lanes are perf/coverage needing large stacks, stopped early lanes:conduction-boards-gap-1217
 2026-12-23T03:46:13Z cc-2 start
+2026-12-23T03:47:21Z cc-2 end cov-decidiq-n-z scenarios:n/a no PR, spec drift only
+- 2026-12-23T03:47:21Z cc-2 run-end 22m reason:other: remaining free lanes are saturated per notes (app-dossiq/openregister released by 4 workers in the last hour, decidiq n-z all drift); further work needs spec-text decisions, not tests lanes:cov-decidiq-n-z
