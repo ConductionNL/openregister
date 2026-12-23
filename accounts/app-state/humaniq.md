@@ -616,3 +616,7 @@
 - 2026-12-23T18:38:26Z ag-3 run-end 1m reason:other: sonnet worker, every free app lane reduced to spec drift, cross-repo scenarios or live-stack Playwright; no honest candidate lanes:app-buildiq,app-humaniq,app-portaliq
 
 2026-12-23T18:51:37Z jc-4 (sonnet) app-humaniq goal 4: humaniq#1721 (feature/sig-units-humaniq-jc4-1223 -> feature/refactoring, non-draft): AgendaComposer::shiftEntries CCN 7 -> 4 via assignmentInWindow; Agenda tests 124 OK, phpcs/phpmd clean. Main green, no conflicting PRs, goal 2 saturated (71 uncovered, stack/drift). Left: NlCaoChecks::verlofMinimumSatisfied, SetupController::loadDataset CCN 7, ObjectListenerRegistrations 5 params. Vendor cache ~/w/vendor-humaniq-c12a2f1ca225.
+
+## 2026-12-23T19:28Z jc-6 (sonnet) app-humaniq goal 4
+- humaniq#1722 (feature/refactor-hq-jc6-20261223 -> feature/refactoring, non-draft): the last 3 JS units over nloc 15 (turnOn, classifyRequest, bookHours) split; node --test 297 green; bookingPayload exported for its new test (needs `globalThis.window = globalThis` before import). Prettier is not the formatter here (eslint is).
+- Left (lizard lib -l php -T nloc=15): TeamDigestNode::execute, PayrollApproveNode::approveItem, PayrollCalculateNode::calculateFor, Application::registerPayrollServices/registerFlowListeners, ObjectListenerRegistrations::register* (registration lists), ConnectionReporter::report, Setup* (create, createOne, applyMode, fetchChoices, report). Source-text tests may read registrar files (see opencatalogi ApplicationRegisterInvariantTest trap).
