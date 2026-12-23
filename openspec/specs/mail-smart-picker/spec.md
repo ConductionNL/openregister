@@ -95,6 +95,7 @@ The `resolveReference()` method SHALL load the OpenRegister object by parsing th
   - `icon_url` (string): resolved icon from DeepLinkRegistryService or OpenRegister app icon
   - `updated` (string): ISO 8601 timestamp of last update
   - `properties` (array): up to 4 key-value pairs from the object's top-level string/number properties for preview
+- @e2e exclude the rich object's shape below the widget; asserted by phpunit:Reference\ObjectReferenceProviderTest::testResolveReferenceSuccess (keys id, title, description, schema {id,title}, register {id,title}, url, icon_url, updated as ISO 8601, and the object's top-level properties as label/value pairs)
 
 #### Scenario: Object not found returns null
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -124,6 +125,7 @@ A Vue component SHALL be registered as a widget to render `openregister-object` 
   - Up to 4 key properties displayed as label-value pairs
   - The last-updated timestamp
   - The entire card SHALL be clickable, navigating to the object URL
+- @e2e exclude {a component contract below the screen; asserted by jest:src/reference/ObjectReferenceWidget.card.spec.js 'renders icon, heading, subtitle, properties and the updated stamp as one link' (icon, heading, subtitle Schema|Register, property rows, updated line, whole card one link to the object URL; the 4-property cap is applied by the PHP provider, not the card; with the Register label removed the test fails)}
 
 #### Scenario: Widget renders in Nextcloud Text
 - **GIVEN** a user has pasted an OpenRegister object URL in a Text document
@@ -218,6 +220,7 @@ All user-visible strings in both the PHP reference provider and the Vue widget M
 - **WHEN** labels like "Schema", "Register", "Updated" are displayed
 - **THEN** they SHALL use `t('openregister', 'Schema')`, `t('openregister', 'Register')`, `t('openregister', 'Updated')` respectively
 - **AND** Dutch translations SHALL be present in `l10n/nl.json`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/reference/ObjectReferenceWidget.card.spec.js 'takes every visible label from the translation function' (Schema, Register and Updated are each looked up through translate; the Dutch values live in l10n/nl.js)}
 
 ## Current Implementation Status
 
