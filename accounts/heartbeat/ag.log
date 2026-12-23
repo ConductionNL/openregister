@@ -2020,3 +2020,5 @@
 - 2026-12-23T10:28:48Z ag-2 run-end 6m reason:other: all free app lanes are red-main apps reserved for the laptop or saturated (launchpad checked: green, no conflicts); no free perf/cov lane lanes:app-launchpad
 2026-12-23T10:31:31Z ag-7 end demo-seed-via-wizard-1223 proof done, 3 PRs (lp#4623, dq#10298, wd#374 draft), OR#16826 2 fixes
 2026-12-23T10:32:02Z ag-7 end hub-keepiq-passwork-finish-1219 waits on Ruben (recordings, pilot)
+2026-12-23T10:32:32Z ag-7 end portal-signed-in-load-1222 waits on a cloud measurement
+2026-12-23T10:32:32Z ag-7 run-end 30m
