@@ -498,7 +498,11 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	private function stored(array $write): File {
 		try {
 			$object = $this->objects->findSilent(id: $write['uuid']);
-			return $this->files->writeObjectFile(object: $object, fileName: $write['name'], content: $write['content'], share: $write['share']);
+			if ($write['share'] === true) {
+				return $this->files->writeSharedObjectFile(object: $object, fileName: $write['name'], content: $write['content']);
+			}
+
+			return $this->files->writeObjectFile(object: $object, fileName: $write['name'], content: $write['content']);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				$this->l10n->t('The file "%s" could not be written on object %s: %s', [$write['name'], $write['uuid'], $e->getMessage()]),

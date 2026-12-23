@@ -45,27 +45,56 @@ class ObjectFileWriter implements ObjectFileWriterInterface {
 	}//end __construct()
 
 	/**
-	 * Save a file in the object's folder.
+	 * Save a file in the object's folder; a new file is not shared.
 	 *
 	 * @param ObjectEntityInterface $object   The object.
-	 * @param string       $fileName The file name.
-	 * @param string       $content  The bytes.
-	 * @param bool         $share    Whether a new file is shared by link.
+	 * @param string                $fileName The file name.
+	 * @param string                $content  The bytes.
 	 *
 	 * @return File The saved file.
 	 *
 	 * @throws InvalidArgumentException When the object is not a stored OpenRegister object.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The share toggle of the upload.
 	 */
 	#[\Override]
-	public function writeObjectFile(ObjectEntityInterface $object, string $fileName, string $content, bool $share=false): File {
+	public function writeObjectFile(ObjectEntityInterface $object, string $fileName, string $content): File {
+		return $this->save(object: $object, upload: new FileUpload(fileName: $fileName, content: $content, share: false));
+	}//end writeObjectFile()
+
+	/**
+	 * Save a file in the object's folder and share a new file by link.
+	 *
+	 * @param ObjectEntityInterface $object   The object.
+	 * @param string                $fileName The file name.
+	 * @param string                $content  The bytes.
+	 *
+	 * @return File The saved file.
+	 *
+	 * @throws InvalidArgumentException When the object is not a stored OpenRegister object.
+	 *
+	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
+	 */
+	#[\Override]
+	public function writeSharedObjectFile(ObjectEntityInterface $object, string $fileName, string $content): File {
+		return $this->save(object: $object, upload: new FileUpload(fileName: $fileName, content: $content, share: true));
+	}//end writeSharedObjectFile()
+
+	/**
+	 * Save the upload in the object's folder.
+	 *
+	 * @param ObjectEntityInterface $object The object.
+	 * @param FileUpload            $upload The upload.
+	 *
+	 * @return File The saved file.
+	 *
+	 * @throws InvalidArgumentException When the object is not a stored OpenRegister object.
+	 */
+	private function save(ObjectEntityInterface $object, FileUpload $upload): File {
 		if ($object instanceof ObjectEntity === false) {
 			throw new InvalidArgumentException('A file can only be written to a stored OpenRegister object.');
 		}
 
-		return $this->files->saveFile(objectEntity: $object, upload: new FileUpload(fileName: $fileName, content: $content, share: $share));
-	}//end writeObjectFile()
+		return $this->files->saveFile(objectEntity: $object, upload: $upload);
+	}//end save()
 }//end class
