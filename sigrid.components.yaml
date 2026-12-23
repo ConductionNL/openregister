@@ -1163,6 +1163,7 @@ components:
       - ".*/lib/Service/Object/ObjectWriteValidation[.]php"
       - ".*/lib/Service/Object/ObjectWrites[.]php"
       - ".*/lib/Service/Object/OrphanDeletionGuard[.]php"
+      - ".*/lib/Service/Object/OrphanSharedDataCheck[.]php"
       - ".*/lib/Service/Object/OwnFolderFiles[.]php"
       - ".*/lib/Service/Object/PageRender[.]php"
       - ".*/lib/Service/Object/PaginationLinks[.]php"
