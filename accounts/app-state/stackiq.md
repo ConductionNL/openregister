@@ -510,3 +510,6 @@
 
 ## 2026-12-23T04:27:26Z ag-1 (sonnet) app-stackiq goal 4
 - stackiq#2957 (feature/sig-units-stackiq-ag1-1223b -> feature/refactoring, non-draft): SettingsService::getObjectsCounts, unresolvedSchemaSlugs, mailTestEmail split. 1056 settings tests OK, phpcs/phpmd clean, mutant killed. Left: SettingsService::configureGroups/getEmailConfigFocused/deepMergeConfig, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey. Setup ~/sq + bin/composer-cloud.sh took ~4 min.
+
+## 2026-12-23T05:26:15Z cc-6 (sonnet) app-stackiq goal 4
+- stackiq#2960 (feature/sig-units-stackiq-cc6-1223 -> feature/refactoring, non-draft): ArchiMateService::checkRoundTrip (storedObjects), CmdbExportImportService::archiveSheet (archiveKeys) and onePerKey (groupedByKey, mostVisible) split. 1137 Cmdb/ArchiMate unit tests OK, phpcs clean. Left: SettingsService::configureGroups/getEmailConfigFocused/deepMergeConfig.
