@@ -199,3 +199,5 @@
 2026-12-23T04:18:47Z cb-7 start
 2026-12-23T04:59:08Z cb-7 end app-openregister green:2 reds left (bulk-upsert golden x2) + Architecture unchecked scenarios:1128->1121 perf:0 sig:0
 - 2026-12-23T04:59:08Z cb-7 run-end 40m reason:other: goals done for this run's batch; Architecture suite would not finish in the remaining minutes and both PRs are at their push budget lanes:app-openregister
+2026-12-23T05:19:12Z cb-7 start
+2026-12-23T05:20:03Z cb-7 end app-dossiq saturated, released
