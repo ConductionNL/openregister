@@ -559,3 +559,4 @@
 
 ## 2026-12-23T10:21:55Z cb-5 (sonnet, app-keepiq)
 - Goal 1: main 24d920d5 red on phpmd (DashboardController coupling 16>13, from the promotion). keepiq#2410 (feature/fix-main-green-keepiq-phpmd-20261223 -> main, non-draft): page render moved to DashboardPage, controller takes it as one dependency (coupling 10); phpmd, psalm, 55 Dashboard/route unit tests green. Verify main after merge.
+- 2026-12-23T11:13:45Z cb-5 (sonnet) app-keepiq: keepiq#2360 (feature/refactoring -> main) was CONFLICTING in DashboardController; merged main in, kept the refactor's provide* split and moved main's lazy setup_status into provideSetupStatus() (page() still provides it; DashboardControllerSetupStatusTest should still hold, vendor not installed so only php -l run). Pushed.

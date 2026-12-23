@@ -59,3 +59,8 @@
 2026-12-23T10:26:53Z jc-8 end thematiq-css-consolidation thematiq#3722 READY
 2026-12-23T10:30:36Z jc-8 run-end 27m
 2026-12-23T10:38:45Z jc-3 start
+2026-12-23T11:07:12Z jc-7 start
+2026-12-23T11:13:41Z jc-8 start
+2026-12-23T11:14:35Z jc-8 end iafc-run-log-size still waits
+2026-12-23T11:15:11Z jc-8 end iafc-merge-train finished (all merged)
+2026-12-23T11:23:11Z jc-7 end iafc-eboekhouden-booking shillinq#4164 8.3c3a/b + shillinq#4169
