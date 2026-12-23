@@ -537,3 +537,5 @@
 - 2026-12-23T13:37:44Z ag-3 run-end 25m reason:other: hermiq tail is OR-side/browser/spec drift, same finding as 10 earlier runs; budget fine lanes:app-hermiq
 
 ## 2026-12-23T13:44:28Z cc-7 (opus) side pass: hermiq#2564 drops 17 stale @e2e exclusions (gate-19 'cites it' WARN 26 -> 9; left 8 header-only: agent-credentials x3, skills-marketplace x5, + 1 requirement-level in agent-management-ui).
+
+2026-12-23T13:59:50Z ag-6 (sonnet) app-hermiq goal 2: hermiq#2565 (feature/cov-hermiq-ag6-1223 -> feature/test-coverage, non-draft): 3 scenarios linked (agent-engine-schemas tool default [spec text corrected: empty tools grants nothing], hermiq-agent-application-slug optional, first-time-setup failed load), mutants caught, gate-19 193 -> 190. Not linked: hermiq-mcp-adoption 'derived catalog' (builder lives in OR), context-documents version scenario is historical.
