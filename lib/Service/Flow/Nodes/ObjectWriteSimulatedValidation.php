@@ -22,9 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCheck;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use RuntimeException;
 
 /**
@@ -44,10 +45,10 @@ final class ObjectWriteSimulatedValidation {
 	/**
 	 * Constructor.
 	 *
-	 * @param ValidateObjectInterface|null $validator The object validator; null skips validation.
+	 * @param ObjectWriteValidationInterface|null $validator The object validator the save uses; null skips validation.
 	 */
 	public function __construct(
-		private readonly ?ValidateObjectInterface $validator,
+		private readonly ?ObjectWriteValidationInterface $validator,
 	) {
 	}//end __construct()
 
@@ -70,9 +71,10 @@ final class ObjectWriteSimulatedValidation {
 		}
 
 		$object = $this->wouldSave(plan: $plan, item: $item);
-		$result  = $this->validator->validateObject(object: $object, schema: $plan->schema, notSupplied: $this->excused(plan: $plan, item: $item));
-		if ($result->isValid() === false) {
-			throw new RuntimeException($this->validator->generateErrorMessage(result: $result));
+		$check   = new SchemaCheck(schema: $plan->schema, notSupplied: $this->excused(plan: $plan, item: $item));
+		$refusal = $this->validator->refusal(object: $object, check: $check);
+		if ($refusal !== null) {
+			throw new RuntimeException($refusal);
 		}
 	}//end check()
 
