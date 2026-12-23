@@ -593,3 +593,7 @@
 
 ## 2026-12-23T22:20:07Z cb-5 (sonnet) app-shillinq goal 4
 - shillinq#4199 (feature/refactor-shillinq-cb5-1223 -> feature/refactoring, non-draft): register() slug reader copied in 22 services plus 9 inline blocks now call RegisterSlug::fromConfig. phpcs/phpmd/psalm clean, 1021+133 unit tests green. Left alone: DunningController, CBSSubmissionController (coupling would hit 20); 15 files with other shapes skipped. humaniq checked first: saturated. TRAP: do not use git stash.
+
+## 2026-12-23T22:48:47Z cc-2 (sonnet) app-shillinq goal 4
+- shillinq#4200 (feature/refactor-shillinq-cc2-1223 -> feature/refactoring, non-draft): 12 private asArray() copies (+ objectAsArray/exported/objectPayload/arrayOrEmpty helpers) now call Util\ObjectRows::payload; 494 unit tests of the touched classes green, phpcs/phpmd clean. Left: SoftCloseSwingCheck and VatFiscalYearCorrectionService asArray (cast semantics differ), CycleCountService asArrays. Next jscpd clones: ConflictDetectionService:378, CogsPosterService:425, InboundPayableService:754, ProvisionGuard:456 vs PeriodStatusGuard:310, Repair steps (RetireCostProjectStep/BackfillLinkedObjects/BackfillControlAccountRoles ~19 lines).
+- 2026-12-23T22:48:47Z cc-2 run-end 6m reason:other: clock shows only 6m but context budget used; lanes:app-shillinq

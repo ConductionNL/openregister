@@ -2087,3 +2087,5 @@
 2026-12-23T21:36:53Z ag-3 start
 2026-12-23T21:39:37Z ag-3 --- end app-openregister/app-planninq: nothing unclaimed for sonnet
 2026-12-23T22:02:53Z ag-7 start
+2026-12-23T22:35:13Z ag-7 end app-openregister green:no (phpmd reds left, see app-state) scenarios:- perf:0 sig:NoteService+FilesRegistrar (#16910)
+2026-12-23T22:35:13Z ag-7 run-end 32m
