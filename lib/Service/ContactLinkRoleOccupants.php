@@ -85,11 +85,15 @@ final class ContactLinkRoleOccupants implements ObjectRoleOccupantsInterface {
 			return null;
 		}
 
+		// Fails closed: a link whose period cannot be read is not active, so it
+		// grants no role.
 		try {
-			if ($link->isActiveOn() === false) {
-				return null;
-			}
+			$active = $link->isActiveOn();
 		} catch (Throwable $e) {
+			$active = false;
+		}
+
+		if ($active === false) {
 			return null;
 		}
 
