@@ -217,7 +217,7 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @return Configuration|null The earlier install's configuration, or null.
 	 *
-	 * @spec openspec/changes/store-over-federated-config/specs/store-over-federated-config/spec.md
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	private function installedBefore(string $app, string $title): ?Configuration {
 		$candidates = $this->configurationMapper->findByAppInOrganisation(app: $app, query: new ListQuery(limit: 200, offset: 0));

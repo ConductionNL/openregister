@@ -25,8 +25,8 @@
  * @version   GIT: <git-id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-003
+ * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
  */
 
 declare(strict_types=1);
@@ -46,8 +46,8 @@ use Throwable;
  * type stores an RFC 5545 RRULE string validated via sabre/vobject and may emit
  * the next N upcoming occurrences on read.
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-003
+ * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
  */
 class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface {
 
@@ -91,7 +91,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
 	 */
 	#[\Override]
 	public function validateColorProperty(mixed $value, FormattedProperty $property): ?string {
@@ -119,7 +119,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null when valid, or the message without its property prefix.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
 	 */
 	private function colorProblem(string $value, string $format): ?string {
 		if ($format === 'rgba') {
@@ -144,7 +144,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null when valid, or the message without its property prefix.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
 	 */
 	private function rgbaProblem(string $value): ?string {
 		if (preg_match('/^rgba\(\s*([^)]*)\)$/iD', $value, $matches) !== 1) {
@@ -189,7 +189,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
+	 * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-003
 	 */
 	#[\Override]
 	public function validateRecurrence(mixed $value, string $propertyName): ?string {
@@ -219,7 +219,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return array<int, string> ISO-8601 occurrence timestamps, or empty on parse failure.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
+	 * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-003
 	 */
 	#[\Override]
 	public function occurrencesIn(RecurrenceWindow $window): array {

@@ -512,7 +512,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @throws RuntimeException When the repository exists for a new-only request, cannot be created
 	 *                          for one, no file is publishable, or a GitHub call fails.
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	#[\Override]
 	public function publishFiles(RepoFilesPublish $request): array {
@@ -626,7 +626,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	#[\Override]
 	public function discoverOutcome(string $topic, string $term = '', ?string $credentialId = null, ?BrokerIdentity $identity = null): array {
@@ -704,7 +704,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @throws RuntimeException When the repository or the ref is not a safe GitHub coordinate.
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	#[\Override]
 	public function fetchPackage(

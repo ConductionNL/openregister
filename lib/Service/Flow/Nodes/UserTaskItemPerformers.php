@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-hr-workflows
+ * @spec openspec/specs/flow-user-task-node/spec.md#requirement-an-assignee-read-from-the-item-falls-back-to-the-declared-fallback
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate::render() is the
  * shared placeholder walk every node uses.
  *
- * @spec openspec/changes/platform-hr-workflows
+ * @spec openspec/specs/flow-user-task-node/spec.md#requirement-an-assignee-read-from-the-item-falls-back-to-the-declared-fallback
  */
 final class UserTaskItemPerformers {
 
@@ -64,7 +64,7 @@ final class UserTaskItemPerformers {
 	 *
 	 * @return array<string, mixed> The configuration with resolved performers.
 	 *
-	 * @spec openspec/changes/platform-hr-workflows
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-an-assignee-read-from-the-item-falls-back-to-the-declared-fallback
 	 */
 	public static function resolve(array $config, array $items): array {
 		$json = self::representativeJson(items: $items);

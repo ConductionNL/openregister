@@ -27,7 +27,7 @@ use DateTimeInterface;
 /**
  * The next occurrences of an RFC 5545 RRULE: the rule, how many, and from when.
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
+ * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-003
  */
 final class RecurrenceWindow {
 	/**

@@ -3,7 +3,7 @@
  * codes are taken over on load, shown as options, sent back on save, and
  * left out of a save made before the load so the server keeps its default.
  *
- * @spec openspec/changes/detection-dutch-licence-plates
+ * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

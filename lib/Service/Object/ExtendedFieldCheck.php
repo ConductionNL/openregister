@@ -32,7 +32,7 @@ use OCA\OpenRegister\Formats\FormatFactory;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
  */
 final class ExtendedFieldCheck {
 	/**
@@ -54,7 +54,7 @@ final class ExtendedFieldCheck {
 	 *
 	 * @throws CustomValidationException When a value breaks its declared type
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
 	 */
 	public function assertValid(object $schemaObject): void {
 		$properties = ($schemaObject->properties ?? null);

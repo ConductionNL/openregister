@@ -31,7 +31,7 @@ use OCP\IUserManager;
  * concrete format classes. Each method constructs exactly what its caller
  * constructed before.
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
  */
 final class FormatFactory {
 
@@ -68,7 +68,7 @@ final class FormatFactory {
 	 *
 	 * @return ExtendedFieldTypeValidatorInterface The validator.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/changes/archive/2026-11-12-add-openregister-discovered-capabilities/specs/extended-field-types/spec.md#REQ-EFT-005
 	 */
 	public static function extendedFieldTypes(): ExtendedFieldTypeValidatorInterface {
 		return new ExtendedFieldTypeValidator();

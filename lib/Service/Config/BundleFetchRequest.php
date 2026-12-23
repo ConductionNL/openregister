@@ -51,7 +51,7 @@ final class BundleFetchRequest {
 	 *
 	 * @return BrokerIdentity
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	public function identity(): BrokerIdentity {
 		return ($this->brokerIdentity ?? BrokerIdentity::of());
