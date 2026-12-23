@@ -691,6 +691,8 @@ Controller/UrnController.php,82,Controller,Service,Service/Controller/UrnControl
 Controller/UserSettingsController.php,127,Controller,Configuration,Configuration/Controller/UserSettingsController.php,0,,Configuration
 Controller/VerwerkingsactiviteitenController.php,333,Controller,Compliance,Compliance/Controller/VerwerkingsactiviteitenController.php,0,,Compliance
 Controller/VocabularyController.php,240,Controller,Service,Service/Controller/VocabularyController.php,0,,Core
+Controller/Support/VocabularyConceptReader.php,,Controller,,,,,Core
+Controller/Support/VocabularyOptionsReader.php,,Controller,,,,,Core
 Controller/WebhooksController.php,909,Controller,Integrations,Integrations/Controller/WebhooksController.php,0,,Integrations
 Controller/WellKnownController.php,55,Controller,Integrations,Integrations/Controller/WellKnownController.php,0,,Integrations
 Controller/WhoamiController.php,95,Controller,Access,Access/Controller/WhoamiController.php,0,,Core
@@ -6268,6 +6270,8 @@ Service/Federation/FederationShareRules.php,,Service,,,,,Integrations
 Service/Federation/FederationShareRuntime.php,,Service,,,,,Integrations
 Controller/Support/MachineCredentialGrantServices.php,,Controller,,,,,Core
 Controller/Support/MachineCredentialPlatformServices.php,,Controller,,,,,Core
+Controller/Support/MachineCredentialAudit.php,,Controller,,,,,Core
+Controller/Support/MachineCredentialTokens.php,,Controller,,,,,Core
 Service/Object/Permission/PermissionScopeServices.php,,Service,,,,,Core
 Service/Object/Permission/PermissionPartyServices.php,,Service,,,,,Core
 Service/Object/Permission/PropertyReadAccessInterface.php,,Service,,,,,Core
