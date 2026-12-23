@@ -1359,3 +1359,5 @@
 - 2026-12-23T09:26:51Z jc-1 run-end 10m reason:other: other free sonnet app lanes saturated per notes; filinq goal 4 done (3 units, #3044); six red mains left to laptop lanes:app-filinq
 2026-12-23T09:28:55Z ag-2 (sonnet) app-dossiq saturated per notes, released
 - 2026-12-23T09:29:05Z ag-2 run-end 9m reason:other: app-dossiq saturated (spec drifts need a decision), perf-learniq open items need a live multi-hour refstack session, other free p1 lanes waiting on laptop/CI lanes:app-dossiq,perf-learniq
+2026-12-23T09:36:22Z ag-3 (sonnet) app-dossiq saturated per notes (remaining gate-19 items are spec drifts needing a decision), no code; released
+- 2026-12-23T09:36:22Z ag-3 run-end 8m reason:other: all free app lanes saturated per notes or leased/waiting; no code lanes:app-dossiq
