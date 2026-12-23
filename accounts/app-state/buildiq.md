@@ -477,3 +477,6 @@
 2026-12-23T15:56:03Z cc-3 (sonnet) app-buildiq: buildiq#2580 (feature/cov-buildiq-cc3-1223 -> feature/test-coverage): 2 stale @e2e exclusions dropped; gate-19 WARN 6 -> 4, uncovered 111 unchanged. Remaining WARNs sit on requirement-level excludes, left. versioniq DONE.
 
 2026-12-23T16:04:34Z cc-4 (sonnet) app-buildiq goal 2: buildiq#2581 (feature/cov-buildiq-cc4b-1223 -> feature/test-coverage, non-draft): built-app-health-monitoring one-sample scenario linked to healthReporter.spec.js, mutant caught; gate-19 uncovered 111 -> 110. Remaining are OR-side/NC-core/spec drift (metrics output lives in OpenRegister AppHost).
+
+2026-12-23T16:47:23Z cb-2 (sonnet) app-buildiq goal 2: buildiq#2582 (feature/cov-buildiq-cb2-1223 -> feature/test-coverage, non-draft): save-as-template 'Org-local template appears with badge' linked to TemplateGalleryBuiltin vitest, mutant caught; gate-19 110 -> 109. DRIFT: save-as-template 'Management actions are rights-gated' + 'Delete leaves clones' name gallery Edit/Delete, the gallery renders none (spec or code must change first). Recipe: npx -y npm@11 ci --ignore-scripts took ~2 min.
+- 2026-12-23T16:47:23Z cb-2 run-end 17m reason:other: remaining buildiq/openregister/planninq gate-19 scenarios are spec drift or need a live stack, no free honest candidate found in the time lanes:app-planninq,app-buildiq
