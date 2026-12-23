@@ -36,8 +36,10 @@ class BaseProposalOverrides {
 	 * @param array<string, mixed> $overrides The changes.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	public static function withOverrides(array $proposal, array $overrides): array {
+	public function withOverrides(array $proposal, array $overrides): array {
 		$proposal['register'] = self::withTitleAndSlug(target: $proposal['register'], changes: (array) ($overrides['register'] ?? []));
 
 		$renamed = [];

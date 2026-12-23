@@ -5073,6 +5073,13 @@ Service/Import/BaseSchemaProposer.php,134,Service,Configuration,Configuration/Se
 Service/Import/InstanceAppConfigReader.php,47,Service,Configuration,Configuration/Service/Import/InstanceAppConfigReader.php,0,,Configuration
 Service/Import/InstanceSecretFilter.php,56,Service,Configuration,Configuration/Service/Import/InstanceSecretFilter.php,0,,Configuration
 Service/Import/InstanceSetSerialiser.php,86,Service,Configuration,Configuration/Service/Import/InstanceSetSerialiser.php,0,,Configuration
+Service/Import/BaseImportPassStarter.php,,Service,,,,,Configuration
+Service/Import/BaseImportPipeline.php,,Service,,,,,Configuration
+Service/Import/BaseImportQueueing.php,,Service,,,,,Configuration
+Service/Import/BaseImportReportParts.php,,Service,,,,,Configuration
+Service/Import/BaseImportSchemaWriter.php,,Service,,,,,Configuration
+Service/Import/BaseProposalOverrides.php,,Service,,,,,Configuration
+Service/Import/BaseTableImporter.php,,Service,,,,,Configuration
 Service/AdminRecipientExpander.php,,Service,,,,,Configuration
 Service/Connection/ConnectionHealthReport.php,,Service,,,,,Integrations
 Service/Connection/ConnectionHealthReportBuilder.php,,Service,,,,,Integrations

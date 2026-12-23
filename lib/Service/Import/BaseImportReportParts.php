@@ -49,6 +49,8 @@ class BaseImportReportParts {
 	 * @param BaseImportPass $pass The pass that imported the parents, and its user.
 	 *
 	 * @return array<string, mixed> `['history' => ...]`, or nothing when there is no history to write.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function historyReport(BaseSet $read, BaseImportPass $pass): array {
 		$history = BaseHistoryTables::detect(set: $read);
@@ -66,6 +68,8 @@ class BaseImportReportParts {
 	 * @param BaseImportPass   $pass   The pass: the base without its history tables, the register and schema ids.
 	 *
 	 * @return array<string, mixed> `['views' => ...]`, or nothing.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function views(BaseStagedImport $staged, BaseImportPass $pass): array {
 		if ((($staged->job['parameters']['views'] ?? false) !== true) || $this->views === null) {

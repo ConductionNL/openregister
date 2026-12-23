@@ -51,6 +51,8 @@ class BaseImportSchemaWriter {
 	 * @return array{0: int, 1: array<string, int>} The register id and the schema ids by table.
 	 *
 	 * @throws InvalidArgumentException When the import wrote no register or misses a schema.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function writeSchemas(array $proposal): array {
 		$register = $proposal['register'];

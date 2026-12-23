@@ -54,6 +54,8 @@ class BaseTableImporter {
 	 *                            and the staged export read for the attachments its archive holds.
 	 *
 	 * @return array<string, mixed> The table's outcome.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function importTable(BaseTableStep $step): array {
 		$preview = $this->commitTable(step: $step);
