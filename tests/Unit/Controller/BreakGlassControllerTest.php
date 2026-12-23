@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\BreakGlassController;
+use OCA\OpenRegister\Controller\Support\BreakGlassTargets;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -45,6 +46,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Controller\BreakGlassController
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses   \OCA\OpenRegister\Controller\Support\BreakGlassTargets
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
@@ -112,9 +114,7 @@ class BreakGlassControllerTest extends TestCase {
 
 		return new BreakGlassController(
 			request: $request,
-			registers: $registers,
-			schemas: $schemas,
-			objects: $this->objects,
+			targets: new BreakGlassTargets(registers: $registers, schemas: $schemas, objects: $this->objects),
 			breakGlass: $this->service,
 			logger: new NullLogger()
 		);

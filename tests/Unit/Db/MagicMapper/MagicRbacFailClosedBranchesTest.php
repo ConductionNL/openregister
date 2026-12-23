@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
@@ -342,7 +343,7 @@ final class MagicRbacFailClosedBranchesTest extends TestCase {
 	public function testUnderATokenAnUnresolvableAuthorizationReachesNoRow(): void {
 		$handler = $this->handler('root', ['admin'], self::grant(), unresolvable: true);
 
-		$this->assertSame('(' . TokenCeiling::NONE . ')', $handler->buildRbacRowPredicateSql(new RbacAccessCall(schema: self::zaak())));
+		$this->assertSame('(' . TokenCeiling::NONE . ')', (new RbacRowPredicate($handler))->forCall(new RbacAccessCall(schema: self::zaak())));
 		$this->assertSame(['andWhere(' . TokenCeiling::NONE . ')'], $this->filtered($handler, self::zaak()));
 		$this->assertFalse($handler->hasPermission(ask: self::ask('lev-42')), 'not even the supplier\'s own row');
 		$this->assertTrue($this->handler('root', ['admin'], self::grant())->hasPermission(ask: self::ask('lev-42')));
@@ -375,7 +376,7 @@ final class MagicRbacFailClosedBranchesTest extends TestCase {
 		$schema = self::publicZaak(self::scale([], 'openbaar'));
 
 		$this->assertDeniesAllAndStops($this->filtered($this->handler(null), $schema));
-		$this->assertSame('1 = 0', $this->handler(null)->buildRbacRowPredicateSql(new RbacAccessCall(schema: $schema)));
+		$this->assertSame('1 = 0', (new RbacRowPredicate($this->handler(null)))->forCall(new RbacAccessCall(schema: $schema)));
 		$this->assertSame(
 			[],
 			preg_grep('/^param :p\d+ = 0, /', $this->filtered($this->handler(null), self::publicZaak([]))),
@@ -394,7 +395,7 @@ final class MagicRbacFailClosedBranchesTest extends TestCase {
 		$schema = self::publicZaak(self::NO_TIER_PROPERTY);
 
 		$this->assertDeniesAllAndStops($this->filtered($this->handler(null), $schema));
-		$this->assertSame('1 = 0', $this->handler(null)->buildRbacRowPredicateSql(new RbacAccessCall(schema: $schema)));
+		$this->assertSame('1 = 0', (new RbacRowPredicate($this->handler(null)))->forCall(new RbacAccessCall(schema: $schema)));
 		$this->assertSame(['bypass' => false, 'conditions' => []], $this->handler(null)->buildRbacConditionsSql(new RbacAccessCall(schema: $schema)));
 	}//end testABlockWithoutATierPropertyLeavesAnAnonymousCallerNothing()
 
