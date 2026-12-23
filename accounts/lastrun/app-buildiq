@@ -1,1 +1,1 @@
-2026-12-23T10:55:00Z cc-2 (sonnet) app-buildiq: only interfaces lack tests, scenarios need Playwright stack; moved to shillinq
+2026-12-23T11:40:23Z cb-7 buildiq#2574 3 e2e scenarios (120->117) on a live stack; setup-wizard reappear defect noted

@@ -75,3 +75,4 @@
 2026-12-23T09:29:05Z ag-2 end app-dossiq saturated per notes, released; perf-learniq looked, no code
 2026-12-23T11:27:46Z ag-2 start
 2026-12-23T11:30:32Z ag-2 end app-planninq green:yes scenarios:covered 1+9 stale perf:0 sig:0
+2026-12-23T11:39:33Z ag-2 end app-versioniq green:yes scenarios:uncovered 22->7 perf:0 sig:0
