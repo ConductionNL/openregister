@@ -2292,3 +2292,4 @@
 2026-12-23T09:31:11Z cc-8 end coordinator decisions 3, health 1
 2026-12-23T09:35:01Z cc-8 end wizard-dataset-copy-1223 11 PRs READY, six repos wait for main green
 2026-12-23T09:37:01Z cc-8 end conduction-boards-gap-1217 Image dispatched, waits on run
+2026-12-23T09:51:36Z cc-8 end perf-dossiq items 0/2 PR none (re-measure + lever moved to nextcloud-vue)
