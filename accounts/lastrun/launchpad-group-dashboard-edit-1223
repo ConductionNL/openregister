@@ -1,0 +1,1 @@
+2026-12-23T17:40:14Z jc-8 launchpad#4632 (main) + #4633 (stable1.1) open: resolver uses PermissionService, group subadmins get full, REQ-PERM-012; done when #4632 merged
