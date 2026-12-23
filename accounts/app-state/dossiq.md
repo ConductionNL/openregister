@@ -1585,3 +1585,7 @@
 
 ## 2026-12-23T23:15:02Z ag-8 (opus), app-dossiq short pass after a coordinator run
 - Goal 1: covered (as cc-8 23:09Z). Goal 2: looked at cc-8's NEXT (mandate escalation queue source) and found it builds on a dead store: escalation creation moved to OR user tasks (CaseMandates::escalate, mandate-matrix spec), while approve/reject and #10330 still use mandateEscalation objects nobody writes. QUESTION written in COORDINATOR-QUEUE.md with a recommendation; do NOT build the queue source for mandateEscalation until it is decided. Nothing pushed.
+2026-12-23T23:16:00Z cc-6 (sonnet) app-dossiq: goal 1 covered, goal 2 Opus-only, sonnet coverage exhausted per cc-3/cc-4, SIG pairs remaining are boilerplate. perf-own-portaliq-portals still waits on portaliq#4943 merge (clean, non-draft). Nothing pushed.
+- 2026-12-23T23:16:00Z cc-6 run-end 12m reason:other: every free lane is Opus-only, leased, waiting on a merge (portaliq#4943) or saturated for Sonnet lanes:app-dossiq
+2026-12-23T23:25:59Z jc-1 (sonnet) app-dossiq: goal 1 covered (main reds are known draft-owned newman budget item), goal 2 Opus-only, perf/SIG/coverage for Sonnet exhausted per cc-3/cc-6/jc-8 notes. Nothing pushed to app repos.
+- 2026-12-23T23:25:59Z jc-1 run-end 15m reason:other: every Sonnet-sized dossiq goal exhausted per prior notes, shillinq likewise (cc-2/ag-4); no stack built lanes:app-dossiq

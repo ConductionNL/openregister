@@ -107,3 +107,6 @@
 - 2026-12-23T22:00:01Z ag-1 run-end 45m reason:other: or-main-gates-spec-1223 4 PRs opened; a full gate run on main takes ~25 min here and the remaining gates (57,49,43,51) need per-method decisions or are owned by other parts; lanes:or-main-gates-spec-1223
 2026-12-23T22:22:16Z ag-1 start
 2026-12-23T22:23:10Z ag-1 end app-dossiq nothing free to build
+2026-12-23T23:21:09Z ag-1 start
+2026-12-23T23:31:27Z ag-1 end app-stackiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-23T23:31:27Z ag-1 run-end ~10m reason:context-full lanes:app-dossiq,app-stackiq
