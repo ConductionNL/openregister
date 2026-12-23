@@ -190,3 +190,4 @@
 2026-12-23T17:41:48Z jc-3 start
 2026-12-23T17:42:40Z jc-3 end app-learniq green:yes scenarios:none perf:0 sig:0
 - 2026-12-23T17:42:40Z jc-3 run-end 22m reason:other: remaining learniq coverage needs the 12-min PG+OR stack and 3 app lanes were skipped for lack of time-proven candidates; no code pushed lanes:app-learniq
+2026-12-23T19:38:13Z jc-3 start
