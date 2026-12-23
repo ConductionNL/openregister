@@ -6263,6 +6263,10 @@ Controller/FlowPinController.php,,Controller,,,,,Processes
 Kernel/Contracts/Core/RetainedAuditRowInterface.php,,Kernel,,,,,Core
 Db/ServiceAliases.php,,Db,,,,,Kernel
 Controller/Support/DraftTarget.php,,Controller,,,,,Core
+Controller/Support/VersionsActions.php,,Controller,,,,,Core
+Controller/Support/VersionsDraftActions.php,,Controller,,,,,Core
+Controller/Support/VersionsPromotion.php,,Controller,,,,,Core
+Controller/Support/VersionsPreview.php,,Controller,,,,,Core
 Controller/Support/VersionsControllerServices.php,,Controller,,,,,Core
 Controller/Support/VersionsObjectLookup.php,,Controller,,,,,Core
 Controller/Support/VersionsTarget.php,,Controller,,,,,Core
@@ -6484,6 +6488,9 @@ Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
 Files/Service/NoteSourceVersions.php,,Files,,,,,Files
+Files/Controller/Support/FileExtractionStatsReader.php,,Files,,,,,Files
+Files/Controller/Support/FileSettingsEndpoints.php,,Files,,,,,Files
+Files/Controller/Support/ServiceConnectionChecks.php,,Files,,,,,Files
 Files/Service/NoteSyncGuard.php,,Files,,,,,Files
 Files/Service/NoteSyncOrder.php,,Files,,,,,Files
 Files/Service/NoteSyncing.php,,Files,,,,,Files
