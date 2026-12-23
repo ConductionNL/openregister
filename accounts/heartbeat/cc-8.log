@@ -201,3 +201,5 @@
 - 2026-12-23T21:21:44Z cc-8 run-end 53m reason:other: lane work done, stalled state fetch lanes:portal-boards-conduction-1220
 2026-12-23T21:30:52Z cc-8 start
 2026-12-23T21:30:52Z cc-8 lease portal-boards-conduction-1220
+2026-12-23T22:08:10Z cc-8 end portal-boards-conduction-1220 READY portaliq#5033 stackiq#2987
+- 2026-12-23T22:08:10Z cc-8 run-end 37m reason:other: one verified board unit (two PRs, rendered) done at 37m; the next PtEnvironment gaps need shillinq contract fields or a fresh render cycle (~15 min), which do not fit the minutes left lanes:portal-boards-conduction-1220(portaliq#5033, stackiq#2987 READY)
