@@ -180,3 +180,5 @@
 2026-12-23T09:41:10Z jc-3 launchpad saturated; took app-learniq
 - 2026-12-23T09:41:50Z jc-3 run-end 27m reason:other: remaining learniq phpmd work is 4 large class refactors not fitting without a vendor install; other free apps saturated lanes:app-launchpad,app-learniq
 2026-12-23T11:38:17Z jc-3 start
+2026-12-23T11:53:58Z jc-3 end app-openregister green:laptop-owned scenarios:covered 1126->1105 perf:0 sig:0
+- 2026-12-23T11:53:58Z jc-3 run-end 16m reason:context-full lanes:app-openregister
