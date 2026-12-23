@@ -235,3 +235,5 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T14:51:07Z cc-1 READY openregister#16854 (non-draft already, contract-flag-args-1221)
 - 2026-12-23T15:31:00Z cb-7 run-end 40m reason:other: estimated (container clock unreliable); about the hour used on one app lane, iafc-run-log-size waiting refreshed (#16432 merged, only task 7 on Ruben) lanes:iafc-run-log-size(waiting),app-integriq(integriq#5099)
 - 2026-12-23T15:31:00Z app-integriq (pool cb-7) NOTE integriq: OutboundSecurityService::verify() has no caller (inbound signed reply never verified/recorded); manifest footer order/section differs from openconnector-app-manifest spec (Store before Documentation, ReportsMenu section settings).
+2026-12-23T15:23:41Z cc-4 (pool cc-4) NOTE app-openregister: openregister#16859 non-draft into feature/test-coverage
+- 2026-12-23T15:26:10Z or-schema-sources-l6 (pool ag-7) NOTE openregister#16786 (ready, ffdca27abf): all CI workflows of the ready-for-review run were cancelled together at 14:36:07Z with no new push, so there is no verdict yet; needs one re-run of its CI when the queue allows (not re-run from the pool).
