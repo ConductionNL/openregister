@@ -169,3 +169,5 @@
 2026-12-23T20:37:15Z cc-5 end app-pipelinq green:no (main red on schema-l10n, fix #5564 open) scenarios:- perf:0 sig:24 units (pipelinq#5571)
 - 2026-12-23T20:37:15Z cc-5 run-end 33m reason:context-full lanes:app-opencatalogi(saturated, released),app-pipelinq
 2026-12-23T21:08:57Z cc-5 start
+2026-12-23T21:10:07Z cc-5 end app-versioniq green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T21:10:07Z cc-5 run-end 15m reason:other: versioniq DONE; cheap stale-exclusion fixes in filinq/keepiq/stackiq already done or ambiguous; no context-fit buildable goal for sonnet lanes:app-versioniq
