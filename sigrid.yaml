@@ -2659,7 +2659,7 @@ components:
   - name: Configuration
     include:
       - ".*/lib/Kernel/Contracts/Configuration/.*"
-      - ".*/lib/BackgroundJob/(BlobGroup|BlobMigrationJob|BlobMigrationRun|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetDailyRefreshJob|ExampleSetRunJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php"
+      - ".*/lib/BackgroundJob/(BlobGroup|BlobMigrationJob|BlobMigrationRun|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetConfigTriggerJob|ExampleSetDailyRefreshJob|ExampleSetRunJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php"
       - ".*/lib/BackgroundJob/Support/BaseImportJobServices[.]php"
       - ".*/lib/BackgroundJob/Support/ConfigurationCheckServices[.]php"
       - ".*/lib/BackgroundJob/Support/ImportPreviewJobServices[.]php"
