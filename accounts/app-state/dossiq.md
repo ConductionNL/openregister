@@ -1342,3 +1342,4 @@
 2026-12-23T08:01:56Z cc-4 (sonnet) app-dossiq saturated per notes, released
 - 2026-12-23T08:02:12Z cc-4 run-end 9m reason:other: free sonnet lanes saturated (app-dossiq) or blocked (thematiq css needs harness); no code lanes:app-dossiq,thematiq-css-consolidation
 2026-12-23T08:09:35Z cc-5 app-dossiq saturated per notes, released
+2026-12-23T08:11:54Z cb-6 (sonnet) app-dossiq saturated per notes, released
