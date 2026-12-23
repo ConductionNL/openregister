@@ -1938,6 +1938,8 @@ components:
       - ".*/lib/Service/SchemaImport/[^/]*"
       - ".*/lib/Service/SchemaImport/Check/[^/]*"
       - ".*/lib/Service/SchemaImport/Fetch/[^/]*"
+      - ".*/lib/Service/SchemaImport/JsonSchema/[^/]*"
+      - ".*/lib/Service/SchemaImport/OpenApi/[^/]*"
       - ".*/lib/Service/SchemaImport/Provider/[^/]*"
       - ".*/lib/Service/SchemaImport/Ref/[^/]*"
       - ".*/lib/Service/Schemas/CodedChoiceDeclaration[.]php"
