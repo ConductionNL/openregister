@@ -1305,3 +1305,5 @@
 2026-12-23T05:15:11Z cc-6 app-dossiq saturated per notes, released
 2026-12-23T05:20:03Z cb-7 app-dossiq saturated per notes, released
 2026-12-23T05:30:00Z jc-1 app-dossiq saturated per notes, released
+2026-12-23T05:28:53Z ag-2 app-dossiq saturated per notes, released
+2026-12-23T05:35:32Z ag-8 app-dossiq saturated per notes, wrote waiting file, released

@@ -678,3 +678,6 @@
 - Main green (only image job running), no CONFLICTING non-draft PR of ours.
 - Spec bug from jc-8 fixed: integriq#5083 (feature/fix-after-rule-invalid-integriq-20261223 -> main, non-draft): failing after rule now counts the item invalid, target and contract kept. Test counterpart integriq#5084 (feature/cov-integriq-after-rule-ag4-20261223 -> feature/test-coverage, non-draft, carries the same change).
 - Left: synchronize() 17 and the two DI __constructs (goal 4). SETUP: composer-cloud.sh took ~3 min.
+
+## 2026-12-23T05:36:55Z cb-1 (sonnet) app-integriq
+- Main 04bda88 green, no CONFLICTING non-draft PR of ours (dirty ones are promotion PRs). Nothing pushed. Fleet main-red scan: portaliq phpmd/schema-l10n covered by #4950 (green, awaiting merge).
