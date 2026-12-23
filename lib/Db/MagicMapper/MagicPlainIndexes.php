@@ -115,7 +115,7 @@ class MagicPlainIndexes
 		$col   = $run->quotedColumn;
 		if ($run->isPostgres === true) {
 			// A hash index serves `=` on text at any length, where a btree refuses a row past about 2.7 kB.
-			return "CREATE INDEX IF NOT EXISTS {$name} ON {$table} ".(($isText === true) ? 'USING HASH ' : '')."({$col})";
+			return "CREATE INDEX IF NOT EXISTS {$name} ON {$table} ".$this->textOnly(isText: $isText, clause: 'USING HASH ')."({$col})";
 		}
 
 		if ($this->isSqlite() === true) {
@@ -123,8 +123,26 @@ class MagicPlainIndexes
 		}
 
 		// MySQL and MariaDB have no IF NOT EXISTS and index a text column by its leading characters.
-		return "CREATE INDEX {$name} ON {$table} ({$col}".(($isText === true) ? '('.self::TEXT_PREFIX_LENGTH.')' : '').')';
+		$prefix = $this->textOnly(isText: $isText, clause: '('.self::TEXT_PREFIX_LENGTH.')');
+
+		return "CREATE INDEX {$name} ON {$table} ({$col}{$prefix})";
 	}//end equalityIndexSql()
+
+	/**
+	 * The clause when the column is text, else nothing.
+	 *
+	 * @param bool   $isText Whether the column is text.
+	 * @param string $clause The SQL to add for a text column.
+	 *
+	 * @return string
+	 */
+	private function textOnly(bool $isText, string $clause): string {
+		if ($isText === true) {
+			return $clause;
+		}
+
+		return '';
+	}//end textOnly()
 
 	/**
 	 * Whether the connection is SQLite.
