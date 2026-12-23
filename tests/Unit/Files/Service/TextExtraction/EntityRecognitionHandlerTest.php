@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
+use ReflectionProperty;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeDialect;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
@@ -121,6 +122,24 @@ class EntityRecognitionHandlerTest extends TestCase {
 	 * Helper to invoke a private method via reflection.
 	 */
 	private function invokePrivateMethod(string $methodName, array $args = []) {
+		// Collaborators the handler builds in its constructor own these methods now.
+		$moved = [
+			'postAnalyzeRequest' => ['analyzeClient', 'post'],
+			'buildAnalyzeRequestBody' => ['analyzeMapping', 'requestBody'],
+			'convertApiResultsToEntities' => ['analyzeMapping', 'entities'],
+			'mapToPresidioEntityTypes' => ['analyzeMapping', 'mapToPresidioEntityTypes'],
+			'mapFromPresidioEntityType' => ['analyzeMapping', 'typeFromBackend'],
+			'findOrCreateEntity' => ['entityStore', 'findOrCreate'],
+		];
+		if (isset($moved[$methodName]) === true) {
+			$holder = new ReflectionProperty(EntityRecognitionHandler::class, $moved[$methodName][0]);
+			$holder->setAccessible(true);
+			$target = $holder->getValue($this->handler);
+			$method = new ReflectionMethod($target, $moved[$methodName][1]);
+			$method->setAccessible(true);
+			return $method->invokeArgs($target, $args);
+		}
+
 		$method = new ReflectionMethod(EntityRecognitionHandler::class, $methodName);
 		$method->setAccessible(true);
 		return $method->invokeArgs($this->handler, $args);

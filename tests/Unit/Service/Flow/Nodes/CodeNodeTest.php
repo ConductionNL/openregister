@@ -32,6 +32,7 @@ use UnexpectedValueException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeStepRun
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\CodeRun
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
