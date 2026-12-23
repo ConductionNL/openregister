@@ -171,3 +171,4 @@
 2026-12-23T07:32:19Z jc-2 start
 2026-12-23T07:33:06Z jc-2 end app-dossiq green:main-ok scenarios:none perf:0 sig:0
 - 2026-12-23T07:33:06Z jc-2 run-end 12m reason:other: only free p1 lane dossiq held one 28-file semantic conflict (#10253) not safely resolvable without a vendor tree; other lanes saturated per notes lanes:app-dossiq
+2026-12-23T08:31:10Z jc-2 start
