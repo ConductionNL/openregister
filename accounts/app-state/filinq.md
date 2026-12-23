@@ -457,3 +457,6 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - filinq#3034 (feature/sig-filinq-cc3-1223 -> feature/refactoring, non-draft): OfficeTemplateService create/replaceSource/setFieldMap and NextcloudLinkShareGateway::createLink all <= 15 NLOC; 108 OfficeTemplate+controller and 54 Share unit tests green, phpcs/phpmd clean, mutants killed.
 - TRAP: TemplateImportService is at phpmd TooManyMethods 25: TemplateImportService::start (22 NLOC) cannot take a helper, it needs a class extraction first.
 - Left (lizard -T nloc=16 -w lib): DocumentAgentService, DocumentShareService (class cap), Odp/PptxPresentationCodec writeShape, OoxmlBlockStyleCodec, PackageCodec applyEdits/resolveEdits/setOoxmlText, OfficeTemplateFiller/Renderer, AnonymizationLinkReader::storedObject.
+
+2026-12-23T03:14:30Z cb-6 (sonnet) app-filinq, goal 4
+- filinq (feature/sig-filinq-cb6-1223 -> feature/refactoring, non-draft): OoxmlBlockStyleCodec applyRunProperties + mergeParagraphProperties <= 15 NLOC (runFlags, runFlag, openParagraphProperties); Editing unit dir 467 green. Left: DocumentAgentService, DocumentShareService (class cap), Odp/PptxPresentationCodec writeShape, PackageCodec, OfficeTemplate*, AnonymizationLinkReader::storedObject.
