@@ -611,3 +611,9 @@
 - shillinq#4178 (feature/cov-shillinq-cb4-1223 -> feature/test-coverage, non-draft): tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php, 7 bookkeeping-btw-oss-eu scenarios linked (B2B routing, VAT-ID reclassification, payment match, distribution, credit-note netting); mutant killed; gate-19 1607 -> 1594.
 - Left in that spec: non-blocking threshold warning, per-country accounts auto-created, journal credit split, draft return aggregates quarter, XSD validation, retention, stale TEDB, correction return.
 - 2026-12-23T14:00:20Z cb-4 run-end 25m reason:context-full lanes:app-shillinq
+
+## 2026-12-23T14:10:33Z ag-7 (lane iafc-eboekhouden-booking)
+- shillinq#4179 (feature/ledger-sales-booking-switch, stacked on #4177 -> #4170): task 8.3c3d2 done. ARInvoice issue action declares `booking: journal`; refusal names the unlinked code; version 0.6.0-beta.6.
+- ZZP seed chart 2110 BTW-schuld had no controlAccountFor, so new ZZP administrations would never link; fixed in the same PR with a per-chart test.
+- FINDING (design D7b): BBV chart has no output-VAT ledger, its 2110 is "Reserve infrastructuur"; the mapper posted BBV VAT there. With the switch BBV VAT invoices are refused naming the code until a VAT ledger is linked.
+- NEXT: link at chart seeding (SettingsService::seedRgsTemplate / seedLegislationPack), then 8.4b/8.4c/8.5/8.6, 5.2.
