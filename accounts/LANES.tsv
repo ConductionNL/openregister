@@ -644,3 +644,7 @@ or-main-gates-spec-1223	2	app-lanes/prompts/or-main-gates-1223.md	LANE=or-main-g
 or-main-gates-contracts-1223	2	app-lanes/prompts/or-main-gates-1223.md	LANE=or-main-gates-contracts-1223 REPO=openregister PART=contracts	opus
 promotion-fix-hermiq-coverage-1223	2	app-lanes/prompts/promotion-fix-1223.md	LANE=promotion-fix-hermiq-coverage-1223 REPO=hermiq PR=2552 BRANCH=feature/test-coverage	opus
 promotion-fix-planninq-performance-1223	2	app-lanes/prompts/promotion-fix-1223.md	LANE=promotion-fix-planninq-performance-1223 REPO=planninq PR=1732 BRANCH=feature/performance	any
+demo-officeeu-match-1223	20	app-lanes/prompts/demo-officeeu-match-1223.md	LANE=demo-officeeu-match-1223	opus
+demo-northwind-openproject-1223	20	app-lanes/prompts/demo-northwind-openproject-1223.md	LANE=demo-northwind-openproject-1223	opus
+demo-public-images-1223	20	app-lanes/prompts/demo-public-images-1223.md	LANE=demo-public-images-1223	any
+demo-journeys-1223	20	app-lanes/prompts/demo-journeys-1223.md	LANE=demo-journeys-1223	any
