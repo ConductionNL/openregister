@@ -44,3 +44,6 @@
 2026-12-23T00:56:22Z ag-6 start
 2026-12-23T00:59:20Z ag-6 end app-integriq green:yes scenarios:n/a perf:0 sig:0
 - 2026-12-23T00:59:20Z ag-6 run-end 25m reason:other: coverage left is value objects or large spec work, one PR shipped; lanes:app-integriq
+2026-12-23T01:55:22Z ag-6 start
+2026-12-23T01:56:07Z ag-6 end perf-portaliq nothing to build
+- 2026-12-23T01:56:18Z ag-6 run-end 15m reason:other: app-dossiq saturated (5 workers released it), or-phpmd-coupling-2 lease lost to jc-5, perf-portaliq only has the library-side item; remaining perf lanes need a full learniq/OR live stack and measure-first work I did not start lanes:app-dossiq,perf-portaliq
