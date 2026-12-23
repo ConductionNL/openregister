@@ -1,1 +1,1 @@
-2026-12-23T15:25:43Z jc-7 openregister#16857 draft (gates 6/8/82 to 0, real floor fail-open fixed); gate 7 triaged as checker blind spots, QUESTION queued
+2026-12-23T19:41:12Z cc-8 .github#1159 READY: gate 7 19 -> 4 on openregister; left CredentialController x2 + DeletedController x2 (local-variable collaborator shape), see app-state
