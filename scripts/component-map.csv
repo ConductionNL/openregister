@@ -1409,6 +1409,7 @@ Files/Service/TextExtraction/TextExtractionHandlerInterface.php,6,Files,Files,Fi
 Files/Service/TextExtraction/WordExtractor.php,73,Files,Files,Files/Service/TextExtraction/WordExtractor.php,1,,Files
 Files/Service/TextExtraction/WordTextReader.php,145,Files,Files,Files/Service/TextExtraction/WordTextReader.php,0,,Files
 Files/Service/TextExtractionService.php,1142,Files,Files,Files/Service/TextExtractionService.php,28,24,Files
+Files/Service/DocumentChunker.php,,Files,,,,,Files
 Files/Service/TextSplitPass.php,71,Files,Files,Files/Service/TextSplitPass.php,0,,Files
 Files/Service/UploadService.php,104,Files,Files,Files/Service/UploadService.php,0,264,Files
 Formats/BsnFormat.php,40,Formats,Formats,Formats/BsnFormat.php,2,,Kernel

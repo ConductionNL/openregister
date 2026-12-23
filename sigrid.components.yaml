@@ -3597,6 +3597,7 @@ components:
       - ".*/lib/Files/Repair/[^/]*"
       - ".*/lib/Files/Service/ChunkSizing[.]php"
       - ".*/lib/Files/Service/ChunkingPlan[.]php"
+      - ".*/lib/Files/Service/DocumentChunker[.]php"
       - ".*/lib/Files/Service/ExtractionSource[.]php"
       - ".*/lib/Files/Service/FileExtractionOptions[.]php"
       - ".*/lib/Files/Service/FileReferenceSearch[.]php"

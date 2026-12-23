@@ -159,29 +159,6 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	}//end touch()
 
 	/**
-	 * Find records for a source/execution still awaiting fetch (resume support).
-	 *
-	 * @param int $sourceId The source id
-	 * @param string $executionId The execution id
-	 *
-	 * @return SyncRecord[] The pending records
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\SyncRecord>
-	 *
-	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 */
-	public function findPending(int $sourceId, string $executionId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('source_id', $qb->createNamedParameter($sourceId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('execution_id', $qb->createNamedParameter($executionId)))
-			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(SyncRecordStatusInterface::PENDING)));
-
-		return $this->findEntities(query: $qb);
-	}//end findPending()
-
-	/**
 	 * Find a record by source + external id (latest by id).
 	 *
 	 * @param int $sourceId The source id
