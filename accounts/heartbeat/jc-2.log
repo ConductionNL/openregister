@@ -188,3 +188,6 @@
 2026-12-23T13:45:16Z jc-2 end app-launchpad green:yes scenarios:153->150 plus 28 stale excludes perf:0 sig:0
 2026-12-23T14:35:23Z jc-2 start
 2026-12-23T15:09:42Z jc-2 end app-dossiq green:laptop-owned scenarios:covered 2181->2077 (PRs 10313 merged, 10314 open) perf:0 sig:0
+2026-12-23T15:31:41Z jc-2 start
+2026-12-23T15:33:52Z jc-2 end app-decidiq green:laptop-owned scenarios:786->783 perf:0 sig:0
+- 2026-12-23T15:33:52Z jc-2 run-end 12m reason:other: decidiq coverage yield exhausted (remaining scenarios are spec drift needing decisions); context budget kept small, next app lane left for the next worker lanes:app-decidiq
