@@ -704,3 +704,9 @@
 
 ## 2026-12-23T15:54:56Z ag-5 (sonnet, app-decidiq) goal 2 look
 - No PR. Read agenda-publication and agenda-builder specs against lib/tests: remaining uncovered scenarios are UI (button swap 'Agenda herzien', hidden 'Link motion' action, drag reorder) or already covered by AgendaPublishEmptyAgendaTest / AgendaInvitationTest. Needs Playwright stack lanes, not unit tests.
+
+## 2026-12-23T17:42Z jc-1 (sonnet) app-decidiq goal 4
+- decidiq#3215 (merged): ApiRouteFolding -> ApiRouteOverlap split + placeOf, appendRatification namedRatification: no unit above CCN 7 left in lib/.
+- decidiq#3216 (feature/refactor-decidiq-jc1-1223 -> feature/refactoring, non-draft): unit interfacing, 5-7 param private units folded into one array param (PathwaySteps::complete, PlannedAgendaReportService::save, StepDownSchedule::lines, StepDownScheduleDocument::html, migration mapItem x2, sendEmail, dispatchAll, MailVoteReplyProcessor notify/castVote, MigratePostsToPositions::save, migrateOne, tellAsker, chairGateDenies, AuthorityHolders::holds, noteForwarding, sendInvitation). tests/Unit 7178 OK. TRAP: golden tests call private methods by ReflectionMethod ->invoke with positional args; a --filter run misses them, run the full tests/Unit before pushing.
+- Left (>=5 params): #[Override] interface methods (dispatch, raise, submitProposal), ctor params (events up to 14, DI ctor 8-10: need a value object, callers in other apps possible), ExportBundleWriter::mergedPdf, FullExportService::addObjectFiles ($zip untyped, by-ref manifest), ConfidentialReaders::add (41 call sites), MotionNotifier::notify, UrgencyTriggerGuard::refusal (148 call sites), ObjectListenerRegistrar::subscribe (21).
+- Setup: bash ~/st/bin/composer-cloud.sh (cached vendor, seconds); floor check: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/floor_check.py against-floor . ; lizard (pip) -a 3 lists units by params.

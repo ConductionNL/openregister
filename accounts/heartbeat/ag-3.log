@@ -90,3 +90,5 @@
 2026-12-23T16:37:30Z ag-3 start
 2026-12-23T16:44:31Z ag-3 end app-shillinq green:not-checked scenarios:shillinq 1545->1543 portaliq 407->402 perf:0 sig:0
 2026-12-23T17:37:07Z ag-3 start
+2026-12-23T17:40:54Z ag-3 end app-hermiq unblocked humaniq#1709 hermiq#2564 #2569; hermiq#2573 needs manual code merge
+2026-12-23T17:43:12Z ag-3 end unblock keepiq#2419 launchpad#4619 humaniq#1698
