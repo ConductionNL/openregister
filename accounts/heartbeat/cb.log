@@ -2161,3 +2161,4 @@
 2026-12-23T02:19:50Z cb-7 start
 2026-12-23T02:25:09Z cb-8 start
 2026-12-23T02:49:42Z cb-8 end portal-boards-commonground-1220 READY portaliq#4960 shillinq#4151 workspace-demo#371
+2026-12-23T02:56:12Z cb-8 end perf-dialogs-alias-1222 integriq#5073 READY (build + vitest green)
