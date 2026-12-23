@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pass-through shadows of global functions for OCA\OpenRegister\Files\Controller\Settings, switched by FunctionShadow.
+ * Pass-through shadows of global functions for OCA\OpenRegister\Files\Controller\Support, switched by FunctionShadow.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Support
@@ -20,11 +20,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Files\Controller\Settings;
+namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 
-if (function_exists('OCA\\OpenRegister\\Files\\Controller\\Settings\\curl_init') === false) {
+if (function_exists('OCA\\OpenRegister\\Files\\Controller\\Support\\curl_init') === false) {
 	/**
 	 * Shadow of \curl_init().
 	 *

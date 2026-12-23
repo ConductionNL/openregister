@@ -27,11 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Exception\SlugBackfillWriteException;
 use OCA\OpenRegister\Service\Object\ObjectSlugBackfillRequest;
 use OCA\OpenRegister\Service\Object\ObjectSlugBackfillServiceInterface;
 use Symfony\Component\Console\Command\Command;
@@ -47,13 +45,6 @@ use Throwable;
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
  */
 class BackfillObjectSlugsCommand extends Command {
-	/**
-	 * The summary counts of a run, in the order the summary line prints them.
-	 *
-	 * @var list<string>
-	 */
-	private const SUMMARY_COUNTS = ['scanned', 'assigned', 'collisions', 'unchanged', 'duplicates', 'skipped'];
-
 	/**
 	 * Resolves the register argument.
 	 *
@@ -194,12 +185,16 @@ class BackfillObjectSlugsCommand extends Command {
 		try {
 			$result = $this->backfill->run(request: $request);
 		} catch (Throwable $e) {
-			self::reportFailure(error: $e, output: $output);
+			foreach ((new BackfillObjectSlugsReport())->failureLines(error: $e) as $line) {
+				$output->writeln($line);
+			}
+
 			return Command::FAILURE;
 		}
 
 		$this->printResult(result: $result, output: $output);
-		$output->writeln(self::summaryLine(summary: $result['summary'], dryRun: $request->dryRun));
+		$report = new BackfillObjectSlugsReport();
+		$output->writeln($report->summaryLine(summary: $result['summary'], dryRun: $request->dryRun));
 
 		return Command::SUCCESS;
 	}//end runBackfill()
@@ -228,68 +223,4 @@ class BackfillObjectSlugsCommand extends Command {
 			);
 		}
 	}//end printResult()
-
-	/**
-	 * The closing summary line of a run.
-	 *
-	 * @param array $summary The run's counts.
-	 * @param bool  $dryRun  Whether nothing was written.
-	 *
-	 * @return string The line to print.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `dryRun` is the documented command option.
-	 */
-	private static function summaryLine(array $summary, bool $dryRun): string {
-		$dryRunNote = '';
-		if ($dryRun === true) {
-			$dryRunNote = ' (dry run — nothing written)';
-		}
-
-		$counts = array_map(static fn (string $key): int => (int)$summary[$key], self::SUMMARY_COUNTS);
-
-		return vsprintf(
-			'<info>scanned=%d assigned=%d collisions=%d unchanged=%d duplicates=%d skipped=%d%s</info>',
-			[...$counts, $dryRunNote]
-		);
-	}//end summaryLine()
-
-	/**
-	 * Print why the backfill could not finish.
-	 *
-	 * @param Throwable       $error  What the backfill threw.
-	 * @param OutputInterface $output Console output stream.
-	 *
-	 * @return void
-	 */
-	private static function reportFailure(Throwable $error, OutputInterface $output): void {
-		$lines = match (true) {
-			$error instanceof InvalidArgumentException => ['<error>' . $error->getMessage() . '</error>'],
-			$error instanceof SlugBackfillWriteException => self::partialWriteLines(error: $error),
-			default => ['<error>The slug backfill failed: ' . $error->getMessage() . '</error>'],
-		};
-
-		foreach ($lines as $line) {
-			$output->writeln($line);
-		}
-	}//end reportFailure()
-
-	/**
-	 * The lines reporting a write that failed part-way.
-	 *
-	 * The chunks before the failing one stay written, are audited and evicted.
-	 *
-	 * @param SlugBackfillWriteException $error The failed write, with its applied and skipped counts.
-	 *
-	 * @return list<string> The lines to print.
-	 */
-	private static function partialWriteLines(SlugBackfillWriteException $error): array {
-		return [
-			'<error>' . $error->getMessage() . '</error>',
-			sprintf(
-				'<error>applied=%d skipped=%d; run the command again to continue, it only touches what is left</error>',
-				$error->getApplied(),
-				$error->getSkipped()
-			),
-		];
-	}//end partialWriteLines()
 }//end class

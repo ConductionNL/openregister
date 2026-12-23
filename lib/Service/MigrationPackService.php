@@ -265,7 +265,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 		$this->admitSlugChange(pack: $pack, slug: (string)$definition['id']);
 
 		$this->applyDefinition(pack: $pack, definition: $definition);
-		$pack->stampUpdated();
+		$pack->stampSaved();
 
 		return $this->mapper->update(entity: $pack);
 	}//end revise()

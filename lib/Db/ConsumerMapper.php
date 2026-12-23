@@ -18,7 +18,6 @@
 
 namespace OCA\OpenRegister\Db;
 
-use DateTime;
 use OCA\OpenRegister\Db\Support\ConsumerRowsByName;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -293,18 +292,16 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	}//end findPage()
 
 	/**
-	 * Create a new Consumer from an array of data, stamped created and updated now.
+	 * Create a new Consumer from an array of data.
 	 *
 	 * @param array $object An array of Consumer data
 	 *
 	 * @return Consumer The newly created Consumer entity
-	 *
-	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function createFromArray(array $object): Consumer {
 		$obj = new Consumer();
-		$obj->hydrate([...$object, 'created' => new DateTime(), 'updated' => new DateTime()]);
+		$obj->hydrate($object);
 
 		if ($obj->getUuid() === null) {
 			$obj->setUuid(Uuid::v4());
@@ -314,19 +311,17 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	}//end createFromArray()
 
 	/**
-	 * Update an existing Consumer from an array of data, stamped updated now.
+	 * Update an existing Consumer from an array of data.
 	 *
 	 * @param int $id The ID of the Consumer to update
 	 * @param array $object An array of updated Consumer data
 	 *
 	 * @return Consumer The updated Consumer entity
-	 *
-	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function updateFromArray(int $id, array $object): Consumer {
 		$obj = $this->find(id: $id);
-		$obj->hydrate(object: [...$object, 'updated' => new DateTime()]);
+		$obj->hydrate(object: $object);
 
 		return $this->update(entity: $obj);
 	}//end updateFromArray()

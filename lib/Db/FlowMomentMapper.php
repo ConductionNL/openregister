@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
+use DateTimeInterface;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -73,19 +74,19 @@ class FlowMomentMapper extends QBMapper {
 	/**
 	 * The moments that have come due and have not fired, earliest first.
 	 *
-	 * @param DateTime $now   The clock.
+	 * @param DateTimeInterface $now   The clock.
 	 * @param int      $limit At most this many.
 	 *
 	 * @return list<FlowMoment>
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
-	public function findDue(DateTime $now, int $limit): array {
+	public function findDue(DateTimeInterface $now, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->isNull('fired_at'))
-			->andWhere($qb->expr()->lte('due_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($qb->expr()->lte('due_at', $qb->createNamedParameter(self::mutable(clock: $now), IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->orderBy('due_at', 'ASC')
 			->setMaxResults($limit);
 
@@ -96,13 +97,13 @@ class FlowMomentMapper extends QBMapper {
 	 * Claim a waiting moment for firing: marks it fired unless another tick already did.
 	 *
 	 * @param FlowMoment $moment The moment.
-	 * @param DateTime   $now    The clock.
+	 * @param DateTimeInterface $now    The clock.
 	 *
 	 * @return bool True when this call claimed it.
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
-	public function claim(FlowMoment $moment, DateTime $now): bool {
+	public function claim(FlowMoment $moment, DateTimeInterface $now): bool {
 		return $this->markClaimed(moment: $moment, now: $now, skipped: false);
 	}//end claim()
 
@@ -110,13 +111,13 @@ class FlowMomentMapper extends QBMapper {
 	 * Claim a waiting moment as skipped (due before its trigger was enabled), unless another tick already did.
 	 *
 	 * @param FlowMoment $moment The moment.
-	 * @param DateTime   $now    The clock.
+	 * @param DateTimeInterface $now    The clock.
 	 *
 	 * @return bool True when this call claimed it.
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
-	public function claimSkipped(FlowMoment $moment, DateTime $now): bool {
+	public function claimSkipped(FlowMoment $moment, DateTimeInterface $now): bool {
 		return $this->markClaimed(moment: $moment, now: $now, skipped: true);
 	}//end claimSkipped()
 
@@ -124,15 +125,15 @@ class FlowMomentMapper extends QBMapper {
 	 * Mark a waiting moment fired (or skipped) unless another tick already did.
 	 *
 	 * @param FlowMoment $moment  The moment.
-	 * @param DateTime   $now     The clock.
+	 * @param DateTimeInterface $now     The clock.
 	 * @param bool       $skipped Whether it is recorded as skipped.
 	 *
 	 * @return bool True when this call claimed it.
 	 */
-	private function markClaimed(FlowMoment $moment, DateTime $now, bool $skipped): bool {
+	private function markClaimed(FlowMoment $moment, DateTimeInterface $now, bool $skipped): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
-			->set('fired_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE))
+			->set('fired_at', $qb->createNamedParameter(self::mutable(clock: $now), IQueryBuilder::PARAM_DATETIME_MUTABLE))
 			->set('skipped', $qb->createNamedParameter($skipped, IQueryBuilder::PARAM_BOOL))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($moment->getId(), IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->isNull('fired_at'));
@@ -174,4 +175,19 @@ class FlowMomentMapper extends QBMapper {
 
 		return $qb->executeStatement();
 	}//end deleteForObject()
-}//end class
+
+	/**
+	 * Give the query builder a mutable date, as its parameter type requires.
+	 *
+	 * @param DateTimeInterface $clock The clock.
+	 *
+	 * @return DateTime The same instance when already mutable.
+	 */
+	private static function mutable(DateTimeInterface $clock): DateTime {
+		if ($clock instanceof DateTime) {
+			return $clock;
+		}
+
+		return DateTime::createFromInterface($clock);
+	}//end mutable()
+}

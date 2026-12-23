@@ -402,11 +402,14 @@ final class BuiltinIntegrationServices {
 		],
 		\OCA\OpenRegister\Service\Schema\SchemaDiffService::class => [],
 		\OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner::class => [],
-		\OCA\OpenRegister\Service\Schema\SchemaVersioningService::class => [
+		\OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder::class => [
 			'changelogMapper' => \OCA\OpenRegister\Db\SchemaChangelogMapperInterface::class,
-			'runs'            => self::SCHEMA_POPULATION_RUNS,
 			'userSession'     => \OCP\IUserSession::class,
 			'logger'          => \Psr\Log\LoggerInterface::class,
+		],
+		\OCA\OpenRegister\Service\Schema\SchemaVersioningService::class => [
+			'changelog' => \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder::class,
+			'runs'      => self::SCHEMA_POPULATION_RUNS,
 		],
 		\OCA\OpenRegister\Service\Schema\SchemaRevalidationService::class => [
 			'runs'           => self::SCHEMA_POPULATION_RUNS,

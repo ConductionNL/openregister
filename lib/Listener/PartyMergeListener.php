@@ -33,14 +33,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use DateTime;
-use JsonException;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Listener\Support\PartyCarryOver;
+use OCA\OpenRegister\Listener\Support\PartyMergeMemos;
+use OCA\OpenRegister\Listener\Support\PartyMergeReversal;
 use OCA\OpenRegister\Service\Party\PartyDefinition;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
 use OCA\OpenRegister\Service\PersonLinkRef;
@@ -68,7 +68,7 @@ class PartyMergeListener implements IEventListener {
 	/**
 	 * The metadata key recording which merge moved a link.
 	 */
-	public const MEMO_KEY = 'partyMerge';
+	public const MEMO_KEY = PartyMergeMemos::KEY;
 
 	/**
 	 * Constructor.
@@ -125,7 +125,7 @@ class PartyMergeListener implements IEventListener {
 	 */
 	private function apply(ObjectsMergedEvent $event): void {
 		if ($event->isReversal() === true) {
-			$this->reverse(operationId: $event->getMergeOperationId());
+			(new PartyMergeReversal(links: $this->links, memos: new PartyMergeMemos()))->reverse(operationId: $event->getMergeOperationId());
 			return;
 		}
 
@@ -226,7 +226,7 @@ class PartyMergeListener implements IEventListener {
 		$link->setPartyUuid($step->survivorUuid);
 		$link->setContactUid(ContactLink::partyUid(partyUuid: $step->survivorUuid));
 		$link->setPartyKind($step->definition->kind());
-		$link->setMetadata(self::withMemo(metadata: $link->getMetadata(), memo: $step->memo(mode: 'moved')));
+		$link->setMetadata((new PartyMergeMemos())->withMemo(metadata: $link->getMetadata(), memo: $step->memo(mode: 'moved')));
 		$this->links->update($link);
 	}//end moveLink()
 
@@ -239,7 +239,7 @@ class PartyMergeListener implements IEventListener {
 	 * @return void
 	 */
 	private function absorb(ContactLink $into, array $memo): void {
-		$into->setMetadata(self::withMemo(metadata: $into->getMetadata(), memo: $memo));
+		$into->setMetadata((new PartyMergeMemos())->withMemo(metadata: $into->getMetadata(), memo: $memo));
 		$this->links->update($into);
 	}//end absorb()
 
@@ -410,243 +410,4 @@ class PartyMergeListener implements IEventListener {
 
 		return $added;
 	}//end newAddresses()
-
-	/**
-	 * Put every role a merge moved back where it was.
-	 *
-	 * @param string $operationId The merge operation being reversed.
-	 *
-	 * @return void
-	 */
-	private function reverse(string $operationId): void {
-		foreach ($this->links->findByOperationMemo(operationId: $operationId) as $link) {
-			$this->reverseLink(link: $link, operationId: $operationId);
-		}
-	}//end reverse()
-
-	/**
-	 * Undo what one merge did to one link; a link whose memo names another merge is left alone.
-	 *
-	 * @param ContactLink $link        The link carrying a memo.
-	 * @param string      $operationId The merge operation being reversed.
-	 *
-	 * @return void
-	 */
-	private function reverseLink(ContactLink $link, string $operationId): void {
-		$memo = self::memoOf(metadata: $link->getMetadata());
-		if (($memo['operation'] ?? null) !== $operationId) {
-			return;
-		}
-
-		if (($memo['mode'] ?? '') === 'absorbed') {
-			$this->restoreAbsorbed(link: $link, memo: $memo);
-			return;
-		}
-
-		$fromUuid = (string)($memo['from'] ?? '');
-		if ($fromUuid !== '') {
-			$this->moveBack(link: $link, fromUuid: $fromUuid);
-		}
-	}//end reverseLink()
-
-	/**
-	 * Re-point a moved link to the party it came from and drop the memo.
-	 *
-	 * @param ContactLink $link     The moved link.
-	 * @param string      $fromUuid The party it came from.
-	 *
-	 * @return void
-	 */
-	private function moveBack(ContactLink $link, string $fromUuid): void {
-		$link->setPartyUuid($fromUuid);
-		$link->setContactUid(ContactLink::partyUid(partyUuid: $fromUuid));
-		$link->setMetadata(self::withoutMemo(metadata: $link->getMetadata()));
-		$this->links->update($link);
-	}//end moveBack()
-
-	/**
-	 * Re-create the duplicate row a merge absorbed.
-	 *
-	 * @param ContactLink $link The surviving link carrying the memo.
-	 * @param array<string, mixed> $memo The memo.
-	 *
-	 * @return void
-	 */
-	private function restoreAbsorbed(ContactLink $link, array $memo): void {
-		$absorbed = ($memo['absorbed'] ?? null);
-		$fromUuid = (string)($memo['from'] ?? '');
-		if (is_array($absorbed) === false || $fromUuid === '') {
-			return;
-		}
-
-		$this->links->insert(self::restoredLink(absorbed: $absorbed, fromUuid: $fromUuid));
-
-		$link->setMetadata(self::withoutMemo(metadata: $link->getMetadata()));
-		$this->links->update($link);
-	}//end restoreAbsorbed()
-
-	/**
-	 * The absorbed row rebuilt from its snapshot, held by the party it came from.
-	 *
-	 * @param array<string, mixed> $absorbed The absorbed snapshot.
-	 * @param string               $fromUuid The party it came from.
-	 *
-	 * @return ContactLink The row to insert.
-	 */
-	private static function restoredLink(array $absorbed, string $fromUuid): ContactLink {
-		$restored = new ContactLink();
-		$restored->setObjectUuid((string)($absorbed['objectUuid'] ?? ''));
-		$restored->setContactUid(ContactLink::partyUid(partyUuid: $fromUuid));
-		$restored->setPartyUuid($fromUuid);
-		$restored->setPartyKind(self::textOrNull(value: ($absorbed['partyKind'] ?? null)));
-		$restored->setRegisterId((int)($absorbed['registerId'] ?? 0));
-		$restored->setSchemaId(self::intOrNull(value: ($absorbed['schemaId'] ?? null)));
-		$restored->setRole(self::textOrNull(value: ($absorbed['role'] ?? null)));
-		self::restoreDetails(restored: $restored, absorbed: $absorbed);
-
-		return $restored;
-	}//end restoredLink()
-
-	/**
-	 * Copy the contact, note, primacy, linker and validity of the snapshot onto the rebuilt row.
-	 *
-	 * @param ContactLink          $restored The row being rebuilt.
-	 * @param array<string, mixed> $absorbed The absorbed snapshot.
-	 *
-	 * @return void
-	 */
-	private static function restoreDetails(ContactLink $restored, array $absorbed): void {
-		$restored->setDisplayName(self::textOrNull(value: ($absorbed['displayName'] ?? null)));
-		$restored->setEmail(self::textOrNull(value: ($absorbed['email'] ?? null)));
-		$restored->setNote(self::textOrNull(value: ($absorbed['note'] ?? null)));
-		$restored->setPrimaryParty((($absorbed['primaryParty'] ?? false) === true));
-		$restored->setLinkedBy((string)($absorbed['linkedBy'] ?? ''));
-		$restored->setLinkedAt(new DateTime());
-		$restored->setValidFrom(self::dateOrNull(value: ($absorbed['validFrom'] ?? null)));
-		$restored->setValidUntil(self::dateOrNull(value: ($absorbed['validUntil'] ?? null)));
-	}//end restoreDetails()
-
-	/**
-	 * The merge memo on a link's metadata, [] when there is none.
-	 *
-	 * @param string|null $metadata The JSON-encoded metadata.
-	 *
-	 * @return array<string, mixed> The memo.
-	 */
-	private static function memoOf(?string $metadata): array {
-		$decoded = self::decode(metadata: $metadata);
-		$memo = ($decoded[self::MEMO_KEY] ?? null);
-		if (is_array($memo) === false) {
-			return [];
-		}
-
-		return $memo;
-	}//end memoOf()
-
-	/**
-	 * The metadata with the merge memo written into it.
-	 *
-	 * @param string|null $metadata The JSON-encoded metadata.
-	 * @param array<string, mixed> $memo The memo.
-	 *
-	 * @return string The JSON-encoded metadata.
-	 */
-	private static function withMemo(?string $metadata, array $memo): string {
-		$decoded = self::decode(metadata: $metadata);
-		$decoded[self::MEMO_KEY] = $memo;
-
-		return (string)json_encode($decoded);
-	}//end withMemo()
-
-	/**
-	 * The metadata with the merge memo taken out again.
-	 *
-	 * @param string|null $metadata The JSON-encoded metadata.
-	 *
-	 * @return string|null The JSON-encoded metadata, null when nothing is left.
-	 */
-	private static function withoutMemo(?string $metadata): ?string {
-		$decoded = self::decode(metadata: $metadata);
-		unset($decoded[self::MEMO_KEY]);
-		if ($decoded === []) {
-			return null;
-		}
-
-		return (string)json_encode($decoded);
-	}//end withoutMemo()
-
-	/**
-	 * A link's metadata as an array; absent, empty or malformed metadata is [].
-	 *
-	 * @param string|null $metadata The JSON-encoded metadata.
-	 *
-	 * @return array<string, mixed> The metadata.
-	 */
-	private static function decode(?string $metadata): array {
-		try {
-			$decoded = json_decode((string)$metadata, true, 512, JSON_THROW_ON_ERROR);
-		} catch (JsonException) {
-			$decoded = null;
-		}
-
-		if (is_array($decoded) === true) {
-			return $decoded;
-		}
-
-		return [];
-	}//end decode()
-
-	/**
-	 * A trimmed non-empty string, or null.
-	 *
-	 * @param mixed $value The raw value.
-	 *
-	 * @return string|null The text.
-	 */
-	private static function textOrNull(mixed $value): ?string {
-		$text = '';
-		if (is_scalar($value) === true) {
-			$text = trim((string)$value);
-		}
-
-		if ($text === '') {
-			return null;
-		}
-
-		return $text;
-	}//end textOrNull()
-
-	/**
-	 * An int, or null.
-	 *
-	 * @param mixed $value The raw value.
-	 *
-	 * @return int|null The id.
-	 */
-	private static function intOrNull(mixed $value): ?int {
-		if (is_numeric($value) === false) {
-			return null;
-		}
-
-		return (int)$value;
-	}//end intOrNull()
-
-	/**
-	 * A date, or null.
-	 *
-	 * @param mixed $value A `Y-m-d` string.
-	 *
-	 * @return DateTime|null The date.
-	 */
-	private static function dateOrNull(mixed $value): ?DateTime {
-		$text = self::textOrNull(value: $value);
-		try {
-			return match ($text) {
-				null => null,
-				default => new DateTime($text),
-			};
-		} catch (Throwable) {
-			return null;
-		}
-	}//end dateOrNull()
 }//end class
