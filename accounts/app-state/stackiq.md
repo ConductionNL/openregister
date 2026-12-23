@@ -576,3 +576,6 @@
 
 ## 2026-12-23T07:49:02Z cc-2 (sonnet) app-stackiq goal 4
 - Application::resolveVoorzieningenRegisterId split (registerFromBlob), branch feature/sig-units-stackiq-cc2-1223 -> feature/refactoring, non-draft. 51 AppInfo tests OK, phpcs clean, mutant killed. TRAP: restore a mutant with git stash-free means (copy file), not git checkout, if the change is uncommitted. Setup: composer-cloud.sh ~/sq, 2 min. Left: rest of cc-5's lizard list.
+
+## 2026-12-23T08:26:10Z cc-6 (sonnet) app-stackiq goal 4
+- stackiq#2968 (feature/sig-units-stackiq-cc6-1223 -> feature/refactoring, non-draft): EmailSettings::updateEmailSettings/getEmailSettings, AvailabilityDayWriter::closeStale, EnvironmentSummaryService::uptime split (all NLOC<=15). Unit tests green, a mutant killed in each, phpcs/phpmd clean. Left (lizard lib -l php -T nloc=16 -w): LegacyCatalogueMatcher::__construct, FederationService::applyMirrors, VoorzieningenRegisterLookup x2, ConfiguredSchemaIds::fromAmef, ArchiMateImportControl::cancelArchiMateImport, SeedNaturalKeys::heldKeys, EnvironmentHealthService::health/period, EnvironmentSummaryService installs/clients/outages/list, BackupReport x2. Setup: composer-local route with --prefer-source took ~9 min and 9 GB; pip install lizard works.

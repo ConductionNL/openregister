@@ -145,3 +145,5 @@
 2026-12-23T07:14:22Z cc-6 start
 2026-12-23T07:14:45Z cc-6 idle: app-dossiq/openregister/opencatalogi free but saturated or waiting on CI per notes; main dossiq green; no code
 2026-12-23T08:14:45Z cc-6 start
+2026-12-23T08:26:10Z cc-6 end app-stackiq green:yes perf:0 sig:4 units (#2968)
+- 2026-12-23T08:26:10Z cc-6 run-end 25m reason:other: one goal-4 batch done on app-stackiq, session budget; lanes:app-stackiq
