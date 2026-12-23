@@ -1367,6 +1367,8 @@ Files/Service/NoteVersionService.php,124,Files,Files,Files/Service/NoteVersionSe
 Files/Service/PendingExtractionWalk.php,27,Files,Files,Files/Service/PendingExtractionWalk.php,0,,Files
 Files/Service/RiskLevelService.php,105,Files,Files,Files/Service/RiskLevelService.php,14,252,Files
 Files/Service/Sharing/AccessLinkReader.php,200,Files,Files,Files/Service/Sharing/AccessLinkReader.php,2,119,Files
+Files/Service/TextExtraction/AnalyzeEntityMapping.php,,Files,,,,,Files
+Files/Service/TextExtraction/AnalyzeServiceClient.php,,Files,,,,,Files
 Files/Service/TextExtraction/DocumentBodyParser.php,138,Files,Files,Files/Service/TextExtraction/DocumentBodyParser.php,0,,Files
 Files/Service/TextExtraction/DocumentContentReader.php,144,Files,Files,Files/Service/TextExtraction/DocumentContentReader.php,0,,Files
 Files/Service/TextExtraction/DocumentExtractor.php,201,Files,Files,Files/Service/TextExtraction/DocumentExtractor.php,1,,Files
@@ -1376,8 +1378,10 @@ Files/Service/TextExtraction/EmlBody.php,17,Files,Files,Files/Service/TextExtrac
 Files/Service/TextExtraction/EmlParser.php,359,Files,Files,Files/Service/TextExtraction/EmlParser.php,0,,Files
 Files/Service/TextExtraction/ExtractionCeiling.php,,Files,,,,,Kernel
 Files/Service/TextExtraction/EmlStructure.php,19,Files,Files,Files/Service/TextExtraction/EmlStructure.php,3,,Files
+Files/Service/TextExtraction/DetectedEntityStore.php,,Files,,,,,Files
 Files/Service/TextExtraction/EntityRecognitionHandler.php,742,Files,Files,Files/Service/TextExtraction/EntityRecognitionHandler.php,0,,Files
 Files/Service/TextExtraction/ObjectHandler.php,172,Files,Files,Files/Service/TextExtraction/ObjectHandler.php,0,,Files
+Files/Service/TextExtraction/OpenAnonymiserClient.php,,Files,,,,,Files
 Files/Service/TextExtraction/OoxmlElements.php,59,Files,Files,Files/Service/TextExtraction/OoxmlElements.php,0,,Files
 Files/Service/TextExtraction/OoxmlPackage.php,105,Files,Files,Files/Service/TextExtraction/OoxmlPackage.php,0,,Files
 Files/Service/TextExtraction/PatternSet/JurisdictionPatternSet.php,7,Files,Files,Files/Service/TextExtraction/PatternSet/JurisdictionPatternSet.php,0,,Files
