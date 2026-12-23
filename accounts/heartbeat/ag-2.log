@@ -49,3 +49,6 @@
 2026-12-23T00:27:42Z ag-2 start
 2026-12-23T00:28:44Z ag-2 end app-openregister green:unknown scenarios:0 perf:0 sig:0 (analysis only)
 - 2026-12-23T00:28:44Z ag-2 run-end 14m reason:other: started late, openregister needs 9m composer setup plus a whole-run collaborator split; no code shipped lanes:app-openregister
+2026-12-23T01:28:21Z ag-2 start
+2026-12-23T01:29:05Z ag-2 end app-versioniq short check, all app lanes saturated
+- 2026-12-23T01:29:05Z ag-2 run-end 6m reason:other: every app-* lane is saturated or leased (dossiq/versioniq checked: main green, only dependabot PRs); nothing buildable lanes:app-versioniq

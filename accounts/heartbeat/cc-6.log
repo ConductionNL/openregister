@@ -127,3 +127,4 @@
 2026-12-23T00:14:50Z cc-6 start
 2026-12-23T00:47:31Z cc-6 end app-stackiq green:n/a scenarios:none perf:0 sig:1 unit
 - 2026-12-23T00:47:31Z cc-6 run-end 25m reason:other: free lanes saturated (dossiq drifts only, versioniq DONE); one SIG unit pushed; ~15 min lost to shallow-clone fetch lanes:app-versioniq,app-stackiq
+2026-12-23T01:15:52Z cc-6 start
