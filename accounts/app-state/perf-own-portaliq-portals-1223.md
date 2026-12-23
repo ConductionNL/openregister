@@ -1,0 +1,1 @@
+2026-12-23T21:01:55Z cc-4 perf-own-portaliq-portals-1223: portaliq#4943 is still a draft but mergeable; READY line written. Re-measure of Portals (needs MariaDB reference stack, nc-vue beta.1 build) waits on its merge.
