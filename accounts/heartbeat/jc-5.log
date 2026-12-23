@@ -143,3 +143,4 @@
 - 2026-12-23T00:56:37Z jc-5 run-end 15m reason:other: app-dossiq and app-larpinq saturated per notes and checks, other app lanes leased or recently done with nothing free lanes:app-dossiq,app-larpinq
 2026-12-23T01:55:30Z jc-5 start
 2026-12-23T02:09:55Z jc-5 end or-phpmd-coupling-2 saturated, all CBO in open PRs
+- 2026-12-23T02:10:06Z jc-5 run-end 17m reason:other: only free lane or-phpmd-coupling-2 had every CBO class already in an open PR; app lanes (planninq, buildiq, integriq, hermiq) saturated per notes and main checks, nothing free lanes:or-phpmd-coupling-2
