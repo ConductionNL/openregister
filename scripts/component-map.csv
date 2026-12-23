@@ -2941,6 +2941,7 @@ Service/Hardening/ElevationService.php,99,Service,Compliance,Compliance/Service/
 Service/Hardening/HardeningAuditWriter.php,34,Service,Compliance,Compliance/Service/Hardening/HardeningAuditWriter.php,0,,Compliance
 Service/Hardening/HardeningControl.php,60,Service,Compliance,Compliance/Service/Hardening/HardeningControl.php,0,,Compliance
 Service/Hardening/HardeningFloorException.php,24,Service,Compliance,Compliance/Service/Hardening/HardeningFloorException.php,0,,Compliance
+Service/Hardening/HardeningControlCatalogue.php,,Service,,,,,Compliance
 Service/Hardening/HardeningFloorGuard.php,45,Service,Compliance,Compliance/Service/Hardening/HardeningFloorGuard.php,0,,Compliance
 Service/Hardening/HardeningPolicy.php,137,Service,Compliance,Compliance/Service/Hardening/HardeningPolicy.php,0,220,Compliance
 Service/Hardening/HardeningReportService.php,177,Service,Compliance,Compliance/Service/Hardening/HardeningReportService.php,0,,Compliance
@@ -4743,6 +4744,7 @@ Service/TenantTransitionsInterface.php,,Service,,,,,Core
 Service/TenantLogRedactorInterface.php,,Service,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
 Service/TimeTrackerLinkServiceInterface.php,,Service,,,,,Integrations
+Kernel/Contracts/Core/AnonymousRedactionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TmloServiceInterface.php,,Kernel,,,,,Core
 Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
