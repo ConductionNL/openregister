@@ -22,12 +22,14 @@ Every admin index view (`AgentsIndex`, `ApplicationsIndex`, `ConfigurationsIndex
 - **AND** no API call MUST be made
 
 #### Scenario: Clearing the header checkbox empties the selection set
+<!-- @e2e exclude Covered by jest src/views/configuration/ConfigurationsIndex.dom.golden.spec.js ('empties the selection from select all and leaves the store list as it was'). -->
 - **GIVEN** `selectedConfigurations` contains 5 ids
 - **WHEN** the column-header checkbox emits `toggleSelectAll(false)`
 - **THEN** `selectedConfigurations` MUST be `[]`
 - **AND** the underlying `configurationStore.configurationList` MUST be unchanged
 
 #### Scenario: Selection set is keyed off the same id property the per-row toggle uses
+<!-- @e2e exclude Covered by jest src/views/entities/entityPages.methods.spec.js ('keeps every id but the one a row unchecks after a select all'). -->
 - **GIVEN** `EntitiesIndex` exposes both `toggleSelectAll(checked)` and `toggleEntitySelection(entityId, checked)`
 - **WHEN** the header checkbox emits `toggleSelectAll(true)` then a single per-row checkbox emits `toggleEntitySelection(7, false)`
 - **THEN** the resulting `selectedEntities` array MUST contain every entity id from the list except `7`
