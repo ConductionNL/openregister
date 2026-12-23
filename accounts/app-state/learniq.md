@@ -609,3 +609,5 @@
 ## 2026-12-23T13:05:35Z cc-4 (sonnet) app-learniq (coverage, no code)
 - Checked gate-19 list (277). Not honest to link: certification 'A row with an unknown learner' (spec says email + Dutch text, code matches on learner reference with English reason: spec drift), 'An expired certificate in the browser' (verdict node test covers data only; headline rendering needs a Playwright run with an expired credential), exam-board 'Evidence attachments are read via the OR attachment list' (negative claim, no code path to test), nextcloud-app 'A page without the board key' (cc-3 #3577 boardDetailOptIn already covers). structureProfile.test.mjs needs node_modules (nextcloud-vue) to run.
 - Left: portal-contribution (63) and dashboard (32) need the PG + php -S stack; spec drift items above need a spec fix first.
+
+## 2026-12-23T13:44:28Z cc-7 (opus) side pass: learniq#3579 drops 13 stale @e2e exclusions (WARN 18 -> 5; left: school-structure 'a year below its norm' header-only, first-time-setup + preferences-api requirement-level).
