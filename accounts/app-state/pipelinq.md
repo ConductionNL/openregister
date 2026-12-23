@@ -665,3 +665,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Main is red on fb3c4a9b (schema-l10n); fix is pipelinq#5564 (jc-1).
 
 - 2026-12-23T19:49:51Z cb-2 (sonnet) pipelinq#5570 (feature/sig-units-pipelinq-cb2-1223 -> feature/refactoring, non-draft, from refactoring head, does not carry #5567): KccWerkplekService::findSafe/getWorkspaceState and ProductVendorProviderService::fetchObjectBySchemaAndId under 25 NLOC; 62 tests green, 2 mutants caught. Main checked across 21 repos: only reds are pipelinq schema-l10n (fix #5564), openregister Newman/Frontend Coverage (laptop), dossiq (ag-8). Thematiq saturated (took lane, left it).
+
+## 2026-12-23T20:31:15Z cc-6 (sonnet) app-pipelinq goal 4 (SIG)
+- pipelinq#5572 (feature/sig-units-pipelinq-cc6-1223 -> feature/refactoring, non-draft): 8 units under 25 NLOC: ConnectorEgress readThrough/resolveSource, SearchQueryDailyStore::upsert, WorkClientNames::namesInOneQuery, BookingLinkConfirmation::cancelled, ExportJobService::testRun, QuoteSender::send, ScheduledTaskService::getOverdueTasks. Surviving mutants got tests (egress failures, client batch read, quote answer path/validUntil, overdue order/limit). Unit suite 12000 OK.
+- Left (lizard -l php -T nloc=25 -w lib): QuoteSender templateData/render, AnalyticsService (5 units), PosPaymentService (3), InboundTicketService (2), Portal* (3), WebFormBindingCheck (2), Upl/MailIntake/BrpRemoteFetch/ComplianceWithdrawal/OwnCalendar/EventReminderService.
+- TRAP: phpunit output has binary bytes: use grep -a. composer-cloud ~3 min.
