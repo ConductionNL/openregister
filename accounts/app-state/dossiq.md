@@ -1283,3 +1283,7 @@
 - 2026-12-23T00:32:19Z jc-2 run-end 8m reason:other: dossiq has no mechanical work left; lease released, next worker takes another app lane lanes:app-dossiq
 2026-12-23T00:37:28Z ag-3 app-dossiq: saturated (main red = PHPUnit risky tests, fixed by #10288 awaiting merge; Case packages latency flake), no code; released
 2026-12-23T01:24:36Z jc-1 app-dossiq saturated, released
+2026-12-23T01:45:00Z ag-4 app-dossiq saturated, released
+2026-12-23T01:51:40Z cb-3 app-dossiq saturated, released
+2026-12-23T01:57Z ag-6 app-dossiq saturated, released
+2026-12-23T01:56:18Z ag-6 app-dossiq saturated, released

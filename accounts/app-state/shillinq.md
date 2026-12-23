@@ -530,3 +530,14 @@
 - shillinq#4144 (feature/refactor-shillinq-ccn-cb5b-1223 -> feature/refactoring, non-draft): TrialBalanceService::asArray, BudgetSchemaSplitMigrator::classify, CbcrLedgerFigures::track, RetentionDueService::ruleFor to CCN<=7; mutants killed.
 - shillinq#4145 (feature/refactor-shillinq-ccn-cb5c-1223 -> feature/refactoring, non-draft): PurchaseOrderApprovalTiers::rolesFor, WidgetCorsPolicy::normaliseOrigin; port-bound test added. (Two PRs this run: the second batch came after the first was pushed; next time push onto the open branch.)
 - Left CCN 8 (lizard -C 7): VatFiscalUnityResolver::covering (extracting the answer array was not enough), SelfBilledInvoiceIntake::agreementGap, FidoQuarter::cashBalances, WithdrawalLinkService, XbrlInstanceCheck, others in the list.
+
+## 2026-12-23T01:47:24Z ag-4 (sonnet) app-shillinq goal 4
+- shillinq#4148 (feature/refactor-shillinq-ccn-ag4-1223 -> feature/refactoring, non-draft), 3 commits: the last three CCN 9 units (cashFlowMovements, MaterialiseGlTransactionAction execute/write) and 11 CCN 8 units (FidoQuarter::cashBalances, SelfBilledInvoiceIntake::agreementGap, WithdrawalLinkService forAppointment/verify, VatFiscalUnityResolver::covering, XbrlInstanceCheck summations/summationProblem, IntegriqPaymentBatchAdapter::answerOf, PortalWithdrawalService::withdrawForSubject, WebshopOrderInvoicer::credit, DownPaymentService::targetCents, OpenItemClearingService::openLine). Touched unit tests green, phpcs clean, mutants killed (OpenItemClearingService::inOtherLedger's empty-administration guard has no test: equivalent for current callers).
+- Left: 90 lizard -C 7 warnings in lib (CCN 8 and a few long units); list with 'lizard -l php -C 7 -w lib'. Recipe: bash ~/st/bin/composer-cloud.sh ~/sh (cached, fast), vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter <Class> tests/Unit; pip install lizard.
+2026-12-23T01:47:24Z ag-4 run-end ~11m reason:context-full(tool churn); lanes:app-dossiq(saturated),perf-opencatalogi(no items),app-planninq(DONE),app-shillinq green:yes scenarios:n/a perf:0 sig:14 units
+- 2026-12-23T01:48:26Z ag-4: also pushed CaptureBookingService::unbooked, BillableWorkService::expenses onto #4148 (16 units total).
+
+## 2026-12-23T02:02:53Z cb-3 (sonnet) app-shillinq
+- Goal 1: shillinq#4149 (feature/fix-main-green-shillinq-20261223 -> main, non-draft): check:schema-l10n red (6 strings from subscription-contracted-quota + zzzzzz-import-batch-pull-bounds had no catalogue key); added to l10n/source en+nl, rebuilt; ratchet back to baseline.
+- Goal 4: pushed onto #4148: ObjectRows::payload replaces 6 duplicate asArray readers (+test, mutation-checked); ReportRecipientPolicy::allowed and PassThroughMarkupResolver::tier split. lizard -C 7 warnings 90 -> 80. Full tests/Unit green (15979).
+- 2026-12-23T02:02:53Z cb-3 run-end 14m reason:other: other app lanes saturated; shillinq green fix and 9 units pushed lanes:app-dossiq(saturated),app-shillinq
