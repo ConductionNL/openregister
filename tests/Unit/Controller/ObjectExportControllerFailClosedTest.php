@@ -50,6 +50,16 @@ use OCA\OpenRegister\Service\Export\ExportCompletion;
  * Fail-closed rights and fail-open bookkeeping of ObjectExportController::export().
  *
  * @covers \OCA\OpenRegister\Controller\ObjectExportController
+ * @covers \OCA\OpenRegister\Controller\Support\ExportServiceLookup
+ * @covers \OCA\OpenRegister\Controller\Support\ExportCall
+ * @covers \OCA\OpenRegister\Controller\Support\ExportRowCount
+ * @covers \OCA\OpenRegister\Controller\Support\ExportRunLog
+ * @covers \OCA\OpenRegister\Controller\Support\ObjectExportBookkeeping
+ * @covers \OCA\OpenRegister\Controller\Support\SpreadsheetExportFormats
+ * @covers \OCA\OpenRegister\Controller\Support\ObjectExportFormats
+ * @covers \OCA\OpenRegister\Controller\Support\PublicObjectExport
+ * @covers \OCA\OpenRegister\Controller\Support\ObjectExportGate
+ * @covers \OCA\OpenRegister\Controller\Support\ObjectExportDesk
  * @uses \OCA\OpenRegister\Controller\Support\ObjectExport
  * @uses \OCA\OpenRegister\Controller\Support\ServedExport
  * @uses \OCA\OpenRegister\Service\Export\ExportRefusedException
