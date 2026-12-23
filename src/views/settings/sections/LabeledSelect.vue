@@ -10,7 +10,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<NcSelect v-bind="$attrs">
+	<NcSelect v-bind="$attrs" :aria-label-combobox="$attrs.inputLabel || $attrs.ariaLabelCombobox">
 		<template #option="option">
 			<LabeledOption
 				:label="option.label"

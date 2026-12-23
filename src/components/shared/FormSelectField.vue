@@ -1,7 +1,7 @@
 <template>
 	<div class="selectField">
 		<label :for="$attrs.id">{{ title }}</label>
-		<NcSelect v-bind="$attrs">
+		<NcSelect v-bind="$attrs" :aria-label-combobox="title">
 			<template #option="option">
 				<slot name="option" v-bind="option">
 					<SelectOption
