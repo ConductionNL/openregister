@@ -45,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageTrail
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledSendMoment
  */
 class ScheduledMessageSchedulerTest extends TestCase {
 
