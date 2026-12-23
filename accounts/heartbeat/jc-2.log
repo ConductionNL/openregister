@@ -192,3 +192,5 @@
 2026-12-23T15:33:52Z jc-2 end app-decidiq green:laptop-owned scenarios:786->783 perf:0 sig:0
 - 2026-12-23T15:33:52Z jc-2 run-end 12m reason:other: decidiq coverage yield exhausted (remaining scenarios are spec drift needing decisions); context budget kept small, next app lane left for the next worker lanes:app-decidiq
 2026-12-23T16:31:21Z jc-2 start
+2026-12-23T16:55:45Z jc-2 end or-phpmd-coupling-2 CouplingBetweenObjects: 2 classes 17,18 -> 0 (openregister#16868)
+- 2026-12-23T16:55:45Z jc-2 run-end 24m reason:other: remaining CBO classes need multi-run splits (GeneratedIdentifierListener, ViewPresentationService, NoteService, BaseImportRun) and no unclaimed small class is left lanes:or-phpmd-coupling-2

@@ -2355,3 +2355,5 @@
 2026-12-23T16:01:30Z cc-4 start
 2026-12-23T16:04:34Z cc-4 end app-buildiq buildiq#2581 gate-19 111->110
 - 2026-12-23T16:04:34Z cc-4 run-end 15m reason:other: remaining buildiq scenarios are spec drift/OR-side, no free app lane taken before context budget; lanes:app-buildiq
+2026-12-23T17:01:22Z cc-4 start
+2026-12-23T17:01:36Z cc-4 lease app-dossiq

@@ -1,1 +1,1 @@
-2026-12-22T23:43:19Z ag-8 check: #16492 only inherited reds (ratchet = main's deptrac/PropertyDeleteAndLanguageRules, fixed by #16760); still waiting on merge
+2026-12-23T16:52:15Z cb-7 merged main into openregister#16492 (f68b2c513), conflicts resolved, touched tests green

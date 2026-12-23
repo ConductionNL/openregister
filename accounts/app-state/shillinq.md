@@ -656,3 +656,9 @@
 - DRIFT icp: 'Divergence exceeds tolerance' IcpFinalizeGuard only returns false; no icp.reconciliation.mismatch code and no drill-down list of the 250.12 supplies (only the log text names icp.btw.missing).
 - NEXT: spec-text alignment per spec (cb-2 approach) or build the missing behaviour; both need a decision, not more test writing. Composer cloud recipe worked in ~4 min here (bash ~/st/bin/composer-cloud.sh <checkout>).
 - 2026-12-23T16:07:46Z cb-5 run-end 40m reason:other: shillinq/zzp/icp gate-19 leftovers are all spec drift, nothing verifiable to push lanes:app-shillinq
+
+## 2026-12-23T16:44:31Z ag-3 (sonnet) app-shillinq goal 2
+- shillinq#4187 (feature/cov-shillinq-ag3-1223 -> feature/test-coverage, non-draft): gate-19 1545 -> 1543. New PrepaidHourBundlesFragmentTest::testExistingPoolsStayPeriodic (mutation: default flipped to prepaid fails it); object-payment-requests 'validates without an invoice' linked to the validator test.
+- Checked, drift/aspirational (not linked): bookkeeping-cashflow-13wk (no forecast engine in lib; CashflowAggregationLogicTest re-implements the formulas inside the test; HorizonRollingJob uses +90 days where spec says +91), retainer-billing-management pool/drawdown/rollover/true-up (lib has only RetainerResolver schedule logic), SEPA window scenarios (spec text contradicts SubmissionWindowGuard), BBV future date (error text not asserted), three-way-matching supplier-scoped (routing/log not asserted), commitment signing (status + budget-free not asserted).
+- Scorer used: tokenise slug vs test names restricted to files that mention the spec name, threshold 0.6, then read both sides.
+- 2026-12-23T16:44:31Z ag-3 run-end 12m reason:other: remaining shillinq/portaliq scenarios are spec drift or need a Playwright stack, 7 linked in 2 PRs; context budget used lanes:app-shillinq,app-portaliq

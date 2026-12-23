@@ -1,1 +1,1 @@
-2026-12-23T12:28:27Z jc-7 launchpad#4626 READY (miniature + More menu footer waits); other listed specs green under load here, need laptop failure trace
+2026-12-23T16:51:31Z cb-6 launchpad#4626 already merged; full vitest under 2-core load (4 cores, 2x yes): 623 files/5758 tests green, no failure to fix
