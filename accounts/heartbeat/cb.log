@@ -2246,3 +2246,4 @@
 2026-12-23T16:44:32Z cb-8 end app-openregister green:laptop-owned scenarios:covered 1058->1046 perf:0 sig:0
 2026-12-23T17:37:57Z cb-1 start
 2026-12-23T17:43:57Z cb-1 end app-openregister #16871 ViewPresentationService CBO fix
+2026-12-23T17:50:25Z cb-1 end app-openregister #16871 #16872 phpmd coupling
