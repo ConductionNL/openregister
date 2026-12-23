@@ -135,3 +135,4 @@
 - 2026-12-23T18:40:28Z ag-8 run-end 30m reason:context-full lanes:app-dossiq
 2026-12-23T19:12:16Z ag-8 start
 2026-12-23T19:12:49Z ag-8 end zuiddrecht-seed-upgrade-path-1223 done (both PRs merged; pin bump coordinator)
+2026-12-23T19:38:22Z ag-8 end jira-data-completeness-1220 #16492 phpmd fix pushed, READY
