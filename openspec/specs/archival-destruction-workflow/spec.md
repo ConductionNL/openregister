@@ -113,6 +113,7 @@ Destruction lists MUST support full approval, partial approval (excluding specif
 - **THEN** the status MUST change to `awaiting_second_approval`
 - **AND** a second archivist (different user from the first) MUST approve before destruction proceeds
 - **AND** if the same archivist attempts the second approval, the system MUST return HTTP 409 Conflict
+- @e2e exclude covered by tests/Unit/Service/Archival/DestructionGoldenTest.php::testDualApprovalNeedsTwoDistinctArchivists (phpunit; first approval awaits, the same archivist twice is refused, a second one queues destruction) and tests/Unit/Controller/ArchivalControllerTest.php::testApproveDestructionListDualApprovalConflict (phpunit; the same archivist's second approval answers 409)
 
 ### REQ-004: Batch Permanent Deletion via DestructionExecutionJob
 
@@ -526,6 +527,7 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 - **GIVEN** a record with an active hold, one with a released hold and one without a hold
 - **WHEN** an archivist asks for the legal holds
 - **THEN** the answer SHALL list the first record with its hold and `total` 1
+- @e2e exclude no screen of its own: the answer is an API read; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\LegalHoldListTest::testListsTheHeldRecordsWithTheirActiveHolds
 
 ### Requirement: The archiving work has one overview read (REQ-AOV-001)
 
