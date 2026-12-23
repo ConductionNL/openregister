@@ -11,11 +11,11 @@
 - [x] 2.2 `{{set:password}}` in appConfig values only (`ExampleSetInstaller::configContext`), a check carries a stand-in (`ExampleSetInstallRequest::CHECK_PASSWORD`), fingerprint in the record (`ExampleSetConfigValue::KIND_SECRET`); ExampleSetAppConfigPasswordTest
 - [x] 2.3 Platform-admin record and hardening, restored on remove (`ExampleSetHardening`, wired in `ExampleSetAdminService`); ExampleSetHardeningTest
 - [x] 2.4 `registration` block in OpenRegister's fragment (`ExampleSetFragmentShape::registration`, `ExampleSetRegistration`); ExampleSetRegistrationTest
-- [ ] 2.5 Seed hook interface and its resolution, apply and revert; ExampleSetSeedHookTest
+- [x] 2.5 Seed hook interface and its resolution, apply and revert (`ExampleSetSeedHooks`, fragment part `seed`; an unresolvable hook refuses check and install; the hooks run after the install and before hardening, with the run password as option `password`); ExampleSetSeedHookTest
 - [ ] 2.6 OpenRegister's wizard example-set step offers password, daily and hardening (backend done: `POST /api/example-sets/{set}/install` and OpenRegister's own `load-example-set` step take `password` and `daily`; the wizard form fields in CnSetupWizard still to do)
 
 ## 3. Other apps
-- [ ] 3.1 launchpad: `DemoSeedHook` implementing the hook; `DemoLoadCommand` calls it; `zuiddrecht` fragment with the boards, `beheer` in `launchpad-beheer`, hanneke's dismissed notice
+- [x] 3.1 launchpad: `DemoSeedHook` implementing the hook; `DemoLoadCommand` calls it; `zuiddrecht` fragment with the boards, `beheer` in `launchpad-beheer` (the seed's own groups), hanneke's dismissed notice (hook option `preferences`) (launchpad change demo-seed-hook, launchpad#4621)
 - [x] 3.2 thematiq: `zuiddrecht` fragment (token set, `menu.*`, `login_copy` with `{{set:password}}`, pieter's walkthrough); core-theming sync on a change of the active set when `core_theming_follows_set` is `1` (thematiq#3721: fragment, catch-up job, and pieter's walkthrough as a userPreferences entry valued `{{app:thematiq.version}}`, a placeholder OpenRegister fills from the enabled apps' versions)
 - [ ] 3.3 dossiq: `show_support_note=false` and the `lhs-matrix` and `besluitvorming` packages in its `zuiddrecht` fragment
 - [ ] 3.4 OpenRegister's `zuiddrecht` set: registration block (done); cast memberships of pieter, marieke and sanne in `dossiq-medewerkers`, `behandelaars`, `sales`, `klantcontact`; `core lang en` preference

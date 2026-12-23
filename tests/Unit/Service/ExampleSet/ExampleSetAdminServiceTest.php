@@ -13,6 +13,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetHardening;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegistration;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedHooks;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetLock;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverInterface;
@@ -43,6 +44,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	private ExampleSetDailyMarksInterface&MockObject $daily;
 	private ExampleSetHardening&MockObject $hardening;
 	private ExampleSetRegistration&MockObject $signUp;
+	private ExampleSetSeedHooks&MockObject $seeds;
 	private ExampleSetAdminService $service;
 
 	protected function setUp(): void {
@@ -60,6 +62,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->daily     = $this->createMock(ExampleSetDailyMarksInterface::class);
 		$this->hardening = $this->createMock(ExampleSetHardening::class);
 		$this->signUp    = $this->createMock(ExampleSetRegistration::class);
+		$this->seeds     = $this->createMock(ExampleSetSeedHooks::class);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default=''): string => ($this->config[$key] ?? $default));
@@ -84,6 +87,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 			daily: $this->daily,
 			hardening: $this->hardening,
 			signUp: $this->signUp,
+			seeds: $this->seeds,
 		);
 	}
 
@@ -350,5 +354,51 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 		$this->service->start(action: 'remove', set: 'zuiddrecht', adopt: []);
 		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 */
+	public function testSeedHooksRunWithTheRunPasswordBeforeHardeningAndARemoveRevertsThem(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$order = [];
+		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
+		$this->remover->method('remove')->willReturn(['installed' => true, 'removed' => [], 'left' => [], 'failed' => []]);
+		$this->seeds->expects($this->once())->method('apply')->with('zuiddrecht', $this->anything(), 'demo-pass')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'seeds';
+			return ['launchpad' => 'applied'];
+		});
+		$this->hardening->method('harden')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'harden';
+			return [];
+		});
+		$this->seeds->expects($this->once())->method('revert')->with('zuiddrecht');
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(password: 'demo-pass', hardening: true));
+		$this->service->runQueued(set: 'zuiddrecht');
+		$this->assertSame(['seeds', 'harden'], $order);
+		$this->assertSame(['launchpad' => 'applied'], $this->service->status(set: 'zuiddrecht')['result']['seeds']);
+
+		$this->service->start(action: 'remove', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 */
+	public function testAnUnusableSeedHookRefusesTheCheckAndTheInstallBeforeAnythingIsWritten(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->seeds->method('refusals')->willReturn(['launchpad: seed hook X cannot be used']);
+		$this->installer->method('check')->willReturn(['refusals' => []]);
+		$this->installer->expects($this->never())->method('install');
+		$this->hardening->expects($this->never())->method('recordPlatformAdmins');
+
+		$this->service->start(action: 'check', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+		$this->assertSame(['launchpad: seed hook X cannot be used'], $this->service->status(set: 'zuiddrecht')['result']['refusals']);
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+		$this->assertFalse($this->service->status(set: 'zuiddrecht')['ok']);
 	}
 }

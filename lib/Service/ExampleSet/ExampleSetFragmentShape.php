@@ -123,7 +123,8 @@ class ExampleSetFragmentShape {
 			$shaped['registration'] = $registration;
 		}
 
-		return $shaped;
+		// The `seed` part, present only when declared.
+		return $shaped + (new ExampleSetSeedShape(file: $this->file))->part(declared: (array) ($fragment['seed'] ?? []));
 	}//end shape()
 
 	/**

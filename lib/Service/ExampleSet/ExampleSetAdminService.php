@@ -68,6 +68,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @param ExampleSetDailyMarksInterface|null $daily     Marks a set for the daily refresh when a run asks for it.
 	 * @param ExampleSetHardening|null           $hardening Records the platform administrators and keeps group admin to them.
 	 * @param ExampleSetRegistration|null        $signUp    Routes self-registered accounts to the group the set names.
+	 * @param ExampleSetSeedHooks|null           $seeds     Applies and reverts the apps' seed hooks the fragments name.
 	 *
 	 * @return void
 	 */
@@ -80,6 +81,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		private readonly ?ExampleSetDailyMarksInterface $daily=null,
 		private readonly ?ExampleSetHardening $hardening=null,
 		private readonly ?ExampleSetRegistration $signUp=null,
+		private readonly ?ExampleSetSeedHooks $seeds=null,
 	) {
 	}//end __construct()
 
@@ -312,14 +314,21 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			$result = $this->remover->remove(set: $set);
 			$this->hardening?->restore(set: $set);
 			$this->signUp?->revert(set: $set);
+			$this->seeds?->revert(set: $set);
 			return $this->finished(run: $run, result: $result, ok: ($result['failed'] === []));
 		}
 
 		$plan  = $this->catalogue->gather(set: $set);
 		$adopt = (array) ($run['adopt'] ?? []);
+		$hooks = ($this->seeds?->refusals(plan: $plan) ?? []);
 		if ($run['action'] === 'check') {
 			$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+			$result['refusals'] = array_merge($result['refusals'], $hooks);
 			return $this->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
+		}
+
+		if ($hooks !== []) {
+			return $this->finished(run: $run, result: ['refusals' => $hooks], ok: false);
 		}
 
 		$this->hardening?->recordPlatformAdmins();
@@ -329,7 +338,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		unset($result['passwords']);
 		$run = $this->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
 		if ($result['refusals'] === []) {
-			$run = $this->afterInstall(run: $run, plan: $plan);
+			$run = $this->afterInstall(run: $run, plan: $plan, password: $password);
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
@@ -346,20 +355,27 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	}//end perform()
 
 	/**
-	 * The daily mark, hardening and registration an install that was not refused asks for.
+	 * The daily mark, hardening, registration and seed hooks an install that was not refused asks for.
 	 *
-	 * @param array<string, mixed> $run  The finished record.
-	 * @param array<string, mixed> $plan The gathered set.
+	 * @param array<string, mixed> $run      The finished record.
+	 * @param array<string, mixed> $plan     The gathered set.
+	 * @param string               $password The run password, '' for none.
 	 *
-	 * @return array<string, mixed> The record, its result naming the registration outcome.
+	 * @return array<string, mixed> The record, its result naming the registration and seed hook outcomes.
 	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
-	private function afterInstall(array $run, array $plan): array {
+	private function afterInstall(array $run, array $plan, string $password): array {
 		$set = (string) $run['set'];
 		if (($run['daily'] ?? false) === true) {
 			$this->daily?->mark(set: $set, daily: true);
+		}
+
+		// Before hardening: a seed may add its own accounts to group admin.
+		if ($this->seeds !== null) {
+			$run['result']['seeds'] = $this->seeds->apply(set: $set, plan: $plan, password: $password);
 		}
 
 		if (($run['hardening'] ?? false) === true) {
