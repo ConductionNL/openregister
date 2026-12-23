@@ -25,6 +25,7 @@ The app MUST implement `OCP\Contacts\ContactsMenu\IProvider` as `ContactsMenuPro
 - **THEN** the `ContactsMenuProvider::process()` method SHALL be called with the `IEntry` object
 - **AND** the provider SHALL extract the contact's email address(es), full name, and organization from the entry
 - **AND** the provider SHALL call `ContactMatchingService::matchContact()` with the extracted metadata
+- @e2e exclude {the menu hook is NC core's; asserted by phpunit:Contacts\ContactsMenuProviderTest::testTheContactsOrganisationIsPassedToTheMatcher (process() extracts the entry's email, full name and ORG and hands them to ContactMatchingService::matchContact) and testProcessAddsActionsAndCountBadgeWhenMatchesFound}
 
 #### Scenario: Provider registration in Application
 @e2e exclude app-boot DI registration of the provider; nothing on a page shows the registerContactsMenuProvider call
@@ -51,6 +52,7 @@ A shared `ContactMatchingService` SHALL match contact metadata (email, name, org
 - **WHEN** `ContactMatchingService::matchByName('Jan de Vries')` is called
 - **THEN** the service SHALL search for objects with name-type properties that fuzzy-match the given display name
 - **AND** the matching SHALL be secondary to email matching (email is the primary key)
+- @e2e exclude {a matcher rule with no screen of its own; asserted by phpunit:Service\ContactMatchingServiceBehaviourTest::testNameMatchingScoresFullAndPartialMatchesAndSkipsTheRest (voornaam + achternaam matching the display name scores 0.7, a partial 0.4, the rest nothing) and testMatchContactKeepsTheStrongestPerUuidOrderedByConfidence (an email match, 0.95, outranks the name match for the same object)}
 
 #### Scenario: Match by organization
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -507,6 +509,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **WHEN** `ContactsTab` mounts with `objectId='obj-1'`
 - **THEN** the store SHALL call `GET /api/objects/{register}/{schema}/obj-1/contacts`
 - **AND** the tab SHALL render two list items with name, email, and role
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/object-relations/ContactsTab.scenarios.spec.js 'fetches the contacts of the object and lists name, email and role per row' (GET to .../obj-1/contacts, two rows with name, email and role; with the email span removed the test fails)}
 
 #### Scenario: Contacts app missing → graceful empty state
 
@@ -515,6 +518,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **THEN** `contactsUnavailable` SHALL be set to `true`
 - **AND** the tab SHALL render an `NcEmptyContent` with the message `"The Nextcloud Contacts app is not installed or enabled on this server."`
 - **AND** the "Add contact" toolbar SHALL be hidden
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/object-relations/ContactsTab.scenarios.spec.js 'a 501 from the server shows the missing-app message and hides the add button' (the unavailable empty state and no add button; with the flag ignored the test fails)}
 
 #### Scenario: Unlink optimistic update
 
@@ -522,6 +526,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **WHEN** the user clicks the unlink button on the `ABC` row
 - **THEN** the store SHALL `DELETE /…/contacts/ABC` and, on success, prune the local list to two items
 - **AND** the tab SHALL emit `contacts-changed` with the value `2`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/store/modules/object-relations/contacts.scenarios.spec.js 'unlinking one of three contacts deletes it and keeps the other two' (DELETE to .../ABC, the cached list drops from three to two; with the prune removed the test fails)}
 
 #### Scenario: Network error during fetch
 
@@ -529,6 +534,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **WHEN** the store catches it
 - **THEN** the error message SHALL be stored under `errors[k]` and re-thrown
 - **AND** the tab's `fetchContacts()` SHALL set `error=true` and surface the error message in an empty-state
+- @e2e exclude {a component contract below the screen; asserted by jest:src/store/modules/object-relations/contacts.scenarios.spec.js 'a network error is stored under the object key and re-thrown' (errors[key] holds the message and the same error is re-thrown; with the store write removed the test fails)}
 
 **Notes**:
 - The store's spec-link comment points to `openspec/changes/nextcloud-entity-relations/specs/contact-relations/spec.md` (a different change). Once this retrofit lands, the canonical spec for these endpoints is the merged `contacts-actions/spec.md` and the comment SHOULD be updated — left out of scope here.

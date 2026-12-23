@@ -389,6 +389,7 @@ term and the document that cites it cannot disagree.
 - **GIVEN** a schema whose `x-openregister-archival` declares `aggregationLevel: Dossier`, a `useRestriction` and a `temporalCoverage` naming `startProperty`
 - **WHEN** a row of that schema is read
 - **THEN** `_retention` SHALL carry `aggregationLevel`, `useRestriction` and `temporalCoverage`, the last resolved from the row's own properties
+- @e2e exclude read and export payloads, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ObjectArchivalAnnotationLookupTest::testASchemaDeclaringTheThreeFactsCarriesThemResolvedFromTheRow
 
 #### Scenario: The object overrides its schema
 - **GIVEN** a row whose `retention` block carries `aggregationLevel: Archiefstuk` while its schema declares `Dossier`
@@ -398,6 +399,7 @@ term and the document that cites it cannot disagree.
 #### Scenario: An undeclared fact is absent, not defaulted
 - **GIVEN** a row whose schema declares none of the three and whose own blocks carry none
 - **THEN** `_retention` SHALL NOT contain those keys at all, and the MDTO document SHALL NOT contain the elements
+- @e2e exclude read and export payloads, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ObjectArchivalAnnotationLookupTest::testAnUndeclaredFactIsAbsentNotDefaulted and phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testAnUndeclaredFactIsAbsentFromTheDecision
 
 #### Scenario: A term outside the cited begrippenlijst is refused
 - **WHEN** a schema declares `aggregationLevel: Map`, or a `useRestriction.type` that is not a BeperkingGebruikTypeLijst term
@@ -405,8 +407,10 @@ term and the document that cites it cannot disagree.
 - @e2e exclude covered by tests/Unit/Service/Archival/ArchivalAnnotationValidatorTest.php::testAggregationLevelOutsideTheListIsRejected and ::testUseRestrictionTypeOutsideTheListIsRejected (phpunit)
 
 #### Scenario: An unknown annotation key is refused
-- **WHEN** a schema declares `aggregatieniveau` at the top level, or a literal `start` inside `temporalCoverage`
+- **WHEN** a schema declares a literal `start` inside `temporalCoverage` (or any unknown key inside a block)
 - **THEN** the schema save SHALL fail, naming the allowed keys, so a typo cannot declare nothing in silence
+- **AND** an unknown key at the top level of the annotation (such as `aggregatieniveau`) SHALL be reported as a warning naming the key and the allowed keys, not refused (see "Unknown key at the top level is reported, not rejected")
+- @e2e exclude covered by tests/Unit/Service/Archival/ArchivalAnnotationValidatorTest.php::testAnUnknownAnnotationKeyIsNamedWithTheAllowedKeys and ::testTemporalCoverageWithALiteralDateIsRejected (phpunit)
 
 ### Requirement: The CLI purge MUST accept an import job instead of a list of UUIDs
 
