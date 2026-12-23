@@ -1,7 +1,7 @@
 # lane	priority	prompt	args	model	(lower priority number = picked first; a lane is DONE when accounts/done/<lane> exists; priority bands (Ruben 13 Dec): 1-2 coordination, 10 fixes, 20 building, 30 performance, 40 refactoring, 50 test coverage; model: opus = Opus workers only, any/sonnet = every worker)
-perf-read	6	app-lanes/prompts/perf-read-d1.md	LANE=perf-read	any
-perf-create	6	app-lanes/prompts/perf-create-d1.md	LANE=perf-create	any
-perf-lean	6	app-lanes/prompts/perf-lean-d1.md	LANE=perf-lean	any
+perf-read	8	app-lanes/prompts/perf-read-d1.md	LANE=perf-read	any
+perf-create	8	app-lanes/prompts/perf-create-d1.md	LANE=perf-create	any
+perf-lean	8	app-lanes/prompts/perf-lean-d1.md	LANE=perf-lean	any
 bench	30	app-lanes/prompts/moved/bench.md	LANE=bench	opus
 measure	30	app-lanes/prompts/measure-d1.md	LANE=measure ONCE-PER-DAY after 06:00Z	any
 env-launchpad-leads	20	app-lanes/prompts/moved/env-launchpad-leads.md	LANE=env-launchpad-leads	any
@@ -69,10 +69,10 @@ ovf-d1	6	app-lanes/prompts/ovf-d1.md	LANE=ovf-d1	any
 dossiq-d1	10	app-lanes/prompts/dossiq-d1.md	LANE=dossiq-d1	any
 integriq-d1	10	app-lanes/prompts/integriq-d1.md	LANE=integriq-d1	any
 widget-kit-7	10	app-lanes/prompts/widget-kit-7.md	LANE=widget-kit-7	any
-perf-decidiq-d1	6	app-lanes/prompts/perf-decidiq-d1.md	LANE=perf-decidiq-d1	any
-perf-learniq-d1	6	app-lanes/prompts/perf-learniq-d1.md	LANE=perf-learniq-d1	any
-perf-pipelinq-d1	6	app-lanes/prompts/perf-pipelinq-d1.md	LANE=perf-pipelinq-d1	any
-perf-thematiq-d1	6	app-lanes/prompts/perf-thematiq-d1.md	LANE=perf-thematiq-d1	any
+perf-decidiq-d1	8	app-lanes/prompts/perf-decidiq-d1.md	LANE=perf-decidiq-d1	any
+perf-learniq-d1	8	app-lanes/prompts/perf-learniq-d1.md	LANE=perf-learniq-d1	any
+perf-pipelinq-d1	8	app-lanes/prompts/perf-pipelinq-d1.md	LANE=perf-pipelinq-d1	any
+perf-thematiq-d1	8	app-lanes/prompts/perf-thematiq-d1.md	LANE=perf-thematiq-d1	any
 or-n1	6	app-lanes/prompts/or-n1.md	LANE=or-n1	any
 live-n1	10	app-lanes/prompts/live-n1.md	LANE=live-n1	any
 ovf-n1	6	app-lanes/prompts/ovf-n1.md	LANE=ovf-n1	any
@@ -80,28 +80,28 @@ dossiq-n1	10	app-lanes/prompts/dossiq-n1.md	LANE=dossiq-n1	any
 integriq-n1	10	app-lanes/prompts/integriq-n1.md	LANE=integriq-n1	any
 openapi-n1	20	app-lanes/prompts/openapi-n1.md	LANE=openapi-n1	any
 research-hpb-n1	20	app-lanes/prompts/research-hpb-n1.md	LANE=research-hpb-n1	any
-perf-dossiq-n1	6	app-lanes/prompts/perf-dossiq-n1.md	LANE=perf-dossiq-n1	any
-perf-humaniq-n1	6	app-lanes/prompts/perf-humaniq-n1.md	LANE=perf-humaniq-n1	any
-perf-opencatalogi-n1	6	app-lanes/prompts/perf-opencatalogi-n1.md	LANE=perf-opencatalogi-n1	any
-perf-portaliq-n1	6	app-lanes/prompts/perf-portaliq-n1.md	LANE=perf-portaliq-n1	any
-perf-stackiq-n1	6	app-lanes/prompts/perf-stackiq-n1.md	LANE=perf-stackiq-n1	any
+perf-dossiq-n1	8	app-lanes/prompts/perf-dossiq-n1.md	LANE=perf-dossiq-n1	any
+perf-humaniq-n1	8	app-lanes/prompts/perf-humaniq-n1.md	LANE=perf-humaniq-n1	any
+perf-opencatalogi-n1	8	app-lanes/prompts/perf-opencatalogi-n1.md	LANE=perf-opencatalogi-n1	any
+perf-portaliq-n1	8	app-lanes/prompts/perf-portaliq-n1.md	LANE=perf-portaliq-n1	any
+perf-stackiq-n1	8	app-lanes/prompts/perf-stackiq-n1.md	LANE=perf-stackiq-n1	any
 audit-excl-n1	50	app-lanes/prompts/audit-excl-n1.md	LANE=audit-excl-n1	sonnet
 audit-excl-n2	50	app-lanes/prompts/audit-excl-n2.md	LANE=audit-excl-n2	sonnet
-unit-lane-u01-size-service	25	app-lanes/prompts/moved/unit-lane-u01-size-service.md	LANE=unit-lane-u01-size-service (reads modularity/packages)	any
-unit-lane-u02-size-other	25	app-lanes/prompts/moved/unit-lane-u02-size-other.md	LANE=unit-lane-u02-size-other (reads modularity/packages)	any
-unit-lane-u03-complexity	25	app-lanes/prompts/moved/unit-lane-u03-complexity.md	LANE=unit-lane-u03-complexity (reads modularity/packages)	any
-unit-lane-u04-interfacing	25	app-lanes/prompts/moved/unit-lane-u04-interfacing.md	LANE=unit-lane-u04-interfacing (reads modularity/packages)	any
-unit-lane-u05-frontend	25	app-lanes/prompts/moved/unit-lane-u05-frontend.md	LANE=unit-lane-u05-frontend (reads modularity/packages)	any
-unit-lane-u06-size-service	25	app-lanes/prompts/moved/unit-lane-u06-size-service.md	LANE=unit-lane-u06-size-service (reads modularity/packages)	any
-unit-lane-u07-size-service	25	app-lanes/prompts/moved/unit-lane-u07-size-service.md	LANE=unit-lane-u07-size-service (reads modularity/packages)	any
-unit-lane-u08-size-other	25	app-lanes/prompts/moved/unit-lane-u08-size-other.md	LANE=unit-lane-u08-size-other (reads modularity/packages)	any
-unit-lane-u09-size-other	25	app-lanes/prompts/moved/unit-lane-u09-size-other.md	LANE=unit-lane-u09-size-other (reads modularity/packages)	any
-unit-lane-u10-complexity	25	app-lanes/prompts/moved/unit-lane-u10-complexity.md	LANE=unit-lane-u10-complexity (reads modularity/packages)	any
-unit-lane-u11-complexity	25	app-lanes/prompts/moved/unit-lane-u11-complexity.md	LANE=unit-lane-u11-complexity (reads modularity/packages)	any
-unit-lane-u12-interfacing	25	app-lanes/prompts/moved/unit-lane-u12-interfacing.md	LANE=unit-lane-u12-interfacing (reads modularity/packages)	any
-unit-lane-u13-interfacing	25	app-lanes/prompts/moved/unit-lane-u13-interfacing.md	LANE=unit-lane-u13-interfacing (reads modularity/packages)	any
-unit-lane-u14-interfacing	25	app-lanes/prompts/moved/unit-lane-u14-interfacing.md	LANE=unit-lane-u14-interfacing (reads modularity/packages)	any
-unit-lane-u15-frontend	25	app-lanes/prompts/moved/unit-lane-u15-frontend.md	LANE=unit-lane-u15-frontend (reads modularity/packages)	any
+unit-lane-u01-size-service	40	app-lanes/prompts/moved/unit-lane-u01-size-service.md	LANE=unit-lane-u01-size-service (reads modularity/packages)	any
+unit-lane-u02-size-other	40	app-lanes/prompts/moved/unit-lane-u02-size-other.md	LANE=unit-lane-u02-size-other (reads modularity/packages)	any
+unit-lane-u03-complexity	40	app-lanes/prompts/moved/unit-lane-u03-complexity.md	LANE=unit-lane-u03-complexity (reads modularity/packages)	any
+unit-lane-u04-interfacing	40	app-lanes/prompts/moved/unit-lane-u04-interfacing.md	LANE=unit-lane-u04-interfacing (reads modularity/packages)	any
+unit-lane-u05-frontend	40	app-lanes/prompts/moved/unit-lane-u05-frontend.md	LANE=unit-lane-u05-frontend (reads modularity/packages)	any
+unit-lane-u06-size-service	40	app-lanes/prompts/moved/unit-lane-u06-size-service.md	LANE=unit-lane-u06-size-service (reads modularity/packages)	any
+unit-lane-u07-size-service	40	app-lanes/prompts/moved/unit-lane-u07-size-service.md	LANE=unit-lane-u07-size-service (reads modularity/packages)	any
+unit-lane-u08-size-other	40	app-lanes/prompts/moved/unit-lane-u08-size-other.md	LANE=unit-lane-u08-size-other (reads modularity/packages)	any
+unit-lane-u09-size-other	40	app-lanes/prompts/moved/unit-lane-u09-size-other.md	LANE=unit-lane-u09-size-other (reads modularity/packages)	any
+unit-lane-u10-complexity	40	app-lanes/prompts/moved/unit-lane-u10-complexity.md	LANE=unit-lane-u10-complexity (reads modularity/packages)	any
+unit-lane-u11-complexity	40	app-lanes/prompts/moved/unit-lane-u11-complexity.md	LANE=unit-lane-u11-complexity (reads modularity/packages)	any
+unit-lane-u12-interfacing	40	app-lanes/prompts/moved/unit-lane-u12-interfacing.md	LANE=unit-lane-u12-interfacing (reads modularity/packages)	any
+unit-lane-u13-interfacing	40	app-lanes/prompts/moved/unit-lane-u13-interfacing.md	LANE=unit-lane-u13-interfacing (reads modularity/packages)	any
+unit-lane-u14-interfacing	40	app-lanes/prompts/moved/unit-lane-u14-interfacing.md	LANE=unit-lane-u14-interfacing (reads modularity/packages)	any
+unit-lane-u15-frontend	40	app-lanes/prompts/moved/unit-lane-u15-frontend.md	LANE=unit-lane-u15-frontend (reads modularity/packages)	any
 modularity-builder-b1	40	app-lanes/prompts/moved/modularity-builder-b1.md	LANE=modularity-builder-b1 (reads modularity/packages)	any
 modularity-builder-b2	40	app-lanes/prompts/moved/modularity-builder-b2.md	LANE=modularity-builder-b2 (reads modularity/packages)	any
 modularity-builder-b3	40	app-lanes/prompts/moved/modularity-builder-b3.md	LANE=modularity-builder-b3 (reads modularity/packages)	any
@@ -135,36 +135,36 @@ env-thematiq-guest-pages	20	app-lanes/prompts/env-thematiq-guest-pages.md	LANE=e
 # replaced by app-* lanes (Ruben 19 Dec) merge-c	1	app-lanes/prompts/merge-d1.md	LANE=merge-c EVERY=120 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq,workspace-demo,design-system	opus
 env-thematiq-notifications	20	app-lanes/prompts/env-thematiq-notifications.md	LANE=env-thematiq-notifications	any
 WSP3	10	app-lanes/prompts/WSP3.md	LANE=WSP3	opus
-build-openregister	20	app-lanes/prompts/build-lane.md	LANE=build-openregister REPO=openregister	any
-build-dossiq	20	app-lanes/prompts/build-lane.md	LANE=build-dossiq REPO=dossiq	any
-build-pipelinq	20	app-lanes/prompts/build-lane.md	LANE=build-pipelinq REPO=pipelinq	any
-build-shillinq	20	app-lanes/prompts/build-lane.md	LANE=build-shillinq REPO=shillinq	any
-build-integriq	20	app-lanes/prompts/build-lane.md	LANE=build-integriq REPO=integriq	any
-build-learniq	20	app-lanes/prompts/build-lane.md	LANE=build-learniq REPO=learniq	any
-build-portaliq	20	app-lanes/prompts/build-lane.md	LANE=build-portaliq REPO=portaliq	any
-build-humaniq	20	app-lanes/prompts/build-lane.md	LANE=build-humaniq REPO=humaniq	any
-build-thematiq	20	app-lanes/prompts/build-lane.md	LANE=build-thematiq REPO=thematiq	any
-build-filinq	20	app-lanes/prompts/build-lane.md	LANE=build-filinq REPO=filinq	any
-build-decidiq	20	app-lanes/prompts/build-lane.md	LANE=build-decidiq REPO=decidiq	any
-build-keepiq	20	app-lanes/prompts/build-lane.md	LANE=build-keepiq REPO=keepiq	any
-build-opencatalogi	20	app-lanes/prompts/build-lane.md	LANE=build-opencatalogi REPO=opencatalogi	any
-build-buildiq	20	app-lanes/prompts/build-lane.md	LANE=build-buildiq REPO=buildiq	any
-build-hermiq	20	app-lanes/prompts/build-lane.md	LANE=build-hermiq REPO=hermiq	any
-build-stackiq	20	app-lanes/prompts/build-lane.md	LANE=build-stackiq REPO=stackiq	any
-build-launchpad	20	app-lanes/prompts/build-lane.md	LANE=build-launchpad REPO=launchpad	any
-build-larpinq	20	app-lanes/prompts/build-lane.md	LANE=build-larpinq REPO=larpinq	any
-build-planninq	20	app-lanes/prompts/build-lane.md	LANE=build-planninq REPO=planninq	any
-build-versioniq	20	app-lanes/prompts/build-lane.md	LANE=build-versioniq REPO=versioniq	any
+build-openregister	7	app-lanes/prompts/build-lane.md	LANE=build-openregister REPO=openregister	any
+build-dossiq	5	app-lanes/prompts/build-lane.md	LANE=build-dossiq REPO=dossiq	any
+build-pipelinq	5	app-lanes/prompts/build-lane.md	LANE=build-pipelinq REPO=pipelinq	any
+build-shillinq	6	app-lanes/prompts/build-lane.md	LANE=build-shillinq REPO=shillinq	any
+build-integriq	7	app-lanes/prompts/build-lane.md	LANE=build-integriq REPO=integriq	any
+build-learniq	6	app-lanes/prompts/build-lane.md	LANE=build-learniq REPO=learniq	any
+build-portaliq	5	app-lanes/prompts/build-lane.md	LANE=build-portaliq REPO=portaliq	any
+build-humaniq	7	app-lanes/prompts/build-lane.md	LANE=build-humaniq REPO=humaniq	any
+build-thematiq	7	app-lanes/prompts/build-lane.md	LANE=build-thematiq REPO=thematiq	any
+build-filinq	7	app-lanes/prompts/build-lane.md	LANE=build-filinq REPO=filinq	any
+build-decidiq	7	app-lanes/prompts/build-lane.md	LANE=build-decidiq REPO=decidiq	any
+build-keepiq	7	app-lanes/prompts/build-lane.md	LANE=build-keepiq REPO=keepiq	any
+build-opencatalogi	7	app-lanes/prompts/build-lane.md	LANE=build-opencatalogi REPO=opencatalogi	any
+build-buildiq	7	app-lanes/prompts/build-lane.md	LANE=build-buildiq REPO=buildiq	any
+build-hermiq	7	app-lanes/prompts/build-lane.md	LANE=build-hermiq REPO=hermiq	any
+build-stackiq	7	app-lanes/prompts/build-lane.md	LANE=build-stackiq REPO=stackiq	any
+build-launchpad	7	app-lanes/prompts/build-lane.md	LANE=build-launchpad REPO=launchpad	any
+build-larpinq	7	app-lanes/prompts/build-lane.md	LANE=build-larpinq REPO=larpinq	any
+build-planninq	6	app-lanes/prompts/build-lane.md	LANE=build-planninq REPO=planninq	any
+build-versioniq	7	app-lanes/prompts/build-lane.md	LANE=build-versioniq REPO=versioniq	any
 or-phpunit-memory	10	app-lanes/prompts/or-phpunit-memory.md	LANE=or-phpunit-memory	any
 WSP4	10	app-lanes/prompts/WSP4.md	LANE=WSP4	opus
-modularity-cycle-core-processes	25	app-lanes/prompts/modularity-cycle-core-processes.md	LANE=modularity-cycle-core-processes (one PR, base main)
+modularity-cycle-core-processes	40	app-lanes/prompts/modularity-cycle-core-processes.md	LANE=modularity-cycle-core-processes (one PR, base main)
 or-phpunit-failures	10	app-lanes/prompts/or-phpunit-failures.md	LANE=or-phpunit-failures	any
 env-portaliq-client-accounts	20	app-lanes/prompts/env-portaliq-client-accounts.md	LANE=env-portaliq-client-accounts	opus
 env-pixel-fix-launchpad-r2	20	app-lanes/prompts/env-pixel-fix-launchpad-r2.md	LANE=env-pixel-fix-launchpad-r2	any
 env-pixel-fix-portaliq-r2	20	app-lanes/prompts/env-pixel-fix-portaliq-r2.md	LANE=env-pixel-fix-portaliq-r2	any
 env-pixel-fix-demo-r2	20	app-lanes/prompts/env-pixel-fix-demo-r2.md	LANE=env-pixel-fix-demo-r2	any
 env-pixel-fix-launchpad-r2b	20	app-lanes/prompts/env-pixel-fix-launchpad-r2b.md	LANE=env-pixel-fix-launchpad-r2b	any
-modularity-cycle-core-search	25	app-lanes/prompts/modularity-cycle-core-search.md	LANE=modularity-cycle-core-search (one PR, base main)
+modularity-cycle-core-search	40	app-lanes/prompts/modularity-cycle-core-search.md	LANE=modularity-cycle-core-search (one PR, base main)
 env-launchpad-env-trouble-widget	20	app-lanes/prompts/env-launchpad-env-trouble-widget.md	LANE=env-launchpad-env-trouble-widget	any
 measure-redaction-residual-leak	12	app-lanes/prompts/measure-redaction-residual-leak.md	LANE=measure-redaction-residual-leak	any
 measure-agent-budget-concurrency	12	app-lanes/prompts/measure-agent-budget-concurrency.md	LANE=measure-agent-budget-concurrency	any
@@ -267,7 +267,7 @@ env-sweep-portal-r1	20	app-lanes/prompts/env-sweep-portal-r1.md	LANE=env-sweep-p
 env-sweep-shared-r1	20	app-lanes/prompts/env-sweep-shared-r1.md	LANE=env-sweep-shared-r1	any
 env-sweep-apps-r1	20	app-lanes/prompts/env-sweep-apps-r1.md	LANE=env-sweep-apps-r1	any
 env-thematiq-cg-dark-header	20	app-lanes/prompts/env-thematiq-cg-dark-header.md	LANE=env-thematiq-cg-dark-header REPO=thematiq	any
-perf-port-kept-branches	6	app-lanes/prompts/perf-port-kept-branches.md	LANE=perf-port-kept-branches	any
+perf-port-kept-branches	8	app-lanes/prompts/perf-port-kept-branches.md	LANE=perf-port-kept-branches	any
 boards-conduction-header	10	app-lanes/prompts/boards-conduction-header.md	LANE=boards-conduction-header	opus
 merge-unblock-1216	1	app-lanes/prompts/merge-unblock-1216.md	LANE=merge-unblock-1216	any
 ci-matrix-split	2	app-lanes/prompts/ci-matrix-split.md	LANE=ci-matrix-split	opus
@@ -314,14 +314,14 @@ vng-d5	1	app-lanes/prompts/vng-d5.md	LANE=vng-d5	opus
 vng-d2	1	app-lanes/prompts/vng-d2.md	LANE=vng-d2	opus
 vng-d6	1	app-lanes/prompts/vng-d6.md	LANE=vng-d6	opus
 ci-ncvue	2	app-lanes/prompts/ci-ncvue.md	LANE=ci-ncvue	any
-build-core-a	20	app-lanes/prompts/build-core-a.md	LANE=build-core-a	any
-build-core-b	20	app-lanes/prompts/build-core-b.md	LANE=build-core-b	any
-build-core-c	20	app-lanes/prompts/build-core-c.md	LANE=build-core-c	any
+build-core-a	7	app-lanes/prompts/build-core-a.md	LANE=build-core-a	any
+build-core-b	7	app-lanes/prompts/build-core-b.md	LANE=build-core-b	any
+build-core-c	7	app-lanes/prompts/build-core-c.md	LANE=build-core-c	any
 coupling-hub-classes	25	app-lanes/prompts/coupling-hub-classes.md	LANE=coupling-hub-classes	opus
 interfacing-fit	25	app-lanes/prompts/interfacing-fit.md	LANE=interfacing-fit	opus
-perf-ncvue-dashboard-cond	6	app-lanes/prompts/perf-ncvue-dashboard-cond.md	LANE=perf-ncvue-dashboard-cond	any
+perf-ncvue-dashboard-cond	8	app-lanes/prompts/perf-ncvue-dashboard-cond.md	LANE=perf-ncvue-dashboard-cond	any
 or-dep-rules-green-1216	10	app-lanes/prompts/or-dep-rules-green-1216.md	LANE=or-dep-rules-green-1216	any
-build-zeeland-set	20	app-lanes/prompts/build-zeeland-set.md	LANE=build-zeeland-set	any
+build-zeeland-set	7	app-lanes/prompts/build-zeeland-set.md	LANE=build-zeeland-set	any
 motion-engine	10	app-lanes/prompts/motion-engine.md	LANE=motion-engine	any
 ci-thematiq	2	app-lanes/prompts/ci-thematiq.md	LANE=ci-thematiq	any
 ci-codeql-apps	2	app-lanes/prompts/ci-codeql-apps.md	LANE=ci-codeql-apps	any
@@ -371,7 +371,7 @@ github-rebuild-mockregister	10	app-lanes/prompts/github-rebuild.md	LANE=github-r
 github-rebuild-deploy	10	app-lanes/prompts/github-rebuild.md	LANE=github-rebuild-deploy PART=deploy	opus
 floor-none	3	app-lanes/prompts/floor-none.md	LANE=floor-none	opus
 compdiff-not-allowed-1217	5	app-lanes/prompts/compdiff-not-allowed-1217.md	LANE=compdiff-not-allowed-1217	any
-build-officeeu-set	20	app-lanes/prompts/build-officeeu-set.md	LANE=build-officeeu-set	any
+build-officeeu-set	7	app-lanes/prompts/build-officeeu-set.md	LANE=build-officeeu-set	any
 conduction-boards-gap-1217	1	app-lanes/prompts/conduction-boards-gap-1217.md	LANE=conduction-boards-gap-1217	any
 # replaced by app-* lanes (Ruben 19 Dec) promo-format-thematiq	3	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-thematiq REPO=thematiq PR=3480	any
 compdiff-files-view-1218	5	app-lanes/prompts/compdiff-files-view-1218.md	LANE=compdiff-files-view-1218	any
@@ -382,7 +382,7 @@ stale-pr-triage-b	3	app-lanes/prompts/stale-pr-triage.md	LANE=stale-pr-triage-b 
 stale-pr-triage-c	3	app-lanes/prompts/stale-pr-triage.md	LANE=stale-pr-triage-c REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq	opus
 # replaced by app-* lanes (Ruben 19 Dec) promo-format-launchpad	3	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-launchpad REPO=launchpad PR=4483	any
 # replaced by app-* lanes (Ruben 19 Dec) promo-format-buildiq	3	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-buildiq REPO=buildiq PR=2489	any
-build-officeeu-signature-1218	20	app-lanes/prompts/build-officeeu-signature-1218.md	LANE=build-officeeu-signature-1218	any
+build-officeeu-signature-1218	7	app-lanes/prompts/build-officeeu-signature-1218.md	LANE=build-officeeu-signature-1218	any
 launchpad-widgets-without-dashboard-1218	0	app-lanes/prompts/launchpad-widgets-without-dashboard-1218.md	LANE=launchpad-widgets-without-dashboard-1218	any
 ncvue-widgets-without-dashboard-1218	10	app-lanes/prompts/ncvue-widgets-without-dashboard-1218.md	LANE=ncvue-widgets-without-dashboard-1218	any
 gate122-scope	3	app-lanes/prompts/gate122-scope.md	LANE=gate122-scope	opus
@@ -396,7 +396,7 @@ env-portal-client-accounts-ui	20	app-lanes/prompts/env-portal-client-accounts-ui
 vng-demo-video	2	app-lanes/prompts/vng-demo-video.md	LANE=vng-demo-video	opus
 stackiq-uptime-probe-1218	5	app-lanes/prompts/stackiq-uptime-probe-1218.md	LANE=stackiq-uptime-probe-1218	opus
 pipelinq-website-leads-1218	5	app-lanes/prompts/pipelinq-website-leads-1218.md	LANE=pipelinq-website-leads-1218	any
-build-pipelinq-spec-gaps-1218	20	app-lanes/prompts/build-pipelinq-spec-gaps-1218.md	LANE=build-pipelinq-spec-gaps-1218	any
+build-pipelinq-spec-gaps-1218	7	app-lanes/prompts/build-pipelinq-spec-gaps-1218.md	LANE=build-pipelinq-spec-gaps-1218	any
 fix-or-contact-match-1218	10	app-lanes/prompts/fix-or-contact-match-1218.md	LANE=fix-or-contact-match-1218	any
 env-portal-site-reload	20	app-lanes/prompts/env-portal-site-reload.md	LANE=env-portal-site-reload	opus
 pipelinq-ticket-links-sender-1219	5	app-lanes/prompts/pipelinq-ticket-links-sender-1219.md	LANE=pipelinq-ticket-links-sender-1219	any
@@ -473,25 +473,25 @@ hub-jira-worklogs-humaniq-1219	1	app-lanes/prompts/hub-jira-worklogs-humaniq-121
 hub-pipelinq-conduction-crm-1219	1	app-lanes/prompts/hub-pipelinq-conduction-crm-1219.md	LANE=hub-pipelinq-conduction-crm-1219 REPO=pipelinq	opus
 hub-github-dossiq-twoway-sync-1219	1	app-lanes/prompts/hub-github-dossiq-twoway-sync-1219.md	LANE=hub-github-dossiq-twoway-sync-1219 REPO=integriq	opus
 hub-eboekhouden-connector-1219	1	app-lanes/prompts/hub-eboekhouden-connector-1219.md	LANE=hub-eboekhouden-connector-1219 REPO=integriq	opus
-perf-dossiq	2	app-lanes/prompts/perf-items.md	LANE=perf-dossiq REPO=dossiq	any
-perf-nextcloud-vue	2	app-lanes/prompts/perf-items.md	LANE=perf-nextcloud-vue REPO=nextcloud-vue	any
-perf-openregister	2	app-lanes/prompts/perf-items.md	LANE=perf-openregister REPO=openregister	any
-perf-launchpad	2	app-lanes/prompts/perf-items.md	LANE=perf-launchpad REPO=launchpad	any
-perf-pipelinq	2	app-lanes/prompts/perf-items.md	LANE=perf-pipelinq REPO=pipelinq	any
-perf-opencatalogi	2	app-lanes/prompts/perf-items.md	LANE=perf-opencatalogi REPO=opencatalogi	any
-perf-portaliq	2	app-lanes/prompts/perf-items.md	LANE=perf-portaliq REPO=portaliq	any
-perf-learniq	2	app-lanes/prompts/perf-items.md	LANE=perf-learniq REPO=learniq	any
-perf-thematiq	2	app-lanes/prompts/perf-items.md	LANE=perf-thematiq REPO=thematiq	any
-perf-filinq	2	app-lanes/prompts/perf-items.md	LANE=perf-filinq REPO=filinq	any
-perf-larpinq	2	app-lanes/prompts/perf-items.md	LANE=perf-larpinq REPO=larpinq	any
-perf-buildiq	2	app-lanes/prompts/perf-items.md	LANE=perf-buildiq REPO=buildiq	any
-perf-decidiq	2	app-lanes/prompts/perf-items.md	LANE=perf-decidiq REPO=decidiq	any
-perf-hermiq	2	app-lanes/prompts/perf-items.md	LANE=perf-hermiq REPO=hermiq	any
-perf-integriq	2	app-lanes/prompts/perf-items.md	LANE=perf-integriq REPO=integriq	any
-perf-planninq	2	app-lanes/prompts/perf-items.md	LANE=perf-planninq REPO=planninq	any
-perf-shillinq	2	app-lanes/prompts/perf-items.md	LANE=perf-shillinq REPO=shillinq	any
-perf-stackiq	2	app-lanes/prompts/perf-items.md	LANE=perf-stackiq REPO=stackiq	any
-perf-versioniq	2	app-lanes/prompts/perf-items.md	LANE=perf-versioniq REPO=versioniq	any
+perf-dossiq	8	app-lanes/prompts/perf-items.md	LANE=perf-dossiq REPO=dossiq	any
+perf-nextcloud-vue	8	app-lanes/prompts/perf-items.md	LANE=perf-nextcloud-vue REPO=nextcloud-vue	any
+perf-openregister	8	app-lanes/prompts/perf-items.md	LANE=perf-openregister REPO=openregister	any
+perf-launchpad	8	app-lanes/prompts/perf-items.md	LANE=perf-launchpad REPO=launchpad	any
+perf-pipelinq	8	app-lanes/prompts/perf-items.md	LANE=perf-pipelinq REPO=pipelinq	any
+perf-opencatalogi	8	app-lanes/prompts/perf-items.md	LANE=perf-opencatalogi REPO=opencatalogi	any
+perf-portaliq	8	app-lanes/prompts/perf-items.md	LANE=perf-portaliq REPO=portaliq	any
+perf-learniq	8	app-lanes/prompts/perf-items.md	LANE=perf-learniq REPO=learniq	any
+perf-thematiq	8	app-lanes/prompts/perf-items.md	LANE=perf-thematiq REPO=thematiq	any
+perf-filinq	8	app-lanes/prompts/perf-items.md	LANE=perf-filinq REPO=filinq	any
+perf-larpinq	8	app-lanes/prompts/perf-items.md	LANE=perf-larpinq REPO=larpinq	any
+perf-buildiq	8	app-lanes/prompts/perf-items.md	LANE=perf-buildiq REPO=buildiq	any
+perf-decidiq	8	app-lanes/prompts/perf-items.md	LANE=perf-decidiq REPO=decidiq	any
+perf-hermiq	8	app-lanes/prompts/perf-items.md	LANE=perf-hermiq REPO=hermiq	any
+perf-integriq	8	app-lanes/prompts/perf-items.md	LANE=perf-integriq REPO=integriq	any
+perf-planninq	8	app-lanes/prompts/perf-items.md	LANE=perf-planninq REPO=planninq	any
+perf-shillinq	8	app-lanes/prompts/perf-items.md	LANE=perf-shillinq REPO=shillinq	any
+perf-stackiq	8	app-lanes/prompts/perf-items.md	LANE=perf-stackiq REPO=stackiq	any
+perf-versioniq	8	app-lanes/prompts/perf-items.md	LANE=perf-versioniq REPO=versioniq	any
 container-cache-ignore-error-1219	3	app-lanes/prompts/container-cache-ignore-error-1219.md	LANE=container-cache-ignore-error-1219	any
 or-audit-writeonly-1220	10	app-lanes/prompts/or-audit-writeonly-1220.md	LANE=or-audit-writeonly-1220 REPO=openregister	any
 fix-larpinq-spec-gaps-1220	10	app-lanes/prompts/fix-larpinq-spec-gaps-1220.md	LANE=fix-larpinq-spec-gaps-1220 REPO=larpinq	any
@@ -512,29 +512,29 @@ thematiq-tasks-new-input-1220	1	app-lanes/prompts/thematiq-tasks-new-input-1220.
 jira-data-completeness-1220	1	app-lanes/prompts/jira-data-completeness-1220.md	LANE=jira-data-completeness-1220 REPO=jira-migration	opus
 dossiq-docs-connect-jira-github-1220	1	app-lanes/prompts/dossiq-docs-connect-jira-github-1220.md	LANE=dossiq-docs-connect-jira-github-1220 REPO=dossiq	opus
 launchpad-no-admin-templates-1220	1	app-lanes/prompts/launchpad-no-admin-templates-1220.md	LANE=launchpad-no-admin-templates-1220 REPO=launchpad	opus
-or-phpmd-static	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-static RULES=StaticAccess,BooleanArgumentFlag	any
-or-phpmd-coupling	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling RULES=CouplingBetweenObjects	any
-or-phpmd-size	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
+or-phpmd-static	40	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-static RULES=StaticAccess,BooleanArgumentFlag	any
+or-phpmd-coupling	40	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling RULES=CouplingBetweenObjects	any
+or-phpmd-size	40	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
 jira-full-mirror-research-1220	1	app-lanes/prompts/jira-full-mirror-research-1220.md	LANE=jira-full-mirror-research-1220 REPO=jira-migration	opus
 integriq-google-oauth-app-help-1220	1	app-lanes/prompts/integriq-google-oauth-app-help-1220.md	LANE=integriq-google-oauth-app-help-1220 REPO=integriq	any
 system-operation-contract-1220	1	app-lanes/prompts/system-operation-contract-1220.md	LANE=system-operation-contract-1220	opus
 widget-lines-1220	1	app-lanes/prompts/widget-lines-1220.md	LANE=widget-lines-1220 REPO=nextcloud-vue	opus
 tasks-order-by-due-1220	1	app-lanes/prompts/tasks-order-by-due-1220.md	LANE=tasks-order-by-due-1220 REPO=launchpad	opus
-or-phpmd-coupling-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling-2 RULES=CouplingBetweenObjects	any
-or-phpmd-size-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size-2 RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
+or-phpmd-coupling-2	40	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling-2 RULES=CouplingBetweenObjects	any
+or-phpmd-size-2	40	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size-2 RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
 thematiq-search-focus-1220	1	app-lanes/prompts/thematiq-search-focus-1220.md	LANE=thematiq-search-focus-1220 REPO=thematiq	opus
-cov-dossiq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-a-m REPO=dossiq RANGE=a-m	any
-cov-dossiq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-n-z REPO=dossiq RANGE=n-z	any
-cov-pipelinq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-pipelinq-a-m REPO=pipelinq RANGE=a-m	any
-cov-pipelinq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-pipelinq-n-z REPO=pipelinq RANGE=n-z	any
-cov-shillinq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-shillinq-a-m REPO=shillinq RANGE=a-m	any
-cov-shillinq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-shillinq-n-z REPO=shillinq RANGE=n-z	any
-cov-portaliq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-portaliq-a-m REPO=portaliq RANGE=a-m	any
-cov-portaliq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-portaliq-n-z REPO=portaliq RANGE=n-z	any
-cov-integriq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-integriq-a-m REPO=integriq RANGE=a-m	any
-cov-integriq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-integriq-n-z REPO=integriq RANGE=n-z	any
-cov-decidiq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-a-m REPO=decidiq RANGE=a-m	any
-cov-decidiq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-n-z REPO=decidiq RANGE=n-z	any
+cov-dossiq-a-m	50	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-a-m REPO=dossiq RANGE=a-m	any
+cov-dossiq-n-z	50	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-n-z REPO=dossiq RANGE=n-z	any
+cov-pipelinq-a-m	50	app-lanes/prompts/cov-split.md	LANE=cov-pipelinq-a-m REPO=pipelinq RANGE=a-m	any
+cov-pipelinq-n-z	50	app-lanes/prompts/cov-split.md	LANE=cov-pipelinq-n-z REPO=pipelinq RANGE=n-z	any
+cov-shillinq-a-m	50	app-lanes/prompts/cov-split.md	LANE=cov-shillinq-a-m REPO=shillinq RANGE=a-m	any
+cov-shillinq-n-z	50	app-lanes/prompts/cov-split.md	LANE=cov-shillinq-n-z REPO=shillinq RANGE=n-z	any
+cov-portaliq-a-m	50	app-lanes/prompts/cov-split.md	LANE=cov-portaliq-a-m REPO=portaliq RANGE=a-m	any
+cov-portaliq-n-z	50	app-lanes/prompts/cov-split.md	LANE=cov-portaliq-n-z REPO=portaliq RANGE=n-z	any
+cov-integriq-a-m	50	app-lanes/prompts/cov-split.md	LANE=cov-integriq-a-m REPO=integriq RANGE=a-m	any
+cov-integriq-n-z	50	app-lanes/prompts/cov-split.md	LANE=cov-integriq-n-z REPO=integriq RANGE=n-z	any
+cov-decidiq-a-m	50	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-a-m REPO=decidiq RANGE=a-m	any
+cov-decidiq-n-z	50	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-n-z REPO=decidiq RANGE=n-z	any
 or-sessionless-inject-resolve-1220	1	app-lanes/prompts/or-sessionless-inject-resolve-1220.md	LANE=or-sessionless-inject-resolve-1220 REPO=openregister	any
 github-app-cloud-fixes-1220	0	app-lanes/prompts/github-app-cloud-fixes-1220.md	LANE=github-app-cloud-fixes-1220 REPO=integriq	opus
 stream-dedup-1220	1	app-lanes/prompts/stream-dedup-1220.md	LANE=stream-dedup-1220	opus
@@ -547,7 +547,7 @@ portal-boards-commonground-1220	1	app-lanes/prompts/portal-boards-commonground-1
 vng-demo-env	20	app-lanes/prompts/vng-demo-env.md	LANE=vng-demo-env	opus
 portal-demo-seed-fix-1221	1	app-lanes/prompts/portal-demo-seed-fix-1221.md	LANE=portal-demo-seed-fix-1221	opus
 launchpad-widget-put-stale-1221	1	app-lanes/prompts/launchpad-widget-put-stale-1221.md	LANE=launchpad-widget-put-stale-1221	opus
-contract-flag-args-1221	1	app-lanes/prompts/contract-flag-args-1221.md	LANE=contract-flag-args-1221	any
+contract-flag-args-1221	40	app-lanes/prompts/contract-flag-args-1221.md	LANE=contract-flag-args-1221	any
 release-template-published-1221	10	app-lanes/prompts/release-template-published-1221.md	LANE=release-template-published-1221	any
 launchpad-main-green-moremenu-1221	1	app-lanes/prompts/launchpad-main-green-moremenu-1221.md	LANE=launchpad-main-green-moremenu-1221	any
 widget-title-lines-1221	1	app-lanes/prompts/widget-title-lines-1221.md	LANE=widget-title-lines-1221	any
@@ -590,10 +590,10 @@ or-schema-sources-l6	1	app-lanes/prompts/or-schema-sources-l6.md	LANE=or-schema-
 or-schema-sources-l7	3	app-lanes/prompts/or-schema-sources-l7.md	LANE=or-schema-sources-l7	any
 or-schema-sources-l9	3	app-lanes/prompts/or-schema-sources-l9.md	LANE=or-schema-sources-l9	any
 or-schema-sources-l8	1	app-lanes/prompts/or-schema-sources-l8.md	LANE=or-schema-sources-l8	any
-perf-l10n-nextcloud-native-1222	2	app-lanes/prompts/perf-l10n-nextcloud-native-1222.md	LANE=perf-l10n-nextcloud-native-1222	any
-perf-dialogs-alias-1222	2	app-lanes/prompts/perf-dialogs-alias-1222.md	LANE=perf-dialogs-alias-1222	any
-perf-initial-state-rollout-1222	2	app-lanes/prompts/perf-initial-state-rollout-1222.md	LANE=perf-initial-state-rollout-1222	any
-perf-grant-probe-1222	2	app-lanes/prompts/perf-grant-probe-1222.md	LANE=perf-grant-probe-1222	any
+perf-l10n-nextcloud-native-1222	8	app-lanes/prompts/perf-l10n-nextcloud-native-1222.md	LANE=perf-l10n-nextcloud-native-1222	any
+perf-dialogs-alias-1222	8	app-lanes/prompts/perf-dialogs-alias-1222.md	LANE=perf-dialogs-alias-1222	any
+perf-initial-state-rollout-1222	8	app-lanes/prompts/perf-initial-state-rollout-1222.md	LANE=perf-initial-state-rollout-1222	any
+perf-grant-probe-1222	8	app-lanes/prompts/perf-grant-probe-1222.md	LANE=perf-grant-probe-1222	any
 # # done 22 Dec (#4901 merged) portaliq-check-specs-1222	1	app-lanes/prompts/portaliq-check-specs-1222.md	LANE=portaliq-check-specs-1222	opus
 iafc-compare-shapes	0	app-lanes/prompts/iafc-compare-shapes.md	LANE=iafc-compare-shapes	opus
 portal-signed-in-load-1222	1	app-lanes/prompts/portal-signed-in-load-1222.md	LANE=portal-signed-in-load-1222	opus
