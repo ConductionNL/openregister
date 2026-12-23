@@ -620,3 +620,4 @@
 ## 2026-12-23T19:28Z jc-6 (sonnet) app-humaniq goal 4
 - humaniq#1722 (feature/refactor-hq-jc6-20261223 -> feature/refactoring, non-draft): the last 3 JS units over nloc 15 (turnOn, classifyRequest, bookHours) split; node --test 297 green; bookingPayload exported for its new test (needs `globalThis.window = globalThis` before import). Prettier is not the formatter here (eslint is).
 - Left (lizard lib -l php -T nloc=15): TeamDigestNode::execute, PayrollApproveNode::approveItem, PayrollCalculateNode::calculateFor, Application::registerPayrollServices/registerFlowListeners, ObjectListenerRegistrations::register* (registration lists), ConnectionReporter::report, Setup* (create, createOne, applyMode, fetchChoices, report). Source-text tests may read registrar files (see opencatalogi ApplicationRegisterInvariantTest trap).
+2026-12-23T21:59:58Z cb-4 (sonnet) humaniq saturated (main green, nothing sonnet-sized); taking app-pipelinq goal 1 (main red check:schema-l10n)
