@@ -433,6 +433,7 @@ When a register includes RTL (right-to-left) languages such as Arabic (`ar`) or 
 - **WHEN** the UI renders language tabs
 - **THEN** the system SHALL detect RTL languages from a known list (ar, he, fa, ur, etc.)
 - **AND** apply `dir="rtl"` automatically without manual configuration
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/i18n/TranslationFieldEditor.mounted.spec.js 'renders one labelled input per language with its direction' (nl, ar, en give ltr, rtl, ltr with no direction configured) and src/store/modules/translations.spec.js 'returns true for known RTL languages' (ar, he, fa, ur)}
 
 ### Requirement: Translation completeness tracking MUST be available per object and per register
 
@@ -518,6 +519,7 @@ The register settings page MUST include a language configuration section where a
 - **GIVEN** register `producten` with languages `["nl", "en"]` where `nl` is the default (first in list)
 - **WHEN** the admin attempts to remove `nl`
 - **THEN** the action SHALL be blocked with message: `t('openregister', 'The default language cannot be removed. Change the default language first.')`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/i18n/RegisterLanguagesEditor.spec.js 'refuses to remove the default language and says why' (nothing emitted, the message shown)}
 
 #### Scenario: Reorder languages to change default
 - **GIVEN** register `producten` with languages `["nl", "en"]`

@@ -39,6 +39,7 @@ MUST expose whether the essential data is loaded.
 - **GIVEN** organisations already loaded, or a list answer without `active`
 - **WHEN** `initializeAppData()` runs with no active organisation set
 - **THEN** the active organisation SHALL be fetched from `/api/organisations/active`
+- @e2e exclude {the store bootstrap has no screen of its own; asserted by jest:src/services/AppInitializationService.spec.js 'asks for the active organisation when the list answer does not carry it' and 'fetches the active organisation when the list is loaded but none is active' (getActiveOrganisation, the /api/organisations/active read, called once)}
 
 #### Scenario: Already-loaded stores are not re-fetched on the normal path
 

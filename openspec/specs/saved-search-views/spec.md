@@ -34,6 +34,7 @@ The search sidebar (`SearchSideBar.vue`) MUST expose a saved-view surface backed
 - **WHEN** the delete dialog closes through `handleDeleteClose()`
 - **THEN** `viewsStore.fetchViews` MUST refresh the list
 - **AND** because the deleted view was active, `viewsStore.activeView` MUST be cleared and `activeViewName` reset to an empty string
+- @e2e exclude {a component contract below the screen; asserted by jest:src/sidebars/search/SearchSideBar.savedViews.spec.js 'clears the active view after deleting it, and keeps it after deleting another' (fetchViews refreshes, activeView null, activeViewName '')}
 
 ### Requirement: REQ-002 — View favoriting, default-view auto-apply, and list filtering
 
