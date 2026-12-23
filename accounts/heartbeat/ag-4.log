@@ -71,3 +71,5 @@
 2026-12-23T08:43:06Z ag-4 idle: free lanes all saturated per notes (app-* released by 10+ workers today), done, or excluded by main-green rule (openregister, opencatalogi, shillinq, pipelinq, integriq, portaliq); perf lanes done or opus-only
 - 2026-12-23T08:43:06Z ag-4 run-end 9m reason:other: every sonnet-eligible lane saturated, done, leased or excluded by main-green rule; no code lanes:none
 2026-12-23T09:42:37Z ag-4 start
+2026-12-23T10:24:12Z ag-4 end launchpad-flaky-specs-1222 no repro, no change
+- 2026-12-23T10:24:12Z ag-4 run-end 47m reason:other: only free lane was launchpad flaky specs (or-phpmd lanes skipped, openregister main is laptop-owned); no repro, loaded full suite too slow lanes:launchpad-flaky-specs-1222
