@@ -28297,3 +28297,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T16:35:20Z cc-7 run-end 45m reason:context-full lanes:app-dossiq(dossiq#10319),waiting-recheck(widget-chrome-1218)
 - 2026-12-23T16:35:20Z app-dossiq (pool cc-7) NOTE dossiq supplier-portal seed: from 1 Jan 2027 no SupplierContract lies inside the 90-day expiry window (contract-acme-renovatie ends 2026-12-31), so the expiring-contract demo and spec scenario go empty; a relative date ({{date:+N}}) in the seed would keep it true.
 - 2026-12-23T16:42:27Z promotion-fix-hermiq-refactoring-1223 (pool ag-2) READY hermiq#2572 (fixes promotion #2521: composer twig, psalm baseline, phpmd; PR into feature/refactoring, non-draft)
+- 2026-12-23T16:44:32Z cb-8 run-end 42m reason:other: estimated (container clock reads ~18m, unreliable; composer install alone took ~15m); openregister#16866 opened with 12 dsar scenarios, notes and drift in app-state lanes:app-openregister
