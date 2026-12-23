@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * Unit test for choosing the SHACL or the RDFS draft of a class (L5.3).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Rdf
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Rdf;
+
+use EasyRdf\Graph;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassDraft;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDraftOptions;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfShapeMapper;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfsClassMapper;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * REQ-SIE-010: shapes are preferred over the RDFS reading when both are present and
+ * preferShapes is on; a separate shapes graph is used when the provider names one.
+ *
+ * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassDraft
+ * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDraftOptions
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfShapeMapper
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfShapeProperty
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfsClassMapper
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfRangeType
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLabels
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLocalName
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\PositionedTurtleParser
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+ */
+class RdfClassDraftTest extends TestCase {
+
+	private const EX = 'https://example.org/vocab/trees#';
+
+	private function graph(string $name): Graph {
+		return (new RdfDocumentParser())->parse((string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/'.$name));
+	}
+
+	private function drafter(RdfDraftOptions $options): RdfClassDraft {
+		return new RdfClassDraft(new RdfShapeMapper(), new RdfsClassMapper(), $options);
+	}
+
+	public function testShapesArePreferredOverRdfsWhenBothArePresent(): void {
+		$both  = $this->graph('trees.ttl');
+		$both->parse((string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees-shapes.ttl'), 'turtle');
+		$draft = (new RdfClassDraft())->draft($both, self::EX.'Boom');
+
+		$this->assertSame(['soort', 'staatOp'], $draft['required']);
+		$this->assertArrayHasKey('kenmerk', $draft['properties']);
+		$this->assertSame([], $draft['parents']);
+	}
+
+	public function testRdfsIsUsedWhenPreferShapesIsOff(): void {
+		$draft = $this->drafter(new RdfDraftOptions(false))->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom');
+
+		$this->assertSame([], $draft['required']);
+		$this->assertArrayNotHasKey('kenmerk', $draft['properties']);
+	}
+
+	public function testRdfsIsUsedWhenTheClassHasNoShape(): void {
+		$draft = (new RdfClassDraft())->draft($this->graph('trees.ttl'), self::EX.'Loofboom');
+
+		$this->assertSame([self::EX.'Boom'], $draft['parents']);
+		$this->assertSame([], $draft['required']);
+		$this->assertSame('Loofboom', $draft['title']);
+	}
+
+	public function testASeparateShapesGraphIsRead(): void {
+		$draft = $this->drafter(new RdfDraftOptions(true, $this->graph('trees-shapes.ttl')))->draft($this->graph('trees.ttl'), self::EX.'Boom');
+
+		$this->assertSame(['soort', 'staatOp'], $draft['required']);
+		$this->assertSame('Boom', $draft['title']);
+	}
+}
