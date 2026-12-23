@@ -200,6 +200,7 @@ per file actually changed, and a file left unchanged SHALL write none.
 
 The audit cause vocabulary SHALL include `lookup`: a read the code made while serving a person, which is not the person opening the object. A `read` row written inside a lookup SHALL carry cause `lookup` and SHALL otherwise be the same row it was before: same action, same actor, same hash chain, same retention. A lookup SHALL only replace the cause `person`; inside an import, a rule, a migration, a scheduled job or a cascade, the row SHALL keep that cause and its run. Like every cause, `lookup` SHALL be derived on the server and SHALL NOT be settable by a client.
 
+<!-- @e2e exclude behaviour with no screen of its own; asserts the lookup cause; the actor is the unchanged request user; asserted by phpunit:Service\WriteCauseTest::testALookupForAPersonIsCausedLookup -->
 #### Scenario: a guard reads an object for a person
 
 - **GIVEN** a user acting directly
@@ -260,6 +261,7 @@ on the named run.
 - **WHEN** the audit trail is filtered on cause `import` for that run
 - **THEN** the eight hundred entries are returned and no others
 
+<!-- @e2e exclude behaviour with no screen of its own; asserts cause and originating run on the frame every cascaded audit row is built from; asserted by phpunit:Service\WriteCauseTest::testEveryCascadedWriteNamesTheOriginatingWrite -->
 #### Scenario: a cascade names the write that caused it
 
 - **GIVEN** a delete that cascades to five referenced objects
