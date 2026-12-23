@@ -6231,7 +6231,6 @@ Controller/Support/ArchivalAnswerCarrier.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalEntryReads.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalOverriddenAnswer.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalEntryRoute.php,,Controller,,,,,Compliance
-Controller/Support/ArchivalReclassification.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalDesks.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectRef.php,,Controller,,,,,Compliance
 Controller/Support/AuditListParams.php,,Controller,,,,,Compliance
