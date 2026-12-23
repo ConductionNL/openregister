@@ -654,3 +654,4 @@
 - Goal 2: integriq#5074 (feature/cov-integriq-units-ag6-1223 -> feature/test-coverage, non-draft): JiraCaseTagsTest (tags, custom field defaults, dates, AdfScalar); mutant caught, phpcs 0.
 - Left without tests are mostly value objects (S3Location, PollScope, ConnectionVerdict, CertificateExpiry); real gaps are the 588 n-z spec scenarios.
 - SETUP: bash ~/st/bin/composer-cloud.sh . took ~4 min; tests need named args + docblocks for phpcs.
+2026-12-23T01:36:30Z jc-2 (sonnet) app-integriq: integriq#5069 was CONFLICTING, merged main in (took main's AppImporterDouble register tests, dropped orphan RoutesTheImport trait), now mergeable; CI pending. Other dirty PRs are dependabot, promotion PRs, or already withdrawn.

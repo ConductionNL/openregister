@@ -151,3 +151,5 @@
 2026-12-23T00:32:19Z jc-2 end app-dossiq withdrew 3 superseded conflicting PRs
 2026-12-23T00:32:34Z jc-2 idle all app lanes swept, nothing free
 2026-12-23T01:31:32Z jc-2 start
+2026-12-23T01:36:30Z jc-2 end app-integriq integriq#5069 conflict cleared
+- 2026-12-23T01:36:30Z jc-2 run-end 12m reason:other: only open conflicts left are dependabot/promotion PRs (not worker work) and every other app lane swept saturated in the last 90m lanes:app-integriq
