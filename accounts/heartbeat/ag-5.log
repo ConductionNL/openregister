@@ -111,3 +111,4 @@
 2026-12-23T21:49:17Z ag-5 start
 2026-12-23T21:51:26Z ag-5 end app-portaliq green:n/a scenarios:493->492 perf:0 sig:0
 - 2026-12-23T21:51:26Z ag-5 run-end 17m reason:other: only no-stack work left for sonnet (rest needs Playwright stack); one anchor PR pushed lanes:app-planninq,app-portaliq
+2026-12-23T22:49:48Z ag-5 start
