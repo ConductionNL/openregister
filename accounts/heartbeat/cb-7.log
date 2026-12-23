@@ -226,3 +226,4 @@
 2026-12-23T18:47:42Z cb-7 end or-schema-sources-l9 released untouched (picked with 14 min left; 3 boards + build/i18n do not fit); source boards now on openregister main (feature branch deleted), L9.2 PR should branch from origin/main
 - 2026-12-23T18:47:42Z cb-7 run-end 28m reason:other: remaining free lanes (or-schema-sources-l9 three boards, perf-own-learniq refstack re-measure) need far more than the ~14 min left; started l9, released it untouched lanes:perf-own-ncvue-registry-1223,coordinator,or-schema-sources-l9
 2026-12-23T19:20:00Z cb-7 start
+2026-12-23T19:42:00Z cb-7 end iafc-eboekhouden-booking #4191 +8.6b1 +8.4c2a pre-switch checks
