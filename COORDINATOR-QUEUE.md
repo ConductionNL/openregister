@@ -28369,3 +28369,9 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T20:15:28Z mijn-conduction-build-r2-1222 (pool ag-7) READY portaliq#5028 (stacked on #5026; merge #5026 first)
 - 2026-12-23T20:15:28Z ag-7 run-end 45m reason:other: estimated (container clock unreliable); booking lane rechecked and set waiting, one board part built lanes:iafc-eboekhouden-booking(waiting),mijn-conduction-build-r2-1222(portaliq#5028)
 - 2026-12-23T20:23:28Z or-main-gates-security-1223 (pool ag-8) READY .github#1159 (now also local-instance collaborators, f4d201d2): openregister gate 7 4 -> 0
+- 2026-12-23T20:29:34Z portal-boards-conduction-1220 (pool jc-7) READY stackiq#2984 (environment page cards, no register change)
+- 2026-12-23T20:29:34Z portal-boards-conduction-1220 (pool jc-7) READY portaliq#5029 (detail labels from fieldConfigs + record back label from menu name; no register change)
+- 2026-12-23T20:29:34Z portal-boards-conduction-1220 (pool jc-7) NOTE workspace-demo portal-seed mijn-conduction on a fresh NC35 + pipelinq main: salesQuote x3 fail 400 (paymentTerm type) and salesQuoteLine x4 fail 400 (kind enum); seed story is behind pipelinq's quote schema. pipelinq#5568 head has no CI run at all (0 check runs), so it cannot merge until something re-triggers CI.
+- 2026-12-23T20:30:20Z portal-boards-conduction-1220 (pool jc-7) NOTE correction to my seed NOTE: the salesQuote/salesQuoteLine 400s are expected until pipelinq#5537 (line kind recurringMonthly/oneOff/hoursBundle, paymentTerm) lands; workspace-demo#373 says so. No seed fix needed.
+- 2026-12-23T20:32:25Z portal-boards-conduction-1220 (pool jc-7) READY stackiq#2984 new head 0797d29 (apps table columns added; still no register change)
+- 2026-12-23T20:35:45Z iafc-eboekhouden-booking (pool ag-8) READY shillinq#4177 new head 6fa213a6 (register-versions lock records VatCode 0.1.1 under 0.6.0-beta.5; the only PHPUnit failure on 6c15e73d)
