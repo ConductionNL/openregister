@@ -178,3 +178,6 @@
 2026-12-23T19:41:30Z cc-1 start
 2026-12-23T19:43:15Z cc-1 end app-hermiq,app-launchpad green:yes scenarios:none perf:0 sig:0
 2026-12-23T20:39:14Z cc-1 start
+2026-12-23T21:40:13Z cc-1 start
+2026-12-23T22:02:56Z cc-1 end app-learniq green:yes scenarios:covered 0 (stale exclusions dropped: portaliq 27, thematiq 224, opencatalogi 5) perf:0 sig:0
+- 2026-12-23T22:03:40Z cc-1 run-end 33m reason:other: all reachable coverage work done (stack lanes blocked by spec/nav drift, stale-exclusion WARNs cleared on portaliq/thematiq/opencatalogi/shillinq; rest covered by open PRs); clock-limited lanes:app-learniq

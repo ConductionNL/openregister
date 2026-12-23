@@ -1,1 +1,1 @@
-2026-12-23T21:21:54Z ag-5 sonnet app-openregister openregister#16904 component edges
+2026-12-23T21:58:32Z jc-5 (sonnet) app-openregister: checked remaining items; gate 49 saver() already covered by #16902, rest (NoteService DI split, #16653/#16570/#16553/#16552) need Opus + composer stack; no code
