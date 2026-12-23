@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\BackgroundJob;
 
+use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireFingerprint;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationJob;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -74,6 +75,6 @@ class ScheduledNotificationJobPredicatesTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(['dueAt', 'createdAt'], $this->call('windowFilterFields', ['trigger' => $trigger]));
+		$this->assertSame(['dueAt', 'createdAt'], (new ScheduledFireFingerprint())->windowFilterFields(trigger: $trigger));
 	}//end testOnlyNamedFieldsWithATimeWindowOperatorAreWindowFilters()
 }//end class
