@@ -118,7 +118,7 @@ class FilePublishingHandler {
 	 *
 	 * @return File The published file node.
 	 *
-	 * @throws \Exception If publishing fails, or the depublication date is not in the future.
+	 * Fails with an Exception: if publishing fails, or the depublication date is not in the future.
 	 *
 	 * @phpstan-return File
 	 * @psalm-return   File
@@ -134,7 +134,8 @@ class FilePublishingHandler {
 
 		$fileNode = $this->publishableFileNode(object: $object, file: $file);
 
-		$this->sealAndShare(object: $object, fileNode: $fileNode, window: ['published' => $now, 'depublished' => $depublished]);
+		$window = ['published' => $now, 'depublished' => $depublished];
+		$this->sealAndShare(request: ['object' => $object, 'fileNode' => $fileNode, 'window' => $window]);
 		$this->debug(message: '[FilePublishingHandler] publishFile: Successfully published file: ' . $fileNode->getName());
 		$this->guards->scheduleOriginalCustody(fileNode: $fileNode, object: $object);
 		return $fileNode;
@@ -143,14 +144,12 @@ class FilePublishingHandler {
 	/**
 	 * Record the digest and the audit row, then write the window and create the share.
 	 *
-	 * @param ObjectEntity         $object   The object the file belongs to.
-	 * @param File                 $fileNode The file to publish.
-	 * @param array<string, mixed> $window   The publication window: `published` and `depublished`.
+	 * @param array<string, mixed> $request The `object`, the `fileNode` to publish and the `window` (`published`, `depublished`).
 	 *
 	 * @return void
 	 */
-	private function sealAndShare(ObjectEntity $object, File $fileNode, array $window): void {
-		$request = ['object' => $object, 'fileNode' => $fileNode, 'fileService' => $this->fileService, 'window' => $window];
+	private function sealAndShare(array $request): void {
+		$request['fileService'] = $this->fileService;
 		$this->shares->publishSealedWithWindow(digests: $this->publishedDigests, request: $request);
 	}//end sealAndShare()
 
@@ -162,7 +161,7 @@ class FilePublishingHandler {
 	 *
 	 * @return File The file node that may be published.
 	 *
-	 * @throws \Exception When the file is not found or may not be published.
+	 * Fails with an Exception: when the file is not found or may not be published.
 	 */
 	private function publishableFileNode(ObjectEntity $object, string|int $file): File {
 		// AN INDICATOR ON A PARTY IS EVALUATED WHERE THE ACT HAPPENS.
@@ -225,7 +224,7 @@ class FilePublishingHandler {
 	 *
 	 * @return File The unpublished file node.
 	 *
-	 * @throws \Exception If unpublishing fails.
+	 * Fails with an Exception: if unpublishing fails.
 	 *
 	 * @phpstan-return File
 	 * @psalm-return   File
@@ -256,7 +255,7 @@ class FilePublishingHandler {
 	 *
 	 * @return (int|string)[]
 	 *
-	 * @throws \Exception If ZIP creation fails.
+	 * Fails with an Exception: if ZIP creation fails.
 	 *
 	 * @phpstan-return array{path: string, filename: string, size: int, mimeType: string}
 	 *
@@ -278,7 +277,7 @@ class FilePublishingHandler {
 	 *
 	 * @return (int|string)[]
 	 *
-	 * @throws \Exception If ZIP creation fails.
+	 * Fails with an Exception: if ZIP creation fails.
 	 *
 	 * @phpstan-return array{path: string, filename: string, size: int, mimeType: string}
 	 *

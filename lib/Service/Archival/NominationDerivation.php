@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 
@@ -100,6 +101,23 @@ class NominationDerivation {
 			retention: $run->object->getRetention()
 		);
 	}//end categoryOf()
+
+	/**
+	 * Refuse a category that matches no selectielijst row.
+	 *
+	 * @param string|null $classification The category to assign, or null to clear the assignment.
+	 *
+	 * @return void
+	 *
+	 * @throws ValidationException When the category matches no selectielijst row.
+	 */
+	public function assertKnownCategory(?string $classification): void {
+		if ($classification !== null && $this->entryFor(classification: $classification) === null) {
+			throw new ValidationException(
+				message: 'The selectielijst category "' . $classification . '" matches no selectielijst row.'
+			);
+		}
+	}//end assertKnownCategory()
 
 	/**
 	 * What the selectielijst row for this category decides, if there is one.

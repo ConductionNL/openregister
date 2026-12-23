@@ -44,7 +44,6 @@ namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleFinalStatesInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use Psr\Log\LoggerInterface;
@@ -213,17 +212,13 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 *
 	 * @return array<string, mixed> The nomination block that was written.
 	 *
-	 * @throws ValidationException When the category matches no selectielijst row.
+	 * Refuses with a ValidationException when the category matches no selectielijst row.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	#[\Override]
 	public function reclassify(NominationRecompute $request, ?string $classification): array {
-		if ($classification !== null && $this->derivation->entryFor(classification: $classification) === null) {
-			throw new ValidationException(
-				message: 'The selectielijst category "' . $classification . '" matches no selectielijst row.'
-			);
-		}
+		$this->derivation->assertKnownCategory(classification: $classification);
 
 		$this->record->assignClassification(request: $request, classification: $classification);
 

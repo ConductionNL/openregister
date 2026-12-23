@@ -118,7 +118,7 @@ class CascadeRestoreClassifier {
 			return [CascadeRestoreService::CLASS_ALREADY, 'deleted again later, by another act'];
 		}
 
-		if ($this->windowPassed(object: $object, now: $context->now) === true) {
+		if ($this->windowPassed(object: $object, context: $context) === true) {
 			return [CascadeRestoreService::CLASS_GONE, 'its recovery window has passed'];
 		}
 
@@ -140,12 +140,13 @@ class CascadeRestoreClassifier {
 	/**
 	 * Whether a dependant's recovery window has passed at the moment judged.
 	 *
-	 * @param ObjectEntity      $object The dependant.
-	 * @param DateTimeImmutable $now    The moment windows are judged at.
+	 * @param ObjectEntity           $object  The dependant.
+	 * @param CascadeRestoreContext $context The moment windows are judged at.
 	 *
 	 * @return bool
 	 */
-	private function windowPassed(ObjectEntity $object, DateTimeImmutable $now): bool {
+	private function windowPassed(ObjectEntity $object, CascadeRestoreContext $context): bool {
+		$now    = $context->now;
 		$window = $this->windows->windowOf(
 			query: new DeletionWindowQuery(object: $object, schema: $this->authorizer->resolveSchema(object: $object), now: $now)
 		);
@@ -278,7 +279,7 @@ class CascadeRestoreClassifier {
 			return true;
 		}
 
-		$offset = ($rootAt->getTimestamp() - $dependantAt->getTimestamp());
+		$offset = ($rootAt - $dependantAt);
 
 		return $offset >= -1 && $offset <= CascadeRestoreService::CASCADE_SPAN_SECONDS;
 	}//end deletedWith()
@@ -288,9 +289,9 @@ class CascadeRestoreClassifier {
 	 *
 	 * @param ObjectEntity $object The object.
 	 *
-	 * @return DateTimeImmutable|null The moment, or null when unrecorded or unreadable.
+	 * @return int|null The moment as a timestamp, or null when unrecorded or unreadable.
 	 */
-	private function deletedAt(ObjectEntity $object): ?DateTimeImmutable {
+	private function deletedAt(ObjectEntity $object): ?int {
 		$value = (($object->getDeleted() ?? [])['deletedAt'] ?? null);
 		if (is_string($value) === false || $value === '') {
 			return null;
@@ -301,6 +302,6 @@ class CascadeRestoreClassifier {
 			return null;
 		}
 
-		return $parsed;
+		return $parsed->getTimestamp();
 	}//end deletedAt()
 }//end class
