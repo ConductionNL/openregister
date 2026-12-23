@@ -757,3 +757,6 @@
 ## 2026-12-23T20:12:51Z cb-3 (sonnet) conflict unblock
 - integriq#5108 (feature/refactor-iq-jc6-20261223 -> feature/refactoring): merged base in; one conflict in lib/Flow/SourceCallNode.php (kept both callItem from the PR and the retryTransient/retryCall/retryOf methods from base). phpunit --filter 'Flow|Source' 2722 tests, 1 error: CallServiceReadOnlySourceTest::testRelayIsGuarded 'Unknown named parameter $endpoint' (inherited from feature/refactoring: neither the test nor CallService differs from the base). Pre-commit hook regenerated docs/features.json into the merge commit.
 - integriq#4884 (chore/main-0.6.0-dev): merged main, kept 0.6.0-dev in info.xml and openapi.json.
+
+## 2026-12-23T20:38:40Z cb-1 (sonnet) app-integriq goal 4
+- integriq#5110 (feature/refactor-iq-cb1-20261223 -> feature/refactoring): runTargets.js flowSections, jobSections, synchronizationSections, deletionGuardText, ratioGuardRows, jobTestDescriptor split; vitest 3154 OK. Left in file (7): synchronizationRunMeta, forceDeletionOption, synchronizationRunRequest, jobRunDescriptor, flowSections remainder; PHP SourceCallNode list from jc-6 still open.

@@ -1,2 +1,1 @@
-2026-12-23T20:20:12Z jc-6 shillinq#4194 coverage fix for main (99.34->99.42)
-2026-12-23T20:20:04Z cc-6 shillinq#4193 coverage-guard fix
+2026-12-23T20:37:36Z cb-8 shillinq#4195 into feature/refactoring (largest PHP clone removed, payout params folded); main green covered by #4193/#4194

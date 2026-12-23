@@ -152,3 +152,5 @@
 - 2026-12-23T18:31:52Z cb-8 run-end 41m reason:other: run time used (started 18:25Z, ~45m with wrap-up) lanes:widget-chrome-1218(recheck, waiting),mijn-conduction-data-1222
 2026-12-23T20:25:16Z cb-8 start
 2026-12-23T20:26:23Z cb-8 end app-decidiq green:yes scenarios:775->775 perf:0 sig:0
+2026-12-23T20:37:36Z cb-8 end app-shillinq green:covered-by-#4193/#4194 scenarios:n/a perf:0 sig:2 units (+1 89-line clone)
+- 2026-12-23T20:37:36Z cb-8 run-end 49m reason:goal-done-next-app-taken (time up at ~45m) lanes:perf-own-ncvue-dashboard-conditions-1223(skipped, refstack),app-decidiq,app-shillinq
