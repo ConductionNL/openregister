@@ -1,1 +1,1 @@
-2026-12-23T19:27:26Z waits on merge of shillinq#4176 (main merged in at 92619e85, CI rerunning; the PHPUnit red was 16 risky tests main already fixed); then bump SHILLINQ_REF, dispatch Image demo=conduction, re-measure
+2026-12-23T22:59:41Z shillinq#4176 MERGED (merge commit be544baedbf70d5ae13d1ea32ca502349408839a): next worker bumps SHILLINQ_REF in workspace-demo demos/conduction/apps.env to it, dispatches Image demo=conduction, then re-measures (BOARDS=conduction-Shell first)
