@@ -46,13 +46,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
-use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -67,20 +64,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAccessInterface {
-
-	/**
-	 * Walks one declared write-only dot-path through a body.
-	 *
-	 * @var WriteOnlyPathWalker
-	 */
-	private readonly WriteOnlyPathWalker $paths;
-
-	/**
-	 * Records the reveals of audited properties.
-	 *
-	 * @var PropertyRevealRecorder
-	 */
-	private readonly PropertyRevealRecorder $revealRecorder;
+	use PropertyRbacPortMethods;
 
 	/**
 	 * Constructor for PropertyRbacHandler
@@ -98,8 +82,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		private readonly LoggerInterface $logger,
 		private readonly ?RevealCollector $reveals = null,
 	) {
-		$this->paths = new WriteOnlyPathWalker(logger: $logger);
-		$this->revealRecorder = new PropertyRevealRecorder(userSession: $caller->userSession, logger: $logger, reveals: $reveals);
 	}//end __construct()
 
 	/**
@@ -315,18 +297,10 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	private function countBypassedReveals(Schema $schema, array $object): void {
-		if ($this->reveals?->inProcess() !== true) {
-			return;
-		}
-
-		$revealed = 0;
-		foreach ($this->rules->authorizations->all(properties: $schema->getProperties()) as $propertyName => $authorization) {
-			if (array_key_exists($propertyName, $object) === true && $this->revealRecorder->isAudited(authorization: $authorization) === true) {
-				$revealed++;
-			}
-		}
-
-		$this->reveals->countProcessReveals(revealed: $revealed);
+		$this->caller->revealRecorder(logger: $this->logger, reveals: $this->reveals)->countBypassed(
+			authorizations: $this->rules->authorizations->all(properties: $schema->getProperties()),
+			object: $object
+		);
 	}//end countBypassedReveals()
 
 	/**
@@ -351,7 +325,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// A stripped property reaches the `continue` above and writes
 		// nothing, which is the spec's third scenario and the one an
 		// implementation that recorded before the check would get backwards.
-		$this->revealRecorder->recordRead(property: $property, object: $object);
+		$this->caller->revealRecorder(logger: $this->logger, reveals: $this->reveals)->recordRead(property: $property, object: $object);
 
 		return $object;
 	}//end keepIfReadable()
@@ -399,45 +373,8 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function stripWriteOnlyProperties(Schema $schema, array $object): array {
-		$hasProperties = $schema->hasWriteOnlyProperties();
-		$paths = $schema->getWriteOnlyPaths();
-
-		if ($hasProperties === false && empty($paths) === true) {
-			return $object;
-		}
-
-		if ($hasProperties === true) {
-			$object = $this->stripWriteOnlyTopLevel(schema: $schema, object: $object);
-		}
-
-		foreach ($paths as $path) {
-			$object = $this->paths->strip(path: $path, object: $object);
-		}
-
-		return $this->paths->withoutFlatPathsUnder(object: $object, roots: array_merge($schema->getWriteOnlyProperties(), $paths));
+		return $this->rules->writeOnly->strip(schema: $schema, object: $object);
 	}//end stripWriteOnlyProperties()
-
-	/**
-	 * Remove the top-level `writeOnly: true` properties from outgoing object data.
-	 *
-	 * @param Schema $schema Schema containing property definitions
-	 * @param array  $object Object data to filter
-	 *
-	 * @return array Object data without its write-only properties
-	 */
-	private function stripWriteOnlyTopLevel(Schema $schema, array $object): array {
-		foreach ($schema->getWriteOnlyProperties() as $propertyName) {
-			if (array_key_exists($propertyName, $object) === true) {
-				unset($object[$propertyName]);
-				$this->logger->debug(
-					message: '[PropertyRbacHandler] Stripped write-only property',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $propertyName]
-				);
-			}
-		}
-
-		return $object;
-	}//end stripWriteOnlyTopLevel()
 
 	/**
 	 * Collect the declared write-only locations that an incoming update payload OMITS.
@@ -490,21 +427,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function collectOmittedWriteOnlyPaths(Schema $schema, array $incoming): array {
-		// A top-level writeOnly property is just a one-segment path.
-		$declared = array_merge($schema->getWriteOnlyProperties(), $schema->getWriteOnlyPaths());
-
-		if (empty($declared) === true) {
-			return [];
-		}
-
-		$omitted = [];
-		foreach ($declared as $path) {
-			if ($this->paths->exists(path: $path, object: $incoming) === false) {
-				$omitted[] = $path;
-			}
-		}
-
-		return $omitted;
+		return $this->rules->writeOnly->omittedPaths(schema: $schema, incoming: $incoming);
 	}//end collectOmittedWriteOnlyPaths()
 
 	/**
@@ -605,7 +528,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	#[\Override]
 	public function restoreWriteOnlyValues(array $prepared, OmittedWriteOnly $omitted): array {
 		// Nothing stored at a location: the value was never set, so normal PUT semantics apply there.
-		return $this->paths->restoreOmitted(prepared: $prepared, omitted: $omitted);
+		return $this->rules->writeOnly->restore(prepared: $prepared, omitted: $omitted);
 	}//end restoreWriteOnlyValues()
 
 	/**
@@ -648,28 +571,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		return array_values(array_unique([...$unauthorizedProps, ...$refused]));
 	}//end getUnauthorizedProperties()
 
-	/**
-	 * The port's form of getUnauthorizedProperties(): the same check for a write described by the Core port value.
-	 *
-	 * @param Schema        $schema The schema the object belongs to.
-	 * @param PropertyWrite $write  The stored object, the create flag and the incoming data.
-	 *
-	 * @return array<int, string> The refused property names.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
-	 */
-	#[\Override]
-	public function unauthorizedWrites(Schema $schema, PropertyWrite $write): array {
-		return $this->getUnauthorizedProperties(
-			write: new PropertyWriteCheck(
-				schema: $schema,
-				request: new PropertyAccessRequest(object: $write->stored, isCreate: $write->isCreate),
-				incoming: $write->incoming
-			)
-		);
-	}//end unauthorizedWrites()
-
-	/**
+/**
 	 * The submitted governed properties the user may not write.
 	 *
 	 * @param PropertyWriteCheck $write The schema, the stored object with the create flag, and the incoming data.
@@ -719,27 +621,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		) === false;
 	}//end refusesChange()
 
-	/**
-	 * The lifecycle state's field rules for one object, already decided.
-	 *
-	 * The render path publishes these as `@self.fieldRules`. It asks through
-	 * this handler rather than holding the resolver of its own, so the rules a
-	 * form is shown and the rules the strip applies can never be two different
-	 * readings of the same declaration.
-	 *
-	 * @param Schema $schema Schema containing the lifecycle annotation
-	 * @param array $object Object data to resolve against
-	 *
-	 * @return StateFieldRules The hidden, read-only and required lists
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	#[\Override]
-	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRules {
-		return $this->rules->stateFieldRules->resolve(schema: $schema, data: $object);
-	}//end stateFieldRulesFor()
-
-	/**
+/**
 	 * Remove the properties the object's lifecycle state hides.
 	 *
 	 * The state is read off the object's own data, so one call answers for

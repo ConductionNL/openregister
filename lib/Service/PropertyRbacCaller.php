@@ -26,7 +26,9 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCP\IGroupManager;
 use OCP\IUser;
+use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
 
 /**
  * The caller collaborators of PropertyRbacHandler, wired by DI autowiring.
@@ -45,6 +47,20 @@ final class PropertyRbacCaller {
 		public readonly IGroupManager $groupManager,
 	) {
 	}//end __construct()
+
+	/**
+	 * The recorder of the reveals of audited properties, for this caller's session.
+	 *
+	 * @param LoggerInterface      $logger  Logger for a reveal that could not be recorded.
+	 * @param RevealCollector|null $reveals Records the reveals; null records nothing.
+	 *
+	 * @return PropertyRevealRecorder
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-protected-property-can-audit-every-reveal
+	 */
+	public function revealRecorder(LoggerInterface $logger, ?RevealCollector $reveals): PropertyRevealRecorder {
+		return new PropertyRevealRecorder(userSession: $this->userSession, logger: $logger, reveals: $reveals);
+	}//end revealRecorder()
 
 	/**
 	 * Nextcloud's administrator verdict for a user; false for none.

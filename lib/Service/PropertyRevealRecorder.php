@@ -71,6 +71,31 @@ final class PropertyRevealRecorder {
 	}//end recordRead()
 
 	/**
+	 * Count the reveals an administrator's read bypassed the filter for, when a process-wide count is running.
+	 *
+	 * @param array<int|string, mixed> $authorizations The authorization block per governed property name.
+	 * @param array<string, mixed>     $object         The object the values are read from.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-protected-property-can-audit-every-reveal
+	 */
+	public function countBypassed(array $authorizations, array $object): void {
+		if ($this->reveals?->inProcess() !== true) {
+			return;
+		}
+
+		$revealed = 0;
+		foreach ($authorizations as $propertyName => $authorization) {
+			if (array_key_exists($propertyName, $object) === true && $this->isAudited(authorization: $authorization) === true) {
+				$revealed++;
+			}
+		}
+
+		$this->reveals->countProcessReveals(revealed: $revealed);
+	}//end countBypassed()
+
+	/**
 	 * Record a reveal, when the property asked for one.
 	 *
 	 * Never throws and never blocks the read. An audit that can refuse to show

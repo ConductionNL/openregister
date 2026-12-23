@@ -25,6 +25,9 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
+use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 /**
  * The rule collaborators of PropertyRbacHandler, wired by DI autowiring.
@@ -40,15 +43,26 @@ final class PropertyRbacRules {
 	public readonly PropertyAuthorization $authorizations;
 
 	/**
+	 * The write-only half of the rules.
+	 *
+	 * @var PropertyWriteOnlyRules
+	 */
+	public readonly PropertyWriteOnlyRules $writeOnly;
+
+	/**
 	 * Bundle the services.
 	 *
 	 * @param ConditionMatcher          $conditionMatcher Condition matcher for match expressions.
 	 * @param FieldRulesSourceInterface $stateFieldRules  Resolver for the lifecycle state's field rules.
+	 * @param LoggerInterface|null      $logger           Logger for the write-only rules; absent, nothing is logged.
 	 */
 	public function __construct(
 		public readonly ConditionMatcher $conditionMatcher,
 		public readonly FieldRulesSourceInterface $stateFieldRules,
+		?LoggerInterface $logger = null,
 	) {
 		$this->authorizations = new PropertyAuthorization();
+		$sink = ($logger ?? new NullLogger());
+		$this->writeOnly = new PropertyWriteOnlyRules(paths: new WriteOnlyPathWalker(logger: $sink), logger: $sink);
 	}//end __construct()
 }//end class
