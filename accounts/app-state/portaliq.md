@@ -741,3 +741,7 @@
 ## 2026-12-23T07:01:54Z cc-8 (opus), app-portaliq goal 2
 - portaliq#4979 (feature/cov-portaliq-cc8-1223 -> feature/test-coverage, non-draft): tests/invitation-secret-edges.spec.mjs (direct edges of src/shared/invitationSecret.js; 7 tests, mutation-checked), wired into check:node-specs-rest.
 - TIP: a basename grep for untested src modules over-reports here: many modules are imported through re-exporting barrels (waysInBoot via waysIn.js, invitationSecret via claim/contact/mandateInvitation.js). Check imports of the re-exporter before writing a spec. New node specs must be appended to check:node-specs-rest or CI never runs them.
+
+## 2026-12-23T07:22:06Z ag-8 (opus), app-portaliq goal 1
+- Main red (last non-cancelled CI 51251375365 on 6c5189ad): phpmd + check:schema-l10n. On e22d0f0 phpmd is clean (both rulesets exit 0); schema-l10n had 12 uncovered strings (#4956's inbox `empty` settings). portaliq#4980 (feature/fix-main-green-portaliq-20261223c -> main, non-draft) adds them to l10n/source en/nl + regenerated nl.js. Main CI runs keep getting cancelled (10 in a row), so the rest of main's state is unknown.
+- TRAP: l10n/source/*.json contains duplicate keys; json.load+dump rewrites/drops them. Insert textually.
