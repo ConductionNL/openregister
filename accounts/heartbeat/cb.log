@@ -2265,3 +2265,4 @@
 2026-12-23T21:43:48Z cb-7 end app-stackiq green:yes(main da1fbb6) build:stackiq#2986 scenarios:0 perf:0 sig:0
 - 2026-12-23T21:43:48Z cb-7 run-end 45m reason:other: estimated (container clock reads ~24m, unreliable); one build PR stackiq#2986 (one PR per repo); surveyed learniq/hermiq/pipelinq build work for the next Opus owner (learniq: only route removal next release; hermiq: live account checks only) lanes:app-planninq(no open changes),app-stackiq
 2026-12-23T21:58:53Z cb-4 start
+2026-12-23T22:05:00Z cb-5 start
