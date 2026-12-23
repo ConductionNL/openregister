@@ -2263,3 +2263,5 @@
 2026-12-23T05:55:28Z cc-3 end app-pipelinq green:yes scenarios:none perf:0 sig:0
 - 2026-12-23T05:55:28Z cc-3 run-end 8m reason:other: only free app lane (pipelinq) saturated per 10+ prior passes, main green, no conflicts; lanes:app-pipelinq
 2026-12-23T06:07:13Z cc-5 start
+- 2026-12-23T06:09:25Z cc-5 run-end 25m reason:other: context budget short, one stackiq units PR pushed (#2962), OR/planninq saturated lanes:app-openregister(released),app-planninq(released),app-stackiq
+2026-12-23T06:09:25Z cc-5 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
