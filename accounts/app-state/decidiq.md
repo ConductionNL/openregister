@@ -614,3 +614,7 @@
 - TRAP: UrgentRatificationService is at the phpmd ExcessiveClassComplexity cap (55): any extra private method there needs a class extraction first (nextRegularMeeting split was reverted).
 ## 2026-12-22T23:29:54Z ag-2 (sonnet), app-decidiq goal 4 (short)
 - decidiq#3192 (feature/refactor-decidiq-units-ag2-1222 -> feature/refactoring): webVtt split. Left: ~90 CCN 6 units, see earlier lists.
+
+## 2026-12-23T00:55:42Z cc-1 (sonnet), app-decidiq goal 4 (short)
+- Branch feature/refactor-decidiq-units-cc1-1223 -> feature/refactoring: MeetingCommandService::fieldsOf and PaperVoteRecorder::recordVotes split; 2 mutants killed with new tests.
+- TRAP: composer install --prefer-source took ~15 min here; start it first. Left: ~85 CCN 6 units, see earlier lists.
