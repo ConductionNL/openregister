@@ -6444,6 +6444,8 @@ Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
 Service/Flow/Nodes/AwaitSignalRequest.php,,Service,,,,,Processes
 Service/Flow/FlowSubjectLookup.php,,Service,,,,,Processes
 Controller/FlowTransferController.php,,Controller,,,,,Processes
+Controller/Support/DestructionListReview.php,38,Controller,Compliance,Compliance/Controller/Support/DestructionListReview.php,0,,Compliance
+Controller/Support/ObjectGrantCeilingCheck.php,16,Controller,Access,Access/Controller/Support/ObjectGrantCeilingCheck.php,0,,Core
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
 Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
@@ -6461,6 +6463,7 @@ Files/Service/NoteSyncGuard.php,,Files,,,,,Files
 Files/Service/NoteSyncOrder.php,,Files,,,,,Files
 Files/Service/NoteSyncing.php,,Files,,,,,Files
 Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
+Mcp/Service/Chat/ChatProviderConfigs.php,304,Mcp,Mcp,Mcp/Service/Chat/ChatProviderConfigs.php,1,,Integrations
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
 Files/Service/File/Pdf/PdfValueReader.php,236,Files,Files,Files/Service/File/Pdf/PdfValueReader.php,0,,Files
