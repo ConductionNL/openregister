@@ -1,17 +1,21 @@
 <?php
 
 /**
- * CaseTargets: the objects a case step acts on, worked out from the items it receives.
+ * CaseTargetResolver: which object a case step acts on, from the items it received.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Case\Nodes
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
  *
  * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
  */
@@ -27,16 +31,16 @@ use OCP\IL10N;
 use RuntimeException;
 
 /**
- * Works out the distinct case anchors of a step's incoming items.
+ * Works out the distinct objects a case step acts on.
  *
  * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
  */
-class CaseTargets {
+class CaseTargetResolver {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IL10N $l10n Translator for the refusal.
+	 * @param IL10N $l10n Translations for the refusal.
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -190,5 +194,4 @@ class CaseTargets {
 
 		return $value;
 	}//end intOrNull()
-
 }//end class

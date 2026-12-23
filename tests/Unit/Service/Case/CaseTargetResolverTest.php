@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 
-use OCA\OpenRegister\Service\Case\Nodes\CaseTargets;
+use OCA\OpenRegister\Service\Case\Nodes\CaseTargetResolver;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
@@ -13,13 +13,13 @@ use RuntimeException;
 /**
  * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
  */
-class CaseTargetsTest extends TestCase {
+class CaseTargetResolverTest extends TestCase {
 
-	private function targets(): CaseTargets {
+	private function targets(): CaseTargetResolver {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new CaseTargets(l10n: $l10n);
+		return new CaseTargetResolver(l10n: $l10n);
 	}
 
 	public function testAnItemsOwnObjectCarriesItsRegisterAndSchema(): void {

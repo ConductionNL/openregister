@@ -156,19 +156,19 @@ abstract class CaseNodeBase implements IFlowNode, IFlowNodeConfigKeys, IFlowNode
 	}//end actingUid()
 
 	/**
-	 * The distinct objects the step acts on, by uuid.
+	 * The distinct objects the step acts on, by uuid (the case anchor of each).
 	 *
 	 * @param array $items  The incoming items.
 	 * @param array $config The step configuration.
 	 *
-	 * @return array The targets, by uuid.
+	 * @return array<string, \OCA\OpenRegister\Service\Case\CaseAnchor> The targets, by uuid.
 	 *
 	 * @throws RuntimeException When an item names no object.
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
 	protected function targets(array $items, array $config): array {
-		return (new CaseTargets(l10n: $this->l10n))->targets(items: $items, config: $config);
+		return (new CaseTargetResolver(l10n: $this->l10n))->targets(items: $items, config: $config);
 	}//end targets()
 
 	/**
