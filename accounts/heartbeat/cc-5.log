@@ -124,3 +124,5 @@
 - 2026-12-23T00:08:55Z cc-5 run-end 1m reason:context-full lanes:app-dossiq
 - 2026-12-23T00:09:12Z cc-5 run-end-note: the 1m above is a clock artefact; stopped after the main-green PR because the remaining reds (Newman 'Case definition packages' failures, Quality Report maintainability) need the NC stack + long composer install; next owner of app-dossiq starts there. reason:other lanes:app-dossiq
 2026-12-23T01:08:08Z cc-5 start
+2026-12-23T01:10:04Z cc-5 end app-buildiq green:main ok scenarios:none perf:0 sig:2 units (#2571)
+- 2026-12-23T01:10:04Z cc-5 run-end 10m reason:other: tool/clock limited, goal-4 list for buildiq emptied lanes:app-buildiq
