@@ -372,7 +372,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Core/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ExampleSetConfigTriggerJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
+          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/ActorForwardingServices[.]php$'
         - type: directory
@@ -443,8 +443,6 @@ deptrac:
           value: 'lib/Controller/Support/ConfigurationWriteData[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ConflictTrail[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/ConsumerTokenGrants[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContextsControllerServices[.]php$'
         - type: directory
@@ -682,8 +680,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PurgeRequest[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/QualityAuditActions[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordImportInput[.]php$'
@@ -805,8 +801,6 @@ deptrac:
           value: 'lib/Controller/Support/TablesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TagsControllerServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/TimeTrackerLinkActions[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TmloControllerServices[.]php$'
         - type: directory
@@ -5286,7 +5280,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Configuration/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(BlobGroup|BlobMigrationJob|BlobMigrationRun|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetDailyRefreshJob|ExampleSetRunJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php$'
+          value: 'lib/BackgroundJob/(BlobGroup|BlobMigrationJob|BlobMigrationRun|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetConfigTriggerJob|ExampleSetDailyRefreshJob|ExampleSetRunJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/BaseImportJobServices[.]php$'
         - type: directory
@@ -6196,6 +6190,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ProcessingPurposeControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/QualityAuditActions[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RetentionControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RetentionDomain[.]php$'
@@ -6656,6 +6652,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CompanyLookupControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ConsumerTokenGrants[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ConsumersControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContactsControllerServices[.]php$'
@@ -6805,6 +6803,8 @@ deptrac:
           value: 'lib/Controller/Support/TalkRoomLinks[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeCaptureEndpoint[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TimeTrackerLinkActions[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeTrackerLinksControllerServices[.]php$'
         - type: directory
