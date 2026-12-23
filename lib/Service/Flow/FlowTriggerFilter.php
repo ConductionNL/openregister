@@ -41,6 +41,21 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
 final class FlowTriggerFilter {
 
 	/**
+	 * The context key under which the trigger service names the flow whose trigger is checked.
+	 */
+	public const HOLDER = 'triggerFlow';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param FlowLocator|null $locator Resolves an `ignoreWritesFrom` slug in the holder flow's organisation; without it only uuids match.
+	 */
+	public function __construct(
+		private readonly ?FlowLocator $locator=null,
+	) {
+	}//end __construct()
+
+	/**
 	 * Whether the flow should start for this firing.
 	 *
 	 * @param array<string, mixed>|null $graph   The flow's published graph, or null when unknown.
@@ -138,8 +153,40 @@ final class FlowTriggerFilter {
 			return false;
 		}
 
-		return in_array($writer, array_map(static fn (mixed $id): string => trim((string)$id), $config['ignoreWritesFrom']), true);
+		foreach ($config['ignoreWritesFrom'] as $reference) {
+			if (is_scalar($reference) === true && $this->namesWriter(reference: trim((string)$reference), context: $context) === true) {
+				return true;
+			}
+		}
+
+		return false;
 	}//end writtenByIgnoredFlow()
+
+	/**
+	 * Whether one `ignoreWritesFrom` entry, a uuid or a slug, names the flow that wrote the change.
+	 *
+	 * A slug is looked up the way a step reference is: in the organisation and app of the flow that holds the trigger.
+	 *
+	 * @param string               $reference The entry.
+	 * @param array<string, mixed> $context   The firing's context, with the writer and the holder flow.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 */
+	private function namesWriter(string $reference, array $context): bool {
+		$writer = strtolower(trim((string)($context[FlowFiringOrigin::FLOW] ?? '')));
+		if ($reference === '' || strtolower($reference) === $writer) {
+			return $reference !== '';
+		}
+
+		$holder = trim((string)($context[self::HOLDER] ?? ''));
+		if ($this->locator === null || $holder === '') {
+			return false;
+		}
+
+		return $this->locator->resolveFlowReference(reference: $reference, fromFlowId: $holder) === $writer;
+	}//end namesWriter()
 
 	/**
 	 * Every list the filter holds contains the transition's own value.
