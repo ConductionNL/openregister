@@ -611,3 +611,8 @@
 - Full unit run: SearchBoundsTest fails with and without these changes (not mine).
 - Left: ArchiMateExportService::exportOrganization 108, ContactPersonHandler::addUserToOrganizationEntity 102, ArchiMateExportService::generateXmlFromObjects 99, ContactpersoonService::updateContactPersonObjectOwner 97, convertToUser still 70.
 - TRAP: sed mutants with $ in a double-quoted shell string can silently not apply; check the mutant line changed.
+
+## 2026-12-23T19:59:48Z cb-4 (sonnet) app-stackiq goal 4
+- stackiq#2981 (feature/sig-units-stackiq-cb4-1223 -> feature/refactoring, non-draft): ArchiMateExportService::exportOrganization 108 -> 79 NLOC (ownUsageElements, sharedUsageElements); 521 ArchiMate tests green, phpcs/phpmd clean, both guards mutant-checked.
+- Left: ContactPersonHandler::addUserToOrganizationEntity 102, generateXmlFromObjects 99, updateContactPersonObjectOwner 97, exportOrganization still 79.
+- 2026-12-23T20:00:49Z cb-4: stackiq#2982 (feature/sig-units-stackiq-cb4-1223b -> feature/refactoring, non-draft, stacked on #2981): ContactPersonHandler::addUserToOrganizationEntity 102 -> 79 (findOrCreateOrganisationEntity); 356 tests, 2 mutants caught. Left: generateXmlFromObjects 99, updateContactPersonObjectOwner 97.

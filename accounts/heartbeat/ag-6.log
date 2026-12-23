@@ -81,3 +81,5 @@
 2026-12-23T17:55:40Z ag-6 start
 2026-12-23T17:56:28Z ag-6 end app-openregister survey only, no code
 2026-12-23T18:57:31Z ag-6 start
+2026-12-23T19:40:34Z ag-6 end app-filinq green:yes scenarios:none perf:0 sig:20 units
+- 2026-12-23T19:40:34Z ag-6 run-end 45m reason:other: one lane worked (app-filinq), tool refusals slowed the chains lanes:app-filinq

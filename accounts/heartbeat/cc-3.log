@@ -152,3 +152,7 @@
 2026-12-23T18:53:20Z cc-3 start
 2026-12-23T18:55:23Z cc-3 end app-learniq green:yes scenarios:covered 263->260 perf:0 sig:0
 - 2026-12-23T18:55:23Z cc-3 run-end 22m reason:context-full lanes:app-learniq
+2026-12-23T19:55:08Z cc-3 start
+2026-12-23T19:55:33Z cc-3 end contract-flow-1223 built, waiting on merges
+2026-12-23T20:00:41Z cc-3 end thematiq-css-consolidation thematiq#3726
+2026-12-23T20:01:56Z cc-3 end app-dossiq no safe work (conflicts need Opus)

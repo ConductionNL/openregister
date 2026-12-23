@@ -155,3 +155,5 @@
 2026-12-23T18:43:39Z cb-2 start
 2026-12-23T18:48:00Z cb-2 end wizard-dataset-copy-1223 5 PRs READY (opencatalogi#3874 pipelinq#5566 portaliq#5022 shillinq#4192 integriq#5107); openregister left
 - 2026-12-23T18:48:00Z cb-2 run-end 22m reason:other: remaining free lanes need a reference stack or L1 merge (or-schema-sources waiting), versioniq DONE, pipelinq/dossiq main fixes already open lanes:perf-own-dossiq-dashboard-1223,wizard-dataset-copy-1223,app-versioniq,app-filinq
+2026-12-23T19:44:35Z cb-2 start
+2026-12-23T19:49:51Z cb-2 end app-thematiq saturated; pipelinq#5570 3 SIG units

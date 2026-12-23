@@ -541,3 +541,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - 2026-12-23T18:00:29Z cc-3 run-end 20m reason:other: one filinq SIG PR pushed, context budget; remaining units noted in app-state lanes:app-filinq
 2026-12-23T18:41:57Z cc-1 filinq (6) and integriq (11) gate-19 WARNs left: requirement-level exclusions, move onto uncited siblings like hermiq#2576
 2026-12-23T18:48:00Z cb-2 (sonnet) filinq: dropped 1 stale @e2e exclude (filinq#3061 -> feature/test-coverage). The other 5 gate-19 WARNs are requirement-level excludes, not scenario-level; left.
+
+2026-12-23T19:40:28Z ag-6 (sonnet) app-filinq goal 4 (main green: yes)
+- filinq#3062 (feature/sig-filinq-ag6-1223 -> feature/refactoring, non-draft): about 20 units under 25 NLOC: MailArchiveImportService map/runUnit, four chart renderers, LibreOfficeHeadlessBackend (refusals now in SofficeRefusals), SofficeProcessRunner::pumpUntilExit, OfficeAppBackend::resolveConvertedFile, DocumentActionAudit::record, LegalBasisCatalog::backendEntityTypes, Eml renderers, EntityConsolidationService, DossierFileService::renameHomeFolder, DocumentDraftService::create. tests/unit 10053, only the known SchemaAuthorizationCoverageTest failure; mutants killed, 3 new tests.
+- TRAP: AnonymizeRequestService and LibreOfficeHeadlessBackend sit at phpmd ExcessiveClassComplexity 50, so one more method fails; they need a class split first. psalm: helpers returning arrays infer int|float, cast to float.
+- Left: lizard -l php -T nloc=25 -w lib (about 170 units), e.g. PublicationPipelineService::handoff, SettingsInitializer x2, SigningFolderService x2, CorrespondenceService x3, DocumentService x4.
