@@ -40,13 +40,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 use InvalidArgumentException;
-use RuntimeException;
 
 /**
  * Builds authorization URLs and turns authorization codes into credentials.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) One call, to a named constructor
- * ({@see OAuth2TokenSet}); a value object has no instance to call it on.
+ * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
  */
 class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	/**
@@ -64,13 +62,6 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	private readonly ProviderCatalogue $catalogue;
 
 	/**
-	 * Resolves the client id and secret for the exchange.
-	 *
-	 * @var OAuth2ClientResolver
-	 */
-	private readonly OAuth2ClientResolver $clients;
-
-	/**
 	 * Registers or reuses a per-instance OAuth2 application.
 	 *
 	 * @var OAuth2InstanceClient
@@ -78,18 +69,18 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	private readonly OAuth2InstanceClient $instanceClients;
 
 	/**
-	 * Redeems the authorization code at the token endpoint.
+	 * Builds the authorization URL.
 	 *
-	 * @var OAuth2CodeExchange
+	 * @var OAuth2AuthorizationUrls
 	 */
-	private readonly OAuth2CodeExchange $exchange;
+	private readonly OAuth2AuthorizationUrls $urls;
 
 	/**
-	 * Repairs the targeted credential in place or mints a new one.
+	 * Redeems a verified flow's code and stores the token set.
 	 *
-	 * @var OAuth2ConnectionWriter
+	 * @var OAuth2ConnectCompletion
 	 */
-	private readonly OAuth2ConnectionWriter $writer;
+	private readonly OAuth2ConnectCompletion $completion;
 
 	/**
 	 * Revokes a connection at the provider, best effort.
@@ -111,10 +102,9 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 		OAuth2ConnectSteps $steps,
 	) {
 		$this->catalogue = $sources->catalogue;
-		$this->clients = $sources->clients;
+		$this->urls = new OAuth2AuthorizationUrls(clients: $sources->clients);
 		$this->instanceClients = $sources->instanceClients;
-		$this->exchange = $steps->exchange;
-		$this->writer = $steps->writer;
+		$this->completion = new OAuth2ConnectCompletion(clients: $sources->clients, exchange: $steps->exchange, writer: $steps->writer);
 		$this->revoker = $steps->revoker;
 	}//end __construct()
 
@@ -130,8 +120,6 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	 *
 	 * @return array<string, mixed> The claims, carrying a client id and its credentialRef, and
 	 *                              OAuth2InstanceClient::MINTED_KEY when a new client was registered.
-	 *
-	 * @throws OAuth2RegistrationFailedException When the account's server refuses the registration.
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-bluesky-is-its-own-client-and-mastodon-registers-per-instance
 	 */
@@ -199,17 +187,7 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	 */
 	#[\Override]
 	public function authorizationUrl(array $provider, array $claims, OAuth2AuthorizationRequest $request): string {
-		$flow = new OAuth2FlowClaims(claims: $claims);
-		$config = new OAuth2ProviderConfig(provider: $provider);
-		$instanceBaseUrl = $flow->pinnedHost();
-		$query = array_merge(
-			$this->authorizationQuery(flow: $flow, request: $request),
-			['scope' => implode($config->scopeSeparator(), $flow->scopes(provider: $provider))],
-			$this->pkceChallenge(config: $config, challenge: $request->challenge),
-			$config->authorizationParameters()
-		);
-
-		return $config->endpoint(key: 'authorizationEndpoint', instanceBaseUrl: $instanceBaseUrl) . '?' . http_build_query($query);
+		return $this->urls->build(provider: $provider, claims: $claims, request: $request);
 	}//end authorizationUrl()
 
 	/**
@@ -222,47 +200,15 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	 * @return string The credential UUID, which is the credentialRef apps hold.
 	 *
 	 * @throws InvalidArgumentException When the claims name a provider that cannot be connected.
-	 * @throws RuntimeException When the exchange fails or a re-authorisation would re-point a credential.
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
 	 */
 	#[\Override]
 	public function complete(array $claims, OAuth2CodeGrant $grant): string {
-		return $this->connect(flow: new OAuth2FlowClaims(claims: $claims), grant: $grant);
+		$provider = $this->oauth2Provider(providerId: (string)($claims['p'] ?? ''));
+
+		return $this->completion->connect(provider: $provider, claims: $claims, grant: $grant);
 	}//end complete()
-
-	/**
-	 * Redeem a verified flow's code and store the token set it yields.
-	 *
-	 * @param OAuth2FlowClaims $flow  The verified state claims.
-	 * @param OAuth2CodeGrant  $grant The code, PKCE verifier and callback.
-	 *
-	 * @return string The credential UUID.
-	 *
-	 * @throws InvalidArgumentException When the claims name a provider that cannot be connected.
-	 * @throws RuntimeException When the exchange fails or a re-authorisation would re-point a credential.
-	 *
-	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
-	 */
-	private function connect(OAuth2FlowClaims $flow, OAuth2CodeGrant $grant): string {
-		$provider = $this->oauth2Provider(providerId: $flow->string(key: 'p'));
-		$instanceBaseUrl = $flow->pinnedHost();
-		$existing = $this->writer->reauthorisationTarget(flow: $flow, instanceBaseUrl: $instanceBaseUrl);
-
-		$client = $this->clientFor(flow: $flow, existing: $existing);
-		$response = $this->exchange->redeem(
-			redemption: new OAuth2CodeRedemption(provider: $provider, grant: $grant, client: $client, instanceBaseUrl: $instanceBaseUrl)
-		);
-
-		$tokenSet = OAuth2TokenSet::fromResponse(
-			response: $response,
-			options: new TokenResponseOptions(requestedScopes: $flow->scopes(provider: $provider))
-		);
-
-		return $this->writer->store(
-			connection: new RedeemedConnection(provider: $provider, flow: $flow, existing: $existing, tokenSet: $tokenSet)
-		);
-	}//end connect()
 
 	/**
 	 * Revoke a connection upstream where the provider has a revoke endpoint.
@@ -281,78 +227,4 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	public function revokeUpstream(OAuth2Revocation $revocation): string {
 		return $this->revoker->revoke(revocation: $revocation);
 	}//end revokeUpstream()
-
-	/**
-	 * Resolve the client the exchange authenticates as.
-	 *
-	 * The claims win only where they SAY something. A re-authorisation whose
-	 * claims carry no client is reusing the credential's own, and letting an
-	 * empty claim overwrite it would strand a per-instance connection: the
-	 * stored client id would be gone, and its secret would still be sitting on
-	 * the account's own server with nothing left pointing at it.
-	 *
-	 * @param OAuth2FlowClaims $flow The verified state claims.
-	 * @param array<string, mixed>|null $existing The credential a repair targets, or null.
-	 *
-	 * @return array{clientId: string, clientSecret: string|null} The resolved client.
-	 *
-	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-re-authorisation-overrides-the-same-credential
-	 */
-	private function clientFor(OAuth2FlowClaims $flow, ?array $existing): array {
-		$providerId = $flow->string(key: 'p');
-		$credentialData = array_merge(
-			($existing ?? []),
-			array_filter(
-				['provider' => $providerId, 'clientId' => $flow->trimmed(key: 'cl'), 'clientCredentialRef' => $flow->trimmed(key: 'cr')],
-				static fn (string $value): bool => $value !== ''
-			)
-		);
-
-		return $this->clients->resolve(credential: $credentialData, provider: $providerId, actingUserId: $flow->string(key: 'u'));
-	}//end clientFor()
-
-	/**
-	 * The core authorization request parameters, with the client resolved for them.
-	 *
-	 * The scope parameter follows these, built by the caller from the provider entry.
-	 *
-	 * @param OAuth2FlowClaims           $flow    The flow's claims.
-	 * @param OAuth2AuthorizationRequest $request The callback and signed state.
-	 *
-	 * @return array<string, string> The query parameters.
-	 *
-	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-starting-a-connection-returns-an-authorization-url-bound-to-the-caller
-	 */
-	private function authorizationQuery(OAuth2FlowClaims $flow, OAuth2AuthorizationRequest $request): array {
-		$client = $this->clients->resolve(
-			credential: ['clientId' => $flow->string(key: 'cl'), 'clientCredentialRef' => $flow->string(key: 'cr')],
-			provider: $flow->string(key: 'p'),
-			actingUserId: $flow->string(key: 'u')
-		);
-
-		return [
-			'response_type' => 'code',
-			'client_id' => $client['clientId'],
-			'redirect_uri' => $request->redirectUri,
-			'state' => $request->state,
-		];
-	}//end authorizationQuery()
-
-	/**
-	 * The PKCE challenge parameters, for a provider that requires them.
-	 *
-	 * @param OAuth2ProviderConfig $config The provider's oauth2 block.
-	 * @param string $challenge The PKCE code challenge.
-	 *
-	 * @return array<string, string> The challenge parameters, or an empty array.
-	 *
-	 * @spec exclude private request builder with no behaviour of its own
-	 */
-	private function pkceChallenge(OAuth2ProviderConfig $config, string $challenge): array {
-		if ($config->usesPkce() === false) {
-			return [];
-		}
-
-		return ['code_challenge' => $challenge, 'code_challenge_method' => 'S256'];
-	}//end pkceChallenge()
 }//end class

@@ -471,7 +471,7 @@ class WatcherServiceTest extends TestCase {
 		$this->mapper->expects($this->once())
 			->method('countsByObject')
 			->willReturn(['uuid-case-1' => 3]);
-		$this->mapper->expects($this->never())->method('countForObject');
+		$this->mapper->expects($this->never())->method('countsForObjects');
 
 		$service = $this->makeService();
 
