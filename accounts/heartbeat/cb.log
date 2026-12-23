@@ -2162,3 +2162,4 @@
 2026-12-23T02:25:09Z cb-8 start
 2026-12-23T02:49:42Z cb-8 end portal-boards-commonground-1220 READY portaliq#4960 shillinq#4151 workspace-demo#371
 2026-12-23T02:56:12Z cb-8 end perf-dialogs-alias-1222 integriq#5073 READY (build + vitest green)
+- 2026-12-23T02:57:07Z cb-8 run-end 34m reason:other: remaining free lanes either only wait (or-schema-sources-l2/l3/l4/l7 on openregister#16763, now waiting files) or need a full run (or-schema-sources-l9 design-system board fold), started too late to land one lanes:portal-boards-commonground-1220,perf-dialogs-alias-1222
