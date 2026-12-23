@@ -2049,3 +2049,5 @@
 2026-12-23T14:21:16Z ag-1 start
 2026-12-23T14:21:44Z ag-1 perf-dossiq skipped: items need live multi-hour stack (see prior lastrun)
 2026-12-23T14:22:02Z ag-1 planninq saturated (only API-bound), taking app-pipelinq coverage
+2026-12-23T14:31:42Z ag-8 end app-dossiq green:laptop-owned(rule0) scenarios:2191->2164 perf:0 sig:0
+- 2026-12-23T14:31:42Z ag-8 run-end 20m reason:context-full lanes:app-dossiq
