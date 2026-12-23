@@ -65,8 +65,8 @@ final class AggregateHaving {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
-	public static function parse(mixed $raw, array $columns): array {
-		if (self::isBlank(raw: $raw) === true) {
+	public function parse(mixed $raw, array $columns): array {
+		if ($this->isBlank(raw: $raw) === true) {
 			return [];
 		}
 
@@ -76,8 +76,8 @@ final class AggregateHaving {
 
 		$having = [];
 		foreach ($raw as $column => $condition) {
-			self::assertMetricColumn(column: (string)$column, columns: $columns);
-			$having[(string)$column] = self::parseCondition(column: (string)$column, condition: $condition);
+			$this->assertMetricColumn(column: (string)$column, columns: $columns);
+			$having[(string)$column] = $this->parseCondition(column: (string)$column, condition: $condition);
 		}
 
 		return $having;
@@ -90,7 +90,7 @@ final class AggregateHaving {
 	 *
 	 * @return bool
 	 */
-	private static function isBlank(mixed $raw): bool {
+	private function isBlank(mixed $raw): bool {
 		return $raw === null || $raw === '' || $raw === [];
 	}//end isBlank()
 
@@ -106,7 +106,7 @@ final class AggregateHaving {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
-	private static function assertMetricColumn(string $column, array $columns): void {
+	private function assertMetricColumn(string $column, array $columns): void {
 		if (in_array($column, $columns, true) === false) {
 			throw new InvalidArgumentException(
 				sprintf('`having` names "%s", which is not one of the metrics (%s)', $column, implode(', ', $columns))
@@ -124,14 +124,14 @@ final class AggregateHaving {
 	 *
 	 * @throws InvalidArgumentException When an operator is unknown or an operand is not a number.
 	 */
-	private static function parseCondition(string $column, mixed $condition): array {
+	private function parseCondition(string $column, mixed $condition): array {
 		if (is_array($condition) === false) {
 			$condition = ['eq' => $condition];
 		}
 
 		$parsed = [];
 		foreach ($condition as $operator => $operand) {
-			self::assertOperator(operator: (string)$operator);
+			$this->assertOperator(operator: (string)$operator);
 			if (is_numeric($operand) === false) {
 				throw new InvalidArgumentException(sprintf('`having[%s][%s]` MUST be a number', $column, (string)$operator));
 			}
@@ -151,7 +151,7 @@ final class AggregateHaving {
 	 *
 	 * @throws InvalidArgumentException When the operator is unknown.
 	 */
-	private static function assertOperator(string $operator): void {
+	private function assertOperator(string $operator): void {
 		if (in_array($operator, self::OPERATORS, true) === false) {
 			throw new InvalidArgumentException(
 				sprintf('`having` operator "%s" MUST be one of %s', $operator, implode(', ', self::OPERATORS))
@@ -169,14 +169,14 @@ final class AggregateHaving {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
-	public static function apply(array $rows, array $having): array {
+	public function apply(array $rows, array $having): array {
 		if ($having === []) {
 			return $rows;
 		}
 
 		$kept = [];
 		foreach ($rows as $row) {
-			if (self::holds(row: $row, having: $having) === true) {
+			if ($this->holds(row: $row, having: $having) === true) {
 				$kept[] = $row;
 			}
 		}
@@ -192,14 +192,14 @@ final class AggregateHaving {
 	 *
 	 * @return bool
 	 */
-	private static function holds(array $row, array $having): bool {
+	private function holds(array $row, array $having): bool {
 		foreach ($having as $column => $conditions) {
 			$figure = ($row[$column] ?? null);
 			if (is_numeric($figure) === false) {
 				return false;
 			}
 
-			if (self::figureHolds(figure: (float)$figure, conditions: $conditions) === false) {
+			if ($this->figureHolds(figure: (float)$figure, conditions: $conditions) === false) {
 				return false;
 			}
 		}
@@ -215,7 +215,7 @@ final class AggregateHaving {
 	 *
 	 * @return bool
 	 */
-	private static function figureHolds(float $figure, array $conditions): bool {
+	private function figureHolds(float $figure, array $conditions): bool {
 		foreach ($conditions as $operator => $operand) {
 			$orders = (self::HOLDING_ORDERS[$operator] ?? self::HOLDING_ORDERS['lte']);
 			if (in_array(($figure <=> $operand), $orders, true) === false) {

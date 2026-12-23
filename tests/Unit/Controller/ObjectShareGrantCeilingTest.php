@@ -54,6 +54,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Authorization\GrantedRight
  * @uses   \OCA\OpenRegister\Exception\GrantExceedsGranterException
  * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck
  * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema

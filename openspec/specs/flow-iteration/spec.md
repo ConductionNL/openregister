@@ -135,3 +135,16 @@ carrying the old id is observable rather than assumed to be zero.
 #### Scenario: An old export still imports
 - **WHEN** a flow exported before the rename is imported after it
 - **THEN** its steps resolve through the alias rather than failing as an unknown node type, and the resolution is logged.
+
+### Requirement: A dry run runs a loop's body without effect
+
+A flow dry run SHALL perform a loop step instead of describing it, and SHALL run the loop's source and body through the dry run's own dispatcher. A source or body step that only reads SHALL be read for real; a step that writes SHALL be simulated or described, never performed. A step that runs other steps declares it with `IFlowStepContainer` and uses the dispatcher the dry run hands it.
+
+#### Scenario: a paged reconcile's dry run shows what it would mark
+@e2e exclude a flow dry-run report of a loop step with no screen of its own; asserted by PHPUnit (PreviewStepDispatcherTest, IterateNodeRepeatTest)
+
+- **GIVEN** a flow whose loop pages through a source and marks each record in its body
+- **WHEN** the flow is dry-run
+- **THEN** the loop step SHALL be reported as performed
+- **AND** the source's read SHALL run and return its records
+- **AND** the body's mark SHALL be reported as not performed, and no record SHALL change

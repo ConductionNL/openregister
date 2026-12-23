@@ -40,17 +40,29 @@ final class IterationRun {
 	private ?FlowPageCursor $page = null;
 
 	/**
+	 * Runs the source and the body steps: a dry-run's own dispatcher when it handed one over.
+	 *
+	 * @var FlowStepDispatcher
+	 */
+	public readonly FlowStepDispatcher $dispatcher;
+
+	/**
 	 * Describe the run.
 	 *
 	 * @param NodeInvocation     $step       The items that entered the loop, the step configuration and the run metadata.
-	 * @param FlowStepDispatcher $dispatcher Runs the source and the body steps.
+	 * @param FlowStepDispatcher $dispatcher Runs the source and the body steps, unless a dry-run handed over its own.
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function __construct(
 		public readonly NodeInvocation $step,
-		public readonly FlowStepDispatcher $dispatcher,
+		FlowStepDispatcher $dispatcher,
 	) {
+		$handed = ($step->context[FlowStepDispatcher::HANDED_CONTEXT_KEY] ?? null);
+		$this->dispatcher = match (true) {
+			$handed instanceof FlowStepDispatcher => $handed,
+			default => $dispatcher,
+		};
 	}//end __construct()
 
 	/**

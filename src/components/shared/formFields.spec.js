@@ -52,6 +52,7 @@ const OLD_SELECT = {
 			label="title"
 			trackBy="id"
 			:labelOutside="true"
+			ariaLabelCombobox="Type"
 			placeholder="Pick">
 			<template #option="{ title, description }">
 				<SelectOption :title="title" :description="description" />

@@ -10,11 +10,13 @@ The flow-version back-fill SHALL publish version 1 only for an enabled flow that
 - **GIVEN** a flow imported as a disabled draft, with no version row
 - **WHEN** `occ maintenance:repair` runs
 - **THEN** the flow is still a draft and no version row is inserted
+- @e2e exclude {an occ repair step, no screen of its own; asserted by phpunit:Repair\BackfillFlowVersionsBehaviourTest::testADisabledDraftFlowIsNeverPublished}
 
 #### Scenario: A live pre-versioning flow is still published
 - **GIVEN** an enabled flow with no version row
 - **WHEN** the repair runs
 - **THEN** it gets a published version 1 and its in-flight runs are pinned to it
+- @e2e exclude {an occ repair step, no screen of its own; asserted by phpunit:Repair\BackfillFlowVersionsBehaviourTest::testPublishesVersionOneWithTheFlowsOwnershipAndPinsItsRuns}
 
 ### Requirement: ignoreWritesFrom accepts a slug
 
@@ -25,11 +27,13 @@ An object trigger's `ignoreWritesFrom` entry SHALL name a flow by uuid or by slu
 - **AND** the flow `issue-sync` in the same organisation writes an object
 - **WHEN** the trigger fires for that write
 - **THEN** the flow does not start
+- @e2e exclude {trigger matching at write time, no screen of its own; asserted by phpunit:Service\Flow\FlowTriggerFilterTest::testIgnoreWritesFromResolvesASlugFromTheHolderFlow}
 
 #### Scenario: A uuid matches without a lookup
 - **GIVEN** a trigger that lists a flow's uuid in `ignoreWritesFrom`, in any letter case
 - **WHEN** that flow writes an object
 - **THEN** the flow does not start, without reading any flow
+- @e2e exclude {trigger matching at write time, no screen of its own; asserted by phpunit:Service\Flow\FlowTriggerFilterTest::testIgnoreWritesFromMatchesTheWriterByUuid (the filter has no locator, so no flow is read)}
 
 ### Requirement: A disabled flow may carry a webhook trigger without runAs
 

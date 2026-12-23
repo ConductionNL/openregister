@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
+use OCA\OpenRegister\Service\Flow\IFlowStepContainer;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use UnexpectedValueException;
@@ -61,7 +62,8 @@ use UnexpectedValueException;
 /**
  * A declared loop region: a source, a body, and a bound.
  */
-class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy,
+	IFlowStepContainer {
 
 	/**
 	 * Default ceiling when a flow declares none.

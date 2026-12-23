@@ -474,6 +474,7 @@ OpenRegister SHALL ship a small webpack entry
 - **WHEN** both copies execute
 - **THEN** only one shared registry instance MUST exist on `window`
 - **AND** builtin descriptors MUST NOT be registered twice
+- @e2e exclude {a component contract below the screen; asserted by jest:src/integrations/bootstrap.spec.js 'fills the window registry in order, and only the first time' (two calls resolve the shared window registry once and register builtins, leaves, bookmarks and external-register once each; without the guard the calls double)}
 
 ### Requirement: Shared Registry via nc-vue Primitives
 

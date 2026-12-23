@@ -35,13 +35,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\FacetWeekNumberingInterface;
 use OCA\OpenRegister\Kernel\Contracts\FacetWeekRelabelInterface;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -80,18 +77,11 @@ class FacetHandler {
 	private readonly MagicMapperInterface $unifiedObjectMapper;
 
 	/**
-	 * Schema database mapper.
+	 * Resolves the schemas a query is scoped to.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var FacetSchemaScope
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Reads the query's register, so a schema slug resolves inside it; null in a hand-built test.
-	 *
-	 * @var RegisterMapperInterface|null
-	 */
-	private readonly ?RegisterMapperInterface $registerMapper;
+	private readonly FacetSchemaScope $schemaScope;
 
 	/**
 	 * Constructor for FacetHandler.
@@ -121,8 +111,7 @@ class FacetHandler {
 		private readonly ?FacetWeekNumberingInterface $weekNumbering = null,
 	) {
 		$this->unifiedObjectMapper = $lookups->unifiedObjectMapper;
-		$this->schemaMapper        = $lookups->schemaMapper;
-		$this->registerMapper      = $lookups->registerMapper;
+		$this->schemaScope         = new FacetSchemaScope(lookups: $lookups);
 	}//end __construct()
 
 	/**
@@ -143,8 +132,6 @@ class FacetHandler {
 	 * relevant navigation options regardless of current page or limit.
 	 *
 	 * @param array $query The search query array.
-	 *
-	 * @throws \OCP\DB\Exception If database error occurs.
 	 *
 	 * @psalm-param   array<string, mixed> $query
 	 * @phpstan-param array<string, mixed> $query
@@ -307,63 +294,17 @@ class FacetHandler {
 	}//end calculateFacets()
 
 	/**
-	 * Get schemas relevant to the current query (cached for performance).
+	 * Get schemas relevant to the current query.
 	 *
 	 * @param array $baseQuery Base query with register/schema filters.
 	 *
-	 * @return \OCA\OpenRegister\Db\Schema[] Array of Schema objects.
-	 *
-	 * @psalm-return array<\OCA\OpenRegister\Db\Schema>
+	 * @return array The Schema objects.
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	private function getSchemasForQuery(array $baseQuery): array {
-		$schemasPlural = $baseQuery['@self']['schemas'] ?? $baseQuery['_schemas'] ?? null;
-		if (is_array($schemasPlural) === true && count($schemasPlural) > 0) {
-			return $this->schemaMapper->findMultiple(ids: array_map('intval', $schemasPlural), _rbac: false, _multitenancy: false);
-		}
-
-		$schemaFilter = $baseQuery['@self']['schema'] ?? null;
-		if ($schemaFilter !== null) {
-			return $this->schemasMatching(schemaFilter: $schemaFilter, register: ($baseQuery['@self']['register'] ?? null));
-		}
-
-		// Null = no limit: collection-wide discovery reads every schema.
-		return $this->schemaMapper->findAll(limit: null, _rbac: false, _multitenancy: false);
+		return $this->schemaScope->forQuery(baseQuery: $baseQuery);
 	}//end getSchemasForQuery()
-
-	/**
-	 * The schemas a singular `@self[schema]` filter names, without RBAC: schemas are system-level.
-	 *
-	 * @param mixed $schemaFilter A schema id or a list of them.
-	 * @param mixed $register     The query's `@self.register`; one register scopes a slug to its schemas.
-	 *
-	 * @return array<int, mixed> The schemas; none when a single id cannot be loaded.
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-discovery-via-facetable-parameter
-	 */
-	private function schemasMatching(mixed $schemaFilter, mixed $register = null): array {
-		if (is_array($schemaFilter) === true) {
-			return $this->schemaMapper->findMultiple(ids: $schemaFilter, _rbac: false, _multitenancy: false);
-		}
-
-		// A slug is unique within a register, not across the instance: the
-		// query's one register answers first. A list of registers names no
-		// single one, so it scopes nothing.
-		$within = $register;
-		if (is_array($register) === true) {
-			$within = null;
-		}
-
-		try {
-			return [
-				(new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper))
-					->find(schemaRef: $schemaFilter, register: $within, _rbac: false, _multitenancy: false),
-			];
-		} catch (\Exception $e) {
-			return [];
-		}
-	}//end schemasMatching()
 
 	/**
 	 * Get facetable fields from schema configurations.

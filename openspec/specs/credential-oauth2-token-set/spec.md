@@ -88,6 +88,7 @@ A catalogue entry MAY declare `baseUrlFrom: "instanceBaseUrl"` instead of a fixe
 - **WHEN** a Mastodon credential minted against `https://mastodon.example` is used
 - **THEN** the broker resolves the outbound URL against that host only
 - **AND** a request that would resolve to any other host is denied
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Credential\CredentialBrokerOAuth2Test::testAPerAccountHostIsResolvedFromTheCredential and ::testAPerAccountCredentialWithAnUnsafeHostIsDenied, and Service\Credential\CredentialBrokerDeclaredProviderTest::testAPathThatWouldLeaveTheDeclaredHostIsRefused
 
 #### Scenario: An unsafe instance host is refused at mint
 
@@ -100,6 +101,7 @@ A catalogue entry MAY declare `baseUrlFrom: "instanceBaseUrl"` instead of a fixe
 
 - **WHEN** an update changes an existing credential's `instanceBaseUrl`
 - **THEN** the update is rejected and the stored value is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Credential\OAuth2ReauthorisationTest::testARefusedRepointStoresNoTokenSet
 
 ### Requirement: A brokered call refreshes an expiring token set before it is used
 

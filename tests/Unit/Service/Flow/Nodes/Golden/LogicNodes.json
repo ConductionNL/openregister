@@ -846,6 +846,8 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigForm",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigKeys",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowSideEffectFree",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowStepContainer",
             "OCA\\OpenRegister\\Service\\Flow\\Nodes\\IterateNodeInterface"
         ],
         "id": "openregister.iterate",

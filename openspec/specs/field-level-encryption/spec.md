@@ -54,6 +54,7 @@ during rollout) SHALL be returned unchanged.
   `openregister:enc:v1:` envelope
 - **THEN** the response contains the decrypted plaintext value for `bsn`,
   never the envelope string
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\RenderObjectFieldEncryptionTest::testAuthorizedReadDecryptsFlaggedProperty
 
 #### Scenario: Unauthorized caller never receives ciphertext
 - **WHEN** a caller without read authorization for property `bsn` (denied by
@@ -61,6 +62,7 @@ during rollout) SHALL be returned unchanged.
   `bsn` property holds an `openregister:enc:v1:` envelope
 - **THEN** `bsn` is absent from the response — never the envelope ciphertext,
   never the decrypted plaintext
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\RenderObjectFieldEncryptionTest::testUnauthorizedReadNeverSeesCiphertextOrPlaintext
 
 #### Scenario: Mixed rollout — unmigrated plaintext is returned unchanged
 - **WHEN** an authorized caller reads an object whose flagged property still

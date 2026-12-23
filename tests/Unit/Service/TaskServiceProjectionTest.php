@@ -101,8 +101,11 @@ class TaskServiceProjectionTest extends TestCase {
 				: [['id' => 5, 'uri' => 'personal', self::COMPONENTS => 'VTODO']]
 		);
 
-		$this->assertSame(['id' => 9, 'uri' => 'personal'], $this->service()->findUserCalendar('approver'));
-		$this->assertSame(['id' => 5, 'uri' => 'personal'], $this->service()->findUserCalendar());
+		$find = new \ReflectionMethod(TaskService::class, 'findUserCalendar');
+		$service = $this->service();
+
+		$this->assertSame(['id' => 9, 'uri' => 'personal'], $find->invoke($service, 'approver'));
+		$this->assertSame(['id' => 5, 'uri' => 'personal'], $find->invoke($service));
 	}
 
 	public function testAProjectedUpdateGoesThroughTheGateAndStoresTheEnginesRendering(): void {

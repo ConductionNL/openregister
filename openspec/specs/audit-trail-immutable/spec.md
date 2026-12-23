@@ -640,6 +640,7 @@ Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SH
 - **AND** the schema's read rule has changed since
 - **WHEN** an auditor takes the schema at version V and computes the digest of the rule that matched
 - **THEN** the result equals D
+- @e2e exclude an audit property with no screen of its own; asserted by phpunit:Db\AuditTrailReadRuleEntryTest::testABuiltReadEntryCarriesTheRuleDigestAndVersion (a read entry stores ruleDigest and ruleVersion) and phpunit:Service\Audit\RuleDigestTest::testKeyOrderDoesNotChangeTheDigest with testAChangedRuleChangesTheDigest (recomputing the digest of the same rule gives the same value, a changed rule a different one)
 
 ### Requirement: The rule digest is part of the hash chain
 
@@ -691,6 +692,7 @@ the grant.
 - **GIVEN** an emergency grant taken with a reason
 - **WHEN** the audit trail is verified
 - **THEN** the entry holding the reason is part of the chain
+- @e2e exclude covered by tests/Unit/Db/AuditTrailRegisterEventTest.php::testAnEmergencyGrantReasonIsSealedInTheChainAndCannotBeEditedLater (phpunit)
 
 #### Scenario: what was looked at is on the record
 
@@ -718,6 +720,7 @@ column is one of the values. Any other operator SHALL be refused, never read as 
 - **WHEN** a reader asks `/api/objects/{register}/{schema}/{id}/audit-trails?limit=10&action[notIn]=read&user[notIn]=System`
 - **THEN** the first page holds the `file.downloaded` row
 - **AND** `total` counts only the rows that are left
+- @e2e exclude covered by tests/Unit/Db/AuditTrailNotInFilterTest.php::testTheExclusionsApplyBeforeTheLimit (phpunit; on a real SQLite table, action[notIn] and user[notIn] apply before the limit, so the first page holds what is left) and tests/Unit/Db/AuditTrailNotInFilterTest.php::testTheTotalCountsOnlyTheRowsThatAreLeft (phpunit; countTrail answers only the remaining rows)
 
 #### Scenario: An unknown operator
 
@@ -808,6 +811,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **WHEN** a functional administrator replaces the secret
 - **THEN** the row lists path `hooks.0.configuration.clientSecret` as changed
 - **AND** neither the old nor the new value appears in the row
+- @e2e exclude covered by tests/Unit/Service/Audit/EntityEditAuditorTest.php::testARotatedHookSecretIsRecordedWithoutItsValue (phpunit)
 
 ### Requirement: Administrators read an entity's change history
 

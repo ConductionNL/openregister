@@ -31,11 +31,12 @@ use RuntimeException;
 /**
  * Writes the lifecycle state a payload carries, as an import of history that already happened elsewhere.
  *
- * A create keeps the state it carries instead of starting in the lifecycle's
- * initial state (OpenRegister's historic-import scope). An update that changes
- * the state moves it first through the off-edge move, which records the app and
- * the flow run as the reason on the audit trail; the rest of the payload is then
- * written as a normal update. Permissions, guards and validation still apply.
+ * Creates and updates both run inside OpenRegister's historic-import scope. A
+ * create keeps the state it carries instead of starting in the lifecycle's
+ * initial state. An update that changes the state moves it first through the
+ * off-edge move, which records the app and the flow run as the reason on the
+ * audit trail; the rest of the payload is then written as a normal update. A
+ * consuming app sees the scope on both, so an import never invents an approval. Permissions, guards and validation still apply.
  *
  * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-can-import-a-lifecycle-state-req-fesr-013
  */
@@ -58,23 +59,28 @@ final class ObjectWriteLifecycleImport {
 	}//end __construct()
 
 	/**
-	 * Run a create so it keeps the state it carries.
+	 * Run a write inside the historic-import scope, so it keeps the state it carries and invents no approval.
 	 *
-	 * @param callable(): ObjectEntity $insert The create.
+	 * A create keeps the state its payload carries instead of starting in the
+	 * initial state. An update runs in the same scope, so a consuming app that
+	 * asks `isKeepingStates()` sees the import on the update too and does not
+	 * stamp the edge it moves over as a decision made now.
 	 *
-	 * @return ObjectEntity The created object.
+	 * @param callable(): ObjectEntity $write The create or the update.
+	 *
+	 * @return ObjectEntity The written object.
 	 *
 	 * @throws RuntimeException When the import scope is not available.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-can-import-a-lifecycle-state-req-fesr-013
 	 */
-	public function create(callable $insert): ObjectEntity {
+	public function keepingStates(callable $write): ObjectEntity {
 		if ($this->platform->lifecycleKeeper === null) {
 			throw new RuntimeException($this->l10n->t('This object-write step imports lifecycle states, and this OpenRegister cannot.'));
 		}
 
-		return $this->platform->lifecycleKeeper->keepingStates(operation: $insert);
-	}//end create()
+		return $this->platform->lifecycleKeeper->keepingStates(operation: $write);
+	}//end keepingStates()
 
 	/**
 	 * Run an update with the item's transient inputs held for the lifecycle actions of the transition it makes.

@@ -325,6 +325,97 @@ class TaskInboxServiceTest extends TestCase {
 	}//end testSubjectContextCarriesTheSubjectsIdentifier()
 
 	/**
+	 * A task page: the single read (enrich, what GET /api/flow-tasks/{uuid}
+	 * answers) carries the same subject context as the inbox row, so a task
+	 * on case 2026-0074 names that case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-task-page
+	 */
+	public function testATaskPageReadsItsCasesIdentifier(): void {
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->expects($this->once())->method('findMultiple')->willReturnCallback(
+			function (array $ids): array {
+				$this->assertSame(['case-74'], array_values($ids));
+				$case = new ObjectEntity();
+				$case->setUuid('case-74');
+				$case->setName('Bezwaar parkeerboete Havenstraat');
+				$case->setRegister('dossiq');
+				$case->setSchema('case');
+				$case->setObject(['identifier' => '2026-0074']);
+
+				return [$case];
+			}
+		);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), subjects: new TaskInboxSubjectSources(objects: $objects));
+
+		$task = new Task();
+		$task->setUuid('t-74');
+		$task->setObjectUuid('case-74');
+
+		$row = $inbox->enrich(task: $task);
+
+		$this->assertSame('2026-0074', $row['subject']['identifier']);
+		$this->assertSame('case-74', $row['subject']['uuid']);
+	}//end testATaskPageReadsItsCasesIdentifier()
+
+	/**
+	 * One request lists my work with case context: four tasks on four
+	 * different objects come back as four rows from ONE inbox read and ONE
+	 * subject lookup, each row naming its own subject's register, schema,
+	 * uuid and display title.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-one-request-lists-my-work-with-case-context
+	 */
+	public function testOneRequestListsFourTasksEachWithItsOwnSubject(): void {
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->expects($this->once())->method('findMultiple')->willReturnCallback(
+			function (array $ids): array {
+				$this->assertEqualsCanonicalizing(['o-1', 'o-2', 'o-3', 'o-4'], array_values($ids));
+				$found = [];
+				foreach ([1, 2, 3, 4] as $n) {
+					$object = new ObjectEntity();
+					$object->setUuid('o-' . $n);
+					$object->setName('Zaak ' . $n);
+					$object->setRegister('register-' . $n);
+					$object->setSchema('schema-' . $n);
+					$object->setObject([]);
+					$found[] = $object;
+				}
+
+				return array_reverse($found);
+			}
+		);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), subjects: new TaskInboxSubjectSources(objects: $objects));
+
+		$tasks = [];
+		foreach ([1, 2, 3, 4] as $n) {
+			$task = new Task();
+			$task->setUuid('t-' . $n);
+			$task->setAssignee('alice');
+			$task->setObjectUuid('o-' . $n);
+			$tasks[] = $task;
+		}
+
+		$this->tasks->expects($this->once())->method('findInbox')->willReturn($tasks);
+		$this->tasks->method('countInbox')->willReturn(4);
+
+		$result = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'alice')));
+
+		$this->assertCount(4, $result['results']);
+		foreach ([1, 2, 3, 4] as $i => $n) {
+			$subject = $result['results'][$i]['subject'];
+			$this->assertSame('o-' . $n, $subject['uuid']);
+			$this->assertSame('register-' . $n, (string)$subject['register']);
+			$this->assertSame('schema-' . $n, (string)$subject['schema']);
+			$this->assertSame('Zaak ' . $n, $subject['title']);
+		}
+	}//end testOneRequestListsFourTasksEachWithItsOwnSubject()
+
+	/**
 	 * Subject context is resolved in ONE batch for the page and attached to
 	 * each row by object uuid; a task whose object is unknown gets null.
 	 *

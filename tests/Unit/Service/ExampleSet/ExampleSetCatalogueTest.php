@@ -230,7 +230,8 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$this->apps['openregister'] = dirname(__DIR__, 4);
 		$plan = $this->catalogue->gather(set: 'zuiddrecht');
 
-		$this->assertCount(43, $plan['cast']['people']);
+		// 44: the colleague sanne (key sannecollega) joined for launchpad's boards.
+		$this->assertCount(44, $plan['cast']['people']);
 		// DqOrganisaties: 23 organisations in Zuiddrecht, 8 associations, 6 foundations, 9 companies, each with its own made-up KvK number.
 		$forms = array_count_values(array_column($plan['cast']['organisations'], 'legalForm'));
 		$companies = ($forms['Besloten Vennootschap'] + $forms['Eenmanszaak']);
@@ -261,11 +262,15 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$brp = array_column($plan['fragments'][0]['objects'], 'data', 'key')['brp-sanne'];
 		$this->assertSame(['{{cast:sanne.firstNames}}', 'S.'], [$brp['voornamen'], $brp['voorletters']]);
 		// The handler the dossiq boards draw as "u", who owns a saved view; his one team is Woo en informatie, so the
-		// team queue (DqTeamwachtrij) is that team's.
+		// team queue (DqTeamwachtrij) is that team's. Dossiq's and Pipelinq's staff groups are app roles, not teams.
 		$pieter = $plan['cast']['people']['pieter'];
 		$this->assertSame(
 			['pieter', 'Pieter Jansen', ['woo-en-informatie']],
-			[$pieter['uid'], $pieter['displayName'], array_values(array_diff($pieter['groups'], ['medewerkers']))]
+			[
+				$pieter['uid'],
+				$pieter['displayName'],
+				array_values(array_diff($pieter['groups'], ['medewerkers', 'dossiq-medewerkers', 'behandelaars', 'sales'])),
+			]
 		);
 		// The jeugdteam's regisseur of the jeugdwet example case.
 		$this->assertSame(['fatma.kaya', ['sociaal-domein']], [$plan['cast']['people']['fatma']['uid'], array_values(array_diff($plan['cast']['people']['fatma']['groups'], ['medewerkers']))]);

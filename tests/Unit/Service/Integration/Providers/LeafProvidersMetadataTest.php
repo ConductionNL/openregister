@@ -459,6 +459,8 @@ class LeafProvidersMetadataTest extends TestCase {
 
 		$this->assertSame('email', $provider->getId());
 		$this->assertSame('Email', $provider->getIcon());
+		// No provider permission: access inherits from object RBAC and the Mail app.
+		$this->assertNull($provider->requiresPermission());
 		$this->assertTrue($provider->isEnabled());
 		$this->assertSame(
 			['items' => [['id' => 9]], 'total' => 1, 'nextCursor' => null],
@@ -492,6 +494,8 @@ class LeafProvidersMetadataTest extends TestCase {
 		$auth = $provider->authRequirements();
 		$this->assertSame('external', $auth['type']);
 		$this->assertSame('openproject', $auth['source']);
+		// No provider permission: OpenProject's own ACLs govern per-WP visibility.
+		$this->assertNull($provider->requiresPermission());
 	}//end testOpenProjectProviderMetadata()
 
 	/**

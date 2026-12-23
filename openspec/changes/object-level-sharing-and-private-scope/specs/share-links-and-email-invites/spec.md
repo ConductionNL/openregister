@@ -28,6 +28,7 @@ expose an object the sharer could not themselves access.
 
 - **WHEN** an owner creates a link with a permission wider than they hold themselves
 - **THEN** the link is created at no more than the sharer's own permission, or refused
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by phpunit:Controller\ObjectShareGrantCeilingTest::testALinkBeyondTheSharersRightsIsRefused (a link wider than the sharer's own rights answers 403 and creates nothing) and ::testALinkWithinTheSharersRightsIsCreated}
 
 ### Requirement: An object can be shared by email invitation
 

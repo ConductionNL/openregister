@@ -240,6 +240,34 @@ class TaskServicePortalWindowsTest extends TestCase {
 	}//end testRecordAppendsTheFactWithoutMovingTheTask()
 
 	/**
+	 * The completion entry of an external task names the external performer type and the acting subject.
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-audit-names-the-external-performer
+	 */
+	public function testTheCompletionAuditNamesTheExternalPerformerAndTheActingSubject(): void {
+		$task = $this->task();
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$entries = [];
+		$this->audits->method('insert')->willReturnCallback(
+			static function (TaskAudit $entry) use (&$entries): TaskAudit {
+				$entries[] = $entry;
+
+				return $entry;
+			}
+		);
+
+		$this->service->completeWithAnswer(uuid: 't-1', answer: new TaskAnswer(outcome: 'submitted'), actor: 'party:bsn-1');
+
+		$this->assertNotSame([], $entries);
+		$completion = end($entries);
+		$this->assertSame('complete', $completion->getAction());
+		$this->assertSame(Task::PERFORMER_EXTERNAL, $completion->getPerformerType());
+		$this->assertSame('party:bsn-1', $completion->getActor());
+		$this->assertTrue($completion->getAuthorized());
+	}//end testTheCompletionAuditNamesTheExternalPerformerAndTheActingSubject()
+
+	/**
 	 * A completion may carry the answers and the stored file references, and
 	 * both land on the task; without them nothing is overwritten.
 	 *

@@ -375,6 +375,7 @@ describe('ConfigurationCard discovered', () => {
 			'/index.php/apps/openregister/api/v1/configurations?app=pipelinq',
 			expect.objectContaining({ method: 'GET' }),
 		)
+		expect(wrapper.vm.importedConfigId).toBeNull()
 		expect(badges(wrapper)).toEqual(['pipelinq', 'Discovered'])
 		expect(meta(wrapper)).toEqual(['conduction/pipelinq', 'Conduction', '12'])
 		const a = actions(wrapper)
@@ -470,6 +471,8 @@ describe('ConfigurationCard discovered', () => {
 		const failed = mountCard(DISCOVERED)
 		await flushPromises()
 		expect(failed.vm.importedConfigId).toBeNull()
+		expect(badges(failed)).toEqual(['pipelinq', 'Discovered'])
+		expect(Object.keys(actions(failed))).toContain('Import')
 		global.fetch.mockResolvedValueOnce({ ok: false })
 		const refused = mountCard(DISCOVERED)
 		await flushPromises()

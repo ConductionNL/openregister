@@ -20,12 +20,14 @@ IReferenceProvider resolves one read-only preview from a string.
 - **GIVEN** an app-local data-provider leaf that lists an object's notes
 - **WHEN** the app registers it through RegisterLeafProvidersEvent
 - **THEN** the leaf is valid as-is and is not required to be expressed as an IReferenceProvider
+- @e2e exclude no screen: a registration and API-path rule; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\LeafReferenceBoundaryLeafTest::testANotesLeafIsValidAsIsWithoutBeingAReferenceProvider
 
 #### Scenario: No bridge adapter is introduced
 
 - **GIVEN** this decision change
 - **WHEN** its deliverable is inspected
 - **THEN** no code is added that surfaces an IReferenceProvider as a leaf or a leaf as an IReferenceProvider
+- @e2e exclude no screen: an architecture rule over the source; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Architecture\LeafReferenceBoundaryTest::testNoFileBridgesAReferenceProviderAndALeaf
 
 ### Requirement: Stateless URL and text previews use IReferenceProvider
 
@@ -64,12 +66,14 @@ either; those cases belong to the leaf mechanism.
 - **GIVEN** an app that holds notes about an OpenRegister object in its own store
 - **WHEN** the author chooses a mechanism to list and append those notes on the object
 - **THEN** a data-provider leaf is used and an IReferenceProvider is not
+- @e2e exclude no screen: a registration and API-path rule; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\LeafReferenceBoundaryLeafTest::testListingAndAppendingAnObjectsNotesGoesThroughTheLeaf
 
 #### Scenario: Append is never expressed as a reference
 
 - **GIVEN** a requirement to append a note against an object
 - **WHEN** the author picks a mechanism
 - **THEN** the leaf create path is used because IReferenceProvider offers no write
+- @e2e exclude no screen: a registration and API-path rule; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\LeafReferenceBoundaryLeafTest::testAppendIsTheLeafCreatePathBecauseAReferenceProviderHasNoWrite
 
 ### Requirement: The single-entity render overlap resolves by context
 
