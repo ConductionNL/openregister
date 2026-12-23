@@ -162,7 +162,7 @@ final class ObjectSoftRemoval {
 		}
 
 		// The cascade context is folded into the audit trail's initial INSERT by the mapper.
-		$this->recording->audit->trail->recordChange(
+		$log = $this->recording->audit->trail->recordChange(
 			change: new AuditedChange(
 				old: $objectEntity,
 				new: null,
@@ -170,6 +170,9 @@ final class ObjectSoftRemoval {
 				details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $marks)
 			)
 		);
+
+		// The caller can reference the audit row from the entity it passed in.
+		$objectEntity->setLastLog($log->jsonSerialize());
 	}//end auditSoftDelete()
 
 	/**
