@@ -2335,3 +2335,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-23T17:51:00Z cb-1 (sonnet, app-openregister) goal 1 CLAIM: ExampleSetStore CBO 26 (phpmd), branch feature/fix-main-green-openregister-phpmd-coupling-7-20261223-cb1
 - 2026-12-23T17:56:28Z ag-6 (sonnet) survey: mains green or CI queued for opencatalogi, filinq, keepiq, buildiq, larpinq, openregister (phpmd CBO: BaseImportRun/ExampleSetStore/PropertyRbacHandler claimed or multi-run); integriq/shillinq main CI queued since 15:0xZ (runner backlog). No code.
 - 2026-12-23T17:56:28Z ag-6 run-end 12m reason:other: no free goal fitting a Sonnet run; mains green/queued, remaining items need multi-class splits or a stack; no code pushed lanes:app-openregister,app-larpinq
+- 2026-12-23T17:59:46Z jc-6 (sonnet, app-openregister) goal 1 CLAIM: BaseImportRun CBO 35 (phpmd coupling), first split step; branch feature/fix-main-green-openregister-phpmd-coupling-9-20261223-jc6
