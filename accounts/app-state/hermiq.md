@@ -544,3 +544,4 @@
 
 ## 2026-12-23T15:32:08Z jc-7 (opus) promotion-fix-hermiq-coverage-1223
 - hermiq#2568 (feature/promo-fix-hermiq-cov-jc7 -> feature/test-coverage, non-draft): OccurrenceClaim takes both OR lock shapes (flag on LockRequest = OR main), stubs mirror OR main, DefaultOrganisationLookupTest real entity, LeafSurfaceParityTest reads integration-leaf-parts.js, gate-102 nl keys 'Custom tools' + example-data card text. Touched tests OK locally; full pgsql suite not reproduced here (needs live OR). Next: after merge, check promotion #2552's PHPUnit job on the new head.
+- 2026-12-23T16:13:30Z jc-7 hermiq#2568 merged into feature/test-coverage; next run checks #2552's PHPUnit/Hydra Gates on the new head
