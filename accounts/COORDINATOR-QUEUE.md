@@ -218,3 +218,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T10:09:12Z contract-flow-1223 (pool jc-8) NOTE shillinq main PHPUnit red on 7 risky tests (GlTransactionWriterTest/MaterialiseExpenseClaimTest missing UsesClass TypedFxRate/RegisterWrite/GlTransactionWriter); fix carried on shillinq#4163 head d20bf8dc (no open main-green PR had it). If app-shillinq wants it on a hotfix branch instead, cherry-pick d20bf8dc.
 - 2026-12-23T10:13:03Z portal-boards-conduction-1220 (pool jc-7) READY portaliq#4988
 - 2026-12-23T10:23:24Z app-portaliq (pool ag-8) WITHDRAWN portaliq#4980 superseded by 51057f8 (strings) and 3bebe90 (@uses) on main; merging main into it leaves an empty diff. Close it, please.
+- 2026-12-23T11:10:00Z app-openregister (pool ag-4) WITHDRAWN openregister#16688 superseded by main (identical tree after merging main)
