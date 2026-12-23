@@ -617,3 +617,8 @@
 - ZZP seed chart 2110 BTW-schuld had no controlAccountFor, so new ZZP administrations would never link; fixed in the same PR with a per-chart test.
 - FINDING (design D7b): BBV chart has no output-VAT ledger, its 2110 is "Reserve infrastructuur"; the mapper posted BBV VAT there. With the switch BBV VAT invoices are refused naming the code until a VAT ledger is linked.
 - NEXT: link at chart seeding (SettingsService::seedRgsTemplate / seedLegislationPack), then 8.4b/8.4c/8.5/8.6, 5.2.
+
+## 2026-12-23T14:26:07Z jc-1 (sonnet) app-shillinq goal 2
+- shillinq#4181 (feature/cov-shillinq-jc1-1223 -> feature/test-coverage, non-draft): 'Tally na dagregistratie' linked to ZzpUrencriteriumTrackerScenariosTest::testDagregistratieRaisesCurrentHoursAndForecast, mutant caught. gate-19 1594 -> 1593.
+- DRIFT, not linkable (fix spec or code first): Q3 alert type is QUARTER_END, spec says PROGNOSE_RISICO_DROP; omslag alert cause never names a sickness period; vacation months are halved (partial) not 0; IcpFinalizeGuard emits no icp.reconciliation.mismatch code or drill-down; btw-tariffs-2026 seed codes are high/low/zero/exempt, spec says 21pct/9pct/0pct/vrij; BtwAangifte lifecycle (draft/submitted/verified/filed, statusCode) does not match the spec (accepted, submittedAt). FICTIE_ZEZ award and WBSO tally not implemented.
+- Most remaining shillinq scenarios are spec drift; the fastest gain is aligning spec text to the shipped code, per spec.

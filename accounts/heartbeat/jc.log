@@ -88,5 +88,7 @@
 2026-12-23T13:44:27Z jc-3 end app-keepiq sig 3 units (keepiq#2414/2415/2416)
 2026-12-23T13:45:00Z jc-3 end app-keepiq sig 4 units (keepiq#2414-2417)
 2026-12-23T13:59:00Z jc-6 start
+2026-12-23T14:23:11Z jc-6 end app-filinq green:laptop scenarios:186->178 perf:0 sig:7 units
+- 2026-12-23T14:23:11Z jc-6 run-end 38m reason:other: context filling, 2 filinq PRs pushed, remaining filinq gate-19 is spec/code drift or browser-only lanes:app-filinq
 2026-12-23T14:09:12Z jc-7 start
 2026-12-23T14:12:53Z jc-8 start

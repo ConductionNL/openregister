@@ -2234,3 +2234,6 @@
 2026-12-23T13:51:00Z cb-3 start
 2026-12-23T14:02:38Z cb-3 run-end 20m reason:context-full lanes:app-pipelinq(hermiq saturated, released)
 2026-12-23T14:02:38Z cb-3 end app-pipelinq pipelinq#5553 gate-19 2002->1993 (9 scenarios) + BSN all-zero fix
+2026-12-23T14:19:12Z cb-7 start
+2026-12-23T14:19:36Z cb-7 end coordinator nothing new
+2026-12-23T14:33:26Z cb-7 end app-openregister green:covered-by-gates-lanes scenarios:6 linked perf:0 sig:0
