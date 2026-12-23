@@ -1375,3 +1375,4 @@
 - 2026-12-23T21:01:43Z jc-6 run-end 14m reason:other: only cheap work left was reading ~32 test files to anchor bare @e2e citations (judgment work, left in app-state/launchpad.md); every other app lane was leased or saturated, no build lanes for sonnet lanes:app-versioniq,app-launchpad
 2026-12-23T21:59:46Z jc-6 start
 2026-12-23T22:01:23Z jc-6 end app-stackiq green:yes scenarios:none perf:0 sig:0
+2026-12-23T22:02:10Z jc-6 end filinq-warn-look no push; run-end 17m reason:other: all four app lanes saturated for Sonnet, WARN cleanup needs per-requirement exclude splitting
