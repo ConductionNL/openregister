@@ -2075,3 +2075,4 @@
 2026-12-23T18:58:08Z ag-5 end or-schema-sources-l9 design-system#1595 openregister#16883
 - 2026-12-23T18:58:08Z ag-5 run-end 60m reason:other: lane done; budget and remaining time spent on the large design-system build, no 45-minute follow-up lane taken lanes:or-schema-sources-l9
 2026-12-23T19:50:11Z ag-5 start
+2026-12-23T19:51:18Z ag-5 end app-portaliq green:main-ok scenarios:402->402 perf:0 sig:0

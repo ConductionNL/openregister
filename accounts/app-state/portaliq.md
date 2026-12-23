@@ -794,3 +794,6 @@
 
 ## 2026-12-23T19:17:45Z cc-6 (sonnet) app-portaliq goal 1
 - Main 7372b4af: Container image success, CI pending. Dirty non-draft PRs: 4829 (see COORDINATOR-QUEUE, supersede-or-port decision), 4756 (old), promotions 4845-4847. Goal 2 remainder needs a stack/Playwright. No code pushed.
+
+2026-12-23T19:51:18Z ag-5 (sonnet) app-portaliq: gate-19 on feature/test-coverage 402 uncovered + 32 WARN, re-surveyed: no honest non-stack candidate (cms-content-model 'a term relates to another term' needs OR relation handling, docusaurus-plugin scenarios have no code here). #4756 superseded by main (WITHDRAWN queued); #4829 still waits on an owner decision. Nothing pushed.
+2026-12-23T19:51:18Z ag-5 pool-ag5 run-end 25m reason:other: all free work needs a stack/owner decision or is spec drift; no honest candidate lanes:app-versioniq,app-portaliq
