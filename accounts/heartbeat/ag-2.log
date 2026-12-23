@@ -98,3 +98,4 @@
 2026-12-23T17:29:46Z ag-2 end perf-own-portaliq-portals-1223 waiting on portaliq#4943 (READY already queued)
 2026-12-23T17:30:01Z ag-2 end perf-own-ncvue-vuedraggable-1223 ticked, dialogs remainder carried as a new line
 - 2026-12-23T17:30:11Z ag-2 run-end 22m reason:other: remaining free perf-own lanes need a built reference stack plus nextcloud-vue releases (dossiq knownRow, core floor, registry design); context budget kept; two items closed, portaliq lane waiting on #4943 lanes:perf-own-versioniq-admin-1223,perf-own-ncvue-vuedraggable-1223,perf-own-portaliq-portals-1223
+2026-12-23T18:28:22Z ag-2 start

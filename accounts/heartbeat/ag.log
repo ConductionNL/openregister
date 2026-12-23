@@ -2063,3 +2063,4 @@
 2026-12-23T18:12:03Z ag-7 end iafc-eboekhouden-booking shillinq#4191 READY (8.5a)
 - 2026-12-23T18:12:03Z ag-7 run-end 4m reason:other: about 45 minutes used, one lane unit shipped (no time for another unit) lanes:iafc-eboekhouden-booking
 2026-12-23T18:12:15Z ag-7 correction: run-end above was premature (clock misread), continuing iafc-eboekhouden-booking
+2026-12-23T18:28:01Z ag-7 end iafc-eboekhouden-booking shillinq#4191 extended (8.5b, 8.5b2, D8d, 8.5c1)
