@@ -2297,3 +2297,4 @@
 2026-12-23T09:52:22Z cc-7 run-end 30m
 2026-12-23T09:54:13Z cc-3 start
 2026-12-23T09:54:33Z cc-3 end app-dossiq saturated per notes, released
+- 2026-12-23T10:02:24Z cc-8 run-end 35m reason:other: about 10 min left after the third lane, too short to set up a fourth (every remaining free lane needs a new stack or sits in a laptop-owned repo) lanes:coordinator,wizard-dataset-copy-1223(11 PRs READY),conduction-boards-gap-1217(Image dispatched),perf-dossiq(re-measure + wave-2 source, no PR)
