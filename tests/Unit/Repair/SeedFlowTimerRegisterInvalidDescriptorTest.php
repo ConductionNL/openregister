@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\SeedFlowTimerRegister;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCP\App\IAppManager;
@@ -52,7 +53,7 @@ class SeedFlowTimerRegisterInvalidDescriptorTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->with('openregister')->willReturn($this->root);
 		$importer = $this->createMock(AppConfigurationImporterInterface::class);
-		$importer->expects($this->never())->method('importFromApp');
+		$importer->expects($this->never())->method('importApp');
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')
 			->with('Flow-timers register descriptor is not valid JSON: ' . $this->root . SeedFlowTimerRegister::REGISTER_PATH);
@@ -66,8 +67,8 @@ class SeedFlowTimerRegisterInvalidDescriptorTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturn($this->root);
 		$importer = $this->createMock(AppConfigurationImporterInterface::class);
-		$importer->expects($this->once())->method('importFromApp')
-			->with('openregister', ['openapi' => '3.0.0'], '1.0.0', false);
+		$importer->expects($this->once())->method('importApp')
+			->with(AppImportArgs::matching('openregister', ['openapi' => '3.0.0'], '1.0.0', false));
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('warning');
 
