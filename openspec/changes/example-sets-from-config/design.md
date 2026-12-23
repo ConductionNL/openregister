@@ -55,7 +55,7 @@ Alternative considered: express the boards as launchpad objects in the set. Reje
 
 ### D6. thematiq
 
-The token set, menu pins and login copy are thematiq app config, so thematiq ships a `zuiddrecht` fragment with `appConfig`. `occ thematiq:theme:set --sync-core` also writes Nextcloud's own theming (primary colour, background, logo). thematiq gains a generic reaction: when its active token set key changes and `theming.sync_core` is `yes` in its app config, it syncs core theming on the next request of an admin page or in its own background job (thematiq decides; one implementation, also used by `theme:set --sync-core`). The fragment sets both keys.
+The token set, menu pins and login copy are thematiq app config, so thematiq ships a `zuiddrecht` fragment with `appConfig`. `occ thematiq:theme:set --sync-core` also writes Nextcloud's own theming (primary colour, background, logo). thematiq gains a generic reaction: when its active token set (`token_set`) changes without a switch and its existing `core_theming_follows_set` is `1`, its own background job (`CoreThemingCatchUpJob`, thematiq change core-theming-catch-up) applies the set to core theming through the same `CoreThemingFollow::apply()` that `theme:set --sync-core` uses. The fragment sets both keys.
 
 ## Risks
 
