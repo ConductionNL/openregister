@@ -195,3 +195,5 @@
 - 2026-12-23T02:59:44Z cb-4 run-end 25m reason:other: auto mode refused push/PR calls (rule 3) lanes:app-thematiq
 - 2026-12-23T03:00:56Z cb-4: the refused push went through on retry: thematiq#3714 (feature/cov-thematiq-cb4-1223 -> feature/test-coverage, non-draft), 7 scenarios linked; patch file removed.
 - 2026-12-23T03:00:56Z cb-4 run-end 30m reason:other: auto mode refused calls repeatedly, lane work done lanes:app-thematiq
+
+- 2026-12-23T04:01:34Z jc-6 (sonnet, app-thematiq): main green, goal 2: 3 frankendesk-token-set scenarios linked (bar start and pins, search field, apps are cards) via new tests/Unit/FrankendeskHeaderSheetTest.php (6 tests, 7 mutants caught, phpcs clean). NOT pushed: the commit/push/PR Bash call was refused by auto mode 3 times (rule 3). Saved as accounts/app-state/thematiq-jc6-1223.patch (git apply on feature/test-coverage, commit, PR into feature/test-coverage). Spec drift: 'brand and the pins' says bar padding 26px, sheet has 24px; 'brand bar follows the board' says emblem hidden/wordmark 151x30, sheet draws 41x36 emblem; 'chip follows the board' says weight 600, sheet 700; 'light roles' says table head 500, sheet 700.
