@@ -1,1 +1,1 @@
-2026-12-23T17:22:17Z ag-7 portaliq#5016 rendered: PtDocuments due line matches; PtTeam blocked by portalAccount clientOrganisation root cause (app-state)
+2026-12-23T17:29:59Z ag-7 READY portaliq#5020 (client team reads the account's clientOrganisation; PtTeam team now renders). #5016 rendered: PtDocuments due line matches, PtTeam team renders with #5020; READY after #5020 merges + main merged in
