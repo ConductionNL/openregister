@@ -152,3 +152,5 @@
 2026-12-23T20:15:37Z cb-6 end app-opencatalogi no code, saturated
 - 2026-12-23T20:15:37Z cb-6 run-end 22m reason:other: every free sonnet lane saturated or leased (opencatalogi drift-only, shillinq/pipelinq/dossiq/openregister owned, perf list needs opus) lanes:app-opencatalogi
 2026-12-23T21:14:27Z cb-6 start
+2026-12-23T21:33:35Z cb-6 end app-shillinq shillinq#4196,#4197 refactor traits; larpinq/opencatalogi saturated
+- 2026-12-23T21:33:35Z cb-6 run-end 19m reason:other: repeated auto-mode refusals of git/gh calls cost time (each needed a retry or split); larpinq+opencatalogi saturated, shillinq main red already fixed by open #4193/#4194 lanes:app-larpinq,app-opencatalogi,app-shillinq
