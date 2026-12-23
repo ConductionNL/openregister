@@ -1007,15 +1007,20 @@ class FlowEngine {
 	 * feature and is not attempted here; the condition uses the first item as
 	 * the branch's representative.
 	 *
+	 * A join step with a token still upstream is not eligible yet
+	 * ({@see FlowInclusiveJoin}).
+	 *
 	 * @param array<int, object>          $enabled The enabled transitions.
 	 * @param FlowWalkPass|FlowStreamPass $pass    The pass.
 	 *
 	 * @return object|null The transition to fire, or null when none is eligible.
 	 *
 	 * @spec openspec/specs/flow-logic/spec.md
+	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
 	 */
 	private function selectTransition(array $enabled, FlowWalkPass|FlowStreamPass $pass): ?object {
 		$fallback = null;
+		$enabled  = (new FlowInclusiveJoin())->ready(enabled: $enabled, flow: $pass->flow, workflow: $pass->workflow, subject: $pass->subject);
 
 		foreach ($enabled as $transition) {
 			$condition = $this->services->router->conditionReaching(flow: $pass->flow, nodeId: $transition->getName());
