@@ -193,7 +193,12 @@ class NominationDerivation {
 			return $this->unnominatable(reason: 'the retention period ' . $period . ' could not be counted from any date on this record');
 		}
 
-		return ['status' => ArchivalNominationService::STATUS_NOMINATED, 'disposalDate' => $disposalDate, 'classification' => $run->classification] + $found;
+		$nominated = [
+			'status' => ArchivalNominationService::STATUS_NOMINATED,
+			'disposalDate' => $disposalDate,
+			'classification' => $run->classification,
+		];
+		return $nominated + $found;
 	}//end dated()
 
 	/**
