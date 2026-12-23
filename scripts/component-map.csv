@@ -2659,6 +2659,9 @@ Service/File/FileLockHandler.php,162,Service,Service,Service/File/FileLockHandle
 Service/File/FilePreviewHandler.php,39,Service,Service,Service/File/FilePreviewHandler.php,0,386,Files
 Service/File/FilePropertyRules.php,44,Service,Service,Service/File/FilePropertyRules.php,0,407,Kernel
 Service/File/FilePublishingHandler.php,251,Service,Work,Work/Service/File/FilePublishingHandler.php,0,45,Files
+Service/File/PublicationGuards.php,100,Service,Work,Work/Service/File/PublicationGuards.php,0,,Files
+Service/File/PublicShareWriter.php,200,Service,Work,Work/Service/File/PublicShareWriter.php,0,,Files
+Service/File/PublishedFileAccess.php,80,Service,Work,Work/Service/File/PublishedFileAccess.php,0,,Files
 Service/File/FileTarget.php,,Service,,,,,Kernel
 Service/File/FileUpload.php,,Service,,,,,Kernel
 Service/File/FileValidationHandler.php,183,Service,Service,Service/File/FileValidationHandler.php,0,138,Files
