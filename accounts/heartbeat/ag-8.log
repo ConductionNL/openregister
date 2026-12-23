@@ -84,3 +84,4 @@
 2026-12-23T01:17:03Z ag-8 end or-phpmd-size-2 withdrew #16653 (superseded), no new PR (CI queue backlog)
 - 2026-12-23T01:17:03Z ag-8 run-end 33m reason:other: coordinator pass had nothing to decide; thematiq-css-consolidation waits on #3711 CI; lost app-dossiq race to cb-6; or-phpmd-size-2 only had the superseded #16653 to clear and a new refactor PR would add to ~120 phpmd PRs stuck in the CI queue (composer setup ~20 min, could not reach a verified push in the time left) lanes:coordinator,thematiq-css-consolidation(waiting),or-phpmd-size-2
 2026-12-23T02:12:21Z ag-8 start
+2026-12-23T02:12:55Z ag-8 end iafc-run-log-size still waiting
