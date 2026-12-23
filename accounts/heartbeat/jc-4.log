@@ -296,3 +296,5 @@
 - 2026-12-23T16:01:58Z jc-4 run-end 18m reason:other: remaining gate-19 scenarios in learniq/portaliq/thematiq need the PG+php -S stack or a spec fix; 2 PRs opened (learniq#3584, portaliq#5017), no stack built lanes:app-learniq,app-portaliq
 2026-12-23T16:45:15Z jc-4 start
 2026-12-23T17:48:14Z jc-4 start
+2026-12-23T18:10:01Z jc-4 end app-openregister green:phpmd ExampleSetStore fixed (#16878) scenarios:0 perf:0 sig:0
+- 2026-12-23T18:10:01Z jc-4 run-end 45m reason:other: one big lane unit done (composer install took ~16m); stopping at budget of context lanes:app-openregister

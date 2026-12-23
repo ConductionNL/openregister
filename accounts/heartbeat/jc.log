@@ -116,3 +116,6 @@
 2026-12-23T17:26:37Z jc-7 end mijn-conduction-data-1222 READY portaliq#4996
 2026-12-23T17:31:43Z jc-2 start
 2026-12-23T17:35:32Z jc-2 end app-humaniq/app-versioniq/app-openregister(NoteService CBO claim released) no push
+2026-12-23T18:06:31Z jc-7 start
+2026-12-23T18:11:35Z jc-7 end portal-boards-conduction-1220 DRAFT pipelinq#5562 conversation sender full name
+- 2026-12-23T18:11:35Z jc-7 run-end 25m reason:other: render of pipelinq#5562 needs a fresh 4-app NC stack (~20 min) that does not fit the remaining run; code, tests and PR done lanes:portal-boards-conduction-1220

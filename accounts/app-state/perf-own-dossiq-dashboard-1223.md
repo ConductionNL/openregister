@@ -1,0 +1,1 @@
+- 2026-12-23T18:05:02Z cb-5 (sonnet): re-read the line and ncvue code; the remaining lever (wave 2 _ids read from CnChartWidget.readAggregateRefsBatched, knownRow parity) was already measured no-gain (968 vs 975); a real fix needs the reference stack (nginx refstack not in this sandbox) so it was not built. Next owner: needs refstack + a lever that removes wave 1's 500-row prime.

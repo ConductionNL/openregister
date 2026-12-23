@@ -600,3 +600,8 @@
 
 ## 2026-12-23T17:08:09Z cc-3 (sonnet) app-stackiq (looked, no PR)
 - gate-19 112 uncovered on feature/test-coverage. Checked softwarecatalog-contacts-to-nc: spec says Organisaties (order 20) is absent from the primary menu, but src/manifest.json still has Organisaties order 20 (spec drift or unfinished change: needs a decision, not a test). application-copy (3) is a UI/dialog with no unit test in tests/Unit. Not linked, nothing pushed.
+
+## 2026-12-23T18:13:27Z cc-5 (sonnet) app-stackiq goal 4
+- stackiq#2979 (feature/sig-units-stackiq-cc5-1223 -> feature/refactoring, non-draft, 3 commits): AangebodenGebruikService deleteGebruikAsAfnemer 83 -> 32 NLOC, setGebruikSelfToActiveOrg 68 -> 42, getGebruiksWhereDeelnemers 69 -> 44 (new private ownTarget, deleteRefused, selfRefused, deleted, participantsInSchema; class stays under phpmd TooManyMethods). Tests green (Transfer/Delete 9, Deelnemers, Service, McpCuratedTools), phpcs/phpmd clean; mutants: security check removed and 'usage' null caught (second needed 2 new asserts). TRAP: python replace on a comment shared by sibling methods hit the wrong method first; anchor the index after the method start.
+- Left, biggest: ContactpersonenController::convertToUser 137, OrganizationSyncService::processSpecificContactPerson 131 / processNestedContactPersons 109 / processSpecificOrganization 103, ArchiMateExportService::exportOrganization 108, ContactPersonHandler::addUserToOrganizationEntity 102, ArchiMateExportService::generateXmlFromObjects 99, ContactpersoonService::updateContactPersonObjectOwner 97 (lizard lib -l php -T nloc=16 -w).
+- 2026-12-23T18:13:27Z cc-5 run-end 7m(container clock, may lag) reason:context-full (very large instruction context) lanes:app-portaliq,app-stackiq
