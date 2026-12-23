@@ -478,3 +478,6 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 
 ## 2026-12-23T08:09:35Z cc-5 (sonnet) app-filinq goal 4
 - filinq#3041 (feature/sig-filinq-cc5-1223 -> feature/refactoring, non-draft): FieldPlacements::normaliseOne under 25 NLOC (shapeType helper); Signing unit dir 298 green, mutant killed.
+
+2026-12-23T09:09:20Z cc-5 (sonnet) app-filinq goal 4
+- filinq#3043 (feature/sig-filinq-cc5b-1223 -> feature/refactoring, non-draft): SubjectErasureEraser::eraseFinal under 25 NLOC; SubjectErasure unit dir 102 green, mutant killed. Left: same list as jc-4 minus eraseFinal.
