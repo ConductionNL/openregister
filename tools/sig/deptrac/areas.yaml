@@ -5908,6 +5908,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/(AnonymisationBackendController|AnonymisationPipelineController|ArchivalClassificationController|ArchivalController|ArchivalHeldBackController|ArchivalOverviewController|AuditQueryController|AuditReportController|AuditSinkController|AuditTrailController|ContentReportController|CorrectionsController|DataSubjectRequestController|DsarCaseController|DsarCaseDeadlineController|DsarController|ErasurePreviewController|HardeningBarController|HardeningController|HardeningHeldGrantController|HardeningStatementController|MergeController|ProcessingLogController|ProcessingPurposeController|QualityAuditController|QualityController|RetentionController|SearchTrailController|SelectielijstController|SelectielijstReferenceController|SubjectExportController|TmloController|TransferController|VerwerkingsactiviteitenController)[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/QualityAuditActions[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/AdminGroupMembership[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AnonymisationBackendControllerServices[.]php$'
@@ -6492,6 +6494,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CompanyLookupControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ConsumerTokenGrants[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ConsumersControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContactsControllerServices[.]php$'
@@ -6637,6 +6641,8 @@ deptrac:
           value: 'lib/Controller/Support/TalkLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeCaptureEndpoint[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TimeTrackerLinkActions[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeTrackerLinksControllerServices[.]php$'
         - type: directory
