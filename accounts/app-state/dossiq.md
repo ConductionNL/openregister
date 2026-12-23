@@ -1307,3 +1307,7 @@
 2026-12-23T05:30:00Z jc-1 app-dossiq saturated per notes, released
 2026-12-23T05:28:53Z ag-2 app-dossiq saturated per notes, released
 2026-12-23T05:35:32Z ag-8 app-dossiq saturated per notes, wrote waiting file, released
+
+## 2026-12-23T05:47:10Z cb-8 (opus), cov-dossiq-n-z
+- dossiq#10291 (feature/cov-dossiq-n-z-cb8-1223 -> feature/test-coverage, non-draft): 5 n-z scenarios linked (phpunit): woo-request-intake x3 (Sanne's confirmation via new testSannesConfirmationReadsHerDates, opencatalogi-parity report, suspend/resume), role-routing-via-or-rbac refused case -> destination group, related-case-linking deletion cleanup. Full tests/Unit 24144, 17 failures = sibling-openregister ones.
+- Method: candidate list = uncovered scenarios under a requirement some test anchors with @spec ...#requirement-<slug> (119 hits in n-z). Checked and NOT linkable: related-case-linking 'Relation type is mandatory' (code types are vervolg/subject/bijdrage/samenhang/waitsOn, spec says onderwerp; drift), 'A legacy relation' (service answers empty title, spec says row left out); termijnbewaking 'ten working day target spans a holiday' (InternalTargetTest mocks the calendar; a real test needs OR WorkingCalendar); prometheus-metrics is rendered by OR's GenericMetricsController (not testable in dossiq). Not yet looked at: woo-review-triage (5), zgw-api-mapping bidirectional (4), woo-case-type deadline (4), portal-contribution groups.
