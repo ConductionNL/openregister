@@ -2004,3 +2004,5 @@
 2026-12-23T08:21:26Z ag-1 start
 2026-12-23T08:21:55Z ag-1 end app-dossiq saturated, no code
 - 2026-12-23T08:21:55Z ag-1 run-end 6m reason:other: every free lane saturated (app-dossiq/buildiq/launchpad/hermiq per notes), or-phpmd paused by coordinator, openregister excluded by rule 0 lanes:app-dossiq
+2026-12-23T08:22:05Z ag-8 end contract-flow-1223 shillinq#4166 draft (contract invoices)
+- 2026-12-23T08:22:05Z ag-8 run-end 41m reason:other: lane step finished at 41m, too little left for another lane's setup (composer alone took 12m) lanes:contract-flow-1223
