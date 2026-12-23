@@ -220,6 +220,7 @@ components:
       - ".*/lib/Controller/Support/AdministratorOnlyGate[.]php"
       - ".*/lib/Controller/Support/ApiSurfaceControllerServices[.]php"
       - ".*/lib/Controller/Support/BatchOutcome[.]php"
+      - ".*/lib/Controller/Support/BreakGlassTargets[.]php"
       - ".*/lib/Controller/Support/BulkControllerServices[.]php"
       - ".*/lib/Controller/Support/BulkPlatform[.]php"
       - ".*/lib/Controller/Support/BulkRefusals[.]php"
