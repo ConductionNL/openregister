@@ -6,7 +6,9 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlBody;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -210,29 +212,29 @@ class EmlParserTest extends TestCase {
 		// Dotfiles like `.htaccess` MUST survive sanitisation with the
 		// leading dot intact — it's meaningful filename content, not
 		// traversal residue.
-		$reflection = new \ReflectionMethod(EmlParser::class, 'sanitiseFilename');
+		$reflection = new \ReflectionMethod(EmlAttachmentReader::class, 'sanitiseFilename');
 		$reflection->setAccessible(true);
 
-		$this->assertSame('.htaccess', $reflection->invoke($this->parser, '.htaccess'));
-		$this->assertSame('.env', $reflection->invoke($this->parser, '.env'));
-		$this->assertSame('.gitignore', $reflection->invoke($this->parser, '../.gitignore'));
+		$this->assertSame('.htaccess', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '.htaccess'));
+		$this->assertSame('.env', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '.env'));
+		$this->assertSame('.gitignore', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '../.gitignore'));
 
 		// Pure-dot residue MUST still collapse to empty so resolveFilename
 		// falls back to the `attachment-<n>` synthetic name.
-		$this->assertSame('', $reflection->invoke($this->parser, '.'));
-		$this->assertSame('', $reflection->invoke($this->parser, '..'));
-		$this->assertSame('', $reflection->invoke($this->parser, '...'));
-		$this->assertSame('', $reflection->invoke($this->parser, '../../config/..'));
+		$this->assertSame('', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '.'));
+		$this->assertSame('', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '..'));
+		$this->assertSame('', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '...'));
+		$this->assertSame('', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '../../config/..'));
 	}//end testSanitiseFilenamePreservesLeadingDotForDotfiles()
 
 	public function testSplitAddressListPreservesCommasInsideQuotedDisplayNames(): void {
 		// RFC 2822: `"Doe, John" <john@example.com>` is ONE address. A naive
 		// comma-split would yield two tokens; the parser MUST treat the
 		// quoted-comma as part of the display name.
-		$reflection = new \ReflectionMethod(EmlParser::class, 'splitAddressList');
+		$reflection = new \ReflectionMethod(EmlHeaderReader::class, 'splitAddressList');
 		$reflection->setAccessible(true);
 
-		$result = $reflection->invoke($this->parser, '"Doe, John" <john@example.com>, "Smith, Jane" <jane@example.com>');
+		$result = $reflection->invoke(new EmlHeaderReader(), '"Doe, John" <john@example.com>, "Smith, Jane" <jane@example.com>');
 
 		$this->assertCount(2, $result);
 		$this->assertSame('"Doe, John" <john@example.com>', $result[0]);
@@ -244,14 +246,14 @@ class EmlParserTest extends TestCase {
 		// The resolved filename MUST be the leaf only — no directory parts,
 		// no `..` traversal — so consumers writing to a holding directory
 		// cannot be tricked into escaping it.
-		$reflection = new \ReflectionMethod(EmlParser::class, 'sanitiseFilename');
+		$reflection = new \ReflectionMethod(EmlAttachmentReader::class, 'sanitiseFilename');
 		$reflection->setAccessible(true);
 
-		$this->assertSame('config.php', $reflection->invoke($this->parser, '../../config/config.php'));
-		$this->assertSame('config.php', $reflection->invoke($this->parser, '..\\..\\config\\config.php'));
-		$this->assertSame('', $reflection->invoke($this->parser, '..'));
-		$this->assertSame('', $reflection->invoke($this->parser, '../'));
-		$this->assertSame('clean.txt', $reflection->invoke($this->parser, 'clean.txt'));
+		$this->assertSame('config.php', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '../../config/config.php'));
+		$this->assertSame('config.php', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '..\\..\\config\\config.php'));
+		$this->assertSame('', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '..'));
+		$this->assertSame('', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), '../'));
+		$this->assertSame('clean.txt', $reflection->invoke(new EmlAttachmentReader(nestedParse: static fn (): null => null), 'clean.txt'));
 	}//end testResolveFilenameSanitisesPathTraversal()
 
 	public function testSanitisePiiForLoggingRedactsEmailsAndAngleBrackets(): void {
