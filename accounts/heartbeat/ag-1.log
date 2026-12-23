@@ -61,3 +61,5 @@
 2026-12-23T02:36:15Z ag-1 end app-keepiq keepiq#2402 three units split
 - 2026-12-23T02:36:15Z ag-1 run-end 15m reason:other: three keepiq units done, remaining keepiq units are DI constructors/entity ctors lanes:app-keepiq
 2026-12-23T03:21:01Z ag-1 start
+2026-12-23T03:23:27Z ag-1 end app-stackiq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-23T03:23:27Z ag-1 run-end 27m reason:other: context budget, one batch pushed (stackiq#2956) lanes:app-stackiq
