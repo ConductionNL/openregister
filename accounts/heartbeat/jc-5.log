@@ -170,3 +170,5 @@
 2026-12-23T13:58:18Z jc-5 end app-portaliq green:laptop scenarios:423->420 perf:0 sig:0
 - 2026-12-23T13:58:18Z jc-5 run-end 24m reason:other: remaining portaliq/versioniq gate-19 items need a live stack or are spec drift lanes:app-versioniq,app-portaliq
 2026-12-23T15:55:51Z jc-5 start
+2026-12-23T16:12:38Z jc-5 end app-dossiq green:laptop scenarios:2078->2060 perf:0 sig:0
+- 2026-12-23T16:12:38Z jc-5 run-end 20m reason:context-full lanes:app-dossiq
