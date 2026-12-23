@@ -20,6 +20,7 @@ The system SHALL define a `BackendState` value object with the following fields:
 - **THEN** `backends[presidio].configured` is `true`
 - **AND** `backends[presidio].available` is `false`
 - **AND** the failure reason is reflected in the cached probe result (recoverable via the probe endpoint)
+- @e2e exclude covered by tests/Unit/Service/Anonymisation/AnonymisationBackendServiceTest.php::testAConfiguredButUnreachableBackendIsDistinguishedFromAnUnconfiguredOne (phpunit)
 
 #### Scenario: An installed ExApp without operator selection is reported as available but the method is not necessarily effective
 - **GIVEN** the `openanonymiser_light` ExApp is installed and enabled via AppAPI, but the admin has selected `regex` as `entityRecognitionMethod`
@@ -119,6 +120,7 @@ The system SHALL expose `POST /apps/openregister/api/admin/anonymisation/test-co
 - **GIVEN** `presidioApiEndpoint` is `http://nope.invalid:8080`
 - **WHEN** the admin posts `{method: "presidio"}` to the test-connection endpoint
 - **THEN** the response is `{reachable: false, error: "dns_error", latencyMs: null, probedAt: ...}`
+- @e2e exclude covered by tests/Unit/Service/Anonymisation/AnonymisationBackendProbeTest.php::testPresidioClientErrorsAreMapped (phpunit)
 
 #### Scenario: Test connection for `openanonymiser` queries AppAPI rather than HTTP
 - **GIVEN** the `openanonymiser_light` ExApp is installed and enabled via AppAPI
