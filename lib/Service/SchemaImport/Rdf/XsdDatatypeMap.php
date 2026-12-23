@@ -23,7 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport\Rdf;
 
 /**
- * Maps an RDF datatype IRI (sh:datatype, rdfs:range) to a JSON Schema type and format.
+ * Maps an RDF datatype IRI (sh:datatype, rdfs:range) to a JSON Schema type and format:
+ * the XSD table of design.md 6b and schema.org's own datatypes.
  *
  * Anything not in the table, such as xsd:gYear or geo:wktLiteral, becomes a string that
  * keeps its datatype under x-source-datatype: a type is never invented, because an unknown
@@ -65,6 +66,34 @@ class XsdDatatypeMap {
 	];
 
 	/**
+	 * schema.org's own datatypes (typed schema:DataType in the vocabulary), by local name: the
+	 * table SchemaOrgImporter applies, so a schema.org import over the RDF path maps the same.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private const SCHEMA_ORG = [
+		'Text' => ['type' => 'string'],
+		'PronounceableText' => ['type' => 'string'],
+		'CssSelectorType' => ['type' => 'string'],
+		'XPathType' => ['type' => 'string'],
+		'Number' => ['type' => 'number'],
+		'Float' => ['type' => 'number'],
+		'Integer' => ['type' => 'integer'],
+		'Boolean' => ['type' => 'boolean'],
+		'Date' => ['type' => 'string', 'format' => 'date'],
+		'DateTime' => ['type' => 'string', 'format' => 'date-time'],
+		'Time' => ['type' => 'string', 'format' => 'time'],
+		'URL' => ['type' => 'string', 'format' => 'uri'],
+	];
+
+	/**
+	 * The schema.org namespace, in both schemes.
+	 *
+	 * @var string
+	 */
+	private const SCHEMA_ORG_PATTERN = '~^https?://schema\.org/([A-Za-z]+)$~';
+
+	/**
 	 * The JSON Schema fragment for a datatype.
 	 *
 	 * @param string $datatype The datatype IRI.
@@ -74,6 +103,10 @@ class XsdDatatypeMap {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	public function map(string $datatype): array {
+		if (preg_match(self::SCHEMA_ORG_PATTERN, $datatype, $match) === 1 && isset(self::SCHEMA_ORG[$match[1]]) === true) {
+			return self::SCHEMA_ORG[$match[1]];
+		}
+
 		$key = $datatype;
 		if (str_starts_with($datatype, self::XSD) === true) {
 			$key = substr($datatype, strlen(self::XSD));

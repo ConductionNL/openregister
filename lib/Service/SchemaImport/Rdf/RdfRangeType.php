@@ -97,7 +97,8 @@ class RdfRangeType {
 	}//end ranges()
 
 	/**
-	 * Whether a range is a datatype rather than a class.
+	 * Whether a range is a datatype rather than a class: a datatype namespace, a row of the table,
+	 * or a subject typed rdfs:Datatype or schema:DataType.
 	 *
 	 * @param Resource $range The range.
 	 *
@@ -113,7 +114,13 @@ class RdfRangeType {
 			}
 		}
 
-		return $range->isA('rdfs:Datatype');
+		if ($this->datatypes->knows(datatype: $iri) === true) {
+			return true;
+		}
+
+		return $range->isA('rdfs:Datatype') === true
+			|| $range->isA('http://schema.org/DataType') === true
+			|| $range->isA('https://schema.org/DataType') === true;
 	}//end isDatatype()
 
 	/**

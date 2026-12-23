@@ -96,4 +96,18 @@ class XsdDatatypeMapTest extends TestCase {
 			$this->assertContains($format, PropertyValidatorHandler::STRING_FORMATS, $datatype);
 		}
 	}
+
+	public function testSchemaOrgDatatypesMapInBothSchemes(): void {
+		$map = new XsdDatatypeMap();
+
+		$this->assertSame(['type' => 'string'], $map->map('https://schema.org/Text'));
+		$this->assertSame(['type' => 'string', 'format' => 'uri'], $map->map('http://schema.org/URL'));
+		$this->assertSame(['type' => 'string', 'format' => 'date-time'], $map->map('https://schema.org/DateTime'));
+		$this->assertSame(['type' => 'integer'], $map->map('https://schema.org/Integer'));
+		$this->assertTrue($map->knows('https://schema.org/Boolean'));
+	}
+
+	public function testASchemaOrgClassIsNotADatatype(): void {
+		$this->assertFalse((new XsdDatatypeMap())->knows('https://schema.org/PostalAddress'));
+	}
 }

@@ -197,4 +197,21 @@ class RdfsClassMapperTest extends TestCase {
 		$this->assertSame('Boom', $draft['title']);
 		$this->assertSame('Een boom.', $draft['description']);
 	}
+
+	public function testSchemaOrgDatatypeRangesAreDatatypesAndClassRangesReferences(): void {
+		$graph = $this->turtle("@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix s: <https://schema.org/> .\n"
+			."s:Person a rdfs:Class .\ns:PostalAddress a rdfs:Class .\ns:Distance a rdfs:Class , s:DataType .\n"
+			."s:name a rdf:Property ; s:domainIncludes s:Person ; s:rangeIncludes s:Text .\n"
+			."s:birthDate a rdf:Property ; s:domainIncludes s:Person ; s:rangeIncludes s:Date .\n"
+			."s:height a rdf:Property ; s:domainIncludes s:Person ; s:rangeIncludes s:Distance .\n"
+			."s:address a rdf:Property ; s:domainIncludes s:Person ; s:rangeIncludes s:PostalAddress , s:Text .\n"
+			."s:homeLocation a rdf:Property ; s:domainIncludes s:Person ; s:rangeIncludes s:PostalAddress .");
+		$draft = (new RdfsClassMapper())->map($graph, 'https://schema.org/Person');
+
+		$this->assertSame(['type' => 'string'], $draft['properties']['name']);
+		$this->assertSame(['type' => 'string', 'format' => 'date'], $draft['properties']['birthDate']);
+		$this->assertSame(['type' => 'string', 'x-source-datatype' => 'https://schema.org/Distance'], $draft['properties']['height']);
+		$this->assertSame(['type' => 'string'], $draft['properties']['address']);
+		$this->assertSame(['homeLocation'], array_column($draft['references'], 'property'));
+	}
 }
