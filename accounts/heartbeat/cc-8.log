@@ -205,3 +205,5 @@
 - 2026-12-23T22:08:10Z cc-8 run-end 37m reason:other: one verified board unit (two PRs, rendered) done at 37m; the next PtEnvironment gaps need shillinq contract fields or a fresh render cycle (~15 min), which do not fit the minutes left lanes:portal-boards-conduction-1220(portaliq#5033, stackiq#2987 READY)
 2026-12-23T23:28:40Z cc-8 start
 2026-12-23T23:29:01Z cc-8 lease portal-signed-in-load-1222
+2026-12-23T23:29:39Z cc-8 end portal-signed-in-load-1222 waiting
+2026-12-23T23:29:39Z cc-8 lease app-larpinq
