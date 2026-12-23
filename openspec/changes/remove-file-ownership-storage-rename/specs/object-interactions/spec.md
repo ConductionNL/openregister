@@ -30,6 +30,7 @@ file's whole storage; that repair and the method are gone, and the listing only 
 - **GIVEN** an authenticated user and object `abc-123` with 3 attached files
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files`
 - **THEN** the response MUST return all 3 files with metadata including `fileId`, `name`, `mimeType`, `size`, and `locked`
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: List files for an object (anonymous caller)
 - **GIVEN** no authenticated session (`IUserSession::getUser()` returns `null`) and a publicly accessible object `abc-123` with 3 attached files
@@ -38,6 +39,7 @@ file's whole storage; that repair and the method are gone, and the listing only 
 - **AND** NO file entry MUST include a `locked` field
 - **AND** NO file entry MUST include a `lock` sub-object
 - **AND** no call to `ILockManager::getLocks()` MUST be attempted for this request
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: List files honours user-supplied `_limit` without a ceiling
 - **GIVEN** object `abc-123` has 500 attached files
@@ -129,6 +131,7 @@ file's whole storage; that repair and the method are gone, and the listing only 
 - **GIVEN** a file with ID 42 is attached to object `abc-123`
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/files/42/publish`
 - **THEN** the file MUST be made publicly accessible via a share link
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: Delete a file from an object
 - **GIVEN** a file with ID 42 is attached to object `abc-123`
