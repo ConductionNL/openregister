@@ -2271,3 +2271,4 @@
 2026-12-23T22:34:23Z cb-4 (sonnet) run-end 35m reason:other: pipelinq main red fix #5564 already open, humaniq saturated for Sonnet; remaining pipelinq SIG units overlap #5571/#5572 or are public APIs/literal lists lanes:app-humaniq,app-pipelinq
 2026-12-23T22:34:23Z cb-4 end app-pipelinq green:covered(#5564) scenarios:- perf:0 sig:18 units (#5577)
 2026-12-23T23:20:10Z cb-7 start
+2026-12-23T23:25:57Z cb-8 start
