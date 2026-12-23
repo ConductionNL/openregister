@@ -170,3 +170,4 @@
 2026-12-23T18:54:26Z cb-3 end app-portaliq green:covered-by-laptop scenarios:402->401 perf:0 sig:0
 - 2026-12-23T18:54:26Z cb-3 run-end 25m reason:other: remaining free lanes are leased, stack/Playwright-bound, spec-only or waiting; one verified scenario pushed lanes:app-portaliq
 2026-12-23T19:52:17Z cb-3 start
+2026-12-23T20:03:55Z cb-3 end app-decidiq green:yes scenarios:775 unchanged (drift) perf:0 sig:0; 4 dirty PRs unblocked
