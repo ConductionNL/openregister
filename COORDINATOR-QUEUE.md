@@ -28327,3 +28327,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T18:20:26Z app-openregister (pool jc-6) READY openregister#16880
 - 2026-12-23T18:12:03Z ag-7 iafc-eboekhouden-booking (pool ag-7) READY shillinq#4191
 - 2026-12-23T18:28:01Z ag-7 NOTE MEMORY: shillinq posts no GL entry for a confirmed invoice match (InvoiceSettlementService only flips states), so GL bank and AR/AP balances do not move on payments; recorded as design D8d in ledger-booking-types (shillinq#4191), build is 8.5c2.
+- 2026-12-23T18:29:27Z app-openregister (pool jc-8) WITHDRAWN openregister#16649 superseded by 4be9105125d (main reads a missing actor id as an empty author name)
+- 2026-12-23T18:29:27Z app-openregister (pool jc-8) WITHDRAWN openregister#16638 superseded by main (merging main into it leaves an empty diff)
+- 2026-12-23T18:29:27Z app-openregister (pool jc-8) NOTE openregister#16874 (cb-1) and #16878 (jc-4) both split ExampleSetStore, each in its own way; only one can merge, withdraw the other
