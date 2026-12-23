@@ -1530,6 +1530,7 @@ refused while another migration of the same sequence is running.
 - **GIVEN** a schema declaring a second identifier with its own prefix
 - **WHEN** an object is created
 - **THEN** it carries both identifiers, each from its own sequence
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Listener\GeneratedIdentifierReservedTest::testASecondIdentifierDrawsItsOwnSequence
 
 #### Scenario: a reserved value is never issued
 - **GIVEN** a reserved value
