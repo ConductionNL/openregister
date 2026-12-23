@@ -7770,11 +7770,15 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/VectorizationServiceInterface[.]php$'
         - type: directory
+          value: 'lib/Search/Service/ViewEditWriter[.]php$'
+        - type: directory
           value: 'lib/Search/Service/ViewNamingDocuments[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewPersonalState[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewPresentationService[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/ViewPresentationValidator[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewSeeding[.]php$'
         - type: directory
