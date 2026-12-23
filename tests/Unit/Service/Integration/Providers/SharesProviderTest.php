@@ -355,6 +355,57 @@ class SharesProviderTest extends TestCase {
 	}//end testListSurfacesSharesFromManager()
 
 	/**
+	 * List returns shares pulled from IManager: an object with two linked
+	 * files, each carrying a user share, asks IManager for the shares of EACH
+	 * file, and the rows are the union across the files, deduplicated by share
+	 * id (s-both reaches both files and is listed once).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-shares/spec.md#scenario-list-returns-shares-pulled-from-imanager
+	 */
+	public function testListUnionsTheSharesOfEveryLinkedFileOncePerShareId(): void {
+		$letter = $this->buildNode(42, 'case-letter.pdf');
+		$decision = $this->buildNode(43, 'decision.pdf');
+
+		$onLetter = $this->buildShare(id: 's-letter', type: IShare::TYPE_USER, with: 'alice', displayName: 'Alice', perms: 19, owner: 'bob', node: $letter);
+		$onDecision = $this->buildShare(id: 's-decision', type: IShare::TYPE_USER, with: 'carol', displayName: 'Carol', perms: 1, owner: 'bob', node: $decision);
+		$onBoth = $this->buildShare(id: 's-both', type: IShare::TYPE_USER, with: 'dave', displayName: 'Dave', perms: 1, owner: 'bob', node: $letter);
+
+		$askedFor = [];
+		$shareManager = $this->createMock(IManager::class);
+		$shareManager->method('getSharesBy')->willReturnCallback(
+			static function ($userId, int $type, $path) use (&$askedFor, $letter, $onLetter, $onDecision, $onBoth): array {
+				if ($type !== IShare::TYPE_USER) {
+					return [];
+				}
+
+				$askedFor[] = $path->getId();
+				if ($path === $letter) {
+					return [$onLetter, $onBoth];
+				}
+
+				return [$onDecision, $onBoth];
+			}
+		);
+
+		$container = $this->buildContainer([
+			'OCP\\Share\\IManager' => $shareManager,
+			'OCA\\OpenRegister\\Service\\FileService' => $this->buildFolderHandler($this->buildFolder([$letter, $decision])),
+			'OCP\\IUserSession' => $this->buildUserSession('bob'),
+			'OCA\\OpenRegister\\Db\\MagicMapper' => $this->buildObjectMapper(new \stdClass()),
+		]);
+		$provider = new SharesProvider(l10n: $this->buildL10n(), container: $container);
+
+		$rows = $provider->list(new ObjectRef(register: 'reg', schema: 'sch', id: 'obj-uuid'));
+
+		$this->assertEqualsCanonicalizing([42, 43], array_values(array_unique($askedFor)));
+		$ids = array_column($rows, 'id');
+		sort($ids);
+		$this->assertSame(['s-both', 's-decision', 's-letter'], $ids);
+	}//end testListUnionsTheSharesOfEveryLinkedFileOncePerShareId()
+
+	/**
 	 * `list()` returns `[]` cleanly when the object's folder can't be
 	 * resolved (handler returns null).
 	 *

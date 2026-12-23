@@ -72,6 +72,13 @@ interface BulkObjectsInterface
      * - Time complexity: O(N*M*P) → O(N*M)
      * - Processing speed: 2-3x faster for large datasets
      *
+     * Update semantics: a row whose uuid names a stored object updates it with
+     * the properties the row carries (an explicit null clears one) and keeps
+     * every property the row omits, whatever else is in the batch (the result
+     * says `updateMode: "merge"`). saveObject() replaces instead and
+     * patchObject() merges. Properties the schema does not declare are not
+     * stored; the result lists them per uuid under `droppedProperties`.
+     *
      * @param array           $objects       Array of objects in serialized format
      * @param BulkSaveOptions $options       The register and schema for rows that name none (optional
      *                                       filters for validation), whether to validate objects
