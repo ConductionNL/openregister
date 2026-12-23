@@ -690,6 +690,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RegisterIntegrations[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RegisterLanguageCodes[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RegisterMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterServices[.]php$'
@@ -1205,6 +1207,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/OrganisationlessAdmission[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PatternedTermRun[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/PropertyReadTypeTrait[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PurposeBoundTables[.]php$'
         - type: directory
@@ -2110,6 +2114,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/FacetRun[.]php$'
         - type: directory
+          value: 'lib/Service/Object/FacetSchemaScope[.]php$'
+        - type: directory
           value: 'lib/Service/Object/FacetableFieldDiscovery[.]php$'
         - type: directory
           value: 'lib/Service/Object/FileActionRun[.]php$'
@@ -2169,6 +2175,8 @@ deptrac:
           value: 'lib/Service/Object/LockStores[.]php$'
         - type: directory
           value: 'lib/Service/Object/MagicNameLoadRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/MergeFileMover[.]php$'
         - type: directory
           value: 'lib/Service/Object/MergeHandler[.]php$'
         - type: directory
@@ -2313,6 +2321,8 @@ deptrac:
           value: 'lib/Service/Object/ObjectWrites[.]php$'
         - type: directory
           value: 'lib/Service/Object/OrphanDeletionGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/OrphanSharedDataCheck[.]php$'
         - type: directory
           value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory
@@ -6704,7 +6714,7 @@ deptrac:
         - type: directory
           value: 'lib/Federation/[^/]*$'
         - type: directory
-          value: 'lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|HandoffDeclarationChecksListener|HandoffQueueDrainListener|IntegrationsListenerBindings|LeafScriptListener|MailMessageLinksListener|MappingUserFunctionsListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookEventListener|WebhookRequestInterceptionListener)[.]php$'
+          value: 'lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|CredentialSecretPurgeListener|CredentialSecretRemoval|HandoffDeclarationChecksListener|HandoffQueueDrainListener|IntegrationsListenerBindings|LeafScriptListener|MailMessageLinksListener|MappingUserFunctionsListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookEventListener|WebhookRequestInterceptionListener)[.]php$'
         - type: directory
           value: 'lib/Listener/Registrar/IntegrationsListenerRegistrar[.]php$'
         - type: directory
