@@ -978,7 +978,8 @@ class NoteService implements NoteServiceInterface {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	private function actorDisplayName(IComment $comment): string {
-		$actorId = $comment->getActorId();
+		// A comment that is not stored yet, such as a test double, can still have no actor id.
+		$actorId = (string) $comment->getActorId();
 		if ($comment->getActorType() !== 'users') {
 			return ((new NoteSyncFields())->authorName(comment: $comment) ?? $actorId);
 		}
