@@ -965,6 +965,7 @@ Before this change, `CnObjectSidebar` showed all 5 hardcoded tabs regardless of 
 - **THEN** validation MUST NOT reject on read
 - **AND** a warning MUST be logged identifying the schema and the stale id
 - **AND** the `calendar` tab MUST simply not render (stage 1 registry filter drops it)
+- @e2e exclude a repair step with no screen of its own; asserted by phpunit:Repair\LogDanglingLinkedTypesTest::testDanglingTypeIsReportedWithTheSchemaSlugAndId (the warning names the schema and the stale id; the step finishes without rejecting) (the sidebar half is nextcloud-vue's)
 
 #### Scenario: Schema with mid-rollout linkedTypes ids (umbrella deployed, leaf pending)
 
@@ -974,6 +975,7 @@ Before this change, `CnObjectSidebar` showed all 5 hardcoded tabs regardless of 
 - **THEN** stage 1 registry filter MUST drop `mail` and `calendar` (no tabs rendered for those types)
 - **AND** the schema MUST NOT be modified by the umbrella's migration (auto-population only fires when `linkedTypes` is absent — present-but-stale is left intact for the leaves to satisfy on merge)
 - **AND** an admin-visible dashboard notice (or warning log per schema) MUST identify the schema and the unregistered ids so admins can audit during rollout
+- @e2e exclude a repair step with no screen of its own; asserted by phpunit:Repair\LogDanglingLinkedTypesTest::testMidRolloutIdsAreEachReportedAndTheSchemaIsLeftIntact (one warning per unregistered id naming the schema, the schema's linkedTypes unchanged) (the sidebar stage-1 filter is nextcloud-vue's)
 
 ---
 
