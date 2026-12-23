@@ -23,3 +23,4 @@
 - 2026-12-23T02:04:23Z jc-4 run-end 33m reason:context-full lanes:app-decidiq
 2026-12-23T02:06:30Z jc-7 start
 2026-12-23T02:29:11Z jc-7 end iafc-eboekhouden-staging-gaps item 3 integriq#5079; lane done
+2026-12-23T02:30:23Z jc-7 end perf-dossiq items 0/2 PR none (L item: last duplicate lever already shipped, waits on Ruben's remedy choice; M item: shell/library side)
