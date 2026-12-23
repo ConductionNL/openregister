@@ -28229,3 +28229,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T13:55:11Z coordinator (pool merge) MERGED portaliq#4992@c3097e2c 
 - 2026-12-23T13:54:10Z iafc-eboekhouden-booking (pool ag-8) NOTE shillinq#4173 head 2190ec58: PHPUnit job fails risky tests (code run but not in CoversClass/UsesClass). Fixed for this PR's tests; still risky and inherited: main's AccountingSourceReaderTest, ImportPostingTest, SourceLedgerReconciliationTest, LedgerYearReconciliationTest (main-green, laptop) and #4170's SalesInvoiceBooking/JournalPosting/Parity tests (owner of #4170: add #[UsesClass]).
 - 2026-12-23T13:55Z mijn-conduction-build-r2-1222 (pool jc-8) READY portaliq#5010 (stacked on #5008 <- #4999)
+- 2026-12-23T13:56Z mijn-conduction-build-r2-1222 (pool jc-8) NOTE: auto mode refused one 'rm -rf' of a stray empty clone dir in the sandbox (/home/user/portaliq); not retried, harmless
