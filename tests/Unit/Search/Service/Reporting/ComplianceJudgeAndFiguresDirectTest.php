@@ -13,19 +13,19 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
-use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
-use OCA\OpenRegister\Search\Service\Reporting\WooReportFields;
-use OCA\OpenRegister\Search\Service\Reporting\WooReportRequest;
+use OCA\OpenRegister\Search\Service\Reporting\ComplianceReport;
+use OCA\OpenRegister\Search\Service\Reporting\ComplianceReportFields;
+use OCA\OpenRegister\Search\Service\Reporting\ComplianceReportRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * WooComplianceReport::judge (one document's verdict), ::figures (the counts) and
+ * ComplianceReport::judge (one document's verdict), ::figures (the counts) and
  * ::documents (one year's judged documents), called directly.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
-final class WooJudgeAndFiguresDirectTest extends TestCase {
+final class ComplianceJudgeAndFiguresDirectTest extends TestCase {
 
 	private const TODAY = '2026-12-05T12:00:00+00:00';
 
@@ -37,7 +37,7 @@ final class WooJudgeAndFiguresDirectTest extends TestCase {
 	}//end row()
 
 	private static function judge(array $row): array {
-		return WooComplianceReport::judge($row, new WooReportFields(), new DateTimeImmutable(self::TODAY));
+		return ComplianceReport::judge($row, new ComplianceReportFields(), new DateTimeImmutable(self::TODAY));
 	}//end judge()
 
 	/**
@@ -102,7 +102,7 @@ final class WooJudgeAndFiguresDirectTest extends TestCase {
 	}//end document()
 
 	public function testFiguresCountEachVerdictPerCategoryAndInTotal(): void {
-		$figures = WooComplianceReport::figures([
+		$figures = ComplianceReport::figures([
 			self::document('onTime', ['Eigen soort']),
 			self::document('late', ['Eigen soort', 'Andere soort']),
 			self::document('overdue', []),
@@ -118,14 +118,14 @@ final class WooJudgeAndFiguresDirectTest extends TestCase {
 	}//end testFiguresCountEachVerdictPerCategoryAndInTotal()
 
 	public function testFiguresWithoutDocumentsHaveNoCompliance(): void {
-		$figures = WooComplianceReport::figures([], false);
+		$figures = ComplianceReport::figures([], false);
 		$this->assertSame([], $figures['categories']);
 		$this->assertSame(0, $figures['totals']['total']);
 		$this->assertNull($figures['totals']['compliance']);
 	}//end testFiguresWithoutDocumentsHaveNoCompliance()
 
 	public function testAllCategoriesListsTheVocabularyAlsoWithoutDocuments(): void {
-		$figures = WooComplianceReport::figures([self::document('onTime', ['Eigen soort'])], true);
+		$figures = ComplianceReport::figures([self::document('onTime', ['Eigen soort'])], true);
 		$this->assertGreaterThan(1, count($figures['categories']));
 		$this->assertSame('Eigen soort', end($figures['categories'])['category']);
 		$this->assertNull($figures['categories'][0]['compliance']);
@@ -146,10 +146,10 @@ final class WooJudgeAndFiguresDirectTest extends TestCase {
 			yield self::row(null, null, ['@self' => ['id' => 'c', 'created' => null]]);
 		});
 
-		$set = (new WooComplianceReport($reader))->documents(new WooReportRequest('woo', 'doc', 2025, new WooReportFields(), new DateTimeImmutable(self::TODAY)));
+		$set = (new ComplianceReport($reader))->documents(new ComplianceReportRequest('woo', 'doc', 2025, new ComplianceReportFields(), new DateTimeImmutable(self::TODAY)));
 		$this->assertSame('woo', $set['register']);
 		$this->assertSame('31', $set['schema'], 'a schema without slug is named by id');
 		$this->assertSame(['a'], array_column($set['documents'], 'identifier'));
-		$this->assertSame([], (new WooComplianceReport($reader))->documents(new WooReportRequest('woo', 'doc', 2019, new WooReportFields(), new DateTimeImmutable(self::TODAY)))['documents']);
+		$this->assertSame([], (new ComplianceReport($reader))->documents(new ComplianceReportRequest('woo', 'doc', 2019, new ComplianceReportFields(), new DateTimeImmutable(self::TODAY)))['documents']);
 	}//end testDocumentsAreOneYearsJudgedRowsWithTheRegisterAndSchemaSlugs()
 }//end class

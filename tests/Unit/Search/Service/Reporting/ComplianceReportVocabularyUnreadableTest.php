@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WooComplianceReport when its shipped TOOI vocabulary cannot be read.
+ * ComplianceReport when its shipped TOOI vocabulary cannot be read.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
-use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
+use OCA\OpenRegister\Search\Service\Reporting\ComplianceReport;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -28,9 +28,9 @@ use ReflectionProperty;
 /**
  * An unreadable vocabulary leaves no TOOI categories: a category value is kept as given, without a URI.
  *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport
+ * @covers \OCA\OpenRegister\Search\Service\Reporting\ComplianceReport
  */
-final class WooReportVocabularyUnreadableTest extends TestCase {
+final class ComplianceReportVocabularyUnreadableTest extends TestCase {
 
 	/**
 	 * Forget the cached TOOI list, so the next call reads the vocabulary again.
@@ -38,7 +38,7 @@ final class WooReportVocabularyUnreadableTest extends TestCase {
 	 * @return void
 	 */
 	private static function forgetVocabulary(): void {
-		$cache = new ReflectionProperty(WooComplianceReport::class, 'tooi');
+		$cache = new ReflectionProperty(ComplianceReport::class, 'tooi');
 		$cache->setValue(null, null);
 	}//end forgetVocabulary()
 
@@ -72,9 +72,9 @@ final class WooReportVocabularyUnreadableTest extends TestCase {
 	public function testAnUnreadableVocabularyListsNoCategoriesAndKeepsTheValueAsGiven(): void {
 		FunctionShadow::override('is_readable', static fn (): bool => false);
 
-		$this->assertSame(expected: [], actual: WooComplianceReport::figures(documents: [], allCategories: true)['categories']);
+		$this->assertSame(expected: [], actual: ComplianceReport::figures(documents: [], allCategories: true)['categories']);
 
-		$label = new \ReflectionMethod(WooComplianceReport::class, 'category');
+		$label = new \ReflectionMethod(ComplianceReport::class, 'category');
 		$this->assertSame(
 			expected: ['label' => 'convenanten', 'uri' => null],
 			actual: $label->invoke(null, 'convenanten')
@@ -87,9 +87,9 @@ final class WooReportVocabularyUnreadableTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReadableVocabularyListsCategoriesAndResolvesTheLabel(): void {
-		$this->assertNotSame(expected: [], actual: WooComplianceReport::figures(documents: [], allCategories: true)['categories']);
+		$this->assertNotSame(expected: [], actual: ComplianceReport::figures(documents: [], allCategories: true)['categories']);
 
-		$label = new \ReflectionMethod(WooComplianceReport::class, 'category');
+		$label = new \ReflectionMethod(ComplianceReport::class, 'category');
 		$this->assertIsString(actual: $label->invoke(null, 'convenanten')['uri']);
 	}//end testAReadableVocabularyListsCategoriesAndResolvesTheLabel()
 }//end class
