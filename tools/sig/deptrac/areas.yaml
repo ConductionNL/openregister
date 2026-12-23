@@ -6606,6 +6606,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/TalkLinksControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/TalkRoomLinks[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TimeCaptureEndpoint[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeTrackerLinksControllerServices[.]php$'

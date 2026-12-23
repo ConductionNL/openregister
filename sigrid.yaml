@@ -3323,6 +3323,7 @@ components:
       - ".*/lib/Controller/Support/SyncRecordsCaller[.]php"
       - ".*/lib/Controller/Support/SyncRecordsControllerServices[.]php"
       - ".*/lib/Controller/Support/TalkLinksControllerServices[.]php"
+      - ".*/lib/Controller/Support/TalkRoomLinks[.]php"
       - ".*/lib/Controller/Support/TimeCaptureEndpoint[.]php"
       - ".*/lib/Controller/Support/TimeTrackerLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/WebhookAccess[.]php"
