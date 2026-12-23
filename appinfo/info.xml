@@ -530,6 +530,10 @@ Vrij en open source onder de EUPL-licentie.
 			<!-- Rewrites PHP-serialized embeddings as JSON (#14265), two minutes a run,
 			     resuming where it stopped; both formats are read meanwhile. Idempotent. -->
 			<step>OCA\OpenRegister\Search\Db\RewriteLegacyEmbeddings</step>
+			<!-- Flows stored before flow-token-semantics keep their merges firing
+			     once per arriving branch (merge: "each"). ONCE (an app config flag),
+			     so a flow saved later keeps the new rule. Also under <install>. -->
+			<step>OCA\OpenRegister\Repair\PinPerArrivalMerges</step>
 			<!-- LAST: the operator's seed directory (config.php
 			     openregister.seed_directory) imports once every register the
 			     app ships exists, so a seed file may use them. -->
@@ -627,6 +631,8 @@ Vrij en open source onder de EUPL-licentie.
 			<step>OCA\OpenRegister\Repair\KeyAuditHashChain</step>
 			<!-- Sets the run-once flag on a fresh install (see post-migration). -->
 			<step>OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone</step>
+			<!-- Sets the run-once flag on a fresh install, before any flow is seeded. -->
+			<step>OCA\OpenRegister\Repair\PinPerArrivalMerges</step>
 			<!-- LAST: the operator's seed directory (config.php
 			     openregister.seed_directory) imports once every register the
 			     app ships exists, so a seed file may use them. -->

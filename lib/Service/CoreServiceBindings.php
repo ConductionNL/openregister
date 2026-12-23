@@ -208,6 +208,8 @@ use OCA\OpenRegister\Service\Object\UpsertOnKeyHandler;
 use OCA\OpenRegister\Service\Object\UpsertOnKeyHandlerInterface;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
+use OCA\OpenRegister\Service\Object\ObjectWriteValidation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
 use OCA\OpenRegister\Service\Object\ValidationErrorResponseInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintValidatorInterface;
 use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
@@ -569,6 +571,7 @@ final class CoreServiceBindings {
 		TranslationHandlerInterface::class => TranslationHandler::class,
 		UpsertOnKeyHandlerInterface::class => UpsertOnKeyHandler::class,
 		ValidateObjectInterface::class => ValidateObject::class,
+		ObjectWriteValidationInterface::class => ObjectWriteValidation::class,
 		ValidationErrorResponseInterface::class => ValidateObject::class,
 		WriteConstraintValidatorInterface::class => ValidateObject::class,
 		ObjectHandlerAccessInterface::class => ObjectService::class,
