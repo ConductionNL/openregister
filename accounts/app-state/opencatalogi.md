@@ -530,3 +530,4 @@
 - Main fd5f89dd red (phpcs, phpmd, PHPUnit, quality report). opencatalogi#3855 (all four) and #3854 (PHPUnit only) are both non-draft, CI queued, no conflicts yet; they overlap on PHPUnit mocks, so merge #3855 and re-check #3854 for conflicts. No new code from me. Next owner: after #3855 merges, verify main CI; phpmd/phpcs @spec warnings should be gone.
 2026-12-23T05:12Z jc-6 app-opencatalogi: #3855/#3854 open, mergeable, CI queued; main red fixed by them; no code; released
 - 2026-12-23T06:56:03Z jc-5 (sonnet) app-opencatalogi check: main fd5f89dd still red (phpcs/phpmd/PHPUnit), fixes #3855/#3854 open non-draft awaiting merge; no code
+- 2026-12-23T07:06:31Z cb-5 (sonnet) app-opencatalogi goal 1: #3855 was CONFLICTING after #3854 merged; merged main in (took main's Settings*Test files, dropped now-unused tests/Support/ImporterMock.php), pushed beb5873c. phpmd/phpcs fixes in #3855 untouched; main CI cacc75c7 pending.
