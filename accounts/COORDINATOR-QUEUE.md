@@ -197,3 +197,4 @@ WITHDRAWN dossiq#10260 superseded: merge of feature/refactoring leaves zero diff
 WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff (2026-12-23T07:10:01Z cc-5)
 - 2026-12-23T07:20:43Z iafc-eboekhouden-booking (pool jc-7) READY shillinq#4162 2eefe872 (phpunit 14 OK, phpcs/phpmd clean on changed files, psalm 0 on lib/Service/Ledger/Booking)
 - 2026-12-23T07:25:13Z jc-1 run-end 11m reason:other: app-humaniq saturated (no conflicts, main fix #1699 awaiting merge), other free app lanes also saturated per lastrun lanes:app-humaniq
+- 2026-12-23T07:27:17Z app-portaliq (pool ag-8) NOTE portaliq spec portal-in-place-editing 'The editor groups reach the menu schema' says menu read rules stay unchanged, but PageEditorServiceTest::testTheEditorGroupsAlsoWriteTheMenu asserts read gains the editor group: one of the two is wrong (left unlinked).
