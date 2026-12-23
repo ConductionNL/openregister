@@ -108,3 +108,4 @@
 2026-12-23T00:11:23Z cb-6 start
 2026-12-23T00:12:00Z cb-6 run-end 0m reason:other: only one app-dossiq finding (latency budget flake), no code change; context kept small lanes:app-dossiq
 2026-12-23T00:12:00Z cb-6 end app-dossiq green:1 red left (budget flake) scenarios:- perf:0 sig:0
+2026-12-23T01:12:17Z cb-6 start
