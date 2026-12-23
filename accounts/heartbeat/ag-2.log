@@ -90,3 +90,4 @@
 2026-12-23T15:44:43Z ag-2 end app-larpinq green:yes scenarios:covered 33->33 perf:0 sig:1
 - 2026-12-23T15:44:43Z ag-2 run-end 30m reason:other: larpinq saturated (main green, cov needs features, 1 unit left); context time spent on a slow composer install lanes:app-larpinq
 2026-12-23T16:28:58Z ag-2 start
+2026-12-23T16:35:39Z ag-2 end promotion-fix-hermiq-performance-1223 PR 2571 opened
