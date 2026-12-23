@@ -28243,3 +28243,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 =======
 - 2026-12-23T14:19:41Z mijn-conduction-build-r2-1222 (pool jc-8) NOTE portaliq#4999: the laptop added 108ceb21 (catalogue the accountEntryFirst register strings), which my push missed. MEMORY: in portaliq a new register property's title/description must also go into the l10n catalogues (check:specs passed without it). Its latest CI run was cancelled again in the sweep; no code red.
 >>>>>>> 2127d70eec5c1c2341b4d5d0b91db0f57ed3f65e
+- 2026-12-23T14:21:03Z or-phpmd-coupling-2 (pool cb-7) NOTE openregister main: composer audit is red on newly published twig/twig advisories (CVE-2026-156286, CVE-2026-156287, ...); every OR PR's Security (composer) job fails until main bumps twig. Not fixed from #16534 (no lock change there).
