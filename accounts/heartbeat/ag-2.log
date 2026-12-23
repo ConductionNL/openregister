@@ -76,3 +76,6 @@
 2026-12-23T11:27:46Z ag-2 start
 2026-12-23T11:30:32Z ag-2 end app-planninq green:yes scenarios:covered 1+9 stale perf:0 sig:0
 2026-12-23T11:39:33Z ag-2 end app-versioniq green:yes scenarios:uncovered 22->7 perf:0 sig:0
+2026-12-23T11:46:59Z ag-2 end app-hermiq scenarios:uncovered 245->241
+2026-12-23T11:46:59Z ag-2 end app-filinq scenarios:uncovered 215->204
+2026-12-23T11:46:59Z ag-2 end app-larpinq scenarios:uncovered 36->33
