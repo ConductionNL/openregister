@@ -594,3 +594,8 @@
 ## 2026-12-23T10:18:13Z cb-5 (sonnet) app-learniq
 - phpmd reds on main 26b82eee fixed in learniq#3574 (non-draft, feature/fix-main-green-learniq-phpmd-20261223 -> main): EmployerSitePages 27->24 methods, PortalHourWeekApproval complexity via new PortalHourWeekReturn, ReadableCopies via RoomNameList, PortalContributionProvider via StudentAbsenceAction. phpmd, phpcs, psalm (touched files) clean, 2180 related unit tests green. phpstan fix is #3573. Quality Report should go green once both merge.
 - Next: verify main goes green after #3573 + #3574; then coverage (report-card scenarios need portaliq+filinq stack) and perf.
+
+2026-12-23T11:11:46Z jc-6 (sonnet) app-learniq
+- learniq#3575 (feature/cov-jc6 -> feature/test-coverage, non-draft): exclude marker for portal-contribution 'A late arrival' (PortalFieldWordsTest::testAttendanceReadsMinutesLate, green, mutation-killed). Uncovered 279 -> 278.
+- Checked and NOT honest to mark: nextcloud-app 'All menu icons are monochrome' (menu uses MDI names, spec wording stale), rbac-groups decoy/Tier-2 scenarios (register now carries authorization on SupportRequest/Enrolment/GradeEntry, spec stale: needs a spec fix), portal-contribution 'share without an end date' (test wording differs from spec). Composer --prefer-source install of learniq works (~5 min, phpunit then runs).
+- Left: 278 uncovered, most are portal-contribution (64) and dashboard (32) browser scenarios needing the PG + php -S stack.
