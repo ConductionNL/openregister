@@ -123,3 +123,5 @@
 2026-12-23T02:44:08Z cb-2 end app-larpinq short check, scheduled run budget-timing red only
 - 2026-12-23T02:44:08Z cb-2 run-end 12m reason:other: every perf-openregister item blocked or other-repo, app-larpinq saturated, further app lanes only just run by other workers lanes:perf-openregister,app-larpinq
 2026-12-23T03:43:40Z cb-2 start
+2026-12-23T03:44:21Z cb-2 end app-pipelinq saturated, no code
+- 2026-12-23T03:44:21Z cb-2 run-end 0m reason:other: every app-* lane released as saturated in the last 90 min (main green, goals 2-4 exhausted per app-state notes), perf/waiting lanes fresh, opus-only lanes not takeable by sonnet; no unblocked work lanes:app-pipelinq
