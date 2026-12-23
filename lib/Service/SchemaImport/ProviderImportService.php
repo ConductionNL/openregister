@@ -59,8 +59,26 @@ class ProviderImportService {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
 	public function importerFor(SchemaProvider $provider): SchemaDialectImporter {
-		return $this->registry->importerFor(dialect: $provider->dialect);
+		return $this->registry->importerFor(dialect: $this->dialectOf(provider: $provider));
 	}//end importerFor()
+
+	/**
+	 * The importer dialect of a provider: a provider of an RDF kind (the schema.org preset included) is read live by the rdf importer.
+	 *
+	 * @param SchemaProvider $provider The provider.
+	 *
+	 * @return string The dialect key.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function dialectOf(SchemaProvider $provider): string {
+		$byKind = (SchemaProvider::KIND_DIALECTS[$provider->kind] ?? $provider->dialect);
+		if ($byKind === 'rdf' && in_array('rdf', $this->registry->importableDialects(), true) === true) {
+			return 'rdf';
+		}
+
+		return $provider->dialect;
+	}//end dialectOf()
 
 	/**
 	 * Probe a provider through its dialect's importer. Never writes.

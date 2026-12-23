@@ -86,7 +86,7 @@ class RdfDocumentFacts
         return new UpstreamVersion(
             record: [
                 'version'   => (string) $version,
-                'url'       => $document->url,
+                'url'       => $this->pinned(url: $document->url, version: $this->versions->of(graph: $graph)),
                 'etag'      => $document->etag,
                 'commit'    => null,
                 'fetchedAt' => gmdate('c'),
@@ -94,4 +94,22 @@ class RdfDocumentFacts
         );
     }//end version()
 
+    /**
+     * The document URL with a floating `/version/latest/` path pinned to the version the document names.
+     *
+     * @param string      $url     The URL the document came from.
+     * @param string|null $version The version the document names, if any.
+     *
+     * @return string The URL, pinned when it floated and the document named its version.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+     */
+    private function pinned(string $url, ?string $version): string
+    {
+        if ($version === null || str_contains($url, '/version/latest/') === false || preg_match('/^[0-9][0-9A-Za-z.\-]*$/', $version) !== 1) {
+            return $url;
+        }
+
+        return str_replace('/version/latest/', '/version/'.$version.'/', $url);
+    }//end pinned()
 }//end class

@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
+use OCA\OpenRegister\Service\SchemaImport\ProviderImportService;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSourceReader;
 use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
@@ -131,6 +133,19 @@ class SchemaImportServiceRegistryTest extends TestCase {
 
 		$this->assertContains('rdf', $service->importableDialects());
 		$this->assertSame($rdf, $service->importerFor('rdf'));
+	}
+
+	/**
+	 * REQ-SIE-010: a provider of an RDF kind (the schema.org preset) is read by the rdf importer when one is registered.
+	 */
+	public function testAnRdfKindProviderRoutesToTheRdfImporter(): void {
+		$rdf     = new RdfImporter(new RdfSourceReader($this->createMock(SchemaDocumentFetcher::class)));
+		$with    = new ProviderImportService(new SchemaImportService(new DialectDetector(), new ThreeWayMerge(), $rdf));
+		$without = new ProviderImportService($this->service());
+		$preset  = (new SchemaProviderPresets())->get('schemaorg');
+
+		$this->assertSame($rdf, $with->importerFor($preset));
+		$this->assertSame('schema.org', $without->importerFor($preset)->dialect());
 	}
 
 	public function testARegisteredImporterAnswersForItsDialectAndReplacesASameNamedOne(): void {
