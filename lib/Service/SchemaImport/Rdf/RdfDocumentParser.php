@@ -111,6 +111,8 @@ class RdfDocumentParser {
 	 *
 	 * @throws JsonLdException When the text is not JSON or names a remote context.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ml/json-ld exposes its processor only through the static JsonLD facade; there is nothing to inject.
+	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	private function jsonLdToNTriples(string $body, ?string $base): string {
@@ -153,7 +155,7 @@ class RdfDocumentParser {
 
 		$where = array_intersect_key($origin, ['url' => true, 'file' => true]);
 		return new SchemaFetchException(
-			[
+			record: [
 				'errorCode' => 'rdf_parse_failed',
 				'httpStatus' => 422,
 				'message' => $this->position(line: $line, column: $column).$message,

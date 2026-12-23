@@ -44,7 +44,7 @@ class PositionedTurtleParser extends Turtle {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	protected function unread($chars) {
-		parent::unread($chars);
+		parent::unread(chars: $chars);
 		if (is_string($chars) === false || str_contains($chars, "\n") === false) {
 			return;
 		}
