@@ -70,28 +70,33 @@ rows the pipeline already authorised — it MUST NOT widen the result set.
 - WHEN `alice` searches for `Jansen`
 - THEN the `client` object is in the results
 - AND the `salary` object is NOT in the results
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; the pipeline applies the rule and the provider only switches it on and re-merges; asserted by phpunit:Search\ObjectsProviderTest::testTheProviderListsOnlyWhatThePipelineAuthorisesForTheReader
 
 #### Scenario: Published objects are findable without an explicit grant
 - GIVEN user `bob` has no RBAC grant on schema `publication`
 - AND a `publication` object matching `subsidieregeling` has `@self.published` in the past and no `@self.depublished`
 - WHEN `bob` searches for `subsidieregeling`
 - THEN the published object IS in the results
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; the pipeline applies the rule and the provider only switches it on and re-merges; asserted by phpunit:Search\ObjectsProviderTest::testTheProviderListsOnlyWhatThePipelineAuthorisesForTheReader
 
 #### Scenario: Unpublished and depublished objects are hidden from ungranted users
 - GIVEN user `bob` has no RBAC grant on schema `publication`
 - AND one matching object has `@self.published` unset and another has `@self.depublished` in the past
 - WHEN `bob` searches for the matching term
 - THEN neither object is in the results
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; the pipeline applies the rule and the provider only switches it on and re-merges; asserted by phpunit:Search\ObjectsProviderTest::testTheProviderListsOnlyWhatThePipelineAuthorisesForTheReader
 
 #### Scenario: Tenant isolation in search results
 - GIVEN organisations `gemeente-a` and `gemeente-b` each have objects matching `kerkstraat`
 - WHEN a user whose active organisation is `gemeente-a` searches for `kerkstraat`
 - THEN only `gemeente-a` objects are returned
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; the pipeline applies the rule and the provider only switches it on and re-merges; asserted by phpunit:Search\ObjectsProviderTest::testTheProviderNeverWidensToAnotherOrganisationOrToDeletedRows
 
 #### Scenario: Soft-deleted objects never appear
 - GIVEN an object matching the term has been soft-deleted
 - WHEN any user searches for the term
 - THEN the deleted object is NOT in the results
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; the pipeline applies the rule and the provider only switches it on and re-merges; asserted by phpunit:Search\ObjectsProviderTest::testTheProviderNeverWidensToAnotherOrganisationOrToDeletedRows
 
 ### Requirement: Schemas MUST control their unified-search exposure via the `searchable` flag
 

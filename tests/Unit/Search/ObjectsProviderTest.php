@@ -874,6 +874,91 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertSame([], $result->jsonSerialize()['entries']);
 	}
 
+	// --- Access rules live in the pipeline: the provider only switches them on ---
+
+	/**
+	 * Build a provider whose pipeline double applies the access rules to a fixed
+	 * corpus ONLY when it is called with RBAC and multitenancy on, as the real
+	 * pipeline does. Flip either flag in the provider and the double returns
+	 * the whole corpus, which the tests below then see.
+	 *
+	 * @param array<int, array<string, mixed>> $corpus Rows with a `visible` key naming who may see them.
+	 * @param callable $visible fn(array $row): bool, the pipeline's access decision.
+	 *
+	 * @return ObjectsProvider
+	 */
+	private function buildAccessProvider(array $corpus, callable $visible): ObjectsProvider {
+		[$provider] = $this->buildManySchemaProvider(
+			2,
+			function (array $q, bool $rbac, bool $mt) use ($corpus, $visible) {
+				$rows = [];
+				foreach ($corpus as $row) {
+					if (($rbac === true && $mt === true) === false || $visible($row) === true) {
+						$rows[] = $row;
+					}
+				}
+
+				return ['results' => $rows, 'total' => count($rows)];
+			}
+		);
+
+		return $provider;
+	}
+
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-user-only-sees-objects-they-may-read
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-published-objects-are-findable-without-an-explicit-grant
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-unpublished-and-depublished-objects-are-hidden-from-ungranted-users
+	 *
+	 * @return void
+	 */
+	public function testTheProviderListsOnlyWhatThePipelineAuthorisesForTheReader(): void {
+		$corpus = [
+			['title' => 'Client Jansen', 'granted' => true, '@self' => ['id' => 'c1', 'register' => 1, 'schema' => 1]],
+			['title' => 'Salary Jansen', 'granted' => false, '@self' => ['id' => 's1', 'register' => 1, 'schema' => 2]],
+			['title' => 'Subsidieregeling', 'granted' => false, '@self' => ['id' => 'p1', 'register' => 1, 'schema' => 2, 'published' => '2020-01-01', 'depublished' => null]],
+			['title' => 'Draft subsidieregeling', 'granted' => false, '@self' => ['id' => 'p2', 'register' => 1, 'schema' => 2, 'published' => null, 'depublished' => null]],
+			['title' => 'Withdrawn subsidieregeling', 'granted' => false, '@self' => ['id' => 'p3', 'register' => 1, 'schema' => 2, 'published' => '2019-01-01', 'depublished' => '2020-01-01']],
+		];
+		$provider = $this->buildAccessProvider(
+			$corpus,
+			fn (array $row): bool => $row['granted'] === true
+				|| (
+					($row['@self']['published'] ?? null) !== null
+					&& ($row['@self']['depublished'] ?? null) === null
+				)
+		);
+
+		$titles = $this->titlesOf($provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'Jansen'])));
+
+		$this->assertSame(['Client Jansen', 'Subsidieregeling'], $titles, 'granted and published rows are listed');
+		$this->assertNotContains('Salary Jansen', $titles, 'an ungranted schema stays out');
+		$this->assertNotContains('Draft subsidieregeling', $titles, 'an unpublished row stays out');
+		$this->assertNotContains('Withdrawn subsidieregeling', $titles, 'a depublished row stays out');
+	}
+
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-tenant-isolation-in-search-results
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-soft-deleted-objects-never-appear
+	 *
+	 * @return void
+	 */
+	public function testTheProviderNeverWidensToAnotherOrganisationOrToDeletedRows(): void {
+		$corpus = [
+			['title' => 'Kerkstraat A', 'org' => 'gemeente-a', 'deleted' => false, '@self' => ['id' => 'a1', 'register' => 1, 'schema' => 1]],
+			['title' => 'Kerkstraat B', 'org' => 'gemeente-b', 'deleted' => false, '@self' => ['id' => 'b1', 'register' => 1, 'schema' => 1]],
+			['title' => 'Kerkstraat A gone', 'org' => 'gemeente-a', 'deleted' => true, '@self' => ['id' => 'a2', 'register' => 1, 'schema' => 1]],
+		];
+		$provider = $this->buildAccessProvider(
+			$corpus,
+			fn (array $row): bool => $row['org'] === 'gemeente-a' && $row['deleted'] === false
+		);
+
+		$titles = $this->titlesOf($provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'kerkstraat'])));
+
+		$this->assertSame(['Kerkstraat A'], $titles, 'only the active organisation, and only live rows');
+	}
+
 	// --- Many-schema instances: bounded chunks -----------------------------
 
 	/**
