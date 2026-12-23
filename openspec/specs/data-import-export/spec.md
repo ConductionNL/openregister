@@ -137,6 +137,7 @@ When an import completes with errors, the system MUST provide a detailed error r
 - **WHEN** the import completes
 - **THEN** the `errors` array MUST be empty
 - **AND** the response MUST NOT include an `errorReportUrl`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testARunWithoutFailuresHasNoErrorsAndNoErrorReportUrl
 
 ### Requirement: Import MUST support duplicate detection and upsert (idempotent import)
 
@@ -170,6 +171,7 @@ The system MUST detect existing objects based on configurable matching fields (U
 - **WHEN** the import processes this row
 - **THEN** the object MUST NOT be updated (no unnecessary write)
 - **AND** the row MUST be counted in the `unchanged` array
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testIdenticalRowsAreCountedUnchangedAndNotWritten (rows the save step reports unchanged land in `unchanged` and in neither `created` nor `updated`)
 
 ### Requirement: Import MUST support progress tracking for large datasets
 
