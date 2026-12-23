@@ -1,1 +1,1 @@
-2026-12-23T02:12:42Z cc-8 openregister#16816 (non-draft) ListenerRegistrar TooManyMethods 32->25: flow/task/case + publish slots -> Listener/FlowTaskListenerRegistrar (instance methods, order unchanged); size rules on touched 1->0; no CONFLICTING or-phpmd PRs (124 blocked on CI) | prev: 2026-12-23T01:17:03Z ag-8 no new PR: WITHDRAWN #16653 (superseded on main); ~120 phpmd PRs wait on the CI queue | prev: 2026-12-23T01:07:07Z cc-3 or-phpmd-size-2 openregister#16812 TranslationMapper TPM split
+2026-12-23T05:25:00Z ag-1 paused-lane or-phpmd-size-2 skipped

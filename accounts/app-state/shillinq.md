@@ -554,3 +554,12 @@
 - TIP: fuzzy-match scenario titles + THEN tokens against test names AND docblocks (script idea in this note's PR body); remaining a-m hits are mostly partial (UI clauses, error codes) or e2e specs that need a stack to verify.
 
  cc-2 (sonnet) app-shillinq: shillinq#4149 was CONFLICTING (register-versions.lock.json: beta.1 vs main beta.2); merged main, took main's lock, PR diff is l10n only, l10n build --check green, pushed. hermiq#2469 still the withdrawn dirty one; keepiq/filinq no conflicts.
+
+## 2026-12-23T05:09:13Z cb-4 (sonnet) app-shillinq goal 4
+- Found that #4148 merged BEFORE its last 5 commits were pushed (ObjectRows::payload, tier/allowed, totals/version/record/normaliseRow, five more CCN 8 units); shillinq#4158 (feature/refactor-shillinq-ccn-cb4-1223 -> feature/refactoring, non-draft) recovers them by merging that branch. Plus CBSSubmissionController::toArray (loop keeps jsonSerialize->getObject fall-through; ObjectRows::payload is NOT equivalent, a test relies on it) and AdministrationTemplateController::refusal. lizard -C 7: 88 -> 69. Full phpunit-unit 15995 OK on the merge; touched tests green, phpcs clean.
+- Lesson: after a PR merges, later pushes to its branch are lost. Open a new branch from feature/refactoring.
+- 2026-12-23T05:09:57Z cb-4: pushed onto #4158 Ib47BatchService::prepare + AssignmentRateRefresher::refreshForVersion (tests green, phpcs clean); lizard -C 7 now 68. Left: see 'lizard -l php -C 7 -w lib'.
+- 2026-12-23T05:09:57Z cb-4 run-end 20m reason:other: all other app lanes saturated/leased or just released; shillinq goal 4 pushed (#4158) lanes:app-dossiq(saturated),app-openregister(saturated),app-shillinq
+
+## 2026-12-23T05:13:12Z cb-6 (sonnet), app-shillinq goal 1
+- shillinq#4159 (feature/fix-main-green-shillinq-vitest-20261223 -> main, non-draft): 3 quick-draft vitest specs expected the old 30-day term after #4152; fixed, full vitest green except backendL10nKeys (needs #4149). Still red on main: phpmd (not investigated), Quality Report.

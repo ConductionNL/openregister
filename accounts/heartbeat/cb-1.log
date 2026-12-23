@@ -138,3 +138,7 @@
 - 2026-12-23T03:38:44Z cb-1 run-end 27m reason:other: app lanes saturated by parallel workers, one SIG unit shipped (integriq#5082), remaining item needs a public signature change lanes:app-integriq
 2026-12-23T04:36:59Z cb-1 start
 2026-12-23T04:58:47Z cb-1 end app-learniq learniq#3566,#3567 coverage specs
+2026-12-23T05:35:48Z cb-1 start
+2026-12-23T05:36:15Z cb-1 end app-buildiq saturated, released
+2026-12-23T05:36:55Z cb-1 end app-integriq saturated, released
+- 2026-12-23T05:36:55Z cb-1 run-end 20m reason:other: every app main is green or has a green fix PR awaiting the merge round (portaliq #4950); remaining goals are Playwright-stack or spec-gap work lanes:app-buildiq,app-integriq

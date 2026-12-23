@@ -162,3 +162,6 @@
 2026-12-23T04:31:23Z jc-2 start
 2026-12-23T04:34:50Z jc-2 end app-portaliq green:yes scenarios:n/a perf:0 sig:2 dedups (portaliq#4967)
 - 2026-12-23T04:34:50Z jc-2 run-end ~10m(container clock, unreliable) reason:other: clock showed 3 min used; stopped after two dedup units on #4967, context kept small lanes:app-portaliq
+2026-12-23T05:30:58Z jc-2 start
+2026-12-23T05:31:35Z jc-2 end app-planninq green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T05:31:35Z jc-2 run-end 8m reason:other: all free lanes saturated (perf lanes waiting on Ruben/refstack, app lanes DONE with only dependabot PRs) lanes:app-planninq

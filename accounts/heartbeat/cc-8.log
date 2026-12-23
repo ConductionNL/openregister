@@ -155,3 +155,5 @@
 2026-12-23T04:29:14Z cc-8 start
 2026-12-23T04:57:16Z cc-8 end or-phpmd-size TooManyPublicMethods: Schema 12->9 (openregister#16824)
 - 2026-12-23T04:58:51Z cc-8 run-end 33m reason:other: or-phpmd lanes paused by coordinator (Schema TPM change moved onto #16803); next free lanes waited on merges (waiting files written) or need a 20+ min CSS harness setup (thematiq-css-consolidation) that would not reach a push before the 45m mark lanes:or-phpmd-size
+2026-12-23T05:28:51Z cc-8 start
+2026-12-23T05:32:43Z cc-8 end contract-flag-args-1221 BooleanArgumentFlag: 36->36 (#16537 conflict resolved, waits on merges)
