@@ -3750,6 +3750,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/WriteOnlyValue[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/WrittenRuleAdmission[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/WrittenRuleRun[.]php$'
         - type: directory
           value: 'lib/Service/Reference/ReferenceCardDeclaration[.]php$'
@@ -5098,6 +5100,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rules/AdministeredValidationEnforcerInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Rules/AdministeredValidationEvaluation[.]php$'
+        - type: directory
           value: 'lib/Service/Rules/AdministeredValidationRunLog[.]php$'
         - type: directory
           value: 'lib/Service/Rules/AdministeredValidations[.]php$'
@@ -6334,6 +6338,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditTrailQuery[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditedEdit[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/AuditedValue[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditorGroup[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ContentReportFiling[.]php$'
@@ -6341,6 +6349,8 @@ deptrac:
           value: 'lib/Service/Audit/ContentReportService[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ContentReportServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/EntityAuditRows[.]php$'
         - type: directory
           value: 'lib/Service/Audit/EntityEditAuditor[.]php$'
         - type: directory
@@ -7775,6 +7785,8 @@ deptrac:
           value: 'lib/Search/Service/Aggregation/ThresholdRun[.]php$'
         - type: directory
           value: 'lib/Search/Service/Aggregation/ThresholdTrigger[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/ThresholdValueReader[.]php$'
         - type: directory
           value: 'lib/Search/Service/Aggregation/TimeseriesDateBucketValidator[.]php$'
         - type: directory
