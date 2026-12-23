@@ -79,3 +79,4 @@
 2026-12-23T00:50:11Z ag-8 end iafc-string-readback openregister#16806 opened
 - 2026-12-23T00:51:49Z ag-8 run-end 43m reason:goal-done lane finished at 43m, too little left for a second lane (lost ~8m to a hung shallow-clone fetch) lanes:iafc-string-readback
 2026-12-23T01:10:48Z ag-8 start
+2026-12-23T01:11:44Z ag-8 end coordinator HEALTH unchanged
