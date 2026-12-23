@@ -254,4 +254,62 @@ class AppManifestShellTest extends TestCase {
 		preg_match_all('/^\s*(\w+):/m', $props[1], $names);
 		$this->assertSame(['manifest', 'registry', 'pageTypes'], $names[1]);
 	}//end testNoCustomComponentsPropIsBound()
+
+	/**
+	 * The foundation app names no Conduction-app dependency: the key is absent
+	 * or the empty list.
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-foundation-declares-no-dependencies
+	 *
+	 * @return void
+	 */
+	public function testTheFoundationDeclaresNoDependencies(): void {
+		$manifest = self::manifest();
+
+		if (array_key_exists('dependencies', $manifest) === true) {
+			$this->assertSame([], $manifest['dependencies']);
+			return;
+		}
+
+		$this->assertArrayNotHasKey('dependencies', $manifest);
+	}//end testTheFoundationDeclaresNoDependencies()
+
+	/**
+	 * Every page id is unique, and every menu entry that names a route names a
+	 * declared page, so no menu destination is missing from pages[].
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-page-count-matches-the-manifest-validator
+	 *
+	 * @return void
+	 */
+	public function testEveryPageIdIsUniqueAndEveryMenuRouteIsAPage(): void {
+		$manifest = self::manifest();
+		$ids      = array_map(static fn (array $page): string => (string) $page['id'], $manifest['pages']);
+
+		$this->assertNotEmpty($ids);
+		$this->assertSame(array_values(array_unique($ids)), $ids, 'Duplicate page id in src/manifest.json');
+
+		foreach (self::menuEntries($manifest['menu']) as $entry) {
+			if (isset($entry['route']) === false) {
+				continue;
+			}
+
+			$this->assertContains($entry['route'], $ids, 'Menu entry ' . (string) $entry['id'] . ' routes to an undeclared page');
+		}
+	}//end testEveryPageIdIsUniqueAndEveryMenuRouteIsAPage()
+
+	/**
+	 * The top-level version is a semver string at 1.0.0 or above (Tier-4).
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-tier-4-ships-at-100-or-above
+	 *
+	 * @return void
+	 */
+	public function testTheVersionIsSemverAtOrAboveOnePointZero(): void {
+		$version = self::manifest()['version'] ?? null;
+
+		$this->assertIsString($version);
+		$this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/', $version);
+		$this->assertTrue(version_compare($version, '1.0.0', '>='), 'Manifest version ' . $version . ' is below 1.0.0');
+	}//end testTheVersionIsSemverAtOrAboveOnePointZero()
 }//end class
