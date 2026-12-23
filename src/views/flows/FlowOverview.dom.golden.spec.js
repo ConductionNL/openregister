@@ -160,6 +160,32 @@ describe('FlowOverview tables', () => {
 		expect(wrapping).toEqual([['publishedAt'], ['stoppedAt']])
 	})
 
+	it('reads the health of the loaded runs and shows no average without step durations', async () => {
+		const runs = [
+			{ uuid: 'r-0', status: 'completed', log: [{ status: 'completed' }] },
+			...Array.from({ length: 9 }, (_, i) => ({
+				uuid: `r-f${i}`,
+				status: 'failed',
+				log: [],
+			})),
+			{ uuid: 'r-s', status: 'stopped', log: [] },
+		]
+		const wrapper = await mounted({ versions: [], runs })
+		const text = wrapper.text()
+		expect(text).toContain(
+			't:{completed} of {total} completed{"completed":1,"total":11}',
+		)
+		expect(text).toContain(
+			't:{failed} failed, {stopped} stopped{"failed":9,"stopped":1}',
+		)
+		expect(text).not.toContain('t:Average duration')
+
+		await wrapper.setData({
+			runs: [{ uuid: 'r-d', status: 'completed', log: [{ durationMs: 8 }] }],
+		})
+		expect(wrapper.text()).toContain('t:Average duration')
+	})
+
 	it('shows the slug and configuration a flow carries, and nothing when it has none', async () => {
 		const wrapper = await mounted({ versions: [], runs: [] })
 		expect(wrapper.find('[data-testid="flow-overview-slug"]').exists()).toBe(
