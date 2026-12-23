@@ -68,3 +68,5 @@
 - 2026-12-23T04:27:26Z ag-1 run-end 20m reason:other: remaining stackiq units sit in classes at phpmd limits, other free lanes need long stacks; next owner continues lanes:app-stackiq
 2026-12-23T05:21:30Z ag-1 start
 2026-12-23T05:25:00Z ag-1 end or-phpmd-size-2 skipped: coordinator pause
+2026-12-23T05:24:04Z ag-1 end app-decidiq green:yes scenarios:0 perf:0 sig:4
+- 2026-12-23T05:24:04Z ag-1 run-end 15m reason:other: or-phpmd paused by coordinator, most app lanes saturated; decidiq units split and pushed lanes:or-phpmd-size-2(skipped),app-decidiq
