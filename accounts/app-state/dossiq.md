@@ -1390,3 +1390,8 @@
 - Left in woo-case-type as drift needing code, not spec: decisionType name is 'WOO-besluit' (spec 'WOO Besluit'), no Verzoeker role type in the template, no DeadlinePanel. Not done: milestone-tracking (reversal audit record, durations, portal strip are unshipped), supplier-portal, portal-contribution (73).
 - Local gate-19 runner: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <repo>; vitest needs npm ci; phpunit-unit.xml needs composer-local route (no phpstan).
 - 2026-12-23T12:24:15Z cc-6 run-end 9m reason:other: worked clock minutes only, push done; time budget by wall clock lanes:app-dossiq
+
+## 2026-12-23T12:27:11Z cc-6 (sonnet), app-dossiq, second batch
+- Same PR dossiq#10303: gate-19 now 2248 -> 2232 (16 scenarios). Added: portal-contribution 'A bezwaar cannot arrive as a klacht' (spec names caseType, as shipped) and 'A status cannot be proposed' (dossiq's proposable list), both mutation-checked.
+- Next owner: the remaining dossiq items are mostly UI scenarios (portal-contribution 70, supplier-portal 46, vth-module 40, zaakportaal-mijngemeente 37) that need a stack for Playwright, or unshipped features (milestone-tracking). Tip: check_e2e_coverage.py lists them; look for specs whose Then is a manifest/declaration/catalogue (provable with PHPUnit/vitest without a stack).
+- 2026-12-23T12:27:11Z cc-6 run-end 12m reason:context-full lanes:app-dossiq
