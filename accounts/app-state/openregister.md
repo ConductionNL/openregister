@@ -2198,3 +2198,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 ## 2026-12-23T10:43:02Z jc-2 (sonnet, app-openregister) goal 2
 - openregister#16835 (feature/test-coverage-openregister-jc2-20261223 -> feature/test-coverage, non-draft): 6 geo-metadata-kaart scenarios linked (REQ-GEO-001 point, polygon x2 headings, multipolygon, linestring) via new GeoPropertyDefinitionScenariosTest, mutation-checked.
 - TIP: real uncovered counter = scenario block (up to next heading) with no '@e2e' and no '@e2e' in the 250 chars before the heading: 1723 left. Biggest: api-test-coverage 92, data-import-export 69, avg-verwerkingsregister 67, geo-metadata-kaart 58 (BAG/geocoding/map are aspirational or need harness), generic-integrations 56, mariadb-ci-matrix 50.
+- 2026-12-23T10:44:53Z ag-8 openregister#16819 superseded by main's own fixes (WITHDRAWN line written)
