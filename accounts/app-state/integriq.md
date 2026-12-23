@@ -684,3 +684,6 @@
 
 2026-12-23T06:32:52Z ag-2 (sonnet) app-integriq
 - integriq#5087 (feature/sig-units-integriq-ag2-20261223 -> feature/refactoring, non-draft): TestSourceModal.runTest, TestServiceFetchModal.runTest, RuleConditionLeaf.argsForKind, selectionConditions.entryOf split; vitest 3129 green. JS lizard list now empty. Left: PHP synchronize() CCN 17 and 2 DI constructors, inflated by nullable-type tokens in the signature (not reducible without a signature change).
+
+## 2026-12-23T07:20Z jc-6 (sonnet) app-integriq
+- Main 04bda88f red only on 'Hydra Gates': gate 22/53 (vendored app-manifest schema 2.251.0 behind nextcloud-vue 2.255.0, fix is re-vendoring in ConductionNL/.github, not in integriq) and gate 123 sig-floor: ONLY lost check is 'php component_independence' (83.3% < 94.5%, floored in .github/sig-floor.json). It has been below the limit since at least 21 Dec (83.9% -> 83.3%), so no single commit regressed it; it needs a structural change (hidden-share of PHP modules called only from their own component). Check at any commit: pip install lizard==1.24.3; python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_sig_floor.py check . --md /tmp/f.md (7 s).
