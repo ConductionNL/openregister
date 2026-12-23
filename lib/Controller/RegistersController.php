@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\HeldGrantAnswer;
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
-use OCA\OpenRegister\Db\Register\RegisterLanguages;
+use OCA\OpenRegister\Controller\Support\RegisterLanguageCodes;
 use OCA\OpenRegister\Controller\Support\RegisterDownloads;
 use OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher;
 use OCA\OpenRegister\Controller\Support\RegistersControllerServices;
@@ -792,7 +792,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		$data = $this->createFields();
 
-		$invalid = (new RegisterLanguages())->invalidCodes(languages: ($data['languages'] ?? null));
+		$invalid = (new RegisterLanguageCodes())->invalidCodes(languages: ($data['languages'] ?? null));
 		if ($invalid !== []) {
 			return new JSONResponse(
 				data: ['error' => 'Invalid language code: '.implode(', ', $invalid)],
@@ -931,7 +931,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return new JSONResponse(data: ['error' => 'User does not have permission to manage this register'], statusCode: 403);
 		}
 
-		$invalid = (new RegisterLanguages())->invalidCodes(languages: ($document['languages'] ?? null));
+		$invalid = (new RegisterLanguageCodes())->invalidCodes(languages: ($document['languages'] ?? null));
 		if ($invalid !== []) {
 			return new JSONResponse(
 				data: ['error' => 'Invalid language code: '.implode(', ', $invalid)],

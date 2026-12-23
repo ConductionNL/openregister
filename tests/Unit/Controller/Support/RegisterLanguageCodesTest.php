@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Db\Register
+ * @package  OCA\OpenRegister\Tests\Unit\Controller\Support
  * @author   Conduction <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
@@ -15,17 +15,17 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Db\Register;
+namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
-use OCA\OpenRegister\Db\Register\RegisterLanguages;
+use OCA\OpenRegister\Controller\Support\RegisterLanguageCodes;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which submitted language codes fail the BCP 47 pattern.
  *
- * @covers \OCA\OpenRegister\Db\Register\RegisterLanguages
+ * @covers \OCA\OpenRegister\Controller\Support\RegisterLanguageCodes
  */
-class RegisterLanguagesTest extends TestCase {
+class RegisterLanguageCodesTest extends TestCase {
 
 	/**
 	 * Only the invalid code of ["nl", "invalid!!"] is named.
@@ -35,7 +35,7 @@ class RegisterLanguagesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNamesTheInvalidCode(): void {
-		$this->assertSame(['invalid!!'], (new RegisterLanguages())->invalidCodes(languages: ['nl', 'invalid!!']));
+		$this->assertSame(['invalid!!'], (new RegisterLanguageCodes())->invalidCodes(languages: ['nl', 'invalid!!']));
 	}
 
 	/**
@@ -44,7 +44,7 @@ class RegisterLanguagesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAcceptsWellFormedTags(): void {
-		$this->assertSame([], (new RegisterLanguages())->invalidCodes(languages: ['nl', 'en-GB', 'zh-Hant-TW', 'fil']));
+		$this->assertSame([], (new RegisterLanguageCodes())->invalidCodes(languages: ['nl', 'en-GB', 'zh-Hant-TW', 'fil']));
 	}
 
 	/**
@@ -55,7 +55,7 @@ class RegisterLanguagesTest extends TestCase {
 	public function testRejectsMalformedAndNonStringCodes(): void {
 		$this->assertSame(
 			['n', 'NL', 'en_GB', '', 'integer'],
-			(new RegisterLanguages())->invalidCodes(languages: ['n', 'NL', 'en_GB', '', 5])
+			(new RegisterLanguageCodes())->invalidCodes(languages: ['n', 'NL', 'en_GB', '', 5])
 		);
 	}
 
@@ -65,7 +65,7 @@ class RegisterLanguagesTest extends TestCase {
 	 * @return void
 	 */
 	public function testIgnoresMissingLanguages(): void {
-		$this->assertSame([], (new RegisterLanguages())->invalidCodes(languages: null));
-		$this->assertSame([], (new RegisterLanguages())->invalidCodes(languages: 'nl'));
+		$this->assertSame([], (new RegisterLanguageCodes())->invalidCodes(languages: null));
+		$this->assertSame([], (new RegisterLanguageCodes())->invalidCodes(languages: 'nl'));
 	}
 }//end class
