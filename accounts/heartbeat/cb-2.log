@@ -160,3 +160,4 @@
 2026-12-23T20:43:28Z cb-2 start
 2026-12-23T21:44:40Z cb-2 start
 2026-12-23T21:45:09Z cb-2 end perf-own-dossiq-dashboard-1223 needs refstack, released; or-schema-sources-l3 waiting on L1/L5
+2026-12-23T21:46:12Z cb-2 end app-learniq learniq#3591 gate-19 263->262
