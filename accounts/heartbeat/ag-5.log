@@ -80,3 +80,5 @@
 2026-12-23T07:50:09Z ag-5 idle all app-*/perf-* lanes saturated or waiting per lastrun (latest 07:50Z), no free actionable lane for sonnet
 - 2026-12-23T07:50:09Z ag-5 run-end 6m reason:other: every free app/perf lane saturated or blocked per notes within the last 1h, no code lanes:none
 2026-12-23T08:49:04Z ag-5 start
+2026-12-23T08:49:32Z ag-5 end app-dossiq saturated, no code
+- 2026-12-23T08:49:32Z ag-5 run-end 6m reason:other: every free sonnet lane (app-dossiq, buildiq, hermiq, launchpad, larpinq; six red-main apps off limits) saturated per notes, no code lanes:app-dossiq
