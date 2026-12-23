@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCP\IAppConfig;
 use OCP\Security\ICrypto;
 use OCP\Security\ISecureRandom;
@@ -375,10 +374,10 @@ class FlowWebhookSecrets {
 	 * @param mixed $node A node of the flow.
 	 *
 	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowWebhookTokens is a stateless helper of pure functions.
 	 */
 	private static function isWebhookNode(mixed $node): bool {
-		return is_array($node) === true
-			&& ($node['type'] ?? null) === TriggerWebhookNode::TYPE
-			&& trim((string)($node['id'] ?? '')) !== '';
+		return FlowWebhookTokens::isWebhookNode(node: $node);
 	}//end isWebhookNode()
 }//end class

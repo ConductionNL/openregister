@@ -216,6 +216,14 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	public const REASON_EDGE_CONDITION_UNREAD = 'edge-condition-unread';
 
 	/**
+	 * A merge fires once per arriving branch (`merge: "each"`) and a step after
+	 * it reads its whole input as one set, so that step sees part of it.
+	 *
+	 * A WARNING: see {@see FlowConnectivity::perArrivalMerges()}.
+	 */
+	public const REASON_PER_ARRIVAL_MERGE = 'merge-fires-per-arrival';
+
+	/**
 	 * The step's own `condition` / `conditionMode` cannot be applied.
 	 *
 	 * Blocking: a gate that cannot be read would either run the node on every
@@ -464,12 +472,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 
 		$report = $this->nodesReport(flow: $flow);
 		$connectivity = new FlowConnectivity($this->registry);
-		$report['warnings'] = array_merge(
-			$report['warnings'],
-			$connectivity->deadEnds(flow: $flow),
-			$connectivity->entryAndExit(flow: $flow),
-			$connectivity->edgeConditions(flow: $flow)
-		);
+		$report['warnings'] = array_merge($report['warnings'], $connectivity->graphWarnings(flow: $flow));
 
 		return $report;
 	}//end inspect()

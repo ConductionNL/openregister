@@ -25,6 +25,7 @@ merged-away object to `from`.
 - **THEN** its `NcDialog`/`NcModal` markup lives in its own file under `src/modals/`
 - **AND** `DuplicatesIndex.vue` imports and renders it rather than declaring the
   dialog markup inline
+- @e2e exclude {a code-structure rule with no screen of its own; asserted by jest:src/views/quality/DuplicatesIndex.spec.js 'renders the merge wizard from its own modal file, with no dialog markup inline' (the page imports and renders MdmMergeWizardModal from src/modals/mdm and declares no dialog markup; the modal file holds it)}
 
 
 ### Requirement: Merge wizard previews the post-merge golden record before executing
@@ -132,6 +133,7 @@ client-side — all merge computation stays server-authoritative in OpenRegister
 - **THEN** it issues the corresponding request to the OpenRegister merge endpoint
   and returns the server response
 - **AND** it performs no survivorship or conflict resolution in the browser
+- @e2e exclude {a store contract below the screen; asserted by jest:src/store/modules/quality.spec.js 'posts { from, into } to the preview endpoint and returns the payload', 'posts { from, into, reason } to the execute endpoint and returns the persisted operation' and 'posts to the reverse endpoint with the operation id and returns the updated operation' (each request goes to the merge endpoint and the server response is returned unchanged)}
 
 
 #### Scenario: Errors are captured on the store
@@ -139,6 +141,7 @@ client-side — all merge computation stays server-authoritative in OpenRegister
 - **WHEN** a merge action request fails
 - **THEN** the store records the returned error message and the caller can react
   to it
+- @e2e exclude {a store contract below the screen; asserted by jest:src/store/modules/quality.spec.js 'records an error on failure' under previewMerge, executeMerge and reverseMerge (store.error holds the returned message and the action rejects for the caller)}
 
 
 ### Requirement: New merge surface carries visual and e2e coverage
