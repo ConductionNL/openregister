@@ -580,3 +580,6 @@
 - shillinq#4168 (feature/shillinq-unit-cc2-20261223 -> feature/test-coverage, non-draft): tests for DraftRunCriteria, ServerWriteGrantGuard (+PaymentTerm, InventoryScannerSync), StockReservationAction, AdministrationScopedListing, OecdFileGeneratorSupport; 4020 unit tests green, mutants caught. Note: scopedRows uses $filter + [administrationId], so a caller filter wins over the scope (callers pass fixed keys today).
 - Still untested by name (lib, no tests reference): Standards/Support/*Rules*, Support/ThreeWayLineFinders, ThreeWayDivergence, Cbcr/CbcrLineArithmetic, CbcrLedgerFigures, ReadsVatFields, PortalContributionConstants. Setup: bash ~/st/bin/composer-cloud.sh /home/user/shillinq (~3 min).
 - 2026-12-23T10:51:49Z cc-2 run-end 14m reason:other: container clock lags (reads ~14m for a long run); shillinq coverage PR pushed lanes:app-buildiq(saturated),app-shillinq
+
+## 2026-12-23T11:40Z cb-6 (sonnet) app-shillinq (setup only, no code)
+- Leased, then released: every lib class already has a test that names it (name scan: 0 untested). Left for the next owner: scenarios (gate-19 on feature/test-coverage). Setup: composer-cloud.sh reused/saved the vendor in /root/w/vendor-shillinq-384814da0a76.

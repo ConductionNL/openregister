@@ -1,1 +1,1 @@
-2026-12-23T10:53:07Z cb-3 (sonnet) pipelinq#5542 1 scenario linked
+2026-12-23T11:38:20Z ag-7 pipelinq#5544 a71a6755: 6 scenarios linked (my-work grouping x3, booking status history, no-show without payment method, payment provider unavailable); gap found: no SMS booking reminder; next: my-work 'term passed' vitest

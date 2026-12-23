@@ -1,1 +1,1 @@
-2026-12-23T10:15:21Z waits on proof dispatch 51306982997 of launchpad#4622 (workspace-first-paint)
+2026-12-23T11:31:32Z waits on Ruben: absolute 300 ms first-paint rule vs a floor that alone paints at 334 ms (NEEDS RUBEN in queue); launchpad#4622 READY
