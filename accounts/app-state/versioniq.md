@@ -76,3 +76,7 @@
 2026-12-23T19:45:37Z jc-4 (sonnet), app-versioniq: taking lane
 2026-12-23T19:50Z jc-4 versioniq DONE, taking portaliq (stale @e2e exclusions)
 2026-12-23T19:55Z jc-4 versioniq DONE (7 coverage scenarios need a stack)
+2026-12-23T21:02Z cb-4 versioniq DONE, taking pipelinq (stale @e2e exclusions)
+2026-12-23T21:05Z jc-6 versioniq DONE, taking launchpad (stale @e2e exclusions)
+2026-12-23T21:10Z cb-5 (sonnet) versioniq DONE, taking integriq (stale @e2e exclusions)
+2026-12-23T21:10:07Z cc-5 (sonnet) versioniq DONE. Stale @e2e exclusion scan on feature/test-coverage: filinq 5 WARNs are requirement-level exclusions (admin-settings signing, folder-batch-analysis; removing them would expose sibling scenarios), 6th handled by filinq#3061; keepiq done by cc-1 (#2421); stackiq has 0 WARN. Nothing pushed to app repos.

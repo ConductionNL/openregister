@@ -168,3 +168,5 @@
 2026-12-23T19:06:28Z cb-5 end app-shillinq saturated, no code
 2026-12-23T19:06:28Z cb-5 run-end 20m reason:other: every app lane saturated or leased, openregister red phpmd already covered by 60+ open PRs, perf list has no free Sonnet item lanes:app-planninq,app-shillinq
 2026-12-23T20:05:17Z cb-5 start
+2026-12-23T21:04:38Z cb-5 start
+2026-12-23T21:07:48Z cb-5 end app-buildiq/integriq/versioniq stale @e2e: integriq#5111, buildiq PR; WARN 10->2, 4->0

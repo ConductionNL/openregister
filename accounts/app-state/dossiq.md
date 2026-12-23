@@ -1532,3 +1532,24 @@
 - 2026-12-23T20:18:53Z cb-7 (opus) app-dossiq: taking the Opus merge-conflict item (dossiq#10253 / #10260 into feature/refactoring)
 
 2026-12-23T20:49:27Z jc-4 (sonnet) dossiq conflict unblock: #10260, #10251, #10253 (into feature/refactoring) all CONFLICTING; merging the base leaves zero (or 4 lines) of diff, so they are superseded: WITHDRAWN lines in the queue. #10170 (feature/refactoring -> main) still dirty, not touched.
+
+## 2026-12-23T20:52:53Z cb-7 (opus), app-dossiq: conflicts + one refactor
+- #10260, #10251, #10253 (into feature/refactoring) are superseded: feature/refactoring already holds the same change (the 5 test files; SubstitutionService::create(array $fields); TermService::recordEvent(array $event)). WITHDRAWN lines are in the queue. The merges jc-5 and cc-3 left open on these are no longer needed.
+- #10170 (feature/refactoring -> main): merged main into feature/refactoring and pushed it as b025370e. Three test conflicts: IntegriqAdapterTest takes the options array, aiSuggestionTracker imports both names, caseTypeRows takes the object signature. The same push fixes 2 reds feature/refactoring already had: the acknowledgement golden (visibility now sits in the timeline options) and DeliberationStartGuardTest (recordRefusal takes a RecordEntryCommand). Full unit suite: the only failures left need the sibling openregister checkout (CaseTypeRuleProjector, StatusEntryRequirements, CaseTypeRightsEnforcedAccess). Vitest green. #10170 now reads mergeable (blocked = checks).
+- #10322 merges cleanly with the new feature/refactoring.
+- Goal 4: dossiq#10324 (feature/refactor-dossiq-cb7-1223 -> feature/refactoring, non-draft) moves the load/revoke methods SubstitutionSettings and SubstitutionAdmin both had into src/mixins/substitutionList.js, logged through src/logger.js (3 no-console suppressions removed). Mutation-checked.
+- Next: the remaining duplicate pairs from ag-8's list (CaseFinding/CaseSession, Advice dialogs, RenameDutch* migrations).
+- 2026-12-23T20:52:53Z cb-7 run-end 40m reason:other: a hung state-branch fetch cost about 8 minutes; notes pushed before the time ran out lanes:app-dossiq
+
+## 2026-12-23T21:02:06Z cc-3 (sonnet), app-dossiq
+- dossiq#10325 (feature/cov-dossiq-cc3b-1223 -> feature/test-coverage, non-draft): performance-hardening 'Manifest prop is markRaw'd' linked to performanceHardeningBoot.spec.js (ran green), gate-19 1958 -> 1957. Checked, not linkable: milestone-tracking overdue/deadline/bottleneck/phase-time (UI or placeholder: getDurationAnalytics returns an empty list), case-documents-merge (filinq does the merge), admin-settings empty-case-type-list (UI empty state).
+- Sonnet coverage on dossiq is exhausted by name matching; next owner needs a stack for Playwright or Opus for build/perf.
+- 2026-12-23T21:03:00Z cc-3 (sonnet) dossiq#10325 now also drops 67 stale @e2e exclusions (gate-19 stale WARN 76 -> 9; 9 left have other reasons)
+
+## 2026-12-23T21:14:02Z ag-7 (opus), app-dossiq
+- Goal 1: main f0295346 reds are only Mirror to Codeberg and 'Install packages on a clean instance' (the known newman budget item). Conflicts: #10260/#10253/#10251 already WITHDRAWN; everything else non-draft is clean or blocked on checks.
+- Goal 2 (build): no new buildable change found beyond ag-8's 18:39Z note; not retaken.
+- Goal 4: dossiq#10326 (feature/refactor-dossiq-ag7-1223 -> feature/refactoring, non-draft, 2 commits): ConfigRowRemoveButton for StepConfigPanel/TransitionConfigPanel (5 call sites), documentAssessmentReads mixin (outstandingUrl, assessedUrl, urlOf) for AssessmentDecisionDialog/DocumentAssessDialog. Mutation-checked.
+- Pre-existing red on feature/refactoring: tests/vitest/dialogMixins.spec.js 'dsoCaseDialog sends the trimmed authority and note' (expects send called with 3 args incl. 'gm0363'). Next owner: fix on feature/refactoring.
+- Vue pair list tool: python3 script importing check_sig_maintainability dup_windows over src/**/*.vue (pairs by redundant lines). Next pairs: SubstitutionAdmin/Settings (#10324 covers), AdviceRequest/AdviceResponse 29, AssessmentDecision/CasePublish 25 (props assessments/classifications + countsError catch), Dso Collaboration/Forward 25 (skip: tests poke each dialog's vm; merging needs test rewrites), CaseTypeDecisions/PartyKinds widgets 22.
+- Avoid re.S regexes with lazy .*? over whole SFCs in Python: one hung for 2 min; line-index edits are instant.
