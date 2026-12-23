@@ -2191,3 +2191,5 @@
 2026-12-23T07:12:59Z cb-6 end app-opencatalogi waiting on CI
 - 2026-12-23T07:12:59Z cb-6 run-end 6m reason:other: priority-1 app lanes saturated (open PRs cover every red, CI queued; others recently released); no code to add lanes:app-openregister,app-opencatalogi
 2026-12-23T08:04:39Z cb-5 start
+2026-12-23T08:04:55Z cb-5 idle all app/perf lanes saturated, leased, or protected main (integriq: only synchronize() 17 + DI constructs left, gate-123 needs structural change; no free work)
+- 2026-12-23T08:04:55Z cb-5 run-end 3m reason:other: every app-* lane saturated per notes within the last 90 min or leased; integriq main red is laptop's under rule 0; no code added lanes:app-integriq(read only)
