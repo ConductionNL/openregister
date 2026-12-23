@@ -496,3 +496,6 @@
 
 ## 2026-12-23T05:44:04Z cb-2 (sonnet) app-launchpad check
 - main f3f19076 no failed check run; non-draft PRs are dependabot, stream PRs (#4620/#4619/#4577) and #4600; no conflicts. Nothing to do; released.
+
+## 2026-12-23T06:46:27Z jc-4 (sonnet) app-launchpad check
+- main f3f19076 only failed check is Newman [budget] timing (known, runner); no CONFLICTING non-draft PR. Nothing to do; released.
