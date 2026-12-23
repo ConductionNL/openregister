@@ -1,1 +1,1 @@
-2026-12-23T07:51:19Z jc-8 READY portaliq#4982 (PtTicket head band, rendered); PtTicket remaining: attachment row, App version value, staff full names
+2026-12-23T08:48:37Z cc-8 READY portaliq#4951 (App 'OpenCatalogi 2.4.0', main merged) + pipelinq#5538 / portaliq#4984 (attachment chips). PtTicket remaining: Behandelaar full names (QUESTION 2026-12-23T08:48:37Z, recommended keep first names), signed-in render of #4951/#4984 after release; then PtMessages, PtEnvironment, PtDocuments, PtTeam
