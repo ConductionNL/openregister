@@ -663,3 +663,7 @@
 ## 2026-12-23T06:07:17Z jc-6 (sonnet), app-decidiq goal 4
 - decidiq#3203 (feature/refactor-decidiq-jc6-1223b -> feature/refactoring, non-draft): MigrateQuestionsToAgendaItems::migrateAll (migrateSchema, typeIdFor) and RenameStepTypes::rewriteSchema (renamedSteps) split. Unit suite 7174 OK; a new test kills two surviving mutants. TRAP: phpcs forbids inline ternaries (use if/return); lizard counts || and && each.
 - Left CCN 7+: MigrateTheLastTwoDutchNames::mapRow, ImportOriCommand::execute, ApiRouteFolding, UrgencyTriggerGuard, UrgentRatificationService (needs class split first).
+
+## 2026-12-23T06:59:25Z ag-6 (sonnet), app-decidiq goal 4
+- decidiq#3204 (feature/refactor-decidiq-ag6-1223 -> feature/refactoring, non-draft): MigrateTheLastTwoDutchNames::mapRow/parentsFirst (isReference, waitsForParent) and ImportOriCommand::execute (importOrPreview) under CCN 8; new cycle/self-parent test; strict-failure mutant caught; phpcs, phpmd, phpstan clean.
+- NOT doable as a method split: UrgentRatificationService::appendRatification (+1 method pushes the class over phpmd ExcessiveClassComplexity 55) and ApiRouteFolding::withVersionedPaths (extracting placeOf moves CCN 8 into the helper and the class goes 59 > 55). Both need a class split (new collaborator) first. No CCN 8+ unit left otherwise (lizard -C 7).
