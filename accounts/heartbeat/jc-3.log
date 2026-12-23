@@ -197,3 +197,5 @@
 2026-12-23T20:38:40Z jc-3 end perf-l10n-nextcloud-native-1222 waiting on #3647 merge+release
 2026-12-23T20:47:43Z jc-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units (#2985)
 - 2026-12-23T20:47:43Z jc-3 run-end 22m reason:other: perf-l10n lane only waits on nextcloud-vue#3647 merge+release; stackiq#2985 pushed with 2 SIG units, context budget large lanes:perf-l10n-nextcloud-native-1222(waiting),app-stackiq
+2026-12-23T21:38:34Z jc-3 start
+2026-12-23T21:38:50Z jc-3 decidiq exhausted (cb-3/cb-4 notes), switching to portaliq
