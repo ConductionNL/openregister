@@ -438,6 +438,7 @@ Mutating operations MUST require an authenticated user (401 otherwise) and MUST 
 `LinkedEntityService::TYPE_COLUMN_MAP` and `Schema::VALID_LINKED_TYPES` SHALL be absent from the codebase after this change.
 
 #### Scenario: Grep confirms absence
+<!-- @e2e exclude covered by PHPUnit SchemaLinkedTypesCleanupTest::testValidLinkedTypesConstantIsRemoved and LinkedEntityServiceTest (TYPE_COLUMN_MAP constant removed), with no match left under lib/ or src/ (phpunit). -->
 
 - **WHEN** the codebase is grep'd for `TYPE_COLUMN_MAP` or `VALID_LINKED_TYPES`
 - **THEN** zero matches MUST exist in OR core or `@conduction/nextcloud-vue`
@@ -447,6 +448,7 @@ Mutating operations MUST require an authenticated user (401 otherwise) and MUST 
 All integration discovery and schema validation SHALL continue to function via `IntegrationRegistry`.
 
 #### Scenario: Existing schemas continue to validate
+<!-- @e2e exclude covered by PHPUnit SchemaLinkedTypesTest::testLegacyLinkedTypesStillAccepted (files and notes round-trip through setConfiguration) and SchemaLinkedTypesCleanupTest::testLinkedTypesAcceptedWhenRegistryUnavailable (phpunit). -->
 
 - **GIVEN** a schema with `configuration.linkedTypes: ["files", "notes"]`
 - **WHEN** the schema is saved after this change
