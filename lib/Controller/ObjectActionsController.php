@@ -482,7 +482,9 @@ class ObjectActionsController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return (new ObjectActionSelectionAnswers())->jobAccepted(accepted: ['action' => $selection->action, 'id' => $job->getId(), 'job' => $job->jsonSerialize()]);
+		$accepted = ['action' => $selection->action, 'id' => $job->getId(), 'job' => $job->jsonSerialize()];
+
+		return (new ObjectActionSelectionAnswers())->jobAccepted(accepted: $accepted);
 	}//end startJob()
 
 	/**
