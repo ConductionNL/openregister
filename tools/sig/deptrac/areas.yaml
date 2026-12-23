@@ -4410,6 +4410,10 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Support/PartyCarryOver[.]php$'
         - type: directory
+          value: 'lib/Listener/Support/PartyMergeMemos[.]php$'
+        - type: directory
+          value: 'lib/Listener/Support/PartyMergeReversal[.]php$'
+        - type: directory
           value: 'lib/Listener/Support/PushSlugResolver[.]php$'
         - type: directory
           value: 'lib/Listener/Support/SourceRecordChangeServices[.]php$'
