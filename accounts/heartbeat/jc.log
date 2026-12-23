@@ -92,3 +92,5 @@
 - 2026-12-23T14:23:11Z jc-6 run-end 38m reason:other: context filling, 2 filinq PRs pushed, remaining filinq gate-19 is spec/code drift or browser-only lanes:app-filinq
 2026-12-23T14:09:12Z jc-7 start
 2026-12-23T14:12:53Z jc-8 start
+2026-12-23T14:39:03Z jc-8 end portal-boards-commonground-1220 READY portaliq#5013 (PtInvoices month bars)
+2026-12-23T14:45:45Z jc-4 start

@@ -244,3 +244,4 @@ Not started.
 2026-12-23T12:45Z jc-3 planninq saturated (only API-bound sessions left), taking app-hermiq coverage
 - 2026-12-23T12:39:55Z cc-1 planninq saturated, taking app-keepiq coverage
 - 2026-12-23T14:29:30Z ag-2 (sonnet) planninq: DONE confirmed (only API-bound sessions left); promotion #1732 lint fixed by planninq#1737
+2026-12-23T14:44:50Z cb-2 planninq saturated (only API-bound sessions), taking app-learniq

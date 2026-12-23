@@ -166,3 +166,6 @@
 2026-12-23T13:39:11Z cc-1 start
 2026-12-23T13:43:00Z cc-1 end app-portaliq green:laptop scenarios:covered unchanged, 599 stale excludes dropped perf:0 sig:0
 - 2026-12-23T13:43:00Z cc-1 run-end 20m reason:other: stale-exclude sweep finished across 8 apps; remaining gate-19 items need live stack lanes:app-thematiq(saturated),app-portaliq
+2026-12-23T14:46:56Z cc-1 start
+2026-12-23T14:51:07Z cc-1 end contract-flag-args-1221 BooleanArgumentFlag: 36->32 (open #16854)
+- 2026-12-23T14:51:07Z cc-1 run-end 5m reason:other: clock shows only ~5 min of work between start and finish; lane taken was contract-flag-args-1221, remaining findings need cross-app PRs. lanes:contract-flag-args-1221
