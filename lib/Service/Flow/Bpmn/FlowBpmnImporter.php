@@ -43,7 +43,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Bpmn;
 
-use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMXPath;
@@ -86,6 +85,13 @@ class FlowBpmnImporter {
 	private BpmnDiagramLayout $layout;
 
 	/**
+	 * Parses, validates and opens the uploaded file for reading.
+	 *
+	 * @var BpmnImportDocument
+	 */
+	private readonly BpmnImportDocument $documents;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param BpmnVocabulary      $vocabulary The one mapping table.
@@ -95,7 +101,8 @@ class FlowBpmnImporter {
 		private readonly BpmnVocabulary $vocabulary,
 		private readonly BpmnSchemaValidator $validator,
 	) {
-		$this->layout = new BpmnDiagramLayout();
+		$this->layout    = new BpmnDiagramLayout();
+		$this->documents = new BpmnImportDocument(validator: $validator);
 	}//end __construct()
 
 	/**
@@ -156,10 +163,7 @@ class FlowBpmnImporter {
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
 	private function read(string $xml, bool $strict): array {
-		$document = $this->parse(xml: $xml);
-		$this->validator->assertValid(document: $document);
-
-		$xpath = $this->xpathOf(document: $document);
+		$xpath = $this->documents->xpathOf(xml: $xml);
 		$process = $this->singleProcess(xpath: $xpath);
 
 		$pass = new BpmnImportPass(xpath: $xpath, report: new BpmnMappingReport());
@@ -168,25 +172,6 @@ class FlowBpmnImporter {
 
 		return ['flow' => $flow, 'report' => $pass->report];
 	}//end read()
-
-	/**
-	 * An xpath over the document with every namespace the importer reads.
-	 *
-	 * @param DOMDocument $document The validated document.
-	 *
-	 * @return DOMXPath The xpath.
-	 *
-	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
-	 */
-	private function xpathOf(DOMDocument $document): DOMXPath {
-		$xpath = new DOMXPath($document);
-		$xpath->registerNamespace('bpmn', FlowBpmnExporter::NS_BPMN);
-		$xpath->registerNamespace('bpmndi', FlowBpmnExporter::NS_BPMNDI);
-		$xpath->registerNamespace('dc', FlowBpmnExporter::NS_DC);
-		$xpath->registerNamespace(BpmnVocabulary::EXTENSION_PREFIX, BpmnVocabulary::EXTENSION_NS);
-
-		return $xpath;
-	}//end xpathOf()
 
 	/**
 	 * The file's one bpmn:process element.
@@ -435,69 +420,4 @@ class FlowBpmnImporter {
 
 		return trim($process->getAttribute('name'));
 	}//end nameOf()
-
-	/**
-	 * Parse the file, refusing one that is not XML.
-	 *
-	 * @param string $xml The file.
-	 *
-	 * @return DOMDocument The document.
-	 *
-	 * @throws BpmnImportRefused When it does not parse.
-	 */
-	private function parse(string $xml): DOMDocument {
-		if (trim($xml) === '') {
-			throw new BpmnImportRefused(message: 'The file is empty.');
-		}
-
-		$document = new DOMDocument();
-		$errors = $this->loadQuietly(document: $document, xml: $xml);
-		if ($errors !== null) {
-			throw new BpmnImportRefused(message: sprintf('The file could not be read: %s', $this->firstError(errors: $errors)));
-		}
-
-		return $document;
-	}//end parse()
-
-	/**
-	 * Load the XML into the document with libxml's errors captured, not raised.
-	 *
-	 * 🔴 EXTERNAL ENTITIES STAY OFF. A BPMN file is somebody else's document,
-	 * uploaded; parsing one with entity substitution on is an XXE read of the
-	 * server's filesystem dressed as a process import.
-	 *
-	 * @param DOMDocument $document The empty document to load into.
-	 * @param string      $xml      The file.
-	 *
-	 * @return array<int, \LibXMLError>|null The libxml errors when it did not load, null when it did.
-	 */
-	private function loadQuietly(DOMDocument $document, string $xml): ?array {
-		$previous = libxml_use_internal_errors(true);
-		libxml_clear_errors();
-		$loaded = $document->loadXML($xml, LIBXML_NONET);
-		$errors = libxml_get_errors();
-		libxml_clear_errors();
-		libxml_use_internal_errors($previous);
-
-		if ($loaded === false) {
-			return $errors;
-		}
-
-		return null;
-	}//end loadQuietly()
-
-	/**
-	 * The first libxml error's message, or a generic one when there is none.
-	 *
-	 * @param array<int, \LibXMLError> $errors The errors.
-	 *
-	 * @return string The message.
-	 */
-	private function firstError(array $errors): string {
-		if ($errors === []) {
-			return 'the document is not well-formed XML';
-		}
-
-		return trim((string)$errors[0]->message);
-	}//end firstError()
 }//end class
