@@ -3142,6 +3142,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ClassificationCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/ClassificationClearances[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/ClassificationDeclarationValidator[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ClassificationLimits[.]php$'
