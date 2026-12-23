@@ -140,3 +140,5 @@
 2026-12-23T10:51:49Z cc-2 end app-shillinq green:n/a(laptop) scenarios:n/a perf:0 sig:0; shillinq#4168 6 classes tested
 2026-12-23T11:47:15Z cc-2 start
 2026-12-23T11:50:18Z cc-2 end app-shillinq green:laptop scenarios:n/a perf:0 sig:3 units
+2026-12-23T12:47:19Z cc-2 start
+2026-12-23T12:47:38Z cc-2 launchpad skipped (thin), taking decidiq
