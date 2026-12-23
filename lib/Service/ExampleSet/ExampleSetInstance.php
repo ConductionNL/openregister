@@ -81,6 +81,8 @@ class ExampleSetInstance {
 
 	/**
 	 * Creates the organisations a set declares and the instance does not have.
+	 *
+	 * @var ExampleSetOrganisationCreator
 	 */
 	private readonly ExampleSetOrganisationCreator $creator;
 
