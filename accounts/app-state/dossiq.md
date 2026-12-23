@@ -1545,3 +1545,11 @@
 - dossiq#10325 (feature/cov-dossiq-cc3b-1223 -> feature/test-coverage, non-draft): performance-hardening 'Manifest prop is markRaw'd' linked to performanceHardeningBoot.spec.js (ran green), gate-19 1958 -> 1957. Checked, not linkable: milestone-tracking overdue/deadline/bottleneck/phase-time (UI or placeholder: getDurationAnalytics returns an empty list), case-documents-merge (filinq does the merge), admin-settings empty-case-type-list (UI empty state).
 - Sonnet coverage on dossiq is exhausted by name matching; next owner needs a stack for Playwright or Opus for build/perf.
 - 2026-12-23T21:03:00Z cc-3 (sonnet) dossiq#10325 now also drops 67 stale @e2e exclusions (gate-19 stale WARN 76 -> 9; 9 left have other reasons)
+
+## 2026-12-23T21:14:02Z ag-7 (opus), app-dossiq
+- Goal 1: main f0295346 reds are only Mirror to Codeberg and 'Install packages on a clean instance' (the known newman budget item). Conflicts: #10260/#10253/#10251 already WITHDRAWN; everything else non-draft is clean or blocked on checks.
+- Goal 2 (build): no new buildable change found beyond ag-8's 18:39Z note; not retaken.
+- Goal 4: dossiq#10326 (feature/refactor-dossiq-ag7-1223 -> feature/refactoring, non-draft, 2 commits): ConfigRowRemoveButton for StepConfigPanel/TransitionConfigPanel (5 call sites), documentAssessmentReads mixin (outstandingUrl, assessedUrl, urlOf) for AssessmentDecisionDialog/DocumentAssessDialog. Mutation-checked.
+- Pre-existing red on feature/refactoring: tests/vitest/dialogMixins.spec.js 'dsoCaseDialog sends the trimmed authority and note' (expects send called with 3 args incl. 'gm0363'). Next owner: fix on feature/refactoring.
+- Vue pair list tool: python3 script importing check_sig_maintainability dup_windows over src/**/*.vue (pairs by redundant lines). Next pairs: SubstitutionAdmin/Settings (#10324 covers), AdviceRequest/AdviceResponse 29, AssessmentDecision/CasePublish 25 (props assessments/classifications + countsError catch), Dso Collaboration/Forward 25 (skip: tests poke each dialog's vm; merging needs test rewrites), CaseTypeDecisions/PartyKinds widgets 22.
+- Avoid re.S regexes with lazy .*? over whole SFCs in Python: one hung for 2 min; line-index edits are instant.
