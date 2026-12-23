@@ -114,14 +114,27 @@ class RdfRangeType {
 			}
 		}
 
-		if ($this->datatypes->knows(datatype: $iri) === true) {
-			return true;
+		return $this->datatypes->knows(datatype: $iri) === true || $this->isTypedDatatype(range: $range) === true;
+	}//end isDatatype()
+
+	/**
+	 * Whether the document types a range as rdfs:Datatype or schema:DataType.
+	 *
+	 * @param Resource $range The range.
+	 *
+	 * @return bool True for a datatype.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function isTypedDatatype(Resource $range): bool {
+		foreach (['rdfs:Datatype', 'http://schema.org/DataType', 'https://schema.org/DataType'] as $type) {
+			if ($range->isA($type) === true) {
+				return true;
+			}
 		}
 
-		return $range->isA('rdfs:Datatype') === true
-			|| $range->isA('http://schema.org/DataType') === true
-			|| $range->isA('https://schema.org/DataType') === true;
-	}//end isDatatype()
+		return false;
+	}//end isTypedDatatype()
 
 	/**
 	 * The schema of the datatype ranges: text without a range, text with a warning when they disagree.
