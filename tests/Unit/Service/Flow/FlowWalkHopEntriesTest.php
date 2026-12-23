@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use DateTime;
 use OCA\OpenRegister\Exception\FlowStepRefusedException;
 use OCA\OpenRegister\Service\Flow\FlowHopPlan;
+use OCA\OpenRegister\Service\Flow\FlowLogItemCap;
 use OCA\OpenRegister\Service\Flow\FlowStateDelta;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
@@ -33,6 +34,7 @@ use Symfony\Component\Workflow\Workflow;
  * @covers \OCA\OpenRegister\Service\Flow\FlowHop
  * @covers \OCA\OpenRegister\Service\Flow\FlowWalkHop
  * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
+ * @uses \OCA\OpenRegister\Service\Flow\FlowLogItemCap
  * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
  * @uses \OCA\OpenRegister\Service\Flow\FlowStop
@@ -105,6 +107,24 @@ final class FlowWalkHopEntriesTest extends TestCase {
 
 		$this->assertArrayNotHasKey('report', $this->hop($withEmpty, [])->completedEntry());
 		$this->assertArrayNotHasKey('report', $this->hop($foreign, [])->completedEntry());
+	}
+
+	/**
+	 * One huge item (a fetched page) is traced as a marker on both sides, while the counts stay exact.
+	 *
+	 * @return void
+	 */
+	public function testAPageSizedItemIsTracedAsAMarker(): void {
+		$page        = ['json' => ['rows' => array_fill(start_index: 0, count: 1000, value: str_repeat(string: 'x', times: 900))]];
+		$pass        = $this->pass();
+		$pass->items = [$page];
+
+		$entry = $this->hop($pass, [$page])->completedEntry();
+
+		$this->assertSame(1, $entry['input']['count']);
+		$this->assertTrue($entry['input']['items'][0]['json'][FlowLogItemCap::MARKER]);
+		$this->assertTrue($entry['output']['items'][0]['json'][FlowLogItemCap::MARKER]);
+		$this->assertLessThan(2 * FlowLogItemCap::MAX_BYTES, strlen(string: (string)json_encode(value: $entry)));
 	}
 
 	/**

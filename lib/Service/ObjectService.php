@@ -3749,14 +3749,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return ((array|mixed|string)[]|null|string)[] [processed object, updated UUID]
      *
+     * @throws ValidationException When the save resolved no schema.
+     *
      * @psalm-return list{array<array|mixed|string>, null|string}
      */
     private function handleCascadingWithContextPreservation(array $object, ?string $uuid): array
     {
         // Store the parent object's register and schema context before cascading.
         // This prevents nested object creation from corrupting the main object's context.
+        // A save that resolved no schema (a bare uuid whose row is soft-deleted) is
+        // refused as a ValidationException here, not as a TypeError in the cascade.
         $parentRegister = $this->currentRegister;
-        $parentSchema   = $this->currentSchema;
+        $parentSchema   = $this->schemaToValidateAgainst();
 
         // Pre-validation cascading: Handle inversedBy properties BEFORE validation.
         // This creates related objects and replaces them with UUIDs so validation sees UUIDs, not objects.

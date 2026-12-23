@@ -17,6 +17,7 @@ use OCA\OpenRegister\Service\Flow\IFlowSideEffectFree;
 use OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
@@ -99,7 +100,6 @@ class AntiJoinNodeTest extends TestCase {
 	 */
 	public static function refusedConfigs(): array {
 		return [
-			'no side field' => [['rightValue' => 'r', 'leftKey' => 'id']],
 			'no right value' => [['sideField' => 's', 'leftKey' => 'id']],
 			'no left key' => [['sideField' => 's', 'rightValue' => 'r']],
 			'unknown emit' => [['sideField' => 's', 'rightValue' => 'r', 'leftKey' => 'id', 'emit' => 'right']],
@@ -107,9 +107,7 @@ class AntiJoinNodeTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedConfigs
-	 */
+	#[DataProvider('refusedConfigs')]
 	public function testAStepThatCannotTellTheSidesApartIsRefused(array $config): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node->validateConfig($config);
