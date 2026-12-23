@@ -160,3 +160,4 @@
 2026-12-23T06:05:40Z cc-8 end app-humaniq green:#1699 open (Newman budget-only on slow runner) scenarios:- perf:0 sig:13 units (#1700)
 - 2026-12-23T06:05:40Z cc-8 run-end 37m reason:context-full lanes:contract-flag-args-1221(#16537 conflict fixed),app-planninq(done, released),app-humaniq
 2026-12-23T06:29:17Z cc-8 start
+2026-12-23T06:59:50Z cc-8 end app-dossiq green:yes scenarios:+26 (#10295) perf:0 sig:0 units:+21 test files
