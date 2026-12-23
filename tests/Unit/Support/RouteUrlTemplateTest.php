@@ -63,6 +63,13 @@ class RouteUrlTemplateTest extends TestCase {
 		return $urls;
 	}
 
+	/**
+	 * A create's object URI comes from the cached placeholder template, never from routing the real values.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-creating-an-object-loads-no-routes
+	 *
+	 * @return void
+	 */
 	public function testAUuidUrlIsTheRoutersAndOnlyTheFixedTemplateIsAskedFor(): void {
 		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
 		$urls = $this->urls();

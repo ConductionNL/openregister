@@ -690,6 +690,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RegisterIntegrations[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RegisterLanguageCodes[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RegisterMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterServices[.]php$'
@@ -3780,6 +3782,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/PortalPropertyPolicy[.]php$'
         - type: directory
+          value: 'lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php$'
+        - type: directory
           value: 'lib/Service/Schemas/PropertySourceDeclaration[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PropertySourceException[.]php$'
@@ -6528,13 +6532,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EndpointsControllerServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/FederatedShareReach[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/FederatedObjectChanges[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedObjectCreates[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareLookup[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedShareReach[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareVisibility[.]php$'
         - type: directory

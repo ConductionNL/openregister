@@ -662,6 +662,7 @@ OpenRegister SHALL provide the flow node `openregister.harvest-source` with one 
 - **WHEN** an administrator starts the flow's manual trigger
 - **THEN** the run log MUST hold the harvest node's output with the counts per outcome
 - **AND** the source's `lastSyncDate` and `lastSyncStatus` MUST be updated
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/HarvestSourceNodeTest.php::testARunHarvestsUnderTheLockAndEmitsTheSummary (phpunit)
 
 #### Scenario: a manual start during a scheduled run is skipped
 
