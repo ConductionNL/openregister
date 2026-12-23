@@ -15,6 +15,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\Support\ExampleSetRunReport;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunOptions;
 use PHPUnit\Framework\TestCase;
 
 class ExampleSetRunReportTest extends TestCase {
@@ -50,5 +52,29 @@ class ExampleSetRunReportTest extends TestCase {
 
 		$this->assertSame(400, $report->collect(['a'], $this->start(['a' => 'weird']))['code']);
 		$this->assertSame(404, $report->collect(['a'], $this->start(['a' => 'unknown-set']))['code']);
+	}
+
+	public function testStartReadsTheEntryAsSystemConfigDoes(): void {
+		$service = $this->createMock(ExampleSetAdminServiceInterface::class);
+		$service->expects($this->once())->method('start')
+			->with('install', 'zuiddrecht', ['pieter'], $this->callback(
+				static fn (?ExampleSetRunOptions $options): bool => $options !== null
+					&& $options->password === 'Demo-2026!' && $options->daily === true && $options->hardening === false
+			))
+			->willReturn(['message' => 'queued', 'run' => 'r1', 'outcome' => 'queued']);
+
+		$started = (new ExampleSetRunReport())->start($service, 'install', ['zuiddrecht'], ['pieter'], ['password' => 'Demo-2026!', 'daily' => true]);
+
+		$this->assertSame(202, $started['code']);
+		$this->assertSame(['zuiddrecht' => 'r1'], $started['runs']);
+	}
+
+	public function testRemoveAdoptsNoAccountsAndNoEntryMeansNoOptions(): void {
+		$service = $this->createMock(ExampleSetAdminServiceInterface::class);
+		$service->expects($this->once())->method('start')
+			->with('remove', 'zuiddrecht', [], null)
+			->willReturn(['message' => 'queued', 'run' => 'r1', 'outcome' => 'queued']);
+
+		(new ExampleSetRunReport())->start($service, 'remove', ['zuiddrecht'], ['pieter']);
 	}
 }

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -41,6 +43,41 @@ final class ExampleSetRunReport {
 		'busy'        => Http::STATUS_CONFLICT,
 		'unknown-set' => Http::STATUS_NOT_FOUND,
 	];
+
+	/**
+	 * Start one run per set with this action, reading the run options from an entry shaped like a line of system config.
+	 *
+	 * A removal adopts no accounts. A null entry starts the runs without options.
+	 *
+	 * @param ExampleSetAdminServiceInterface $exampleSets Starts the run of one set.
+	 * @param string                          $action      One of the admin service's actions: `check`, `install` or `remove`.
+	 * @param array<int, string>              $sets        The set ids, at least one.
+	 * @param array<int, string>              $adopt       Existing account ids an install or check may use.
+	 * @param array<string, mixed>|null       $entry       The password, daily and hardening fields, as in system config.
+	 *
+	 * @return array{messages: array<int, string>, runs: array<string, mixed>, code: int}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) A named constructor of the run options value object.
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+	 */
+	public function start(ExampleSetAdminServiceInterface $exampleSets, string $action, array $sets, array $adopt=[], ?array $entry=null): array {
+		if ($action === 'remove') {
+			$adopt = [];
+		}
+
+		$options = null;
+		if ($entry !== null) {
+			// The same reading as a line of system config, so the wizard and the config trigger agree.
+			$options = ExampleSetRunOptions::fromConfigEntry(entry: $entry);
+		}
+
+		return $this->collect(
+			sets: $sets,
+			start: static fn (string $set): array => $exampleSets->start(action: $action, set: $set, adopt: $adopt, options: $options)
+		);
+
+	}//end start()
 
 	/**
 	 * Start one run per set, collecting each answer, and the status of the first set that was not queued.
