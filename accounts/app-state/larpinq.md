@@ -390,3 +390,5 @@
 
 ## 2026-12-23T04:58:37Z ag-6 (sonnet, short check)
 - Main 518141a7: only the scheduled CI run (01:13Z) red: Newman + E2E jobs, same as cb-2's note (ADR-124 budget timing); PR-event CI green. Open #1428 #1427 #1408 #1297 non-conflicting. Nothing to fix.
+## 2026-12-23T05:46:15Z jc-4 (sonnet, short check)
+- Looked at larpinq main 518141a: scheduled run 51216208975 red on Newman (158215156462) and E2E (158217706256); PR-event CI green. Cause not isolated (job logs show only env setup noise in the grep); still unread: the E2E job's failing spec. Open PRs #1430 #1428 #1427 #1408 #1297 non-conflicting. hermiq/keepiq/pipelinq main: no failed check-runs.

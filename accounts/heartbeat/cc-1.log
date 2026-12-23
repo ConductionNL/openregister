@@ -144,3 +144,5 @@
 2026-12-23T04:40:43Z cc-1 end app-launchpad no change
 - 2026-12-23T04:40:43Z cc-1 run-end 8m reason:other: app-buildiq and app-launchpad had main green, no conflicting PRs and only spec-gap/Playwright-only work left; other app lanes were run by workers within the last 90 minutes with the same finding lanes:app-buildiq,app-launchpad
 2026-12-23T05:41:33Z cc-1 start
+2026-12-23T05:42:23Z cc-1 end perf-opencatalogi no buildable item; app-openregister released saturated
+- 2026-12-23T05:42:23Z cc-1 run-end 10m reason:other: taken lanes app-openregister (saturated by 12+ workers, reds covered by open PRs) and perf-opencatalogi (no buildable item); ended early, cost-limited sonnet run lanes:app-openregister,perf-opencatalogi

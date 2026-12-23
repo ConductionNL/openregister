@@ -119,3 +119,5 @@
 2026-12-23T01:49:37Z cb-8 end launchpad-budget-red-1219 recon, plan for FirstPaintBanner in lane log
 2026-12-23T01:50:19Z cb-8 end launchpad-budget-red-1219 recon, plan in lane log
 2026-12-23T05:26:50Z cb-8 start
+2026-12-23T05:47:10Z cb-8 end cov-dossiq-n-z scenarios:1288->1283 dossiq#10291
+- 2026-12-23T05:47:10Z cb-8 run-end 43m reason:other: 45-minute mark reached after one lane pass (composer --prefer-source took ~20 min) lanes:cov-dossiq-n-z
