@@ -142,7 +142,7 @@ class NoteLockService {
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lock(IComment $comment, string $userId, bool $mayManage): void {
-		if ($comment->getActorId() !== $userId && $mayManage === false) {
+		if ((new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $mayManage === false) {
 			throw new NoteEditForbiddenException();
 		}
 
