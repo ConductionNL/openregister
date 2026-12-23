@@ -119,6 +119,7 @@ atomic: a handoff either fully happens or leaves no partial state.
 
 - **WHEN** a mapping entry declares `semanticRef` for a source property holding an ADR-048 semantic reference (e.g. `request.client`)
 - **THEN** the target object's contract field holds a semantic reference to the same referenced object's UUID, and no referenced-object data is duplicated into the target
+- @e2e exclude a mapping rule with no screen of its own; asserted by phpunit:Service\Handoff\HandoffMappingEvaluatorTest::testSemanticRefCarriesUuidOnly
 
 ### Requirement: Graceful degradation when no provider implements the kind
 
@@ -138,11 +139,13 @@ source object SHALL remain fully functional standalone in both modes.
 
 - **WHEN** a handoff with `whenUnavailable: queue` is triggered while no provider is installed, and a provider app is installed later
 - **THEN** the parked handoff SHALL be executed against the newly resolved provider, with the audit entry recording the deferred execution
+- @e2e exclude a background drain with no screen of its own; asserted by phpunit:Service\Handoff\HandoffServiceTest::testQueueModeParks, ::testDrainSuccessIsDeferredExecution and phpunit:Service\Handoff\HandoffServiceHelpersGoldenTest::testADeferredRunStampsTheDrainMomentOnBothAuditRows
 
 #### Scenario: Provider app installed but disabled
 
 - **WHEN** the only schema implementing the target kind belongs to a disabled app
 - **THEN** the resolver treats it as no provider (per shipped `SemanticTypeResolver` behaviour) and the degradation scenarios above apply
+- @e2e exclude resolver behaviour with no screen of its own; asserted by phpunit:Service\SemanticTypeResolverTest::testDisabledProviderAppDegradesToNull and ::testDisabledAppDeterminedFromRegisterWhenSchemaHasNoApp
 
 ### Requirement: An unattended handoff runs as the app that declared it
 
@@ -228,5 +231,6 @@ posture and per-object authorization (ADR-005, ADR-016, ADR-029).
 
 - **WHEN** the execute endpoint is called with a handoff id on an object whose schema declares no `x-openregister-handoff` entries
 - **THEN** the endpoint returns a `handoff-not-declared` client error and performs no writes
+- @e2e exclude an API refusal with no screen of its own (the action is only offered when a handoff is declared); asserted by phpunit:Service\Handoff\HandoffServiceTest::testExecuteOnASchemaWithoutHandoffsIsNotDeclaredAndWritesNothing (no transaction, no save) and phpunit:Controller\HandoffControllerTest (handoff-not-declared answers 400)
 
 @e2e A user opens a source object whose schema declares a handoff, sees the handoff action offered when a provider schema is installed, executes it, and finds the created target object linked via the "handed off to / originated from" provenance relation on both sides with the source status updated; with the provider app disabled, the same action shows the explained provider-not-installed state and direct API execution returns the machine-readable unavailable response instead of a 5xx.
