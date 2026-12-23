@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\IAppConfig;
+use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
@@ -121,19 +122,9 @@ class ExampleSetHardening {
 			return [];
 		}
 
-		$removed = [];
-		foreach ($group->getUsers() as $user) {
-			if (in_array($user->getUID(), $keep, true) === false) {
-				$group->removeUser($user);
-				$removed[] = $user->getUID();
-			}
-		}
-
+		$removed = $this->removeOthers(group: $group, keep: $keep);
 		if ($removed !== []) {
-			$all       = $this->removedBySet();
-			$all[$set] = array_values(array_unique(array_merge(($all[$set] ?? []), $removed)));
-			$this->writeRemoved(removed: $all);
-			$this->logger->info('[ExampleSetHardening] Taken out of group admin', ['set' => $set, 'uids' => $removed]);
+			$this->remember(set: $set, removed: $removed);
 		}
 
 		return $removed;
@@ -155,8 +146,58 @@ class ExampleSetHardening {
 			return [];
 		}
 
+		$back = $this->addBack(group: $group, uids: $all[$set]);
+		unset($all[$set]);
+		$this->writeRemoved(removed: $all);
+		return $back;
+	}//end restore()
+
+	/**
+	 * Take every account but the kept ones out of a group.
+	 *
+	 * @param IGroup             $group The admin group.
+	 * @param array<int, string> $keep  The platform administrators.
+	 *
+	 * @return array<int, string> The accounts taken out.
+	 */
+	private function removeOthers(IGroup $group, array $keep): array {
+		$removed = [];
+		foreach ($group->getUsers() as $user) {
+			if (in_array($user->getUID(), $keep, true) === false) {
+				$group->removeUser($user);
+				$removed[] = $user->getUID();
+			}
+		}
+
+		return $removed;
+	}//end removeOthers()
+
+	/**
+	 * Record which accounts a set took out of group admin, so its removal can put them back.
+	 *
+	 * @param string             $set     The set being installed.
+	 * @param array<int, string> $removed The accounts taken out.
+	 *
+	 * @return void
+	 */
+	private function remember(string $set, array $removed): void {
+		$all       = $this->removedBySet();
+		$all[$set] = array_values(array_unique(array_merge(($all[$set] ?? []), $removed)));
+		$this->writeRemoved(removed: $all);
+		$this->logger->info('[ExampleSetHardening] Taken out of group admin', ['set' => $set, 'uids' => $removed]);
+	}//end remember()
+
+	/**
+	 * Put the accounts that still exist back in a group.
+	 *
+	 * @param IGroup             $group The admin group.
+	 * @param array<int, string> $uids  The accounts a set took out.
+	 *
+	 * @return array<int, string> The accounts put back.
+	 */
+	private function addBack(IGroup $group, array $uids): array {
 		$back = [];
-		foreach ($all[$set] as $uid) {
+		foreach ($uids as $uid) {
 			$user = $this->users->get($uid);
 			if ($user !== null) {
 				$group->addUser($user);
@@ -164,10 +205,8 @@ class ExampleSetHardening {
 			}
 		}
 
-		unset($all[$set]);
-		$this->writeRemoved(removed: $all);
 		return $back;
-	}//end restore()
+	}//end addBack()
 
 	/**
 	 * The recorded administrators.

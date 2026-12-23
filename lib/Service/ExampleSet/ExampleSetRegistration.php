@@ -108,17 +108,49 @@ class ExampleSetRegistration {
 			return 'skipped';
 		}
 
+		$this->ensureGroup(block: $block);
+		$this->write(set: $set, values: $this->values(block: $block));
+		return 'written';
+	}//end apply()
+
+	/**
+	 * Create the block's registration group when it does not exist yet.
+	 *
+	 * @param array<string, mixed> $block The registration block.
+	 *
+	 * @return void
+	 */
+	private function ensureGroup(array $block): void {
 		$group = (string) $block['group'];
 		if ($this->groups->groupExists($group) === false) {
 			$this->groups->createGroup($group)?->setDisplayName((string) ($block['displayName'] ?? $group));
 		}
+	}//end ensureGroup()
 
-		$values = [
-			'registered_user_group'      => $group,
+	/**
+	 * The registration app's config values the block asks for.
+	 *
+	 * @param array<string, mixed> $block The registration block.
+	 *
+	 * @return array<string, string>
+	 */
+	private function values(array $block): array {
+		return [
+			'registered_user_group'      => (string) $block['group'],
 			'disable_email_verification' => $this->yesNo(yes: (($block['emailVerification'] ?? true) === false)),
 			'admin_approval_required'    => $this->yesNo(yes: (($block['adminApproval'] ?? false) === true)),
 		];
+	}//end values()
 
+	/**
+	 * Write the values, recording each key's value from before the first install so a removal can put it back.
+	 *
+	 * @param string                $set    The set id.
+	 * @param array<string, string> $values The registration app's config values.
+	 *
+	 * @return void
+	 */
+	private function write(string $set, array $values): void {
 		$record = $this->record(set: $set);
 		foreach ($values as $key => $value) {
 			if (array_key_exists($key, $record) === false) {
@@ -129,8 +161,7 @@ class ExampleSetRegistration {
 		}
 
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::RECORD_PREFIX.$set, json_encode($record, JSON_THROW_ON_ERROR));
-		return 'written';
-	}//end apply()
+	}//end write()
 
 	/**
 	 * Put the registration app's keys back as they were before the set wrote them.

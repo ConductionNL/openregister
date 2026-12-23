@@ -80,38 +80,75 @@ class ExampleSetSeedHooks {
 		$accounts = self::accounts(plan: $plan);
 		$records  = $this->records(set: $set);
 		$outcome  = [];
-		foreach ((array) ($plan['fragments'] ?? []) as $fragment) {
-			if (is_array($fragment) === false || (array) ($fragment['seed'] ?? []) === []) {
-				continue;
-			}
-
+		foreach (self::seeded(plan: $plan) as $fragment) {
+			$app  = (string) ($fragment['app'] ?? '');
 			$seed = (array) $fragment['seed'];
-
-			$app     = (string) ($fragment['app'] ?? '');
-			$options = ['accounts' => $accounts] + (array) ($seed['options'] ?? []);
-			if ($password !== '') {
-				$options['password'] = $password;
-			}
-
-			try {
-				$hook = $this->hook(name: (string) $seed['hook']);
-				$made = $hook->apply((string) $seed['seed'], $options);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'[ExampleSetSeedHooks] A seed hook failed',
-					['app' => AppIdentity::APP_ID, 'set' => $set, 'hook' => $seed['hook'], 'exception' => $e->getMessage()]
-				);
-				$outcome[$app] = 'failed: '.$e->getMessage();
+			$ran  = $this->run(set: $set, seed: $seed, options: self::options(seed: $seed, base: ['accounts' => $accounts, 'password' => $password]));
+			if (array_key_exists('failed', $ran) === true) {
+				$outcome[$app] = 'failed: '.$ran['failed'];
 				continue;
 			}
 
-			$records[$app] = self::kept(entry: ($records[$app] ?? []), seed: $seed, made: $made);
+			$records[$app] = self::kept(entry: ($records[$app] ?? []), seed: $seed, made: $ran['made']);
 			$outcome[$app] = 'applied';
 		}
 
 		$this->store(set: $set, records: $records);
 		return $outcome;
 	}//end apply()
+
+	/**
+	 * The plan's fragments that name a seed hook.
+	 *
+	 * @param array<string, mixed> $plan The gathered set.
+	 *
+	 * @return array<int|string, array<string, mixed>>
+	 */
+	private static function seeded(array $plan): array {
+		return array_filter(
+			(array) ($plan['fragments'] ?? []),
+			static fn (mixed $fragment): bool => is_array($fragment) === true && (array) ($fragment['seed'] ?? []) !== []
+		);
+	}//end seeded()
+
+	/**
+	 * The options one hook gets: the set's accounts, the seed's own options, and the run password when one was chosen.
+	 *
+	 * @param array<string, mixed> $seed The fragment's seed block.
+	 * @param array<string, mixed> $base The `accounts` and `password` of the run; '' is no password.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function options(array $seed, array $base): array {
+		$options = ['accounts' => $base['accounts']] + (array) ($seed['options'] ?? []);
+		if ($base['password'] !== '') {
+			$options['password'] = $base['password'];
+		}
+
+		return $options;
+	}//end options()
+
+	/**
+	 * Run one seed hook; a failure is logged and named, so one bad hook cannot stop the others.
+	 *
+	 * @param string               $set     The set id.
+	 * @param array<string, mixed> $seed    The fragment's seed block.
+	 * @param array<string, mixed> $options The hook's options.
+	 *
+	 * @return array{made?: mixed, failed?: string}
+	 */
+	private function run(string $set, array $seed, array $options): array {
+		try {
+			$hook = $this->hook(name: (string) $seed['hook']);
+			return ['made' => $hook->apply((string) $seed['seed'], $options)];
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[ExampleSetSeedHooks] A seed hook failed',
+				['app' => AppIdentity::APP_ID, 'set' => $set, 'hook' => $seed['hook'], 'exception' => $e->getMessage()]
+			);
+			return ['failed' => $e->getMessage()];
+		}
+	}//end run()
 
 	/**
 	 * Why the plan's hooks would be refused: each one that cannot be resolved or lacks a method.
