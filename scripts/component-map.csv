@@ -5394,6 +5394,7 @@ Controller/Support/IntegrationsControllerServices.php,,Controller,,,,,Integratio
 Controller/Support/ObjectIntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsDomain.php,,Controller,,,,,Integrations
 Controller/Support/TalkLinksControllerServices.php,,Controller,,,,,Integrations
+Controller/Support/TalkRoomLinks.php,,Controller,,,,,Integrations
 Controller/Support/WellKnownControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/AnonymisationBackendControllerServices.php,,Controller,,,,,Compliance
 Controller/Support/AuditQueryControllerServices.php,,Controller,,,,,Compliance
