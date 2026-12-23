@@ -71,3 +71,5 @@
 2026-12-23T12:02:53Z jc-5 end app-hermiq green:laptop-owned scenarios:hermiq 220->209 perf:0 sig:0
 - 2026-12-23T12:02:53Z jc-5 run-end 30m reason:context-full lanes:app-planninq(saturated),app-hermiq
 2026-12-23T11:59:33Z jc-6 start
+2026-12-23T12:06:39Z jc-7 start
+2026-12-23T12:13:25Z jc-8 start

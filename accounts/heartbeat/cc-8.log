@@ -173,3 +173,5 @@
 2026-12-23T11:28:07Z cc-8 start
 2026-12-23T11:58:31Z cc-8 end portal-boards-commonground-1220 pipelinq#5545 portaliq#5000 portaliq#5001
 2026-12-23T11:58:56Z cc-8 end or-schema-sources-l1-merge-1223 already merged, done
+2026-12-23T12:19:02Z cc-8 end demo-seed-via-wizard-1223 openregister#16826 merged main in, 3 new reds reported
+- 2026-12-23T12:19:02Z cc-8 run-end 58m reason:goal-done-next-app-taken (time used; last lane's verify stopped at the run budget, reds handed back) lanes:portal-boards-commonground-1220,or-schema-sources-l1-merge-1223,demo-seed-via-wizard-1223
