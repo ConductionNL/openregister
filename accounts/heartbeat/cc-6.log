@@ -155,3 +155,6 @@
 2026-12-23T16:15:55Z cc-6 start
 2026-12-23T16:25:23Z cc-6 end app-stackiq green:n/a scenarios:stackiq 121->115 perf:0 sig:9 units
 2026-12-23T17:14:43Z cc-6 start
+2026-12-23T17:16:54Z cc-6 end app-shillinq green:yes scenarios:1545->1543 perf:0 sig:0
+- 2026-12-23T17:16:54Z cc-6 run-end 21m reason:other: context-full for a low-yield task; keepiq saturated, shillinq 2 scenarios linked lanes:app-keepiq,app-shillinq
+- 2026-12-23T17:17:47Z cc-6 run-end 25m reason:other: context-full, remaining shillinq scenarios are drift/aspirational; 4 scenarios linked lanes:app-keepiq,app-shillinq
