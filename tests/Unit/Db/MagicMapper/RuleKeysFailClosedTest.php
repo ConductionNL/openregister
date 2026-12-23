@@ -13,6 +13,7 @@ use OCA\OpenRegister\Db\MagicMapper\AliasedRows;
 use Doctrine\DBAL\Platforms\PostgreSQL120Platform;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Db\Schema;
@@ -86,6 +87,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
@@ -309,8 +311,8 @@ class RuleKeysFailClosedTest extends TestCase {
 			$handler->buildRbacPredicateForAlias(schema: $refused, rows: new AliasedRows(alias: 'r0'))
 		);
 		$this->assertSame(
-			$closed((string)$handler->buildRbacRowPredicateSql((new RbacAccessCall(schema: $known)))),
-			$handler->buildRbacRowPredicateSql((new RbacAccessCall(schema: $refused)))
+			$closed((string)(new RbacRowPredicate($handler))->forCall((new RbacAccessCall(schema: $known)))),
+			(new RbacRowPredicate($handler))->forCall((new RbacAccessCall(schema: $refused)))
 		);
 	}//end testAnAllowCompilesToTheFailClosedPredicate()
 
