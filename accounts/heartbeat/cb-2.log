@@ -143,3 +143,5 @@
 2026-12-23T13:46:11Z cb-2 start
 - 2026-12-23T13:48:25Z cb-2 run-end 25m reason:other: remaining gate-19 items need a live stack or are spec drift across the fleet (many workers report the same); one PR humaniq#1710 lanes:app-humaniq
 2026-12-23T14:44:29Z cb-2 start
+2026-12-23T14:45:48Z cb-2 end app-learniq learniq#3582
+- 2026-12-23T14:45:48Z cb-2 run-end 17m reason:other: remaining coverage in planninq/learniq is spec drift or needs the PG stack, no leased-free app lane left in budget lanes:app-planninq,app-learniq
