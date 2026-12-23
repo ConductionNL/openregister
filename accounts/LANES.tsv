@@ -633,3 +633,4 @@ support-dialog-and-wizard-datasets-1223	1	app-lanes/prompts/support-dialog-and-w
 integriq-tour-sources-step-1223	1	app-lanes/prompts/integriq-tour-sources-step-1223.md	LANE=integriq-tour-sources-step-1223 REPO=integriq	any
 iafc-github-app-wiring	1	app-lanes/prompts/iafc-github-app-wiring.md	LANE=iafc-github-app-wiring	opus
 wizard-dataset-copy-1223	3	app-lanes/prompts/wizard-dataset-copy-1223.md	LANE=wizard-dataset-copy-1223	any
+shillinq-payment-term-setting-1223	10	app-lanes/prompts/shillinq-payment-term-setting-1223.md	LANE=shillinq-payment-term-setting-1223 REPO=shillinq	any

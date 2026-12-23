@@ -481,3 +481,7 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 
 2026-12-23T09:09:20Z cc-5 (sonnet) app-filinq goal 4
 - filinq#3043 (feature/sig-filinq-cc5b-1223 -> feature/refactoring, non-draft): SubjectErasureEraser::eraseFinal under 25 NLOC; SubjectErasure unit dir 102 green, mutant killed. Left: same list as jc-4 minus eraseFinal.
+
+## 2026-12-23T09:30Z jc-1 (sonnet) app-filinq goal 4
+- filinq#3044 (feature/sig-filinq-jc1b-1223 -> feature/refactoring, non-draft): CvProfileParser::experienceYears (periods helper), SubjectErasurePreview::build (listing helper), RegistryAnswer::person (residenceLine helper) under 25 NLOC; Extraction 107, SubjectErasure 102, Intake 73 unit tests green, a mutant killed in each, phpcs clean.
+- Left (lizard -l php -T nloc=25 -w lib): DocumentAgentService::record, DocumentShareService (class cap), SubjectErasureStore::save, PseudonymRestoreService::produce, FieldPlacementRenderer::render, NativeSigningProvider initiateSigning/persistSession, SigningCancellationService cancel/withdrawAtProvider, GuardianConsentGuard x2, LibreSignCompletion::sync, LegalHoldCaseService::place, LegalHoldNotifications::notify, RegistrySuggestionDecision::decide.
