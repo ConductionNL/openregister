@@ -61,6 +61,7 @@ an exemption is a kill switch with a way past it.
 #### Scenario: The kill switch stops a running flow
 - **WHEN** the kill switch is thrown while a multi-node flow is mid-walk
 - **THEN** the next hop does not execute, the run is recorded as stopped with the vetoing check named, and the hops already completed keep their recorded results.
+- @e2e exclude {engine behaviour at run time, no screen of its own; asserted by phpunit:Service\Flow\FlowEngineOversightTest::testAKillSwitchThrownMidWalkStopsTheNextHopAndKeepsTheFirst}
 
 #### Scenario: A caller cannot exempt a run
 - **WHEN** a run is started with a context that claims oversight is off
