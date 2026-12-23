@@ -1,1 +1,1 @@
-2026-12-23T15:47:34Z cb-8 shillinq#4173 +2 commits (head cfef8209, READY): 8.4b1 deductible split after journal + AP parity per account/stamp; 8.4c1 ExpenseClaimBooking; one declaredPosting dispatch over JournalPostings. FINDING receipt VAT unstamped (D8c). NEXT: 8.4b2/8.4c2 declaration switches after #4179; 8.5; 8.6; 5.2
+2026-12-23T16:33:49Z ag-7 analysis only (BBV VAT ledger needs per-chart hint or a fallback in VatCodeLedgerLinks; NOTE in queue); no code
