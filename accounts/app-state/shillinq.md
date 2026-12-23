@@ -524,3 +524,9 @@
 
 ## 2026-12-23T00:00:57Z jc-5 (sonnet) app-shillinq goal 4
 - shillinq#4143 (feature/refactor-shillinq-ccn-jc5-1223 -> feature/refactoring, non-draft): isProcurementBound, partyListComplete, findInventoryStock to <=7; new SaftFileGroupsPartiesTest pins a surviving closingBalance mutant. Left CCN 9: MaterialiseGlTransactionAction::execute/write, StatementCalculator::cashFlowMovements. Setup: composer-cloud cached, ~/sh.
+
+## 2026-12-23T01:08:34Z cb-5 (sonnet) app-shillinq, goal 4
+- Main CI has one red job (Frontend Check check:schema-l10n), not touched. No CONFLICTING PRs of mine.
+- shillinq#4144 (feature/refactor-shillinq-ccn-cb5b-1223 -> feature/refactoring, non-draft): TrialBalanceService::asArray, BudgetSchemaSplitMigrator::classify, CbcrLedgerFigures::track, RetentionDueService::ruleFor to CCN<=7; mutants killed.
+- shillinq#4145 (feature/refactor-shillinq-ccn-cb5c-1223 -> feature/refactoring, non-draft): PurchaseOrderApprovalTiers::rolesFor, WidgetCorsPolicy::normaliseOrigin; port-bound test added. (Two PRs this run: the second batch came after the first was pushed; next time push onto the open branch.)
+- Left CCN 8 (lizard -C 7): VatFiscalUnityResolver::covering (extracting the answer array was not enough), SelfBilledInvoiceIntake::agreementGap, FidoQuarter::cashBalances, WithdrawalLinkService, XbrlInstanceCheck, others in the list.
