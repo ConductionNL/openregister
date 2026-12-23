@@ -18,6 +18,7 @@ save with HTTP 422 naming the action.
 - **GIVEN** a status transition action declared reversible with a window of seven days
 - **WHEN** a job for it is previewed
 - **THEN** the preview reports the job as reversible and names the window
+- @e2e exclude covered by tests/Unit/Service/BulkJob/BulkJobServiceTest.php::testCreateNamesTheReversalWindowOfAReversibleAction (phpunit)
 
 #### Scenario: a destruction is not declarable as reversible
 
