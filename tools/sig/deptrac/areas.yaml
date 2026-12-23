@@ -692,6 +692,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RegisterIntegrations[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RegisterLanguageCodes[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RegisterMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterServices[.]php$'
@@ -2108,6 +2110,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/FacetRun[.]php$'
         - type: directory
+          value: 'lib/Service/Object/FacetSchemaScope[.]php$'
+        - type: directory
           value: 'lib/Service/Object/FacetableFieldDiscovery[.]php$'
         - type: directory
           value: 'lib/Service/Object/FileActionRun[.]php$'
@@ -2167,6 +2171,8 @@ deptrac:
           value: 'lib/Service/Object/LockStores[.]php$'
         - type: directory
           value: 'lib/Service/Object/MagicNameLoadRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/MergeFileMover[.]php$'
         - type: directory
           value: 'lib/Service/Object/MergeHandler[.]php$'
         - type: directory
@@ -2311,6 +2317,8 @@ deptrac:
           value: 'lib/Service/Object/ObjectWrites[.]php$'
         - type: directory
           value: 'lib/Service/Object/OrphanDeletionGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/OrphanSharedDataCheck[.]php$'
         - type: directory
           value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory
