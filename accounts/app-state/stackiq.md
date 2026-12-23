@@ -597,3 +597,6 @@
 - Checked and left (drift/OR-side): deelnames-gebruik deelnemers filtering (OR query), view-enrichment cache/metadata/validation (not in lib), softwarecatalog-adopt-or-abstractions (RegisterResolverService unused), contract-administration application total (Contracts panel shows no total), features-roadmap/platform-properties (library page / stack).
 - Setup: bash ~/st/bin/composer-cloud.sh /root/w/stackiq (~2 min); vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <file>; lizard via pip. Fetch feature/refactoring by sha (git fetch origin <sha>) when a depth-50 single-branch clone lacks the ref.
 - 2026-12-23T16:25:23Z cc-6 run-end 11m reason:context-full (huge instruction context; drift-heavy tails, one app switched from portaliq/dossiq) lanes:app-dossiq(released),app-portaliq(released),stackiq-side
+
+## 2026-12-23T17:08:09Z cc-3 (sonnet) app-stackiq (looked, no PR)
+- gate-19 112 uncovered on feature/test-coverage. Checked softwarecatalog-contacts-to-nc: spec says Organisaties (order 20) is absent from the primary menu, but src/manifest.json still has Organisaties order 20 (spec drift or unfinished change: needs a decision, not a test). application-copy (3) is a UI/dialog with no unit test in tests/Unit. Not linked, nothing pushed.

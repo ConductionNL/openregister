@@ -184,3 +184,6 @@
 2026-12-23T15:27:35Z cc-8 end or-main-gates-contracts-1223 openregister#16858 + .github#1155 READY
 - 2026-12-23T15:27:35Z cc-8 run-end 62m reason:other: 45-minute mark passed after one lane (composer install ~15 min, state fetch hung ~8 min) lanes:or-main-gates-contracts-1223
 2026-12-23T16:30:39Z cc-8 start
+2026-12-23T16:51:18Z cc-8 end promotion-fix-hermiq-refactoring-1223 hermiq#2573 READY
+2026-12-23T16:54:39Z cc-8 end app-hermiq hermiq#2573 buildFunctionInfos 9->1
+- 2026-12-23T16:54:39Z cc-8 run-end 45m reason:other: about 45 minutes reached lanes:promotion-fix-hermiq-refactoring-1223,app-hermiq

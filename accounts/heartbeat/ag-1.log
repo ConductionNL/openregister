@@ -88,3 +88,5 @@
 2026-12-23T15:21:25Z ag-1 start
 2026-12-23T15:34:41Z ag-1 end or-schema-sources-l5 READY queued
 2026-12-23T16:21:32Z ag-1 start
+2026-12-23T16:47:35Z ag-1 end or-phpmd-coupling FlowRunMapper CBO: 19->14
+- 2026-12-23T16:47:35Z ag-1 run-end 56m reason:other: stack setup ate ~25m and the last 1-2 CBO need an interface split too large for the remaining time; PR open lanes:or-phpmd-coupling

@@ -161,3 +161,6 @@
 2026-12-23T15:51:41Z cb-3 start
 2026-12-23T16:24:19Z cb-3 end app-learniq green:yes scenarios:269->263 perf:0 sig:0
 - 2026-12-23T16:24:19Z cb-3 run-end 45m reason:context-full lanes:app-learniq
+2026-12-23T16:52:14Z cb-3 start
+2026-12-23T17:09:49Z cb-3 end app-integriq green:laptop-owned scenarios:316->269 perf:0 sig:0
+- 2026-12-23T17:09:49Z cb-3 run-end 25m reason:other: context budget; integriq remaining gate-19 are unbuilt features or stale specs lanes:app-integriq
