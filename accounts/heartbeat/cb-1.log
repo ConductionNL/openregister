@@ -142,3 +142,6 @@
 2026-12-23T05:36:15Z cb-1 end app-buildiq saturated, released
 2026-12-23T05:36:55Z cb-1 end app-integriq saturated, released
 - 2026-12-23T05:36:55Z cb-1 run-end 20m reason:other: every app main is green or has a green fix PR awaiting the merge round (portaliq #4950); remaining goals are Playwright-stack or spec-gap work lanes:app-buildiq,app-integriq
+2026-12-23T06:37:03Z cb-1 start
+2026-12-23T06:37:58Z cb-1 end app-openregister saturated, no code
+- 2026-12-23T06:37:58Z cb-1 run-end 20m reason:other: every app-* lane saturated/leased and every perf-* lane done/leased/waiting; nothing buildable for sonnet lanes:app-openregister
