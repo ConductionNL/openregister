@@ -47,6 +47,7 @@ deep-link registry instead.
 - GIVEN OpenRegister is installed without any consuming apps
 - WHEN a user searches in unified search
 - THEN the provider returns matching objects with OpenRegister's own labeling and object-view URLs
+- @e2e exclude covered by tests/Unit/Search/ObjectsProviderTest.php::testUnclaimedResultKeepsOpenRegisterLabel and tests/Unit/Search/ObjectsProviderTest.php::testUnclaimedResultUrlFallsBackToTheObjectPage (phpunit)
 
 ### Requirement: Search results MUST respect OR RBAC, tenant isolation, and the published predicate
 

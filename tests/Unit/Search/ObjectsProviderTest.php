@@ -488,6 +488,8 @@ class ObjectsProviderTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-unclaimed-result-keeps-the-openregister-label
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-standalone-install-keeps-working
 	 */
 	public function testUnclaimedResultKeepsOpenRegisterLabel(): void {
 		$user = $this->createMock(IUser::class);
