@@ -91,3 +91,5 @@
 - 2026-12-23T15:44:43Z ag-2 run-end 30m reason:other: larpinq saturated (main green, cov needs features, 1 unit left); context time spent on a slow composer install lanes:app-larpinq
 2026-12-23T16:28:58Z ag-2 start
 2026-12-23T16:35:39Z ag-2 end promotion-fix-hermiq-performance-1223 PR 2571 opened
+2026-12-23T16:42:27Z ag-2 end promotion-fix-hermiq-refactoring-1223 PR 2572 opened
+- 2026-12-23T16:42:27Z ag-2 run-end 40m reason:other: two promotion-fix lanes done, next lane would exceed budget lanes:promotion-fix-hermiq-performance-1223,promotion-fix-hermiq-refactoring-1223
