@@ -140,3 +140,4 @@
 2026-12-23T03:40:40Z cc-1 end app-openregister green:n/a scenarios:none perf:0 sig:0
 - 2026-12-23T03:40:40Z cc-1 run-end 33m reason:other: all app lanes saturated per notes, only overclaiming coverage links left lanes:app-dossiq,app-openregister
 2026-12-23T04:40:03Z cc-1 start
+2026-12-23T04:40:31Z cc-1 end app-buildiq no change
