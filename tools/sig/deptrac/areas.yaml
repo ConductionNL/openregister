@@ -5286,7 +5286,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Configuration/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(BlobGroup|BlobMigrationJob|BlobMigrationRun|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetDailyRefreshJob|ExampleSetRunJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php$'
+          value: 'lib/BackgroundJob/(BlobGroup|BlobMigrationJob|BlobMigrationRun|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetConfigTriggerJob|ExampleSetDailyRefreshJob|ExampleSetRunJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/BaseImportJobServices[.]php$'
         - type: directory
@@ -5724,9 +5724,17 @@ deptrac:
         - type: directory
           value: 'lib/Service/Export/ExportRunOrigin[.]php$'
         - type: directory
+          value: 'lib/Service/Export/ExportRunParts[.]php$'
+        - type: directory
+          value: 'lib/Service/Export/ExportRunReader[.]php$'
+        - type: directory
           value: 'lib/Service/Export/ExportRunRecorder[.]php$'
         - type: directory
+          value: 'lib/Service/Export/ExportRunSweeper[.]php$'
+        - type: directory
           value: 'lib/Service/Export/ExportRunViewer[.]php$'
+        - type: directory
+          value: 'lib/Service/Export/ExportRunWriter[.]php$'
         - type: directory
           value: 'lib/Service/Export/ExportScope[.]php$'
         - type: directory
