@@ -255,7 +255,7 @@ class VocabularyController extends Controller {
 	/**
 	 * One page of concepts in the standard paginated objects envelope.
 	 *
-	 * @param array<int, ObjectEntity> $matching The matching concepts.
+	 * @param array<int, array<string, mixed>> $matching The matching concepts.
 	 *
 	 * @return JSONResponse The envelope.
 	 */
