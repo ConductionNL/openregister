@@ -36,7 +36,8 @@ use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
  *
  * Merges the fresh mapping three-way against the baseline and the current
  * properties, keeps excluded properties out unless the request adds them,
- * refuses unconfirmed conflicts (409 conflicts_unresolved) and an
+ * refuses unconfirmed conflicts (409 conflicts_unresolved), a confirmed or
+ * kept name that is no conflict (422 unknown_conflict) and an
  * unacknowledged breaking merge (409 breaking_change), and writes through
  * the schema update gate. A relink points the schema at another reference
  * of the same provider: every current property stays and the baseline is
@@ -71,6 +72,10 @@ class SourceReimport {
 	public function reimport(Schema $schema, ReimportRequest $request): array {
 		$importSource = $this->sourceOf(schema: $schema, request: $request);
 		$merge = $this->merge(schema: $schema, inputs: ['importSource' => $importSource, 'request' => $request]);
+		if ($request->apply === true && $merge['unknown'] !== [] && $request->relink === '') {
+			return $this->unknownConflicts(unknown: $merge['unknown']);
+		}
+
 		if ($request->apply === false || ($merge['conflicts'] !== [] && $request->relink === '')) {
 			return $this->unwritten(schema: $schema, merge: $merge);
 		}
@@ -100,10 +105,13 @@ class SourceReimport {
 			baseline: (array) ($inputs['importSource']['baseline'] ?? []),
 			current: $schema->getProperties(),
 			incoming: $incoming,
-			resolved: $inputs['request']->resolvedConflicts
+			resolved: $inputs['request']->resolvedConflicts,
+			kept: $inputs['request']->keptConflicts
 		);
+		$merger = new ThreeWayMerge();
 		$extra = ['draft' => $draft, 'incoming' => $incoming, 'include' => $included->names, 'excluded' => $included->excluded(properties: $properties)];
-		return (new ThreeWayMerge())->compute(merge: $instruction) + $extra + ['request' => $inputs['request']];
+		$extra['unknown'] = $merger->unknownSettled(merge: $instruction);
+		return $merger->compute(merge: $instruction) + $extra + ['request' => $inputs['request']];
 	}//end merge()
 
 	/**
@@ -154,10 +162,22 @@ class SourceReimport {
 			return ['status' => 200, 'body' => $preview];
 		}
 
-		$message = 'Confirm each conflicting property in resolvedConflicts before applying.';
+		$message = 'Take each conflicting property from the source (resolvedConflicts) or keep it local (keptConflicts) before applying.';
 		$body = ['error' => 'conflicts_unresolved', 'message' => $message, 'detail' => ['conflicts' => $merge['conflicts']]];
 		return ['status' => 409, 'body' => $body];
 	}//end unwritten()
+
+	/**
+	 * The refusal of confirmed or kept names that are no conflict of this update.
+	 *
+	 * @param list<string> $unknown The names.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private function unknownConflicts(array $unknown): array {
+		$message = 'These properties are no conflict of this update: '.implode(', ', $unknown).'.';
+		return ['status' => 422, 'body' => ['error' => 'unknown_conflict', 'message' => $message, 'detail' => ['unknown' => $unknown]]];
+	}//end unknownConflicts()
 
 	/**
 	 * Write the plan, or answer the breaking gate's refusal.

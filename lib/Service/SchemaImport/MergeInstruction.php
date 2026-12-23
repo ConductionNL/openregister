@@ -38,12 +38,14 @@ final class MergeInstruction {
 	 * @param array<string, array<string,mixed>> $current  Current schema property definitions.
 	 * @param array<string, array<string,mixed>> $incoming Freshly-imported property definitions.
 	 * @param array<int, string>                 $resolved Conflicting property names the caller confirmed to apply.
+	 * @param array<int, string>                 $kept     Conflicting property names the caller chose to keep local.
 	 */
 	public function __construct(
 		public readonly array $baseline,
 		public readonly array $current,
 		public readonly array $incoming,
 		public readonly array $resolved = [],
+		public readonly array $kept = [],
 	) {
 	}//end __construct()
 
@@ -68,4 +70,26 @@ final class MergeInstruction {
 	public function resolvedSet(): array {
 		return array_fill_keys($this->resolved, true);
 	}//end resolvedSet()
+
+	/**
+	 * The conflict names the caller chose to keep local, as a set keyed by name.
+	 *
+	 * @return array<int|string, true> The set.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function keptSet(): array {
+		return array_fill_keys($this->kept, true);
+	}//end keptSet()
+
+	/**
+	 * The same three maps without any confirmed or kept conflict.
+	 *
+	 * @return self The unresolved instruction.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function unresolved(): self {
+		return new self(baseline: $this->baseline, current: $this->current, incoming: $this->incoming);
+	}//end unresolved()
 }//end class
