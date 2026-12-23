@@ -36,5 +36,6 @@ ignored when resuming.
 - **GIVEN** a suspended run being resumed
 - **WHEN** execution continues
 - **THEN** the run resumes from its stored marking, not from any start node
+- @e2e exclude a start node reaches the engine only through POST /api/flow-runs/test, which no screen sends; covered by FlowRunServiceTest::testAResumeIgnoresAStartNode (phpunit)
 
 the interactive run-from-here surface is a separate change
