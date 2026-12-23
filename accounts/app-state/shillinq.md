@@ -541,3 +541,6 @@
 - Goal 1: shillinq#4149 (feature/fix-main-green-shillinq-20261223 -> main, non-draft): check:schema-l10n red (6 strings from subscription-contracted-quota + zzzzzz-import-batch-pull-bounds had no catalogue key); added to l10n/source en+nl, rebuilt; ratchet back to baseline.
 - Goal 4: pushed onto #4148: ObjectRows::payload replaces 6 duplicate asArray readers (+test, mutation-checked); ReportRecipientPolicy::allowed and PassThroughMarkupResolver::tier split. lizard -C 7 warnings 90 -> 80. Full tests/Unit green (15979).
 - 2026-12-23T02:02:53Z cb-3 run-end 14m reason:other: other app lanes saturated; shillinq green fix and 9 units pushed lanes:app-dossiq(saturated),app-shillinq
+
+## 2026-12-23T02:54:48Z jc-4 (sonnet) app-shillinq goal 4
+- Pushed onto #4148 (feature/refactor-shillinq-ccn-ag4-1223): PeriodHoursCutoverComparison::totals, BillableRateService::version, ObjectIdentifier::record, PeriodCloseService::normaliseRow to CCN<=7. Full tests/Unit green (15979), phpcs clean, mutant on pricing-state check killed. lizard -C 7 warnings 80 -> 76.
