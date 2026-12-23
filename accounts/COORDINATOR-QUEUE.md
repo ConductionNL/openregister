@@ -169,4 +169,5 @@
 - 2026-12-23T01:02:40Z or-phpmd-coupling (pool cc-7) READY openregister#16807
 - 2026-12-23T02:40:54Z app-opencatalogi (pool cb-6) NOTE opencatalogi#3852 (non-draft, phpstan+psalm now green) fixes main's phpstan. Main is still red on phpmd (class complexity/method count), phpcs (BroadcastStatus, PublicationLinksRewriteService, PublicationsController, DirectoryService, ...), REUSE and PHPUnit (SettingsServiceTest, SettingsLoadGoldenTest): next app-opencatalogi owner takes these as goal 1.
 - 2026-12-23T02:59:44Z cb-4 NOTE: auto mode refused the thematiq commit/push/PR call; change saved as accounts/app-state/thematiq-cb4-1223.patch for the next app-thematiq owner.
+- 2026-12-23T03:18:34Z perf-dialogs-alias-1222 (pool cc-5) READY portaliq#4943
 - 2026-12-23T03:16:01Z or-schema-sources-l5 (pool jc-8) NOTE openregister#16763 (L1) was CONFLICTING again; merged origin/main in cleanly at 69fd0a35c2, now mergeable, blocked on checks only. L5/L6 wait on it.
