@@ -6563,6 +6563,17 @@ Files/Service/NoteSyncing.php,,Files,,,,,Files
 Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
 Mcp/Service/Chat/ChatProviderConfigs.php,304,Mcp,Mcp,Mcp/Service/Chat/ChatProviderConfigs.php,1,,Integrations
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
+Service/Audit/AuditedEdit.php,468,Service,Compliance,Compliance/Service/Audit/AuditedEdit.php,0,,Compliance
+Service/Audit/AuditedValue.php,468,Service,Compliance,Compliance/Service/Audit/AuditedValue.php,0,,Compliance
+Service/Audit/EntityAuditRows.php,468,Service,Compliance,Compliance/Service/Audit/EntityAuditRows.php,0,,Compliance
+Service/Rules/AdministeredValidationEvaluation.php,80,Service,Flows,Flows/Service/Rules/AdministeredValidationEvaluation.php,0,,Processes
+Collaboration/ResourceCollections.php,,Collaboration,,,,,Platform
+Search/Service/Aggregation/ThresholdValueReader.php,131,Search,Search,Search/Service/Aggregation/ThresholdValueReader.php,0,,Search
+Search/Service/GraphQL/ListMultiplierReader.php,154,Search,Search,Search/Service/GraphQL/ListMultiplierReader.php,0,,Search
+Service/Consumer/RsaSignatureAlgorithms.php,65,Service,Integrations,Integrations/Service/Consumer/RsaSignatureAlgorithms.php,0,,Integrations
+Service/Credential/OAuth2CredentialMinter.php,552,Service,Integrations,Integrations/Service/Credential/OAuth2CredentialMinter.php,497,,Integrations
+Service/Edepot/TransferPackaging.php,568,Service,Compliance,Compliance/Service/Edepot/TransferPackaging.php,1,35,Compliance
+Service/Rbac/WrittenRuleAdmission.php,124,Service,Access,Access/Service/Rbac/WrittenRuleAdmission.php,0,,Core
 Service/SchemaImport/Check/BaselineDiff.php,24,Service,Service,Service/Service/SchemaImport/Check/BaselineDiff.php,0,,Core
 Service/SchemaImport/Check/LastCheck.php,25,Service,Service,Service/Service/SchemaImport/Check/LastCheck.php,0,,Core
 Service/SchemaImport/Check/ProviderCheckBudget.php,28,Service,Service,Service/Service/SchemaImport/Check/ProviderCheckBudget.php,0,,Core
