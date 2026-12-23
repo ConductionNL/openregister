@@ -2312,3 +2312,4 @@
 2026-12-23T12:07:08Z cc-5 start
 2026-12-23T12:09:13Z cc-5 end app-keepiq 1 scenario linked (#2413); rest drift/mobile/extension
 2026-12-23T12:14:57Z cc-6 start
+2026-12-23T12:24:15Z cc-6 end app-dossiq green:laptop scenarios:2248->2234 perf:0 sig:0
