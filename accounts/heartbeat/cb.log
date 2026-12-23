@@ -2258,3 +2258,4 @@
 2026-12-23T20:18:30Z cb-7 start
 2026-12-23T20:52:53Z cb-7 end app-dossiq green:main known runner reds only scenarios:0 perf:0 sig:1 unit (#10324); #10170 unblocked
 - 2026-12-23T20:52:53Z cb-7 run-end 40m reason:other: a hung state-branch fetch cost about 8 minutes lanes:app-dossiq
+2026-12-23T20:58:34Z cb-4 start
