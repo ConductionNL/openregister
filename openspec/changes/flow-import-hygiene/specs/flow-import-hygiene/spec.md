@@ -90,3 +90,4 @@ A flow import SHALL be applied per flow: each flow is reported with its own acti
 - **GIVEN** an import that changes the graph of a published flow, and a save the flow service refuses
 - **WHEN** the import runs
 - **THEN** that flow is reported `failed` with the reason, no draft version is left on it, and the other flows of the package are still imported
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowPortabilityTest::testARefusedSaveFailsOnlyThatFlowAndTheRestStillImport (and ::testARefusedSaveRollsItsNewDraftBack for the rolled-back draft)
