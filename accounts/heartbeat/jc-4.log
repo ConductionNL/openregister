@@ -186,3 +186,5 @@
 2026-12-23T09:46:06Z jc-4 idle: free lanes saturated or main-green/laptop-owned (or-phpmd, app-openregister, app-dossiq), thematiq-css and app-buildiq/perf notes show nothing actionable; others opus-only or leased/waiting
 - 2026-12-23T09:46:06Z jc-4 run-end 6m reason:other: every sonnet-eligible free lane is main-green (laptop-owned) or saturated per its notes; no code written lanes:none
 2026-12-23T10:45:52Z jc-4 start
+2026-12-23T11:03:20Z jc-4 end app-openregister #16836 4 scenarios linked
+- 2026-12-23T11:03:20Z jc-4 run-end 20m reason:other: clock shows ~20m used, remaining openregister coverage scenarios need harnesses or hit spec drift; context kept small lanes:app-openregister
