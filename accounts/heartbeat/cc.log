@@ -2277,4 +2277,7 @@
 2026-12-23T08:01:13Z cc-4 start
 2026-12-23T08:02:12Z cc-4 end thematiq-css-consolidation no change
 2026-12-23T08:21:51Z cc-7 start
+2026-12-23T08:28:22Z cc-7 end app-openregister green:covered-by-open-PRs scenarios:1940->1928 perf:0 sig:0
+- 2026-12-23T08:28:22Z cc-7 run-end 8m reason:other: ~95 tool calls in one turn, context large; work pushed, notes written lanes:app-openregister
 2026-12-23T08:28:08Z cc-8 start
+2026-12-23T08:29:48Z cc-8 end coordinator decisions + new lane wizard-dataset-copy-1223
