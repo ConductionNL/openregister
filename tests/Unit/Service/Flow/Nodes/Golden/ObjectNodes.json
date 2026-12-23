@@ -230,6 +230,7 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigForm",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigKeys",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowReadOnly",
             "OCA\\OpenRegister\\Service\\Flow\\Nodes\\ObjectReadNodeInterface"
         ],
         "id": "openregister.object-read",
@@ -255,6 +256,7 @@
                 "filters",
                 "fanOut",
                 "limit",
+                "paged",
                 "output"
             ]
         },
@@ -287,6 +289,12 @@
                     "label": "At most this many objects",
                     "type": "number",
                     "help": "Defaults to 100, and is capped at 1000."
+                },
+                {
+                    "key": "paged",
+                    "label": "Read one page per pass",
+                    "type": "boolean",
+                    "help": "Inside a repeat step: pass 0 reads the first \"limit\" objects, pass 1 the next ones, and so on, so a run over every object holds one page at a time. An empty page ends the repeat."
                 },
                 {
                     "key": "output",
@@ -357,6 +365,7 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodePreview",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeRequiresRight",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowWriteSimulation",
             "OCA\\OpenRegister\\Service\\Flow\\Nodes\\ObjectWriteNodeInterface"
         ],
         "id": "openregister.object-write",
@@ -393,7 +402,12 @@
                 "onConflict",
                 "onMissing",
                 "onNoMatch",
-                "subjectRole"
+                "subjectRole",
+                "keep",
+                "compare",
+                "lifecycle",
+                "itemOutcomes",
+                "inputs"
             ]
         },
         "configForm": {
