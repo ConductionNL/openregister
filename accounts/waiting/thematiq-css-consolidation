@@ -1,1 +1,1 @@
-2026-12-22T20:38:03Z item 2 (nav entry sizing) differs per set (baarn/kvk/rijks/zuiddrecht rules not byte-identical) and needs a Nextcloud stack with before/after screenshots + test:core-apps per set; also open drafts #3509 (nav width token) and #3556
+2026-12-23T01:12:17Z thematiq#3711 (login card tokens) CI still running (PHPUnit shards queued); next item starts after it merges
