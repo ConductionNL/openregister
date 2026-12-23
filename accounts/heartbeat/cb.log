@@ -2166,3 +2166,5 @@
 2026-12-23T03:08:29Z cb-7 end mijn-conduction-data-1222 READY shillinq#4152 payment term default 14
 - 2026-12-23T03:08:29Z cb-7 run-end 49m reason:other: time used after one finished PR (shillinq#4152), state push needed a fresh clone lanes:mijn-conduction-data-1222
 2026-12-23T03:27:42Z cb-8 start
+2026-12-23T03:50:09Z cb-8 end mijn-conduction-data-1222 READY portaliq#4962 shillinq#4154
+- 2026-12-23T03:50:09Z cb-8 run-end 48m reason:goal-done-next-app-taken (time used; perf-l10n + perf-dialogs only wait on merges, build-r2 lost race to ag-8) lanes:mijn-conduction-data-1222
