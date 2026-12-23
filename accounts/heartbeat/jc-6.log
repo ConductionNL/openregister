@@ -1357,3 +1357,4 @@
 - 2026-12-23T11:11:46Z jc-6 run-end 40m reason:other: remaining learniq scenarios need the full stack or a spec fix, one honest marker pushed lanes:app-learniq
 2026-12-23T12:17:38Z jc-6 end app-buildiq buildiq#2576 gate19 117->115, 2 specs
 - 2026-12-23T12:17:38Z jc-6 run-end 38m reason:other: remaining buildiq gate-19 items are spec drift or need a page-designer route that does not mount; lanes:app-buildiq
+2026-12-23T12:59:29Z jc-6 start
