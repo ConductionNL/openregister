@@ -87,33 +87,15 @@ class ExampleSetConfigTrigger {
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
 	 */
 	public function tick(): array {
-		$entries = $this->config->getSystemValue(self::SYSTEM_KEY, []);
 		$applied = $this->readApplied();
 		$before  = $applied;
 		$report  = $this->settle(applied: $applied);
 
-		if (is_array($entries) === false) {
-			$entries = [];
-		}
-
-		foreach ($entries as $set => $entry) {
-			$set = (string) $set;
-			if (is_array($entry) === false) {
-				$entry = [];
+		foreach ($this->configuredEntries() as $set => $entry) {
+			$outcome = $this->queueChanged(set: (string) $set, entry: $entry, applied: $applied);
+			if ($outcome !== null) {
+				$report[$set] = $outcome;
 			}
-
-			$fingerprint = self::fingerprint(entry: $entry);
-			if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retriesRefusal(set: $set, applied: $applied[$set]) === false) {
-				continue;
-			}
-
-			$outcome = $this->queue(set: $set, entry: $entry);
-			$report[$set] = $outcome;
-			if ($outcome === 'busy') {
-				continue;
-			}
-
-			$applied[$set] = ['fingerprint' => $fingerprint, 'state' => $outcome, 'at' => time()];
 		}
 
 		if ($applied !== $before) {
@@ -122,6 +104,51 @@ class ExampleSetConfigTrigger {
 
 		return $report;
 	}//end tick()
+
+	/**
+	 * The entries of system config `openregister.example_sets`, by set id; an entry that is not a map counts as an empty one.
+	 *
+	 * @return array<string, array<mixed>>
+	 */
+	private function configuredEntries(): array {
+		$entries = $this->config->getSystemValue(self::SYSTEM_KEY, []);
+		if (is_array($entries) === false) {
+			return [];
+		}
+
+		$configured = [];
+		foreach ($entries as $set => $entry) {
+			$configured[$set] = [];
+			if (is_array($entry) === true) {
+				$configured[$set] = $entry;
+			}
+		}
+
+		return $configured;
+	}//end configuredEntries()
+
+	/**
+	 * Queue one set when its entry changed (or a refusal may be retried), and record the attempt.
+	 *
+	 * @param string                              $set     The set id.
+	 * @param array<mixed>                        $entry   Its options.
+	 * @param array<string, array<string, mixed>> $applied The applied record, updated in place.
+	 *
+	 * @return string|null The outcome of the queue, or null when the entry did not change.
+	 */
+	private function queueChanged(string $set, array $entry, array &$applied): ?string {
+		$fingerprint = self::fingerprint(entry: $entry);
+		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retriesRefusal(set: $set, applied: $applied[$set]) === false) {
+			return null;
+		}
+
+		$outcome = $this->queue(set: $set, entry: $entry);
+		if ($outcome !== 'busy') {
+			$applied[$set] = ['fingerprint' => $fingerprint, 'state' => $outcome, 'at' => time()];
+		}
+
+		return $outcome;
+	}//end queueChanged()
 
 	/**
 	 * A stable fingerprint of one entry; key order does not matter.
@@ -166,14 +193,9 @@ class ExampleSetConfigTrigger {
 	 * @SuppressWarnings(PHPMD.StaticAccess) A named constructor of the run options value object.
 	 */
 	private function queue(string $set, array $entry): string {
-		$adopt = [];
-		if (is_array($entry['adopt'] ?? null) === true) {
-			$adopt = array_values(array_filter($entry['adopt'], 'is_string'));
-		}
-
 		try {
 			$options = ExampleSetRunOptions::fromConfigEntry(entry: $entry);
-			$started = $this->service->start(action: 'install', set: $set, adopt: $adopt, options: $options);
+			$started = $this->service->start(action: 'install', set: $set, adopt: self::adopted(entry: $entry), options: $options);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[ExampleSetConfigTrigger] The configured example set could not be queued',
@@ -182,6 +204,33 @@ class ExampleSetConfigTrigger {
 			return 'skipped';
 		}
 
+		return $this->outcomeOf(set: $set, started: $started);
+	}//end queue()
+
+	/**
+	 * The account ids an entry lets the install adopt.
+	 *
+	 * @param array<mixed> $entry The entry of one set.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function adopted(array $entry): array {
+		if (is_array($entry['adopt'] ?? null) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($entry['adopt'], 'is_string'));
+	}//end adopted()
+
+	/**
+	 * What a start of the admin service means for this tick; a refusal is logged.
+	 *
+	 * @param string               $set     The set id.
+	 * @param array<string, mixed> $started The service's answer.
+	 *
+	 * @return string `queued`, `busy` or `skipped`.
+	 */
+	private function outcomeOf(string $set, array $started): string {
 		if ($started['outcome'] === 'queued' || $started['outcome'] === 'busy') {
 			return $started['outcome'];
 		}
@@ -191,7 +240,7 @@ class ExampleSetConfigTrigger {
 			['app' => AppIdentity::APP_ID, 'set' => $set]
 		);
 		return 'skipped';
-	}//end queue()
+	}//end outcomeOf()
 
 	/**
 	 * Fold the outcome of every finished queued run into the applied record.
@@ -209,26 +258,37 @@ class ExampleSetConfigTrigger {
 			}
 
 			$runs ??= array_column($this->service->sets(), 'run', 'id');
-			$run    = $runs[$set] ?? null;
-			if (is_array($run) === false || ($run['state'] ?? '') !== 'done') {
-				// The run failed or vanished: forget the fingerprint so the next tick queues it again.
-				unset($applied[$set]);
-				$report[$set] = 'retry';
-				continue;
-			}
-
-			$state = 'refused';
-			if (($run['ok'] ?? false) === true) {
-				$state = 'done';
-			}
-
-			$applied[$set]['state'] = $state;
-			$applied[$set]['apps']  = $this->shippingApps(set: (string) $set);
-			$report[$set]           = $state;
+			$report[$set] = $this->settleRun(set: (string) $set, run: ($runs[$set] ?? null), applied: $applied);
 		}
 
 		return $report;
 	}//end settle()
+
+	/**
+	 * Fold one finished run into the applied record.
+	 *
+	 * @param string                              $set     The set id.
+	 * @param mixed                               $run     The set's last run, as the admin service lists it.
+	 * @param array<string, array<string, mixed>> $applied The applied record, updated in place.
+	 *
+	 * @return string `done`, `refused` or `retry`.
+	 */
+	private function settleRun(string $set, mixed $run, array &$applied): string {
+		if (is_array($run) === false || ($run['state'] ?? '') !== 'done') {
+			// The run failed or vanished: forget the fingerprint so the next tick queues it again.
+			unset($applied[$set]);
+			return 'retry';
+		}
+
+		$state = 'refused';
+		if (($run['ok'] ?? false) === true) {
+			$state = 'done';
+		}
+
+		$applied[$set]['state'] = $state;
+		$applied[$set]['apps']  = $this->shippingApps(set: $set);
+		return $state;
+	}//end settleRun()
 
 	/**
 	 * Whether a refused, uninstalled set should be queued again: the apps that ship it changed since.
