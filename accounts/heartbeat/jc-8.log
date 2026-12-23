@@ -53,3 +53,4 @@
 2026-12-23T06:45:31Z jc-8 end portal-boards-conduction-1220 READY portaliq#4977 (PtTicket chip looks)
 2026-12-23T06:46:42Z jc-8 end portal-boards-conduction-1220 band probe logged (no PR)
 2026-12-23T08:13:27Z jc-8 start
+2026-12-23T08:16:09Z jc-8 end or-schema-sources-l5 waiting on L1 #16763 (merged main in, conflict fixed)
