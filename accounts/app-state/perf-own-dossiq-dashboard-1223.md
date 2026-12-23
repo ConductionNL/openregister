@@ -1,1 +1,4 @@
 - 2026-12-23T18:05:02Z cb-5 (sonnet): re-read the line and ncvue code; the remaining lever (wave 2 _ids read from CnChartWidget.readAggregateRefsBatched, knownRow parity) was already measured no-gain (968 vs 975); a real fix needs the reference stack (nginx refstack not in this sandbox) so it was not built. Next owner: needs refstack + a lever that removes wave 1's 500-row prime.
+
+## 2026-12-23T18:29:01Z ag-2 (sonnet) looked, no build
+- Read nextcloud-vue CnChartWidget.readAggregateRefsBatched/resolveAggregateRefs: it checks store.objects only, not store.knownRow. The cc-8 note already measured knownRow parity + Dashboard prime at 968 vs 975 ms (no gain), so that lever is dead without a lighter prime (ids only, not 500 whole rows). Next owner: an ids-only prime or a single server-side join for the Dashboard case rows; needs the reference stack to measure. No stack here.

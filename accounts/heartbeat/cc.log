@@ -2361,3 +2361,7 @@
 - 2026-12-23T17:18:50Z cc-4 run-end 25m reason:other: dossiq scenarios left are drift/partial or need a stack lanes:app-dossiq
 2026-12-23T17:55:17Z cc-3 start
 2026-12-23T18:00:29Z cc-3 end app-filinq filinq#3060 5 SIG units
+2026-12-23T18:29:22Z cc-8 start
+2026-12-23T18:29:42Z cc-8 end integriq-github-app-connection-1220 still waiting on Ruben
+2026-12-23T18:38:30Z cc-8 end mijn-conduction-build-r2-1222 READY portaliq#5021
+- 2026-12-23T18:38:30Z cc-8 run-end 50m reason:other: time used (about 50 minutes) lanes:integriq-github-app-connection-1220(still waiting on Ruben),hub-github-dossiq-twoway-sync-1219(still waiting on Ruben),mijn-conduction-build-r2-1222
