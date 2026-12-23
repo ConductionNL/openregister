@@ -1,1 +1,1 @@
-2026-12-23T21:55:15Z jc-8 dossiq#10327 READY: 5 stale vitest specs fixed on feature/refactoring + 5 duplication cuts (advice dialogs, case type saver, responseSentence, postCaseAction, asChanger)
+2026-12-23T22:00:23Z jc-6 checked: main green apart from known mirror/newman budget, all open PRs clean; sonnet coverage exhausted; moved on
