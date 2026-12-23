@@ -732,3 +732,8 @@
 - portaliq#4970 (feature/cov-portaliq-jc6-1223 -> feature/test-coverage, non-draft): 'A new address is confirmed before it is used' and 'The sender sees what happened to the invitation' linked to phpunit (both mutation-checked). Not linked: portal-ways-in 'A link works once' (screen text 'This link is no longer valid.' is client side, no test asserts it).
 - TIP: phpunit -c phpunit-unit.xml works after bin/composer-cloud.sh (vendor cached in ~/w, ~5 min cold).
 - 2026-12-23T05:00:51Z jc-8 portaliq#4950 GREEN on f4e6ea93 (38 success, 14 skipped): also carries 11 new 'against' register strings and the mijn-commonground overview key order (PortalOverviewTest red on main since #4954). Ready for the merge round.
+
+## 2026-12-23T05:57:23Z ag-6 (sonnet), app-portaliq goal 4
+- portaliq#4974 (feature/sig-dup-portaliq-ag6-1223 -> feature/refactoring, non-draft): MovePortalAuditEntries now uses PagedSchemaRead (own page()/rowsAsArrays() copy gone). Repair unit 110 OK.
+- TIP: vendor cached via bin/composer-cloud.sh (~2 min).
+- 2026-12-23T05:57:23Z ag-6 run-end 30m reason:other: app-openregister saturated, portaliq one dup lever pushed; remaining lanes saturated or heavy lanes:app-openregister(released),app-portaliq

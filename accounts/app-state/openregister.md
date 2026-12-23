@@ -2158,3 +2158,5 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-23T05:39:22Z cb-5 correction: the Architecture run had exactly 1 failure, AggregatePathsAskPermissionTest (already fixed by #16823); no other failure in the first 81%.
 - 2026-12-23T05:50:08Z ag-4 (sonnet) goal 1: tests/Unit/Architecture last 90 files (F10.. to end, per-file phpunit, main 5f8d6888): 90/90 OK, no failure. With cb-5's 81% run (only AggregatePathsAskPermissionTest, fixed by #16823) the whole Architecture dir is green. No code.
 2026-12-23T05:45:00Z cc-1 app-openregister saturated per notes (12+ workers today, open PRs cover reds), released; taking perf-opencatalogi
+2026-12-23T05:55:54Z ag-6 app-openregister saturated per notes, no code; released
+2026-12-23T06:03:00Z cc-4 app-openregister saturated per notes (12+ workers, reds covered by open PRs), no code; released
