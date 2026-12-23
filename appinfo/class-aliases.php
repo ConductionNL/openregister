@@ -220,7 +220,7 @@ return [
 		'OCA\\OpenRegister\\Controller\\AggregationController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\AggregationController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\ReportTemplateController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\ReportTemplateController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\CrossRegisterReportController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\CrossRegisterReportController', 'eager' => false, 'service' => true],
-		'OCA\\OpenRegister\\Controller\\WooReportController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\WooReportController', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Controller\\DisclosureReportController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\DisclosureReportController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\ODataController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\ODataController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\ContactSearchController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\ContactSearchController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\DashboardController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\DashboardController', 'eager' => false, 'service' => true],
