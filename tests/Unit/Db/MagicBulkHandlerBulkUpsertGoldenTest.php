@@ -131,7 +131,8 @@ class MagicBulkHandlerBulkUpsertGoldenTest extends TestCase {
 		$handler->upsert(new BulkUpsertCommand(self::objects()['two objects'], new RegisterSchema($this->register(), $this->schema(managed: false)), 'openregister_table_bulk_default'));
 
 		$selects = array_values(array_filter($this->events, static fn (array $e): bool => str_starts_with($e['prepare'] ?? '', 'SELECT * FROM')));
-		$this->assertCount(2, $selects, 'the existence check and the read-back both select every column');
+		// The two objects carry different columns, so they are upserted as two shapes (one chunk each).
+		$this->assertCount(4, $selects, 'per chunk, the existence check and the read-back both select every column');
 	}//end testTheDefaultReadsThePreUpdateRows()
 
 	private function register(): Register {
