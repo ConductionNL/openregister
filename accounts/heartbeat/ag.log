@@ -2051,4 +2051,4 @@
 2026-12-23T14:22:02Z ag-1 planninq saturated (only API-bound), taking app-pipelinq coverage
 2026-12-23T14:31:42Z ag-8 end app-dossiq green:laptop-owned(rule0) scenarios:2191->2164 perf:0 sig:0
 - 2026-12-23T14:31:42Z ag-8 run-end 20m reason:context-full lanes:app-dossiq
-2026-12-23T14:36:53Z ag-1 run-end 40m reason:other: work done on app-pipelinq (pipelinq#5554, 28 scenarios) and app-shillinq (shillinq#4182); one auto-mode hold on a git push, repeated once as the tool asked, then went through lanes:app-planninq(skipped),app-pipelinq,app-shillinq
+- 2026-12-23T14:37:11Z ag-1 run-end 21m reason:other: clock-limited, each lane yields few linkable scenarios (spec drift); pipelinq#5554 (28 scenarios) and shillinq#4182 (2) pushed lanes:app-pipelinq,app-shillinq
