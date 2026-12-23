@@ -2240,3 +2240,6 @@
 - 2026-12-23T01:02:50Z cc-7 run-end 98m reason:other: past 45m after one refactor; the CBO scan took 20 min and an unrelated golden test hung the suite lanes:iafc-merge-train,or-phpmd-coupling
 2026-12-23T01:54:11Z cc-3 start
 2026-12-23T01:54:34Z cc-3 end app-larpinq released, main green, picked thematiq
+
+- 2026-12-23T01:57:34Z cc-3 run-end ~10m(sandbox clock) reason:other: two coverage batches pushed (thematiq#3713, 11 scenarios), remaining frankendesk scenarios are spec drift or browser-only lanes:app-larpinq(check),app-thematiq
+2026-12-23T02:08:59Z cc-5 start
