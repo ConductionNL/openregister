@@ -2206,3 +2206,7 @@
 2026-12-23T10:51:13Z cb-7 end contract-flow-1223 pipelinq#5541 +signing actions, READY portaliq#4992
 2026-12-23T10:51:36Z cb-7 run-end 32m
 2026-12-23T10:57:27Z cb-4 start
+2026-12-23T11:11:59Z cb-6 start
+2026-12-23T11:16:26Z cb-4 end app-humaniq green:laptop-owned scenarios:covered +13 (humaniq#1703) perf:0 sig:0
+- 2026-12-23T11:16:26Z cb-4 run-end 25m reason:other: remaining humaniq scenarios are browser-only (need a stack) or stale-spec decisions, context heavy lanes:app-humaniq
+2026-12-23T11:18:19Z cb-7 start
