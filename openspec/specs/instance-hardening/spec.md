@@ -124,6 +124,7 @@ with a reason; what they wrote stays attributed.
 - **GIVEN** a share threshold of ten per cent and a grant covering forty
 - **WHEN** an administrator makes the grant
 - **THEN** it is held pending a second administrator's confirmation, and the attempt is recorded
+- @e2e exclude covered by tests/Unit/Service/Hardening/GrantHoldTest.php::testAGrantOverTheThresholdIsHeldAndRecorded (phpunit)
 
 #### Scenario: an unallowlisted variable is absent, not an error
 
@@ -167,6 +168,7 @@ and refusal SHALL be audited.
 - **GIVEN** a shipped baseline of at most 20 failed attempts per identity
 - **WHEN** an administrator declares a floor of 200 for that control
 - **THEN** the declaration is refused, naming the baseline
+- @e2e exclude covered by tests/Unit/Service/Hardening/HardeningSettingsServiceTest.php::testAFloorWeakerThanTheBaselineIsRefusedAndAudited (phpunit)
 
 #### Scenario: the published number is the enforced number
 

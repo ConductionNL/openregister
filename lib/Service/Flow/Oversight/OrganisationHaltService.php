@@ -22,13 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Oversight;
 
-use DateTime;
-use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -124,7 +118,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 			'nodeTypePrefix' => $request->prefix(),
 			'reason' => $request->reason,
 			'engagedBy' => $actor,
-			'engagedAt' => (new DateTime())->format(DateTimeInterface::ATOM),
+			'engagedAt' => date(DATE_ATOM),
 		];
 	}//end newHalt()
 
@@ -336,17 +330,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 */
 	private function record(string $action, array $changed): void {
 		try {
-			$user = $this->session->getUser();
-
-			$this->records->audit->writeAuditEntries(
-				entries: [
-					new AuditEntry(
-						uuid: Uuid::v4()->toRfc4122(),
-						change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
-						actor: new AuditActor(user: $user?->getUID() ?? 'system', userName: $user?->getDisplayName() ?? 'System'),
-					),
-				]
-			);
+			(new OrganisationHaltTrail(audit: $this->records->audit, session: $this->session))->record(action: $action, changed: $changed);
 		} catch (Throwable $e) {
 			$this->logger->error('[OrganisationHalt] the act happened but was not recorded: ' . $e->getMessage());
 		}

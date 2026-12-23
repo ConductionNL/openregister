@@ -459,10 +459,10 @@ class FilesController extends Controller {
 	 *
 	 * @return mixed What the object service finds.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function lookUpRouted(FileObjectRoute $route): mixed {
-		return WriteCause::asLookup(
+		return (new WriteCause())->asLookup(
 			fn () => $this->objectService->find(
 				id: $route->id,
 				options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
@@ -1105,10 +1105,10 @@ class FilesController extends Controller {
 	 *
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When two objects hold the identifier.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function objectWithoutChecks(FileObjectRoute $route): mixed {
-		return WriteCause::asLookup(
+		return (new WriteCause())->asLookup(
 			fn () => $this->objectService->find(
 				id: $route->id,
 				options: new ObjectFindOptions(register: $route->register, schema: $route->schema, audit: false),

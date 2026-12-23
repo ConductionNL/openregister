@@ -211,10 +211,7 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 		// appeared in this list, the cascade would already have reached for it.
 		$this->objectMapper->expects($this->once())
 			->method('findStoredAcrossAllMagicTables')
-			->with(
-				$this->equalTo(['child-ordinary']),
-				$this->equalTo(false)
-			)
+			->with($this->equalTo(['child-ordinary']))
 			->willReturn([$ordinary]);
 
 		$softDeleted = [];
@@ -380,7 +377,7 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 		$ordinary = $this->entity(uuid: 'child-ordinary', schema: self::SCHEMA_ORDINARY);
 		$this->objectMapper->expects($this->once())
 			->method('findStoredAcrossAllMagicTables')
-			->with($this->equalTo(value: ['child-ordinary']), $this->equalTo(value: false))
+			->with($this->equalTo(value: ['child-ordinary']))
 			->willReturn([$ordinary]);
 		$this->objectMapper->method('softDeleteMultipleObjectEntities')->willReturnArgument(0);
 

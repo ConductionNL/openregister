@@ -114,8 +114,8 @@ class ImportHandlerFlowTest extends TestCase {
 	public function testEachEntryIsImportedThroughTheTransfer(): void {
 		$flow = new Flow();
 		$transfer = $this->createMock(ConfigurationFlowTransferInterface::class);
-		$transfer->expects($this->once())->method('importFlow')
-			->with(['name' => 'My Flow', 'uuid' => 'flow-uuid-1'], 'alice', 'org-1', true)
+		$transfer->expects($this->once())->method('reimportFlow')
+			->with(['name' => 'My Flow', 'uuid' => 'flow-uuid-1'], 'alice', 'org-1')
 			->willReturn($flow);
 
 		$handler = $this->handler();
@@ -133,7 +133,7 @@ class ImportHandlerFlowTest extends TestCase {
 	public function testAFailingEntryIsCountedAsSkipped(): void {
 		$flow = new Flow();
 		$transfer = $this->createMock(ConfigurationFlowTransferInterface::class);
-		$transfer->method('importFlow')->willReturnCallback(
+		$transfer->method('reimportFlow')->willReturnCallback(
 			static function (array $data) use ($flow): ?object {
 				if ($data['uuid'] === 'broken') {
 					throw new Exception('boom');

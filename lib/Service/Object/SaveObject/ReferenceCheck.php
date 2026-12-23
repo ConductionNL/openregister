@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\BrokenReference;
 
 /**
  * One reference SaveObject checks for existence, and what it resolved for it.
@@ -87,4 +88,22 @@ final class ReferenceCheck {
 	 * @var Register|null
 	 */
 	public ?Register $registerEntity = null;
+
+	/**
+	 * This reference as a refusal reports it, pointing at the given target schema.
+	 *
+	 * @param string $targetSchemaSlug The target schema the refusal names.
+	 *
+	 * @return BrokenReference
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function brokenAt(string $targetSchemaSlug): BrokenReference {
+		return new BrokenReference(
+			propertyName: $this->propertyName,
+			referencedUuid: $this->uuid,
+			targetSchemaSlug: $targetSchemaSlug,
+			targetRegister: $this->register
+		);
+	}//end brokenAt()
 }//end class

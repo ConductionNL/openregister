@@ -158,15 +158,15 @@ class PortalPropertyPolicyTest extends TestCase {
 
 		$this->assertSame(
 			['subject', 'internalNote'],
-			$policy->refusedChanges(properties: $props, incoming: ['phone' => '1'], existing: $stored, replace: true)
+			$policy->refusedReplaceChanges(properties: $props, incoming: ['phone' => '1'], existing: $stored)
 		);
 		$this->assertSame(
 			[],
-			$policy->refusedChanges(properties: $props, incoming: ['phone' => '1'], existing: $stored, replace: false)
+			$policy->refusedChanges(properties: $props, incoming: ['phone' => '1'], existing: $stored)
 		);
 		$this->assertSame(
 			[],
-			$policy->refusedChanges(properties: $props, incoming: $stored + ['phone' => '1'], existing: $stored, replace: true)
+			$policy->refusedReplaceChanges(properties: $props, incoming: $stored + ['phone' => '1'], existing: $stored)
 		);
 	}//end testAReplaceThatDropsAStoredValueIsAChange()
 

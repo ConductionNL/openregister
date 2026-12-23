@@ -47,7 +47,7 @@ final class EntityEditAuditorTest extends TestCase {
 	private array $written = [];
 
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}
 
 	/**

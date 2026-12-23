@@ -107,19 +107,45 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * requests at once cannot both queue, and an occ run that holds the set
 	 * makes this one busy.
 	 *
-	 * @param string             $action  One of ACTIONS.
-	 * @param string             $set     The set id.
-	 * @param array<int, string> $adopt   Existing account ids an install may use (install and check only).
-	 * @param bool               $refresh Rewrite objects the set already holds (install only).
+	 * @param string             $action One of ACTIONS.
+	 * @param string             $set    The set id.
+	 * @param array<int, string> $adopt  Existing account ids an install may use (install and check only).
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) refresh is the occ --refresh option of an install, carried into the run record.
 	 */
 	#[\Override]
-	public function start(string $action, string $set, array $adopt=[], bool $refresh=false): array {
+	public function start(string $action, string $set, array $adopt=[]): array {
+		return $this->begin(action: $action, set: $set, adopt: $adopt, refresh: false);
+	}//end start()
+
+	/**
+	 * Queue an install of one set that rewrites the objects the set already holds (occ --refresh).
+	 *
+	 * @param string             $set   The set id.
+	 * @param array<int, string> $adopt Existing account ids the install may use.
+	 *
+	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 */
+	#[\Override]
+	public function startRefreshingInstall(string $set, array $adopt=[]): array {
+		return $this->begin(action: 'install', set: $set, adopt: $adopt, refresh: true);
+	}//end startRefreshingInstall()
+
+	/**
+	 * Queue one run under the set's lock.
+	 *
+	 * @param string             $action  One of ACTIONS.
+	 * @param string             $set     The set id.
+	 * @param array<int, string> $adopt   Existing account ids an install may use.
+	 * @param bool               $refresh Rewrite objects the set already holds (install only).
+	 *
+	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
+	 */
+	private function begin(string $action, string $set, array $adopt, bool $refresh): array {
 		if (in_array($action, self::ACTIONS, true) === false) {
 			return ['outcome' => 'unknown-action', 'message' => 'No example-set run is called "'.$action.'".', 'run' => null];
 		}
@@ -137,7 +163,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		} finally {
 			$this->runtime->lock->release(set: $set);
 		}
-	}//end start()
+	}//end begin()
 
 	/**
 	 * Write the queued record and add the job, the set held.

@@ -236,7 +236,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 */
 	private function seedRegister(array $rows, IOutput $output): void {
 		$registerSlug = $rows[0]['register'];
-		$seed = VirtualRegisterSeed::findOrCreate(
+		$seed = new VirtualRegisterSeed(
 			catalog: $this->catalog,
 			definition: self::registerDefinition(slug: $registerSlug, application: $rows[0]['application'])
 		);

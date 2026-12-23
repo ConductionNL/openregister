@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
 
 /**
  * One run of the credential shares to grants command.
@@ -72,22 +71,6 @@ final class CredentialSharesRun {
 		public readonly bool $rollback,
 	) {
 	}//end __construct()
-
-	/**
-	 * Read the run options from the console input.
-	 *
-	 * @param InputInterface $input Console input.
-	 *
-	 * @return self
-	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
-	 */
-	public static function fromInput(InputInterface $input): self {
-		return new self(
-			apply: ((bool)$input->getOption('apply') === true),
-			rollback: ((bool)$input->getOption('rollback') === true)
-		);
-	}//end fromInput()
 
 	/**
 	 * Count one credential and its outcome lines, and format them for output.

@@ -196,9 +196,9 @@ class ObjectServiceDeleteObjectsGoldenTest extends TestCase {
 		);
 
 		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findStoredAcrossAllMagicTables')->willReturnCallback(
-			function (array $uuids, bool $includeDeleted) use ($rows, $case): array {
-				$this->record('objectMapper.findMultiple', [$uuids, $includeDeleted]);
+		$objectMapper->method('findStoredAcrossAllMagicTablesIncludingDeleted')->willReturnCallback(
+			function (array $uuids) use ($rows, $case): array {
+				$this->record('objectMapper.findMultiple', [$uuids, true]);
 				if (($case['batchThrows'] ?? false) === true) {
 					throw new Exception('batch failed');
 				}

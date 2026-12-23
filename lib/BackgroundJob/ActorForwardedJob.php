@@ -106,6 +106,19 @@ abstract class ActorForwardedJob extends QueuedJob {
 	}//end liveEntries()
 
 	/**
+	 * Whether an entry is the stub DeferredEntryStore left for an entry stored aside.
+	 *
+	 * @param array<string, mixed> $entry The entry as the job received it.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
+	 */
+	private function isStoredAside(array $entry): bool {
+		return is_string($entry[DeferredEntryStore::ASIDE_KEY] ?? null) === true;
+	}//end isStoredAside()
+
+	/**
 	 * The context with every entry that was stored aside put back in its place.
 	 *
 	 * An entry too large for a job's arguments travels as a stub
@@ -120,7 +133,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 */
 	private function withEntriesStoredAside(DeferredListenerContext $context): DeferredListenerContext {
 		$entries = $context->getEntries();
-		$stubs   = array_filter($entries, static fn (array $entry): bool => DeferredEntryStore::isStub(entry: $entry));
+		$stubs   = array_filter($entries, fn (array $entry): bool => $this->isStoredAside(entry: $entry));
 		if (count($stubs) === 0) {
 			return $context;
 		}
@@ -128,7 +141,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		$store    = $this->deferredEntryStore();
 		$restored = [];
 		foreach ($entries as $entry) {
-			if (DeferredEntryStore::isStub(entry: $entry) === false) {
+			if ($this->isStoredAside(entry: $entry) === false) {
 				$restored[] = $entry;
 				continue;
 			}
@@ -271,7 +284,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 * A job deferred by an import writes as that import, not as a person
 	 * (REQ-RCN-002). A job deferred by a person's write carries no cause and
 	 * runs with no frame, which reads as the person's, as before. The frame is
-	 * popped by WriteCause::runAs() in a `finally`, so it never outlives the job.
+	 * popped by (new WriteCause())->runAs() in a `finally`, so it never outlives the job.
 	 *
 	 * @param DeferredListenerContext $context The captured context.
 	 *
@@ -286,7 +299,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 			return;
 		}
 
-		WriteCause::runAs(frame: $cause, operation: fn () => $this->runDeferred(context: $context));
+		(new WriteCause())->runAs(frame: $cause, operation: fn () => $this->runDeferred(context: $context));
 	}//end runUnderCause()
 
 	/**

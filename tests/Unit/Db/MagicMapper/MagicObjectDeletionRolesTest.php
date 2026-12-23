@@ -59,8 +59,8 @@ final class MagicObjectDeletionRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(8, $declared);
+		$this->assertCount(9, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(8, (new ReflectionClass(MagicObjectDeletionInterface::class))->getMethods());
+		$this->assertCount(9, (new ReflectionClass(MagicObjectDeletionInterface::class))->getMethods());
 	}
 }

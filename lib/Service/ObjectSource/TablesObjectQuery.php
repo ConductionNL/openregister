@@ -294,7 +294,7 @@ final class TablesObjectQuery {
 	private static function compare(array $pair, array $fields): int {
 		[$left, $right] = [$pair[0]->getObject(), $pair[1]->getObject()];
 		foreach ($fields as $field => $factor) {
-			$order = self::compareValues(left: ($left[$field] ?? null), right: ($right[$field] ?? null), factor: $factor);
+			$order = self::compareValues(values: [($left[$field] ?? null), ($right[$field] ?? null)], factor: $factor);
 			if ($order !== 0) {
 				return $order;
 			}
@@ -306,15 +306,15 @@ final class TablesObjectQuery {
 	/**
 	 * Order two values of one sort field; an empty value (null or '') goes last.
 	 *
-	 * @param mixed $left   The first value.
-	 * @param mixed $right  The second value.
-	 * @param int   $factor 1 for ascending, -1 for descending.
+	 * @param array{0: mixed, 1: mixed} $values The two values, left then right.
+	 * @param int                       $factor 1 for ascending, -1 for descending.
 	 *
 	 * @return int Negative, zero or positive.
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
-	private static function compareValues(mixed $left, mixed $right, int $factor): int {
+	private static function compareValues(array $values, int $factor): int {
+		[$left, $right] = $values;
 		$leftEmpty  = ($left === null || $left === '');
 		$rightEmpty = ($right === null || $right === '');
 		if ($leftEmpty === true || $rightEmpty === true) {

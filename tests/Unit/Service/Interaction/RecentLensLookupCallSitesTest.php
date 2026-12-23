@@ -80,7 +80,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	];
 
 	/**
-	 * Lookups whose `fn ()` sits on the line after `WriteCause::asLookup(`.
+	 * Lookups whose `fn ()` sits on the line after `(new WriteCause())->asLookup(`.
 	 *
 	 * Keyed by file, valued by the enclosing method. A listed call still has to
 	 * be wrapped in the lookup: being listed decides nothing by itself.
@@ -98,7 +98,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end setUp()
 
 	/**
@@ -111,7 +111,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			function () use (&$seen): ObjectEntity {
-				$seen[] = WriteCause::current()['cause'];
+				$seen[] = (new WriteCause())->current()['cause'];
 				return new ObjectEntity();
 			}
 		);
@@ -126,7 +126,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		$access->readable(register: 'zaken', schema: 'zaak', id: 'a');
 
 		$this->assertSame([WriteCause::LOOKUP], $seen);
-		$this->assertSame(WriteCause::PERSON, WriteCause::current()['cause'], 'the frame closes after the read');
+		$this->assertSame(WriteCause::PERSON, (new WriteCause())->current()['cause'], 'the frame closes after the read');
 	}//end testTheRelationsTabReadIsALookup()
 
 	/**
@@ -140,7 +140,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			function () use (&$seen): ObjectEntity {
-				$seen[] = WriteCause::current()['cause'];
+				$seen[] = (new WriteCause())->current()['cause'];
 				return new ObjectEntity();
 			}
 		);
@@ -150,7 +150,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 			dsarService: $this->createMock(DsarService::class)
 		);
 		$accessor->load(caseUuid: 'case-1');
-		WriteCause::runAs(
+		(new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::SCHEDULED, run: 'sweep-1'),
 			operation: static fn () => $accessor->load(caseUuid: 'case-1')
 		);
@@ -161,7 +161,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	/**
 	 * Every `ObjectService::find()` in lib/ has a decision.
 	 *
-	 * Either it is a lookup (`WriteCause::asLookup`, or `asLookup` on the
+	 * Either it is a lookup (`(new WriteCause())->asLookup`, or `asLookup` on the
 	 * Kernel LookupReadInterface outside Core), or it writes no audit
 	 * row (`_audit: false`, or `audit: false` in its ObjectFindOptions), or it
 	 * is one of the listed opens. A new internal
@@ -199,7 +199,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 					|| in_array($method, (self::OPENED[$relative] ?? []), true) === true
 					|| in_array($method, (self::NOT_OBJECT_SERVICE[$relative] ?? []), true) === true
 					|| (in_array($method, (self::WRAPPED_LOOKUPS[$relative] ?? []), true) === true
-					&& preg_match('/WriteCause::asLookup\(\s+fn \(\) => $/', $prefix) === 1)
+					&& preg_match('/WriteCause\(\)\)->asLookup\(\s+fn \(\) => $/', $prefix) === 1)
 				) {
 					continue;
 				}

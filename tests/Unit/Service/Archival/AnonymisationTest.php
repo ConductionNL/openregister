@@ -111,6 +111,21 @@ class AnonymisationTest extends TestCase {
 	}//end testRemoveLeavesNothingToRead()
 
 	/**
+	 * The anonymised payload carries both sides and splits the properties into changed and kept.
+	 *
+	 * @return void
+	 */
+	public function testAnonymiseReturnsBothSidesWithTheChangedAndKeptProperties(): void {
+		$payload = ['naam' => 'Fatima', 'uitkomst' => 'toegekend'];
+		$change  = $this->service->anonymise(payload: $payload, profile: new SaltedProfile(rules: ['naam' => ['treatment' => AnonymisationProfile::REMOVE]], salt: 'salt'));
+
+		$this->assertSame($payload, $change->before);
+		$this->assertArrayNotHasKey('naam', $change->after);
+		$this->assertSame(['naam'], $change->changedProperties);
+		$this->assertSame(['uitkomst'], $change->keptProperties);
+	}//end testAnonymiseReturnsBothSidesWithTheChangedAndKeptProperties()
+
+	/**
 	 * Fixed makes two different people indistinguishable.
 	 *
 	 * @return void

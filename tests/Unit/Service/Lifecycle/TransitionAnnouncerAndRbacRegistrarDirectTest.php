@@ -79,7 +79,7 @@ final class TransitionAnnouncerAndRbacRegistrarDirectTest extends TestCase {
 	private array $dispatched = [];
 
 	protected function tearDown(): void {
-		AppDeclaredVerbs::useSource(null);
+		(new AppDeclaredVerbs())->useSource(null);
 	}//end tearDown()
 
 	private function announcer(
@@ -194,11 +194,11 @@ final class TransitionAnnouncerAndRbacRegistrarDirectTest extends TestCase {
 		$server = $this->createMock(ContainerInterface::class);
 		$server->expects($this->once())->method('get')->with(IEventDispatcher::class)->willReturn($dispatcher);
 
-		AppDeclaredVerbs::useSource(null);
-		$this->assertSame([], AppDeclaredVerbs::names());
+		(new AppDeclaredVerbs())->useSource(null);
+		$this->assertSame([], (new AppDeclaredVerbs())->names());
 
 		RbacRegistrar::bootDeclaredVerbs($server);
-		$names = AppDeclaredVerbs::names();
+		$names = (new AppDeclaredVerbs())->names();
 
 		$this->assertContains('approve', $names);
 		$this->assertContains('read', $names);

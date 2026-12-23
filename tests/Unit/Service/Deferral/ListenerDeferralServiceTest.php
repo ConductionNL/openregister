@@ -314,7 +314,7 @@ class ListenerDeferralServiceTest extends TestCase {
 				$captured = $argument;
 			});
 
-		WriteCause::runAs(
+		(new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::IMPORT, run: 'run-7'),
 			operation: fn () => $service->defer(jobClass: 'Some\\Job', entry: ['uuid' => 'a'])
 		);
@@ -337,7 +337,7 @@ class ListenerDeferralServiceTest extends TestCase {
 			});
 
 		$service->defer(jobClass: 'Some\\Job', entry: ['uuid' => 'a']);
-		WriteCause::runAs(
+		(new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::RULE),
 			operation: function () use ($service): void {
 				$service->defer(jobClass: 'Some\\Job', entry: ['uuid' => 'b']);

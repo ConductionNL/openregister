@@ -97,4 +97,21 @@ final class FlowRunRowTest extends TestCase {
 		$this->assertSame('bram', $lent->getTriggeredBy(), 'who triggered it stays recorded apart');
 		$this->assertSame('bram', $lent->getRunAs());
 	}//end testTheRunRecordsItsCredentialIdentity()
+
+	/**
+	 * A sub-flow run names the run that called it; any other run has no parent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-sub-flow-run-names-the-run-that-called-it-req-fesr-021
+	 */
+	public function testASubFlowRunNamesItsParentRun(): void {
+		$row = new FlowRunRow(attribution: ['user' => 'u', 'organisation' => null], version: null);
+
+		$child = $row->build(flowId: 'child', options: new FlowRunQueueOptions(subject: [], trigger: 'sub-flow', context: ['runUuid' => 'parent-1']));
+		$manual = $row->build(flowId: 'f', options: new FlowRunQueueOptions(subject: [], trigger: 'manual', context: ['runUuid' => 'stale']));
+
+		$this->assertSame('parent-1', $child->getParentRunUuid());
+		$this->assertNull($manual->getParentRunUuid());
+	}//end testASubFlowRunNamesItsParentRun()
 }//end class

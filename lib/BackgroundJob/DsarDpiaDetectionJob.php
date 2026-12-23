@@ -428,10 +428,10 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 *
 	 * @return ObjectEntity|null The case, or null when it is gone or has no uuid to be written under.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findCase(string $uuid): ?ObjectEntity {
-		$entity = WriteCause::asLookup(fn () => $this->objectService->find(
+		$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $uuid,
 			options: new ObjectFindOptions(register: CaseObjectAccessorInterface::REGISTER_SLUG, schema: CaseObjectAccessorInterface::SCHEMA_SLUG),
 			_rbac: false,

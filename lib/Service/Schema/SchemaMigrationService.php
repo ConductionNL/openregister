@@ -600,10 +600,10 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @return ObjectEntity|null The object, or null when it is gone.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findCurrent(SchemaRunBatch $batch, ?string $uuid): ?ObjectEntity {
-		return WriteCause::asLookup(fn () => $this->runs->objects()->find(
+		return (new WriteCause())->asLookup(fn () => $this->runs->objects()->find(
 			id: $uuid,
 			options: new ObjectFindOptions(register: $batch->run->getRegisterId(), schema: $batch->schema),
 			_rbac: false,

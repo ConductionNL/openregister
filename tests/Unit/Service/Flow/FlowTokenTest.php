@@ -156,4 +156,19 @@ class FlowTokenTest extends TestCase {
 		$this->assertSame([], $token->all());
 
 	}//end testIntegerKeyedStorageIsNotTreatedAsValues()
+
+	/**
+	 * Restoring through an instance rehydrates exactly as fromArray does: a
+	 * held token passes through, string keys survive, anything else is empty.
+	 *
+	 * @return void
+	 */
+	public function testRestoreThroughAnInstanceMatchesFromArray(): void {
+		$held = new FlowToken(['k' => 'v']);
+
+		$this->assertSame($held, (new FlowToken())->restore(stored: $held));
+		$this->assertSame(['ref' => 'source-7'], (new FlowToken())->restore(stored: ['ref' => 'source-7', 0 => 'x'])->all());
+		$this->assertSame([], (new FlowToken(['old' => 1]))->restore(stored: 'garbage')->all());
+
+	}//end testRestoreThroughAnInstanceMatchesFromArray()
 }//end class

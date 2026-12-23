@@ -67,7 +67,7 @@ final class ImportRunRecordTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		WriteCause::reset();
+		(new WriteCause())->reset();
 
 		$this->rows = [];
 
@@ -161,7 +161,7 @@ final class ImportRunRecordTest extends TestCase {
 			}
 		}
 
-		WriteCause::reset();
+		(new WriteCause())->reset();
 		parent::tearDown();
 	}
 
@@ -201,7 +201,7 @@ final class ImportRunRecordTest extends TestCase {
 		$seen = null;
 		$this->objectService->expects($this->once())->method('saveObjects')->willReturnCallback(
 			static function () use (&$seen): array {
-				$seen = WriteCause::current();
+				$seen = (new WriteCause())->current();
 
 				return ['saved' => [], 'updated' => []];
 			}
@@ -211,7 +211,7 @@ final class ImportRunRecordTest extends TestCase {
 
 		$this->assertSame(['cause' => WriteCause::IMPORT, 'run' => 'run-7'], $seen);
 		// The frame is popped once the commit is done: a later write is somebody's again.
-		$this->assertSame(['cause' => WriteCause::PERSON, 'run' => null], WriteCause::current());
+		$this->assertSame(['cause' => WriteCause::PERSON, 'run' => null], (new WriteCause())->current());
 	}
 
 	public function testTheFramePopsWhenTheCommitThrows(): void {
@@ -236,7 +236,7 @@ final class ImportRunRecordTest extends TestCase {
 			$this->assertSame('database gone', $exception->getMessage());
 		}
 
-		$this->assertSame(WriteCause::PERSON, WriteCause::current()['cause']);
+		$this->assertSame(WriteCause::PERSON, (new WriteCause())->current()['cause']);
 	}
 
 	public function testAWrittenRowNamesTheObjectItCreatedAndUpdated(): void {

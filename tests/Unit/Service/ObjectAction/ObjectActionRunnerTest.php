@@ -418,7 +418,7 @@ class ObjectActionRunnerTest extends TestCase {
 		$this->flows->method('runForAction')->willReturnCallback(
 			function (string $uuid, \OCA\OpenRegister\Service\Flow\FlowRunOptions $options) use (&$seen): FlowRun {
 				$seen = $options->context;
-				$seen['held'] = ObjectActionSecrets::read($options->context[ObjectActionSecrets::CONTEXT_KEY] ?? null);
+				$seen['held'] = (new ObjectActionSecrets())->read($options->context[ObjectActionSecrets::CONTEXT_KEY] ?? null);
 				return $this->flowRun(FlowRun::STATUS_COMPLETED);
 			}
 		);
@@ -433,7 +433,7 @@ class ObjectActionRunnerTest extends TestCase {
 
 		$this->assertSame(['note' => 'ok'], $seen['inputs']);
 		$this->assertSame(['pin' => '1234'], $seen['held']);
-		$this->assertSame([], ObjectActionSecrets::read($seen[ObjectActionSecrets::CONTEXT_KEY]));
+		$this->assertSame([], (new ObjectActionSecrets())->read($seen[ObjectActionSecrets::CONTEXT_KEY]));
 		$this->assertSame('sha256:' . hash('sha256', (string)json_encode(['note' => 'ok'])), $digests[0]);
 	}//end testAWriteOnlyInputNeverReachesTheStoredContextOrTheDigest()
 }//end class

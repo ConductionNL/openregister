@@ -29,7 +29,7 @@ class AuthorizationRulesValidatorTest extends TestCase
 {
     protected function tearDown(): void
     {
-        AppDeclaredVerbs::useSource(null);
+        (new AppDeclaredVerbs())->useSource(null);
     }
 
     public function testEmptyBlocksAreValid(): void
@@ -42,7 +42,7 @@ class AuthorizationRulesValidatorTest extends TestCase
 
     public function testCanonicalDeclaredAndAppVerbsAreAccepted(): void
     {
-        AppDeclaredVerbs::useSource(static fn (): array => ['approve']);
+        (new AppDeclaredVerbs())->useSource(static fn (): array => ['approve']);
         $validator = new AuthorizationRulesValidator(['publish']);
 
         $this->assertTrue(

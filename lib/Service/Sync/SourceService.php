@@ -353,7 +353,10 @@ class SourceService {
 	 * @throws SourceRefused When either is refused.
 	 */
 	private static function validateCron(string $schedule, string $runAs): void {
-		if (CronExpression::isValidExpression($schedule) === false) {
+		try {
+			// The parser refuses what isValidExpression() would call invalid; only the refusal matters here.
+			new CronExpression(expression: $schedule);
+		} catch (InvalidArgumentException) {
 			throw new SourceRefused(field: 'schedule', message: 'schedule must be a cron expression');
 		}
 

@@ -102,7 +102,7 @@ class MasterRecomputeService implements MasterRecomputeInterface {
 		}
 
 		try {
-			$master = WriteCause::asLookup(fn () => $this->objectService->find(id: $masterUuid, _rbac: true, _multitenancy: true));
+			$master = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $masterUuid, _rbac: true, _multitenancy: true));
 			if ($master === null) {
 				return;
 			}

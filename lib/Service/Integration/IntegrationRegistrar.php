@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use OCA\OpenRegister\Listener\MappingUserFunctionsListener;
+use OCA\OpenRegister\Service\RegisterMappingFunctionsEvent;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Listener\IntegrationsListenerBindings;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -76,9 +78,9 @@ final class IntegrationRegistrar {
 	public static function register(IRegistrationContext $context): void {
 		IntegrationWiring::register(context: $context);
 		IntegrationWiring::registerOutboundClient(context: $context);
-		foreach (self::LISTENER_BINDINGS as $contract => $listener) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $listener);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::LISTENER_BINDINGS);
+		// OpenRegister's own mapping functions, contributed through the same seam other apps use.
+		$context->registerEventListener(RegisterMappingFunctionsEvent::class, MappingUserFunctionsListener::class);
 	}//end register()
 
 	/**

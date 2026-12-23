@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Service\Flow\FlowEngineServices;
 use OCA\OpenRegister\Service\Flow\FlowHopPlan;
 use OCA\OpenRegister\Service\Flow\FlowHopRouting;
 use OCA\OpenRegister\Service\Flow\FlowItemPlacement;
@@ -51,7 +52,7 @@ class FlowHopRoutingDirectTest extends TestCase {
 	}//end pass()
 
 	private function routing(?FlowTaskMootness $mootness = null): FlowHopRouting {
-		return new FlowHopRouting(new FlowTokenRouter(), new FlowItemPlacement(), $mootness);
+		return new FlowHopRouting(new FlowEngineServices(router: new FlowTokenRouter(), placement: new FlowItemPlacement(), mootness: $mootness));
 	}//end routing()
 
 	public function testPlanFindsTheStepAndTheItemsWaitingOnItsInputs(): void {

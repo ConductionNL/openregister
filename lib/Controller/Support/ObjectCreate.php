@@ -67,7 +67,7 @@ final class ObjectCreate {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function saver(array $body): Closure {
-		return fn (?string $uuid): ObjectEntity => ClientWrite::run(save: fn (): ObjectEntity => $this->objectService->saveObject(
+		return fn (?string $uuid): ObjectEntity => (new ClientWrite())->run(save: fn (): ObjectEntity => $this->objectService->saveObject(
 			object: $body,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $this->resolved['register'], schema: $this->resolved['schema']),

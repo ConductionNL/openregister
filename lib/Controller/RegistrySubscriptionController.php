@@ -170,10 +170,10 @@ class RegistrySubscriptionController extends Controller {
 	 *
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function resolveObjectAndGuardUpdate(ObjectRef $ref): array {
-		$object = WriteCause::asLookup(fn () => $this->services->domain->objectService->find(
+		$object = (new WriteCause())->asLookup(fn () => $this->services->domain->objectService->find(
 			id: $ref->id,
 			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false)
 		));

@@ -72,7 +72,6 @@ class ExampleSetDailyRefreshJob extends TimedJob {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's job contract.
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExampleSetBackgroundRun::inBackgroundJob() is the process-wide frame a cron run opens.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
@@ -80,7 +79,7 @@ class ExampleSetDailyRefreshJob extends TimedJob {
 	protected function run(mixed $argument): void {
 		try {
 			// A refresh may act as a cast account (a set's grants), also when cron runs inside a web request.
-			$report = ExampleSetBackgroundRun::inBackgroundJob(run: fn (): array => $this->daily->run());
+			$report = (new ExampleSetBackgroundRun())->inBackgroundJob(run: fn (): array => $this->daily->run());
 		} catch (Throwable $e) {
 			$this->logger->error('[ExampleSetDailyRefreshJob] The daily refresh failed', ['exception' => $e->getMessage()]);
 			return;

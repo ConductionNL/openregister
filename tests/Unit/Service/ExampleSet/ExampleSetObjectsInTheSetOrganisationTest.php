@@ -59,7 +59,7 @@ class ExampleSetObjectsInTheSetOrganisationTest extends ExampleSetTestCase {
 
 		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame(['org-demo'], $this->store->createdFor);
-		$this->assertNull(OrganisationContext::current(), 'the context does not outlive the write');
+		$this->assertNull((new OrganisationContext())->current(), 'the context does not outlive the write');
 	}//end testANewObjectIsWrittenForTheOrganisationNamedAfterTheSet()
 
 	/**

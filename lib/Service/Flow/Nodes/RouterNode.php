@@ -199,14 +199,12 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 * @param array $context Run-level metadata.
 	 *
 	 * @return array<int|string, array> One data document per item.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function documentsFor(array $items, array $context): array {
 		$count = count($items);
 		$documents = [];
 		foreach ($items as $index => $item) {
-			$documents[$index] = FlowExpression::documentFor(
+			$documents[$index] = (new FlowExpression())->documentFor(
 				item: (array)$item,
 				options: new FlowExpressionDataOptions(
 					itemCount: $count,
@@ -252,8 +250,6 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 * @param array $data   The item's expression data.
 	 *
 	 * @return string|null The chosen output, or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function outputFor(array $config, array $data): ?string {
 		foreach ($this->rulesOf(config: $config) as $rule) {
@@ -262,7 +258,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 				continue;
 			}
 
-			if (FlowExpression::isTrue(logic: ($rule['condition'] ?? null), data: $data) === true) {
+			if ((new FlowExpression())->isTrue(logic: ($rule['condition'] ?? null), data: $data) === true) {
 				return $output;
 			}
 		}

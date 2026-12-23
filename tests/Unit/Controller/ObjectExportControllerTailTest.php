@@ -41,6 +41,16 @@ use RuntimeException;
 use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Service\Export\ExportCompletion;
 #[CoversClass(ObjectExportController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportServiceLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportCall::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportRowCount::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportRunLog::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportBookkeeping::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SpreadsheetExportFormats::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportFormats::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PublicObjectExport::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportGate::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportDesk::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExport::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ServedExport::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]

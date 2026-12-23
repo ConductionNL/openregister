@@ -229,9 +229,9 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		// Listed but never materialised: an ordinary state, skipped rather than thrown on.
 		$this->givenSchema(id: 44, uuids: null);
 
-		$this->magicMapper->method('deleteAllIn')->willReturnCallback(
-			fn (RegisterSchema $table, bool $hardDelete): int => count($this->rows[(int)$table->schema->getId()])
-		);
+		$deleteAllIn = fn (RegisterSchema $table, bool $hardDelete): int => count($this->rows[(int)$table->schema->getId()]);
+		$this->magicMapper->method('softDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, false));
+		$this->magicMapper->method('hardDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, true));
 		$this->auditTrailMapper->expects($this->exactly(3))->method('writeObjectEvent');
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->db->expects($this->once())->method('commit');
@@ -258,7 +258,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->givenSchema(id: 43, uuids: ['b-1'], archival: true);
 
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 		$this->db->expects($this->never())->method('beginTransaction');
 
@@ -282,7 +282,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 43, uuids: ['b-1', 'b-2']);
 		$this->rows[43][1]->setFrozen(['by' => 'alice', 'at' => '2026-01-01T00:00:00+00:00', 'reason' => 'kept']);
 
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 		$this->db->expects($this->never())->method('commit');
 
@@ -304,7 +304,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 			}
 		);
 
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->db->expects($this->once())->method('rollBack');
 
 		$this->expectException(ObjectStateWriteException::class);
@@ -321,7 +321,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->rows[42][0]->setArchived(['by' => 'anna', 'at' => '2026-09-12T00:00:00+00:00', 'reason' => 'closed']);
 
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 
 		$this->expectException(ObjectStateWriteException::class);
 
@@ -337,7 +337,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->rows[42][0]->setLocked(['kind' => ObjectEntity::LOCK_KIND_USER, 'user' => 'bob']);
 
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 
 		$this->expectException(LockedException::class);
 
@@ -353,7 +353,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: array_map(strval(...), range(1, 501)));
 		$this->rows[42][500]->setFrozen(['by' => 'alice', 'at' => '2026-01-01T00:00:00+00:00', 'reason' => 'kept']);
 
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 
 		$this->expectException(ObjectStateWriteException::class);
 
@@ -369,7 +369,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->rows[42][0]->setFrozen(['by' => 'alice', 'at' => '2026-01-01T00:00:00+00:00', 'reason' => 'kept']);
 
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 
 		$this->expectException(ObjectStateWriteException::class);
@@ -386,8 +386,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->givenSchema(id: 43, uuids: ['b-1']);
 
-		$this->magicMapper->method('deleteAllIn')->willReturnCallback(
-			static function (RegisterSchema $table, bool $hardDelete): int {
+		$deleteAllIn = static function (RegisterSchema $table, bool $hardDelete): int {
 				$register = $table->register;
 				$schema   = $table->schema;
 if ((int)$schema->getId() === 43) {
@@ -395,8 +394,9 @@ if ((int)$schema->getId() === 43) {
 				}
 
 				return 1;
-			}
-		);
+			};
+		$this->magicMapper->method('softDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, false));
+		$this->magicMapper->method('hardDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, true));
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->db->expects($this->once())->method('rollBack');
 		$this->db->expects($this->never())->method('commit');
@@ -416,7 +416,7 @@ if ((int)$schema->getId() === 43) {
 	public function testAnUnresolvableSchemaIdIsSkipped(): void {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 
-		$this->magicMapper->method('deleteAllIn')->willReturn(1);
+		$this->magicMapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willReturn(1);
 
 		$result = $this->service->deleteObjectsByRegister(register: $this->register([42, 999]));
 

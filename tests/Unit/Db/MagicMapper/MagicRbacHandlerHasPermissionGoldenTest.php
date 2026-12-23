@@ -218,7 +218,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 			}
 
 			if ($uid === '@anonymous') {
-				$outcome['verdict'] = AnonymousEvaluationContext::run($decide);
+				$outcome['verdict'] = (new AnonymousEvaluationContext())->run($decide);
 			} else {
 				$outcome['verdict'] = $decide();
 			}

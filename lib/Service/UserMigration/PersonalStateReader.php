@@ -201,7 +201,7 @@ class PersonalStateReader {
 	public function ownedViews(string $userId): array {
 		$views = [];
 		foreach ($this->rowsOf(table: self::VIEWS_TABLE, column: 'owner', userId: $userId) as $row) {
-			$views[] = View::fromRow($row);
+			$views[] = (new View())->withRow(row: $row);
 		}
 
 		return $views;

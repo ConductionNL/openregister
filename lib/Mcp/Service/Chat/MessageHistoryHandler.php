@@ -25,6 +25,7 @@
 namespace OCA\OpenRegister\Mcp\Service\Chat;
 
 use DateTime;
+use LLPhant\Chat\Enums\ChatRole;
 use LLPhant\Chat\Message as LLPhantMessage;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
@@ -230,12 +231,16 @@ class MessageHistoryHandler {
 			return null;
 		}
 
-		// Use static factory methods based on role.
-		return match ($role) {
-			'user' => LLPhantMessage::user($content),
-			'assistant' => LLPhantMessage::assistant($content),
-			default => LLPhantMessage::system($content),
+		// The same message LLPhant's own named constructors build.
+		$message          = new LLPhantMessage();
+		$message->role    = match ($role) {
+			'user' => ChatRole::User,
+			'assistant' => ChatRole::Assistant,
+			default => ChatRole::System,
 		};
+		$message->content = $content;
+
+		return $message;
 	}//end llmMessageFor()
 
 	/**

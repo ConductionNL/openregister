@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service\Form;
 
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Helper;
-use Opis\JsonSchema\Info\DataInfo;
 use Opis\JsonSchema\Schemas\ObjectSchema;
 use Opis\JsonSchema\ValidationContext;
 
@@ -42,13 +41,11 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	 *
 	 * @param ObjectSchema $schema The schema Opis parsed, without a keyword validator.
 	 *
-	 * @return self The collecting schema.
-	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
-	public static function of(ObjectSchema $schema): self {
-		return new self($schema->info(), null, $schema->types, $schema->before, $schema->after);
-	}//end of()
+	public function __construct(ObjectSchema $schema) {
+		parent::__construct(info: $schema->info(), keywordValidator: null, types: $schema->types, before: $schema->before, after: $schema->after);
+	}//end __construct()
 
 	/**
 	 * Validate every keyword group; one error carrying every group's error.
@@ -114,7 +111,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 		return new ValidationError(
 			keyword: '',
 			schema: $this,
-			data: DataInfo::fromContext(context: $context),
+			data: (new ContextDataInfo())->of(context: $context),
 			message: 'Data must match schema',
 			args: [],
 			subErrors: $errors
@@ -132,7 +129,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 		$groups = [$this->before];
 		if ($this->types !== null && $type !== null) {
 			$groups[] = ($this->types[$type] ?? null);
-			$super    = Helper::getJsonSuperType(type: $type);
+			$super    = (Helper::JSON_SUBTYPES[$type] ?? null);
 			if ($super !== null) {
 				$groups[] = ($this->types[$super] ?? null);
 			}

@@ -46,8 +46,6 @@ final class ProcessesServiceRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		foreach (ProcessesServiceBindings::BINDINGS as $contract => $class) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $class);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: ProcessesServiceBindings::BINDINGS);
 	}//end register()
 }//end class
