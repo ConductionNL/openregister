@@ -1,1 +1,1 @@
-2026-12-23T02:15:09Z cb-5 cov-dossiq-a-m no PR: milestone-tracking scenarios are spec drift, noted in app-state/dossiq.md
+2026-12-23T12:51:31Z cb-7 READY dossiq#10306: admin handle test (mutation-checked) + 3 scenarios linked (2248 -> 2245); sibling-OR suites pass once ../openregister/vendor exists
