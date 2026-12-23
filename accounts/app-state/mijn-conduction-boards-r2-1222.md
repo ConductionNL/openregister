@@ -23,3 +23,5 @@
 - #1593 was dirty: merged main in (canvas/heights/screens.json; screens.json merged structurally with python, PtTeam keeps 1250). Head b37cb81.
 - Added on #1593: Dark twins PtTicketNewDark/PtFormDark/PtInvoicesDark; PtHome(+Dark) strip-card figure card (item 10 overview done, h 1700); PtTicketNewPhone, PtInvoicesPhone.
 - i18n tip: extract moves shared strings into _common.json; restore everything, then add only your new keys to your board's catalogue by hand (never let extract shrink an existing catalogue).
+## 2026-12-23T02:40:37Z cc-8: lane finished
+- #1593 head 7a49dcd: + PtMessagesPhone, PtMessageThreadPhone, PtAccountPhone, PtTeamPhone, PtFormPhone, PtDocumentsPhone, PtHomePhone. Phone recipe for a desktop board: swap PtHeader for the phone header of PtContractsPhone, drop PtFooter, width 390, plus the stacking CSS block in PtTeamPhone (grids to 1 column, side nav as tab row, tables as cards).
