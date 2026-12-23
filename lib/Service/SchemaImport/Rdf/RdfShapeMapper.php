@@ -90,12 +90,7 @@ class RdfShapeMapper {
 			$draft = $this->add(draft: $draft, mapped: $this->properties->of(shape: $propertyShape));
 		}
 
-		$class = $graph->resource($classIri);
-		return [
-			'title' => (string) ($this->labels->title($class) ?? $this->labels->title($shape) ?? (new RdfLocalName())->of(iri: $classIri)),
-			'description' => (string) ($this->labels->description($class) ?? $this->labels->description($shape)),
-			'configuration' => ['x-rdf-class' => $classIri],
-		] + $draft;
+		return $this->heading(class: $graph->resource($classIri), shape: $shape) + $draft;
 	}//end map()
 
 	/**
@@ -114,29 +109,76 @@ class RdfShapeMapper {
 			return $draft;
 		}
 
-		$name = $mapped['name'];
-		foreach ($mapped['warnings'] as $message) {
-			$draft['warnings'][] = ['path' => 'properties.'.$name, 'message' => $message];
-		}
-
+		$name  = $mapped['name'];
+		$draft = $this->withWarnings(draft: $draft, mapped: $mapped);
 		if ($mapped['required'] === true) {
 			$draft['required'][] = $name;
 		}
 
 		if ($mapped['class'] !== null) {
-			$draft['references'][] = [
-				'property' => $name,
-				'array' => $mapped['array'],
-				'ref' => $mapped['class'],
-				'resolvedUrl' => $mapped['class'],
-				'title' => (new RdfLocalName())->of(iri: $mapped['class']),
-				'suggested' => 'imported',
-			];
+			$draft['references'][] = $this->reference(mapped: $mapped);
 			return $draft;
 		}
 
 		$draft['properties'][$name] = $mapped['schema'];
 		return $draft;
 	}//end add()
+
+	/**
+	 * The draft with a mapped property's warnings added under its path.
+	 *
+	 * @param array<string, array<mixed>> $draft  The draft so far.
+	 * @param array<string, mixed>        $mapped The mapped property.
+	 *
+	 * @return array<string, array<mixed>> The draft.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function withWarnings(array $draft, array $mapped): array {
+		foreach ($mapped['warnings'] as $message) {
+			$draft['warnings'][] = ['path' => 'properties.'.$mapped['name'], 'message' => $message];
+		}
+
+		return $draft;
+	}//end withWarnings()
+
+	/**
+	 * The reference-list entry of a property shape that points at a class.
+	 *
+	 * @param array<string, mixed> $mapped The mapped property.
+	 *
+	 * @return array<string, mixed> The entry, suggested imported.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function reference(array $mapped): array {
+		return [
+			'property' => $mapped['name'],
+			'array' => $mapped['array'],
+			'ref' => $mapped['class'],
+			'resolvedUrl' => $mapped['class'],
+			'title' => (new RdfLocalName())->of(iri: $mapped['class']),
+			'suggested' => 'imported',
+		];
+	}//end reference()
+
+	/**
+	 * Title, description and marker: the class's labels first, then the shape's, then the IRI.
+	 *
+	 * @param Resource $class The class.
+	 * @param Resource $shape Its node shape.
+	 *
+	 * @return array<string, mixed> title, description and configuration.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function heading(Resource $class, Resource $shape): array {
+		$iri = (string) $class->getUri();
+		return [
+			'title' => (string) ($this->labels->title($class) ?? $this->labels->title($shape) ?? (new RdfLocalName())->of(iri: $iri)),
+			'description' => (string) ($this->labels->description($class) ?? $this->labels->description($shape)),
+			'configuration' => ['x-rdf-class' => $iri],
+		];
+	}//end heading()
 
 }//end class
