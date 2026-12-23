@@ -1,1 +1,1 @@
-2026-12-23T17:35:46Z ag-1 gate 49 24->15 (9 mapper @throws), rest need gate change in .github or per-method judgement; see COORDINATOR-QUEUE
+2026-12-23T18:01:06Z ag-5 (sonnet) gate 13 modal-isolation fixed on feature/or-gates-spec-1 (PR #16853 draft): export key delete dialog extracted to src/dialogs/ExportKeyDeleteDialog.vue; full gate run exceeds 9 min so gates after 19 not rerun; gate 49 remaining 15 need .github gate change
