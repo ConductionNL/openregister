@@ -1,1 +1,1 @@
-2026-12-22T22:30:36Z jc-7 StaticAccess 10->2 on #16761 (0 with #16773); BAF belongs to contract-flag-args
+2026-12-23T00:45:45Z cb-7 no new work: StaticAccess left is fixed by open #16761/#16773; conflict sweep of 70 or-phpmd PRs: only #16653 dirty, superseded, WITHDRAWN
