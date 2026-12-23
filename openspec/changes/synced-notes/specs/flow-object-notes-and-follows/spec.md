@@ -97,11 +97,13 @@ carrying the source id is `present`. Without a match, `adopt: true` writes the n
 - GIVEN a note linked to source id `c-1` with the text "Old text"
 - WHEN a sync brings it in line with source id `c-1` and the text "New text"
 - THEN the note reads "New text", "Old text" is kept as a version by the note's author, and `synced` is true
+- @e2e exclude note sync service behaviour with no screen of its own; covered by PHPUnit (NoteSyncingTraitsTest::testASyncWithNewTextRewritesSavesAndAnnouncesTheEdit), green 2026-12-22
 
 #### Scenario: a note of another source is never rewritten
 - GIVEN a note linked to `c-2`, and a note written here
 - WHEN a sync for `c-1` targets either
 - THEN it is refused with 409 and nothing is saved
+- @e2e exclude note sync service behaviour with no screen of its own; covered by PHPUnit (NoteSyncingTraitsTest::testASyncOfANoteFromAnotherSourceOrWrittenHereIsRefusedAndSavesNothing), green 2026-12-22
 
 ### Requirement: An administrator links a note to its source through the note API (REQ-SYN-008)
 
@@ -243,4 +245,19 @@ rewrite nothing. Only an un-linked note can be adopted this way, and two candida
 - **GIVEN** the same object
 - **WHEN** the step runs as a dry run
 - **THEN** part 1 is `adopted`, nothing is linked or rewritten, and nothing is written
+- @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)
+
+### Requirement: A real run reports its note outcome counts (REQ-SYN-016)
+
+A note step that really writes SHALL put the same outcome counts on its step report as its
+dry run does (`outcomes`: created, updated, unchanged, skipped, failed, with an adopted note
+counted as updated, a present one as unchanged and an ambiguous or unmatched one as skipped),
+so a backfill can be checked from the run log without a database query. The items it hands on
+are not changed by this: a later step still sees the `_write` record it inherited.
+
+#### Scenario: A real backfill shows its note counts
+- **GIVEN** a note step receiving three items: one new comment, one already present, one that fails
+- **WHEN** the step runs for real
+- **THEN** its step report holds `outcomes` with created 1, unchanged 1 and failed 1
+- **AND** the items carry `_note` and no new `_write` record
 - @e2e exclude flow engine node without UI of its own; covered by PHPUnit (ObjectNoteNodeTest)

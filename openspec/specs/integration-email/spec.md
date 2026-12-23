@@ -88,6 +88,7 @@ Schema property `referenceType: 'email'` SHALL render `CnEmailCard` at `surface=
 
 - **WHEN** `EmailProvider::requiresPermission()` is called
 - **THEN** the system MUST return `null` so access inherits from object RBAC and Mail app access
+- @e2e exclude {a provider descriptor with no screen of its own; asserted by phpunit:Service\Integration\Providers\LeafProvidersMetadataTest::testEmailProviderMetadataAndDelegation (requiresPermission() is null; mutation: a non-null default turns it red)}
 
 ### Requirement: Every linked and every sent message records its RFC Message-ID
 
