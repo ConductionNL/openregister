@@ -556,6 +556,23 @@ const globalConfig = {
 		uniqueName: 'openregisterGlobal',
 		chunkFilename: appId + '-global-[name].js?v=[contenthash]',
 	},
+	// `@nextcloud/axios` resolves to a shim that applies axiosDefaults' setting
+	// itself, so the entry needs no axios import and axios goes to the lazy
+	// vendor chunk (only the lazy tabs and cards send requests).
+	resolve: {
+		...webpackConfig.resolve,
+		alias: {
+			...webpackConfig.resolve.alias,
+			'@nextcloud/axios$': path.resolve(
+				__dirname,
+				'src/shims/nextcloud-axios-global.js',
+			),
+			'@nextcloud/axios-actual$': path.resolve(
+				__dirname,
+				'node_modules/@nextcloud/axios/dist/index.js',
+			),
+		},
+	},
 	// Without the entrypoints manifest: the global script is one file, added
 	// by IntegrationGlobalScriptListener with Util::addInitScript.
 	plugins: [
