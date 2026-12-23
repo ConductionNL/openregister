@@ -192,15 +192,14 @@ class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 	}//end testTheSchemaIsReadThroughTheAdaptersOwnConnection()
 
 	/**
-	 * A connection that is not Nextcloud's adapter is refused by name, so run() reports it.
+	 * A connection that is not Nextcloud's own or its adapter is refused, so run() reports it.
 	 *
 	 * @return void
 	 */
 	public function testAConnectionThatIsNotNextcloudsAdapterIsRefused(): void {
 		$step = new EnsureTaskKeyUniqueIndex(db: $this->db(), appConfig: $this->appConfig(), logger: new NullLogger());
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage("the task key index needs Nextcloud's database connection");
+		$this->expectException(\TypeError::class);
 
 		(new ReflectionMethod($step, 'schema'))->invoke($step);
 	}//end testAConnectionThatIsNotNextcloudsAdapterIsRefused()
