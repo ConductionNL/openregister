@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
 use OCA\OpenRegister\Service\Archival\NominationRecompute;
 use OCP\AppFramework\Http;
@@ -91,129 +90,6 @@ final class ArchivalNominationDesk {
 
 		return $this->recompute(subject: $subject, reason: $reason);
 	}//end recomputeFor()
-
-	/**
-	 * Set or clear a record's selectielijst category.
-	 *
-	 * @param string                  $id     The record's uuid.
-	 * @param ArchivalReclassification $change The classification and reason the request gave.
-	 *
-	 * @return JSONResponse The new category and nomination, or the refusal.
-	 */
-	public function classifyFor(string $id, ArchivalReclassification $change): JSONResponse {
-		$refusal = $this->refuseClassification(change: $change);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$subject = $this->nominationSubject(id: $id);
-		if ($subject === null) {
-			return self::error(error: 'Record not found', status: Http::STATUS_NOT_FOUND);
-		}
-
-		return $this->reclassify(subject: $subject, change: $change);
-	}//end classifyFor()
-
-	/**
-	 * Why a classification change is refused: not an archivist, no reason, or not a category.
-	 *
-	 * @param ArchivalReclassification $change The classification and reason the request gave.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the change may be made.
-	 */
-	private function refuseClassification(ArchivalReclassification $change): ?JSONResponse {
-		$refusal = $this->access->requireArchivistWithReason(
-			reason: $change->reason,
-			missing: 'Changing a record\'s classification is recorded, so a reason is required'
-		);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		if ($change->isCategoryOrNull() === false) {
-			return self::error(error: 'The classification must be a selectielijst category (text) or null', status: Http::STATUS_BAD_REQUEST);
-		}
-
-		return null;
-	}//end refuseClassification()
-
-	/**
-	 * Assign the category, persist the record and record the act.
-	 *
-	 * @param ArchivalNominationSubject $subject The record and its schema.
-	 * @param ArchivalReclassification  $change  The category (null removes the assignment) and why it changes.
-	 *
-	 * @return JSONResponse 200 with the classification and nomination, 400 for an unknown category, 409 for a schema that does not archive.
-	 */
-	private function reclassify(ArchivalNominationSubject $subject, ArchivalReclassification $change): JSONResponse {
-		$category = $change->category();
-		$reason = $change->reasonText();
-		$nomination = $this->reclassifiedNomination(request: $this->recomputeRequest(subject: $subject, reason: $reason), category: $category);
-		if ($nomination instanceof JSONResponse) {
-			return $nomination;
-		}
-
-		$failure = $this->saveReclassified(subject: $subject);
-		if ($failure !== null) {
-			return $failure;
-		}
-
-		$context = ['classification' => $category] + self::nominationAuditContext(nomination: $nomination, reason: $reason);
-		$this->access->recordAudit(event: new ObjectAuditEvent(object: $subject->object, action: 'archival.classification_changed', context: $context));
-
-		return new JSONResponse(data: ['classification' => $category, 'nomination' => $nomination], statusCode: Http::STATUS_OK);
-	}//end reclassify()
-
-	/**
-	 * The recompute request for a record, in the signed-in user's name.
-	 *
-	 * @param ArchivalNominationSubject $subject The record and its schema.
-	 * @param string                    $reason  Why it is recomputed.
-	 *
-	 * @return NominationRecompute
-	 */
-	private function recomputeRequest(ArchivalNominationSubject $subject, string $reason): NominationRecompute {
-		return new NominationRecompute(object: $subject->object, schema: $subject->schema, actor: $this->access->currentUserId(), reason: $reason);
-	}//end recomputeRequest()
-
-	/**
-	 * The record's nomination under its new classification, or why it cannot be set.
-	 *
-	 * A schema that declares no archiving leaves the record's retention as it was.
-	 *
-	 * @param NominationRecompute $request  The record, its schema, the actor and the reason.
-	 * @param string|null         $category The new category, or null to clear it.
-	 *
-	 * @return array|JSONResponse The nomination, or the refusal.
-	 */
-	private function reclassifiedNomination(NominationRecompute $request, ?string $category): array|JSONResponse {
-		$before = $request->object->getRetention();
-		try {
-			$nomination = $this->nominations->reclassify(request: $request, classification: $category);
-		} catch (ValidationException $e) {
-			return self::error(error: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
-		}
-
-		if (self::isNotApplicable(nomination: $nomination) === true) {
-			$request->object->setRetention($before);
-			return self::notClassifiable();
-		}
-
-		return $nomination;
-	}//end reclassifiedNomination()
-
-	/**
-	 * The refusal to classify a record whose schema declares no archiving.
-	 *
-	 * @return JSONResponse A 409.
-	 */
-	private static function notClassifiable(): JSONResponse {
-		return self::error(
-			error: 'This schema declares no archiving, so the record has no classification to set',
-			status: Http::STATUS_CONFLICT
-		);
-	}//end notClassifiable()
-
 	/**
 	 * Load the record and its schema, bypassing RBAC as the recompute always has.
 	 *
