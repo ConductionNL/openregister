@@ -1,0 +1,1 @@
+2026-12-23T14:47:39Z cc-6 PR openregister#16853 (draft, feature/or-gates-spec-1): gates 46,14,102,119,124,10,12,39,40,43,44 fixed; left: 49 (29 methods), 57 (needs siblings), 26,32,34(window.confirm in ExportKeysConfiguration),51,54,58,1, then full gate run + PHPUnit/prettier (no vendor/node_modules in sandbox); classifyFor+ArchivalReclassification now unused
