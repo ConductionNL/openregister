@@ -146,3 +146,6 @@
 2026-12-23T13:07:27Z cc-5 start
 2026-12-23T13:51:05Z cc-5 end or-schema-sources-l5 progress on #16839 (still draft)
 - 2026-12-23T13:51:05Z cc-5 run-end 44m reason:other: stopped at the 45-minute mark with l5 mid-way, progress pushed to #16839 and queue lanes:or-schema-sources-l5
+2026-12-23T14:07:03Z cc-5 start
+2026-12-23T14:10:03Z cc-5 end app-decidiq decidiq#3212 gate-19 790->787
+- 2026-12-23T14:10:03Z cc-5 run-end 10m reason:other: context budget of this session spent on spec-drift reading; handing app-decidiq on lanes:app-decidiq

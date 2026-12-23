@@ -1422,3 +1422,7 @@
 - Checked and left (unshipped or drift): beschikking-generatie template versions by ingangsdatum, bezwaarOntvangen flag, TSP invalid signature (shipped is a Filinq request); besluitvorming-workflow 004/005/006/008-A,B (decidiq owns agenda, no decision object).
 - Setup: composer-local route ~5 min; gate-19 runner python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <repo>.
 - 2026-12-23T13:46:41Z ag-2 run-end 24m reason:other: context budget used on one dossiq coverage PR; remaining dossiq scenarios are stack-bound UI or unshipped features lanes:app-dossiq
+
+## 2026-12-23T14:08:44Z cb-5 (sonnet), app-dossiq
+- dossiq#10311 (feature/cov-dossiq-cb5-1223 -> feature/test-coverage, non-draft): comment-only; 13 `@e2e <spec>::<slug>` anchors on tests that already prove the scenario (case-type-rebind, contacts-domain, fees-and-payments, task-as-a-first-class-record). gate-19 2191 -> 2181.
+- Method: spec blocks with `@e2e tests/e2e/<file>` (no anchor) credit nothing; ~93 such scenarios are still missing (intake-from-a-channel 8, case-documents 6 (file name differs), contacts-domain rest, what-a-status-declares, handing-a-case-over, ontvangstbevestiging ...). Read the scenario Then and the test asserts, then add the anchor above the test.

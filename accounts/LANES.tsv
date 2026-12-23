@@ -639,3 +639,6 @@ or-schema-sources-l1-merge-1223	0	app-lanes/prompts/or-schema-sources-l1-merge-1
 opencatalogi-21-or22-bridge-1223	10	app-lanes/prompts/opencatalogi-21-or22-bridge-1223.md	LANE=opencatalogi-21-or22-bridge-1223 REPO=opencatalogi	opus
 or-compat-ci-job-1223	10	app-lanes/prompts/or-compat-ci-job-1223.md	LANE=or-compat-ci-job-1223 REPO=.github	opus
 launchpad-group-dashboard-edit-1223	10	app-lanes/prompts/launchpad-group-dashboard-edit-1223.md	LANE=launchpad-group-dashboard-edit-1223 REPO=launchpad	opus
+or-main-gates-security-1223	2	app-lanes/prompts/or-main-gates-1223.md	LANE=or-main-gates-security-1223 REPO=openregister PART=security	opus
+or-main-gates-spec-1223	2	app-lanes/prompts/or-main-gates-1223.md	LANE=or-main-gates-spec-1223 REPO=openregister PART=spec	any
+or-main-gates-contracts-1223	2	app-lanes/prompts/or-main-gates-1223.md	LANE=or-main-gates-contracts-1223 REPO=openregister PART=contracts	opus

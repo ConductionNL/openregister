@@ -611,3 +611,7 @@
 - Left: portal-contribution (63) and dashboard (32) need the PG + php -S stack; spec drift items above need a spec fix first.
 
 ## 2026-12-23T13:44:28Z cc-7 (opus) side pass: learniq#3579 drops 13 stale @e2e exclusions (WARN 18 -> 5; left: school-structure 'a year below its norm' header-only, first-time-setup + preferences-api requirement-level).
+
+## 2026-12-23T14:03:45Z cc-2 (sonnet) app-learniq
+- learniq#3580 (feature/cov-cc2-po-rows -> feature/test-coverage, non-draft): ExampleSetPoRowsTest (3 data-level tests, mutation-killed) marks po 'child switcher has two children', 'clean primary school install holds no company rows', 'Vera's group has gym'; enrolment 'leaver's destination school' marked via the extended EnrolmentStatutoryFieldsRegisterTest. gate-19 296 -> 292 lines.
+- Not marked (partly browser): vo 'fresh load carries the lesson, the Wednesday and the store' (data parts: lesson 3 has richText/media/quiz/assignment blocks, 10 lessons, 3 shared-course-package rows; the timetable and store page parts need a browser). Next: more data-level checks on example-sets (vo/mbo), bpv 'Daan has no placement' needs the Today card.
