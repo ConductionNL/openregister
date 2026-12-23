@@ -149,3 +149,4 @@
 - 2026-12-23T22:35:35Z ag-8 run-end 45m reason:other: estimated ~45m (container clock unreliable); zuiddrecht defer step pushed to OR#16909, integriq#5113 opened lanes:zuiddrecht-seed-upgrade-path-1223,app-integriq
 2026-12-23T23:11:48Z ag-8 start
 2026-12-23T23:13:42Z ag-8 end coordinator decisions+health
+2026-12-23T23:15:02Z ag-8 end app-dossiq green:yes(covered) scenarios:- perf:0 sig:0 (QUESTION mandate escalation drift)
