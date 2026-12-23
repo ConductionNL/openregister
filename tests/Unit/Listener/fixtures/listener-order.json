@@ -156,6 +156,9 @@
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\AnnotationNotificationListener"
 	],
+	"OCA\\OpenRegister\\Event\\ObjectNoteChangedEvent": [
+		"OCA\\OpenRegister\\Listener\\FlowTriggerListener"
+	],
 	"OCA\\OpenRegister\\Event\\ObjectRevertedEvent": [
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface"
