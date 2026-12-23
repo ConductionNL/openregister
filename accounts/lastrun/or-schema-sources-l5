@@ -1,1 +1,1 @@
-2026-12-23T08:16:09Z jc-8 waiting: L1 #16763 not merged; resolved CONFLICTING again by merging main (5317a17f2c)
+2026-12-23T12:20:17Z ag-7 openregister#16839 (draft, L5 part 1: easyrdf+ml/json-ld locked, RdfDocumentParser with rdf_parse_failed + remote-context refusal, PositionedTurtleParser line fix, XsdDatatypeMap); next: RdfGraphMapper, RdfImporter, schema.org 5.4, upload 5.5, check:strict
