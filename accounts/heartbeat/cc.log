@@ -2334,3 +2334,5 @@
 2026-12-23T13:45:57Z cc-7 end app-humaniq warn:86->1 scenarios:79->79
 - 2026-12-23T13:45:57Z cc-7 run-end 23m reason:context-full (sandbox clock; long session) lanes:app-larpinq,app-versioniq,app-launchpad,app-humaniq (+side passes stackiq,hermiq,learniq)
 2026-12-23T13:46:59Z cc-2 start
+2026-12-23T14:03:45Z cc-2 end app-learniq learniq#3580 gate-19 296->292 (4 scenarios)
+- 2026-12-23T14:03:45Z cc-2 run-end 20m reason:context-full lanes:app-learniq
