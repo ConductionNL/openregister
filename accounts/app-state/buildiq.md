@@ -452,3 +452,9 @@
 2026-12-23T06:42:46Z ag-4 (sonnet) app-buildiq saturated per notes (goals done), no code; released
 2026-12-23T08:47:47Z cc-2 (sonnet) saturated lanes only: app-dossiq, buildiq, launchpad, hermiq, humaniq all saturated per notes; no code
 2026-12-23T09:01:00Z cc-3 (sonnet) app-buildiq saturated per notes, released
+
+2026-12-23T11:40:23Z cb-7 (opus) app-buildiq
+- Goal 2 with a live stack (NC35 sqlite + php -S, OR main via composer-cloud, buildiq feature/test-coverage + main, ci-seed.sh with PLAYWRIGHT_BASE_URL; run Playwright with CI=1 on your own instance; project pins chromium 1255, alias /opt/pw-browsers/*-1243 dirs (and ffmpeg-1011 as 1013) into a scratch PLAYWRIGHT_BROWSERS_PATH). Setup took ~12 min.
+- buildiq#2574 (feature/cov-buildiq-cb7-20261223 -> feature/test-coverage, non-draft): gate 120 -> 117. openbuild-runtime rollback-restores (pages + row count added), history-panel-is-empty (zero-version app via OR objects POST on buildiq/built-app), openbuild-first-time-setup a-finished-walkthrough-stays-closed. All mutation-checked.
+- SPEC GAPS / DEFECT: completed-setup-does-not-reappear FAILS live (setup wizard reopens with setup_completed_version=1; optional-step gating); history-panel-renders-snapshots (rows lack publishedAt/publishedBy/notes); empty-list-when-user-has-no-roles (copy absent); editor-sees-save-but-not-publish (buttons absent); page-designer Design/Raw JSON tab scenarios (no such tab pair).
+- Next: openbuild-walkthrough-editor (3), save-as-template (3), openbuild-template-catalogue (2) on a live stack.
