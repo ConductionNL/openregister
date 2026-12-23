@@ -193,3 +193,6 @@
 - 2026-12-23T05:58:39Z conduction-boards-gap-1217 (pool cb-4) QUESTION workspace-demo#372 is merged; please dispatch the Image workflow for demo=conduction (publishes ghcr), then the re-measure lane can continue
 2026-12-23T07:00:50Z or-main-required-checks-1223 (pool jc-3) READY openregister#16829 e9e37fb87 (phpcs whole-repo 0 after fix, phpstan whole-repo 0 except ResponseGenerationHandler:364 lastUsage = unapplied llphant patch locally; CI applies it)
 - 2026-12-23T07:01:12Z app-integriq (pool ag-4) WITHDRAWN integriq#5083 superseded by main dc34a127: main already carries the same lib change and the test (promotion of #5084), merged tree is identical to main
+WITHDRAWN dossiq#10260 superseded: merge of feature/refactoring leaves zero diff (2026-12-23T07:10:01Z cc-5)
+WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff (2026-12-23T07:10:01Z cc-5)
+- 2026-12-23T07:20:43Z iafc-eboekhouden-booking (pool jc-7) READY shillinq#4162 2eefe872 (phpunit 14 OK, phpcs/phpmd clean on changed files, psalm 0 on lib/Service/Ledger/Booking)

@@ -140,3 +140,4 @@
 2026-12-23T05:58:39Z cb-4 end conduction-boards-gap-1217 waiting on Image dispatch
 - 2026-12-23T05:58:39Z cb-4 run-end 8m reason:other: only free sonnet lanes were app-/perf-/cov- stack lanes and the one taken is blocked on an Image dispatch; context kept small, no code changed lanes:conduction-boards-gap-1217
 2026-12-23T06:58:23Z cb-4 start
+2026-12-23T07:03:46Z cb-4 end app-shillinq #4161 12 CCN units refactored, 68->58
