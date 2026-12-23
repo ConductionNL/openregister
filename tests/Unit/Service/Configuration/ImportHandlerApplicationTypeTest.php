@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Configuration\AppImport;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate;
 use OCA\OpenRegister\Service\ObjectService;
