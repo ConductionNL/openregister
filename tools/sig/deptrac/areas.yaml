@@ -692,6 +692,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RegisterIntegrations[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RegisterLanguageCodes[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RegisterMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterServices[.]php$'
@@ -2315,6 +2317,8 @@ deptrac:
           value: 'lib/Service/Object/ObjectWrites[.]php$'
         - type: directory
           value: 'lib/Service/Object/OrphanDeletionGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/OrphanSharedDataCheck[.]php$'
         - type: directory
           value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory

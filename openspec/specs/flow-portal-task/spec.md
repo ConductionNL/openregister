@@ -261,7 +261,7 @@ the flow; there SHALL be no completion-on-behalf path for external tasks.
 - **WHEN** that user posts a decision to the run's resume endpoint
 - **THEN** the task MUST remain non-terminal
 - **AND** the run MUST remain suspended
-  PortalTaskNode unit tests
+- @e2e exclude {a resume signal with no screen of its own; the endpoint only stores the posted payload as the run's signal and wakes it (FlowRunService::signal), and the step reads its task, never the signal; asserted by phpunit:Service\Flow\Nodes\PortalTaskNodeBehaviourTest::testADecisionPostedToTheResumeEndpointDoesNotAnswerThePortalTask (a wake carrying decision=approved suspends again, the task stays active and non-terminal, the step does not pass)}
 
 #### Scenario: An unresolvable subject is denied
 
@@ -270,6 +270,7 @@ the flow; there SHALL be no completion-on-behalf path for external tasks.
 - **WHEN** completion is attempted
 - **THEN** it MUST be denied with a reason
 - **AND** the denial MUST be recorded in the task audit
+- @e2e exclude a denied completion with no screen of its own (a subject that resolves to nobody has no portal session to drive); asserted by phpunit:Service\Task\TaskPortalUnresolvedSubjectTest::testAnUnresolvableSubjectIsDeniedAndTheDenialIsAudited
 
 ### Requirement: A re-ask creates a new task carrying a mandatory reason
 
@@ -348,7 +349,7 @@ suspension requirement).
   date, the rung key and the `consequence`
 - **AND** a `postBreach` rung not addressed to the party MUST record nothing
   for the party
-  PortalTaskReminderListenerTest with the real FlowTimerFiredEvent (#4166)
+- @e2e exclude a timer rung with no screen of its own; asserted by phpunit:Listener\PortalTaskReminderListenerTest::testAPostBreachRungRecordsAnOverdueDeliveryWithItsConsequence (an overdue delivery through the seam with the rung key, title and consequence, with the real FlowTimerFiredEvent, #4166), ::testAPostBreachRungForTheCaseworkerDeliversNothingToTheParty, and phpunit:Service\Portal\PortalTaskDeliveryServiceGoldenTest::testTheMessageCarriesDescriptorsAndTheCaseAnchorOnly (the seam's message carries the title and dueAt)
 
 ### Requirement: A task may name the app action that completes it
 

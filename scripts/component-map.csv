@@ -6369,6 +6369,10 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Service/Object/OrphanSharedDataCheck.php,,Service,,,,,Core
+Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
+Service/Flow/Nodes/AwaitSignalRequest.php,,Service,,,,,Processes
+Service/Flow/FlowSubjectLookup.php,,Service,,,,,Processes
 Controller/FlowTransferController.php,,Controller,,,,,Processes
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
@@ -6387,3 +6391,5 @@ Files/Service/NoteSyncing.php,,Files,,,,,Files
 Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
+Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
+Controller/Support/RegisterLanguageCodes.php,,Controller,,,,,Core
