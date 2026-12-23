@@ -93,6 +93,7 @@ a path to data the recipient is not otherwise entitled to.
 - **WHEN** a share recipient with `run` permission requests the run history of a shared flow
 - **THEN** runs they triggered are returned
 - **AND** runs triggered by the owner or by other recipients are absent
+- @e2e exclude behaviour with no screen of its own, covered by phpunit:Db\FlowRunViewerScopeTest::testARequesterSeesOnlyRunsTheyTriggered (a caller who owns no flow is filtered to the runs they triggered)
 
 #### Scenario: Owner still sees every run
 
