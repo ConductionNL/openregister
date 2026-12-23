@@ -34,6 +34,7 @@ unchanged; only the default changes.
   API already refuses anonymous callers (measured: `total=0` anonymous vs
   `total=8` admin), so a test that only drives HTTP would pass BEFORE the
   change and prove nothing.
+- @e2e exclude per the note, an HTTP-driven test proves nothing here; the rule sits below every controller, PublicPage ones included, and is asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testAnAnonymousCallerSeesNothingOnAnUnmarkedSchema (the list ObjectService runs returns no rows to an anonymous caller) and phpunit:Service\Object\PermissionHandlerDefaultAuthenticatedTest::testAnUnmarkedSchemaAdmitsTheSignedInCallerAndRefusesTheAnonymousOne (the permission check ObjectService runs)
 
 #### Scenario: Explicit authorization is untouched
 
