@@ -2316,3 +2316,7 @@
 2026-12-23T12:22:31Z cc-7 start
 2026-12-23T12:22:54Z cc-7 end coordinator health unchanged
 2026-12-23T12:27:11Z cc-6 end app-dossiq green:laptop scenarios:2248->2232 perf:0 sig:0
+2026-12-23T12:55:37Z cc-7 end app-humaniq green:laptop-owned scenarios:79->72 perf:0 (no open items) sig:2 units (#1705 #1706)
+2026-12-23T12:55:53Z cc-3 start
+2026-12-23T12:59:13Z cc-3 end app-learniq green:main-owned-by-laptop scenarios:covered 277->275 perf:0 sig:0
+- 2026-12-23T12:59:13Z cc-3 run-end 6m reason:other: tooling reset and quick wins only, context budget; no further lane taken lanes:app-learniq

@@ -2030,3 +2030,7 @@
 2026-12-23T12:21:35Z ag-1 start
 2026-12-23T12:49:34Z ag-1 end or-phpmd-coupling CouplingBetweenObjects: 3 classes cleared (openregister#16842)
 2026-12-23T12:49:56Z ag-5 start
+2026-12-23T12:55:02Z ag-1 end or-phpmd-coupling-2 CouplingBetweenObjects: FilePublishingHandler cleared (openregister#16842, 4 classes total)
+2026-12-23T12:54:19Z ag-5 end app-hermiq green:laptop-owned scenarios:covered -2 perf:0 sig:0
+- 2026-12-23T12:54:19Z ag-5 run-end 40m reason:other: remaining hermiq scenarios need OpenRegister or a browser stack; PR pushed lanes:app-opencatalogi(released),app-hermiq
+- 2026-12-23T12:55:22Z ag-1 run-end 36m reason:other: four CBO classes cleared on openregister#16842; next free CBO classes are multi-run (ExampleSetStore 26, BaseImportRun 35) or already in open phpmd PRs; remaining lanes leased/laptop-owned lanes:or-phpmd-coupling,or-phpmd-coupling-2
