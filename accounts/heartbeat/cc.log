@@ -2337,3 +2337,14 @@
 2026-12-23T14:03:45Z cc-2 end app-learniq learniq#3580 gate-19 296->292 (4 scenarios)
 - 2026-12-23T14:03:45Z cc-2 run-end 20m reason:context-full lanes:app-learniq
 2026-12-23T14:16:39Z cc-6 start
+2026-12-23T15:09:13Z cc-6 end or-main-gates-spec-1223 draft PR openregister#16853, 11 gates fixed
+- 2026-12-23T15:09:13Z cc-6 run-end 55m reason:other: one big lane, rest needs npm/vendor install; state-branch fetch was very slow lanes:or-main-gates-spec-1223
+2026-12-23T15:22:14Z cc-7 start
+2026-12-23T15:22:55Z cc-7 end coordinator decided BBV VAT ledger; health unchanged
+2026-12-23T15:38:11Z cc-7 end or-schema-sources-l1b READY openregister#16860
+- 2026-12-23T15:38:11Z cc-7 run-end 45m reason:other: about 45 minutes used (sandbox clock unreliable, estimate); coordinator pass, commonground boards all waiting on open PRs, one lane finished lanes:coordinator,portal-boards-commonground-1220(waiting),or-schema-sources-l1b(#16860)
+2026-12-23T15:29:58Z cc-8 start
+2026-12-23T15:41:49Z cc-1 start
+2026-12-23T15:42:39Z cc-1 end contract-flow-1223 all steps built, waiting on merges
+2026-12-23T15:43:14Z cc-1 end or-schema-sources-l2 waiting on L1
+- 2026-12-23T15:43:14Z cc-1 run-end 20m reason:other: every free lane is waiting on a merge, paused (60 open phpmd PRs) or blocked (L1 schema-import not on main); no code written lanes:contract-flow-1223,or-schema-sources-l2

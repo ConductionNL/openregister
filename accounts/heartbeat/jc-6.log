@@ -1361,3 +1361,4 @@
 2026-12-23T13:16:33Z jc-6 end app-openregister green:laptop-owned scenarios:covered 1097->1092 perf:0 sig:0
 - 2026-12-23T13:16:33Z jc-6 run-end 25m reason:other: clock-based minutes only 25 but context large and remaining uncovered scenarios are spec drift needing spec rewrites; PR 16845 pushed lanes:app-openregister
 2026-12-23T15:02:00Z jc-6 start
+2026-12-23T15:15:02Z jc-6 end app-thematiq #3722 conflict resolved

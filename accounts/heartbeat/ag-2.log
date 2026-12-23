@@ -86,3 +86,6 @@
 2026-12-23T14:27:42Z ag-2 start
 2026-12-23T14:29:16Z ag-2 end promotion-fix-planninq-performance-1223 planninq#1737 lint fix
 2026-12-23T14:31:45Z ag-2 end app-decidiq green:main-owned scenarios:788->787 perf:0 sig:0
+2026-12-23T15:27:56Z ag-2 start
+2026-12-23T15:44:43Z ag-2 end app-larpinq green:yes scenarios:covered 33->33 perf:0 sig:1
+- 2026-12-23T15:44:43Z ag-2 run-end 30m reason:other: larpinq saturated (main green, cov needs features, 1 unit left); context time spent on a slow composer install lanes:app-larpinq
