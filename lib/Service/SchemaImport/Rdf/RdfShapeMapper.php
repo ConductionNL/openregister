@@ -110,11 +110,7 @@ class RdfShapeMapper {
 		}
 
 		$name  = $mapped['name'];
-		$draft = $this->withWarnings(draft: $draft, mapped: $mapped);
-		if ($mapped['required'] === true) {
-			$draft['required'][] = $name;
-		}
-
+		$draft = $this->withNotes(draft: $draft, mapped: $mapped);
 		if ($mapped['class'] !== null) {
 			$draft['references'][] = $this->reference(mapped: $mapped);
 			return $draft;
@@ -125,7 +121,7 @@ class RdfShapeMapper {
 	}//end add()
 
 	/**
-	 * The draft with a mapped property's warnings added under its path.
+	 * The draft with a mapped property's warnings (under its path) and its required flag.
 	 *
 	 * @param array<string, array<mixed>> $draft  The draft so far.
 	 * @param array<string, mixed>        $mapped The mapped property.
@@ -134,13 +130,17 @@ class RdfShapeMapper {
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
-	private function withWarnings(array $draft, array $mapped): array {
+	private function withNotes(array $draft, array $mapped): array {
 		foreach ($mapped['warnings'] as $message) {
 			$draft['warnings'][] = ['path' => 'properties.'.$mapped['name'], 'message' => $message];
 		}
 
+		if ($mapped['required'] === true) {
+			$draft['required'][] = $mapped['name'];
+		}
+
 		return $draft;
-	}//end withWarnings()
+	}//end withNotes()
 
 	/**
 	 * The reference-list entry of a property shape that points at a class.
