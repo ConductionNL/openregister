@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfsClassMapper
  * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfRangeType
  * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLabels
+ * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfEnumeration
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\PositionedTurtleParser
@@ -213,5 +214,22 @@ class RdfsClassMapperTest extends TestCase {
 		$this->assertSame(['type' => 'string', 'x-source-datatype' => 'https://schema.org/Distance'], $draft['properties']['height']);
 		$this->assertSame(['type' => 'string'], $draft['properties']['address']);
 		$this->assertSame(['homeLocation'], array_column($draft['references'], 'property'));
+	}
+
+	/**
+	 * Schema.org requirement: Enumeration members become enum.
+	 */
+	public function testAnEnumerationRangeBecomesAStringWithItsMembers(): void {
+		$graph = $this->turtle("@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix s: <https://schema.org/> .\n"
+			."s:Offer a rdfs:Class .\ns:ItemAvailability a rdfs:Class ; rdfs:subClassOf s:Enumeration .\ns:PreOrderAvailability a rdfs:Class ; rdfs:subClassOf s:ItemAvailability .\n"
+			."s:InStock a s:ItemAvailability .\ns:OutOfStock a s:ItemAvailability .\ns:PreSale a s:PreOrderAvailability .\n"
+			."s:availability a rdf:Property ; s:domainIncludes s:Offer ; s:rangeIncludes s:ItemAvailability .\n"
+			."s:preorder a rdf:Property ; s:domainIncludes s:Offer ; s:rangeIncludes s:PreOrderAvailability .\n"
+			."s:seller a rdf:Property ; s:domainIncludes s:Offer ; s:rangeIncludes s:ItemAvailability , s:Offer .");
+		$draft = (new RdfsClassMapper())->map($graph, 'https://schema.org/Offer');
+
+		$this->assertSame(['type' => 'string', 'enum' => ['https://schema.org/InStock', 'https://schema.org/OutOfStock']], $draft['properties']['availability']);
+		$this->assertSame(['type' => 'string', 'enum' => ['https://schema.org/PreSale']], $draft['properties']['preorder']);
+		$this->assertSame(['seller'], array_column($draft['references'], 'property'));
 	}
 }

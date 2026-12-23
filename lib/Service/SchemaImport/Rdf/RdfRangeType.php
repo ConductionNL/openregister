@@ -70,11 +70,30 @@ class RdfRangeType {
 		}
 
 		if ($classes !== []) {
-			return ['class' => $classes[0], 'schema' => [], 'warnings' => $this->firstClassWarning(classes: $classes)];
+			return $this->classRange(property: $property, classes: $classes);
 		}
 
 		return $this->datatype(datatypes: $datatypes);
 	}//end of()
+
+	/**
+	 * A class range: a string with enum for a schema.org enumeration, else the first class.
+	 *
+	 * @param Resource           $property The property.
+	 * @param array<int, string> $classes  The class IRIs, sorted.
+	 *
+	 * @return array{class: string|null, schema: array<string, mixed>, warnings: array<int, string>} The type.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+	 */
+	private function classRange(Resource $property, array $classes): array {
+		$members = (new RdfEnumeration())->members(class: $property->getGraph()->resource($classes[0]));
+		if (count($classes) === 1 && $members !== null) {
+			return ['class' => null, 'schema' => ['type' => 'string', 'enum' => $members], 'warnings' => []];
+		}
+
+		return ['class' => $classes[0], 'schema' => [], 'warnings' => $this->firstClassWarning(classes: $classes)];
+	}//end classRange()
 
 	/**
 	 * The range IRIs, split into classes and datatypes, each sorted.
