@@ -202,3 +202,5 @@
 2026-12-23T21:39:51Z jc-3 end app-portaliq/app-learniq green:n/a scenarios:n/a (WARN 12->2) perf:0 sig:0 (learniq#3590)
 - 2026-12-23T21:39:51Z jc-3 run-end 25m reason:other: decidiq/portaliq saturated per notes, one learniq PR opened; no remaining Sonnet-doable work found lanes:app-decidiq,app-portaliq,app-learniq
 2026-12-23T22:38:44Z jc-3 start
+2026-12-23T22:40:00Z jc-3 end app-buildiq nothing buildable by sonnet; all reds owned
+- 2026-12-23T22:40:00Z jc-3 run-end 14m reason:other: every main red is already owned by an open PR, build goal is Opus-only, remaining coverage is spec drift or needs a stack lanes:app-versioniq,app-buildiq
