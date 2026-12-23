@@ -1,1 +1,1 @@
-2026-12-23T14:57:11Z jc-7 draft #16839 4d6e9088: schema.org version pin via release index (30.1), RdfDraftProfile MIM hook, upload update asks for the file, RDF importer now registered in the app container (was missing in production), unit ratchet green after splitting 11 L5 units, main merged; next: 5.6 schema.org subset fixture, 5.7 remaining tests, check:strict, READY
+2026-12-23T15:34:41Z ag-1 L5 done, READY queued
