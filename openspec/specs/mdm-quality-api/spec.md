@@ -105,6 +105,7 @@ tenant-scoped (inherited from `DuplicateDetectionService`, which reads via
 #### Scenario: Pagination over candidate pairs
 - **WHEN** the number of candidate pairs exceeds one page
 - **THEN** the response MUST return one page of pairs plus metadata sufficient to retrieve the remaining pairs
+- @e2e exclude covered by tests/Unit/Search/Controller/DuplicateControllerTest.php::testIndexPaginatesCandidatePairs (phpunit)
 
 ### Requirement: Authenticated steward endpoints
 The MDM read/aggregation endpoints SHALL be authenticated steward endpoints, not public. Every
@@ -126,4 +127,5 @@ bypass or disable that scoping. Every controller method exposed SHALL be registe
 #### Scenario: Every endpoint is routed and annotated
 - **WHEN** the change is applied
 - **THEN** every controller method backing an MDM read endpoint MUST have a matching entry in `appinfo/routes.php` and an explicit Nextcloud auth annotation
+- @e2e exclude covered by tests/Unit/Architecture/MdmReadEndpointsRoutedTest.php::testEveryMdmReadEndpointIsRoutedAndAnnotated (phpunit)
 
