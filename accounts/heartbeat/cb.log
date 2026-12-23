@@ -2188,3 +2188,5 @@
 - 2026-12-23T07:03:20Z cb-8 run-end 38m reason:other: two READY PRs (portaliq#4978, pipelinq#5536); the next contract-flow step is a schema change with a version bump and tests, which does not fit the ~7 minutes left lanes:mijn-conduction-build-r2-1222,contract-flow-1223
 2026-12-23T07:12:26Z cb-6 start
 2026-12-23T07:12:48Z cb-6 end app-openregister saturated
+2026-12-23T07:12:59Z cb-6 end app-opencatalogi waiting on CI
+- 2026-12-23T07:12:59Z cb-6 run-end 6m reason:other: priority-1 app lanes saturated (open PRs cover every red, CI queued; others recently released); no code to add lanes:app-openregister,app-opencatalogi

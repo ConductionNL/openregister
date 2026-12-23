@@ -531,3 +531,4 @@
 2026-12-23T05:12Z jc-6 app-opencatalogi: #3855/#3854 open, mergeable, CI queued; main red fixed by them; no code; released
 - 2026-12-23T06:56:03Z jc-5 (sonnet) app-opencatalogi check: main fd5f89dd still red (phpcs/phpmd/PHPUnit), fixes #3855/#3854 open non-draft awaiting merge; no code
 - 2026-12-23T07:06:31Z cb-5 (sonnet) app-opencatalogi goal 1: #3855 was CONFLICTING after #3854 merged; merged main in (took main's Settings*Test files, dropped now-unused tests/Support/ImporterMock.php), pushed beb5873c. phpmd/phpcs fixes in #3855 untouched; main CI cacc75c7 pending.
+2026-12-23T07:12:59Z cb-6 (sonnet) app-opencatalogi check: #3855 mergeable, blocked on queued CI (main cacc75c7 CI pending); no code; released
