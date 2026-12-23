@@ -1696,7 +1696,13 @@ deptrac:
         - type: directory
           value: 'lib/Service/Delegation/DelegationVerdict[.]php$'
         - type: directory
+          value: 'lib/Service/Deletion/CascadeEvidence[.]php$'
+        - type: directory
           value: 'lib/Service/Deletion/CascadeRelink[.]php$'
+        - type: directory
+          value: 'lib/Service/Deletion/CascadeRelinker[.]php$'
+        - type: directory
+          value: 'lib/Service/Deletion/CascadeRestoreClassifier[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/CascadeRestoreContext[.]php$'
         - type: directory
@@ -2684,9 +2690,9 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/UpsertOnKeyException[.]php$'
         - type: directory
-          value: 'lib/Service/Object/UpsertOnKeyHandler[.]php$'
-        - type: directory
           value: 'lib/Service/Object/UpsertOnKeyGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/UpsertOnKeyHandler[.]php$'
         - type: directory
           value: 'lib/Service/Object/UpsertOnKeyHandlerInterface[.]php$'
         - type: directory
@@ -5724,9 +5730,17 @@ deptrac:
         - type: directory
           value: 'lib/Service/Export/ExportRunOrigin[.]php$'
         - type: directory
+          value: 'lib/Service/Export/ExportRunParts[.]php$'
+        - type: directory
+          value: 'lib/Service/Export/ExportRunReader[.]php$'
+        - type: directory
           value: 'lib/Service/Export/ExportRunRecorder[.]php$'
         - type: directory
+          value: 'lib/Service/Export/ExportRunSweeper[.]php$'
+        - type: directory
           value: 'lib/Service/Export/ExportRunViewer[.]php$'
+        - type: directory
+          value: 'lib/Service/Export/ExportRunWriter[.]php$'
         - type: directory
           value: 'lib/Service/Export/ExportScope[.]php$'
         - type: directory
@@ -6704,6 +6718,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/DeckLinksControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/EmailDispatchMessage[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/EmailLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/EndpointsControllerServices[.]php$'
@@ -6755,8 +6771,6 @@ deptrac:
           value: 'lib/Controller/Support/OpenProjectLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OwnMailReverseLookup[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/EmailDispatchMessage[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PhotoLinksControllerServices[.]php$'
         - type: directory
@@ -7568,6 +7582,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/PostedFileContent[.]php$'
         - type: directory
+          value: 'lib/Service/File/PublicShareWriter[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PublicationGuards[.]php$'
+        - type: directory
           value: 'lib/Service/File/PublishedDigestReader[.]php$'
         - type: directory
           value: 'lib/Service/File/PublishedDigestService[.]php$'
@@ -7575,6 +7593,8 @@ deptrac:
           value: 'lib/Service/File/PublishedDigestTrail[.]php$'
         - type: directory
           value: 'lib/Service/File/PublishedDownloadGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PublishedFileAccess[.]php$'
         - type: directory
           value: 'lib/Service/File/PublishedFileChangedException[.]php$'
         - type: directory
