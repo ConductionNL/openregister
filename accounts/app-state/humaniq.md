@@ -549,3 +549,8 @@
 - Equivalent mutant noted: InterviewSyncEngine::withdrawFromAttendees `storedIcs === null` check (calendar non-null implies it); kept for psalm typing.
 - Left (CCN 7, lizard lib -C 6 -w): RuleAuditService::buildPayrollContext/buildDocumentsContext, DepartmentFiguresController::unitFigures, MigrationEntryCleanupService::isAggregate/classify, AgendaComposer::shiftEntries, AssetDialectMapper::valuesEquivalent, LoonaangifteMessageBuilder::headerFindings, RefResolver::resolve, AvgDsrEraseCommand::execute, ReferencesAuditCommand::auditRows, ~10 Listener::handle (ManagerDeputy, PayrollRunApprovalGuard, RelationsCase, RightToWorkCheck, LeaveApproval, TrainingRecord, TimeEntryRate).
 - Trap: the auto-mode classifier refuses the first git commit/push call once; repeat verbatim.
+
+## 2026-12-23T03:11:22Z jc-6 (sonnet) app-humaniq goal 4
+- Main a2d74d7e CI green. humaniq#1695 (feature/sig-units-humaniq-jc6-1223 -> feature/refactoring, non-draft): headerFindings, RefResolver::resolve, MigrationEntryCleanupService::isAggregate, AssetDialectMapper::valuesEquivalent, AvgDsrEraseCommand::execute, ReferencesAuditCommand::auditRows, ManagerDeputyListener::handle split. tests/Unit 6072 OK + 2 new tests, mutants killed.
+- AgendaComposer::shiftEntries left: a helper pushes class complexity to 51 (limit 50).
+- Left (CCN 7): RuleAuditService::buildPayrollContext/buildDocumentsContext, DepartmentFiguresController::unitFigures, MigrationEntryCleanupService::classify, remaining Listener::handle (PayrollRunApproval, RelationsCase, RightToWork, LeaveApproval, TrainingRecord, TimeEntryRate), Lifecycle guards ::check.
