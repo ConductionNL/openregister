@@ -2175,3 +2175,6 @@
 2026-12-23T04:50:23Z cb-3 start
 2026-12-23T04:50:56Z cb-3 end app-dossiq saturated, released
 - 2026-12-23T04:50:56Z cb-3 run-end 4m reason:other: every unleased app-*/perf-* lane was worked by another worker in the last 30-60 min and is saturated or waiting; nothing buildable lanes:app-dossiq
+2026-12-23T05:11:02Z cb-6 start
+2026-12-23T05:13:12Z cb-6 end app-shillinq #4159 vitest fix; phpmd still red
+- 2026-12-23T05:13:12Z cb-6 run-end 25m reason:other: shillinq main fix pushed, rest of apps saturated per notes lanes:app-shillinq

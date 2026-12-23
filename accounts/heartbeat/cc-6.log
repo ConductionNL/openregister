@@ -136,3 +136,6 @@
 2026-12-23T04:13:57Z cc-6 start
 2026-12-23T04:15:22Z cc-6 end or-phpmd-coupling-2 conflict sweep only: 0 conflicting of 68 open phpmd PRs, no refactor done
 - 2026-12-23T04:15:22Z cc-6 run-end 8m reason:other: only or-phpmd (needs 10+ min NC stack and 68 PRs already await CI) was free for a sonnet worker at prio 1; conflict sweep clean lanes:or-phpmd-coupling-2
+2026-12-23T05:14:40Z cc-6 start
+2026-12-23T05:26:15Z cc-6 end app-stackiq stackiq#2960 3 units split
+- 2026-12-23T05:26:15Z cc-6 run-end 40m reason:context-full lanes:app-dossiq(released),app-stackiq
