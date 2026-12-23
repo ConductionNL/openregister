@@ -96,3 +96,7 @@
 - 2026-12-23T03:50:38Z ag-8 run-end 40m reason:other: under 5 min left after the #4956 stack, not enough for a fresh reseed and render lanes:coordinator,launchpad-budget-red-1219(waiting),app-openregister(#16819),mijn-conduction-build-r2-1222
 2026-12-23T04:10:18Z ag-8 start
 2026-12-23T04:11:01Z ag-8 end coordinator keepiq QUESTION decided, health unchanged
+2026-12-23T04:31:10Z ag-8 end cov-shillinq-a-m scenarios:1344->1331 PR shillinq#4155
+2026-12-23T04:32:11Z ag-8 end cov-shillinq-n-z scenarios:257->257 nothing honest to link
+2026-12-23T04:37:04Z ag-8 end cov-portaliq-n-z scenarios:367->363 PR portaliq#4968
+- 2026-12-23T04:37:04Z ag-8 run-end 45m reason:goal-done-next-app-taken then time up (45 min reached) lanes:coordinator,cov-shillinq-a-m(shillinq#4155),cov-shillinq-n-z(nothing honest),cov-portaliq-n-z(portaliq#4968)
