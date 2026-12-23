@@ -185,12 +185,26 @@ class NoteEditing implements NoteSyncWrites {
 			throw new NoteEditForbiddenException();
 		}
 
-		if ($edit->message !== null && $edit->mayManage === false
-			&& (new NoteSyncFields())->writtenBy(comment: $comment, userId: $this->comments->sessionAuthor()->id) === false
-		) {
+		if ($this->rewritesAnotherAuthor(comment: $comment, edit: $edit) === true) {
 			throw new NoteEditForbiddenException();
 		}
 	}//end assertMayEdit()
+
+	/**
+	 * Whether an edit changes the text of a note someone else wrote, without the right to manage the object.
+	 *
+	 * @param IComment $comment The note's comment.
+	 * @param NoteEdit $edit    The edit; the editor is the session user.
+	 *
+	 * @return bool True when the edit is refused for that reason.
+	 */
+	private function rewritesAnotherAuthor(IComment $comment, NoteEdit $edit): bool {
+		if ($edit->message === null || $edit->mayManage === true) {
+			return false;
+		}
+
+		return (new NoteSyncFields())->writtenBy(comment: $comment, userId: $this->comments->sessionAuthor()->id) === false;
+	}//end rewritesAnotherAuthor()
 
 	/**
 	 * Whether an edit would make a note for named groups public.
