@@ -1,1 +1,1 @@
-2026-12-23T15:27:35Z cc-8 openregister#16858 READY (3 component edges -> 0 via Kernel contracts, ExampleSetConfigTriggerJob mapped); .github#1155 refreshed (ObjectServiceInterface synced, main merged) -> gate 67 clean once merged
+2026-12-23T15:29:14Z cc-8 openregister#16858 closed as duplicate of cb-7's #16856; .github#1155 refreshed (gate 67) READY
