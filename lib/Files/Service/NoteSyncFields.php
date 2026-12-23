@@ -106,7 +106,7 @@ final class NoteSyncFields {
 	 *
 	 * @param IComment $comment The comment being read.
 	 *
-	 * @return array<string, mixed> `sourceLink` and `isExternal` when they apply, else empty.
+	 * @return array<string, mixed> `sourceLink`, `sourceDeleted` and `isExternal` when they apply, else empty.
 	 *
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
@@ -114,7 +114,7 @@ final class NoteSyncFields {
 		$fields = [];
 		$source = ($this->metaDataOf(comment: $comment)[self::SOURCE] ?? null);
 		if (is_array($source) === true) {
-			$fields['sourceLink'] = $source;
+			$fields = ['sourceLink' => $source] + $this->deletedField(source: $source);
 		}
 
 		if ($comment->getActorType() === NoteAuthor::EXTERNAL) {
@@ -123,6 +123,23 @@ final class NoteSyncFields {
 
 		return $fields;
 	}//end field()
+
+	/**
+	 * `sourceDeleted: true` for a source link a sync marked deleted, else nothing.
+	 *
+	 * @param array<array-key, mixed> $source The stored source link.
+	 *
+	 * @return array<string, bool> The field.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-marks-a-note-whose-source-was-deleted-req-syn-013
+	 */
+	private function deletedField(array $source): array {
+		if ((((array) ($source['metadata'] ?? []))['sourceDeleted'] ?? null) !== 'true') {
+			return [];
+		}
+
+		return ['sourceDeleted' => true];
+	}//end deletedField()
 
 	/**
 	 * The stored name of an author without an account, or null.
