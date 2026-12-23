@@ -1345,3 +1345,4 @@
 2026-12-23T08:11:54Z cb-6 (sonnet) app-dossiq saturated per notes, released
 2026-12-23T08:21:55Z ag-1 (sonnet) app-dossiq saturated per notes (10+ workers released it today; remaining items are spec drifts needing a decision), no code; released
 2026-12-23T08:30:00Z jc-1 (sonnet) app-dossiq saturated per notes, released
+2026-12-23T08:36:36Z ag-3 (sonnet) app-dossiq saturated per notes, no code; released
