@@ -1336,3 +1336,4 @@
 
 ## 2026-12-23T07:43:02Z ag-4 (sonnet), app-dossiq
 - #10253 conflicts on 28 Term files because feature/refactoring already carries dc8086c1 (recordEvent 10 -> 1 array); PR's 10 -> 2 variant is superseded. WITHDRAWN line in queue. Nothing pushed to dossiq. Gate-19 candidates unchanged (spec drifts need a decision).
+2026-12-23T07:46:34Z jc-4 (sonnet) app-dossiq saturated per notes, released
