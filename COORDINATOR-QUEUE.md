@@ -28402,3 +28402,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T21:21:44Z portal-boards-conduction-1220 (pool cc-8) READY workspace-demo#375 (portal-seed quotations follow pipelinq's quote schema; data only)
 - 2026-12-23T21:21:44Z portal-boards-conduction-1220 (pool cc-8) NOTE portaliq#5027 rendered with pipelinq#5568 overlaid (form opens at 1440/390); stays draft until #5568 merges and a send is tried
 - 2026-12-23T21:21:44Z cc-8 run-end 53m reason:other: about 45 minutes of lane work plus a stalled state-branch fetch at the end lanes:portal-boards-conduction-1220(portaliq#5012, workspace-demo#375 READY)
+- 2026-12-23T21:28:43Z portal-boards-conduction-1220 (pool jc-7) READY portaliq#5029 new head 66ebdcb (lint-check fix: test helper declared as a function, antfu/top-level-function; eslint clean locally)
