@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ConfigurationsControllerServices;
+use OCA\OpenRegister\Controller\Support\ConfigurationWriteData;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -34,7 +35,6 @@ use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Class ConfigurationController
@@ -49,21 +49,6 @@ use Symfony\Component\Uid\Uuid;
  */
 class ConfigurationsController extends Controller {
 	use AnswersResourceWrites;
-
-
-	/**
-	 * Source types whose configurations are local (isLocal = true).
-	 *
-	 * @var string[]
-	 */
-	private const LOCAL_SOURCE_TYPES = ['local', 'manual'];
-
-	/**
-	 * Source types whose configurations are external (isLocal = false).
-	 *
-	 * @var string[]
-	 */
-	private const REMOTE_SOURCE_TYPES = ['github', 'gitlab', 'url'];
 
 	/**
 	 * The configuration mapper instance
@@ -190,7 +175,7 @@ class ConfigurationsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Admin privileges required'], statusCode: 403);
 		}
 
-		$data    = self::newConfigurationData(params: $this->request->getParams());
+		$data    = (new ConfigurationWriteData())->newConfigurationData(params: $this->request->getParams());
 		$missing = $this->missingField(data: $data, fields: ['title']);
 		if ($missing !== null) {
 			return $missing;
@@ -205,102 +190,6 @@ class ConfigurationsController extends Controller {
 			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'create');
 		}
 	}//end create()
-
-	/**
-	 * The data a new configuration is created from: the request parameters
-	 * without internal keys, with a UUID, a sourceType and a matching isLocal.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is a standard utility pattern
-	 *
-	 * @return array<string, mixed> The configuration data.
-	 */
-	private static function newConfigurationData(array $params): array {
-		$data = self::withoutInternalParams(params: $params);
-
-		// Ensure we have a UUID.
-		if (isset($data['uuid']) === false) {
-			$data['uuid'] = Uuid::v4();
-		}
-
-		// Set default values for new local configurations.
-		// If sourceType is not provided, assume it's a local configuration.
-		if (self::hasNoSourceType(data: $data) === true) {
-			$data['sourceType'] = 'local';
-		}
-
-		return self::withNewIsLocal(data: $data);
-	}//end newConfigurationData()
-
-	/**
-	 * Whether the configuration data carries no usable sourceType.
-	 *
-	 * @param array<string, mixed> $data The configuration data.
-	 *
-	 * @return bool True when sourceType is missing, null or empty.
-	 */
-	private static function hasNoSourceType(array $data): bool {
-		return isset($data['sourceType']) === false || $data['sourceType'] === '';
-	}//end hasNoSourceType()
-
-	/**
-	 * Set isLocal on new configuration data from its sourceType (enforce consistency).
-	 *
-	 * Local configurations: sourceType === 'local' or 'manual' → isLocal = true.
-	 * External configurations: sourceType === 'github', 'gitlab', or 'url' → isLocal = false.
-	 * Fallback: if sourceType is something else and isLocal not set, default to true.
-	 *
-	 * @param array<string, mixed> $data The configuration data.
-	 *
-	 * @return array<string, mixed> The data with isLocal set.
-	 */
-	private static function withNewIsLocal(array $data): array {
-		$isLocal = self::isLocalForSourceType(sourceType: $data['sourceType']);
-		if ($isLocal !== null) {
-			$data['isLocal'] = $isLocal;
-		} elseif (isset($data['isLocal']) === false) {
-			$data['isLocal'] = true;
-		}
-
-		return $data;
-	}//end withNewIsLocal()
-
-	/**
-	 * Whether a sourceType is a local one, a remote one, or neither.
-	 *
-	 * @param mixed $sourceType The sourceType value.
-	 *
-	 * @return bool|null True for a local source, false for a remote one, null otherwise.
-	 */
-	private static function isLocalForSourceType(mixed $sourceType): ?bool {
-		if (in_array($sourceType, self::LOCAL_SOURCE_TYPES, true) === true) {
-			return true;
-		}
-
-		if (in_array($sourceType, self::REMOTE_SOURCE_TYPES, true) === true) {
-			return false;
-		}
-
-		return null;
-	}//end isLocalForSourceType()
-
-	/**
-	 * The request parameters without internal (`_`-prefixed) keys and the data attribute.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array<string, mixed> The remaining parameters.
-	 */
-	private static function withoutInternalParams(array $params): array {
-		foreach (array_keys($params) as $key) {
-			if (str_starts_with($key, '_') === true || $key === 'data') {
-				unset($params[$key]);
-			}
-		}
-
-		return $params;
-	}//end withoutInternalParams()
 
 	/**
 	 * Update an existing configuration
@@ -322,7 +211,7 @@ class ConfigurationsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Admin privileges required'], statusCode: 403);
 		}
 
-		$data = self::updatedConfigurationData(params: $this->request->getParams());
+		$data = (new ConfigurationWriteData())->updatedConfigurationData(params: $this->request->getParams());
 
 		try {
 			return new JSONResponse(
@@ -332,34 +221,6 @@ class ConfigurationsController extends Controller {
 			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'update');
 		}
 	}//end update()
-
-	/**
-	 * The data a configuration is updated with: the request parameters without
-	 * internal keys and immutable fields, with isLocal matching a known sourceType.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array<string, mixed> The configuration data.
-	 */
-	private static function updatedConfigurationData(array $params): array {
-		$data = self::withoutInternalParams(params: $params);
-
-		// Remove immutable fields to prevent tampering.
-		unset($data['id']);
-		unset($data['organisation']);
-		unset($data['owner']);
-		unset($data['created']);
-
-		// Enforce consistency between sourceType and isLocal.
-		if (($data['sourceType'] ?? null) !== null) {
-			$isLocal = self::isLocalForSourceType(sourceType: $data['sourceType']);
-			if ($isLocal !== null) {
-				$data['isLocal'] = $isLocal;
-			}
-		}
-
-		return $data;
-	}//end updatedConfigurationData()
 
 	/**
 	 * Patch (partially update) a configuration.

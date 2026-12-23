@@ -64,7 +64,7 @@ final class EntityFieldTypesTest extends TestCase {
 			'relevance', 'urn', 'translationCompleteness', 'archivalRetention', 'retentionClocks', 'registryState',
 			'fieldRules', 'readOnlyProperties', 'droppedProperties', 'identityKey', 'confidentiality', 'watching', 'watcherCount',
 			'unread', 'unreadCounts', 'watchNotify', 'viewedAt', 'childCount', 'parentHidden', 'matchedFile',
-			'matchedFileId', 'matchedMember', 'can', 'processingActivityId', 'importJobId',
+			'matchedFileId', 'matchedMember', 'can', 'processingActivityId', 'importJobId', 'droppedProperties',
 		],
 		'Organisation' => ['children', 'roles'],
 	];
