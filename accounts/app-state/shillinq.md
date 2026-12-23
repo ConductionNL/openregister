@@ -560,3 +560,6 @@
 - Lesson: after a PR merges, later pushes to its branch are lost. Open a new branch from feature/refactoring.
 - 2026-12-23T05:09:57Z cb-4: pushed onto #4158 Ib47BatchService::prepare + AssignmentRateRefresher::refreshForVersion (tests green, phpcs clean); lizard -C 7 now 68. Left: see 'lizard -l php -C 7 -w lib'.
 - 2026-12-23T05:09:57Z cb-4 run-end 20m reason:other: all other app lanes saturated/leased or just released; shillinq goal 4 pushed (#4158) lanes:app-dossiq(saturated),app-openregister(saturated),app-shillinq
+
+## 2026-12-23T05:13:12Z cb-6 (sonnet), app-shillinq goal 1
+- shillinq#4159 (feature/fix-main-green-shillinq-vitest-20261223 -> main, non-draft): 3 quick-draft vitest specs expected the old 30-day term after #4152; fixed, full vitest green except backendL10nKeys (needs #4149). Still red on main: phpmd (not investigated), Quality Report.
