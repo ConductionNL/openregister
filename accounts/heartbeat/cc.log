@@ -2265,3 +2265,4 @@
 2026-12-23T06:07:13Z cc-5 start
 - 2026-12-23T06:09:25Z cc-5 run-end 25m reason:other: context budget short, one stackiq units PR pushed (#2962), OR/planninq saturated lanes:app-openregister(released),app-planninq(released),app-stackiq
 2026-12-23T06:09:25Z cc-5 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
+2026-12-23T06:46:18Z cc-2 start
