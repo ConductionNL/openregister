@@ -38,3 +38,5 @@
 2026-12-23T04:58:57Z jc-7 end launchpad-flaky-specs-1222 3 loaded full runs green on #4613, waits on laptop
 - 2026-12-23T04:58:57Z jc-7 run-end 52m reason:other: one loaded full vitest run takes ~24-26 min, 4 verification runs filled the hour lanes:launchpad-flaky-specs-1222
 2026-12-23T04:59:54Z jc-6 end app-opencatalogi pending merges, no code
+2026-12-23T05:09:05Z jc-6 end app-decidiq decidiq#3200 pushed
+- 2026-12-23T05:09:05Z jc-6 run-end 10m reason:other: tool-time per step low; portaliq#4970 and decidiq#3200 pushed, remaining app lanes saturated or stack-bound lanes:app-opencatalogi,app-portaliq,app-decidiq
