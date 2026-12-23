@@ -176,3 +176,7 @@
 2026-12-23T20:53:39Z cb-3 start
 2026-12-23T20:59:23Z cb-3 end app-openregister conflict scan only, no push (8 dirty OR PRs likely superseded, see app-state)
 - 2026-12-23T20:59:23Z cb-3 run-end 22m reason:other: sonnet, every app lane saturated, remaining dirty OR PRs need regenerating sigrid/deptrac files or a phpmd run on main (noted in app-state/openregister.md) lanes:app-openregister(scan)
+2026-12-23T21:51:51Z cb-3 start
+2026-12-23T21:58:47Z cb-3 end app-filinq sig:5 units (filinq#3065)
+- 2026-12-23T21:58:47Z cb-3 run-end 45m reason:context-full lanes:app-filinq
+- 2026-12-23T21:58:59Z cb-3 correction: previous run-end minutes were wrong, sandbox clock showed about 8m since start; reason:other: stopped after one PR (context budget)

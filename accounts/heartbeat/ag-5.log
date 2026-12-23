@@ -108,3 +108,6 @@
 2026-12-23T17:50:21Z ag-5 start
 2026-12-23T18:01:06Z ag-5 end or-main-gates-spec-1223 gate 13 fixed on #16853
 - 2026-12-23T18:01:06Z ag-5 run-end ~25m reason:other: full OR gate run takes >9m and perf lane needs a full NC stack; stopped after one gate fix lanes:or-main-gates-spec-1223
+2026-12-23T21:49:17Z ag-5 start
+2026-12-23T21:51:26Z ag-5 end app-portaliq green:n/a scenarios:493->492 perf:0 sig:0
+- 2026-12-23T21:51:26Z ag-5 run-end 17m reason:other: only no-stack work left for sonnet (rest needs Playwright stack); one anchor PR pushed lanes:app-planninq,app-portaliq
