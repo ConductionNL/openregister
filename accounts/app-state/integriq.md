@@ -648,3 +648,9 @@
 - Goal 4: integriq#5072 (feature/sig-units-integriq-ag4-1222 -> feature/refactoring, non-draft): getNextEndpoint (carryOverQuery), Version2Date20260908000000::drain (loadOpenRegister, reportEntities), runExternToIntern (persistIfOwned), getAllObjectsFromSource (one no-fetch default), synchronizeInternToExtern (unwrapInternObject, findOrCreateInternContract), synchronizeContract (openLoggedContract, fetchExtraDataUnlessLater, skipWhenCurrent), updateTarget (writeToTargetType). Full unit suite 15462 green, phpcs 0 errors, mutants caught.
 - Left (lizard -l php -C 9): SynchronizationService::synchronize 17, EndpointService/EventService __construct 12 (DI params).
 - SETUP: `bash ~/st/bin/composer-cloud.sh .` finished in ~5 min; `vendor/bin/phpunit -c phpunit-unit.xml` runs the whole unit suite in 2.5 min.
+
+## 2026-12-23T00:59:20Z ag-6 (sonnet) app-integriq
+- Main 83f1425a: no failed check-run (CI queued); no CONFLICTING non-draft PR of ours.
+- Goal 2: integriq#5074 (feature/cov-integriq-units-ag6-1223 -> feature/test-coverage, non-draft): JiraCaseTagsTest (tags, custom field defaults, dates, AdfScalar); mutant caught, phpcs 0.
+- Left without tests are mostly value objects (S3Location, PollScope, ConnectionVerdict, CertificateExpiry); real gaps are the 588 n-z spec scenarios.
+- SETUP: bash ~/st/bin/composer-cloud.sh . took ~4 min; tests need named args + docblocks for phpcs.

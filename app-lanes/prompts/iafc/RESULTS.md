@@ -399,3 +399,8 @@ Re-run `TempoLeavePackageTest`, `JiraTempoPackageParityTest` and the tempo-recon
 - iafc-merge-train (pool cc-7, 2026-12-22T23:25:24Z): no change since ag-8's pass at 23:18Z: all 18 programme PRs still open, non-draft, blocked on checks; #16760 (ratchet fix for main's deptrac/modularity red) still open. No merges (lane never merges).
 - iafc-merge-train (pool jc-7, 2026-12-23T00:07:53Z): no merges (lane never merges). Merged since cc-7's pass: integriq #5064, #5066, #5070, #5071 (the suggested order held). Still open, non-draft, blocked on checks/review: openregister #16746 #16758 #16730 #16641 #16765 #16768 #16772 #16779 #16650 #16774 #16784, integriq #5056 #5019, nextcloud-vue #3650. #16760 (main's ratchet fix) still has quality/check-branch/conflict-marker checks queued; only Newman red (main's).
 - 2026-12-23T00:22:17Z (cc-8) openregister#16772 and integriq#5066 MERGED; lane finished.
+
+## iafc-string-readback (2026-12-23T00:50:11Z, pool ag-8)
+- openregister#16806 (feature/string-property-readback -> main), non-draft, locally green: a declared `type: string` property reads back byte-exact from magic tables; untyped and translatable properties keep the JSON decode via the new read type `DECODED_STRING`. Fixes the semantic-compare 'updated' on every Jira issue for dossiq `statusHistory`.
+- Inherited reds named in the PR: 4 tests/Unit/Db failures identical on origin/main; modularity check already failing on main (ReferenceKey, PropertyDeleteAndLanguageRules).
+- No dependency on other iafc PRs.

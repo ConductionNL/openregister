@@ -538,3 +538,8 @@
 ## 2026-12-22T23:25Z cb-4 (sonnet) app-humaniq
 - Main a2d74d7e CI queued (no verdict). Goal 4: humaniq#1692 (feature/sig-units-humaniq-cb4-1222 -> feature/refactoring, non-draft): MigrationEntryCleanupService::run, HrDocumentService::renderAndStore, HoursDedupeMigrationEntriesCommand::execute split; new command test (2 mutants killed). tests/Unit 6071 OK.
 - Next: PayrollNetPayService units (class near 1000 LOC), LeaveBalanceProjectionService::recomputeAll, MigrateHoursProcess::run, RetroAdjustmentService::adjustFor. lizard list works (pip install lizard).
+
+## 2026-12-23T00:50:46Z ag-3 (sonnet) app-humaniq goal 4
+- Main CI green (51179642564). humaniq#1693 (feature/sig-units-humaniq-ag3-1223 -> feature/refactoring, non-draft): PayrollNetPayService processRun/collectLines, LeaveBalanceProjectionService::recomputeAll (+test, mutant killed), ThirdPartyStatementService::generate, AnalyticsController::billableShareRead split. Each touched tests green, mutants killed, phpcs/psalm clean.
+- Left (CCN 7): PayrollRunService::settledLeaveTransactionSourcesByEmployeeId, HoursRegisterGateway::query, InterviewSyncEngine::deleteEvent, TimeEntryEventService::projectAmounts, AbsenceProgression::steps, ChangeRequestApplier::apply, RuleAuditService::buildPayrollContext/buildDocumentsContext, PayrollRetentionGuardService::resolveCeiling, SetupController::loadDataset, ExpenseVatController::overview. Setup: plain composer install --prefer-source took ~12 min here, start it in the background; lizard (pip) lists units: lizard lib -C 6 -w.
+- 2026-12-23T00:51:06Z ag-3: also ExpenseVatController::overview (requestedMonth) on #1693

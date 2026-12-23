@@ -1,1 +1,1 @@
-2026-12-22T23:29:54Z ag-2 app-decidiq: decidiq#3192 BroadcastCaptionService::webVtt split to CCN<=5, tests green, mutant killed
+2026-12-23T00:55:42Z cc-1 two CCN units split
