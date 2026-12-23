@@ -126,3 +126,4 @@
 2026-12-23T20:06:43Z jc-7 start
 2026-12-23T20:29:34Z jc-7 end portal-boards-conduction-1220 READY stackiq#2984 portaliq#5029
 - 2026-12-23T20:39:09Z jc-7 run-end 33m reason:other: the remaining PtEnvironment items (Opslag/Gebruikers cards need quota and licence fields stackiq does not project; Beschikbaarheid needs a widget on a contributed record page) each need more than the ~12 min left plus a render; three units shipped (stackiq#2984, portaliq#5029 READY, rendered 1440/390) lanes:launchpad-group-dashboard-edit-1223(check only, waiting),portal-boards-conduction-1220
+2026-12-23T22:05:55Z jc-7 start
