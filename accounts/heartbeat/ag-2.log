@@ -59,3 +59,4 @@
 2026-12-23T03:27:22Z ag-2 start
 2026-12-23T03:27:53Z ag-2 end perf-learniq no code, refstack not built
 - 2026-12-23T03:27:53Z ag-2 run-end 12m reason:other: only stack-heavy lanes free (perf/app/cov), no time-boxed unit fit; refstack build not started lanes:perf-learniq
+2026-12-23T04:27:33Z ag-2 start
