@@ -6394,6 +6394,16 @@ Files/Service/NoteSyncing.php,,Files,,,,,Files
 Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
 Service/Flow/FlowLogItemCap.php,,Service,,,,,Processes
+Files/Service/File/Pdf/PdfValueReader.php,236,Files,Files,Files/Service/File/Pdf/PdfValueReader.php,0,,Files
+Files/Service/File/Pdf/PdfAnnotationStripper.php,158,Files,Files,Files/Service/File/Pdf/PdfAnnotationStripper.php,0,,Files
+Files/Service/File/Pdf/PdfEmbeddedFileStripper.php,163,Files,Files,Files/Service/File/Pdf/PdfEmbeddedFileStripper.php,0,,Files
+Service/Flow/FlowSave.php,201,Service,Flows,Flows/Service/Flow/FlowSave.php,0,,Processes
+Service/Flow/FlowSaveTarget.php,240,Service,Flows,Flows/Service/Flow/FlowSaveTarget.php,0,,Processes
+Service/Flow/FlowAdoption.php,155,Service,Flows,Flows/Service/Flow/FlowAdoption.php,0,,Processes
+Service/MassValidationOutcome.php,278,Service,Configuration,Configuration/Service/MassValidationOutcome.php,0,,Configuration
+Service/MassValidationLog.php,209,Service,Configuration,Configuration/Service/MassValidationLog.php,0,,Configuration
+Service/PollRecordWriter.php,247,Service,Integrations,Integrations/Service/PollRecordWriter.php,0,,Integrations
+Service/PollRowReader.php,259,Service,Integrations,Integrations/Service/PollRowReader.php,0,,Integrations
 Listener/CredentialSecretPurgeListener.php,,Listener,,,,,Integrations
 Listener/CredentialSecretRemoval.php,,Listener,,,,,Integrations
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
