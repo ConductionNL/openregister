@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WooComplianceReport: Woo publication timeliness per category, the annual report and the publication package.
+ * PublicationComplianceReport: Woo publication timeliness per category, the annual report and the publication package.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -23,13 +23,13 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
-use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
-use OCA\OpenRegister\Search\Service\Reporting\WooReportFields;
-use OCA\OpenRegister\Search\Service\Reporting\WooReportRequest;
+use OCA\OpenRegister\Search\Service\Reporting\PublicationComplianceReport;
+use OCA\OpenRegister\Search\Service\Reporting\PublicationReportFields;
+use OCA\OpenRegister\Search\Service\Reporting\PublicationReportRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-final class WooComplianceReportTest extends TestCase {
+final class PublicationComplianceReportTest extends TestCase {
 	private const BESLUITENLIJSTEN = "Agenda's en besluitenlijsten bestuurscolleges";
 	private const VERGADERSTUKKEN_URI = 'https://identifier.overheid.nl/tooi/def/thes/kern/c_db4862c3';
 
@@ -73,13 +73,13 @@ final class WooComplianceReportTest extends TestCase {
 		];
 	}
 
-	private function report(): WooComplianceReport {
-		return new WooComplianceReport(reader: $this->reader);
+	private function report(): PublicationComplianceReport {
+		return new PublicationComplianceReport(reader: $this->reader);
 	}
 
 	public function testComplianceCountsEachVerdictPerCategoryAndInTotal(): void {
 		$result = $this->report()->compliance(
-			request: new WooReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new WooReportFields(), today: $this->today)
+			request: new PublicationReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new PublicationReportFields(), today: $this->today)
 		);
 
 		$byCategory = array_column($result['categories'], null, 'category');
@@ -106,7 +106,7 @@ final class WooComplianceReportTest extends TestCase {
 
 	public function testTheAnnualReportListsEveryTooiCategoryTheTrendAndTheDocuments(): void {
 		$content = $this->report()->annualContent(
-			request: new WooReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new WooReportFields(), today: $this->today)
+			request: new PublicationReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new PublicationReportFields(), today: $this->today)
 		);
 
 		$this->assertSame('Woo-jaarrapportage 2025', $content->dashboard['titel']);
@@ -128,7 +128,7 @@ final class WooComplianceReportTest extends TestCase {
 
 	public function testThePublicationPackageCarriesEveryDocumentWithAPublicationDate(): void {
 		$package = $this->report()->publicationPackage(
-			request: new WooReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new WooReportFields(), today: $this->today),
+			request: new PublicationReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new PublicationReportFields(), today: $this->today),
 			reference: static fn (string $register, string $schema, string $id): string => "https://nc.example/$register/$schema/$id"
 		);
 
@@ -147,11 +147,11 @@ final class WooComplianceReportTest extends TestCase {
 	}
 
 	public function testOtherFieldNamesAreConfiguration(): void {
-		$fields = WooReportFields::fromParams(params: ['deadlineField' => 'termijn', 'publishedField' => '@self.published']);
+		$fields = PublicationReportFields::fromParams(params: ['deadlineField' => 'termijn', 'publishedField' => '@self.published']);
 
 		$this->assertSame(['categorie', '@self.published', 'termijn', 'titel'], $fields->read());
 
 		$this->expectException(InvalidArgumentException::class);
-		WooReportFields::fromParams(params: ['categoryField' => 'a b']);
+		PublicationReportFields::fromParams(params: ['categoryField' => 'a b']);
 	}
 }//end class
