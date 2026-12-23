@@ -651,3 +651,5 @@ demo-journeys-1223	20	app-lanes/prompts/demo-journeys-1223.md	LANE=demo-journeys
 eslint-config-91-headers-1223	2	app-lanes/prompts/eslint-config-91-headers-1223.md	LANE=eslint-config-91-headers-1223	any
 zuiddrecht-seed-upgrade-path-1223	0	app-lanes/prompts/zuiddrecht-seed-upgrade-path-1223.md	LANE=zuiddrecht-seed-upgrade-path-1223 REPO=openregister	opus
 widget-subscriptions-1223	1	app-lanes/prompts/widget-subscriptions-1223.md	LANE=widget-subscriptions-1223 REPO=launchpad	opus
+iafc-integriq-broker-port	1	app-lanes/prompts/iafc-integriq-broker-port.md	LANE=iafc-integriq-broker-port	opus
+iafc-webhooks-to-integriq-spec	1	app-lanes/prompts/iafc-webhooks-to-integriq-spec.md	LANE=iafc-webhooks-to-integriq-spec	opus
