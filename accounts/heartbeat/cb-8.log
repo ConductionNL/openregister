@@ -147,3 +147,4 @@
 2026-12-23T17:25:41Z cb-8 start
 2026-12-23T17:34:42Z cb-8 end perf-own-dossiq-case-page-1223 nextcloud-vue#3656 READY
 - 2026-12-23T17:34:42Z cb-8 run-end 9m reason:other: about 45 minutes used; one lane built to READY (nextcloud-vue#3656), it now waits on merge + publish lanes:perf-own-dossiq-case-page-1223
+2026-12-23T18:25:30Z cb-8 start
