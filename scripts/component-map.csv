@@ -6615,6 +6615,8 @@ Service/MassValidationOutcome.php,278,Service,Configuration,Configuration/Servic
 Service/MassValidationLog.php,209,Service,Configuration,Configuration/Service/MassValidationLog.php,0,,Configuration
 Service/PollRecordWriter.php,247,Service,Integrations,Integrations/Service/PollRecordWriter.php,0,,Integrations
 Service/PollRowReader.php,259,Service,Integrations,Integrations/Service/PollRowReader.php,0,,Integrations
+Service/Oas/OasIntegrityValidator.php,,Service,,,,,Core
+Service/Oas/OasNamingRepair.php,,Service,,,,,Core
 Listener/CredentialSecretPurgeListener.php,,Listener,,,,,Integrations
 Listener/CredentialSecretRemoval.php,,Listener,,,,,Integrations
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes

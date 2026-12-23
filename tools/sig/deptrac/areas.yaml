@@ -1924,6 +1924,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Oas/OasExtendedTypes[.]php$'
         - type: directory
+          value: 'lib/Service/Oas/OasIntegrityValidator[.]php$'
+        - type: directory
           value: 'lib/Service/Oas/OasIssue[.]php$'
         - type: directory
           value: 'lib/Service/Oas/OasIssueLog[.]php$'
@@ -1931,6 +1933,8 @@ deptrac:
           value: 'lib/Service/Oas/OasMetaSchemaCheck[.]php$'
         - type: directory
           value: 'lib/Service/Oas/OasNames[.]php$'
+        - type: directory
+          value: 'lib/Service/Oas/OasNamingRepair[.]php$'
         - type: directory
           value: 'lib/Service/Oas/OasPropertySanitizer[.]php$'
         - type: directory
