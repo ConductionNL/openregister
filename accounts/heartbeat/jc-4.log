@@ -161,3 +161,5 @@
 2026-12-22T23:49:38Z jc-4 end app-hermiq,app-portaliq green:yes scenarios:- perf:0 sig:0 units
 - 2026-12-22T23:49:38Z jc-4 run-end 20m reason:other: all free app lanes saturated or needing a decision/stack, no safe unit left; lanes:app-hermiq,app-portaliq
 2026-12-23T00:45:41Z jc-4 start
+2026-12-23T02:44:56Z jc-4 start
+- 2026-12-23T02:54:48Z jc-4 run-end 33m reason:other: one batch of 4 units pushed, context heavy; lanes:app-shillinq
