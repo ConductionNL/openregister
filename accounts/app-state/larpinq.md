@@ -406,3 +406,12 @@
 
 ## 2026-12-23T10:57:30Z ag-6 (sonnet) app-larpinq coverage
 - larpinq#1433 (feature/test-coverage-small-helpers-1223-ag6 -> feature/test-coverage, non-draft): unit tests for the 3 lib classes without any test (UnchangedChoice, WorldCopyNames, ReadsRowText); lib classes without a test reference now 0 (the 22 others are interfaces). Left: browser scenarios only.
+
+## 2026-12-23T11:44:31Z cc-7 (opus) app-larpinq check
+- gate-19 on feature/test-coverage: 37 uncovered, nearly all browser (need a stack). Non-browser ones are not linkable as written: larpinq-mcp-adoption 'No provider class exists' contradicts lib/Mcp/LarpinqScannableServices.php (implements IMcpScannableServices), needs a spec rewrite; notifications 'Unlinked character has no player recipient' is OR calculation behaviour (`@ref.player`), provable only on a stack. No code pushed.
+
+2026-12-23T11:46:59Z ag-2 (sonnet) app-larpinq goal 2: gate-19 on feature/test-coverage 36 -> 33. larpinq#1434 (feature/cov-larpinq-ag2-1223 -> feature/test-coverage, non-draft): event-feedback, phone-friendly steward, event-messages practical letter linked to vitest. Spec to fix by owner: larpinq-mcp-adoption 'No provider class exists' contradicts lib/Mcp/LarpinqScannableServices. Left 33: mostly browser scenarios (portal, deck leaf, tour, settings dialog, 2FA) and register calc (notifications ownerUid).
+
+## 2026-12-23T13:37:04Z cc-7 (opus) app-larpinq goal 2
+- larpinq#1436 (feature/cov-larpinq-cc7-1223 -> feature/test-coverage, non-draft): dropped 7 stale @e2e exclusions whose scenarios have running e2e tests (gate-19 WARN 7 -> 0); rewrote larpinq-mcp-adoption REQ-008 to match hermiq-ai-tooling REQ-004 (only IMcpToolProvider is forbidden; LarpinqScannableServices is the one allowed opt-in) plus tests/unit/Mcp/NoToolProviderTest.php (planted-provider mutant caught). gate-19 34 -> 33.
+- The 33 left are NOT test work: the feature is missing (user-settings Configuration/re-import section: App.vue only has 'General'; setting-management skill picker has no world filter; rpg-system lock/revert), the screen is known-upstream red (phone character page: overflow.spec knownUpstream sidebarTabs), the delete dialog lacks the spec's per-type counts ('3 dependent object(s)'), or it lives in OR/portaliq (DSAR, destruction certificate, portal rulebook). Next step is building those features via main (laptop-owned now), not tests.

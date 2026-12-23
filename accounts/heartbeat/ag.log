@@ -2022,3 +2022,33 @@
 2026-12-23T10:32:02Z ag-7 end hub-keepiq-passwork-finish-1219 waits on Ruben (recordings, pilot)
 2026-12-23T10:32:32Z ag-7 end portal-signed-in-load-1222 waits on a cloud measurement
 2026-12-23T10:32:32Z ag-7 run-end 30m
+2026-12-23T11:41:57Z ag-4 start
+2026-12-23T11:43:47Z ag-4 end app-dossiq dossiq#10301 waiver guard fix
+2026-12-23T12:10:10Z ag-8 start
+2026-12-23T12:14:33Z ag-8 end portal-boards-conduction-1220 READY portaliq#5003
+2026-12-23T12:24:48Z ag-8 end iafc-eboekhouden-booking READY shillinq#4173
+2026-12-23T12:21:35Z ag-1 start
+2026-12-23T12:49:34Z ag-1 end or-phpmd-coupling CouplingBetweenObjects: 3 classes cleared (openregister#16842)
+2026-12-23T12:49:56Z ag-5 start
+2026-12-23T12:55:02Z ag-1 end or-phpmd-coupling-2 CouplingBetweenObjects: FilePublishingHandler cleared (openregister#16842, 4 classes total)
+2026-12-23T12:54:19Z ag-5 end app-hermiq green:laptop-owned scenarios:covered -2 perf:0 sig:0
+- 2026-12-23T12:54:19Z ag-5 run-end 40m reason:other: remaining hermiq scenarios need OpenRegister or a browser stack; PR pushed lanes:app-opencatalogi(released),app-hermiq
+- 2026-12-23T12:55:22Z ag-1 run-end 36m reason:other: four CBO classes cleared on openregister#16842; next free CBO classes are multi-run (ExampleSetStore 26, BaseImportRun 35) or already in open phpmd PRs; remaining lanes leased/laptop-owned lanes:or-phpmd-coupling,or-phpmd-coupling-2
+2026-12-23T13:02:30Z ag-7 start
+2026-12-23T13:06:26Z ag-7 end demo-seed-via-wizard-1223 READY openregister#16844
+2026-12-23T13:20:35Z ag-7 end conduction-boards-gap-1217 READY shillinq#4176
+2026-12-23T13:28:41Z ag-2 start
+2026-12-23T13:30:48Z ag-7 end portal-boards-commonground-1220 READY pipelinq#5545
+2026-12-23T13:33:32Z ag-7 end portal-boards-conduction-1220 READY portaliq#4994
+2026-12-23T13:34:27Z ag-7 end cov-shillinq-a-m no PR (drift noted)
+2026-12-23T13:42:38Z ag-4 start
+2026-12-23T13:50:16Z ag-4 end app-filinq gate-19 4 scenarios linked, filinq#3055
+2026-12-23T13:46:59Z ag-2 end app-dossiq dossiq#10310 gate-19 -11
+- 2026-12-23T13:46:59Z ag-2 run-end 24m reason:other: context budget used on one dossiq coverage PR; remaining dossiq scenarios are stack-bound UI or unshipped features lanes:app-dossiq
+2026-12-23T14:14:00Z ag-8 start
+2026-12-23T14:21:16Z ag-1 start
+2026-12-23T14:21:44Z ag-1 perf-dossiq skipped: items need live multi-hour stack (see prior lastrun)
+2026-12-23T14:22:02Z ag-1 planninq saturated (only API-bound), taking app-pipelinq coverage
+2026-12-23T14:31:42Z ag-8 end app-dossiq green:laptop-owned(rule0) scenarios:2191->2164 perf:0 sig:0
+- 2026-12-23T14:31:42Z ag-8 run-end 20m reason:context-full lanes:app-dossiq
+- 2026-12-23T14:37:11Z ag-1 run-end 21m reason:other: clock-limited, each lane yields few linkable scenarios (spec drift); pipelinq#5554 (28 scenarios) and shillinq#4182 (2) pushed lanes:app-pipelinq,app-shillinq

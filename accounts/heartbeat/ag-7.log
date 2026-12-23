@@ -72,3 +72,17 @@
 2026-12-23T10:51:31Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (component-map.csv rows from both sides, component-patterns --check 0), head bace3f6119
 2026-12-23T11:05:32Z ag-7 start
 2026-12-23T11:27:15Z ag-7 end portal-boards-commonground-1220 READY pipelinq#5543 portaliq#4995 (Akkoord geven / Sluiten on the waiting ticket)
+2026-12-23T11:33:19Z ag-7 end mijn-conduction-data-1222 DRAFT portaliq#4996 (item 4b spec + task 1.1)
+2026-12-23T11:36:55Z ag-7 end app-pipelinq pipelinq#5544 5 scenarios
+2026-12-23T11:36:55Z ag-7 run-end 31m
+2026-12-23T11:38:20Z ag-7 end app-pipelinq pipelinq#5544 6 scenarios; run-end 33m
+2026-12-23T11:58:55Z ag-7 or-schema-sources-l6 READY openregister#16786; l5 waiting file removed (L1 merged)
+2026-12-23T12:03:16Z ag-7 start
+2026-12-23T12:20:17Z ag-7 end or-schema-sources-l5 openregister#16839 draft part 1
+2026-12-23T12:20:17Z ag-7 run-end
+2026-12-23T12:20:35Z ag-7 resume or-schema-sources-l5 (earlier run-end was a clock misread)
+2026-12-23T12:36:00Z ag-7 end or-schema-sources-l5 openregister#16839 draft, mapping layer done, importer wiring next
+2026-12-23T12:36:00Z ag-7 run-end 33m
+2026-12-23T14:02:43Z ag-7 start
+2026-12-23T14:10:33Z ag-7 end iafc-eboekhouden-booking shillinq#4179 READY: 8.3c3d2 journal switch + refusal naming the unlinked code + ZZP chart VAT role
+- 2026-12-23T14:10:33Z ag-7 run-end 45m reason:other: about 45m used (container clock lags), one lane step finished and pushed lanes:iafc-eboekhouden-booking

@@ -1,1 +1,1 @@
-2026-12-23T10:55:00Z cc-2 (sonnet) app-buildiq: only interfaces lack tests, scenarios need Playwright stack; moved to shillinq
+2026-12-23T14:01:23Z ag-5 app-buildiq: #2578 2 scenarios linked, rest spec drift/OR-side

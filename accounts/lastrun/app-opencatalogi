@@ -1,1 +1,1 @@
-2026-12-23T11:13:45Z cb-5 PR-by-PR pass: opencatalogi#3857 + keepiq#2360 merged main in; no new coverage (drift)
+2026-12-23T14:42:57Z cb-1 app-opencatalogi: #3864 copyObject split (sig); coverage rest is spec drift

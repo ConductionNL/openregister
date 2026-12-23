@@ -59,3 +59,6 @@
 2026-12-23T09:13:53Z jc-8 start
 2026-12-23T09:14:26Z jc-8 end integriq-github-app-connection-1220 still waiting on Ruben, waiting refreshed
 2026-12-23T09:42:46Z jc-8 end app-openregister green:n/a (main is the laptop's) scenarios:covered +37 (local scan 1927->1890) perf:0 sig:0
+2026-12-23T13:14:50Z jc-8 start
+2026-12-23T13:56:01Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5008 (globe language button) + #5010 (org switcher), stacked on #4999
+- 2026-12-23T13:56:01Z jc-8 run-end 42m reason:other: about 45 minutes reached after two READY PRs lanes:mijn-conduction-build-r2-1222

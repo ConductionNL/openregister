@@ -599,3 +599,25 @@
 - learniq#3575 (feature/cov-jc6 -> feature/test-coverage, non-draft): exclude marker for portal-contribution 'A late arrival' (PortalFieldWordsTest::testAttendanceReadsMinutesLate, green, mutation-killed). Uncovered 279 -> 278.
 - Checked and NOT honest to mark: nextcloud-app 'All menu icons are monochrome' (menu uses MDI names, spec wording stale), rbac-groups decoy/Tier-2 scenarios (register now carries authorization on SupportRequest/Enrolment/GradeEntry, spec stale: needs a spec fix), portal-contribution 'share without an end date' (test wording differs from spec). Composer --prefer-source install of learniq works (~5 min, phpunit then runs).
 - Left: 278 uncovered, most are portal-contribution (64) and dashboard (32) browser scenarios needing the PG + php -S stack.
+
+2026-12-23T11:40:10Z ag-8 (opus) app-learniq: looked only, no code. Uncovered scenarios (gate-19 check_e2e_coverage.py) 300 lines; checked non-browser candidates assignments 'A criterion with twice the weight counts twice' (no server-side weighting found: rubricMatrix.js carries weight but never applies it, likely a real gap, not a test gap), 'Marking a Submission emits a GradeEntry' (no Submission->GradeEntry emitter found in lib/Listener), attendance 'Deadline countdown skips a vacation week' (no AttendanceFlag deadline code in lib), 'The newest lesson comes first' (dashboard, browser). Those three look like unbuilt behaviour, not missing tests: candidates for a build lane. Composer --prefer-source install worked (~4 min).
+
+2026-12-23T12:59:13Z cc-3 (sonnet) app-learniq
+- learniq#3577 (feature/cov-cc3-0 -> feature/test-coverage, non-draft): node tests l10nBuildIgnoresSidecar and boardDetailOptIn, both mutation-killed; uncovered 277 -> 275. No CONFLICTING PR checked beyond list (none of ours). npm run test:js-unit shows 71 failing files without node_modules (not caused by the new tests).
+- Next: remaining uncovered are mostly portal-contribution (63) and dashboard (32) browser scenarios needing the PG + php -S stack.
+
+## 2026-12-23T13:05:35Z cc-4 (sonnet) app-learniq (coverage, no code)
+- Checked gate-19 list (277). Not honest to link: certification 'A row with an unknown learner' (spec says email + Dutch text, code matches on learner reference with English reason: spec drift), 'An expired certificate in the browser' (verdict node test covers data only; headline rendering needs a Playwright run with an expired credential), exam-board 'Evidence attachments are read via the OR attachment list' (negative claim, no code path to test), nextcloud-app 'A page without the board key' (cc-3 #3577 boardDetailOptIn already covers). structureProfile.test.mjs needs node_modules (nextcloud-vue) to run.
+- Left: portal-contribution (63) and dashboard (32) need the PG + php -S stack; spec drift items above need a spec fix first.
+
+## 2026-12-23T13:44:28Z cc-7 (opus) side pass: learniq#3579 drops 13 stale @e2e exclusions (WARN 18 -> 5; left: school-structure 'a year below its norm' header-only, first-time-setup + preferences-api requirement-level).
+
+## 2026-12-23T14:03:45Z cc-2 (sonnet) app-learniq
+- learniq#3580 (feature/cov-cc2-po-rows -> feature/test-coverage, non-draft): ExampleSetPoRowsTest (3 data-level tests, mutation-killed) marks po 'child switcher has two children', 'clean primary school install holds no company rows', 'Vera's group has gym'; enrolment 'leaver's destination school' marked via the extended EnrolmentStatutoryFieldsRegisterTest. gate-19 296 -> 292 lines.
+- Not marked (partly browser): vo 'fresh load carries the lesson, the Wednesday and the store' (data parts: lesson 3 has richText/media/quiz/assignment blocks, 10 lessons, 3 shared-course-package rows; the timetable and store page parts need a browser). Next: more data-level checks on example-sets (vo/mbo), bpv 'Daan has no placement' needs the Today card.
+
+## 2026-12-23T14:38:31Z ag-3 (sonnet) app-learniq
+- Main 66b71322 green. Linked ai-locality-guarantee 'A reader cannot edit' + 'Verdicts are not editable' (node aiDisclosureText tests + CompliancePolicyRecordAccessTest, mutation-checked); push/PR was refused by auto mode, NOT pushed (see COORDINATOR-QUEUE). Redo: add '- @e2e exclude covered by ...' lines under those two scenarios in openspec/specs/ai-locality-guarantee/spec.md.
+- Drift: course-management 'A zip that is not a SCORM package' (code says 'No imsmanifest.xml found', names no accepted formats); 'private registry address refused' lives in the host store service (stub only); ai-surface Settings scenarios are browser.
+
+2026-12-23T14:45:48Z cb-2 (sonnet) app-learniq: learniq#3582 (feature/cov-cb2-ai-locality-1223 -> feature/test-coverage) marks 'A reader cannot edit' + 'Verdicts are not editable' (node test 7/7 green). Rest needs PG+php -S stack or spec fix.

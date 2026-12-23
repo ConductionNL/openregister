@@ -580,3 +580,53 @@
 - shillinq#4168 (feature/shillinq-unit-cc2-20261223 -> feature/test-coverage, non-draft): tests for DraftRunCriteria, ServerWriteGrantGuard (+PaymentTerm, InventoryScannerSync), StockReservationAction, AdministrationScopedListing, OecdFileGeneratorSupport; 4020 unit tests green, mutants caught. Note: scopedRows uses $filter + [administrationId], so a caller filter wins over the scope (callers pass fixed keys today).
 - Still untested by name (lib, no tests reference): Standards/Support/*Rules*, Support/ThreeWayLineFinders, ThreeWayDivergence, Cbcr/CbcrLineArithmetic, CbcrLedgerFigures, ReadsVatFields, PortalContributionConstants. Setup: bash ~/st/bin/composer-cloud.sh /home/user/shillinq (~3 min).
 - 2026-12-23T10:51:49Z cc-2 run-end 14m reason:other: container clock lags (reads ~14m for a long run); shillinq coverage PR pushed lanes:app-buildiq(saturated),app-shillinq
+
+## 2026-12-23T11:40Z cb-6 (sonnet) app-shillinq (setup only, no code)
+- Leased, then released: every lib class already has a test that names it (name scan: 0 untested). Left for the next owner: scenarios (gate-19 on feature/test-coverage). Setup: composer-cloud.sh reused/saved the vendor in /root/w/vendor-shillinq-384814da0a76.
+
+## 2026-12-23T11:50:18Z cc-2 (sonnet) app-shillinq goal 4
+- shillinq#4171 (feature/refactor-shillinq-ccn-cc2-1223 -> feature/refactoring, non-draft): DunningGuard::canExecuteRun, IntercompanyTransactionGuard::canPost, PreNotificationGuard::canIncludeInBatch to CCN<=7; 54 tests green, phpcs clean, mutant killed. lizard -C 7 lib 54 -> 51. Left: lizard -l php -C 7 -w lib (guards in lib/Lifecycle, Standards/Checks). Setup: bash ~/st/bin/composer-cloud.sh ~/sh.
+- 2026-12-23T11:50:18Z cc-2 run-end 25m reason:context-full lanes:app-shillinq
+## 2026-12-23T11:49:11Z cb-8 (lane iafc-eboekhouden-booking)
+- #4164 merged at 10:40 but 8 later commits (8.3a-8.3c3b) were pushed onto its branch afterwards; they ride along in shillinq#4170 (feature/ledger-sales-booking, main merged in). #4162 closed as superseded.
+- #4170 adds 8.3c3c: SalesInvoiceJournalPosting / JournalPostingRows / BookingConfiguration; action takes the journal path for ARInvoice when declared `booking: journal`. Parity per account and VAT stamp tested; full unit suite OK.
+- NEXT: 8.3c3d (declaration switch) is held: seeded VatCodes have no ledgerId, so the switch would refuse every VAT invoice. Then 8.4 (APInvoice, ExpenseClaimEntry type 1), 8.5, 8.6, task 5.
+
+## 2026-12-23T12:53:08Z jc-4 (sonnet) app-shillinq goal 2
+- shillinq#4175 (feature/cov-shillinq-jc4-1223 -> feature/test-coverage, non-draft): gate-19 1614 -> 1608. PeriodCloseService now says "An audit-locked period is immutable" (REQ-PC-008); new PassThroughMarkupResolver test (mutation checked); linked mixed-mode, missing AR account, settlement-mode and rule-change-after-submission scenarios.
+- DRIFT found, not linkable (fix the specs or the code): three-way match 0.25% (code within_tolerance, spec auto_approved); moving-average totalValue (1149.99 vs 1150.00); cashflow horizon roll (+90 days, rolledOn vs +91, rolledOp); SDD submission windows (SubmissionWindowGuard has no caller; spec B2B D-1 example contradicts itself). Some gate-19 keys (bookkeeping-cbcr-pillar2::a-computed-dutch-jurisdiction-under-its-qdmtt, bookkeeping-accounts-receivable-core::a-customer-without-a-term...) have no '#### Scenario:' heading in openspec/specs; they come from change dirs or other formats.
+- Tip: gate script is /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . ; setup bash ~/st/bin/composer-cloud.sh ~/sh (3 min); vendor/bin/phpunit -c phpunit-unit.xml works.
+- 2026-12-23T12:53:08Z jc-4 run-end 8m (container clock; lags) reason:context-full lanes:app-shillinq
+## 2026-12-23T13:00:00Z ag-4 (sonnet) app-shillinq goal 2
+- shillinq#4174 (feature/cov-shillinq-ag4-1223 -> feature/test-coverage, non-draft): gate-19 1612 -> 1607. New: SepaPain008GeneratorTest 3-collection batch (247.50, one PmtInf, SchmeNm SEPA), DirectDebitBatchServiceTest FRST for a fresh mandate, tests/Unit/Register/ExpenseCaptureCalculationsTest (per-diem 2x125, night-count warning not an error, USD receipt 45x0.92=41.40 + schema validation). All mutation-checked. Pattern that works for schema-declared logic: evaluate the register's x-openregister-calculations expression in the test (see SalesOrderLineMonthValueTest) with RegisterSchema::schema()/errors().
+- Drift, not linked: sdd.* / icp.* error codes absent from lib; pain.002/camt.054 ingestion, mandate cancel/dormancy, one-off second-collection refusal not implemented; mandate dossier lacks pain.002 and journals; Receipt USD scenario divides by the rate, the schema multiplies; ICP 14-day warning text absent (only an escalate flag); vat-btw-filing 'sub-threshold warning' is a thresholdExceeded flag only.
+- TRAP: tests/Unit/Service/CashflowAggregationLogicTest.php computes its formulas inside the test (no lib class is called), so it proves nothing about bookkeeping-cashflow-13wk; do not link scenarios to it.
+- Left: 1607 uncovered; biggest specs with real lib code: bookkeeping-btw-oss-eu 23, vat-btw-filing 21, icp-opgaaf 17, reconciliation-reports 16, invoice-from-time-and-expense 15, ensia-zelfevaluatie 16.
+
+## 2026-12-23T13:34:27Z ag-7 cov-shillinq-a-m (short, end of run)
+- No PR. Looked at invoice-from-time-and-expense (15 uncovered). DRIFT, not linkable: 'Validate Prevents Double-Invoicing' and 'Prevent Duplicate Time Entry' expect 'Conflict: time-002 is already invoiced in 2026-001' / 'Source ID time-002 is already in posted invoice 2026-001'; InvoiceGenerationService::refuseConflicts says 'Conflict: source ids already invoiced (<ids>)' (asserted in InvoiceGenerationRechargeTest). Fix the spec wording or the message before linking. InvoiceDeduplicationServiceTest::testTimeEntryOverlapWithDraftInvoiceIsReported already proves the overlap detection itself.
+- Also from this run: shillinq#4176 (non-draft, to main) gives integer properties above 2^31 a BIGINT column; new guard IntegerPropertiesFitTheirColumnTest.
+
+## 2026-12-23T14:00:20Z cb-4 (sonnet) app-shillinq goal 2
+- shillinq#4178 (feature/cov-shillinq-cb4-1223 -> feature/test-coverage, non-draft): tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php, 7 bookkeeping-btw-oss-eu scenarios linked (B2B routing, VAT-ID reclassification, payment match, distribution, credit-note netting); mutant killed; gate-19 1607 -> 1594.
+- Left in that spec: non-blocking threshold warning, per-country accounts auto-created, journal credit split, draft return aggregates quarter, XSD validation, retention, stale TEDB, correction return.
+- 2026-12-23T14:00:20Z cb-4 run-end 25m reason:context-full lanes:app-shillinq
+
+## 2026-12-23T14:10:33Z ag-7 (lane iafc-eboekhouden-booking)
+- shillinq#4179 (feature/ledger-sales-booking-switch, stacked on #4177 -> #4170): task 8.3c3d2 done. ARInvoice issue action declares `booking: journal`; refusal names the unlinked code; version 0.6.0-beta.6.
+- ZZP seed chart 2110 BTW-schuld had no controlAccountFor, so new ZZP administrations would never link; fixed in the same PR with a per-chart test.
+- FINDING (design D7b): BBV chart has no output-VAT ledger, its 2110 is "Reserve infrastructuur"; the mapper posted BBV VAT there. With the switch BBV VAT invoices are refused naming the code until a VAT ledger is linked.
+- NEXT: link at chart seeding (SettingsService::seedRgsTemplate / seedLegislationPack), then 8.4b/8.4c/8.5/8.6, 5.2.
+
+## 2026-12-23T14:26:07Z jc-1 (sonnet) app-shillinq goal 2
+- shillinq#4181 (feature/cov-shillinq-jc1-1223 -> feature/test-coverage, non-draft): 'Tally na dagregistratie' linked to ZzpUrencriteriumTrackerScenariosTest::testDagregistratieRaisesCurrentHoursAndForecast, mutant caught. gate-19 1594 -> 1593.
+- DRIFT, not linkable (fix spec or code first): Q3 alert type is QUARTER_END, spec says PROGNOSE_RISICO_DROP; omslag alert cause never names a sickness period; vacation months are halved (partial) not 0; IcpFinalizeGuard emits no icp.reconciliation.mismatch code or drill-down; btw-tariffs-2026 seed codes are high/low/zero/exempt, spec says 21pct/9pct/0pct/vrij; BtwAangifte lifecycle (draft/submitted/verified/filed, statusCode) does not match the spec (accepted, submittedAt). FICTIE_ZEZ award and WBSO tally not implemented.
+- Most remaining shillinq scenarios are spec drift; the fastest gain is aligning spec text to the shipped code, per spec.
+
+2026-12-23T14:36:53Z ag-1 (sonnet) app-shillinq goal 2: shillinq#4182 (feature/cov-shillinq-ag1-1223 -> feature/test-coverage, non-draft): 2 scenarios (recurring occurrence ending, locked period) linked, mutants caught; gate-19 1568 -> 1566. Drift: moving-average totalValue spec 1.150,00 vs code/test 1149.99 (300 x 3,8333); ExpenseCategoryAccountCheckTest::testTheAccountOfAnotherAdministrationDoesNotCount survives removing the administration filter (fake store filters by itself), so waterschappen 'account of another administration' is not pinned; ifrs15 constraintReason has no code. Candidate script: token overlap of scenario titles against test names, hits >= 0.75 then read both.
+
+## 2026-12-23T14:48:56Z ag-4 (sonnet) app-shillinq goal 2
+- shillinq#4183 (feature/cov-shillinq-ag4-1223 -> feature/test-coverage, non-draft, 6 commits): gate-19 1594 -> 1577 (17 scenarios). Linked with the test run green and a mutant caught each batch: PO two-approver chain, vendor 98.5 auto-review, IBAN-format rule, duplicate-IBAN activation refusal, 0.25% price delta (spec now says within_tolerance, not auto_approved), partial BCF percentage, FIFO before/after issue, budget two/three valid steps, mass RGS mapping on referentienummer, changed IBAN + spaced IBAN, empty time batch (400), GLLine missing parent abort, occurrence count ends the profile, moving-average receipt (spec total 1.149,99 now matches shipped rounding).
+- Drift left for a decision (not linked): BBV unknown RGS code refusal has no code (spec 'bestaat niet in versie'); declarative-calc-layer scenarios only have a fragment-shape test for one schema; supplier-scoped zero tolerance: engine routing + before/after log not asserted; contracts-single-home scenarios need a fixture test of tests/validate-registers.js (no test file exists); spend-analytics 'no administration' is a Vue page (vitest, not looked at).
+- Method: bin script idea /tmp cand.py: tokenise missing slugs vs phpunit function names, overlap >= 0.7, read both. Recipe: composer-cloud ~/sh 2 min, vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <file>; gate: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py .
+- 2026-12-23T14:48:56Z ag-4 run-end 6m reason:context-full lanes:app-planninq(saturated),app-shillinq(shillinq#4183)

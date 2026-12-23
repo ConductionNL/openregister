@@ -65,3 +65,32 @@
 2026-12-23T11:15:11Z jc-8 end iafc-merge-train finished (all merged)
 2026-12-23T11:23:11Z jc-7 end iafc-eboekhouden-booking shillinq#4164 8.3c3a/b + shillinq#4169
 2026-12-23T11:27:46Z jc-8 end contract-flow-1223 shillinq#4166 READY, pipelinq#5537 phpmd fixed
+2026-12-23T11:34:16Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#4999
+2026-12-23T11:35:22Z jc-8 end app-hermiq notes only
+2026-12-23T11:54:55Z jc-5 start
+2026-12-23T12:02:53Z jc-5 end app-hermiq green:laptop-owned scenarios:hermiq 220->209 perf:0 sig:0
+- 2026-12-23T12:02:53Z jc-5 run-end 30m reason:context-full lanes:app-planninq(saturated),app-hermiq
+2026-12-23T11:59:33Z jc-6 start
+2026-12-23T12:06:39Z jc-7 start
+2026-12-23T12:13:25Z jc-8 start
+2026-12-23T12:28:27Z jc-7 end launchpad-flaky-specs-1222 launchpad#4626 READY
+- 2026-12-23T12:28:37Z jc-7 run-end 50m reason:other: estimated (container clock unreliable: reads 22m, but the waits alone took 16m plus a 12m full vitest run) lanes:or-phpmd-size(skipped: pause, 60 open phpmd PRs),launchpad-flaky-specs-1222(launchpad#4626 READY)
+2026-12-23T12:28:47Z jc-8 end app-decidiq green:laptop-owned scenarios:covered 804->790 perf:0 sig:0
+- 2026-12-23T12:28:47Z jc-8 run-end 16m reason:context-full lanes:or-phpmd-size-2(skipped, rule 0),app-decidiq
+2026-12-23T12:38:50Z jc-3 start
+2026-12-23T12:41:53Z jc-3 end app-hermiq green:yes scenarios:205->203 perf:0 sig:0
+2026-12-23T13:06:39Z jc-7 start
+2026-12-23T13:18:12Z jc-7 end portal-boards-conduction-1220 READY portaliq#5007 backups+changes notes
+2026-12-23T13:20:33Z jc-7 end coordinator release status + health
+2026-12-23T13:32:51Z jc-7 end mijn-conduction-data-1222 portaliq#4996 1.2 resolver (draft)
+- 2026-12-23T13:32:51Z jc-7 run-end 29m reason:other: context near full after three lanes (portal-boards-conduction READY portaliq#5007, coordinator release status, mijn-conduction-data 1.2 resolver on draft #4996); remaining wiring needs a fresh context lanes:portal-boards-conduction-1220,coordinator,mijn-conduction-data-1222
+2026-12-23T13:38:17Z jc-3 start
+2026-12-23T13:44:27Z jc-3 end app-keepiq sig 3 units (keepiq#2414/2415/2416)
+2026-12-23T13:45:00Z jc-3 end app-keepiq sig 4 units (keepiq#2414-2417)
+2026-12-23T13:59:00Z jc-6 start
+2026-12-23T14:23:11Z jc-6 end app-filinq green:laptop scenarios:186->178 perf:0 sig:7 units
+- 2026-12-23T14:23:11Z jc-6 run-end 38m reason:other: context filling, 2 filinq PRs pushed, remaining filinq gate-19 is spec/code drift or browser-only lanes:app-filinq
+2026-12-23T14:09:12Z jc-7 start
+2026-12-23T14:12:53Z jc-8 start
+2026-12-23T14:39:03Z jc-8 end portal-boards-commonground-1220 READY portaliq#5013 (PtInvoices month bars)
+2026-12-23T14:45:45Z jc-4 start

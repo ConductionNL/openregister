@@ -2306,3 +2306,34 @@
 2026-12-23T11:14:31Z cc-6 start
 2026-12-23T11:18:51Z cc-6 end app-versioniq no PR (advisory feed 403 in sandbox)
 - 2026-12-23T11:18:51Z cc-6 run-end 33m reason:other: free app lanes all saturated; versioniq advisory e2e not verifiable in sandbox (403 from GitHub advisory feed), nothing pushed lanes:app-versioniq
+2026-12-23T12:00:03Z cc-4 start
+2026-12-23T12:03:56Z cc-4 end app-buildiq green:n/a scenarios:covered 120->119 perf:0 sig:0
+- 2026-12-23T12:03:56Z cc-4 run-end 42m reason:context-full (tool-limit on setup: npm10 lockfile, composer, spec drift left few honest scenarios) lanes:app-planninq,app-buildiq
+2026-12-23T12:07:08Z cc-5 start
+2026-12-23T12:09:13Z cc-5 end app-keepiq 1 scenario linked (#2413); rest drift/mobile/extension
+2026-12-23T12:14:57Z cc-6 start
+2026-12-23T12:24:15Z cc-6 end app-dossiq green:laptop scenarios:2248->2234 perf:0 sig:0
+2026-12-23T12:22:31Z cc-7 start
+2026-12-23T12:22:54Z cc-7 end coordinator health unchanged
+2026-12-23T12:27:11Z cc-6 end app-dossiq green:laptop scenarios:2248->2232 perf:0 sig:0
+2026-12-23T12:55:37Z cc-7 end app-humaniq green:laptop-owned scenarios:79->72 perf:0 (no open items) sig:2 units (#1705 #1706)
+2026-12-23T12:55:53Z cc-3 start
+2026-12-23T12:59:13Z cc-3 end app-learniq green:main-owned-by-laptop scenarios:covered 277->275 perf:0 sig:0
+- 2026-12-23T12:59:13Z cc-3 run-end 6m reason:other: tooling reset and quick wins only, context budget; no further lane taken lanes:app-learniq
+2026-12-23T13:03:26Z cc-4 start
+2026-12-23T13:03:48Z cc-4 keepiq saturated (notes), switching to app-buildiq
+2026-12-23T13:04:06Z cc-4 buildiq saturated, taking app-learniq (coverage; different scenarios than cc-3)
+2026-12-23T13:05:35Z cc-4 end app-learniq green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T13:05:35Z cc-4 run-end 29m reason:other: keepiq, buildiq, learniq coverage all spec drift or needing a 10-min stack for 1-2 scenarios, no honest test found; no code lanes:app-keepiq,app-buildiq,app-learniq
+2026-12-23T13:14:21Z cc-6 start
+2026-12-23T13:17:13Z cc-6 end app-dossiq gate-19 2217->2216 (#10308)
+2026-12-23T13:22:59Z cc-7 start
+2026-12-23T13:37:04Z cc-7 end app-larpinq green:laptop-owned scenarios:34->33 perf:0 sig:0
+2026-12-23T13:39:22Z cc-7 end app-versioniq green:yes scenarios:7->7 warn:25->0
+2026-12-23T13:42:19Z cc-7 end app-launchpad scenarios:153->153 warn:32->2 (+stackiq#2972 warn 53->0)
+2026-12-23T13:45:57Z cc-7 end app-humaniq warn:86->1 scenarios:79->79
+- 2026-12-23T13:45:57Z cc-7 run-end 23m reason:context-full (sandbox clock; long session) lanes:app-larpinq,app-versioniq,app-launchpad,app-humaniq (+side passes stackiq,hermiq,learniq)
+2026-12-23T13:46:59Z cc-2 start
+2026-12-23T14:03:45Z cc-2 end app-learniq learniq#3580 gate-19 296->292 (4 scenarios)
+- 2026-12-23T14:03:45Z cc-2 run-end 20m reason:context-full lanes:app-learniq
+2026-12-23T14:16:39Z cc-6 start

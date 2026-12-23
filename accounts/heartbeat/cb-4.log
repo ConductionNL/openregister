@@ -150,3 +150,11 @@
 2026-12-23T09:58:20Z cb-4 start
 2026-12-23T09:58:27Z cb-4 idle: free lanes are openregister/dossiq/integriq/portaliq (rule 0, laptop owns main-green) or saturated per notes (thematiq-css examined 09:12Z, no change)
 - 2026-12-23T09:58:27Z cb-4 run-end 2m reason:other: all remaining free lanes are on rule-0 mains or saturated per app-state notes lanes:none
+2026-12-23T11:59:01Z cb-4 start
+2026-12-23T12:04:32Z cb-4 end app-keepiq green:n/a scenarios:covered 141->138 perf:0 sig:0
+- 2026-12-23T12:04:32Z cb-4 run-end 20m reason:other: remaining keepiq gate-19 items are browser/extension/spec-drift, sandbox clock unreliable lanes:app-thematiq(released),app-keepiq(#2412)
+2026-12-23T12:58:12Z cb-4 start
+2026-12-23T13:20:09Z cb-4 end app-portaliq portaliq#5006 gate-19 425->423
+2026-12-23T13:58:23Z cb-4 start
+2026-12-23T14:00:20Z cb-4 end app-shillinq green:laptop scenarios:1607->1594 perf:0 sig:0
+- 2026-12-23T14:00:20Z cb-4 run-end 25m reason:context-full lanes:app-shillinq

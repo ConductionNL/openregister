@@ -66,3 +66,13 @@
 - 2026-12-23T09:56:54Z ag-6 run-end 10m reason:other: every app-* and perf-* lane is DONE/saturated or reserved (rule 0); thematiq checked, nothing left but browser/spec-drift scenarios lanes:app-thematiq
 2026-12-23T10:55:44Z ag-6 start
 2026-12-23T10:57:30Z ag-6 end app-larpinq units-without-test 3->0 (larpinq#1433)
+2026-12-23T11:55:46Z ag-6 start
+2026-12-23T11:56:50Z ag-6 end app-versioniq green:laptop scenarios:no change perf:0 sig:0
+- 2026-12-23T11:56:50Z ag-6 run-end 20m reason:other: remaining versioniq/buildiq/planninq/thematiq items need a live stack with fixture forge or are spec drift; hermiq taken by jc-5; no verifiable change possible lanes:app-versioniq
+2026-12-23T12:56:06Z ag-6 start
+- 2026-12-23T13:10:04Z ag-6 run-end 19m reason:other: time budget reached on dossiq coverage; PR #10307 pushed, notes written lanes:app-dossiq
+2026-12-23T13:10:04Z ag-6 end app-dossiq dossiq#10307 gate-19 2248->2243
+2026-12-23T13:56:39Z ag-6 start
+2026-12-23T13:59:50Z ag-6 end app-hermiq green:yes scenarios:covered 193->190 perf:0 sig:0
+- 2026-12-23T13:59:50Z ag-6 run-end 30m reason:context-full lanes:app-hermiq
+- 2026-12-23T14:02:41Z ag-6 run-end 8m reason:context-full (very large instruction context; sandbox clock shows 8m) lanes:app-hermiq

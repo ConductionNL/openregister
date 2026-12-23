@@ -1,1 +1,1 @@
-2026-12-23T10:36:43Z cc-8 dossiq#10299 3 drifts synced to shipped + 2 tests (gate-19 2189->2188); notes: drifts are decidable, not saturated
+2026-12-23T14:31:42Z ag-8 app-dossiq dossiq#10312 gate-19 2191->2164, 3 superseded PRs withdrawn
