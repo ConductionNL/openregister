@@ -8,7 +8,7 @@
 
 ## 2. OpenRegister: set-level parts
 - [x] 2.1 Run password on the set's own accounts (install and refresh); ExampleSetRunPasswordTest
-- [ ] 2.2 `{{set:password}}` in appConfig values, fingerprint in the record; ExampleSetAppConfigPasswordTest
+- [x] 2.2 `{{set:password}}` in appConfig values only (`ExampleSetInstaller::configContext`), a check carries a stand-in (`ExampleSetInstallRequest::CHECK_PASSWORD`), fingerprint in the record (`ExampleSetConfigValue::KIND_SECRET`); ExampleSetAppConfigPasswordTest
 - [x] 2.3 Platform-admin record and hardening, restored on remove (`ExampleSetHardening`, wired in `ExampleSetAdminService`); ExampleSetHardeningTest
 - [x] 2.4 `registration` block in OpenRegister's fragment (`ExampleSetFragmentShape::registration`, `ExampleSetRegistration`); ExampleSetRegistrationTest
 - [ ] 2.5 Seed hook interface and its resolution, apply and revert; ExampleSetSeedHookTest

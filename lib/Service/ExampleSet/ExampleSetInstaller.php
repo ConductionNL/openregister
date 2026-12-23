@@ -129,8 +129,9 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 */
 	#[\Override]
 	public function check(ExampleSetInstallInput $input): array {
-		$today = ($input->today ?? $this->today(timezone: (string) $input->plan['timezone']));
-		return $this->checked(request: new ExampleSetInstallRequest(plan: $input->plan, adopt: $input->adopt, password: '', today: $today));
+		$today    = ($input->today ?? $this->today(timezone: (string) $input->plan['timezone']));
+		$password = ExampleSetInstallRequest::CHECK_PASSWORD;
+		return $this->checked(request: new ExampleSetInstallRequest(plan: $input->plan, adopt: $input->adopt, password: $password, today: $today));
 	}//end check()
 
 	/**
@@ -149,6 +150,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$ready     = $this->setup->prerequisites->ensure(plan: $plan, record: $record);
 		$run       = new ExampleSetCheckRun(plan: $plan, record: $record);
 		$run->base = $this->withIds(plan: $plan, base: $this->setup->prerequisites->context(plan: $plan, today: $request->today));
+		// Only app config values may quote the run password (configContext()).
+		$run->base['setValues'] = $request->setValues();
 		$run->base['setGroups'] = $this->setup->people->groupsOfSet(plan: $plan, record: $run->record);
 		$vouched       = new ExampleSetVouchedAccounts(record: $run->record, adopt: $request->adopt);
 		$run->refusals = array_merge($ready['refusals'], $this->setup->people->refusals(plan: $plan, vouched: $vouched));
@@ -492,6 +495,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		}
 
 		$run->base = $this->withIds(plan: $plan, base: $this->setup->prerequisites->context(plan: $plan, today: $request->today));
+		// Only app config values may quote the run password (configContext()).
+		$run->base['setValues'] = $request->setValues();
 		// A grant goes only to a group this set created (ExampleSetGrants).
 		$run->base['setGroups'] = $run->record['groups'];
 		return $run;
@@ -1762,8 +1767,9 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 				continue;
 			}
 
-			$gaps = [];
-			$this->objects->values->fill(value: (string) $entry['value'], scope: new ExampleSetFillScope(context: $context, gaps: $gaps));
+			$gaps  = [];
+			$scope = new ExampleSetFillScope(context: self::configContext(context: $context), gaps: $gaps);
+			$this->objects->values->fill(value: (string) $entry['value'], scope: $scope);
 			if ($entry['generate'] === false && $gaps !== []) {
 				$refusals[] = $where.': cannot resolve '.implode(', ', array_unique($gaps));
 			}
@@ -1821,14 +1827,29 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return ExampleSetConfigValue
 	 */
 	private function configTarget(ExampleSetInstallRun $run, array $entry): ExampleSetConfigValue {
-		$gaps = [];
+		$gaps  = [];
+		$scope = new ExampleSetFillScope(context: self::configContext(context: $run->context), gaps: $gaps);
 		return new ExampleSetConfigValue(
 			at: new ExampleSetConfigKey(app: $run->fragment['app'], key: $entry['key']),
-			value: (string) $this->objects->values->fill(value: (string) $entry['value'], scope: new ExampleSetFillScope(context: $run->context, gaps: $gaps)),
+			value: (string) $this->objects->values->fill(value: (string) $entry['value'], scope: $scope),
 			type: (string) ($entry['type'] ?? 'string'),
 			kind: ExampleSetConfigValue::kindOf(entry: $entry)
 		);
 	}//end configTarget()
+
+	/**
+	 * The context an app config value is filled from: the run's, plus the set values (`{{set:password}}`), which
+	 * no other part of a set may quote.
+	 *
+	 * @param array<string, mixed> $context The run's context.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+	 */
+	private static function configContext(array $context): array {
+		return $context + ['set' => (array) ($context['setValues'] ?? [])];
+	}//end configContext()
 
 	/**
 	 * Bring a recorded app config entry up to the floor its declaration now names: an entry recorded before it was a
