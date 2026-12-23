@@ -40,7 +40,6 @@ use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
 use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Event\TaskSequenceUndecidedEvent;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
@@ -48,8 +47,8 @@ use Throwable;
  *
  * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
  *
- * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is the codebase's uuid
- * idiom and TaskState is the published, stateless state vocabulary.
+ * @SuppressWarnings(PHPMD.StaticAccess) TaskState is the published, stateless
+ * state vocabulary.
  */
 class TaskSequenceService implements TaskSequenceServiceInterface {
 
@@ -94,9 +93,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 */
 	#[\Override]
 	public function provision(ResolvedChain $chain, SequenceAnchor $anchor): TaskSequence {
-		$sequence = self::newSequence(chain: $chain);
-		self::anchor(sequence: $sequence, anchor: $anchor);
-		self::open(sequence: $sequence, provenance: $anchor->provenance);
+		$sequence = (new TaskSequenceRows())->open(chain: $chain, anchor: $anchor);
 
 		return $this->insertWithPositions(sequence: $sequence, chain: $chain);
 	}//end provision()
@@ -137,75 +134,6 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	}//end anchorOf()
 
 	/**
-	 * A new sequence row carrying the frozen template and, when given, the resolved tier.
-	 *
-	 * @param ResolvedChain $chain The compiled template, its positions and the resolved tier, or null.
-	 *
-	 * @return TaskSequence The unsaved row.
-	 */
-	private static function newSequence(ResolvedChain $chain): TaskSequence {
-		$template = $chain->template;
-		$sequence = new TaskSequence();
-		$sequence->setUuid(Uuid::v4()->toRfc4122());
-		$sequence->setTemplateId((string)($template['templateId'] ?? ''));
-		$sequence->setTemplateVersion((int)($template['templateVersion'] ?? 1));
-		$sequence->setTemplateSnapshot($template);
-		$sequence->setSchemaId(self::schemaIdOf(template: $template));
-		$sequence->setChainKey((string)($template['name'] ?? ''));
-		if ($chain->tierPositions !== null) {
-			$sequence->setResolvedTier(['positions' => $chain->tierPositions]);
-		}
-
-		$sequence->setPositionCursor((int)(($chain->positions()[0]['order'] ?? 1)));
-
-		return $sequence;
-	}//end newSequence()
-
-	/**
-	 * The schema id a template declares, as an int, or null.
-	 *
-	 * @param array<string, mixed> $template The compiled template.
-	 *
-	 * @return int|null The schema id.
-	 */
-	private static function schemaIdOf(array $template): ?int {
-		$schemaId = ($template['schemaId'] ?? null);
-		if ($schemaId === null) {
-			return null;
-		}
-
-		return (int)$schemaId;
-	}//end schemaIdOf()
-
-	/**
-	 * Record what the approval is about and who asked for it.
-	 *
-	 * @param TaskSequence   $sequence The unsaved row.
-	 * @param SequenceAnchor $anchor   The object the approval is about, who asked, and its register.
-	 *
-	 * @return void
-	 */
-	private static function anchor(TaskSequence $sequence, SequenceAnchor $anchor): void {
-		$sequence->setAnchorObjectUuid($anchor->objectUuid);
-		$sequence->setRegisterId($anchor->registerId);
-		$sequence->setRequesterId($anchor->requesterId);
-	}//end anchor()
-
-	/**
-	 * Record the flow provenance and open the sequence now.
-	 *
-	 * @param TaskSequence            $sequence   The unsaved row.
-	 * @param SequenceProvenance|null $provenance Optional flow-run and node provenance.
-	 *
-	 * @return void
-	 */
-	private static function open(TaskSequence $sequence, ?SequenceProvenance $provenance): void {
-		$sequence->setRunUuid($provenance?->runUuid);
-		$sequence->setNodeId($provenance?->nodeId);
-		$sequence->openNow();
-	}//end open()
-
-	/**
 	 * Insert the sequence, then import one task per position, the first enabled.
 	 *
 	 * @param TaskSequence  $sequence The unsaved row.
@@ -218,127 +146,18 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 		$sequence = $this->services->sequences->insert($sequence);
 		$creator = ($sequence->getRequesterId() ?? self::ACTOR_PREFIX . (string)$sequence->getUuid());
 		$index = 0;
+		$taskData = new PositionTaskData();
 		foreach ($positions as $position) {
 			$index++;
 			$snapshot = $this->positionSnapshot(position: $position, template: $chain->template);
 			$this->services->tasks->import(
-				data: self::positionTaskData(sequence: $sequence, position: new ChainPosition(snapshot: $snapshot, index: $index, count: count($positions))),
+				data: $taskData->of(sequence: $sequence, position: new ChainPosition(snapshot: $snapshot, index: $index, count: count($positions))),
 				actor: $creator
 			);
 		}
 
 		return $sequence;
 	}//end insertWithPositions()
-
-	/**
-	 * The task one position is provisioned as.
-	 *
-	 * @param TaskSequence  $sequence The inserted sequence.
-	 * @param ChainPosition $position The position as frozen onto its task, its 1-based place and the chain's length.
-	 *
-	 * @return array<string, mixed> The task data.
-	 */
-	private static function positionTaskData(TaskSequence $sequence, ChainPosition $position): array {
-		return self::stepText(sequence: $sequence, position: $position)
-			+ self::routing(position: $position)
-			+ self::anchorFields(sequence: $sequence)
-			+ self::formOf(position: $position)
-			+ [
-				'templateSnapshot' => $position->snapshot,
-				'sequenceUuid' => $sequence->getUuid(),
-				'sequencePosition' => $position->order(),
-				'runUuid' => $sequence->getRunUuid(),
-				'nodeId' => $sequence->getNodeId(),
-			];
-	}//end positionTaskData()
-
-	/**
-	 * The form a position task presents, when its position declares one.
-	 *
-	 * The compiled position already carries the form in record shape
-	 * ({@see ApprovalPositionForm}); the task gets it under `metadata.form`,
-	 * where `TaskService::import()` refuses one that cannot be rendered and
-	 * the completion path reads it. Copied, not referenced: an open task keeps
-	 * the form it was opened with when the chain changes later.
-	 *
-	 * @param ChainPosition $position The position as frozen onto its task.
-	 *
-	 * @return array<string, mixed> `['metadata' => ['form' => ...]]`, or nothing.
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
-	 */
-	private static function formOf(ChainPosition $position): array {
-		$form = ($position->snapshot['form'] ?? null);
-		if (is_array($form) === false || $form === []) {
-			return [];
-		}
-
-		return ['metadata' => ['form' => $form]];
-	}//end formOf()
-
-	/**
-	 * A position task's title and description.
-	 *
-	 * @param TaskSequence  $sequence The sequence.
-	 * @param ChainPosition $position The position: its ordinal and how many positions the sequence has.
-	 *
-	 * @return array{title: string, description: string} The text.
-	 */
-	private static function stepText(TaskSequence $sequence, ChainPosition $position): array {
-		$chainKey = (string)$sequence->getChainKey();
-		$order = $position->order();
-		$count = $position->count;
-
-		return [
-			'title' => sprintf('Approve %s (step %d of %d)', $chainKey, $order, $count),
-			'description' => sprintf(
-				'Approval step %d of %d for %s on object %s.',
-				$order,
-				$count,
-				$chainKey,
-				(string)$sequence->getAnchorObjectUuid()
-			),
-		];
-	}//end stepText()
-
-	/**
-	 * Who a position task is offered to, and whether it starts enabled.
-	 *
-	 * @param ChainPosition $position The position and its 1-based place in the list.
-	 *
-	 * @return array<string, mixed> The state and routing fields.
-	 */
-	private static function routing(ChainPosition $position): array {
-		$state = Task::STATE_AVAILABLE;
-		if ($position->index === 1) {
-			$state = Task::STATE_ENABLED;
-		}
-
-		return [
-			'state' => $state,
-			'performerType' => Task::PERFORMER_GROUP,
-			'candidateGroups' => [trim((string)($position->snapshot['role'] ?? ''))],
-			'routingStrategy' => 'single-role',
-		];
-	}//end routing()
-
-	/**
-	 * The requester, anchor and template identity every position task carries.
-	 *
-	 * @param TaskSequence $sequence The sequence.
-	 *
-	 * @return array<string, mixed> The fields.
-	 */
-	private static function anchorFields(TaskSequence $sequence): array {
-		return [
-			'requester' => $sequence->getRequesterId(),
-			'objectUuid' => $sequence->getAnchorObjectUuid(),
-			'registerId' => $sequence->getRegisterId(),
-			'schemaId' => $sequence->getSchemaId(),
-			'templateId' => $sequence->getTemplateId(),
-			'templateVersion' => $sequence->getTemplateVersion(),
-		];
-	}//end anchorFields()
 
 	/**
 	 * A position as frozen onto its task, carrying the chain's declared
