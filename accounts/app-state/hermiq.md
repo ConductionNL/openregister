@@ -493,3 +493,4 @@
 - Goal 1: checked only. main CI has no failing run (latest runs are Backport skipped); 12 open non-draft PRs into main, none CONFLICTING except the already withdrawn #2469. Goals 2-4: nothing mechanical left (goal 4 units all in open #2546/#2549, goal 2 is browser-only and needs the stack).
 
 ## 2026-12-22T22:05:12Z cb-5 (sonnet) app-hermiq: re-checked, main 88b17782 green, no CONFLICTING non-draft PR except withdrawn #2469; nothing new. Released.
+2026-12-22T23:55:00Z jc-4 hermiq re-checked: green, no conflicts; moved to portaliq
