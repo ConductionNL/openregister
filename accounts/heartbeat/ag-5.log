@@ -89,3 +89,5 @@
 2026-12-23T10:52:28Z ag-5 end app-integriq green:n/a scenarios:268->266 perf:0 sig:0
 - 2026-12-23T10:53:27Z ag-5 run-end 15m reason:other: repeated tool-call refusals on git push (each needed one identical repeat); one PR integriq#5092 with 5 scenarios linked lanes:app-integriq
 2026-12-23T11:49:01Z ag-5 start
+2026-12-23T12:12:02Z ag-5 end app-filinq green:n/a(laptop) scenarios:215->205 perf:0 sig:0
+- 2026-12-23T12:12:02Z ag-5 run-end 28m reason:other: remaining filinq scenarios need spec/code reconciliation or a browser stack; honest links exhausted in the time lanes:app-filinq
