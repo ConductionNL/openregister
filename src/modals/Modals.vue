@@ -81,9 +81,7 @@ import { defineAsyncComponent } from 'vue'
 const ExportRegister = defineAsyncComponent(
 	() => import('./register/ExportRegister.vue'),
 )
-const ImportFlows = defineAsyncComponent(
-	() => import('./flow/ImportFlows.vue'),
-)
+const ImportFlows = defineAsyncComponent(() => import('./flow/ImportFlows.vue'))
 const PublishRegister = defineAsyncComponent(
 	() => import('./register/PublishRegister.vue'),
 )
