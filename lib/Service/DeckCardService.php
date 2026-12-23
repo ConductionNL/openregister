@@ -47,6 +47,13 @@ use Psr\Log\LoggerInterface;
  *   to defensive interop with the Deck app's internal entity layer.
  */
 class DeckCardService implements DeckCardServiceInterface {
+	/**
+	 * Reads a card's due date, labels and assignees.
+	 *
+	 * @var DeckCardFieldReader
+	 */
+	private readonly DeckCardFieldReader $cardReader;
+
 
 	/**
 	 * Constructor.
@@ -64,6 +71,7 @@ class DeckCardService implements DeckCardServiceInterface {
 		private readonly IURLGenerator $urlGenerator,
 		private readonly DeckPlatform $deck,
 	) {
+		$this->cardReader = new DeckCardFieldReader(runtime: $this->runtime);
 	}//end __construct()
 
 	/**
@@ -223,9 +231,9 @@ class DeckCardService implements DeckCardServiceInterface {
 		// and `getAssignedUsers` even though the calls work. Each call
 		// is therefore wrapped in its own try/catch.
 		return [
-			'dueDate' => $this->extractDueDate(card: $card),
-			'labels' => $this->extractLabels(card: $card),
-			'assignees' => $this->extractAssignees(card: $card),
+			'dueDate' => $this->cardReader->extractDueDate(card: $card),
+			'labels' => $this->cardReader->extractLabels(card: $card, mapLabel: $this->mapLabel(...)),
+			'assignees' => $this->cardReader->extractAssignees(card: $card, mapAssignee: $this->mapAssignee(...)),
 		];
 	}//end extractCardFields()
 
@@ -253,107 +261,22 @@ class DeckCardService implements DeckCardServiceInterface {
 	}//end findCard()
 
 	/**
-	 * Extract the due date string from a Deck card entity.
+	 * Map one Deck label to the row shape of a linked card.
 	 *
-	 * Returns null when the card has no due date or `getDuedate()` is unavailable
-	 * (resolved via OCP Entity magic — method_exists returns false).
+	 * @param object $label Deck label entity.
 	 *
-	 * @param object $card Deck Card entity.
-	 *
-	 * @return string|null ISO 8601 datetime, or null.
-	 */
-	private function extractDueDate(object $card): ?string {
-		try {
-			$due = $card->getDuedate();
-			if ($due instanceof \DateTimeInterface) {
-				return $due->format(\DateTime::ATOM);
-			}
-		} catch (\Throwable $e) {
-			// GetDuedate missing on this Deck version — leave null.
-			$this->runtime->logger()->debug('[DeckCardService] Card due date not readable: ' . $e->getMessage());
-		}
-
-		return null;
-	}//end extractDueDate()
-
-	/**
-	 * Extract the labels array from a Deck card entity.
-	 *
-	 * Returns an empty array when `getLabels()` is unavailable or returns an
-	 * unexpected shape.
-	 *
-	 * @param object $card Deck Card entity.
-	 *
-	 * @return array
-	 */
-	private function extractLabels(object $card): array {
-		try {
-			$rawLabels = $card->getLabels();
-			if (is_array($rawLabels) === true) {
-				$labels = [];
-				foreach ($rawLabels as $label) {
-					$labels[] = $this->mapLabel(label: $label);
-				}
-
-				return $labels;
-			}
-		} catch (\Throwable $e) {
-			// GetLabels missing or returned unexpected shape — leave empty.
-			$this->runtime->logger()->debug('[DeckCardService] Card labels not readable: ' . $e->getMessage());
-		}
-
-		return [];
-	}//end extractLabels()
-
-	/**
-	 * Extract the assignees array from a Deck card entity.
-	 *
-	 * Returns an empty array when `getAssignedUsers()` is unavailable.
-	 *
-	 * @param object $card Deck Card entity.
-	 *
-	 * @return array
-	 */
-	private function extractAssignees(object $card): array {
-		try {
-			$rawAssignees = $card->getAssignedUsers();
-			if (is_array($rawAssignees) === true) {
-				$assignees = [];
-				foreach ($rawAssignees as $assignment) {
-					$assignees[] = $this->mapAssignee(assignment: $assignment);
-				}
-
-				return $assignees;
-			}
-		} catch (\Throwable $e) {
-			// GetAssignedUsers missing — leave empty.
-			$this->runtime->logger()->debug('[DeckCardService] Card assignees not readable: ' . $e->getMessage());
-		}
-
-		return [];
-	}//end extractAssignees()
-
-	/**
-	 * Map a Deck Label entity to the leaf-row label shape.
-	 *
-	 * @param object $label Deck Label.
-	 *
-	 * @return array{id: ?int, title: string, color: string}
+	 * @return array The label row.
 	 */
 	private function mapLabel(object $label): array {
 		return (new DeckRowMapper(userManager: $this->deck->userManager))->label(label: $label);
 	}//end mapLabel()
 
 	/**
-	 * Map a Deck Assignment entity to the leaf-row assignee shape.
+	 * Map one Deck assignment to the row shape of a linked card.
 	 *
-	 * `participant` carries the user uid (TYPE_USER), group name (TYPE_GROUP),
-	 * or circle id (TYPE_CIRCLE); we surface it as `uid` plus a typed
-	 * label so the UI can render a distinct chip for non-user assignments.
+	 * @param object $assignment Deck assignment entity.
 	 *
-	 * @param object $assignment Deck Assignment.
-	 *
-	 * @return array{uid: string, type: string, displayName: string}
+	 * @return array The assignee row.
 	 */
 	private function mapAssignee(object $assignment): array {
 		return (new DeckRowMapper(userManager: $this->deck->userManager))->assignee(assignment: $assignment);
