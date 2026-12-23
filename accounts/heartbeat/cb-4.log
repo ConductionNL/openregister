@@ -167,3 +167,5 @@
 2026-12-23T17:57:59Z cb-4 start
 2026-12-23T17:59:57Z cb-4 end app-launchpad refused push
 2026-12-23T19:57:41Z cb-4 start
+2026-12-23T19:59:48Z cb-4 end app-stackiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-23T19:59:48Z cb-4 run-end ~25m reason:other: context budget nearly spent by the very large instruction context; one SIG PR pushed lanes:app-stackiq
