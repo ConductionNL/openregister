@@ -1503,3 +1503,4 @@
 - Setup that worked here: /home/user/dossiq, composer-local route ~3 min in foreground.
 - Gate count unchanged (1958 on feature/test-coverage head at 17:50Z). Remaining cheap wins look exhausted; next owner should take zaakportaal-mijngemeente or supplier-portal with a stack, or move to goal 3 (performance, Opus).
 - 2026-12-23T18:02Z cc-1 run-end 22m reason:other: remaining dossiq scenarios checked were drift/UI, no PR to push; context budget lanes:app-dossiq
+- 2026-12-23T18:11:13Z ag-8 (opus) app-dossiq: taking goal 1 check + goal 2 (open OpenSpec changes)
