@@ -126,3 +126,4 @@
 2026-12-23T15:36:29Z ag-8 end app-dossiq green:laptop-owned scenarios:covered 2118->2052 perf:0 sig:0
 2026-12-23T16:11:03Z ag-8 start
 2026-12-23T16:29:27Z ag-8 end widget-subscriptions-1223 launchpad#4631 nc-vue#3655 ready
+- 2026-12-23T16:29:53Z ag-8 run-end 42m reason:context-full (container clock reads ~20m, unreliable; estimated) lane widget-subscriptions-1223 to READY launchpad#4631 + nextcloud-vue#3655; next free lane widget-chrome-1218 still waits on the laptop measure lanes:widget-subscriptions-1223
