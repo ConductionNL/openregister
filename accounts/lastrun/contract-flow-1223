@@ -1,1 +1,1 @@
-2026-12-23T08:22:05Z ag-8 shillinq#4166 draft (2b part 1: contract invoice payloads + once-only writer); next listener/yearly job on same branch
+2026-12-23T08:37:32Z cb-8 shillinq#4166 draft dc057be2: signed-contract billing listener (customer via externalReference=clientRef); next yearly job
