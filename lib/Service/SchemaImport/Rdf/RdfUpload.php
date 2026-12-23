@@ -50,6 +50,13 @@ class RdfUpload
     public const MAX_BYTES = 8388608;
 
     /**
+     * The provider id an upload records in its provenance.
+     *
+     * @var string
+     */
+    public const PROVIDER_ID = 'upload';
+
+    /**
      * The virtual provider for an uploaded document.
      *
      * @param string $body     The document text.
@@ -91,7 +98,7 @@ class RdfUpload
 
         return new SchemaProvider(
             record: [
-                'id'      => 'upload',
+                'id'      => self::PROVIDER_ID,
                 'preset'  => null,
                 'enabled' => true,
                 'license' => [],

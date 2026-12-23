@@ -124,4 +124,22 @@ class RdfSourceReader
         $document = $this->fetcher->get(provider: $provider, url: $url);
         return $this->parser->parse(body: $document->body, options: ['url' => $document->url]);
     }//end shapes()
+
+    /**
+     * The latest release the provider's release index names, for a document that names none.
+     *
+     * @param SchemaProvider $provider The provider.
+     *
+     * @return string|null The version, or null without an index or a match.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+     */
+    public function released(SchemaProvider $provider): ?string
+    {
+        if ($provider->kind === RdfUpload::KIND) {
+            return null;
+        }
+
+        return (new RdfReleaseIndex(fetcher: $this->fetcher))->latest(provider: $provider);
+    }//end released()
 }//end class

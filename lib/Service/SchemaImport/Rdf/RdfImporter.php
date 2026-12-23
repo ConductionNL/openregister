@@ -118,7 +118,10 @@ class RdfImporter implements SchemaDialectImporter
             record: [
                 'reachable' => true,
                 'message'   => sprintf('%s answered with %d classes.', $provider->title, $classes),
-                'detail'    => ['classes' => $classes, 'upstreamVersion' => $this->facts->version(document: $document, graph: $graph)],
+                'detail'    => [
+                    'classes'         => $classes,
+                    'upstreamVersion' => $this->versionOf(provider: $provider, loaded: [$document, $graph]),
+                ],
             ]
         );
     }//end probe()
@@ -141,7 +144,7 @@ class RdfImporter implements SchemaDialectImporter
 
         return $query->pageOf(
             candidates: $rows,
-            upstreamVersion: $this->facts->version(document: $document, graph: $graph)
+            upstreamVersion: $this->versionOf(provider: $provider, loaded: [$document, $graph])
         );
     }//end browse()
 
@@ -153,7 +156,7 @@ class RdfImporter implements SchemaDialectImporter
      *
      * @return ImportedSchema The schema.
      *
-     * @throws SchemaImportException When the class is not in the document.
+     * @throws \OCA\OpenRegister\Exception\SchemaImportException When the class is not in the document.
      *
      * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
      */
@@ -162,7 +165,7 @@ class RdfImporter implements SchemaDialectImporter
     {
         $provider           = $source->provider;
         [$document, $graph] = $this->reader->load(provider: $provider);
-        $version            = $this->facts->version(document: $document, graph: $graph)->version;
+        $version            = $this->versionOf(provider: $provider, loaded: [$document, $graph])->version;
 
         return $this->builder->build(
             source: $source,
@@ -184,7 +187,25 @@ class RdfImporter implements SchemaDialectImporter
     public function upstreamVersion(SchemaProvider $provider): UpstreamVersion
     {
         [$document, $graph] = $this->reader->load(provider: $provider);
-        return $this->facts->version(document: $document, graph: $graph);
+        return $this->versionOf(provider: $provider, loaded: [$document, $graph]);
     }//end upstreamVersion()
+
+    /**
+     * The upstream version, asking the provider's release index only when the document names none.
+     *
+     * @param SchemaProvider                                       $provider The provider.
+     * @param array{0: \OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument, 1: \EasyRdf\Graph} $loaded The document and its graph.
+     *
+     * @return UpstreamVersion The version.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+     */
+    private function versionOf(SchemaProvider $provider, array $loaded): UpstreamVersion
+    {
+        [$document, $graph] = $loaded;
+        $named = ($this->facts->named(graph: $graph) ?? $this->reader->released(provider: $provider));
+
+        return $this->facts->pinnedVersion(document: $document, named: $named);
+    }//end versionOf()
 
 }//end class

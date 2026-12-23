@@ -25,7 +25,8 @@ use EasyRdf\Graph;
 
 /**
  * The provider settings that steer RdfClassDraft: `preferShapes` (default true), the parsed
- * `shapesUrl` document when the provider names one, `labelLanguages` (default nl, en) and `includeAncestors` (default off).
+ * `shapesUrl` document when the provider names one, `labelLanguages` (default nl, en),
+ * `includeAncestors` (default off) and the vocabulary `profiles`.
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
  */
@@ -67,9 +68,16 @@ class RdfDraftOptions {
 	public readonly RdfLabels $labels;
 
 	/**
+	 * Vocabulary profiles run on the RDFS draft, in order (the MIM profile of L3, for one).
+	 *
+	 * @var array<int, RdfDraftProfile>
+	 */
+	public readonly array $profiles;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $record The fields by name: preferShapes, shapes, labelLanguages, includeAncestors, arraysWhenUnbounded.
+	 * @param array<string, mixed> $record The fields by name: preferShapes, shapes, labelLanguages, includeAncestors, arraysWhenUnbounded, profiles.
 	 */
 	public function __construct(array $record=[]) {
 		$this->preferShapes = ($record['preferShapes'] ?? true) !== false;
@@ -77,6 +85,12 @@ class RdfDraftOptions {
 		$this->includeAncestors = ($record['includeAncestors'] ?? false) === true;
 		$this->arraysWhenUnbounded = ($record['arraysWhenUnbounded'] ?? false) === true;
 		$this->labels       = new RdfLabels(languages: $record['labelLanguages'] ?? ['nl', 'en']);
+		$this->profiles     = array_values(
+			array_filter(
+				(array) ($record['profiles'] ?? []),
+				static fn (mixed $profile): bool => $profile instanceof RdfDraftProfile
+			)
+		);
 	}//end __construct()
 
 	/**

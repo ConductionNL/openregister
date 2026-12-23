@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
  * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
  * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfReleaseIndex
  * @uses \OCA\OpenRegister\Exception\SchemaImportException
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
@@ -152,6 +153,39 @@ class RdfImporterTest extends TestCase {
 		$result = $this->importer('trees.jsonld')->import(new SourceReference($preset, self::EX.'Boom'), new ImportOptions([]));
 
 		$this->assertSame('CC-BY-SA-3.0', $result->license['spdx']);
+	}
+
+	public function testTheSchemaOrgPresetPinsLatestToTheReleaseItsReleasePageNames(): void {
+		$fixtures = __DIR__.'/../../../../fixtures/schema-import/rdf/';
+		$fetcher  = $this->createMock(SchemaDocumentFetcher::class);
+		$fetcher->method('get')->willReturnCallback(
+			static function (SchemaProvider $provider, string $url) use ($fixtures): FetchedDocument {
+				$file = str_ends_with($url, 'releases.html') ? 'schemaorg-releases.html' : 'trees.jsonld';
+				return new FetchedDocument([
+					'url' => $url, 'body' => (string) file_get_contents($fixtures.$file), 'contentType' => null,
+					'etag' => '"abc"', 'lastModified' => null, 'source' => 'live',
+				]);
+			}
+		);
+
+		$version = (new RdfImporter(new RdfSourceReader($fetcher)))->upstreamVersion((new SchemaProviderPresets())->get('schemaorg'));
+
+		$this->assertSame('30.1', $version->version);
+		$this->assertSame('https://schema.org/version/30.1/schemaorg-current-https.jsonld', $version->url);
+	}
+
+	public function testTheReleaseIndexIsNotAskedWhenTheDocumentNamesItsVersion(): void {
+		$body    = "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n<https://example.org/vocab/trees> a owl:Ontology ; owl:versionInfo \"2.1\" .\n";
+		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
+		$fetcher->expects($this->once())->method('get')->willReturn(new FetchedDocument([
+			'url' => self::URL, 'body' => $body, 'contentType' => 'text/turtle',
+			'etag' => '"abc"', 'lastModified' => null, 'source' => 'live',
+		]));
+		$provider = $this->provider(['versionIndexUrl' => 'https://example.org/releases', 'versionPattern' => '/v([0-9.]+)/']);
+
+		$version = (new RdfImporter(new RdfSourceReader($fetcher)))->upstreamVersion($provider);
+
+		$this->assertSame('2.1', $version->version);
 	}
 
 	public function testAnUnreachableProviderPropagatesTheFetchError(): void {

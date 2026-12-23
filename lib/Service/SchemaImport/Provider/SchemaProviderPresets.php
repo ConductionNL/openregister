@@ -107,6 +107,9 @@ final class SchemaProviderPresets {
 				'format' => 'jsonld',
 				'preferShapes' => true,
 				'labelLanguages' => ['en'],
+				// The live document names no schemaVersion; the release page lists the newest release first.
+				'versionIndexUrl' => 'https://schema.org/docs/releases.html',
+				'versionPattern' => '/id="v([0-9]+(?:\\.[0-9]+)*)"/',
 			],
 			'license' => [
 				'spdx' => 'CC-BY-SA-3.0',

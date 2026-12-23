@@ -70,6 +70,20 @@ class RdfDocumentFacts
     }//end classes()
 
     /**
+     * The version the document names of itself, if any.
+     *
+     * @param Graph $graph The graph.
+     *
+     * @return string|null The version.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    public function named(Graph $graph): ?string
+    {
+        return $this->versions->of(graph: $graph);
+    }//end named()
+
+    /**
      * The upstream version: the document's own, else its ETag, else a hash prefix.
      *
      * @param FetchedDocument $document The fetched document.
@@ -81,18 +95,34 @@ class RdfDocumentFacts
      */
     public function version(FetchedDocument $document, Graph $graph): UpstreamVersion
     {
-        $version = ($this->versions->of(graph: $graph) ?? $document->etag ?? substr(hash('sha256', $document->body), 0, 12));
+        return $this->pinnedVersion(document: $document, named: $this->named(graph: $graph));
+    }//end version()
+
+    /**
+     * The upstream version for a known version (the document's own or its release index's), else
+     * the ETag, else a hash prefix; a floating URL is pinned to the known version.
+     *
+     * @param FetchedDocument $document The fetched document.
+     * @param string|null     $named    The known version, if any.
+     *
+     * @return UpstreamVersion The version.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+     */
+    public function pinnedVersion(FetchedDocument $document, ?string $named): UpstreamVersion
+    {
+        $version = ($named ?? $document->etag ?? substr(hash('sha256', $document->body), 0, 12));
 
         return new UpstreamVersion(
             record: [
                 'version'   => (string) $version,
-                'url'       => $this->pinned(url: $document->url, version: $this->versions->of(graph: $graph)),
+                'url'       => $this->pinned(url: $document->url, version: $named),
                 'etag'      => $document->etag,
                 'commit'    => null,
                 'fetchedAt' => gmdate('c'),
             ]
         );
-    }//end version()
+    }//end pinnedVersion()
 
     /**
      * The document URL with a floating `/version/latest/` path pinned to the version the document names.

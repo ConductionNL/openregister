@@ -71,17 +71,21 @@ class RdfClassDraft {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	public function draft(Graph $graph, string $classIri): array {
-		$rdfs = $this->rdfs(graph: $graph, classIri: $classIri) + ['required' => []];
-		if ($this->options->preferShapes === false) {
-			return $rdfs;
+		$rdfs   = $this->rdfs(graph: $graph, classIri: $classIri) + ['required' => []];
+		$shaped = null;
+		if ($this->options->preferShapes === true) {
+			$shaped = $this->shapes->map(graph: $this->options->shapes ?? $graph, classIri: $classIri);
 		}
 
-		$shaped = $this->shapes->map(graph: $this->options->shapes ?? $graph, classIri: $classIri);
-		if ($shaped === null) {
-			return $rdfs;
+		if ($shaped !== null) {
+			return $shaped + ['parents' => $rdfs['parents']];
 		}
 
-		return $shaped + ['parents' => $rdfs['parents']];
+		foreach ($this->options->profiles as $profile) {
+			$rdfs = $profile->apply(graph: $graph, classIri: $classIri, draft: $rdfs);
+		}
+
+		return $rdfs;
 	}//end draft()
 
 	/**

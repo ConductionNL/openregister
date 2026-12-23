@@ -59,6 +59,24 @@ class RdfDocumentFactsTest extends TestCase {
 		$this->assertSame('https://schema.org/version/latest/x.jsonld', $version->url);
 	}
 
+	public function testAKnownVersionPinsTheLatestUrl(): void {
+		$doc = $this->document('https://schema.org/version/latest/schemaorg-current-https.jsonld', 'x');
+
+		$version = (new RdfDocumentFacts())->pinnedVersion($doc, '30.1');
+
+		$this->assertSame('30.1', $version->version);
+		$this->assertSame('https://schema.org/version/30.1/schemaorg-current-https.jsonld', $version->url);
+	}
+
+	public function testWithoutAKnownVersionTheEtagIsTheVersion(): void {
+		$doc = $this->document('https://schema.org/version/latest/x.jsonld', 'x');
+
+		$version = (new RdfDocumentFacts())->pinnedVersion($doc, null);
+
+		$this->assertSame('"e1"', $version->version);
+		$this->assertSame('https://schema.org/version/latest/x.jsonld', $version->url);
+	}
+
 	public function testClassesAreListedForAProvider(): void {
 		$body  = (string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees.ttl');
 		$graph = (new RdfDocumentParser())->parse($body);

@@ -26,6 +26,7 @@ use EasyRdf\Graph;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassDraft;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDraftOptions;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDraftProfile;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -117,5 +118,41 @@ class RdfClassDraftTest extends TestCase {
 		$draft = $this->drafter(new RdfDraftOptions(['includeAncestors' => true]))->draft($graph, 'https://example.org/v#A');
 
 		$this->assertSame(['b'], array_keys($draft['properties']));
+	}
+
+	private function markingProfile(string $mark): RdfDraftProfile {
+		return new class ($mark) implements RdfDraftProfile {
+			public function __construct(private readonly string $mark) {
+			}
+
+			public function apply(Graph $graph, string $classIri, array $draft): array {
+				$draft['required'][] = $this->mark;
+				return $draft;
+			}
+		};
+	}
+
+	public function testProfilesRefineTheRdfsDraftInOrder(): void {
+		$options = new RdfDraftOptions(['profiles' => [$this->markingProfile('first'), 'not a profile', $this->markingProfile('second')]]);
+
+		$draft = $this->drafter($options)->draft($this->graph('trees.ttl'), self::EX.'Loofboom');
+
+		$this->assertSame(['first', 'second'], $draft['required']);
+	}
+
+	public function testAShapeWinsOverEveryProfile(): void {
+		$options = new RdfDraftOptions(['profiles' => [$this->markingProfile('mim')]]);
+
+		$draft = $this->drafter($options)->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom');
+
+		$this->assertSame(['soort', 'staatOp'], $draft['required']);
+	}
+
+	public function testProfilesAlsoRunWhenShapesAreNotPreferred(): void {
+		$options = new RdfDraftOptions(['preferShapes' => false, 'profiles' => [$this->markingProfile('mim')]]);
+
+		$draft = $this->drafter($options)->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom');
+
+		$this->assertSame(['mim'], $draft['required']);
 	}
 }
