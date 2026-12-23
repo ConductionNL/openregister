@@ -150,3 +150,4 @@
 2026-12-23T14:10:03Z cc-5 end app-decidiq decidiq#3212 gate-19 790->787
 - 2026-12-23T14:10:03Z cc-5 run-end 10m reason:other: context budget of this session spent on spec-drift reading; handing app-decidiq on lanes:app-decidiq
 2026-12-23T15:08:46Z cc-5 start
+2026-12-23T15:09:11Z cc-5 app-larpinq saturated (33 uncovered need features), released; taking app-portaliq
