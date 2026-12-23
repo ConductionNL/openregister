@@ -398,6 +398,7 @@ Each service MUST expose a consistent orchestration surface:
 - **WHEN** the linked-list read runs
 - **THEN** the row's cached title/type/timestamps MUST be refreshed from the peer app
 - **AND** a refresh failure MUST leave the cached values untouched (the peer entity may have been deleted)
+- @e2e exclude covered by tests/Unit/Service/PhotoLinkServiceGoldenTest.php::testAStaleLinkIsRefreshedAndSaved, testAnUnfoundStaleAlbumKeepsTheCachedRow (phpunit)
 
 ### Requirement: Tier-2 Remote-Entity Link Service Contract
 A Tier-2 link service MUST persist object↔remote-entity bindings in its own local link table, resolve its provider/router lazily so the service loads even when the backing app is absent, and expose five operations — link an existing remote entity, create-and-link a new one, unlink (binding only, never deleting the remote), list linked entities with stale-cache refresh, and browse available entities for the picker — each degrading gracefully when the backing app or upstream is unavailable.
@@ -432,6 +433,7 @@ Mutating operations MUST require an authenticated user (401 otherwise) and MUST 
 - **GIVEN** linked rows whose cached metadata is stale and the upstream is down
 - **WHEN** the list operation runs
 - **THEN** the stale rows MUST be returned as-is rather than the call failing
+- @e2e exclude covered by tests/Unit/Service/PhotoLinkServiceGoldenTest.php::testAnUnfoundStaleAlbumKeepsTheCachedRow (phpunit)
 
 ### Requirement: Constants Removed
 
