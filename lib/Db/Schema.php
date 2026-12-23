@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use Exception;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\Schema\AuthorizationCheckState;
 use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
 use OCA\OpenRegister\Db\Schema\InlineComposition;
@@ -1098,7 +1099,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
-	public function validateProperties(PropertyValidatorHandlerInterface $validator): bool {
+	private function validateProperties(PropertyValidatorHandlerInterface $validator): bool {
 		// Check if properties are set and not empty.
 		if (empty($this->properties) === true) {
 			return true;
@@ -1212,7 +1213,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		if (($object['authorization'] ?? null) !== null) {
 			// Checked by the Core ConfigurationCheck when the schema is written.
-			$this->authUnchecked = true;
+			$this->getAuthorizationCheck()->hold();
 		}
 	}//end validateHydrated()
 
@@ -1984,30 +1985,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end acceptCheckedConfiguration()
 
 	/**
-	 * Whether a hydrated authorization block waits for the Core check.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
-	 */
-	#[\Override]
-	public function authorizationUnchecked(): bool {
-		return $this->authUnchecked;
-	}//end authorizationUnchecked()
-
-	/**
-	 * Record that the Core check accepted the authorization block.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
-	 */
-	#[\Override]
-	public function acceptCheckedAuthorization(): void {
-		$this->authUnchecked = false;
-	}//end acceptCheckedAuthorization()
-
-	/**
 	 * Parse configuration input into an array
 	 *
 	 * @param mixed $configuration Configuration input
@@ -2039,7 +2016,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * The setter call below resolves `Authorization` to setAuthorization() too,
 	 * and every check on a schema body reads the exact key, so another spelling
 	 * would be stored unchecked. A key naming one of this class's private
-	 * properties (`authUnchecked`, `droppedKeys`, ...) or the entity's internal
+	 * properties (`authorizationCheck`, `droppedKeys`, ...) or the entity's internal
 	 * `_`-prefixed state is dropped too: property_exists() ignores visibility,
 	 * and the setter would then throw an uncaught Error (a 500 on the write).
 	 *
@@ -2191,9 +2168,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	/**
 	 * Whether a hydrated authorization block waits for the Core check.
 	 *
-	 * @var boolean
+	 * @var AuthorizationCheckState|null
 	 */
-	private bool $authUnchecked = false;
+	private ?AuthorizationCheckState $authorizationCheck = null;
 
 	/**
 	 * Return + reset the list of dropped annotation keys.
@@ -2211,6 +2188,18 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$this->droppedKeys = [];
 		return $dropped;
 	}//end consumeDroppedAnnotationKeys()
+
+	/**
+	 * The pending state of the authorization block hydrate() read, for the Core check.
+	 *
+	 * @return AuthorizationCheckState
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function getAuthorizationCheck(): AuthorizationCheckState {
+		$this->authorizationCheck ??= new AuthorizationCheckState();
+		return $this->authorizationCheck;
+	}//end getAuthorizationCheck()
 
 	/**
 	 * Declared `x-openregister-*` annotation keys.
