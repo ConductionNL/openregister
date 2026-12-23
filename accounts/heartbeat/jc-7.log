@@ -142,3 +142,5 @@
 2026-12-23T22:37:07Z jc-7 lease app-integriq
 2026-12-23T22:38:21Z jc-7 end app-integriq green:#5114 (pki-framework)
 - 2026-12-23T22:38:21Z jc-7 run-end 37m reason:other: nine units shipped across seven lanes, too few minutes left for another app setup lanes:coordinator,app-dossiq,app-pipelinq,app-portaliq,app-keepiq,app-learniq,app-integriq
+2026-12-23T23:06:46Z jc-7 start
+2026-12-23T23:06:53Z jc-7 lease hub-keepiq-passwork-finish-1219
