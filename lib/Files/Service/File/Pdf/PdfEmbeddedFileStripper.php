@@ -118,7 +118,8 @@ final class PdfEmbeddedFileStripper {
 		$specOid      = $this->values->references(value: $spec)[0] ?? null;
 		[$fileSpec]   = $this->values->dictionary(doc: $pass->doc, value: $spec);
 		$relationship = (string) $this->values->name(value: $fileSpec['AFRelationship'] ?? null);
-		if (in_array($relationship, PdfPayloadStripper::PRESERVED_RELATIONSHIPS, true) === false || $this->isAssociated(pass: $pass, specOid: $specOid) === false) {
+		$archival = in_array($relationship, PdfPayloadStripper::PRESERVED_RELATIONSHIPS, true);
+		if ($archival === false || $this->isAssociated(pass: $pass, specOid: $specOid) === false) {
 			return null;
 		}
 

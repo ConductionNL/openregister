@@ -102,11 +102,22 @@ final class MassValidationRun {
 	public function run(array $config): array {
 		$this->start  = $this->readClock();
 		$this->config = $config;
-		$this->resave = new MassValidationResave(objectMapper: $this->objectMapper, logger: $this->logger, container: $this->container, config: $config);
+		$this->resave = new MassValidationResave(
+			objectMapper: $this->objectMapper,
+			logger: $this->logger,
+			container: $this->container,
+			config: $config
+		);
 
 		$totalObjects = $this->resave->countObjects();
 		$this->logStart(totalObjects: $totalObjects);
-		$this->outcome = new MassValidationOutcome(settings: $this->settings, logger: $this->logger, config: $config, start: $this->start, totalObjects: $totalObjects);
+		$this->outcome = new MassValidationOutcome(
+			settings: $this->settings,
+			logger: $this->logger,
+			config: $config,
+			start: $this->start,
+			totalObjects: $totalObjects
+		);
 		$batchJobs     = $this->createBatchJobs(totalObjects: $totalObjects, batchSize: $config['batch_size']);
 		$this->outcome->setBatchCount(count: count($batchJobs));
 		$this->logBatchJobsCreated(batchCount: count($batchJobs));
