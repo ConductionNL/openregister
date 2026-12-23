@@ -33,8 +33,6 @@ use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
-use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
-use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -44,6 +42,13 @@ use Throwable;
  * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
 class ExampleSetAccessLinks extends ExampleSetEngineRows {
+	/**
+	 * Mints one link as its declared account.
+	 *
+	 * @var ExampleSetLinkMint
+	 */
+	private readonly ExampleSetLinkMint $minter;
+
 	/**
 	 * The link fields a fragment may set.
 	 */
@@ -59,6 +64,11 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	public function __construct(
 		private readonly ContainerInterface $container,
 	) {
+		$this->minter = new ExampleSetLinkMint(
+			guard: fn (): AccessLinkMintGuard => $this->guard(),
+			links: fn (): AccessLinkService => $this->links(),
+			subjectType: AccessLink::SUBJECT_OBJECT
+		);
 	}//end __construct()
 
 	/**
@@ -173,45 +183,13 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		$data   = $row->data;
 		$object = (string) $data['object'];
 		try {
-			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->mint(data: $data));
+			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->minter->mint(data: $data));
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
 		return ['error' => '', 'entry' => ['id' => (int) $link['id'], 'uuid' => (string) $link['uuid'], 'object' => $object]];
 	}//end write()
-
-	/**
-	 * Mint the link as the declared account, once the guard says that account may publish the object at a link;
-	 * run inside the acting scope.
-	 *
-	 * @param array<string, mixed> $data The filled link fields: the object's uuid, the declared account (createdBy),
-	 *                                   the capabilities, the expiry and the label.
-	 *
-	 * @return array<string, mixed> The minted link.
-	 *
-	 * @throws ExampleSetException When the guard refuses.
-	 */
-	private function mint(array $data): array {
-		$object    = (string) $data['object'];
-		$createdBy = (string) $data['createdBy'];
-		if ($this->guard()->mayMint(subjectType: AccessLink::SUBJECT_OBJECT, subjectId: $object) === false) {
-			throw new ExampleSetException('"'.$createdBy.'" may not read object "'.$object.'", so may not publish it at a link');
-		}
-
-		return $this->links()->mint(
-			new LinkMintRequest(
-				minter: $createdBy,
-				subjectType: AccessLink::SUBJECT_OBJECT,
-				subjectId: $object,
-				terms: new AccessLinkTerms(
-					capabilities: array_values((array) ($data['capabilities'] ?? [])),
-					expiresAt: (string) $data['expiresAt'],
-					label: $this->labelOf(data: $data)
-				)
-			)
-		);
-	}//end mint()
 
 	/**
 	 * Whether a minted link is gone: no row, another row under its id, or revoked.
@@ -350,21 +328,6 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 
 		return $link;
 	}//end held()
-
-	/**
-	 * The declared label, or null when the row names none.
-	 *
-	 * @param array<string, mixed> $data The filled link fields.
-	 *
-	 * @return string|null
-	 */
-	private function labelOf(array $data): ?string {
-		if (isset($data['label']) === false) {
-			return null;
-		}
-
-		return (string) $data['label'];
-	}//end labelOf()
 
 	/**
 	 * Why declared capabilities cannot be minted, or ''.
