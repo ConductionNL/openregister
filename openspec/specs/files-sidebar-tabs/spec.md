@@ -138,9 +138,11 @@ status (whether anonymized, when, and the anonymized file id).
 - **GIVEN** a file with no extraction chunks
 - **WHEN** `getExtractionStatus()` is called
 - **THEN** it MUST return `extractionStatus: 'none'` with zeroed chunk, entity, and risk values
+- @e2e exclude {a service contract with no screen of its own; asserted by phpunit:Service\FileSidebarExtractionStatusGoldenTest::testAFileWithoutChunksIsNotExtracted (extractionStatus none, chunkCount, entityCount 0, riskLevel none, no entities) and Files\Service\FileSidebarServiceTest::testGetExtractionStatusReturnsNoneWhenNoChunks}
 
 #### Scenario: Extraction status aggregates entities and anonymization
 - **GIVEN** a file with extraction chunks and linked GDPR entity relations
 - **WHEN** `getExtractionStatus()` is called
 - **THEN** it MUST return the chunk count, extracted-at timestamp, entity counts grouped by type, and the anonymization status
+- @e2e exclude {a service contract with no screen of its own; asserted by phpunit:Service\FileSidebarExtractionStatusGoldenTest::testEntitiesAreCountedByType (chunk count, extractedAt, entities grouped PERSON 2 / EMAIL 1, anonymized) and Files\Service\FileSidebarServiceTest::testGetExtractionStatusDetectsAnonymization}
 

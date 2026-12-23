@@ -97,11 +97,13 @@ carrying the source id is `present`. Without a match, `adopt: true` writes the n
 - GIVEN a note linked to source id `c-1` with the text "Old text"
 - WHEN a sync brings it in line with source id `c-1` and the text "New text"
 - THEN the note reads "New text", "Old text" is kept as a version by the note's author, and `synced` is true
+- @e2e exclude note sync service behaviour with no screen of its own; covered by PHPUnit (NoteSyncingTraitsTest::testASyncWithNewTextRewritesSavesAndAnnouncesTheEdit), green 2026-12-22
 
 #### Scenario: a note of another source is never rewritten
 - GIVEN a note linked to `c-2`, and a note written here
 - WHEN a sync for `c-1` targets either
 - THEN it is refused with 409 and nothing is saved
+- @e2e exclude note sync service behaviour with no screen of its own; covered by PHPUnit (NoteSyncingTraitsTest::testASyncOfANoteFromAnotherSourceOrWrittenHereIsRefusedAndSavesNothing), green 2026-12-22
 
 ### Requirement: An administrator links a note to its source through the note API (REQ-SYN-008)
 

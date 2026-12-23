@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacMatchSql;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
@@ -84,6 +85,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
@@ -302,13 +304,13 @@ final class TokenCeilingTest extends TestCase {
 
 	public function testTheAdministratorsRowPredicateIsTheCeiling(): void {
 		$call = (new RbacAccessCall(schema: self::schema(), columnPrefix: 't.'))->forAction(action: 'read');
-		$predicate = $this->adminHandler(grant: self::supplierGrant())->buildRbacRowPredicateSql(call: $call);
+		$predicate = (new RbacRowPredicate($this->adminHandler(grant: self::supplierGrant())))->forCall(call: $call);
 
 		$this->assertNotNull($predicate, 'an administrator holding a supplier token is not unfiltered');
 		$this->assertStringContainsString("'lev-42'", $predicate);
 
 		$this->assertNull(
-			$this->adminHandler(grant: null)->buildRbacRowPredicateSql(call: self::call(authorization: null)),
+			(new RbacRowPredicate($this->adminHandler(grant: null)))->forCall(call: self::call(authorization: null)),
 			'without a token the administrator keeps the bypass'
 		);
 	}//end testTheAdministratorsRowPredicateIsTheCeiling()

@@ -330,6 +330,31 @@ class HandoffServiceTest extends TestCase {
 	}//end testExecuteNotDeclared()
 
 	/**
+	 * A schema that declares no handoff at all refuses every id as not declared, and writes nothing.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#scenario-execute-endpoint-on-an-object-whose-schema-declares-no-handoffs
+	 */
+	public function testExecuteOnASchemaWithoutHandoffsIsNotDeclaredAndWritesNothing(): void {
+		$schema = new Schema();
+		$schema->setId(12);
+		$schema->setSlug('request');
+		$schema->setUuid('uuid-12');
+		$schema->setProperties(['subject' => ['type' => 'string']]);
+		$schema->setConfiguration([]);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->objectService->method('find')->willReturn($this->sourceObject());
+		$this->db->expects($this->never())->method('beginTransaction');
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		try {
+			$this->service->execute(register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case');
+			$this->fail('Expected HandoffException');
+		} catch (HandoffException $e) {
+			$this->assertSame(HandoffException::NOT_DECLARED, $e->getErrorCode());
+		}
+	}//end testExecuteOnASchemaWithoutHandoffsIsNotDeclaredAndWritesNothing()
+
+	/**
 	 * Hide mode without a provider → typed provider-unavailable (409-class,
 	 * never 5xx), nothing parked, nothing written.
 	 *

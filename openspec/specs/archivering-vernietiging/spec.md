@@ -87,6 +87,7 @@ Objects with archiefnominatie `bewaren` MUST be exportable to external e-Depot s
   - Structural metadata describing relationships
 - AND the SIP MUST be transmitted to the configured e-Depot endpoint
 - AND upon successful transfer, objects MUST be marked with archiefstatus `overgebracht`
+@e2e exclude a server-side rule (SIP contents, transmission and the overgebracht status) that no screen shows, though the transfer starts from the Archival page; the same behaviour as 'Export objects to e-Depot as SIP package' and 'Successful e-Depot transfer' below, asserted by PHPUnit
 
 #### Scenario: e-Depot transfer failure
 @e2e exclude an external system (e-Depot partial rejection) with no screen of its own; asserted by PHPUnit
@@ -359,6 +360,7 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **AND** an audit trail entry MUST be created for each deletion with action `archival.destroyed`
 - **AND** the audit trail entry MUST record: destruction list UUID, approving archivist, timestamp, selectielijst category
 - **AND** the destruction list itself MUST be retained permanently as an archival record (verklaring van vernietiging)
+- @e2e exclude the deletion runs in a queued job and its audit rows and certificate have no screen; asserted by phpunit:Controller\ArchivalControllerTest::testApproveDestructionListOk (status approved, written back), phpunit:BackgroundJob\DestructionExecutionJobTest::testIsQueuedJob, phpunit:BackgroundJob\DestructionListRunBehaviourTest::testDestroyedObjectIsMarkedAuditedThenDeletedInsideTheDestructionFrame (permanent delete, one archival.destroyed row with list uuid, approvers and category) and ::testCertificateIsSavedInTheArchivalRegisterAndLinkedOnTheList (the list is kept with its certificate)
 
 #### Scenario: Partially reject destruction list in the multi-step workflow
 @e2e exclude no screen exists yet for excluding individual objects from a destruction list; the Archival page approves or rejects a list only as a whole
@@ -415,6 +417,7 @@ Objects under legal hold MUST be exempt from all destruction processes, regardle
 - **WHEN** the archivist approves the destruction list
 - **THEN** `zaak-456` MUST be automatically excluded from destruction
 - **AND** the archivist MUST be notified that 1 object was excluded due to legal hold
+- @e2e exclude {the hold is re-checked and the archivists notified by the destruction background job, with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DestructionListRunBehaviourTest::testHeldObjectIsNeitherAuditedNorDeletedAndArchivistsAreNotified}
 
 #### Scenario: Release legal hold
 - **GIVEN** object `zaak-456` has an active legal hold
@@ -591,6 +594,7 @@ Administrators MUST be able to perform archival operations (set nominatie, updat
 - **WHEN** the admin selects the 30 objects and extends their `archiefactiedatum` by `P2Y`
 - **THEN** all 30 objects MUST have their `archiefactiedatum` extended by 2 years
 - **AND** each object MUST retain its original `archiefactiedatum` in `retention.originalArchiefactiedatum`
+- @e2e exclude no screen: the extension is an API-only operation (RetentionController, no bulk-select UI); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\RetentionServiceTest::testThirtyRecordsExtendedByTwoYearsEachKeepTheirOriginalDate
 
 #### Scenario: Bulk set from selectielijst mapping
 @e2e exclude no screen exists yet for applying a selectielijst mapping to existing objects; the behaviour is reachable only through the API

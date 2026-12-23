@@ -176,14 +176,13 @@ final class RetentionBlockRules {
 	 */
 	public function withExtendedActionDate(array $retention, mixed $extensionPeriod): array {
 		$date = new DateTime($retention['archiefactiedatum']);
-		$date->add(new DateInterval($extensionPeriod));
 
-		// Keep the date as it was before the first extension, once: a later
-		// extension must not overwrite the date the selectielijst produced.
+		// Keep the date the record had before the first extension, read before it is overwritten.
 		if (empty($retention['originalArchiefactiedatum']) === true) {
 			$retention['originalArchiefactiedatum'] = $retention['archiefactiedatum'];
 		}
 
+		$date->add(new DateInterval($extensionPeriod));
 		$retention['archiefactiedatum'] = $date->format('Y-m-d');
 
 		return $retention;

@@ -496,6 +496,29 @@ class DbalObjectSourceProviderTest extends TestCase {
 	}//end testFindByIdAndAbsentReturnsNull()
 
 	/**
+	 * A found record is an object of the register and schema it was asked for, with its metadata block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-source-providers/spec.md#scenario-provider-returns-a-virtual-object
+	 */
+	public function testAFoundRecordIsAnObjectOfItsRegisterAndSchema(): void {
+		$object = $this->provider()->find(
+			source: new SourcedTable(new RegisterSchema($this->register(), $this->peopleSchema()), $this->peopleConfig()),
+			id: '7'
+		);
+
+		$this->assertNotNull($object);
+		$this->assertSame('1', (string) $object->getRegister());
+		$this->assertSame('11', (string) $object->getSchema());
+		$self = $object->jsonSerialize()['@self'];
+		$this->assertSame('7', $self['id']);
+		$this->assertSame('1', (string) $self['register']);
+		$this->assertSame('11', (string) $self['schema']);
+		$this->assertNull($object->getId(), 'a virtual object has no magic-table row');
+	}//end testAFoundRecordIsAnObjectOfItsRegisterAndSchema()
+
+	/**
 	 * A composite-PK schema reconstructs the WHERE from the joined id parts,
 	 * and rows carry the joined id.
 	 *

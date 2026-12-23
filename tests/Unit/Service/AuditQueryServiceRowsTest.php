@@ -92,4 +92,18 @@ class AuditQueryServiceRowsTest extends TestCase {
 		$undated = $this->call('sortRows', [[self::row('x', null), self::row('y', '2026-12-01')], ['sort' => 'created:desc']]);
 		$this->assertSame(['x', 'y'], array_column($undated, 'id'));
 	}//end testAnyFieldSortsByCreation()
+
+	/**
+	 * Without a sort filter the newest entry comes first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md#scenario-admin-queries-ai-audit-entries-for-one-case
+	 */
+	public function testWithoutASortTheNewestEntryComesFirst(): void {
+		$rows = [self::row('mid', '2026-12-02'), self::row('early', '2026-12-01'), self::row('late', '2026-12-03')];
+
+		$sorted = $this->call('sortRows', [$rows, []]);
+		$this->assertSame(['late', 'mid', 'early'], array_column($sorted, 'id'));
+	}//end testWithoutASortTheNewestEntryComesFirst()
 }//end class

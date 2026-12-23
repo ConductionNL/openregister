@@ -87,6 +87,31 @@ class FlowEngineOversightTest extends TestCase {
 	}//end testAVetoStopsTheRunRatherThanSkippingTheHop()
 
 	/**
+	 * Thrown mid-walk: the hop already taken keeps its result, the next one does not run and the stop names the check.
+	 *
+	 * @return void
+	 */
+	public function testAKillSwitchThrownMidWalkStopsTheNextHopAndKeepsTheFirst(): void {
+		$check = $this->createMock(IFlowOversightCheck::class);
+		$check->method('getId')->willReturn('test.kill');
+		$check->method('veto')->willReturnOnConsecutiveCalls(null, 'The kill switch is set.');
+		$registry = new FlowOversightRegistry(new \Psr\Log\NullLogger());
+		$registry->register($check);
+
+		$result = $this->runGated($registry);
+
+		$this->assertSame(FlowEngine::STATUS_STOPPED, $result['status']);
+		$this->assertCount(2, $result['log']);
+		$this->assertSame('first', $result['log'][0]['transition']);
+		$this->assertSame('completed', $result['log'][0]['status'], 'the completed hop keeps its result');
+		$this->assertSame([['ranBy' => 'first']], $result['log'][0]['produced']);
+		$this->assertSame('second', $result['log'][1]['transition']);
+		$this->assertArrayNotHasKey('produced', $result['log'][1], 'the vetoed hop does not execute');
+		$this->assertSame('stopped', $result['log'][1]['status']);
+		$this->assertSame('test.kill', $result['log'][1]['checkId']);
+	}//end testAKillSwitchThrownMidWalkStopsTheNextHopAndKeepsTheFirst()
+
+	/**
 	 * Positive control: the same flow, same shape, with a consenting check runs
 	 * to completion. Without this, an engine that stopped on everything would
 	 * pass the test above.

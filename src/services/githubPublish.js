@@ -49,7 +49,7 @@ export function defaultBranch(branches) {
  * @return {string|undefined} The selected value.
  */
 function selectedValue(selection, fallbackKey) {
-	if (typeof selection === 'object') {
+	if (selection && typeof selection === 'object') {
 		return selection.value || selection[fallbackKey]
 	}
 	return selection

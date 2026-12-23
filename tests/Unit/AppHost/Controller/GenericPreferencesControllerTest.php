@@ -61,6 +61,33 @@ class GenericPreferencesControllerTest extends TestCase {
 		$this->assertSame(['value' => '320'], $response->getData());
 	}//end testGetPreferenceReadsSessionUserUnderLeafAppNamespace()
 
+	/**
+	 * A preference set by one user reads back for that user and not for another.
+	 *
+	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#scenario-preference-persists-per-user
+	 *
+	 * @return void
+	 */
+	public function testAPreferencePersistsForItsUserAndNoOtherUser(): void {
+		$store  = [];
+		$config = $this->createMock(IConfig::class);
+		$config->method('setUserValue')->willReturnCallback(
+			static function (string $uid, string $app, string $key, mixed $value) use (&$store): void {
+				$store[$uid][$app][$key] = (string) $value;
+			}
+		);
+		$config->method('getUserValue')->willReturnCallback(
+			static function (string $uid, string $app, string $key, mixed $default = '') use (&$store): string {
+				return ($store[$uid][$app][$key] ?? (string) $default);
+			}
+		);
+
+		$this->controller($config, 'alice')->setPreference('theme', 'dark');
+
+		$this->assertSame(['value' => 'dark'], $this->controller($config, 'alice')->getPreference('theme')->getData());
+		$this->assertSame(['value' => null], $this->controller($config, 'bob')->getPreference('theme')->getData());
+	}//end testAPreferencePersistsForItsUserAndNoOtherUser()
+
 	public function testGetPreferenceReturnsNullWhenUnset(): void {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturn('');

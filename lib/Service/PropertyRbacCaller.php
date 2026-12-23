@@ -23,7 +23,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\IUserSession;
 
 /**
@@ -43,4 +45,23 @@ final class PropertyRbacCaller {
 		public readonly IGroupManager $groupManager,
 	) {
 	}//end __construct()
+
+	/**
+	 * Nextcloud's administrator verdict for a user; false for none.
+	 *
+	 * @param IUser|null $user The user, or null when nobody is signed in.
+	 *
+	 * @return bool Whether the user is an administrator.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	public function isAdministrator(?IUser $user): bool {
+		if ($user === null) {
+			return false;
+		}
+
+		return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user);
+	}//end isAdministrator()
 }//end class

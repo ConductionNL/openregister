@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use Exception;
 use OCA\OpenRegister\Service\Archival\RetentionScanStores;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -77,6 +79,13 @@ class RetentionRowScannerGoldenTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $probeFails = false;
+
+	/**
+	 * Whether every schema has a table of its own (a fleet install) instead of sharing magic_4.
+	 *
+	 * @var bool
+	 */
+	private bool $tablePerSchema = false;
 
 	/**
 	 * Probe statements prepared.
@@ -146,7 +155,13 @@ class RetentionRowScannerGoldenTest extends TestCase {
 			static fn (Register $register, Schema $schema): bool => $schema->getId() !== 3
 		);
 		$objectMapper->method('getTableNameForRegisterSchema')->willReturnCallback(
-			static fn (Register $register, Schema $schema): string => 'magic_' . min($schema->getId(), 4)
+			function (Register $register, Schema $schema): string {
+				if ($this->tablePerSchema === true) {
+					return 'magic_' . $schema->getId();
+				}
+
+				return 'magic_' . min($schema->getId(), 4);
+			}
 		);
 		// The row is hydrated without RBAC or multitenancy (findUnscoped), in its own table.
 		$objectReader = $this->createMock(ObjectReaderInterface::class);
@@ -325,6 +340,49 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		);
 		$this->assertSame($all['scanned'], $held['scanned']);
 		$this->assertLessThan(count($pagedAll), count($this->queries));
+	}
+
+	/**
+	 * On a fleet install of 366 tables, few holding a retention value, one probe runs per 50 tables and only the holding tables are paged.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-the-archival-transfer-list-on-a-fleet-install
+	 *
+	 * @return void
+	 */
+	public function testTheArchivalTransferListOnAFleetInstall(): void {
+		$this->tablePerSchema = true;
+		$fleet = new Register();
+		$fleet->setId(8);
+		$fleet->setSchemas(range(1001, 1366));
+		$this->rows['magic_1040'] = $this->magicRows(3);
+		$this->rows['magic_1300'] = $this->magicRows(2);
+		$accept = static fn (ObjectEntity $object): bool => true;
+
+		$this->probeFails = true;
+		$everyTable = $this->scanner([$fleet])->scan($accept, 100);
+		$tablesRead      = array_map(static fn (string $query): string => strtok($query, ' '), $this->queries);
+		$pagedEveryTable = count(array_unique(array_filter($tablesRead, static fn (string $table): bool => str_starts_with($table, 'magic_'))));
+
+		$this->queries = [];
+		$this->probes = [];
+		$this->probeFails = false;
+		$this->probeHolding = ['magic_1040', 'magic_1300'];
+		$probed = $this->scanner([$fleet])->scan($accept, 100);
+
+		$this->assertCount(8, $this->probes);
+		foreach ($this->probes as $probe) {
+			$this->assertLessThanOrEqual(50, substr_count($probe, ' AS probe_index FROM '));
+		}
+
+		$this->assertSame(366, $pagedEveryTable);
+		$pagedTables = array_values(array_unique(array_map(static fn (string $query): string => strtok($query, ' '), $this->queries)));
+		// The legacy objects table is read as before; of the 366 magic tables only the two holding a retention row.
+		$this->assertSame(['openregister_objects', 'magic_1040', 'magic_1300'], $pagedTables);
+		$this->assertSame(
+			array_map(static fn (ObjectEntity $o): string => (string)$o->getUuid(), $everyTable['objects']),
+			array_map(static fn (ObjectEntity $o): string => (string)$o->getUuid(), $probed['objects'])
+		);
+		$this->assertSame($everyTable['scanned'], $probed['scanned']);
 	}
 
 	/**

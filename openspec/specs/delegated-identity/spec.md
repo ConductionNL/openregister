@@ -81,6 +81,7 @@ be possible from those paths.
 - **WHEN** a flow step's identity cannot be resolved
 - **THEN** the step is refused with a reason naming the missing identity
 - **AND** the step does not execute as a trusted userless operation
+- @e2e exclude covered by tests/Unit/Service/Flow/RegistryStepDispatcherRunAsTest.php::testAnUnresolvableIdentityRefusesLoudly (phpunit; a step run as the unresolvable 'ghost' is refused naming it and never executes)
 
 #### Scenario: An inbound request cannot escalate to a userless operation
 

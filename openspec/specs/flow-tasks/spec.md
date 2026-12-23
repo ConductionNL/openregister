@@ -201,6 +201,7 @@ lifecycle rights whatsoever.
 - **WHEN** it is created
 - **THEN** its assignee MUST be empty
 - **AND** it MUST appear in the unclaimed inbox of every group member
+- @e2e exclude create and inbox query logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAGroupTaskIsCreatedWithoutAnAssignee and phpunit:Db\TaskMapperQueriesTest::testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup
 
 #### Scenario: An agent completes a task exactly as a person does
 
@@ -210,6 +211,7 @@ lifecycle rights whatsoever.
 - **THEN** the completion MUST pass the same authorization checks as a user
   completion
 - **AND** the audit entry MUST record performer type `agent`
+- @e2e exclude authorization and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAnAgentCompletesThroughTheSameCheckAndIsAuditedAsAnAgent and phpunit:Service\Task\TaskAuthorizationServiceTest::testTheAssigneeMayCompleteWhateverThePerformerType
 
 #### Scenario: A delegate's action names both identities
 
@@ -373,6 +375,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the response MUST contain four rows
 - **AND** each row MUST carry its subject object's register, schema, uuid
   and display title
+- @e2e exclude inbox read logic with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testOneRequestListsFourTasksEachWithItsOwnSubject
 
 #### Scenario: A pooled task is visible to the pool and to nobody else
 
@@ -381,6 +384,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the member's response MUST include it
 - **AND** the non-member's response MUST NOT include it, and MUST NOT
   reveal its existence through the total
+- @e2e exclude inbox query logic with no screen of its own; asserted by phpunit:Db\TaskMapperQueriesTest::testAPooledTaskIsVisibleToThePoolAndToNobodyElse
 
 #### Scenario: Filtering happens in the datastore
 
@@ -596,6 +600,7 @@ which this capability already declares carried and never interpreted.
   the caller
 - **WHEN** the caller asks the inbox for `kind=reminder`
 - **THEN** only the reminder SHALL be in the results
+- @e2e exclude inbox query contract with no screen of its own; asserted by tests/Unit/Controller/TaskControllerTest.php::testIndexPassesTheKindFilterIntoTheCriteria (the request's kind reaches the criteria) and tests/Unit/Db/TaskMapperFilterPredicatesTest.php::testEachFilterAloneAddsItsPredicate (the kind filter is a SQL equality predicate) (phpunit)
 
 #### Scenario: A kind changes nothing about the lifecycle
 
@@ -603,6 +608,7 @@ which this capability already declares carried and never interpreted.
 - **WHEN** it is claimed and completed
 - **THEN** it SHALL reach the same states, write the same audit entries and
   refuse the same callers as the identical task without one
+- @e2e exclude lifecycle and authorization logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAKindChangesNothingAboutTheLifecycle and phpunit:Service\Task\TaskAuthorizationServiceTest::testAKindRefusesTheSameCallers
 
 ### Requirement: A task's own fields can be edited by the people working it
 
@@ -663,6 +669,7 @@ SHALL warn with their count and leave the table unchanged. Because a migration r
 - **GIVEN** an instance whose upgrade left the index out because keys were shared, and those keys are now distinct
 - **WHEN** the next upgrade or `occ maintenance:repair` runs
 - **THEN** the unique index is added, and later runs do not inspect the table again
+- @e2e exclude repair step with no screen of its own; asserted by phpunit:Repair\EnsureTaskKeyUniqueIndexTest::testTheIndexIsAddedOnceTheKeysAreDistinct and phpunit:Repair\EnsureTaskKeyUniqueIndexTest::testADoneInstanceIsNotIntrospected
 
 ### Requirement: A task may wait on another task, and waits out of sight
 
@@ -808,6 +815,7 @@ inbox row.
 - **GIVEN** a task on case 2026-0074
 - **WHEN** the task page reads `GET /api/flow-tasks/{uuid}`
 - **THEN** the response's `subject.identifier` is "2026-0074"
+- @e2e exclude API read with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testATaskPageReadsItsCasesIdentifier and phpunit:Controller\TaskControllerTest::testShowCarriesTheSubjectContext
 
 ### Requirement: The inbox can list open tasks before finished ones
 
@@ -819,6 +827,7 @@ order `sort` asks. Without `openFirst` the order SHALL be as before.
 - **GIVEN** a finished task due 6 October and an open task due 7 October
 - **WHEN** the inbox is read with `sort=dueAt&openFirst=true`
 - **THEN** the open task comes first
+- @e2e exclude datastore ordering with no screen of its own; asserted by phpunit:Db\TaskMapperQueriesTest::testAMonthsTasksByDeadlineListTheOpenTaskFirst
 
 ### Requirement: The external performer type is portal-scoped and never pooled
 
@@ -876,6 +885,7 @@ records the other performer types.
 - **WHEN** the audit is read
 - **THEN** the completion entry MUST record performer type `external` and
   the acting subject reference
+- @e2e exclude audit-trail contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskServicePortalWindowsTest.php::testTheCompletionAuditNamesTheExternalPerformerAndTheActingSubject (phpunit)
 
 ### Requirement: A task may name the mandate its performer needs
 

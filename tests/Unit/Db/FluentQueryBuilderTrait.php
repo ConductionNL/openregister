@@ -59,6 +59,13 @@ trait FluentQueryBuilderTrait {
 	private array $calls = [];
 
 	/**
+	 * Every orderBy()/addOrderBy() call with its column AND direction, in order.
+	 *
+	 * @var array<int, array{0: string, 1: mixed, 2: mixed}>
+	 */
+	private array $orderings = [];
+
+	/**
 	 * A connection whose getQueryBuilder() always hands back one fluent builder.
 	 *
 	 * @param int $affectedRows What executeStatement() reports.
@@ -93,6 +100,9 @@ trait FluentQueryBuilderTrait {
 		$record = function (string $method) use ($qb) {
 			return function (mixed ...$args) use ($qb, $method) {
 				$this->calls[] = [$method, ($args[0] ?? null)];
+				if ($method === 'orderBy' || $method === 'addOrderBy') {
+					$this->orderings[] = [$method, ($args[0] ?? null), ($args[1] ?? null)];
+				}
 
 				return $qb;
 			};

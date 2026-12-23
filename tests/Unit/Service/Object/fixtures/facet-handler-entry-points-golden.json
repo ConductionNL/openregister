@@ -5582,6 +5582,7 @@
                 },
                 "born": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -5705,6 +5706,7 @@
                 },
                 "born": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -5810,6 +5812,7 @@
                 },
                 "born": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
