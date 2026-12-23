@@ -1592,3 +1592,5 @@
 - 2026-12-23T23:25:59Z jc-1 run-end 15m reason:other: every Sonnet-sized dossiq goal exhausted per prior notes, shillinq likewise (cc-2/ag-4); no stack built lanes:app-dossiq
 2026-12-23T23:45:55Z cb-2 (sonnet) app-dossiq: goal 1 covered (main green bar known draft-owned newman budget item); goal 2 Opus-only; Sonnet perf/SIG/coverage exhausted per jc-1/cc-6 notes; mains of planninq, stackiq, keepiq, filinq, launchpad, thematiq green, versioniq/buildiq/humaniq reds are dependabot-update runs only. Nothing pushed to app repos.
 2026-12-23T23:45:55Z cb-2 run-end 4m reason:other: every Sonnet-sized goal exhausted per prior notes, mains green, remaining work Opus-only lanes:app-dossiq
+2026-12-23T23:55:41Z jc-5 (sonnet) app-dossiq: goal 1 covered (known draft-owned newman budget item); goals 2 Opus-only; Sonnet perf/SIG/coverage exhausted per jc-1/cc-6/cb-2; openregister remainder (phpmd multi-class splits) needs Opus + composer stack. Nothing pushed.
+- 2026-12-23T23:55:41Z jc-5 run-end 6m reason:other: every Sonnet-sized goal exhausted per prior notes (dossiq, openregister), mains green or dependabot-only noise lanes:app-dossiq
