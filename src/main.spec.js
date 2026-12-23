@@ -68,6 +68,7 @@ jest.mock('./registry.js', () => ({
 jest.mock('./services/libraryTranslations.js', () => ({
 	__esModule: true,
 	registerLibraryTranslations: jest.fn(),
+	whenLibraryTranslated: jest.fn((ready, mount) => mount()),
 }))
 jest.mock('./views/task/FlowTaskDetail.vue', () => ({
 	__esModule: true,

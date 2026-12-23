@@ -2757,12 +2757,14 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function guardClassificationFloor(ObjectSaveCall $call): void {
 		// The mapper is reached only when a floor sits behind a reference, so a
-		// schema without one never touches it.
+		// schema without one never touches it. Only a reference to an object
+		// that does not exist reads as "no floor"; any other failure propagates
+		// and refuses the save, so a database error cannot lower a classification.
 		$guard = new ClassificationFloorGuard(
 			referencedData: function (string $reference): ?array {
 				try {
 					return $this->unifiedObjectMapper->find(identifier: $reference, _rbac: false, _multitenancy: false)->getObject();
-				} catch (\Throwable) {
+				} catch (DoesNotExistException) {
 					return null;
 				}
 			}
