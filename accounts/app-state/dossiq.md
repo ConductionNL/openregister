@@ -1395,3 +1395,9 @@
 - Same PR dossiq#10303: gate-19 now 2248 -> 2232 (16 scenarios). Added: portal-contribution 'A bezwaar cannot arrive as a klacht' (spec names caseType, as shipped) and 'A status cannot be proposed' (dossiq's proposable list), both mutation-checked.
 - Next owner: the remaining dossiq items are mostly UI scenarios (portal-contribution 70, supplier-portal 46, vth-module 40, zaakportaal-mijngemeente 37) that need a stack for Playwright, or unshipped features (milestone-tracking). Tip: check_e2e_coverage.py lists them; look for specs whose Then is a manifest/declaration/catalogue (provable with PHPUnit/vitest without a stack).
 - 2026-12-23T12:27:11Z cc-6 run-end 12m reason:context-full lanes:app-dossiq
+
+## 2026-12-23T12:58:50Z cb-1 (sonnet), app-dossiq
+- dossiq#10304 (feature/cov-dossiq-cb1-1223 -> feature/test-coverage, non-draft): 12 gate-19 scenarios (2248 -> 2236 over the day's PRs). New vitest adminOnboardingSection.spec.js (mutation-checked); the rest are exclude links to existing tests that ran green: adminDetailFolderTabs (2, mutation-checked), adviceRequestedNotice (2), caseTypePageNoFollow, caseLastActivityAt (stalled list), caseAiFeaturesApi (3), CaseIntakeFilingTest (2).
+- Spec lines of the form "@e2e tests/e2e/<file>.spec.ts" (no #anchor) credit nothing; the real anchors live in the Playwright files. Untouched: portal-contribution, supplier-portal, vth-module (need a stack).
+- composer-local route works for phpunit-unit.xml here (about 5 min install). contract-flag-args-1221 parked: it only waits on merges (see accounts/waiting).
+- 2026-12-23T12:58:50Z cb-1 run-end 21m reason:other: one PR pushed, parked a merge-blocked lane first lanes:contract-flag-args-1221,app-dossiq
