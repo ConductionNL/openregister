@@ -144,7 +144,7 @@ class ObjectFolderController extends Controller {
 			$path = $this->text(name: 'path');
 			$name = $this->text(name: 'name');
 			return new JSONResponse(
-				data: $this->services->browser->createFolderNamed(object: $this->ensureChangeable(ref: $ref), fields: ['path' => $path, 'name' => $name]),
+				data: $this->services->createFolder(object: $this->ensureChangeable(ref: $ref), fields: ['path' => $path, 'name' => $name]),
 				statusCode: 201
 			);
 		});
@@ -220,7 +220,7 @@ class ObjectFolderController extends Controller {
 		return $this->answer(work: function () use ($ref, $nodeId): JSONResponse {
 			$name = $this->text(name: 'name');
 			return new JSONResponse(
-				data: $this->services->browser->renameNode(object: $this->ensureChangeable(ref: $ref), fields: ['nodeId' => $nodeId, 'name' => $name])
+				data: $this->services->renameNode(object: $this->ensureChangeable(ref: $ref), fields: ['nodeId' => $nodeId, 'name' => $name])
 			);
 		});
 	}//end rename()

@@ -152,43 +152,6 @@ class ObjectFolderBrowser {
 	}//end createFolder()
 
 	/**
-	 * Create a folder inside the object folder, from the request's path and name.
-	 *
-	 * @param ObjectEntity                     $object The object, already known to be changeable.
-	 * @param array{path: string, name: string} $fields The parent folder (relative to the object folder) and the new folder's name.
-	 *
-	 * @return array<string, mixed> The new folder, described like a listing entry.
-	 *
-	 * @throws InvalidArgumentException      When the path or the name is not acceptable.
-	 * @throws NotFoundException             When the path is not a folder of the object.
-	 * @throws ObjectFolderConflictException When the name is taken.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	public function createFolderNamed(ObjectEntity $object, array $fields): array {
-		return $this->createFolder(object: $object, creation: new FolderCreation(path: $fields['path'], name: $fields['name']));
-	}//end createFolderNamed()
-
-	/**
-	 * Rename a node of the object folder, from the request's node id and name.
-	 *
-	 * @param ObjectEntity                       $object The object, already known to be changeable.
-	 * @param array{nodeId: int, name: string} $fields The file or folder, and its new name.
-	 *
-	 * @return array<string, mixed> The renamed node, described like a listing entry.
-	 *
-	 * @throws InvalidArgumentException      When the name is not acceptable.
-	 * @throws NotFoundException             When the node is not inside the object folder.
-	 * @throws ObjectFolderConflictException When the name is taken or a file below a folder is locked by someone else.
-	 * @throws Exception                     When the rename fails.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	public function renameNode(ObjectEntity $object, array $fields): array {
-		return $this->rename(object: $object, instruction: new RenameInstruction(nodeId: $fields['nodeId'], name: $fields['name']));
-	}//end renameNode()
-
-	/**
 	 * Store an uploaded file in a folder of the object, through the upload pipeline.
 	 *
 	 * @param FolderUpload $upload The target folder of the object, the file's name and its bytes.
