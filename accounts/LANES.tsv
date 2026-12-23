@@ -649,7 +649,6 @@ demo-northwind-openproject-1223	20	app-lanes/prompts/demo-northwind-openproject-
 demo-public-images-1223	20	app-lanes/prompts/demo-public-images-1223.md	LANE=demo-public-images-1223	any
 demo-journeys-1223	20	app-lanes/prompts/demo-journeys-1223.md	LANE=demo-journeys-1223	any
 eslint-config-91-headers-1223	2	app-lanes/prompts/eslint-config-91-headers-1223.md	LANE=eslint-config-91-headers-1223	any
-zuiddrecht-seed-upgrade-path-1223	0	app-lanes/prompts/zuiddrecht-seed-upgrade-path-1223.md	LANE=zuiddrecht-seed-upgrade-path-1223 REPO=openregister	opus
 widget-subscriptions-1223	1	app-lanes/prompts/widget-subscriptions-1223.md	LANE=widget-subscriptions-1223 REPO=launchpad	opus
 iafc-integriq-broker-port	1	app-lanes/prompts/iafc-integriq-broker-port.md	LANE=iafc-integriq-broker-port	opus
 iafc-webhooks-to-integriq-spec	1	app-lanes/prompts/iafc-webhooks-to-integriq-spec.md	LANE=iafc-webhooks-to-integriq-spec	opus
@@ -665,3 +664,4 @@ perf-own-portaliq-portals-1223	2	app-lanes/prompts/perf-own-1223.md	LANE=perf-ow
 perf-own-core-dashboard-floor-1223	2	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-core-dashboard-floor-1223 REPO=openregister KEY=perf-K1 2026-11-30T06:28:00Z	any
 perf-own-or-search-grants-1223	2	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-or-search-grants-1223 REPO=openregister KEY=ObjectGrantResolver::resolve 5.3 ms NOTE=Ruben 23 Dec: build it as a DRAFT with a security note, he reviews before merge	opus
 perf-own-ncvue-registry-1223	2	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-ncvue-registry-1223 REPO=nextcloud-vue KEY=OR every-page global script after #16557 NOTE=Ruben 23 Dec: yes, design and build. First an OpenSpec change in nextcloud-vue for the registry API (components resolved by the registry so apps stop bundling the Vue runtime and dompurify into openregister's every-page script), then build it, publish, and slim openregister's global script	opus
+zuiddrecht-seed-upgrade-path-1223	0	app-lanes/prompts/zuiddrecht-seed-upgrade-path-1223.md	LANE=zuiddrecht-seed-upgrade-path-1223 REPO=openregister	opus

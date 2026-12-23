@@ -202,3 +202,4 @@
 2026-12-23T20:57:46Z cc-7 end mijn-conduction-build-r2-1222 READY portaliq#5030 (PtStripCards)
 - 2026-12-23T20:57:46Z cc-7 run-end 37m reason:other: board PtStripCards shipped at 37m; the remaining boards of this lane (PtTicketNew+PtForm, Beveiliging) and a new lane need more than the 8 minutes left lanes:mijn-conduction-build-r2-1222
 2026-12-23T21:21:24Z cc-7 start
+2026-12-23T21:22:05Z cc-7 end widget-chrome-1218 waiting (laptop measure)
