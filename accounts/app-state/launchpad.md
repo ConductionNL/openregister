@@ -529,3 +529,6 @@
 - launchpad#4631 (feature/widget-subscriptions -> main, non-draft): services/widgetSubscriptions.js subscribeToSources + tileCount forgetTileCounts; TodayFirstWidget and AttentionWidget follow cn:objects-changed; loadAttentionFeed returns read pairs. openspec/changes/widget-subscriptions. Full vitest 5766 green, lint green.
 - nextcloud-vue#3655 (feature/widget-subscriptions -> development): CnObjectListWidget, CnStatsBlockWidget, CnStatWidget follow the same event (own writes skipped via announceChanged).
 - Left (in tasks.md): banner "0 klanttickets" vs Klanttickets stat 1 (filter difference in the conduction template, needs a seeded instance), Weer card location clipping (needs a screenshot/stack; weather-card-location-1222 touched it), laptop check.
+
+## 2026-12-23T17:10:00Z cc-5 (sonnet) app-launchpad
+- main green. Unblocked launchpad#4628 and #4629 (both into feature/test-coverage): merged feature/test-coverage into each branch; only blank-line conflicts in 7 spec files, resolved by dropping the markers. Remaining launchpad coverage is spec drift or needs a stack (see earlier notes); #4619/#4600 (dirty, into main) are held PRs for the app's other lanes.
