@@ -2071,3 +2071,4 @@
 2026-12-23T18:38:26Z ag-3 end app-buildiq/humaniq/portaliq looked, nothing pushed (gate-19 tails are spec drift, cross-repo or need a stack)
 2026-12-23T18:41:07Z ag-7 end iafc-eboekhouden-booking #4191 through 8.5c2d
 - 2026-12-23T18:41:07Z ag-7 run-end 33m reason:other: lane unit 8.5c2 completed and pushed; next unit (8.5c3 check) is a new command plus tests that will not fit the remaining minutes lanes:iafc-eboekhouden-booking
+2026-12-23T18:49:38Z ag-5 start

@@ -222,3 +222,6 @@
 - 2026-12-23T17:36:56Z cb-7 run-end 50m reason:goal-done-next-app-taken then time (composer install >10m ate the app-dossiq pass) lanes:widget-subscriptions-1223,app-dossiq
 2026-12-23T18:19:17Z cb-7 start
 2026-12-23T18:45:37Z cb-7 end perf-own-ncvue-registry-1223 READY nextcloud-vue#3657, OR branch pushed, waits on release
+2026-12-23T18:46:31Z cb-7 end coordinator HEALTH unchanged, #16873 to FOR-RUBEN
+2026-12-23T18:47:42Z cb-7 end or-schema-sources-l9 released untouched (picked with 14 min left; 3 boards + build/i18n do not fit); source boards now on openregister main (feature branch deleted), L9.2 PR should branch from origin/main
+- 2026-12-23T18:47:42Z cb-7 run-end 28m reason:other: remaining free lanes (or-schema-sources-l9 three boards, perf-own-learniq refstack re-measure) need far more than the ~14 min left; started l9, released it untouched lanes:perf-own-ncvue-registry-1223,coordinator,or-schema-sources-l9
