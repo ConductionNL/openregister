@@ -152,20 +152,34 @@ class RdfClassIndex {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	private function row(Resource $class, int $count): array {
-		$iri     = (string) $class->getUri();
-		$parents = array_values(
-			array_filter(
-				array_map('strval', $class->allResources('rdfs:subClassOf')),
-				static fn (string $parent): bool => str_starts_with($parent, '_:') === false && in_array($parent, RdfsClassMapper::STOP_CLASSES, true) === false
-			)
-		);
+		$iri = (string) $class->getUri();
 		return [
 			'id' => $iri,
 			'label' => $this->labels->title($class) ?? (new RdfLocalName())->of(iri: $iri),
 			'description' => (string) $this->labels->description($class),
-			'parent' => $parents[0] ?? null,
+			'parent' => $this->parentOf(class: $class),
 			'propertyCount' => $count,
 		];
 	}//end row()
+
+	/**
+	 * The first named parent of a class that is not a stop class, or null.
+	 *
+	 * @param Resource $class The class.
+	 *
+	 * @return string|null The parent IRI.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function parentOf(Resource $class): ?string {
+		foreach ($class->allResources('rdfs:subClassOf') as $parent) {
+			$iri = (string) $parent->getUri();
+			if ($parent->isBNode() === false && in_array($iri, RdfsClassMapper::STOP_CLASSES, true) === false) {
+				return $iri;
+			}
+		}
+
+		return null;
+	}//end parentOf()
 
 }//end class
