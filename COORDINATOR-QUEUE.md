@@ -28167,3 +28167,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T12:09:13Z cc-5 run-end 10m reason:other: remaining keepiq gate-19 items are spec drift/mobile/extension/release, no testable scenario found in the time used; no further lane taken lanes:app-thematiq(saturated),app-keepiq
 - 2026-12-23T12:07:48Z shillinq-payment-term-setting-1223 (pool cb-1) READY shillinq#4172
 - 2026-12-23T12:14:33Z portal-boards-conduction-1220 (pool ag-8) READY portaliq#5003
+- 2026-12-23T12:24:48Z iafc-eboekhouden-booking (pool ag-8) READY shillinq#4173 (8.4a purchase invoice as type 1 booking; stacked on #4170, merge #4170 first; booking-dir unit tests 91 OK, phpcs/phpmd/psalm clean on the new file, phpstan not run)
+- 2026-12-23T12:24:48Z ag-8 run-end 45m reason:other: estimated (container clock unreliable; composer install from source took most of the second lane); two lanes to READY lanes:portal-boards-conduction-1220(portaliq#5003),iafc-eboekhouden-booking(shillinq#4173)
