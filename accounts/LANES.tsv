@@ -635,3 +635,4 @@ iafc-github-app-wiring	1	app-lanes/prompts/iafc-github-app-wiring.md	LANE=iafc-g
 wizard-dataset-copy-1223	3	app-lanes/prompts/wizard-dataset-copy-1223.md	LANE=wizard-dataset-copy-1223	any
 shillinq-payment-term-setting-1223	10	app-lanes/prompts/shillinq-payment-term-setting-1223.md	LANE=shillinq-payment-term-setting-1223 REPO=shillinq	any
 iafc-openregister-main-green	1	app-lanes/prompts/iafc-openregister-main-green.md	LANE=iafc-openregister-main-green	opus
+or-schema-sources-l1-merge-1223	0	app-lanes/prompts/or-schema-sources-l1-merge-1223.md		any

@@ -154,3 +154,4 @@
 2026-12-23T10:51:28Z cb-3 start
 2026-12-23T10:53:07Z cb-3 end app-pipelinq green:laptop-owned scenarios:covered 1 perf:0 sig:0
 - 2026-12-23T10:53:07Z cb-3 run-end 1m reason:other: context/tool budget used on one small batch lanes:app-pipelinq
+2026-12-23T11:51:44Z cb-3 start
