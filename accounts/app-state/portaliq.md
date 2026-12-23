@@ -757,3 +757,10 @@
 - portaliq#4993 (feature/cov-portaliq-cc3-1223 -> feature/test-coverage, non-draft): new IntakeDeliveryTest (5 tests, state mutant killed). Exact duplicate method bodies >=8 lines: none left in lib/. Untested classes left: PageMenuKeys, SchemaRowAccess (plus interfaces).
 - TRAP: bin/composer-cloud.sh caches into ~/w, which is where I cloned; clone the repo elsewhere (e.g. ~/repo) or never git add -A.
 - 2026-12-23T10:58:28Z cc-3 run-end 30m reason:other: portaliq non-browser work nearly exhausted, one PR pushed lanes:app-portaliq
+
+## 2026-12-23T13:20Z cb-4 (sonnet) app-portaliq goal 2
+- portaliq#5006 (feature/cov-portaliq-cb4-1223 -> feature/test-coverage, non-draft): SchemaRowAccessTest (9 tests, 2 mutants caught); five stale @spec tags repointed so gate-46 passes (portal-cms-content-model file never existed; filter anchor renamed); new node test links citizen-case-documents 'The decision letter is at the top' (mutant caught); change-proposal-queue 'A citizen proposes a new phone number' anchored in tests/e2e/change-proposal-queue.spec.ts (Playwright not run here). gate-19 on the branch 425 -> 423.
+- Other untested lib classes are readonly value objects (DayRollup, NoticeQuery, RevealDecision...): no tests worth writing.
+- TRAP: the spec-side '- e2e: `path`' lines (143 of them) do NOT count for gate-19; the gate wants '// @e2e <spec>::<scenario-slug>' in the test file (tested: adding it above the matching test() drops the count). Candidate bulk win: tag the existing tests/e2e specs whose files those lines name, one scenario per test that really asserts the Then.
+- GlossaryRelationGuardListenerTest skips here (OpenRegister classes absent), so cms-content-model 'term on another website' cannot be linked without a stack. docusaurus-plugin-portaliq scenarios (8) have no code in this repo.
+- 2026-12-23T13:20:09Z cb-4 run-end 31m reason:other: remaining gate-19 items need a live stack or are spec drift; one PR (portaliq#5006) lanes:app-portaliq
