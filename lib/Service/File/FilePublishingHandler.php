@@ -136,10 +136,12 @@ class FilePublishingHandler {
 
 		$this->shares->publishSealedWithWindow(
 			digests: $this->publishedDigests,
-			object: $object,
-			fileNode: $fileNode,
-			fileService: $this->fileService,
-			window: ['published' => $now, 'depublished' => $depublished]
+			request: [
+				'object' => $object,
+				'fileNode' => $fileNode,
+				'fileService' => $this->fileService,
+				'window' => ['published' => $now, 'depublished' => $depublished],
+			]
 		);
 		$this->debug(message: '[FilePublishingHandler] publishFile: Successfully published file: ' . $fileNode->getName());
 		$this->guards->scheduleOriginalCustody(fileNode: $fileNode, object: $object);
@@ -171,7 +173,7 @@ class FilePublishingHandler {
 		);
 
 		$this->debug(message: "[FilePublishingHandler] publishFile: Original file parameter received: '$file'");
-		$fileNode = $this->files->find(fileService: $this->fileService, operation: 'publishFile', request: ['object' => $object, 'file' => $file]);
+		$fileNode = $this->files->find(fileService: $this->fileService, request: ['operation' => 'publishFile', 'object' => $object, 'file' => $file]);
 		$this->debug(message: '[FilePublishingHandler] publishFile: Creating share link for file: ' . $fileNode->getPath());
 
 		$this->guards->assertNotRestricted(fileNode: $fileNode);
@@ -229,7 +231,7 @@ class FilePublishingHandler {
 		$object = $this->objectOf(object: $object);
 
 		$this->debug(message: "[FilePublishingHandler] unpublishFile: Original file path received: '$filePath'");
-		$file = $this->files->find(fileService: $this->fileService, operation: 'unpublishFile', request: ['object' => $object, 'file' => $filePath]);
+		$file = $this->files->find(fileService: $this->fileService, request: ['operation' => 'unpublishFile', 'object' => $object, 'file' => $filePath]);
 
 		$this->debug(message: '[FilePublishingHandler] unpublishFile: Removing share links for file: ' . $file->getPath());
 		$this->shares->removePublicShares(file: $file);
@@ -257,8 +259,8 @@ class FilePublishingHandler {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
-		$request = ['object' => $object, 'zipName' => $zipName, 'publishedOnly' => true];
-		return $this->files->zip(fileService: $this->fileService, mapper: $this->objectEntityMapper, request: $request);
+		$request = ['mapper' => $this->objectEntityMapper, 'object' => $object, 'zipName' => $zipName, 'publishedOnly' => true];
+		return $this->files->zip(fileService: $this->fileService, request: $request);
 	}//end createObjectFilesZip()
 
 	/**
@@ -279,7 +281,7 @@ class FilePublishingHandler {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function createObjectAllFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
-		$request = ['object' => $object, 'zipName' => $zipName, 'publishedOnly' => false];
-		return $this->files->zip(fileService: $this->fileService, mapper: $this->objectEntityMapper, request: $request);
+		$request = ['mapper' => $this->objectEntityMapper, 'object' => $object, 'zipName' => $zipName, 'publishedOnly' => false];
+		return $this->files->zip(fileService: $this->fileService, request: $request);
 	}//end createObjectAllFilesZip()
 }//end class

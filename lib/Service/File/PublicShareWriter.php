@@ -199,22 +199,16 @@ class PublicShareWriter {
 	 * created the digest and the audit row are rolled back with it.
 	 *
 	 * @param PublishedDigestService      $digests     Records the digest and the audit row.
-	 * @param ObjectEntity                $object      The object the file belongs to.
-	 * @param File                        $fileNode    The file to publish.
-	 * @param FileHandlerSupportInterface $fileService The file service whose current user shares it.
-	 * @param array                       $window      The publication window: `published` and `depublished`.
+	 * @param array                       $request     The `object`, the `fileNode` to publish, the `fileService`
+	 *                                                 whose current user shares it, and the `window`
+	 *                                                 (`published`, `depublished`).
 	 *
 	 * @return void
 	 *
 	 * @throws Exception When sealing or sharing fails.
 	 */
-	public function publishSealedWithWindow(
-		PublishedDigestService $digests,
-		ObjectEntity $object,
-		File $fileNode,
-		FileHandlerSupportInterface $fileService,
-		array $window
-	): void {
+	public function publishSealedWithWindow(PublishedDigestService $digests, array $request): void {
+		['object' => $object, 'fileNode' => $fileNode, 'fileService' => $fileService, 'window' => $window] = $request;
 		$publication = new PublicationWindow(published: $window['published'], depublished: $window['depublished']);
 		$digests->publishSealed(
 			object: $object,

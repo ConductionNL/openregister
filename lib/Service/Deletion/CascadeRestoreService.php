@@ -144,7 +144,7 @@ class CascadeRestoreService {
 	public function preview(ObjectEntity $root, ?DateTimeImmutable $now=null): CascadeRestorePlan {
 		$rootUuid = (string)$root->getUuid();
 		$rows     = $this->evidence->cascadeEvidence(rootUuid: $rootUuid);
-		$context  = $this->evidence->contextOf(root: $root, rows: $rows, now: $now);
+		$context  = $this->evidence->contextOf(root: $root, evidence: ['rows' => $rows, 'now' => $now]);
 		$items    = [];
 		foreach ($this->evidence->distinctRows(rows: $rows, rootUuid: $rootUuid) as $row) {
 			$items[] = $this->classifier->classify(row: $row, context: $context);

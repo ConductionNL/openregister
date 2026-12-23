@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\Files\File;
 use OCP\IServerContainer;
@@ -53,16 +52,15 @@ class PublishedFileAccess {
 	 * Find the file node a publish or unpublish names.
 	 *
 	 * @param FileHandlerSupportInterface $fileService The file service the lookup runs through.
-	 * @param string                      $operation   The operation, for the log prefix.
-	 * @param array                       $request     The `object` and the `file` (id or path) to find.
+	 * @param array                       $request     The `operation` (for the log prefix), the `object` and the `file` (id or path) to find.
 	 *
 	 * @return File The file node.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function find(FileHandlerSupportInterface $fileService, string $operation, array $request): File {
+	public function find(FileHandlerSupportInterface $fileService, array $request): File {
 		$finder = new ObjectFileFinder(logger: $this->logger, fileService: $fileService);
-		$finder->prefix = "[FilePublishingHandler] {$operation}:";
+		$finder->prefix = "[FilePublishingHandler] {$request['operation']}:";
 		return $finder->find(object: $request['object'], file: $request['file']);
 	}//end find()
 
@@ -70,16 +68,15 @@ class PublishedFileAccess {
 	 * Build the zip of an object's files.
 	 *
 	 * @param FileHandlerSupportInterface $fileService The file service the zip runs through.
-	 * @param MagicObjectFinderInterface  $mapper      Resolves the object by id.
-	 * @param array                       $request     The `object`, the `zipName` and `publishedOnly`.
+	 * @param array                       $request     The `mapper` (resolves the object), the `object`, the `zipName` and `publishedOnly`.
 	 *
 	 * @return array The zip descriptor, as ObjectFilesZip::build() returns it.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function zip(FileHandlerSupportInterface $fileService, MagicObjectFinderInterface $mapper, array $request): array {
+	public function zip(FileHandlerSupportInterface $fileService, array $request): array {
 		$zip = new ObjectFilesZip(
-			objectEntityMapper: $mapper,
+			objectEntityMapper: $request['mapper'],
 			container: $this->container,
 			logger: $this->logger,
 			fileService: $fileService

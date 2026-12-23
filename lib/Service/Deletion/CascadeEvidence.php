@@ -145,15 +145,16 @@ class CascadeEvidence {
 	 * The root, the moment windows are judged at, and the stored objects the rows name.
 	 *
 	 * @param ObjectEntity           $root The soft-deleted object.
-	 * @param array                  $rows The cascade evidence.
-	 * @param DateTimeImmutable|null $now  The moment windows are judged at (now when null).
+	 * @param array                  $evidence The cascade `rows` and the `now` moment windows are judged at (now when null).
 	 *
 	 * @return CascadeRestoreContext What classifying each row needs.
 	 */
-	public function contextOf(ObjectEntity $root, array $rows, ?DateTimeImmutable $now): CascadeRestoreContext {
+	public function contextOf(ObjectEntity $root, array $evidence): CascadeRestoreContext {
+		$rows = $evidence['rows'];
+
 		return new CascadeRestoreContext(
 			root: $root,
-			now: ($now ?? new DateTimeImmutable()),
+			now: ($evidence['now'] ?? new DateTimeImmutable()),
 			found: $this->foundObjects(rows: $rows, rootUuid: (string)$root->getUuid())
 		);
 	}//end contextOf()
