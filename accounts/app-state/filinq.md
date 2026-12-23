@@ -507,3 +507,7 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 ## 2026-12-23T13:00:17Z cb-3 (sonnet) app-filinq goal 2
 - filinq#3052 (feature/cov-filinq-cb3-1223 -> feature/test-coverage, non-draft): gate-19 38 -> 35. New OfficeTemplateOutputScenariosTest (ODF + office HTML conversion of the filled DOCX, mutant odt->ods killed); office DOCX linked to OfficeTemplateRendererTest. Not linked: 'Merged PDF output' (no mergedOutput option anywhere in lib/: spec/code drift). Left: document-creatie attach-to-case, bulk letters, beschikking, nl-design tokens; letter-correspondence 5; anonymization 24 (consent-window group needs code).
 - 2026-12-23T13:00:17Z cb-3 run-end 25m reason:other: one filinq coverage PR pushed, classifier friction on commit chain; lanes:app-filinq
+
+## 2026-12-23T13:40:13Z cb-1 (sonnet) app-filinq goal 4
+- filinq#3053 (feature/sig-filinq-cb1-1223 -> feature/refactoring, non-draft): SanitizationStatus::forFile, ReviewRenditionRepository::saveFor, FinalArtifactSanitizer::apply under 25 NLOC; 417 tests green, mutant killed.
+- Left (lizard -l php -T nloc=25 -w lib): DocumentShareService x2, MailArchiveSplitter::nextFromMbox, MailArchiveImportService map/runUnit, MailArchiveMessageFiler::toDossier, PageScopeBurner::burnInto, ReviewRenditionService::record, DocumentReviewService::check, EmailIngestionService::ingest, ClassificationDecisionService::confirm, DocumentSanitizationService::sanitize, ArchivalChecks::reportFindings, WaarmerkCms::verify, LibreOfficeHeadlessBackend x3.

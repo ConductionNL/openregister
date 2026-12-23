@@ -2328,3 +2328,8 @@
 2026-12-23T13:14:21Z cc-6 start
 2026-12-23T13:17:13Z cc-6 end app-dossiq gate-19 2217->2216 (#10308)
 2026-12-23T13:22:59Z cc-7 start
+2026-12-23T13:37:04Z cc-7 end app-larpinq green:laptop-owned scenarios:34->33 perf:0 sig:0
+2026-12-23T13:39:22Z cc-7 end app-versioniq green:yes scenarios:7->7 warn:25->0
+2026-12-23T13:42:19Z cc-7 end app-launchpad scenarios:153->153 warn:32->2 (+stackiq#2972 warn 53->0)
+2026-12-23T13:45:57Z cc-7 end app-humaniq warn:86->1 scenarios:79->79
+- 2026-12-23T13:45:57Z cc-7 run-end 23m reason:context-full (sandbox clock; long session) lanes:app-larpinq,app-versioniq,app-launchpad,app-humaniq (+side passes stackiq,hermiq,learniq)

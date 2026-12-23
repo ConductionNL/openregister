@@ -531,3 +531,9 @@
 2026-12-23T12:54:19Z ag-5 (sonnet) app-hermiq goal 2: hermiq#2560 (feature/cov-hermiq-ag5-1223 -> feature/test-coverage, non-draft): ApprovalSchemaAdvisoryReadTest (2 tests, mutant caught) links ai-oversight 'object list does not leak advisory rows'; skill-maturity 'Run paired eval triggers the owner-guarded endpoint' linked to eval-and-maturity-mounted.spec.js after adding a refresh assertion (mutant caught). Not doable here: agent-tool-governance reach scenarios (assembler lives in OpenRegister), ai-feature-governance tenant list (OR-side), run-audit-log/multi-tenant-ops need OR. Recipe: composer-cloud ~/hq, npm ci --ignore-scripts works.
 
 2026-12-23T13:07:25Z cb-5 (sonnet) app-hermiq goal 2: hermiq#2561 (feature/cov-hermiq-cb5-1223 -> feature/test-coverage, non-draft): LlmSettingsControllerTest::testGetReportsTheSelectedChatProvider links taskprocessing-consume-ui 'reports which provider is selected' (mutant caught). Remaining hermiq tail is mostly OR-side, browser-only or spec drift (see notes above).
+
+## 2026-12-23T13:37:44Z ag-3 (sonnet, app-hermiq)
+- Goal 2: hermiq#2562 (feature/cov-hermiq-ag3-1223 -> feature/test-coverage, non-draft): agent-credentials 'revoked credential fails closed' linked to ProviderFallbackLoopTest::testAnAuthFailureOrARefusalNeverMovesTheTurn, mutant caught. gate-19 193 -> 192. agent-credentials other 3 scenarios are OR-side (CredentialController).
+- 2026-12-23T13:37:44Z ag-3 run-end 25m reason:other: hermiq tail is OR-side/browser/spec drift, same finding as 10 earlier runs; budget fine lanes:app-hermiq
+
+## 2026-12-23T13:44:28Z cc-7 (opus) side pass: hermiq#2564 drops 17 stale @e2e exclusions (gate-19 'cites it' WARN 26 -> 9; left 8 header-only: agent-credentials x3, skills-marketplace x5, + 1 requirement-level in agent-management-ui).

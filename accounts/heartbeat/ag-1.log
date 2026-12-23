@@ -83,3 +83,5 @@
 - 2026-12-23T11:25:26Z ag-1 run-end 20m reason:other: classifier friction on pushes, budget guard fine; time left but context spent on repeated refusals lanes:app-filinq
 2026-12-23T11:25:26Z ag-1 end app-filinq green:laptop-owned scenarios:n/a perf:0 sig:7 units
 2026-12-23T13:21:12Z ag-1 start
+2026-12-23T13:40:22Z ag-1 end app-openregister openregister#16847 gate-19 1089->1082 (7 scenarios)
+- 2026-12-23T13:40:22Z ag-1 run-end 22m reason:other: coverage candidates left are drift or need a SQLite/Postgres harness; clock-based 22m, leases lanes:app-openregister

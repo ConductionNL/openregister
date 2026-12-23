@@ -1,1 +1,1 @@
-2026-12-23T11:13:45Z cb-5 PR-by-PR pass: opencatalogi#3857 + keepiq#2360 merged main in; no new coverage (drift)
+2026-12-23T13:44:57Z cb-7 opencatalogi#3863 gate-19 81->74 + 4 untested classes; #3857 conflict resolved
