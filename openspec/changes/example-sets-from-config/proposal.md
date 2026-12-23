@@ -37,9 +37,9 @@ Everything workspace-demo's `demos/zuiddrecht/tenant/setup.sh` does today beside
 | `openregister:example-set:install zuiddrecht --password-from-env --daily --adopt=...` | yes (random passwords, no daily mark) | The service, with two new inputs: one password for the set's own accounts, and the daily mark |
 | `cron.php` once | yes (it is a background job) | Nothing: the job itself runs in cron |
 | `launchpad:demo:load --seed=zuiddrecht-boards --retire-showcases` | no | launchpad's `zuiddrecht` fragment: the boards as set data, through a launchpad seed hook the installer calls (see design) |
-| Reset every demo user's password, set `core lang en` | partly (new accounts only) | The service applies the set password to every account the set's record says it created; `lang` is a cast preference (REQ-EXS-024) |
+| Reset every demo user's password, set `core lang en` | partly (new accounts only) | The service applies the set password to every account the set's record says it created; `lang` comes from the tenant's `default_language => en` in config.php, which covers every account without a language of its own |
 | pieter's walkthrough seen, hanneke's dismissed notice | no | Preferences in thematiq's and launchpad's fragments (REQ-EXS-024) |
-| pieter, marieke, sanne in `dossiq-medewerkers`, `behandelaars`, `sales`, `klantcontact` | partly | The cast's group memberships |
+| pieter, marieke, sanne in `dossiq-medewerkers`, `behandelaars`, `sales`, `klantcontact` | partly | The cast's group memberships; the colleague `sanne` becomes a cast person; `klantcontact` is dropped (no app creates it, so the script skipped it) |
 | Hardening: nobody but the recorded platform admins in group `admin` | no | The service, opt-in per set with `'hardening' => true` in the config line or the wizard's checkbox |
 | `beheer` in `launchpad-beheer` | no | launchpad's fragment, group membership |
 | Registration lands in group `demo-bezoekers`, e-mail check on | no | The service, from the set's declared `registration` block: OpenRegister writes the registration app's three keys only when that app is enabled, and restores them on remove |
