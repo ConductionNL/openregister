@@ -229,3 +229,4 @@
 2026-12-23T19:42:00Z cb-7 end iafc-eboekhouden-booking #4191 +8.6b1 +8.4c2a pre-switch checks
 2026-12-23T19:43:09Z cb-7 end coordinator 4 NOTEs decided, HEALTH unchanged
 - 2026-12-23T19:43:37Z cb-7 run-end 45m reason:other: estimated (container clock reads 23m; the composer source install alone ran a 10-minute timeout); two verified units pushed to shillinq#4191 and one coordinator pass lanes:iafc-eboekhouden-booking,coordinator
+2026-12-23T22:20:11Z cb-7 start
