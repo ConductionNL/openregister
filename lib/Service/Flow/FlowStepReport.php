@@ -13,6 +13,9 @@
  * The report is per HOP: the engine takes it after each dispatch, so an entry
  * a node wrote can never leak onto a later step's log line.
  *
+ * Besides keys and lines, a node records sub-steps: the parts of its work,
+ * each with a status, counts, an error and a duration, nested and bounded.
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -83,6 +86,13 @@ class FlowStepReport {
 	private int $dropped = 0;
 
 	/**
+	 * The sub-steps of the current hop.
+	 *
+	 * @var FlowSubStepLog|null
+	 */
+	private ?FlowSubStepLog $subSteps = null;
+
+	/**
 	 * Record one piece of detail for the current step's log entry.
 	 *
 	 * A node MUST keep its report bounded itself — the run log is kept for
@@ -132,6 +142,62 @@ class FlowStepReport {
 		$lines[] = $this->entry(level: $level, message: $message);
 		$this->detail['lines'] = $lines;
 	}//end line()
+
+	/**
+	 * Record a finished sub-step, under `report.substeps`.
+	 *
+	 * A node that does its work in parts (a page, a batch, a pass) reports
+	 * each part, so the run shows every part with its own status, counts and
+	 * duration. While a sub-step is open ({@see self::beginSubStep()}), the
+	 * sub-step becomes one of its children. The count is bounded per level;
+	 * see {@see FlowSubStepLog}.
+	 *
+	 * @param FlowSubStep $step The sub-step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 */
+	public function subStep(FlowSubStep $step): void {
+		$this->subStepLog()->add(step: $step);
+	}//end subStep()
+
+	/**
+	 * Open a sub-step; the sub-steps recorded until {@see self::endSubStep()} are its children.
+	 *
+	 * @param FlowSubStep $step The sub-step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
+	 */
+	public function beginSubStep(FlowSubStep $step): void {
+		$this->subStepLog()->begin(step: $step);
+	}//end beginSubStep()
+
+	/**
+	 * Close the innermost open sub-step and record it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
+	 */
+	public function endSubStep(): void {
+		$this->subStepLog()->end();
+	}//end endSubStep()
+
+	/**
+	 * The hop's sub-step log, created on first use.
+	 *
+	 * @return FlowSubStepLog The log.
+	 */
+	private function subStepLog(): FlowSubStepLog {
+		if ($this->subSteps === null) {
+			$this->subSteps = new FlowSubStepLog();
+		}
+
+		return $this->subSteps;
+	}//end subStepLog()
 
 	/**
 	 * Count a line that no longer fits, and say how many were left out in the last slot.
@@ -217,6 +283,11 @@ class FlowStepReport {
 	 */
 	public function take(): array {
 		$detail = $this->detail;
+		if ($this->subSteps !== null) {
+			$detail = array_merge($detail, $this->subSteps->take());
+			$this->subSteps = null;
+		}
+
 		$this->detail = [];
 		$this->dropped = 0;
 

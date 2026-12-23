@@ -23,12 +23,12 @@
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
 use OCA\OpenRegister\Service\Config\ConfigurationSourceFetcher;
@@ -181,7 +181,7 @@ class SyncConfigurationsJob extends TimedJob {
 		try {
 			$this->configurationMapper->updateSyncStatus(
 				id: $configuration->getId(),
-				result: new ConfigurationSyncResult(status: 'failed', syncDate: new DateTime(), message: $error->getMessage())
+				result: new ConfigurationSyncResult(status: 'failed', syncDate: $this->time->getDateTime(), message: $error->getMessage())
 			);
 		} catch (Exception $statusError) {
 			$this->logError(message: 'Failed to update sync status: ' . $statusError->getMessage());
@@ -204,7 +204,7 @@ class SyncConfigurationsJob extends TimedJob {
 		}
 
 		// Calculate time since last sync.
-		$now = new DateTime();
+		$now = $this->time->getDateTime();
 		$lastSync = $configuration->getLastSyncDate();
 		$interval = $configuration->getSyncInterval();
 		// In hours.
@@ -282,12 +282,12 @@ class SyncConfigurationsJob extends TimedJob {
 		$appId = $configData['x-openregister']['app'] ?? $configuration->getApp() ?? 'unknown';
 		$version = $configData['info']['version'] ?? $configData['x-openregister']['version'] ?? '1.0.0';
 
-		$this->configurationService->importFromApp(
+		$this->configurationService->importApp(import: new AppImport(
 			appId: $appId,
 			data: $configData,
 			version: $version,
 			force: true
-		);
+		));
 		$this->markSynced(configuration: $configuration);
 	}//end importFetched()
 
@@ -367,7 +367,7 @@ class SyncConfigurationsJob extends TimedJob {
 	private function markSynced(Configuration $configuration): void {
 		$this->configurationMapper->updateSyncStatus(
 			id: $configuration->getId(),
-			result: new ConfigurationSyncResult(status: 'success', syncDate: new DateTime())
+			result: new ConfigurationSyncResult(status: 'success', syncDate: $this->time->getDateTime())
 		);
 	}//end markSynced()
 
