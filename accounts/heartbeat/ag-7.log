@@ -105,3 +105,4 @@
 2026-12-23T19:48:16Z ag-7 or-schema-sources-l6: openregister#16786 ratchet (unit size/complexity ceilings for js/vue) fixed by splitting the PR's units, 9016b3e106; unit_ratchet --check and --new-units pass, jest 929/931 (2 golden specs red on main too)
 2026-12-23T21:04:10Z ag-7 start
 2026-12-23T21:05:13Z ag-7 end coordinator 1 decision, health unchanged
+2026-12-23T21:14:02Z ag-7 end app-dossiq green:yes(known runner reds only) scenarios:- perf:0 sig:2 units (dossiq#10326)
