@@ -220,7 +220,7 @@ class ImportService implements ObjectImporterInterface {
 	 */
 	private function removeImportedHistory(string $importJobId): array {
 		try {
-			return ['removed' => $this->stores->auditTrailMapper->tombstoneImportedHistory(importJobId: $importJobId), 'errors' => []];
+			return ['removed' => $this->stores->importedHistory->tombstoneImportedHistory(importJobId: $importJobId), 'errors' => []];
 		} catch (\Throwable $e) {
 			$this->runtime->logger->warning(
 				message: '[ImportService] Failed to remove imported history during import rollback',
@@ -1034,7 +1034,7 @@ class ImportService implements ObjectImporterInterface {
 		$history = $this->historyOfRow(row: $row);
 		$saved   = $this->saveJsonImportRow(row: $row, target: $target);
 		foreach ($history as $entry) {
-			$this->stores->auditTrailMapper->recordImportedHistory(object: $saved, entry: $entry);
+			$this->stores->importedHistory->recordImportedHistory(object: $saved, entry: $entry);
 		}
 
 		return $saved;

@@ -77,7 +77,7 @@ class ImportServiceRegisterBundleGoldenTest extends TestCase {
 			}
 		);
 		$service = new ImportService(
-			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapperInterface::class), $this->createMock(ObjectOperationsInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class)),
+			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapperInterface::class), $this->createMock(ObjectOperationsInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ImportedHistoryWriterInterface::class)),
 			new \OCA\OpenRegister\Service\Import\ImportServiceCodecs($this->createMock(TranslationCsvCodec::class), (new ReflectionClass(MappingEngine::class))->newInstanceWithoutConstructor()),
 			new \OCA\OpenRegister\Service\Import\ImportServiceRuntime($container, new \OCA\OpenRegister\Listener\NotifyPushBatch(), $this->createMock(LoggerInterface::class)),
 			$this->createMock(IGroupManager::class)

@@ -309,7 +309,7 @@ class ImportServiceImportFromJsonGoldenTest extends TestCase {
 		$container->method('get')->willReturnCallback(static fn (string $id) => $id === ImportHandler::class ? $importHandler : null);
 
 		return new ImportService(
-			new \OCA\OpenRegister\Service\Import\ImportServiceStores($schemaMapper, $objectService, $audit, $validator),
+			new \OCA\OpenRegister\Service\Import\ImportServiceStores($schemaMapper, $objectService, $audit, $validator, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ImportedHistoryWriterInterface::class)),
 			new \OCA\OpenRegister\Service\Import\ImportServiceCodecs($this->createMock(TranslationCsvCodec::class), $mapping),
 			new \OCA\OpenRegister\Service\Import\ImportServiceRuntime($container, new \OCA\OpenRegister\Listener\NotifyPushBatch(), $logger),
 			$this->createMock(IGroupManager::class)

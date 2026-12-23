@@ -513,6 +513,7 @@
   "lib/Kernel/Contracts/Core/GraphQLObjectResolverInterface.php",
   "lib/Kernel/Contracts/Core/HeldChangeCodes.php",
   "lib/Kernel/Contracts/Core/ImageBurnerInterface.php",
+  "lib/Kernel/Contracts/Core/ImportedHistoryWriterInterface.php",
   "lib/Kernel/Contracts/Core/JobRunRecordingInterface.php",
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
   "lib/Kernel/Contracts/Core/LifecycleStatesQueryInterface.php",
@@ -1320,10 +1321,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17344,
+  "Core": 17356,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14135,
+  "Kernel": 14136,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2130,7 +2131,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16980,
- "total_loc": 594868,
+ "kernel_loc": 16982,
+ "total_loc": 595913,
  "violation_degree": 0.0018
 }

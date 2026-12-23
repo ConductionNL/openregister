@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
+use OCA\OpenRegister\Db\AuditRecording\ImportedHistoryWriter;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -99,7 +100,7 @@ final class ImportRollbackAndLeftoverReadsTest extends TestCase {
 		);
 
 		$service = new ImportService(
-			new ImportServiceStores($this->createMock(SchemaMapper::class), $objects, new AuditTrailRecorder($audit), $this->createMock(ObjectWriterInterface::class)),
+			new ImportServiceStores($this->createMock(SchemaMapper::class), $objects, new AuditTrailRecorder($audit), $this->createMock(ObjectWriterInterface::class), new ImportedHistoryWriter($audit)),
 			new ImportServiceCodecs($this->createMock(TranslationCsvCodec::class), new MappingEngine($this->passThroughL10n())),
 			new ImportServiceRuntime($this->createMock(ContainerInterface::class), new NotifyPushBatch(), $logger),
 			$this->createMock(IGroupManager::class)
@@ -140,7 +141,8 @@ final class ImportRollbackAndLeftoverReadsTest extends TestCase {
 			$this->createMock(SchemaMapper::class),
 			$this->createMock(ObjectService::class),
 			new AuditTrailRecorder($audit),
-			$this->createMock(ObjectWriterInterface::class)
+			$this->createMock(ObjectWriterInterface::class),
+			new ImportedHistoryWriter($audit)
 		);
 		$service = new ImportService(
 			$stores,
