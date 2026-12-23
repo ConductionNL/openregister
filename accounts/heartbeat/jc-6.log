@@ -1345,3 +1345,4 @@
 2026-12-23T07:31:00Z jc-6 end app-humaniq/app-integriq scan: integriq main red = php component_independence floor + vendored schema (.github), humaniq covered by #1699
 - 2026-12-23T07:31:00Z jc-6 run-end 37m reason:other: red mains already covered by open PRs (opencatalogi, humaniq#1699) or need structural/.github work (integriq component_independence, gates 22/53 vendored schema), remaining red is runner-timing lanes:app-integriq,app-humaniq,app-larpinq(scan)
 2026-12-23T07:59:42Z jc-6 start
+2026-12-23T09:00:52Z jc-6 start
