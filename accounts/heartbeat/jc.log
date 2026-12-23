@@ -121,3 +121,4 @@
 - 2026-12-23T18:11:35Z jc-7 run-end 25m reason:other: render of pipelinq#5562 needs a fresh 4-app NC stack (~20 min) that does not fit the remaining run; code, tests and PR done lanes:portal-boards-conduction-1220
 2026-12-23T18:38:40Z jc-3 start
 2026-12-23T18:51:45Z jc-3 end perf-own-core-dashboard-floor-1223 ticked perf-K1, opened perf-K1b
+- 2026-12-23T18:52:16Z jc-3 run-end 33m reason:other: build stack and measure took the run; perf-K1 ticked, perf-K1b cause found (openregister IntegrationDashboardWidget enqueues leaf bundles), next lanes need a fresh run to avoid memory kill lanes:perf-own-core-dashboard-floor-1223
