@@ -18,7 +18,7 @@
 - [ ] 3.1 launchpad: `DemoSeedHook` implementing the hook; `DemoLoadCommand` calls it; `zuiddrecht` fragment with the boards, `beheer` in `launchpad-beheer`, hanneke's dismissed notice
 - [ ] 3.2 thematiq: `zuiddrecht` fragment (token set, `menu.*`, `login_copy` with `{{set:password}}`, pieter's walkthrough); core-theming sync on a change of the active set when `theming.sync_core` is `yes`
 - [ ] 3.3 dossiq: `show_support_note=false` and the `lhs-matrix` and `besluitvorming` packages in its `zuiddrecht` fragment
-- [ ] 3.4 OpenRegister's `zuiddrecht` set: registration block; cast memberships of pieter, marieke and sanne in `dossiq-medewerkers`, `behandelaars`, `sales`, `klantcontact`; `core lang en` preference
+- [ ] 3.4 OpenRegister's `zuiddrecht` set: registration block (done); cast memberships of pieter, marieke and sanne in `dossiq-medewerkers`, `behandelaars`, `sales`, `klantcontact`; `core lang en` preference
 
 ## 4. Proof
 - [ ] 4.1 Fresh Nextcloud 35.0.4 with the zuiddrecht-prod pins and the config line: 7 demo users log in, theme, start pages, 9 cases for pieter, login shows the password, no extra admins

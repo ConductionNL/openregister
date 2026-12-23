@@ -104,4 +104,12 @@ class ExampleSetRegistrationTest extends TestCase {
 		$this->expectException(ExampleSetException::class);
 		(new ExampleSetFragmentShape(app: 'openregister', file: 'zuiddrecht.json'))->shape(fragment: ['registration' => ['group' => 'Admin']]);
 	}
+
+	public function testTheZuiddrechtSetSendsVisitorsToDemoBezoekers(): void {
+		$file   = dirname(__DIR__, 4).'/lib/Settings/example-sets/zuiddrecht.json';
+		$shaped = (new ExampleSetFragmentShape(app: 'openregister', file: 'zuiddrecht.json'))->shape(fragment: json_decode((string) file_get_contents($file), true));
+
+		$this->assertSame('demo-bezoekers', $shaped['registration']['group']);
+		$this->assertTrue($shaped['registration']['emailVerification']);
+	}
 }

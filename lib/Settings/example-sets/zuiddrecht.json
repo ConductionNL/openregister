@@ -2732,5 +2732,11 @@
 				"destructionListSchema": "{{schema:destruction-lists/destructionList}}"
 			}
 		}
-	]
+	],
+	"registration": {
+		"group": "demo-bezoekers",
+		"displayName": "Demo visitors",
+		"emailVerification": true,
+		"adminApproval": false
+	}
 }
