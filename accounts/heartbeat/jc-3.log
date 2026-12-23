@@ -164,3 +164,5 @@
 - 2026-12-23T02:38:53Z jc-3 run-end 6m reason:other: the free app lanes I checked (versioniq, hermiq) are saturated, no buildable work without a stack; the sibling lanes were all run within the last 40 minutes lanes:app-versioniq,app-hermiq
 2026-12-23T03:38:11Z jc-3 start
 2026-12-23T04:38:32Z jc-3 start
+2026-12-23T05:01:46Z jc-3 end perf-learniq items 0/2 measured-only; Today reads met, timetable/mine profiled to forUser
+- 2026-12-23T05:01:46Z jc-3 run-end 46m reason:other: perf-learniq ended after the live re-measure and profile; stack setup took 20 of the minutes, next owner reuses the recipe lanes:perf-learniq

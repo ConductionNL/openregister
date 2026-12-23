@@ -731,3 +731,4 @@
 ## 2026-12-23T05:07:23Z jc-6 (sonnet), app-portaliq goal 2
 - portaliq#4970 (feature/cov-portaliq-jc6-1223 -> feature/test-coverage, non-draft): 'A new address is confirmed before it is used' and 'The sender sees what happened to the invitation' linked to phpunit (both mutation-checked). Not linked: portal-ways-in 'A link works once' (screen text 'This link is no longer valid.' is client side, no test asserts it).
 - TIP: phpunit -c phpunit-unit.xml works after bin/composer-cloud.sh (vendor cached in ~/w, ~5 min cold).
+- 2026-12-23T05:00:51Z jc-8 portaliq#4950 GREEN on f4e6ea93 (38 success, 14 skipped): also carries 11 new 'against' register strings and the mijn-commonground overview key order (PortalOverviewTest red on main since #4954). Ready for the merge round.
