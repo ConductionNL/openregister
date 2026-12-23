@@ -127,7 +127,7 @@ class FlowLocator implements FlowLocatorInterface {
 	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function resolveFlowReference(string $reference, ?string $fromFlowId): ?string {
-		return (new FlowReferences(mapper: $this->stores->mapper))->resolveFrom(reference: $reference, fromFlowId: $fromFlowId);
+		return $this->stores->references()->resolveFrom(reference: $reference, fromFlowId: $fromFlowId);
 	}//end resolveFlowReference()
 
 	/**
