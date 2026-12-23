@@ -161,3 +161,4 @@
 2026-12-23T17:07:16Z cb-5 end app-thematiq green:yes scenarios:none perf:0 sig:0 (decidiq#3210 conflict fixed)
 - 2026-12-23T17:07:16Z cb-5 run-end 22m reason:other: thematiq saturated, one conflict fixed (decidiq#3210); auto mode refused a lease file git rm; session time spent on status gaps lanes:app-planninq,app-thematiq
 2026-12-23T18:04:16Z cb-5 start
+2026-12-23T18:05:02Z cb-5 end perf-own-dossiq-dashboard-1223 no build: lever already measured no-gain, needs refstack
