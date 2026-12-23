@@ -153,3 +153,6 @@
 2026-12-23T15:09:11Z cc-5 app-larpinq saturated (33 uncovered need features), released; taking app-portaliq
 2026-12-23T15:10:34Z cc-5 end app-portaliq 1 PR gate-19 409->408
 - 2026-12-23T15:10:34Z cc-5 run-end 28m reason:other: larpinq saturated (needs features), portaliq non-browser grep-linkable work exhausted per 6 prior notes lanes:app-larpinq(released),app-portaliq
+2026-12-23T16:08:38Z cc-5 start
+2026-12-23T16:16:34Z cc-5 end app-hermiq green:n/a scenarios:none perf:0 sig:1 unit (hermiq#2570)
+- 2026-12-23T16:16:34Z cc-5 run-end 14m reason:context-full lanes:app-planninq(saturated),app-shillinq(drift),app-hermiq
