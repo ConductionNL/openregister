@@ -165,3 +165,5 @@
 - 2026-12-23T02:54:48Z jc-4 run-end 33m reason:other: one batch of 4 units pushed, context heavy; lanes:app-shillinq
 2026-12-23T03:44:49Z jc-4 start
 2026-12-23T03:45:10Z jc-4 end app-dossiq saturated
+2026-12-23T03:45:28Z jc-4 idle: dossiq, openregister saturated per notes; launchpad, versioniq, hermiq saturated; perf-learniq needs full refstack (claimed none); no free lane worth a start
+- 2026-12-23T03:45:28Z jc-4 run-end 12m reason:other: every free app lane saturated per app-state notes (many releases today), perf-learniq needs a full refstack not startable in the remainder lanes:app-dossiq,app-openregister,perf-learniq(released)
