@@ -504,3 +504,4 @@
 
 ## 2026-12-23T09:33:33Z jc-2 (sonnet) app-hermiq
 - hermiq#2553 (feature/fix-main-green-hermiq-tour-1223 -> main, non-draft): go-mcp tour step retargeted to McpTools (Settings entry/route does not exist), en+nl strings, new tests/vitest/walkthroughTargets.spec.js (19 pass, check:manifest, test:l10n green). main otherwise green, no conflicts. Goals 2-4 unchanged (browser scenarios / units inside open PRs).
+2026-12-23T10:00:43Z cc-4 (sonnet) app-hermiq: re-read state, 10 prior re-checks all saturated (goals 2-4 only browser scenarios or units inside open PRs); no new work taken, released.
