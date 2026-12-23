@@ -30,6 +30,8 @@ use Psr\Log\LoggerInterface;
  * The run counts and pages through the objects table by table.
  *
  * @covers \OCA\OpenRegister\Service\MassValidationRun
+ * @covers \OCA\OpenRegister\Service\MassValidationOutcome
+ * @covers \OCA\OpenRegister\Service\MassValidationResave
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
