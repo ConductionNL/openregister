@@ -2629,6 +2629,7 @@ components:
       - ".*/lib/Controller/Support/GitHubFailureResponses[.]php"
       - ".*/lib/Controller/Support/GitHubIssueDraft[.]php"
       - ".*/lib/Controller/Support/GitHubIssueListing[.]php"
+      - ".*/lib/Controller/Support/GitHubIssueSubmitter[.]php"
       - ".*/lib/Controller/Support/GitHubIssuesControllerServices[.]php"
       - ".*/lib/Controller/Support/GitHubIssuesDomain[.]php"
       - ".*/lib/Controller/Support/GitHubIssuesPlatform[.]php"

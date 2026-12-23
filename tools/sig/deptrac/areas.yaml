@@ -5242,6 +5242,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/GitHubIssueListing[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/GitHubIssueSubmitter[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/GitHubIssuesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GitHubIssuesDomain[.]php$'
