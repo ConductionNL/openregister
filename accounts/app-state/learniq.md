@@ -619,3 +619,5 @@
 ## 2026-12-23T14:38:31Z ag-3 (sonnet) app-learniq
 - Main 66b71322 green. Linked ai-locality-guarantee 'A reader cannot edit' + 'Verdicts are not editable' (node aiDisclosureText tests + CompliancePolicyRecordAccessTest, mutation-checked); push/PR was refused by auto mode, NOT pushed (see COORDINATOR-QUEUE). Redo: add '- @e2e exclude covered by ...' lines under those two scenarios in openspec/specs/ai-locality-guarantee/spec.md.
 - Drift: course-management 'A zip that is not a SCORM package' (code says 'No imsmanifest.xml found', names no accepted formats); 'private registry address refused' lives in the host store service (stub only); ai-surface Settings scenarios are browser.
+
+2026-12-23T14:45:48Z cb-2 (sonnet) app-learniq: learniq#3582 (feature/cov-cb2-ai-locality-1223 -> feature/test-coverage) marks 'A reader cannot edit' + 'Verdicts are not editable' (node test 7/7 green). Rest needs PG+php -S stack or spec fix.
