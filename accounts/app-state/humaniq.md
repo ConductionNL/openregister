@@ -607,3 +607,5 @@
 - Goal 2: gate-19 on feature/test-coverage + main = 68 missing. Checked the non-browser looking ones: all drift or meta (OnboardingAtsGroup menu is gone from manifest, uitzend-flexpool 'touches neither' is a change-diff scenario, payroll-core-schema 'unenforced gap' predates engine). Nothing left that a unit test can honestly cover; the rest need a stack (Playwright).
 - Left 5-param non-ctor: ObjectListenerRegistrations::registerFilteredObjectListener (28 calls).
 - Setup: composer install --prefer-source took ~25 min here (phpunit mirror clone); use ~/w cache / composer-cloud.sh.
+
+## 2026-12-23 ag-3 (sonnet) humaniq#1709 (cov-humaniq-cc7-1223) merged feature/test-coverage in (19 spec files, both sides kept), now clean. humaniq#1698 (feature/performance -> main) still dirty, not touched.
