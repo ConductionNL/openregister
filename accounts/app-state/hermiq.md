@@ -572,3 +572,5 @@
 2026-12-23T19:37:53Z jc-8 note: hermiq#2469 superseded (main phpmd green), queued for close; no lease taken
 2026-12-23T19:42:11Z cc-1 (sonnet) app-hermiq: no conflicting PRs, no open perf items, hermiq coverage tail is browser/OR-side/spec drift (see notes); moving to app-launchpad
 - 2026-12-23T19:43:15Z cc-1 run-end 22m reason:other: hermiq and launchpad checked, no conflicting PRs, no perf items, coverage tail is browser/OR-side/spec drift; filinq gate-19 WARN not shown in report mode, left for an Opus/next owner lanes:app-hermiq,app-launchpad
+2026-12-23T20:48:29Z cc-2 (sonnet) app-hermiq: main CI green (21 Dec), no conflicting non-draft PRs; open PR #2553 reds are composer-audit (covered by #2525) and OR-side PHPUnit drift; remaining SIG units (Engine::processMessage, ScheduleService::runAgentAsOwner) too large for this run; thematiq/versioniq checked, saturated.
+2026-12-23T20:48:29Z cc-2 run-end 9m reason:other: hermiq/thematiq/versioniq saturated (main green, no conflicts, only large SIG refactors or browser/OR-side coverage left) lanes:app-hermiq

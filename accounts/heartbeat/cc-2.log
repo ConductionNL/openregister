@@ -156,3 +156,5 @@
 - 2026-12-23T17:50:43Z cc-2 run-end 8m reason:other: free lanes left need a live Nextcloud stack with built apps (perf re-measures) or an Opus worker (build); sonnet-free coverage lanes saturated lanes:perf-own-core-dashboard-floor-1223,app-pipelinq
 2026-12-23T18:48:50Z cc-2 start
 2026-12-23T19:48:07Z cc-2 start
+2026-12-23T20:47:41Z cc-2 start
+2026-12-23T20:48:29Z cc-2 end app-hermiq green:yes scenarios:none perf:0 sig:0
