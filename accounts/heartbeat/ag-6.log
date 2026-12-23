@@ -88,3 +88,5 @@
 2026-12-23T20:58:01Z ag-6 end app-buildiq green:yes scenarios:warn 4->2 perf:0 sig:0
 - 2026-12-23T20:58:01Z ag-6 run-end 33m reason:other: thematiq saturated, versioniq DONE, buildiq only spec-drift tail left; every main green (Dependabot only) lanes:app-thematiq,app-buildiq
 2026-12-23T21:56:52Z ag-6 start
+2026-12-23T22:08:40Z ag-6 end app-learniq green:yes scenarios:rbac-groups 3 perf:0 sig:0
+- 2026-12-23T22:08:40Z ag-6 run-end 39m reason:other: one stack-backed PR pushed, context fine but next goals need a fresh stack session lanes:app-learniq
