@@ -159,3 +159,5 @@
 2026-12-23T13:00:17Z cb-3 end app-filinq green:n/a scenarios:gate19 38->35 perf:0 sig:0
 2026-12-23T14:50:40Z cb-3 start
 2026-12-23T15:51:41Z cb-3 start
+2026-12-23T16:24:19Z cb-3 end app-learniq green:yes scenarios:269->263 perf:0 sig:0
+- 2026-12-23T16:24:19Z cb-3 run-end 45m reason:context-full lanes:app-learniq

@@ -107,3 +107,5 @@
 2026-12-23T15:41:49Z jc-3 end app-dossiq green:laptop-owned scenarios:2074->2069 perf:0 sig:0
 2026-12-23T15:54:59Z jc-3 end app-dossiq green:laptop-owned scenarios:2074->2053 perf:0 sig:0
 2026-12-23T16:14:13Z jc-8 start
+2026-12-23T16:46:43Z jc-8 end iafc-integriq-broker-port integriq#5101 opened
+2026-12-23T16:46:55Z jc-8 start iafc-webhooks-to-integriq-spec

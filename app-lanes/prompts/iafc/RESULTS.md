@@ -429,3 +429,21 @@ Re-run `TempoLeavePackageTest`, `JiraTempoPackageParityTest` and the tempo-recon
 - iafc-merge-train (pool cb-8, 2026-12-23T08:32:55Z): no merges (lane never merges). openregister#16746 was CONFLICTING (scripts/component-map.csv append conflict): merged main in (fc527a13), kept both sides; modularity --check passed locally; main touched neither the listener-order fixture nor listener registration. Still open, non-draft, blocked on checks: openregister #16746 #16758 #16730 #16641 #16765 #16779 #16650 #16806 #16822 #16830, integriq #5089 (after #16830). Main-green PRs #16760 #16819 open, #16777 conflicting (laptop's, untouched).
 - 2026-12-23T10:23:25Z iafc-or-hygiene (pool jc-7) MERGED openregister#16758 (monotonic runtime clock); Group G clock-jump item done
 - iafc-merge-train (pool jc-8, 2026-12-23T11:15:11Z): FINISHED. Merged since cb-8's 08:32Z pass: openregister #16746 #16730 #16641 #16765 #16779 #16650 #16806 #16822 #16830, integriq #5089. No programme PR left open except #16432 (iafc-run-log-size item 8, behind main, waits on the merge gate; task 7 on Ruben).
+
+## iafc-webhooks-to-integriq-spec (2026-12-23T16:24:01Z, pool cb-7)
+Spec PRs, both drafts (they carry open questions):
+- integriq https://github.com/ConductionNL/integriq/pull/5100 (openspec/changes/webhook-intake-in-integriq)
+- openregister https://github.com/ConductionNL/openregister/pull/16864 (openspec/changes/webhook-intake-leaves-openregister)
+Open questions for Ruben (defaults in each proposal):
+1. OR's /webhooks and /webhooks/logs pages are OUTGOING webhooks (Webhook, WebhookLog), not incoming flow hooks. Do they move too? Default: no.
+2. Alias period for /api/flows/hooks/*: default two minor releases, forwarded to integriq, ensure pass re-registers providers.
+3. Address: default /apps/integriq/api/hooks/{token}, same token.
+4. Traffic log retention: default 30 days, 90 for refused/failed.
+5. Body storage: default 7 days (for replay), then hash and size only.
+6. Provider-named receivers (jiraWebhook, tempoWebhook, issueTrackerWebhook): default retired by WP7, not moved.
+7. Other public receivers (intake channels, cloudevents, cti, payments, notifynl, peppol): default keep their own addresses.
+8. OR without integriq loses incoming webhook triggers after removal: default accepted.
+9. Nothing to migrate: OR has no incoming delivery table, only 24h dedup entries; the new starter reads the old dedup scope for one release.
+Finding: OR keeps no record of incoming flow webhook calls today (log lines only).
+
+- 2026-12-23T16:46:43Z iafc-integriq-broker-port (pool jc-8): integriq#5101 (feature/sessionless-credentials-broker-contracts -> main, non-draft). SessionlessCredentials now verifies through CredentialBrokerHmacInterface::verifyHmac and resolves through CredentialBrokerInjectionInterface::resolveInjectable, both as the credential object's owner (CredentialOwner, the REQ-SBC-003 owner pin; no configured user). Signature shapes are data (WebhookSignatureProfile) mapped onto OR's HMAC selectors. check:strict green against OR v2.2.0-beta.7 (one stale test assertion fixed and re-run); drift test green with the five beta.7 contract stubs copied verbatim. Finding: the broker's hmacResult needs a non-empty actingUserId and admits it through the normal owner/share/grant guards, so a sessionless caller must name the credential owner. Branch named feature/ not fix/ (fix/* into main is flagged by the branch check).
