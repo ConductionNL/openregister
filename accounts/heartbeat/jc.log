@@ -33,3 +33,4 @@
 2026-12-23T03:42:05Z jc-8 end cov-integriq-n-z scenarios:unchanged (+1 pinning test, bug noted)
 2026-12-23T03:48:01Z jc-8 end cov-pipelinq-a-m scenarios:2041->2039
 - 2026-12-23T03:48:01Z jc-8 run-end 34m reason:other: the earlier run-end line at 03:40 was premature (wrong elapsed estimate) and is superseded by this one; stopped after 4 PRs (openregister#16763 unconflicted, thematiq#3716, integriq#5081, pipelinq#5527) with each PR pushed once or twice to spare CI lanes:or-schema-sources-l5,thematiq-css-consolidation,app-openregister,cov-integriq-a-m,cov-integriq-n-z,cov-pipelinq-a-m
+2026-12-23T04:06:06Z jc-7 start

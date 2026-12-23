@@ -129,3 +129,5 @@
 2026-12-23T02:57:07Z cc-3 end app-filinq green:yes scenarios:n/a perf:0 sig:4 units (#3034)
 - 2026-12-23T02:57:34Z cc-3 run-end 4m reason:other: auto-mode classifier refused most compound shell calls once each (every call needed a retry), stopped after one PR to avoid a parked prompt lanes:app-openregister(released,saturated),app-filinq(#3034)
 2026-12-23T03:53:59Z cc-3 start
+2026-12-23T04:09:09Z cc-3 end app-pipelinq,app-opencatalogi pipelinq#5528 schema-l10n fix; opencatalogi#3854 phpunit fix; phpmd left
+- 2026-12-23T04:09:09Z cc-3 run-end 32m reason:other: budget of useful free work: remaining app lanes saturated per notes, opencatalogi phpmd needs a dedicated run lanes:app-versioniq,app-pipelinq,app-opencatalogi
