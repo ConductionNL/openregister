@@ -1,3 +1,5 @@
+> **STOPPED 23 Dec 10:40Z by the coordinator (Ruben: make main green with local agents).** If you are running this lane: push what you have to your branch now, write its name in `iafc/RESULTS.md`, open no new PRs, and stop.
+
 # Lane iafc-openregister-main-green: get openregister main green again after the 23 Dec admin merges (23 Dec 2026, priority 1)
 
 First read `app-lanes/prompts/iafc/COMMON.md`, and follow it. App: openregister, branch main.
