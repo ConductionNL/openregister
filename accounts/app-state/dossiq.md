@@ -1353,3 +1353,5 @@
 2026-12-23T08:58:00Z cc-3 (sonnet) app-dossiq saturated per notes, released
 - 2026-12-23T08:55:33Z jc-5 run-end 3m reason:other: every free sonnet app lane saturated per notes or waiting; no code lanes:none
 2026-12-23T09:01:13Z jc-6 (sonnet) app-dossiq saturated per notes, released
+2026-12-23T09:15:00Z cc-6 (sonnet) app-dossiq saturated per notes, released
+- 2026-12-23T09:15:00Z cc-6 run-end 6m reason:other: app-dossiq saturated per notes (remaining gate-19 items are spec drifts needing a decision); other free app lanes concluded saturated by 10+ workers today; no code lanes:app-dossiq
