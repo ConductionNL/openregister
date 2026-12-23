@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -105,8 +106,13 @@ class HardeningHeldGrantController extends Controller {
 			return $refusal;
 		}
 
-		$held  = $this->holds->all()[$id];
-		$guard = $this->lastAdministratorRefusal(held: $held);
+		$held = $this->holds->all()[$id];
+		try {
+			$guard = $this->lastAdministratorRefusal(held: $held);
+		} catch (DoesNotExistException $gone) {
+			return new JSONResponse(data: ['error' => 'The register or schema this grant targets no longer exists.'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
 		if ($guard !== null) {
 			return new JSONResponse(data: $guard, statusCode: Http::STATUS_CONFLICT);
 		}
@@ -188,6 +194,8 @@ class HardeningHeldGrantController extends Controller {
 	 * @param array<string, mixed> $held The held grant.
 	 *
 	 * @return array<string, string>|null The refusal, or null.
+	 *
+	 * @throws DoesNotExistException When the register or schema the grant targets is gone; confirm() answers 404.
 	 */
 	private function lastAdministratorRefusal(array $held): ?array {
 		return LastAdministratorGuard::refusal(
