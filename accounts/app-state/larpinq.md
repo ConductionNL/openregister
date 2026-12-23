@@ -406,3 +406,8 @@
 
 ## 2026-12-23T10:57:30Z ag-6 (sonnet) app-larpinq coverage
 - larpinq#1433 (feature/test-coverage-small-helpers-1223-ag6 -> feature/test-coverage, non-draft): unit tests for the 3 lib classes without any test (UnchangedChoice, WorldCopyNames, ReadsRowText); lib classes without a test reference now 0 (the 22 others are interfaces). Left: browser scenarios only.
+
+## 2026-12-23T11:44:31Z cc-7 (opus) app-larpinq check
+- gate-19 on feature/test-coverage: 37 uncovered, nearly all browser (need a stack). Non-browser ones are not linkable as written: larpinq-mcp-adoption 'No provider class exists' contradicts lib/Mcp/LarpinqScannableServices.php (implements IMcpScannableServices), needs a spec rewrite; notifications 'Unlinked character has no player recipient' is OR calculation behaviour (`@ref.player`), provable only on a stack. No code pushed.
+
+2026-12-23T11:46:59Z ag-2 (sonnet) app-larpinq goal 2: gate-19 on feature/test-coverage 36 -> 33. larpinq#1434 (feature/cov-larpinq-ag2-1223 -> feature/test-coverage, non-draft): event-feedback, phone-friendly steward, event-messages practical letter linked to vitest. Spec to fix by owner: larpinq-mcp-adoption 'No provider class exists' contradicts lib/Mcp/LarpinqScannableServices. Left 33: mostly browser scenarios (portal, deck leaf, tour, settings dialog, 2FA) and register calc (notifications ownerUid).

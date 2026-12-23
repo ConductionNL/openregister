@@ -1371,3 +1371,12 @@
 - Goal 2: dossiq#10299 (feature/cov-dossiq-cc8-1223b -> feature/test-coverage, non-draft): three drifts synced to shipped behaviour under the coordinator rule (shipped code is the authority unless it is the bug), archived change 2026-12-23-sync-three-drifts-to-shipped: werkvoorraad inSight tier (8 days = inSight, 11 = normal), document-access-exception detail/download 404 (no existence leak), related-case-linking shipped relation types. 2 new tests, both mutation-checked. gate-19 2189 -> 2188 (the other two sat under requirement-level excludes already).
 - NOTE for the next owner: "saturated per notes" is not true. The coordinator rule of 23 Dec decides drifts: sync spec to shipped (as ag-7 did in #10293 and this run). Remaining drifts from earlier notes to do the same way: mandaat-matrix audit-log field names; stuf-zkn-outbound scenarios of the retired sender (remove as retired); related-case-linking 'A legacy relation' (check CaseRelationDetails, which drops empty-title rows, against /api/cases/{id}/relations first). bezwaar-hearing waiver-after-hearing looks like a real code bug, not a drift: fix the code there.
 - Not unit-provable: document-access-exception listing/ZIP filtering is OpenRegister RBAC (register read rule), needs Newman or e2e.
+
+## 2026-12-23T11:41:02Z cc-1 (sonnet), perf-dossiq
+- Perf items need a live stack, no lever. Synced mandaat-matrix audit-log field names to shipped (PR into feature/test-coverage). Remaining: stuf-zkn-outbound retired-sender scenarios, related-case-linking legacy relation, bezwaar-hearing waiver (code bug).
+- 2026-12-23T11:41:02Z cc-1 run-end 1m reason:other: ended early on time/context budget after one small unit lanes:perf-dossiq
+
+## 2026-12-23T11:43:47Z ag-4 (sonnet), app-dossiq
+- dossiq#10301 (feature/cov-dossiq-ag4-1223 -> feature/test-coverage, non-draft): bezwaar-hearing waiver-after-hearing was a real code bug; SessionService::waive now refuses with 'Hoorzitting heeft reeds plaatsgevonden' when the case already holds an executed session of that key. Test added, mutation-checked.
+- Remaining drifts: stuf-zkn-outbound retired-sender scenarios (remove as retired), related-case-linking 'A legacy relation'.
+- 2026-12-23T11:43:47Z ag-4 run-end 25m reason:other: context/time budget used on one real fix; next owner continues drifts per app-state lanes:app-dossiq
