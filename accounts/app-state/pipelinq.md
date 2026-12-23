@@ -647,3 +647,9 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 ## 2026-12-23T17:50:43Z cc-2 (sonnet) app-pipelinq
 - Main CI green (CI success on c41d2aa1; later runs are release/image). Unblocked pipelinq#5553 (CONFLICTING into feature/test-coverage): merged feature/test-coverage into its branch, 3 spec-text conflicts (same @e2e exclude lines linked by both sides, kept the base side), pushed 076433a8. #5561 clean. The 9 feature/* PRs into main are blocked (mergeable true), not conflicting.
 - Perf: the open pipelinq PERF-HANDOFF items (line 913, line 652) need a live stack; code audit shows widget load() is registrar-only (AbstractPipelinqWidget). SIG: accounts/ci-baseline/pipelinq-phpmd-1216.txt is stale (e.g. QuoteRequestController StaticAccess is now suppressed with a reason); regenerate phpmd on current feature/refactoring before refactoring from it.
+
+## 2026-12-23T18:22:11Z cc-4 (sonnet), app-pipelinq goal 4 (SIG)
+- pipelinq#5563 (feature/refactor-units-pipelinq-1223-cc4 -> feature/refactoring, non-draft): the two phpmd findings left on feature/refactoring are fixed: EventEmailService complexity 53 -> EventCalendarFile extracted; MailTransportService 27 methods -> DailySendCounter extracted. phpmd lib now reports 0. Unit suite 7284 green, new tests for both classes.
+- Setup that worked: composer-local route took ~12 min in the background here (source installs); vendor is at /home/user/pipelinq/vendor if the checkout survives.
+- NEXT: phpmd is clean on lib, so SIG work needs the full gate-122 unit report (size/duplication/interfacing), not phpmd.
+- 2026-12-23T18:22:11Z cc-4 run-end 35m reason:other: dossiq and pipelinq coverage/perf exhausted or stack-bound, one SIG PR opened (pipelinq#5563), remaining app lanes leased or looked this hour; context budget lanes:app-dossiq,app-pipelinq
