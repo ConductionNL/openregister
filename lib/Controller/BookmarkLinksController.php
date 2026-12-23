@@ -35,7 +35,6 @@ use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\BookmarkDraft;
-use OCA\OpenRegister\Service\BookmarkLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Controller;
@@ -52,11 +51,11 @@ class BookmarkLinksController extends Controller {
 	use ObjectLinkActionsTrait;
 
 	/**
-	 * Backing service.
+	 * The controller's collaborators.
 	 *
-	 * @var BookmarkLinkServiceInterface
+	 * @var BookmarkLinksControllerServices
 	 */
-	private readonly BookmarkLinkServiceInterface $bookmarkLinkService;
+	private readonly BookmarkLinksControllerServices $services;
 
 	/**
 	 * OR object resolver.
@@ -76,7 +75,7 @@ class BookmarkLinksController extends Controller {
 		BookmarkLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->bookmarkLinkService = $services->bookmarkLinkService;
+		$this->services = $services;
 		$this->objectService = $services->objectService;
 	}//end __construct()
 
@@ -109,13 +108,13 @@ class BookmarkLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function indexFor(ObjectRef $ref): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
 		return $this->listLinkedObject(
 			route: $this->routeOf(ref: $ref),
-			action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->bookmarkLinkService->getLinkedBookmarks($object->getUuid()))
+			action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->services->bookmarkLinkService->getLinkedBookmarks($object->getUuid()))
 		);
 	}//end indexFor()
 
@@ -149,7 +148,7 @@ class BookmarkLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function linkFor(ObjectRef $ref): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
@@ -161,7 +160,7 @@ class BookmarkLinksController extends Controller {
 					return new JSONResponse(['error' => 'bookmarkId is required'], 400);
 				}
 
-				$link = $this->bookmarkLinkService->linkBookmark(
+				$link = $this->services->bookmarkLinkService->linkBookmark(
 					$this->linkTargetOf(object: $object),
 					$bookmarkId
 				);
@@ -203,7 +202,7 @@ class BookmarkLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function createNewFor(ObjectRef $ref): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
@@ -234,7 +233,7 @@ class BookmarkLinksController extends Controller {
 			return LinkedSourceResponses::required(param: 'url');
 		}
 
-		$link = $this->bookmarkLinkService->createAndLinkBookmark(
+		$link = $this->services->bookmarkLinkService->createAndLinkBookmark(
 			$this->linkTargetOf(object: $object),
 			(new BookmarkDraft(title: $title, url: $url))->withDetails(description: $description, tags: $tags)
 		);
@@ -292,14 +291,14 @@ class BookmarkLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function destroyFor(ObjectRef $ref, string $bookmarkId): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
 		return $this->onLinkedObject(
 			route: $this->routeOf(ref: $ref),
 			action: function (ObjectEntity $object) use ($bookmarkId): JSONResponse {
-				$this->bookmarkLinkService->unlinkBookmark($object->getUuid(), (int)$bookmarkId);
+				$this->services->bookmarkLinkService->unlinkBookmark($object->getUuid(), (int)$bookmarkId);
 
 				return new JSONResponse(['success' => true]);
 			}
@@ -321,7 +320,7 @@ class BookmarkLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function available(): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
@@ -330,7 +329,7 @@ class BookmarkLinksController extends Controller {
 			$search = (string)$search;
 		}
 
-		$bookmarks = $this->bookmarkLinkService->getAvailableBookmarks($search, $this->requestedTags());
+		$bookmarks = $this->services->bookmarkLinkService->getAvailableBookmarks($search, $this->requestedTags());
 
 		return LinkedSourceResponses::listed(items: $bookmarks);
 	}//end available()

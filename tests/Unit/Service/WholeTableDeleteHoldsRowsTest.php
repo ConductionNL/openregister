@@ -197,7 +197,7 @@ $this->steps[] = 'delete ' . $schema->getId();
 			}
 		));
 
-		$this->service = new SchemaDeletionService(
+		$this->service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
 			new SchemaDeletionStores(tables: $this->mapper, reader: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registers, schemaMapper: $this->schemas, auditTrailMapper: $this->audit),
 			$this->createMock(LoggerInterface::class)
@@ -270,7 +270,7 @@ $this->steps[] = 'delete ' . $schema->getId();
 		$mapper->method('getTableNameForRegisterSchema')->willReturn(self::TABLE);
 		$mapper->method('findAllInRegisterSchemaTable')->willReturn($this->rows[42]);
 		$mapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willThrowException(new RuntimeException('gone away'));
-		$service = new SchemaDeletionService(
+		$service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
 			new SchemaDeletionStores(tables: $mapper, reader: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registers, schemaMapper: $this->schemas, auditTrailMapper: $this->audit),
 			$this->createMock(LoggerInterface::class)
