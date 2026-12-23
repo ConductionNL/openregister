@@ -28326,3 +28326,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T17:53:25Z perf-own-or-search-grants-1223 (pool cc-8) NEEDS RUBEN security review openregister#16873 (draft into feature/performance): ShareGrantProbe skips ObjectGrantResolver's 12 share reads when the caller has no candidate share row; superset probe, every doubt takes the full walk. Security note in the PR body.
 - 2026-12-23T18:20:26Z app-openregister (pool jc-6) READY openregister#16880
 - 2026-12-23T18:12:03Z ag-7 iafc-eboekhouden-booking (pool ag-7) READY shillinq#4191
+- 2026-12-23T18:28:01Z ag-7 NOTE MEMORY: shillinq posts no GL entry for a confirmed invoice match (InvoiceSettlementService only flips states), so GL bank and AR/AP balances do not move on payments; recorded as design D8d in ledger-booking-types (shillinq#4191), build is 8.5c2.
