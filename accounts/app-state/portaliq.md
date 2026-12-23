@@ -775,3 +775,5 @@
 
 ## 2026-12-23T15:40Z cc-5 (sonnet) app-portaliq goal 2
 - portaliq (feature/cov-portaliq-cc5-1223 -> feature/test-coverage, non-draft): 'An active account offers no withdraw' excluded as covered by the node test (mutant caught); gate-19 409 -> 408. Checked portal-contribution-contract (45 open): the grep-linkable ones are gone (restoring layout, dropdown options source have no test asserting the Then). 3 header-level '@e2e <spec>.md' tags without anchor only WARN, no count change.
+
+2026-12-23T16:02Z jc-4 (sonnet) app-portaliq goal 2: portaliq#5017 (feature/cov-jc4-1223 -> feature/test-coverage, non-draft): PasswordResetControllerTest asserts mode_not_offered (mutation-killed), 'A portal without accounts' marked in openspec/changes/client-password-reset-in-the-portal. gate-19 441 -> 440 (440 lines incl. WARN). TRAP: slug 'an-unknown-address' exists in the live spec AND the in-flight change spec; marking the live one changes nothing because the change copy (password reset, different Then) stays missing. 'A holder asks for a reset' / 'An unknown address' (reset) need the mail half: PasswordResetRequestJobTest only checks the hand-off to ObjectAccountService.

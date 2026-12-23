@@ -649,3 +649,4 @@ demo-northwind-openproject-1223	20	app-lanes/prompts/demo-northwind-openproject-
 demo-public-images-1223	20	app-lanes/prompts/demo-public-images-1223.md	LANE=demo-public-images-1223	any
 demo-journeys-1223	20	app-lanes/prompts/demo-journeys-1223.md	LANE=demo-journeys-1223	any
 eslint-config-91-headers-1223	2	app-lanes/prompts/eslint-config-91-headers-1223.md	LANE=eslint-config-91-headers-1223	any
+zuiddrecht-seed-upgrade-path-1223	0	app-lanes/prompts/zuiddrecht-seed-upgrade-path-1223.md	LANE=zuiddrecht-seed-upgrade-path-1223 REPO=openregister	opus
