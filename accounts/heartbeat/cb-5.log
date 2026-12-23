@@ -150,3 +150,5 @@
 2026-12-23T13:07:25Z cb-5 end app-hermiq green:laptop-owned scenarios:hermiq 1 linked perf:0 sig:0
 - 2026-12-23T13:07:25Z cb-5 run-end 16m reason:other: coverage tails of versioniq/keepiq/hermiq saturated (stack-only, OR-side or spec drift); one scenario linked lanes:app-versioniq,app-hermiq
 2026-12-23T14:06:11Z cb-5 start
+2026-12-23T14:08:44Z cb-5 end app-dossiq green:laptop-owned scenarios:covered 2191->2181 perf:0 sig:0
+- 2026-12-23T14:08:44Z cb-5 run-end 25m reason:other: context budget; one PR pushed lanes:app-dossiq
