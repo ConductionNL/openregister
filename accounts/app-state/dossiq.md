@@ -1300,3 +1300,4 @@
 2026-12-23T03:45:10Z jc-4 app-dossiq saturated per notes, released
 2026-12-23T04:50:56Z cb-3 (sonnet) app-dossiq saturated per notes (main green, remaining gate-19 items are spec drifts needing a decision), no code; released
 2026-12-23T05:04:29Z cb-5 app-dossiq saturated per notes, released
+2026-12-23T05:07:53Z cc-5 app-dossiq saturated per notes, released
