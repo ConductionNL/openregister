@@ -57,6 +57,7 @@ class SchemaTest extends TestCase {
 	}
 
 	public function testConstructorDefaults(): void {
+		$this->assertNull($this->schema->getId());
 		$this->assertNull($this->schema->getUuid());
 		$this->assertNull($this->schema->getUri());
 		$this->assertNull($this->schema->getSlug());

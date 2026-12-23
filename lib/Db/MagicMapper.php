@@ -117,6 +117,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
+use OCA\OpenRegister\Db\MagicMapper\MagicTombstoneReuse;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionArm;
 use OCA\OpenRegister\Db\MagicMapper\UnionPageLayout;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
@@ -3924,16 +3925,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$write->uuid = $write->row[self::METADATA_PREFIX . 'uuid'];
 
 		try {
-			if ($this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName) === null) {
+			$stored = $this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName);
+			if ($stored === null) {
 				return $this->insertClaimedRow(write: $write);
 			}
 
-			return $this->updateFoundRow(write: $write);
+			return $this->updateFoundRow(write: $this->overTombstone(write: $write, stored: $stored));
 		} catch (Exception $e) {
 			$this->logFailedSave(error: $e, where: ['uuid' => $write->uuid, 'tableName' => $write->tableName]);
 			throw $e;
 		}
 	}//end saveObjectToRegisterSchemaTable()
+
+	/**
+	 * The write over a stored row: over a soft-deleted one, the new object without the deleted one's leftovers.
+	 *
+	 * A claim or a live-row-only write keeps its refusal: neither may bring a deleted row back.
+	 *
+	 * @param MagicRowWrite        $write  The write; its row is prepared.
+	 * @param array<string, mixed> $stored The stored row of the same uuid.
+	 *
+	 * @return MagicRowWrite The write.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
+	 */
+	private function overTombstone(MagicRowWrite $write, array $stored): MagicRowWrite {
+		if ($write->failIfExists === false && isset($this->liveRowOnlyWrites[(string)$write->uuid]) === false) {
+			$write->row = (new MagicTombstoneReuse())->rowOver(stored: $stored, row: $write->row);
+		}
+
+		return $write;
+	}//end overTombstone()
 
 	/**
 	 * The uuid a row is written under: the one in the prepared row, in `@self`
