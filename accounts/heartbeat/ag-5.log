@@ -101,3 +101,5 @@
 2026-12-23T15:53:21Z ag-5 end app-keepiq green:n/a scenarios:none perf:0 sig:2
 2026-12-23T15:54:56Z ag-5 run-end 28m reason:other: keepiq SIG leftovers pushed (keepiq#2420); planninq and decidiq coverage left is UI/drift needing Playwright stack, noted lanes:or-schema-sources-l5,app-keepiq,app-planninq,app-decidiq
 2026-12-23T16:51:53Z ag-5 start
+2026-12-23T16:56:22Z ag-5 end app-integriq green:laptop scenarios:316->290 perf:0 sig:0
+- 2026-12-23T16:56:22Z ag-5 run-end 20m reason:other: clock shows ~20m used, ending after one PR with 26 scenarios linked; remaining integriq lanes are unbuilt-feature or spec drift lanes:app-integriq
