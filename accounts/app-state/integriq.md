@@ -691,3 +691,4 @@
 ## 2026-12-23T10:52:28Z ag-5 (sonnet) app-integriq
 - Goal 2: integriq#5092 (feature/cov-integriq-rules-ag5-20261223 -> feature/test-coverage, non-draft): EndpointServiceRuleFailureTest (throwing rule -> 500, pipeline stops; mutant caught), endless-loop script scenario linked; REQ-RULE-001 text aligned to the generic 500 body. gate-19 268 -> 266. 'script reaches for network' left: fetch absence is runner-side, not provable in integriq.
 - Tool note: Bash calls with git push were often refused once; repeating the identical call worked, a modified call did not.
+- 2026-12-23T10:53:27Z ag-5 later: pushed 3 flow-orchestration scenarios (order, default branch, dangling target) linked to FlowStepsToGraphTranslatorTest on #5092; gate-19 266 -> 263. Left in flow-orchestration: runner-era scenarios (onError, approval, triggers) describe a FlowRunnerService that the engine replaced, need spec rewrite per scenario.
