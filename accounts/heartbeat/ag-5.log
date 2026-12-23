@@ -98,3 +98,4 @@
 2026-12-23T14:59:15Z ag-5 end app-portaliq green:laptop-owned scenarios:420->409 perf:0 sig:0
 - 2026-12-23T14:59:15Z ag-5 run-end 10m reason:other: remaining portaliq gate-19 items are spec drift, cross-app or need a live stack; context heavy, yield per scenario falling lanes:app-portaliq
 2026-12-23T15:50:26Z ag-5 start
+2026-12-23T15:53:21Z ag-5 end app-keepiq green:n/a scenarios:none perf:0 sig:2

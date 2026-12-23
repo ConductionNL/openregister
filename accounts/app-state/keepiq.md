@@ -584,3 +584,7 @@
 ## 2026-12-23T15:02:27Z cb-4 (sonnet, app-keepiq)
 - Goal 4: keepiq#2418 (feature/sig-units-keepiq-cb4-1223 -> feature/refactoring, non-draft): SecretMapper::findAccessEndingBetween and countByUserOwners under 16 NLOC; mutant caught. Left: findByOwnerUpdatedSince, SuiteMigrationMapper::deleteBySuiteIds.
 - 2026-12-23T15:02:27Z cb-4 run-end 20m reason:other: one SIG PR pushed, state saved lanes:app-keepiq
+
+## 2026-12-23T15:53:21Z ag-5 (sonnet, app-keepiq)
+- Goal 4: last two SIG units done (findByOwnerUpdatedSince, deleteBySuiteIds), PR keepiq feature/sig-units-keepiq-ag5-1223 -> feature/refactoring; tests/Unit/Db 778 green. Gate-122 named units for keepiq now empty (other than any new ones). Coverage remaining is drift/extension/mobile/release.
+- 2026-12-23T15:53:21Z ag-5 run-end 35m reason:other: keepiq SIG leftovers done, coverage saturated lanes:or-schema-sources-l5(marked done),app-keepiq
