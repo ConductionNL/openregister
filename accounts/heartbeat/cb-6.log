@@ -121,3 +121,5 @@
 2026-12-23T04:14:26Z cb-6 end app-filinq filinq#3036 one SIG unit
 - 2026-12-23T04:14:26Z cb-6 run-end 14m reason:context-full lanes:app-filinq
 2026-12-23T06:11:35Z cb-6 start
+2026-12-23T06:12:55Z cb-6 end app-larpinq green:no (scheduled-run reds diagnosed, not fixed) scenarios:none perf:0 sig:0
+- 2026-12-23T06:12:55Z cb-6 run-end 24m reason:other: openregister/buildiq saturated, larpinq scheduled-run reds need a full stack and are noted; no free non-saturated lane worth the stack setup lanes:app-openregister,app-buildiq,app-larpinq
