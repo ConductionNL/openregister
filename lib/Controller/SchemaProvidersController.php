@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\ProviderImportRequest;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfUpload;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -290,6 +291,82 @@ class SchemaProvidersController extends Controller {
 
 		return $source;
 	}//end requestedSource()
+
+	/**
+	 * Preview an uploaded Turtle or JSON-LD file: the guarded schema, nothing written.
+	 *
+	 * @return JSONResponse The preview, or the error model (422 rdf_parse_failed with line and column).
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	#[NoAdminRequired]
+	public function uploadPreview(): JSONResponse {
+		$source = $this->uploadedSource();
+		if ($source instanceof JSONResponse) {
+			return $source;
+		}
+
+		try {
+			return new JSONResponse(data: $this->services->preview->preview(source: $source, options: ImportOptions::fromArray(payload: $this->body())));
+		} catch (SchemaFetchException | SchemaImportException $e) {
+			return $this->readFailure(exception: $e, importerCode: 'reference_not_found');
+		}
+	}//end uploadPreview()
+
+	/**
+	 * Import a class of an uploaded Turtle or JSON-LD file as a schema.
+	 *
+	 * @return JSONResponse The import result, or the error model.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	#[NoAdminRequired]
+	public function uploadImport(): JSONResponse {
+		$source = $this->uploadedSource();
+		if ($source instanceof JSONResponse) {
+			return $source;
+		}
+
+		$request = new ProviderImportRequest(source: $source, options: ImportOptions::fromArray(payload: $this->body()));
+		try {
+			$result = $this->services->schemaImport->import(request: $request, userId: (string) $this->services->userSession->getUser()?->getUID());
+		} catch (SchemaFetchException | SchemaImportException $e) {
+			return $this->readFailure(exception: $e, importerCode: 'reference_not_found');
+		}
+
+		return new JSONResponse(data: $result->toArray(), statusCode: $result->httpStatus());
+	}//end uploadImport()
+
+	/**
+	 * The class of the uploaded file named by `reference`, behind a virtual upload provider.
+	 *
+	 * @return SourceReference|JSONResponse The source, or the refusal.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function uploadedSource(): SourceReference|JSONResponse {
+		if ($this->isAdmin() === false) {
+			return $this->forbidden();
+		}
+
+		$body      = $this->body();
+		$reference = trim((string) ($body['reference'] ?? ''));
+		if ($reference === '') {
+			return $this->failure(error: ['reference_not_found', Http::STATUS_UNPROCESSABLE_ENTITY], message: 'reference: name the class to import.');
+		}
+
+		try {
+			$provider = (new RdfUpload())->provider(
+				body: (string) ($body['content'] ?? ''),
+				fileName: (string) ($body['fileName'] ?? ''),
+				format: (string) ($body['format'] ?? 'auto')
+			);
+		} catch (SchemaFetchException $e) {
+			return $this->readFailure(exception: $e);
+		}
+
+		return new SourceReference(provider: $provider, reference: $reference);
+	}//end uploadedSource()
 
 	/**
 	 * The provider with this id when it is enabled.
