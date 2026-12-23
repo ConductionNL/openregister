@@ -468,6 +468,39 @@ class TaskServiceTest extends TestCase {
 	}//end testCandidateJsonAndCandidateIndexAgree()
 
 	/**
+	 * A group task has no assignee until someone claims it (create half): a
+	 * task created with performer type group and a candidate group is stored
+	 * with an empty assignee and the group in the candidate index, which is
+	 * what the pooled inbox reads (TaskMapperQueriesTest::
+	 * testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-group-task-has-no-assignee-until-someone-claims-it
+	 */
+	public function testAGroupTaskIsCreatedWithoutAnAssignee(): void {
+		$captured = null;
+		$this->candidates->expects($this->once())->method('replaceForTask')->willReturnCallback(
+			static function (int $taskId, array $candidates) use (&$captured): void {
+				$captured = $candidates;
+			}
+		);
+
+		$created = $this->service()->create(
+			data: [
+				'title' => 'Beoordeel het bezwaar',
+				'performerType' => Task::PERFORMER_GROUP,
+				'candidateGroups' => ['reviewers'],
+			],
+			actor: 'rita'
+		);
+
+		$this->assertSame(Task::PERFORMER_GROUP, $created->getPerformerType());
+		$this->assertSame('', (string)$created->getAssignee());
+		$this->assertSame([['kind' => 'group', 'ref' => 'reviewers']], $captured);
+	}//end testAGroupTaskIsCreatedWithoutAnAssignee()
+
+	/**
 	 * A non-string candidate group entry is never indexed as a group name:
 	 * casting it would write the literal group "Array" to the index.
 	 *
@@ -672,6 +705,102 @@ class TaskServiceTest extends TestCase {
 		$this->assertSame($results[0], $results[1]);
 		$this->assertSame(Task::STATE_COMPLETED, $results[0]['state']);
 	}//end testARunlessTaskCompletesIdenticallyToARunfulOne()
+
+	/**
+	 * A kind changes nothing about the lifecycle (states and audit half): a
+	 * pooled task carrying a kind, claimed by bob and completed by him,
+	 * reaches the same states and writes the same audit actions as the
+	 * identical task without one. The refusal half is
+	 * TaskAuthorizationServiceTest::testAKindRefusesTheSameCallers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-kind-changes-nothing-about-the-lifecycle
+	 */
+	public function testAKindChangesNothingAboutTheLifecycle(): void {
+		$results = [];
+		foreach ([null, 'callback'] as $kind) {
+			$this->setUp();
+			$task = $this->openTask();
+			$task->setAssignee(null);
+			$task->setKind($kind);
+			$this->tasks->method('findByUuid')->willReturn($task);
+			$this->tasks->method('claim')->willReturnCallback(
+				static function (int $taskId, string $uid) use ($task): bool {
+					$task->setAssignee($uid);
+
+					return true;
+				}
+			);
+			$actions = [];
+			$this->audits->method('insert')->willReturnCallback(
+				static function (TaskAudit $entry) use (&$actions): TaskAudit {
+					$actions[] = $entry->getAction();
+
+					return $entry;
+				}
+			);
+
+			$claimed = $this->service()->claim(uuid: 't-7', actor: 'bob');
+			$afterClaim = [$claimed->getState(), $claimed->getAssignee()];
+			$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'bob');
+			$results[] = [
+				'claimed' => $afterClaim,
+				'state' => $completed->getState(),
+				'terminal' => $completed->getIsTerminal(),
+				'outcome' => $completed->getOutcome(),
+				'actions' => $actions,
+			];
+			$this->assertSame($kind, $completed->getKind());
+		}
+
+		$this->assertSame($results[0], $results[1]);
+		$this->assertSame(Task::STATE_COMPLETED, $results[1]['state']);
+		$this->assertSame('bob', $results[1]['claimed'][1]);
+		$this->assertCount(2, $results[1]['actions']);
+	}//end testAKindChangesNothingAboutTheLifecycle()
+
+	/**
+	 * An agent completes a task exactly as a person does: the completion of
+	 * a task assigned to a registered agent identity passes through the SAME
+	 * authorization call a user completion does (verb complete, the agent as
+	 * actor), and its audit entry records performer type agent. That the
+	 * check admits the assigned agent as it admits the assigned person is
+	 * TaskAuthorizationServiceTest::testTheAssigneeMayCompleteWhateverThePerformerType.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-agent-completes-a-task-exactly-as-a-person-does
+	 */
+	public function testAnAgentCompletesThroughTheSameCheckAndIsAuditedAsAnAgent(): void {
+		$task = $this->openTask();
+		$task->setPerformerType(Task::PERFORMER_AGENT);
+		$task->setAssignee('agent-7');
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$checked = [];
+		$this->authorization->method('assertMay')->willReturnCallback(
+			static function (TaskAct $act, Task $subject) use (&$checked): void {
+				$checked[] = [$act->verb, $act->actor, $subject->getPerformerType()];
+			}
+		);
+		$entries = [];
+		$this->audits->method('insert')->willReturnCallback(
+			static function (TaskAudit $entry) use (&$entries): TaskAudit {
+				$entries[] = $entry;
+
+				return $entry;
+			}
+		);
+
+		$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'agent-7');
+
+		$this->assertSame(Task::STATE_COMPLETED, $completed->getState());
+		$this->assertContains(['complete', 'agent-7', Task::PERFORMER_AGENT], $checked);
+		$completion = end($entries);
+		$this->assertSame('complete', $completion->getAction());
+		$this->assertSame('agent-7', $completion->getActor());
+		$this->assertSame(Task::PERFORMER_AGENT, $completion->getPerformerType());
+	}//end testAnAgentCompletesThroughTheSameCheckAndIsAuditedAsAnAgent()
 
 	/**
 	 * A delegated completion names both identities on the audit entry.
