@@ -36,6 +36,20 @@ use EasyRdf\Resource;
 class RdfsClassMapper {
 
 	/**
+	 * Every property is single-valued.
+	 *
+	 * @var string
+	 */
+	public const CARDINALITY_SINGLE = 'single';
+
+	/**
+	 * A property without owl:FunctionalProperty is an array.
+	 *
+	 * @var string
+	 */
+	public const CARDINALITY_MANY = 'many';
+
+	/**
 	 * Parents the import never follows unless the user asks for them.
 	 *
 	 * @var array<int, string>
@@ -59,10 +73,12 @@ class RdfsClassMapper {
 	 *
 	 * @param XsdDatatypeMap $datatypes The XSD table.
 	 * @param RdfLabels      $labels    Titles and descriptions in the provider's language order.
+	 * @param string         $cardinality         CARDINALITY_MANY makes a property without owl:FunctionalProperty an array.
 	 */
 	public function __construct(
 		private readonly XsdDatatypeMap $datatypes=new XsdDatatypeMap(),
 		private readonly RdfLabels $labels=new RdfLabels(),
+		private readonly string $cardinality=self::CARDINALITY_SINGLE,
 	) {
 	}//end __construct()
 
@@ -254,14 +270,34 @@ class RdfsClassMapper {
 			$draft['warnings'][] = ['path' => 'properties.'.$name, 'message' => $message];
 		}
 
+		$many = $this->isMany(property: $property);
 		if ($typed['class'] !== null) {
 			$draft['references'][] = $this->reference(name: $name, classIri: $typed['class']);
+			$draft['references'][array_key_last($draft['references'])]['array'] = $many;
 			return $draft;
 		}
 
-		$draft['properties'][$name] = $typed['schema'] + $this->headings(property: $property);
+		$schema = $typed['schema'];
+		if ($many === true) {
+			$schema = ['type' => 'array', 'items' => $schema];
+		}
+
+		$draft['properties'][$name] = $schema + $this->headings(property: $property);
 		return $draft;
 	}//end addProperty()
+
+	/**
+	 * Whether the property is multi-valued: the provider sets arraysWhenUnbounded and it is no owl:FunctionalProperty.
+	 *
+	 * @param Resource $property The property.
+	 *
+	 * @return bool True when the property becomes an array.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function isMany(Resource $property): bool {
+		return $this->cardinality === self::CARDINALITY_MANY && $property->isA('owl:FunctionalProperty') === false;
+	}//end isMany()
 
 	/**
 	 * The reference-list entry for a class range, suggested imported.

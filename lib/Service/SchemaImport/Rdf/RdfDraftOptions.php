@@ -53,6 +53,13 @@ class RdfDraftOptions {
 	public readonly bool $includeAncestors;
 
 	/**
+	 * Whether a property that is not an owl:FunctionalProperty becomes an array.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $arraysWhenUnbounded;
+
+	/**
 	 * Titles and descriptions in the provider's language order.
 	 *
 	 * @var RdfLabels
@@ -62,13 +69,29 @@ class RdfDraftOptions {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $record The fields by name: preferShapes, shapes, labelLanguages, includeAncestors (all optional).
+	 * @param array<string, mixed> $record The fields by name: preferShapes, shapes, labelLanguages, includeAncestors, arraysWhenUnbounded.
 	 */
 	public function __construct(array $record=[]) {
 		$this->preferShapes = ($record['preferShapes'] ?? true) !== false;
 		$this->shapes       = $record['shapes'] ?? null;
 		$this->includeAncestors = ($record['includeAncestors'] ?? false) === true;
+		$this->arraysWhenUnbounded = ($record['arraysWhenUnbounded'] ?? false) === true;
 		$this->labels       = new RdfLabels(languages: $record['labelLanguages'] ?? ['nl', 'en']);
 	}//end __construct()
+
+	/**
+	 * The cardinality the RDFS path applies.
+	 *
+	 * @return string RdfsClassMapper::CARDINALITY_MANY when arraysWhenUnbounded is on, else CARDINALITY_SINGLE.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	public function cardinality(): string {
+		if ($this->arraysWhenUnbounded === true) {
+			return RdfsClassMapper::CARDINALITY_MANY;
+		}
+
+		return RdfsClassMapper::CARDINALITY_SINGLE;
+	}//end cardinality()
 
 }//end class

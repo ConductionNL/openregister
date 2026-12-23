@@ -260,4 +260,22 @@ class RdfsClassMapperTest extends TestCase {
 			$draft['jsonld']
 		);
 	}
+
+	/**
+	 * REQ-SIE-010: with arraysWhenUnbounded, a property that is no owl:FunctionalProperty becomes an array.
+	 */
+	public function testArraysWhenUnboundedLeavesFunctionalPropertiesSingle(): void {
+		$graph = (new RdfDocumentParser())->parse((string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees.ttl'));
+		$graph->parse('@prefix owl: <http://www.w3.org/2002/07/owl#> . <'.self::EX.'soort> a owl:FunctionalProperty .', 'turtle');
+
+		$single = (new RdfsClassMapper())->map($graph, self::EX.'Boom');
+		$many   = (new RdfsClassMapper(cardinality: RdfsClassMapper::CARDINALITY_MANY))->map($graph, self::EX.'Boom');
+
+		$this->assertSame('string', $single['properties']['soort']['type']);
+		$this->assertFalse($single['references'][0]['array']);
+		$this->assertSame('string', $many['properties']['soort']['type']);
+		$this->assertSame('array', $many['properties']['plantdatum']['type']);
+		$this->assertSame('date', $many['properties']['plantdatum']['items']['format']);
+		$this->assertTrue($many['references'][0]['array']);
+	}
 }

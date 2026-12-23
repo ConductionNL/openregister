@@ -66,6 +66,7 @@ class RdfSchemaBuilder
                 'preferShapes'     => (($provider->config['preferShapes'] ?? true) !== false),
                 'shapes'           => $parsed['shapes'],
                 'includeAncestors' => $options->includeAncestors,
+                'arraysWhenUnbounded' => (($provider->config['arraysWhenUnbounded'] ?? false) === true),
                 'labelLanguages'   => $this->languagesOf(provider: $provider),
             ]
         );

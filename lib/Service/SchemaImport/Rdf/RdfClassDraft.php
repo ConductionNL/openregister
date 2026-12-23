@@ -57,7 +57,7 @@ class RdfClassDraft {
 	) {
 		$labels        = $this->options->labels;
 		$this->shapes  = new RdfShapeMapper(properties: new RdfShapeProperty(labels: $labels), labels: $labels);
-		$this->classes = new RdfsClassMapper(labels: $labels);
+		$this->classes = new RdfsClassMapper(labels: $labels, cardinality: $this->options->cardinality());
 	}//end __construct()
 
 	/**
