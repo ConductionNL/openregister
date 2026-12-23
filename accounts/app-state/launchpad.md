@@ -535,3 +535,4 @@
 
 ## 2026-12-23 ag-3 (sonnet) launchpad#4619 (feature/performance -> main): merged main in, src/main.js mount now `linkDeferredStyles().then(() => { holdMountWhileShellShows(); whenLibraryTranslated(..., mount) })`. launchpad#4600 (phpunit-attributes) still dirty: 8 test files conflict.
 - 2026-12-23T17:59:57Z cb-4 run-end 20m reason:other: auto mode refused push twice (rule 3) lanes:app-thematiq,app-launchpad
+2026-12-23T18:57:21Z jc-5 (sonnet) launchpad#4634 added; launchpad now has no untested carrier classes from the notes.

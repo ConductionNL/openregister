@@ -633,3 +633,7 @@
 ## 2026-12-23T17:42:40Z jc-3 (sonnet) app-learniq (no code)
 - Main 66b71322 green (CI, Release, Spec Validation success). No CONFLICTING non-draft PR of ours. gate-19 script: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <repo> (uncovered list).
 - Checked rbac-groups 'eight groups', 'group deleted restored', 'ninth group authenticated': all are live OR import (GroupProvisioner) scenarios, need the PG + OR stack; not linkable from unit tests. Report-card and calendar-feed seed scenarios need portaliq/filinq stack. Not started: stack (~12 min) was not worth it for one run's remainder; next owner with a full hour should build the stack once and take rbac-groups (3) + dashboard role scenarios together.
+
+2026-12-23T18:55:23Z cc-3 (sonnet) app-learniq
+- Main 66b71322 green. learniq#3586 (feature/cov-cc3-spec-drift-1223 -> feature/test-coverage, non-draft): spec drift fixed for component-registry (2 scenarios, the eight components are retired on purpose) and navigation 'The full structure is unchanged' (count now 119 = 109/4/6), each linked to its passing node test. gate-19 263 -> 260.
+- npm ci --ignore-scripts takes 15 s and makes structureProfile node tests run (63 pass). Remaining uncovered still need the PG + php -S stack (portal-contribution 63, dashboard 32) or a spec fix.
