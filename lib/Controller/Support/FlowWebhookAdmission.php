@@ -168,7 +168,11 @@ final class FlowWebhookAdmission {
 
 		$runAs = trim((string)($node['config']['runAs'] ?? ''));
 
-		return ['node' => $node, 'identity' => (string)FlowCredentialIdentity::resolve(flow: $flow, runAs: $runAs)];
+		return [
+			'node'     => $node,
+			'identity' => (string)FlowCredentialIdentity::resolve(flow: $flow, runAs: $runAs),
+			'app'      => trim((string)$flow->getApp()),
+		];
 	}//end liveNode()
 
 	/**
@@ -227,7 +231,7 @@ final class FlowWebhookAdmission {
 			),
 			TriggerWebhookNode::AUTH_PROFILE => $this->profileRefusal(
 				config: $config,
-				call: new WebhookCall(raw: $raw, headers: $this->headers(), actingUserId: $target['identity'])
+				call: new WebhookCall(raw: $raw, headers: $this->headers(), actingUserId: $target['identity'], appId: $target['app'])
 			),
 			default => self::notFound(),
 		};
