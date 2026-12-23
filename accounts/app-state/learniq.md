@@ -621,3 +621,5 @@
 - Drift: course-management 'A zip that is not a SCORM package' (code says 'No imsmanifest.xml found', names no accepted formats); 'private registry address refused' lives in the host store service (stub only); ai-surface Settings scenarios are browser.
 
 2026-12-23T14:45:48Z cb-2 (sonnet) app-learniq: learniq#3582 (feature/cov-cb2-ai-locality-1223 -> feature/test-coverage) marks 'A reader cannot edit' + 'Verdicts are not editable' (node test 7/7 green). Rest needs PG+php -S stack or spec fix.
+
+2026-12-23T15:58Z jc-4 (sonnet) app-learniq: learniq#3584 (feature/cov-jc4-1223 -> feature/test-coverage, non-draft) marks the SCORM 1.2 completion-statement scenario (node scorm12Runtime 12/12 + LrsControllerTest 8/8). gate-19 282 -> 281. Main 66b71322 green. Not honest to mark: 'A pending draft blocks the save' (countPendingDrafts is unit-tested, the save() refusal in LessonComposer.vue is not); cmi5 degrade (no test for the 503/404 empty state). Composer --prefer-source took ~11 min this run.
