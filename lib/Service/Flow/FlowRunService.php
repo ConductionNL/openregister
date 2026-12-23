@@ -759,7 +759,8 @@ class FlowRunService implements FlowRunServiceInterface {
 			logger: $this->logger,
 			clock: new FlowRunGuardClock(
 				runUuid: (string)$run->getUuid(),
-				startedAt: microtime(true),
+				// Monotonic seconds, as FlowRunGuardClock::now() reads them.
+				startedAt: ((float) hrtime(true) / 1.0e9),
 				budget: $this->runtimeBudgetSeconds(flow: $flow)
 			)
 		);

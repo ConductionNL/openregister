@@ -168,7 +168,7 @@ class WatcherServiceDegradedTest extends TestCase {
 		}
 
 		$this->mapper->method('countsByObject')->willReturn($map);
-		$this->mapper->expects($this->once())->method('countForObject')->with('uuid-1')->willReturn(9);
+		$this->mapper->expects($this->once())->method('countsForObjects')->with(['uuid-1'])->willReturn(['uuid-1' => 9]);
 
 		$this->assertSame(9, $this->service()->watcherCount('uuid-1'));
 	}
@@ -180,7 +180,7 @@ class WatcherServiceDegradedTest extends TestCase {
 		}
 
 		$this->mapper->method('countsByObject')->willReturn($map);
-		$this->mapper->method('countForObject')->willThrowException(new RuntimeException('timeout'));
+		$this->mapper->method('countsForObjects')->willThrowException(new RuntimeException('timeout'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('[WatcherService] watcher count failed for "uuid-1": timeout');
 
@@ -193,7 +193,6 @@ class WatcherServiceDegradedTest extends TestCase {
 	public function testPrimedCountsAnswerWithoutTheWholeTableMapOrAPerRowCount(): void {
 		$this->mapper->expects($this->once())->method('countsForObjects')->with(['uuid-1', 'uuid-2'])->willReturn(['uuid-1' => 3]);
 		$this->mapper->expects($this->never())->method('countsByObject');
-		$this->mapper->expects($this->never())->method('countForObject');
 
 		$service = $this->service();
 		$service->primeWatcherCounts(['uuid-1', 'uuid-2', 'uuid-1', '']);
@@ -250,7 +249,7 @@ class WatcherServiceDegradedTest extends TestCase {
 
 	public function testAFailedCountMapCountsNobodyAndLogs(): void {
 		$this->mapper->method('countsByObject')->willThrowException(new RuntimeException('boom'));
-		$this->mapper->expects($this->never())->method('countForObject');
+		$this->mapper->expects($this->never())->method('countsForObjects');
 		$this->logger->expects($this->once())->method('warning')
 			->with('[WatcherService] watcher count map failed: boom');
 
