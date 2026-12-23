@@ -154,3 +154,4 @@
 2026-12-23T20:26:23Z cb-8 end app-decidiq green:yes scenarios:775->775 perf:0 sig:0
 2026-12-23T20:37:36Z cb-8 end app-shillinq green:covered-by-#4193/#4194 scenarios:n/a perf:0 sig:2 units (+1 89-line clone)
 - 2026-12-23T20:37:36Z cb-8 run-end 49m reason:goal-done-next-app-taken (time up at ~45m) lanes:perf-own-ncvue-dashboard-conditions-1223(skipped, refstack),app-decidiq,app-shillinq
+2026-12-23T21:25:59Z cb-8 start
