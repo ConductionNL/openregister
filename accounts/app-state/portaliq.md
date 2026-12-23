@@ -701,3 +701,8 @@
 - Goal 2: nothing pushed. docusaurus-plugin-portaliq (9 scenarios) has no code in this repo (plugin lives elsewhere), so no test can cover it here. example-site 'The portal takes the default organisation' needs a clerk-account assertion no existing test makes; the other example-site scenarios are install-by-occ or browser. Remaining 433 are browser/board scenarios needing the Playwright stack.
 - Note: repos are under /home/user (HOME is /root); `python3 /home/user/.github/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report` gives the uncovered list.
 - 2026-12-23 cb-6 run-end reason:other: portaliq saturated for non-browser work, no free lane with mechanical work left lanes:app-dossiq(released),app-portaliq
+
+## 2026-12-23T02:49:20Z jc-8 (opus), app-portaliq
+- Goal 1: #4950 (fix-main-green, non-draft) now also stops tracking composer-local.json/.lock and ignores them (coordinator DECIDED 02:1xZ). Main 430564e had no failed check-runs (CI queued).
+- Goal 4: portaliq#4959 (feature/sig-dup-portaliq-jc8-1223 -> feature/refactoring, non-draft): PortalSiteText (link/perLanguage/text shared by PortalOrganisationCard, PortalOverviewAside and five more Cms classes that had their own text()), CollectionSumsKey uses CollectionDetailNotesKey::where/isField. Cms 439 + Contribution 876 green, ratchet 0. A readScopedObject rename in ContributionController was tried and reverted on the branch (the rename makes it a new unit for gate-122).
+- Next dup levers: ContributionController self-dups (11 small clusters), Repair Backfill*/Move* steps, Intake Form*Mailer, PortalAccountLookup vs NotificationDispatchJob.
