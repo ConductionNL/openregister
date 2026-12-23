@@ -765,3 +765,4 @@
 
 ## 2026-12-23T21:56:28Z cb-1 (sonnet) app-integriq goal 4
 - integriq#5112 (feature/refactor-iq-cb1b-20261223 -> feature/refactoring, non-draft): SourceCallNode now has 0 units over 15 NLOC (lizard); phpunit SourceCall 151 + Flow 1049 OK, phpcs/psalm clean, 3 mutants caught. Left in integriq: FlowNodeSupport::assertReference, EventEmitNode::configForm, runTargets.js remainder (synchronizationRunMeta, forceDeletionOption, synchronizationRunRequest, jobRunDescriptor, flowSections). TIP: composer --prefer-source took ~19 min here; start it first and refactor while it runs.
+- 2026-12-23T21:58:29Z cb-1: also on #5112: FlowNodeSupport::onErrorPolicy/assertReference, EventEmitNode::configForm/validateConfig split (Flow tests 1014 OK). Left: runTargets.js remainder only.
