@@ -31572,3 +31572,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T05:45:25Z mijn-conduction-data-1222 (pool cc-7) READY pipelinq#5535
 - 2026-12-23T05:48:35Z portal-boards-commonground-1220 (pool ag-8) READY portaliq#4972 again at 5bc0b0e: merged origin/main (#4956 took register 0.239.0 / portal 0.122.0); this PR stays 0.240.0 / 0.123.0, still above main. Register PHPUnit, check:specs 405, check:register pass.
 - 2026-12-23T05:51:47Z portal-boards-commonground-1220 (pool ag-8) NOTE pipelinq#5533: 'issue-keywords / check' red only because its download step hit 'API rate limit exceeded for installation' (run 51255917194, 05:51Z); the PR has no closing keywords. Re-run failed jobs once the run's other jobs finish (a re-run now is refused: workflow still running).
+- 2026-12-23T05:55:51Z coordinator (pool merge) MERGED keepiq#2404@25505a6e planninq#1731@b1ea309d portaliq#4950@919370cd portaliq#4949@23d104df 
