@@ -1,1 +1,1 @@
-2026-12-23T07:01:09Z cc-4 no-op: portaliq saturated (non-browser work exhausted, open PRs await merge round)
+2026-12-23T07:01:54Z cc-8 portaliq#4979: invitationSecret edge spec (7 tests, mutation-checked), wired into check:node-specs-rest
