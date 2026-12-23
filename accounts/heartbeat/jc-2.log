@@ -182,3 +182,5 @@
 - 2026-12-23T10:43:02Z jc-2 run-end 13m reason:other: context budget for this run spent after one verified batch (6 scenarios, #16835) lanes:app-openregister
 2026-12-23T11:32:44Z jc-2 start
 2026-12-23T12:34:22Z jc-2 start
+2026-12-23T12:51:13Z jc-2 end app-openregister green:laptop scenarios:covered 2 (#16843) perf:0 sig:0
+- 2026-12-23T12:51:13Z jc-2 run-end 50m reason:other: slow composer setup, only 2 scenarios linked lanes:app-openregister

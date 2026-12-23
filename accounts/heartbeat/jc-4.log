@@ -191,3 +191,4 @@
 2026-12-23T11:50:49Z jc-4 start
 2026-12-23T12:02:13Z jc-4 end app-dossiq green:laptop scenarios:-17 drifts perf:0 sig:0
 2026-12-23T12:45:31Z jc-4 start
+2026-12-23T12:53:08Z jc-4 end app-shillinq green:n/a scenarios:covered 1614->1608 perf:0 sig:0
