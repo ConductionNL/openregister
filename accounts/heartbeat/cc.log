@@ -2366,3 +2366,7 @@
 2026-12-23T18:38:30Z cc-8 end mijn-conduction-build-r2-1222 READY portaliq#5021
 - 2026-12-23T18:38:30Z cc-8 run-end 50m reason:other: time used (about 50 minutes) lanes:integriq-github-app-connection-1220(still waiting on Ruben),hub-github-dossiq-twoway-sync-1219(still waiting on Ruben),mijn-conduction-build-r2-1222
 2026-12-23T22:30:27Z cc-8 start
+2026-12-23T23:09:46Z cc-8 end app-dossiq green:covered build:dossiq#10330 perf:0 sig:0
+- 2026-12-23T23:09:46Z cc-8 run-end 41m reason:other: about 45 minutes reached after one build PR (dossiq#10330) and its full-suite check lanes:app-dossiq
+2026-12-23T23:01:52Z cc-4 start
+2026-12-23T23:24:12Z cc-7 start

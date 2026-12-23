@@ -160,3 +160,5 @@
 2026-12-23T22:26:42Z cb-8 start
 2026-12-23T22:46:07Z cb-8 end app-larpinq green:yes(main) scenarios:built 4 (e2e proof pending) perf:0 sig:0
 2026-12-23T22:53:13Z cb-8 end app-larpinq green:yes(main) scenarios:built 6 (e2e proof pending) perf:0 sig:0
+2026-12-23T22:56:24Z cb-8 end app-launchpad green:yes(main per notes) scenarios:+4 tagged (3 new) perf:0 sig:0
+- 2026-12-23T22:57:41Z cb-8 run-end 32m reason:other: every priority 1-2 lane waits on merges or Ruben; larpinq build goals left need a stack (e2e proofs) or an nc-vue change (world delete counts); launchpad's 4 remaining bare citations need an OpenSpec change; context near its useful end lanes:app-larpinq,app-launchpad
