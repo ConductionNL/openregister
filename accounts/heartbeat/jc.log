@@ -125,3 +125,4 @@
 2026-12-23T19:00:24Z jc-6 start
 2026-12-23T19:10:18Z jc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:9 units
 2026-12-23T19:06:45Z jc-7 start
+2026-12-23T19:25:12Z jc-6 end app-integriq green:yes scenarios:- perf:0 sig:~15 units
