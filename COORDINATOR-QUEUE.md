@@ -31571,3 +31571,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T05:39:53Z app-humaniq (pool cc-8) WITHDRAWN humaniq#1684 superseded by main (#1683 merged the same psalm Override fix; the @uses line is on main too)
 - 2026-12-23T05:45:25Z mijn-conduction-data-1222 (pool cc-7) READY pipelinq#5535
 - 2026-12-23T05:48:35Z portal-boards-commonground-1220 (pool ag-8) READY portaliq#4972 again at 5bc0b0e: merged origin/main (#4956 took register 0.239.0 / portal 0.122.0); this PR stays 0.240.0 / 0.123.0, still above main. Register PHPUnit, check:specs 405, check:register pass.
+- 2026-12-23T05:51:47Z portal-boards-commonground-1220 (pool ag-8) NOTE pipelinq#5533: 'issue-keywords / check' red only because its download step hit 'API rate limit exceeded for installation' (run 51255917194, 05:51Z); the PR has no closing keywords. Re-run failed jobs once the run's other jobs finish (a re-run now is refused: workflow still running).
