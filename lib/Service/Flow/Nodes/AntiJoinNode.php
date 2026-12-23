@@ -127,6 +127,15 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 */
 	#[\Override]
 	public function configForm(): array {
+		return [...$this->sideFields(), ...$this->keyFields(), $this->emitField(), $this->matchedField(), $this->refuseEmptyRightField()];
+	}//end configForm()
+
+	/**
+	 * The fields that split the items into a left and a right side.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function sideFields(): array {
 		return [
 			$this->textField(
 				key: 'sideField',
@@ -138,6 +147,16 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 				label: $this->l10n->t('Right side value'),
 				help: $this->l10n->t('Items whose side field (or branch) holds this value form the right side. Every other item is on the left side.')
 			) + ['required' => true],
+		];
+	}//end sideFields()
+
+	/**
+	 * The fields that name what a left and a right item match on.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function keyFields(): array {
+		return [
 			$this->textField(
 				key: 'leftKey',
 				label: $this->l10n->t('Left key'),
@@ -148,22 +167,37 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 				label: $this->l10n->t('Right key'),
 				help: $this->l10n->t('The field of a right item to match on. Defaults to the left key.')
 			),
-			$this->emitField(),
-			$this->textField(
-				key: 'matchedField',
-				label: $this->l10n->t('Match field'),
-				help: $this->l10n->t('With "all": the field that is set to true or false on each item. Defaults to "matched".')
-			),
-			[
-				'key' => 'refuseEmptyRight',
-				'label' => $this->l10n->t('Refuse an empty right side'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t(
-					'Fail the step when no right item arrives, so a source read that returned nothing never marks every left item as missing.'
-				),
-			],
 		];
-	}//end configForm()
+	}//end keyFields()
+
+	/**
+	 * The field set to true or false on each item with "all".
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function matchedField(): array {
+		return $this->textField(
+			key: 'matchedField',
+			label: $this->l10n->t('Match field'),
+			help: $this->l10n->t('With "all": the field that is set to true or false on each item. Defaults to "matched".')
+		);
+	}//end matchedField()
+
+	/**
+	 * The switch that fails the step when no right item arrives.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function refuseEmptyRightField(): array {
+		return [
+			'key' => 'refuseEmptyRight',
+			'label' => $this->l10n->t('Refuse an empty right side'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t(
+				'Fail the step when no right item arrives, so a source read that returned nothing never marks every left item as missing.'
+			),
+		];
+	}//end refuseEmptyRightField()
 
 	/**
 	 * A text field of the form.
@@ -209,13 +243,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		if (trim((string)($config['leftKey'] ?? '')) === '') {
-			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "%s".', ['leftKey']));
-		}
-
-		if (is_scalar($config['rightValue'] ?? null) === false) {
-			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "rightValue": the side field value of the right items.'));
-		}
+		$this->validateSides(config: $config);
 
 		if (array_key_exists('refuseEmptyRight', $config) === true && is_bool($config['refuseEmptyRight']) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"refuseEmptyRight" is true or false.'));
@@ -225,6 +253,25 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 			throw new UnexpectedValueException($this->l10n->t('"emit" is one of: %s.', [implode(', ', self::EMITS)]));
 		}
 	}//end validateConfig()
+
+	/**
+	 * Reject a step without a left key or a right side value.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When either is missing.
+	 */
+	private function validateSides(array $config): void {
+		if (trim((string)($config['leftKey'] ?? '')) === '') {
+			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "%s".', ['leftKey']));
+		}
+
+		if (is_scalar($config['rightValue'] ?? null) === false) {
+			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "rightValue": the side field value of the right items.'));
+		}
+	}//end validateSides()
 
 	/**
 	 * The left items, filtered or marked by whether the right side has their key.

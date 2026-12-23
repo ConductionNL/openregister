@@ -79,7 +79,7 @@ class SettingsImportAuditTest extends TestCase {
 		);
 
 		$configurationService = $this->createMock(ConfigurationService::class);
-		$configurationService->method('importFromApp')->willReturnCallback(
+		$configurationService->method('importApp')->willReturnCallback(
 			function () use ($result): array {
 				$this->imported = true;
 				return $result;
