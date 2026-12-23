@@ -2221,3 +2221,4 @@
 2026-12-23T12:24:37Z cb-5 end app-openregister green:laptop scenarios:1105->1092 perf:0 sig:0
 2026-12-23T12:19:57Z cb-7 start
 - 2026-12-23T12:25:14Z cb-5 run-end ~20m(sandbox clock) reason:other: PR 16840 pushed; next openregister scenarios are drift or need RBAC/Playwright harness, left in app-state notes lanes:app-openregister
+2026-12-23T12:27:28Z cb-8 start
