@@ -1005,6 +1005,7 @@ Db/SequenceMapper.php,44,Db,Configuration,Configuration/Db/SequenceMapper.php,0,
 Db/SlugIdLookupTrait.php,51,Db,Db,Db/SlugIdLookupTrait.php,0,,Core
 Db/Source.php,157,Db,Integrations,Integrations/Db/Source.php,0,142,Integrations
 Db/SourceMapper.php,143,Db,Integrations,Integrations/Db/SourceMapper.php,0,184,Integrations
+Db/SyncEnabledSources.php,,Db,Integrations,Integrations/Db/SyncEnabledSources.php,0,,Integrations
 Db/StateHistory.php,36,Db,Service,Service/Db/StateHistory.php,0,,Core
 Db/StateHistoryMapper.php,75,Db,Service,Service/Db/StateHistoryMapper.php,0,,Core
 Db/StatusVocabularyTrait.php,11,Db,Compliance,Compliance/Db/StatusVocabularyTrait.php,0,,Compliance
@@ -1015,6 +1016,7 @@ Db/SyncExecution.php,10,Db,Integrations,Integrations/Db/SyncExecution.php,0,,Int
 Db/SyncFailure.php,10,Db,Integrations,Integrations/Db/SyncFailure.php,0,,Integrations
 Db/SyncRecord.php,63,Db,Integrations,Integrations/Db/SyncRecord.php,0,,Integrations
 Db/SyncRecordMapper.php,70,Db,Integrations,Integrations/Db/SyncRecordMapper.php,0,,Integrations
+Db/SyncRecordTombstones.php,,Db,Integrations,Integrations/Db/SyncRecordTombstones.php,0,,Integrations
 Db/TalkLink.php,66,Db,Integrations,Integrations/Db/TalkLink.php,0,333,Integrations
 Db/TalkLinkMapper.php,23,Db,Integrations,Integrations/Db/TalkLinkMapper.php,0,384,Integrations
 Db/Task.php,237,Db,Work,Work/Db/Task.php,133,85,Processes
@@ -4374,6 +4376,7 @@ Db/SearchTrailOutcome.php,,Db,,,,,Compliance
 Db/SequenceMapperInterface.php,,Db,,,,,Processes
 Db/SoftDeletion.php,,Db,,,,,Kernel
 Db/SourceMapperInterface.php,,Db,,,,,Integrations
+Db/SyncEnabledSourcesInterface.php,,Db,,,,,Integrations
 Db/StateChangePeriod.php,,Db,,,,,Core
 Db/StateHistory/TrackedProperty.php,,Db,,,,,Core
 Db/StateHistoryMapperInterface.php,,Db,,,,,Core
@@ -4381,6 +4384,8 @@ Db/SubjectExport/SubjectExportFieldTypes.php,,Db,,,,,Compliance
 Db/SubjectExportMapperInterface.php,,Db,,,,,Compliance
 Db/SyncRecordInputs.php,,Db,,,,,Integrations
 Db/SyncRecordMapperInterface.php,,Db,,,,,Integrations
+Db/SyncRecordTombstonesInterface.php,,Db,,,,,Integrations
+Db/TombstoneMoment.php,,Db,,,,,Integrations
 Db/TalkLinkMapperInterface.php,,Db,,,,,Integrations
 Db/Task/TaskFieldTypes.php,,Db,,,,,Processes
 Db/TaskAuditMapperInterface.php,,Db,,,,,Processes
@@ -5525,6 +5530,7 @@ BackgroundJob/Support/BackfillCalendarLinksPlatform.php,,BackgroundJob,,,,,Integ
 BackgroundJob/Support/BackfillCalendarLinksSources.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/OAuth2TokenRefreshServices.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/SyncDataServices.php,,BackgroundJob,,,,,Integrations
+BackgroundJob/Support/SyncDataSources.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/WebhookDeliveryStores.php,,BackgroundJob,,,,,Integrations
 Controller/Support/PollLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ShareLinksControllerServices.php,,Controller,,,,,Integrations
