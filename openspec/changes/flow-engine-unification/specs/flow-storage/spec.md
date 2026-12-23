@@ -87,6 +87,7 @@ indirection for locating flow documents.
 #### Scenario: A contributed node is executable
 - **WHEN** an app registers a node type and a flow uses it
 - **THEN** the node appears in the node catalogue and the engine executes it during a run.
+- @e2e exclude {node registration and execution, no screen of its own; asserted by phpunit:Service\Flow\FlowNodeRegistryTest::testAnAppContributesANodeThroughTheEvent and Service\Flow\FlowRunServiceUncoveredBranchesTest::testAContributedNodeRunsInsideTheContainerBuiltIdentityScope}
 
 ### Requirement: Node type ids are namespaced end to end
 
@@ -99,6 +100,7 @@ success.
 #### Scenario: An unresolvable node type fails the step
 - **WHEN** a flow contains a node whose `type` matches no registered node
 - **THEN** that step is recorded as failed with the unresolved type in its error, and the run does not report success.
+- @e2e exclude {engine behaviour at run time, no screen of its own; asserted by phpunit:Service\Flow\FlowRunServiceUncoveredBranchesTest::testAnUnknownNodeTypeTakesNothingFromTheCallerAndFailsTheRun}
 
 #### Scenario: A node placed from the palette executes
 - **WHEN** a node is dragged from the builder palette and the flow is run
@@ -114,6 +116,7 @@ list, and the service that executed that dialect SHALL be removed.
 #### Scenario: A register file ships a flow
 - **WHEN** an app's register file declares `x-openregister-flows` on a schema and the register is imported
 - **THEN** each declared flow is stored in the flow store with `app` set to the declaring app and its trigger schema set to that schema.
+- @e2e exclude {a register import listener, no screen of its own; asserted by phpunit:Listener\SchemaFlowImportListenerTest::testADeclaredFlowBelongsToTheAppThatDeclaresIt and Listener\SchemaFlowImportListenerTest::testADeclaredFlowIsImported}
 
 #### Scenario: The old dialect is gone
 - **WHEN** a schema declares the legacy `{ name, trigger, actions[] }` shape
