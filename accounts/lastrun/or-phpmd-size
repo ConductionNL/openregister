@@ -1,1 +1,1 @@
-2026-12-23T02:49:08Z ag-7 openregister#16817: size 7 -> 0 (PdfPayloadStripper, MassValidationRun, PollLinkService, FlowService), non-draft
+2026-12-23T04:57:16Z cc-8 openregister#16824: Db/Schema TPM 12 -> 9, non-draft; #16653 withdrawn; free size classes left: OrganisationService, ExportService, SchemaEvolution
