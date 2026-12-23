@@ -107,7 +107,7 @@ async function openEditDialog(
 			.locator('tr')
 			.filter({ has: page.locator('span[title="Property: titel"]') }),
 	).toContainText(item.title, { timeout: 30_000 })
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 	return dialog
 }
 
