@@ -1972,3 +1972,4 @@
 2026-12-23T03:36:44Z ag-3 start
 2026-12-23T03:42:34Z ag-4 start
 2026-12-23T03:42:55Z ag-4 end app-dossiq saturated, released
+2026-12-23T03:46:31Z ag-4 end cov-portaliq-a-m scenarios:433->424 PR portaliq#4964
