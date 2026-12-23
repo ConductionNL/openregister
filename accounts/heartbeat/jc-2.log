@@ -175,3 +175,4 @@
 2026-12-23T08:31:25Z jc-2 idle all sonnet-eligible app/perf lanes saturated or waiting per lastrun notes (dossiq held by conflict, others no buildable item)
 - 2026-12-23T08:31:25Z jc-2 run-end 6m reason:other: every sonnet-eligible lane saturated/waiting per fresh lastrun notes, nothing buildable lanes:none
 2026-12-23T09:31:25Z jc-2 start
+2026-12-23T09:33:33Z jc-2 end app-hermiq green:yes scenarios:n/a perf:0 sig:0 (tour fix hermiq#2553)
