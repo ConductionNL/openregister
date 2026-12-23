@@ -4269,6 +4269,7 @@ Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
 Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
 Db/FlowRunQueueExpiry.php,,Db,,,,,Processes
