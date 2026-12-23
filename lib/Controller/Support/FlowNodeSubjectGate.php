@@ -195,6 +195,8 @@ final class FlowNodeSubjectGate {
 	 *
 	 * @return ObjectEntity|null The subject, or null when the lookup finds none.
 	 *
+	 * @throws \Exception When the lookup fails; the caller catches it and refuses the run.
+	 *
 	 * @spec openspec/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
 	 */
 	private function findSubject(array $ref): ?ObjectEntity {
