@@ -57,6 +57,7 @@ previous owner.
 - **WHEN** a caller with no session, or without the `flow.update` right,
   posts to a flow's adopt action
 - **THEN** the request MUST be refused (401 / 403) and no owner written
+- @e2e exclude an HTTP contract (401/403) with no screen of its own; asserted by phpunit:Controller\FlowControllerTest::testAdoptRequiresASession (no session: 401, adopt never called) and phpunit:Controller\FlowControllerTest::testAdoptIsRefusedWithoutTheRight (right not held: 403, adopt never called)
 
 ### Requirement: Every non-exit node continues somewhere (REQ-FS-010)
 
@@ -81,6 +82,7 @@ without an OpenRegister change.
 - **WHEN** the flow is saved
 - **THEN** the flow IS stored
 - **AND** the response carries a warning naming `review`
+- @e2e exclude the save's answer body with no screen of its own; asserted by phpunit:Controller\FlowControllerDeadEndSaveTest::testADeadEndIsStoredAndTheAnswerWarnsNamingTheNode (201, stored, warning names review) with the control testAnExitNodeSavesWithoutADeadEndWarning
 
 #### Scenario: A dead end refuses to run
 
@@ -125,6 +127,7 @@ is accepted. It SHALL NOT reuse the run lifecycle vocabulary
 - **WHEN** it is listed
 - **THEN** its `status` is `error` with a message
 - **AND** a client reading only run history cannot mistake it for healthy
+- @e2e exclude flow status with no screen of its own; asserted by phpunit:Service\Flow\FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError (status error with the refusal's message, stored) and testNoDeadEndsClearAStaleError
 
 ### Requirement: A flow carries its last run (REQ-FS-012)
 
