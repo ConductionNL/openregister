@@ -105,6 +105,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/Schema/AnnotationVocabulary[.]php$'
             - type: directory
+              value: 'lib/Db/Schema/AuthorizationCheckState[.]php$'
+            - type: directory
               value: 'lib/Db/Schema/FacetBlockStamp[.]php$'
             - type: directory
               value: 'lib/Db/Schema/InlineComposition[.]php$'
