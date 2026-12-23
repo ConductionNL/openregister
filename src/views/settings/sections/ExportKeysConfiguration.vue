@@ -188,7 +188,23 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async remove(key) {
-			const confirmed = await showConfirmation({
+			if ((await this.confirmRemoval()) !== true) {
+				return
+			}
+			await this.act(
+				() => axios.delete(this.url('/' + encodeURIComponent(key.id))),
+				false,
+			)
+		},
+
+		/**
+		 * Ask the administrator to confirm deleting a key, naming what it costs.
+		 *
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+		 * @return {Promise<boolean>} Whether the deletion was confirmed
+		 */
+		confirmRemoval() {
+			return showConfirmation({
 				name: this.t('openregister', 'Delete'),
 				text: this.t(
 					'openregister',
@@ -197,13 +213,6 @@ export default {
 				labelConfirm: this.t('openregister', 'Delete'),
 				labelReject: this.t('openregister', 'Cancel'),
 			})
-			if (confirmed !== true) {
-				return
-			}
-			await this.act(
-				() => axios.delete(this.url('/' + encodeURIComponent(key.id))),
-				false,
-			)
 		},
 
 		/**
