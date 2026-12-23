@@ -166,3 +166,6 @@
 - 2026-12-23T11:02:52Z jc-5 run-end 10m reason:other: hermiq goal 2 batch pushed (hermiq#2555); session clock showed ~10 min elapsed, context filling, remaining scenarios need per-scenario test reading lanes:app-hermiq
 2026-12-23T12:55:44Z jc-5 start
 2026-12-23T13:08:27Z jc-5 end or-phpmd-static StaticAccess 0 on main
+2026-12-23T13:56:24Z jc-5 start
+2026-12-23T13:58:18Z jc-5 end app-portaliq green:laptop scenarios:423->420 perf:0 sig:0
+- 2026-12-23T13:58:18Z jc-5 run-end 24m reason:other: remaining portaliq/versioniq gate-19 items need a live stack or are spec drift lanes:app-versioniq,app-portaliq

@@ -91,3 +91,6 @@
 2026-12-23T11:49:01Z ag-5 start
 2026-12-23T12:12:02Z ag-5 end app-filinq green:n/a(laptop) scenarios:215->205 perf:0 sig:0
 - 2026-12-23T12:12:02Z ag-5 run-end 28m reason:other: remaining filinq scenarios need spec/code reconciliation or a browser stack; honest links exhausted in the time lanes:app-filinq
+2026-12-23T13:48:46Z ag-5 start
+2026-12-23T14:01:23Z ag-5 end app-buildiq green:n/a (laptop) scenarios:covered 115->113 perf:0 sig:0
+- 2026-12-23T14:01:23Z ag-5 run-end 28m reason:other: buildiq tail is spec drift / OR-side / NC-core, no honest test left without a spec decision lanes:app-buildiq

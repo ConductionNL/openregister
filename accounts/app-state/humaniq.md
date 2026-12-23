@@ -597,3 +597,5 @@
 
 ## 2026-12-23T13:44:28Z cc-7 (opus) humaniq#1709 drops 72 stale @e2e exclusions (WARN 86 -> 14). Left 14 header-only citations (bhv-organisatie x4, leave-management, mijn-hr-self-service x2, pension-filing-upa-mvp x2, recruiting-applications x2, recruiting-vacancies, wkr-administration x2): read each file header and either add a per-test anchor or drop the header tag.
 - 2026-12-23T13:45:57Z cc-7 humaniq#1709 now 3 commits: 72 stale exclusions + 10 header-only citations settled (anchored per test or untagged). 'cites it' WARN 86 -> 1 (left: bhv-organisatie dashboard-widget-mirrors, cited in dashboard-obligations-signals.spec.ts header, not read). Uncovered 79 unchanged.
+
+2026-12-23T13:48:25Z cb-2 (sonnet) app-humaniq goal 2: humaniq#1710 (feature/cov-humaniq-cb2-1223 -> feature/test-coverage, non-draft): beta-alignment 'Named legal frameworks' linked to AppInfoTest (GDPR, wage-tax; mutation caught). gate-19 79 -> 78. DRIFT: info.xml names ILO conventions and EU labour directives but no rule/check references them; other beta-alignment scenarios (version 0.1.x, three feature areas) are stale vs info.xml 0.3.0-beta.1. Left 78, mostly stack/UI.
