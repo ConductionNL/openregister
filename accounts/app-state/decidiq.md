@@ -642,3 +642,7 @@
 ##  ag-4 (sonnet) app-decidiq goal 4
 - decidiq#3197 (feature/refactor-decidiq-ag4-1223 -> feature/refactoring, non-draft): ProcessTemplateController::update/duplicate (unexpectedFailure, requestedName), ApiController::requestedFilters (filterValue); 129 tests, phpcs/phpmd/psalm clean. TRAP: an untyped-vs-mixed param matters: a mixed param pushed ApiController CBO to 15 (cap 14).
 - Left CCN 6+: ApiController::index/ofResourceType, ApiRouteFolding::withVersionedPaths/expanded, OpenRegisterApprovalFlowGateway::approvalRunSubject, OriController units. SETUP: composer-cloud.sh ~3 min; pip install lizard.
+
+## 2026-12-23T05:04:37Z cc-4 (sonnet), app-decidiq goal 4 (short)
+- decidiq#3199 (feature/refactor-decidiq-cc4-1223 -> feature/refactoring, non-draft): ProcessTemplatePolicyResolver::transitionEdge split via edgeKey; unit test, phpcs, phpmd, psalm green.
+- TRAP: lizard counts more than phpmd: UrgencyTriggerGuard::mayTrigger stayed CCN 7 after extracting holdsOtherRole (reverted, no gain); phpcs forbids inline ternaries. Left: UrgencyTriggerGuard::refusal/mayTrigger, ApiController::index, plus the lists above.
