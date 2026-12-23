@@ -171,3 +171,5 @@
 2026-12-23T07:59:39Z cc-8 end iafc-eboekhouden-booking integriq#5090 + 3 seed codes
 - 2026-12-23T07:59:39Z cc-8 run-end 31m reason:other: see COORDINATOR-QUEUE lanes:coordinator,iafc-eboekhouden-booking,perf-dossiq
 2026-12-23T11:28:07Z cc-8 start
+2026-12-23T11:58:31Z cc-8 end portal-boards-commonground-1220 pipelinq#5545 portaliq#5000 portaliq#5001
+2026-12-23T11:58:56Z cc-8 end or-schema-sources-l1-merge-1223 already merged, done
