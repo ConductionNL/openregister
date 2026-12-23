@@ -107,3 +107,6 @@
 2026-12-23T07:32:25Z ag-8 end app-portaliq green:#4980 open (schema-l10n), phpmd already clean scenarios:460->431 perf:0 sig:0
 2026-12-23T07:36:34Z ag-8 end app-opencatalogi green:n/a (main fixes #3855 by others) scenarios:86->81 perf:0 sig:0
 - 2026-12-23T07:36:34Z ag-8 run-end 26m reason:other: every free lane is waiting (fresh waiting files), leased, or app-* saturated; portaliq and opencatalogi each have this run's one PR per target branch, and the remaining unlinked scenarios need new UI tests (vitest/renderSfc or Playwright with a stack) that do not fit the time left lanes:app-portaliq,app-opencatalogi
+2026-12-23T07:38:08Z ag-8 end app-portaliq scenarios:460->428 (1 new test)
+- 2026-12-23T07:38:08Z ag-8 run-end 27m reason:other: supersedes the earlier run-end line; portaliq and opencatalogi linkable scenarios exhausted (remaining need new UI tests or show spec drift), every other free lane waits or is saturated lanes:app-portaliq,app-opencatalogi
+- 2026-12-23T07:39:38Z ag-8 run-end 29m reason:other: supersedes both earlier run-end lines; portaliq easy links exhausted and each further scenario now needs a new UI test of several minutes; every other free lane waits on Ruben/merges or is saturated lanes:app-portaliq,app-opencatalogi

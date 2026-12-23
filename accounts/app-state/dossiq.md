@@ -1333,3 +1333,8 @@
 
 ## 2026-12-23T07:33:06Z jc-2 (sonnet), app-dossiq
 - Conflict sweep: #10253 (feature/refactor-units-dossiq-1222-cc3 -> feature/refactoring) is CONFLICTING: merging feature/refactoring gives 28 conflicted files (TermService, TermServiceInterface, TermRung/TermRearm/TermCarryOver, Deadline*/Pause*/InformationRequest services and their tests), both sides refactored the same Term units. Not resolved by hand without a vendor tree to run tests; needs a run with composer installed (or WITHDRAW and redo the unit refactor on top of feature/refactoring). Nothing pushed to dossiq.
+
+## 2026-12-23T07:43:02Z ag-4 (sonnet), app-dossiq
+- #10253 conflicts on 28 Term files because feature/refactoring already carries dc8086c1 (recordEvent 10 -> 1 array); PR's 10 -> 2 variant is superseded. WITHDRAWN line in queue. Nothing pushed to dossiq. Gate-19 candidates unchanged (spec drifts need a decision).
+2026-12-23T07:46:34Z jc-4 (sonnet) app-dossiq saturated per notes, released
+2026-12-23T07:50:00Z cc-2 (sonnet) app-dossiq saturated per notes, released

@@ -64,3 +64,6 @@
 2026-12-23T06:42:46Z ag-4 end app-buildiq saturated, released
 2026-12-23T06:42:58Z ag-4 end perf-nextcloud-vue no change
 - 2026-12-23T06:42:58Z ag-4 run-end 14m reason:other: app-openregister, app-buildiq and perf-nextcloud-vue all saturated per notes (reds covered by open PRs, items built or awaiting decision), no code written lanes:app-openregister,app-buildiq,perf-nextcloud-vue
+2026-12-23T07:42:18Z ag-4 start
+2026-12-23T07:43:02Z ag-4 end app-dossiq #10253 withdrawn as superseded
+- 2026-12-23T07:43:02Z ag-4 run-end 11m reason:other: only open item was #10253 (superseded, withdrawn); other app/perf lanes saturated or leased per notes lanes:app-dossiq
