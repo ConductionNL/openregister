@@ -173,3 +173,5 @@
 2026-12-23T15:48:50Z jc-1 end app-openregister green:laptop-owned scenarios:1069->1059 perf:0 sig:0
 - 2026-12-23T15:48:50Z jc-1 run-end 34m reason:context-full lanes:app-openregister
 2026-12-23T17:24:30Z jc-1 start
+2026-12-23T18:00:12Z jc-1 end app-decidiq decidiq#3215 merged + #3216 open: unit_interfacing 3.49->3.58, tests/Unit 7178 OK
+- 2026-12-23T18:00:12Z jc-1 run-end 35m reason:context-full-ish/other: decidiq SIG interfacing left is Override/ctor/many-caller units lanes:app-decidiq
