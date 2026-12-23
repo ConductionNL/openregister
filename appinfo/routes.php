@@ -995,6 +995,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'flowWebhook#receive', 'url' => '/api/flows/hooks/{token}', 'verb' => 'POST', 'requirements' => ['token' => '[0-9a-f]{32}']],
         // The same address with a path after the token, bound as `request.path` / `request.segments` (flow-parity-mapping-and-webhooks).
         ['name' => 'flowWebhook#receive', 'url' => '/api/flows/hooks/{token}/{path}', 'verb' => 'POST', 'requirements' => ['token' => '[0-9a-f]{32}', 'path' => '.+'], 'postfix' => 'path'],
+        // A GET on the same addresses answers the trigger's declared challenge and starts no run (credential-broker-webhook-verification).
+        ['name' => 'flowWebhook#challenge', 'url' => '/api/flows/hooks/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[0-9a-f]{32}']],
+        ['name' => 'flowWebhook#challenge', 'url' => '/api/flows/hooks/{token}/{path}', 'verb' => 'GET', 'requirements' => ['token' => '[0-9a-f]{32}', 'path' => '.+'], 'postfix' => 'path'],
         ['name' => 'flow#run',     'url' => '/api/flows/{id}/run', 'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         // Try a flow against an object without effect (flow-dry-run): the `flow.update` right.
         ['name' => 'flowDryRun#dryRun', 'url' => '/api/flows/{id}/dry-run', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
@@ -1006,6 +1009,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // both are called by a browser that has a token to send.
         ['name' => 'flow#exportBpmn', 'url' => '/api/flows/{id}/bpmn',  'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
         ['name' => 'flow#importBpmn', 'url' => '/api/flows/import/bpmn', 'verb' => 'POST'],
+        // Portable flows (portable-flows): export as a document, preview an import, import. Administrator
+        // only (no NoAdminRequired on FlowTransferController). The literal paths sit above `/api/flows/{id}`
+        // so `export` and `import` are never read as a flow id.
+        ['name' => 'flowTransfer#export',  'url' => '/api/flows/export',         'verb' => 'GET'],
+        ['name' => 'flowTransfer#preview', 'url' => '/api/flows/import/preview', 'verb' => 'POST'],
+        ['name' => 'flowTransfer#import',  'url' => '/api/flows/import',         'verb' => 'POST'],
         // DMN 1.3 interchange of stored decision tables (decision-table-dmn-interchange). Export reads and
         // import writes with the caller's RBAC on the decision-tables register; no CSRF exemption.
         ['name' => 'decisionTableInterchange#exportDmn', 'url' => '/api/decision-tables/{id}/dmn', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],

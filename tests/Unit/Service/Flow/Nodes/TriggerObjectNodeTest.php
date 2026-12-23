@@ -23,10 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode
@@ -77,6 +79,24 @@ final class TriggerObjectNodeTest extends TestCase {
 
 		$this->fail('Expected the config to be refused: ' . json_encode($config));
 	}//end assertRefused()
+
+	/**
+	 * Every object event the engine fires can start a flow: a trigger on it passes validation.
+	 * The engine's list is FlowTriggerListener's map, read here so the two cannot drift apart again
+	 * (object.locked, object.unlocked and object.reverted fired but were refused).
+	 *
+	 * @return void
+	 */
+	public function testEveryEventTheEngineFiresIsAccepted(): void {
+		$fired = (new ReflectionClass(FlowTriggerListener::class))->getConstant('EVENT_IDS');
+
+		foreach ((array)$fired as $event) {
+			$this->node->validateConfig($this->config($event, []));
+			$this->assertContains($event, TriggerObjectNode::EVENTS);
+		}
+
+		$this->assertContains('object.locked', (array)$fired);
+	}//end testEveryEventTheEngineFiresIsAccepted()
 
 	/**
 	 * A transition trigger is accepted with no filter, an empty filter, or any subset of lists.

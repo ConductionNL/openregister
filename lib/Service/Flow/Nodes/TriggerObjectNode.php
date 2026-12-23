@@ -70,14 +70,31 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * the failure mode a trigger cannot afford, because nothing happening looks
 	 * exactly like nothing needing to happen.
 	 *
+	 * It is the Object group of the event catalog (EventCatalogService), the
+	 * list the node form offers, and every one of them is fired by
+	 * FlowTriggerListener; a test holds the two lists equal.
+	 *
 	 * @var array<int, string>
 	 */
 	public const EVENTS = [
 		'object.created',
 		'object.updated',
 		'object.deleted',
+		'object.locked',
+		'object.unlocked',
+		'object.reverted',
 		'object.transitioned',
+		'object.noteAdded',
+		'object.noteEdited',
+		'object.noteDeleted',
 	];
+
+	/**
+	 * The note visibilities a `visibility` filter may name.
+	 *
+	 * @var array<int, string>
+	 */
+	public const NOTE_VISIBILITIES = ['internal', 'public'];
 
 	/**
 	 * The lists a `transition` filter may hold, each matched against the transition's own value.
@@ -151,7 +168,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['event', 'register', 'schema', 'scope', 'transition', 'changedFields'];
+		return ['event', 'register', 'schema', 'scope', 'transition', 'changedFields', 'visibility', 'ignoreWritesFrom'];
 	}//end configKeys()
 
 	/**
@@ -257,7 +274,37 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 		$this->assertScope(config: $config);
 		$this->assertTransition(config: $config);
 		$this->assertChangedFields(config: $config);
+		$this->assertVisibility(config: $config);
+		if (array_key_exists('ignoreWritesFrom', $config) === true) {
+			$this->assertNameList(names: $config['ignoreWritesFrom'], key: 'ignoreWritesFrom');
+		}
 	}//end validateConfig()
+
+	/**
+	 * A `visibility` filter belongs to `object.noteAdded` and names note visibilities.
+	 *
+	 * @param array<string, mixed> $config The trigger config.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the filter is on another event or names an unknown visibility.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md
+	 */
+	private function assertVisibility(array $config): void {
+		if (array_key_exists('visibility', $config) === false) {
+			return;
+		}
+
+		$this->assertFilterEvent(config: $config, key: 'visibility', event: 'object.noteAdded');
+		$this->assertNameList(names: $config['visibility'], key: 'visibility');
+		$unknown = array_diff($config['visibility'], self::NOTE_VISIBILITIES);
+		if ($unknown !== []) {
+			throw new InvalidArgumentException(
+				sprintf('"visibility" names %s; a note is one of: %s.', implode(', ', $unknown), implode(', ', self::NOTE_VISIBILITIES))
+			);
+		}
+	}//end assertVisibility()
 
 	/**
 	 * Refuse a trigger that does not name one register and one schema.
