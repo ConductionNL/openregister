@@ -1,1 +1,1 @@
-2026-12-23T10:24:12Z ag-4 (sonnet) launchpad-flaky-specs-1222: main f4100a9b, widgetMiniatures spec 6/6 green on 1 core with 2 busy loops (already waits via vi.waitFor); full suite on 2 loaded cores took >25 min per run, no result; no code change, no PR
+2026-12-23T12:28:27Z jc-7 launchpad#4626 READY (miniature + More menu footer waits); other listed specs green under load here, need laptop failure trace
