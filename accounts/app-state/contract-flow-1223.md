@@ -22,3 +22,4 @@ Then shillinq billing rules (step 2 of the lane prompt), portaliq PtContracts/Pt
 - Next: step 2 shillinq billing rules (starting now in the same run).
 - 2026-12-23T07:34:24Z jc-8: step 2a READY shillinq#4163 (feature/contract-billing-rules, head 894c8bca): lib/Service/Billing/ContractBillingPlan.php (atSigning, isRunDay, year, billingDay from app config contractBillingDate default 12-01). Interpretation: a December signing gets December (1 month) plus next year.
 - Next (step 2b, shillinq): a listener/job that reads a new pipelinq salesContract (sourceQuoteRef set, quoteKind) and creates the ARInvoices from ContractBillingPlan::atSigning through the invoicing surfaces; yearly run on isRunDay via RecurringInvoiceProfile. Then step 3 portaliq, step 4 seed.
+- 2026-12-23T07:36:06Z jc-8: step 4 READY workspace-demo#373 (feature/zuiddrecht-quotes-to-sign, head e1416b42): cd-env-zuiddrecht-cloud + cd-quote-hosting/build/stripcard with lines. Next: step 3 portaliq.
