@@ -112,3 +112,4 @@
 - 2026-12-23T07:39:38Z ag-8 run-end 29m reason:other: supersedes both earlier run-end lines; portaliq easy links exhausted and each further scenario now needs a new UI test of several minutes; every other free lane waits on Ruben/merges or is saturated lanes:app-portaliq,app-opencatalogi
 2026-12-23T10:12:17Z ag-8 start
 2026-12-23T10:24:20Z ag-8 end portal-boards-commonground-1220 READY portaliq#4990 (reply help names the ticket's handler); next PtTickets item needs pipelinq approve/close actions
+2026-12-23T10:25:02Z ag-8 start iafc-openregister-main-green
