@@ -21,3 +21,5 @@ Per PR: touched unit tests, lint, `composer check:strict` once before push (COMP
 No AI trailers. Never rebase a pushed branch. Kill processes by PID only.
 
 UPDATE 22 Dec 22:05 (coordinator): shillinq#4131 MERGED. One correction on item 1: Ruben said "the standard payment term at Conduction is 14 days, but we can deviate per client". So 14 must be the DEFAULT, not only data on existing customers: a customer without its own paymentTermDays reads (and invoices with) 14. Do it as the schema default with a register + schema version bump in the same PR, or as the fallback where invoices compute the due date AND where myBilling reads the field; pick one and say which. Small follow-up PR in shillinq, then the portaliq site half (no hardcoded "30 dagen").
+
+UPDATE 23 Dec 04:15 (coordinator): shillinq#4152 MERGED (14-day default). One rule: do NOT change the app version in appinfo/info.xml in a feature PR (you set 0.6.0-beta.2). The release step sets that version when it cuts a release; a feature bump makes the next release skip a number. Schema/register version bumps stay required as before. Next: the portaliq half of item 1, then items 2 to 8.
