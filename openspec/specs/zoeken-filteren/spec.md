@@ -640,18 +640,21 @@ The search-trail sidebar (`SearchTrailSideBar.vue`) MUST render a read-only anal
 - **AND** the filtered count MUST be initialised from the store list length
 
 #### Scenario: A failing analytics loader degrades to safe defaults
+<!-- @e2e exclude Covered by jest src/sidebars/logs/SearchTrailSideBar.logic.spec.js ('degrades a failing statistics loader to zero defaults without throwing'). -->
 - **GIVEN** `searchTrailStore.getStatistics()` rejects
 - **WHEN** `loadStatistics()` handles the error
 - **THEN** all statistic fields MUST be reset to zero defaults (totals `0`, `queryComplexity = { simple: 0, medium: 0, complex: 0 }`)
 - **AND** no exception MUST propagate to the caller
 
 #### Scenario: Changing the activity period reloads bucketed activity
+<!-- @e2e exclude Covered by jest src/sidebars/logs/SearchTrailSideBar.logic.spec.js ('reloads activity for the selected period and mirrors it in the route query'). -->
 - **GIVEN** the user selects a different activity period (e.g. `monthly`)
 - **WHEN** `loadActivityData()` runs
 - **THEN** `searchTrailStore.getActivity(period)` MUST be called with the selected period
 - **AND** the selected period MUST be reflected in the `/search-trails` route query via `updateRouteQueryFromState()`
 
 #### Scenario: Complexity percentage is computed against the bucket total
+<!-- @e2e exclude Covered by jest src/sidebars/logs/SearchTrailSideBar.logic.spec.js ('computes the complexity percentage against the bucket total and never divides by zero'). -->
 - **GIVEN** `queryComplexity = { simple: 3, medium: 1, complex: 0 }`
 - **WHEN** `getComplexityPercentage('simple')` runs
 - **THEN** it MUST return `75`
