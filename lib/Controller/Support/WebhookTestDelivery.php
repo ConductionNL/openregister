@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -83,6 +84,8 @@ final class WebhookTestDelivery {
 	 * @param int $id The webhook id.
 	 *
 	 * @return JSONResponse 200 on success, or the failure with what the latest log says.
+	 *
+	 * @throws DoesNotExistException When the webhook does not exist.
 	 */
 	public function deliver(int $id): JSONResponse {
 		$success = $this->deliverPayload(webhook: $this->webhookMapper->find($id));
