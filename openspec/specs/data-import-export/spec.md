@@ -299,6 +299,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** `ExportService::resolveUuidNameMap()` runs
 - **THEN** the pre-seeding step SHALL populate the name map from already-loaded objects (avoiding DB lookups for self-references)
 - **AND** only UUIDs not in the pre-seeded map SHALL be resolved via `CacheHandler::getMultipleObjectNames()`
+- @e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testOnlyUuidsOutsideTheExportAreResolvedThroughTheCache (phpunit)
 
 ### Requirement: Export MUST support streaming for large datasets
 
