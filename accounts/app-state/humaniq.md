@@ -571,3 +571,6 @@
 - #1655 superseded: both its files have the same blob on main (WITHDRAWN queued).
 - 2026-12-23T06:05:40Z cc-8 end: #1700 head 39c04045 (+ PayrollRunService::hoursPayFor 4->2; 5 pushes total, feature branch). Also Kernel contracts, skip in a units pass: AvailabilityService::availability (Kernel\Contracts\AvailabilityServiceInterface), CompCollectiveService::proposeForCycle. Coverage gap seen: no test asserts the runId/nonWorkingDates hoursPayFor forwards into HoursPayService (mutants survive).
 - 2026-12-23T06:06:10Z cc-8: humaniq#1700 MERGED into feature/refactoring at 06:01:36Z (merge 98756262) before the last push; the hoursPayFor 4->2 commit (39c04045) is left alone on feature/sig-units-humaniq-cc8-1223, not merged. Its forwards are untested (see above); a next run can carry it in a new units PR together with a test for them.
+
+## 2026-12-23T07:30Z jc-6 (sonnet) app-humaniq (scan only, no code)
+- Main a2d74d7e red: PHPUnit NC32/33 (fixed by humaniq#1699, non-draft, awaiting merge), Newman = only [budget] timing assertions (no functional failure), E2E not inspected.
