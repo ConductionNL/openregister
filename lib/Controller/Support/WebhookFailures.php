@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Logs a failed webhook route and answers it with a 500.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookFailures {
 

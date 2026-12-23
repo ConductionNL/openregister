@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\QualityAuditController;
+use OCA\OpenRegister\Controller\Support\QualityAuditActions;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Db\QualityAuditFailure;
@@ -102,7 +103,7 @@ final class QualityAuditControllerTest extends TestCase {
 			new AdministratorOnlyGate($this->userSession, $this->groupManager),
 			$service,
 			$stores,
-			$this->userSession
+			new QualityAuditActions($service, $this->userSession)
 		);
 	}
 

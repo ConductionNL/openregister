@@ -29,8 +29,8 @@ final class SeededRow {
 	/**
 	 * Hold the values.
 	 *
-	 * @param array  $row     The row.
-	 * @param string $outcome created, updated, unchanged, kept or failed.
+	 * @param array                                           $row     The row.
+	 * @param 'created'|'updated'|'unchanged'|'kept'|'failed' $outcome The outcome.
 	 */
 	public function __construct(
 		public readonly array $row,

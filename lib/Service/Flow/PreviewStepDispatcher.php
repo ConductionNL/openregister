@@ -214,26 +214,10 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		// for a configuration the real run refuses to fail in the dry run too.
 		$node->validateConfig($step->config);
 		$this->previews[$step->nodeId] = $this->describe(node: $node, step: $step);
-		$this->markNotPerformed(step: $step);
+		$step->markNotPerformed();
 
 		return $step->items;
 	}//end previewStep()
-
-	/**
-	 * Put `performed: false` on a described step's run-log entry, so a stored dry run shows the step was passed through.
-	 *
-	 * @param DryRunStep $step The step; its context may carry the step's report handle.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-is-a-stored-inspectable-run-req-fesr-003
-	 */
-	private function markNotPerformed(DryRunStep $step): void {
-		$report = ($step->context[FlowStepReport::CONTEXT_KEY] ?? null);
-		if ($report instanceof FlowStepReport) {
-			$report->put(key: 'performed', value: false);
-		}
-	}//end markNotPerformed()
 
 	/**
 	 * What a step that is not performed would do.
