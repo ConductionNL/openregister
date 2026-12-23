@@ -210,6 +210,9 @@ class FlowLocatorTriggerCutoverTest extends TestCase {
 	/**
 	 * A CONVERTED flow fires from its nodes.
 	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#scenario-flows-wired-to-an-event-are-found
+	 * @e2e flow-scheduled-trigger::flows-wired-to-an-event-are-found
+	 *
 	 * @return void
 	 */
 	public function testAConvertedFlowFiresFromTheIndex(): void {
