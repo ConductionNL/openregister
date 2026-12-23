@@ -3728,7 +3728,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schema/SchemaObjectWrite[.]php$'
         - type: directory
+          value: 'lib/Service/Schema/SchemaChangelogRecorder[.]php$'
+        - type: directory
           value: 'lib/Service/Schema/SchemaPopulationRuns[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaRevalidationCount[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationService[.]php$'
         - type: directory
