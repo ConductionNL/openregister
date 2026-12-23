@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\Schema;
 use DateTime;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -30,7 +31,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/schema-migration/spec.md
  */
-class SchemaChangelogRecorder {
+class SchemaChangelogRecorder implements SchemaChangelogRecorderInterface {
 	/**
 	 * Constructor.
 	 *
@@ -55,6 +56,7 @@ class SchemaChangelogRecorder {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function record(int $schemaId, SchemaChangeRecord $record): ?SchemaChangelog {
 		$data = $this->changelogData(schemaId: $schemaId, record: $record);
 
@@ -71,6 +73,7 @@ class SchemaChangelogRecorder {
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
+	#[\Override]
 	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
 		return $this->changelogMapper->findLatestBreakingSince(schemaId: $schemaId, since: $since);
 	}//end latestBreakingSince()
