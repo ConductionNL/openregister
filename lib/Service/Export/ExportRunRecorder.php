@@ -206,7 +206,10 @@ class ExportRunRecorder {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function listFor(?string $actor, bool $isAdmin=false, array $filters=[], int $limit=50, int $offset=0): array {
-		return $this->listVisible(viewer: new ExportRunViewer(actor: $actor, seesEveryRun: $isAdmin), query: new ListQuery(limit: $limit, offset: $offset, filters: $filters));
+		return $this->listVisible(
+			viewer: new ExportRunViewer(actor: $actor, seesEveryRun: $isAdmin),
+			query: new ListQuery(limit: $limit, offset: $offset, filters: $filters)
+		);
 	}//end listFor()
 
 	/**
