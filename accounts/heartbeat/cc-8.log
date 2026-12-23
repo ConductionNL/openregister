@@ -187,3 +187,5 @@
 2026-12-23T16:51:18Z cc-8 end promotion-fix-hermiq-refactoring-1223 hermiq#2573 READY
 2026-12-23T16:54:39Z cc-8 end app-hermiq hermiq#2573 buildFunctionInfos 9->1
 - 2026-12-23T16:54:39Z cc-8 run-end 45m reason:other: about 45 minutes reached lanes:promotion-fix-hermiq-refactoring-1223,app-hermiq
+2026-12-23T17:29:37Z cc-8 start
+2026-12-23T17:29:55Z cc-8 lease perf-own-or-search-grants-1223
