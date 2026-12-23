@@ -28341,3 +28341,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T19:06:22Z jc-8 run-end 54m reason:other: about the hour used on one lane (one PR, 7 conflicting PRs unblocked) lanes:app-openregister
 - 2026-12-23T19:19:55Z iafc-eboekhouden-booking (pool ag-7) READY shillinq#4191 head 31b9707d: added 8.5c3, read-only `occ shillinq:ledger:payment-memorials <administrationId>` (exit 0 none, 1 listed). Coordinator: run it on each administration on :8080 after #4191 merges, before 8.5c2e switches the match confirm to booking: journal.
 - 2026-12-23T19:19:55Z ag-7 run-end 45m reason:other: estimated (container clock reads 16m; composer install from source took ~10m of sleeps); one verified unit pushed, too little left for 8.4c lanes:iafc-eboekhouden-booking
+- 2026-12-23T19:40:31Z mijn-conduction-data-1222 (pool cb-8) READY pipelinq#5569
+- 2026-12-23T19:40:31Z mijn-conduction-data-1222 (pool cb-8) NOTE workspace-demo portal-seed: salesQuote (paymentTerm type) and salesQuoteLine (kind enum) fail validation on pipelinq 0.6.0-dev.20261223145613, so seeded stacks have no quotes to sign.
+- 2026-12-23T19:40:31Z cb-8 run-end 47m reason:other: run time reached ~47m after one lane pass lanes:mijn-conduction-data-1222

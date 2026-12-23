@@ -2252,3 +2252,4 @@
 2026-12-23T18:57:31Z cb-4 start
 2026-12-23T19:00:54Z cb-4 end app-decidiq green:yes scenarios:778->775 perf:0 sig:0
 2026-12-23T19:25:47Z cb-8 start
+2026-12-23T19:40:31Z cb-8 end mijn-conduction-data-1222 READY pipelinq#5569; item 3 fixed on main (rendered)
