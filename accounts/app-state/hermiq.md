@@ -560,3 +560,9 @@
 - (cc-2, later) hermiq#2574 also takes createChatDriver 9 -> 6 (AgentModelChoice value object for model/temperature/maxTokens/credentialIds), 6 commits in all. Left (>=7 params): Engine::processMessage (16, ~50 callers/mocks), ScheduleService::runAgentAsOwner (11, deliberately suppressed, ~100 mock references).
 - 2026-12-23T17:23:38Z cc-2 NOTE hermiq#2574 base feature/refactoring has 3 failing tests of its own (ChatImageControllerTest x2: authorId arg shape, SpeechTranslationControllerTest 500); not from #2574
 - 2026-12-23T17:24:10Z cc-2 hermiq#2574 merged at 17:00Z before my later commits; remainder is hermiq#2575 (feature/sig-units-hermiq-cc2-20261223b -> feature/refactoring, non-draft): test-mock fixes for buildFunctionInfos (base is missing them), callAnthropicChat, generateResponse, createChatDriver
+
+## 2026-12-23 ag-3 (sonnet) unblock pass
+- hermiq#2564 (cov-hermiq-cc7-1223): merged feature/test-coverage in (spec-only conflicts, both sides kept), now clean. hermiq#2569 (promotion-fix-test-coverage): merged in, clean; one duplicated assertion block removed.
+- hermiq#2573 (promotion-fix-refactoring-1223 -> feature/refactoring) STILL CONFLICTING: real code conflicts with feature/refactoring in McpRunController, ToolLoopInterface, AnswerCacheService, ProviderTurnCall, ToolLoop, GovernedResearchTools and 2 tests (both sides refactored the same units). A union merge of those broke ToolLoopInterface.php; I pushed a restore commit so the branch content equals ee272d58 again. Needs a manual merge by whoever owns the units (or withdraw: refactoring already holds the same units).
+- Lesson: union-merge only openspec spec files; never code or l10n.
+- 2026-12-23T17:40:54Z ag-3 run-end 40m reason:other: mains of shillinq/integriq already hotfixed, rest of conflicting PRs (keepiq#2419/#2360, launchpad#4600/#4619, humaniq#1698, hermiq#2469/#2573, opencatalogi#3166) left for next owner lanes:app-shillinq,app-humaniq,app-hermiq
