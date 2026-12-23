@@ -249,14 +249,17 @@
                                         "properties": {
                                             "forEach": {
                                                 "type": "string",
+                                                "title": "For each",
                                                 "description": "The list answer, in scope at this step, the write repeats over; item.<key> in the mapping reads an item's field."
                                             },
                                             "targetBy": {
                                                 "type": "string",
+                                                "title": "Target by",
                                                 "description": "The item field whose value picks the target, usually product."
                                             },
                                             "targets": {
                                                 "type": "object",
+                                                "title": "Targets",
                                                 "description": "Each value of the targetBy field to its destination.",
                                                 "additionalProperties": {
                                                     "type": "object",
@@ -280,10 +283,12 @@
                                             },
                                             "typeProperty": {
                                                 "type": "string",
+                                                "title": "Type property",
                                                 "description": "The property of each item's object its target's typeValue is written onto."
                                             },
                                             "bundle": {
                                                 "type": "boolean",
+                                                "title": "Bundle",
                                                 "description": "This write is committed first, once, and the items may reference it with { \"$write\": \"<as>\" }."
                                             }
                                         }

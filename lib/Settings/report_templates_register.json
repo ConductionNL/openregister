@@ -222,7 +222,8 @@
                     "properties": {
                       "min": {
                         "type": "number",
-                        "title": "Minimum"
+                        "title": "Minimum",
+                        "description": "The lowest value this threshold band applies to."
                       },
                       "level": {
                         "type": "string",
@@ -257,7 +258,8 @@
             "properties": {
               "organisation": {
                 "type": "string",
-                "title": "Organisation"
+                "title": "Organisation",
+                "description": "The organisation name shown in the report branding."
               }
             }
           }

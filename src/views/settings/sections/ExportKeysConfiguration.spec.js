@@ -168,12 +168,13 @@ describe('ExportKeysConfiguration', () => {
 		axios.get.mockResolvedValue({ data: { results: [] } })
 		const vm = section()
 
-		window.confirm = jest.fn(() => false)
-		await vm.remove({ id: 'k1' })
+		vm.remove({ id: 'k1' })
+		vm.cancelRemoval()
+		await vm.confirmRemoval()
 		expect(axios.delete).not.toHaveBeenCalled()
 
-		window.confirm = jest.fn(() => true)
-		await vm.remove({ id: 'k1' })
+		vm.remove({ id: 'k1' })
+		await vm.confirmRemoval()
 		expect(axios.delete).toHaveBeenCalledWith(`${LIST}/k1`)
 		expect(vm.keys).toEqual([])
 		expect(vm.recovery).toBeNull()

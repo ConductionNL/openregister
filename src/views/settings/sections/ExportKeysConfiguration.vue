@@ -76,6 +76,26 @@
 			</template>
 			{{ t('openregister', 'Create export key') }}
 		</NcButton>
+
+		<NcDialog
+			v-if="pendingRemoval"
+			:name="t('openregister', 'Delete')"
+			:message="
+				t(
+					'openregister',
+					'Delete this export key? A set encrypted with it can no longer be opened here.',
+				)
+			"
+			@closing="cancelRemoval">
+			<template #actions>
+				<NcButton @click="cancelRemoval">
+					{{ t('openregister', 'Cancel') }}
+				</NcButton>
+				<NcButton variant="error" @click="confirmRemoval">
+					{{ t('openregister', 'Delete') }}
+				</NcButton>
+			</template>
+		</NcDialog>
 	</SettingsSection>
 </template>
 
@@ -83,7 +103,7 @@
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import KeyPlus from 'vue-material-design-icons/KeyPlus.vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
@@ -98,12 +118,20 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
  */
 export default {
 	name: 'ExportKeysConfiguration',
-	components: { KeyPlus, NcButton, NcLoadingIcon, NcNoteCard, SettingsSection },
+	components: {
+		KeyPlus,
+		NcButton,
+		NcDialog,
+		NcLoadingIcon,
+		NcNoteCard,
+		SettingsSection,
+	},
 
 	data() {
 		return {
 			keys: [],
 			recovery: null,
+			pendingRemoval: null,
 			loading: false,
 			busy: false,
 		}
@@ -181,18 +209,36 @@ export default {
 		},
 
 		/**
-		 * Delete a key after the administrator confirms what it costs.
+		 * Ask the administrator to confirm deleting a key.
 		 *
 		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 		 * @param {{id: string}} key The key to delete
+		 * @return {void}
+		 */
+		remove(key) {
+			this.pendingRemoval = key
+		},
+
+		/**
+		 * Drop the pending deletion without deleting anything.
+		 *
+		 * @spec exclude UI plumbing: closes the confirmation dialog
+		 * @return {void}
+		 */
+		cancelRemoval() {
+			this.pendingRemoval = null
+		},
+
+		/**
+		 * Delete the key the administrator confirmed.
+		 *
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 		 * @return {Promise<void>}
 		 */
-		async remove(key) {
-			const question = this.t(
-				'openregister',
-				'Delete this export key? A set encrypted with it can no longer be opened here.',
-			)
-			if (window.confirm(question) !== true) {
+		async confirmRemoval() {
+			const key = this.pendingRemoval
+			this.pendingRemoval = null
+			if (!key) {
 				return
 			}
 			await this.act(

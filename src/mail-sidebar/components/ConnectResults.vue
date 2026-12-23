@@ -27,9 +27,11 @@ SPDX-License-Identifier: EUPL-1.2
 						offsets[g] + i === activeIndex,
 				}"
 				role="option"
+				tabindex="-1"
 				:aria-selected="offsets[g] + i === activeIndex ? 'true' : 'false'"
 				@mousedown.prevent
 				@mouseenter="$emit('hover', offsets[g] + i)"
+				@keydown.enter.prevent="$emit('pick', entry)"
 				@click="$emit('pick', entry)">
 				<ObjectRow
 					:kind="group.title"
