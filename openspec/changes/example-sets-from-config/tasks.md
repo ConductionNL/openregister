@@ -22,5 +22,8 @@
 
 ## 4. Proof
 - [ ] 4.1 Fresh Nextcloud 35.0.4 with the zuiddrecht-prod pins and the config line: 7 demo users log in, theme, start pages, 9 cases for pieter, login shows the password, no extra admins
+  - 2026-12-23 run on a fresh 35.0.4 (Postgres; openregister this branch, thematiq#3721, launchpad and dossiq main, opencatalogi main; no pipelinq, no registration app): the config line alone, two cron ticks. 7 demo users log in with the run password; group admin holds only the platform admin; dossiq-medewerkers/behandelaars/sales hold pieter, marieke and sanne; launchpad-beheer holds beheer; thematiq token set zuiddrecht, pins, hidden dashboard, no create row, login copy with the password (initial state of the login page); core theming follows (primary colour set by the catch-up job); pieter's walkthrough pref and hanneke's dismissed notice set; dossiq support note off. pieter handles 11 cases (7 open) of the 24 he can read. Open: `demo-bezoekers` is not created without the registration app (prod has it); 18 Woo publications dropped because opencatalogi's value lists did not refresh from occ (anonymous user), so the run is partial (ok false), as setup.sh's exit 2.
+  - Found and fixed: the first tick ran before opencatalogi was enabled; the refusal then stood until config.php changed. A refused, uninstalled set is now queued again when the apps that ship it change (4.1a).
+- [x] 4.1a A refused, uninstalled set is queued again when the apps that ship it change
 - [ ] 4.2 Second fresh instance, wizard click with the same options: same result
 - [ ] 4.3 Hand back the Nextcloud-base YAML for zuiddrecht-prod and open the workspace-demo PR retiring `demos/zuiddrecht/tenant/setup.sh`

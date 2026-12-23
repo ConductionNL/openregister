@@ -40,7 +40,9 @@ use Throwable;
  *
  * The applied record holds per set `{fingerprint, state, at}`. `queued` waits
  * for the run to finish; a run that failed is forgotten so the next tick tries
- * again; a refusal or an unknown set keeps its fingerprint until the line changes.
+ * again; a refusal or an unknown set keeps its fingerprint until the line changes,
+ * except that a refused set that is not installed is queued again once the apps
+ * that ship it change (an app the platform enables after the first tick).
  *
  * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
  */
@@ -101,7 +103,7 @@ class ExampleSetConfigTrigger {
 			}
 
 			$fingerprint = self::fingerprint(entry: $entry);
-			if (($applied[$set]['fingerprint'] ?? null) === $fingerprint) {
+			if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retriesRefusal(set: $set, applied: $applied[$set]) === false) {
 				continue;
 			}
 
@@ -221,11 +223,74 @@ class ExampleSetConfigTrigger {
 			}
 
 			$applied[$set]['state'] = $state;
+			$applied[$set]['apps']  = $this->shippingApps(set: (string) $set);
 			$report[$set]           = $state;
 		}
 
 		return $report;
 	}//end settle()
+
+	/**
+	 * Whether a refused, uninstalled set should be queued again: the apps that ship it changed since.
+	 *
+	 * @param string               $set     The set id.
+	 * @param array<string, mixed> $applied Its applied record.
+	 *
+	 * @return bool
+	 */
+	private function retriesRefusal(string $set, array $applied): bool {
+		if (($applied['state'] ?? '') !== 'refused' || is_array($applied['apps'] ?? null) === false) {
+			return false;
+		}
+
+		$current = $this->shippingSet(set: $set);
+		if ($current === null || $current['loaded'] === true) {
+			return false;
+		}
+
+		return $this->sortedApps(apps: $current['apps']) !== $applied['apps'];
+	}//end retriesRefusal()
+
+	/**
+	 * The sorted ids of the apps that ship one set now.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return array<int, string>
+	 */
+	private function shippingApps(string $set): array {
+		return $this->sortedApps(apps: $this->shippingSet(set: $set)['apps'] ?? []);
+	}//end shippingApps()
+
+	/**
+	 * One set as the service lists it, or null when no enabled app ships it.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return array{id: string, apps: array<int, string>, loaded: bool, run: array<string, mixed>|null}|null
+	 */
+	private function shippingSet(string $set): ?array {
+		foreach ($this->service->sets() as $listed) {
+			if ($listed['id'] === $set) {
+				return $listed;
+			}
+		}
+
+		return null;
+	}//end shippingSet()
+
+	/**
+	 * App ids, sorted, without duplicates.
+	 *
+	 * @param array<int, string> $apps The app ids.
+	 *
+	 * @return array<int, string>
+	 */
+	private function sortedApps(array $apps): array {
+		$apps = array_values(array_unique($apps));
+		sort($apps);
+		return $apps;
+	}//end sortedApps()
 
 	/**
 	 * The applied record.

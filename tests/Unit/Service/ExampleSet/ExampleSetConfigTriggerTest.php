@@ -42,6 +42,12 @@ class ExampleSetConfigTriggerTest extends TestCase {
 	/** @var array<string, bool> Whether a set's run is still active. */
 	private array $active = [];
 
+	/** @var array<string, array<int, string>> The apps that ship a set, as sets() reports them. */
+	private array $shipping = [];
+
+	/** @var array<string, bool> Whether a set is installed, as sets() reports it (default true). */
+	private array $loaded = [];
+
 	private LoggerInterface&MockObject $logger;
 	private ExampleSetConfigTrigger $trigger;
 
@@ -74,7 +80,7 @@ class ExampleSetConfigTriggerTest extends TestCase {
 		$service->method('sets')->willReturnCallback(function (): array {
 			$sets = [];
 			foreach ($this->runs as $id => $run) {
-				$sets[] = ['id' => $id, 'apps' => [], 'loaded' => true, 'run' => $run];
+				$sets[] = ['id' => $id, 'apps' => ($this->shipping[$id] ?? []), 'loaded' => ($this->loaded[$id] ?? true), 'run' => $run];
 			}
 
 			return $sets;
@@ -153,6 +159,36 @@ class ExampleSetConfigTriggerTest extends TestCase {
 		$this->assertSame(['zuiddrecht' => 'refused'], $this->trigger->tick());
 		$this->trigger->tick();
 		$this->assertCount(1, $this->started);
+	}
+
+	public function testARefusedUninstalledSetIsQueuedAgainWhenTheAppsShippingItChange(): void {
+		$this->system                 = ['zuiddrecht' => []];
+		$this->shipping['zuiddrecht'] = ['openregister', 'dossiq'];
+		$this->loaded['zuiddrecht']   = false;
+		$this->trigger->tick();
+		$this->runs['zuiddrecht'] = ['state' => 'done', 'ok' => false];
+		$this->assertSame(['zuiddrecht' => 'refused'], $this->trigger->tick());
+		$this->assertSame(['dossiq', 'openregister'], $this->applied()['zuiddrecht']['apps']);
+
+		$this->trigger->tick();
+		$this->assertCount(1, $this->started, 'the same apps: the refusal stands');
+
+		$this->shipping['zuiddrecht'] = ['openregister', 'dossiq', 'opencatalogi'];
+		$this->assertSame(['zuiddrecht' => 'queued'], $this->trigger->tick());
+		$this->assertCount(2, $this->started);
+		$this->assertSame('queued', $this->applied()['zuiddrecht']['state']);
+	}
+
+	public function testAnInstalledSetWithAPartialRunIsNotQueuedAgainWhenAppsChange(): void {
+		$this->system                 = ['zuiddrecht' => []];
+		$this->shipping['zuiddrecht'] = ['openregister'];
+		$this->trigger->tick();
+		$this->runs['zuiddrecht'] = ['state' => 'done', 'ok' => false];
+		$this->trigger->tick();
+
+		$this->shipping['zuiddrecht'] = ['openregister', 'opencatalogi'];
+		$this->trigger->tick();
+		$this->assertCount(1, $this->started, 'an installed set is refreshed daily, not reinstalled');
 	}
 
 	public function testAFailedRunIsTriedAgain(): void {

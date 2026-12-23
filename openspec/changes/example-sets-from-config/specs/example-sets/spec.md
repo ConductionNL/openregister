@@ -31,8 +31,16 @@ OpenRegister SHALL read the system config value `openregister.example_sets`, a m
 
 - **GIVEN** the last run of a configured set was refused
 - **WHEN** the trigger job runs with the same entry
-- **THEN** no run is queued until the entry changes
+- **THEN** no run is queued until the entry changes, unless the set is not installed and the apps that ship it changed
 - @e2e exclude {background job only; covered by ExampleSetConfigTriggerJobTest}
+
+#### Scenario: a refused set is tried again when an app that ships it arrives
+
+- **GIVEN** the first install of a configured set was refused and nothing of it was installed (for example: a dossiq object looks up an opencatalogi publication and opencatalogi is not enabled yet)
+- **WHEN** the platform enables an app that ships a fragment of that set and the trigger job runs with the same entry
+- **THEN** the set is queued again, once per change of the apps that ship it
+- **AND** a set that is installed (a partial run) is not reinstalled; the daily refresh carries it
+- @e2e exclude {background job only; covered by ExampleSetConfigTriggerTest}
 
 ### Requirement: The wizard and the config line run one code path
 
