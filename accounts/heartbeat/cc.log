@@ -2370,3 +2370,4 @@
 - 2026-12-23T23:09:46Z cc-8 run-end 41m reason:other: about 45 minutes reached after one build PR (dossiq#10330) and its full-suite check lanes:app-dossiq
 2026-12-23T23:01:52Z cc-4 start
 2026-12-23T23:24:12Z cc-7 start
+2026-12-23T23:41:06Z cc-7 end contract-flow-1223 pipelinq#5541 main merged, gate-122 13->9, draft
