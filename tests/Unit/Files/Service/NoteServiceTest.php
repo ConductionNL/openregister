@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Exception\NoteLockedException;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -56,7 +57,7 @@ class NoteServiceTest extends TestCase {
 
 		$this->versions = $this->createMock(NoteVersionService::class);
 
-		$this->service = new NoteService(
+		$this->service = (new NoteServiceBuilder())->build(
 			commentsManager: $this->commentsManager,
 			accounts: new NoteAccounts(
 				userSession: $this->userSession,

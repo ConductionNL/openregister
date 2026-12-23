@@ -25,6 +25,7 @@ use OCA\OpenRegister\Exception\NoteLockedException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteLockService;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
 use OCA\OpenRegister\Files\Service\NoteTimeline;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
@@ -81,7 +82,7 @@ final class NoteServiceNoteChangedEventTest extends TestCase {
 			$this->order[] = implode('|', [$event->getChange(), $event->getObjectUuid(), $event->getNoteId(), $event->getVisibility()]);
 		});
 
-		return new NoteService(
+		return (new NoteServiceBuilder())->build(
 			commentsManager: $this->comments,
 			accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)),
 			versions: $this->createMock(NoteVersionService::class),

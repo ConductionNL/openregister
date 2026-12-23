@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\InvalidNoteParentException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
@@ -131,7 +132,7 @@ class NoteRepliesTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->service = new NoteService(
+		$this->service = (new NoteServiceBuilder())->build(
 			commentsManager: $manager,
 			accounts: new NoteAccounts(userSession: $session, userManager: $users),
 			versions: $this->createMock(NoteVersionService::class),

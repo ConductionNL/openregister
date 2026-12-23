@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 use Exception;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
@@ -96,7 +97,7 @@ class NoteServiceEdgesTest extends TestCase {
 		$visibility->method('normalise')->willReturnCallback(static fn (?string $value): string => ($value ?? 'internal'));
 		$visibility->method('filterRows')->willReturnArgument(0);
 
-		return new NoteService(
+		return (new NoteServiceBuilder())->build(
 			commentsManager: $this->manager,
 			accounts: new NoteAccounts(userSession: $session, userManager: $this->users),
 			versions: $this->createMock(NoteVersionService::class),

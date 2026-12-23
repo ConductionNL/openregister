@@ -15,6 +15,7 @@ use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
@@ -92,7 +93,7 @@ class StoredEntityObjectTest extends TestCase
 
     private function noteService(NoteVersionService $versions): NoteService
     {
-        return new NoteService(
+        return (new NoteServiceBuilder())->build(
             commentsManager: $this->createMock(ICommentsManager::class),
             accounts: new NoteAccounts(
                 userSession: $this->createMock(IUserSession::class),

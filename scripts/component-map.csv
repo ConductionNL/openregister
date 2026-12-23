@@ -6639,3 +6639,10 @@ Controller/Support/ConsumerTokenGrants.php,,Controller,,,,,Integrations
 Controller/Support/QualityAuditActions.php,,Controller,,,,,Compliance
 Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Files/Service/NoteComments.php,,Files,,,,,Files
+Files/Service/NoteReading.php,,Files,,,,,Files
+Files/Service/NotePosting.php,,Files,,,,,Files
+Files/Service/NoteEditing.php,,Files,,,,,Files
+Files/Service/NoteServiceBuilder.php,,Files,,,,,Files
+Files/Service/NoteSyncWrites.php,,Files,,,,,Files
+Files/Service/NoteServiceWiring.php,,Files,,,,,Files

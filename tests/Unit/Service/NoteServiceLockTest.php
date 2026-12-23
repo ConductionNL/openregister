@@ -34,6 +34,7 @@ use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Exception\NoteLockedException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform;
@@ -94,7 +95,7 @@ class NoteServiceLockTest extends TestCase {
 		$this->versions = $this->createMock(NoteVersionService::class);
 		$this->versions->method('summaries')->willReturn([]);
 
-		$this->service = new NoteService(
+		$this->service = (new NoteServiceBuilder())->build(
 			commentsManager: $this->comments,
 			accounts: new NoteAccounts(userSession: $this->session, userManager: $users),
 			versions: $this->versions,

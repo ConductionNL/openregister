@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
@@ -98,7 +99,7 @@ final class EntriesClosedWritePathsTest extends TestCase {
 		$user->method('getUID')->willReturn('medewerker');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$notes = new NoteService(
+		$notes = (new NoteServiceBuilder())->build(
 			commentsManager: $comments,
 			accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)),
 			versions: $this->createMock(NoteVersionService::class),

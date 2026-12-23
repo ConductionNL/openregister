@@ -7196,13 +7196,25 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteChangeAnnouncing[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteComments[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteEditing[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteExternalId[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NotePosting[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteReading[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteServiceBuilder[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteServiceWiring[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteSourceVersions[.]php$'
         - type: directory
@@ -7211,6 +7223,8 @@ deptrac:
           value: 'lib/Files/Service/NoteSyncGuard[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteSyncOrder[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteSyncWrites[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteSyncing[.]php$'
         - type: directory

@@ -23,6 +23,7 @@ use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
@@ -65,7 +66,7 @@ class NoteServiceAudienceTest extends TestCase {
 	}
 
 	private function service(?TimelineAudience $audience, ?IEventDispatcher $events = null): NoteService {
-		return new NoteService(
+		return (new NoteServiceBuilder())->build(
 			commentsManager: $this->comments,
 			accounts: new NoteAccounts(userSession: $this->session, userManager: $this->createMock(IUserManager::class)),
 			versions: $this->createMock(NoteVersionService::class),
