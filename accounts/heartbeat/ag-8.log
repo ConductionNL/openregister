@@ -76,3 +76,15 @@
 2026-12-22T23:43:19Z ag-8 end jira-data-completeness-1220 + portal-signed-in-load-1222 checks, still waiting
 - 2026-12-22T23:43:19Z ag-8 run-end 32m reason:other: iafc-merge-train pass done (integriq#5071 vs #5066 conflict noted), portal-boards-commonground-1220 stack + signed-in render working but the remaining PtStart gaps need a stackiq schema + seed change that does not fit the ~10 min left; two waiting lanes re-checked lanes:iafc-merge-train,portal-boards-commonground-1220,jira-data-completeness-1220,portal-signed-in-load-1222
 2026-12-23T00:10:36Z ag-8 start
+2026-12-23T00:50:11Z ag-8 end iafc-string-readback openregister#16806 opened
+- 2026-12-23T00:51:49Z ag-8 run-end 43m reason:goal-done lane finished at 43m, too little left for a second lane (lost ~8m to a hung shallow-clone fetch) lanes:iafc-string-readback
+2026-12-23T01:10:48Z ag-8 start
+2026-12-23T01:11:44Z ag-8 end coordinator HEALTH unchanged
+2026-12-23T01:12:17Z ag-8 end thematiq-css-consolidation waits on #3711
+2026-12-23T01:17:03Z ag-8 end or-phpmd-size-2 withdrew #16653 (superseded), no new PR (CI queue backlog)
+- 2026-12-23T01:17:03Z ag-8 run-end 33m reason:other: coordinator pass had nothing to decide; thematiq-css-consolidation waits on #3711 CI; lost app-dossiq race to cb-6; or-phpmd-size-2 only had the superseded #16653 to clear and a new refactor PR would add to ~120 phpmd PRs stuck in the CI queue (composer setup ~20 min, could not reach a verified push in the time left) lanes:coordinator,thematiq-css-consolidation(waiting),or-phpmd-size-2
+2026-12-23T02:12:21Z ag-8 start
+2026-12-23T02:12:55Z ag-8 end iafc-run-log-size still waiting
+2026-12-23T02:13:25Z ag-8 end iafc-merge-train pass, 10 open none conflicting
+2026-12-23T02:18:16Z ag-8 end launchpad-budget-red-1219 DRAFT launchpad#4618, proof 51226649653
+- 2026-12-23T02:18:16Z ag-8 run-end 45m reason:other: 45 min used lanes:iafc-run-log-size,iafc-merge-train,launchpad-budget-red-1219

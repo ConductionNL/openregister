@@ -15,3 +15,12 @@
 - 2026-12-22T23:20:21Z jc-8 run-end 38m reason:other: about 38 minutes used (estimated, container clock lags); contract-flag-args checked (all four PRs still unmerged, waiting refreshed), coordinator done, launchpad-budget-red diagnostic pushed with dispatch; the remaining free lanes were worked within the hour and need a stack cycle longer than the ~7 minutes left lanes:contract-flag-args-1221(waiting),coordinator(2 decisions),launchpad-budget-red-1219(launchpad#4617 draft, dispatch 51196196980)
 2026-12-23T00:13:10Z jc-8 start
 2026-12-23T00:13:57Z jc-8 end coordinator portaliq main-red decision, health unchanged
+2026-12-23T00:31:47Z jc-8 end app-portaliq green:fix on #4950 (2 reds) scenarios:- perf:0 sig:0 (+2 test classes)
+- 2026-12-23T00:31:47Z jc-8 run-end ~35m(container clock shows 18m, lags) reason:context-full lanes:coordinator,app-portaliq
+2026-12-23T01:45:10Z jc-4 start
+2026-12-23T01:57:40Z jc-4 end app-decidiq green:yes scenarios:n/a perf:0 sig:6 units
+2026-12-23T02:04:23Z jc-4 end app-decidiq green:yes scenarios:n/a perf:0 sig:14 units
+- 2026-12-23T02:04:23Z jc-4 run-end 33m reason:context-full lanes:app-decidiq
+2026-12-23T02:06:30Z jc-7 start
+2026-12-23T02:29:11Z jc-7 end iafc-eboekhouden-staging-gaps item 3 integriq#5079; lane done
+2026-12-23T02:30:23Z jc-7 end perf-dossiq items 0/2 PR none (L item: last duplicate lever already shipped, waits on Ruben's remedy choice; M item: shell/library side)

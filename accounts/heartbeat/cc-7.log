@@ -152,3 +152,12 @@
 2026-12-22T22:49:32Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: OasService 20->ok (#16777), PropertyRbacHandler 20->16 (#16782)
 - 2026-12-22T22:49:47Z cc-7 run-end 28m reason:other: or-phpmd-coupling gave two classes (OasService 20->ok on #16777, PropertyRbacHandler 20->16 #16782); the next free lanes (portal-boards, app-dossiq) were worked minutes ago by others and need a ~15-min stack before any code, which does not fit the ~15 min left, and openregister already has this run's PR lanes:or-phpmd-coupling
 2026-12-23T00:21:43Z cc-7 start
+2026-12-23T00:45:00Z cc-7 end portal-boards-conduction-1220 READY pipelinq#5522 + workspace-demo#369, DRAFT portaliq#4951 (ticket App with version)
+2026-12-23T00:45:25Z cc-7 start-lane mijn-conduction-boards-r2-1222
+2026-12-23T00:52:48Z cc-7 end mijn-conduction-boards-r2-1222 READY design-system#1594 (items 9, 10 detail, 7)
+2026-12-23T00:54:47Z cc-7 progress mijn-conduction-boards-r2-1222 #1594 + 4 dark twins
+2026-12-23T00:57:21Z cc-7 end mijn-conduction-boards-r2-1222 READY design-system#1594 (13 boards: items 9, 10 detail, 7 with dark + phone)
+- 2026-12-23T00:57:21Z cc-7 run-end 35m reason:context-full lanes:portal-boards-conduction-1220,mijn-conduction-boards-r2-1222
+2026-12-23T01:20:53Z cc-7 start
+2026-12-23T01:31:51Z cc-7 end app-openregister green:yes(no completed red on main) scenarios:covered 1208->1142 perf:0 sig:0
+- 2026-12-23T01:31:58Z cc-7 run-end 11m reason:context-full lanes:app-openregister

@@ -2233,3 +2233,14 @@
 2026-12-22T23:28:57Z cc-8 start
 2026-12-23T00:08:10Z cc-8 end or-phpmd-size TooManyMethods: DocumentProcessingHandler 91->84 (openregister#16803)
 - 2026-12-23T00:08:10Z cc-8 run-end 39m reason:other: lane step done near the 45-minute mark (setup took ~15m: composer --prefer-source + NC install) lanes:or-phpmd-size
+2026-12-23T00:40:14Z cc-1 start
+2026-12-23T00:55:42Z cc-1 end app-decidiq green:yes scenarios:- perf:0 sig:2 units
+- 2026-12-23T00:55:42Z cc-1 run-end 40m reason:context-full lanes:app-dossiq,app-decidiq
+2026-12-23T01:02:50Z cc-7 end or-phpmd-coupling CouplingBetweenObjects: 1->0 on touched (ExtendInputNode 17->12, #16807)
+- 2026-12-23T01:02:50Z cc-7 run-end 98m reason:other: past 45m after one refactor; the CBO scan took 20 min and an unrelated golden test hung the suite lanes:iafc-merge-train,or-phpmd-coupling
+2026-12-23T01:54:11Z cc-3 start
+2026-12-23T01:54:34Z cc-3 end app-larpinq released, main green, picked thematiq
+
+- 2026-12-23T01:57:34Z cc-3 run-end ~10m(sandbox clock) reason:other: two coverage batches pushed (thematiq#3713, 11 scenarios), remaining frankendesk scenarios are spec drift or browser-only lanes:app-larpinq(check),app-thematiq
+2026-12-23T02:08:59Z cc-5 start
+2026-12-23T02:20:39Z cc-7 start

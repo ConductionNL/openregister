@@ -1,1 +1,1 @@
-2026-12-23T00:13:57Z jc-8 decided portaliq main red -> app-portaliq; health unchanged
+2026-12-23T02:14:02Z jc-8 decisions: pause or-phpmd PRs (127 open), integriq phpmd red -> app-integriq, portaliq composer-local cleanup; health unchanged

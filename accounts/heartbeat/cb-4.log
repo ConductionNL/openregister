@@ -125,3 +125,7 @@
 2026-12-22T23:58:27Z cb-4 start
 2026-12-22T23:59:46Z cb-4 end app-learniq short check, no code, main green, 285 uncovered need stack
 - 2026-12-22T23:59:46Z cb-4 run-end 17m reason:other: only app-learniq was free, its remaining coverage needs a 12-minute stack plus UI tests; stopped without code rather than mark scenarios as excluded without proof lanes:app-learniq
+2026-12-23T00:59:12Z cb-4 start
+2026-12-23T01:00:08Z cb-4 end app-keepiq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-23T01:00:08Z cb-4 run-end 0m reason:other: all app lanes checked, saturated/leased or just run by others, nothing free to change lanes:app-keepiq
+2026-12-23T01:57:17Z cb-4 start

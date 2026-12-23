@@ -147,3 +147,12 @@
 2026-12-22T23:31:34Z jc-2 start
 2026-12-22T23:35:48Z jc-2 end app-portaliq green:yes scenarios:n/a perf:0 sig:4 units (portaliq#4948)
 - 2026-12-22T23:35:48Z jc-2 run-end 25m reason:other: container clock lags so minutes are an estimate; portaliq goal 4 left only PortalIntakeController::submit (48 NLOC, 10 params, needs a request value object) and coverage needs a stack build that did not fit lanes:app-portaliq
+2026-12-23T00:31:09Z jc-2 start
+2026-12-23T00:32:19Z jc-2 end app-dossiq withdrew 3 superseded conflicting PRs
+2026-12-23T00:32:34Z jc-2 idle all app lanes swept, nothing free
+2026-12-23T01:31:32Z jc-2 start
+2026-12-23T01:36:30Z jc-2 end app-integriq integriq#5069 conflict cleared
+- 2026-12-23T01:36:30Z jc-2 run-end 12m reason:other: only open conflicts left are dependabot/promotion PRs (not worker work) and every other app lane swept saturated in the last 90m lanes:app-integriq
+2026-12-23T02:32:08Z jc-2 start
+2026-12-23T02:32:43Z jc-2 end none no lane taken: perf-nextcloud-vue last run found nothing buildable, perf-learniq/cov lanes need a multi-hour stack build, dependabot-majors-1221 remaining PRs are phpunit 13/symfony 8/sass 2 majors already queued as QUESTION
+- 2026-12-23T02:32:43Z jc-2 run-end 8m reason:other: no free lane fit the run (perf lanes had no buildable item, cov/stack lanes did not fit; majors already queued) lanes:none

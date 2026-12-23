@@ -1,1 +1,1 @@
-2026-12-22T05:01:19Z perf-dossiq: open items L(case fan-out) and M(page floor) need nextcloud-vue changes or a display-name batch endpoint, no dossiq-side lever left
+2026-12-23T02:30:23Z Ruben's choice of remedy for the case-page widget fan-out (PERF-HANDOFF line 30); no duplicate lever left (dossiq/44 dup already fixed by nc-vue 218b1b8a)
