@@ -157,3 +157,6 @@
 2026-12-23T22:13:11Z cb-6 start
 2026-12-23T22:18:56Z cb-6 end app-thematiq saturated; withdrew portaliq#4756
 - 2026-12-23T22:18:56Z cb-6 run-end 14m reason:other: sonnet lanes saturated, remaining conflicts leased or not ours lanes:app-thematiq
+2026-12-23T23:12:59Z cb-6 start
+2026-12-23T23:21:34Z cb-6 end contract-flow-1223 shillinq#4201 draft (billing plan)
+- 2026-12-23T23:21:34Z cb-6 run-end 24m reason:other: sonnet context/tooling slow (phpunit install), lane partly done, handed on lanes:contract-flow-1223
