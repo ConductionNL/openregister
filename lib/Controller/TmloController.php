@@ -277,6 +277,9 @@ class TmloController extends Controller {
 	 * @param string            $profile The export profile the gate is asked about.
 	 *
 	 * @return array{0: Register, 1: Schema}|Response The register and schema, or the refusal.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the register does not exist
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException when the register id matches more than one row
 	 */
 	private function exportScope(RegisterSchemaRef $table, string $profile): array|Response {
 		$registerEntity = $this->registerMapper->find($table->register);

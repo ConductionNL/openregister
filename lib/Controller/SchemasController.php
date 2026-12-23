@@ -3432,6 +3432,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)  Uuid::v4 is a named constructor.
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the schema to update does not exist
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException when the schema id matches more than one row
 	 */
 	private function authorizedUploadTarget(?int $id): Schema|JSONResponse {
 		$schema = new Schema();
@@ -3943,6 +3946,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return array<int, Schema> The referenced schemas, once each.
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the schema does not exist
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException when the schema id matches more than one row
 	 */
 	private function outgoingSchemas(int|string $id): array {
 		// Stays global: /api/schemas/{id}/related names no register, and a schema is not owned by one.
@@ -4117,6 +4123,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param Schema $schema The schema.
 	 *
 	 * @return array<int, array{register: int, indexes: mixed}> One entry per register.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when a register holding the schema does not exist
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException when a register id matches more than one row
 	 */
 	private function indexesPerRegister(Schema $schema): array {
 		$results = [];
