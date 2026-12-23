@@ -129,3 +129,5 @@
 - 2026-12-23T09:28:59Z cb-6 run-end 55m reason:other: two lanes examined (thematiq-css-consolidation blocked on #3719/harness; launchpad-flaky-specs reproduced, see lastrun) lanes:thematiq-css-consolidation,launchpad-flaky-specs-1222,app-openregister(skipped)
 2026-12-23T10:11:21Z cb-6 start
 2026-12-23T13:12:45Z cb-6 start
+2026-12-23T13:26:19Z cb-6 end app-dossiq green:laptop-owned scenarios:covered 2214->2212 perf:0 sig:0
+- 2026-12-23T13:26:19Z cb-6 run-end 15m reason:context-full lanes:app-dossiq
