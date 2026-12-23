@@ -117,3 +117,6 @@
 2026-12-23T01:46:47Z cc-2 start
 2026-12-23T02:18:52Z cc-2 end app-humaniq green:yes scenarios:n/a perf:0 sig:11 units
 - 2026-12-23T02:18:52Z cc-2 run-end 38m reason:other: budget for a further batch not worth risk, state saved, next owner list in app-state/humaniq.md lanes:app-humaniq
+2026-12-23T02:46:28Z cc-2 start
+2026-12-23T02:57:17Z cc-2 end conduction-boards-gap-1217 fresh measure table recorded
+- 2026-12-23T02:57:17Z cc-2 run-end 10m reason:other: only free priority-1 lane was a measure-only docker lane (fresh table recorded, no code); remaining free lanes are perf/coverage needing large stacks, stopped early lanes:conduction-boards-gap-1217

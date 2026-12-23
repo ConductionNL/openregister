@@ -452,3 +452,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - filinq#3032 (feature/sig-filinq-cc2-1223 -> feature/refactoring, non-draft): DownloadAgreementGate verdict/accept, RedactionReviewMarkRepository::findFor, VeraPdfProcess::pump all <= 15 NLOC; Redaction + VeraPdf unit dirs green, mutants killed. Main green, no CONFLICTING non-draft PR.
 - Left (lizard -T nloc=16 -w lib): DocumentAgentService, DocumentShareService (class cap), OdsSpreadsheetCodec::writeCell, OoxmlBlockStyleCodec, NextcloudLinkShareGateway::createLink, OfficeTemplate*, DownloadAgreementRepository recordAcceptance/rowsFor, SubjectErasure*.
 - Env: bash ~/st/bin/composer-cloud.sh ~/fl takes 30 s with cache; vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <dir> works.
+
+2026-12-23T02:57:07Z cc-3 (sonnet) app-filinq, goal 4
+- filinq#3034 (feature/sig-filinq-cc3-1223 -> feature/refactoring, non-draft): OfficeTemplateService create/replaceSource/setFieldMap and NextcloudLinkShareGateway::createLink all <= 15 NLOC; 108 OfficeTemplate+controller and 54 Share unit tests green, phpcs/phpmd clean, mutants killed.
+- TRAP: TemplateImportService is at phpmd TooManyMethods 25: TemplateImportService::start (22 NLOC) cannot take a helper, it needs a class extraction first.
+- Left (lizard -T nloc=16 -w lib): DocumentAgentService, DocumentShareService (class cap), Odp/PptxPresentationCodec writeShape, OoxmlBlockStyleCodec, PackageCodec applyEdits/resolveEdits/setOoxmlText, OfficeTemplateFiller/Renderer, AnonymizationLinkReader::storedObject.
