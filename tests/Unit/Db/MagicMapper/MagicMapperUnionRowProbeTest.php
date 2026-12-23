@@ -233,6 +233,8 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 	/**
 	 *
 	 * @param array<string, mixed> $query The query.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-a-search-that-filters-on-a-property
 	 */
 	#[DataProvider('refusableQueries')]
 	public function testAnyOtherQueryKeyKeepsEveryArm(array $query): void {
