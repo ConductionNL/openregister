@@ -233,3 +233,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T14:31:45Z ag-2 run-end 13m reason:other: remaining decidiq uncovered scenarios checked were UI-only or spec drift (listed in app-state/decidiq.md), context kept small lanes:promotion-fix-planninq-performance-1223,app-decidiq
 - 2026-12-23T14:38:31Z app-learniq (pool ag-3) BLOCKED: auto mode refused 'git push' + PR create for learniq branch feature/cov-learniq-ag3-1223 twice (commit 5d76a5e, links 2 ai-locality-guarantee scenarios, gate-19 279->277, local only, lost with the container). Not retried.
 - 2026-12-23T14:51:07Z cc-1 READY openregister#16854 (non-draft already, contract-flag-args-1221)
+2026-12-23T15:23:41Z cc-4 (pool cc-4) NOTE app-openregister: openregister#16859 non-draft into feature/test-coverage
