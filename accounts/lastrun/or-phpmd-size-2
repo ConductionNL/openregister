@@ -1,1 +1,1 @@
-2026-12-22T23:06:47Z cb-5 no code: only CONFLICTING or-phpmd PR is withdrawn #16653 (dirty, already WITHDRAWN); remaining size classes (MagicRbacHandler 22 public methods/3713 lines, EntityRecognitionHandler) are multi-run refactors saturated by ~110 open PRs; no claim taken
+2026-12-23T00:12:45Z cc-3 TaskService TPM 11->10 in #16804; EmailLinkMapper/TranslationMapper need collaborator splits
