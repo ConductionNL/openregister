@@ -1323,4 +1323,8 @@
 - METHOD: candidates = uncovered scenarios under a requirement a unit test already anchors with @spec ...#requirement-<slug>; gate-19 also accepts `- @e2e exclude` bullets and file-level `@e2e tests/e2e/x.spec.ts` lines (count those as covered when listing).
 - Drifts (need a decision, not a test): bezwaar-hearing 'waiver cannot be recorded after hearing' (waive() has no executed-hearing check); mandaat-matrix audit-log field names/lock differ from MandaatGebruikService row; termijnbewaking 'extension re-resolves the shares' (extend() via engine, no re-arm); stuf-zkn-outbound template/audit/contact-mapping/admin-gated scenarios describe the retired in-app sender; woo-request-intake 'deadline is computed' test stubs the deadline.
 - Skipped as browser (need Playwright, not phpunit): document-assessment dialog scenarios, term-extension-limit 'greyed out', case split 'empty case' sentence, document-integrity 'example set document' (card half).
+<<<<<<< HEAD
 - 2026-12-23T06:57Z cc-8: #10295 now also covers every untested module: AnswersDecisionRefusalsTest (last lib/ class with no test) and 20 vitest specs (services, mixins, DialogNotice, LabelledDatePicker, GrantStepDialog, PrerequisitesTableHead, RecordDeviationDialog, PackageWorkflowsBand). Check: `find lib src -name '*.php' -o -name '*.js' -o -name '*.vue'` and grep each basename in tests/ -> none left (Kernel/Contracts interfaces excluded). Full vitest 1182 files green. More drift: werkvoorraad 'Warning tier boundary' spec says 8 days = normal, code+test say inSight.
+=======
+2026-12-23T06:47:26Z cc-2 (sonnet) app-dossiq saturated per notes, released
+>>>>>>> e31c4d67676e0458d0542fa1dc897840c6ebded2

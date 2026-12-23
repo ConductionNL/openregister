@@ -153,3 +153,6 @@
 2026-12-23T04:56:00Z jc-5 end perf-nextcloud-vue no change
 - 2026-12-23T04:56:00Z jc-5 run-end 10m reason:other: app-openregister, app-dossiq and perf-nextcloud-vue all saturated per notes (many releases today, open fixes #16818/#16819/#16823 already filed); no code lanes:app-openregister,perf-nextcloud-vue
 2026-12-23T05:55:12Z jc-5 start
+2026-12-23T06:55:28Z jc-5 start
+2026-12-23T06:56:03Z jc-5 end app-opencatalogi no change, fixes await merge
+- 2026-12-23T06:56:03Z jc-5 run-end 8m reason:other: every app/perf lane either run saturated within the last hour, leased, waiting or done; opencatalogi main-green fixes #3854/#3855 await merge lanes:app-opencatalogi
