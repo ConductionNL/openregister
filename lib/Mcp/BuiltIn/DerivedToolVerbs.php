@@ -76,6 +76,8 @@ final class DerivedToolVerbs {
 	 * @return array The verb's result.
 	 *
 	 * @throws InvalidArgumentException When the verb is unknown.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	public function run(string $verb, DerivedToolCall $call): array {
 		return match ($verb) {
@@ -95,6 +97,8 @@ final class DerivedToolVerbs {
 	 * @param array  $result The verb's result.
 	 *
 	 * @return array The summary recorded in the audit trail.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	public function summary(string $verb, array $result): array {
 		return $this->results->summary(verb: $verb, result: $result);

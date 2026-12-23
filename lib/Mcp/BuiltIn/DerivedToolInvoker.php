@@ -67,6 +67,8 @@ final class DerivedToolInvoker {
 	 * @param DerivedToolCall $call   The target schema, its register and the tool arguments.
 	 *
 	 * @return array<string, mixed> The verb's result.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	public function invoke(string $toolId, string $verb, DerivedToolCall $call): array {
 		return $this->audit->run(
