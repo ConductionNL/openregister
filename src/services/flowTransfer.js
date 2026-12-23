@@ -140,11 +140,7 @@ export function versionOutcome(flow) {
  */
 function draftOutcome(flow) {
 	if (flow.draft === 'new') {
-		return t(
-			'openregister',
-			'New draft version {version}. The published version keeps running until you publish the draft.',
-			{ version: flow.draftVersion },
-		)
+		return newDraftOutcome(flow)
 	}
 	if (flow.draft === 'existing') {
 		return t('openregister', 'Updates draft version {version}.', {
@@ -154,6 +150,21 @@ function draftOutcome(flow) {
 	return flow.action === 'update'
 		? t('openregister', 'Details updated. The version stays the same.')
 		: ''
+}
+
+/**
+ * The outcome for a matched flow that gets a new draft version.
+ *
+ * @param {object} flow One entry of the preview or import report with a new draft.
+ * @return {string} The outcome.
+ * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ */
+function newDraftOutcome(flow) {
+	return t(
+		'openregister',
+		'New draft version {version}. The published version keeps running until you publish the draft.',
+		{ version: flow.draftVersion },
+	)
 }
 
 /**
