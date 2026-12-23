@@ -2357,7 +2357,8 @@ class MagicFacetHandler {
 	 */
 	private function columnExists(string $tableName, string $columnName): bool {
 		if ($this->tableColumns !== null) {
-			return isset(($this->tableColumns)($tableName)[strtolower($columnName)]);
+			$columns = ($this->tableColumns)($tableName);
+			return isset($columns[strtolower($columnName)]);
 		}
 
 		try {

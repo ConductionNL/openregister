@@ -68,6 +68,13 @@ namespace OC {
 	}
 }
 
+namespace OC\DB {
+	class ConnectionAdapter {
+		public function getInner(): Connection {
+		}
+	}
+}
+
 namespace OC\User {
 	class Database implements \OCP\UserInterface {
 	}

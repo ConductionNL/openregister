@@ -104,7 +104,7 @@ final class FlowWebhookAnswers {
 	/**
 	 * A rendered answer as a JSON response.
 	 *
-	 * @param array $answer The status, headers and body.
+	 * @param array{body: mixed, status: int, headers: array<string, string>} $answer The rendered answer.
 	 *
 	 * @return JSONResponse
 	 */
