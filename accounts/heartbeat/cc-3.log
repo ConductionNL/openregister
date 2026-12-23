@@ -157,3 +157,5 @@
 2026-12-23T20:00:41Z cc-3 end thematiq-css-consolidation thematiq#3726
 2026-12-23T20:01:56Z cc-3 end app-dossiq no safe work (conflicts need Opus)
 2026-12-23T20:54:02Z cc-3 start
+2026-12-23T21:03:00Z cc-3 end app-dossiq green:main-only-known-reds scenarios:1958->1957 stale-excl:-67 perf:0 sig:0
+- 2026-12-23T21:03:00Z cc-3 run-end 8m reason:other: dossiq cheap coverage exhausted for sonnet, versioniq DONE, remaining app lanes need a stack or Opus lanes:app-dossiq,app-versioniq(released)
