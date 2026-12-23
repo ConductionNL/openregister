@@ -1284,3 +1284,4 @@
 2026-12-23T00:37:28Z ag-3 app-dossiq: saturated (main red = PHPUnit risky tests, fixed by #10288 awaiting merge; Case packages latency flake), no code; released
 2026-12-23T01:24:36Z jc-1 app-dossiq saturated, released
 2026-12-23T01:45:00Z ag-4 app-dossiq saturated, released
+2026-12-23T01:51:40Z cb-3 app-dossiq saturated, released
