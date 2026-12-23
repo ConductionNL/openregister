@@ -823,7 +823,11 @@ class DeleteObject {
 
 		return $this->delete(
 			object: $run->object(),
-			options: new RemovalOptions(cascadeContext: $this->shapes->buildCascadeContext(run: $run, analysis: $analysis), permanent: $permanent, table: $run->table())
+			options: new RemovalOptions(
+				cascadeContext: $this->shapes->buildCascadeContext(run: $run, analysis: $analysis),
+				permanent: $permanent,
+				table: $run->table()
+			)
 		);
 	}//end applyIntegrityAndDeleteRoot()
 
