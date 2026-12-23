@@ -113,6 +113,41 @@ class SchemasControllerJsonLdMappingTest extends TestCase {
 		$this->assertArrayHasKey('errors', $response->getData());
 	}
 
+	/**
+	 * Invalid mapping is rejected on save: a schema UPDATE whose
+	 * jsonld.properties maps `name` to the non-IRI 'just a label' fails with
+	 * 400 and a structured error, and nothing is written, so the stored
+	 * configuration is unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/json-ld-output/spec.md#scenario-invalid-mapping-is-rejected-on-save
+	 */
+	public function testUpdateRejectsInvalidMappingAndWritesNothing(): void {
+		$stored = new \OCA\OpenRegister\Db\Schema();
+		$stored->setId(5);
+		$stored->setTitle('Persoon');
+		$stored->setConfiguration(['jsonld' => ['properties' => ['name' => 'https://schema.org/name']]]);
+		$this->schemaMapper->method('find')->willReturn($stored);
+		$this->request->method('getParams')->willReturn(
+			[
+				'title' => 'Persoon',
+				'configuration' => [
+					'jsonld' => ['properties' => ['name' => 'just a label']],
+				],
+			]
+		);
+
+		$this->schemaMapper->expects($this->never())->method('update');
+		$this->schemaMapper->expects($this->never())->method('updateFromArray');
+
+		$response = $this->controller->update(5);
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertArrayHasKey('errors', $response->getData());
+		$this->assertSame(['jsonld' => ['properties' => ['name' => 'https://schema.org/name']]], $stored->getConfiguration());
+	}//end testUpdateRejectsInvalidMappingAndWritesNothing()
+
 	public function testCreateAcceptsValidMapping(): void {
 		$this->request->method('getParams')->willReturn(
 			[
