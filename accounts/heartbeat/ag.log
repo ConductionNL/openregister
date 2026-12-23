@@ -2055,3 +2055,4 @@
 2026-12-23T14:56:27Z ag-6 start
 2026-12-23T15:01:26Z ag-6 end app-pipelinq #5555 2 tests, zgw scenarios are drift
 - 2026-12-23T15:01:26Z ag-6 run-end 25m reason:other: remaining pipelinq candidates are drift/UI, no free non-saturated lane found worth setup lanes:app-pipelinq
+2026-12-23T15:46:08Z ag-4 start
