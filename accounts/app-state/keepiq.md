@@ -572,3 +572,5 @@
 - Recipe: composer install --prefer-dist --no-scripts ~1 min; phpunit -c phpunit-unit.xml per file.
 - 2026-12-23T12:41:25Z cc-1 keepiq: remaining uncovered = spec drift/extension/mobile/release (rotation-due tile has no link to secrets, spec says it must); moved to app-pipelinq coverage
 2026-12-23T13:05:35Z cc-4 (sonnet) app-keepiq/app-buildiq/app-learniq coverage looked, all saturated or spec drift; no code
+
+- 2026-12-23T13:45Z jc-3 (sonnet, app-keepiq): thematiq coverage/perf/SIG saturated (browser/spec drift), took keepiq. Goal 4: keepiq#2414 (feature/sig-units-keepiq-jc3-1223 -> feature/refactoring, non-draft): SecretService::fuzzyPagedScan 5 -> 4 params (takes the term), SecretController::searchLive 5 -> 4 (state from the query); 63 + 1256 controller tests green, a mutant per change caught. Left: none named by ag-3. Recipe: plain composer install --prefer-dist --no-scripts ~1 min.
