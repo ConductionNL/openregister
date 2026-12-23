@@ -65,16 +65,26 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @param DialectDetector $detector The dialect detector.
 	 * @param ThreeWayMerge   $merge    The pure three-way merge.
+	 * @param SchemaDialectImporter|null $jsonSchemaImporter The live JSON Schema importer (dialect json-schema), passed by ServiceRegistrar.
+	 * @param SchemaDialectImporter|null $openApiImporter    The live OpenAPI importer (dialect openapi), passed by ServiceRegistrar.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BundledImporters is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function __construct(
 		private readonly DialectDetector $detector,
-		private readonly ThreeWayMerge $merge
+		private readonly ThreeWayMerge $merge,
+		private readonly ?SchemaDialectImporter $jsonSchemaImporter=null,
+		private readonly ?SchemaDialectImporter $openApiImporter=null,
 	) {
 		$this->aliases = new PresetDialectAliases();
 		foreach (BundledImporters::bundled() as $importer) {
 			$this->register(importer: $importer);
+		}
+
+		foreach ([$this->jsonSchemaImporter, $this->openApiImporter] as $live) {
+			if ($live !== null) {
+				$this->register(importer: $live);
+			}
 		}
 	}//end __construct()
 

@@ -1,0 +1,434 @@
+<?php
+
+/**
+ * Schema import: JSON Schema dialect importer (json-schema-url and json-schema-tree providers).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\SchemaImport\JsonSchema
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\SchemaImport\JsonSchema;
+
+use OCA\OpenRegister\Exception\SchemaImportException;
+use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
+use OCA\OpenRegister\Service\SchemaImport\BrowseResult;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchOptions;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
+use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
+use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
+use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
+use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
+use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
+use OCA\OpenRegister\Service\SchemaImport\SchemaDialectImporter;
+use OCA\OpenRegister\Service\SchemaImport\SourceReference;
+use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
+
+/**
+ * Reads JSON Schema from a document URL (`json-schema-url`) or a GitHub folder (`json-schema-tree`).
+ *
+ * A reference is the document URL (url kind) or its path under the provider path (tree kind),
+ * optionally followed by a `#/$defs/<Name>` pointer to import one definition.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-006
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A dialect importer touches the fetch, ref and result value objects.
+ * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException::unknownReference is the shared named constructor.
+ */
+class JsonSchemaImporter implements SchemaDialectImporter
+{
+    public const DIALECT = 'json-schema';
+
+    private const TREE = 'json-schema-tree';
+
+    /**
+     * Reads the document identity and the provider's id rewrite.
+     *
+     * @var RefUrl
+     */
+    private readonly RefUrl $urls;
+
+    /**
+     * @param SchemaDocumentFetcher $fetcher Guarded, cached fetcher.
+     * @param SchemaDocumentMapper  $mapper  Object schema to properties.
+     * @param GithubTreeListing     $tree    GitHub trees listing for tree providers.
+     */
+    public function __construct(
+        private readonly SchemaDocumentFetcher $fetcher,
+        private readonly SchemaDocumentMapper $mapper,
+        private readonly GithubTreeListing $tree,
+    ) {
+        $this->urls = new RefUrl();
+    }//end __construct()
+
+    /**
+     * The dialect identifier.
+     *
+     * @return string The dialect key.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-006
+     */
+    #[\Override]
+    public function dialect(): string
+    {
+        return self::DIALECT;
+    }//end dialect()
+
+    /**
+     * Test the provider's reachability. Never writes.
+     *
+     * @param SchemaProvider $provider The provider to probe.
+     *
+     * @return ProbeResult Whether it answered, with counts.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-006
+     */
+    #[\Override]
+    public function probe(SchemaProvider $provider): ProbeResult
+    {
+        if ($provider->kind === self::TREE) {
+            $count   = count($this->tree->files(provider: $provider));
+            $message = sprintf('%s answered with %d schema files.', $provider->title, $count);
+            $detail  = ['files' => $count, 'upstreamVersion' => $this->tree->version(provider: $provider)->toArray()];
+            return new ProbeResult(record: ['reachable' => true, 'message' => $message, 'detail' => $detail]);
+        }
+
+        $document = $this->load(provider: $provider, url: $this->documentUrl(provider: $provider));
+        $count    = count($this->definitions(document: $document['decoded']));
+        $message  = sprintf('%s answered with a schema document (%d definitions).', $provider->title, $count);
+        return new ProbeResult(record: ['reachable' => true, 'message' => $message, 'detail' => ['definitions' => $count]]);
+    }//end probe()
+
+    /**
+     * Search or walk the provider.
+     *
+     * @param SchemaProvider $provider The provider to browse.
+     * @param BrowseQuery    $query    Search term, folder and page.
+     *
+     * @return BrowseResult One page of candidates.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-006
+     */
+    #[\Override]
+    public function browse(SchemaProvider $provider, BrowseQuery $query): BrowseResult
+    {
+        if ($provider->kind === self::TREE) {
+            return $query->pageOf(
+                candidates: $this->tree->candidates(provider: $provider, query: $query),
+                upstreamVersion: $this->tree->version(provider: $provider)
+            );
+        }
+
+        $url      = $this->documentUrl(provider: $provider);
+        $document = $this->load(provider: $provider, url: $url);
+        $rows     = $this->rows(document: $document['decoded'], url: $url, query: $query->query);
+        return $query->pageOf(candidates: $rows, upstreamVersion: $this->versionOf(document: $document['fetched']));
+    }//end browse()
+
+    /**
+     * Map one reference into a register schema without persisting it.
+     *
+     * @param SourceReference $source  The provider and reference.
+     * @param ImportOptions   $options Import options.
+     *
+     * @return ImportedSchema The mapped schema with warnings and references.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-006
+     */
+    #[\Override]
+    public function import(SourceReference $source, ImportOptions $options): ImportedSchema
+    {
+        $provider = $source->provider;
+        [$file, $pointer] = array_pad(explode('#', $source->reference, 2), 2, '');
+        $url      = $this->fetchUrl(provider: $provider, file: $file);
+        $loaded   = $this->load(provider: $provider, url: $url);
+        $decoded  = $loaded['decoded'];
+        $target   = $decoded;
+        if ($pointer !== '') {
+            $target = $this->definition(document: $decoded, pointer: '#' . $pointer, reference: $source->reference);
+        }
+
+        $fetchUrl   = $loaded['fetched']->url;
+        $resolution = $this->mapper->map(provider: $provider, document: $target, fetchUrl: $fetchUrl);
+        $name       = basename($pointer);
+        if ($pointer === '') {
+            $name = $this->nameOf(file: $file);
+        }
+
+        $title      = (string) ($target['title'] ?? $name);
+        $version    = $this->versionFor(provider: $provider, fetched: $loaded['fetched']);
+        $upstream   = $version->toArray();
+        $upstream['url'] = $this->canonical(provider: $provider, decoded: $decoded, fetchUrl: $fetchUrl);
+        if ($pointer !== '') {
+            $upstream['url'] .= '#' . $pointer;
+        }
+
+
+        return new ImportedSchema(
+            record: [
+                'heading' => new ImportedSchemaHeading(title: $title, description: (string) ($target['description'] ?? '')),
+                'definition' => new ImportedSchemaDefinition(properties: $resolution->properties, jsonld: []),
+                'importSource' => [
+                    'dialect' => self::DIALECT,
+                    'reference' => $source->reference,
+                    'url' => $fetchUrl,
+                    'upstream' => $upstream,
+                    'importedAt' => gmdate('c'),
+                    'baseline' => $resolution->properties,
+                ],
+                'warnings' => $resolution->warnings,
+                'references' => $resolution->references,
+                'license' => $provider->license,
+            ]
+        );
+    }//end import()
+
+    /**
+     * The upstream version the provider is at now.
+     *
+     * @param SchemaProvider $provider The provider.
+     *
+     * @return UpstreamVersion The current version.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-006
+     */
+    #[\Override]
+    public function upstreamVersion(SchemaProvider $provider): UpstreamVersion
+    {
+        if ($provider->kind === self::TREE) {
+            return $this->tree->version(provider: $provider);
+        }
+
+        return $this->versionOf(document: $this->load(provider: $provider, url: $this->documentUrl(provider: $provider))['fetched']);
+    }//end upstreamVersion()
+
+    /**
+     * Fetch and decode one document with the provider's Accept header.
+     *
+     * @param SchemaProvider $provider The provider.
+     * @param string         $url      The document URL.
+     *
+     * @return array{fetched: FetchedDocument, decoded: array<string, mixed>} The raw and decoded document.
+     *
+     * @throws SchemaFetchException When it cannot be fetched or is no JSON object.
+     */
+    private function load(SchemaProvider $provider, string $url): array
+    {
+        $accept  = $provider->config['accept'] ?? null;
+        $record  = ['url' => $url, 'accept' => $accept];
+        if (is_string($accept) === false) {
+            $record['accept'] = null;
+        }
+
+        $fetched = $this->fetcher->fetch(provider: $provider, options: new FetchOptions(record: $record));
+        $decoded = json_decode($fetched->body, true);
+        if (is_array($decoded) === false) {
+            throw new SchemaFetchException(
+                record: [
+                    'errorCode' => 'unsupported_format',
+                    'httpStatus' => 422,
+                    'message' => 'This document is not a JSON schema.',
+                    'detail' => ['url' => $url],
+                ]
+            );
+        }
+
+        return ['fetched' => $fetched, 'decoded' => $decoded];
+    }//end load()
+
+    /**
+     * @param SchemaProvider $provider A json-schema-url provider.
+     *
+     * @return string Its configured document URL.
+     */
+    private function documentUrl(SchemaProvider $provider): string
+    {
+        return (string) ($provider->config['url'] ?? '');
+    }//end documentUrl()
+
+    /**
+     * Where a reference's document is fetched from.
+     *
+     * @param SchemaProvider $provider The provider.
+     * @param string         $file     The reference without its pointer.
+     *
+     * @return string The URL.
+     *
+     * @throws SchemaImportException When a url provider is asked for another document.
+     */
+    private function fetchUrl(SchemaProvider $provider, string $file): string
+    {
+        if ($provider->kind === self::TREE) {
+            return $this->tree->urlOf(provider: $provider, file: ltrim($file, '/'));
+        }
+
+        if ($file !== $this->documentUrl(provider: $provider)) {
+            throw SchemaImportException::unknownReference($file, self::DIALECT);
+        }
+
+        return $file;
+    }//end fetchUrl()
+
+    /**
+     * The definitions (`$defs`, then `definitions`) of a document, by name.
+     *
+     * @param array<string, mixed> $document The decoded document.
+     *
+     * @return array<string, array<string, mixed>> Definitions that are objects.
+     */
+    private function definitions(array $document): array
+    {
+        $found = [];
+        foreach (['$defs', 'definitions'] as $key) {
+            foreach ((array) ($document[$key] ?? []) as $name => $definition) {
+                if (is_array($definition) === true && (isset($definition['properties']) === true || ($definition['type'] ?? '') === 'object')) {
+                    $found[(string) $name] = $definition;
+                }
+            }
+        }
+
+        return $found;
+    }//end definitions()
+
+    /**
+     * @param array<string, mixed> $document The decoded document.
+     * @param string               $pointer  A `#/$defs/<Name>` pointer.
+     * @param string               $reference The full reference, for the error.
+     *
+     * @return array<string, mixed> The definition with the document's `$defs` carried along.
+     *
+     * @throws SchemaImportException When the pointer finds nothing.
+     */
+    private function definition(array $document, string $pointer, string $reference): array
+    {
+        $found = (new RefPointer())->find(document: $document, ref: $pointer);
+        if ($found === null) {
+            throw SchemaImportException::unknownReference($reference, self::DIALECT);
+        }
+
+        return $found + array_intersect_key($document, array_flip(['$id', '$defs', 'definitions']));
+    }//end definition()
+
+    /**
+     * Browse rows of a single document: the document itself and each object definition.
+     *
+     * @param array<string, mixed> $document The decoded document.
+     * @param string               $url      The document URL.
+     * @param string               $query    Search term.
+     *
+     * @return array<int, array<string, string>> The rows.
+     */
+    private function rows(array $document, string $url, string $query): array
+    {
+        $rows = [];
+        if (isset($document['properties']) === true) {
+            $rows[] = $this->row(id: $url, definition: $document, fallback: $this->nameOf(file: $url));
+        }
+
+        foreach ($this->definitions(document: $document) as $name => $definition) {
+            $rows[] = $this->row(id: $url . '#/$defs/' . $name, definition: $definition, fallback: $name);
+        }
+
+        if ($query === '') {
+            return $rows;
+        }
+
+        $needle = strtolower($query);
+        $match  = static fn (array $row): bool => str_contains(strtolower($row['label'] . ' ' . $row['id']), $needle);
+        return array_values(array_filter($rows, $match));
+    }//end rows()
+
+    /**
+     * One browse row.
+     *
+     * @param string               $id         The reference.
+     * @param array<string, mixed> $definition The schema it points at.
+     * @param string               $fallback   The label when the schema has no title.
+     *
+     * @return array<string, string> The row.
+     */
+    private function row(string $id, array $definition, string $fallback): array
+    {
+        return [
+            'id' => $id,
+            'label' => (string) ($definition['title'] ?? $fallback),
+            'description' => (string) ($definition['description'] ?? ''),
+            'kind' => 'schema',
+        ];
+    }//end row()
+
+    /**
+     * The identity URL of a document: its `$id` (or fetch URL) after the provider's `idRewrite`.
+     *
+     * @param SchemaProvider       $provider The provider.
+     * @param array<string, mixed> $decoded  The decoded document.
+     * @param string               $fetchUrl Where it was fetched from.
+     *
+     * @return string The URL a bound schema is matched on.
+     */
+    private function canonical(SchemaProvider $provider, array $decoded, string $fetchUrl): string
+    {
+        return $this->urls->rewrite(url: $this->urls->base(document: $decoded, fetchUrl: $fetchUrl), provider: $provider);
+    }//end canonical()
+
+    /**
+     * @param string $file A path or URL.
+     *
+     * @return string Its file name without `.schema.json` or `.json`.
+     */
+    private function nameOf(string $file): string
+    {
+        return (string) preg_replace('/(\.schema)?\.json$/', '', basename($file));
+    }//end nameOf()
+
+    /**
+     * @param SchemaProvider $provider The provider.
+     * @param FetchedDocument $fetched The fetched document.
+     *
+     * @return UpstreamVersion The head commit for a tree, the document's validators otherwise.
+     */
+    private function versionFor(SchemaProvider $provider, FetchedDocument $fetched): UpstreamVersion
+    {
+        if ($provider->kind === self::TREE) {
+            return $this->tree->version(provider: $provider);
+        }
+
+        return $this->versionOf(document: $fetched);
+    }//end versionFor()
+
+    /**
+     * @param FetchedDocument $document The fetched document.
+     *
+     * @return UpstreamVersion Version from its ETag or Last-Modified, else a content hash.
+     */
+    private function versionOf(FetchedDocument $document): UpstreamVersion
+    {
+        $version = ($document->etag ?? $document->lastModified ?? substr(hash('sha256', $document->body), 0, 12));
+        return new UpstreamVersion(
+            record: [
+                'version' => trim($version, '"'),
+                'url' => $document->url,
+                'etag' => $document->etag,
+                'fetchedAt' => gmdate('c'),
+            ]
+        );
+    }//end versionOf()
+}//end class

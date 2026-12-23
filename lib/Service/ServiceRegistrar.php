@@ -353,12 +353,16 @@ final class ServiceRegistrar {
 	/**
 	 * Build the SchemaImportService service.
 	 *
+	 * @param ContainerInterface $container The container.
+	 *
 	 * @return SchemaImportService
 	 */
-	private static function buildSchemaImportService(): SchemaImportService {
+	private static function buildSchemaImportService(ContainerInterface $container): SchemaImportService {
 		return new SchemaImportService(
 			detector: new DialectDetector(),
-			merge: new ThreeWayMerge()
+			merge: new ThreeWayMerge(),
+			jsonSchemaImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\JsonSchema\JsonSchemaImporter::class),
+			openApiImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\OpenApi\OpenApiImporter::class)
 		);
 	}//end buildSchemaImportService()
 }//end class
