@@ -320,34 +320,34 @@ class SetupController extends Controller {
 		}
 
 		$entry = [
+			'adopt'     => $adopt,
 			'password'  => $this->request->getParam('password', ''),
 			'daily'     => (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true),
 			'hardening' => (filter_var($this->request->getParam('hardening', false), FILTER_VALIDATE_BOOLEAN) === true),
 		];
 
-		return $this->runExampleSets(action: $action, adopt: $adopt, entry: $entry);
+		return $this->runExampleSets(action: $action, entry: $entry);
 
 	}//end loadExampleSet()
 
 	/**
 	 * Queue one run per posted example set and answer the wizard step.
 	 *
-	 * @param string                    $action  One of the admin service's actions: `check`, `install` or `remove`.
-	 * @param array<int, string>        $adopt   Existing account ids an install or check may use.
-	 * @param array<string, mixed>|null $entry   The password, daily and hardening fields of an install, as in system config.
+	 * @param string                    $action One of the admin service's actions: `check`, `install` or `remove`.
+	 * @param array<string, mixed>|null $entry  The adopt, password, daily and hardening fields of an install or check, as in system config.
 	 *
 	 * @return JSONResponse `{ success, message, preview, runs }`; 202 when every set is queued.
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
-	private function runExampleSets(string $action, array $adopt=[], ?array $entry=null): JSONResponse {
+	private function runExampleSets(string $action, ?array $entry=null): JSONResponse {
 		$sets = $this->postedSets();
 		if ($this->exampleSets === null || $sets === []) {
 			return $this->refusal(message: 'Name the example set to load.');
 		}
 
-		$report  = new ExampleSetRunReport();
-		$started = $report->start(exampleSets: $this->exampleSets, action: $action, sets: $sets, adopt: $adopt, entry: $entry);
+		$report  = new ExampleSetRunReport(exampleSets: $this->exampleSets);
+		$started = $report->start(action: $action, sets: $sets, entry: $entry);
 
 		if ($action === 'install' && $started['code'] === Http::STATUS_ACCEPTED) {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'example-set');

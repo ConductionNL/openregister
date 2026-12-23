@@ -29,7 +29,7 @@ class ExampleSetRunReportTest extends TestCase {
 	}
 
 	public function testAllQueuedAnswers202(): void {
-		$report  = new ExampleSetRunReport();
+		$report  = new ExampleSetRunReport($this->createMock(ExampleSetAdminServiceInterface::class));
 		$started = $report->collect(['a', 'b'], $this->start(['a' => 'queued', 'b' => 'queued']));
 		$answer  = $report->response($started);
 
@@ -40,7 +40,7 @@ class ExampleSetRunReportTest extends TestCase {
 	}
 
 	public function testFirstRefusalDecidesTheStatus(): void {
-		$report  = new ExampleSetRunReport();
+		$report  = new ExampleSetRunReport($this->createMock(ExampleSetAdminServiceInterface::class));
 		$started = $report->collect(['a', 'b', 'c'], $this->start(['a' => 'queued', 'b' => 'busy', 'c' => 'unknown-set']));
 
 		$this->assertSame(409, $started['code']);
@@ -48,7 +48,7 @@ class ExampleSetRunReportTest extends TestCase {
 	}
 
 	public function testUnknownOutcomeIsBadRequestAndUnknownSetIsNotFound(): void {
-		$report = new ExampleSetRunReport();
+		$report = new ExampleSetRunReport($this->createMock(ExampleSetAdminServiceInterface::class));
 
 		$this->assertSame(400, $report->collect(['a'], $this->start(['a' => 'weird']))['code']);
 		$this->assertSame(404, $report->collect(['a'], $this->start(['a' => 'unknown-set']))['code']);
@@ -63,7 +63,7 @@ class ExampleSetRunReportTest extends TestCase {
 			))
 			->willReturn(['message' => 'queued', 'run' => 'r1', 'outcome' => 'queued']);
 
-		$started = (new ExampleSetRunReport())->start($service, 'install', ['zuiddrecht'], ['pieter'], ['password' => 'Demo-2026!', 'daily' => true]);
+		$started = (new ExampleSetRunReport($service))->start('install', ['zuiddrecht'], ['adopt' => ['pieter', 7], 'password' => 'Demo-2026!', 'daily' => true]);
 
 		$this->assertSame(202, $started['code']);
 		$this->assertSame(['zuiddrecht' => 'r1'], $started['runs']);
@@ -75,6 +75,6 @@ class ExampleSetRunReportTest extends TestCase {
 			->with('remove', 'zuiddrecht', [], null)
 			->willReturn(['message' => 'queued', 'run' => 'r1', 'outcome' => 'queued']);
 
-		(new ExampleSetRunReport())->start($service, 'remove', ['zuiddrecht'], ['pieter']);
+		(new ExampleSetRunReport($service))->start('remove', ['zuiddrecht']);
 	}
 }

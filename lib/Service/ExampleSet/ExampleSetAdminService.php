@@ -127,7 +127,10 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 */
 	#[\Override]
 	public function start(string $action, string $set, array $adopt=[], ?ExampleSetRunOptions $options=null): array {
-		return $this->begin(action: $action, set: $set, adopt: $adopt, refresh: false, options: $options);
+		return $this->begin(
+			request: ['action' => $action, 'set' => $set, 'adopt' => $adopt, 'refresh' => false],
+			options: ($options ?? new ExampleSetRunOptions())
+		);
 	}//end start()
 
 	/**
@@ -142,21 +145,20 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 */
 	#[\Override]
 	public function startRefreshingInstall(string $set, array $adopt=[]): array {
-		return $this->begin(action: 'install', set: $set, adopt: $adopt, refresh: true);
+		return $this->begin(request: ['action' => 'install', 'set' => $set, 'adopt' => $adopt, 'refresh' => true], options: new ExampleSetRunOptions());
 	}//end startRefreshingInstall()
 
 	/**
 	 * Queue one run under the set's lock.
 	 *
-	 * @param string             $action  One of ACTIONS.
-	 * @param string             $set     The set id.
-	 * @param array<int, string> $adopt   Existing account ids an install may use.
-	 * @param bool                      $refresh Rewrite objects the set already holds (install only).
-	 * @param ExampleSetRunOptions|null $options The password and daily mark of an install.
+	 * @param array<string, mixed> $request The run: `action` (one of ACTIONS), `set`, `adopt` and `refresh`.
+	 * @param ExampleSetRunOptions $options The password, daily mark and hardening of an install.
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 */
-	private function begin(string $action, string $set, array $adopt, bool $refresh, ?ExampleSetRunOptions $options=null): array {
+	private function begin(array $request, ExampleSetRunOptions $options): array {
+		$action = (string) $request['action'];
+		$set    = (string) $request['set'];
 		if (in_array($action, self::ACTIONS, true) === false) {
 			return ['outcome' => 'unknown-action', 'message' => 'No example-set run is called "'.$action.'".', 'run' => null];
 		}
@@ -170,7 +172,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		try {
-			return $this->queue(action: $action, set: $set, adopt: $adopt, refresh: $refresh, options: ($options ?? new ExampleSetRunOptions()));
+			return $this->queue(request: $request, options: $options);
 		} finally {
 			$this->runtime->lock->release(set: $set);
 		}
@@ -179,16 +181,15 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	/**
 	 * Write the queued record and add the job, the set held.
 	 *
-	 * @param string             $action  The run.
-	 * @param string             $set     The set id.
-	 * @param array<int, string> $adopt   Adopted account ids.
-	 * @param bool                 $refresh Whether an install refreshes.
-	 * @param ExampleSetRunOptions $options The password (sealed until the run starts) and daily mark.
+	 * @param array<string, mixed> $request The run, as begin() takes it.
+	 * @param ExampleSetRunOptions $options The password (sealed until the run starts), daily mark and hardening.
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 */
-	private function queue(string $action, string $set, array $adopt, bool $refresh, ExampleSetRunOptions $options): array {
-		$held = $this->readRun(set: $set);
+	private function queue(array $request, ExampleSetRunOptions $options): array {
+		$action = (string) $request['action'];
+		$set    = (string) $request['set'];
+		$held   = $this->readRun(set: $set);
 		if ($held !== null && in_array(($held['state'] ?? ''), self::ACTIVE, true) === true) {
 			return [
 				'outcome' => 'busy',
@@ -201,8 +202,8 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			'set'      => $set,
 			'action'   => $action,
 			'state'    => 'queued',
-			'adopt'    => array_values(array_filter(array_map('strval', $adopt), static fn (string $uid): bool => $uid !== '')),
-			'refresh'  => $refresh,
+			'adopt'    => array_values(array_filter(array_map('strval', (array) $request['adopt']), static fn (string $uid): bool => $uid !== '')),
+			'refresh'  => ($request['refresh'] === true),
 			'queuedAt' => $this->runtime->time->getTime(),
 			'daily'     => $options->daily,
 			'hardening' => $options->hardening,

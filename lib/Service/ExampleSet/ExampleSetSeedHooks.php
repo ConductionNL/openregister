@@ -77,20 +77,16 @@ class ExampleSetSeedHooks {
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function apply(string $set, array $plan, string $password=''): array {
-		$accounts = self::accounts(plan: $plan);
-		$records  = $this->records(set: $set);
-		$outcome  = [];
+		$records = $this->records(set: $set);
+		$outcome = [];
+		$base    = ['accounts' => self::accounts(plan: $plan), 'password' => $password];
 		foreach (self::seeded(plan: $plan) as $fragment) {
-			$app  = (string) ($fragment['app'] ?? '');
-			$seed = (array) $fragment['seed'];
-			$ran  = $this->run(set: $set, seed: $seed, options: self::options(seed: $seed, base: ['accounts' => $accounts, 'password' => $password]));
-			if (array_key_exists('failed', $ran) === true) {
-				$outcome[$app] = 'failed: '.$ran['failed'];
-				continue;
+			$app           = (string) ($fragment['app'] ?? '');
+			$ran           = $this->run(set: $set, fragment: $fragment, base: $base);
+			$outcome[$app] = $ran['outcome'];
+			if (array_key_exists('made', $ran) === true) {
+				$records[$app] = self::kept(entry: ($records[$app] ?? []), seed: $ran['seed'], made: $ran['made']);
 			}
-
-			$records[$app] = self::kept(entry: ($records[$app] ?? []), seed: $seed, made: $ran['made']);
-			$outcome[$app] = 'applied';
 		}
 
 		$this->store(set: $set, records: $records);
@@ -129,25 +125,28 @@ class ExampleSetSeedHooks {
 	}//end options()
 
 	/**
-	 * Run one seed hook; a failure is logged and named, so one bad hook cannot stop the others.
+	 * Run the seed hook one fragment names; a failure is logged and named, so one bad hook cannot stop the others.
 	 *
-	 * @param string               $set     The set id.
-	 * @param array<string, mixed> $seed    The fragment's seed block.
-	 * @param array<string, mixed> $options The hook's options.
+	 * @param string               $set      The set id.
+	 * @param array<string, mixed> $fragment The fragment, with its seed block.
+	 * @param array<string, mixed> $base     The `accounts` and `password` of the run.
 	 *
-	 * @return array{made?: mixed, failed?: string}
+	 * @return array{seed: array<string, mixed>, outcome: string, made?: mixed} `applied` with what the hook made, or `failed: <reason>`.
 	 */
-	private function run(string $set, array $seed, array $options): array {
+	private function run(string $set, array $fragment, array $base): array {
+		$seed = (array) $fragment['seed'];
 		try {
 			$hook = $this->hook(name: (string) $seed['hook']);
-			return ['made' => $hook->apply((string) $seed['seed'], $options)];
+			$made = $hook->apply((string) $seed['seed'], self::options(seed: $seed, base: $base));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[ExampleSetSeedHooks] A seed hook failed',
 				['app' => AppIdentity::APP_ID, 'set' => $set, 'hook' => $seed['hook'], 'exception' => $e->getMessage()]
 			);
-			return ['failed' => $e->getMessage()];
+			return ['seed' => $seed, 'outcome' => 'failed: '.$e->getMessage()];
 		}
+
+		return ['seed' => $seed, 'outcome' => 'applied', 'made' => $made];
 	}//end run()
 
 	/**
@@ -189,10 +188,7 @@ class ExampleSetSeedHooks {
 	public function revert(string $set): void {
 		foreach ($this->records(set: $set) as $app => $entry) {
 			try {
-				$hook = $this->hook(name: (string) ($entry['hook'] ?? ''));
-				foreach (array_reverse((array) ($entry['made'] ?? [])) as $made) {
-					$hook->revert((string) ($entry['seed'] ?? ''), (array) $made);
-				}
+				$this->revertEntry(entry: $entry);
 			} catch (Throwable $e) {
 				$this->logger->warning(
 					'[ExampleSetSeedHooks] A seed hook could not revert',
@@ -203,6 +199,20 @@ class ExampleSetSeedHooks {
 
 		$this->appConfig->deleteKey(AppIdentity::APP_ID, self::RECORD_PREFIX.$set);
 	}//end revert()
+
+	/**
+	 * Revert, newest first, what one app's seed hook made.
+	 *
+	 * @param array<string, mixed> $entry The app's record: its hook, seed and what it made.
+	 *
+	 * @return void
+	 */
+	private function revertEntry(array $entry): void {
+		$hook = $this->hook(name: (string) ($entry['hook'] ?? ''));
+		foreach (array_reverse((array) ($entry['made'] ?? [])) as $made) {
+			$hook->revert((string) ($entry['seed'] ?? ''), (array) $made);
+		}
+	}//end revertEntry()
 
 	/**
 	 * The set's people as cast key to account id.
