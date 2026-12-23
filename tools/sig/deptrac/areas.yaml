@@ -5786,7 +5786,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseImportPass[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseImportPassStarter[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseImportPipeline[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseImportPlanner[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseImportQueueing[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseImportReportParts[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportRollback[.]php$'
         - type: directory
@@ -5794,11 +5802,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseImportRunServices[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseImportSchemaWriter[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseImportUpload[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportViews[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportWriters[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseProposalOverrides[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseSchemaProposer[.]php$'
         - type: directory
@@ -5811,6 +5823,8 @@ deptrac:
           value: 'lib/Service/Import/BaseStagedImport[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseTable[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseTableImporter[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseTableStep[.]php$'
         - type: directory
