@@ -47,7 +47,7 @@ The config trigger and the HTTP install SHALL both call `ExampleSetAdminServiceI
 
 ### Requirement: A run password is given to the set's own accounts and never recorded
 
-A run MAY carry one password. The installer SHALL set it on every account the set created, on install and on refresh, and on an adopted account only when the same run adopts it. The password SHALL be kept sealed with ICrypto while the run is queued, SHALL be dropped from the run record when the run starts, and SHALL never appear in a log, the output or the install record.
+A run MAY carry one password. The installer SHALL give it to every new account and SHALL set it on every existing account the set's record says the set created, on install and on refresh. An adopted account and an account the set did not create SHALL keep their own password. The password SHALL be kept sealed with ICrypto while the run is queued, SHALL be dropped from the run record when the run starts, and SHALL never appear in a log, the output or the install record.
 
 #### Scenario: a changed password reaches every demo account
 

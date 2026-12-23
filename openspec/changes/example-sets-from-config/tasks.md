@@ -7,12 +7,12 @@
 - [x] 1.4 Unit tests: ExampleSetConfigTriggerJobTest, ExampleSetRunOptionsTest
 
 ## 2. OpenRegister: set-level parts
-- [ ] 2.1 Run password on the set's own accounts (install and refresh); ExampleSetRunPasswordTest
+- [x] 2.1 Run password on the set's own accounts (install and refresh); ExampleSetRunPasswordTest
 - [ ] 2.2 `{{set:password}}` in appConfig values, fingerprint in the record; ExampleSetAppConfigPasswordTest
 - [ ] 2.3 Platform-admin record and hardening, restored on remove; ExampleSetHardeningTest
 - [ ] 2.4 `registration` block in OpenRegister's fragment; ExampleSetRegistrationTest
 - [ ] 2.5 Seed hook interface and its resolution, apply and revert; ExampleSetSeedHookTest
-- [ ] 2.6 OpenRegister's wizard example-set step offers password, daily and hardening
+- [ ] 2.6 OpenRegister's wizard example-set step offers password, daily and hardening (backend: `POST /api/example-sets/{set}/install` takes `password` and `daily` — done; SetupController step and the wizard form still to do)
 
 ## 3. Other apps
 - [ ] 3.1 launchpad: `DemoSeedHook` implementing the hook; `DemoLoadCommand` calls it; `zuiddrecht` fragment with the boards, `beheer` in `launchpad-beheer`, hanneke's dismissed notice

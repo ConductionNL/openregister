@@ -31,7 +31,7 @@ Alternative rejected: an install at app enable or upgrade (repair step). The con
 
 ### D2. One service, one run options object
 
-`ExampleSetAdminServiceInterface::start(string $action, string $set, array $adopt = [], ?ExampleSetRunOptions $options = null)`. `ExampleSetRunOptions` is a readonly value object with `password`, `daily`, `hardening`. The trigger job and the wizard both call `start()`; the job never calls the installer directly. The new parameter has a default, so existing callers in other apps keep working.
+`ExampleSetAdminServiceInterface::start(string $action, string $set, array $adopt = [], ?ExampleSetRunOptions $options = null)`. `ExampleSetRunOptions` is a readonly value object with `password` and `daily`; `hardening` joins it with task 2.3. `POST /api/example-sets/{set}/install` reads `password` and `daily` from the request into the same object. The trigger job and the wizard both call `start()`; the job never calls the installer directly. The new parameter has a default, so existing callers in other apps keep working.
 
 The password is stored in the queued run sealed with `ICrypto`, like the new-account passwords today, and removed from the run record when the run starts. It is never logged and never put in the install record.
 
@@ -41,7 +41,7 @@ Three parts the installer learns, each with the record-and-restore rule REQ-EXS-
 
 - **Platform admins and hardening.** Before the first install of any set, the installer records the members of group `admin` in `example_set_platform_admins` (once per instance, never overwritten). With hardening on, after the install it removes from group `admin` every account that is not in that record, and records whom it removed; remove puts them back. A set still never adds anyone to `admin` (REQ-EXS-010).
 - **Registration.** A set may declare `registration: {group, displayName, emailVerification, adminApproval}` in OpenRegister's own fragment. The installer creates the group when missing and writes the registration app's `registered_user_group`, `disable_email_verification` and `admin_approval_required`, only when the registration app is enabled. This is the one place a fragment writes another app's config, so it is a named block with three fixed keys, not a loosening of REQ-EXS-015.
-- **Password of the set's own accounts.** With a run password, the installer sets it on every account the set's record says the set created, on install and on refresh. Accounts the set adopted keep their password unless they are named in `adopt` of the same run.
+- **Password of the set's own accounts.** With a run password, the installer sets it on every account the set's record says the set created, on install and on refresh. Accounts the set adopted, and accounts it did not create, keep their own password (REQ-EXS-003: never taken over).
 
 ### D4. `{{set:password}}`
 
