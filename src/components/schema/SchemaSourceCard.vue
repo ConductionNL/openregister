@@ -67,7 +67,11 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
-import { relinkTarget, sourceState } from '../../modals/schema/sourceUpdateState.js'
+import {
+	checkedFrom,
+	relinkTarget,
+	sourceState,
+} from '../../modals/schema/sourceUpdateState.js'
 import { useSchemaImportStore } from '../../store/modules/schemaImport.js'
 import { navigationStore } from '../../store/store.js'
 
@@ -128,7 +132,7 @@ export default {
 
 		upstreamUrl() {
 			const url = this.importSource.upstream?.url || ''
-			return /^https?:\/\//.test(url) ? url : ''
+			return url.startsWith('https://') || url.startsWith('http://') ? url : ''
 		},
 
 		licence() {
@@ -138,20 +142,18 @@ export default {
 
 		importedLine() {
 			const at = this.importSource.importedAt || '-'
-			return this.importSource.importedBy
-				? t(
-						'openregister',
-						'{at} by {user}',
-						{ at, user: this.importSource.importedBy },
-						undefined,
-						{ escape: false },
-					)
-				: at
+			const user = this.importSource.importedBy
+			if (!user) {
+				return at
+			}
+			const vars = { at, user }
+			return t('openregister', '{at} by {user}', vars, undefined, {
+				escape: false,
+			})
 		},
 	},
 
 	methods: {
-		t,
 		async check() {
 			this.checking = true
 			this.checkError = ''
@@ -159,20 +161,22 @@ export default {
 				const answer = await useSchemaImportStore().checkSourceUpdate(
 					this.schema.id,
 				)
-				this.checked = {
-					at: answer.upstream?.fetchedAt || new Date().toISOString(),
-					updateAvailable: answer.upstream?.changed === true,
-					error: undefined,
-				}
+				this.checked = checkedFrom(answer)
 			} catch (error) {
-				this.checkError = error.message
-				if (error.code === 'reference_not_found') {
-					this.checked = { error: 'reference_not_found' }
-				}
+				this.checkFailed(error)
 			} finally {
 				this.checking = false
 			}
 		},
+
+		checkFailed(error) {
+			this.checkError = error.message
+			if (error.code === 'reference_not_found') {
+				this.checked = { error: 'reference_not_found' }
+			}
+		},
+
+		t,
 
 		openUpdate() {
 			navigationStore.setModal('updateSchemaFromSource')

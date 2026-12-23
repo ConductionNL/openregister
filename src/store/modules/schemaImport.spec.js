@@ -132,7 +132,6 @@ describe('useSchemaImportStore', () => {
 				detail: { line: 3, message: "expected '.' after <x>" },
 			},
 			422,
-			'Bad',
 		)
 		expect(parseErrorText(error)).toBe("Line 3: expected '.' after <x>")
 	})

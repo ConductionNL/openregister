@@ -25,17 +25,39 @@ export const PLAN_MODES = ['imported', 'bound', 'inline']
  */
 export class SchemaImportError extends Error {
 	/**
-	 * @param {object} body The answer body `{ error, message, detail }`.
+	 * @param {object} body The answer body `{ error, message, detail }`; `message` already holds the fallback.
 	 * @param {number} status The HTTP status.
-	 * @param {string} failure The message when the body names none.
 	 */
-	constructor(body, status, failure) {
-		super(body?.message || failure)
+	constructor(body, status) {
+		const { message = '', error = 'unknown', detail = {} } = body || {}
+		super(message)
 		this.name = 'SchemaImportError'
-		this.code = body?.error || 'unknown'
-		this.detail = body?.detail || {}
+		this.code = error
+		this.detail = detail
 		this.status = status
 	}
+}
+
+/**
+ * The fetch options of a request: method, JSON headers with the request token, and the body when there is one.
+ *
+ * @param {{method?: string, body?: object}} request The method and body.
+ * @return {object} The fetch options.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+function requestInit(request) {
+	const init = {
+		method: request.method || 'GET',
+		headers: {
+			'Content-Type': 'application/json',
+			requesttoken: OC.requestToken,
+		},
+	}
+	if (request.body !== undefined) {
+		init.body = JSON.stringify(request.body)
+	}
+	return init
 }
 
 /**
@@ -49,19 +71,13 @@ export class SchemaImportError extends Error {
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
  */
 export async function importRequest(url, request) {
-	const response = await fetch(url, {
-		method: request.method || 'GET',
-		headers: {
-			'Content-Type': 'application/json',
-			requesttoken: OC.requestToken,
-		},
-		...(request.body === undefined
-			? {}
-			: { body: JSON.stringify(request.body) }),
-	})
+	const response = await fetch(url, requestInit(request))
 	const body = await response.json().catch(() => ({}))
 	if (!response.ok) {
-		throw new SchemaImportError(body, response.status, request.failure)
+		throw new SchemaImportError(
+			{ ...body, message: body.message || request.failure },
+			response.status,
+		)
 	}
 	return body
 }
@@ -142,11 +158,78 @@ export function parseErrorText(error) {
 	return message
 }
 
+/** The browse result before any browse. */
+const EMPTY_BROWSE = { items: [], hasMore: false, page: 1, q: '', path: '' }
+
+/**
+ * The URL of one provider's action.
+ *
+ * @param {string} providerId The provider id.
+ * @param {string} action `browse`, `preview` or `import`.
+ * @return {string} The URL.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+ */
+function providerUrl(providerId, action) {
+	return `${API_URL}/schema-providers/${encodeURIComponent(providerId)}/${action}`
+}
+
+/**
+ * The query string of a browse: search, folder and page past the first, without empty parts.
+ *
+ * @param {{q?: string, path?: string, page?: number}} query The search, folder and page.
+ * @return {string} The query string with its `?`, or an empty string.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+ */
+export function browseSuffix(query = {}) {
+	const page = query.page > 1 ? String(query.page) : ''
+	const parts = Object.entries({ q: query.q, path: query.path, page }).filter(
+		([, value]) => value,
+	)
+	const text = new URLSearchParams(parts).toString()
+	return text ? `?${text}` : ''
+}
+
+/**
+ * A browse answer as store state: the known fields, with their defaults where the answer has none.
+ *
+ * @param {object} body The browse answer.
+ * @return {object} `{ items, hasMore, page, q, path, upstreamVersion }`.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+ */
+export function browseState(body) {
+	const known = Object.entries(body).filter(
+		([key, value]) => key in EMPTY_BROWSE && value,
+	)
+	return {
+		...EMPTY_BROWSE,
+		upstreamVersion: body.upstreamVersion || null,
+		...Object.fromEntries(known),
+		items: Array.isArray(body.items) ? body.items : [],
+		hasMore: body.hasMore === true,
+	}
+}
+
+/**
+ * A JSON POST request with its fallback message.
+ *
+ * @param {object} body The request body.
+ * @param {string} failure The message when the answer names none.
+ * @return {object} The request for `importRequest`.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+function post(body, failure) {
+	return { method: 'POST', body, failure }
+}
+
 export const useSchemaImportStore = defineStore('schemaImport', {
 	state: () => ({
 		providers: [],
 		providersLoading: false,
-		browseResult: { items: [], hasMore: false, page: 1, q: '', path: '' },
+		browseResult: { ...EMPTY_BROWSE },
 		browseLoading: false,
 		preview: null,
 		previewLoading: false,
@@ -157,22 +240,40 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 
 	actions: {
 		/**
+		 * Run a request with one loading flag set, and clear it afterwards whatever happens.
+		 *
+		 * @param {string} flag The state key of the loading flag.
+		 * @param {() => Promise<*>} run The request.
+		 * @return {Promise<*>} What the request returned.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		async whileFlag(flag, run) {
+			this[flag] = true
+			try {
+				return await run()
+			} finally {
+				this[flag] = false
+			}
+		},
+
+		/**
 		 * Load the providers the current user may import from.
 		 *
 		 * @return {Promise<Array>} The providers.
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 		 */
-		async loadProviders() {
-			this.providersLoading = true
-			try {
+		loadProviders() {
+			return this.whileFlag('providersLoading', async () => {
+				const failure = t(
+					'openregister',
+					'The providers could not be loaded.',
+				)
 				const body = await importRequest(`${API_URL}/schema-providers`, {
-					failure: t('openregister', 'The providers could not be loaded.'),
+					failure,
 				})
 				this.providers = Array.isArray(body.results) ? body.results : []
 				return this.providers
-			} finally {
-				this.providersLoading = false
-			}
+			})
 		},
 
 		/**
@@ -183,35 +284,19 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 		 * @return {Promise<object>} The browse result.
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 		 */
-		async browse(providerId, query = {}) {
-			const params = new URLSearchParams()
-			if (query.q) params.set('q', query.q)
-			if (query.path) params.set('path', query.path)
-			if (query.page && query.page > 1) params.set('page', String(query.page))
-			const suffix = params.toString() ? `?${params.toString()}` : ''
-			this.browseLoading = true
-			try {
-				const body = await importRequest(
-					`${API_URL}/schema-providers/${encodeURIComponent(providerId)}/browse${suffix}`,
-					{
-						failure: t(
-							'openregister',
-							'This provider could not be searched.',
-						),
-					},
+		browse(providerId, query = {}) {
+			return this.whileFlag('browseLoading', async () => {
+				const failure = t(
+					'openregister',
+					'This provider could not be searched.',
 				)
-				this.browseResult = {
-					items: Array.isArray(body.items) ? body.items : [],
-					hasMore: body.hasMore === true,
-					page: body.page || 1,
-					q: body.q || '',
-					path: body.path || '',
-					upstreamVersion: body.upstreamVersion || null,
-				}
+				const body = await importRequest(
+					providerUrl(providerId, 'browse') + browseSuffix(query),
+					{ failure },
+				)
+				this.browseResult = browseState(body)
 				return this.browseResult
-			} finally {
-				this.browseLoading = false
-			}
+			})
 		},
 
 		/**
@@ -222,21 +307,15 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 		 * @return {Promise<object>} The draft schema with warnings, references and counts.
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 		 */
-		async loadPreview(providerId, payload) {
-			this.previewLoading = true
-			try {
+		loadPreview(providerId, payload) {
+			return this.whileFlag('previewLoading', async () => {
+				const failure = t('openregister', 'The preview could not be made.')
 				this.preview = await importRequest(
-					`${API_URL}/schema-providers/${encodeURIComponent(providerId)}/preview`,
-					{
-						method: 'POST',
-						body: payload,
-						failure: t('openregister', 'The preview could not be made.'),
-					},
+					providerUrl(providerId, 'preview'),
+					post(payload, failure),
 				)
 				return this.preview
-			} finally {
-				this.previewLoading = false
-			}
+			})
 		},
 
 		/**
@@ -247,24 +326,18 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 		 * @return {Promise<object>} The count-in, count-out result.
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 		 */
-		async importSchema(providerId, payload) {
-			this.importing = true
-			try {
+		importSchema(providerId, payload) {
+			return this.whileFlag('importing', async () => {
+				const failure = t(
+					'openregister',
+					'The schema could not be imported.',
+				)
 				this.result = await importRequest(
-					`${API_URL}/schema-providers/${encodeURIComponent(providerId)}/import`,
-					{
-						method: 'POST',
-						body: payload,
-						failure: t(
-							'openregister',
-							'The schema could not be imported.',
-						),
-					},
+					providerUrl(providerId, 'import'),
+					post(payload, failure),
 				)
 				return this.result
-			} finally {
-				this.importing = false
-			}
+			})
 		},
 
 		/**
@@ -274,21 +347,15 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 		 * @return {Promise<object>} The draft, as for a provider.
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 		 */
-		async loadUploadPreview(payload) {
-			this.previewLoading = true
-			try {
+		loadUploadPreview(payload) {
+			return this.whileFlag('previewLoading', async () => {
+				const failure = t('openregister', 'The file could not be read.')
 				this.preview = await importRequest(
 					`${API_URL}/schema-import/upload/preview`,
-					{
-						method: 'POST',
-						body: payload,
-						failure: t('openregister', 'The file could not be read.'),
-					},
+					post(payload, failure),
 				)
 				return this.preview
-			} finally {
-				this.previewLoading = false
-			}
+			})
 		},
 
 		/**
@@ -298,24 +365,18 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 		 * @return {Promise<object>} The count-in, count-out result.
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 		 */
-		async importUpload(payload) {
-			this.importing = true
-			try {
+		importUpload(payload) {
+			return this.whileFlag('importing', async () => {
+				const failure = t(
+					'openregister',
+					'The schema could not be imported.',
+				)
 				this.result = await importRequest(
 					`${API_URL}/schema-import/upload/import`,
-					{
-						method: 'POST',
-						body: payload,
-						failure: t(
-							'openregister',
-							'The schema could not be imported.',
-						),
-					},
+					post(payload, failure),
 				)
 				return this.result
-			} finally {
-				this.importing = false
-			}
+			})
 		},
 
 		/**
@@ -362,13 +423,7 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		reset() {
-			this.browseResult = {
-				items: [],
-				hasMore: false,
-				page: 1,
-				q: '',
-				path: '',
-			}
+			this.browseResult = { ...EMPTY_BROWSE }
 			this.preview = null
 			this.result = null
 		},

@@ -360,7 +360,6 @@ describe('ImportSchemaWizard', () => {
 					detail: { line: 42, message: 'unexpected token' },
 				},
 				422,
-				'x',
 			)
 		})
 		const wrapper = await mountWizard()

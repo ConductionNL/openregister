@@ -18,6 +18,67 @@ export const WIZARD_STEPS = ['provider', 'find', 'preview', 'target', 'result']
 export const UPLOAD_SOURCE = 'upload'
 
 /**
+ * Whether the "Find" step has something to preview: pasted or uploaded
+ * content for an own file, else a picked reference.
+ *
+ * @param {object} state The wizard state.
+ * @return {boolean} True when the step is done.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+function findDone(state) {
+	if (state.providerId === UPLOAD_SOURCE) {
+		return (
+			typeof state.uploadContent === 'string'
+			&& state.uploadContent.trim() !== ''
+		)
+	}
+	return Boolean(state.reference)
+}
+
+/**
+ * Whether the "Preview" step is done: a preview, at least one included
+ * property, and every reference decided.
+ *
+ * @param {object} state The wizard state.
+ * @return {boolean} True when the step is done.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+function previewDone(state) {
+	const references = state.preview ? state.preview.references : []
+	return (
+		Boolean(state.preview)
+		&& includedProperties(state.include).length > 0
+		&& undecidedReferences(references, state.plan).length === 0
+	)
+}
+
+/**
+ * Whether the "Target" step is done: a well-formed slug that is still free.
+ *
+ * @param {object} state The wizard state.
+ * @return {boolean} True when the step is done.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+function targetDone(state) {
+	return (
+		typeof state.slug === 'string'
+		&& /^[a-z0-9][a-z0-9-]*$/.test(state.slug)
+		&& !state.slugCollides
+	)
+}
+
+/** The check that lets the wizard leave each step. */
+const STEP_CHECKS = {
+	provider: (state) => Boolean(state.providerId),
+	find: findDone,
+	preview: previewDone,
+	target: targetDone,
+}
+
+/**
  * Whether the wizard may leave the given step.
  *
  * @param {string} step The step id.
@@ -27,33 +88,8 @@ export const UPLOAD_SOURCE = 'upload'
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
  */
 export function canLeaveStep(step, state) {
-	switch (step) {
-		case 'provider':
-			return Boolean(state.providerId)
-		case 'find':
-			if (state.providerId === UPLOAD_SOURCE) {
-				return (
-					typeof state.uploadContent === 'string'
-					&& state.uploadContent.trim() !== ''
-				)
-			}
-			return Boolean(state.reference)
-		case 'preview':
-			return (
-				Boolean(state.preview)
-				&& includedProperties(state.include).length > 0
-				&& undecidedReferences(state.preview?.references, state.plan).length
-					=== 0
-			)
-		case 'target':
-			return (
-				typeof state.slug === 'string'
-				&& /^[a-z0-9][a-z0-9-]*$/.test(state.slug)
-				&& !state.slugCollides
-			)
-		default:
-			return false
-	}
+	const check = STEP_CHECKS[step]
+	return check ? check(state) : false
 }
 
 /**
@@ -210,6 +246,23 @@ export function uploadFormat(fileName) {
 	return 'auto'
 }
 
+/** The outcomes of a batch import, in table order. */
+const OUTCOMES = ['created', 'updated', 'skipped', 'dropped']
+
+/**
+ * The name a result entry is shown under: its slug, else its title, reference or property.
+ *
+ * @param {object} entry A created, updated, skipped or dropped entry.
+ * @return {string} The name.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+ */
+function entryName(entry) {
+	return String(
+		entry.slug || entry.title || entry.reference || entry.property || '',
+	)
+}
+
 /**
  * The rows of the result table: one per created, updated, skipped or dropped entry.
  *
@@ -219,24 +272,14 @@ export function uploadFormat(fileName) {
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
  */
 export function resultRows(result) {
-	const rows = []
-	for (const outcome of ['created', 'updated', 'skipped', 'dropped']) {
-		for (const entry of result?.[outcome] || []) {
-			rows.push({
-				outcome,
-				name: String(
-					entry.slug
-						|| entry.title
-						|| entry.reference
-						|| entry.property
-						|| '',
-				),
-				reason: String(entry.reason || ''),
-				id: entry.id,
-			})
-		}
-	}
-	return rows
+	return OUTCOMES.flatMap((outcome) =>
+		((result && result[outcome]) || []).map((entry) => ({
+			outcome,
+			name: entryName(entry),
+			reason: String(entry.reason || ''),
+			id: entry.id,
+		})),
+	)
 }
 
 /**
@@ -273,4 +316,90 @@ export function propertyWarnings(warnings, property) {
 					.split(/[./]/)[0] === property,
 		)
 		.map((warning) => String(warning.message || ''))
+}
+
+/**
+ * Where the wizard starts: at "Find" for the schema's provider when it relinks one, else at "Provider".
+ *
+ * @param {object} transfer The navigation transfer data (`relinkSchema`, `lockedRegister`).
+ * @return {{relinkSchema: (object|null), stepIndex: number, providerId: (string|null)}} The start.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+export function wizardStart(transfer) {
+	const relinkSchema = transfer.relinkSchema ?? null
+	return {
+		relinkSchema,
+		stepIndex: relinkSchema ? 1 : 0,
+		providerId: relinkSchema ? relinkSchema.provider : null,
+	}
+}
+
+/**
+ * The empty state of the find and preview steps.
+ *
+ * @return {object} Search, pick, upload, include map and plan, all empty.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+export function findFields() {
+	return {
+		query: '',
+		searched: false,
+		openFolder: null,
+		reference: null,
+		uploadContent: '',
+		uploadFileName: '',
+		uploadError: '',
+		include: {},
+		plan: {},
+	}
+}
+
+/**
+ * The start state of the target step.
+ *
+ * @param {number|string|null} locked The register the wizard was opened for, or null.
+ * @return {object} Register (locked when given), slug, title, label language and the reference toggle.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+export function targetFields(locked) {
+	return {
+		targetRegister: locked,
+		registerLocked: locked !== null,
+		slug: '',
+		title: '',
+		labelLanguage: 'nl',
+		importReferences: true,
+	}
+}
+
+/** The wizard fields the step checks and the payloads read. */
+export const WIZARD_FIELDS = [
+	'providerId',
+	'reference',
+	'uploadContent',
+	'uploadFileName',
+	'preview',
+	'include',
+	'plan',
+	'slug',
+	'slugCollides',
+	'title',
+	'targetRegister',
+	'importReferences',
+]
+
+/**
+ * The named fields of an object, as a plain object.
+ *
+ * @param {object} source The object (a component instance works).
+ * @param {string[]} names The field names.
+ * @return {object} Name to value.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+export function pickFields(source, names) {
+	return Object.fromEntries(names.map((name) => [name, source[name]]))
 }

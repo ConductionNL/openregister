@@ -56,28 +56,67 @@ export function diffRows(preview) {
 }
 
 /**
+ * Whether an update changes anything: a relink always does, else the diff must have rows.
+ *
+ * @param {object} preview The reimport preview.
+ * @param {boolean} relinking Whether the update relinks to a new reference.
+ * @return {boolean} True when there is something to apply.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+function hasChange(preview, relinking) {
+	return relinking === true || diffRows(preview).length > 0
+}
+
+/**
+ * Whether every conflict is taken from upstream (the server cannot keep a local version yet).
+ *
+ * @param {object} preview The reimport preview.
+ * @param {Object<string, string>} decisions Property to `local` or `upstream`.
+ * @return {boolean} True when no conflict is left on `local` or undecided.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+function conflictsTaken(preview, decisions = {}) {
+	const conflicts = (preview.diff && preview.diff.conflicts) || []
+	return conflicts.every((property) => decisions[property] === 'upstream')
+}
+
+/**
+ * Whether a breaking update is acknowledged; a safe one needs no acknowledgement.
+ *
+ * @param {object} preview The reimport preview.
+ * @param {boolean} acknowledged Whether the breaking update is acknowledged.
+ * @return {boolean} True when the classification does not stand in the way.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+function breakingAcknowledged(preview, acknowledged) {
+	return preview.classification !== 'breaking' || acknowledged === true
+}
+
+/**
  * Whether the update may be applied: every conflict decided and taken from
  * upstream (the server cannot keep a local version yet), and a breaking
  * update acknowledged. A relink may be applied without a change, since it
  * still binds the schema to the new reference.
  *
  * @param {object|null} preview The reimport preview.
- * @param {Object<string, string>} decisions Property to `local` or `upstream`.
- * @param {boolean} acknowledged Whether the breaking update is acknowledged.
- * @param {boolean} relinking Whether the update relinks to a new reference.
+ * @param {{decisions: Object<string, string>, acknowledged: boolean, relinking: boolean}} choice
+ *     Property to `local` or `upstream`, whether a breaking update is acknowledged, and whether the
+ *     update relinks to a new reference.
  * @return {boolean} True when "Apply" is allowed.
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
  */
-export function canApplyUpdate(preview, decisions, acknowledged, relinking = false) {
-	if (!preview || (!relinking && diffRows(preview).length === 0)) {
+export function canApplyUpdate(preview, choice = {}) {
+	if (!preview || !hasChange(preview, choice.relinking)) {
 		return false
 	}
-	const conflicts = preview.diff?.conflicts || []
-	if (conflicts.some((property) => decisions?.[property] !== 'upstream')) {
-		return false
-	}
-	return preview.classification !== 'breaking' || acknowledged === true
+	return (
+		conflictsTaken(preview, choice.decisions)
+		&& breakingAcknowledged(preview, choice.acknowledged)
+	)
 }
 
 /**
@@ -95,6 +134,27 @@ export function resolvedConflicts(decisions) {
 }
 
 /**
+ * The state the last check of a source left.
+ *
+ * @param {object} check The `lastCheck` block.
+ * @return {string} `not-found`, `update-available`, `error`, `up-to-date` or `unchecked`.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+function checkState(check) {
+	if (check.error === 'reference_not_found') {
+		return 'not-found'
+	}
+	if (check.updateAvailable === true) {
+		return 'update-available'
+	}
+	if (check.error) {
+		return 'error'
+	}
+	return check.at ? 'up-to-date' : 'unchecked'
+}
+
+/**
  * The state of an imported schema's source, for the Source panel.
  *
  * @param {object} importSource The schema's `configuration.importSource`.
@@ -106,17 +166,7 @@ export function sourceState(importSource) {
 	if (!importSource || !importSource.provider) {
 		return 'none'
 	}
-	const check = importSource.lastCheck || {}
-	if (check.error === 'reference_not_found') {
-		return 'not-found'
-	}
-	if (check.updateAvailable === true) {
-		return 'update-available'
-	}
-	if (check.error) {
-		return 'error'
-	}
-	return check.at ? 'up-to-date' : 'unchecked'
+	return checkState(importSource.lastCheck || {})
 }
 
 /**
@@ -146,4 +196,21 @@ export function relinkTarget(schema) {
  */
 export function relinkBody(relink) {
 	return relink ? { relink: String(relink) } : {}
+}
+
+/**
+ * The last-check block a "Check for updates" answer stands for in the Source panel.
+ *
+ * @param {object} answer The source-update answer.
+ * @return {{at: string, updateAvailable: boolean, error: undefined}} The block.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+export function checkedFrom(answer) {
+	const upstream = answer.upstream || {}
+	return {
+		at: upstream.fetchedAt || new Date().toISOString(),
+		updateAvailable: upstream.changed === true,
+		error: undefined,
+	}
 }

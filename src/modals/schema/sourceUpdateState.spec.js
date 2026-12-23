@@ -56,31 +56,43 @@ describe('diffRows', () => {
 })
 
 describe('canApplyUpdate', () => {
+	const choice = (decisions, acknowledged, relinking = false) => ({
+		decisions,
+		acknowledged,
+		relinking,
+	})
+
 	it('needs every conflict taken from upstream and a breaking update acknowledged', () => {
-		expect(canApplyUpdate(preview, {}, true)).toBe(false)
-		expect(canApplyUpdate(preview, { phone: 'local' }, true)).toBe(false)
-		expect(canApplyUpdate(preview, { phone: 'upstream' }, false)).toBe(false)
-		expect(canApplyUpdate(preview, { phone: 'upstream' }, true)).toBe(true)
+		expect(canApplyUpdate(preview, choice({}, true))).toBe(false)
+		expect(canApplyUpdate(preview, choice({ phone: 'local' }, true))).toBe(false)
+		expect(canApplyUpdate(preview, choice({ phone: 'upstream' }, false))).toBe(
+			false,
+		)
+		expect(canApplyUpdate(preview, choice({ phone: 'upstream' }, true))).toBe(
+			true,
+		)
 	})
 
 	it('lets a relink apply without a change, but not without a preview', () => {
 		const unchanged = { classification: 'safe', diff: {} }
-		expect(canApplyUpdate(unchanged, {}, false, true)).toBe(true)
-		expect(canApplyUpdate(null, {}, false, true)).toBe(false)
-		expect(canApplyUpdate(preview, {}, true, true)).toBe(false)
+		expect(canApplyUpdate(unchanged, choice({}, false, true))).toBe(true)
+		expect(canApplyUpdate(null, choice({}, false, true))).toBe(false)
+		expect(canApplyUpdate(preview, choice({}, true, true))).toBe(false)
 	})
 
 	it('has nothing to apply without a change', () => {
-		expect(canApplyUpdate(null, {}, true)).toBe(false)
-		expect(canApplyUpdate({ classification: 'safe', diff: {} }, {}, false)).toBe(
-			false,
-		)
+		expect(canApplyUpdate(null, choice({}, true))).toBe(false)
+		expect(
+			canApplyUpdate({ classification: 'safe', diff: {} }, choice({}, false)),
+		).toBe(false)
 		expect(
 			canApplyUpdate(
 				{ classification: 'safe', diff: { added: ['a'] } },
-				{},
-				false,
+				choice({}, false),
 			),
+		).toBe(true)
+		expect(
+			canApplyUpdate({ classification: 'safe', diff: { added: ['a'] } }),
 		).toBe(true)
 	})
 

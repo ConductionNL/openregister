@@ -113,7 +113,6 @@ describe('SchemaSourceCard', () => {
 			throw new SchemaImportError(
 				{ error: 'reference_not_found', message: 'Gone' },
 				404,
-				'x',
 			)
 		})
 		const wrapper = mount(SchemaSourceCard, { props: { schema } })

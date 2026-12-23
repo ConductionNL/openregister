@@ -191,8 +191,6 @@ export default {
 
 	data() {
 		return {
-			navigationStore,
-			importStore: useSchemaImportStore(),
 			preview: null,
 			loading: false,
 			applying: false,
@@ -207,6 +205,27 @@ export default {
 	},
 
 	computed: {
+		navigationStore() {
+			return navigationStore
+		},
+
+		importStore() {
+			return useSchemaImportStore()
+		},
+
+		applyPayload() {
+			const breaking = this.isBreaking
+			return {
+				...relinkBody(this.relink),
+				apply: true,
+				acknowledgeBreaking: breaking ? this.acknowledgeBreaking : undefined,
+				changeNotice:
+					breaking && this.changeNotice ? this.changeNotice : undefined,
+
+				resolvedConflicts: resolvedConflicts(this.decisions),
+			}
+		},
+
 		schema() {
 			return schemaStore.schemaItem || {}
 		},
@@ -228,12 +247,11 @@ export default {
 		},
 
 		canApply() {
-			return canApplyUpdate(
-				this.preview,
-				this.decisions,
-				this.acknowledgeBreaking,
-				Boolean(this.relink),
-			)
+			return canApplyUpdate(this.preview, {
+				decisions: this.decisions,
+				acknowledged: this.acknowledgeBreaking,
+				relinking: Boolean(this.relink),
+			})
 		},
 
 		versionLine() {
@@ -312,18 +330,7 @@ export default {
 			this.applying = true
 			this.error = ''
 			try {
-				await this.importStore.reimport(this.schema.id, {
-					...relinkBody(this.relink),
-					apply: true,
-					acknowledgeBreaking: this.isBreaking
-						? this.acknowledgeBreaking
-						: undefined,
-					changeNotice:
-						this.isBreaking && this.changeNotice
-							? this.changeNotice
-							: undefined,
-					resolvedConflicts: resolvedConflicts(this.decisions),
-				})
+				await this.importStore.reimport(this.schema.id, this.applyPayload)
 				this.done = true
 				schemaStore.refreshSchemaList?.()
 			} catch (error) {

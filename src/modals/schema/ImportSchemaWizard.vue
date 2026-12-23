@@ -442,16 +442,21 @@ import {
 import { navigationStore, registerStore, schemaStore } from '../../store/store.js'
 import {
 	canLeaveStep,
+	findFields,
 	importedReferenceCount,
 	importPayload,
 	initialInclude,
 	initialPlan,
+	pickFields,
 	propertyWarnings,
 	resultRows,
+	targetFields,
 	UPLOAD_SOURCE,
 	uploadPayload,
 	warningText,
+	WIZARD_FIELDS,
 	WIZARD_STEPS,
+	wizardStart,
 } from './importWizardState.js'
 
 /**
@@ -477,30 +482,14 @@ export default {
 	},
 
 	data() {
-		const locked = navigationStore.transferData?.lockedRegister ?? null
-		const relinkSchema = navigationStore.transferData?.relinkSchema ?? null
+		const transfer = navigationStore.transferData || {}
 		return {
-			relinkSchema,
 			UPLOAD_SOURCE,
 			navigationStore,
 			importStore: useSchemaImportStore(),
-			stepIndex: relinkSchema ? 1 : 0,
-			providerId: relinkSchema ? relinkSchema.provider : null,
-			query: '',
-			searched: false,
-			openFolder: null,
-			reference: null,
-			uploadContent: '',
-			uploadFileName: '',
-			uploadError: '',
-			include: {},
-			plan: {},
-			targetRegister: locked,
-			registerLocked: locked !== null,
-			slug: '',
-			title: '',
-			labelLanguage: 'nl',
-			importReferences: true,
+			...wizardStart(transfer),
+			...findFields(),
+			...targetFields(transfer.lockedRegister ?? null),
 			error: '',
 			busy: false,
 			opener: null,
@@ -552,19 +541,8 @@ export default {
 
 		wizardState() {
 			return {
-				providerId: this.providerId,
-				reference: this.reference,
-				uploadContent: this.uploadContent,
-				uploadFileName: this.uploadFileName,
-				preview: this.preview,
-				include: this.include,
-				plan: this.plan,
-				slug: this.slug,
-				slugCollides: this.slugCollides,
-				title: this.title,
-				targetRegister: this.targetRegister,
+				...pickFields(this, WIZARD_FIELDS),
 				labelLanguage: this.isRdf ? this.labelLanguage : undefined,
-				importReferences: this.importReferences,
 			}
 		},
 
@@ -572,36 +550,48 @@ export default {
 			return canLeaveStep(this.step, this.wizardState)
 		},
 
-		countsLine() {
+		propertyCount() {
 			const total = Object.keys(this.preview?.properties || {}).length
-			const included = Object.values(this.include).filter(Boolean).length
-			const warnings = (this.preview?.warnings || []).length
+			return n(
+				'openregister',
+				'{count} property',
+				'{count} properties',
+				total,
+				{
+					count: total,
+				},
+			)
+		},
+
+		warningCount() {
+			const total = (this.preview?.warnings || []).length
+			return n('openregister', '{count} warning', '{count} warnings', total, {
+				count: total,
+			})
+		},
+
+		referenceCount() {
+			const total = this.references.length
+			return n(
+				'openregister',
+				'{count} reference',
+				'{count} references',
+				total,
+				{
+					count: total,
+				},
+			)
+		},
+
+		countsLine() {
 			return t(
 				'openregister',
 				'{properties}, {included} included, {warnings}, {references}',
 				{
-					properties: n(
-						'openregister',
-						'{count} property',
-						'{count} properties',
-						total,
-						{ count: total },
-					),
-					included,
-					warnings: n(
-						'openregister',
-						'{count} warning',
-						'{count} warnings',
-						warnings,
-						{ count: warnings },
-					),
-					references: n(
-						'openregister',
-						'{count} reference',
-						'{count} references',
-						this.references.length,
-						{ count: this.references.length },
-					),
+					properties: this.propertyCount,
+					included: Object.values(this.include).filter(Boolean).length,
+					warnings: this.warningCount,
+					references: this.referenceCount,
 				},
 			)
 		},
