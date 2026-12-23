@@ -544,3 +544,6 @@
 
 ## 2026-12-23T02:54:48Z jc-4 (sonnet) app-shillinq goal 4
 - Pushed onto #4148 (feature/refactor-shillinq-ccn-ag4-1223): PeriodHoursCutoverComparison::totals, BillableRateService::version, ObjectIdentifier::record, PeriodCloseService::normaliseRow to CCN<=7. Full tests/Unit green (15979), phpcs clean, mutant on pricing-state check killed. lizard -C 7 warnings 80 -> 76.
+
+## 2026-12-23T04:07:16Z ag-5 (sonnet) app-shillinq goal 4
+- Pushed onto #4148: resolveSourceLease, deriveOpinion, indexEntries, refreshForVersion, saleLine to CCN<=7. Full tests/Unit green (15979), phpcs clean (no inline IF). lizard -C 7 warnings 76 -> 71.
