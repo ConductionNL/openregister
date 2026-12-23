@@ -501,3 +501,6 @@
 - main f3f19076 only failed check is Newman [budget] timing (known, runner); no CONFLICTING non-draft PR. Nothing to do; released.
 2026-12-23T09:50:00Z jc-3 (sonnet) app-launchpad check: main f4100a9b no failed check, no conflicts; released
 2026-12-23T09:45:48Z cc-1 (sonnet) app-launchpad check: main f4100a9b no failed check, no conflicts; thematiq/planninq/hermiq/buildiq mains have no code reds (planninq release job, hermiq/buildiq Dependabot only); keepiq phpmd red leased by cb-2; released
+
+## 2026-12-23T09:54:06Z ag-8 (lane launchpad-budget-red-1219)
+- launchpad#4622 DRAFT first-paint: Workspace preloads nextcloud-vue.css + launchpad-main.css instead of render-blocking links (floor 282 vs page 316 ms on main 51251038905). Proof dispatch 51302851696.
