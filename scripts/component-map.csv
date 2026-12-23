@@ -105,6 +105,7 @@ BackgroundJob/DraftExpiryJob.php,48,BackgroundJob,Service,Service/BackgroundJob/
 BackgroundJob/DsarDpiaDetectionJob.php,177,BackgroundJob,Compliance,Compliance/BackgroundJob/DsarDpiaDetectionJob.php,0,,Compliance
 BackgroundJob/DsarRetentionSweepJob.php,73,BackgroundJob,Compliance,Compliance/BackgroundJob/DsarRetentionSweepJob.php,0,,Compliance
 BackgroundJob/ExampleSetDailyRefreshJob.php,34,BackgroundJob,Configuration,Configuration/BackgroundJob/ExampleSetDailyRefreshJob.php,0,,Configuration
+BackgroundJob/ExampleSetConfigTriggerJob.php,40,BackgroundJob,Configuration,Configuration/BackgroundJob/ExampleSetConfigTriggerJob.php,0,,Configuration
 BackgroundJob/ExampleSetRunJob.php,80,BackgroundJob,Configuration,Configuration/BackgroundJob/ExampleSetRunJob.php,0,,Configuration
 BackgroundJob/ExternalGrantLapseJob.php,42,BackgroundJob,Compliance,Compliance/BackgroundJob/ExternalGrantLapseJob.php,0,,Compliance
 BackgroundJob/FileTextExtractionJob.php,18,BackgroundJob,Flows,Flows/BackgroundJob/FileTextExtractionJob.php,0,,Processes
