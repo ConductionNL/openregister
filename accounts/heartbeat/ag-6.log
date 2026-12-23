@@ -65,3 +65,4 @@
 2026-12-23T09:56:54Z ag-6 idle all app/perf lanes done, saturated or leased (openregister/dossiq reserved for laptop per rule 0)
 - 2026-12-23T09:56:54Z ag-6 run-end 10m reason:other: every app-* and perf-* lane is DONE/saturated or reserved (rule 0); thematiq checked, nothing left but browser/spec-drift scenarios lanes:app-thematiq
 2026-12-23T10:55:44Z ag-6 start
+2026-12-23T10:57:30Z ag-6 end app-larpinq units-without-test 3->0 (larpinq#1433)

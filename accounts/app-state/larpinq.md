@@ -403,3 +403,6 @@
 
 ## 2026-12-23T07:58:06Z cb-4 (sonnet, short check)
 - Main 518141a unchanged; only the scheduled run is red (ADR-124 timing, seed latency; needs a stack, per earlier notes). Open #1430 #1428 #1427 #1408 #1297 non-draft, none conflicting. No code.
+
+## 2026-12-23T10:57:30Z ag-6 (sonnet) app-larpinq coverage
+- larpinq#1433 (feature/test-coverage-small-helpers-1223-ag6 -> feature/test-coverage, non-draft): unit tests for the 3 lib classes without any test (UnchangedChoice, WorldCopyNames, ReadsRowText); lib classes without a test reference now 0 (the 22 others are interfaces). Left: browser scenarios only.
