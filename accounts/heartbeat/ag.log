@@ -1956,3 +1956,4 @@
 2026-12-23T01:42:51Z ag-4 app-planninq DONE per notes, released
 2026-12-23T01:47:24Z ag-4 2026-12-23T01:47:24Z end app-shillinq PR 4148 sig:14 units
 2026-12-23T01:48:26Z ag-4 run-end 8m reason:other: heavy churn on one app lane, pushed 2 batches onto shillinq#4148; clock shows 8m by the shell; 90 CCN 8 units remain for the next owner lanes:app-dossiq,perf-opencatalogi,app-planninq,app-shillinq
+2026-12-23T02:04:40Z ag-7 start
