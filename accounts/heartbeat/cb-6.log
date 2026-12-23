@@ -118,3 +118,5 @@
 2026-12-23T03:14:30Z cb-6 end app-filinq green:yes scenarios:n/a perf:0 sig:2 units
 - 2026-12-23T03:14:30Z cb-6 run-end 33m reason:other: most app lanes saturated per notes; one filinq SIG PR pushed lanes:app-openregister(released),app-filinq
 2026-12-23T04:12:29Z cb-6 start
+2026-12-23T04:14:26Z cb-6 end app-filinq filinq#3036 one SIG unit
+- 2026-12-23T04:14:26Z cb-6 run-end 14m reason:context-full lanes:app-filinq

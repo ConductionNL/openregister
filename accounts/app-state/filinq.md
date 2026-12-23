@@ -460,3 +460,6 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 
 2026-12-23T03:14:30Z cb-6 (sonnet) app-filinq, goal 4
 - filinq (feature/sig-filinq-cb6-1223 -> feature/refactoring, non-draft): OoxmlBlockStyleCodec applyRunProperties + mergeParagraphProperties <= 15 NLOC (runFlags, runFlag, openParagraphProperties); Editing unit dir 467 green. Left: DocumentAgentService, DocumentShareService (class cap), Odp/PptxPresentationCodec writeShape, PackageCodec, OfficeTemplate*, AnonymizationLinkReader::storedObject.
+
+2026-12-23T04:14:26Z cb-6 (sonnet) app-filinq, goal 4
+- filinq#3036 (feature/sig-filinq-cb6b-1223 -> feature/refactoring, non-draft): AnonymizationLinkReader::storedObject <= 15 NLOC (findStored), new RBAC/multitenancy test, mutant killed. Left: DocumentAgentService, DocumentShareService (class cap), writeShape codecs, PackageCodec, OfficeTemplate*, SubjectErasure*.
