@@ -558,3 +558,5 @@
 ## 2026-12-23T05:09:13Z cb-4 (sonnet) app-shillinq goal 4
 - Found that #4148 merged BEFORE its last 5 commits were pushed (ObjectRows::payload, tier/allowed, totals/version/record/normaliseRow, five more CCN 8 units); shillinq#4158 (feature/refactor-shillinq-ccn-cb4-1223 -> feature/refactoring, non-draft) recovers them by merging that branch. Plus CBSSubmissionController::toArray (loop keeps jsonSerialize->getObject fall-through; ObjectRows::payload is NOT equivalent, a test relies on it) and AdministrationTemplateController::refusal. lizard -C 7: 88 -> 69. Full phpunit-unit 15995 OK on the merge; touched tests green, phpcs clean.
 - Lesson: after a PR merges, later pushes to its branch are lost. Open a new branch from feature/refactoring.
+- 2026-12-23T05:09:57Z cb-4: pushed onto #4158 Ib47BatchService::prepare + AssignmentRateRefresher::refreshForVersion (tests green, phpcs clean); lizard -C 7 now 68. Left: see 'lizard -l php -C 7 -w lib'.
+- 2026-12-23T05:09:57Z cb-4 run-end 20m reason:other: all other app lanes saturated/leased or just released; shillinq goal 4 pushed (#4158) lanes:app-dossiq(saturated),app-openregister(saturated),app-shillinq
