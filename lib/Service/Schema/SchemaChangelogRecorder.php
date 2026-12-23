@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\Schema;
 use DateTime;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -30,7 +31,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/schema-migration/spec.md
  */
-class SchemaChangelogRecorder {
+class SchemaChangelogRecorder implements SchemaChangelogRecorderInterface {
 	/**
 	 * Constructor.
 	 *

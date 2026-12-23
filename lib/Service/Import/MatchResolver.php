@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\MatchLookupFailedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\MatchQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;

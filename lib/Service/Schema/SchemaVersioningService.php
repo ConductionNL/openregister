@@ -43,6 +43,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
 
 /**
  * Shared schema-update gate + changelog recorder.
@@ -65,11 +66,11 @@ class SchemaVersioningService {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaChangelogRecorder $changelog Changelog persistence, actor resolution and warnings.
-	 * @param SchemaPopulationRuns    $runs      The run ledger (for invalid counts).
+	 * @param SchemaChangelogRecorderInterface $changelog Changelog persistence, actor resolution and warnings.
+	 * @param SchemaPopulationRuns             $runs      The run ledger (for invalid counts).
 	 */
 	public function __construct(
-		private readonly SchemaChangelogRecorder $changelog,
+		private readonly SchemaChangelogRecorderInterface $changelog,
 		private readonly SchemaPopulationRuns $runs,
 	) {
 		$this->diffService = new SchemaDiffService();

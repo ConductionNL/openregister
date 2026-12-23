@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Import\ImportPreviewMatching;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCA\OpenRegister\Service\Import\ImportPreviewStore;
 use OCA\OpenRegister\Service\Import\ImportPreviewTargets;
-use OCA\OpenRegister\Service\Import\MatchQuery;
+use OCA\OpenRegister\Kernel\Contracts\Core\MatchQuery;
 use OCA\OpenRegister\Service\Import\MatchResolver;
 use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;

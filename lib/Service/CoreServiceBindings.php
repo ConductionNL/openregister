@@ -423,6 +423,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface::class => File\FolderManagementHandler::class,
 		Organisation\PromotionPackageReaderInterface::class => Organisation\PromotionPackageReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface::class => \OCA\OpenRegister\Service\Object\SchemaReadRight::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class => Schema\SchemaChangelogRecorder::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class => ActiveOrganisationReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface::class
 			=> \OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver::class,
