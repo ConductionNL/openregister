@@ -165,7 +165,7 @@ class CascadeRestoreService {
 	 * @return CascadeRestoreResult The dependants brought back and the references put back.
 	 *
 	 * @throws CascadeRestoreRefusedException 403 when one object may not be restored, 409 over the cap.
-	 * @throws Throwable When a write fails; nothing is kept.
+	 * @throws \Throwable When a write fails; nothing is kept.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */

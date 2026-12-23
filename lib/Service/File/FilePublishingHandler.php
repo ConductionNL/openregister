@@ -118,7 +118,7 @@ class FilePublishingHandler {
 	 *
 	 * @return File The published file node.
 	 *
-	 * @throws Exception If publishing fails, or the depublication date is not in the future.
+	 * @throws \Exception If publishing fails, or the depublication date is not in the future.
 	 *
 	 * @phpstan-return File
 	 * @psalm-return   File
@@ -156,7 +156,7 @@ class FilePublishingHandler {
 	 *
 	 * @return File The file node that may be published.
 	 *
-	 * @throws Exception When the file is not found or may not be published.
+	 * @throws \Exception When the file is not found or may not be published.
 	 */
 	private function publishableFileNode(ObjectEntity $object, string|int $file): File {
 		// AN INDICATOR ON A PARTY IS EVALUATED WHERE THE ACT HAPPENS.
@@ -219,7 +219,7 @@ class FilePublishingHandler {
 	 *
 	 * @return File The unpublished file node.
 	 *
-	 * @throws Exception If unpublishing fails.
+	 * @throws \Exception If unpublishing fails.
 	 *
 	 * @phpstan-return File
 	 * @psalm-return   File
@@ -250,7 +250,7 @@ class FilePublishingHandler {
 	 *
 	 * @return (int|string)[]
 	 *
-	 * @throws Exception If ZIP creation fails.
+	 * @throws \Exception If ZIP creation fails.
 	 *
 	 * @phpstan-return array{path: string, filename: string, size: int, mimeType: string}
 	 *
@@ -272,7 +272,7 @@ class FilePublishingHandler {
 	 *
 	 * @return (int|string)[]
 	 *
-	 * @throws Exception If ZIP creation fails.
+	 * @throws \Exception If ZIP creation fails.
 	 *
 	 * @phpstan-return array{path: string, filename: string, size: int, mimeType: string}
 	 *
