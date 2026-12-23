@@ -203,3 +203,5 @@
 2026-12-23T05:20:03Z cb-7 end app-dossiq saturated, released
 2026-12-23T05:24:03Z cb-7 end dependabot-majors-1221 3 merged-ready, 0 new questions (phpunit 13 already queued), 14 superseded
 2026-12-23T05:24:19Z cb-7 start cov-pipelinq-n-z
+2026-12-23T05:48:48Z cb-7 end cov-pipelinq-n-z scenarios:2055->2043 PR pipelinq#5534
+- 2026-12-23T05:48:48Z cb-7 run-end 30m reason:other: pipelinq#5534 is at its push budget for this run (3 pushes); the other free lanes are saturated per their notes (app-dossiq, perf-*) or wait on L1 #16763 (or-schema-sources-*) lanes:app-dossiq,dependabot-majors-1221,cov-pipelinq-n-z

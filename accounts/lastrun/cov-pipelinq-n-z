@@ -1,1 +1,1 @@
-2026-12-22T22:28:57Z jc-1 (sonnet) cov-pipelinq-n-z pipelinq#5516 (non-draft -> feature/test-coverage) 2 scenarios linked (2043->2041), mutation-checked. Setup: composer-cloud.sh 22s, occ sqlite install. Drift: pipeline name not translatable in register; client has no tradeName; activity text lacks actor.
+2026-12-23T05:48:48Z cb-7 pipelinq#5534 (non-draft -> feature/test-coverage) 12 n-z scenarios linked (2055->2043), mutation-checked; full tests/Unit 12003 OK, vitest 6456 OK
