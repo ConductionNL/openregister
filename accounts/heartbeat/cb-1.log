@@ -124,3 +124,5 @@
 2026-12-22T23:59:12Z cb-1 end or-phpmd-coupling-2 CBO: 2 controllers cleared (#16802)
 - 2026-12-22T23:59:12Z cb-1 run-end 43m reason:other: lane batch done, run budget near limit lanes:or-phpmd-coupling-2
 2026-12-23T00:36:45Z cb-1 start
+2026-12-23T00:37:49Z cb-1 end app-openregister saturated, no code
+- 2026-12-23T00:37:49Z cb-1 run-end 6m reason:other: openregister saturated per 8 earlier notes, no code written; stopped early lanes:app-openregister
