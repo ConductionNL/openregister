@@ -447,3 +447,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 2026-12-22T23:40:45Z ag-3 (sonnet) app-filinq, goal 4
 - filinq#3031 (feature/sig-filinq-ag3-1222 -> feature/refactoring, non-draft): FlowOperationTrigger::queue, ConvertToPdfaOperation::convertInto, OfficeSourceGuard::inspect, LlmEntityMapper::mapOne all <= 15 NLOC; Flow/OfficeTemplate/Detection unit dirs green, phpcs/phpmd clean, mutants killed.
 - No CONFLICTING non-draft PR. Left (lizard -T nloc=16): DocumentAgentService, DocumentShareService (class cap), OdsSpreadsheetCodec::writeCell, OoxmlBlockStyleCodec, VeraPdfProcess::pump, NextcloudLinkShareGateway::createLink, OfficeTemplateFiller/Service/Renderer, DownloadAgreementGate, RedactionReviewMarkRepository::findFor.
+
+2026-12-23T00:55Z cc-2 (sonnet) app-filinq, goal 4
+- filinq#3032 (feature/sig-filinq-cc2-1223 -> feature/refactoring, non-draft): DownloadAgreementGate verdict/accept, RedactionReviewMarkRepository::findFor, VeraPdfProcess::pump all <= 15 NLOC; Redaction + VeraPdf unit dirs green, mutants killed. Main green, no CONFLICTING non-draft PR.
+- Left (lizard -T nloc=16 -w lib): DocumentAgentService, DocumentShareService (class cap), OdsSpreadsheetCodec::writeCell, OoxmlBlockStyleCodec, NextcloudLinkShareGateway::createLink, OfficeTemplate*, DownloadAgreementRepository recordAcceptance/rowsFor, SubjectErasure*.
+- Env: bash ~/st/bin/composer-cloud.sh ~/fl takes 30 s with cache; vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <dir> works.
