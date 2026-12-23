@@ -150,3 +150,13 @@
 2026-12-23T16:46:16Z cc-2 start
 2026-12-23T17:23:38Z cc-2 end app-app-hermiq green:covered-by-laptop scenarios:none(saturated, drift) perf:0 sig:6 units (hermiq#2574)
 - 2026-12-23T17:23:38Z cc-2 run-end 38m reason:other: SIG units done in hermiq (6 methods), remaining ones (Engine::processMessage ~50 refs, runAgentAsOwner suppressed on purpose) too wide for the time left; openregister/larpinq coverage left is drift/browser lanes:app-hermiq
+2026-12-23T17:48:03Z cc-2 start
+2026-12-23T17:49:34Z cc-2 end perf-own-core-dashboard-floor-1223 audit done, re-measure left
+2026-12-23T17:50:43Z cc-2 end app-pipelinq green:yes scenarios:#5553 unblocked perf:0 sig:0
+- 2026-12-23T17:50:43Z cc-2 run-end 8m reason:other: free lanes left need a live Nextcloud stack with built apps (perf re-measures) or an Opus worker (build); sonnet-free coverage lanes saturated lanes:perf-own-core-dashboard-floor-1223,app-pipelinq
+2026-12-23T18:48:50Z cc-2 start
+2026-12-23T19:48:07Z cc-2 start
+2026-12-23T20:47:41Z cc-2 start
+2026-12-23T20:48:29Z cc-2 end app-hermiq green:yes scenarios:none perf:0 sig:0
+2026-12-23T21:47:31Z cc-2 start
+2026-12-23T21:48:22Z cc-2 end app-launchpad launchpad#4636 anchors

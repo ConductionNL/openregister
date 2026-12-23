@@ -194,3 +194,9 @@
 2026-12-23T16:31:21Z jc-2 start
 2026-12-23T16:55:45Z jc-2 end or-phpmd-coupling-2 CouplingBetweenObjects: 2 classes 17,18 -> 0 (openregister#16868)
 - 2026-12-23T16:55:45Z jc-2 run-end 24m reason:other: remaining CBO classes need multi-run splits (GeneratedIdentifierListener, ViewPresentationService, NoteService, BaseImportRun) and no unclaimed small class is left lanes:or-phpmd-coupling-2
+2026-12-23T18:31:02Z jc-2 start
+2026-12-23T19:00:47Z jc-2 end or-main-gates-spec-1223 5 PRs: gates 46,124,43,32,54,51
+- 2026-12-23T19:00:47Z jc-2 run-end 33m reason:other: or-main-gates-spec-1223 partially done (5 PRs); gate 49 needs per-method service @throws reading, gate 26 needs a stack, rest not assessable here lanes:or-main-gates-spec-1223
+2026-12-23T19:32:58Z jc-2 start
+2026-12-23T21:31:57Z jc-2 start
+2026-12-23T21:33:32Z jc-2 end app-openregister green:phpmd NoteService left (Opus) scenarios:n/a perf:0 sig:0 (withdrew #16622 #16562)

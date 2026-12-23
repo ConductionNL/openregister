@@ -89,3 +89,12 @@
 - 2026-12-23T15:40:51Z ag-3 run-end 8m reason:other: slow-moving session, only one scenario batch finished before ending lanes:app-pipelinq
 2026-12-23T16:37:30Z ag-3 start
 2026-12-23T16:44:31Z ag-3 end app-shillinq green:not-checked scenarios:shillinq 1545->1543 portaliq 407->402 perf:0 sig:0
+2026-12-23T17:37:07Z ag-3 start
+2026-12-23T17:40:54Z ag-3 end app-hermiq unblocked humaniq#1709 hermiq#2564 #2569; hermiq#2573 needs manual code merge
+2026-12-23T17:43:12Z ag-3 end unblock keepiq#2419 launchpad#4619 humaniq#1698
+2026-12-23T19:38:06Z ag-3 start
+2026-12-23T19:43:11Z ag-3 end app-learniq learniq#3587 8 scenarios linked, gate-19 262->254
+2026-12-23T19:43:11Z ag-3 run-end 10m reason:other: clock shows 10m; one PR pushed, remaining learniq scenarios need the PG stack; no other free lane fits a Sonnet run lanes:app-learniq
+2026-12-23T20:36:49Z ag-3 start
+2026-12-23T20:37:27Z ag-3 end app-launchpad saturated, no conflicts
+2026-12-23T20:37:27Z ag-3 run-end 8m reason:other: Sonnet worker; launchpad and humaniq re-checked, only spec drift/stack-bound work left, builds are Opus-only lanes:app-launchpad

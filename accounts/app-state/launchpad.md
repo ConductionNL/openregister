@@ -532,3 +532,12 @@
 
 ## 2026-12-23T17:10:00Z cc-5 (sonnet) app-launchpad
 - main green. Unblocked launchpad#4628 and #4629 (both into feature/test-coverage): merged feature/test-coverage into each branch; only blank-line conflicts in 7 spec files, resolved by dropping the markers. Remaining launchpad coverage is spec drift or needs a stack (see earlier notes); #4619/#4600 (dirty, into main) are held PRs for the app's other lanes.
+
+## 2026-12-23 ag-3 (sonnet) launchpad#4619 (feature/performance -> main): merged main in, src/main.js mount now `linkDeferredStyles().then(() => { holdMountWhileShellShows(); whenLibraryTranslated(..., mount) })`. launchpad#4600 (phpunit-attributes) still dirty: 8 test files conflict.
+- 2026-12-23T17:59:57Z cb-4 run-end 20m reason:other: auto mode refused push twice (rule 3) lanes:app-thematiq,app-launchpad
+2026-12-23T18:57:21Z jc-5 (sonnet) launchpad#4634 added; launchpad now has no untested carrier classes from the notes.
+2026-12-23T19:43:15Z cc-1 (sonnet) app-launchpad: checked, launchpad#4600 already merged main in (clean), no conflicting PRs, nothing cheap left (coverage tail is spec drift/stack).
+2026-12-23T20:37:27Z ag-3 (sonnet) app-launchpad: main green (Container image success 37dbfea4), 17 open PRs all mergeable (blocked only on review/CI), no conflicts; coverage tail is spec drift/stack, SIG nothing over thresholds; released.
+2026-12-23T21:01:43Z jc-6 (sonnet) launchpad#4635 (feature/cov-launchpad-jc6-1223 -> feature/test-coverage, non-draft): 2 stale gate-19 exclusions removed (REQ-ACT-004). 32 other gate-19 WARNs are bare '@e2e openspec/specs/<x>/spec.md' citations without a #scenario anchor (announcement-*, container-*, dashboard-*, phone-*, tile-*...): each needs the test read to pick the scenario; open for the next worker.
+- 2026-12-23T21:48:22Z cc-2 (sonnet) app-launchpad: launchpad#4636 (feature/cov-launchpad-cc2-1223 -> feature/test-coverage, non-draft) anchors tile-launch-types (REQ-TLT-002/003) and bookmark-import (REQ-BMI-001); ~30 other bare @e2e citations remain, each needs its requirement id matched by hand. Other apps checked: saturated or need Opus/PG stack.
+- 2026-12-23T21:48:22Z cc-2 run-end 25m reason:other: every app lane saturated, leased or needs Opus/PG stack; one launchpad PR pushed lanes:app-launchpad

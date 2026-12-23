@@ -1,1 +1,1 @@
-2026-12-23T16:04:58Z waits on: decision on gate 7 (checker in .github vs per method), see COORDINATOR-QUEUE QUESTION; #16857 (gates 6/8/82) merged 16:04Z
+2026-12-23T20:23:28Z .github#1159 merge, then a gate run on openregister main confirming gate 7 = 0

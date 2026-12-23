@@ -13,3 +13,42 @@
 ## 2026-12-23T06:53:53Z cb-8 (opus)
 - portaliq#4978 (feature/mijn-conduction-document-folders, non-draft, READY head dab8ec5): the coordinator's 06:15 Facturen -> Mijn zaken fix. Cause: navEntryForRoute returns null for a /mijn/<app>/<page> no contribution offers, and App falls back to defaultNavKey (cases). The folder links now go to new site pages /documenten/contracten and /documenten/facturen (nl, en). Guard: tests/mijn-conduction-site-links.spec.mjs. REQ-CDO-006 + task 9 in openspec/changes/client-documents-overview. Not rendered signed in.
 - A strip-cards folder, once built, should follow the same pattern: a /documenten/<folder> site page, added to every 'Mappen' list, and the spec's folder list extended.
+
+## 2026-12-23T18:38:30Z cc-8 (opus)
+- portaliq#5021 (feature/menu-flyout-counter, non-draft, head 9c6b404b, STACKED on #4998): residentMenu.summaries, the counted line at the foot of a dropdown (PtChrome "3 open, 1 waiting for you"). Rows come from the portal badge of the same item (recordRows already loaded), so no extra reads. Also catalogued #4998's descriptions schema strings (check:schema-l10n was red on #4998's head: 4 uncovered).
+- TRAP: menu items are copied with spreads (residentMenu.js lines ~505, 934, 1236), so a hidden property on an item does not reach residentBarMenu; pass what the bar needs through the describe argument instead.
+- Next: PtAccount (design-system#1593), then PtTicketNew + PtForm. PtTeam is done in lane portal-boards-conduction-1220 (#5016/#5020).
+
+## 2026-12-23T19:29:50Z jc-8 (opus), read only, no PR
+- Spent the second half of the run reading for PtAccount (design-system#1593); nothing built. Findings for the next run:
+  - Radio card group already exists: src/site/components/forms/ChoiceCards.vue (options with label/description/badge, utrecht radio inputs). Reuse it for Taal en weergave and PtTicketNew; no new nextcloud-vue widget needed unless an app outside portaliq wants it.
+  - Existing widgets cover Mijn gegevens (nlOwnAccount) and Meldingen (nlOwnNotices); both sit on the /team page today (mc-team-account, mc-team-notices). #5016 (open, portal-boards-conduction-1220) amends /team: check it before moving them, so PtTeam and PtAccount do not both carry them.
+  - The account menu's built-in entry is ownAreaLink (src/site/lib/residentArea.js, ACCOUNT_ROUTE /mijn, label t('My area')); #4999 (accountEntryFirst, open) puts it first. The board wants the Account entry to open the account page: either a headerTools option naming that entry's route (e.g. accountRoute '/account', default /mijn, read in App.vue line ~83/97 where ownAreaLink and hrefForRoute('/mijn') are passed) or a menuItems entry /account; the cc-8 note says a menuItems 'Account' duplicates, so prefer the option, after #4999/#5010 merge.
+  - Plan: site pages /account (nl, en) with nlLinkList side rail (Mijn gegevens, Meldingen, Taal en weergave, Beveiliging, link to /team), nlOwnAccount, nlOwnNotices; Taal en weergave and Beveiliging need new widgets (language ChoiceCards + theme select on NC user settings; 2FA state + sessions status list). Extend tests/mijn-conduction-site-links.spec.mjs with /account.
+- 2026-12-23T19:37:10Z portaliq#5026 (jc-8): first PtAccount PR, see lastrun.
+
+## 2026-12-23T20:15:28Z ag-7 (opus)
+- portaliq#5028 (feature/mijn-conduction-account-language, non-draft, head d91e0e1, STACKED on #5026): nlLanguageNav props cards/heading/descriptions draw the portal's locales as ChoiceCards inside a utrecht fieldset; choose() opens addressOfChoice (cards.js). Site /account nl+en gets mc-account-language + rail link. tests/language-cards.spec.mjs as check:language-cards.
+- TRAPS: example-site.spec refuses a site prop that is not a meta field (label on nlLanguageNav); widget-tokens.spec refuses a scoped style block on a widget not in design D5's list, so reuse utrecht classes instead.
+- FINDING: the portal site has no dark theme (no colour-scheme handling in src/site), so the board's display select (light/dark/device) has nothing to switch yet.
+- NEXT: Beveiliging (2FA state + sessions: needs a PortalAccountSelf endpoint over NC 2FA + app tokens), display select after dark tokens, render /account signed in at 1440/390.
+
+## 2026-12-23T20:49:23Z cc-7 (opus)
+- portaliq#5030 (feature/mijn-conduction-strip-cards, non-draft, head f3452f39): PtStripCards. New widget src/site/widgets/nlOwnPrepaidHours (prepaidHours.js pure, tests/prepaid-hours.spec.mjs as check:prepaid-hours). Site page /documenten/strippenkaarten nl+en reads shillinq myStripCards (not listable, one-hop via CustomerMaster); folder added to all six Mappen lists and the two portal.blockNotes aside notes.
+- A new site widget must be registered in: widgets/index.js, loaders.js (map + list), coverage.js, src/lib/widgetLabels.js AND lib/Service/Cms/PlainWidgetLabels.php (site-plain spec compares them), src/shared/i18n/widgets/{nl,en,fr,de}.json (label + description), widget-tokens.spec list when it has a scoped style; every site prop must be a meta field (example-site spec refused 'limit' until added). Words go in src/site/components/mijn/strings.js (4 languages). Folder lists are pinned in three specs: mijn-conduction-site-links, own-record-list, client-portal-chrome.
+- TRAP: a token fallback must be a token or system colour (widget-tokens refused var(--x, bold)).
+- Not done: bookings table (needs shillinq bookings collection, task 4 of portal-client-strip-cards), strip-card figure on Overzicht, signed-in render.
+
+## 2026-12-23T21:14:51Z jc-7 (opus)
+- portaliq#5031 (feature/mijn-conduction-invoice-terms, non-draft, head 4753aa8): PtInvoices Betaalafspraken + question card on /documenten/facturen (nl, en), config only (nlOwnFacts + nlNote). tests/invoice-payment-terms.spec.mjs as check:invoice-payment-terms (also checks no block overlaps on the page).
+- Data facts: client myBilling (CLIENT_BILLING_COLLECTION, scope externalReference = pipelinq.clientId) exposes ONLY paymentTermDays; Factuur (UBL/pdf) and Naar (invoice e-mail) rows of the board have no client source yet. purchaseOrderNumber/contractNumber are in pipelinq#5569's CLIENT_CONTRACT_FIELDS.
+- Left for PtInvoices: Betalen voor column + heading 'Eén factuur open, betaal voor <date>' (needs #5016's status 'when' with shillinq dueDate on the Facturen list).
+- Local PHPUnit: phpunit-10.5.phar --no-configuration --bootstrap (NC 3rdparty autoload + PSR-4 OCA\Portaliq\Tests -> tests/, OCA\Portaliq -> lib, OCP, OC); Cms suite 517 tests, 4 env failures (DNS, page history), ExampleSite 2 failures (store golden '/b', delete) unrelated to site files.
+- TRAP: container clock in this sandbox runs far behind (date said 21:14Z after ~35 min of work).
+
+## 2026-12-23T21:37:53Z cc-7 (opus)
+- portaliq#5032 (feature/choice-pills-field, non-draft, head cd6da86): PtTicketNew's NEW generic "choice pills" as an action-field widget, `widget: pills` (src/site/components/forms/ChoicePills.vue, SchemaField branch, group fieldset). FieldWidgetNormaliser keeps it; reconcile keeps it only with an options provider or `optionsFrom` (#4996). Requirement added straight to openspec/specs/site-forms/spec.md (as the tick widget did). tests/choice-pills-field.spec.mjs as check:choice-pills-field.
+- The type step already exists: `widget: choices` = ChoiceCards (radio card group).
+- NEXT (pipelinq, small): in PortalRequestTypes add a WIDGETS map (requestType choices; environment, affectedApp, topic, appToInstall pills) applied in withTypeConditions' loop, re-record tests/Unit/Portal/PortalContributionGolden.json. Branch it FROM pipelinq#5565's head (feature/portal-request-options-from-environments), PR base main: both re-record the golden, so an independent branch conflicts. Safe before portaliq#5032 merges (unknown widget is dropped fail-closed).
+- TRAP: `git checkout <file>` after a mutation check reverts your own uncommitted edit too; mutate with sed and undo with the reverse sed.
+- Local PHPUnit for plain lib/Contribution classes: composer-local route, then `composer dump-autoload` if the install was cut short, phpunit --no-configuration --bootstrap with a PSR-4 autoloader for OCA\\Portaliq (lib/) and OCA\\Portaliq\\Tests (tests/).

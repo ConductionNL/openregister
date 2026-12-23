@@ -1,1 +1,1 @@
-2026-12-23T17:26:43Z ag-6 or-phpmd-coupling-3 #16870
+2026-12-23T21:58:32Z jc-5 (sonnet) app-openregister: checked remaining items; gate 49 saver() already covered by #16902, rest (NoteService DI split, #16653/#16570/#16553/#16552) need Opus + composer stack; no code

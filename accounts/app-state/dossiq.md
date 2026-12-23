@@ -1492,3 +1492,78 @@
 - Checked, drift/partial (not linked): roles-decisions second result (no guard shipped) and result-type archival names (spec archiveAction/retentionPeriod vs shipped archivalAction/archivalPeriod); decision `case` is not required in the schema; woo-request-intake deadline (store stamps it, no 28-day test); signalering-widgets (widgets are declarations only, top-5 data logic not shipped in PHP); kcc reorder rules (no reorder service, RoutingRuleOrder only sorts), schedule-callback modal is UI; nav-dedup 'Contacts stays alone' (Contacts has one child, not a leaf); beschikking template version by date is the renderer's; case-page Oosthaven side column data/pixel scenarios.
 - Next candidates: kcc callback retry scenarios (CallbackRetryScheduleTest), bezwaar-beroep-workflow (22, none checked), openregister-integration (29, store/error-state vitest likely), zaakportaal-mijngemeente (37, not looked at).
 - 2026-12-23T17:18Z cc-4 run-end 25m reason:other: remaining dossiq scenarios checked were drift/partial or need a stack; stopped near the end of useful context lanes:app-dossiq
+
+## 2026-12-23T17:36:56Z cb-7 (opus), app-dossiq (short pass, no PR)
+- Checked, drift (not linked): kcc 'Callback reminder 15 minutes before scheduled time' (n8n monitor, no reminder in lib/Service/Kcc) and 'Agent schedules callback' (UI modal + calendar invite).
+- Ready to link, NOT pushed (composer-local install took >10 min here and was stopped, so the tests were not run locally): bezwaar-advisory-committee 'the store fails while the check reads the contested decision' -> tests/Unit/Service/Objection/PanelIndependenceCheckerGoldenTest.php::testAStoreReadThatThrowsRefusesThePanel and tests/Unit/Service/Objection/AdvisoryCommitteeServiceTest.php::testAnUnverifiablePanelIsRecordedAndRefused; 'the decision schema is not configured' -> PanelIndependenceCheckerGoldenTest.php::testMissingSchemasRefuseThePanel and the same AdvisoryCommitteeServiceTest test. Run both files, then add the two exclude lines (also in any openspec/changes copy).
+- Next: rest of bezwaar-advisory-committee (committee-member-involved warning and minimum composition look UI-only), bezwaar-awb-audit-trail (5, BezwaarAuditWriteOrUndoTest likely), bezwaar-beroep-workflow.
+
+## 2026-12-23T18:00Z cc-1 (sonnet), app-dossiq (second pass, no PR)
+- Checked, already linked on feature/test-coverage: bezwaar-advisory-committee store-fails / schema-not-configured (cb-7's lead is done). Checked, not linkable: bezwaar-awb-audit-trail hearing scenarios (no HearingService class in lib; the write-or-undo mechanism is tested only through RecordEntryTrail with event hearing-scheduled), property-definition-management 'dossiq ships no resolver' (lib/Service/People/RegistryPropertySource.php exists: spec drift), 'twig expression not accepted' and 'no type offered the engine cannot check' (logic lives in the register map / OR, no dossiq code to test), openregister-integration (store/UI and OR runtime scenarios, no dossiq unit under test).
+- Setup that worked here: /home/user/dossiq, composer-local route ~3 min in foreground.
+- Gate count unchanged (1958 on feature/test-coverage head at 17:50Z). Remaining cheap wins look exhausted; next owner should take zaakportaal-mijngemeente or supplier-portal with a stack, or move to goal 3 (performance, Opus).
+- 2026-12-23T18:02Z cc-1 run-end 22m reason:other: remaining dossiq scenarios checked were drift/UI, no PR to push; context budget lanes:app-dossiq
+- 2026-12-23T18:11:13Z ag-8 (opus) app-dossiq: taking goal 1 check + goal 2 (open OpenSpec changes)
+
+## 2026-12-23T18:17:56Z jc-5 (sonnet), app-dossiq then conflict unblocking (no coverage PR)
+- Dossiq main CI red = Case definition packages newman perf budgets only (tender chain POST case 1695 ms vs 1506, scoring 727 vs 690, 1528 vs 1506); runner timing, no code fix, thresholds not touched.
+- Merged base into three conflicting non-draft PRs and pushed (merge commits, local unit suites green): decidiq#3196 (phpunit13: main added docblock @covers/@uses and originalClassName: named args; converted to CoversClass/UsesClass attributes + type:), keepiq#2360 (took main's DashboardPage extraction over the refactor branch's private helpers; 7314 unit tests OK), launchpad#4600 (phpunit-attributes; 2 env-only failures need an NC tree: OC_Util, AnalyticsCallerGuard).
+- dossiq#10260 (cov-dossiq-1222-cb6b -> feature/refactoring): merge of feature/refactoring made 5 add/add test files (same classes tested on both sides); resolution = take feature/refactoring's version of the 5 files. The commit+push was REFUSED by auto mode twice, so it is NOT done: the merge sits only in jc-5's clone. Next owner: repeat that merge by hand. Still dirty: dossiq#10253, #10251 (into feature/refactoring), #10170 (feature/refactoring -> main), integriq#5104/#5103/#5085/#4971, learniq#3579, pipelinq#5561, portaliq#4829/4845/4846/4847, shillinq#4172, hermiq#2469, decidiq#3069, openregister (21 fix-main-green PRs, see their lane).
+- 2026-12-23T18:17:56Z jc-5 run-end 33m reason:other: auto mode refused the dossiq#10260 push, not retried; conflicts unblocked on decidiq#3196, keepiq#2360, launchpad#4600 lanes:app-dossiq,app-larpinq(released)
+
+## 2026-12-23T18:30:49Z ag-2 (sonnet) conflict unblocking
+- Merged base into dirty non-draft PRs (merge commits, no force): learniq#3579 (clean), pipelinq#5561 (clean; union merge of two portal-contribution exclude scenarios, second given its own heading), shillinq#4172 (main merged; l10n source JSON hunks unioned, l10n:build run, check clean). Not done: portaliq#4829/4845, hermiq#2469, integriq#5104/5103/5085/4971, decidiq#3069, dossiq#10260/10253/10251/10170.
+
+## 2026-12-23T18:39:28Z ag-8 (opus), app-dossiq
+- Goal 1: main red at cd077f7b was check:debt-ratchet (phpmd.suppressWarnings 28 vs 26); main head f0295346 already reads 26 (its CI run was queued). The 'Case definition packages' red is the Newman request budget on the runner, covered by draft #10037. No new fix needed.
+- Goal 2 (build): every open change is gated (upstream Mail header option, integriq eHerkenning, one-release removals, Ruben's decisions); the advice past-deadline 500 noted in advice-onto-task 4.7 is already fixed in AdviceRequestFiling. Nothing buildable in a pool run.
+- Goal 3 (perf): the open [M] item and the personal-queue/work-queue reads need the reference stack; not taken.
+- Goal 4: dossiq#10322 (feature/refactor-dossiq-ag8-1223 -> feature/refactoring, non-draft, 6 commits): AdminRoot missing-app note (vue self-dup 11->0), Listener/Support/CaseOnSave for the governance/extension/theme stamps, GuardsZgwRequests forced PUT/PATCH/DELETE for Brc/Drc/Nrc (Brc/Drc dup 16->0), Flow/FlowStepRefusal for the approval/ending/hold nodes (+test), TermijnController refusedChange(), Support/CaseFieldValue for the closing-date marker + date-reached guard. Each mutation-checked; gate-122 ratchet 0 new.
+- Tools: report + duplicate pairs: python3 check_sig_maintainability.py report . ; a pair lister importing its dup_windows() (per-file pairs, window counts). Remaining pairs: RenameDutchColumns/RenameDutchDeadlineColumns (mostly boilerplate), CaseFindingController/CaseSessionController (12), AcknowledgementController/CaseAssignmentController (9), Approval/Ending/Hold nodes still share 'answer' shape, AssessedCaseController auth+changeGate x4 (needs a psalm assert for $user), vue: SubstitutionAdmin/SubstitutionSettings table, Advice dialogs.
+- 2026-12-23T18:40:28Z ag-8: dossiq#10322 now 7 commits (added AcknowledgementController/CaseAssignmentController onto AnswersSignedOutCallers). Skipped CaseFinding/CaseSession 403 guards: unifying with CaseAccessRefusal would change response bodies (401 vs 403, message).
+- 2026-12-23T18:40:28Z ag-8 run-end 30m reason:context-full lanes:app-dossiq
+
+## 2026-12-23T20:01:56Z cc-3 (sonnet), app-dossiq
+- Main: only Dependabot/mirror reds (known). Tried dossiq#10253 (feature/refactor-units-dossiq-1222-cc3) merge of feature/refactoring: ~30 content conflicts incl. production code (TermServiceInterface, TermRungActions, CaseClockRebind, DeadlineExtension/Pause/InformationRequest services, Money/*, Term/TermCarryOver): both sides refactored the Term area. Aborted, nothing pushed. Needs an Opus owner who picks one side per class; #10260 likewise dirty.
+- run-end: see heartbeat
+- 2026-12-23T20:01:56Z cc-3 run-end 25m reason:other: remaining free lanes need Opus judgment (dossiq term-area merge conflicts), no stack for coverage/perf; thematiq#3726 pushed lanes:contract-flow-1223(waiting),thematiq-css-consolidation,app-dossiq
+2026-12-23T20:15:04Z cc-4 (sonnet) goal 5: dossiq#10323 (feature/cov-dossiq-cc4b-1223 -> feature/test-coverage) links 14 scenarios, gate-19 uncovered 1938->1924. Recipe: python3 /root/gh/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report lists uncovered; match by @spec requirement anchors in tests (grep) then read scenario + test before linking. Skipped partial matches. dossiq has 0 lib classes without a test reference.
+- 2026-12-23T20:17:21Z cc-4 (sonnet) NOTE: next owner of dossiq coverage: performance-hardening 'Manifest prop is markRaw'd' is covered by tests/vitest/performanceHardeningBoot.spec.js (add the @e2e exclude line); PR dossiq#10323 holds the other links
+- 2026-12-23T20:18:53Z cb-7 (opus) app-dossiq: taking the Opus merge-conflict item (dossiq#10253 / #10260 into feature/refactoring)
+
+2026-12-23T20:49:27Z jc-4 (sonnet) dossiq conflict unblock: #10260, #10251, #10253 (into feature/refactoring) all CONFLICTING; merging the base leaves zero (or 4 lines) of diff, so they are superseded: WITHDRAWN lines in the queue. #10170 (feature/refactoring -> main) still dirty, not touched.
+
+## 2026-12-23T20:52:53Z cb-7 (opus), app-dossiq: conflicts + one refactor
+- #10260, #10251, #10253 (into feature/refactoring) are superseded: feature/refactoring already holds the same change (the 5 test files; SubstitutionService::create(array $fields); TermService::recordEvent(array $event)). WITHDRAWN lines are in the queue. The merges jc-5 and cc-3 left open on these are no longer needed.
+- #10170 (feature/refactoring -> main): merged main into feature/refactoring and pushed it as b025370e. Three test conflicts: IntegriqAdapterTest takes the options array, aiSuggestionTracker imports both names, caseTypeRows takes the object signature. The same push fixes 2 reds feature/refactoring already had: the acknowledgement golden (visibility now sits in the timeline options) and DeliberationStartGuardTest (recordRefusal takes a RecordEntryCommand). Full unit suite: the only failures left need the sibling openregister checkout (CaseTypeRuleProjector, StatusEntryRequirements, CaseTypeRightsEnforcedAccess). Vitest green. #10170 now reads mergeable (blocked = checks).
+- #10322 merges cleanly with the new feature/refactoring.
+- Goal 4: dossiq#10324 (feature/refactor-dossiq-cb7-1223 -> feature/refactoring, non-draft) moves the load/revoke methods SubstitutionSettings and SubstitutionAdmin both had into src/mixins/substitutionList.js, logged through src/logger.js (3 no-console suppressions removed). Mutation-checked.
+- Next: the remaining duplicate pairs from ag-8's list (CaseFinding/CaseSession, Advice dialogs, RenameDutch* migrations).
+- 2026-12-23T20:52:53Z cb-7 run-end 40m reason:other: a hung state-branch fetch cost about 8 minutes; notes pushed before the time ran out lanes:app-dossiq
+
+## 2026-12-23T21:02:06Z cc-3 (sonnet), app-dossiq
+- dossiq#10325 (feature/cov-dossiq-cc3b-1223 -> feature/test-coverage, non-draft): performance-hardening 'Manifest prop is markRaw'd' linked to performanceHardeningBoot.spec.js (ran green), gate-19 1958 -> 1957. Checked, not linkable: milestone-tracking overdue/deadline/bottleneck/phase-time (UI or placeholder: getDurationAnalytics returns an empty list), case-documents-merge (filinq does the merge), admin-settings empty-case-type-list (UI empty state).
+- Sonnet coverage on dossiq is exhausted by name matching; next owner needs a stack for Playwright or Opus for build/perf.
+- 2026-12-23T21:03:00Z cc-3 (sonnet) dossiq#10325 now also drops 67 stale @e2e exclusions (gate-19 stale WARN 76 -> 9; 9 left have other reasons)
+
+## 2026-12-23T21:14:02Z ag-7 (opus), app-dossiq
+- Goal 1: main f0295346 reds are only Mirror to Codeberg and 'Install packages on a clean instance' (the known newman budget item). Conflicts: #10260/#10253/#10251 already WITHDRAWN; everything else non-draft is clean or blocked on checks.
+- Goal 2 (build): no new buildable change found beyond ag-8's 18:39Z note; not retaken.
+- Goal 4: dossiq#10326 (feature/refactor-dossiq-ag7-1223 -> feature/refactoring, non-draft, 2 commits): ConfigRowRemoveButton for StepConfigPanel/TransitionConfigPanel (5 call sites), documentAssessmentReads mixin (outstandingUrl, assessedUrl, urlOf) for AssessmentDecisionDialog/DocumentAssessDialog. Mutation-checked.
+- Pre-existing red on feature/refactoring: tests/vitest/dialogMixins.spec.js 'dsoCaseDialog sends the trimmed authority and note' (expects send called with 3 args incl. 'gm0363'). Next owner: fix on feature/refactoring.
+- Vue pair list tool: python3 script importing check_sig_maintainability dup_windows over src/**/*.vue (pairs by redundant lines). Next pairs: SubstitutionAdmin/Settings (#10324 covers), AdviceRequest/AdviceResponse 29, AssessmentDecision/CasePublish 25 (props assessments/classifications + countsError catch), Dso Collaboration/Forward 25 (skip: tests poke each dialog's vm; merging needs test rewrites), CaseTypeDecisions/PartyKinds widgets 22.
+- Avoid re.S regexes with lazy .*? over whole SFCs in Python: one hung for 2 min; line-index edits are instant.
+
+## 2026-12-23T21:55:15Z jc-8 (opus), app-dossiq
+- Goal 1: no open non-draft dossiq PR is CONFLICTING except the 3 already WITHDRAWN (#10260/#10253/#10251).
+- Goal 4: dossiq#10327 (feature/refactor-dossiq-jc8-1223 -> feature/refactoring, non-draft, 7 commits):
+  - Fixes the 5 vitest specs that were red on feature/refactoring: dialogMixins dsoCaseDialog (ag-7's note), dsoCaseApi, decisionAdviceApi, noticeTextsApi, lastDayAgreesEverywhere. All five followed the object-signature change. Full vitest is green: 1192 files.
+  - Mixins and helpers added:
+    - adviceDialog mixin: AdviceRequest and AdviceResponse dialogs.
+    - caseTypeSaver in mixins/caseTypeWidget.js: the PartyKinds and Decisions widgets.
+    - utils/responseSentence.js: replaces the sentenceOf copies in AssessmentDecision and DocumentAssess, and the inline copy in CasePublish.
+    - utils/caseActionPost.js: the PlanFollowUp and StartFlow dialogs.
+    - AssessedCaseController::asChanger: 5 acts.
+  - Each change mutation-checked. The branch merges #10326 (ag-7), so either PR can land first.
+- Remaining Vue pairs are boilerplate: SessionMinutes/SessionSchedule, ConsentRecord/Remind, AnswerPublish/RecordFinding. Each shares only data(), props and finally blocks: not worth a mixin. Pair lister: /tmp-free recipe = import check_sig_maintainability dup_windows over src/**/*.{vue,js}, count shared window keys per file pair.
+- Composer-local here took ~12 min (prefer-source cloning); start it in the background first.

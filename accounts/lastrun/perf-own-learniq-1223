@@ -1,0 +1,1 @@
+2026-12-23T19:58Z cc-7 done: 3 API lines ticked (A/B/A main vs feature/performance, bodies identical; e.g. today/counts 425->125 ms, timetable/mine 362->119 ms), page line closed after re-measure (still RED), one new line with waterfall

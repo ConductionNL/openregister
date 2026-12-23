@@ -171,3 +171,15 @@
 2026-12-23T16:37:52Z cb-1 start
 2026-12-23T16:53:25Z cb-1 end app-pipelinq pipelinq#5560 gate-19 1923->1918
 - 2026-12-23T16:53:25Z cb-1 run-end 40m reason:other: pipelinq coverage candidates exhausted to drift (see app-state), PR pushed; lanes:app-pipelinq
+2026-12-23T18:37:07Z cb-1 start
+2026-12-23T18:38:19Z cb-1 end perf-l10n-nextcloud-native-1222 waiting on nextcloud-vue#3647, no code
+- 2026-12-23T18:38:19Z cb-1 run-end 17m reason:other: l10n lane blocked on unmerged nextcloud-vue#3647; remaining free lanes need a built stack or multi-class splits, none fit this Sonnet run lanes:perf-l10n-nextcloud-native-1222,app-portaliq
+2026-12-23T19:37:25Z cb-1 start
+2026-12-23T19:38:08Z cb-1 end app-opencatalogi no code: remaining coverage is spec drift/UI stack
+2026-12-23T20:35:50Z cb-1 start
+2026-12-23T20:38:40Z cb-1 end app-integriq integriq#5110 SIG 6 units
+- 2026-12-23T20:38:40Z cb-1 run-end 15m reason:other: sonnet context budget, one SIG batch pushed lanes:app-integriq
+2026-12-23T21:37:30Z cb-1 start
+2026-12-23T21:56:28Z cb-1 end app-integriq green:n/a scenarios:0 perf:0 sig:28 units (SourceCallNode)
+- 2026-12-23T21:56:28Z cb-1 run-end 29m reason:other: one SIG PR pushed; stack setup 19 min, then wrapped up lanes:app-openregister(skipped, Opus-only work),app-integriq
+2026-12-23T21:58:29Z cb-1 run-end 38m reason:other: integriq PHP SIG units done, only JS runTargets left; context fine but time/stack budget used lanes:app-integriq

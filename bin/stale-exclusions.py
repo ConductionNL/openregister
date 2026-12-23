@@ -1,7 +1,7 @@
 # Drop scenario-level `@e2e exclude` lines that gate-19 flags ("a RUNNING test cites it") where a test carries its own
 # per-test `@e2e <spec>::<slug>` anchor (after the file's first test()). Header-only citations and requirement-level
 # exclusions are listed/left alone. Usage: python3 bin/stale-exclusions.py <app checkout on feature/test-coverage>
-# (cc-7, 23 Dec 2026). Check `git diff` only removes @e2e exclude lines and that uncovered stays equal.
+# (cc-7, 23 Dec 2026; cc-1 allowed the "- @e2e exclude" list-item form). Check `git diff` only removes @e2e exclude lines and that uncovered stays equal.
 import re,collections,sys,subprocess,importlib.util,os,glob
 G='/opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py'
 sp=importlib.util.spec_from_file_location('g',G); g=importlib.util.module_from_spec(sp); sp.loader.exec_module(g)
@@ -26,7 +26,7 @@ for spn,ks in want.items():
     while i<len(L):
         l=L[i]
         if re.match(r'#{2,4} ',l): cur=slug=g._slugify(l.split(':',1)[1].strip()) if l.startswith('#### Scenario:') else None
-        if cur in ks and re.match(r'\s*(<!--\s*)?@e2e exclude',l):
+        if cur in ks and re.match(r'\s*(-\s*)?(<!--\s*)?@e2e exclude',l):
             n+=1; i+=1
             if i<len(L) and L[i]=='' and o and o[-1]=='': i+=1
             continue

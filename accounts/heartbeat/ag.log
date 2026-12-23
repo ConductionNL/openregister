@@ -2059,3 +2059,31 @@
 2026-12-23T16:10:29Z ag-4 end app-humaniq green:covered-by-laptop scenarios:none-coverable perf:0 sig:1 unit
 - 2026-12-23T16:10:29Z ag-4 run-end 50m reason:context-full lanes:app-humaniq
 2026-12-23T16:42:15Z ag-4 start
+2026-12-23T18:07:51Z ag-7 start
+2026-12-23T18:12:03Z ag-7 end iafc-eboekhouden-booking shillinq#4191 READY (8.5a)
+- 2026-12-23T18:12:03Z ag-7 run-end 4m reason:other: about 45 minutes used, one lane unit shipped (no time for another unit) lanes:iafc-eboekhouden-booking
+2026-12-23T18:12:15Z ag-7 correction: run-end above was premature (clock misread), continuing iafc-eboekhouden-booking
+2026-12-23T18:28:01Z ag-7 end iafc-eboekhouden-booking shillinq#4191 extended (8.5b, 8.5b2, D8d, 8.5c1)
+2026-12-23T18:31:23Z ag-7 end iafc-eboekhouden-booking #4191 extended with 8.5c2a, plan for 8.5c2 written
+- 2026-12-23T18:31:23Z ag-7 run-end 23m reason:other: next unit (8.5c2 posting action on a financial path, DI + register version move + tests) does not fit the remaining minutes safely; plan written to app-state lanes:iafc-eboekhouden-booking
+2026-12-23T18:31:34Z ag-7 correction: run-end above premature, continuing 8.5c2 on a branch
+2026-12-23T18:37:00Z ag-3 start
+2026-12-23T18:38:26Z ag-3 end app-buildiq/humaniq/portaliq looked, nothing pushed (gate-19 tails are spec drift, cross-repo or need a stack)
+2026-12-23T18:41:07Z ag-7 end iafc-eboekhouden-booking #4191 through 8.5c2d
+- 2026-12-23T18:41:07Z ag-7 run-end 33m reason:other: lane unit 8.5c2 completed and pushed; next unit (8.5c3 check) is a new command plus tests that will not fit the remaining minutes lanes:iafc-eboekhouden-booking
+2026-12-23T18:49:38Z ag-5 start
+2026-12-23T18:58:08Z ag-5 end or-schema-sources-l9 design-system#1595 openregister#16883
+- 2026-12-23T18:58:08Z ag-5 run-end 60m reason:other: lane done; budget and remaining time spent on the large design-system build, no 45-minute follow-up lane taken lanes:or-schema-sources-l9
+2026-12-23T19:50:11Z ag-5 start
+2026-12-23T19:51:18Z ag-5 end app-portaliq green:main-ok scenarios:402->402 perf:0 sig:0
+2026-12-23T19:57:47Z ag-6 start
+2026-12-23T20:04:06Z ag-7 start
+2026-12-23T20:05:04Z ag-7 end iafc-eboekhouden-booking waiting (switches held on coordinator checks + stack merge)
+2026-12-23T20:15:28Z ag-7 end mijn-conduction-build-r2-1222 READY portaliq#5028 (account language cards)
+2026-12-23T20:15:28Z ag-7 run-end 45m reason:other: estimated, clock unreliable lanes:iafc-eboekhouden-booking,mijn-conduction-build-r2-1222
+2026-12-23T20:49:18Z ag-5 start
+2026-12-23T21:21:54Z ag-5 end app-openregister green:1 red left (MagicSearchDutch) scenarios:n/a perf:0 sig:0 (#16904)
+2026-12-23T21:21:54Z ag-5 sonnet run-end 41m reason:other: one fix pushed (openregister#16904), stack setup cost 25 min lanes:app-openregister
+2026-12-23T21:36:53Z ag-3 start
+2026-12-23T21:39:37Z ag-3 --- end app-openregister/app-planninq: nothing unclaimed for sonnet
+2026-12-23T22:02:53Z ag-7 start

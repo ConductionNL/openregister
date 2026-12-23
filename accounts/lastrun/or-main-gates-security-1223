@@ -1,1 +1,1 @@
-2026-12-23T15:25:43Z jc-7 openregister#16857 draft (gates 6/8/82 to 0, real floor fail-open fixed); gate 7 triaged as checker blind spots, QUESTION queued
+2026-12-23T20:23:28Z ag-8 .github#1159 +f4d201d2: gate 7 local-instance collaborators, openregister lib/Controller 4 -> 0; waits merge

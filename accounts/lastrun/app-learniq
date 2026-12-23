@@ -1,1 +1,1 @@
-2026-12-23T16:24:19Z cb-3 (sonnet) app-learniq learniq#3585 5 scenarios linked, gate-19 269->263
+2026-12-23T22:02:56Z cc-1 (sonnet) learniq stack built; no honest test possible (nav/spec drift, see app-state); portaliq#5035, thematiq#3727 and an opencatalogi PR drop stale exclusions
