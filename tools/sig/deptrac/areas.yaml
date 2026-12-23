@@ -5288,6 +5288,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EdepotSettingsDomain[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ExampleSetRunReport[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ExampleSetStepRuns[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportCall[.]php$'
@@ -5333,6 +5335,8 @@ deptrac:
           value: 'lib/Controller/Support/ImportPreviewPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ImportRegisterManageCheck[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ImportedEntityIds[.]php$'
         - type: directory
           value: 'lib/Controller/Support/LlmSettingsControllerServices[.]php$'
         - type: directory
