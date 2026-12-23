@@ -543,3 +543,8 @@
 - NEXT: browser scenarios still drivable on the stack: secrets-write-ui modal via cnOpenModal, bulk-actions move/delete/share, login-one-time-codes (2), use-only-shares owner activity, password-health done in #2404.
 - 2026-12-23T04:04:17Z cc-8 (later): keepiq#2403 also covers secrets-write-ui::modal-opened-via-registry-dispatcher (8 scenarios in all); gate-19 uncovered 94 on its branch (93 with #2404).
 - 2026-12-23T04:04:49Z cc-8: keepiq#2403 MERGED 03:59Z before my last push; the test secret-edit-modal.spec.ts (secrets-write-ui::modal-opened-via-registry-dispatcher, green + mutant caught) is 1 commit ahead on feature/cov-keepiq-scenarios-cc8-1223. NEXT owner: open a PR from that branch into feature/test-coverage. keepiq#2404 CI running.
+
+## 2026-12-23T04:50:26Z ag-5 (sonnet, app-keepiq)
+- Goal 2: keepiq#2405 (feature/cov-keepiq-scenarios-cc8-1223 -> feature/test-coverage, non-draft): cc-8's last commit (secret-edit-modal.spec.ts) that missed #2403.
+- Goal 4: keepiq#2406 (feature/refactor-keepiq-ag5-1223b -> feature/refactoring, non-draft): KeyGeneratorService::generateFromRegex policy gate -> applyRegexPolicy; 148 tests OK, mutant killed. Left: Db entity ctors, HandoverDraft::item, SecretService::__construct (DI).
+- SETUP: composer-cloud.sh ~2 min. TRAP: 'git fetch origin <branch>' alone does not create origin/<branch> in a --single-branch clone; fetch with an explicit refs/remotes refspec.

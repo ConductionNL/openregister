@@ -673,3 +673,8 @@
 - Gate-19 report: python3 ~/.github/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report (JSON, 'uncovered' list with spec/scenario). Plain composer install works (9 s).
 - 2026-12-23T03:40:13Z jc-8 cov-integriq-n-z (no code): synchronization-files streamed scenarios (5) test OpenRegister's FileService (executable check, checksum skip), integriq only hands it the stream: not provable in integriq. synchronization-engine 'a failure in the after-rules does not lose the mapping' is doable in SynchronizationContractFirstTest: make its orObjectService find mock answer schema 'rule' with {timing: after, type: fetch_file, ...} and synchronization() carry actions:[rule-id], let the fetch throw, assert target written + contract kept + item invalid + run 2 updates the same target. Not started.
 - 2026-12-23T03:42:05Z jc-8 cov-integriq-n-z: added SynchronizationContractFirstTest::testAFailingAfterRuleKeepsTheWrittenTargetAndItsContract to integriq#5081 (415592b00), not linked: a throwing after rule is counted 'created', not 'invalid' as synchronization-engine REQ-021 says (runAfterRules ignores processRules' JSONResponse). Bug for app-integriq.
+
+##  ag-4 (sonnet) app-integriq
+- Main green (only image job running), no CONFLICTING non-draft PR of ours.
+- Spec bug from jc-8 fixed: integriq#5083 (feature/fix-after-rule-invalid-integriq-20261223 -> main, non-draft): failing after rule now counts the item invalid, target and contract kept. Test counterpart integriq#5084 (feature/cov-integriq-after-rule-ag4-20261223 -> feature/test-coverage, non-draft, carries the same change).
+- Left: synchronize() 17 and the two DI __constructs (goal 4). SETUP: composer-cloud.sh took ~3 min.
