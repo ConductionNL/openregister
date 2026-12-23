@@ -343,6 +343,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Schemas/ExtendingFormDeclarationInterface[.]php$'
             - type: directory
+              value: 'lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php$'
+            - type: directory
               value: 'lib/Service/Schemas/PropertyValidatorHandlerInterface[.]php$'
             - type: directory
               value: 'lib/Service/Schemas/PropertyVocabularyException[.]php$'

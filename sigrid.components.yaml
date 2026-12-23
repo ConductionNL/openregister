@@ -176,6 +176,7 @@ components:
       - ".*/lib/Service/Schema/SchemaChangeSet[.]php"
       - ".*/lib/Service/Schemas/ApprovalChainDeclarations[.]php"
       - ".*/lib/Service/Schemas/ExtendingFormDeclarationInterface[.]php"
+      - ".*/lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php"
       - ".*/lib/Service/Schemas/PropertyValidatorHandlerInterface[.]php"
       - ".*/lib/Service/Schemas/PropertyVocabularyException[.]php"
       - ".*/lib/Service/Schemas/SchemaRefInRegister[.]php"
