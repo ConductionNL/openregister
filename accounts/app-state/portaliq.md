@@ -722,3 +722,8 @@
 - portaliq#4967 (feature/sig-dup-portaliq-jc2-1223 -> feature/refactoring, non-draft): redo of jc-1's lost dedup: new Intake/FormSiteLanguage replaces the three private l10nFor() copies. Intake unit 816 green (2 new, default-language mutant killed), phpcs/phpmd clean.
 - Next dup levers: ContributionController self-dups, Repair Backfill*/Move* steps, Intake Form*Mailer other shared bits, PortalAccountLookup vs NotificationDispatchJob.
 - 2026-12-23T04:34:50Z jc-2: #4967 also moves BackfillAccessRequestStateRank onto PagedSchemaRead (mutant killed). Next: MovePortalAuditEntries page()/rowsAsArrays duplicate PagedSchemaRead semantics (throws instead of null in objectService).
+
+## 2026-12-23T04:37:04Z ag-8 (opus), cov-portaliq-n-z
+- portaliq#4968 (feature/cov-portaliq-n-z-ag8-1223 -> feature/test-coverage, non-draft): 4 n-z scenarios linked to node tests (gate-19 app 424 -> 420, n-z 367 -> 363); check:specs green, layout-default mutant caught.
+- NEXT (PHPUnit, needs the composer-local route, ~6 min): portal-identity-and-the-organisations-cases 'a new address is confirmed before it is used' -> PortalSelfServiceServiceTest::testTheOldAddressStaysInUseUntilTheNewOneIsConfirmed; portal-ways-in 'a link works once' -> PortalAccountActivationServiceTest::testTheLinkWorksOnce (check the screen words); 'the sender sees what happened to the invitation' -> PortalInvitationServiceTest::testTheSenderSeesTheStateOfWhatTheySent. Read each Then against the test before linking.
+- TRAP: composer-local.json/.lock are still TRACKED on feature/test-coverage (main untracks them via #4950); the sandbox composer route overwrites them, so add only openspec/specs (never git add -A).
