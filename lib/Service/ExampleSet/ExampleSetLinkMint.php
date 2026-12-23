@@ -75,19 +75,29 @@ class ExampleSetLinkMint {
 			throw new ExampleSetException('"'.$createdBy.'" may not read object "'.$object.'", so may not publish it at a link');
 		}
 
-		return $this->container->get(AccessLinkService::class)->mint(
-			new LinkMintRequest(
-				minter: $createdBy,
-				subjectType: AccessLink::SUBJECT_OBJECT,
-				subjectId: $object,
-				terms: new AccessLinkTerms(
-					capabilities: array_values((array) ($data['capabilities'] ?? [])),
-					expiresAt: (string) $data['expiresAt'],
-					label: $label
-				)
+		return $this->container->get(AccessLinkService::class)->mint($this->request(data: $data, label: $label));
+	}//end mint()
+
+	/**
+	 * The mint request for one link: the declared account mints it over the object, with its terms.
+	 *
+	 * @param array<string, mixed> $data  The filled link fields.
+	 * @param string|null          $label The link's label, or null.
+	 *
+	 * @return LinkMintRequest
+	 */
+	private function request(array $data, ?string $label): LinkMintRequest {
+		return new LinkMintRequest(
+			minter: (string) $data['createdBy'],
+			subjectType: AccessLink::SUBJECT_OBJECT,
+			subjectId: (string) $data['object'],
+			terms: new AccessLinkTerms(
+				capabilities: array_values((array) ($data['capabilities'] ?? [])),
+				expiresAt: (string) $data['expiresAt'],
+				label: $label
 			)
 		);
-	}//end mint()
+	}//end request()
 
 	/**
 	 * The public address of a link, from its anchor.
