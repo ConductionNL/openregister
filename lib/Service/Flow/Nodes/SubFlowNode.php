@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
+use OCA\OpenRegister\Service\Flow\IFlowWriteSimulation;
 use RuntimeException;
 use stdClass;
 use UnexpectedValueException;
@@ -60,7 +61,14 @@ use UnexpectedValueException;
 /**
  * Executes a named flow as a step, optionally waiting for its result.
  */
-class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+class SubFlowNode extends LogicNodeBase implements
+	IFlowNode,
+	SubFlowNodeInterface,
+	IFlowNodeConfigKeys,
+	IFlowNodeConfigForm,
+	IFlowNodeTaxonomy,
+	IFlowWriteSimulation
+{
 
 	/**
 	 * How deep a chain of sub-flows may go before it is refused.
@@ -161,7 +169,7 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['flow', 'flowId', 'wait', 'fanOut'];
+		return ['flow', 'flowId', 'wait', 'fanOut', 'keepItems'];
 	}//end configKeys()
 
 	/**
@@ -223,6 +231,18 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 	}//end validateConfig()
 
 	/**
+	 * In a dry run the sub-flow runs too: its child run inherits the dry-run mode, so it reads and simulates its writes.
+	 *
+	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
+	 *
+	 * @return array The sub-flow's output items, or the input items when not waiting.
+	 */
+	#[\Override]
+	public function simulate(FlowNodeCall $call): array {
+		return $this->execute(call: $call);
+	}//end simulate()
+
+	/**
 	 * Run (or queue) the named flow.
 	 *
 	 * With `wait` (the default) the sub-flow runs now, seeded with these items,
@@ -264,12 +284,16 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	private function targetFor(array $config, array $context): ?SubFlowTarget {
-		$flowId = $this->flowIdFrom(config: $config);
-		if ($flowId === '') {
+		$reference = $this->flowIdFrom(config: $config);
+		if ($reference === '') {
 			return null;
 		}
 
-		$stack = $this->guardRecursion(flowId: $flowId, context: $context);
+		$flowId = ($this->resolvers->resolveFlowReference(
+			reference: $reference,
+			fromFlowId: (string)($context[FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY] ?? '')
+		) ?? $reference);
+		$stack  = $this->guardRecursion(flowId: $flowId, context: $context);
 
 		$flow = $this->resolvers->resolveFlow(flowId: $flowId);
 		if ($flow === null) {
@@ -368,9 +392,32 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 		// the parent's later steps read. The child wins on a conflicting key —
 		// it ran later and is the more specific writer.
 		$run->absorb(child: $child);
+		$produced = $this->itemsFrom(run: $child, flowId: $run->target->flowId);
 
-		return $this->itemsFrom(run: $child, flowId: $run->target->flowId);
+		return $this->resultOf(run: $run, items: ['in' => $items, 'out' => $produced]);
 	}//end invoke()
+
+	/**
+	 * A waited step's items: the child's output, or with `keepItems` the step's own input.
+	 *
+	 * `keepItems` lets a later step read the records this step got (one per record)
+	 * after the child finished, instead of whatever the child returns, such as one
+	 * item per follower of a fanned-out upsert.
+	 *
+	 * @param SubFlowRun                                   $run   The step's call.
+	 * @param array{in: array<int,array>, out: array<int,array>} $items The input and the child's output.
+	 *
+	 * @return array<int, array> The step's output items.
+	 *
+	 * @spec openspec/changes/sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
+	 */
+	private function resultOf(SubFlowRun $run, array $items): array {
+		if (($run->config['keepItems'] ?? false) === true) {
+			return $items['in'];
+		}
+
+		return $items['out'];
+	}//end resultOf()
 
 	/**
 	 * The context a child run starts with: the recursion stack, the parent's
@@ -533,11 +580,11 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 	}//end subjectDescriptor()
 
 	/**
-	 * Read the configured flow id, accepting `flowId` or `flow`.
+	 * Read the configured flow reference, accepting `flowId` or `flow`: a flow uuid, or a slug of a flow in this flow's organisation.
 	 *
 	 * @param array $config The step configuration.
 	 *
-	 * @return string The flow id, or an empty string when none is set.
+	 * @return string The flow reference, or an empty string when none is set.
 	 */
 	private function flowIdFrom(array $config): string {
 		return trim((string)($config['flowId'] ?? ($config['flow'] ?? '')));

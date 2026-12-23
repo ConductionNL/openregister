@@ -188,7 +188,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 		$after->setRequired(['omschrijving', 'zaaktype']);
 
 		$listener = $this->listener();
-		WriteCause::runAs(
+		(new WriteCause())->runAs(
 			new CauseFrame(cause: WriteCause::IMPORT, run: 'import-run-7'),
 			fn () => $listener->handle(new SchemaUpdatedEvent($after, $before))
 		);
