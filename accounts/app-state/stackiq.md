@@ -587,3 +587,6 @@
 
 ## 2026-12-23T13:42:19Z cc-7 (opus) stackiq goal 2 (side pass, no lease)
 - stackiq#2972 (feature/cov-stackiq-cc7-1223 -> feature/test-coverage, non-draft): org-archimate-export.spec.ts header listed its 49 EXCLUDED backend scenarios with @e2e tags (false citations); now a plain list. 4 stale exclusions dropped (dedicated e2e tests). gate-19 'cites it' WARN 53 -> 0; uncovered 121.
+
+## 2026-12-23T15:35Z cc-6 (sonnet) app-stackiq goal 4
+- stackiq#2975 (feature/sig-units-stackiq-cc6-1223b -> feature/refactoring, non-draft): FederationService::applyMirrors inline uuid (68 tests OK, phpcs clean, mutant killed). TRAP: FederationService is at phpmd TooManyMethods 25; never add a method there. Left: lizard nloc>=16 list (LegacyCatalogueMatcher::__construct, ServiceFactories x14 register* methods, Environment* units, ProbeExpectation::judge).

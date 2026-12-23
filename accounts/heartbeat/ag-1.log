@@ -85,3 +85,4 @@
 2026-12-23T13:21:12Z ag-1 start
 2026-12-23T13:40:22Z ag-1 end app-openregister openregister#16847 gate-19 1089->1082 (7 scenarios)
 - 2026-12-23T13:40:22Z ag-1 run-end 22m reason:other: coverage candidates left are drift or need a SQLite/Postgres harness; clock-based 22m, leases lanes:app-openregister
+2026-12-23T15:21:25Z ag-1 start

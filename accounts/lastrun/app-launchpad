@@ -1,1 +1,1 @@
-2026-12-23T13:45:16Z jc-2 (sonnet) app-launchpad: #4628 3 scenarios linked + 28 stale excludes dropped; rest is spec drift/needs stack
+2026-12-23T15:18:03Z cb-6 (sonnet) launchpad+learniq-perf+planninq checks: mains green except planninq central Release branch-model (known); remaining work needs a live stack or spec rewrites
