@@ -36,17 +36,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use Closure;
 use Exception;
-use OCA\OpenRegister\Controller\Support\OpenProjectLinkActions;
 use OCA\OpenRegister\Controller\Support\OpenProjectLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
+use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Db\OpenProjectLink;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\OpenProjectLinkServiceInterface;
+use OCA\OpenRegister\Service\WorkPackageDraft;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -61,11 +61,11 @@ class OpenProjectLinksController extends Controller {
 	use ObjectLinkActionsTrait;
 
 	/**
-	 * Backing service.
+	 * The controller's collaborators; the backing link service is read through it.
 	 *
-	 * @var OpenProjectLinkServiceInterface
+	 * @var OpenProjectLinksControllerServices
 	 */
-	private readonly OpenProjectLinkServiceInterface $linkService;
+	private readonly OpenProjectLinksControllerServices $services;
 
 	/**
 	 * OR object resolver.
@@ -73,13 +73,6 @@ class OpenProjectLinksController extends Controller {
 	 * @var ObjectOperationsInterface
 	 */
 	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * The actions on a resolved object, built from the request.
-	 *
-	 * @var OpenProjectLinkActions
-	 */
-	private readonly OpenProjectLinkActions $actions;
 
 	/**
 	 * Constructor.
@@ -92,9 +85,8 @@ class OpenProjectLinksController extends Controller {
 		OpenProjectLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->linkService = $services->linkService;
+		$this->services = $services;
 		$this->objectService = $services->objectService;
-		$this->actions = new OpenProjectLinkActions(request: $request, linkService: $services->linkService);
 	}//end __construct()
 
 	/**
@@ -126,11 +118,9 @@ class OpenProjectLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function indexForObject(ObjectLinkRoute $route): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $route,
-				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->linkService->getLinkedWorkPackages($object->getUuid()))
-			)
+		return $this->openConnectorMissing() ?? $this->onLinkedObject(
+			route: $route,
+			action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->services->linkService->getLinkedWorkPackages($object->getUuid()))
 		);
 	}//end indexForObject()
 
@@ -165,10 +155,14 @@ class OpenProjectLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function linkForObject(ObjectLinkRoute $route): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $route,
-				action: $this->actions->link(targetOf: $this->linkTargetOf(...))
+		return $this->openConnectorMissing() ?? $this->onLinkedObject(
+			route: $route,
+			action: (new LinkedSourceActions(request: $this->request))->linkById(
+				param: 'workPackageId',
+				link: fn (ObjectEntity $object, int $workPackageId) => $this->services->linkService->linkWorkPackage(
+					$this->linkTargetOf(object: $object),
+					$workPackageId
+				)
 			)
 		);
 	}//end linkForObject()
@@ -203,10 +197,11 @@ class OpenProjectLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function createAndLinkForObject(ObjectLinkRoute $route): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $route,
-				action: $this->actions->createAndLink(targetOf: $this->linkTargetOf(...))
+		return $this->openConnectorMissing() ?? $this->onLinkedObject(
+			route: $route,
+			action: (new LinkedSourceActions(request: $this->request))->linkByTexts(
+				params: ['projectId', 'subject'],
+				link: $this->createWorkPackage(...)
 			)
 		);
 	}//end createAndLinkForObject()
@@ -235,16 +230,16 @@ class OpenProjectLinksController extends Controller {
 	/**
 	 * destroy() for the object the route names.
 	 *
-	 * @param ObjectLinkRoute $route  The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 * @param string    $wpId Work-package id (numeric).
 	 *
 	 * @return JSONResponse
 	 */
 	private function destroyForObject(ObjectLinkRoute $route, string $wpId): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: $route,
-				action: $this->actions->unlink(wpId: $wpId)
+		return $this->openConnectorMissing() ?? $this->onLinkedObject(
+			route: $route,
+			action: (new LinkedSourceActions(request: $this->request))->unlink(
+				unlink: fn (string $uuid) => $this->services->linkService->unlink($uuid, (int)$wpId)
 			)
 		);
 	}//end destroyForObject()
@@ -263,10 +258,28 @@ class OpenProjectLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function available(): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: $this->listAvailableWorkPackages(...)
-		);
+		return $this->openConnectorMissing() ?? $this->listAvailableWorkPackages();
 	}//end available()
+
+	/**
+	 * Create a work package in the project and link it; the optional `type` param picks its type.
+	 *
+	 * @param ObjectEntity $object    The object the work package is linked to.
+	 * @param string       $projectId The OpenProject project id.
+	 * @param string       $subject   The work package subject.
+	 *
+	 * @return OpenProjectLink The link.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 */
+	private function createWorkPackage(ObjectEntity $object, string $projectId, string $subject): OpenProjectLink {
+		$type = (string)$this->request->getParam('type', '');
+
+		return $this->services->linkService->createAndLinkDraft(
+			$this->linkTargetOf(object: $object),
+			new WorkPackageDraft(projectId: $projectId, subject: $subject, type: $type)
+		);
+	}//end createWorkPackage()
 
 	/**
 	 * The picker listing of the reachable work packages; a failure is mapped by mapException().
@@ -276,29 +289,29 @@ class OpenProjectLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	private function listAvailableWorkPackages(): JSONResponse {
-				try {
-			return LinkedSourceResponses::listed(items: $this->actions->availableWorkPackages());
+		$search = (new LinkedSourceActions(request: $this->request))->search();
+
+		try {
+			return LinkedSourceResponses::listed(items: $this->services->linkService->getAvailableWorkPackages($search));
 		} catch (Exception $e) {
 			return $this->mapException(exception: $e);
 		}
 	}//end listAvailableWorkPackages()
 
 	/**
-	 * Run the answer when the OpenConnector app is installed; 501 otherwise.
+	 * The 501 answer when the OpenConnector app is not installed; null when it is.
 	 *
-	 * @param Closure $answer Returns the response.
-	 *
-	 * @return JSONResponse The answer, or 501.
+	 * @return JSONResponse|null The 501, or null to go on.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
-	private function whenOpenConnectorInstalled(Closure $answer): JSONResponse {
-		if ($this->linkService->isOpenConnectorAvailable() === false) {
+	private function openConnectorMissing(): ?JSONResponse {
+		if ($this->services->linkService->isOpenConnectorAvailable() === false) {
 			return $this->appNotInstalled(appName: 'OpenConnector');
 		}
 
-		return $answer();
-	}//end whenOpenConnectorInstalled()
+		return null;
+	}//end openConnectorMissing()
 
 	/**
 	 * Map a service-layer Exception to a JSONResponse.

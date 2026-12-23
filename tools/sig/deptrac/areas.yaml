@@ -343,8 +343,6 @@ deptrac:
             - type: directory
               value: 'lib/Service/Schemas/ExtendingFormDeclarationInterface[.]php$'
             - type: directory
-              value: 'lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php$'
-            - type: directory
               value: 'lib/Service/Schemas/PropertyValidatorHandlerInterface[.]php$'
             - type: directory
               value: 'lib/Service/Schemas/PropertyVocabularyException[.]php$'
@@ -439,6 +437,8 @@ deptrac:
           value: 'lib/Controller/Support/CodedOptionsRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ConflictTrail[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ConsumerTokenGrants[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContextsControllerServices[.]php$'
         - type: directory
@@ -668,6 +668,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PurgeRequest[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/QualityAuditActions[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordImportInput[.]php$'
@@ -773,6 +775,8 @@ deptrac:
           value: 'lib/Controller/Support/TablesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TagsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TimeTrackerLinkActions[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TmloControllerServices[.]php$'
         - type: directory
@@ -2316,6 +2320,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/OrphanDeletionGuard[.]php$'
         - type: directory
+          value: 'lib/Service/Object/OrphanSharedDataCheck[.]php$'
+        - type: directory
           value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory
           value: 'lib/Service/Object/PageRender[.]php$'
@@ -3775,6 +3781,8 @@ deptrac:
           value: 'lib/Service/Schemas/ModelEdgeMatches[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PortalPropertyPolicy[.]php$'
+        - type: directory
+          value: 'lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PropertySourceDeclaration[.]php$'
         - type: directory
@@ -6320,8 +6328,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Quality/QualityAuditRefusedException[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/QualityAuditActions[.]php$'
-        - type: directory
           value: 'lib/Service/Quality/QualityAuditService[.]php$'
         - type: directory
           value: 'lib/Service/Quality/QualityAuditStores[.]php$'
@@ -6466,8 +6472,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CompanyLookupControllerServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ConsumerTokenGrants[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ConsumersControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContactsControllerServices[.]php$'
@@ -6528,13 +6532,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EndpointsControllerServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/FederatedShareReach[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/FederatedObjectChanges[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedObjectCreates[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareLookup[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedShareReach[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareVisibility[.]php$'
         - type: directory
@@ -6571,8 +6575,6 @@ deptrac:
           value: 'lib/Controller/Support/ObjectIntegrationsDomain[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectShareLinkControllerServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/OpenProjectLinkActions[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OpenProjectLinksControllerServices[.]php$'
         - type: directory
@@ -6615,8 +6617,6 @@ deptrac:
           value: 'lib/Controller/Support/TalkLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeCaptureEndpoint[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/TimeTrackerLinkActions[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeTrackerLinksControllerServices[.]php$'
         - type: directory
