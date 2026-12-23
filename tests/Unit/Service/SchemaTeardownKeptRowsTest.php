@@ -132,7 +132,7 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 
-		$this->service = new SchemaDeletionService(
+		$this->service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
 			new SchemaDeletionStores(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, auditTrailMapper: $this->auditTrailMapper),
 			$this->createMock(LoggerInterface::class)
@@ -577,7 +577,7 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 		);
 		$mapper->method('tableExistsForRegisterSchema')->willThrowException(new RuntimeException('broken'));
 
-		$service = new SchemaDeletionService(
+		$service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
 			new SchemaDeletionStores(tables: $mapper, reader: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, auditTrailMapper: $this->auditTrailMapper),
 			$this->createMock(LoggerInterface::class)
@@ -602,7 +602,7 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 		$mapper->method('tableExistsForRegisterSchema')->willReturn(false);
 		$mapper->expects($this->never())->method('findAllInRegisterSchemaTable');
 
-		$service = new SchemaDeletionService(
+		$service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
 			new SchemaDeletionStores(tables: $mapper, reader: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, auditTrailMapper: $this->auditTrailMapper),
 			$this->createMock(LoggerInterface::class)
