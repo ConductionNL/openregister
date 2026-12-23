@@ -191,3 +191,11 @@
 2026-12-23T16:21:37Z cc-7 start
 2026-12-23T16:35:20Z cc-7 end app-dossiq green:laptop-owned (main CI queued) scenarios:1979->1972 perf:0 sig:0
 2026-12-23T17:22:12Z cc-7 start
+2026-12-23T17:48:40Z cc-7 end thematiq-css-consolidation thematiq#3725 READY
+2026-12-23T17:52:26Z cc-7 end iafc-eboekhouden-booking shillinq#4190 READY
+2026-12-23T18:24:14Z cc-7 start
+2026-12-23T18:58:06Z cc-7 end portal-boards-conduction-1220 READY portaliq#5023 #5025
+2026-12-23T19:22:15Z cc-7 start
+2026-12-23T19:58Z cc-7 end perf-own-learniq-1223 done: 3 learniq perf lines ticked, page-level follow-up line written
+- 2026-12-23T19:58Z cc-7 run-end 36m reason:other: lane finished at 36m; remaining 9m too short to set up a new app lane (stack setup alone ~15 min), refstack left running in this container only lanes:perf-own-learniq-1223
+2026-12-23T20:21:30Z cc-7 start

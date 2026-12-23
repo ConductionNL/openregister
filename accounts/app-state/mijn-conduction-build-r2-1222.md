@@ -13,3 +13,22 @@
 ## 2026-12-23T06:53:53Z cb-8 (opus)
 - portaliq#4978 (feature/mijn-conduction-document-folders, non-draft, READY head dab8ec5): the coordinator's 06:15 Facturen -> Mijn zaken fix. Cause: navEntryForRoute returns null for a /mijn/<app>/<page> no contribution offers, and App falls back to defaultNavKey (cases). The folder links now go to new site pages /documenten/contracten and /documenten/facturen (nl, en). Guard: tests/mijn-conduction-site-links.spec.mjs. REQ-CDO-006 + task 9 in openspec/changes/client-documents-overview. Not rendered signed in.
 - A strip-cards folder, once built, should follow the same pattern: a /documenten/<folder> site page, added to every 'Mappen' list, and the spec's folder list extended.
+
+## 2026-12-23T18:38:30Z cc-8 (opus)
+- portaliq#5021 (feature/menu-flyout-counter, non-draft, head 9c6b404b, STACKED on #4998): residentMenu.summaries, the counted line at the foot of a dropdown (PtChrome "3 open, 1 waiting for you"). Rows come from the portal badge of the same item (recordRows already loaded), so no extra reads. Also catalogued #4998's descriptions schema strings (check:schema-l10n was red on #4998's head: 4 uncovered).
+- TRAP: menu items are copied with spreads (residentMenu.js lines ~505, 934, 1236), so a hidden property on an item does not reach residentBarMenu; pass what the bar needs through the describe argument instead.
+- Next: PtAccount (design-system#1593), then PtTicketNew + PtForm. PtTeam is done in lane portal-boards-conduction-1220 (#5016/#5020).
+
+## 2026-12-23T19:29:50Z jc-8 (opus), read only, no PR
+- Spent the second half of the run reading for PtAccount (design-system#1593); nothing built. Findings for the next run:
+  - Radio card group already exists: src/site/components/forms/ChoiceCards.vue (options with label/description/badge, utrecht radio inputs). Reuse it for Taal en weergave and PtTicketNew; no new nextcloud-vue widget needed unless an app outside portaliq wants it.
+  - Existing widgets cover Mijn gegevens (nlOwnAccount) and Meldingen (nlOwnNotices); both sit on the /team page today (mc-team-account, mc-team-notices). #5016 (open, portal-boards-conduction-1220) amends /team: check it before moving them, so PtTeam and PtAccount do not both carry them.
+  - The account menu's built-in entry is ownAreaLink (src/site/lib/residentArea.js, ACCOUNT_ROUTE /mijn, label t('My area')); #4999 (accountEntryFirst, open) puts it first. The board wants the Account entry to open the account page: either a headerTools option naming that entry's route (e.g. accountRoute '/account', default /mijn, read in App.vue line ~83/97 where ownAreaLink and hrefForRoute('/mijn') are passed) or a menuItems entry /account; the cc-8 note says a menuItems 'Account' duplicates, so prefer the option, after #4999/#5010 merge.
+  - Plan: site pages /account (nl, en) with nlLinkList side rail (Mijn gegevens, Meldingen, Taal en weergave, Beveiliging, link to /team), nlOwnAccount, nlOwnNotices; Taal en weergave and Beveiliging need new widgets (language ChoiceCards + theme select on NC user settings; 2FA state + sessions status list). Extend tests/mijn-conduction-site-links.spec.mjs with /account.
+- 2026-12-23T19:37:10Z portaliq#5026 (jc-8): first PtAccount PR, see lastrun.
+
+## 2026-12-23T20:15:28Z ag-7 (opus)
+- portaliq#5028 (feature/mijn-conduction-account-language, non-draft, head d91e0e1, STACKED on #5026): nlLanguageNav props cards/heading/descriptions draw the portal's locales as ChoiceCards inside a utrecht fieldset; choose() opens addressOfChoice (cards.js). Site /account nl+en gets mc-account-language + rail link. tests/language-cards.spec.mjs as check:language-cards.
+- TRAPS: example-site.spec refuses a site prop that is not a meta field (label on nlLanguageNav); widget-tokens.spec refuses a scoped style block on a widget not in design D5's list, so reuse utrecht classes instead.
+- FINDING: the portal site has no dark theme (no colour-scheme handling in src/site), so the board's display select (light/dark/device) has nothing to switch yet.
+- NEXT: Beveiliging (2FA state + sessions: needs a PortalAccountSelf endpoint over NC 2FA + app tokens), display select after dark tokens, render /account signed in at 1440/390.

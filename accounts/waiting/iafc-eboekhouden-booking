@@ -1,0 +1,1 @@
+2026-12-23T20:05:04Z waits on coordinator runs of payment-memorials + journal-switch-check on :8080 and on the shillinq stack #4170/#4173/#4177/#4179/#4190/#4191 merging (all open); every remaining task (8.3c3d, 8.4b2, 8.4c2b, 8.5c2e, 8.6b2) is a switch held on those

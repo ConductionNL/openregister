@@ -145,3 +145,12 @@
 2026-12-23T15:47:34Z cb-8 end iafc-eboekhouden-booking shillinq#4173 8.4b1+8.4c1 pushed
 - 2026-12-23T15:47:34Z cb-8 run-end 20m reason:other: context nearly full after two task units (container clock lags; real start 15:27Z) lanes:iafc-eboekhouden-booking
 2026-12-23T17:25:41Z cb-8 start
+2026-12-23T17:34:42Z cb-8 end perf-own-dossiq-case-page-1223 nextcloud-vue#3656 READY
+- 2026-12-23T17:34:42Z cb-8 run-end 9m reason:other: about 45 minutes used; one lane built to READY (nextcloud-vue#3656), it now waits on merge + publish lanes:perf-own-dossiq-case-page-1223
+2026-12-23T18:25:30Z cb-8 start
+2026-12-23T18:31:52Z cb-8 end mijn-conduction-data-1222 READY pipelinq#5565
+- 2026-12-23T18:31:52Z cb-8 run-end 41m reason:other: run time used (started 18:25Z, ~45m with wrap-up) lanes:widget-chrome-1218(recheck, waiting),mijn-conduction-data-1222
+2026-12-23T20:25:16Z cb-8 start
+2026-12-23T20:26:23Z cb-8 end app-decidiq green:yes scenarios:775->775 perf:0 sig:0
+2026-12-23T20:37:36Z cb-8 end app-shillinq green:covered-by-#4193/#4194 scenarios:n/a perf:0 sig:2 units (+1 89-line clone)
+- 2026-12-23T20:37:36Z cb-8 run-end 49m reason:goal-done-next-app-taken (time up at ~45m) lanes:perf-own-ncvue-dashboard-conditions-1223(skipped, refstack),app-decidiq,app-shillinq

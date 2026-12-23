@@ -1364,3 +1364,9 @@
 - 2026-12-23T16:34:58Z jc-6 run-end 46m reason:context-full lanes:or-main-gates-spec-1223
 2026-12-23T17:01:40Z jc-6 start
 2026-12-23T17:02:17Z jc-6 end app-larpinq green:yes scenarios:none perf:0 sig:0
+2026-12-23T17:59:13Z jc-6 start
+2026-12-23T18:20:26Z jc-6 end app-openregister #16880
+- 2026-12-23T18:20:54Z jc-6 run-end 24m reason:context-full lanes:app-openregister
+2026-12-23T20:00:20Z jc-6 start
+- 2026-12-23T20:20:12Z jc-6 run-end 50m reason:goal-done lanes:app-larpinq(saturated),app-pipelinq(fix already #5564),app-shillinq(main green fix #4194)
+2026-12-23T20:20:12Z jc-6 end app-shillinq green:fix-open scenarios:- perf:0 sig:0

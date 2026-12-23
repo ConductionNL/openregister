@@ -1,0 +1,1 @@
+- 2026-12-23T18:13:53Z cb-5 (sonnet) or-main-gates-spec-1223: PRs #16876 (gate 14) and #16879 (gate 119), non-draft into main. Gate 102 passes already. Next: gate 46 anchors, 57 orphaned write methods, 124, ArchivalNominationDesk::classifyFor dead chain.

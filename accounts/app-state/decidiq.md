@@ -704,3 +704,23 @@
 
 ## 2026-12-23T15:54:56Z ag-5 (sonnet, app-decidiq) goal 2 look
 - No PR. Read agenda-publication and agenda-builder specs against lib/tests: remaining uncovered scenarios are UI (button swap 'Agenda herzien', hidden 'Link motion' action, drag reorder) or already covered by AgendaPublishEmptyAgendaTest / AgendaInvitationTest. Needs Playwright stack lanes, not unit tests.
+
+## 2026-12-23T17:42Z jc-1 (sonnet) app-decidiq goal 4
+- decidiq#3215 (merged): ApiRouteFolding -> ApiRouteOverlap split + placeOf, appendRatification namedRatification: no unit above CCN 7 left in lib/.
+- decidiq#3216 (feature/refactor-decidiq-jc1-1223 -> feature/refactoring, non-draft): unit interfacing, 5-7 param private units folded into one array param (PathwaySteps::complete, PlannedAgendaReportService::save, StepDownSchedule::lines, StepDownScheduleDocument::html, migration mapItem x2, sendEmail, dispatchAll, MailVoteReplyProcessor notify/castVote, MigratePostsToPositions::save, migrateOne, tellAsker, chairGateDenies, AuthorityHolders::holds, noteForwarding, sendInvitation). tests/Unit 7178 OK. TRAP: golden tests call private methods by ReflectionMethod ->invoke with positional args; a --filter run misses them, run the full tests/Unit before pushing.
+- Left (>=5 params): #[Override] interface methods (dispatch, raise, submitProposal), ctor params (events up to 14, DI ctor 8-10: need a value object, callers in other apps possible), ExportBundleWriter::mergedPdf, FullExportService::addObjectFiles ($zip untyped, by-ref manifest), ConfidentialReaders::add (41 call sites), MotionNotifier::notify, UrgencyTriggerGuard::refusal (148 call sites), ObjectListenerRegistrar::subscribe (21).
+- Setup: bash ~/st/bin/composer-cloud.sh (cached vendor, seconds); floor check: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/floor_check.py against-floor . ; lizard (pip) -a 3 lists units by params.
+- 2026-12-23T18:00:12Z jc-1 final: #3216 also covers resolveRules, importReaction, MotionNotifier::notify, announce/notifyParticipants, ObjectListenerRegistrar::subscribe (dropped unused registers param). Left >=5 params: Override/ctor units, ConfidentialReaders::add (41 refs), UrgencyTriggerGuard::refusal (148), RegulatorExportRenderer::render (68), MigratePostsToPositions::holdPayload (public static), MotionLifecycleTransitioner::transition (116).
+
+## 2026-12-23T19:01Z cb-4 (sonnet) app-decidiq goals 1,3,4,5
+- Main green (CI success on main 13:35Z). No open decidiq item in PERF-HANDOFF. SIG: only Override/ctor/many-caller units left (NotificationPreferenceService::dispatch is an interface method), nothing mechanical.
+- decidiq#3217 (feature/cov-decidiq-cb4-1223 -> feature/test-coverage, non-draft): gate-19 778 -> 775 (urgent-decision-procedure: emergency meeting, no regular meeting yet, indicator clears; spec-only links to existing tests).
+- Drift (no code): conflict-of-interest COI note/audit scenarios (code has declaration objects, no notes), meeting-attendees VEVENT ATTENDEE (no CalDAV attendee code), secret-ballot 'anonymous' vote value and VotingService::recount (neither exists). Left: UI-only specs (shared-governance-bodies widget, verordeningenregister timeline, voting-group-presets).
+
+## 2026-12-23T19:56Z cb-3 (sonnet) app-decidiq
+- decidiq#3069 (feature/fix-main-green-decidiq-copyright-headers) was dirty: merged main in (merge commit pushed; AnnotationController and ApiController took main's version, main already has the 401 handling in counts/destroyOwn; the PR's shared ApiObjects field was dropped). Only php -l run, no unit run. Now `blocked`, not dirty.
+- Checked, drift/engine (not linked): approval-routes (mandatory-skip, return rewind, first-step-live, route-moves-one-step live in the flow engine; ApprovalRouteCommandService docblock line 13 says so; delegate scenario 'actorType/onBehalfOf/mandate stored' is delegateTask, not stored fields); embargo-geheimhouding 'Deactivated ground' (old records rendering has no code; picker refusal is tested in ConfidentialityImposerTest::testAGroundIsRequiredAndMustBeInUse) and 'publish attempt refused with ground citation' (no such refusal in lib).
+- Left 775 on gate-19: nearly all UI or spec drift; decidiq cheap coverage is exhausted.
+
+## 2026-12-23T20:26:23Z cb-8 (opus) app-decidiq goal 1-2
+- Main green (CI 51345339390 success, e74ffb1). Goal 2: only open change is platform-accessibility-audit-report Tasks 5/6 'Test': ci.yml passes wcag-audit-command, but the audit runs only on tag builds and the dev tags come from Release dispatch, which runs no CI; main push run 51345339390 has no wcag-audit-report artefact. Nothing buildable; waits on a tag-triggered CI run. No hub/iafc lane names decidiq.

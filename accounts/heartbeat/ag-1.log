@@ -91,3 +91,14 @@
 2026-12-23T16:47:35Z ag-1 end or-phpmd-coupling FlowRunMapper CBO: 19->14
 - 2026-12-23T16:47:35Z ag-1 run-end 56m reason:other: stack setup ate ~25m and the last 1-2 CBO need an interface split too large for the remaining time; PR open lanes:or-phpmd-coupling
 2026-12-23T17:21:20Z ag-1 start
+2026-12-23T17:35:46Z ag-1 end or-main-gates-spec-1223 gate 49 24->15 on PR16853; 14/46/57/102/119/124 pass
+- 2026-12-23T17:35:46Z ag-1 run-end 17m reason:other: remaining gate 49 findings are name-based gate false positives needing a .github change; no safe further work in this lane lanes:or-main-gates-spec-1223
+2026-12-23T18:22:11Z ag-1 start
+2026-12-23T18:22:39Z ag-1 app-shillinq lease
+2026-12-23T18:23:58Z ag-1 end app-planninq,app-shillinq green:yes scenarios:0 perf:0 sig:0
+2026-12-23T19:21:46Z ag-1 start
+2026-12-23T19:23:04Z ag-1 end app-keepiq saturated; mains green
+2026-12-23T20:20:56Z ag-1 start
+2026-12-23T20:38:42Z ag-1 end app-portaliq green:#4846 unblocked scenarios:n/a perf:0 sig:0
+2026-12-23T20:38:42Z ag-1 end app-filinq green:yes scenarios:n/a perf:0 sig:7 units
+- 2026-12-23T20:38:42Z ag-1 run-end 22m reason:other: portaliq#4846 merged-main by hand, hermiq#2469 withdrawn, filinq#3063 SIG units; remaining free work needs a stack or owner decision, clock-based 45 min not reached lanes:app-planninq,app-portaliq,app-filinq

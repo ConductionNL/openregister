@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-23T17:25:44Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-23T17:58:40Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 buildiq#2539 new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
 buildiq#2572 new red: Frontend Check (format);
 decidiq#3196 not mergeable (CONFLICTING)
@@ -10,13 +10,11 @@ hermiq#2525 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 hermiq#2527 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
 hermiq#2553 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
 hermiq#2554 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
-humaniq#1698 not mergeable (CONFLICTING)
 integriq#4971 not mergeable (CONFLICTING)
 integriq#5085 not mergeable (CONFLICTING)
 integriq#5095 new red: lint-check;
 keepiq#2360 not mergeable (CONFLICTING)
 launchpad#4600 not mergeable (CONFLICTING)
-launchpad#4619 not mergeable (CONFLICTING)
 learniq#3559 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
 nextcloud-vue#3654 not mergeable (CONFLICTING)
 openregister#16482 not mergeable (CONFLICTING)

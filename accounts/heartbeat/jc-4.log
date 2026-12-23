@@ -295,3 +295,14 @@
 2026-12-23T16:01:49Z jc-4 end app-portaliq green:main-not-checked scenarios:441->440
 - 2026-12-23T16:01:58Z jc-4 run-end 18m reason:other: remaining gate-19 scenarios in learniq/portaliq/thematiq need the PG+php -S stack or a spec fix; 2 PRs opened (learniq#3584, portaliq#5017), no stack built lanes:app-learniq,app-portaliq
 2026-12-23T16:45:15Z jc-4 start
+2026-12-23T17:48:14Z jc-4 start
+2026-12-23T18:10:01Z jc-4 end app-openregister green:phpmd ExampleSetStore fixed (#16878) scenarios:0 perf:0 sig:0
+- 2026-12-23T18:10:01Z jc-4 run-end 45m reason:other: one big lane unit done (composer install took ~16m); stopping at budget of context lanes:app-openregister
+2026-12-23T18:21:48Z jc-4 end app-openregister green:phpmd 2 classes fixed (#16878,#16881) scenarios:0 perf:0 sig:0
+- 2026-12-23T18:21:48Z jc-4 run-end 33m reason:other: two phpmd coupling classes done and pushed (CI run-time for a third needs a 15-min composer wait already paid; context getting long) lanes:app-openregister
+2026-12-23T18:45:39Z jc-4 start
+2026-12-23T18:51:37Z jc-4 end app-humaniq green:yes scenarios:none perf:0 sig:1 unit
+- 2026-12-23T18:51:37Z jc-4 run-end 5m reason:other: remaining humaniq goals are stack/drift only, cost budget; one SIG unit pushed lanes:app-humaniq
+2026-12-23T19:45:12Z jc-4 start
+- 2026-12-23T19:51:53Z jc-4 run-end 12m reason:other: app lanes saturated (versioniq DONE, portaliq/dossiq coverage needs stack); spent run unblocking 6 conflicting PRs, 3 left need long semantic merges (decidiq#3069, hermiq#2469, portaliq#4846) lanes:app-versioniq,conflicts
+2026-12-23T19:51:53Z jc-4 end app-versioniq conflict unblocking done

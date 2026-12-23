@@ -600,3 +600,23 @@
 
 ## 2026-12-23T17:08:09Z cc-3 (sonnet) app-stackiq (looked, no PR)
 - gate-19 112 uncovered on feature/test-coverage. Checked softwarecatalog-contacts-to-nc: spec says Organisaties (order 20) is absent from the primary menu, but src/manifest.json still has Organisaties order 20 (spec drift or unfinished change: needs a decision, not a test). application-copy (3) is a UI/dialog with no unit test in tests/Unit. Not linked, nothing pushed.
+
+## 2026-12-23T18:13:27Z cc-5 (sonnet) app-stackiq goal 4
+- stackiq#2979 (feature/sig-units-stackiq-cc5-1223 -> feature/refactoring, non-draft, 3 commits): AangebodenGebruikService deleteGebruikAsAfnemer 83 -> 32 NLOC, setGebruikSelfToActiveOrg 68 -> 42, getGebruiksWhereDeelnemers 69 -> 44 (new private ownTarget, deleteRefused, selfRefused, deleted, participantsInSchema; class stays under phpmd TooManyMethods). Tests green (Transfer/Delete 9, Deelnemers, Service, McpCuratedTools), phpcs/phpmd clean; mutants: security check removed and 'usage' null caught (second needed 2 new asserts). TRAP: python replace on a comment shared by sibling methods hit the wrong method first; anchor the index after the method start.
+- Left, biggest: ContactpersonenController::convertToUser 137, OrganizationSyncService::processSpecificContactPerson 131 / processNestedContactPersons 109 / processSpecificOrganization 103, ArchiMateExportService::exportOrganization 108, ContactPersonHandler::addUserToOrganizationEntity 102, ArchiMateExportService::generateXmlFromObjects 99, ContactpersoonService::updateContactPersonObjectOwner 97 (lizard lib -l php -T nloc=16 -w).
+- 2026-12-23T18:13:27Z cc-5 run-end 7m(container clock, may lag) reason:context-full (very large instruction context) lanes:app-portaliq,app-stackiq
+
+## 2026-12-23T19:08:10Z cc-4 (sonnet) app-stackiq goal 4
+- Goal 1: main green (CI success 13:51Z). stackiq#2980 (feature/sig-units-stackiq-cc4-1223 -> feature/refactoring, non-draft, 4 commits): ContactpersonenController::convertToUser 137 -> 70 (trait ConvertsContactToUser), OrganizationSyncService processSpecificOrganization 103 -> 44, processSpecificContactPerson 131 -> 52, processNestedContactPersons 109 -> 49. Three new tests in OrganizationSyncFailureEdgesTest; mutants caught except the stats-by-reference arm of processNestedEntry (no test asserts counters from createOrUpdateContactPersonObject there).
+- Full unit run: SearchBoundsTest fails with and without these changes (not mine).
+- Left: ArchiMateExportService::exportOrganization 108, ContactPersonHandler::addUserToOrganizationEntity 102, ArchiMateExportService::generateXmlFromObjects 99, ContactpersoonService::updateContactPersonObjectOwner 97, convertToUser still 70.
+- TRAP: sed mutants with $ in a double-quoted shell string can silently not apply; check the mutant line changed.
+
+## 2026-12-23T19:59:48Z cb-4 (sonnet) app-stackiq goal 4
+- stackiq#2981 (feature/sig-units-stackiq-cb4-1223 -> feature/refactoring, non-draft): ArchiMateExportService::exportOrganization 108 -> 79 NLOC (ownUsageElements, sharedUsageElements); 521 ArchiMate tests green, phpcs/phpmd clean, both guards mutant-checked.
+- Left: ContactPersonHandler::addUserToOrganizationEntity 102, generateXmlFromObjects 99, updateContactPersonObjectOwner 97, exportOrganization still 79.
+- 2026-12-23T20:00:49Z cb-4: stackiq#2982 (feature/sig-units-stackiq-cb4-1223b -> feature/refactoring, non-draft, stacked on #2981): ContactPersonHandler::addUserToOrganizationEntity 102 -> 79 (findOrCreateOrganisationEntity); 356 tests, 2 mutants caught. Left: generateXmlFromObjects 99, updateContactPersonObjectOwner 97.
+
+## 2026-12-23T20:25:24Z cb-3 (sonnet) app-stackiq goal 4
+- stackiq#2983 (feature/sig-units-stackiq-cb3-1223 -> feature/refactoring, non-draft, 4 commits): ContactpersoonService::updateContactPersonObjectOwner 97 -> 54 (trait StampsContactOwner), ArchiMateExportService::generateXmlFromObjects 99 -> 49, enable/disable user duplicates folded in ContactpersoonService (trait TogglesContactUser) and ContactpersonenController (trait SwitchesContactUser). Mutants caught; full unit run only SearchBoundsTest fails (inherited).
+- Left (lizard -T nloc=45): addUserToOrganizationEntity 79 after #2982, exportOrganization 79 after #2981, convertToUser 70 after #2980, processSpecificOrganization etc in #2980, ArchiMateExportService::addOrganizationItemToXml 42 NLOC / CCN 17, SettingsController::status 46, handleContactDeletion 46, checkIfModelExists 46, migrateType 46, ItsmExchangeService::buildFlows 46 (5 params), getVersionInfo 46, initialize 47. TRAP: PHPMD TooManyMethods trips at 26 methods in ContactpersoonService and ContactpersonenController; new helpers go in a trait. phpcs bans inline IFs, phpmd bans else: use a [1 => ..., 0 => ...] map.

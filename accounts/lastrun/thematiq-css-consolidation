@@ -1,1 +1,1 @@
-2026-12-23T14:17:25Z cc-3 thematiq#3724 (feature/css-upstream-nav-entry-name, non-draft): nav entry name size/row via --thematiq-nav-name-font-size/-row; 148 pages 0 diffs
+2026-12-23T20:00:41Z cc-3 thematiq#3726 (feature/css-upstream-nav-footer-rows, non-draft): footer-list 40px rows of baarn+zuiddrecht now shared rule behind --thematiq-nav-footer-sized; vitest OK, token-set-gate/core-apps not run (no vendor/stack)

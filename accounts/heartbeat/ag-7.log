@@ -98,3 +98,8 @@
 2026-12-23T17:22:17Z ag-7 end portal-boards-conduction-1220 #5016 rendered; PtTeam root cause found (clientOrganisation not on portalAccount)
 2026-12-23T17:29:59Z ag-7 end portal-boards-conduction-1220 READY portaliq#5020
 2026-12-23T17:34:30Z ag-7 run-end 31m context-full
+2026-12-23T18:39:08Z ag-7 or-schema-sources-l6: openregister#16786 ratchet red was tools/sig/deptrac/areas.yaml stale against newer main; merged main (db0bae471c), generated files now equal main, tools/sig unittests 87 OK
+2026-12-23T19:03:56Z ag-7 start
+2026-12-23T19:19:55Z ag-7 end iafc-eboekhouden-booking shillinq#4191 +8.5c3 payment-memorials check
+2026-12-23T19:19:55Z ag-7 run-end 45m reason:other: estimated, clock unreliable lanes:iafc-eboekhouden-booking
+2026-12-23T19:48:16Z ag-7 or-schema-sources-l6: openregister#16786 ratchet (unit size/complexity ceilings for js/vue) fixed by splitting the PR's units, 9016b3e106; unit_ratchet --check and --new-units pass, jest 929/931 (2 golden specs red on main too)

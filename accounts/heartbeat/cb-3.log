@@ -164,3 +164,12 @@
 2026-12-23T16:52:14Z cb-3 start
 2026-12-23T17:09:49Z cb-3 end app-integriq green:laptop-owned scenarios:316->269 perf:0 sig:0
 - 2026-12-23T17:09:49Z cb-3 run-end 25m reason:other: context budget; integriq remaining gate-19 are unbuilt features or stale specs lanes:app-integriq
+2026-12-23T17:50:41Z cb-3 start
+- 2026-12-23T17:51:59Z cb-3 run-end 15m reason:other: buildiq main green and saturated (drift), openregister CBO tail needs multi-class splits already claimed by 3 workers; no code pushed lanes:app-buildiq
+2026-12-23T18:51:43Z cb-3 start
+2026-12-23T18:54:26Z cb-3 end app-portaliq green:covered-by-laptop scenarios:402->401 perf:0 sig:0
+- 2026-12-23T18:54:26Z cb-3 run-end 25m reason:other: remaining free lanes are leased, stack/Playwright-bound, spec-only or waiting; one verified scenario pushed lanes:app-portaliq
+2026-12-23T19:52:17Z cb-3 start
+2026-12-23T20:03:55Z cb-3 end app-decidiq green:yes scenarios:775 unchanged (drift) perf:0 sig:0; 4 dirty PRs unblocked
+- 2026-12-23T20:25:24Z cb-3 run-end 33m reason:other: no free app lane with cheap work left after three unblock rounds and one SIG batch; stopped before a half-built batch lanes:app-decidiq,app-stackiq
+2026-12-23T20:25:24Z cb-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:5 units (stackiq#2983)

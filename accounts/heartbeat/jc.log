@@ -115,3 +115,27 @@
 2026-12-23T17:14:05Z jc-7 end widget-subscriptions-1223 banner/figure count aligned on launchpad#4631
 2026-12-23T17:26:37Z jc-7 end mijn-conduction-data-1222 READY portaliq#4996
 2026-12-23T17:31:43Z jc-2 start
+2026-12-23T17:35:32Z jc-2 end app-humaniq/app-versioniq/app-openregister(NoteService CBO claim released) no push
+2026-12-23T18:06:31Z jc-7 start
+2026-12-23T18:11:35Z jc-7 end portal-boards-conduction-1220 DRAFT pipelinq#5562 conversation sender full name
+- 2026-12-23T18:11:35Z jc-7 run-end 25m reason:other: render of pipelinq#5562 needs a fresh 4-app NC stack (~20 min) that does not fit the remaining run; code, tests and PR done lanes:portal-boards-conduction-1220
+2026-12-23T18:38:40Z jc-3 start
+2026-12-23T18:51:45Z jc-3 end perf-own-core-dashboard-floor-1223 ticked perf-K1, opened perf-K1b
+- 2026-12-23T18:52:16Z jc-3 run-end 33m reason:other: build stack and measure took the run; perf-K1 ticked, perf-K1b cause found (openregister IntegrationDashboardWidget enqueues leaf bundles), next lanes need a fresh run to avoid memory kill lanes:perf-own-core-dashboard-floor-1223
+2026-12-23T19:00:24Z jc-6 start
+2026-12-23T19:10:18Z jc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:9 units
+2026-12-23T19:06:45Z jc-7 start
+2026-12-23T19:25:12Z jc-6 end app-integriq green:yes scenarios:- perf:0 sig:~15 units
+2026-12-23T19:13:41Z jc-8 start
+2026-12-23T19:27:26Z jc-8 end conduction-boards-gap-1217 shillinq#4176 updated with main
+2026-12-23T19:24:31Z jc-1 start
+2026-12-23T20:07:31Z jc-1 end app-openregister green:phpmd PropertyRbacHandler fixed (#16895), NoteService/SchemaImportController left scenarios:- perf:0 sig:1
+2026-12-23T19:29:50Z jc-8 end mijn-conduction-build-r2-1222 PtAccount plan written, no PR
+2026-12-23T19:28:20Z jc-6 end app-humaniq green:yes scenarios:- perf:0 sig:3 units
+- 2026-12-23T19:28:20Z jc-6 run-end 48m reason:goal-done-next-app-taken (all JS units over the limit in opencatalogi, integriq, humaniq split; open PRs opencatalogi#3875 #3876, integriq#5108, humaniq#1722) lanes:app-larpinq(saturated),app-opencatalogi,app-integriq,app-humaniq
+2026-12-23T19:37:10Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5026
+- 2026-12-23T19:37:10Z jc-8 run-end 23m reason:other: about 37 min of 45 used after two lanes (shillinq#4176 updated with main, portaliq#5026 PtAccount part 1); too little left to set up a third lane's stack lanes:conduction-boards-gap-1217,mijn-conduction-build-r2-1222
+2026-12-23T19:33:09Z jc-7 end portal-boards-conduction-1220 READY pipelinq#5568 (PtMessages new-message API)
+2026-12-23T19:42:22Z jc-7 end portal-boards-conduction-1220 READY pipelinq#5568, DRAFT portaliq#5027
+- 2026-12-23T19:37:53Z jc-8 run-end 29m reason:other: correction of the earlier run-end line (that one misread the clock as 37m; real 29m). Third pass only checked app-hermiq: main green, #2469 superseded and queued; about 10 min left, too short for a verified build or coverage unit lanes:conduction-boards-gap-1217,mijn-conduction-build-r2-1222,app-hermiq(check only)
+2026-12-23T20:31:05Z jc-2 start

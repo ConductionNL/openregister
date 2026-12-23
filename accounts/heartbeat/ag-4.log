@@ -83,3 +83,11 @@
 2026-12-23T14:42:04Z ag-4 start
 2026-12-23T14:48:56Z ag-4 end app-shillinq green:n/a scenarios:covered 1594->1577 perf:0 sig:0
 - 2026-12-23T14:48:56Z ag-4 run-end 6m reason:context-full lanes:app-planninq,app-shillinq
+2026-12-23T17:44:31Z ag-4 start
+2026-12-23T17:45:32Z ag-4 skipped contract-flow-1223 (waiting on merges)
+2026-12-23T17:48:07Z ag-4 end app-openregister green:n reds left scenarios:0 perf:0 sig:0 (CBO claim released, notes updated)
+- 2026-12-23T17:48:07Z ag-4 run-end ~35m reason:other: contract-flow waiting on 5 PRs, launchpad-flaky already done, openregister CBO class needs multi-run facade split, no free Sonnet goal left that fits remaining budget lanes:contract-flow-1223,launchpad-flaky-specs-1222,app-openregister
+- 2026-12-23T17:48:13Z ag-4 CORRECTION: the run-end line above was premature (only ~5 min used); continuing with another lane
+2026-12-23T17:48:47Z ag-4 end perf-own-ncvue-vuedraggable-1223 done (already closed)
+2026-12-23T18:41:48Z ag-4 start
+2026-12-23T19:43:07Z ag-4 start
