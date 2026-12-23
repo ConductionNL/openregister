@@ -136,3 +136,5 @@
 2026-12-23T10:58:23Z cb-8 end portal-boards-conduction-1220 READY portaliq#4991
 2026-12-23T10:58:33Z cb-8 run-end 32m
 2026-12-23T13:25:20Z cb-8 start
+2026-12-23T13:37:36Z cb-8 end app-integriq green:covered-by-laptop scenarios:235->228 perf:0 sig:0
+- 2026-12-23T13:37:36Z cb-8 run-end 12m reason:context-full lanes:app-integriq
