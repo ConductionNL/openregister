@@ -56,7 +56,7 @@ class ExampleSetAppConfig {
 	 *
 	 * @var ExampleSetConfigStore
 	 */
-	private readonly ExampleSetConfigStore $store;
+	public readonly ExampleSetConfigStore $store;
 
 	/**
 	 * Constructor.

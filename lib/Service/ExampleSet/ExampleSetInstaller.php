@@ -1809,6 +1809,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 				$run->report['appConfig'][$name] = $this->raiseRecordedFloor(run: $run, floor: $target);
 			}
 
+			$this->followRecordedSecret(run: $run, target: $target);
+
 			return;
 		}
 
@@ -1850,6 +1852,29 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	private static function configContext(array $context): array {
 		return $context + ['set' => (array) ($context['setValues'] ?? [])];
 	}//end configContext()
+
+	/**
+	 * Rewrite a recorded app config entry that quotes the run password when this run's password differs.
+	 *
+	 * @param ExampleSetInstallRun  $run    The install; its record and report are updated when the key is written.
+	 * @param ExampleSetConfigValue $target The key and its value, filled with this run's password.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+	 */
+	private function followRecordedSecret(ExampleSetInstallRun $run, ExampleSetConfigValue $target): void {
+		$name     = $target->app.'/'.$target->key;
+		$follow   = new ExampleSetSecretFollow(store: $this->setup->appConfig->store);
+		$followed = $follow->follow(entry: $run->record['appConfig'][$name], target: $target);
+		if ($followed['entry'] === null) {
+			return;
+		}
+
+		$run->record['appConfig'][$name] = $followed['entry'];
+		$run->report['appConfig'][$name] = 'rewritten';
+		$this->written(run: $run);
+	}//end followRecordedSecret()
 
 	/**
 	 * Bring a recorded app config entry up to the floor its declaration now names: an entry recorded before it was a

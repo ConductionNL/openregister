@@ -66,7 +66,7 @@ A run MAY carry one password. The installer SHALL give it to every new account a
 
 ### Requirement: An app config value may name the run password
 
-`{{set:password}}` SHALL be filled with the run password in an `appConfig` value. With no run password the set SHALL be refused, naming the key. The record SHALL hold the old value and only a fingerprint of the new one.
+`{{set:password}}` SHALL be filled with the run password in an `appConfig` value. With no run password the set SHALL be refused, naming the key. The record SHALL hold the old value and only a fingerprint of the new one. A later run with another password SHALL rewrite the key while it still holds what the set wrote; a key an administrator changed since SHALL stay.
 
 #### Scenario: the login page names the demo password
 
@@ -74,6 +74,13 @@ A run MAY carry one password. The installer SHALL give it to every new account a
 - **WHEN** the set is installed with password `Demo-2026!`
 - **THEN** the login page shows `Demo-2026!` in its footer hint
 - @e2e exclude {needs cron; covered by ExampleSetAppConfigPasswordTest}
+
+#### Scenario: the login page follows a changed demo password
+
+- **GIVEN** the set was installed with password `Demo-2026!` and nobody changed `login_copy` since
+- **WHEN** the config line names password `Demo-2027!` and the set runs again
+- **THEN** the login page shows `Demo-2027!`; had an administrator changed `login_copy`, it would keep their text
+- @e2e exclude {needs cron; covered by ExampleSetAppConfigPasswordTest; proven on a fresh Nextcloud 35.0.4 on 23 Dec 2026}
 
 ### Requirement: An app's installed version fills a placeholder
 

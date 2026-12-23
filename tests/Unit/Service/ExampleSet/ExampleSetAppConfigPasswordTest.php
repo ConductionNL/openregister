@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetSecretFollow;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetSecretFollow
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
@@ -166,5 +168,46 @@ class ExampleSetAppConfigPasswordTest extends TestCase {
 
 		$this->assertSame('restored', $this->appConfig->revert(entry: $this->secretEntry()));
 		$this->assertSame('left', $this->appConfig->revert(entry: $this->secretEntry()));
+	}
+	/**
+	 * A changed run password rewrites a recorded secret entry that still holds what the set wrote.
+	 *
+	 * @return void
+	 */
+	public function testAChangedPasswordRewritesTheRecordedSecretEntry(): void {
+		$this->config->method('getValueString')->willReturn('Password: demo123');
+		$this->config->expects($this->once())->method('setValueString')->with('thematiq', 'login_copy', 'Password: other456')->willReturn(true);
+
+		$result = (new ExampleSetSecretFollow(store: $this->appConfig->store))->follow(
+			entry: $this->secretEntry(),
+			target: new ExampleSetConfigValue(at: $this->at(), value: 'Password: other456', kind: ExampleSetConfigValue::KIND_SECRET)
+		);
+
+		$this->assertTrue($result['written']);
+		$this->assertSame(hash('sha256', 'Password: other456'), $result['entry']['fingerprint']);
+		$this->assertSame('Welcome', $result['entry']['old']);
+		$this->assertStringNotContainsString('other456', (string) json_encode($result));
+	}
+
+	/**
+	 * The same password, or a key an administrator changed, is left alone.
+	 *
+	 * @return void
+	 */
+	public function testTheSamePasswordOrAnAdminChangeIsNotRewritten(): void {
+		$this->config->method('getValueString')->willReturn('Changed by an admin');
+		$this->config->expects($this->never())->method('setValueString');
+
+		$same = (new ExampleSetSecretFollow(store: $this->appConfig->store))->follow(
+			entry: $this->secretEntry(),
+			target: new ExampleSetConfigValue(at: $this->at(), value: 'Password: demo123', kind: ExampleSetConfigValue::KIND_SECRET)
+		);
+		$changed = (new ExampleSetSecretFollow(store: $this->appConfig->store))->follow(
+			entry: $this->secretEntry(),
+			target: new ExampleSetConfigValue(at: $this->at(), value: 'Password: other456', kind: ExampleSetConfigValue::KIND_SECRET)
+		);
+
+		$this->assertSame(['entry' => null, 'written' => false], $same);
+		$this->assertSame(['entry' => null, 'written' => false], $changed);
 	}
 }
