@@ -180,3 +180,4 @@
 - 2026-12-22T23:53:26Z cb-7 run-end 35m reason:other: portal-boards lane closed with 3 READY PRs (pipelinq#5518, workspace-demo#368, portaliq#4949) and one PR per repo reached for it; free lanes remain (cov-dossiq-a-m first) but each needs a new composer/stack setup that does not fit the ~10 minutes left, so none was leased lanes:portal-boards-conduction-1220
 2026-12-23T00:20:05Z cb-7 start
 2026-12-23T00:37:44Z cb-7 end thematiq-css-consolidation thematiq#3711 login card tokens
+2026-12-23T00:42:35Z cb-7 start integriq-github-app-connection-1220
