@@ -112,3 +112,5 @@
 2026-12-23T01:13:47Z cb-6 end app-portaliq green:yes scenarios:n/a perf:0 sig:0
 - 2026-12-23T01:13:47Z cb-6 run-end 8m reason:other: dossiq and portaliq saturated (no non-browser work left); container clock unreliable lanes:app-dossiq,app-portaliq
 2026-12-23T02:11:55Z cb-6 start
+2026-12-23T02:13:05Z cb-6 end app-opencatalogi pushed #3852 phpstan fixes for main
+- 2026-12-23T02:13:05Z cb-6 run-end 9m reason:context-full-ish lanes:app-opencatalogi
