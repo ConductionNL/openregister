@@ -11,6 +11,7 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSourceReader;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
@@ -47,6 +48,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\SourceReference
  * @uses \OCA\OpenRegister\Service\SchemaImport\UpstreamVersion
  * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
  * @uses \OCA\OpenRegister\Exception\SchemaImportException
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
@@ -142,5 +145,27 @@ class RdfImporterTest extends TestCase {
 
 		$this->assertNotSame('', $version->version);
 		$this->assertSame(self::URL, $version->url);
+	}
+
+	public function testTheSchemaOrgPresetCarriesItsLicenceIntoTheImport(): void {
+		$preset = (new SchemaProviderPresets())->get('schemaorg');
+		$result = $this->importer('trees.jsonld')->import(new SourceReference($preset, self::EX.'Boom'), new ImportOptions([]));
+
+		$this->assertSame('CC-BY-SA-3.0', $result->license['spdx']);
+	}
+
+	public function testAnUnreachableProviderPropagatesTheFetchError(): void {
+		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
+		$fetcher->method('get')->willThrowException(new SchemaFetchException([
+			'errorCode' => 'provider_unreachable', 'httpStatus' => 502, 'message' => 'schema.org did not answer.',
+		]));
+
+		try {
+			(new RdfImporter(new RdfSourceReader($fetcher)))->probe($this->provider());
+			$this->fail('An unreachable provider must be refused.');
+		} catch (SchemaFetchException $exception) {
+			$this->assertSame(502, $exception->httpStatus);
+			$this->assertSame('provider_unreachable', $exception->errorCode);
+		}
 	}
 }
