@@ -1,1 +1,1 @@
-2026-12-23T22:53:13Z cb-8 BUILT larpinq#1438 (add-skill dialog by world + pre-check endpoint, shared rows in character dialogs and rulebook, settings-dialog re-import); e2e proofs next
+2026-12-23T23:47:42Z cc-8 (opus) BUILT larpinq#1439 (guarded world delete with per-type counts, active-world pickers reg 1.5.0/app 0.4.0-dev.2, event-fee payment requests #1164, dead loader #736, ObjectDetail deleted #302); next: e2e proofs on a seeded stack
