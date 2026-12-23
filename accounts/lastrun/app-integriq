@@ -1,1 +1,1 @@
-2026-12-23T11:43:59Z cc-7 integriq#5093 25 scenarios (263->238), findings in app-state
+2026-12-23T12:48:32Z cb-8 integriq#5094 +3 scenarios (238->235) +6 unit test files; fix integriq#5095 trace error to main
