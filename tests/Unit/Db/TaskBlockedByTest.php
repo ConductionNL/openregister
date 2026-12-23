@@ -44,7 +44,6 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Db\TaskInboxCriteria
  * @covers \OCA\OpenRegister\Service\Task\TaskBuilder
  * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
- * @covers \OCA\OpenRegister\Service\Task\TaskRowDerivations
  * @uses \OCA\OpenRegister\Service\Task\TaskPriority
  * @uses \OCA\OpenRegister\Service\Task\TaskState
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection

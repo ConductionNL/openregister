@@ -33,7 +33,6 @@ use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
-use OCA\OpenRegister\Service\Task\TaskRowDerivations;
 use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocator;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
@@ -53,7 +52,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(TaskInboxService::class)]
-#[CoversClass(TaskRowDerivations::class)]
 #[UsesClass(TaskTemporalProjection::class)]
 #[UsesClass(TaskSubjectLocator::class)]
 #[UsesClass(TaskInboxPage::class)]

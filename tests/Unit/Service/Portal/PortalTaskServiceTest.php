@@ -58,7 +58,6 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Portal\PortalSubject
  * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
  * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
- * @covers \OCA\OpenRegister\Service\Task\TaskRowDerivations
  * @covers \OCA\OpenRegister\Db\Task
  * @covers \OCA\OpenRegister\Exception\TaskCompleteViaAppException
  * @uses \OCA\OpenRegister\Db\PortalTaskDelivery

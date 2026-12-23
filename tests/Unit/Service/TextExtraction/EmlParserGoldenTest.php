@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlBody;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
 use OCP\Files\File;
@@ -242,8 +243,9 @@ class EmlParserGoldenTest extends TestCase {
 		);
 		try {
 			if (array_key_exists('split', $scenario) === true) {
-				$split = new \ReflectionMethod(EmlParser::class, 'splitAddressList');
-				$out['split'] = $split->invoke($parser, $scenario['split']);
+				// The address splitter moved to EmlHeaderReader when EmlParser was split (954047e3).
+				$split = new \ReflectionMethod(EmlHeaderReader::class, 'splitAddressList');
+				$out['split'] = $split->invoke(new EmlHeaderReader(), $scenario['split']);
 				return $out;
 			}
 

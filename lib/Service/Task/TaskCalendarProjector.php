@@ -42,9 +42,6 @@ use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskProjectionState;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
-use Sabre\VObject\Component;
-use Sabre\VObject\Component\VCalendar;
-use Sabre\VObject\Reader;
 use Throwable;
 
 /**
@@ -57,7 +54,7 @@ use Throwable;
  * contract's rules (design D-2), each a small branch; splitting the class
  * would put half the contract out of sight of the other half.
  * @SuppressWarnings(PHPMD.StaticAccess) TaskVtodoStatusMapping is the
- * stateless published mapping; Reader is VObject's parser entry point.
+ * stateless published mapping.
  *
  * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
@@ -194,84 +191,8 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
 	public static function engineFields(string $calendarData): ?array {
-		$vtodo = self::firstVtodo(calendarData: $calendarData);
-		if ($vtodo === null) {
-			return null;
-		}
-
-		return [
-			'task' => self::value(component: $vtodo, name: self::PROP_TASK),
-			'status' => strtoupper(trim(self::value(component: $vtodo, name: 'STATUS'))),
-			'summary' => self::value(component: $vtodo, name: 'SUMMARY'),
-			'description' => self::value(component: $vtodo, name: 'DESCRIPTION'),
-			'due' => self::dueOf(vtodo: $vtodo),
-			'priority' => self::value(component: $vtodo, name: 'PRIORITY'),
-			'assignee' => self::value(component: $vtodo, name: self::PROP_ASSIGNEE),
-		];
+		return (new TaskVtodoFields())->engineFields(calendarData: $calendarData);
 	}//end engineFields()
-
-	/**
-	 * The first VTODO of a VCALENDAR document, or null when there is none.
-	 *
-	 * @param string $calendarData The document.
-	 *
-	 * @return Component|null The VTODO.
-	 */
-	private static function firstVtodo(string $calendarData): ?Component {
-		try {
-			$document = Reader::read($calendarData);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if (($document instanceof VCalendar) === false) {
-			return null;
-		}
-
-		$vtodo = ($document->select('VTODO')[0] ?? null);
-		if (($vtodo instanceof Component) === false) {
-			return null;
-		}
-
-		return $vtodo;
-	}//end firstVtodo()
-
-	/**
-	 * A VTODO's DUE as a unix timestamp, its raw value when unparseable, or ''.
-	 *
-	 * @param Component $vtodo The VTODO.
-	 *
-	 * @return string The due value.
-	 */
-	private static function dueOf(Component $vtodo): string {
-		$dueProperty = ($vtodo->select('DUE')[0] ?? null);
-		if ($dueProperty === null) {
-			return '';
-		}
-
-		try {
-			return (string)$dueProperty->getDateTime()->getTimestamp();
-		} catch (Throwable) {
-			return (string)$dueProperty;
-		}
-	}//end dueOf()
-
-	/**
-	 * One property's string value on a component, or '' when absent.
-	 *
-	 * @param Component $component The component.
-	 * @param string $name The property name.
-	 *
-	 * @return string The value.
-	 */
-	private static function value(Component $component, string $name): string {
-		$property = ($component->select($name)[0] ?? null);
-		if ($property === null) {
-			return '';
-		}
-
-		return (string)$property;
-	}//end value()
 
 	/**
 	 * The hash of a document's engine-owned content.

@@ -50,7 +50,6 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Service\Task\TaskVerbList
  * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
- * @covers \OCA\OpenRegister\Service\Task\TaskRowDerivations
  * @uses   \OCA\OpenRegister\Service\Task\TaskAuthorizationService
  * @uses   \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
  * @uses   \OCA\OpenRegister\Service\Task\TaskAct

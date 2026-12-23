@@ -77,13 +77,13 @@ final class TaskInboxPage {
 	}//end envelope()
 
 	/**
-	 * This window as the datastore's list query.
+	 * This window as a datastore list query.
 	 *
-	 * @return ListQuery The limit and offset.
+	 * @return ListQuery The query.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	public function listQuery(): ListQuery {
+	public function query(): ListQuery {
 		return new ListQuery(limit: $this->limit, offset: $this->offset);
-	}//end listQuery()
+	}//end query()
 }//end class
