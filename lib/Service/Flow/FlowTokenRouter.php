@@ -356,27 +356,29 @@ class FlowTokenRouter {
 	}//end chooseExit()
 
 	/**
-	 * The places of the exit taken when no condition held.
+	 * The places of the exits taken when no condition held.
 	 *
-	 * An exit the items are routed to beats the declaration-order else; the
-	 * else takes it otherwise. A branching node is required to have one, so
-	 * finding none here means the document got past the builder's guard and
-	 * the token would vanish — return nothing rather than silently
-	 * broadcasting to every branch.
+	 * Every exit the items are routed to is taken, so items tagged for two
+	 * exits reach both; the declaration-order else is taken when no item is
+	 * routed to any. A branching node is required to have one, so finding
+	 * none here means the document got past the builder's guard and the token
+	 * would vanish, so return nothing rather than silently broadcasting to every
+	 * branch.
 	 *
 	 * @param array<int, array<string, array>> $unconditioned The unconditioned exits (`keys`, `targets`), in declaration order.
 	 * @param array<string, bool>              $tags          The outputs the items are routed to, as keys.
 	 *
 	 * @return array<string> The output places that receive the token.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	private function elseExit(array $unconditioned, array $tags): array {
-		foreach ($unconditioned as $exit) {
-			if ($this->exitIsTagged(keys: $exit['keys'], tags: $tags) === true) {
-				return $exit['targets'];
-			}
+		$tagged = array_filter($unconditioned, fn (array $exit): bool => $this->exitIsTagged(keys: $exit['keys'], tags: $tags));
+		if ($tagged === []) {
+			return ($unconditioned[0]['targets'] ?? []);
 		}
 
-		return ($unconditioned[0]['targets'] ?? []);
+		return array_values(array_unique(array_merge(...array_column($tagged, 'targets'))));
 	}//end elseExit()
 
 	/**

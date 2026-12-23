@@ -20,12 +20,14 @@ MUST NOT read objects.
 - **WHEN** a functional administrator requests `GET /api/registers/{id}/model`
 - **THEN** the response has three nodes
 - **AND** one edge from `zaak` to `document` marked many, with inverse property `zaak`
+- @e2e exclude covered by tests/Unit/Service/Schemas/RegisterModelServiceTest.php::testAThreeSchemaRegister (phpunit; three nodes, one edge zaak -> document marked many with inverse zaak, the inverse half not drawn twice)
 
 #### Scenario: A broken link shows instead of disappearing
 
 - **GIVEN** a property whose `$ref` names a schema that was deleted
 - **WHEN** the model is requested
 - **THEN** the edge is returned and marked dangling
+- @e2e exclude covered by tests/Unit/Service/Schemas/RegisterModelServiceTest.php::testABrokenRefIsADanglingEdge (phpunit; a $ref to a deleted schema stays an edge marked dangling, naming its target)
 
 #### Scenario: A schema the caller may not read stays nameless
 
@@ -48,6 +50,7 @@ and one whose target does not resolve SHALL be drawn as a dangling edge.
 - **GIVEN** a register whose schema `order` has no `$ref` property but carries `x-openregister-relations: [{ "name": "klant", "target": "customer", "cardinality": "one", "inverseOf": "orders" }]`
 - **WHEN** a functional administrator reads `GET /api/registers/{id}/model`
 - **THEN** the edges include one from `order` to `customer` labelled `klant`, cardinality one, inverse `orders`, marked declared
+- @e2e exclude covered by tests/Unit/Service/Schemas/RegisterModelServiceTest.php::testDeclaredRelations (phpunit; a declared x-openregister-relations entry becomes an edge order -> customer with cardinality one, inverse orders, source declared)
 
 ### Requirement: The register page draws the model
 
