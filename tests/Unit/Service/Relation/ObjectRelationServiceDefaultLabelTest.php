@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
+use OCA\OpenRegister\Tests\Unit\Service\Relation\Support\ObjectRelationServices;
 use OCA\OpenRegister\Db\ObjectRelation;
 use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -60,7 +61,7 @@ final class ObjectRelationServiceDefaultLabelTest extends TestCase {
 
 	#[DataProvider('origins')]
 	public function testAnUnlabelledRowReadsByItsOrigin(string $origin, string $label): void {
-		$service = new ObjectRelationService(
+		$service = ObjectRelationServices::make(
 			stores: new ObjectRelationStores(
 				mapper: $this->createMock(ObjectRelationMapperInterface::class),
 				schemaMapper: $this->createMock(SchemaMapperInterface::class),

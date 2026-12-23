@@ -47,7 +47,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
-use OCA\OpenRegister\Support\FilterParams;
+use OCA\OpenRegister\Db\MagicMapper\ComparableFilterValue;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -195,7 +195,7 @@ class MagicSearchHandlerBooleanFilterValueTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsNullAndLikeValuesAreLeftAlone(): void {
-		$value = FilterParams::comparableValue(value: ['isnull' => true, 'like' => 'tru', 'ne' => false], propertyType: 'boolean');
+		$value = (new ComparableFilterValue())->of(value: ['isnull' => true, 'like' => 'tru', 'ne' => false], propertyType: 'boolean');
 
 		$this->assertSame(['isnull' => true, 'like' => 'tru', 'ne' => '0'], $value);
 	}//end testIsNullAndLikeValuesAreLeftAlone()

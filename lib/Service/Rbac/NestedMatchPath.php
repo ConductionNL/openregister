@@ -217,4 +217,32 @@ final class NestedMatchPath {
 			default => is_string($operand),
 		};
 	}//end supportsOperator()
+
+	/**
+	 * Whether a resolved match value is a scalar (string, number or boolean).
+	 *
+	 * @param mixed $value The resolved match value.
+	 *
+	 * @return bool True when it is a scalar.
+	 */
+	public static function isScalar(mixed $value): bool {
+		return is_string($value) === true
+			|| is_numeric($value) === true
+			|| is_bool($value) === true;
+	}//end isScalar()
+
+	/**
+	 * The id of a resolved relation, or the value itself when it is not one.
+	 *
+	 * @param mixed $value The object value, possibly a resolved relation carrying an `id`.
+	 *
+	 * @return mixed The id, or the value unchanged.
+	 */
+	public static function unwrapRelation(mixed $value): mixed {
+		if (is_array($value) === true && isset($value['id']) === true) {
+			return $value['id'];
+		}
+
+		return $value;
+	}//end unwrapRelation()
 }//end class
