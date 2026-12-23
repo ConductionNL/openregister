@@ -14,7 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\OrganisationListing;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -28,6 +28,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationListing
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationWrites
  */
 class NonLatinStorageAndMatchTest extends TestCase {
 
@@ -54,7 +59,7 @@ class NonLatinStorageAndMatchTest extends TestCase {
 		$organisation = new Organisation();
 		$organisation->setName('ООО «Северный Альянс»');
 
-		$this->assertCount(1, OrganisationObjectSourceProvider::matching([$organisation], 'Северный'));
-		$this->assertCount(1, OrganisationObjectSourceProvider::matching([$organisation], 'СЕВЕРНЫЙ'));
+		$this->assertCount(1, OrganisationListing::matching([$organisation], 'Северный'));
+		$this->assertCount(1, OrganisationListing::matching([$organisation], 'СЕВЕРНЫЙ'));
 	}//end testACapitalisedCyrillicTermMatches()
 }//end class

@@ -78,9 +78,15 @@
 							class="previewConfiguration__changes">
 							<thead>
 								<tr>
-									<th>{{ t('openregister', 'Field') }}</th>
-									<th>{{ t('openregister', 'Current') }}</th>
-									<th>{{ t('openregister', 'New value') }}</th>
+									<th scope="col">
+										{{ t('openregister', 'Field') }}
+									</th>
+									<th scope="col">
+										{{ t('openregister', 'Current') }}
+									</th>
+									<th scope="col">
+										{{ t('openregister', 'New value') }}
+									</th>
 								</tr>
 							</thead>
 							<tbody>

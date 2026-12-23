@@ -72,6 +72,8 @@ if (class_exists('OCA\\Bookmarks\\Db\\Bookmark') === false) {
  * @covers \OCA\OpenRegister\Service\DeckLinkService
  * @covers \OCA\OpenRegister\Service\MapLinkService
  * @covers \OCA\OpenRegister\Service\PollLinkService
+ * @covers \OCA\OpenRegister\Service\PollRecordWriter
+ * @covers \OCA\OpenRegister\Service\PollRowReader
  * @covers \OCA\OpenRegister\Service\BookmarkLinkService
  * @covers \OCA\OpenRegister\Service\CospendLinkService
  * @covers \OCA\OpenRegister\Service\PhotoLinkService
