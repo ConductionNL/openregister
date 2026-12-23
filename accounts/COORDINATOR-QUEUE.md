@@ -181,3 +181,4 @@
 - 2026-12-23T04:28:23Z ag-2 NOTE opencatalogi#3854 and #3855 both fix main's PHPUnit; merge #3855 (covers phpcs, phpmd too), then close or re-check #3854
 - 2026-12-23T04:32:30Z portal-boards-commonground-1220 (pool ag-7) NOTE portaliq#4961 phpmd red is inherited from main (PortalBlockLayoutTyped complexity 61/NPath 288, PortalPageHeads 53, PortalBlockLayoutFieldWords:167 else); PR touches no PHP; for app-portaliq
 - 2026-12-23T04:34:22Z portal-boards-commonground-1220 (pool ag-7) NOTE portaliq main red: check:schema-l10n 15 uncovered schema strings (baseline 0) on main 2f720f8; also blocks portaliq#4961; for app-portaliq
+- 2026-12-23T04:47:22Z portal-boards-commonground-1220 (pool ag-7) NOTE portaliq main red: PHPUnit PortalOverviewTest::testTheClientPortalsDeclareTheirBoardsOverview (mijn-commonground figures noteFrom/noteFroms not kept by PortalOverview::project) on main 430564e7; blocks portaliq#4961 with phpmd and check:schema-l10n; for app-portaliq
