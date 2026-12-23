@@ -81,7 +81,7 @@
 
 <script>
 import axios from '@nextcloud/axios'
-import { showError } from '@nextcloud/dialogs'
+import { showConfirmation, showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import KeyPlus from 'vue-material-design-icons/KeyPlus.vue'
@@ -188,11 +188,16 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async remove(key) {
-			const question = this.t(
-				'openregister',
-				'Delete this export key? A set encrypted with it can no longer be opened here.',
-			)
-			if (window.confirm(question) !== true) {
+			const confirmed = await showConfirmation({
+				name: this.t('openregister', 'Delete'),
+				text: this.t(
+					'openregister',
+					'Delete this export key? A set encrypted with it can no longer be opened here.',
+				),
+				labelConfirm: this.t('openregister', 'Delete'),
+				labelReject: this.t('openregister', 'Cancel'),
+			})
+			if (confirmed !== true) {
 				return
 			}
 			await this.act(
