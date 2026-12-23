@@ -38,12 +38,14 @@ All create, update, and delete operations on register objects MUST generate an a
   - `action`: `update`
   - `changed`: `{"title": {"old": "Overlast", "new": "Geluidsoverlast"}}`
   - `hash`: chained from the previous audit entry's hash
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testAnUpdateRowHoldsOnlyTheChangedFieldWithOldAndNew and tests/Unit/Service/AuditHashSealRowsTest.php::testSealRowsChainsFromGenesisAndUpdatesOnce (phpunit)
 
 #### Scenario: Audit entry for object deletion
 - GIVEN object `melding-1` is deleted
 - THEN the audit entry MUST include:
   - `action`: `delete`
   - `data`: full snapshot of the object before deletion
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testADeleteRowKeepsTheValuesBeforeTheDeletion (phpunit)
 
 ### Requirement: The AuditTrail entity MUST include hash and previousHash fields
 The `AuditTrail` entity MUST be extended with `hash` and `previousHash` string fields for cryptographic chain integrity.
