@@ -207,7 +207,8 @@ class ExampleSetRegisters {
 	public function removeImport(string $appId, string $jobId): bool {
 		try {
 			$entries = $this->container->get(AuditRecorderInterface::class)->objectUuidsOfImportJob(importJobId: $jobId);
-			$uuids   = array_unique(array_filter($entries, static fn (?string $uuid): bool => $uuid !== null && $uuid !== ''));
+			// An entry without an object uuid (null or empty) names nothing to delete.
+			$uuids   = array_unique(array_filter($entries));
 			$objects = $this->container->get(ObjectOperationsInterface::class);
 		} catch (Throwable) {
 			return false;
