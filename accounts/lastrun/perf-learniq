@@ -1,1 +1,1 @@
-2026-12-23T04:08:48Z cc-5 (sonnet) perf-learniq: looked, no code; Enrolments over floor+150 needs refstack.sh (NC tarball + OR + learniq build + A/B), too big for the time left; next owner start the refstack first
+2026-12-23T05:01:46Z jc-3 (sonnet) perf-learniq: re-measured vo Today reads on refstack (99-146 ms, within budget), timetable/mine 266 ms profiled to forUser itself; no code
