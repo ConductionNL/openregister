@@ -73,3 +73,4 @@
 2026-12-23T17:35Z jc-2 versioniq DONE, taking humaniq
 2026-12-23T18:45Z cc-1 versioniq DONE, taking hermiq (stale @e2e exclusions)
 2026-12-23T18:50Z cb-2 versioniq DONE (7 coverage scenarios need a stack); moving on
+2026-12-23T19:45:37Z jc-4 (sonnet), app-versioniq: taking lane
