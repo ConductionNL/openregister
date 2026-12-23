@@ -1349,3 +1349,4 @@
 2026-12-23T09:01:13Z jc-6 end app-dossiq saturated, no code
 - 2026-12-23T09:01:13Z jc-6 run-end 8m reason:other: free app lanes (dossiq) saturated per notes, nothing buildable without decisions lanes:app-dossiq
 2026-12-23T09:59:05Z jc-6 start
+2026-12-23T09:59:28Z jc-6 end app-versioniq green:yes
