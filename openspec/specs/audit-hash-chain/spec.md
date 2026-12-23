@@ -70,6 +70,7 @@ An API endpoint MUST allow auditors to verify the integrity of the hash chain.
 - **THEN** the system MUST iterate all audit trail entries in order
 - **AND** recompute each hash and compare to the stored hash
 - **AND** return a JSON response with `{"valid": true, "entriesVerified": <count>}`
+- @e2e exclude an HTTP contract (GET /api/audit-trails/verify) with no screen of its own; the walk and its result shape are asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\AuditHashVerifyPagingTest::testChainSpanningTwoWindowsVerifiesClean
 
 #### Scenario: Verify chain with range parameters
 @e2e exclude an HTTP contract (from/to range on GET /api/audit-trails/verify) with no screen of its own; the Log integrity section has no range input; the API check is Newman's job
