@@ -666,3 +666,8 @@
 
 ## 2026-12-23T03:38:44Z cb-1 (sonnet) app-integriq
 - Goal 4: integriq#5082 (feature/sig-units-integriq-cb1-1223 -> feature/refactoring, non-draft): synchronizeExternToIntern 10 -> under 10 via runExternWritePhase; 1229 Synchronization tests green. Only synchronize() 17 left (12 nullable public params count as branches; needs a signature change, not done) plus the two DI __constructs.
+
+## 2026-12-23T03:39:07Z jc-8 (opus) cov-integriq-a-m
+- integriq#5081 (feature/cov-integriq-a-m-jc8-20261223 -> feature/test-coverage, non-draft, 08c332ba45): 4 scenarios, gate-19 uncovered 272 -> 268 (mapping-and-search missing-input 400, endpoint-runtime ambiguous 409, lti-platform token failure 502, leaves-library-card empty summary). Three specs reworded to what the code does (400 not exception; 409 hides names per ADR-050; no CallLog for the token fetch). Full tests/Unit 15688 OK, vitest 3132 OK.
+- Spec drift, not linked: endpoint-runtime simple POST 201 / mutating-without-id 400 (fast path is GET-only, writes 405); mapping-and-search createMongoDBSearchFilter/mergeFacets gone; hr-data-exchange SFTP template names no credentialRef; consumer-management 'authorizationType none passes' has no explicit auth path (only the rate-limit key uses it).
+- Gate-19 report: python3 ~/.github/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report (JSON, 'uncovered' list with spec/scenario). Plain composer install works (9 s).
