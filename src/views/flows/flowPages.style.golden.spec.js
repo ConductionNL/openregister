@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-/**
+/*!
  * Golden record of the compiled styles of the flow overview and the run page:
  * every selector with its declarations, independent of how the SCSS that
  * produces them is organised. Moving shared rules into a mixin must leave

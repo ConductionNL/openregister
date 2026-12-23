@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  * HERMETIC BY CONSTRUCTION. The spec makes its own group, user, register,
  * schema and object, and afterAll removes them.
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

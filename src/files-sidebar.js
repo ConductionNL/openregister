@@ -214,6 +214,10 @@ function legacySidebar() {
 	return window.OCA?.Files?.Sidebar
 }
 
+/**
+ *
+ * @param tab
+ */
 function vueTab(tab) {
 	const keys = tabState(tab)
 	return new (legacySidebar().Tab)({

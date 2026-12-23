@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the organisation modal's actions: loading the stored
  * organisation into the form, removing a member, saving, and toggling an
  * entity permission, for every branch they take.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditOrganisation from './EditOrganisation.vue'
 import { organisationStore } from '../../store/store.js'
 

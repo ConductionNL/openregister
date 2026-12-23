@@ -1,4 +1,4 @@
-/**
+/*!
  * The select options JoinOrganisation builds from what the organisation
  * store and the Nextcloud user API return.
  *

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the dashboard sidebar: its markup while loading, without
  * statistics and with the system totals and orphaned items tables, and what
  * mounting it asks of the stores.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import DashboardSideBar from './DashboardSideBar.vue'
 

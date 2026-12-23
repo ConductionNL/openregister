@@ -1,4 +1,4 @@
-/**
+/*!
  * Pure helpers of the configuration preview modal: which rows a preview
  * offers, which are picked by default, and the selection the import
  * endpoint (`POST /api/configurations/{id}/import`) takes.

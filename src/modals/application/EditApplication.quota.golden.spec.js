@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the quota fields of the application form: the MB shown and
  * what each field stores, also on an item without a quota yet.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditApplication from './EditApplication.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))

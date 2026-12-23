@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the explore-schema dialog before an analysis: the info
  * card and the analysis steps it lists.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ExploreSchema from './ExploreSchema.vue'
 

@@ -1,9 +1,10 @@
-/**
+/*!
  * ObjectsList: loading the scoped list, the per-object actions, paging and the debounced search.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ObjectsList from './ObjectsList.vue'
 import { mockSync } from '../../composables/liveCollectionSubscription.js'

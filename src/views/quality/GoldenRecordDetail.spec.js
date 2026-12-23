@@ -1,9 +1,10 @@
-/**
+/*!
  * GoldenRecordDetail: the provenance rows it derives, and the conflict-resolution round trip.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import GoldenRecordDetail from './GoldenRecordDetail.vue'
 import { qualityStore } from '../../store/store.js'

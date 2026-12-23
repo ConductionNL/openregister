@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the Files and Webhooks filter sidebars: their markup in
  * each filter state, the events each radio, the search field and the clear
  * button emit, and how a changed prop moves the selection.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import FilesSidebar from './FilesSidebar.vue'
 import WebhooksSidebar from './WebhooksSidebar.vue'

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the webhook and webhook-log tables' three states: the
  * loading spinner, the empty state and the table itself.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import WebhookLogsIndex from './WebhookLogsIndex.vue'
 import WebhooksIndex from './WebhooksIndex.vue'

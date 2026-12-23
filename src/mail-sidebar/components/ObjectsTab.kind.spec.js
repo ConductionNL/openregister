@@ -1,4 +1,4 @@
-/**
+/*!
  * A connected item's card names its kind as its create section does: dossiq
  * offers its case dialog as "Zaak", so the card reads ZAAK and the lines that
  * name the item say "zaak", where they read the stored schema title "Case"
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ObjectsTab from './ObjectsTab.vue'
 import { subjectLineText } from '../composables/useSubjectLine.js'
 

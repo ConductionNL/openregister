@@ -1,4 +1,4 @@
-/**
+/*!
  * AvgIndex — the view defaults, the tab list and the case filters.
  *
  * Like AvgIndex.spec.js this exercises the options object (computed getters,

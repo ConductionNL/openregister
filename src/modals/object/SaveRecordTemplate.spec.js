@@ -1,4 +1,4 @@
-/**
+/*!
  * SaveRecordTemplate — options-object tests: the component's computed getters
  * and methods run against a synthetic `this`, as RecordTemplatePicker.spec.js
  * does.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SaveRecordTemplate from './SaveRecordTemplate.vue'
 import { saveRecordTemplate } from '../../services/recordTemplates.js'
 import { navigationStore, objectStore, schemaStore } from '../../store/store.js'

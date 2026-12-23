@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema migrations tab: a field or record-type rename is previewed before it
  * runs, the run list shows what ran, and a finished run rolls back.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaMigrationsTab from './SchemaMigrationsTab.vue'
 import {

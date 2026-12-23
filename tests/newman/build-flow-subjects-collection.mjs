@@ -1,4 +1,4 @@
-/**
+/*!
  * Generate `openregister-flow-subjects.postman_collection.json`.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

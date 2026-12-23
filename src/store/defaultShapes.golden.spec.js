@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the app's default data shapes: the initial state of the
  * settings, quality and search trail stores, the empty statistics, the new
  * property definition, and the page registry. Each shape is recorded as JSON
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { emptyPropertyDefinition } from '../modals/schema/schemaPropertyForm.js'
 import registry from '../registry.js'

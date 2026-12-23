@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the object detail view's live subscription: when it
  * subscribes, what it registers, how it bridges fresh objects into the view,
  * and how it drops a subscription that went stale while it was awaited.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * Send every `@nextcloud/axios` request at once, without first asking the
  * browser's Cookie Store for an XSRF cookie Nextcloud never sets.
  *
@@ -19,6 +19,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 
 /**

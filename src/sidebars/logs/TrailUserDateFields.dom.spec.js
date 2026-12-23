@@ -1,4 +1,4 @@
-/**
+/*!
  * The user and date range fields the audit and search trail sidebars share:
  * what each field is handed, and that every change is passed up under its own
  * name and then announced once.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import TrailUserDateFields from './TrailUserDateFields.vue'
 

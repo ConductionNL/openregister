@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
  */
+
 import { getCurrentUser } from '@nextcloud/auth'
 import { flushPromises, mount } from '@vue/test-utils'
 import DraftsTab from './DraftsTab.vue'

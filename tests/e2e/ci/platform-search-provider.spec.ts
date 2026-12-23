@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * identity only the first, with the second only the second, and an identity no
  * app owns finds nothing. The capability offers one identity per app.
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

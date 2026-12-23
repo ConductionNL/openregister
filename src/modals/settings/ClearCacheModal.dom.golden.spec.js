@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the clear-cache modal: its cache type radios in each
  * selection and clearing state, and the cache type each radio selects.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import ClearCacheModal from './ClearCacheModal.vue'
 

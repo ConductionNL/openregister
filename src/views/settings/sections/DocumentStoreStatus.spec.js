@@ -1,4 +1,4 @@
-/**
+/*!
  * The document store block shows where managed files live, as the file
  * settings report it, and says so when the store could not be read.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DocumentStoreStatus from './DocumentStoreStatus.vue'
 
 jest.mock('pinia', () => ({ mapStores: () => ({}) }))

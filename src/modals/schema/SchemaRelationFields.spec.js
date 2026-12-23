@@ -1,4 +1,4 @@
-/**
+/*!
  * The relation fields of a schema property: which fields are disabled for
  * the loading state and an unset register or schema, which write-back
  * switches and hints show for the inversed relation, and which event each
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import SchemaRelationFields from './SchemaRelationFields.vue'

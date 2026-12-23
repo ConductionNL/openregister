@@ -1,4 +1,4 @@
-/**
+/*!
  * Function handlers the manifest names. main.js hands them to CnAppRoot as
  * `kind: 'handler'` entries of the v2 registry (ADR-036).
  *

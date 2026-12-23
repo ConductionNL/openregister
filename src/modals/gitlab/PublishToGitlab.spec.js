@@ -1,4 +1,4 @@
-/**
+/*!
  * The GitLab publish dialog: it posts the selected configuration to the
  * GitLab publish endpoint, says what the server answered, refreshes the list,
  * and keeps the Publish button off until the repository names a project.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import PublishToGitlab from './PublishToGitlab.vue'
 

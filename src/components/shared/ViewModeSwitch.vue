@@ -1,4 +1,5 @@
 <template>
+	<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 	<div class="viewModeSwitchContainer">
 		<NcCheckboxRadioSwitch
 			:modelValue="modelValue"

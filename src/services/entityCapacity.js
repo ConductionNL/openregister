@@ -1,4 +1,4 @@
-/**
+/*!
  * The capacity suggested for a detected person, and its confirmation.
  *
  * Detection suggests in which capacity a person appears in a file (a public

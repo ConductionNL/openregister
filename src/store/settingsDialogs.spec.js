@@ -1,10 +1,11 @@
-/**
+/*!
  * The settings store's warning getter, the loadSettings re-entry guard and
  * the confirmation dialog toggles.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useSettingsStore } from './settings.js'
 

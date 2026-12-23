@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * which waited on `/api/views` (the store calls `/api/v1/views`) and so skipped
  * every scenario that needed a saved view.
  */
+
 import type { APIRequestContext, Page, Request } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

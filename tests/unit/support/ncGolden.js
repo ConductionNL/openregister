@@ -1,4 +1,4 @@
-/**
+/*!
  * A @nextcloud/vue stand-in for DOM golden tests: buttons that click, empty
  * contents that print their name and description, switches that toggle, and
  * every other component as a plain element with its default slot.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { plainStub } from './tableGolden.js'
 
 const { h } = jest.requireActual('vue')

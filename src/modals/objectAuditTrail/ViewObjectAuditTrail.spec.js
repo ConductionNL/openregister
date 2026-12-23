@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit-trail entry modal: it loads the schema and register of the entry,
  * formats change values for display, and navigates to the schema or register
  * while closing itself. Hooks and methods run against a plain `this` with stub
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewObjectAuditTrail from './ViewObjectAuditTrail.vue'
 
 jest.mock('@nextcloud/vue', () => ({}))

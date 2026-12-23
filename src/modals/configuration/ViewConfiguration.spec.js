@@ -1,4 +1,4 @@
-/**
+/*!
  * The view-configuration modal: what it shows of the selected configuration
  * per tab, and where its actions send the user.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import ViewConfiguration from './ViewConfiguration.vue'
 

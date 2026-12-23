@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -99,6 +99,7 @@
  * and has NO localhost default — a default would silently target the shared dev
  * container. See tests/e2e/base-url.ts.
  */
+
 import { defineConfig, devices } from '@playwright/test'
 import * as path from 'path'
 import { resolveBaseUrl } from '../base-url.ts'

@@ -1,4 +1,4 @@
-/**
+/*!
  * Whether releasing this lock is an administrator breaking someone else's lock.
  *
  * A flow run's lock is never the viewer's own, and a user lock is another
@@ -12,6 +12,12 @@
  * @param {object|null} lock The record's lock (`@self.locked`), or null
  * @param {object|null} user The signed-in user (`getCurrentUser()`), or null
  * @return {boolean} True when the release must go through the break route
+ */
+
+/**
+ *
+ * @param lock
+ * @param user
  */
 export function breaksLock(lock, user) {
 	if (!lock || !isAdministrator(user)) {

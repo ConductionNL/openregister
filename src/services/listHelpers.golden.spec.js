@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the list and record-form helpers: the editor a field
  * gets, whether a cell edits in place, schema header sorting and header
  * filters on loaded rows.

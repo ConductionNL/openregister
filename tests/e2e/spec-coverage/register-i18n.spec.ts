@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -46,6 +46,7 @@
  *   reorder-languages-to-change-default
  *   language-selector-shows-native-names
  */
+
 import { expect, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'

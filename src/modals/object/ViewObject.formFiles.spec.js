@@ -1,4 +1,4 @@
-/**
+/*!
  * The record modal's form and file helpers: the JSON editor sync, array and
  * object field edits, file selection and paging, batch and single file
  * deletion, the label editor with its optimistic save, and copying.
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewObject from './ViewObject.vue'
 import { updateFileLabels } from '../../services/fileMetadata.js'
 

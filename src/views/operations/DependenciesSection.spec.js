@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/load-shedding/spec.md
  */
+
 import DependenciesSection from './DependenciesSection.vue'
 
 jest.mock('@conduction/nextcloud-vue', () => ({

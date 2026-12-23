@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of setPagination and setFilters on the admin list stores:
  * the pagination and filters each call leaves, with and without a page size.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useApplicationStore } from './application.js'
 import { useConfigurationStore } from './configuration.js'

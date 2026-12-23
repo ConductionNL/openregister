@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the object modal's Properties tab (stored and edited
  * values of every display kind) and of the five object-relation tabs.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ViewObject from './ViewObject.vue'
 

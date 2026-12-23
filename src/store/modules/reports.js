@@ -1,4 +1,4 @@
-/**
+/*!
  * Reports / Rapportage Store Module
  *
  * Wraps the OpenRegister rapportage surface:

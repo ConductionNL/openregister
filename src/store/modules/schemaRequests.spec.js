@@ -1,9 +1,10 @@
-/**
+/*!
  * Request and state behaviour of the schema store's actions.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	deleteSchema as apiDeleteSchema,
 	saveSchema as apiSaveSchema,

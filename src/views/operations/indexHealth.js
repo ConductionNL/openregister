@@ -1,4 +1,4 @@
-/**
+/*!
  * The search index section of the operations console: which findings are the
  * index probes, the reindex request body, and a run's progress.
  *

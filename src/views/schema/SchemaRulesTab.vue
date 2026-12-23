@@ -194,8 +194,11 @@ export default {
 		 *
 		 * @param {Array} context The vocabulary, inventory and operators.
 		 *
+		 * @param {*} context."0" Element of the destructured array.
 		 * @return {void}
+		 * @param {*} context."2" Element of the destructured array.
 		 *
+		 * @param {*} context."1" Element of the destructured array.
 		 * @spec openspec/specs/flow-engine/spec.md
 		 */
 		showRuleContext([vocabulary, inventory, operators]) {

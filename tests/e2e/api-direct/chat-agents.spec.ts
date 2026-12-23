@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  * (correct HTTP status, JSON envelope) without requiring a configured
  * LLM backend. Most will skip if no agent/LLM is configured.
  */
+
 import { expect, test } from '@playwright/test'
 
 const RUN_ID = `e2e-${Date.now()}`

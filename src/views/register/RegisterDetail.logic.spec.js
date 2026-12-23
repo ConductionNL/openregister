@@ -1,4 +1,4 @@
-/**
+/*!
  * The register detail page: hydrating the register from the route, its stats,
  * the schemas it lists (inline or fetched by id), the configuration that
  * manages it, and the navigation actions. Hooks and methods run against a
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import RegisterDetail from './RegisterDetail.vue'
 
 jest.mock('@conduction/nextcloud-vue', () => ({ CnDetailPage: {} }))

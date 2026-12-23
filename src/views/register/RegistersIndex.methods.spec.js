@@ -1,4 +1,4 @@
-/**
+/*!
  * The registers list's own handlers: refreshing, paging, selecting, which
  * configuration manages a row and how the row is marked, saving the form,
  * opening a register and the API documentation, and a failed OAS download.
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError } from '@nextcloud/dialogs'
 import RegistersIndex from './RegistersIndex.vue'
 import { downloadRegisterOas, viewRegisterOas } from '../../services/registerOas.js'

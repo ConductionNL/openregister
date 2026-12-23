@@ -1,9 +1,10 @@
-/**
+/*!
  * packDraft duplicateTargets: rows without a target are never duplicates.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { duplicateTargets } from './packDraft.js'
 
 describe('packDraft duplicateTargets', () => {

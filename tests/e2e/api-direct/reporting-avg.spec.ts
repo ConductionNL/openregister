@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * These are mostly API surface tests verifying HTTP contracts.
  */
+
 import { expect, test } from '@playwright/test'
 
 const RUN_ID = `e2e-${Date.now()}`

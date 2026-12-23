@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * Seeds its own register, schema and objects and removes them in afterAll.
  * Every search term carries the run id, so other tests' trails never match.
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { SeededTarget } from '../_fixtures.ts'
 

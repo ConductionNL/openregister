@@ -1,9 +1,10 @@
-/**
+/*!
  * TemplatesIndex: the sidebar toggle, the refresh action and the row menu.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import TemplatesIndex from './TemplatesIndex.vue'
 

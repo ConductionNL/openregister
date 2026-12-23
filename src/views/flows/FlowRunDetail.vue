@@ -840,6 +840,11 @@ export default {
 		 * keeps only this run's tasks.
 		 *
 		 * @param {Array} panels flow, versions, catalog, objects and tasks
+		 * @param {*} panels."0" Element of the destructured array.
+		 * @param {*} panels."1" Element of the destructured array.
+		 * @param {*} panels."2" Element of the destructured array.
+		 * @param {*} panels."3" Element of the destructured array.
+		 * @param {*} panels."4" Element of the destructured array.
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 * @return {void}
 		 */

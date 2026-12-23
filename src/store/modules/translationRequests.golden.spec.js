@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the translations store's object read and status change:
  * the requests, the loading and error state while and after they run, the
  * cache they leave, what they return or throw and what they log.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useTranslationsStore } from './translations.js'

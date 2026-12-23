@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the dashboard's live collection subscription: when it
  * subscribes, what it registers, and how it drops a subscription that went
  * stale while it was awaited.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DashboardIndex from './DashboardIndex.vue'
 import { objectStore, registerStore, schemaStore } from '../../store/store.js'
 

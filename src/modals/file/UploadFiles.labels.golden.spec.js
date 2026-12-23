@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the upload modal's label handling: which labels can be
  * picked next to the current choice, the label value sent, the label lists
  * filled from the stored tags, and the initial state.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import UploadFiles from './UploadFiles.vue'
 import { objectStore } from '../../store/store.js'
 

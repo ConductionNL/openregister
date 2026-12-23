@@ -1,4 +1,4 @@
-/**
+/*!
  * MDM Quality Store Module
  *
  * Backs the steward-facing "Data quality" views (Data Quality dashboard,

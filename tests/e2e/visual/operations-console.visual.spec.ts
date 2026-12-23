@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  * first `--update-snapshots` run on a seeded instance writes it. See
  * _visual-helpers.ts for the platform-rendering caveat.
  */
+
 import { test } from '@playwright/test'
 import { shootSurface } from './_visual-helpers.ts'
 

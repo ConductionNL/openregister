@@ -1,4 +1,4 @@
-/**
+/*!
  * The search sidebar's mount hook, its route-query watcher, the computed
  * values behind the view picker, search placeholder and schema property list,
  * the search terms it reads from the route, and how its facet loaders and
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SearchSideBar from './SearchSideBar.vue'
 
 jest.mock('@nextcloud/dialogs', () => ({

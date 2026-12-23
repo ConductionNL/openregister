@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of ObjectsIndex::loadFromRoute: what a deep link to an
  * object primes, loads and fetches, and what it logs, for every answer.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ObjectsIndex from './ObjectsIndex.vue'
 import { objectStore, registerStore, schemaStore } from '../../store/store.js'
 

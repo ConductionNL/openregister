@@ -1,4 +1,4 @@
-/**
+/*!
  * The register detail page mounted through its own setup: what it hands the
  * detail page while loading, when the register is missing and once it is
  * known, the statistics rows, the schema cards with their actions and charts,
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import RegisterDetail from './RegisterDetail.vue'
 

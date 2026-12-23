@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit trail page's own logic: the row menu, row styling, the store
  * calls behind loading, filtering, sorting and dialogs, copying a row,
  * counting rows for the sidebar, and mass deletion.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import AuditTrailIndex from './AuditTrailIndex.vue'
 import eventBus from '../../eventBus.js'

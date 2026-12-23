@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  * accepts the server clear report, which has no success flag; before, every
  * successful clear was reported as "Failed to clear cache: Unknown error".
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSettingsStore } from './settings.js'

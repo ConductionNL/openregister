@@ -1,8 +1,9 @@
-/**
+/*!
  * @spec openspec/specs/record-templates/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import {
 	applyTemplate,

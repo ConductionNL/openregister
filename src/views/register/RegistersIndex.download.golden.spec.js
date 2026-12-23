@@ -1,4 +1,4 @@
-/**
+/*!
  * Downloading a register's API specification: the request, the saved file,
  * and the toast when it fails.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import RegistersIndex from './RegistersIndex.vue'

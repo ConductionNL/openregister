@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the import modal's form plumbing: the token check, the
  * form reset, the discovery search and the file upload request.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import ImportConfiguration from './ImportConfiguration.vue'
 import { configurationStore } from '../../store/store.js'

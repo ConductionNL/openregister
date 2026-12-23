@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @e2e public-access-links::a-manager-sees-and-ends-a-members-link
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { SeededTarget } from '../_fixtures.ts'
 

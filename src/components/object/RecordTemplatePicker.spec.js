@@ -1,4 +1,4 @@
-/**
+/*!
  * RecordTemplatePicker — options-object tests (the app runs Vue 2.7 while the
  * installed @vue/test-utils is the Vue 3 build, so the component's computed
  * getters and methods run against a synthetic `this`).
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import RecordTemplatePicker from './RecordTemplatePicker.vue'
 import { fetchRecordTemplates } from '../../services/recordTemplates.js'
 

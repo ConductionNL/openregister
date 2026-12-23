@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for the two publish-to-GitHub modals (register OAS and configuration).
  *
  * Each scenario mounts the real modal with stubbed @nextcloud/vue components,

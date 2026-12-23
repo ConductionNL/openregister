@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * SELF-CLEANING. It creates its own register, schema and records and removes
  * them in `afterAll`.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

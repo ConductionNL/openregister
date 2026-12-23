@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of helpers with many branches: the schema explorer's
  * suggested property configuration, the date picker's string parsing, the
  * Mail URL parser, the file metadata update, the map's representative point,
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { parseMailUrl } from '../mail-sidebar/composables/useMailObserver.js'
 import { useObjectStore } from '../store/modules/object.js'

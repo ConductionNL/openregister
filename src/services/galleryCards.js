@@ -1,4 +1,4 @@
-/**
+/*!
  * The cards of a gallery view: each record with its cover thumbnail, and the
  * schema CnObjectCard reads the card title and cover from.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { generateUrl } from '@nextcloud/router'
 
 /** The record key a card's cover URL is placed under; CnObjectCard reads it as the image field. */

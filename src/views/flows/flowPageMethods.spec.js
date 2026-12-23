@@ -1,4 +1,4 @@
-/**
+/*!
  * The methods the flow overview and run page share behave as each page's
  * own copy did.
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/flow-and-run-detail-pages/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { flowPageMethods } from './flowPageMethods.js'
 

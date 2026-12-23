@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the Uses, Used by and Contracts tabs of the object modal:
  * what each renders with and without related objects, and that each row's
  * View Object button selects that object and reopens the modal.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ViewObject from './ViewObject.vue'
 

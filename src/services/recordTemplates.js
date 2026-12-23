@@ -1,4 +1,4 @@
-/**
+/*!
  * Record templates on the create dialog: the templates a user may start a
  * record from, and a template's values as they still fit the schema.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

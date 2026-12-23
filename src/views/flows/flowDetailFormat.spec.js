@@ -1,9 +1,10 @@
-/**
+/*!
  * flowDetail formatters: the node detail line, durations in words and an unparseable timestamp.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { formatDateTime, formatDuration, nodeDetail } from './flowDetail.js'
 
 jest.mock('@nextcloud/l10n', () => ({

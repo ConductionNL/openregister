@@ -1,4 +1,4 @@
-/**
+/*!
  * The shared list-view settings: the built-in CnIndexPage actions stay off,
  * the timestamp columns close the table, and the row openers select a row
  * before they open a modal or dialog on it.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of list-view configuration plumbing.
  */
+
 import { navigationStore } from '../store/store.js'
 import {
 	BUILTIN_ACTIONS_OFF,

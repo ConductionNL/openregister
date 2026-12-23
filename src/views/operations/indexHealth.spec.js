@@ -1,4 +1,4 @@
-/**
+/*!
  * The index section's helpers: the index probes, the reindex body and the
  * run's progress.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { indexFindings, planLine, reindexBody, runProgress } from './indexHealth.js'
 
 describe('indexFindings', () => {

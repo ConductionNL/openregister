@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  *
  * @spec exclude Build tooling: where the library stylesheet is emitted; no OpenSpec requirement covers it.
  */
+
 const fs = require('fs')
 const path = require('path')
 

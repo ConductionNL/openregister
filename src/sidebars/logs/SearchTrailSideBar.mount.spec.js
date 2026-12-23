@@ -1,4 +1,4 @@
-/**
+/*!
  * The search trail sidebar mounted through its own setup: the statistics,
  * complexity bars, popular terms, register and schema usage, activity and
  * user agents it renders, and how its filter controls, the activity period,
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SearchTrailSideBar from './SearchTrailSideBar.vue'
 import eventBus from '../../eventBus.js'

@@ -1,4 +1,4 @@
-/**
+/*!
  * Open the add-object modal with the register/schema context of the current
  * scope: shared by the object views that offer "Add Object".
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	navigationStore,
 	objectStore,

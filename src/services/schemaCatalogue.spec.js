@@ -1,4 +1,4 @@
-/**
+/*!
  * The catalogue vocabularies match what the server accepts, and the schemas
  * list gets a filterable classification column.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	catalogueRows,
 	catalogueVocabulary,

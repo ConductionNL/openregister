@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  * stores the parts uncompressed, the reader inflates what PhpSpreadsheet
  * deflated. Cells are read as text.
  */
+
 import * as zlib from 'zlib'
 
 /**

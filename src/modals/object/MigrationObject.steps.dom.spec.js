@@ -1,4 +1,4 @@
-/**
+/*!
  * The migration modal as rendered at each step: the overview of source and
  * target, the selection, the register and schema choice, the property
  * mapping, the report, and which buttons each step offers.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import MigrationObject from './MigrationObject.vue'
 

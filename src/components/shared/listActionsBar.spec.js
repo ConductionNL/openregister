@@ -1,10 +1,11 @@
-/**
+/*!
  * The list bar's slots and entries, and the cards/table switch.
  *
  * @spec exclude Client-side presentational components.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import ListActionsBar from './ListActionsBar.vue'
 import ViewModeSwitch from './ViewModeSwitch.vue'

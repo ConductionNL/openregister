@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the file configuration section's backend actions: what it
  * asks the settings store, and the state and messages that follow, for each
  * shape of answer.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import FileConfiguration from './FileConfiguration.vue'
 
 jest.mock('@nextcloud/axios', () => ({

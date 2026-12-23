@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the rendered DOM of the bulk purge and restore dialogs in
  * each of their states: reviewing a selection, nothing selected, busy,
  * finished and failed.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import PurgeMultiple from './PurgeMultiple.vue'
 import RestoreMultiple from './RestoreMultiple.vue'

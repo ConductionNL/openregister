@@ -1,4 +1,4 @@
-/**
+/*!
  * RegisterApi: lists a register's schema operations from its OpenAPI
  * description, runs one as the signed-in user and shows the status, the
  * response and the curl sample for the same call.
@@ -7,6 +7,7 @@
  * @copyright 2026 Conduction B.V.
  * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import RegisterApi, {

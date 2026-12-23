@@ -1,4 +1,4 @@
-/**
+/*!
  * Links into the Nextcloud Files app and file-size formatting, shared by the
  * views and modals that show an object's folder and attachments. Plain
  * functions: list them in a component's `methods` to use them in a template.

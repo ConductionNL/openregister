@@ -1,4 +1,4 @@
-/**
+/*!
  * What the list sidebars bound to a route share: the URL query is the single
  * source of truth for their filters.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import eventBus from '../eventBus.js'
 import { queriesEqual } from '../services/routeQuery.js'
 import { registerStore, schemaStore } from '../store/store.js'

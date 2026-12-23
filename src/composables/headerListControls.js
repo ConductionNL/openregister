@@ -1,4 +1,4 @@
-/**
+/*!
  * The header sort and filter state of a list view that loads its whole list
  * and sorts, filters and pages it client-side (the register and schema
  * lists). Spread `headerListData()` into `data` and
@@ -10,6 +10,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { applyFilterChange } from '../services/listFilter.js'
 import { BUILTIN_ACTIONS_OFF } from '../views/indexPageOptions.js'
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Harvest exact-key translation candidates for one locale from Nextcloud core and
  * from the sibling Conduction apps.
  *

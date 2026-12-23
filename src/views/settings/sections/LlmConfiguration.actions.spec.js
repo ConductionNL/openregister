@@ -1,4 +1,4 @@
-/**
+/*!
  * The LLM settings section's actions: retrying the connection, saving and
  * switching the LLM on, reloading after the configuration dialog, and the
  * status class and number and date formatting the tiles read.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import LlmConfiguration from './LlmConfiguration.vue'
 

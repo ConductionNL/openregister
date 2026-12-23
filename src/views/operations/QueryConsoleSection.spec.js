@@ -1,4 +1,4 @@
-/**
+/*!
  * The query console runs a read-only query, shows the first list as a table with its
  * row count, truncation and duration, and downloads through the export route.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import QueryConsoleSection, {
 	EXPORT_ROUTE,

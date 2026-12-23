@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema operations a register's OpenAPI document lists, and the request
  * values the API page reads from a reader.
  *
@@ -6,6 +6,7 @@
  * @copyright 2026 Conduction B.V.
  * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  */
+
 import {
 	isComplete,
 	operationsFromOas,

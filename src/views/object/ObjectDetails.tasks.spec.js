@@ -1,4 +1,4 @@
-/**
+/*!
  * The record page's Tasks tab (record-tasks-tab): the library tab with the
  * flow-task source and the record's register, schema and uuid; the open-task
  * badge; and the create body those props produce, which must be the flat keys
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ObjectDetails from './ObjectDetails.vue'
