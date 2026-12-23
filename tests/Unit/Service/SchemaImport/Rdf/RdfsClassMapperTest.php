@@ -232,4 +232,19 @@ class RdfsClassMapperTest extends TestCase {
 		$this->assertSame(['type' => 'string', 'enum' => ['https://schema.org/PreSale']], $draft['properties']['preorder']);
 		$this->assertSame(['seller'], array_column($draft['references'], 'property'));
 	}
+
+	public function testASchemaOrgClassCarriesTheSchemaOrgMarker(): void {
+		$graph = $this->turtle("ex:A a owl:Class .\n<https://schema.org/Person> a rdfs:Class .");
+
+		$this->assertSame(['x-rdf-class' => 'https://schema.org/Person', 'x-schema-org' => 'schema:Person'], (new RdfsClassMapper())->map($graph, 'https://schema.org/Person')['configuration']);
+		$this->assertSame(['x-rdf-class' => 'https://example.org/v#A'], (new RdfsClassMapper())->map($graph, 'https://example.org/v#A')['configuration']);
+	}
+
+	public function testASupersededPropertyIsLeftOut(): void {
+		$graph = $this->turtle("@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix s: <https://schema.org/> .\n"
+			."s:Person a rdfs:Class .\ns:oud a rdf:Property ; s:domainIncludes s:Person ; s:rangeIncludes s:Text ; s:supersededBy s:nieuw .\n"
+			."s:nieuw a rdf:Property ; s:domainIncludes s:Person ; s:rangeIncludes s:Text .");
+
+		$this->assertSame(['nieuw'], array_keys((new RdfsClassMapper())->map($graph, 'https://schema.org/Person')['properties']));
+	}
 }

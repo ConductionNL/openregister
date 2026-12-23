@@ -88,7 +88,7 @@ class RdfsClassMapper {
 			'title' => (string) ($this->labels->title($class) ?? $this->localName(iri: $classIri)),
 			'description' => (string) $this->labels->description($class),
 			'parents' => $this->parentsOf(class: $class),
-			'configuration' => ['x-rdf-class' => $classIri],
+			'configuration' => $this->markers(classIri: $classIri),
 		] + $draft;
 	}//end map()
 
@@ -117,7 +117,7 @@ class RdfsClassMapper {
 	}//end propertiesOf()
 
 	/**
-	 * Whether a resource is typed as one of the property types.
+	 * Whether a resource is typed as one of the property types and not superseded (schema:supersededBy).
 	 *
 	 * @param Resource $resource The resource.
 	 *
@@ -126,6 +126,10 @@ class RdfsClassMapper {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	private function isProperty(Resource $resource): bool {
+		if ($resource->get('<http://schema.org/supersededBy>') !== null || $resource->get('<https://schema.org/supersededBy>') !== null) {
+			return false;
+		}
+
 		foreach (self::PROPERTY_TYPES as $type) {
 			if ($resource->isA($type) === true) {
 				return true;
@@ -134,6 +138,24 @@ class RdfsClassMapper {
 
 		return false;
 	}//end isProperty()
+
+	/**
+	 * The configuration markers: x-rdf-class always, x-schema-org as a schema: CURIE for a schema.org class.
+	 *
+	 * @param string $classIri The class IRI.
+	 *
+	 * @return array<string, string> The markers.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+	 */
+	private function markers(string $classIri): array {
+		$markers = ['x-rdf-class' => $classIri];
+		if (preg_match('~^https?://schema\.org/([A-Za-z0-9]+)$~', $classIri, $match) === 1) {
+			$markers['x-schema-org'] = 'schema:'.$match[1];
+		}
+
+		return $markers;
+	}//end markers()
 
 	/**
 	 * Adds one property to the draft: a datatype property, or a reference for a class range.
