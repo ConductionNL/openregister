@@ -87,3 +87,5 @@
 2026-12-23T14:10:33Z ag-7 end iafc-eboekhouden-booking shillinq#4179 READY: 8.3c3d2 journal switch + refusal naming the unlinked code + ZZP chart VAT role
 - 2026-12-23T14:10:33Z ag-7 run-end 45m reason:other: about 45m used (container clock lags), one lane step finished and pushed lanes:iafc-eboekhouden-booking
 2026-12-23T15:03:04Z ag-7 start
+2026-12-23T15:33:39Z ag-7 end portal-boards-conduction-1220 DRAFT portaliq#5016 (PtTeam roles/lede, PtDocuments due line), READY pipelinq#5556 (customerNumber)
+- 2026-12-23T15:33:39Z ag-7 run-end 45m reason:other: about 45m used (real clock), lane step pushed, too little left for another lane setup lanes:portal-boards-conduction-1220

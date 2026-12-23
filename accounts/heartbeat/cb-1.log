@@ -165,3 +165,6 @@
 2026-12-23T14:38:30Z cb-1 start
 2026-12-23T14:42:57Z cb-1 end app-opencatalogi green:yes scenarios:72->72 perf:0 sig:1 unit (copyObject)
 - 2026-12-23T14:42:57Z cb-1 run-end 38m reason:other: opencatalogi coverage is all spec drift/browser, one SIG unit pushed; remaining app lanes had fresh work by others lanes:app-opencatalogi
+2026-12-23T15:36:39Z cb-1 start
+2026-12-23T15:38:05Z cb-1 end app-opencatalogi green:yes scenarios:none perf:0 sig:1 unit
+- 2026-12-23T15:38:05Z cb-1 run-end 17m reason:other: tool friction, short lane; pushed one PR lanes:app-opencatalogi

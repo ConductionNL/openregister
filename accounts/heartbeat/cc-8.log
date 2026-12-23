@@ -181,3 +181,5 @@
 2026-12-23T13:28:50Z cc-8 start
 2026-12-23T13:50:33Z cc-8 end app-pipelinq green:laptop-owned scenarios:2012->1965 perf:0 sig:0
 2026-12-23T14:29:02Z cc-8 start
+2026-12-23T15:27:35Z cc-8 end or-main-gates-contracts-1223 openregister#16858 + .github#1155 READY
+- 2026-12-23T15:27:35Z cc-8 run-end 62m reason:other: 45-minute mark passed after one lane (composer install ~15 min, state fetch hung ~8 min) lanes:or-main-gates-contracts-1223
