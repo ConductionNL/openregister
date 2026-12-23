@@ -289,3 +289,6 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T20:32:05Z ag-1 (pool) WITHDRAWN hermiq#2469 superseded by main 88b17782: its main-green phpmd splits already exist on main (add/add conflicts in 45 files) and main CI has no failing job
 - 2026-12-23T20:37:02Z contract-flow-1223 (pool jc-8) READY pipelinq#5537 new head 503dacc1 (coverage guard: tests for QuoteContract::make + failure paths; QuoteContract 84/85, 0 risky)
 - 2026-12-23T20:39:46Z or-main-gates-spec-1223 (pool jc-8) READY openregister#16898 + keepiq#2422 (hotfix/pki-framework-1-6-5): new advisory GHSA-p4fv-3wh4-fgcj (published 19:58Z) on spomky-labs/pki-framework 1.6.4 turns composer audit (gate 4) red on both mains; lock-only bump to 1.6.5. Code search found no other fleet lock with pki-framework (index may lag).
+- 2026-12-23T20:49:27Z jc-4 WITHDRAWN dossiq#10260 superseded by feature/refactoring (merge of base leaves zero diff: the tests were added on both sides)
+- 2026-12-23T20:49:27Z jc-4 WITHDRAWN dossiq#10251 superseded by feature/refactoring (merge of base leaves zero diff; Substitution refactor already in base)
+- 2026-12-23T20:49:27Z jc-4 WITHDRAWN dossiq#10253 superseded by feature/refactoring (merge leaves only 4 lines in TermRearmGoldenTest; Term refactor already in base)
