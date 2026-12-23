@@ -399,7 +399,14 @@ jobs:
         run: |
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ config:system:set openregister.seed_directory --value=/var/www/html/custom_apps/openregister/tests/fixtures/seed"
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ maintenance:repair"
-          newman run tests/integration/openregister-seed-directory.postman_collection.json \
+          # Hold the requests to the ADR-124 speed budget: add the budget test
+          # to a copy of the collection with the shared helper, then run the copy.
+          PERF_HELPER="$RUNNER_TEMP/check_perf_budget.py"
+          curl -fsSL https://raw.githubusercontent.com/ConductionNL/.github/main/hydra-gates/scripts/lib/check_perf_budget.py -o "$PERF_HELPER"
+          curl -fsSL https://raw.githubusercontent.com/ConductionNL/.github/main/hydra-gates/scripts/lib/check_newman_reach.py -o "$RUNNER_TEMP/check_newman_reach.py"
+          BUDGETED="$RUNNER_TEMP/openregister-seed-directory.budgeted.postman_collection.json"
+          python3 "$PERF_HELPER" inject tests/integration/openregister-seed-directory.postman_collection.json "$BUDGETED" --budget-file tests/performance/budget.json
+          newman run "$BUDGETED" \
             --env-var base_url=http://localhost:8080 \
             --env-var admin_user=admin \
             --env-var admin_password=admin
