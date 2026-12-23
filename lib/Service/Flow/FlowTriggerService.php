@@ -103,7 +103,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		$this->resolvers = $execution->resolvers;
 		$this->runner    = $execution->runner;
 		$this->logger    = $execution->logger;
-		$this->filter    = new FlowTriggerFilter();
+		$this->filter    = new FlowTriggerFilter(locator: $execution->resolvers);
 	}//end __construct()
 
 	/**
@@ -475,7 +475,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		return $this->filter->accepts(
 			graph: $this->published->graphOf(flowId: $flowId),
 			event: $trigger->event,
-			context: $trigger->context
+			context: ($trigger->context + [FlowTriggerFilter::HOLDER => $flowId])
 		);
 	}//end acceptedBy()
 }//end class
