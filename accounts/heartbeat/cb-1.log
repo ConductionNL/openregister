@@ -169,3 +169,5 @@
 2026-12-23T15:38:05Z cb-1 end app-opencatalogi green:yes scenarios:none perf:0 sig:1 unit
 - 2026-12-23T15:38:05Z cb-1 run-end 17m reason:other: tool friction, short lane; pushed one PR lanes:app-opencatalogi
 2026-12-23T16:37:52Z cb-1 start
+2026-12-23T16:53:25Z cb-1 end app-pipelinq pipelinq#5560 gate-19 1923->1918
+- 2026-12-23T16:53:25Z cb-1 run-end 40m reason:other: pipelinq coverage candidates exhausted to drift (see app-state), PR pushed; lanes:app-pipelinq
