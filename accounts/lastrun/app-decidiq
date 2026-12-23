@@ -1,1 +1,1 @@
-2026-12-23T11:28:52Z cb-6 (sonnet) decidiq#3208 20 scenarios + 6 untested modules (gate-19 824->804); drift listed in app-state
+2026-12-23T12:28:47Z jc-8 decidiq#3209 gate-19 804->790 (6 new tests, 14 scenarios)

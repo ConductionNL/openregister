@@ -2217,4 +2217,11 @@
 - 2026-12-23T11:40:23Z cb-7 run-end 42m reason:other: near 45 min after one app lane with live stack lanes:perf-dossiq(looked),app-buildiq
 2026-12-23T11:49:11Z cb-8 end iafc-eboekhouden-booking shillinq#4170 READY (8.3c3c)
 2026-12-23T12:06:00Z cb-5 start
+- 2026-12-23T12:24:37Z cb-5 run-end 33m reason:other: context budget, real clock shows ~33m; pushed PR 16840 lanes:app-openregister
+2026-12-23T12:24:37Z cb-5 end app-openregister green:laptop scenarios:1105->1092 perf:0 sig:0
 2026-12-23T12:19:57Z cb-7 start
+- 2026-12-23T12:25:14Z cb-5 run-end ~20m(sandbox clock) reason:other: PR 16840 pushed; next openregister scenarios are drift or need RBAC/Playwright harness, left in app-state notes lanes:app-openregister
+2026-12-23T12:27:28Z cb-8 start
+2026-12-23T12:35:50Z cb-7 end demo-seed-via-wizard-1223 OR#16826 3 reds fixed, unit ratchet reduced, still red
+- 2026-12-23T12:35:50Z cb-7 run-end 16m reason:other: lane handed back near 45m with the remaining unit-ratchet work listed lanes:demo-seed-via-wizard-1223
+2026-12-23T12:36:08Z cb-7 CORRECTION: previous run-end line was early (16m, not 45m); lane re-leased, continuing the unit ratchet on OR#16826

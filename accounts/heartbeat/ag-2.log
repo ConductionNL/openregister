@@ -81,3 +81,5 @@
 2026-12-23T11:46:59Z ag-2 end app-larpinq scenarios:uncovered 36->33
 2026-12-23T11:51:48Z ag-2 end app-pipelinq scenarios:uncovered 2043->2040
 - 2026-12-23T11:51:48Z ag-2 run-end 26m reason:context-full (low-yield linking left: remaining uncovered scenarios need a browser stack or unbuilt code; app-planninq done, versioniq/hermiq/filinq/larpinq/pipelinq PRs open into feature/test-coverage) lanes:app-planninq,app-versioniq,app-hermiq,app-filinq,app-larpinq,app-pipelinq
+2026-12-23T12:28:42Z ag-2 start
+2026-12-23T12:34:51Z ag-2 end app-hermiq green:yes scenarios:covered 205->198 perf:0 sig:0
