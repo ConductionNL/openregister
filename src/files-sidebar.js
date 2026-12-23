@@ -42,8 +42,10 @@ function prepare() {
 			),
 		]).then(
 			([{ ensureIntegrationRegistry }, { registerLibraryTranslations }]) => {
-				registerLibraryTranslations()
+				const libraryTranslationsReady = registerLibraryTranslations()
 				ensureIntegrationRegistry()
+				// The tab draws after the library's strings arrive: t() is not reactive.
+				return Promise.resolve(libraryTranslationsReady).catch(() => {})
 			},
 		)
 	}
@@ -214,6 +216,10 @@ function legacySidebar() {
 	return window.OCA?.Files?.Sidebar
 }
 
+/**
+ *
+ * @param tab
+ */
 function vueTab(tab) {
 	const keys = tabState(tab)
 	return new (legacySidebar().Tab)({
