@@ -523,3 +523,4 @@
 - Setup: composer-local route ~8 min here (sources cloned), npm ci 25 s, vendor/bin/phpunit -c phpunit.xml <file>.
 - 2026-12-23T13:45:16Z jc-2 run-end 28m reason:other: remaining launchpad coverage is spec drift or needs a stack; context and token spent on setup lanes:app-launchpad
 2026-12-23T15:16:41Z cb-6 (sonnet) app-launchpad check: main 37dbfea4 no failed check, coverage left is spec drift/stack; released
+2026-12-23T15:29:43Z cb-6 (sonnet) app-launchpad: launchpad#4630 (feature/cov-launchpad-cb6-1223 -> feature/test-coverage, non-draft) MoreValueObjectsTest, 4 carrier classes, mutation-checked. Untested left: SubtreeDeletion, FilesWidgetUploadTarget, ShippedTemplateUpdateRun.
