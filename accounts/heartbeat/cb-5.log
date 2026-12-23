@@ -139,4 +139,4 @@
 2026-12-23T10:04:58Z cb-5 start
 2026-12-23T10:05:40Z cb-5 end perf-learniq no buildable item
 2026-12-23T10:18:13Z cb-5 end app-learniq green:pending(#3573,#3574) scenarios:0 perf:0 sig:0
-- 2026-12-23T10:18:13Z cb-5 run-end 56m reason:other: learniq main phpmd fixed in #3574, no further free non-excluded lane in budget lanes:perf-learniq,app-learniq
+- 2026-12-23T10:18:13Z cb-5 run-end-pending 14m so far, continuing with the next lane
