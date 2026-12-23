@@ -176,3 +176,5 @@
 2026-12-23T18:00:12Z jc-1 end app-decidiq decidiq#3215 merged + #3216 open: unit_interfacing 3.49->3.58, tests/Unit 7178 OK
 - 2026-12-23T18:00:12Z jc-1 run-end 35m reason:context-full-ish/other: decidiq SIG interfacing left is Override/ctor/many-caller units lanes:app-decidiq
 2026-12-23T18:25:15Z jc-1 start
+2026-12-23T18:33:22Z jc-1 end app-keepiq green:pipelinq fix PR #5564 scenarios:none perf:0 sig:0
+- 2026-12-23T18:33:22Z jc-1 run-end 17m reason:other: remaining reds fixed already or leased (dossiq ag-8), keepiq/humaniq saturated; one main-green PR pipelinq#5564 lanes:app-keepiq,pipelinq

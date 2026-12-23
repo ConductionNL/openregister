@@ -653,3 +653,7 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Setup that worked: composer-local route took ~12 min in the background here (source installs); vendor is at /home/user/pipelinq/vendor if the checkout survives.
 - NEXT: phpmd is clean on lib, so SIG work needs the full gate-122 unit report (size/duplication/interfacing), not phpmd.
 - 2026-12-23T18:22:11Z cc-4 run-end 35m reason:other: dossiq and pipelinq coverage/perf exhausted or stack-bound, one SIG PR opened (pipelinq#5563), remaining app lanes leased or looked this hour; context budget lanes:app-dossiq,app-pipelinq
+
+## 2026-12-23T18:33:22Z jc-1 (sonnet) app-pipelinq goal 1
+- Main (fb3c4a9b) red on Frontend Check check:schema-l10n since #5550 (purchaseOrderNumber title/description had no catalogue key). pipelinq#5564 (feature/fix-main-green-pipelinq-20261223 -> main, non-draft): added both to l10n/source/en.json and nl.json under "translations" (NOT top level), l10n:build; check:schema-l10n 0 uncovered, check:l10n-js, test:l10n OK.
+- Checked: shillinq main 75676ed4, integriq main a48aa056 are green locally (eslint, phpcs, phpmd, unit, l10n); their red CI runs predate fixes. dossiq main red on check:debt-ratchet, fix PRs dossiq#10168/#10037 open, lane leased by ag-8.
