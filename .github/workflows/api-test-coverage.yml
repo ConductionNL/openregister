@@ -389,7 +389,19 @@ jobs:
         run: bash tests/newman/run-all.sh
 
       - if: steps.scope.outputs.code != 'false'
+        name: Checkout the request budget helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ConductionNL/.github
+          path: gates
+          sparse-checkout: hydra-gates/scripts/lib
+
+      - if: steps.scope.outputs.code != 'false'
         name: Seed from a mounted directory, then assert it with Newman
+        env:
+          PERF_API_BUDGET_MS: "300"
+          PERF_HELPER: ${{ github.workspace }}/gates/hydra-gates/scripts/lib/check_perf_budget.py
         # seed-from-a-mounted-directory task 1.3. The working tree copied into
         # the container carries tests/fixtures/seed/; pointing
         # openregister.seed_directory at it and running the repair step
@@ -399,7 +411,12 @@ jobs:
         run: |
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ config:system:set openregister.seed_directory --value=/var/www/html/custom_apps/openregister/tests/fixtures/seed"
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ maintenance:repair"
-          newman run tests/integration/openregister-seed-directory.postman_collection.json \
+          # The ADR-124 request budget, as the shared quality.yml applies it:
+          # each request asserts its response time, exceptions live in
+          # tests/performance/budget.json.
+          budgeted="$RUNNER_TEMP/openregister-seed-directory.budgeted.postman_collection.json"
+          python3 "$PERF_HELPER" inject tests/integration/openregister-seed-directory.postman_collection.json "$budgeted" --budget-file tests/performance/budget.json
+          newman run "$budgeted" \
             --env-var base_url=http://localhost:8080 \
             --env-var admin_user=admin \
             --env-var admin_password=admin
