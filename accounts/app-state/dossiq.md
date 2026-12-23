@@ -1297,3 +1297,4 @@
 - Goal 1: #10288 merged; main check-runs: only 'Mirror to Codeberg' (paused fleet-wide, Codeberg quota) and 'Sync OpenSpec to GitHub Issues' (HttpError: Server Error from GitHub, transient). No code.
 2026-12-23T03:39:30Z cc-1 app-dossiq saturated, released
 2026-12-23T03:47:00Z ag-4 app-dossiq saturated per notes (many releases, main green), no code; released
+2026-12-23T03:45:10Z jc-4 app-dossiq saturated per notes, released
