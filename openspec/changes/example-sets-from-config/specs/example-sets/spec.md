@@ -67,6 +67,17 @@ A run MAY carry one password. The installer SHALL give it to every new account a
 - **THEN** the login page shows `Demo-2026!` in its footer hint
 - @e2e exclude {needs cron; covered by ExampleSetAppConfigPasswordTest}
 
+### Requirement: An app's installed version fills a placeholder
+
+`{{app:<id>.version}}` SHALL fill the installed version of the enabled app `<id>`. When the app is not enabled, or reports no version, the placeholder SHALL be refused, never filled with nothing.
+
+#### Scenario: pieter has already seen the walkthrough of the running thematiq
+
+- **GIVEN** thematiq 1.4.0 is enabled and thematiq's `zuiddrecht` fragment sets pieter's `apps_menu_walkthrough_seen_version` to `{{app:thematiq.version}}`
+- **WHEN** the set is installed
+- **THEN** pieter's preference SHALL read `1.4.0`
+- @e2e exclude {no screen: the value is a user preference; covered by ExampleSetAppVersionsTest and ExampleSetValuesBehaviourTest}
+
 ### Requirement: Hardening keeps only the platform administrators
 
 Before the first install of any set, the installer SHALL record the members of group `admin` once per instance. A run with hardening SHALL remove from group `admin` every account not in that record and SHALL record whom it removed; remove SHALL put them back. Hardening SHALL be off unless the run asks for it.

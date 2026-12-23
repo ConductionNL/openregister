@@ -103,6 +103,7 @@ class ExampleSetValues {
 		'register'     => 'registers',
 		'schema'       => 'schemas',
 		'set'          => 'set',
+		'app'          => 'apps',
 	];
 
 	/**
