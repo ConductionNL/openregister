@@ -1,1 +1,1 @@
-2026-12-23T08:45:46Z ag-7 2.5 seed hook on OR#16826 (e19c10c6) + 3.1 launchpad#4621 (DemoSeedHook, zuiddrecht fragment); next 3.4 memberships/sanne cast, 2.6, 4.x
+2026-12-23T09:46:10Z ag-7 3.4 cast memberships + sanne cast person on OR#16826 (d0389b43); 2.6 wizard run options nextcloud-vue#3653 (schema 2.256.0); next: OR manifest runOptions after nc-vue release, 4.x proof
