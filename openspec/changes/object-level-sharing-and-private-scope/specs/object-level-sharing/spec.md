@@ -25,6 +25,7 @@ only and SHALL NEVER be a tenant discriminator.
 - **WHEN** an invited principal attempts to add another principal to the object's grants
 - **THEN** the request is refused
 - **AND** the grants are unchanged
+- @e2e exclude covered by tests/Unit/Listener/ObjectFolderReshareGuardTest.php::testAnotherUsersShareOfAnOpenRegisterFolderLosesTheShareBit (phpunit; a share another user makes of an OpenRegister folder loses the re-share bit, so a recipient cannot hand the grant on)
 
 #### Scenario: A grant cannot cross a tenant boundary
 
