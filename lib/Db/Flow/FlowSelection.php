@@ -38,6 +38,8 @@ final class FlowSelection {
 	 * @param bool|null   $enabled         Restrict to enabled or disabled flows.
 	 * @param FlowViewer|null $viewer       Restrict to the flows this caller may see; null for no restriction.
 	 * @param bool        $sharedOnly      Only flows shared with the viewer, not their own.
+	 * @param string|null $slug            Restrict to one flow slug.
+	 * @param string|null $configuration   Restrict to the flows of one configuration.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
@@ -48,6 +50,8 @@ final class FlowSelection {
 		public readonly ?bool $enabled = null,
 		public readonly ?FlowViewer $viewer = null,
 		public readonly bool $sharedOnly = false,
+		public readonly ?string $slug = null,
+		public readonly ?string $configuration = null,
 	) {
 	}//end __construct()
 
@@ -59,7 +63,13 @@ final class FlowSelection {
 	 * @spec openspec/specs/flow-storage/spec.md
 	 */
 	public function columnValues(): array {
-		$values = ['app' => $this->app, 'application_slug' => $this->applicationSlug, 'organisation' => $this->organisation];
+		$values = [
+			'app' => $this->app,
+			'application_slug' => $this->applicationSlug,
+			'organisation' => $this->organisation,
+			'slug' => $this->slug,
+			'configuration' => $this->configuration,
+		];
 
 		return array_filter($values, static fn (?string $value): bool => $value !== null && $value !== '');
 	}//end columnValues()

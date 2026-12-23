@@ -47,11 +47,11 @@ class TriggerWebhookNodeFormTest extends TestCase {
 	}//end node()
 
 	/**
-	 * The form asks for the acting identity, the proof method and a rotation, in that order.
+	 * The form asks for the acting identity, the proof method, a rotation and the three JSON options, in that order.
 	 *
 	 * @return void
 	 */
-	public function testTheFormIsRunAsAuthenticationAndRotation(): void {
+	public function testTheFormIsRunAsAuthenticationRotationAndTheJsonOptions(): void {
 		$expected = [
 			[
 				'key' => 'runAs',
@@ -68,6 +68,7 @@ class TriggerWebhookNodeFormTest extends TestCase {
 					['value' => 'signature', 'label' => 'T:Signs the body with the secret'],
 					['value' => 'secret', 'label' => 'T:Sends the secret in a header'],
 					['value' => 'none', 'label' => 'T:No proof: anyone with the address'],
+					['value' => 'profile', 'label' => 'T:Signs as the signature profile describes'],
 				],
 				'help' => 'T:Empty means the body is signed. A call that fails the check starts no run.',
 			],
@@ -77,10 +78,29 @@ class TriggerWebhookNodeFormTest extends TestCase {
 				'type' => 'boolean',
 				'help' => 'T:A new secret is shown once; calls signed with the old one are refused straight away.',
 			],
+			[
+				'key' => 'verification',
+				'label' => 'T:Signature profile',
+				'type' => 'textarea',
+				'help' => 'T:Used when the caller signs as a profile describes. A JSON object: credentialRef, algorithm, header, prefix, encoding, '
+					. 'signedContent, timestampHeader, toleranceSeconds and secretSelector. The secret stays in the credential.',
+			],
+			[
+				'key' => 'deliveryId',
+				'label' => 'T:Delivery id',
+				'type' => 'textarea',
+				'help' => 'T:Where the caller puts the id of a delivery, so a repeat starts no second run: {"header": "…"} or {"bodyPath": "…"}. Empty reads X-Delivery-Id.',
+			],
+			[
+				'key' => 'challenge',
+				'label' => 'T:Challenge',
+				'type' => 'textarea',
+				'help' => 'T:Answer a GET that checks the address by echoing one query parameter: {"queryParam": "…", "pattern": "…"}.',
+			],
 		];
 
 		$this->assertSame($expected, $this->node()->configForm());
-	}//end testTheFormIsRunAsAuthenticationAndRotation()
+	}//end testTheFormIsRunAsAuthenticationRotationAndTheJsonOptions()
 
 	/**
 	 * A non-scalar method is named by its type in the refusal.
@@ -89,7 +109,7 @@ class TriggerWebhookNodeFormTest extends TestCase {
 	 */
 	public function testANonScalarMethodIsNamedByItsType(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('"authentication" is "array"; it must be one of signature, secret, none.');
+		$this->expectExceptionMessage('"authentication" is "array"; it must be one of signature, secret, none, profile.');
 		$this->node()->validateConfig(['runAs' => 'betalingen', 'authentication' => ['x']]);
 	}//end testANonScalarMethodIsNamedByItsType()
 

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\AbstractRegisterImportStep;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Repair\ImportRedactionPolicyRegister;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
@@ -51,9 +52,10 @@ class ImportRedactionPolicyRegisterTest extends TestCase {
 		$imported = null;
 		$importer = $this->createMock(ConfigurationService::class);
 		$importer->expects($this->once())
-			->method('importFromApp')
+			->method('importApp')
 			->willReturnCallback(
-				static function (string $appId, array $data, string $version, bool $force) use (&$imported): array {
+				static function (AppImport $import) use (&$imported): array {
+					[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 					$imported = ['appId' => $appId, 'data' => $data, 'version' => $version, 'force' => $force];
 					return [];
 				}

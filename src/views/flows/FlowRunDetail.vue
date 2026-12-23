@@ -148,6 +148,15 @@
 					</p>
 				</NcNoteCard>
 
+				<NcNoteCard
+					v-if="isDryRun"
+					type="info"
+					data-testid="run-detail-dry-run">
+					<p class="runPage__alertTitle">
+						{{ t('openregister', 'Dry run: nothing was written') }}
+					</p>
+				</NcNoteCard>
+
 				<section class="runCard" aria-labelledby="run-summary-heading">
 					<div class="runCard__head">
 						<h2 id="run-summary-heading">
@@ -311,6 +320,27 @@
 											</template>
 										</div>
 									</div>
+									<details
+										v-if="subStepsOf(step).substeps.length > 0"
+										class="runSteps__more"
+										data-testid="run-step-substeps"
+										:open="subStepsOf(step).failed">
+										<summary>
+											{{
+												t(
+													'openregister',
+													'Sub-steps: {count}',
+													{
+														count: subStepsOf(step)
+															.substeps.length,
+													},
+												)
+											}}
+										</summary>
+										<FlowRunSubSteps
+											:substeps="subStepsOf(step).substeps"
+											:omitted="subStepsOf(step).omitted" />
+									</details>
 									<div
 										v-if="step.status === 'failed'"
 										class="runSteps__io">
@@ -416,6 +446,12 @@
 							</ul>
 						</div>
 
+						<FlowRunItems
+							v-else-if="activeTab === 'items'"
+							:key="run.uuid"
+							class="runCard__body"
+							:run="run" />
+
 						<div
 							v-else-if="activeTab === 'context'"
 							class="runCard__body">
@@ -470,6 +506,8 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import PlayCircleOutline from 'vue-material-design-icons/PlayCircleOutline.vue'
+import FlowRunItems from './FlowRunItems.vue'
+import FlowRunSubSteps from './FlowRunSubSteps.vue'
 import { pageShellComponents } from '../pageShell.js'
 import {
 	catalogNames,
@@ -488,6 +526,7 @@ import {
 	flowVersionRetiredStatus,
 } from './flowPageHelpers.js'
 import { flowPageMethods } from './flowPageMethods.js'
+import { anySubStepFailed, subStepsByNode } from './flowRunSubSteps.js'
 
 /**
  * The failure alert's title for the step a run stopped at: with its position
@@ -532,6 +571,8 @@ export default {
 
 	components: {
 		CnStatusBadge,
+		FlowRunItems,
+		FlowRunSubSteps,
 		...pageShellComponents,
 		PlayCircleOutline,
 	},
@@ -574,6 +615,13 @@ export default {
 		 */
 		steps() {
 			return stepRows(this.run, { ordered: this.ordered, names: this.names })
+		},
+
+		/**
+		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 */
+		subSteps() {
+			return subStepsByNode(this.run)
 		},
 
 		/**
@@ -667,6 +715,16 @@ export default {
 		},
 
 		/**
+		 * Whether the run was a dry run, so the page says nothing was written.
+		 *
+		 * @spec openspec/changes/flow-pages-dry-run-and-identity/specs/flow-and-run-detail-pages/spec.md
+		 * @return {boolean} True for a run whose `mode` is `dry-run`.
+		 */
+		isDryRun() {
+			return this.run?.mode === 'dry-run'
+		},
+
+		/**
 		 * The waiting alert of a run parked for consent: who it waits on, read
 		 * from the run, never labelled as a failure.
 		 *
@@ -733,6 +791,7 @@ export default {
 				{ id: 'steps', label: t('openregister', 'Steps') },
 				{ id: 'objects', label: t('openregister', 'Objects') },
 				{ id: 'tasks', label: t('openregister', 'Tasks') },
+				{ id: 'items', label: t('openregister', 'Items') },
 				{ id: 'context', label: t('openregister', 'Context') },
 				{ id: 'log', label: t('openregister', 'Raw log') },
 			]
@@ -752,6 +811,26 @@ export default {
 	methods: {
 		...flowPageMethods,
 		...flowPageHelpers,
+
+		/**
+		 * The sub-steps a step recorded, and whether one of them failed.
+		 *
+		 * @param {object} step The step row.
+		 * @return {{substeps: Array<object>, omitted: object|null, failed: boolean}} The sub-steps.
+		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 */
+		subStepsOf(step) {
+			const recorded = this.subSteps.get(step.nodeId) ?? {
+				substeps: [],
+				omitted: null,
+			}
+			return {
+				...recorded,
+				failed:
+					anySubStepFailed(recorded.substeps)
+					|| (recorded.omitted?.failed ?? 0) > 0,
+			}
+		},
 
 		/**
 		 * Read the run, then its flow, version names, objects and tasks.
