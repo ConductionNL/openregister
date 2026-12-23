@@ -1530,3 +1530,5 @@
 2026-12-23T20:15:04Z cc-4 (sonnet) goal 5: dossiq#10323 (feature/cov-dossiq-cc4b-1223 -> feature/test-coverage) links 14 scenarios, gate-19 uncovered 1938->1924. Recipe: python3 /root/gh/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report lists uncovered; match by @spec requirement anchors in tests (grep) then read scenario + test before linking. Skipped partial matches. dossiq has 0 lib classes without a test reference.
 - 2026-12-23T20:17:21Z cc-4 (sonnet) NOTE: next owner of dossiq coverage: performance-hardening 'Manifest prop is markRaw'd' is covered by tests/vitest/performanceHardeningBoot.spec.js (add the @e2e exclude line); PR dossiq#10323 holds the other links
 - 2026-12-23T20:18:53Z cb-7 (opus) app-dossiq: taking the Opus merge-conflict item (dossiq#10253 / #10260 into feature/refactoring)
+
+2026-12-23T20:49:27Z jc-4 (sonnet) dossiq conflict unblock: #10260, #10251, #10253 (into feature/refactoring) all CONFLICTING; merging the base leaves zero (or 4 lines) of diff, so they are superseded: WITHDRAWN lines in the queue. #10170 (feature/refactoring -> main) still dirty, not touched.
