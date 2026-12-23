@@ -77,3 +77,4 @@
 - 2026-12-23T12:28:37Z jc-7 run-end 50m reason:other: estimated (container clock unreliable: reads 22m, but the waits alone took 16m plus a 12m full vitest run) lanes:or-phpmd-size(skipped: pause, 60 open phpmd PRs),launchpad-flaky-specs-1222(launchpad#4626 READY)
 2026-12-23T12:28:47Z jc-8 end app-decidiq green:laptop-owned scenarios:covered 804->790 perf:0 sig:0
 - 2026-12-23T12:28:47Z jc-8 run-end 16m reason:context-full lanes:or-phpmd-size-2(skipped, rule 0),app-decidiq
+2026-12-23T12:38:50Z jc-3 start
