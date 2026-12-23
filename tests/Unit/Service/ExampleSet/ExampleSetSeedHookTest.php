@@ -33,8 +33,8 @@ class RecordingSeedHook implements ExampleSetSeedHookInterface {
 	/** @var list<array<int, mixed>> */
 	public array $reverted = [];
 
-	public function apply(string $seed, array $options, array $accounts): array {
-		$this->applied[] = [$seed, $options, $accounts];
+	public function apply(string $seed, array $options): array {
+		$this->applied[] = [$seed, $options];
 		if (count($this->applied) === 1) {
 			return ['dashboards' => ['uuid-1']];
 		}
@@ -99,7 +99,7 @@ class ExampleSetSeedHookTest extends TestCase {
 		$this->services['OCA\LaunchPad\Service\DemoSeedHook'] = $hook;
 
 		$this->assertSame(['launchpad' => 'applied'], $this->hooks->apply(set: 'zuiddrecht', plan: self::plan()));
-		$this->assertSame([['zuiddrecht-boards', ['lang' => 'nl'], ['pieter' => 'pieter.jansen']]], $hook->applied);
+		$this->assertSame([['zuiddrecht-boards', ['accounts' => ['pieter' => 'pieter.jansen'], 'lang' => 'nl']]], $hook->applied);
 
 		// A refresh calls it again; it created nothing, so the record keeps only the first call.
 		$this->hooks->apply(set: 'zuiddrecht', plan: self::plan());
@@ -115,7 +115,7 @@ class ExampleSetSeedHookTest extends TestCase {
 		$this->services['OCA\LaunchPad\Service\DemoSeedHook'] = $hook;
 
 		$this->hooks->apply(set: 'zuiddrecht', plan: self::plan(), password: 'demo-pass');
-		$this->assertSame(['lang' => 'nl', 'password' => 'demo-pass'], $hook->applied[0][1]);
+		$this->assertSame(['accounts' => ['pieter' => 'pieter.jansen'], 'lang' => 'nl', 'password' => 'demo-pass'], $hook->applied[0][1]);
 		$this->assertStringNotContainsString('demo-pass', $this->config['openregister'][ExampleSetSeedHooks::RECORD_PREFIX.'zuiddrecht']);
 	}
 

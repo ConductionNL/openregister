@@ -88,14 +88,14 @@ class ExampleSetSeedHooks {
 			$seed = (array) $fragment['seed'];
 
 			$app     = (string) ($fragment['app'] ?? '');
-			$options = (array) ($seed['options'] ?? []);
+			$options = ['accounts' => $accounts] + (array) ($seed['options'] ?? []);
 			if ($password !== '') {
 				$options['password'] = $password;
 			}
 
 			try {
 				$hook = $this->hook(name: (string) $seed['hook']);
-				$made = $hook->apply((string) $seed['seed'], $options, $accounts);
+				$made = $hook->apply((string) $seed['seed'], $options);
 			} catch (Throwable $e) {
 				$this->logger->warning(
 					'[ExampleSetSeedHooks] A seed hook failed',

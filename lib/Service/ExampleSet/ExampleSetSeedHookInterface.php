@@ -38,15 +38,15 @@ interface ExampleSetSeedHookInterface {
 	/**
 	 * Apply a seed. Called on every install and refresh, so it must be idempotent.
 	 *
-	 * @param string                $seed     The seed id the fragment names.
-	 * @param array<string, mixed>  $options  The fragment's options for the seed.
-	 * @param array<string, string> $accounts The set's people: cast key to account id.
+	 * @param string               $seed    The seed id the fragment names.
+	 * @param array<string, mixed> $options The fragment's options for the seed, plus `accounts` (the set's people:
+	 *                                      cast key to account id) and, when the run has one, `password`.
 	 *
 	 * @return array<string, mixed> What this call created, for revert(); [] when it created nothing.
 	 *
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
-	public function apply(string $seed, array $options, array $accounts): array;
+	public function apply(string $seed, array $options): array;
 
 	/**
 	 * Revert what one apply() call recorded.
