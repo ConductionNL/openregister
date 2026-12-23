@@ -45,6 +45,8 @@ class BaseImportPostSteps {
 	 * @param BaseImportPass $pass The pass that imported the parents, and its user.
 	 *
 	 * @return array<string, mixed> `['history' => ...]`, or nothing when there is no history to write.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	public function historyReport(BaseSet $read, BaseImportPass $pass): array {
 		if ($this->history === null || BaseHistoryTables::detect(set: $read) === []) {
@@ -61,6 +63,8 @@ class BaseImportPostSteps {
 	 * @param BaseImportPass   $pass   The pass: the base without its history tables, the register and schema ids.
 	 *
 	 * @return array<string, mixed> `['views' => ...]`, or nothing.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	public function views(BaseStagedImport $staged, BaseImportPass $pass): array {
 		if ((($staged->job['parameters']['views'] ?? false) !== true) || $this->views === null) {
