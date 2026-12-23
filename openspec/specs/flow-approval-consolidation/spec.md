@@ -453,6 +453,7 @@ declared approving set onto every position task it provisions.
 - **GIVEN** the retirement inventory for the openconnector approval runner
 - **WHEN** it is checked against the `approval_request` declaration
 - **THEN** every declared property MUST name either a target field or verb, or an explicit decision not to carry it with a reason
+- @e2e exclude covered by tests/Unit/Contract/HitlRetirementInventoryTest.php::testEveryDeclaredPropertyHasAHomeOrARecordedDecision (phpunit; every property of the approval_request snapshot has a home or a decision, plus an owner; the sibling test rejects inventory names the schema lacks)
 
 #### Scenario: The skip outcome skips
 

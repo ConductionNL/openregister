@@ -88,6 +88,18 @@ class SchemaImportServiceTest extends TestCase {
 	}
 
 	/**
+	 * A plain JSON Schema document uploaded without a dialect parameter is sniffed as json-schema, which the controller ingests unchanged.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-existing-uploads-unaffected
+	 *
+	 * @return void
+	 */
+	public function testAPlainJsonSchemaWithoutADialectResolvesToJsonSchema(): void {
+		$doc = ['$schema' => 'http://json-schema.org/draft-07/schema#', 'type' => 'object', 'properties' => ['name' => ['type' => 'string']]];
+		$this->assertSame('json-schema', $this->service->resolveUploadDialect($doc, null));
+	}
+
+	/**
 	 * JSON that matches no dialect is refused with 422, and the error names every supported dialect.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#scenario-undetectable-input-rejected
