@@ -35,17 +35,35 @@ use OCP\BackgroundJob\IJobList;
 class BaseImportQueue {
 
 	/**
+	 * The bulk job records.
+	 *
+	 * @var RunRecordsInterface
+	 */
+	private readonly RunRecordsInterface $records;
+
+	/**
+	 * The background job queue.
+	 *
+	 * @var IJobList
+	 */
+	private readonly IJobList $jobList;
+
+	/**
+	 * Reads, proposes and orders the base.
+	 *
+	 * @var BaseImportPlanner
+	 */
+	private readonly BaseImportPlanner $planner;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RunRecordsInterface $records The bulk job records.
-	 * @param IJobList            $jobList The background job queue.
-	 * @param BaseImportPlanner   $planner Reads, proposes and orders the base.
+	 * @param BaseImportRunServices $services The job records, the queue, the planner and the writers.
 	 */
-	public function __construct(
-		private readonly RunRecordsInterface $records,
-		private readonly IJobList $jobList,
-		private readonly BaseImportPlanner $planner,
-	) {
+	public function __construct(BaseImportRunServices $services) {
+		$this->records = $services->records;
+		$this->jobList = $services->jobList;
+		$this->planner = $services->planner;
 	}//end __construct()
 
 	/**

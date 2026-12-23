@@ -39,21 +39,6 @@ class BaseImportPostSteps {
 	}//end __construct()
 
 	/**
-	 * The history and views entries of the report.
-	 *
-	 * @param BaseSet          $read   The export as read.
-	 * @param BaseImportPass   $pass   The pass.
-	 * @param BaseStagedImport $staged The job, its staged export and the actor.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
-	 */
-	public function report(BaseSet $read, BaseImportPass $pass, BaseStagedImport $staged): array {
-		return $this->historyReport(read: $read, pass: $pass) + $this->views(staged: $staged, pass: $pass);
-	}//end report()
-
-	/**
 	 * The history tables written onto the audit trail, as the report's `history` entry.
 	 *
 	 * @param BaseSet        $read The base as read, history tables included.
@@ -61,13 +46,12 @@ class BaseImportPostSteps {
 	 *
 	 * @return array<string, mixed> `['history' => ...]`, or nothing when there is no history to write.
 	 */
-	private function historyReport(BaseSet $read, BaseImportPass $pass): array {
-		$history = BaseHistoryTables::detect(set: $read);
-		if ($history === [] || $this->history === null) {
+	public function historyReport(BaseSet $read, BaseImportPass $pass): array {
+		if ($this->history === null || BaseHistoryTables::detect(set: $read) === []) {
 			return [];
 		}
 
-		return ['history' => $this->writeHistory(read: $read, history: $history, pass: $pass)];
+		return ['history' => $this->writeHistory(read: $read, pass: $pass)];
 	}//end historyReport()
 
 	/**
@@ -78,7 +62,7 @@ class BaseImportPostSteps {
 	 *
 	 * @return array<string, mixed> `['views' => ...]`, or nothing.
 	 */
-	private function views(BaseStagedImport $staged, BaseImportPass $pass): array {
+	public function views(BaseStagedImport $staged, BaseImportPass $pass): array {
 		if ((($staged->job['parameters']['views'] ?? false) !== true) || $this->views === null) {
 			return [];
 		}
@@ -96,15 +80,14 @@ class BaseImportPostSteps {
 	/**
 	 * Write each history table's rows onto the audit trail of the records they describe.
 	 *
-	 * @param BaseSet                                              $read    The base as read, history tables included.
-	 * @param array<string, array{parent: string, column: string}> $history The history tables found.
-	 * @param BaseImportPass                                       $pass    The pass that imported the parents, and its user.
+	 * @param BaseSet        $read The base as read, history tables included.
+	 * @param BaseImportPass $pass The pass that imported the parents, and its user.
 	 *
 	 * @return list<array{table: string, parent: string, entries: int, skipped: int}>
 	 */
-	private function writeHistory(BaseSet $read, array $history, BaseImportPass $pass): array {
+	private function writeHistory(BaseSet $read, BaseImportPass $pass): array {
 		$outcomes = [];
-		foreach ($history as $name => $entry) {
+		foreach (BaseHistoryTables::detect(set: $read) as $name => $entry) {
 			$table = $read->table(name: (string) $name);
 			if ($table === null || $this->history === null) {
 				continue;

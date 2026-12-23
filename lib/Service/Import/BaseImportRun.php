@@ -102,7 +102,7 @@ class BaseImportRun {
 	 */
 	public function __construct(BaseImportRunServices $services, ?BaseImportExtras $extras=null) {
 		$this->records   = $services->records;
-		$this->queuer    = new BaseImportQueue(records: $services->records, jobList: $services->jobList, planner: $services->planner);
+		$this->queuer    = new BaseImportQueue(services: $services);
 		$this->execution = new BaseImportExecution(services: $services, parts: new BaseImportParts(services: $services, extras: $extras));
 	}//end __construct()
 
