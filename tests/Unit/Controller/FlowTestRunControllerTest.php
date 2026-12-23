@@ -209,6 +209,21 @@ class FlowTestRunControllerTest extends TestCase {
 		$this->controller->test();
 	}//end testTestPassesPinsOnTheRunContext()
 
+	/**
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-is-a-stored-inspectable-run-req-fesr-003
+	 */
+	public function testADryRunIsQueuedWithItsModeOnTheRunContext(): void {
+		$this->params(['flowId' => 'f1', 'dryRun' => 'true']);
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'f1']);
+
+		$this->runner->expects($this->once())->method('queueRun')
+			->with('f1', $this->callback(fn (FlowRunQueueOptions $o): bool => $o->context == ['pins' => [], 'mode' => 'dry-run']))
+			->willReturn(new FlowRun());
+		$this->runner->method('executePass')->willReturn(new FlowRun());
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->test()->getStatus());
+	}//end testADryRunIsQueuedWithItsModeOnTheRunContext()
+
 	public function testSeedItemsAreNormalisedAndPassedWithoutAStartNode(): void {
 		$this->params(['flowId' => 'f1', 'seedItems' => '[{"a":1}]', 'startAt' => '  ']);
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'f1']);

@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Flow\RegisterFlowEntityReadersEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -130,9 +131,7 @@ class EntityReadNodeTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedConfigs
-	 */
+	#[DataProvider('refusedConfigs')]
 	public function testAnUnrunnableConfigurationIsRefused(array $config): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node->validateConfig($config);

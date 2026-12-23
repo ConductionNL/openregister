@@ -197,6 +197,7 @@ The deep link registry MUST be fully backward compatible. OpenRegister's existin
 - **GIVEN** no consuming app has registered any deep link patterns
 - **WHEN** a user performs a unified search
 - **THEN** all search results continue to link to `openregister.ui.objectDetail` with the object UUID, exactly as before
+- @e2e exclude {a search-provider contract with no screen of its own; asserted by phpunit:Service\Search\ObjectSearchResultFormatterTest::testWithoutARegisteredDeepLinkTheHitLinksToTheObjectPage (an unclaimed hit links to openregister.ui.objectDetail with the object's register, schema and uuid) and Service\DeepLinkRegistryServiceTest::testResolveUrlReturnsNullWhenNoRegistration}
 
 #### Scenario: OpenRegister installed standalone
 @e2e exclude a boot-time property (hasRegistrations() false with no listeners) with no screen of its own; asserted by PHPUnit
@@ -247,6 +248,7 @@ The deep link registry SHALL support both hash-based routing (e.g., `/apps/proce
 - **WHEN** the unified search resolves an object
 - **THEN** the URL `/apps/myapp/objects/abc-123` is generated
 - **AND** this requires the consuming app to have a matching backend page route in its `routes.php`
+- @e2e exclude {a resolver contract with no screen of its own; asserted by phpunit:Service\DeepLinkRegistryServiceTest::testResolveUrlFillsAHistoryModeRoute (/apps/myapp/objects/{uuid} resolves to /apps/myapp/objects/abc-123)}
 
 #### Scenario: Absolute URL template with external system
 @e2e exclude a search URL rule for an absolute external template; needs a leaf app absent from the CI instance, asserted by PHPUnit
@@ -268,7 +270,8 @@ OpenRegister's `Notifier` class generates notification links pointing to object 
 #### Scenario: Notification links without registered deep link
 - **GIVEN** a notification is generated for an object with no deep link registration
 - **WHEN** the `Notifier` resolves the notification link
-- **THEN** the link falls back to `IURLGenerator::linkToRouteAbsolute('openregister.dashboard.page')` with a hash fragment to the object
+- **THEN** the link falls back to OpenRegister's object view `/apps/openregister/objects/{register}/{schema}/{uuid}` (a path, no hash fragment: the origin app's `#/registers/...` hash was never a route there)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test of the fallback link; asserted by phpunit:Service\Notification\DispatcherObjectDetailFallbackTest::testAnUnclaimedSchemaOpensTheObjectInOpenRegister
 
 #### Scenario: Configuration update notification uses existing pattern
 - **GIVEN** a configuration update notification is created
@@ -351,6 +354,7 @@ URL templates SHALL support query parameters and hash fragments that encode UI c
 - **WHEN** the search resolves an object
 - **THEN** the URL `/apps/myapp/#/cases/abc-123?tab=documents` is generated
 - **AND** the consuming app's Vue Router reads the query parameter to pre-select the documents tab
+- @e2e exclude {a resolver contract with no screen of its own; asserted by phpunit:Service\DeepLinkRegistryServiceTest::testResolveUrlKeepsTheQueryThatPreSelectsATab (the template's ?tab=documents survives: /apps/myapp/#/cases/abc-123?tab=documents)}
 
 #### Scenario: Deep link with filter context
 @e2e exclude a PHP service call (DeepLinkRegistration::resolveUrl() with {uuid} and {status} in a query string) with no screen of its own; asserted by PHPUnit

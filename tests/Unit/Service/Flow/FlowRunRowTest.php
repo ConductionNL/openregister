@@ -91,10 +91,28 @@ final class FlowRunRowTest extends TestCase {
 
 		$runner = (new FlowRunRow(attribution: ['user' => 'bram', 'organisation' => 'org-1'], version: 1))->build(flowId: 'flow-1', options: $options);
 		$this->assertSame('bram', $runner->getCredentialIdentity(), 'runner mode: the acting user, never a context value');
+		$this->assertSame('bram', $runner->getTriggeredBy(), 'runner mode: one identity in both roles');
 
 		$lent = (new FlowRunRow(attribution: ['user' => 'bram', 'organisation' => 'org-1'], version: 1, credentialIdentity: 'anja'))->build(flowId: 'flow-1', options: $options);
 		$this->assertSame('anja', $lent->getCredentialIdentity());
 		$this->assertSame('bram', $lent->getTriggeredBy(), 'who triggered it stays recorded apart');
 		$this->assertSame('bram', $lent->getRunAs());
 	}//end testTheRunRecordsItsCredentialIdentity()
+
+	/**
+	 * A sub-flow run names the run that called it; any other run has no parent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-sub-flow-run-names-the-run-that-called-it-req-fesr-021
+	 */
+	public function testASubFlowRunNamesItsParentRun(): void {
+		$row = new FlowRunRow(attribution: ['user' => 'u', 'organisation' => null], version: null);
+
+		$child = $row->build(flowId: 'child', options: new FlowRunQueueOptions(subject: [], trigger: 'sub-flow', context: ['runUuid' => 'parent-1']));
+		$manual = $row->build(flowId: 'f', options: new FlowRunQueueOptions(subject: [], trigger: 'manual', context: ['runUuid' => 'stale']));
+
+		$this->assertSame('parent-1', $child->getParentRunUuid());
+		$this->assertNull($manual->getParentRunUuid());
+	}//end testASubFlowRunNamesItsParentRun()
 }//end class
