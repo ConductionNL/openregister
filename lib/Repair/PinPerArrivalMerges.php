@@ -36,8 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Db\FlowMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowGraphMaintenanceInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -71,7 +70,7 @@ class PinPerArrivalMerges implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container The container, for the flow mapper.
+	 * @param ContainerInterface $container The container, for the flow maintenance port.
 	 * @param IAppConfig         $appConfig The app config, for the run-once flag.
 	 */
 	public function __construct(
@@ -122,35 +121,35 @@ class PinPerArrivalMerges implements IRepairStep {
 	 */
 	private function pinStored(): ?int {
 		try {
-			$mapper = $this->container->get(FlowMapperInterface::class);
+			$flows = $this->container->get(FlowGraphMaintenanceInterface::class);
 		} catch (Throwable $e) {
 			$this->errors[] = 'flow storage unavailable, merges not pinned yet: ' . $e->getMessage();
 			return null;
 		}
 
-		return $this->pinAll(mapper: $mapper);
+		return $this->pinAll(flows: $flows);
 	}//end pinStored()
 
 	/**
 	 * Pin every page of flows.
 	 *
-	 * @param FlowMapperInterface $mapper The flow mapper.
+	 * @param FlowGraphMaintenanceInterface $flows The stored flows.
 	 *
 	 * @return int|null The flows written, or null when a page could not be read.
 	 */
-	private function pinAll(FlowMapperInterface $mapper): ?int {
+	private function pinAll(FlowGraphMaintenanceInterface $flows): ?int {
 		$pinned = 0;
 		$offset = 0;
 		$full   = true;
 		while ($full === true) {
-			$flows = $this->page(mapper: $mapper, offset: $offset);
-			if ($flows === null) {
+			$graphs = $this->page(flows: $flows, offset: $offset);
+			if ($graphs === null) {
 				return null;
 			}
 
-			$pinned += count(array_filter(array_map(fn (mixed $flow): bool => $this->pin(mapper: $mapper, flow: $flow), $flows)));
+			$pinned += count(array_filter(array_map(fn (array $graph): bool => $this->pin(flows: $flows, graph: $graph), $graphs)));
 			$offset += self::PAGE_SIZE;
-			$full    = count($flows) >= self::PAGE_SIZE;
+			$full    = count($graphs) >= self::PAGE_SIZE;
 		}
 
 		return $pinned;
@@ -159,14 +158,14 @@ class PinPerArrivalMerges implements IRepairStep {
 	/**
 	 * One page of stored flows, or null when it cannot be read.
 	 *
-	 * @param FlowMapperInterface $mapper The flow mapper.
-	 * @param int                 $offset The first row.
+	 * @param FlowGraphMaintenanceInterface $flows  The stored flows.
+	 * @param int                           $offset The first row.
 	 *
-	 * @return array|null The flows.
+	 * @return array<int, array{uuid: string, nodes: array, edges: array}>|null The flow graphs.
 	 */
-	private function page(FlowMapperInterface $mapper, int $offset): ?array {
+	private function page(FlowGraphMaintenanceInterface $flows, int $offset): ?array {
 		try {
-			return $mapper->findAllFlows(query: new ListQuery(limit: self::PAGE_SIZE, offset: $offset));
+			return $flows->graphs(limit: self::PAGE_SIZE, offset: $offset);
 		} catch (Throwable $e) {
 			$this->errors[] = 'could not read flows to pin their merges: ' . $e->getMessage();
 			return null;
@@ -194,22 +193,21 @@ class PinPerArrivalMerges implements IRepairStep {
 	 * A flow that cannot be written adopts the new rule; the step goes on
 	 * with the others rather than failing the upgrade.
 	 *
-	 * @param FlowMapperInterface $mapper The flow mapper.
-	 * @param mixed               $flow   The flow entity.
+	 * @param FlowGraphMaintenanceInterface                   $flows The stored flows.
+	 * @param array{uuid: string, nodes: array, edges: array} $graph The flow's graph.
 	 *
 	 * @return bool True when the flow was written.
 	 */
-	private function pin(FlowMapperInterface $mapper, mixed $flow): bool {
-		$nodes = (new PerArrivalMergePin())->pinned(nodes: ($flow->getNodes() ?? []), edges: ($flow->getEdges() ?? []));
+	private function pin(FlowGraphMaintenanceInterface $flows, array $graph): bool {
+		$nodes = (new PerArrivalMergePin())->pinned(nodes: $graph['nodes'], edges: $graph['edges']);
 		if ($nodes === null) {
 			return false;
 		}
 
-		$flow->setNodes($nodes);
 		try {
-			$mapper->update($flow);
+			$flows->replaceNodes(uuid: $graph['uuid'], nodes: $nodes);
 		} catch (Throwable $e) {
-			$this->errors[] = sprintf('could not pin the merges of flow "%s", it adopts the new rule: %s', (string)$flow->getUuid(), $e->getMessage());
+			$this->errors[] = sprintf('could not pin the merges of flow "%s", it adopts the new rule: %s', $graph['uuid'], $e->getMessage());
 			return false;
 		}
 
