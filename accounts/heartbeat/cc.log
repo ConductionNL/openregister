@@ -2256,3 +2256,4 @@
 2026-12-23T05:00:28Z cc-4 start
 2026-12-23T05:04:37Z cc-4 end app-decidiq green:yes scenarios:- perf:0 sig:1 unit
 - 2026-12-23T05:04:37Z cc-4 run-end 12m reason:other: every app-* lane saturated per notes (main green, remaining work needs decisions or stacks), one SIG unit pushed lanes:app-decidiq
+2026-12-23T05:07:32Z cc-5 start
