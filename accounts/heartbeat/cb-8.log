@@ -159,3 +159,4 @@
 - 2026-12-23T22:06:59Z cb-8 run-end 44m reason:goal-done-next-app-taken (time up at ~45m; full stack repro took most of it) lanes:zuiddrecht-seed-upgrade-path-1223
 2026-12-23T22:26:42Z cb-8 start
 2026-12-23T22:46:07Z cb-8 end app-larpinq green:yes(main) scenarios:built 4 (e2e proof pending) perf:0 sig:0
+2026-12-23T22:53:13Z cb-8 end app-larpinq green:yes(main) scenarios:built 6 (e2e proof pending) perf:0 sig:0
