@@ -109,3 +109,5 @@
 2026-12-23T16:14:13Z jc-8 start
 2026-12-23T16:46:43Z jc-8 end iafc-integriq-broker-port integriq#5101 opened
 2026-12-23T16:46:55Z jc-8 start iafc-webhooks-to-integriq-spec
+2026-12-23T16:49:00Z jc-8 end iafc-webhooks-to-integriq-spec duplicate, existing drafts integriq#5100 openregister#16864
+- 2026-12-23T16:49:00Z jc-8 run-end 34m reason:other: second lane turned out already done outside the pool; under 10 minutes left, too little to set up an app lane lanes:iafc-integriq-broker-port,iafc-webhooks-to-integriq-spec
