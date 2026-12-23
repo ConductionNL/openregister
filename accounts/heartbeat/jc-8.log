@@ -44,3 +44,4 @@
 - 2026-12-23T02:49:20Z jc-8 run-end 36m reason:other: wrapping up near the 45-min mark after coordinator + two app lanes (state fetch stalled once; fresh clone used) lanes:coordinator,app-integriq,app-portaliq
 2026-12-23T04:13:19Z jc-8 start
 2026-12-23T04:14:25Z jc-8 end iafc-merge-train pass: nothing new merged, CI queued
+2026-12-23T04:16:28Z jc-8 end portal-boards-commonground-1220 analysis + QUESTION (sub lines), duplicate READY flagged
