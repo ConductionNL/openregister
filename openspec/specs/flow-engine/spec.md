@@ -1446,6 +1446,7 @@ The objects a run touched SHALL be readable alongside the run's step history, so
 #### Scenario: The step history remains authoritative for execution
 - **WHEN** attribution for a step is absent because no write occurred
 - **THEN** the step is still present in the history with its own status and timing
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowStepHistoryTest.php::testAStepThatWroteNothingIsStillRecordedWithItsStatusAndTiming (phpunit)
 
 ### Requirement: A flow step can add or remove a tag on an object
 
