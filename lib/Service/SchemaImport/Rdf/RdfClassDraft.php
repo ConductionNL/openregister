@@ -34,17 +34,30 @@ use EasyRdf\Graph;
 class RdfClassDraft {
 
 	/**
+	 * The SHACL path.
+	 *
+	 * @var RdfShapeMapper
+	 */
+	private readonly RdfShapeMapper $shapes;
+
+	/**
+	 * The RDFS and OWL path.
+	 *
+	 * @var RdfsClassMapper
+	 */
+	private readonly RdfsClassMapper $classes;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RdfShapeMapper  $shapes  The SHACL path.
-	 * @param RdfsClassMapper $classes The RDFS and OWL path.
-	 * @param RdfDraftOptions $options preferShapes and the shapesUrl graph.
+	 * @param RdfDraftOptions $options preferShapes, the shapesUrl graph and the label languages.
 	 */
 	public function __construct(
-		private readonly RdfShapeMapper $shapes=new RdfShapeMapper(),
-		private readonly RdfsClassMapper $classes=new RdfsClassMapper(),
 		private readonly RdfDraftOptions $options=new RdfDraftOptions(),
 	) {
+		$labels        = $this->options->labels;
+		$this->shapes  = new RdfShapeMapper(properties: new RdfShapeProperty(labels: $labels), labels: $labels);
+		$this->classes = new RdfsClassMapper(labels: $labels);
 	}//end __construct()
 
 	/**

@@ -24,23 +24,43 @@ namespace OCA\OpenRegister\Service\SchemaImport\Rdf;
 use EasyRdf\Graph;
 
 /**
- * The provider settings that steer RdfClassDraft: `preferShapes` (default true) and the
- * parsed `shapesUrl` document, when the provider names one.
+ * The provider settings that steer RdfClassDraft: `preferShapes` (default true), the parsed
+ * `shapesUrl` document when the provider names one, and `labelLanguages` (default nl, en).
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
  */
 class RdfDraftOptions {
 
 	/**
+	 * Whether a SHACL shape wins over the RDFS reading.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $preferShapes;
+
+	/**
+	 * The shapes graph, null to look in the document itself.
+	 *
+	 * @var Graph|null
+	 */
+	public readonly ?Graph $shapes;
+
+	/**
+	 * Titles and descriptions in the provider's language order.
+	 *
+	 * @var RdfLabels
+	 */
+	public readonly RdfLabels $labels;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param bool       $preferShapes Whether a SHACL shape wins over the RDFS reading.
-	 * @param Graph|null $shapes       The shapes graph, null to look in the document itself.
+	 * @param array<string, mixed> $record The fields by name: preferShapes, shapes, labelLanguages (all optional).
 	 */
-	public function __construct(
-		public readonly bool $preferShapes=true,
-		public readonly ?Graph $shapes=null,
-	) {
+	public function __construct(array $record=[]) {
+		$this->preferShapes = ($record['preferShapes'] ?? true) !== false;
+		$this->shapes       = $record['shapes'] ?? null;
+		$this->labels       = new RdfLabels(languages: $record['labelLanguages'] ?? ['nl', 'en']);
 	}//end __construct()
 
 }//end class

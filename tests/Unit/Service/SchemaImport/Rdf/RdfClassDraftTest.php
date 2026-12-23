@@ -26,8 +26,6 @@ use EasyRdf\Graph;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassDraft;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDraftOptions;
-use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfShapeMapper;
-use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfsClassMapper;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -57,7 +55,7 @@ class RdfClassDraftTest extends TestCase {
 	}
 
 	private function drafter(RdfDraftOptions $options): RdfClassDraft {
-		return new RdfClassDraft(new RdfShapeMapper(), new RdfsClassMapper(), $options);
+		return new RdfClassDraft($options);
 	}
 
 	public function testShapesArePreferredOverRdfsWhenBothArePresent(): void {
@@ -71,7 +69,7 @@ class RdfClassDraftTest extends TestCase {
 	}
 
 	public function testRdfsIsUsedWhenPreferShapesIsOff(): void {
-		$draft = $this->drafter(new RdfDraftOptions(false))->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom');
+		$draft = $this->drafter(new RdfDraftOptions(['preferShapes' => false]))->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom');
 
 		$this->assertSame([], $draft['required']);
 		$this->assertArrayNotHasKey('kenmerk', $draft['properties']);
@@ -86,9 +84,16 @@ class RdfClassDraftTest extends TestCase {
 	}
 
 	public function testASeparateShapesGraphIsRead(): void {
-		$draft = $this->drafter(new RdfDraftOptions(true, $this->graph('trees-shapes.ttl')))->draft($this->graph('trees.ttl'), self::EX.'Boom');
+		$draft = $this->drafter(new RdfDraftOptions(['shapes' => $this->graph('trees-shapes.ttl')]))->draft($this->graph('trees.ttl'), self::EX.'Boom');
 
 		$this->assertSame(['soort', 'staatOp'], $draft['required']);
 		$this->assertSame('Boom', $draft['title']);
+	}
+
+	public function testTheLabelLanguagesReachBothPaths(): void {
+		$english = $this->drafter(new RdfDraftOptions(['labelLanguages' => ['en']]));
+
+		$this->assertSame('Tree', $english->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom')['title']);
+		$this->assertSame('Tree', $english->draft($this->graph('trees.ttl'), self::EX.'Boom')['title']);
 	}
 }
