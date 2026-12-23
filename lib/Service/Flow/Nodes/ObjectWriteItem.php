@@ -56,6 +56,13 @@ final class ObjectWriteItem
 	public array $payload = [];
 
 	/**
+	 * The transient inputs an update carries to the lifecycle actions, resolved from the item; never stored.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $inputs = [];
+
+	/**
 	 * The stored object the item matched, if any.
 	 *
 	 * @var ObjectEntity|null
@@ -70,6 +77,41 @@ final class ObjectWriteItem
 	public string $insertUuid = '';
 
 	/**
+	 * What the write did or would do: created, updated or unchanged; '' until decided.
+	 *
+	 * @var string
+	 */
+	public string $outcome = '';
+
+	/**
+	 * Whether a keep rule held a stored value against the mapped one.
+	 *
+	 * @var boolean
+	 */
+	public bool $kept = false;
+
+	/**
+	 * The declared fields an update changes, capped; empty for any other outcome.
+	 *
+	 * @var list<string>
+	 */
+	public array $changed = [];
+
+	/**
+	 * Why the write failed, when it did.
+	 *
+	 * @var string|null
+	 */
+	public ?string $error = null;
+
+	/**
+	 * The uuid the write landed on, once it is written or deleted; '' before.
+	 *
+	 * @var string
+	 */
+	public string $writtenUuid = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array $item  The flow item.
@@ -80,4 +122,28 @@ final class ObjectWriteItem
 		$this->binary = (array)($item[FlowItems::BINARY] ?? []);
 	}//end __construct()
 
+
+	/**
+	 * The uuid of the object this item's write concerns: written, matched or to be inserted under; null when none is known.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	public function uuid(): ?string {
+		$uuid = $this->writtenUuid;
+		if ($uuid === '' && $this->matched !== null) {
+			$uuid = (string)$this->matched->getUuid();
+		}
+
+		if ($uuid === '') {
+			$uuid = $this->insertUuid;
+		}
+
+		if ($uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end uuid()
 }//end class

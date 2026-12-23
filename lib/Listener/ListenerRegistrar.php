@@ -29,6 +29,7 @@ use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
+use OCA\OpenRegister\Event\ObjectNoteChangedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
@@ -244,6 +245,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectDeletedEvent::class, FlowTriggerListener::class);
 		$context->registerEventListener(ObjectTransitionedEvent::class, FlowTriggerListener::class);
 		$context->registerEventListener(ObjectNoteAddedEvent::class, FlowTriggerListener::class);
+		$context->registerEventListener(ObjectNoteChangedEvent::class, FlowTriggerListener::class);
 
 		// Calendar flow triggers (flow-calendar-and-webhook-triggers): a write
 		// places, moves or removes the record's moment on every calendar trigger
