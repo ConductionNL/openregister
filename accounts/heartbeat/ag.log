@@ -1962,3 +1962,4 @@
 - 2026-12-23T02:54:57Z ag-4 run-end 17m reason:other: only perf-learniq done (its code levers already merged; remaining item needs the nginx refstack, not built this run) lanes:perf-learniq
 2026-12-23T02:49:08Z ag-7 end or-phpmd-size TooManyMethods/TooManyPublicMethods/ExcessiveClassComplexity: 7->0 on 4 classes (openregister#16817)
 - 2026-12-23T02:49:08Z ag-7 run-end 44m reason:other: container restarted during end bookkeeping; lane work done (openregister#16817) lanes:or-phpmd-size
+2026-12-23T03:03:51Z ag-7 start
