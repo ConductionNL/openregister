@@ -427,3 +427,4 @@ Re-run `TempoLeavePackageTest`, `JiraTempoPackageParityTest` and the tempo-recon
 - openregister#16830: webhook verification alternatives (needed by 2.1).
 - Merge order: openregister#16830, then integriq#5089.
 - iafc-merge-train (pool cb-8, 2026-12-23T08:32:55Z): no merges (lane never merges). openregister#16746 was CONFLICTING (scripts/component-map.csv append conflict): merged main in (fc527a13), kept both sides; modularity --check passed locally; main touched neither the listener-order fixture nor listener registration. Still open, non-draft, blocked on checks: openregister #16746 #16758 #16730 #16641 #16765 #16779 #16650 #16806 #16822 #16830, integriq #5089 (after #16830). Main-green PRs #16760 #16819 open, #16777 conflicting (laptop's, untouched).
+- 2026-12-23T10:23:25Z iafc-or-hygiene (pool jc-7) MERGED openregister#16758 (monotonic runtime clock); Group G clock-jump item done

@@ -590,3 +590,7 @@
 
 ## 2026-12-23T10:00Z jc-3 (sonnet) app-learniq
 - main 26b82eee red after promotion #3568: phpstan (3 errors) fixed in learniq#3573 (non-draft, untested locally: no vendor). Still red: phpmd (EmployerSitePages TooManyMethods 27>25, PortalContributionProvider 1000 lines, PortalHourWeekApproval complexity 52>50, ReadableCopies complexity 50) and Quality Report. Next owner: refactor those four classes.
+
+## 2026-12-23T10:18:13Z cb-5 (sonnet) app-learniq
+- phpmd reds on main 26b82eee fixed in learniq#3574 (non-draft, feature/fix-main-green-learniq-phpmd-20261223 -> main): EmployerSitePages 27->24 methods, PortalHourWeekApproval complexity via new PortalHourWeekReturn, ReadableCopies via RoomNameList, PortalContributionProvider via StudentAbsenceAction. phpmd, phpcs, psalm (touched files) clean, 2180 related unit tests green. phpstan fix is #3573. Quality Report should go green once both merge.
+- Next: verify main goes green after #3573 + #3574; then coverage (report-card scenarios need portaliq+filinq stack) and perf.
