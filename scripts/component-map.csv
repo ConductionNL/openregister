@@ -1032,6 +1032,7 @@ Db/TimeTrackerLink.php,54,Db,Integrations,Integrations/Db/TimeTrackerLink.php,0,
 Db/TimeTrackerLinkMapper.php,70,Db,Integrations,Integrations/Db/TimeTrackerLinkMapper.php,0,,Integrations
 Db/Translation.php,59,Db,Configuration,Configuration/Db/Translation.php,0,350,Core
 Db/TranslationMapper.php,265,Db,Configuration,Configuration/Db/TranslationMapper.php,0,82,Core
+Db/TranslationSourceLanguageBackfill.php,190,Db,Configuration,Configuration/Db/TranslationSourceLanguageBackfill.php,0,0,Core
 Db/Verwerkingsactiviteit.php,88,Db,Compliance,Compliance/Db/Verwerkingsactiviteit.php,5,,Compliance
 Db/VerwerkingsactiviteitMapper.php,133,Db,Compliance,Compliance/Db/VerwerkingsactiviteitMapper.php,2,,Compliance
 Db/Webhook.php,189,Db,Integrations,Integrations/Db/Webhook.php,0,135,Integrations
