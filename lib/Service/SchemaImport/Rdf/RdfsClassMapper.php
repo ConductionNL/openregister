@@ -73,7 +73,7 @@ class RdfsClassMapper {
 	 * @param string $classIri The class IRI.
 	 *
 	 * @return array<string, mixed> The draft: title, description, properties (by name), references (the plan's list),
-	 *                              parents (IRIs for allOf), warnings and configuration (x-rdf-class).
+	 *                              parents (IRIs for allOf), warnings, configuration (markers) and jsonld.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
@@ -109,8 +109,9 @@ class RdfsClassMapper {
 	 */
 	private function draftOf(Resource $class, array $domains): array {
 		$iri   = (string) $class->getUri();
-		$draft = ['properties' => [], 'references' => [], 'warnings' => []];
-		foreach ($this->propertiesOf(graph: $class->getGraph(), domains: $domains) as $property) {
+		$draft      = ['properties' => [], 'references' => [], 'warnings' => []];
+		$properties = $this->propertiesOf(graph: $class->getGraph(), domains: $domains);
+		foreach ($properties as $property) {
 			$draft = $this->addProperty(draft: $draft, property: $property);
 		}
 
@@ -119,8 +120,29 @@ class RdfsClassMapper {
 			'description' => (string) $this->labels->description($class),
 			'parents' => $this->parentsOf(class: $class),
 			'configuration' => $this->markers(classIri: $iri),
+			'jsonld' => $this->jsonLd(classIri: $iri, properties: $properties),
 		] + $draft;
 	}//end draftOf()
+
+	/**
+	 * The JSON-LD context SchemaOrgImporter writes: @vocab (the class's namespace), type and the term map.
+	 *
+	 * @param string                  $classIri   The class IRI.
+	 * @param array<string, Resource> $properties The properties by IRI.
+	 *
+	 * @return array<string, mixed> The context.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+	 */
+	private function jsonLd(string $classIri, array $properties): array {
+		$terms = [];
+		foreach (array_keys($properties) as $propertyIri) {
+			$terms[$this->localName(iri: $propertyIri)] = $propertyIri;
+		}
+
+		$vocab = (string) preg_replace('~[^#/]*$~', '', $classIri);
+		return ['@vocab' => $vocab, 'type' => $classIri, 'properties' => $terms];
+	}//end jsonLd()
 
 	/**
 	 * Every ancestor through rdfs:subClassOf (named, not a stop class), ten levels at most, each once.

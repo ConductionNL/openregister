@@ -247,4 +247,17 @@ class RdfsClassMapperTest extends TestCase {
 
 		$this->assertSame(['nieuw'], array_keys((new RdfsClassMapper())->map($graph, 'https://schema.org/Person')['properties']));
 	}
+
+	public function testTheDraftCarriesTheJsonLdContext(): void {
+		$draft = (new RdfsClassMapper())->map($this->fixtureGraph('trees.ttl'), self::EX.'Boom');
+
+		$this->assertSame(
+			[
+				'@vocab' => self::EX,
+				'type' => self::EX.'Boom',
+				'properties' => ['plantdatum' => self::EX.'plantdatum', 'soort' => self::EX.'soort', 'staatOp' => self::EX.'staatOp'],
+			],
+			$draft['jsonld']
+		);
+	}
 }
