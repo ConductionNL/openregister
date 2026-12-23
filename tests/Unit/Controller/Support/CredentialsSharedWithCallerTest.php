@@ -45,8 +45,8 @@ final class CredentialsSharedWithCallerTest extends TestCase {
 	/**
 	 * A credential object with an owner and a share list.
 	 *
-	 * @param string     $owner      The owner uid.
-	 * @param string     $name       The credential name.
+	 * @param string $owner The owner uid.
+	 * @param string $name The credential name.
 	 * @param array|null $sharedWith The share list, or null for none.
 	 *
 	 * @return ObjectEntity The credential.
@@ -67,13 +67,13 @@ final class CredentialsSharedWithCallerTest extends TestCase {
 	/**
 	 * The subject, reading the given objects for caller bob in the given groups.
 	 *
-	 * @param array    $objects The objects findAll returns.
-	 * @param string[] $groups  Bob's groups.
-	 * @param bool     $signed  Whether a session user exists.
+	 * @param array $objects The objects findAll returns.
+	 * @param string[] $groups Bob's groups.
+	 * @param bool $signed Whether a session user exists.
 	 *
 	 * @return CredentialsSharedWithCaller The subject.
 	 */
-	private function subject(array $objects, array $groups, bool $signed=true): CredentialsSharedWithCaller {
+	private function subject(array $objects, array $groups, bool $signed = true): CredentialsSharedWithCaller {
 		$user = $this->createMock(IUser::class);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signed === true ? $user : null);
@@ -111,7 +111,7 @@ final class CredentialsSharedWithCallerTest extends TestCase {
 	 * @return string[] Their names.
 	 */
 	private function names(array $listed): array {
-		return array_map(static fn (array $row): string => (string) ($row['name'] ?? $row['object']['name'] ?? ''), $listed);
+		return array_map(static fn (array $row): string => (string)($row['name'] ?? $row['object']['name'] ?? ''), $listed);
 	}//end names()
 
 	/**

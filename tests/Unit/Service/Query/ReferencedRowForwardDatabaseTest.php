@@ -62,7 +62,7 @@ class ReferencedRowForwardDatabaseTest extends TestCase {
 		$this->db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
 		$this->db->getNativeConnection()->sqliteCreateFunction(
 			'regexp',
-			static fn (string $pattern, ?string $value): int => (int) ($value !== null && preg_match('/'.$pattern.'/', $value) === 1),
+			static fn (string $pattern, ?string $value): int => (int)($value !== null && preg_match('/' . $pattern . '/', $value) === 1),
 			2
 		);
 
@@ -73,12 +73,12 @@ class ReferencedRowForwardDatabaseTest extends TestCase {
 			"INSERT INTO openregister_table_1_3 (_uuid, \"subsidieaanvraag\") VALUES ('B1', 'A1'), ('B2', 'A2'), ('B3', 'A3')"
 		);
 		$this->db->executeStatement(
-			"INSERT INTO openregister_table_1_2 (_uuid, _deleted, _owner, \"case\") VALUES "
-			."('A1', NULL, 'alice', 'C1'), ('A2', NULL, 'alice', 'C2'), ('A3', '2026-01-01', 'alice', 'C1')"
+			'INSERT INTO openregister_table_1_2 (_uuid, _deleted, _owner, "case") VALUES '
+			. "('A1', NULL, 'alice', 'C1'), ('A2', NULL, 'alice', 'C2'), ('A3', '2026-01-01', 'alice', 'C1')"
 		);
 	}
 
-	private function beschikkingenMatching(array $query, string $readPredicate='TRUE'): array {
+	private function beschikkingenMatching(array $query, string $readPredicate = 'TRUE'): array {
 		$schema = new Schema();
 		$schema->setId(2);
 		$schema->setProperties(['case' => ['type' => 'string']]);
@@ -123,7 +123,7 @@ class ReferencedRowForwardDatabaseTest extends TestCase {
 		);
 
 		$this->assertNotSame([], $where, 'the _referenced block adds a clause');
-		$sql = 'SELECT t._uuid FROM openregister_table_1_3 t WHERE '.implode(' AND ', $where).' ORDER BY t._uuid';
+		$sql = 'SELECT t._uuid FROM openregister_table_1_3 t WHERE ' . implode(' AND ', $where) . ' ORDER BY t._uuid';
 
 		return $this->db->fetchFirstColumn(str_replace('*PREFIX*', '', $sql), $parameters);
 	}
