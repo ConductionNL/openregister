@@ -140,3 +140,4 @@
 - 2026-12-23T13:37:36Z cb-8 run-end 12m reason:context-full lanes:app-integriq
 2026-12-23T14:25:14Z cb-8 start
 2026-12-23T15:09:17Z cb-8 end iafc-eboekhouden-booking shillinq#4179 +4 commits: seeding links VAT codes, purchase codes linked
+- 2026-12-23T15:09:34Z cb-8 run-end 45m reason:other: 45-minute budget reached after pushing iafc-eboekhouden-booking work onto shillinq#4179 lanes:iafc-eboekhouden-booking
