@@ -1871,6 +1871,7 @@ Every OpenRegister upload path SHALL call `MalwareScanGate` on the bytes before 
 - **GIVEN** `files_antivirus` is not installed
 - **WHEN** an integrator posts a file to an object
 - **THEN** the response is 503 naming `files_antivirus`, nothing is written, and the file configuration page says uploads are refused until it is installed
+- @e2e exclude covered by tests/Unit/Service/File/MalwareScanGateTest.php::testAnAbsentAppRefusesTheUpload (phpunit); nothing written: tests/Unit/Service/File/ObjectFileCarrierTest.php::testWithoutAScannerNothingIsWritten; page notice: src/views/settings/sections/MalwareScanStatus.spec.js
 
 #### Scenario: a clean file says it was scanned
 @e2e exclude the scan verdict lives in file metadata the API returns; no screen shows it

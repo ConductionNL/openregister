@@ -1121,6 +1121,7 @@ re-saves with their webhooks and flow triggers (#5141). It SHALL NOT fail the sa
 - **GIVEN** a case whose `hasStartableFlows` materialises `@ref.caseType.startableFlows` and is false
 - **WHEN** its case type is saved with a flow in `startableFlows`
 - **THEN** the case is re-saved and its `hasStartableFlows` is true
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferencedCalculationRefresherTest.php::testAChangedReadFieldReSavesTheReferringObjects (phpunit); expression true: testTheCaseExpressionIsTrueOnceTheCaseTypeListsFlows
 
 #### Scenario: A cascade waits for the recompute queue
 @e2e exclude a background event, listener, job or outbound delivery with no screen of its own
