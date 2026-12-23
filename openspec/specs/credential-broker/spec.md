@@ -229,6 +229,7 @@ values (nil UUID for `owner`); no secret is seeded for them.
 - **WHEN** the register import completes
 - **THEN** at least two `credential` objects exist, each referencing a seeded provider
 - **AND** each seeded credential contains no secret value and uses the nil-UUID `owner` placeholder
+- @e2e exclude covered by tests/Unit/Settings/CredentialBrokerRegisterTest.php::testTheSeededExampleCredentialsAreSecretLessAndNameACatalogueProvider (phpunit; the shipped register file the import reads)
 
 ### Requirement: App manifest declares provider usage
 
@@ -752,11 +753,13 @@ bypassed.
 - **WHEN** the `anthropic-cli` entry is reviewed
 - **THEN** its `$comment` states that the credential is personal-scope only and must be rejected at organisation scope
 - **AND** it names the Anthropic Terms of Service as the reason
+- @e2e exclude covered by tests/Unit/Settings/CredentialBrokerRegisterTest.php::testTheSubscriptionEntryRecordsItsPersonalScopeConstraint (phpunit)
 
 #### Scenario: the API-key proxy provider is preferred where it works
 
 - **WHEN** an operator needs pay-per-token Anthropic API access rather than a subscription
 - **THEN** the host-locked `anthropic` provider is the correct choice, because it is zero-knowledge and strictly stronger
+- @e2e exclude covered by tests/Unit/Settings/CredentialBrokerRegisterTest.php::testTheHostLockedApiKeyEntryIsThePreferredAnthropicProvider (phpunit)
 
 ### Requirement: GitHub code search allow-rule
 
@@ -1005,6 +1008,7 @@ provider.
 #### Scenario: The host-lock applies to a declared baseUrl
 
 - **WHEN** a caller supplies a path that would resolve to a host other than the
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerDeclaredProviderTest.php::testTheHostLockAppliesToADeclaredBaseUrl and tests/Unit/Service/Credential/CredentialBrokerDeclaredProviderTest.php::testAPathThatWouldLeaveTheDeclaredHostIsRefused (phpunit; a path that would leave the host is refused by the path rule before the host-lock)
   declared `baseUrl` host
 - **THEN** the host-lock guard denies with HTTP 403
 
