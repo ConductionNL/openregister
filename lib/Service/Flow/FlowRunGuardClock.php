@@ -64,7 +64,7 @@ final class FlowRunGuardClock {
 	 * @spec openspec/specs/flow-stale-runs/spec.md
 	 */
 	public static function now(): float {
-		return (hrtime(true) / 1.0e9);
+		return ((float) hrtime(true) / 1.0e9);
 	}//end now()
 
 	/**
