@@ -143,3 +143,5 @@
 2026-12-23T12:47:19Z cc-2 start
 2026-12-23T12:47:38Z cc-2 launchpad skipped (thin), taking decidiq
 2026-12-23T14:46:57Z cc-2 start
+2026-12-23T15:02:50Z cc-2 end app-hermiq keepiq#2419 sig:2 units
+- 2026-12-23T15:02:50Z cc-2 run-end 45m reason:other: saturated coverage lanes, hermiq SIG items too wide; one keepiq SIG PR lanes:perf-dossiq,app-hermiq,app-keepiq
