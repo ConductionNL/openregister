@@ -152,3 +152,4 @@
 2026-12-23T14:06:11Z cb-5 start
 2026-12-23T14:08:44Z cb-5 end app-dossiq green:laptop-owned scenarios:covered 2191->2181 perf:0 sig:0
 - 2026-12-23T14:08:44Z cb-5 run-end 25m reason:other: context budget; one PR pushed lanes:app-dossiq
+2026-12-23T15:05:02Z cb-5 start

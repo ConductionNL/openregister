@@ -630,3 +630,9 @@
 - Drift left for a decision (not linked): BBV unknown RGS code refusal has no code (spec 'bestaat niet in versie'); declarative-calc-layer scenarios only have a fragment-shape test for one schema; supplier-scoped zero tolerance: engine routing + before/after log not asserted; contracts-single-home scenarios need a fixture test of tests/validate-registers.js (no test file exists); spend-analytics 'no administration' is a Vue page (vitest, not looked at).
 - Method: bin script idea /tmp cand.py: tokenise missing slugs vs phpunit function names, overlap >= 0.7, read both. Recipe: composer-cloud ~/sh 2 min, vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <file>; gate: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py .
 - 2026-12-23T14:48:56Z ag-4 run-end 6m reason:context-full lanes:app-planninq(saturated),app-shillinq(shillinq#4183)
+
+## 2026-12-23T15:09:17Z cb-8 (lane iafc-eboekhouden-booking)
+- Pushed 4 commits onto shillinq#4179 (feature/ledger-sales-booking-switch, still READY, head 89820c6e): 8.3c3d3 seeding links VAT codes (AdministrationVatCodeLinker shared by LinkSeededVatCodes + SettingsService::seedRgsTemplate/seedLegislationPack, result key vatCodes); 8.4a0 purchase codes (input, rate>0, not reverse charge, hint 1230) linked too.
+- FINDING: ZZP chart's input VAT is 1210, so ZZP purchase codes stay unlinked (listed). Reverse-charge codes need reverseChargeLedgerId, which no hint names: left for a bookkeeper.
+- Fixed inherited reds on #4179: RGS seed golden re-recorded; register-versions.lock records 0.6.0-beta.6 (VatCode 0.1.1). Full unit suite 16403 OK.
+- NEXT: 8.4b (deductible split after the journal, golden parity vs mapApInvoice, switch APInvoice post) on #4173's branch; 8.4c ExpenseClaimEntry; 8.5; 8.6; task 5.2 integriq mapping. The ledgerHint schema description still says "a seeded sales code" (register text only; fix with the next register version move).

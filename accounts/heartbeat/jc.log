@@ -98,3 +98,5 @@
 2026-12-23T14:58:59Z jc-5 end app-buildiq buildiq#2579; planninq+versioniq DONE
 - 2026-12-23T14:58:59Z jc-5 run-end 5m reason:other: remaining buildiq/planninq/versioniq scenarios need a live multi-app stack or spec drift fixes; context budget kept small lanes:app-planninq,app-versioniq,app-buildiq
 2026-12-23T14:57:11Z jc-7 end or-schema-sources-l5 #16839 4d6e9088 version pin, MIM hook, registrar fix, ratchet green
+2026-12-23T15:05:51Z jc-7 start
+2026-12-23T15:06:32Z jc-7 end integriq-github-app-connection-1220 still waiting on Ruben

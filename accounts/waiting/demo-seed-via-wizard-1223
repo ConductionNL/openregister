@@ -1,1 +1,1 @@
-2026-12-23T13:06:12Z waits on: OR/thematiq/launchpad/dossiq betas (coordinator), zuiddrecht-prod tenant change, openregister#16844 merge; then workspace-demo#374 ready
+2026-12-23T15:11:42Z betas out (OR 14:28Z, thematiq 14:55Z, launchpad 14:53Z); waits on coordinator merge of openregister#16844 + zuiddrecht-prod tenant change, then workspace-demo#374
