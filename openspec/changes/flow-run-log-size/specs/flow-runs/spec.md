@@ -9,16 +9,19 @@ When a run reaches a terminal status (completed, stopped, dead letter, failed), 
 - WHEN it is persisted with status `completed`
 - THEN each place holds its first five items
 - AND the place names are unchanged
+- @e2e exclude {a write-time rule (FlowRunMapper compacts on persist), no screen of its own; asserted by phpunit:Db\FlowRun\FlowRunTerminalPlaceItemsTest::testATerminalRunWithTenThousandItemsPerPlaceKeepsTheFirstSample}
 
 #### Scenario: A suspended run keeps every item
 - GIVEN a run with 20 items on a place
 - WHEN it is persisted with status `suspended`
 - THEN the place still holds all 20 items
+- @e2e exclude {a write-time rule, no screen of its own; asserted by phpunit:Db\FlowRun\FlowRunTerminalPlaceItemsTest::testALiveRunKeepsEveryItemBecauseItMustResume}
 
 #### Scenario: An old row still reads
 - GIVEN a finished run stored before this change, with a keyed list or a scalar on a place
 - WHEN it is persisted again
 - THEN it is sampled without an error
+- @e2e exclude {a write-time rule, no screen of its own; asserted by phpunit:Db\FlowRun\FlowRunTerminalPlaceItemsTest::testAnOldRowWithKeyedOrScalarBucketsStillCompacts}
 
 ### Requirement: A run read serves its items as a count and a bounded sample
 
@@ -28,11 +31,13 @@ When a run reaches a terminal status (completed, stopped, dead letter, failed), 
 - GIVEN a run with 10,000 items
 - WHEN it is read without `items=full`
 - THEN `items` holds the first five, `itemCount` is 10,000 and `itemsTruncated` is true
+- @e2e exclude {an API read with no screen of its own; asserted by phpunit:Controller\FlowRunControllerTest::testARunIsReadAsASampleAndWholeOnDemand and Db\FlowRun\FlowRunSampledJsonTest::testALargeRunIsServedAsAnExactCountAndTheFirstFive}
 
 #### Scenario: A full read on demand
 - GIVEN the same run
 - WHEN it is read with `items=full`
 - THEN `items` holds all 10,000
+- @e2e exclude {an API read with no screen of its own; asserted by phpunit:Controller\FlowRunControllerTest::testARunIsReadAsASampleAndWholeOnDemand}
 
 ### Requirement: The run page shows a run's items as a count and a paged sample
 
@@ -56,28 +61,33 @@ A run whose context sets `debugItems` to a whole number above five MUST keep tha
 - GIVEN a run with context `debugItems: 50` and 10,000 items on a place
 - WHEN it is persisted with status `completed`
 - THEN the place holds its first 50 items
+- @e2e exclude {a write-time rule, no screen of its own; asserted by phpunit:Db\FlowRun\FlowRunTerminalPlaceItemsTest::testADebugRunKeepsWhatItAskedFor}
 
 #### Scenario: A debug request is capped
 - GIVEN a run with context `debugItems: 100000` and 2,000 items on a place
 - WHEN it is persisted with status `completed`
 - THEN the place holds its first 1,000 items
+- @e2e exclude {a write-time rule, no screen of its own; asserted by phpunit:Db\FlowRun\FlowRunTerminalPlaceItemsTest::testADebugRequestIsCapped}
 
 #### Scenario: A malformed request falls back to the sample
 - GIVEN a run with context `debugItems: "all"`
 - WHEN it is persisted with status `completed`
 - THEN each place holds its first five items
+- @e2e exclude {a write-time rule, no screen of its own; asserted by phpunit:Db\FlowRun\FlowRunTerminalPlaceItemsTest::testAMalformedDebugRequestFallsBackToTheSample}
 
 #### Scenario: A debug run is read with its larger sample
 - GIVEN a run with context `debugItems: 50` and 200 items
 - WHEN it is read through `GET /api/flow-runs/{uuid}`
 - THEN `items` and each place in `placeItems` hold the first 50 items
 - AND `itemCount` is 200 and `itemsTruncated` is true
+- @e2e exclude {an API read with no screen of its own; asserted by phpunit:Db\FlowRun\FlowRunSampledJsonTest::testADebugRunIsServedWithTheSampleItAskedFor}
 
 #### Scenario: A flow asks for debug items for every run
 - GIVEN a flow whose `limits` set `debugItems: 50`
 - WHEN a run of it is queued without its own `debugItems`
 - THEN the run's context holds `debugItems: 50`
 - AND a run queued with `debugItems: 7` keeps 7
+- @e2e exclude {run queueing with no screen of its own; asserted by phpunit:Service\Flow\FlowRunDebugItemsTest::testTheFlowsRequestReachesTheContext and Service\Flow\FlowRunDebugItemsTest::testARunsOwnRequestWins}
 
 ### Requirement: A step report keeps the reason of every failed write
 
