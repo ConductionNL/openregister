@@ -36,7 +36,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use Closure;
 use Exception;
 use OCA\OpenRegister\Controller\Support\OpenProjectLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
@@ -47,9 +46,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Db\OpenProjectLink;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\WorkPackageDraft;
-use OCA\OpenRegister\Service\OpenProjectLinkServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -64,11 +61,11 @@ class OpenProjectLinksController extends Controller {
 	use ObjectLinkActionsTrait;
 
 	/**
-	 * Backing service.
+	 * The controller's collaborators; the backing link service is read through it.
 	 *
-	 * @var OpenProjectLinkServiceInterface
+	 * @var OpenProjectLinksControllerServices
 	 */
-	private readonly OpenProjectLinkServiceInterface $linkService;
+	private readonly OpenProjectLinksControllerServices $services;
 
 	/**
 	 * OR object resolver.
@@ -88,7 +85,7 @@ class OpenProjectLinksController extends Controller {
 		OpenProjectLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->linkService = $services->linkService;
+		$this->services = $services;
 		$this->objectService = $services->objectService;
 	}//end __construct()
 
@@ -110,22 +107,20 @@ class OpenProjectLinksController extends Controller {
 	 *   multitenancy); the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->indexForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * index() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function indexForObject(ObjectRef $ref): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->linkService->getLinkedWorkPackages($object->getUuid()))
-			)
+	private function indexForObject(ObjectLinkRoute $route): JSONResponse {
+		return $this->openConnectorMissing() ?? $this->onLinkedObject(
+			route: $route,
+			action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->services->linkService->getLinkedWorkPackages($object->getUuid()))
 		);
 	}//end indexForObject()
 
@@ -149,23 +144,24 @@ class OpenProjectLinksController extends Controller {
 	 *   every user's picker lists, so there is no per-user OpenProject item to reach by id.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		return $this->linkForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->linkForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end link()
 
 	/**
 	 * link() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function linkForObject(ObjectRef $ref): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: (new LinkedSourceActions(request: $this->request))->linkById(
-					param: 'workPackageId',
-					link: fn (ObjectEntity $object, int $workPackageId) => $this->linkService->linkWorkPackage($this->linkTargetOf(object: $object), $workPackageId)
+	private function linkForObject(ObjectLinkRoute $route): JSONResponse {
+		return $this->openConnectorMissing() ?? $this->onLinkedObject(
+			route: $route,
+			action: (new LinkedSourceActions(request: $this->request))->linkById(
+				param: 'workPackageId',
+				link: fn (ObjectEntity $object, int $workPackageId) => $this->services->linkService->linkWorkPackage(
+					$this->linkTargetOf(object: $object),
+					$workPackageId
 				)
 			)
 		);
@@ -190,24 +186,22 @@ class OpenProjectLinksController extends Controller {
 	 *   multitenancy); the item is created through the administrator-configured OpenProject source.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
-		return $this->createAndLinkForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->createAndLinkForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end createAndLink()
 
 	/**
 	 * createAndLink() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function createAndLinkForObject(ObjectRef $ref): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: (new LinkedSourceActions(request: $this->request))->linkByTexts(
-					params: ['projectId', 'subject'],
-					link: $this->createWorkPackage(...)
-				)
+	private function createAndLinkForObject(ObjectLinkRoute $route): JSONResponse {
+		return $this->openConnectorMissing() ?? $this->onLinkedObject(
+			route: $route,
+			action: (new LinkedSourceActions(request: $this->request))->linkByTexts(
+				params: ['projectId', 'subject'],
+				link: $this->createWorkPackage(...)
 			)
 		);
 	}//end createAndLinkForObject()
@@ -230,24 +224,22 @@ class OpenProjectLinksController extends Controller {
 	 *   multitenancy); the delete is scoped to that object's uuid.
 	 */
 	public function destroy(string $register, string $schema, string $id, string $wpId): JSONResponse {
-		return $this->destroyForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), wpId: $wpId);
+		return $this->destroyForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), wpId: $wpId);
 	}//end destroy()
 
 	/**
 	 * destroy() for the object the route names.
 	 *
-	 * @param ObjectRef $ref  The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 * @param string    $wpId Work-package id (numeric).
 	 *
 	 * @return JSONResponse
 	 */
-	private function destroyForObject(ObjectRef $ref, string $wpId): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: (new LinkedSourceActions(request: $this->request))->unlink(
-					unlink: fn (string $uuid) => $this->linkService->unlink($uuid, (int)$wpId)
-				)
+	private function destroyForObject(ObjectLinkRoute $route, string $wpId): JSONResponse {
+		return $this->openConnectorMissing() ?? $this->onLinkedObject(
+			route: $route,
+			action: (new LinkedSourceActions(request: $this->request))->unlink(
+				unlink: fn (string $uuid) => $this->services->linkService->unlink($uuid, (int)$wpId)
 			)
 		);
 	}//end destroyForObject()
@@ -266,9 +258,7 @@ class OpenProjectLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function available(): JSONResponse {
-		return $this->whenOpenConnectorInstalled(
-			answer: $this->listAvailableWorkPackages(...)
-		);
+		return $this->openConnectorMissing() ?? $this->listAvailableWorkPackages();
 	}//end available()
 
 	/**
@@ -285,7 +275,7 @@ class OpenProjectLinksController extends Controller {
 	private function createWorkPackage(ObjectEntity $object, string $projectId, string $subject): OpenProjectLink {
 		$type = (string)$this->request->getParam('type', '');
 
-		return $this->linkService->createAndLinkDraft(
+		return $this->services->linkService->createAndLinkDraft(
 			$this->linkTargetOf(object: $object),
 			new WorkPackageDraft(projectId: $projectId, subject: $subject, type: $type)
 		);
@@ -302,28 +292,26 @@ class OpenProjectLinksController extends Controller {
 		$search = (new LinkedSourceActions(request: $this->request))->search();
 
 		try {
-			return LinkedSourceResponses::listed(items: $this->linkService->getAvailableWorkPackages($search));
+			return LinkedSourceResponses::listed(items: $this->services->linkService->getAvailableWorkPackages($search));
 		} catch (Exception $e) {
 			return $this->mapException(exception: $e);
 		}
 	}//end listAvailableWorkPackages()
 
 	/**
-	 * Run the answer when the OpenConnector app is installed; 501 otherwise.
+	 * The 501 answer when the OpenConnector app is not installed; null when it is.
 	 *
-	 * @param Closure $answer Returns the response.
-	 *
-	 * @return JSONResponse The answer, or 501.
+	 * @return JSONResponse|null The 501, or null to go on.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
-	private function whenOpenConnectorInstalled(Closure $answer): JSONResponse {
-		if ($this->linkService->isOpenConnectorAvailable() === false) {
+	private function openConnectorMissing(): ?JSONResponse {
+		if ($this->services->linkService->isOpenConnectorAvailable() === false) {
 			return $this->appNotInstalled(appName: 'OpenConnector');
 		}
 
-		return $answer();
-	}//end whenOpenConnectorInstalled()
+		return null;
+	}//end openConnectorMissing()
 
 	/**
 	 * Map a service-layer Exception to a JSONResponse.
