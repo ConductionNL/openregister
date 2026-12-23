@@ -47,6 +47,7 @@ class InlineJsonLdLoader implements DocumentLoaderInterface {
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
+	#[\Override]
 	public function loadDocument($url): RemoteDocument {
 		throw new JsonLdException(
 			JsonLdException::LOADING_REMOTE_CONTEXT_FAILED,
