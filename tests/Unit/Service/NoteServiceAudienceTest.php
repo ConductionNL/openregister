@@ -24,6 +24,8 @@ use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
+use OCA\OpenRegister\Files\Service\NoteStore;
+use OCA\OpenRegister\Files\Service\NoteContext;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
@@ -66,15 +68,12 @@ class NoteServiceAudienceTest extends TestCase {
 	}
 
 	private function service(?TimelineAudience $audience, ?IEventDispatcher $events = null): NoteService {
-		return (new NoteServiceBuilder())->build(
-			commentsManager: $this->comments,
-			accounts: new NoteAccounts(userSession: $this->session, userManager: $this->createMock(IUserManager::class)),
-			versions: $this->createMock(NoteVersionService::class),
-			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+		return (new NoteServiceBuilder())->build(store: new NoteStore(commentsManager: $this->comments, versions: $this->createMock(NoteVersionService::class)),
+			context: new NoteContext(accounts: new NoteAccounts(userSession: $this->session, userManager: $this->createMock(IUserManager::class)), timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
 				visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline($this->visibility, $this->createMock(\Psr\Container\ContainerInterface::class)),
 				events: $events,
 				audience: $audience
-			)
+			))
 		);
 	}
 

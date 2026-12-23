@@ -5,7 +5,8 @@
  *
  * NoteService is a facade over NoteReading, NotePosting and NoteEditing, which
  * share one NoteComments. This builds that graph from the four collaborators
- * NoteService used to take itself, for the DI registrar and the tests.
+ * NoteService used to take itself, paired as a NoteStore and a NoteContext,
+ * for the DI registrar and the tests.
  *
  * @category Service
  * @package  OCA\OpenRegister\Files\Service
@@ -26,8 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service;
 
-use OCP\Comments\ICommentsManager;
-
 /**
  * Builds a NoteService and the role classes behind it.
  *
@@ -41,22 +40,15 @@ class NoteServiceBuilder {
 	/**
 	 * Build a NoteService.
 	 *
-	 * @param ICommentsManager   $commentsManager Comments manager for CRUD operations
-	 * @param NoteAccounts       $accounts        User session and user manager
-	 * @param NoteVersionService $versions        Keeps and reads what a note said before
-	 * @param NoteTimeline       $timeline        The visibility flag, and the optional announcement, closure check and reader's groups
+	 * @param NoteStore   $store   The comments manager and the note's earlier versions
+	 * @param NoteContext $context The accounts, and the timeline flags and hooks
 	 *
 	 * @return NoteService The service.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function build(
-		ICommentsManager $commentsManager,
-		NoteAccounts $accounts,
-		NoteVersionService $versions,
-		NoteTimeline $timeline,
-	): NoteService {
-		$comments = new NoteComments(commentsManager: $commentsManager, accounts: $accounts, versions: $versions, timeline: $timeline);
+	public function build(NoteStore $store, NoteContext $context): NoteService {
+		$comments = new NoteComments(store: $store, context: $context);
 
 		return new NoteService(
 			reading: new NoteReading(comments: $comments),

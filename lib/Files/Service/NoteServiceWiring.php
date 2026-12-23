@@ -51,18 +51,33 @@ class NoteServiceWiring {
 	 */
 	public function build(ContainerInterface $container): NoteService {
 		return (new NoteServiceBuilder())->build(
-			commentsManager: $container->get('OCP\Comments\ICommentsManager'),
-			accounts: new NoteAccounts(
-				userSession: $container->get('OCP\IUserSession'),
-				userManager: $container->get('OCP\IUserManager')
+			store: new NoteStore(
+				commentsManager: $container->get('OCP\Comments\ICommentsManager'),
+				versions: $container->get(NoteVersionService::class)
 			),
-			versions: $container->get(NoteVersionService::class),
-			timeline: new NoteTimeline(
-				visibility: $container->get(ObjectTimelineInterface::class),
-				events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-				closures: $container->get(EntryClosureCheckInterface::class),
-				audience: $container->get(AudienceGroupCheckInterface::class)
+			context: new NoteContext(
+				accounts: new NoteAccounts(
+					userSession: $container->get('OCP\IUserSession'),
+					userManager: $container->get('OCP\IUserManager')
+				),
+				timeline: $this->timeline(container: $container)
 			)
 		);
 	}//end build()
+
+	/**
+	 * The note timeline flags and hooks from the container.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return NoteTimeline The timeline.
+	 */
+	private function timeline(ContainerInterface $container): NoteTimeline {
+		return new NoteTimeline(
+			visibility: $container->get(ObjectTimelineInterface::class),
+			events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
+			closures: $container->get(EntryClosureCheckInterface::class),
+			audience: $container->get(AudienceGroupCheckInterface::class)
+		);
+	}//end timeline()
 }//end class

@@ -35,6 +35,8 @@ use OCA\OpenRegister\Exception\NoteLockedException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
+use OCA\OpenRegister\Files\Service\NoteStore;
+use OCA\OpenRegister\Files\Service\NoteContext;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform;
@@ -95,11 +97,8 @@ class NoteServiceLockTest extends TestCase {
 		$this->versions = $this->createMock(NoteVersionService::class);
 		$this->versions->method('summaries')->willReturn([]);
 
-		$this->service = (new NoteServiceBuilder())->build(
-			commentsManager: $this->comments,
-			accounts: new NoteAccounts(userSession: $this->session, userManager: $users),
-			versions: $this->versions,
-			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+		$this->service = (new NoteServiceBuilder())->build(store: new NoteStore(commentsManager: $this->comments, versions: $this->versions),
+			context: new NoteContext(accounts: new NoteAccounts(userSession: $this->session, userManager: $users), timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
 				visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
 					new TimelineVisibilityService(
 						new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->session, $logger),
@@ -108,7 +107,7 @@ class NoteServiceLockTest extends TestCase {
 					),
 					$this->createMock(\Psr\Container\ContainerInterface::class)
 				)
-			)
+			))
 		);
 	}//end setUp()
 

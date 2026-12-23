@@ -31,7 +31,6 @@ namespace OCA\OpenRegister\Files\Service;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCP\Comments\IComment;
-use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
 
 /**
@@ -87,20 +86,16 @@ class NoteComments {
 	/**
 	 * Constructor.
 	 *
-	 * @param ICommentsManager   $commentsManager Comments manager for CRUD operations
-	 * @param NoteAccounts       $accounts        User session and user manager
-	 * @param NoteVersionService $versions        Keeps and reads what a note said before
-	 * @param NoteTimeline       $timeline        The visibility flag, and the optional announcement, closure check and reader's groups
+	 * @param NoteStore   $store   The comments manager and the note's earlier versions
+	 * @param NoteContext $context The accounts, and the timeline flags and hooks
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		public readonly ICommentsManager $commentsManager,
-		public readonly NoteAccounts $accounts,
-		public readonly NoteVersionService $versions,
-		public readonly NoteTimeline $timeline,
+		public readonly NoteStore $store,
+		public readonly NoteContext $context,
 	) {
-		$this->lockService = new NoteLockService(commentsManager: $commentsManager, accounts: $accounts);
+		$this->lockService = new NoteLockService(commentsManager: $store->commentsManager, accounts: $context->accounts);
 	}//end __construct()
 
 	/**
@@ -116,7 +111,7 @@ class NoteComments {
 	 */
 	public function load(int $noteId): IComment {
 		try {
-			return $this->commentsManager->get((string)$noteId);
+			return $this->store->commentsManager->get((string)$noteId);
 		} catch (CommentsNotFoundException $e) {
 			throw new Exception('Note not found', 404);
 		}
@@ -153,7 +148,7 @@ class NoteComments {
 	 */
 	public function find(int $noteId): ?IComment {
 		try {
-			return $this->commentsManager->get((string)$noteId);
+			return $this->store->commentsManager->get((string)$noteId);
 		} catch (CommentsNotFoundException $e) {
 			return null;
 		}
@@ -174,7 +169,7 @@ class NoteComments {
 			return true;
 		}
 
-		return $this->timeline->audience?->mayReadGroups(audience: $groups) === true;
+		return $this->context->timeline->audience?->mayReadGroups(audience: $groups) === true;
 	}//end mayReadNote()
 
 	/**
@@ -187,7 +182,7 @@ class NoteComments {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function sessionAuthor(): NoteAuthor {
-		$user = $this->accounts->userSession->getUser();
+		$user = $this->context->accounts->userSession->getUser();
 		if ($user === null) {
 			throw new Exception('No user logged in');
 		}
@@ -201,7 +196,7 @@ class NoteComments {
 	 * @return NoteReplies The helpers.
 	 */
 	private function replies(): NoteReplies {
-		return new NoteReplies(commentsManager: $this->commentsManager, visibility: $this->timeline->visibility);
+		return new NoteReplies(commentsManager: $this->store->commentsManager, visibility: $this->context->timeline->visibility);
 	}//end replies()
 
 	/**
@@ -220,7 +215,7 @@ class NoteComments {
 			$metaData = [];
 		}
 
-		$metaData[self::VISIBILITY_KEY] = $this->timeline->visibility->normalise(value: $visibility);
+		$metaData[self::VISIBILITY_KEY] = $this->context->timeline->visibility->normalise(value: $visibility);
 		$comment->setMetaData($metaData);
 	}//end applyVisibility()
 
@@ -260,7 +255,7 @@ class NoteComments {
 			$stored = $metaData[self::VISIBILITY_KEY];
 		}
 
-		return $this->timeline->visibility->normalise(value: $stored);
+		return $this->context->timeline->visibility->normalise(value: $stored);
 	}//end readVisibility()
 
 	/**
@@ -278,7 +273,7 @@ class NoteComments {
 			$ids[] = (int)($note['id'] ?? 0);
 		}
 
-		$summaries = $this->versions->summaries(noteIds: $ids);
+		$summaries = $this->store->versions->summaries(noteIds: $ids);
 
 		$enriched = [];
 		foreach ($notes as $note) {
@@ -328,7 +323,7 @@ class NoteComments {
 			return ((new NoteSyncFields())->authorName(comment: $comment) ?? $actorId);
 		}
 
-		$actorUser = $this->accounts->userManager->get($actorId);
+		$actorUser = $this->context->accounts->userManager->get($actorId);
 		if ($actorUser === null) {
 			return $actorId;
 		}
@@ -344,7 +339,7 @@ class NoteComments {
 	 * @return bool True when the current user is its author.
 	 */
 	private function isCurrentUser(IComment $comment): bool {
-		$currentUser = $this->accounts->userSession->getUser();
+		$currentUser = $this->context->accounts->userSession->getUser();
 		if ($currentUser === null) {
 			return false;
 		}
@@ -378,15 +373,10 @@ class NoteComments {
 	 * @return string|null The name.
 	 */
 	private function displayNameOf(?string $userId): ?string {
-		if ($userId === null || $userId === '') {
+		if (($userId ?? '') === '') {
 			return null;
 		}
 
-		$user = $this->accounts->userManager->get($userId);
-		if ($user === null) {
-			return $userId;
-		}
-
-		return $user->getDisplayName();
+		return ($this->context->accounts->userManager->get($userId)?->getDisplayName() ?? $userId);
 	}//end displayNameOf()
 }//end class

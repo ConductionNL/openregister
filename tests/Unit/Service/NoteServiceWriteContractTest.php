@@ -35,6 +35,8 @@ use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
+use OCA\OpenRegister\Files\Service\NoteStore;
+use OCA\OpenRegister\Files\Service\NoteContext;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\IComment;
@@ -92,13 +94,10 @@ class NoteServiceWriteContractTest extends TestCase {
 		$visibility->method('normalise')->willReturnCallback(static fn (?string $value) => ($value ?? 'internal'));
 		$this->versions->method('summaries')->willReturn([]);
 
-		$this->service = (new NoteServiceBuilder())->build(
-			commentsManager: $this->comments,
-			accounts: new NoteAccounts(userSession: $this->session, userManager: $this->createMock(IUserManager::class)),
-			versions: $this->versions,
-			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+		$this->service = (new NoteServiceBuilder())->build(store: new NoteStore(commentsManager: $this->comments, versions: $this->versions),
+			context: new NoteContext(accounts: new NoteAccounts(userSession: $this->session, userManager: $this->createMock(IUserManager::class)), timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
 				visibility: $visibility
-			)
+			))
 		);
 	}//end setUp()
 

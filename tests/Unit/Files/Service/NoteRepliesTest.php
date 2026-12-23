@@ -30,6 +30,8 @@ use OCA\OpenRegister\Exception\InvalidNoteParentException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
+use OCA\OpenRegister\Files\Service\NoteStore;
+use OCA\OpenRegister\Files\Service\NoteContext;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
@@ -132,11 +134,8 @@ class NoteRepliesTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->service = (new NoteServiceBuilder())->build(
-			commentsManager: $manager,
-			accounts: new NoteAccounts(userSession: $session, userManager: $users),
-			versions: $this->createMock(NoteVersionService::class),
-			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+		$this->service = (new NoteServiceBuilder())->build(store: new NoteStore(commentsManager: $manager, versions: $this->createMock(NoteVersionService::class)),
+			context: new NoteContext(accounts: new NoteAccounts(userSession: $session, userManager: $users), timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
 				visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
 					new TimelineVisibilityService(
 						new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $session, $logger),
@@ -145,7 +144,7 @@ class NoteRepliesTest extends TestCase {
 					),
 					$this->createMock(\Psr\Container\ContainerInterface::class)
 				)
-			)
+			))
 		);
 	}//end setUp()
 

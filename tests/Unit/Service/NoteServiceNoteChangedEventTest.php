@@ -26,6 +26,8 @@ use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteLockService;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
+use OCA\OpenRegister\Files\Service\NoteStore;
+use OCA\OpenRegister\Files\Service\NoteContext;
 use OCA\OpenRegister\Files\Service\NoteTimeline;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
@@ -82,11 +84,8 @@ final class NoteServiceNoteChangedEventTest extends TestCase {
 			$this->order[] = implode('|', [$event->getChange(), $event->getObjectUuid(), $event->getNoteId(), $event->getVisibility()]);
 		});
 
-		return (new NoteServiceBuilder())->build(
-			commentsManager: $this->comments,
-			accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)),
-			versions: $this->createMock(NoteVersionService::class),
-			timeline: new NoteTimeline(
+		return (new NoteServiceBuilder())->build(store: new NoteStore(commentsManager: $this->comments, versions: $this->createMock(NoteVersionService::class)),
+			context: new NoteContext(accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)), timeline: new NoteTimeline(
 				visibility: new ObjectTimeline(
 					new TimelineVisibilityService(
 						new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $session, $this->createMock(LoggerInterface::class)),
@@ -96,7 +95,7 @@ final class NoteServiceNoteChangedEventTest extends TestCase {
 					$this->createMock(ContainerInterface::class)
 				),
 				events: $events
-			)
+			))
 		);
 	}
 

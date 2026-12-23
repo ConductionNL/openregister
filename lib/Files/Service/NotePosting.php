@@ -94,7 +94,7 @@ class NotePosting {
 	 */
 	public function createEntryNote(NoteDraft $draft): array {
 		$author = new NoteAuthor(type: self::SYSTEM_ACTOR_TYPE, id: self::SYSTEM_ACTOR_ID);
-		$user = $this->comments->accounts->userSession->getUser();
+		$user = $this->comments->context->accounts->userSession->getUser();
 		if ($user !== null) {
 			$author = new NoteAuthor(type: 'users', id: $user->getUID());
 		}
@@ -122,7 +122,7 @@ class NotePosting {
 		$comment = $this->storedComment(draft: $draft, author: $author);
 
 		// After the save, so a listener never sees a note that is not stored.
-		$this->comments->timeline->events?->dispatchTyped(
+		$this->comments->context->timeline->events?->dispatchTyped(
 			new ObjectNoteAddedEvent(
 				objectUuid: $draft->objectUuid,
 				noteId: (string) $comment->getId(),
@@ -152,7 +152,7 @@ class NotePosting {
 		$comment = $this->comments->load(noteId: $noteId);
 		(new NoteExternalId())->apply(comment: $comment, externalId: $source->externalId());
 		(new NoteSyncFields())->link(comment: $comment, source: $source);
-		$this->comments->commentsManager->save($comment);
+		$this->comments->store->commentsManager->save($comment);
 
 		return $this->comments->toArray(comment: $comment);
 	}//end linkNote()
@@ -174,7 +174,7 @@ class NotePosting {
 		}
 
 		// Before anything is created: a record closed to new entries takes no note (REQ-OAS-006).
-		$this->comments->timeline->closures?->assertOpen(objectUuid: $draft->objectUuid);
+		$this->comments->context->timeline->closures?->assertOpen(objectUuid: $draft->objectUuid);
 	}//end assertMayPost()
 
 	/**
@@ -186,9 +186,9 @@ class NotePosting {
 	 * @return IComment The saved comment.
 	 */
 	private function storedComment(NoteDraft $draft, NoteAuthor $author): IComment {
-		$comment = $this->comments->commentsManager->create(trim($author->type), trim($author->id), NoteComments::OBJECT_TYPE, $draft->objectUuid);
+		$comment = $this->comments->store->commentsManager->create(trim($author->type), trim($author->id), NoteComments::OBJECT_TYPE, $draft->objectUuid);
 		$this->applyDraft(comment: $comment, draft: $draft);
-		$this->comments->commentsManager->save($comment);
+		$this->comments->store->commentsManager->save($comment);
 
 		return $comment;
 	}//end storedComment()
@@ -213,7 +213,7 @@ class NotePosting {
 		$comment->setVerb('comment');
 		$this->comments->applyVisibility(comment: $comment, visibility: $visibility);
 		$audience = $this->audienceOf(draft: $draft);
-		if ($audience !== [] && $this->comments->timeline->visibility->normalise(value: $visibility) === NoteDraft::PUBLIC_VISIBILITY) {
+		if ($audience !== [] && $this->comments->context->timeline->visibility->normalise(value: $visibility) === NoteDraft::PUBLIC_VISIBILITY) {
 			throw new InvalidArgumentException('A note for named groups is internal and cannot be public');
 		}
 
@@ -269,6 +269,6 @@ class NotePosting {
 	 * @return NoteReplies The helpers.
 	 */
 	private function replies(): NoteReplies {
-		return new NoteReplies(commentsManager: $this->comments->commentsManager, visibility: $this->comments->timeline->visibility);
+		return new NoteReplies(commentsManager: $this->comments->store->commentsManager, visibility: $this->comments->context->timeline->visibility);
 	}//end replies()
 }//end class

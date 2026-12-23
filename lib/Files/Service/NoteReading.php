@@ -87,7 +87,7 @@ class NoteReading {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function listNotes(ObjectNotesQuery $query): array {
-		$comments = $this->comments->commentsManager->getForObject(
+		$comments = $this->comments->store->commentsManager->getForObject(
 			NoteComments::OBJECT_TYPE,
 			$query->objectUuid,
 			$query->page->limit,
@@ -103,7 +103,7 @@ class NoteReading {
 
 		$notes = array_values(array_filter($notes, fn (array $note): bool => $this->comments->mayReadNote(note: $note)));
 
-		return $this->comments->timeline->visibility->filterRows(rows: $notes, filter: $query->visibility);
+		return $this->comments->context->timeline->visibility->filterRows(rows: $notes, filter: $query->visibility);
 	}//end listNotes()
 
 	/**
@@ -145,7 +145,7 @@ class NoteReading {
 			throw new Exception('Note not found', 404);
 		}
 
-		return $this->comments->versions->versions(noteId: $noteId);
+		return $this->comments->store->versions->versions(noteId: $noteId);
 	}//end noteVersions()
 
 	/**
@@ -185,7 +185,7 @@ class NoteReading {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function auditEdit(ObjectEntityInterface $object, array $note): bool {
-		return $this->comments->versions->auditEdit(object: StoredEntity::object(object: $object), note: $note);
+		return $this->comments->store->versions->auditEdit(object: StoredEntity::object(object: $object), note: $note);
 	}//end auditEdit()
 
 	/**
@@ -199,7 +199,7 @@ class NoteReading {
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function auditLock(ObjectEntityInterface $object, array $note): bool {
-		return $this->comments->versions->auditLock(object: StoredEntity::object(object: $object), note: $note);
+		return $this->comments->store->versions->auditLock(object: StoredEntity::object(object: $object), note: $note);
 	}//end auditLock()
 
 	/**
@@ -212,7 +212,7 @@ class NoteReading {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function countNotesForObject(string $objectUuid): int {
-		return $this->comments->commentsManager->getNumberOfCommentsForObject(
+		return $this->comments->store->commentsManager->getNumberOfCommentsForObject(
 			NoteComments::OBJECT_TYPE,
 			$objectUuid
 		);
@@ -232,9 +232,9 @@ class NoteReading {
 		// there is no id left to delete a history by, and a prior text that
 		// outlives the object it was written on is exactly the row a
 		// retention review asks about.
-		$this->comments->versions->forget(noteIds: $this->noteIdsForObject(objectUuid: $objectUuid));
+		$this->comments->store->versions->forget(noteIds: $this->noteIdsForObject(objectUuid: $objectUuid));
 
-		$this->comments->commentsManager->deleteCommentsAtObject(
+		$this->comments->store->commentsManager->deleteCommentsAtObject(
 			NoteComments::OBJECT_TYPE,
 			$objectUuid
 		);
@@ -305,7 +305,7 @@ class NoteReading {
 	 * @return array<int, int> The ids.
 	 */
 	private function noteIdsOnPage(string $objectUuid, int $offset): array {
-		$comments = $this->comments->commentsManager->getForObject(
+		$comments = $this->comments->store->commentsManager->getForObject(
 			NoteComments::OBJECT_TYPE,
 			$objectUuid,
 			self::SWEEP_PAGE,
@@ -321,6 +321,6 @@ class NoteReading {
 	 * @return NoteReplies The helpers.
 	 */
 	private function replies(): NoteReplies {
-		return new NoteReplies(commentsManager: $this->comments->commentsManager, visibility: $this->comments->timeline->visibility);
+		return new NoteReplies(commentsManager: $this->comments->store->commentsManager, visibility: $this->comments->context->timeline->visibility);
 	}//end replies()
 }//end class

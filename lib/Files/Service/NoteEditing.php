@@ -83,10 +83,10 @@ class NoteEditing implements NoteSyncWrites {
 	public function __construct(
 		private readonly NoteComments $comments,
 	) {
-		$this->commentsManager = $comments->commentsManager;
+		$this->commentsManager = $comments->store->commentsManager;
 		$this->lockService = $comments->lockService;
-		$this->versions = $comments->versions;
-		$this->timeline = $comments->timeline;
+		$this->versions = $comments->store->versions;
+		$this->timeline = $comments->context->timeline;
 	}//end __construct()
 
 	/**
@@ -105,10 +105,10 @@ class NoteEditing implements NoteSyncWrites {
 	public function editNote(int $noteId, NoteEdit $edit): array {
 		$userId = $this->comments->sessionAuthor()->id;
 		$comment = $this->comments->readable(noteId: $noteId);
-		$this->assertMayEdit(comment: $comment, edit: $edit, userId: $userId, noteId: $noteId);
+		$this->assertMayEdit(comment: $comment, edit: $edit);
 
 		if ($edit->message !== null) {
-			$this->comments->versions->record(previous: $comment, editedBy: $userId);
+			$this->comments->store->versions->record(previous: $comment, editedBy: $userId);
 
 			$comment->setMessage($edit->message);
 		}
@@ -117,7 +117,7 @@ class NoteEditing implements NoteSyncWrites {
 			$this->comments->applyVisibility(comment: $comment, visibility: $edit->visibility);
 		}
 
-		$this->comments->commentsManager->save($comment);
+		$this->comments->store->commentsManager->save($comment);
 		$this->announceEdit(comment: $comment);
 
 		return $this->comments->withEditSummaries(notes: [$this->comments->toArray(comment: $comment)])[0];
@@ -158,43 +158,58 @@ class NoteEditing implements NoteSyncWrites {
 			throw new NoteLockedException(noteId: $noteId);
 		}
 
-		$this->comments->commentsManager->delete((string)$noteId);
+		$this->comments->store->commentsManager->delete((string)$noteId);
 		$this->announceDelete(comment: $comment);
 
 		// The note is gone, so its history has nothing left to belong to.
-		$this->comments->versions->forget(noteIds: [$noteId]);
+		$this->comments->store->versions->forget(noteIds: [$noteId]);
 	}//end deleteNote()
 
 	/**
 	 * Refuse an edit of a locked note, a public edit of a group note, and a text edit by someone else.
 	 *
 	 * @param IComment $comment The note's comment.
-	 * @param NoteEdit $edit    The edit.
-	 * @param string   $userId  The editor.
-	 * @param int      $noteId  The note id.
+	 * @param NoteEdit $edit    The edit; the editor is the session user.
 	 *
 	 * @return void
 	 *
 	 * @throws NoteLockedException        When the note is locked.
 	 * @throws NoteEditForbiddenException When the caller may not make this edit.
 	 */
-	private function assertMayEdit(IComment $comment, NoteEdit $edit, string $userId, int $noteId): void {
+	private function assertMayEdit(IComment $comment, NoteEdit $edit): void {
 		if ($this->comments->lockService->isLocked(comment: $comment) === true) {
-			throw new NoteLockedException(noteId: $noteId);
+			throw new NoteLockedException(noteId: (int) $comment->getId());
 		}
 
-		// A note for named groups stays internal: making it public would hand
-		// it to every reader the groups were named to keep out.
-		if ($this->comments->readAudience(comment: $comment) !== [] && $edit->visibility !== null
-			&& $this->comments->timeline->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
+		if ($this->makesGroupNotePublic(comment: $comment, edit: $edit) === true) {
+			throw new NoteEditForbiddenException();
+		}
+
+		if ($edit->message !== null && $edit->mayManage === false
+			&& (new NoteSyncFields())->writtenBy(comment: $comment, userId: $this->comments->sessionAuthor()->id) === false
 		) {
 			throw new NoteEditForbiddenException();
 		}
-
-		if ($edit->message !== null && (new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $edit->mayManage === false) {
-			throw new NoteEditForbiddenException();
-		}
 	}//end assertMayEdit()
+
+	/**
+	 * Whether an edit would make a note for named groups public.
+	 *
+	 * A note for named groups stays internal: making it public would hand it
+	 * to every reader the groups were named to keep out.
+	 *
+	 * @param IComment $comment The note's comment.
+	 * @param NoteEdit $edit    The edit.
+	 *
+	 * @return bool True when the edit is refused for that reason.
+	 */
+	private function makesGroupNotePublic(IComment $comment, NoteEdit $edit): bool {
+		if ($edit->visibility === null || $this->comments->readAudience(comment: $comment) === []) {
+			return false;
+		}
+
+		return $this->comments->context->timeline->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY;
+	}//end makesGroupNotePublic()
 
 	/**
 	 * Load a note's comment for the traits, or answer 404.

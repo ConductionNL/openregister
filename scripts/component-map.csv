@@ -6646,3 +6646,5 @@ Files/Service/NoteEditing.php,,Files,,,,,Files
 Files/Service/NoteServiceBuilder.php,,Files,,,,,Files
 Files/Service/NoteSyncWrites.php,,Files,,,,,Files
 Files/Service/NoteServiceWiring.php,,Files,,,,,Files
+Files/Service/NoteStore.php,,Files,,,,,Files
+Files/Service/NoteContext.php,,Files,,,,,Files
