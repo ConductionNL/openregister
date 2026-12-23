@@ -681,3 +681,6 @@
 
 ## 2026-12-23T05:36:55Z cb-1 (sonnet) app-integriq
 - Main 04bda88 green, no CONFLICTING non-draft PR of ours (dirty ones are promotion PRs). Nothing pushed. Fleet main-red scan: portaliq phpmd/schema-l10n covered by #4950 (green, awaiting merge).
+
+2026-12-23T06:32:52Z ag-2 (sonnet) app-integriq
+- integriq#5087 (feature/sig-units-integriq-ag2-20261223 -> feature/refactoring, non-draft): TestSourceModal.runTest, TestServiceFetchModal.runTest, RuleConditionLeaf.argsForKind, selectionConditions.entryOf split; vitest 3129 green. JS lizard list now empty. Left: PHP synchronize() CCN 17 and 2 DI constructors, inflated by nullable-type tokens in the signature (not reducible without a signature change).

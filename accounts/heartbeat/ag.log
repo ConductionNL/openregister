@@ -1991,3 +1991,8 @@
 2026-12-23T06:03:28Z ag-7 start
 2026-12-23T06:09:38Z ag-7 end or-phpmd-static StaticAccess: 10->10 (waiting on #16761/#16773)
 2026-12-23T06:11:01Z ag-7 end coordinator 2 DECIDED + HEALTH
+2026-12-23T06:29:00Z ag-2 start
+2026-12-23T06:28:44Z ag-7 end app-dossiq green:yes scenarios:milestone-tracking +5 linked perf:0 sig:0 units
+2026-12-23T06:29:41Z ag-2 lane app-integriq
+2026-12-23T06:32:52Z ag-2 end app-integriq green:yes scenarios:none perf:0 sig:4 units
+- 2026-12-23T06:32:52Z ag-2 run-end 12m reason:other: remaining free app lanes recently worked/saturated per notes; clock may lag lanes:app-integriq

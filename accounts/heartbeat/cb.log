@@ -2178,3 +2178,7 @@
 2026-12-23T05:11:02Z cb-6 start
 2026-12-23T05:13:12Z cb-6 end app-shillinq #4159 vitest fix; phpmd still red
 - 2026-12-23T05:13:12Z cb-6 run-end 25m reason:other: shillinq main fix pushed, rest of apps saturated per notes lanes:app-shillinq
+2026-12-23T06:18:09Z cb-7 start
+2026-12-23T06:20:08Z cb-7 end iafc-merge-train shillinq#4146 READY, rest waits on CI
+2026-12-23T06:28:33Z cb-8 start
+2026-12-23T06:28:57Z cb-7 end app-openregister green:covered-by-open-PRs scenarios:1145->1138 perf:0 sig:0

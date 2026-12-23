@@ -13,3 +13,9 @@ Task:
 4. Build it (openregister, plus launchpad/thematiq where needed), PRs to main, unit tests, and prove it on a fresh Nextcloud 35.0.4 with the zuiddrecht-prod pins: put the config line in config.php, start, wait for cron, and check the same results setup.sh gave (7 users log in, theme, start pages, 9 cases for pieter, login shows the password, no extra admins). Then clicking the wizard on a second fresh instance gives the same result.
 5. When it works: one Nextcloud-base tenant change for zuiddrecht-prod adding that config line (the coordinator opens it; Nextcloud-base is not a pool source: write the exact YAML in your hand-back), and a workspace-demo PR that retires `demos/zuiddrecht/tenant/setup.sh` in favour of the config line.
 Hand back READY/MERGE PLEASE per PR in COORDINATOR-QUEUE.md; QUESTION if a design choice is Ruben's.
+
+## PRIORITY (Ruben 23 Dec 06:3xZ): this lane is priority 0, ahead of everything but the merge train
+The goal is a filled cloud.zuiddrecht.nl as fast as possible. So:
+- Split work across workers where it does not collide: if launchpad and thematiq parts are independent of the OpenRegister trigger, a worker that finds the lane leased may take them as `demo-seed-via-wizard-1223-lp` / `-tq` (write a NOTE first so two workers do not take the same part).
+- Hand back each PR the moment its own checks are green with MERGE PLEASE; the coordinator merges at once and writes RELEASE PLEASE for a beta of each changed app (openregister, launchpad, thematiq, portaliq), because the tenant installs release tarballs.
+- Write the exact Nextcloud-base tenant YAML (new pins + the config line) in your hand-back; the coordinator opens and merges that tenant PR from the laptop.
