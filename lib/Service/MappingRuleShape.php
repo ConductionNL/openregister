@@ -86,21 +86,29 @@ final class MappingRuleShape {
 			return null;
 		}
 
-		$count = count($tokens);
-		if ($count < 3
-			|| $tokens[0]->test(Token::VAR_START_TYPE) === false
-			|| $tokens[$count - 1]->test(Token::VAR_END_TYPE) === false
+		if (self::isOneOutputTag(tokens: $tokens) === false
+			|| $this->isSingleExpression(tokens: array_slice($tokens, 1, count($tokens) - 2)) === false
 		) {
-			return null;
-		}
-
-		$inner = array_slice($tokens, 1, $count - 2);
-		if ($this->isSingleExpression(tokens: $inner) === false) {
 			return null;
 		}
 
 		return trim($matches[1]);
 	}//end classify()
+
+	/**
+	 * Whether the tokens are exactly one `{{ ... }}` output tag with something inside.
+	 *
+	 * @param array<int, Token> $tokens The template's tokens.
+	 *
+	 * @return bool True when the first token opens and the last closes one output tag.
+	 */
+	private static function isOneOutputTag(array $tokens): bool {
+		$count = count($tokens);
+
+		return $count >= 3
+			&& $tokens[0]->test(Token::VAR_START_TYPE) === true
+			&& $tokens[$count - 1]->test(Token::VAR_END_TYPE) === true;
+	}//end isOneOutputTag()
 
 	/**
 	 * The template's tokens, without the end-of-file token.
@@ -130,16 +138,7 @@ final class MappingRuleShape {
 	 * @return bool True for a variable path or a function call.
 	 */
 	private function isSingleExpression(array $tokens): bool {
-		foreach ($tokens as $token) {
-			if ($token->test(Token::VAR_START_TYPE) === true
-				|| $token->test(Token::VAR_END_TYPE) === true
-				|| $token->test(Token::BLOCK_START_TYPE) === true
-			) {
-				return false;
-			}
-		}
-
-		if ($tokens === [] || $tokens[0]->test(Token::NAME_TYPE) === false) {
+		if (self::hasTagToken(tokens: $tokens) === true || self::startsWithName(tokens: $tokens) === false) {
 			return false;
 		}
 
@@ -149,6 +148,37 @@ final class MappingRuleShape {
 
 		return $this->isVariablePath(tokens: $tokens);
 	}//end isSingleExpression()
+
+	/**
+	 * Whether any token opens or closes an output tag or opens a block tag.
+	 *
+	 * @param array<int, Token> $tokens The tokens between the outer `{{` and `}}`.
+	 *
+	 * @return bool True when a second tag is inside.
+	 */
+	private static function hasTagToken(array $tokens): bool {
+		foreach ($tokens as $token) {
+			if ($token->test(Token::VAR_START_TYPE) === true
+				|| $token->test(Token::VAR_END_TYPE) === true
+				|| $token->test(Token::BLOCK_START_TYPE) === true
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasTagToken()
+
+	/**
+	 * Whether the expression starts with a name.
+	 *
+	 * @param array<int, Token> $tokens The tokens between the outer `{{` and `}}`.
+	 *
+	 * @return bool True when the first token is a name.
+	 */
+	private static function startsWithName(array $tokens): bool {
+		return $tokens !== [] && $tokens[0]->test(Token::NAME_TYPE) === true;
+	}//end startsWithName()
 
 	/**
 	 * Whether a token is the given punctuation; Twig lexes `(`, `.` and `[` as operators too.
@@ -224,9 +254,7 @@ final class MappingRuleShape {
 			return 0;
 		}
 
-		if ($this->isSymbol(token: $tokens[$index], symbol: '.') === true
-			&& ($key->test(Token::NAME_TYPE) === true || $key->test(Token::NUMBER_TYPE) === true)
-		) {
+		if ($this->isDotStep(dot: $tokens[$index], key: $key) === true) {
 			return 2;
 		}
 
@@ -236,6 +264,19 @@ final class MappingRuleShape {
 
 		return 0;
 	}//end pathStepLength()
+
+	/**
+	 * Whether a token pair is a `.name` or `.0` step.
+	 *
+	 * @param Token $dot The token that should be the dot.
+	 * @param Token $key The token after it.
+	 *
+	 * @return bool True for a dot followed by a name or a number.
+	 */
+	private function isDotStep(Token $dot, Token $key): bool {
+		return $this->isSymbol(token: $dot, symbol: '.') === true
+			&& ($key->test(Token::NAME_TYPE) === true || $key->test(Token::NUMBER_TYPE) === true);
+	}//end isDotStep()
 
 	/**
 	 * Whether `[`, at an index, is followed by a string or number key and `]`.

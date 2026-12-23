@@ -61,7 +61,8 @@ final class ObjectNoteRequest {
 	 * @param string $index The item's position, for the message.
 	 *
 	 * @return array<string, mixed> `uuid`, `message`, `externalId`, `visibility`, `audienceGroups`, `source`
-	 *                              (a NoteSource or null), `deleted`, `createdAt` (a DateTimeImmutable or null) and `authorName`.
+	 *                              (a NoteSource or null), `deleted`, `createdAt` (a DateTimeImmutable or null), `authorName`
+	 *                              and `adoptText` (the text adoption matches against, null for the note text).
 	 *
 	 * @throws RuntimeException When the item names no object, the text renders empty or the time does not parse.
 	 *
@@ -80,6 +81,7 @@ final class ObjectNoteRequest {
 		return [
 			'uuid' => $uuid, 'message' => $message, 'externalId' => $source?->externalId(), 'source' => $source, 'deleted' => $deleted,
 			'createdAt' => $this->createdAt(json: $json), 'authorName' => $this->text(key: 'authorName', json: $json),
+			'adoptText' => $this->text(key: 'adoptText', json: $json),
 		] + $this->visibilityOf(json: $json);
 	}//end noteOf()
 
