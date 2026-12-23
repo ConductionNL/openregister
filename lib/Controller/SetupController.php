@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ExampleSetRunReport;
 use OCA\OpenRegister\Controller\Support\SetupControllerServices;
-use OCA\OpenRegister\Controller\Support\SetupExampleSetRuns;
 use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
@@ -339,14 +339,14 @@ class SetupController extends Controller {
 			return $this->refusal(message: 'Name the example set to load.');
 		}
 
-		$runs    = new SetupExampleSetRuns();
-		$started = $runs->start(sets: $sets, start: $this->exampleSetStarter(action: $action, adopt: $adopt));
+		$report  = new ExampleSetRunReport();
+		$started = $report->collect(sets: $sets, start: $this->exampleSetStarter(action: $action, adopt: $adopt));
 
 		if ($action === 'install' && $started['code'] === Http::STATUS_ACCEPTED) {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'example-set');
 		}
 
-		return $runs->response(started: $started);
+		return $report->response(started: $started);
 
 	}//end runExampleSets()
 

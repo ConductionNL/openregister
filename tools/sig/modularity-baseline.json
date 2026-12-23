@@ -87,7 +87,6 @@
   "lib/Controller/Support/SessionPrincipal.php",
   "lib/Controller/Support/SettingsControllerServices.php",
   "lib/Controller/Support/SetupControllerServices.php",
-  "lib/Controller/Support/SetupExampleSetRuns.php",
   "lib/Controller/Support/TasksPlatform.php",
   "lib/Controller/Support/TmloControllerServices.php",
   "lib/Controller/Support/TranslationControllerServices.php",
@@ -448,6 +447,7 @@
   "lib/Kernel/Contracts/Core/ActorForwardedRunInterface.php",
   "lib/Kernel/Contracts/Core/AdhocAggregationInterface.php",
   "lib/Kernel/Contracts/Core/AggregationCacheInterface.php",
+  "lib/Kernel/Contracts/Core/AnonymousRedactionInterface.php",
   "lib/Kernel/Contracts/Core/ApiVersionsInterface.php",
   "lib/Kernel/Contracts/Core/AppConfigurationImportInterface.php",
   "lib/Kernel/Contracts/Core/AppDeepLinksInterface.php",
@@ -1321,7 +1321,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17745,
+  "Core": 17602,
   "Files": 264,
   "Integrations": 2065,
   "Kernel": 14254,
@@ -2129,6 +2129,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16999,
- "total_loc": 588113,
- "violation_degree": 0.002
+ "total_loc": 588098,
+ "violation_degree": 0.0018
 }

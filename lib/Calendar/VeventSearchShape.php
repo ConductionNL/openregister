@@ -41,11 +41,30 @@ use Throwable;
 class VeventSearchShape {
 
 	/**
+	 * Set up the text helper.
+	 *
+	 * @param IcalText $text Splits and unescapes iCalendar text.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly IcalText $text=new IcalText(),
+	) {
+	}//end __construct()
+
+	/**
 	 * Properties that may occur more than once in one component.
 	 *
 	 * @var array<int, string>
 	 */
 	private const MULTI_VALUED = ['ATTENDEE'];
+
+	/**
+	 * Properties whose value is escaped TEXT.
+	 *
+	 * @var array<int, string>
+	 */
+	private const TEXT_VALUED = ['SUMMARY', 'DESCRIPTION', 'LOCATION', 'COMMENT'];
 
 	/**
 	 * The search result of one VEVENT, or null when the lines hold no VEVENT with a UID.
@@ -225,7 +244,7 @@ class VeventSearchShape {
 			return ['stack' => $stack, 'done' => null];
 		}
 
-		$property = (new ContentLineProperty())->property(line: $line);
+		$property = $this->property(line: $line);
 		if ($property !== null) {
 			$top = (count($stack) - 1);
 			$stack[$top]['props'] = $this->withProperty(props: $stack[$top]['props'], property: $property);
@@ -280,4 +299,72 @@ class VeventSearchShape {
 
 		return $props;
 	}//end withProperty()
+
+	/**
+	 * One content line as a name, a value and its parameters; null when it has no colon.
+	 *
+	 * @param string $line The unfolded line.
+	 *
+	 * @return array{name: string, value: mixed, params: array<string, string>}|null The property.
+	 */
+	private function property(string $line): ?array {
+		$colon = $this->text->firstUnquoted(text: $line, char: ':');
+		if ($colon === null) {
+			return null;
+		}
+
+		$head  = $this->text->splitUnquoted(text: substr($line, 0, $colon), char: ';');
+		$name  = strtoupper((string)array_shift($head));
+		$value = substr($line, ($colon + 1));
+
+		return [
+			'name' => $name,
+			'value' => $this->typedValue(name: $name, value: $value),
+			'params' => $this->parameters(parts: $head),
+		];
+	}//end property()
+
+	/**
+	 * A raw value as the search result carries it: TEXT unescaped, CATEGORIES as a list.
+	 *
+	 * @param string $name  The property name.
+	 * @param string $value The raw value.
+	 *
+	 * @return mixed The value.
+	 */
+	private function typedValue(string $name, string $value): mixed {
+		if ($name === 'CATEGORIES') {
+			return array_map(
+				fn (string $category): string => $this->text->unescape(text: $category),
+				$this->text->splitUnescaped(text: $value)
+			);
+		}
+
+		if (in_array($name, self::TEXT_VALUED, true) === true) {
+			return $this->text->unescape(text: $value);
+		}
+
+		return $value;
+	}//end typedValue()
+
+	/**
+	 * The `NAME=value` parameters of a property, unquoted.
+	 *
+	 * @param array<int, string> $parts The parts after the property name.
+	 *
+	 * @return array<string, string> The parameters.
+	 */
+	private function parameters(array $parts): array {
+		$params = [];
+		foreach ($parts as $part) {
+			$equals = strpos($part, '=');
+			if ($equals === false) {
+				continue;
+			}
+
+			$params[strtoupper(substr($part, 0, $equals))] = trim(substr($part, ($equals + 1)), '"');
+		}
+
+		return $params;
+	}//end parameters()
 }//end class

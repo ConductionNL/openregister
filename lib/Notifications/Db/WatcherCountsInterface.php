@@ -52,17 +52,6 @@ interface WatcherCountsInterface {
 	public function countsByObject(int $limit = self::COUNT_MAP_LIMIT): array;
 
 	/**
-	 * How many users watch one object.
-	 *
-	 * @param string $objectUuid The watched object's uuid.
-	 *
-	 * @return integer The number of watchers.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	public function countForObject(string $objectUuid): int;
-
-	/**
 	 * How many users watch each of these objects, in one grouped query per 1000 uuids.
 	 *
 	 * @param list<string> $objectUuids The watched objects' uuids.
