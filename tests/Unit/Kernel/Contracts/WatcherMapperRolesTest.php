@@ -60,7 +60,7 @@ final class WatcherMapperRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(11, $declared);
+		$this->assertCount(10, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
 	}
 

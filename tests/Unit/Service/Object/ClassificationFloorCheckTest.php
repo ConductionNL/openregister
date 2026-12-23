@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationLimits
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationScale
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  *
  * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
