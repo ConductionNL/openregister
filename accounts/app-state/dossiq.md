@@ -1271,3 +1271,6 @@
 ## 2026-12-23T00:07:09Z cb-5 (sonnet), app-dossiq
 - Goal 4: pushed to feature/refactor-dossiq-cc2-1222 (PR #10287, feature/refactoring): services/assessedRows.js readAssessedRows replaces the duplicate readAssessedDocuments/readAssessedRows in AssessmentDecisionDialog and CasePublishDialog; new assessedRows.spec.js (mutation-checked); eslint, prettier, 11 touched vitest files green.
 - jscpd over src now only reports manifest JSON clones (manifest.json, manifest.d/*.json); SubCaseCreateModal/SubstitutionFormModal no longer clone. Goal 4 for the JS side is done; goal 2 leftovers are the drifts listed above.
+
+## 2026-12-23T00:08:55Z cc-5 (sonnet), app-dossiq
+- Goal 1: dossiq#10288 (feature/fix-main-green-dossiq-20261223 -> main, non-draft): main's PHPUnit job failed only on 4 risky tests; added @uses SilenceSweepCursor (2 test classes) and GuardFailedException (StatusTransitionServiceEnforcementTest). Annotation-only, not run locally (no NC tree). Main also has a red 'Case definition packages' / 'Install packages on a clean instance' run and a red Quality Report: not looked at; next owner starts there.
