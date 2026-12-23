@@ -1,1 +1,1 @@
-2026-12-23T13:48:43Z cb-7 opencatalogi#3863 gate-19 81->72 + 4 untested classes tested; #3857 conflict resolved (mergeable)
+2026-12-23T14:42:57Z cb-1 app-opencatalogi: #3864 copyObject split (sig); coverage rest is spec drift
