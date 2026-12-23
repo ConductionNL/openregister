@@ -62,18 +62,21 @@ exposes one they are not.
 - **WHEN** a share recipient lists flows and then opens the shared flow directly
 - **THEN** the flow is present in the list result
 - **AND** the direct read succeeds
+- @e2e exclude behaviour with no screen of its own, covered by phpunit:Db\FlowMapperViewerAndScheduleTest::testAViewerSeesOwnFlowsAndFlowsSharedWithThemTheirGroupsOrEveryone (the list query matches the viewer's shares) and phpunit:Service\Flow\FlowServiceSharingTest::testWhoFindsTheFlow (a share recipient finds it directly)
 
 #### Scenario: Unshared flow is absent from both paths
 
 - **WHEN** a user who is neither owner nor share recipient lists flows and then requests the flow directly
 - **THEN** the flow is absent from the list result
 - **AND** the direct read is denied
+- @e2e exclude behaviour with no screen of its own, covered by phpunit:Db\FlowMapperViewerAndScheduleTest::testAViewerSeesOwnFlowsAndFlowsSharedWithThemTheirGroupsOrEveryone (the list query is bound to the viewer's own uid, groups and shares) and phpunit:Service\Flow\FlowServiceSharingTest::testWhoFindsTheFlow (a stranger gets no such flow)
 
 #### Scenario: Revoked share disappears from both paths
 
 - **WHEN** the owner removes a principal from `sharedWith[]`
 - **THEN** the flow is absent from that principal's list result
 - **AND** their direct read is denied
+- @e2e exclude behaviour with no screen of its own, covered by phpunit:Service\Flow\FlowServiceSharingTest::testTheOwnerGrantsAndRevokes (the revoked recipient's read is refused and the share columns the list matches no longer name them)
 
 ### Requirement: A flow share does not carry the flow's run history
 
