@@ -126,3 +126,7 @@
 2026-12-23T00:36:45Z cb-1 start
 2026-12-23T00:37:49Z cb-1 end app-openregister saturated, no code
 - 2026-12-23T00:37:49Z cb-1 run-end 6m reason:other: openregister saturated per 8 earlier notes, no code written; stopped early lanes:app-openregister
+2026-12-23T01:37:55Z cb-1 start
+2026-12-23T01:43:47Z cb-1 end or-phpmd-coupling-2 TaskInboxService CBO 16->0 (#16815)
+- 2026-12-23T01:43:47Z cb-1 run-end 17m reason:other: next free CBO classes need multi-collaborator ctor redesigns (notes in app-state/openregister.md) lanes:or-phpmd-coupling-2
+- 2026-12-23T01:44:14Z cb-1 run-end 7m reason:other: remaining free CBO classes (TaskSeeds, RegistrySubscriptionService, ReindexSelectionService) each need a multi-class redesign that does not fit one pass; plans written in app-state/openregister.md; lane lease released, 1 PR opened (#16815) lanes:or-phpmd-coupling-2
