@@ -1247,6 +1247,7 @@
   "lib/Service/Integration/BuiltinIntegrationServices.php -> lib/Db/SchemaRunMapperInterface.php",
   "lib/Service/Integration/BuiltinIntegrationServices.php -> lib/Service/Object/ValidateObject.php",
   "lib/Service/Integration/BuiltinIntegrationServices.php -> lib/Service/ObjectService.php",
+  "lib/Service/Integration/BuiltinIntegrationServices.php -> lib/Service/Schema/SchemaChangelogRecorder.php",
   "lib/Service/Integration/BuiltinIntegrationServices.php -> lib/Service/Schema/SchemaDiffService.php",
   "lib/Service/Integration/BuiltinIntegrationServices.php -> lib/Service/Schema/SchemaMigrationPlanner.php",
   "lib/Service/Integration/BuiltinIntegrationServices.php -> lib/Service/Schema/SchemaMigrationService.php",

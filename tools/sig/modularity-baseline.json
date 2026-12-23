@@ -519,6 +519,8 @@
   "lib/Kernel/Contracts/Core/ListenerDeferralInterface.php",
   "lib/Kernel/Contracts/Core/MagicTableResaveInterface.php",
   "lib/Kernel/Contracts/Core/ManagedFoldersInterface.php",
+  "lib/Kernel/Contracts/Core/MatchLookupFailedException.php",
+  "lib/Kernel/Contracts/Core/MatchQuery.php",
   "lib/Kernel/Contracts/Core/MigrationPackDefinitionsInterface.php",
   "lib/Kernel/Contracts/Core/NodeRightsMapInterface.php",
   "lib/Kernel/Contracts/Core/ObjectAccessInterface.php",
@@ -1137,8 +1139,6 @@
   "lib/Service/Form/LocalConditionEvaluator.php",
   "lib/Service/GraphQL/GraphQLResolver.php",
   "lib/Service/Hardening/AllowedOriginsInterface.php",
-  "lib/Service/Import/MatchLookupFailedException.php",
-  "lib/Service/Import/MatchQuery.php",
   "lib/Service/Import/MatchResolver.php",
   "lib/Service/Integration/IntegrationAdminView.php",
   "lib/Service/Integration/IntegrationCatalogueInterface.php",
@@ -1320,7 +1320,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17344,
+  "Core": 17346,
   "Files": 264,
   "Integrations": 2056,
   "Kernel": 14135,
@@ -2131,6 +2131,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16980,
- "total_loc": 594868,
+ "total_loc": 595716,
  "violation_degree": 0.0018
 }

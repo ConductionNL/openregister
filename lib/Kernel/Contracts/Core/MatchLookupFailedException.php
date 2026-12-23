@@ -8,8 +8,8 @@
  * register, which is the fail-open ADR-005 forbids. A row whose lookup threw
  * is refused with this reason.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Import
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Import;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use RuntimeException;
 
