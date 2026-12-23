@@ -570,3 +570,4 @@
 - Goal 2: keepiq#2413 (feature/cov-keepiq-cc5-1223 -> feature/test-coverage, non-draft): demo-vault 'The demo vault lists the demo secrets' linked to SeedDemoVaultsTest (ran green, folder-rename mutant caught).
 - Checked, not linked: team-folder-sharing 'Add fans out, remove revokes only derived copies' (no move-out-of-folder code path found in lib/Service), vault-backups 'unlocks the restored vault' (RestoreServiceTest has no value-before-change test), encrypted-backup restores attachments (no attachment restore test). Rest of gate-19 list is extension-*, mobile-*, release, spec drift.
 - Recipe: composer install --prefer-dist --no-scripts ~1 min; phpunit -c phpunit-unit.xml per file.
+- 2026-12-23T12:41:25Z cc-1 keepiq: remaining uncovered = spec drift/extension/mobile/release (rotation-due tile has no link to secrets, spec says it must); moved to app-pipelinq coverage
