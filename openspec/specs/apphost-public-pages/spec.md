@@ -26,18 +26,21 @@ it.
 - **GIVEN** a page flagged `config.mode: "public"` whose route is `/cases/:id`
 - **WHEN** the declared routes are read
 - **THEN** the page is not among them
+- @e2e exclude covered by tests/Unit/AppHost/PublicPageRoutesGoldenTest.php::testOnlyPublicModePagesUnderThePrefixAreDeclared (phpunit)
 
 #### Scenario: the prefix alone opens nothing
 
 - **GIVEN** a page on `/public/report` carrying no public mode
 - **WHEN** the declared routes are read
 - **THEN** the page is not among them
+- @e2e exclude covered by tests/Unit/AppHost/PublicPageRoutesGoldenTest.php::testOnlyPublicModePagesUnderThePrefixAreDeclared (phpunit)
 
 #### Scenario: an app that does not ask keeps the old route table
 
 - **GIVEN** `Routes::standard()` called without the public flag
 - **WHEN** the route names are read
 - **THEN** no public page route is present
+- @e2e exclude covered by tests/Unit/AppHost/RoutesTest.php::testThePublicPageRouteIsAbsentUnlessTheAppAsksForIt (phpunit)
 
 ### Requirement: An undeclared path keeps the login (REQ-PUB-002)
 

@@ -29,5 +29,6 @@ replace or trigger statutory erasure.
 - **WHEN** a handler applies a field-level redaction
 - **THEN** the erase-time pseudonymise path MUST NOT be invoked
 - **AND** the resulting redaction entry MUST be distinguishable from an erase pseudonymise record
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Redaction/RedactionWriteServiceTest.php::testServiceDoesNotDependOnEraseService and ::testRedactionRecordsBeforeAfterAndGround (phpunit)
 
 @e2e A steward redacts a field on a case, and the case shows a redactions entry with before/after and ground in the audit trail, without any statutory erasure being triggered.
