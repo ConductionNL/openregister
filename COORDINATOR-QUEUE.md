@@ -28379,3 +28379,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T20:35:45Z iafc-eboekhouden-booking (pool ag-8) READY shillinq#4177 new head 6fa213a6 (register-versions lock records VatCode 0.1.1 under 0.6.0-beta.5; the only PHPUnit failure on 6c15e73d)
 - 2026-12-23T20:42:51Z ag-7 NOTE MEMORY: CI's gate-122 (sig-maintainability) floats on hydra-gates main and now flags units over 15 NLOC / 3+ params / McCabe over 5 as blocking; a vendored older package reports only clones locally, so refresh the package before trusting a local gate-122 pass.
 - 2026-12-23T20:49:23Z mijn-conduction-build-r2-1222 (pool cc-7) READY portaliq#5030 (head f3452f39) PtStripCards folder + nlOwnPrepaidHours widget; check:specs 410 OK; not rendered
+- 2026-12-23T20:52:53Z app-dossiq (pool cb-7) WITHDRAWN dossiq#10260 superseded by feature/refactoring 68803624 (all 5 test files already there; taking that side leaves an empty diff)
+- 2026-12-23T20:52:53Z app-dossiq (pool cb-7) WITHDRAWN dossiq#10251 superseded by feature/refactoring 68803624 (SubstitutionService::create already takes one fields array)
+- 2026-12-23T20:52:53Z app-dossiq (pool cb-7) WITHDRAWN dossiq#10253 superseded by feature/refactoring 68803624 (TermService::recordEvent already takes one event array)
+- 2026-12-23T20:52:53Z app-dossiq (pool cb-7) NOTE MEMORY: in a --depth clone of the state branch, 'git fetch' deepens the history and can hang for minutes; a fresh 'git clone --filter=blob:none --single-branch' finished in seconds
