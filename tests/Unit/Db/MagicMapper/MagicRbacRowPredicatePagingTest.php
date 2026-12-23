@@ -75,7 +75,13 @@ class MagicRbacRowPredicatePagingTest extends TestCase {
 
 		$conditionMatcher = $this->createMock(ConditionMatcher::class);
 		$conditionMatcher->method('resolveDynamicValue')->willReturnCallback(
-			static fn (mixed $value): mixed => ($value === '$userId') ? $userId : $value
+			static function (mixed $value) use ($userId): mixed {
+				if ($value === '$userId') {
+					return $userId;
+				}
+
+				return $value;
+			}
 		);
 
 		return new MagicRbacHandler(
@@ -124,7 +130,11 @@ class MagicRbacRowPredicatePagingTest extends TestCase {
 		);
 		$insert = $pdo->prepare('INSERT INTO objects (id, _uuid, _owner, _authorization, _status, learner_id) VALUES (?, ?, ?, ?, ?, ?)');
 		for ($id = 1; $id <= 100; $id++) {
-			$learner = ($id % 8 === 0 && $id <= 96) ? 'learner-a' : 'learner-' . $id;
+			$learner = 'learner-' . $id;
+			if ($id % 8 === 0) {
+				$learner = 'learner-a';
+			}
+
 			$insert->execute([$id, sprintf('obj-%03d', $id), 'teacher', null, 'published', $learner]);
 		}
 
