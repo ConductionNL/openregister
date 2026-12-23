@@ -147,3 +147,5 @@
 2026-12-23T21:27:56Z jc-1 end app-openregister green:unchanged scenarios:0 perf:0 sig:0 (unblocked #16608)
 2026-12-23T21:45:49Z jc-4 start
 2026-12-23T22:14:36Z jc-8 start
+2026-12-23T22:24:53Z jc-1 start
+2026-12-23T22:26:37Z jc-1 end app-launchpad launchpad#4637 bare @e2e cites 32->6
