@@ -799,3 +799,6 @@
 
 2026-12-23T19:51:18Z ag-5 (sonnet) app-portaliq: gate-19 on feature/test-coverage 402 uncovered + 32 WARN, re-surveyed: no honest non-stack candidate (cms-content-model 'a term relates to another term' needs OR relation handling, docusaurus-plugin scenarios have no code here). #4756 superseded by main (WITHDRAWN queued); #4829 still waits on an owner decision. Nothing pushed.
 2026-12-23T19:51:18Z ag-5 pool-ag5 run-end 25m reason:other: all free work needs a stack/owner decision or is spec drift; no honest candidate lanes:app-versioniq,app-portaliq
+
+## 2026-12-23T20:03:55Z cb-3 (sonnet) conflict unblock
+- portaliq#4829 (feature/overview-next-step-card): merged main in (ContributionPage methods kept both, l10n source JSON unioned and l10n:build run, mijn-conduction.json kept both blocks); NextStepCard badge now clip-path var(--nldesign-website-house-mark-clip-path, none) and added to house-mark-tokens spec. Touched specs (45) green, prettier/eslint clean. Inherited red on main: house-mark-tokens fails on NlOwnPeople.vue (hex mark polygon).
