@@ -1329,3 +1329,4 @@
 
 2026-12-23T07:10:01Z cc-5 (sonnet) app-dossiq: main green; conflict sweep: #10260 and #10251 (into feature/refactoring) merge to zero diff = superseded, WITHDRAWN lines written; #10253 merges but keeps one 8-line TermRearmGoldenTest re-shape (event payload as array) that I could not run (no vendor): owner of the next run should check it against lib Term event signature before pushing. Nothing pushed to dossiq. Gate-19 candidates unchanged.
 - 2026-12-23T07:14:45Z cc-6 run-end 5m reason:other: free p1 app lanes (dossiq, openregister, opencatalogi) all saturated or waiting on queued CI per notes, no vendor tree; no code lanes:none
+- 2026-12-23T07:28:13Z ag-2 app-dossiq saturated per notes, released
