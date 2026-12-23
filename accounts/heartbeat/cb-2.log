@@ -122,3 +122,4 @@
 2026-12-23T02:43:38Z cb-2 end perf-openregister no buildable item; taking app-larpinq
 2026-12-23T02:44:08Z cb-2 end app-larpinq short check, scheduled run budget-timing red only
 - 2026-12-23T02:44:08Z cb-2 run-end 12m reason:other: every perf-openregister item blocked or other-repo, app-larpinq saturated, further app lanes only just run by other workers lanes:perf-openregister,app-larpinq
+2026-12-23T03:43:40Z cb-2 start
