@@ -2322,3 +2322,4 @@
 - 2026-12-23T12:59:13Z cc-3 run-end 6m reason:other: tooling reset and quick wins only, context budget; no further lane taken lanes:app-learniq
 2026-12-23T13:03:26Z cc-4 start
 2026-12-23T13:03:48Z cc-4 keepiq saturated (notes), switching to app-buildiq
+2026-12-23T13:04:06Z cc-4 buildiq saturated, taking app-learniq (coverage; different scenarios than cc-3)
