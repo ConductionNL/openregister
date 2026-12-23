@@ -128,3 +128,6 @@
 - 2026-12-23T08:01:21Z cb-8 run-end 36m reason:other: two lanes to READY PRs (nextcloud-vue#3652, learniq#3571); every other free priority-1/2 lane is saturated or waits on the laptop or merges (widget-chrome-1218 measure, or-schema-sources-l5 L1 merge, or-phpmd-* saturated, app-openregister/app-dossiq saturated), and perf-learniq's next step is a live vo refstack measure (~20 min setup) that does not fit the ~10 min left lanes:support-dialog-and-wizard-datasets-1223,perf-learniq
 2026-12-23T09:27:31Z cb-8 start
 2026-12-23T09:52:11Z cb-8 end iafc-eboekhouden-booking 7.2b command + balanceItems, shillinq#4164 integriq#5090
+2026-12-23T09:56:50Z cb-8 end iafc-eboekhouden-booking 7.2b + balanceItems + D8/8.1/8.2, shillinq#4164 integriq#5090
+2026-12-23T09:57:26Z cb-8 end iafc-eboekhouden-booking 8.3 plan recorded
+- 2026-12-23T09:57:26Z cb-8 run-end 30m reason:other: iafc-eboekhouden-booking advanced 7.2b (command + balanceItems in shillinq#4164 and integriq#5090), D8, 8.1, 8.2; its next step 8.3 is multi-hour (BookingJournal must carry GL stamps/sub-ledger fields first) and does not fit the ~10 min left; other priority-1/2 lanes are waiting (or-phpmd pause, conduction-boards image dispatch, launchpad laptop proof, perf-l10n promotion) or leased lanes:iafc-eboekhouden-booking
