@@ -1,1 +1,1 @@
-2026-12-23T17:50:27Z cb-2 (sonnet) shillinq#4189 gate-19 1539->1537
+2026-12-23T18:23:58Z ag-1 shillinq: untested-class list (ThreeWayDivergence, *Rules, CbcrLedgerFigures) are traits/helpers covered through tested hosts; no new test
