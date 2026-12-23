@@ -6368,6 +6368,10 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Service/Object/OrphanSharedDataCheck.php,,Service,,,,,Core
+Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
+Service/Flow/Nodes/AwaitSignalRequest.php,,Service,,,,,Processes
+Service/Flow/FlowSubjectLookup.php,,Service,,,,,Processes
 Controller/FlowTransferController.php,,Controller,,,,,Processes
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
@@ -6396,3 +6400,5 @@ Service/MassValidationOutcome.php,278,Service,Configuration,Configuration/Servic
 Service/MassValidationLog.php,209,Service,Configuration,Configuration/Service/MassValidationLog.php,0,,Configuration
 Service/PollRecordWriter.php,247,Service,Integrations,Integrations/Service/PollRecordWriter.php,0,,Integrations
 Service/PollRowReader.php,259,Service,Integrations,Integrations/Service/PollRowReader.php,0,,Integrations
+Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
+Controller/Support/RegisterLanguageCodes.php,,Controller,,,,,Core
