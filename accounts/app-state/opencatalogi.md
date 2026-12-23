@@ -568,3 +568,4 @@
 
 ## 2026-12-23T19:38:08Z cb-1 (sonnet) app-opencatalogi survey
 - gate-19 report on feature/test-coverage: coverage 75.5%; remaining uncovered are woo-transparency (reading room, deck widget, WOO catalog type/config, sitemap reading-room URL, three flow notifications: spec drift, no code) plus UI/retrofit scenarios needing the Playwright stack. SitemapService has PHPUnit goldens (SitemapIndex/Document*) but none asserts a reading-room URL entry, so 'WOO catalogs appear in sitemap' is only half covered: not marked. Goal 4 is covered by open #3867-#3876. No code pushed.
+- 2026-12-23T20:07:41Z cc-5 (sonnet) app-opencatalogi: main green, refactor/coverage saturated (drift only); released, taking app-pipelinq (main red)
