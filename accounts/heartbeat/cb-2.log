@@ -145,3 +145,6 @@
 2026-12-23T14:44:29Z cb-2 start
 2026-12-23T14:45:48Z cb-2 end app-learniq learniq#3582
 - 2026-12-23T14:45:48Z cb-2 run-end 17m reason:other: remaining coverage in planninq/learniq is spec drift or needs the PG stack, no leased-free app lane left in budget lanes:app-planninq,app-learniq
+2026-12-23T15:47:03Z cb-2 start
+2026-12-23T15:59:43Z cb-2 end app-shillinq shillinq#4186 gate-19 1575->1545 (30 scenarios)
+- 2026-12-23T15:59:43Z cb-2 run-end 25m reason:context-full lanes:app-shillinq
