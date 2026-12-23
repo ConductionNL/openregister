@@ -188,3 +188,4 @@
 2026-12-23T00:50:24Z cb-7 start or-phpmd-coupling-2
 2026-12-23T00:50:51Z cb-7 end or-phpmd-coupling-2 released untouched
 - 2026-12-23T00:50:51Z cb-7 run-end 33m reason:other: remaining ~12 min too short for a CBO refactor with full gates; other free lanes waiting or leased lanes:thematiq-css-consolidation(#3711 READY non-draft),integriq-github-app-connection-1220(waiting Ruben 5.1),or-phpmd-static(waiting #16761/#16773; #16653 WITHDRAWN),or-schema-sources-l6(L1 #16763 de-conflicted, L6 updated),or-phpmd-coupling-2(released)
+2026-12-23T01:19:41Z cb-7 start

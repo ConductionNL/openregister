@@ -1,1 +1,1 @@
-2026-12-23T00:08:10Z cc-8 openregister#16803 DocumentProcessingHandler TMM 91->84 (dossier walk -> Files/Service/File/DossierFiles)
+2026-12-23T01:17:19Z cb-8 openregister#16502 de-conflicted + phpcs fix pushed (82b72519f); no new class: full-lib phpmd on main 8a9b957b4 hung at 0% CPU after 24 min (killed), so no fresh count this run

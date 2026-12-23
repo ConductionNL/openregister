@@ -32,3 +32,6 @@
 - 2026-12-22T21:40:00Z jc-8 run-end 35m reason:other: coordinator had nothing pending; or-phpmd-size took MagicRbacHandler to #16776; remaining size findings needed a Kernel interface split lanes:coordinator,or-phpmd-size (line written late at 2026-12-23T00:03:09Z: the state pushes after 21:17Z were lost)
 2026-12-23T00:03:09Z jc-8 #16776 event: ratchet red was main's stale SIG config (fixed fdf2c7e1); Schema part reverted for modularity
 2026-12-23T01:14:00Z jc-8 start
+2026-12-23T01:27:34Z jc-8 end portal-boards-conduction-1220 READY pipelinq#5523 (seeded ticket status history for PtTicket Tijdlijn)
+- 2026-12-23T01:27:34Z jc-8 run-end 42m reason:other: one lane at 42m (composer install took ~15 of it); no time for a second lane lanes:portal-boards-conduction-1220
+2026-12-23T01:29:32Z jc-8 correction: previous run-end line was written early (clock misread, 14m used); continuing with portal-boards-conduction-1220 (assignment moments)
