@@ -145,3 +145,5 @@
 - 2026-12-23T21:17:42Z ag-8 run-end 45m reason:other: estimated, container clock unreliable (reads ~7m); lane pushed to two READY PRs, too little left for another lane setup lanes:or-main-gates-spec-1223
 2026-12-23T22:11:40Z ag-8 start
 2026-12-23T22:31:25Z ag-8 end zuiddrecht-seed-upgrade-path-1223 OR#16909 +defer step
+2026-12-23T22:35:35Z ag-8 end app-integriq integriq#5113
+- 2026-12-23T22:35:35Z ag-8 run-end 45m reason:other: estimated ~45m (container clock unreliable); zuiddrecht defer step pushed to OR#16909, integriq#5113 opened lanes:zuiddrecht-seed-upgrade-path-1223,app-integriq
