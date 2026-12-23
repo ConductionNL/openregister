@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Notifications\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
+use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledReportRunNowJob;
 use OCP\BackgroundJob\IJobList;
 
 /**
@@ -43,4 +44,17 @@ final readonly class ScheduledReportsControllerServices {
 		public ControllerSession $session,
 	) {
 	}//end __construct()
+
+	/**
+	 * Queue an immediate run of a scheduled report; the export never runs inside the request.
+	 *
+	 * @param int $reportId The scheduled report id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md
+	 */
+	public function queueRunNow(int $reportId): void {
+		$this->jobList->add(ScheduledReportRunNowJob::class, ['scheduledReportId' => $reportId]);
+	}//end queueRunNow()
 }//end class

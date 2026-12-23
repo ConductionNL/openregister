@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportContent
  * @uses \OCA\OpenRegister\Search\Service\Reporting\SheetHeading
  * @uses \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetBytes
  * @uses \OCA\OpenRegister\Service\Import\ImportErrorsCsv
  * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap

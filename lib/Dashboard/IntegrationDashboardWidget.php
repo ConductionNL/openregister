@@ -155,16 +155,11 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EntryScripts wraps the
-	 *   canonical \OCP\Util::addScript() API for enqueuing scripts from an
-	 *   IWidget::load() implementation; no injectable alternative (IUtil, etc.)
-	 *   exists in the NC AppFramework.
-	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
 	 */
 	#[\Override]
 	public function load(): void {
-		EntryScripts::add(appId: AppIdentity::APP_ID, entry: 'userDashboard', fallbackScript: 'openregister-user-dashboard');
+		(new EntryScripts())->add(appId: AppIdentity::APP_ID, entry: 'userDashboard', fallbackScript: 'openregister-user-dashboard');
 
 		// The Nextcloud dashboard is not an app that ships a register
 		// descriptor, so LeafScriptListener puts no leaf bundle on it. The
@@ -172,7 +167,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 		// widget, so a cross-app leaf (planninq-projects) renders here only
 		// when its providing app's bundle is enqueued by the widget itself.
 		foreach ($this->leafApps() as $providingApp) {
-			EntryScripts::add(appId: $providingApp, entry: self::LEAF_ENTRY, fallbackScript: $providingApp . '-' . self::LEAF_ENTRY);
+			(new EntryScripts())->add(appId: $providingApp, entry: self::LEAF_ENTRY, fallbackScript: $providingApp . '-' . self::LEAF_ENTRY);
 		}
 	}//end load()
 

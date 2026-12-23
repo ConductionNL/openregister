@@ -48,16 +48,16 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	/**
 	 * Make the caller the owner of a record, and of its children when cascading.
 	 *
-	 * @param OwnedRecord $record  The record.
-	 * @param bool        $cascade Whether owned children follow.
+	 * @param OwnedRecord $record The record.
+	 * @param ClaimReach  $reach  The record alone, or the record and its owned children.
 	 *
 	 * @return array<string, mixed> What changed.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	#[\Override]
-	public function claim(OwnedRecord $record, bool $cascade=false): array {
-		return $this->services->ownership->claim(record: $record, cascade: $cascade);
+	public function claim(OwnedRecord $record, ClaimReach $reach=ClaimReach::Record): array {
+		return $this->services->ownership->claim(record: $record, reach: $reach);
 	}//end claim()
 
 	/**

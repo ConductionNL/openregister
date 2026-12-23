@@ -220,12 +220,7 @@ class AnonymisationRun {
 		$this->planner->assertSound(annotation: $annotation, declaredProperties: array_keys($payload));
 
 		$profile = new SaltedProfile(rules: $this->planner->profileOf(annotation: $annotation), salt: $salt);
-		$after   = $this->service->apply(payload: $payload, profile: $profile);
-		$report  = $this->service->report(change: new PayloadChange(before: $payload, after: $after), profileName: $profileName);
-
-		$change = new AnonymisedPayload(
-			before: $payload, after: $after, changedProperties: array_keys($report['changed']), keptProperties: $report['kept']
-		);
+		$change  = $this->service->anonymise(payload: $payload, profile: $profile);
 
 		return new AnonymisationPlan(
 			objectUuid: $objectUuid, profileName: $profileName, payload: $change, saltFingerprint: $this->fingerprint(salt: $salt)

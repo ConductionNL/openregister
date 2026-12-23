@@ -489,7 +489,7 @@ final class MultiTenancyTraitGoldenTest extends TestCase {
 		};
 		if (($scenario['anonymous'] ?? false) === true) {
 			$inner = $run;
-			$run = fn (): array => AnonymousEvaluationContext::run($inner);
+			$run = fn (): array => (new AnonymousEvaluationContext())->run($inner);
 		}
 
 		if (($scenario['system'] ?? false) === true) {

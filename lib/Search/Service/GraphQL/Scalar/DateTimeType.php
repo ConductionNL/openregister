@@ -19,14 +19,11 @@
 namespace OCA\OpenRegister\Search\Service\GraphQL\Scalar;
 
 use GraphQL\Error\Error;
-use GraphQL\Utils\Utils;
 
 /**
  * DateTime scalar type for ISO 8601 date-time strings.
  *
  * @psalm-suppress UnusedClass
- *
- * @SuppressWarnings(PHPMD.StaticAccess)
  */
 class DateTimeType extends FormattedStringType {
 
@@ -66,7 +63,7 @@ class DateTimeType extends FormattedStringType {
 		}
 
 		throw new Error(
-			'DateTime cannot represent non-date value: ' . Utils::printSafe($value)
+			'DateTime cannot represent non-date value: ' . $this->valueText(value: $value)
 		);
 
 	}//end serialize()

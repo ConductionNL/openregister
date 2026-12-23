@@ -42,9 +42,6 @@ use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 /**
  * Resolves, validates and digests action inputs.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression::evaluate() reads an object path with the
- *   same `var` semantics `when` uses.
- *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionInputs {
@@ -272,7 +269,7 @@ class ObjectActionInputs {
 	 * @return mixed The value.
 	 */
 	private function objectValue(string $path, ?ObjectEntity $object): mixed {
-		return FlowExpression::evaluate(logic: ['var' => $path], data: ($object?->getObject() ?? []));
+		return (new FlowExpression())->evaluate(logic: ['var' => $path], data: ($object?->getObject() ?? []));
 	}//end objectValue()
 
 	/**

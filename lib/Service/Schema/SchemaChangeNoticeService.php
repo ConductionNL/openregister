@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Schema;
 
 use DateTime;
-use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
@@ -138,21 +137,6 @@ class SchemaChangeNoticeService {
 			'followers' => $followers,
 		];
 	}//end reach()
-
-	/**
-	 * Validate the administrator's note: plain text, at most 500 characters.
-	 *
-	 * @param mixed $note The submitted note.
-	 *
-	 * @return string|null The note, or null when none was given.
-	 *
-	 * @throws InvalidArgumentException When it is not a text or too long.
-	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
-	 */
-	public static function note(mixed $note): ?string {
-		return SchemaChangeNote::of(note: $note);
-	}//end note()
 
 	/**
 	 * Queue the notice for an applied, acknowledged breaking change.

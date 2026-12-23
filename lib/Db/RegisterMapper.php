@@ -24,12 +24,10 @@
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
-use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
-use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
@@ -449,7 +447,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from('openregister_registers')
-			->where($this->identifierConditions(qb: $qb, identifier: $identifier))
+			->where($this->identifierLookup()->identifierConditions(qb: $qb, identifier: $identifier))
 			->setMaxResults($limit);
 
 		return array_map(
@@ -457,29 +455,6 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 			$this->identifierLookup()->rows(qb: $qb)
 		);
 	}//end findAllByIdentifier()
-
-	/**
-	 * The identifier match: uuid or slug case-insensitively, and the numeric id for a numeric identifier.
-	 *
-	 * @param IQueryBuilder $qb         The query the parameters are bound to.
-	 * @param string        $identifier The identifier.
-	 *
-	 * @return \OCP\DB\QueryBuilder\ICompositeExpression The OR of the matches.
-	 */
-	private function identifierConditions(IQueryBuilder $qb, string $identifier): \OCP\DB\QueryBuilder\ICompositeExpression {
-		$lower = strtolower($identifier);
-		$conditions = $qb->expr()->orX(
-			$qb->expr()->eq($qb->func()->lower('uuid'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR)),
-			$qb->expr()->eq($qb->func()->lower('slug'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR))
-		);
-		if (is_numeric($identifier) === true) {
-			$conditions->add(
-				$qb->expr()->eq('id', $qb->createNamedParameter(value: (int)$identifier, type: IQueryBuilder::PARAM_INT))
-			);
-		}
-
-		return $conditions;
-	}//end identifierConditions()
 
 	/**
 	 * Finds multiple registers by id
@@ -648,7 +623,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		}
 
 		$qb = $this->listedQuery(query: $listing->query);
-		$this->applySearchConditions(qb: $qb, listing: $listing);
+		$listing->applySearchConditions(qb: $qb);
 
 		$registers = $this->findInTenancy(qb: $qb, multitenancy: $listing->multitenancy);
 		if ($everyRow === true) {
@@ -721,27 +696,6 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		return $this->findEntities(query: $qb);
 	}//end findInTenancy()
-
-	/**
-	 * OR a listing's raw search conditions into the query and bind their parameters.
-	 *
-	 * Nothing is added, and no parameter is bound, when there are no conditions.
-	 *
-	 * @param IQueryBuilder   $qb      The query to add the conditions to.
-	 * @param RegisterListing $listing The SQL fragments, joined with OR, and their parameter values.
-	 *
-	 * @return void
-	 */
-	private function applySearchConditions(IQueryBuilder $qb, RegisterListing $listing): void {
-		if (empty($listing->searchConditions) === true) {
-			return;
-		}
-
-		$qb->andWhere('(' . implode(' OR ', $listing->searchConditions) . ')');
-		foreach ($listing->searchParams as $param => $value) {
-			$qb->setParameter($param, $value);
-		}
-	}//end applySearchConditions()
 
 	/**
 	 * Insert a new entity
@@ -897,7 +851,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		// Verify entity belongs to active organisation.
 		$this->verifyOrganisationAccess(entity: $entity);
 
-		$this->assertNoObjectsAttached(entity: $entity);
+		(new RegisterDeleteGuard(container: $this->container))->assertNoObjectsAttached(entity: $entity);
 
 		// Proceed with deletion if no objects are attached.
 		$result = parent::delete(entity: $entity);
@@ -910,28 +864,6 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		return $result;
 	}//end delete()
-
-	/**
-	 * Refuse deleting a register that still has objects attached.
-	 *
-	 * @param Entity $entity The register being deleted.
-	 *
-	 * @return void
-	 *
-	 * @throws ValidationException When objects are still attached.
-	 */
-	private function assertNoObjectsAttached(Entity $entity): void {
-		$registerId = $entity->id;
-		if (method_exists($entity, 'getId') === true) {
-			$registerId = $entity->getId();
-		}
-
-		$objectEntityMapper = $this->container->get(MagicMapperInterface::class);
-		$stats = $objectEntityMapper->getStatistics(scope: new StatisticsScope(registerId: $registerId));
-		if (($stats['total'] ?? 0) > 0) {
-			throw new ValidationException(message: 'Cannot delete register: objects are still attached.');
-		}
-	}//end assertNoObjectsAttached()
 
 	/**
 	 * The schemas linked to a register the caller already holds.
@@ -951,7 +883,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 */
 	#[\Override]
 	public function getSchemasOfRegister(Register $register, bool $_rbac = true): array {
-		return $this->findLinkedSchemas(schemaIds: $register->getSchemas(), _rbac: $_rbac);
+		return (new RegisterLinkedSchemas(schemaMapper: $this->schemaMapper))->find(schemaIds: $register->getSchemas(), rbac: $_rbac);
 	}//end getSchemasOfRegister()
 
 	/**
@@ -979,37 +911,8 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 			_multitenancy: $_multitenancy
 		);
 
-		return $this->findLinkedSchemas(schemaIds: $register->getSchemas(), _rbac: $_rbac);
+		return (new RegisterLinkedSchemas(schemaMapper: $this->schemaMapper))->find(schemaIds: $register->getSchemas(), rbac: $_rbac);
 	}//end getSchemasByRegisterId()
-
-	/**
-	 * Fetch each schema a register links, skipping the ones that no longer exist.
-	 *
-	 * Uses $_multitenancy=false to bypass the organisation filter: the register
-	 * has already passed access checks, so schemas linked to an accessible
-	 * register can always be found.
-	 *
-	 * @param array $schemaIds The register's schema ids.
-	 * @param bool  $_rbac     Whether to apply RBAC filtering to each schema.
-	 *
-	 * @return Schema[] The schemas found, in link order.
-	 *
-	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
-	 */
-	private function findLinkedSchemas(array $schemaIds, bool $_rbac): array {
-		$this->schemaMapper->preloadUnfiltered(ids: array_map('intval', $schemaIds));
-		$schemas = [];
-		foreach ($schemaIds as $schemaId) {
-			try {
-				$schemas[] = $this->schemaMapper->find(id: (int)$schemaId, _extend: [], _rbac: $_rbac, _multitenancy: false);
-			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-				// Schema not found, skip it (similar to RegistersController behavior).
-				continue;
-			}
-		}
-
-		return $schemas;
-	}//end findLinkedSchemas()
 
 	/**
 	 * Retrieves the ID of the first register that includes the given schema ID.

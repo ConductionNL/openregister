@@ -298,9 +298,10 @@ final class ClassAliasMap {
 	 * @return void
 	 */
 	public function registerServices(IRegistrationContext $context): void {
+		$aliases = new DirectServiceAliases();
 		foreach ($this->entries as $old => $entry) {
 			if (($entry['service'] ?? true) === true) {
-				DirectServiceAliases::alias(context: $context, alias: $old, target: $entry['class']);
+				$aliases->alias(context: $context, alias: $old, target: $entry['class']);
 			}
 		}
 

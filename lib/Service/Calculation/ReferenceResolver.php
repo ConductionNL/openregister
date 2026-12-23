@@ -237,13 +237,13 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
 	 * @spec openspec/specs/computed-fields/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function resolveRelatedObject(ReferenceQuery $query, string|int $id): array {
 		// Read as the system, not as the saver: an anonymous portal write and
 		// an administrator's write must compute the same value. The tenant
 		// boundary is enforced by the guard below instead of by the session.
-		$entity = WriteCause::asLookup(fn () => $this->objectService->find(
+		$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $id,
 			options: new ObjectFindOptions(register: $query->register, schema: $query->schema),
 			_rbac: false,

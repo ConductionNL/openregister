@@ -76,7 +76,7 @@ final class WritePhaseProbeGoldenTest extends TestCase {
 	private function flushedLine(): ?string {
 		clearstatcache();
 		$before = (int)@filesize(self::LOG);
-		WritePhaseProbe::flush();
+		(new WritePhaseProbe())->flush();
 		clearstatcache();
 		$after = (int)@filesize(self::LOG);
 		if ($after === $before) {
@@ -97,10 +97,10 @@ final class WritePhaseProbeGoldenTest extends TestCase {
 		$this->set('armed', false);
 		$_SERVER['REQUEST_TIME_FLOAT'] = microtime(true) - 1;
 
-		WritePhaseProbe::count('db');
-		WritePhaseProbe::stamp('boot');
-		WritePhaseProbe::mark('start');
-		WritePhaseProbe::mark('validate');
+		(new WritePhaseProbe())->count('db');
+		(new WritePhaseProbe())->stamp('boot');
+		(new WritePhaseProbe())->mark('start');
+		(new WritePhaseProbe())->mark('validate');
 
 		$this->assertSame([], $this->get('counts'));
 		$this->assertSame([], $this->get('stamps'));
@@ -111,58 +111,58 @@ final class WritePhaseProbeGoldenTest extends TestCase {
 
 	public function testUnresolvedFlagFollowsTheFlagFile(): void {
 		$this->set('enabled', null);
-		WritePhaseProbe::mark('start');
+		(new WritePhaseProbe())->mark('start');
 		$this->assertSame(file_exists('/tmp/or-trace-write-phases'), $this->get('enabled'));
 
 		$this->set('enabled', null);
-		WritePhaseProbe::count('x');
+		(new WritePhaseProbe())->count('x');
 		$this->assertSame(file_exists('/tmp/or-trace-write-phases'), $this->get('enabled'));
 
 		$this->set('enabled', null);
-		WritePhaseProbe::stamp('x');
+		(new WritePhaseProbe())->stamp('x');
 		$this->assertSame(file_exists('/tmp/or-trace-write-phases'), $this->get('enabled'));
 	}
 
 	public function testCountTallies(): void {
-		WritePhaseProbe::count('db');
-		WritePhaseProbe::count('db');
-		WritePhaseProbe::count('cache');
+		(new WritePhaseProbe())->count('db');
+		(new WritePhaseProbe())->count('db');
+		(new WritePhaseProbe())->count('cache');
 
 		$this->assertSame(['db' => 2, 'cache' => 1], $this->get('counts'));
 	}
 
 	public function testStampRecordsFirstOffsetOnly(): void {
 		$_SERVER['REQUEST_TIME_FLOAT'] = microtime(true) - 2;
-		WritePhaseProbe::stamp('boot');
+		(new WritePhaseProbe())->stamp('boot');
 		$first = $this->get('stamps')['boot'];
 		$this->assertGreaterThanOrEqual(2000.0, $first);
 		$this->assertLessThan(60000.0, $first);
 
 		$_SERVER['REQUEST_TIME_FLOAT'] = microtime(true) - 30;
-		WritePhaseProbe::stamp('boot');
+		(new WritePhaseProbe())->stamp('boot');
 		$this->assertSame($first, $this->get('stamps')['boot']);
 	}
 
 	public function testStampWithoutRequestTimeIsIgnored(): void {
 		unset($_SERVER['REQUEST_TIME_FLOAT']);
-		WritePhaseProbe::stamp('boot');
+		(new WritePhaseProbe())->stamp('boot');
 		$_SERVER['REQUEST_TIME_FLOAT'] = 0.0;
-		WritePhaseProbe::stamp('boot');
+		(new WritePhaseProbe())->stamp('boot');
 
 		$this->assertSame([], $this->get('stamps'));
 	}
 
 	public function testMarkAccumulatesPhasesAfterTheFirstMark(): void {
-		WritePhaseProbe::mark('validate');
+		(new WritePhaseProbe())->mark('validate');
 		$this->assertSame([], $this->get('phases'));
 		$this->assertIsFloat($this->get('last'));
 
 		$this->set('last', microtime(true) - 0.5);
-		WritePhaseProbe::mark('validate');
+		(new WritePhaseProbe())->mark('validate');
 		$this->set('last', microtime(true) - 0.25);
-		WritePhaseProbe::mark('validate');
+		(new WritePhaseProbe())->mark('validate');
 		$this->set('last', microtime(true) - 1);
-		WritePhaseProbe::mark('start');
+		(new WritePhaseProbe())->mark('start');
 
 		$phases = $this->get('phases');
 		$this->assertSame(['validate'], array_keys($phases));

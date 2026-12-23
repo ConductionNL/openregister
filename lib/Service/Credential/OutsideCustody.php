@@ -48,7 +48,7 @@ use DateTimeImmutable;
  * without a write on every brokered call.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The object store's value types, the reader and the two exceptions are the whole path.
- * @SuppressWarnings(PHPMD.StaticAccess) VaultReference::fromArray() is a pure constructor; WriteCause::asLookup() marks a read as such.
+ * @SuppressWarnings(PHPMD.StaticAccess) VaultReference::fromArray() is a pure constructor; (new WriteCause())->asLookup() marks a read as such.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
@@ -252,7 +252,7 @@ final class OutsideCustody {
 	 */
 	private function storedCredential(string $credentialId): ?ObjectEntity {
 		try {
-			return WriteCause::asLookup(fn () => $this->sources->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->sources->objectService->find(
 				id: $credentialId,
 				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
 				_rbac: false,

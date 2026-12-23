@@ -306,6 +306,28 @@ class FlowStreamWalk {
 	}//end streamsOn()
 
 	/**
+	 * How many streams stand on each of these places: the tokens a firing
+	 * from them takes, since it receives every one of their items.
+	 *
+	 * @param array<int, string> $places The places.
+	 *
+	 * @return array<string, int> Place => streams.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public function tokensOn(array $places): array {
+		$tokens = [];
+		foreach ($this->streams as $stream) {
+			$place = $stream['place'];
+			if ($place !== null && in_array($place, $places, true) === true) {
+				$tokens[$place] = (($tokens[$place] ?? 0) + 1);
+			}
+		}
+
+		return $tokens;
+	}//end tokensOn()
+
+	/**
 	 * Note that a stream found nothing to fire on this visit.
 	 *
 	 * @param string $id The stream id.
@@ -387,6 +409,7 @@ class FlowStreamWalk {
 		$id = $firing->streamId;
 		$stream = $this->entries->ref(entries: $this->streams, id: $id);
 		$placed = $firing->withConsumedStreamIds(consumedStreamIds: $this->streamsOn(places: $firing->froms, except: $id))
+			->withTokensTaken(tokensTaken: $this->tokensOn(places: $firing->froms))
 			->withStreamPath(path: $stream->path, parent: $stream->parent);
 
 		$result = $this->parts->commit->commitFiring(run: $this->run, firing: new FlowPassFiring(firing: $placed, owner: $this->limits->owner));

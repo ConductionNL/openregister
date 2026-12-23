@@ -63,42 +63,18 @@ class ArchiveTextExtractor {
 		'application/x-rar-compressed',
 	];
 
-	/**
-	 * Office reader per member MIME type.
-	 *
-	 * @var array<string, string>
-	 */
-	private const WORD_READERS = [
-		'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'Word2007',
-		'application/vnd.oasis.opendocument.text'                                 => 'ODText',
-	];
 
-	/**
-	 * Spreadsheet member MIME types.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SPREADSHEET_TYPES = [
-		'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-		'application/vnd.ms-excel',
-		'application/vnd.oasis.opendocument.spreadsheet',
-		'text/csv',
-	];
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ArchiveMemberEnumerator $enumerator  Lists the members under the bounds.
-	 * @param PdfExtractor            $pdf         PDF text.
-	 * @param SpreadsheetExtractor    $spreadsheet Spreadsheet text.
-	 * @param EmlParser               $eml         E-mail text.
-	 * @param LoggerInterface         $logger      Logger; never given member text.
+	 * @param ArchiveMemberEnumerator $enumerator Lists the members under the bounds.
+	 * @param ArchiveMemberReader     $reader     Turns one member's bytes into text.
+	 * @param LoggerInterface         $logger     Logger; never given member text.
 	 */
 	public function __construct(
 		private readonly ArchiveMemberEnumerator $enumerator,
-		private readonly PdfExtractor $pdf,
-		private readonly SpreadsheetExtractor $spreadsheet,
-		private readonly EmlParser $eml,
+		private readonly ArchiveMemberReader $reader,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -369,40 +345,8 @@ class ArchiveTextExtractor {
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function memberText(string $bytes, string $mimeType): ?string {
-		if (in_array($mimeType, self::SPREADSHEET_TYPES, true) === true) {
-			return $this->spreadsheet->readBytes(content: $bytes);
-		}
-
-		if (str_starts_with($mimeType, 'text/') === true || in_array($mimeType, ['application/json', 'application/xml'], true) === true) {
-			return $bytes;
-		}
-
-		return $this->documentText(bytes: $bytes, mimeType: $mimeType);
+		return $this->reader->memberText(bytes: $bytes, mimeType: $mimeType);
 	}//end memberText()
-
-	/**
-	 * The text of a document member (PDF, word processor, e-mail).
-	 *
-	 * @param string $bytes    The member bytes.
-	 * @param string $mimeType Its detected MIME type.
-	 *
-	 * @return string|null The text, or null for a type without an extractor.
-	 */
-	private function documentText(string $bytes, string $mimeType): ?string {
-		if ($mimeType === 'application/pdf') {
-			return $this->pdf->extractText(pdfBytes: $bytes);
-		}
-
-		if (isset(self::WORD_READERS[$mimeType]) === true) {
-			return (new WordTextReader())->read(bytes: $bytes, format: self::WORD_READERS[$mimeType]);
-		}
-
-		if ($mimeType === 'message/rfc822') {
-			return $this->eml->flatten(structure: $this->eml->parseBytes(bytes: $bytes));
-		}
-
-		return null;
-	}//end documentText()
 
 	/**
 	 * An extraction that could not open the archive at all.

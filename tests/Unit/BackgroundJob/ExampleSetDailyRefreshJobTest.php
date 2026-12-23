@@ -53,7 +53,7 @@ final class ExampleSetDailyRefreshJobTest extends TestCase {
 	public function testTheRefreshRunsInsideABackgroundRun(): void {
 		$inside = null;
 		$this->daily->method('run')->willReturnCallback(static function () use (&$inside): array {
-			$inside = ExampleSetBackgroundRun::isOpen();
+			$inside = (new ExampleSetBackgroundRun())->isOpen();
 
 			return [];
 		});
@@ -61,7 +61,7 @@ final class ExampleSetDailyRefreshJobTest extends TestCase {
 		$this->runJob();
 
 		self::assertTrue($inside);
-		self::assertFalse(ExampleSetBackgroundRun::isOpen());
+		self::assertFalse((new ExampleSetBackgroundRun())->isOpen());
 	}
 
 	public function testARefreshThatFailsIsLoggedOnceAndNothingElse(): void {

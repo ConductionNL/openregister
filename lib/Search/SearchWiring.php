@@ -154,9 +154,7 @@ final class SearchWiring {
 	public static function register(IRegistrationContext $context): void {
 		$context->registerService(VectorizationService::class, self::buildVectorizationService(...));
 
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
 		// The aggregations declaration check runs inside the schema save, in the
 		// AGGREGATIONS slot of SchemaDeclarationOrder the mapper keeps for it.

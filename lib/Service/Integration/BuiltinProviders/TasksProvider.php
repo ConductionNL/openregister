@@ -162,7 +162,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function create(ObjectRef $ref, array $payload): array {
 		return $this->createTaskFor(ref: $ref, payload: $payload);
@@ -212,7 +212,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 * @return string
 	 */
 	private function objectTitle(RegisterSchema $table, string $objectId): string {
-		$objectEntity = WriteCause::asLookup(fn () => $this->services->objectService->find(
+		$objectEntity = (new WriteCause())->asLookup(fn () => $this->services->objectService->find(
 			id: $objectId,
 			options: new ObjectFindOptions(register: $table->register, schema: $table->schema)
 		));

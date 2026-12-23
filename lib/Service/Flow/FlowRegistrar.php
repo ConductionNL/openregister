@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Service\ProcessesServiceRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use Psr\Container\ContainerInterface;
 
 /**
  * The body lives in FlowWiring, in this component;
@@ -56,4 +57,21 @@ final class FlowRegistrar {
 		FlowWiring::register(context: $context);
 		ProcessesServiceRegistrar::register(context: $context);
 	}//end register()
+
+	/**
+	 * Install what the flow engine needs from the booted container.
+	 *
+	 * Only the operators other apps contribute to flow expressions, asked for on the first evaluation.
+	 *
+	 * @param ContainerInterface $server The server container.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-expression-extensions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression keeps its operator table per request; the install is static for that reason.
+	 */
+	public static function boot(ContainerInterface $server): void {
+		FlowExpression::useContributions(contributions: $server->get(FlowExpressionContributions::class));
+	}//end boot()
 }//end class

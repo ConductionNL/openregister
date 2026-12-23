@@ -24,7 +24,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins ObjectActionSecrets::redactLog() and redactItems().
+ * Pins (new ObjectActionSecrets())->redactLog() and redactItems().
  */
 class ObjectActionSecretsRedactLogTest extends TestCase {
 
@@ -41,7 +41,7 @@ class ObjectActionSecretsRedactLogTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->ref = ObjectActionSecrets::hold(['apiKey' => 'sk-live-123456']);
+		$this->ref = (new ObjectActionSecrets())->hold(['apiKey' => 'sk-live-123456']);
 	}//end setUp()
 
 	/**
@@ -50,7 +50,7 @@ class ObjectActionSecretsRedactLogTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		ObjectActionSecrets::release($this->ref);
+		(new ObjectActionSecrets())->release($this->ref);
 	}//end tearDown()
 
 	/**
@@ -75,7 +75,7 @@ class ObjectActionSecretsRedactLogTest extends TestCase {
 			'not an entry',
 		];
 
-		$redacted = ObjectActionSecrets::redactLog(log: $log, ref: $this->ref);
+		$redacted = (new ObjectActionSecrets())->redactLog(log: $log, ref: $this->ref);
 
 		$expected = ['json' => ['inputs' => ['apiKey' => ObjectActionSecrets::REDACTED, 'reason' => 'renewal'], 'title' => 'Zaak 1']];
 		$this->assertSame([$expected], $redacted[0]['input']['items']);
@@ -94,12 +94,12 @@ class ObjectActionSecretsRedactLogTest extends TestCase {
 	public function testNoHeldSecretsLeaveTheLog(): void {
 		$log = [['input' => ['items' => [self::item()]]]];
 
-		$this->assertSame($log, ObjectActionSecrets::redactLog(log: $log, ref: 'unknown-ref'));
-		$this->assertSame($log, ObjectActionSecrets::redactLog(log: $log, ref: null));
+		$this->assertSame($log, (new ObjectActionSecrets())->redactLog(log: $log, ref: 'unknown-ref'));
+		$this->assertSame($log, (new ObjectActionSecrets())->redactLog(log: $log, ref: null));
 
-		$released = ObjectActionSecrets::hold(['apiKey' => 'x']);
-		ObjectActionSecrets::release($released);
-		$this->assertSame($log, ObjectActionSecrets::redactLog(log: $log, ref: $released));
+		$released = (new ObjectActionSecrets())->hold(['apiKey' => 'x']);
+		(new ObjectActionSecrets())->release($released);
+		$this->assertSame($log, (new ObjectActionSecrets())->redactLog(log: $log, ref: $released));
 	}//end testNoHeldSecretsLeaveTheLog()
 
 	/**
@@ -109,6 +109,6 @@ class ObjectActionSecretsRedactLogTest extends TestCase {
 	 */
 	public function testAbsentSecretsAreNotAdded(): void {
 		$items = [['json' => ['inputs' => ['reason' => 'renewal']]]];
-		$this->assertSame($items, ObjectActionSecrets::redactItems(items: $items, ref: $this->ref));
+		$this->assertSame($items, (new ObjectActionSecrets())->redactItems(items: $items, ref: $this->ref));
 	}//end testAbsentSecretsAreNotAdded()
 }//end class

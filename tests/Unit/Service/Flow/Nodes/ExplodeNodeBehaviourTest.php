@@ -77,7 +77,7 @@ class ExplodeNodeBehaviourTest extends TestCase {
 		$this->assertSame('Explode', $node->getDisplayName());
 		$this->assertSame('Turn a list on the item into one item per entry, so later steps act on each.', $node->getDescription());
 		$this->assertSame('/img/openregister/app-dark.svg', $node->getIcon());
-		$this->assertSame(['path', 'as', 'keepRecord'], $node->configKeys());
+		$this->assertSame(['path', 'as', 'keepRecord', 'keep'], $node->configKeys());
 		$this->assertSame(IFlowNodeTaxonomy::KIND_SCRIPT_TASK, $node->getKind());
 	}
 
@@ -117,12 +117,70 @@ class ExplodeNodeBehaviourTest extends TestCase {
 
 		$this->assertSame(
 			[
-				[['id' => 'a', 'order' => ['lines' => ['x', 'y']], 'item' => 'x'], ['item' => 0]],
-				[['id' => 'a', 'order' => ['lines' => ['x', 'y']], 'item' => 'y'], ['item' => 0]],
-				[['id' => 'b', 'order' => ['lines' => ['z']], 'item' => 'z'], ['item' => 1]],
+				[['id' => 'a', 'order' => [], 'item' => 'x'], ['item' => 0]],
+				[['id' => 'a', 'order' => [], 'item' => 'y'], ['item' => 0]],
+				[['id' => 'b', 'order' => [], 'item' => 'z'], ['item' => 1]],
 			],
 			array_map(static fn (array $i) => [$i['json'], $i['pairedItem']], $out)
 		);
+	}
+
+	/**
+	 * The exploded list never comes along on its own elements, however long it is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 */
+	public function testTheListIsNotCopiedOntoEveryElement(): void {
+		$comments = array_map(static fn (int $n): array => ['id' => $n], range(1, 300));
+		$out = $this->node()->execute(new FlowNodeCall(
+			items: [['json' => ['issue' => ['key' => 'ABC-1', 'fields' => ['comment' => ['total' => 300, 'comments' => $comments]]], 'settings' => ['zone' => 'UTC']]]],
+			config: ['path' => 'issue.fields.comment.comments', 'as' => 'comment'],
+			context: []
+		));
+
+		$this->assertCount(300, $out);
+		$this->assertSame(
+			['issue' => ['key' => 'ABC-1', 'fields' => ['comment' => ['total' => 300]]], 'settings' => ['zone' => 'UTC'], 'comment' => ['id' => 300]],
+			$out[299]['json']
+		);
+	}
+
+	/**
+	 * With `keep`, only the named fields of the item come along, nested paths included.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 */
+	public function testKeepNamesTheFieldsThatComeAlong(): void {
+		$out = $this->node()->execute(new FlowNodeCall(
+			items: [['json' => ['facts' => ['caseUuid' => 'c-1', 'big' => str_repeat('x', 10)], 'settings' => ['zone' => 'UTC'], 'issue' => ['body' => 'long'], 'list' => [1, 2]]]],
+			config: ['path' => 'list', 'as' => 'n', 'keep' => ['settings', 'facts.caseUuid', 'missing.field']],
+			context: []
+		));
+
+		$this->assertSame(
+			[['settings' => ['zone' => 'UTC'], 'facts' => ['caseUuid' => 'c-1'], 'n' => 1], ['settings' => ['zone' => 'UTC'], 'facts' => ['caseUuid' => 'c-1'], 'n' => 2]],
+			array_column($out, 'json')
+		);
+	}
+
+	/**
+	 * `keep` must be a list of paths.
+	 *
+	 * @return void
+	 */
+	public function testKeepMustBeAListOfPaths(): void {
+		foreach (['settings', ['a' => 'settings'], [1]] as $keep) {
+			try {
+				$this->node()->validateConfig(['path' => 'list', 'keep' => $keep]);
+				$this->fail('Refused: ' . json_encode($keep));
+			} catch (UnexpectedValueException $exception) {
+				$this->assertStringContainsString('keep', $exception->getMessage());
+			}
+		}
 	}
 
 	/**

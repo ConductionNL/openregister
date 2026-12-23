@@ -212,9 +212,7 @@ final class FilesRegistrar
     {
         $context->registerService(NoteService::class, self::buildNoteService(...));
 
-        foreach (self::BINDINGS as $contract => $service) {
-            DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-        }
+        (new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
         // FileService's contracts have their own map next to the service.
         FilesServiceBindings::register(context: $context);

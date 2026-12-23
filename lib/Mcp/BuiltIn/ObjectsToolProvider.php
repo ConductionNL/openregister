@@ -176,11 +176,11 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	 * @return array<string, mixed> Serialized object
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function getObject(array $arguments): array {
 		$this->requireParam(arguments: $arguments, param: 'id');
-		$object = WriteCause::asLookup(fn () => $this->objectService->find($arguments['id']));
+		$object = (new WriteCause())->asLookup(fn () => $this->objectService->find($arguments['id']));
 		return $object->jsonSerialize();
 	}//end getObject()
 
@@ -204,14 +204,14 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	 *
 	 * @return array<string, mixed> Serialized updated object
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function updateObject(array $arguments): array {
 		$this->requireParam(arguments: $arguments, param: 'id');
 		$this->requireParam(arguments: $arguments, param: 'data');
 		// Read in the caller's scope first: the save then checks and writes that
 		// object, in its own register and schema, by its uuid.
-		$existing = WriteCause::asLookup(fn () => $this->objectService->find($arguments['id']));
+		$existing = (new WriteCause())->asLookup(fn () => $this->objectService->find($arguments['id']));
 		$object = $this->objectService->saveObject(
 			object: $arguments['data'],
 			options: new ObjectSaveOptions(

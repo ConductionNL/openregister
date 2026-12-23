@@ -58,7 +58,7 @@ final class WriteCauseTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}
 
 	/**
@@ -67,7 +67,7 @@ final class WriteCauseTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 		parent::tearDown();
 	}
 
@@ -84,7 +84,7 @@ final class WriteCauseTest extends TestCase {
 	public function testAnUnlabelledWriteIsAPerson(): void {
 		self::assertSame(
 			['cause' => WriteCause::PERSON, 'run' => null],
-			WriteCause::current()
+			(new WriteCause())->current()
 		);
 	}
 
@@ -96,15 +96,15 @@ final class WriteCauseTest extends TestCase {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public function testAFrameNamesTheCauseAndTheRun(): void {
-		$seen = WriteCause::runAs(
+		$seen = (new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::IMPORT, run: 'run-42'),
-			operation: static fn (): array => WriteCause::current()
+			operation: static fn (): array => (new WriteCause())->current()
 		);
 
 		self::assertSame(['cause' => 'import', 'run' => 'run-42'], $seen);
 		self::assertSame(
 			WriteCause::PERSON,
-			WriteCause::current()['cause'],
+			(new WriteCause())->current()['cause'],
 			'and the frame is gone afterwards'
 		);
 	}
@@ -117,11 +117,11 @@ final class WriteCauseTest extends TestCase {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public function testTheInnermostFrameWins(): void {
-		$seen = WriteCause::runAs(
+		$seen = (new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::IMPORT, run: 'run-42'),
-			operation: static fn (): array => WriteCause::runAs(
+			operation: static fn (): array => (new WriteCause())->runAs(
 				frame: new CauseFrame(cause: WriteCause::CASCADE, run: 'write-7'),
-				operation: static fn (): array => WriteCause::current()
+				operation: static fn (): array => (new WriteCause())->current()
 			)
 		);
 
@@ -139,12 +139,12 @@ final class WriteCauseTest extends TestCase {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public function testTheOuterFrameSurvivesTheInnerOne(): void {
-		$after = WriteCause::runAs(
+		$after = (new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::IMPORT, run: 'run-42'),
 			operation: static function (): array {
-				WriteCause::runAs(new CauseFrame(WriteCause::CASCADE, 'write-7'), static fn (): bool => true);
+				(new WriteCause())->runAs(new CauseFrame(WriteCause::CASCADE, 'write-7'), static fn (): bool => true);
 
-				return WriteCause::current();
+				return (new WriteCause())->current();
 			}
 		);
 
@@ -160,7 +160,7 @@ final class WriteCauseTest extends TestCase {
 	 */
 	public function testAThrowingOperationDoesNotStrandItsFrame(): void {
 		try {
-			WriteCause::runAs(
+			(new WriteCause())->runAs(
 				frame: new CauseFrame(cause: WriteCause::IMPORT, run: 'run-42'),
 				operation: static function (): void {
 					throw new RuntimeException('the load failed halfway');
@@ -172,7 +172,7 @@ final class WriteCauseTest extends TestCase {
 
 		self::assertSame(
 			WriteCause::PERSON,
-			WriteCause::current()['cause'],
+			(new WriteCause())->current()['cause'],
 			'a stranded frame labels every later write in the request'
 		);
 	}
@@ -185,9 +185,9 @@ final class WriteCauseTest extends TestCase {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public function testAWordOutsideTheVocabularyIsNotStored(): void {
-		$seen = WriteCause::runAs(
+		$seen = (new WriteCause())->runAs(
 			frame: new CauseFrame(cause: 'IMPORT-2026-batch-3', run: 'run-42'),
-			operation: static fn (): array => WriteCause::current()
+			operation: static fn (): array => (new WriteCause())->current()
 		);
 
 		self::assertSame(
@@ -210,10 +210,10 @@ final class WriteCauseTest extends TestCase {
 	 */
 	public function testTheVocabularyIsEightWords(): void {
 		self::assertCount(8, WriteCause::ALL);
-		self::assertSame(WriteCause::SEED, WriteCause::normalise(cause: 'Seed'));
-		self::assertSame(WriteCause::LOOKUP, WriteCause::normalise(cause: 'Lookup'));
-		self::assertSame(WriteCause::MIGRATION, WriteCause::normalise(cause: ' Migration '));
-		self::assertSame(WriteCause::PERSON, WriteCause::normalise(cause: 'whatever'));
+		self::assertSame(WriteCause::SEED, (new WriteCause())->normalise(cause: 'Seed'));
+		self::assertSame(WriteCause::LOOKUP, (new WriteCause())->normalise(cause: 'Lookup'));
+		self::assertSame(WriteCause::MIGRATION, (new WriteCause())->normalise(cause: ' Migration '));
+		self::assertSame(WriteCause::PERSON, (new WriteCause())->normalise(cause: 'whatever'));
 	}
 
 	/**
@@ -226,12 +226,12 @@ final class WriteCauseTest extends TestCase {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public function testAClientAttemptIsRecorded(): void {
-		self::assertFalse(WriteCause::clientAttemptedFor(objectUuid: 'u-1'));
+		self::assertFalse((new WriteCause())->clientAttemptedFor(objectUuid: 'u-1'));
 
-		WriteCause::noteClientAttempt(objectUuid: 'u-1');
+		(new WriteCause())->noteClientAttempt(objectUuid: 'u-1');
 
-		self::assertTrue(WriteCause::clientAttemptedFor(objectUuid: 'u-1'));
-		self::assertFalse(WriteCause::clientAttemptedFor(objectUuid: 'u-2'), 'the attempt belongs to the write it came with');
+		self::assertTrue((new WriteCause())->clientAttemptedFor(objectUuid: 'u-1'));
+		self::assertFalse((new WriteCause())->clientAttemptedFor(objectUuid: 'u-2'), 'the attempt belongs to the write it came with');
 	}
 	/**
 	 * A lookup made for a person is caused `lookup`, and the frame closes after.
@@ -241,10 +241,10 @@ final class WriteCauseTest extends TestCase {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-a-read-made-on-a-persons-behalf-names-its-cause-as-a-lookup
 	 */
 	public function testALookupForAPersonIsCausedLookup(): void {
-		$seen = WriteCause::asLookup(operation: static fn (): array => WriteCause::current());
+		$seen = (new WriteCause())->asLookup(operation: static fn (): array => (new WriteCause())->current());
 
 		self::assertSame(['cause' => WriteCause::LOOKUP, 'run' => null], $seen);
-		self::assertSame(WriteCause::PERSON, WriteCause::current()['cause']);
+		self::assertSame(WriteCause::PERSON, (new WriteCause())->current()['cause']);
 	}
 
 	/**
@@ -255,10 +255,10 @@ final class WriteCauseTest extends TestCase {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-a-read-made-on-a-persons-behalf-names-its-cause-as-a-lookup
 	 */
 	public function testALookupInsideAScheduledJobKeepsTheJob(): void {
-		$seen = WriteCause::runAs(
+		$seen = (new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::SCHEDULED, run: 'job-7'),
-			operation: static fn (): array => WriteCause::asLookup(
-				operation: static fn (): array => WriteCause::current()
+			operation: static fn (): array => (new WriteCause())->asLookup(
+				operation: static fn (): array => (new WriteCause())->current()
 			)
 		);
 
@@ -274,7 +274,7 @@ final class WriteCauseTest extends TestCase {
 	 */
 	public function testAThrowingLookupClosesItsFrame(): void {
 		try {
-			WriteCause::asLookup(
+			(new WriteCause())->asLookup(
 				operation: static function (): never {
 					throw new \RuntimeException('not found');
 				}
@@ -283,6 +283,6 @@ final class WriteCauseTest extends TestCase {
 			// Expected.
 		}
 
-		self::assertSame(WriteCause::PERSON, WriteCause::current()['cause']);
+		self::assertSame(WriteCause::PERSON, (new WriteCause())->current()['cause']);
 	}
 }//end class

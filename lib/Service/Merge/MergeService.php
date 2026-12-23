@@ -566,16 +566,16 @@ class MergeService implements ObjectMergerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is a scope frame like WriteCause; there is no instance to inject.
 	 */
 	private function markMerged(MergeRun $run): void {
 		$fromObject  = $run->pair->fromObject;
 		$statusField = $run->setting(key: 'statusField', default: self::DEFAULT_STATUS_FIELD);
 		$run->fromData[$statusField] = $run->setting(key: 'mergedStatus', default: self::DEFAULT_MERGED_STATUS);
 		$fromObject->setObject($run->fromData);
-		ReadOnlyStamp::run(
+		(new ReadOnlyStamp(
 			uuid: (string)$fromObject->getUuid(),
-			properties: [$statusField],
+			properties: [$statusField]
+		))->around(
 			operation: fn () => $this->saveInPlace(object: $fromObject)
 		);
 	}//end markMerged()
@@ -588,14 +588,12 @@ class MergeService implements ObjectMergerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is a scope frame like WriteCause; there is no instance to inject.
 	 */
 	private function saveSurvivor(MergeRun $run): void {
 		$intoObject = $run->pair->intoObject;
 		$intoObject->setObject($this->survivorPayload(run: $run));
-		$run->survivor = ReadOnlyStamp::run(
-			uuid: (string)$intoObject->getUuid(),
-			properties: $this->engineFields(schema: $run->pair->schema),
+		$fields     = $this->engineFields(schema: $run->pair->schema);
+		$run->survivor = (new ReadOnlyStamp(uuid: (string)$intoObject->getUuid(), properties: $fields))->around(
 			operation: fn (): ObjectEntity => $this->objectService->saveObject(
 				object: $intoObject,
 				options: new ObjectSaveOptions(
@@ -803,7 +801,6 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	#[\Override]
 	public function reverseMerge(string $mergeOperationId, string $reversedBy): array {
@@ -838,7 +835,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @throws RuntimeException When no such operation exists.
 	 */
 	private function mergeOperation(string $mergeOperationId): ObjectEntity {
-		$operationEntity = WriteCause::asLookup(fn () => $this->objectService->find(
+		$operationEntity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $mergeOperationId,
 			options: new ObjectFindOptions(schema: self::MERGE_SCHEMA)
 		));
@@ -1447,7 +1444,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @return ObjectEntity|null The object.
 	 */
 	private function findForWrite(string $uuid): ?ObjectEntity {
-		return WriteCause::asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
 
 	}//end findForWrite()
 
@@ -1591,7 +1588,6 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function restoreObjectState(string $uuid, array $state): void {
 		try {
@@ -1618,9 +1614,10 @@ class MergeService implements ObjectMergerInterface {
 		}
 
 		$entity->setObject($state);
-		ReadOnlyStamp::run(
+		(new ReadOnlyStamp(
 			uuid: (string)$entity->getUuid(),
-			properties: $this->engineFields(schema: $this->loadSchema(object: $entity)),
+			properties: $this->engineFields(schema: $this->loadSchema(object: $entity))
+		))->around(
 			operation: fn (): ObjectEntity => $this->saveInPlace(object: $entity)
 		);
 	}//end writeObjectState()
@@ -1636,11 +1633,10 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function restoreSourceLink(string $sourceUuid, $link): void {
 		try {
-			$entity = WriteCause::asLookup(fn () => $this->objectService->find(id: $sourceUuid, _rbac: true, _multitenancy: true));
+			$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $sourceUuid, _rbac: true, _multitenancy: true));
 			if ($entity === null) {
 				return;
 			}
@@ -1667,7 +1663,6 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.3
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function restoreReverseFkMove(array $move): void {
 		$sourceUuid = (string)($move['sourceUuid'] ?? '');
@@ -1869,11 +1864,10 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function loadUnrendered(string $uuid): ?ObjectEntity {
 		try {
-			return WriteCause::asLookup(fn () => $this->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $uuid,
 				options: new ObjectFindOptions(render: false),
 				_rbac: true,
@@ -2183,11 +2177,10 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function loadReadable(string $uuid): ObjectEntity {
 		try {
-			$object = WriteCause::asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
+			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
 		} catch (Throwable $e) {
 			throw new RuntimeException(sprintf('Object "%s" is not readable: %s', $uuid, $e->getMessage()));
 		}

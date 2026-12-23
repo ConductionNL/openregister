@@ -47,6 +47,7 @@ use RuntimeException;
  * Each verdict the existence check reaches.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame

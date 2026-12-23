@@ -66,7 +66,7 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 	#[\Override]
 	public function write(ReferenceMove $move, string $actor): bool {
 		try {
-			$entity = WriteCause::asLookup(fn () => $this->objects->find(id: $move->objectUuid, _rbac: true, _multitenancy: true));
+			$entity = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $move->objectUuid, _rbac: true, _multitenancy: true));
 			if ($entity === null) {
 				return false;
 			}

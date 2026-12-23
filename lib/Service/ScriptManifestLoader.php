@@ -70,9 +70,11 @@ class ScriptManifestLoader {
 	 * @SuppressWarnings(PHPMD.StaticAccess) \OCP\Util::addScript is the
 	 *     canonical Nextcloud API for enqueuing scripts and has no injectable
 	 *     DI equivalent in the AppFramework.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
-	public static function addEntryScripts(string $appId, string $entry, string $fallbackScript): void {
-		$chunks = self::resolveEntryScripts(appId: $appId, entry: $entry);
+	public function addEntryScripts(string $appId, string $entry, string $fallbackScript): void {
+		$chunks = $this->resolveEntryScripts(appId: $appId, entry: $entry);
 
 		if ($chunks === null) {
 			Util::addScript($appId, $fallbackScript);
@@ -99,9 +101,11 @@ class ScriptManifestLoader {
 	 *
 	 * @return string[]|null Ordered chunk names, or null when the entry cannot
 	 *                       be resolved from a manifest.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
-	public static function resolveEntryScripts(string $appId, string $entry, ?string $jsDirectory = null): ?array {
-		$manifest = self::loadManifest(appId: $appId, jsDirectory: $jsDirectory);
+	public function resolveEntryScripts(string $appId, string $entry, ?string $jsDirectory = null): ?array {
+		$manifest = $this->loadManifest(appId: $appId, jsDirectory: $jsDirectory);
 		$files    = ($manifest[$entry] ?? null);
 
 		if (is_array($files) === false) {
@@ -136,8 +140,8 @@ class ScriptManifestLoader {
 	 *
 	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
-	public static function addPageScripts(string $appId, string $pathInfo): void {
-		foreach (self::resolvePageScripts(appId: $appId, pathInfo: $pathInfo) as $chunk) {
+	public function addPageScripts(string $appId, string $pathInfo): void {
+		foreach ($this->resolvePageScripts(appId: $appId, pathInfo: $pathInfo) as $chunk) {
 			Util::addScript($appId, $chunk);
 		}
 
@@ -157,14 +161,14 @@ class ScriptManifestLoader {
 	 *
 	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
-	public static function resolvePageScripts(string $appId, string $pathInfo, ?string $jsDirectory = null): array {
-		$manifest = self::loadManifest(appId: $appId, jsDirectory: $jsDirectory, name: 'page-chunks');
-		$route    = self::appRoute(appId: $appId, pathInfo: $pathInfo);
+	public function resolvePageScripts(string $appId, string $pathInfo, ?string $jsDirectory = null): array {
+		$manifest = $this->loadManifest(appId: $appId, jsDirectory: $jsDirectory, name: 'page-chunks');
+		$route    = $this->appRoute(appId: $appId, pathInfo: $pathInfo);
 		if ($manifest === null || $route === null) {
 			return [];
 		}
 
-		return self::pageChunkNames(files: self::routeFiles(manifest: $manifest, route: $route));
+		return $this->pageChunkNames(files: $this->routeFiles(manifest: $manifest, route: $route));
 	}//end resolvePageScripts()
 
 	/**
@@ -175,9 +179,9 @@ class ScriptManifestLoader {
 	 *
 	 * @return array The files of the first matching route; empty when none matches.
 	 */
-	private static function routeFiles(array $manifest, string $route): array {
+	private function routeFiles(array $manifest, string $route): array {
 		foreach ($manifest as $pattern => $files) {
-			if (is_array($files) === true && preg_match(self::routePattern(route: (string) $pattern), $route) === 1) {
+			if (is_array($files) === true && preg_match($this->routePattern(route: (string) $pattern), $route) === 1) {
 				return $files;
 			}
 		}
@@ -192,7 +196,7 @@ class ScriptManifestLoader {
 	 *
 	 * @return string[] The chunk names.
 	 */
-	private static function pageChunkNames(array $files): array {
+	private function pageChunkNames(array $files): array {
 		$chunks = [];
 		foreach ($files as $file) {
 			if (is_string($file) === true && preg_match('/^[A-Za-z0-9._-]+\.js$/', $file) === 1) {
@@ -213,7 +217,7 @@ class ScriptManifestLoader {
 	 *
 	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
-	public static function appRoute(string $appId, string $pathInfo): ?string {
+	public function appRoute(string $appId, string $pathInfo): ?string {
 		$prefix   = '/apps/' . $appId;
 		$position = strpos($pathInfo, $prefix);
 		if ($position === false) {
@@ -243,7 +247,7 @@ class ScriptManifestLoader {
 	 *
 	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
-	public static function routePattern(string $route): string {
+	public function routePattern(string $route): string {
 		$segments = explode('/', $route);
 		foreach ($segments as $index => $segment) {
 			if (str_starts_with($segment, ':') === true) {
@@ -269,7 +273,7 @@ class ScriptManifestLoader {
 	 * @return array<string, string[]>|null The decoded manifest, or null when
 	 *                                      it is missing or invalid.
 	 */
-	private static function loadManifest(string $appId, ?string $jsDirectory = null, string $name = 'entrypoints'): ?array {
+	private function loadManifest(string $appId, ?string $jsDirectory = null, string $name = 'entrypoints'): ?array {
 		$directory = ($jsDirectory ?? __DIR__ . '/../../js');
 		$path = $directory . '/' . $appId . '-' . $name . '.json';
 
@@ -277,7 +281,7 @@ class ScriptManifestLoader {
 			return self::$manifestCache[$path];
 		}
 
-		$decoded = self::readManifest(path: $path);
+		$decoded = $this->readManifest(path: $path);
 		if ($decoded === null) {
 			return null;
 		}
@@ -293,7 +297,7 @@ class ScriptManifestLoader {
 	 *
 	 * @return array|null The manifest, or null when the file is missing, unreadable or not a JSON object or array.
 	 */
-	private static function readManifest(string $path): ?array {
+	private function readManifest(string $path): ?array {
 		if (is_file($path) === false) {
 			return null;
 		}

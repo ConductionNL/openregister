@@ -72,12 +72,12 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	 *
 	 * @spec openspec/specs/dsar-case-api/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	#[\Override]
 	public function load(string $caseUuid): ?ObjectEntity {
 		try {
-			return WriteCause::asLookup(fn () => $this->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $caseUuid,
 				options: new ObjectFindOptions(register: self::REGISTER_SLUG, schema: self::SCHEMA_SLUG),
 				_rbac: true,

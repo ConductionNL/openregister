@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationService;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
 use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpus;
+use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpusReader;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
@@ -55,6 +56,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(EvaluateDetectorCommand::class)]
 #[CoversClass(DetectorEvaluationService::class)]
 #[UsesClass(EvaluationCorpus::class)]
+#[UsesClass(EvaluationCorpusReader::class)]
 #[UsesClass(DetectorEvaluation::class)]
 #[UsesClass(DetectorMeasurement::class)]
 #[UsesClass(DetectorEvaluationStore::class)]
@@ -130,7 +132,12 @@ final class EvaluateDetectorCommandTest extends TestCase {
 
 		$service = new DetectorEvaluationService($handler, $backends, $this->inMemoryAppConfig(), $time);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(DetectorEvaluationService::class)->willReturn($service);
+		$container->method('get')->willReturnMap(
+			[
+				[DetectorEvaluationService::class, $service],
+				[EvaluationCorpusReader::class, new EvaluationCorpusReader()],
+			]
+		);
 
 		return new CommandTester(new EvaluateDetectorCommand($container));
 	}//end tester()

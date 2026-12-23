@@ -91,7 +91,7 @@ class DraftCallerRuleTest extends TestCase {
 				subject: new DraftSubject(object: $draft, schema: $schema),
 				caller: new DraftCaller(userId: null, isAdmin: false, commandLine: false)
 			));
-			\OCA\OpenRegister\Service\AnonymousEvaluationContext::run(function () use ($draft, $schema): void {
+			(new \OCA\OpenRegister\Service\AnonymousEvaluationContext())->run(function () use ($draft, $schema): void {
 				$this->assertTrue($this->rule->keptFromCaller(
 					subject: new DraftSubject(object: $draft, schema: $schema),
 					caller: new DraftCaller(userId: null, isAdmin: false, commandLine: true)

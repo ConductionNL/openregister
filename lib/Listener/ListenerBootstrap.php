@@ -66,9 +66,7 @@ final class ListenerBootstrap {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	public static function register(IRegistrationContext $context): void {
-		foreach (self::BINDINGS as $contract => $listener) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $listener);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
 		ListenerRegistrar::register(context: $context);
 	}//end register()

@@ -99,6 +99,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseRelations
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\WriteBackTargets
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectImage
@@ -114,6 +115,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness

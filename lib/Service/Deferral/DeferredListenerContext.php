@@ -187,7 +187,7 @@ final class DeferredListenerContext {
 			return null;
 		}
 
-		$cause = WriteCause::normalise(cause: $word);
+		$cause = (new WriteCause())->normalise(cause: $word);
 		if ($cause === WriteCause::PERSON) {
 			return null;
 		}

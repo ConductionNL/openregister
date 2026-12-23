@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use InvalidArgumentException;
@@ -198,25 +197,13 @@ class ReportSectionQuery {
 	 * @param ReportPeriod         $period  The period.
 	 *
 	 * @return array<int, array<string, mixed>>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods is the aggregate report's own pure
-	 *   bucket helper (gap filling and labels, as `/aggregate` uses it); no instance alternative exists.
 	 */
 	private function seriesGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
 		$gap = strtolower((string)($section['interval'] ?? 'month'));
 		$range = ['from' => $period->from, 'to' => $period->exclusiveEnd()];
 		$query = $this->seriesQuery(source: $source, gap: $gap, range: $range);
-		$groups = AggregateReportPeriods::fillGaps(
-			groups: ($this->run(source: $source, query: $query)['groups'] ?? []),
-			gap: $gap,
-			range: $range,
-			metric: AggregationQuery::METRIC_COUNT
-		);
-		foreach ($groups as $index => $group) {
-			$groups[$index]['key'] = AggregateReportPeriods::label(key: (string)($group['key'] ?? ''), gap: $gap);
-		}
 
-		return $groups;
+		return $period->labelledSeries(groups: ($this->run(source: $source, query: $query)['groups'] ?? []), gap: $gap);
 	}//end seriesGroups()
 
 	/**

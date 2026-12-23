@@ -23,21 +23,18 @@
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use DateTime;
 use Exception;
-use GuzzleHttp\Client;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
-use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubFilesInterface;
-use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
+use OCA\OpenRegister\Service\Config\ConfigurationSourceFetcher;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
 
 /**
  * Class SyncConfigurationsJob
@@ -84,21 +81,17 @@ class SyncConfigurationsJob extends TimedJob {
 	/**
 	 * Constructor
 	 *
-	 * @param ITimeFactory           $time          Time factory for job scheduling
-	 * @param ConfigurationRecords   $records       Configuration mapper and the service that imports them
-	 * @param GitHubFilesInterface   $githubService GitHub service
-	 * @param GitLabHandlerInterface $gitlabService GitLab service
-	 * @param Client                 $httpClient    HTTP client
-	 * @param LoggerInterface        $logger        Logger
+	 * @param ITimeFactory               $time          Time factory for job scheduling
+	 * @param ConfigurationRecords       $records       Configuration mapper and the service that imports them
+	 * @param ConfigurationSourceFetcher $sourceFetcher Fetches a configuration from its remote source
+	 * @param LoggerInterface            $logger        Logger
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		ConfigurationRecords $records,
-		private readonly GitHubFilesInterface $githubService,
-		private readonly GitLabHandlerInterface $gitlabService,
-		private readonly Client $httpClient,
+		private readonly ConfigurationSourceFetcher $sourceFetcher,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -188,7 +181,7 @@ class SyncConfigurationsJob extends TimedJob {
 		try {
 			$this->configurationMapper->updateSyncStatus(
 				id: $configuration->getId(),
-				result: new ConfigurationSyncResult(status: 'failed', syncDate: new DateTime(), message: $error->getMessage())
+				result: new ConfigurationSyncResult(status: 'failed', syncDate: $this->time->getDateTime(), message: $error->getMessage())
 			);
 		} catch (Exception $statusError) {
 			$this->logError(message: 'Failed to update sync status: ' . $statusError->getMessage());
@@ -211,7 +204,7 @@ class SyncConfigurationsJob extends TimedJob {
 		}
 
 		// Calculate time since last sync.
-		$now = new DateTime();
+		$now = $this->time->getDateTime();
 		$lastSync = $configuration->getLastSyncDate();
 		$interval = $configuration->getSyncInterval();
 		// In hours.
@@ -232,95 +225,13 @@ class SyncConfigurationsJob extends TimedJob {
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	private function syncConfiguration(Configuration $configuration): void {
-		$sourceType = $configuration->getSourceType();
-		$sync = match ($sourceType) {
-			'github' => $this->syncFromGitHub(...),
-			'gitlab' => $this->syncFromGitLab(...),
-			'url' => $this->syncFromUrl(...),
-			'local' => $this->syncFromLocal(...),
-			default => throw new Exception("Unsupported source type: {$sourceType}"),
-		};
-		$sync(configuration: $configuration);
+		if ($configuration->getSourceType() === 'local') {
+			$this->syncFromLocal(configuration: $configuration);
+			return;
+		}
+
+		$this->importFetched(configuration: $configuration, configData: $this->sourceFetcher->fetch(configuration: $configuration));
 	}//end syncConfiguration()
-
-	/**
-	 * Sync configuration from GitHub
-	 *
-	 * @param Configuration $configuration Configuration to sync
-	 *
-	 * @return void
-	 * @throws Exception If sync fails
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md
-	 */
-	private function syncFromGitHub(Configuration $configuration): void {
-		$githubRepo = $configuration->getGithubRepo();
-		$githubPath = $configuration->getGithubPath();
-		if (empty($githubRepo) === true || empty($githubPath) === true) {
-			throw new Exception('GitHub repository and path are required');
-		}
-
-		// The repository is stored as owner/repo.
-		[$owner, $repo] = explode('/', $githubRepo);
-		$configData = $this->githubService->getFileContent(
-			location: new GitHubFileLocation(owner: $owner, repo: $repo, path: $githubPath, branch: $configuration->getGithubBranch() ?? 'main')
-		);
-
-		$this->importFetched(configuration: $configuration, configData: $configData);
-	}//end syncFromGitHub()
-
-	/**
-	 * Sync configuration from GitLab
-	 *
-	 * @param Configuration $configuration Configuration to sync
-	 *
-	 * @return void
-	 * @throws Exception If sync fails
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md
-	 */
-	private function syncFromGitLab(Configuration $configuration): void {
-		$sourceUrl = $configuration->getSourceUrl();
-
-		if (empty($sourceUrl) === true) {
-			throw new Exception('Source URL is required for GitLab sync');
-		}
-
-		[, $namespace, $project, $ref, $path] = $this->gitlabFileLocation(sourceUrl: $sourceUrl);
-		$projectData = $this->gitlabService->getProjectByPath(namespace: $namespace, project: $project);
-		$configData = $this->gitlabService->getFileContent(projectId: $projectData['id'], path: $path, ref: $ref);
-
-		$this->importFetched(configuration: $configuration, configData: $configData);
-	}//end syncFromGitLab()
-
-	/**
-	 * Sync configuration from URL
-	 *
-	 * @param Configuration $configuration Configuration to sync
-	 *
-	 * @return void
-	 * @throws Exception If sync fails
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md
-	 */
-	private function syncFromUrl(Configuration $configuration): void {
-		$sourceUrl = $configuration->getSourceUrl();
-
-		if (empty($sourceUrl) === true) {
-			throw new Exception('Source URL is required');
-		}
-
-		// Fetch content from URL.
-		$response = $this->httpClient->request('GET', $sourceUrl);
-		$content = $response->getBody()->getContents();
-
-		$configData = json_decode($content, true);
-		if (json_last_error() !== JSON_ERROR_NONE) {
-			throw new Exception('Invalid JSON in URL response: ' . json_last_error_msg());
-		}
-
-		$this->importFetched(configuration: $configuration, configData: $configData);
-	}//end syncFromUrl()
 
 	/**
 	 * Sync configuration from local file
@@ -355,24 +266,6 @@ class SyncConfigurationsJob extends TimedJob {
 	}//end syncFromLocal()
 
 	/**
-	 * The namespace, project, ref and path of a GitLab file URL.
-	 *
-	 * Format: https://gitlab.com/namespace/project/-/blob/branch/path/to/file.json.
-	 *
-	 * @param string $sourceUrl GitLab blob URL
-	 *
-	 * @return array<int, string> The full match, then namespace, project, ref and path
-	 * @throws Exception When the URL is not a GitLab blob URL
-	 */
-	private function gitlabFileLocation(string $sourceUrl): array {
-		if (preg_match('#gitlab\.com/([^/]+)/([^/]+)/-/blob/([^/]+)/(.+)$#', $sourceUrl, $matches) !== 1) {
-			throw new Exception('Invalid GitLab URL format');
-		}
-
-		return $matches;
-	}//end gitlabFileLocation()
-
-	/**
 	 * Import fetched configuration data with a forced update and record the sync.
 	 *
 	 * The app id and version come from the data's `x-openregister` and `info`
@@ -389,12 +282,12 @@ class SyncConfigurationsJob extends TimedJob {
 		$appId = $configData['x-openregister']['app'] ?? $configuration->getApp() ?? 'unknown';
 		$version = $configData['info']['version'] ?? $configData['x-openregister']['version'] ?? '1.0.0';
 
-		$this->configurationService->importFromApp(
+		$this->configurationService->importApp(import: new AppImport(
 			appId: $appId,
 			data: $configData,
 			version: $version,
 			force: true
-		);
+		));
 		$this->markSynced(configuration: $configuration);
 	}//end importFetched()
 
@@ -474,7 +367,7 @@ class SyncConfigurationsJob extends TimedJob {
 	private function markSynced(Configuration $configuration): void {
 		$this->configurationMapper->updateSyncStatus(
 			id: $configuration->getId(),
-			result: new ConfigurationSyncResult(status: 'success', syncDate: new DateTime())
+			result: new ConfigurationSyncResult(status: 'success', syncDate: $this->time->getDateTime())
 		);
 	}//end markSynced()
 

@@ -174,7 +174,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 		$result = $qb->executeQuery();
 		$failures = [];
 		while (($row = $result->fetch()) !== false) {
-			$failures[] = QualityAuditFailure::fromRow($row);
+			$failures[] = (new QualityAuditFailure())->withRow(row: $row);
 		}
 
 		$result->closeCursor();

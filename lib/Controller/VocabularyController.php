@@ -468,11 +468,11 @@ class VocabularyController extends Controller {
 	 *
 	 * @return ObjectEntity|null The scheme, or null.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function schemeById(string $uuid): ?ObjectEntity {
 		try {
-			return WriteCause::asLookup(fn () => $this->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $uuid,
 				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA_SCHEME)
 			));

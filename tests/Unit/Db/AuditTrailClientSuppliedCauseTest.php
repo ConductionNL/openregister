@@ -64,7 +64,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end setUp()
 
 	/**
@@ -73,7 +73,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 		parent::tearDown();
 	}//end tearDown()
 
@@ -116,7 +116,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClientSuppliedCauseIsIgnoredAndRecorded(): void {
-		WriteCause::noteClientAttempt(objectUuid: 'u-7');
+		(new WriteCause())->noteClientAttempt(objectUuid: 'u-7');
 
 		$trail = $this->mapper()->buildEntry(change: new AuditedChange(old: $this->object(title: 'A'), new: $this->object(title: 'B')));
 
@@ -141,7 +141,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateCarriesTheMarkerToo(): void {
-		WriteCause::noteClientAttempt(objectUuid: 'u-7');
+		(new WriteCause())->noteClientAttempt(objectUuid: 'u-7');
 
 		$trail = $this->mapper()->buildEntry(change: new AuditedChange(new: $this->object(title: 'B')));
 
@@ -155,7 +155,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherObjectsRowCarriesNoMarker(): void {
-		WriteCause::noteClientAttempt(objectUuid: 'u-7');
+		(new WriteCause())->noteClientAttempt(objectUuid: 'u-7');
 
 		$other = $this->object(title: 'C');
 		$other->setId(8);

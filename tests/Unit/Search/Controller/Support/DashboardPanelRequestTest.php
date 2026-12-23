@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Controller\Support;
 
 use OCA\OpenRegister\Search\Controller\Support\DashboardPanelRequest;
 use OCA\OpenRegister\Search\Service\ActivityWindow;
+use OCA\OpenRegister\Search\Service\DashboardPeriod;
 use OCA\OpenRegister\Search\Service\DashboardScope;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DashboardPanelRequest::class)]
 #[UsesClass(ActivityWindow::class)]
 #[UsesClass(DashboardScope::class)]
+#[UsesClass(DashboardPeriod::class)]
 class DashboardPanelRequestTest extends TestCase
 {
     public function testItCarriesTheWindowAndNoDatesByDefault(): void
@@ -48,5 +50,15 @@ class DashboardPanelRequestTest extends TestCase
 
         self::assertSame(['2026-01-01', '2026-01-31'], [$request->from, $request->till]);
         self::assertSame([10, 24], [$request->window->limit, $request->window->hours]);
+    }
+
+    public function testThePeriodIsTheScopeOverTheParsedDatesWithAnAbsentBoundOpen(): void
+    {
+        $scope  = new DashboardScope(registerId: 3);
+        $period = (new DashboardPanelRequest(window: new ActivityWindow(scope: $scope), from: '2026-01-01'))->period();
+
+        self::assertSame($scope, $period->scope);
+        self::assertSame('2026-01-01', $period->from?->format('Y-m-d'));
+        self::assertNull($period->till);
     }
 }

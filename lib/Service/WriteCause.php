@@ -170,8 +170,8 @@ final class WriteCause {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
-	public static function runAs(CauseFrame $frame, callable $operation): mixed {
-		self::$frames[] = ['cause' => self::normalise(cause: $frame->cause), 'run' => $frame->run];
+	public function runAs(CauseFrame $frame, callable $operation): mixed {
+		self::$frames[] = ['cause' => $this->normalise(cause: $frame->cause), 'run' => $frame->run];
 
 		try {
 			return $operation();
@@ -200,12 +200,12 @@ final class WriteCause {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-a-read-made-on-a-persons-behalf-names-its-cause-as-a-lookup
 	 */
-	public static function asLookup(callable $operation): mixed {
-		if (self::current()['cause'] !== self::PERSON) {
+	public function asLookup(callable $operation): mixed {
+		if ($this->current()['cause'] !== self::PERSON) {
 			return $operation();
 		}
 
-		return self::runAs(frame: new CauseFrame(cause: self::LOOKUP), operation: $operation);
+		return $this->runAs(frame: new CauseFrame(cause: self::LOOKUP), operation: $operation);
 	}
 
 	/**
@@ -215,7 +215,7 @@ final class WriteCause {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
-	public static function current(): array {
+	public function current(): array {
 		$frame = end(self::$frames);
 		if ($frame === false) {
 			// An unlabelled write is somebody's.
@@ -244,7 +244,7 @@ final class WriteCause {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
-	public static function noteClientAttempt(string $objectUuid): void {
+	public function noteClientAttempt(string $objectUuid): void {
 		if ($objectUuid !== '') {
 			self::$clientAttempts[$objectUuid] = true;
 		}
@@ -259,7 +259,7 @@ final class WriteCause {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
-	public static function clientAttemptedFor(string $objectUuid): bool {
+	public function clientAttemptedFor(string $objectUuid): bool {
 		return isset(self::$clientAttempts[$objectUuid]);
 	}
 
@@ -276,7 +276,7 @@ final class WriteCause {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
-	public static function normalise(string $cause): string {
+	public function normalise(string $cause): string {
 		$cause = strtolower(trim($cause));
 
 		if (in_array($cause, self::ALL, true) === true) {
@@ -293,7 +293,7 @@ final class WriteCause {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
-	public static function reset(): void {
+	public function reset(): void {
 		self::$frames = [];
 		self::$clientAttempts = [];
 	}

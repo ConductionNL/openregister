@@ -63,7 +63,7 @@ class QueryHandlerCountScopeTest extends TestCase {
 			->willReturn(3);
 		$handler = $this->handler($mapper, 'org-uuid-123');
 
-		$this->assertSame(3, OrganisationContext::run('org-uuid-123', static fn (): int => $handler->countSearchObjects([], false, false)));
+		$this->assertSame(3, (new OrganisationContext())->run('org-uuid-123', static fn (): int => $handler->countSearchObjects([], false, false)));
 	}//end testACountActingForAnOrganisationStaysInsideItWhateverTheFlag()
 
 	private function handler(MagicMapper $mapper, string $organisation): QueryHandler {

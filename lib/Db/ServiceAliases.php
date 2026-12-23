@@ -42,8 +42,6 @@ final class ServiceAliases {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function bind(IRegistrationContext $context, array $bindings): void {
-		foreach ($bindings as $contract => $class) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $class);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: $bindings);
 	}//end bind()
 }//end class

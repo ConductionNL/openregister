@@ -45,7 +45,7 @@ final class EntryScripts {
 	 *
 	 * @spec openspec/specs/frontend-store-client-state/spec.md
 	 */
-	public static function add(string $appId, string $entry, string $fallbackScript): void {
-		ScriptManifestLoader::addEntryScripts(appId: $appId, entry: $entry, fallbackScript: $fallbackScript);
+	public function add(string $appId, string $entry, string $fallbackScript): void {
+		(new ScriptManifestLoader())->addEntryScripts(appId: $appId, entry: $entry, fallbackScript: $fallbackScript);
 	}//end add()
 }//end class
