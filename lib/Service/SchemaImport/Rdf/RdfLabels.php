@@ -117,10 +117,9 @@ class RdfLabels {
 	 */
 	private function inLanguageOrder(array $literals): ?string {
 		foreach ($this->languages as $language) {
-			foreach ($literals as $literal) {
-				if ($literal->getLang() === $language) {
-					return (string) $literal->getValue();
-				}
+			$match = $this->inLanguage(literals: $literals, language: $language);
+			if ($match !== null) {
+				return $match;
 			}
 		}
 
@@ -130,5 +129,25 @@ class RdfLabels {
 
 		return (string) $literals[0]->getValue();
 	}//end inLanguageOrder()
+
+	/**
+	 * The first literal in one language, or null.
+	 *
+	 * @param array<int, Literal> $literals The literals of one predicate.
+	 * @param string              $language The language tag.
+	 *
+	 * @return string|null The value.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function inLanguage(array $literals, string $language): ?string {
+		foreach ($literals as $literal) {
+			if ($literal->getLang() === $language) {
+				return (string) $literal->getValue();
+			}
+		}
+
+		return null;
+	}//end inLanguage()
 
 }//end class
