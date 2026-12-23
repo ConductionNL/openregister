@@ -179,7 +179,7 @@ class RdfImporter implements SchemaDialectImporter
             record: [
                 'heading'          => new ImportedSchemaHeading(title: (string) $draft['title'], description: (string) $draft['description']),
                 'definition'       => new ImportedSchemaDefinition(properties: $properties, jsonld: ($draft['jsonld'] ?? [])),
-                'importSource'     => $this->importSource(document: $document, graph: $graph, iri: $iri, properties: $properties),
+                'importSource'     => $this->importSource(document: $document, graph: $graph, iri: $iri, properties: $properties, fileName: (string) ($provider->config['fileName'] ?? '')),
                 'unknownRequested' => $unknown,
                 'warnings'         => ($draft['warnings'] ?? []),
                 'references'       => ($draft['references'] ?? []),
@@ -215,15 +215,41 @@ class RdfImporter implements SchemaDialectImporter
      */
     private function load(SchemaProvider $provider): array
     {
-        $url      = (string) ($provider->config['url'] ?? '');
-        $document = $this->fetcher->get(provider: $provider, url: $url);
+        $document = $this->documentOf(provider: $provider);
         $graph    = $this->parser->parse(
             body: $document->body,
-            options: ['format' => (string) ($provider->config['format'] ?? 'auto'), 'url' => $document->url]
+            options: array_filter(['format' => (string) ($provider->config['format'] ?? 'auto'), 'url' => $document->url], static fn (string $value): bool => $value !== '')
         );
 
         return [$document, $graph];
     }//end load()
+
+    /**
+     * The provider's document: the uploaded body of an upload provider, else the live fetch.
+     *
+     * @param SchemaProvider $provider The provider.
+     *
+     * @return FetchedDocument The document.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    private function documentOf(SchemaProvider $provider): FetchedDocument
+    {
+        if ($provider->kind === RdfUpload::KIND) {
+            return new FetchedDocument(
+                record: [
+                    'url'          => '',
+                    'body'         => (string) ($provider->config['body'] ?? ''),
+                    'contentType'  => null,
+                    'etag'         => null,
+                    'lastModified' => null,
+                    'source'       => 'upload',
+                ]
+            );
+        }
+
+        return $this->fetcher->get(provider: $provider, url: (string) ($provider->config['url'] ?? ''));
+    }//end documentOf()
 
     /**
      * The shapes graph of a provider with a `shapesUrl`.
@@ -334,21 +360,23 @@ class RdfImporter implements SchemaDialectImporter
      * @param Graph                $graph      The graph.
      * @param string               $iri        The class IRI.
      * @param array<string, mixed> $properties The mapped properties (the three-way merge baseline).
+     * @param string               $fileName   The uploaded file name, empty for a fetched document.
      *
      * @return array<string, mixed> The importSource block.
      *
      * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
      */
-    private function importSource(FetchedDocument $document, Graph $graph, string $iri, array $properties): array
+    private function importSource(FetchedDocument $document, Graph $graph, string $iri, array $properties, string $fileName=''): array
     {
         return [
             'dialect'         => self::DIALECT,
             'reference'       => $iri,
             'url'             => $document->url,
             'upstream'        => [
-                'version' => $this->versionOf(document: $document, graph: $graph)->version,
-                'etag'    => $document->etag,
-                'sha256'  => hash('sha256', $document->body),
+                'version'  => $this->versionOf(document: $document, graph: $graph)->version,
+                'etag'     => $document->etag,
+                'sha256'   => hash('sha256', $document->body),
+                'fileName' => $fileName,
             ],
             'importedAt'      => gmdate('c'),
             'baseline'        => $properties,
