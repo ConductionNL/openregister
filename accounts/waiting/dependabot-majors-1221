@@ -1,1 +1,1 @@
-2026-12-23T05:22:46Z phpunit 10 -> 13 majors (decidiq#3170 planninq#1714 thematiq#3696 dossiq#10244 launchpad#4470) and dossiq#10245 (red PHPUnit) wait on the QUESTION already queued; everything else READY or superseded
+2026-12-23T05:24:03Z dossiq#10245 CI after main merge (564284f1); phpunit 13 majors wait on the queued QUESTION
