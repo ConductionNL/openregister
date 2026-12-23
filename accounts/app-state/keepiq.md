@@ -551,3 +551,8 @@
 
 ## 2026-12-23T07:44:56Z ag-3 (sonnet, app-keepiq)
 - Goal 4: keepiq#2409 (feature/refactor-keepiq-ag3-1223 -> feature/refactoring, non-draft): CertificateAuthorityService::storeRenewedChain 5 -> 3 params; 45 tests OK, mutant killed. Left in php unit interfacing: SecretService::fuzzyPagedScan (5), SecretController::searchLive (5); controller route methods are API signatures.
+
+## 2026-12-23T09:54:02Z cb-3 (sonnet, app-keepiq)
+- Goal 1: main CI green, no conflicting PRs. Goal 2: gate-19 uncovered 145. Found emergency-access 'An unconfirmed contact is not carried' covered by existing tests (see COORDINATOR-QUEUE line); push was refused by auto mode, spec line not landed.
+- Checked and NOT linked: user-sharing 'Recipient's suite is revoked' (EncryptionSuiteRevokedListenerTest only asserts the ShareTarget sweep, not the copies or that originals stay intact); the remaining uncovered list is mostly extension-*, mobile-* and release scenarios.
+- Setup in this sandbox: npm ci ~1 min, composer-cloud.sh ~1 min, check_e2e_coverage.py from /opt/conduction-knowledge/hydra-gates/scripts/lib lists the uncovered scenarios.

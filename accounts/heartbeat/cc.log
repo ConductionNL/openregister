@@ -2291,3 +2291,9 @@
 2026-12-23T09:29:00Z cc-8 start
 2026-12-23T09:31:11Z cc-8 end coordinator decisions 3, health 1
 2026-12-23T09:35:01Z cc-8 end wizard-dataset-copy-1223 11 PRs READY, six repos wait for main green
+2026-12-23T09:50:50Z cc-7 end mijn-conduction-data-1222 READY pipelinq#5540 + portaliq#4986
+2026-12-23T09:37:01Z cc-8 end conduction-boards-gap-1217 Image dispatched, waits on run
+2026-12-23T09:51:36Z cc-8 end perf-dossiq items 0/2 PR none (re-measure + lever moved to nextcloud-vue)
+2026-12-23T09:52:22Z cc-7 run-end 30m
+2026-12-23T09:54:13Z cc-3 start
+2026-12-23T09:54:33Z cc-3 end app-dossiq saturated per notes, released
