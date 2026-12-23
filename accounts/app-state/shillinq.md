@@ -663,6 +663,10 @@
 - Scorer used: tokenise slug vs test names restricted to files that mention the spec name, threshold 0.6, then read both sides.
 - 2026-12-23T16:44:31Z ag-3 run-end 12m reason:other: remaining shillinq/portaliq scenarios are spec drift or need a Playwright stack, 7 linked in 2 PRs; context budget used lanes:app-shillinq,app-portaliq
 
+## 2026-12-23T17:21:40Z ag-8 (lane iafc-eboekhouden-booking)
+- Task 5.2 was already built in integriq (eboekhouden-mutation 0.3.0, commit 6b78a32d); ticked in shillinq tasks.md on #4173 (head 8cf93893).
+- integriq#5105 (feature/eboekhouden-booking-stated-vat -> main, non-draft): eboekhouden-mutation 0.4.0, a booking row with VAT states vatAmount in cents so BookingJournal books the source's VAT to the cent (D8); a row without VAT states none (journal derives it; reverse charge self-assesses). check:strict all green (15,720 tests). OPEN QUESTION for the proof run: whether e-Boekhouden reports vatAmount on VERL_* rows; if it does, the stated amount wins, which is the right outcome.
+- NEXT (8.6 plan): JournalEntryBooking as type 7 in lib/Service/Ledger/Booking: each line's accountNumber -> ledger via AccountLedgers, side from the line, cents; BookingJournal refuses an unbalanced entry; JournalPostingRows back to rows that keep the line's dimensions (GlTransactionWriter::LINE_DIMENSIONS) and TypedFxRate fields; mapJournalEntry's splitJournalLine (deductible share) stays after. Add JournalPostings::journalEntry and route 'JournalEntry' through declaredPosting when booking=journal. Parity test vs mapJournalEntry per account. Then 8.5 bank matches; 8.4b2/8.4c2/8.3c3d declaration switches wait on #4177/#4179 merges.
 ## 2026-12-23T17:16:54Z cc-6 (sonnet) app-shillinq goal 2
 - shillinq#4188 (feature/cov-shillinq-cc6-1223 -> feature/test-coverage, non-draft): api-contract 2 scenarios linked, gate-19 1545 -> 1543 (new OpenApiControllerTest::testTheDescriptionIsReadableWithoutALogin, mutant caught). Mains of keepiq/decidiq/humaniq/buildiq/larpinq/stackiq/planninq/versioniq green; keepiq saturated.
 - cc-6 later: 4188 now also links app-administration read/write settings (gate-19 1541).
