@@ -46,7 +46,7 @@ class RdfDocumentParserTest extends TestCase {
 	}
 
 	public function testTurtleParsesIntoAGraphWithClassesAndLabels(): void {
-		$graph = (new RdfDocumentParser())->parse($this->fixture('trees.ttl'), 'turtle', ['url' => 'https://example.org/vocab/trees.ttl']);
+		$graph = (new RdfDocumentParser())->parse($this->fixture('trees.ttl'), ['format' => 'turtle', 'url' => 'https://example.org/vocab/trees.ttl']);
 
 		$boom = $graph->resource(self::EX.'Boom');
 		$this->assertTrue($boom->isA('rdfs:Class'));
@@ -79,7 +79,7 @@ class RdfDocumentParserTest extends TestCase {
 	 */
 	public function testUnparseableTurtleIsRefusedWithAPosition(): void {
 		try {
-			(new RdfDocumentParser())->parse($this->fixture('trees-broken-line-42.ttl'), 'auto', ['file' => 'trees-broken-line-42.ttl']);
+			(new RdfDocumentParser())->parse($this->fixture('trees-broken-line-42.ttl'), ['file' => 'trees-broken-line-42.ttl']);
 			$this->fail('A Turtle syntax error must refuse the document');
 		} catch (SchemaFetchException $e) {
 			$this->assertSame('rdf_parse_failed', $e->errorCode);
@@ -96,7 +96,7 @@ class RdfDocumentParserTest extends TestCase {
 
 	public function testInvalidJsonIsRefusedWithoutAPosition(): void {
 		try {
-			(new RdfDocumentParser())->parse('{"@context": ', 'jsonld', ['url' => 'https://example.org/broken.jsonld']);
+			(new RdfDocumentParser())->parse('{"@context": ', ['format' => 'jsonld', 'url' => 'https://example.org/broken.jsonld']);
 			$this->fail('Invalid JSON must refuse the document');
 		} catch (SchemaFetchException $e) {
 			$this->assertSame('rdf_parse_failed', $e->errorCode);
@@ -108,7 +108,7 @@ class RdfDocumentParserTest extends TestCase {
 	public function testARemoteJsonLdContextIsNeverFetched(): void {
 		$document = '{"@context": "http://169.254.169.254/latest/meta-data/", "@id": "https://example.org/x", "name": "x"}';
 		try {
-			(new RdfDocumentParser())->parse($document, 'auto');
+			(new RdfDocumentParser())->parse($document);
 			$this->fail('A remote context must refuse the document');
 		} catch (SchemaFetchException $e) {
 			$this->assertSame('rdf_parse_failed', $e->errorCode);
@@ -124,7 +124,7 @@ class RdfDocumentParserTest extends TestCase {
 	public function testALocalPathAsJsonLdContextIsNeverRead(): void {
 		$document = '{"@context": "/etc/passwd", "@id": "https://example.org/x"}';
 		$this->expectException(SchemaFetchException::class);
-		(new RdfDocumentParser())->parse($document, 'jsonld');
+		(new RdfDocumentParser())->parse($document, ['format' => 'jsonld']);
 	}
 
 	public function testNamedGraphsInJsonLdAreLeftOut(): void {
@@ -136,7 +136,7 @@ class RdfDocumentParserTest extends TestCase {
 	}
 
 	public function testRelativeIrisResolveAgainstTheDocumentUrl(): void {
-		$graph = (new RdfDocumentParser())->parse('<#Boom> a <http://www.w3.org/2000/01/rdf-schema#Class> .', 'turtle', ['url' => 'https://example.org/vocab/trees.ttl']);
+		$graph = (new RdfDocumentParser())->parse('<#Boom> a <http://www.w3.org/2000/01/rdf-schema#Class> .', ['format' => 'turtle', 'url' => 'https://example.org/vocab/trees.ttl']);
 
 		$this->assertTrue($graph->resource('https://example.org/vocab/trees.ttl#Boom')->isA('rdfs:Class'));
 	}
@@ -156,7 +156,7 @@ class RdfDocumentParserTest extends TestCase {
 	public function testTheErrorLineIsTheLineOfTheOffendingToken(int $comments): void {
 		$turtle = "@prefix ex: <https://example.org/> .\n".str_repeat("# note\n", $comments)."ex:a ex:b ex:c\nex:d ex:e ex:f .";
 		try {
-			(new RdfDocumentParser())->parse($turtle, 'turtle');
+			(new RdfDocumentParser())->parse($turtle, ['format' => 'turtle']);
 			$this->fail('A missing "." must refuse the document');
 		} catch (SchemaFetchException $e) {
 			$this->assertSame(3 + $comments, $e->detail['line']);
@@ -167,7 +167,7 @@ class RdfDocumentParserTest extends TestCase {
 	public function testLinesThatEndInANameDoNotMoveALaterErrorPosition(): void {
 		$turtle = "@prefix ex: <https://example.org/> .\nex:a ex:b\n  ex:c .\nex:d ex:e\n  ex:f .\nex:g ex:h ex:i ex:j .";
 		try {
-			(new RdfDocumentParser())->parse($turtle, 'turtle');
+			(new RdfDocumentParser())->parse($turtle, ['format' => 'turtle']);
 			$this->fail('A fourth term must refuse the document');
 		} catch (SchemaFetchException $e) {
 			$this->assertSame(6, $e->detail['line']);
@@ -176,7 +176,7 @@ class RdfDocumentParserTest extends TestCase {
 	}
 
 	public function testTheLineCorrectionDoesNotChangeWhatIsParsed(): void {
-		$graph = (new RdfDocumentParser())->parse("@prefix ex: <https://example.org/> .\nex:a ex:b\n  ex:c .\nex:d ex:e ex:f\n.", 'turtle');
+		$graph = (new RdfDocumentParser())->parse("@prefix ex: <https://example.org/> .\nex:a ex:b\n  ex:c .\nex:d ex:e ex:f\n.", ['format' => 'turtle']);
 
 		$this->assertSame('https://example.org/c', $graph->resource('https://example.org/a')->getResource('<https://example.org/b>')->getUri());
 		$this->assertSame('https://example.org/f', $graph->resource('https://example.org/d')->getResource('<https://example.org/e>')->getUri());

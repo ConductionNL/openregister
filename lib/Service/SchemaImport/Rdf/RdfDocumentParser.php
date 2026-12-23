@@ -51,9 +51,9 @@ class RdfDocumentParser {
 	/**
 	 * Parses a document.
 	 *
-	 * @param string                $body   The document text.
-	 * @param string                $format turtle, jsonld or auto (JSON-LD when the text starts with { or [).
-	 * @param array<string, string> $origin Where it came from: `url` (also the base IRI) or `file`.
+	 * @param string                $body    The document text.
+	 * @param array<string, string> $options `format` (turtle, jsonld or auto, the default: JSON-LD when the text
+	 *                                       starts with { or [), and where it came from: `url` (also the base IRI) or `file`.
 	 *
 	 * @return Graph The graph.
 	 *
@@ -61,18 +61,18 @@ class RdfDocumentParser {
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
-	public function parse(string $body, string $format='auto', array $origin=[]): Graph {
-		$base  = $origin['url'] ?? null;
+	public function parse(string $body, array $options=[]): Graph {
+		$base  = $options['url'] ?? null;
 		$graph = new Graph(uri: $base);
 		try {
-			if ($this->resolveFormat(body: $body, format: $format) === 'jsonld') {
+			if ($this->resolveFormat(body: $body, format: $options['format'] ?? 'auto') === 'jsonld') {
 				$graph->parse(data: $this->jsonLdToNTriples(body: $body, base: $base), format: 'ntriples', uri: $base);
 				return $graph;
 			}
 
 			(new PositionedTurtleParser())->parse($graph, $body, 'turtle', $base);
 		} catch (RdfException | JsonLdException $exception) {
-			throw $this->failure(exception: $exception, origin: $origin);
+			throw $this->failure(exception: $exception, origin: $options);
 		}
 
 		return $graph;
@@ -144,26 +144,38 @@ class RdfDocumentParser {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	private function failure(RdfException|JsonLdException $exception, array $origin): SchemaFetchException {
-		$line    = null;
-		$column  = null;
-		$message = $exception->getMessage();
-		if ($exception instanceof RdfParserException) {
-			$line    = $exception->getParserLine();
-			$column  = $exception->getParserColumn();
-			$message = (string) preg_replace('/ on line \d+(, column \d+)?$/', '', $message);
-		}
-
-		$where = array_intersect_key($origin, ['url' => true, 'file' => true]);
+		$where = $this->parserPosition(exception: $exception);
 		return new SchemaFetchException(
 			record: [
 				'errorCode' => 'rdf_parse_failed',
 				'httpStatus' => 422,
-				'message' => $this->position(line: $line, column: $column).$message,
-				'detail' => ['line' => $line, 'column' => $column, 'message' => $message] + $where,
+				'message' => $this->position(line: $where['line'], column: $where['column']).$where['message'],
+				'detail' => $where + array_intersect_key($origin, ['url' => true, 'file' => true]),
 				'previous' => $exception,
 			]
 		);
 	}//end failure()
+
+	/**
+	 * The line, column and message of a parser exception (the message without EasyRdf's "on line" suffix).
+	 *
+	 * @param RdfException|JsonLdException $exception The parser's exception.
+	 *
+	 * @return array{line: int|null, column: int|null, message: string} The position and message.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function parserPosition(RdfException|JsonLdException $exception): array {
+		if ($exception instanceof RdfParserException === false) {
+			return ['line' => null, 'column' => null, 'message' => $exception->getMessage()];
+		}
+
+		return [
+			'line' => $exception->getParserLine(),
+			'column' => $exception->getParserColumn(),
+			'message' => (string) preg_replace('/ on line \d+(, column \d+)?$/', '', $exception->getMessage()),
+		];
+	}//end parserPosition()
 
 	/**
 	 * The "line 42, column 7: " prefix, or an empty string.

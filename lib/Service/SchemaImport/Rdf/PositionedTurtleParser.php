@@ -49,18 +49,29 @@ class PositionedTurtleParser extends Turtle {
 			return;
 		}
 
-		$this->line -= substr_count($chars, "\n");
-		$before      = false;
-		if ($this->bytePos > 0) {
-			$before = strrpos($this->data, "\n", $this->bytePos - strlen($this->data) - 1);
-		}
-
-		$lineStart = 0;
-		if ($before !== false) {
-			$lineStart = $before + 1;
-		}
-
+		$this->line  -= substr_count($chars, "\n");
+		$lineStart    = $this->lineStart();
 		$this->column = mb_strlen(substr($this->data, $lineStart, $this->bytePos - $lineStart), 'UTF-8') + 1;
 	}//end unread()
+
+	/**
+	 * The byte offset where the line holding the current position starts.
+	 *
+	 * @return int The offset.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function lineStart(): int {
+		if ($this->bytePos <= 0) {
+			return 0;
+		}
+
+		$before = strrpos($this->data, "\n", $this->bytePos - strlen($this->data) - 1);
+		if ($before === false) {
+			return 0;
+		}
+
+		return $before + 1;
+	}//end lineStart()
 
 }//end class
