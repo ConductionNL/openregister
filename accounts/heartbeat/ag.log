@@ -1993,3 +1993,4 @@
 2026-12-23T06:11:01Z ag-7 end coordinator 2 DECIDED + HEALTH
 2026-12-23T06:29:00Z ag-2 start
 2026-12-23T06:28:44Z ag-7 end app-dossiq green:yes scenarios:milestone-tracking +5 linked perf:0 sig:0 units
+2026-12-23T06:29:41Z ag-2 lane app-integriq
