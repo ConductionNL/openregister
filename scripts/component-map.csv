@@ -1507,6 +1507,7 @@ Listener/FlowNodePreflightListener.php,53,Listener,Flows,Flows/Listener/FlowNode
 Listener/FlowNodeRegistrationListener.php,112,Listener,Flows,Flows/Listener/FlowNodeRegistrationListener.php,0,,Processes
 Listener/FlowOversightRegistrationListener.php,22,Listener,Flows,Flows/Listener/FlowOversightRegistrationListener.php,0,,Processes
 Listener/FlowRunLockReleaseListener.php,39,Listener,Flows,Flows/Listener/FlowRunLockReleaseListener.php,0,,Processes
+Listener/FlowTaskListenerRegistrar.php,300,Listener,Flows,Flows/Listener/FlowTaskListenerRegistrar.php,0,,Processes
 Listener/FlowTimerSubjectTerminalListener.php,56,Listener,Flows,Flows/Listener/FlowTimerSubjectTerminalListener.php,0,,Processes
 Listener/FlowTriggerListener.php,105,Listener,Flows,Flows/Listener/FlowTriggerListener.php,0,,Processes
 Listener/FormBodyValidationListener.php,239,Listener,Work,Work/Listener/FormBodyValidationListener.php,0,,Processes
