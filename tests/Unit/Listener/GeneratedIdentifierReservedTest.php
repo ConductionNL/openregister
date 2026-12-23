@@ -43,6 +43,8 @@ use Psr\Log\LoggerInterface;
  * draws each from its own sequence.
  *
  * @covers \OCA\OpenRegister\Listener\GeneratedIdentifierListener
+ * @uses   \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations
+ * @uses   \OCA\OpenRegister\Listener\GeneratedIdentifierFreeze
  * @uses   \OCA\OpenRegister\Service\RunningNumbers
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader

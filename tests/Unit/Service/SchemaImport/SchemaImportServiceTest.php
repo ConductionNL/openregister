@@ -127,7 +127,7 @@ class SchemaImportServiceTest extends TestCase {
 	public function testPreviewUpdateFromSourcePreviewsAddedProperty(): void {
 		// Import Person with a subset, then simulate a local schema that lacks
 		// a property the (full) source has → update-from-source should add it.
-		$imported = $this->service->import('schema.org', 'Person', new ImportOptions(propertySubset: ['email']));
+		$imported = $this->service->import('schema.org', 'Person', new ImportOptions(['propertySubset' => ['email']]));
 
 		$diff = $this->service->previewUpdateFromSource(update: new SourceUpdate(importSource: $imported->importSource, currentProperties: $imported->properties));
 
@@ -140,7 +140,7 @@ class SchemaImportServiceTest extends TestCase {
 	}
 
 	public function testPreviewUpdateFromSourceKeepsLocalAddition(): void {
-		$imported = $this->service->import('schema.org', 'Person', new ImportOptions(propertySubset: ['email']));
+		$imported = $this->service->import('schema.org', 'Person', new ImportOptions(['propertySubset' => ['email']]));
 
 		$current = $imported->properties;
 		$current['internalNote'] = ['type' => 'string'];
@@ -162,7 +162,7 @@ class SchemaImportServiceTest extends TestCase {
 			true
 		);
 
-		$imported = $this->service->importGgmUpload(new GgmUpload($normalised, 'ZAAK'), new ImportOptions());
+		$imported = $this->service->importGgmUpload(new GgmUpload($normalised, 'ZAAK'), new ImportOptions([]));
 		$this->assertSame('Zaak', $imported->title);
 		$this->assertSame('upload', $imported->importSource['source']);
 	}

@@ -113,7 +113,7 @@ class SchemaImportControllerA24GoldenTest extends TestCase {
 				importService: $this->service,
 				schemaMapper: $this->schemas,
 				registerMapper: $this->registers,
-				schemaVersioning: $this->versioning
+				updates: new \OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices(versioning: $this->versioning)
 			),
 			$this->logger
 		);
@@ -124,7 +124,7 @@ class SchemaImportControllerA24GoldenTest extends TestCase {
 	}
 
 	private function imported(): ImportedSchema {
-		return new ImportedSchema(new ImportedSchemaHeading('Persoon', 'd'), new ImportedSchemaDefinition(['naam' => []], []), ['dialect' => 'ggm'], ['x']);
+		return new ImportedSchema(['heading' => new ImportedSchemaHeading('Persoon', 'd'), 'definition' => new ImportedSchemaDefinition(['naam' => []], []), 'importSource' => ['dialect' => 'ggm'], 'unknownRequested' => ['x']]);
 	}
 
 	private function persisted(int $id): Schema {

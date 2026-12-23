@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  */
 class MagicRowHydrator {
 	use MagicColumnNameTrait;
+	use PropertyReadTypeTrait;
 
 	/**
 	 * Metadata column prefix used in magic mapper tables
@@ -179,7 +180,7 @@ class MagicRowHydrator {
 		$map = ['columns' => [], 'types' => [], 'formats' => []];
 		foreach ($schema->getProperties() as $propertyName => $propertyDef) {
 			$map['columns'][$this->sanitizeColumnName(name: $propertyName)] = $propertyName;
-			$map['types'][$propertyName] = $propertyDef['type'] ?? 'string';
+			$map['types'][$propertyName] = $this->propertyReadType(definition: $propertyDef);
 			if (isset($propertyDef['format']) === true) {
 				$map['formats'][$propertyName] = $propertyDef['format'];
 			}
@@ -232,7 +233,7 @@ class MagicRowHydrator {
 		// Falls back to camelCase conversion when the schema does not map the column.
 		$propertyName = $propertyMap['columns'][$columnName] ?? $this->columnNameToPropertyName(columnName: $columnName);
 		$definition = [
-			'type' => $propertyMap['types'][$propertyName] ?? 'string',
+			'type' => $propertyMap['types'][$propertyName] ?? $this->propertyReadType(definition: null),
 			'format' => $propertyMap['formats'][$propertyName] ?? null,
 		];
 
