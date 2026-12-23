@@ -85,11 +85,11 @@ class FlowBpmnImporter {
 	private BpmnDiagramLayout $layout;
 
 	/**
-	 * Reads the file into a document and an xpath.
+	 * Parses, validates and opens the uploaded file for reading.
 	 *
-	 * @var BpmnXmlReader
+	 * @var BpmnImportDocument
 	 */
-	private BpmnXmlReader $xml;
+	private readonly BpmnImportDocument $documents;
 
 	/**
 	 * Constructor.
@@ -101,8 +101,8 @@ class FlowBpmnImporter {
 		private readonly BpmnVocabulary $vocabulary,
 		private readonly BpmnSchemaValidator $validator,
 	) {
-		$this->layout = new BpmnDiagramLayout();
-		$this->xml = new BpmnXmlReader();
+		$this->layout    = new BpmnDiagramLayout();
+		$this->documents = new BpmnImportDocument(validator: $validator);
 	}//end __construct()
 
 	/**
@@ -163,10 +163,7 @@ class FlowBpmnImporter {
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
 	private function read(string $xml, bool $strict): array {
-		$document = $this->xml->parse(xml: $xml);
-		$this->validator->assertValid(document: $document);
-
-		$xpath = $this->xml->xpathOf(document: $document);
+		$xpath = $this->documents->xpathOf(xml: $xml);
 		$process = $this->singleProcess(xpath: $xpath);
 
 		$pass = new BpmnImportPass(xpath: $xpath, report: new BpmnMappingReport());

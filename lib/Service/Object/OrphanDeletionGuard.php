@@ -95,7 +95,7 @@ class OrphanDeletionGuard {
 	 */
 	private function callerMayDelete(ObjectEntity $row, RegisterSchema $table): bool {
 		return $this->objectMapper->callerOrganisationsHold(row: $row) === true
-			&& $this->sharedData()->mayWrite(table: $table) === true
+			&& $this->mayWriteSharedData(table: $table) === true
 			&& $this->permissionHandler->hasPermission(
 				ask: (new PermissionAsk(schema: $table->schema, action: 'delete'))
 					->askedBy(userId: null, objectOwner: $row->getOwner())
@@ -120,6 +120,19 @@ class OrphanDeletionGuard {
 	}//end isProtected()
 
 	/**
+	 * Whether the caller's organisations hold the register and schema, not merely consume them.
+	 *
+	 * @param RegisterSchema $table The row's register and schema.
+	 *
+	 * @return bool
+	 *
+	 * @throws Throwable When the caller only consumes either, or a service is missing.
+	 */
+	private function mayWriteSharedData(RegisterSchema $table): bool {
+		return (new OrphanSharedDataCheck(container: $this->container))->mayWrite(table: $table);
+	}//end mayWriteSharedData()
+
+	/**
 	 * Whether referential integrity and the delete listeners let the row go.
 	 *
 	 * A row other rows depend on is left alone: the cleanup runs none of the
@@ -142,13 +155,4 @@ class OrphanDeletionGuard {
 
 		return true;
 	}//end passesDeleteChecks()
-
-	/**
-	 * The check of the shared master data the table's register and schema may hold.
-	 *
-	 * @return SharedDataWriteCheck
-	 */
-	private function sharedData(): SharedDataWriteCheck {
-		return new SharedDataWriteCheck(container: $this->container);
-	}//end sharedData()
 }//end class

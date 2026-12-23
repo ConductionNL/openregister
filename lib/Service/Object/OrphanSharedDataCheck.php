@@ -1,20 +1,20 @@
 <?php
 
 /**
- * SharedDataWriteCheck: whether the caller's organisations may write the shared master data a table sits on.
+ * OrphanSharedDataCheck
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Object
+ * This file is part of the OpenRegister app for Nextcloud.
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category  Service
+ * @package   OCA\OpenRegister
+ * @author    Conduction <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * @link      https://github.com/ConductionNL/openregister
  */
-
-declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
@@ -25,31 +25,43 @@ use OCA\OpenRegister\Service\SharedMasterDataService;
 use Psr\Container\ContainerInterface;
 
 /**
- * Refuses (by throwing) a write to a register or schema that is shared master data of another organisation.
+ * The shared-master-data question of orphan cleanup: whether the caller's
+ * organisations hold the register and schema, not merely consume them.
+ *
+ * The organisation boundary answers a read question and lets a consumer of shared
+ * master data through, so the write question is asked here.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister
+ * @author   Conduction <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/openregister
+ *
+ * @spec openspec/specs/referential-integrity/spec.md
  */
-class SharedDataWriteCheck {
-
+final class OrphanSharedDataCheck {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface|null $container Resolves the shared-data and organisation services lazily.
+	 * @param ContainerInterface $container Resolves the shared-data and organisation services lazily.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
-		private readonly ?ContainerInterface $container,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
 	/**
-	 * Whether the caller's organisations hold the register and schema, not merely consume them.
-	 *
-	 * The organisation boundary answers a read question and lets a consumer of shared
-	 * master data through, so the write question is asked here.
+	 * Whether the caller's organisations hold the register and schema.
 	 *
 	 * @param RegisterSchema $table The row's register and schema.
 	 *
 	 * @return bool
 	 *
 	 * @throws \Throwable When the caller only consumes either, or a service is missing.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function mayWrite(RegisterSchema $table): bool {
 		$shared = $this->container->get(SharedMasterDataService::class);
