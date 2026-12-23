@@ -1,1 +1,1 @@
-2026-12-22T13:57:35Z jc-5 checked: gate-19 lists 772 uncovered in portaliq, the a-m ones left (admin-ui, citizen-writes-on-their-own-case, change-proposal-queue, example-site...) are all screen scenarios needing the Playwright stack; no backend-only scenario left to link
+2026-12-23T03:46:31Z ag-4 cov-portaliq-a-m #4964 gate-19 433->424

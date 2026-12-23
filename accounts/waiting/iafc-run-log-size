@@ -1,1 +1,1 @@
-2026-12-23T02:12:55Z waits on Ruben's decision for task 7 (child context copy) and on #16760/#16777 (main ratchet) CI, both still open+blocked at 02:15Z
+2026-12-23T06:20:17Z still waits on Ruben's task-7 decision (child context copy); #16432 non-draft, blocked on checks

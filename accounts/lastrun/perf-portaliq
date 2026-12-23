@@ -1,1 +1,1 @@
-2026-12-23T01:56:07Z ag-6 perf-portaliq: still only library-side item (nc-vue#3636), nothing to build
+2026-12-23T06:22:58Z cc-7 perf-portaliq: waits on portaliq#4943 merge (beta.1 has #3636+#3644); no code

@@ -60,3 +60,16 @@
 2026-12-23T02:21:20Z ag-1 start
 2026-12-23T02:36:15Z ag-1 end app-keepiq keepiq#2402 three units split
 - 2026-12-23T02:36:15Z ag-1 run-end 15m reason:other: three keepiq units done, remaining keepiq units are DI constructors/entity ctors lanes:app-keepiq
+2026-12-23T03:21:01Z ag-1 start
+2026-12-23T03:23:27Z ag-1 end app-stackiq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-23T03:23:27Z ag-1 run-end 27m reason:other: context budget, one batch pushed (stackiq#2956) lanes:app-stackiq
+2026-12-23T04:21:44Z ag-1 start
+2026-12-23T04:27:26Z ag-1 end app-stackiq green:yes scenarios:0 perf:0 sig:3
+- 2026-12-23T04:27:26Z ag-1 run-end 20m reason:other: remaining stackiq units sit in classes at phpmd limits, other free lanes need long stacks; next owner continues lanes:app-stackiq
+2026-12-23T05:21:30Z ag-1 start
+2026-12-23T05:25:00Z ag-1 end or-phpmd-size-2 skipped: coordinator pause
+2026-12-23T05:24:04Z ag-1 end app-decidiq green:yes scenarios:0 perf:0 sig:4
+- 2026-12-23T05:24:04Z ag-1 run-end 15m reason:other: or-phpmd paused by coordinator, most app lanes saturated; decidiq units split and pushed lanes:or-phpmd-size-2(skipped),app-decidiq
+2026-12-23T06:21:01Z ag-1 start
+- 2026-12-23T06:21:29Z ag-1 run-end 6m reason:other: fleet app lanes saturated per notes of many workers; larpinq scheduled-run red needs stack repro, left for a worker with time lanes:app-buildiq(released),app-larpinq
+- 2026-12-23T06:23:01Z ag-1 run-end 25m reason:other: context kept small; one SIG unit pushed (stackiq#2963), other app lanes saturated lanes:app-buildiq,app-larpinq,app-stackiq

@@ -515,3 +515,18 @@
 
 ## 2026-12-23T02:13:05Z cb-6 (sonnet) app-opencatalogi, goal 1
 - Main CI was red on phpstan only (6 errors: OaiPmhFetcher record type, PublisherStampListener event methods, PublicationFileAttacher labels docblock). opencatalogi#3852 (feature/fix-main-green-opencatalogi-20261223 -> main, non-draft) fixes them; not run locally (no vendor tree, composer takes ~8 min), CI decides. Next owner: if #3852 CI shows more phpstan errors, fix them on that branch.
+
+## 2026-12-23T02:57:59Z ag-6 (sonnet) app-opencatalogi, goal 4
+- #3852 (phpstan fixes) merged; main CI was queued, result not seen. opencatalogi#3853 (feature/refactor-oc-ag6-20261223 -> feature/refactor-oc-jc3-20261222b, non-draft, stacked on #3850): helpers out of useFileSelection (NLOC 34 to 32, still over 15; needs a state-object redesign to go lower); node harness old-vs-new 78 scenarios EQUAL. npm ci fails here (peer deps), so vitest could not run; harness stubs imports.
+- Left JS (nloc>15): useFileSelection (32), object.js (state, _fetchCollection, fetchRelatedData, copyObject), catalog.js state.
+
+## 2026-12-23T04:14:04Z jc-5 (sonnet) app-opencatalogi, goal 1
+- Main fd5f89dd red on phpcs (7 errors), phpmd (32), PHPUnit (21 settings tests), quality report. opencatalogi#3855 (feature/fix-main-green-opencatalogi-20261223b -> main, non-draft) fixes all: phpcs in code; unit tests failed only with a real OpenRegister (importApp mock returned null), fixed with tests/Support/ImporterMock.php, verified with OPENREGISTER_PATH=<openregister clone> (8589 tests green); phpmd via reasoned @SuppressWarnings (repo pattern). TIP: run unit tests with OPENREGISTER_PATH=~/or to match CI. Not run: psalm/phpstan (docblock-only edits).
+## 2026-12-23T04:09:09Z cc-3 (sonnet) app-opencatalogi goal 1
+- main red since 41b4f2c on: PHPUnit (21 settings tests), phpmd, phpcs, Quality Report. opencatalogi#3854 (feature/fix-main-green-oc-settings-tests-20261223 -> main, non-draft) fixes the 21 PHPUnit failures (mocks only stubbed importFromApp; OpenRegisterAppImport calls importApp when present; new trait StubsConfigurationImport), run green locally.
+- NOT fixed: phpmd (ExcessiveClassComplexity/TooManyMethods on AttachmentReadingJob, DepublicationController, ListingsController, ServiceCatalogueController, CatalogAccessListener, BackfillPublicationLifecycleState, CatalogAccessService, CatalogiService, ChangesService, StaticAccess in ServiceCatalogueController/MetadataSuggestionUploadListener/BackfillPublicationLifecycleState) and the phpcs @spec warnings on CatalogWidget (6). Next owner: take phpmd/phpcs from run 51232488354 jobs. Local setup: composer install --prefer-source works (10 min); phpunit via --bootstrap vendor/autoload.php with an auto_prepend shim (3rdparty autoload + OCP/NCU + OCA\OpenRegister from a clone of openregister lib/).
+
+## 2026-12-23T04:28:23Z ag-2 (sonnet) app-opencatalogi check
+- Main fd5f89dd red (phpcs, phpmd, PHPUnit, quality report). opencatalogi#3855 (all four) and #3854 (PHPUnit only) are both non-draft, CI queued, no conflicts yet; they overlap on PHPUnit mocks, so merge #3855 and re-check #3854 for conflicts. No new code from me. Next owner: after #3855 merges, verify main CI; phpmd/phpcs @spec warnings should be gone.
+2026-12-23T05:12Z jc-6 app-opencatalogi: #3855/#3854 open, mergeable, CI queued; main red fixed by them; no code; released
+- 2026-12-23T06:56:03Z jc-5 (sonnet) app-opencatalogi check: main fd5f89dd still red (phpcs/phpmd/PHPUnit), fixes #3855/#3854 open non-draft awaiting merge; no code

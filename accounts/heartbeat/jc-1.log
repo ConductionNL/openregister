@@ -140,3 +140,11 @@
 2026-12-23T02:24:46Z jc-1 start
 2026-12-23T02:28:25Z jc-1 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
 - 2026-12-23T02:28:25Z jc-1 run-end 17m reason:context-full lanes:app-planninq,app-stackiq
+2026-12-23T03:23:53Z jc-1 start
+2026-12-23T03:30:04Z jc-1 end app-portaliq local dedup only, push refused
+2026-12-23T04:23:54Z jc-1 start
+2026-12-23T04:33:15Z jc-1 run-end 20m reason:context-full-ish: humaniq PR pushed, other app lanes saturated/DONE lanes:app-humaniq
+2026-12-23T04:33:15Z jc-1 end app-humaniq green:yes scenarios:- perf:0 sig:3 units
+2026-12-23T05:24:26Z jc-1 start
+2026-12-23T05:29:59Z jc-1 end app-filinq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-23T05:29:59Z jc-1 run-end 15m reason:other: fleet saturated (dossiq released, one filinq unit done); remaining app lanes saturated per notes lanes:app-dossiq,app-filinq

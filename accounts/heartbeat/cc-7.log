@@ -161,3 +161,13 @@
 2026-12-23T01:20:53Z cc-7 start
 2026-12-23T01:31:51Z cc-7 end app-openregister green:yes(no completed red on main) scenarios:covered 1208->1142 perf:0 sig:0
 - 2026-12-23T01:31:58Z cc-7 run-end 11m reason:context-full lanes:app-openregister
+2026-12-23T04:21:36Z cc-7 start
+2026-12-23T05:16:22Z cc-7 end or-phpmd-size-2 TooManyMethods+ECC+TPM: 376->375 (openregister#16825)
+- 2026-12-23T05:16:22Z cc-7 run-end 54m reason:other: lane unit done past 45m (full-lib phpmd scan took ~20m) lanes:or-phpmd-size-2
+2026-12-23T05:22:49Z cc-7 start
+2026-12-23T05:58:34Z cc-7 end mijn-conduction-data-1222 READY pipelinq#5535 + portaliq#4975 (item 4)
+- 2026-12-23T05:58:34Z cc-7 run-end 46m reason:other: lane unit done at the 45m mark (item 4 both halves READY) lanes:mijn-conduction-data-1222
+2026-12-23T06:22:04Z cc-7 start
+2026-12-23T06:22:58Z cc-7 end perf-portaliq items 0/3 PR none (waiting #4943)
+2026-12-23T06:55:05Z cc-7 end perf-learniq items 1/5 PR 3570
+- 2026-12-23T07:02:09Z cc-7 run-end 45m reason:other: perf-portaliq waits on portaliq#4943, perf-learniq lever built and pushed (learniq#3570, timetable/mine ~220 -> ~87 ms); remaining time too short for another stack lane lanes:perf-portaliq,perf-learniq

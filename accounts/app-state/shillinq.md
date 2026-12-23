@@ -541,3 +541,29 @@
 - Goal 1: shillinq#4149 (feature/fix-main-green-shillinq-20261223 -> main, non-draft): check:schema-l10n red (6 strings from subscription-contracted-quota + zzzzzz-import-batch-pull-bounds had no catalogue key); added to l10n/source en+nl, rebuilt; ratchet back to baseline.
 - Goal 4: pushed onto #4148: ObjectRows::payload replaces 6 duplicate asArray readers (+test, mutation-checked); ReportRecipientPolicy::allowed and PassThroughMarkupResolver::tier split. lizard -C 7 warnings 90 -> 80. Full tests/Unit green (15979).
 - 2026-12-23T02:02:53Z cb-3 run-end 14m reason:other: other app lanes saturated; shillinq green fix and 9 units pushed lanes:app-dossiq(saturated),app-shillinq
+
+## 2026-12-23T02:54:48Z jc-4 (sonnet) app-shillinq goal 4
+- Pushed onto #4148 (feature/refactor-shillinq-ccn-ag4-1223): PeriodHoursCutoverComparison::totals, BillableRateService::version, ObjectIdentifier::record, PeriodCloseService::normaliseRow to CCN<=7. Full tests/Unit green (15979), phpcs clean, mutant on pricing-state check killed. lizard -C 7 warnings 80 -> 76.
+
+## 2026-12-23T04:07:16Z ag-5 (sonnet) app-shillinq goal 4
+- Pushed onto #4148: resolveSourceLease, deriveOpinion, indexEntries, refreshForVersion, saleLine to CCN<=7. Full tests/Unit green (15979), phpcs clean (no inline IF). lizard -C 7 warnings 76 -> 71.
+
+## 2026-12-23T04:31:10Z ag-8 (opus), cov-shillinq-a-m
+- shillinq#4155 (feature/cov-shillinq-a-m-ag8-1223 -> feature/test-coverage, non-draft): 13 a-m scenarios linked to existing PHPUnit tests (gate-19 app 1601 -> 1588, a-m 1344 -> 1331). Full phpunit-unit 16201 OK; unlink mutant killed.
+- SPEC DRIFT for the owner (not linkable without a spec delta): 'Schema validator accepts a minimal X' payloads are REJECTED by today's schemas: Service (needs serviceId), FixedAsset (assetCategory), Barcode + InventoryLot (productId, spec says productSku), InventoryValuation (administrationId); SiSaReport / Period / StockMovement slugs do not exist under those names. SEPA (bookkeeping-sepa-direct-debit) Thens name sdd.mandate.* / sdd.prenotification.* error codes the guards never return (they return booleans), so ~10 SEPA scenarios stay open until either the guards return codes or the spec drops them. Moving-average total: spec 1.150,00, test asserts 1149.99.
+- TIP: fuzzy-match scenario titles + THEN tokens against test names AND docblocks (script idea in this note's PR body); remaining a-m hits are mostly partial (UI clauses, error codes) or e2e specs that need a stack to verify.
+
+ cc-2 (sonnet) app-shillinq: shillinq#4149 was CONFLICTING (register-versions.lock.json: beta.1 vs main beta.2); merged main, took main's lock, PR diff is l10n only, l10n build --check green, pushed. hermiq#2469 still the withdrawn dirty one; keepiq/filinq no conflicts.
+
+## 2026-12-23T05:09:13Z cb-4 (sonnet) app-shillinq goal 4
+- Found that #4148 merged BEFORE its last 5 commits were pushed (ObjectRows::payload, tier/allowed, totals/version/record/normaliseRow, five more CCN 8 units); shillinq#4158 (feature/refactor-shillinq-ccn-cb4-1223 -> feature/refactoring, non-draft) recovers them by merging that branch. Plus CBSSubmissionController::toArray (loop keeps jsonSerialize->getObject fall-through; ObjectRows::payload is NOT equivalent, a test relies on it) and AdministrationTemplateController::refusal. lizard -C 7: 88 -> 69. Full phpunit-unit 15995 OK on the merge; touched tests green, phpcs clean.
+- Lesson: after a PR merges, later pushes to its branch are lost. Open a new branch from feature/refactoring.
+- 2026-12-23T05:09:57Z cb-4: pushed onto #4158 Ib47BatchService::prepare + AssignmentRateRefresher::refreshForVersion (tests green, phpcs clean); lizard -C 7 now 68. Left: see 'lizard -l php -C 7 -w lib'.
+- 2026-12-23T05:09:57Z cb-4 run-end 20m reason:other: all other app lanes saturated/leased or just released; shillinq goal 4 pushed (#4158) lanes:app-dossiq(saturated),app-openregister(saturated),app-shillinq
+
+## 2026-12-23T05:13:12Z cb-6 (sonnet), app-shillinq goal 1
+- shillinq#4159 (feature/fix-main-green-shillinq-vitest-20261223 -> main, non-draft): 3 quick-draft vitest specs expected the old 30-day term after #4152; fixed, full vitest green except backendL10nKeys (needs #4149). Still red on main: phpmd (not investigated), Quality Report.
+
+##  cb-3 (sonnet) app-shillinq goal 1
+- main red = phpmd (MaterialiseGlTransactionAction 1305 lines / 38 methods), l10n and vitest (fixed by #4149, #4159). shillinq#4160 (feature/fix-main-green-shillinq-phpmd-20261223 -> main, non-draft): FX-at-booking step split into BookingAtRate; phpmd both rulesets clean, phpcs 0, phpstan 0, full phpunit-unit 16003 OK, mutant caught.
+- TIP: composer install --prefer-dist works here (vendor/bin phpmd/phpunit/phpstan). pdepend CBO counts static calls and type hints, so moving a call out of a class means no stray TypedFxRate:: left behind; phpmd StaticAccess flags BookingAtRate::x().

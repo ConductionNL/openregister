@@ -504,3 +504,24 @@
 
 ## 2026-12-23T02:28:25Z jc-1 (sonnet) app-stackiq goal 4
 - stackiq#2955 (feature/sig-units-stackiq-jc1-1223 -> feature/refactoring, non-draft): OrganisationProfileReader::profileTarget (profileIds) and MaintenanceRecipientService::contactPeople (searchContacts) split. Unit suite 5926 OK, phpcs/phpmd/psalm clean, mutants killed. TRAP: EntryTypeService is at CouplingBetweenObjects 13; extracting findEntity from locate tips it to 14 (do not). Left: SettingsService units, ViewImageService::nodesOf, AttestationRoundAccess::isMember, LegacyCatalogueMigrationService::summary, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey.
+
+## 2026-12-23T03:23:27Z ag-1 (sonnet) app-stackiq goal 4
+- stackiq#2956 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): ViewImageService::nodesOf (withGeometry), AttestationRoundAccess::isMember (hasUuid), LegacyCatalogueMigrationService::summary (countDecisions). 54 related tests OK, phpcs lib clean; a new test (node size default/minimum) kills a surviving mutant. Left: SettingsService units, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey.
+
+## 2026-12-23T04:27:26Z ag-1 (sonnet) app-stackiq goal 4
+- stackiq#2957 (feature/sig-units-stackiq-ag1-1223b -> feature/refactoring, non-draft): SettingsService::getObjectsCounts, unresolvedSchemaSlugs, mailTestEmail split. 1056 settings tests OK, phpcs/phpmd clean, mutant killed. Left: SettingsService::configureGroups/getEmailConfigFocused/deepMergeConfig, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey. Setup ~/sq + bin/composer-cloud.sh took ~4 min.
+
+## 2026-12-23T05:26:15Z cc-6 (sonnet) app-stackiq goal 4
+- stackiq#2960 (feature/sig-units-stackiq-cc6-1223 -> feature/refactoring, non-draft): ArchiMateService::checkRoundTrip (storedObjects), CmdbExportImportService::archiveSheet (archiveKeys) and onePerKey (groupedByKey, mostVisible) split. 1137 Cmdb/ArchiMate unit tests OK, phpcs clean. Left: SettingsService::configureGroups/getEmailConfigFocused/deepMergeConfig.
+
+## 2026-12-23T06:04:24Z jc-6 (sonnet) app-stackiq goal 4
+- Main f4abd5f: only Dependabot reds. stackiq#2961 (feature/sig-units-stackiq-jc6-1223 -> feature/refactoring, non-draft): SettingsService::configureGroups, getEmailConfigFocused, deepMergeConfig split. Unit suite 5967 OK, phpcs/phpmd clean, 4 of 5 mutants killed (time() in email config is never asserted). Left: the lizard 16-19 list (e.g. CmdbWorkbookReader::temporaryCopy at class length limit, OrganizationSyncService x4, FacetService x3, ArchiMateImportService x4, AttestationService x2).
+
+## 2026-12-23T06:09:25Z cc-5 (sonnet) app-stackiq goal 4
+- stackiq#2962 (feature/sig-units-stackiq-cc5-1223 -> feature/refactoring, non-draft): SharedOrganisationSchema::resolve (adoptSharedOrganisation) and CatalogueSchemaIds::logSchemaLookup (one context array) split. CatalogueLocator+SharedOrganisation unit 77 OK, phpcs clean, 2 mutants killed (the fromCache one only by CatalogueLocatorLookupOrderTest). Left (lizard NLOC>=16, lib/): Application::resolveVoorzieningenRegisterId 23, LegacyCatalogueMatcher::__construct 23, FederationService::applyMirrors 22, RegisteredByFromOrganisation::apply 29, EmailSettings::getEmailSettings/updateEmailSettings, VoorzieningenRegisterLookup::find/configuredRegister, ConfiguredSchemaIds::fromAmef, ArchiMateImportControl::cancel, SeedNaturalKeys::heldKeys, AvailabilityDayWriter x3, EnvironmentHealthService x2. Run: lizard lib -l php -T nloc=16 -w.
+
+2026-12-23T06:23:01Z ag-1 (sonnet) app-stackiq goal 4
+- stackiq#2963 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): RegisteredByFromOrganisation::apply logging lifted into logApplied; unit 10 OK, orgType mutant killed. Left: rest of the lizard NLOC>=16 list in cc-5's note. Setup: bin/composer-cloud.sh ~/stackiq.
+
+2026-12-23T06:52:22Z ag-3 (sonnet) app-stackiq goal 4
+- stackiq#2964 (feature/sig-units-stackiq-ag3-1223 -> feature/refactoring, non-draft): EnvironmentChangeDiff::events (66 NLOC) split into addedOrUpdated/removed/nextcloudUpdate/appEvent; 6 tests green, phpcs clean, mutant killed. Left: rest of the lizard NLOC>=16 list (EnvironmentSummaryService x8, EnvironmentHealthService x2, AvailabilityDayWriter x3, EmailSettings x2 ...). Setup: composer-local route (remove phpstan), ~6 min.

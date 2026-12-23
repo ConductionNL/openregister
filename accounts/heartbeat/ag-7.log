@@ -57,3 +57,7 @@
 2026-12-22T23:32:23Z ag-7 end or-schema-sources-l6 draft openregister#16786 (6.1-6.3, 33/36 locales)
 - 2026-12-22T23:32:49Z ag-7 run-end 29m reason:other: lane or-schema-sources-l6 reached its milestone (openregister#16786 draft: 6.1-6.3 and 33/36 locales pushed; ga/mt/rm left for a careful pass); or-schema-sources-l5 waits on L1 #16763; the other free lanes either wait on Ruben or the merge round (iafc-run-log-size, iafc-merge-train) or need a fresh app setup plus check:strict that cannot reach a pushable milestone in the ~12 min left (mijn-conduction-data-1222, or-phpmd-coupling-2) lanes:or-schema-sources-l5(waiting L1),or-schema-sources-l6(openregister#16786)
 2026-12-23T00:24:16Z ag-7 or-schema-sources-l6: merged main into openregister#16786 (phpmd.xml exceptions list conflict, union), head ee6503eba5, mergeable again
+2026-12-23T02:57:38Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (tasks.md: main got the design-only version, kept the branch side with Built notes), head 6eb08e28f3, mergeable
+2026-12-23T04:02:45Z ag-7 start
+2026-12-23T04:39:38Z ag-7 end or-phpmd-coupling CouplingBetweenObjects: 189->189 (scan, #16653 withdrawn, FlowRunMapper identified as the one free class)
+- 2026-12-23T04:39:38Z ag-7 run-end 36m reason:other: phpmd scan took 25 of the minutes; the one free CBO class (FlowRunMapper) needs a full-run facade split that does not fit the minutes left lanes:or-phpmd-coupling

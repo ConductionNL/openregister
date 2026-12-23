@@ -663,3 +663,24 @@
 - Goal 2: integriq#5078 (feature/cov-integriq-units-jc8-1223 -> feature/test-coverage, non-draft): merges main into feature/test-coverage (was 244 behind, clean merge) + tests for ProbeExpectation, RemovedInJiraMark, ContractRecordFields, CaseFollowUpPass, RegistrationConfig, WorklogEntries (21 tests, all mutation-checked). Full unit suite 15730 OK.
 - Unit gap left: SourceCallPager, RepositoryPoll are covered indirectly (SourceCallNodePagingTest, IssuePollerTest); the rest are value objects/interfaces.
 - 2026-12-23T02:37:14Z jc-8 later: Goal 4: integriq#5080 (feature/sig-units-integriq-jc8-1223 -> feature/refactoring, non-draft): AdfMarkdown/AdfText delegate to Twig AdfToMarkdown/AdfToText (-230 dup lines), FoundObjectUuids (repair uuid loop), MessageRows (ROD/Verzuimloket/iWmo/OSO/UWLR findAll reads). gate-122 ratchet 0. Tried and dropped: moving ContractMatch/CommitNode pathOrDefault+assertOptionalPath into FlowConfigGuard (3-param static units fail the ratchet). Next dup levers: retry sweeps/markedSent/withoutNulls across the adapter services, VerzuimloketController vs RodController, IBabsAgendaItemNode/DsoAdviesverzoekNode loadSource.
+
+## 2026-12-23T03:38:44Z cb-1 (sonnet) app-integriq
+- Goal 4: integriq#5082 (feature/sig-units-integriq-cb1-1223 -> feature/refactoring, non-draft): synchronizeExternToIntern 10 -> under 10 via runExternWritePhase; 1229 Synchronization tests green. Only synchronize() 17 left (12 nullable public params count as branches; needs a signature change, not done) plus the two DI __constructs.
+
+## 2026-12-23T03:39:07Z jc-8 (opus) cov-integriq-a-m
+- integriq#5081 (feature/cov-integriq-a-m-jc8-20261223 -> feature/test-coverage, non-draft, 08c332ba45): 4 scenarios, gate-19 uncovered 272 -> 268 (mapping-and-search missing-input 400, endpoint-runtime ambiguous 409, lti-platform token failure 502, leaves-library-card empty summary). Three specs reworded to what the code does (400 not exception; 409 hides names per ADR-050; no CallLog for the token fetch). Full tests/Unit 15688 OK, vitest 3132 OK.
+- Spec drift, not linked: endpoint-runtime simple POST 201 / mutating-without-id 400 (fast path is GET-only, writes 405); mapping-and-search createMongoDBSearchFilter/mergeFacets gone; hr-data-exchange SFTP template names no credentialRef; consumer-management 'authorizationType none passes' has no explicit auth path (only the rate-limit key uses it).
+- Gate-19 report: python3 ~/.github/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report (JSON, 'uncovered' list with spec/scenario). Plain composer install works (9 s).
+- 2026-12-23T03:40:13Z jc-8 cov-integriq-n-z (no code): synchronization-files streamed scenarios (5) test OpenRegister's FileService (executable check, checksum skip), integriq only hands it the stream: not provable in integriq. synchronization-engine 'a failure in the after-rules does not lose the mapping' is doable in SynchronizationContractFirstTest: make its orObjectService find mock answer schema 'rule' with {timing: after, type: fetch_file, ...} and synchronization() carry actions:[rule-id], let the fetch throw, assert target written + contract kept + item invalid + run 2 updates the same target. Not started.
+- 2026-12-23T03:42:05Z jc-8 cov-integriq-n-z: added SynchronizationContractFirstTest::testAFailingAfterRuleKeepsTheWrittenTargetAndItsContract to integriq#5081 (415592b00), not linked: a throwing after rule is counted 'created', not 'invalid' as synchronization-engine REQ-021 says (runAfterRules ignores processRules' JSONResponse). Bug for app-integriq.
+
+##  ag-4 (sonnet) app-integriq
+- Main green (only image job running), no CONFLICTING non-draft PR of ours.
+- Spec bug from jc-8 fixed: integriq#5083 (feature/fix-after-rule-invalid-integriq-20261223 -> main, non-draft): failing after rule now counts the item invalid, target and contract kept. Test counterpart integriq#5084 (feature/cov-integriq-after-rule-ag4-20261223 -> feature/test-coverage, non-draft, carries the same change).
+- Left: synchronize() 17 and the two DI __constructs (goal 4). SETUP: composer-cloud.sh took ~3 min.
+
+## 2026-12-23T05:36:55Z cb-1 (sonnet) app-integriq
+- Main 04bda88 green, no CONFLICTING non-draft PR of ours (dirty ones are promotion PRs). Nothing pushed. Fleet main-red scan: portaliq phpmd/schema-l10n covered by #4950 (green, awaiting merge).
+
+2026-12-23T06:32:52Z ag-2 (sonnet) app-integriq
+- integriq#5087 (feature/sig-units-integriq-ag2-20261223 -> feature/refactoring, non-draft): TestSourceModal.runTest, TestServiceFetchModal.runTest, RuleConditionLeaf.argsForKind, selectionConditions.entryOf split; vitest 3129 green. JS lizard list now empty. Left: PHP synchronize() CCN 17 and 2 DI constructors, inflated by nullable-type tokens in the signature (not reducible without a signature change).

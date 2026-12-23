@@ -1,1 +1,1 @@
-2026-12-22T22:00:00Z ag-3 perf-learniq: lever 'today's changes own read' is already MERGED (learniq#3560, ChangedSessionsSource + LocalSessionTimetableSource); PlanninqTimetableSource has no ChangedSessionsSource (falls back to unwindowed read), only a live re-measure of timetable/mine is left, needs a stack
+2026-12-23T06:55:05Z cc-7 perf-learniq: learniq#3570 (cohort read windowed, timetable/mine ~220 -> ~87 ms); next lever course read (see PERF-HANDOFF)

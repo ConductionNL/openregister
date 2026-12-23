@@ -452,3 +452,22 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - filinq#3032 (feature/sig-filinq-cc2-1223 -> feature/refactoring, non-draft): DownloadAgreementGate verdict/accept, RedactionReviewMarkRepository::findFor, VeraPdfProcess::pump all <= 15 NLOC; Redaction + VeraPdf unit dirs green, mutants killed. Main green, no CONFLICTING non-draft PR.
 - Left (lizard -T nloc=16 -w lib): DocumentAgentService, DocumentShareService (class cap), OdsSpreadsheetCodec::writeCell, OoxmlBlockStyleCodec, NextcloudLinkShareGateway::createLink, OfficeTemplate*, DownloadAgreementRepository recordAcceptance/rowsFor, SubjectErasure*.
 - Env: bash ~/st/bin/composer-cloud.sh ~/fl takes 30 s with cache; vendor/bin/phpunit -c phpunit-unit.xml --no-coverage <dir> works.
+
+2026-12-23T02:57:07Z cc-3 (sonnet) app-filinq, goal 4
+- filinq#3034 (feature/sig-filinq-cc3-1223 -> feature/refactoring, non-draft): OfficeTemplateService create/replaceSource/setFieldMap and NextcloudLinkShareGateway::createLink all <= 15 NLOC; 108 OfficeTemplate+controller and 54 Share unit tests green, phpcs/phpmd clean, mutants killed.
+- TRAP: TemplateImportService is at phpmd TooManyMethods 25: TemplateImportService::start (22 NLOC) cannot take a helper, it needs a class extraction first.
+- Left (lizard -T nloc=16 -w lib): DocumentAgentService, DocumentShareService (class cap), Odp/PptxPresentationCodec writeShape, OoxmlBlockStyleCodec, PackageCodec applyEdits/resolveEdits/setOoxmlText, OfficeTemplateFiller/Renderer, AnonymizationLinkReader::storedObject.
+
+2026-12-23T03:14:30Z cb-6 (sonnet) app-filinq, goal 4
+- filinq (feature/sig-filinq-cb6-1223 -> feature/refactoring, non-draft): OoxmlBlockStyleCodec applyRunProperties + mergeParagraphProperties <= 15 NLOC (runFlags, runFlag, openParagraphProperties); Editing unit dir 467 green. Left: DocumentAgentService, DocumentShareService (class cap), Odp/PptxPresentationCodec writeShape, PackageCodec, OfficeTemplate*, AnonymizationLinkReader::storedObject.
+
+2026-12-23T04:14:26Z cb-6 (sonnet) app-filinq, goal 4
+- filinq#3036 (feature/sig-filinq-cb6b-1223 -> feature/refactoring, non-draft): AnonymizationLinkReader::storedObject <= 15 NLOC (findStored), new RBAC/multitenancy test, mutant killed. Left: DocumentAgentService, DocumentShareService (class cap), writeShape codecs, PackageCodec, OfficeTemplate*, SubjectErasure*.
+
+## 2026-12-23T05:16:01Z ag-6 (sonnet) app-filinq goal 4
+- filinq#3037 (feature/sig-filinq-ag6-1223 -> feature/refactoring, non-draft), 6 commits: DownloadAgreementRepository::rowsFor, SubjectErasureService preview/exclude, SubjectErasureAudit::record, SubjectErasureObligations::assessFile, EngineRedactionProfile::save, DocumentAgentService deliverThroughEditor/convertDocumentToPdf, OfficeTemplateRenderer fragments, OfficeTemplateFiller fill/fragment/block, BatchAnonymizationController::batchAnonymize (45 to <16). New/extended tests kill the mutants.
+- Left (lizard -l php -T nloc=25 -w lib): SigningService::signAct (39, ordering comments matter), PortalSigningReceiverController::resolveInvitedSigner (39), DocumentShareService (shareDocument/preflight/shareBundle), SubjectErasurePreview::build, SubjectErasureEraser eraseFinal/erasedCopy, SubjectErasureStore::save, SubjectErasureCertifier::issue, PersonalDataReport::row, UnattendedVerdict::decide, LegalHold*, PseudonymRestoreService restore/produce, FieldPlacements::normaliseOne, DocumentAgentService::record.
+- Setup: bash ~/st/bin/composer-cloud.sh ~/fl (cached, fast); mutate with sed on the lib file and run the touched dir only (the whole tests/unit takes over 8 minutes).
+
+## 2026-12-23T05:29:59Z jc-1 (sonnet) app-filinq goal 4
+- filinq#3039 (feature/sig-filinq-jc1-1223 -> feature/refactoring, non-draft): UnattendedVerdict::decide 34 -> under 25 NLOC (confidenceReasons helper); 22 tests green, mutant killed. Left: same list as ag-6 minus UnattendedVerdict.

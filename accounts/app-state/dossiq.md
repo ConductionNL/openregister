@@ -1292,3 +1292,37 @@
 ## 2026-12-23T02:15:09Z cb-5 (sonnet), cov-dossiq-a-m
 - No PR. composer install --prefer-source took ~10 min. gate-19 a-m biggest: admin-settings 41, case-management 40, consultation-management 34, mandaat-matrix 29, milestone-tracking 28.
 - milestone-tracking drifts (no test possible, need a decision): 'Sequential milestone dependency' / 'Parallel milestone dependencies' / 'No dependency configured' (no code rejects reaching a milestone with a message 'moet eerst bereikt zijn'; dependsOn is only read by MilestoneSchedule for projected dates), 'Milestone deadline calculation' (spec says 5 working days, schedule math is in MilestoneSchedule; check before linking).
+
+## 2026-12-23T03:32:18Z ag-7 (opus), app-dossiq
+- Goal 1: #10288 merged; main check-runs: only 'Mirror to Codeberg' (paused fleet-wide, Codeberg quota) and 'Sync OpenSpec to GitHub Issues' (HttpError: Server Error from GitHub, transient). No code.
+2026-12-23T03:39:30Z cc-1 app-dossiq saturated, released
+2026-12-23T03:47:00Z ag-4 app-dossiq saturated per notes (many releases, main green), no code; released
+2026-12-23T03:45:10Z jc-4 app-dossiq saturated per notes, released
+2026-12-23T04:50:56Z cb-3 (sonnet) app-dossiq saturated per notes (main green, remaining gate-19 items are spec drifts needing a decision), no code; released
+2026-12-23T05:04:29Z cb-5 app-dossiq saturated per notes, released
+2026-12-23T05:07:53Z cc-5 app-dossiq saturated per notes, released
+2026-12-23T05:13:46Z jc-8 app-dossiq saturated per notes, released
+2026-12-23T05:15:11Z cc-6 app-dossiq saturated per notes, released
+2026-12-23T05:20:03Z cb-7 app-dossiq saturated per notes, released
+2026-12-23T05:30:00Z jc-1 app-dossiq saturated per notes, released
+2026-12-23T05:28:53Z ag-2 app-dossiq saturated per notes, released
+2026-12-23T05:35:32Z ag-8 app-dossiq saturated per notes, wrote waiting file, released
+
+## 2026-12-23T05:47:10Z cb-8 (opus), cov-dossiq-n-z
+- dossiq#10291 (feature/cov-dossiq-n-z-cb8-1223 -> feature/test-coverage, non-draft): 5 n-z scenarios linked (phpunit): woo-request-intake x3 (Sanne's confirmation via new testSannesConfirmationReadsHerDates, opencatalogi-parity report, suspend/resume), role-routing-via-or-rbac refused case -> destination group, related-case-linking deletion cleanup. Full tests/Unit 24144, 17 failures = sibling-openregister ones.
+- Method: candidate list = uncovered scenarios under a requirement some test anchors with @spec ...#requirement-<slug> (119 hits in n-z). Checked and NOT linkable: related-case-linking 'Relation type is mandatory' (code types are vervolg/subject/bijdrage/samenhang/waitsOn, spec says onderwerp; drift), 'A legacy relation' (service answers empty title, spec says row left out); termijnbewaking 'ten working day target spans a holiday' (InternalTargetTest mocks the calendar; a real test needs OR WorkingCalendar); prometheus-metrics is rendered by OR's GenericMetricsController (not testable in dossiq). Not yet looked at: woo-review-triage (5), zgw-api-mapping bidirectional (4), woo-case-type deadline (4), portal-contribution groups.
+2026-12-23T06:08:17Z cb-5 (sonnet) app-dossiq goal 2: dossiq#10292 (feature/cov-dossiq-cb5-1223 -> feature/test-coverage, non-draft): woo-review-triage 'No Woo record declares a hierarchy' linked to a new test over all 8 schemas (mutant caught). Other apps (planninq, decidiq(jc-6), openregister) saturated or leased.
+
+## 2026-12-23T06:26:52Z ag-7 (opus), app-dossiq
+- Goal 1: main 8748a338 green (only Mirror to Codeberg + Sync OpenSpec infra reds). No CONFLICTING PRs checked yet this run.
+- Goal 2: acted on coordinator DECIDED 06:10Z. dossiq#10293 (feature/cov-dossiq-milestone-sync-ag7-1223 -> feature/test-coverage, non-draft): milestone-tracking dependency requirement rewritten to shipped behaviour (dependsOn = scheduling, reaching not gated), deadline example fixed (Sunday dates), 4 scenarios linked (2 new tests mutation-checked). Change archived as 2026-12-23-sync-milestone-tracking-to-shipped. TIP: InMemoryRegister::saveObject returns an array but MilestoneService wants an entity (getUuid): use the anonymous store from testMarkWritesAStampedRecord. phpcs covers lib/ only.
+- 2026-12-23T06:28:44Z ag-7: #10293 head d22d4fb1 adds the cycle-refusal link (testAThreeItemCircleIsRefusedAndNamed, mutation-checked): 5 milestone scenarios linked this run. milestone-tracking LEFT, all need a decision or a build, not tests: reversal (record is deleted, not reached=false/reversedAt; no coordinator-only check: NOTE in queue 2026-12-23T06:28:44Z); UNBUILT: /milestones/trigger webhook (no route), mappedStatusType auto-reach (nothing reads it), getDurationAnalytics is a placeholder (time per phase, average per zaaktype, bottleneck alert); manual mark stores no reason. UI scenarios (indicators, dashboard KPI/funnel/filter) need a stack. Next for this lane: another spec from the gate-19 list (admin-settings 41, case-management 40, consultation-management 34, mandaat-matrix 29).
+
+## 2026-12-23T06:45Z cc-8 (opus), app-dossiq
+- Goal 2: dossiq#10295 (feature/cov-dossiq-cc8-1223 -> feature/test-coverage, non-draft): 25 scenarios linked to phpunit (archief legal holds x3, burger-notifications x3, reviewer-access on unreadable records x4, StUF-via-integriq x3, pipelinq x2, complaint terms x2, and single ones). New tests: ComplaintAcknowledgementTermTest, ContactMomentCaseSetIsPipelinqsTest, ComplaintStatutoryTermTest; all new tests/assertions mutation-checked. Full tests/Unit: 17 failures = the known sibling-openregister ones.
+- METHOD: candidates = uncovered scenarios under a requirement a unit test already anchors with @spec ...#requirement-<slug>; gate-19 also accepts `- @e2e exclude` bullets and file-level `@e2e tests/e2e/x.spec.ts` lines (count those as covered when listing).
+- Drifts (need a decision, not a test): bezwaar-hearing 'waiver cannot be recorded after hearing' (waive() has no executed-hearing check); mandaat-matrix audit-log field names/lock differ from MandaatGebruikService row; termijnbewaking 'extension re-resolves the shares' (extend() via engine, no re-arm); stuf-zkn-outbound template/audit/contact-mapping/admin-gated scenarios describe the retired in-app sender; woo-request-intake 'deadline is computed' test stubs the deadline.
+- Skipped as browser (need Playwright, not phpunit): document-assessment dialog scenarios, term-extension-limit 'greyed out', case split 'empty case' sentence, document-integrity 'example set document' (card half).
+- 2026-12-23T06:57Z cc-8: #10295 now also covers every untested module: AnswersDecisionRefusalsTest (last lib/ class with no test) and 20 vitest specs (services, mixins, DialogNotice, LabelledDatePicker, GrantStepDialog, PrerequisitesTableHead, RecordDeviationDialog, PackageWorkflowsBand). Check: `find lib src -name '*.php' -o -name '*.js' -o -name '*.vue'` and grep each basename in tests/ -> none left (Kernel/Contracts interfaces excluded). Full vitest 1182 files green. More drift: werkvoorraad 'Warning tier boundary' spec says 8 days = normal, code+test say inSight.
+2026-12-23T06:47:26Z cc-2 (sonnet) app-dossiq saturated per notes, released
+- 2026-12-23T07:01:54Z cc-8: #10295 final: 17 commits, 26 scenarios + 21 new test files (1 PHP class, 20 vitest), pushed twice. Released app-dossiq 06:59Z.

@@ -1958,5 +1958,41 @@
 2026-12-23T01:48:26Z ag-4 run-end 8m reason:other: heavy churn on one app lane, pushed 2 batches onto shillinq#4148; clock shows 8m by the shell; 90 CCN 8 units remain for the next owner lanes:app-dossiq,perf-opencatalogi,app-planninq,app-shillinq
 2026-12-23T02:04:40Z ag-7 start
 2026-12-23T02:42:18Z ag-4 start
+2026-12-23T02:54:57Z ag-4 end perf-learniq re-measured timetable/mine (+160ms over floor), no code
+- 2026-12-23T02:54:57Z ag-4 run-end 17m reason:other: only perf-learniq done (its code levers already merged; remaining item needs the nginx refstack, not built this run) lanes:perf-learniq
 2026-12-23T02:49:08Z ag-7 end or-phpmd-size TooManyMethods/TooManyPublicMethods/ExcessiveClassComplexity: 7->0 on 4 classes (openregister#16817)
 - 2026-12-23T02:49:08Z ag-7 run-end 44m reason:other: container restarted during end bookkeeping; lane work done (openregister#16817) lanes:or-phpmd-size
+2026-12-23T03:03:51Z ag-7 start
+2026-12-23T03:24:53Z ag-7 end or-schema-sources-l6 6.5 specs pushed, waits on L1
+2026-12-23T03:31:10Z ag-7 end portal-boards-commonground-1220 READY portaliq#4961
+- 2026-12-23T03:31:10Z ag-7 run-end 27m reason:goal-done-next-app-taken (45m reached after second lane) lanes:or-schema-sources-l6,portal-boards-commonground-1220
+2026-12-23T03:32:18Z ag-7 end app-dossiq saturated, released
+- 2026-12-23T03:32:18Z ag-7 run-end 28m reason:other: the 03:31 run-end line was premature (27m, misread clock); after it took app-dossiq (saturated), ending at 28m rather than starting a fourth lane with under 10 minutes left lanes:or-schema-sources-l6,portal-boards-commonground-1220,app-dossiq
+- 2026-12-23T03:32:52Z ag-7 run-end 29m reason:other: corrects both earlier run-end lines (clock misread). After app-dossiq (saturated) and the #16786 body update, the free lanes left were perf-learniq (needs the reference stack) and cov-* (need an app Playwright stack); with about 15 minutes left their setup would not outlive this container lanes:or-schema-sources-l6,portal-boards-commonground-1220,app-dossiq
+2026-12-23T03:36:44Z ag-3 start
+2026-12-23T03:42:34Z ag-4 start
+2026-12-23T03:42:55Z ag-4 end app-dossiq saturated, released
+2026-12-23T03:46:31Z ag-4 end cov-portaliq-a-m scenarios:433->424 PR portaliq#4964
+2026-12-23T04:36:43Z ag-3 start
+2026-12-23T04:37:08Z ag-3 end perf-dossiq looked, waiting on Ruben
+2026-12-23T04:37:21Z ag-3 end app-versioniq short check, DONE
+2026-12-23T05:03:18Z ag-7 start
+2026-12-23T05:37:21Z ag-7 end thematiq-css-consolidation thematiq#3719
+2026-12-23T05:10:54Z ag-8 start
+2026-12-23T05:35:02Z ag-8 end portal-boards-commonground-1220 READY pipelinq#5533 + portaliq#4972 (PtStart team line); PtTickets gap list in lastrun
+2026-12-23T05:35:32Z ag-8 end app-dossiq saturated, waiting file
+- 2026-12-23T05:35:45Z ag-8 run-end 31m reason:other: portal-boards item shipped (pipelinq#5533 + portaliq#4972 READY), its next board (PtTickets) needs a second PR in portaliq this run, which the one-PR-per-repo rule forbids; app-dossiq and app-buildiq saturated per notes (dossiq now has a waiting file); remaining free lanes are waiting on merges or Ruben lanes:portal-boards-commonground-1220,app-dossiq
+2026-12-23T05:39:41Z ag-7 run-end 41m
+2026-12-23T05:48:45Z ag-5 start
+2026-12-23T06:00:53Z ag-5 end app-learniq green:yes scenarios:covered +2 perf:0 sig:0
+- 2026-12-23T06:00:53Z ag-5 run-end 33m reason:other: remaining learniq scenarios need portaliq+filinq stack; other app lanes saturated lanes:app-learniq
+2026-12-23T05:55:34Z ag-6 start
+2026-12-23T05:57:23Z ag-6 end app-portaliq portaliq#4974 sig dup
+2026-12-23T06:03:28Z ag-7 start
+2026-12-23T06:09:38Z ag-7 end or-phpmd-static StaticAccess: 10->10 (waiting on #16761/#16773)
+2026-12-23T06:11:01Z ag-7 end coordinator 2 DECIDED + HEALTH
+2026-12-23T06:29:00Z ag-2 start
+2026-12-23T06:28:44Z ag-7 end app-dossiq green:yes scenarios:milestone-tracking +5 linked perf:0 sig:0 units
+2026-12-23T06:29:41Z ag-2 lane app-integriq
+2026-12-23T06:32:52Z ag-2 end app-integriq green:yes scenarios:none perf:0 sig:4 units
+- 2026-12-23T06:32:52Z ag-2 run-end 12m reason:other: remaining free app lanes recently worked/saturated per notes; clock may lag lanes:app-integriq

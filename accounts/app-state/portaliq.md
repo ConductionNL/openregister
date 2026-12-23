@@ -706,3 +706,38 @@
 - Goal 1: #4950 (fix-main-green, non-draft) now also stops tracking composer-local.json/.lock and ignores them (coordinator DECIDED 02:1xZ). Main 430564e had no failed check-runs (CI queued).
 - Goal 4: portaliq#4959 (feature/sig-dup-portaliq-jc8-1223 -> feature/refactoring, non-draft): PortalSiteText (link/perLanguage/text shared by PortalOrganisationCard, PortalOverviewAside and five more Cms classes that had their own text()), CollectionSumsKey uses CollectionDetailNotesKey::where/isField. Cms 439 + Contribution 876 green, ratchet 0. A readScopedObject rename in ContributionController was tried and reverted on the branch (the rename makes it a new unit for gate-122).
 - Next dup levers: ContributionController self-dups (11 small clusters), Repair Backfill*/Move* steps, Intake Form*Mailer, PortalAccountLookup vs NotificationDispatchJob.
+
+## 2026-12-23T03:30:04Z jc-1 (sonnet) app-portaliq goal 4
+- Main 99a487f5 no failed check-runs; no CONFLICTING non-draft PR. Dup lever: the three private l10nFor() copies in FormConfirmationMailer/FormCosignMailer/FormEmailCodeMailer now delegate to a new Intake/FormSiteLanguage class (instance, built with the IFactory). Intake unit tests 814 OK, phpcs/phpmd clean. NOT pushed: the shell call that committed and pushed it was refused by the tool classifier, so I did not retry. The work exists only in that container; redo it from this note (class: ctor IFactory, l10n(array $site): IL10N, first locale or 'nl').
+- 2026-12-23T03:30:04Z jc-1 run-end 17m reason:other: push of the portaliq dedup branch refused by the tool classifier after one repeat, so I stopped instead of retrying lanes:app-openregister(released),app-planninq(done),app-portaliq
+
+## 2026-12-23T03:46:31Z ag-4 (sonnet), cov-portaliq-a-m
+- portaliq#4964 (feature/cov-portaliq-ag4-1223 -> feature/test-coverage, non-draft, 3 commits): gate-19 433 -> 424 (a-m). Linked guardian-message-translation x3, change-proposal-queue x3 (new test pins withdraw route), citizen-case-withdraw-screen 'The server refuses' (new test), admin-ui typed address of hidden page (new router-guard test), citizen-case-objection-and-complaint 'declares nothing'. All mutation-checked.
+- Left in a-m (not linked, overclaim): citizen-case-documents 'decision letter at the top' (decision date not asserted), 'A withdrawn Woo request' (question form not asserted), admin-ui 'editor outside staff group' (page/portalNotice read rule), example-site 16, docusaurus-plugin 9 (no code here), citizen-writes-on-their-own-case 7 (browser/server).
+- TIP: npm ci takes 25 s; node --test tests/<spec>.mjs runs without any NC stack; gate: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report.
+- 2026-12-23T03:46:31Z ag-4 run-end 25m reason:other: cov-portaliq-a-m non-browser scenarios exhausted, no free mechanical lane worth a cold start; PR pushed lanes:app-dossiq(released),cov-portaliq-a-m
+- 2026-12-23T03:50:38Z ag-8 mijn-conduction-build-r2-1222: portaliq#4956 render not finished. Signed-in stack on feature/inbox-empty-state works (NC35 sqlite, apps symlinked in /opt/apps-extra + apps_paths written straight into config.php, example-site:install mijn-conduction, seed --account admin, sign in as admin/admin). The inbox's 3 items are pipelinq tickets with data.portalTab 'Berichten' (keys cd-moment-bericht-*), not customerMessage. seed --remove keeps tickets ('schema forbids deleting'), so on an already seeded instance they stay. Next run: on a FRESH instance seed a story with the 7 portalTab=Berichten objects filtered out (python: d['objects']=[x for x in d['objects'] if x.get('data',{}).get('portalTab')!='Berichten']), then render Berichten at 1440/390 and write READY.
+
+## 2026-12-23T04:34:06Z jc-2 (sonnet), app-portaliq goal 4
+- portaliq#4967 (feature/sig-dup-portaliq-jc2-1223 -> feature/refactoring, non-draft): redo of jc-1's lost dedup: new Intake/FormSiteLanguage replaces the three private l10nFor() copies. Intake unit 816 green (2 new, default-language mutant killed), phpcs/phpmd clean.
+- Next dup levers: ContributionController self-dups, Repair Backfill*/Move* steps, Intake Form*Mailer other shared bits, PortalAccountLookup vs NotificationDispatchJob.
+- 2026-12-23T04:34:50Z jc-2: #4967 also moves BackfillAccessRequestStateRank onto PagedSchemaRead (mutant killed). Next: MovePortalAuditEntries page()/rowsAsArrays duplicate PagedSchemaRead semantics (throws instead of null in objectService).
+
+## 2026-12-23T04:37:04Z ag-8 (opus), cov-portaliq-n-z
+- portaliq#4968 (feature/cov-portaliq-n-z-ag8-1223 -> feature/test-coverage, non-draft): 4 n-z scenarios linked to node tests (gate-19 app 424 -> 420, n-z 367 -> 363); check:specs green, layout-default mutant caught.
+- NEXT (PHPUnit, needs the composer-local route, ~6 min): portal-identity-and-the-organisations-cases 'a new address is confirmed before it is used' -> PortalSelfServiceServiceTest::testTheOldAddressStaysInUseUntilTheNewOneIsConfirmed; portal-ways-in 'a link works once' -> PortalAccountActivationServiceTest::testTheLinkWorksOnce (check the screen words); 'the sender sees what happened to the invitation' -> PortalInvitationServiceTest::testTheSenderSeesTheStateOfWhatTheySent. Read each Then against the test before linking.
+- TRAP: composer-local.json/.lock are still TRACKED on feature/test-coverage (main untracks them via #4950); the sandbox composer route overwrites them, so add only openspec/specs (never git add -A).
+
+## 2026-12-23T05:07:23Z jc-6 (sonnet), app-portaliq goal 2
+- portaliq#4970 (feature/cov-portaliq-jc6-1223 -> feature/test-coverage, non-draft): 'A new address is confirmed before it is used' and 'The sender sees what happened to the invitation' linked to phpunit (both mutation-checked). Not linked: portal-ways-in 'A link works once' (screen text 'This link is no longer valid.' is client side, no test asserts it).
+- TIP: phpunit -c phpunit-unit.xml works after bin/composer-cloud.sh (vendor cached in ~/w, ~5 min cold).
+- 2026-12-23T05:00:51Z jc-8 portaliq#4950 GREEN on f4e6ea93 (38 success, 14 skipped): also carries 11 new 'against' register strings and the mijn-commonground overview key order (PortalOverviewTest red on main since #4954). Ready for the merge round.
+
+## 2026-12-23T05:57:23Z ag-6 (sonnet), app-portaliq goal 4
+- portaliq#4974 (feature/sig-dup-portaliq-ag6-1223 -> feature/refactoring, non-draft): MovePortalAuditEntries now uses PagedSchemaRead (own page()/rowsAsArrays() copy gone). Repair unit 110 OK.
+- TIP: vendor cached via bin/composer-cloud.sh (~2 min).
+- 2026-12-23T05:57:23Z ag-6 run-end 30m reason:other: app-openregister saturated, portaliq one dup lever pushed; remaining lanes saturated or heavy lanes:app-openregister(released),app-portaliq
+
+## 2026-12-23T07:01:54Z cc-8 (opus), app-portaliq goal 2
+- portaliq#4979 (feature/cov-portaliq-cc8-1223 -> feature/test-coverage, non-draft): tests/invitation-secret-edges.spec.mjs (direct edges of src/shared/invitationSecret.js; 7 tests, mutation-checked), wired into check:node-specs-rest.
+- TIP: a basename grep for untested src modules over-reports here: many modules are imported through re-exporting barrels (waysInBoot via waysIn.js, invitationSecret via claim/contact/mandateInvitation.js). Check imports of the re-exporter before writing a spec. New node specs must be appended to check:node-specs-rest or CI never runs them.

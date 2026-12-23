@@ -122,3 +122,14 @@
 2026-12-23T01:04:49Z cb-5 start
 2026-12-23T01:08:34Z cb-5 end app-shillinq shillinq#4144 #4145 six units split
 - 2026-12-23T01:08:34Z cb-5 run-end 12m reason:other: two refactor batches pushed, stopping to save budget lanes:app-shillinq
+2026-12-23T03:04:57Z cb-5 start
+2026-12-23T04:04:09Z cb-5 start
+2026-12-23T04:07:02Z cb-5 end app-decidiq green:yes scenarios:none perf:0 sig:2 units (unpushed)
+- 2026-12-23T04:07:02Z cb-5 run-end 14m reason:other: auto mode refused Bash calls (push + phpunit), not retried per rules lanes:app-decidiq
+2026-12-23T05:04:10Z cb-5 start
+2026-12-23T05:04:29Z cb-5 end app-dossiq saturated, released
+2026-12-23T05:38:12Z cb-5 end app-openregister Architecture 81% no failures
+- 2026-12-23T05:38:12Z cb-5 run-end 42m reason:other: openregister Architecture suite slow (25 min cap) and other app lanes saturated lanes:app-dossiq,app-openregister
+2026-12-23T06:04:15Z cb-5 start
+2026-12-23T06:08:17Z cb-5 end app-dossiq dossiq#10292 gate-19 -1
+- 2026-12-23T06:08:17Z cb-5 run-end 25m reason:other: free app lanes saturated or leased, one coverage PR pushed lanes:app-dossiq
