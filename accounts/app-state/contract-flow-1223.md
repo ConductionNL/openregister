@@ -10,3 +10,17 @@
 2. salesQuoteLine.kind: add recurringMonthly, oneOff, hoursBundle (keep catalogue/own); salesQuote: quoteKind hosting|build|stripCard, slaPolicyRef, environmentRef; bump schema + register above main at READY.
 3. On accepted (listener on the quote's status -> accepted, or the signing conclusion): create the salesContract from the quote (sourceQuoteRef, lines, signedAt, signer), status active; hosting quote: activate its slaPolicy for the environment.
 Then shillinq billing rules (step 2 of the lane prompt), portaliq PtContracts/PtContractSign (step 3), seed (step 4).
+
+## 2026-12-23T07:03:20Z cb-8 (opus)
+- Step 1.1 done: pipelinq#5536 (feature/client-quotes-in-portal, non-draft, READY head aee4e9f). Golden re-recorded; testEveryStatusColumnNamesEveryStatusInDutch now skips non-ticket collections. No schema change. composer route: cached deps installed in ~1 min.
+- portaliq follow-up once released: mijn-conduction names pipelinq:quotes (Documenten > Contracten 'te tekenen', Overzicht card).
+- Next: 1.2 (quote kinds + quoteKind/slaPolicyRef/environmentRef, bump schema+register above main at READY), then 1.3 (accepted quote -> salesContract).
+
+## 2026-12-23T07:30:12Z jc-8 (opus)
+- Steps 1.2 + 1.3 done: pipelinq#5537 (feature/quote-kinds-to-contract, non-draft, READY head ab1c49ed). salesQuote.quoteKind/slaPolicy/environment/contract; salesQuoteLine.kind + recurringMonthly/oneOff/hoursBundle; salesContract + sourceQuoteRef/quoteKind/slaPolicyRef/environment/signedAt/signedBy/oneOffValue/hoursBought. QuoteAcceptedContractListener -> QuoteContract::make (idempotent via quote.contract). Register 1.17.0.
+- Left in pipelinq: activating the slaPolicy on the environment itself (slaPolicy.customerScope/appliesTo) - the contract only carries slaPolicyRef + environment for now.
+- Next: step 2 shillinq billing rules (starting now in the same run).
+- 2026-12-23T07:34:24Z jc-8: step 2a READY shillinq#4163 (feature/contract-billing-rules, head 894c8bca): lib/Service/Billing/ContractBillingPlan.php (atSigning, isRunDay, year, billingDay from app config contractBillingDate default 12-01). Interpretation: a December signing gets December (1 month) plus next year.
+- Next (step 2b, shillinq): a listener/job that reads a new pipelinq salesContract (sourceQuoteRef set, quoteKind) and creates the ARInvoices from ContractBillingPlan::atSigning through the invoicing surfaces; yearly run on isRunDay via RecurringInvoiceProfile. Then step 3 portaliq, step 4 seed.
+- 2026-12-23T07:36:06Z jc-8: step 4 READY workspace-demo#373 (feature/zuiddrecht-quotes-to-sign, head e1416b42): cd-env-zuiddrecht-cloud + cd-quote-hosting/build/stripcard with lines. Next: step 3 portaliq.
+- 2026-12-23T07:36:29Z jc-8: step 3 (portaliq) not started: mijn-conduction.json still hides pipelinq:quotes (hidden-collections list ~line 887) and portaliq#4978 (cb-8, READY) edits the same Documenten region; wait for #4978 to merge and pipelinq#5536 to be released, then: unhide pipelinq:myQuotes, list 'te tekenen' in Documenten > Contracten + Overzicht card, sign dialog per PtContractSign calling acceptQuote. Open next in one run per repo: pipelinq SLA activation on the environment, shillinq 2b (invoices from ContractBillingPlan for a new contract, yearly run).

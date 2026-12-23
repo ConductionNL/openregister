@@ -163,3 +163,5 @@
 2026-12-23T06:59:50Z cc-8 end app-dossiq green:yes scenarios:+26 (#10295) perf:0 sig:0 units:+21 test files
 2026-12-23T07:01:54Z cc-8 end app-portaliq green:not-checked scenarios:- perf:0 sig:0 units:+1 spec (#4979)
 - 2026-12-23T07:01:54Z cc-8 run-end 36m reason:other: dossiq goal 2 exhausted for non-browser work (every lib class and src module now tested, #10295); app-integriq lost to jc-6 in a lease race; portaliq's remaining 'untested' modules are covered through re-exports, and a fresh goal there needs the composer stack (~10 min) that would not fit lanes:app-dossiq(#10295),app-integriq(lost race),app-portaliq(#4979)
+2026-12-23T07:29:17Z cc-8 start
+2026-12-23T07:30:36Z cc-8 end coordinator release-window+1 DECIDED+health

@@ -103,3 +103,5 @@
 2026-12-23T06:10:03Z ag-8 start
 2026-12-23T06:36:45Z ag-8 end portal-boards-commonground-1220 READY portaliq#4976 (PtTickets conversation)
 - 2026-12-23T06:36:45Z ag-8 run-end 29m reason:other: lane milestone reached (PR READY + rendered) with 16 min left, too short to stand up a new lane's stack; no free lane without its own setup lanes:portal-boards-commonground-1220
+2026-12-23T07:10:33Z ag-8 start
+2026-12-23T07:32:25Z ag-8 end app-portaliq green:#4980 open (schema-l10n), phpmd already clean scenarios:460->431 perf:0 sig:0

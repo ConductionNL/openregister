@@ -1326,3 +1326,10 @@
 - 2026-12-23T06:57Z cc-8: #10295 now also covers every untested module: AnswersDecisionRefusalsTest (last lib/ class with no test) and 20 vitest specs (services, mixins, DialogNotice, LabelledDatePicker, GrantStepDialog, PrerequisitesTableHead, RecordDeviationDialog, PackageWorkflowsBand). Check: `find lib src -name '*.php' -o -name '*.js' -o -name '*.vue'` and grep each basename in tests/ -> none left (Kernel/Contracts interfaces excluded). Full vitest 1182 files green. More drift: werkvoorraad 'Warning tier boundary' spec says 8 days = normal, code+test say inSight.
 2026-12-23T06:47:26Z cc-2 (sonnet) app-dossiq saturated per notes, released
 - 2026-12-23T07:01:54Z cc-8: #10295 final: 17 commits, 26 scenarios + 21 new test files (1 PHP class, 20 vitest), pushed twice. Released app-dossiq 06:59Z.
+
+2026-12-23T07:10:01Z cc-5 (sonnet) app-dossiq: main green; conflict sweep: #10260 and #10251 (into feature/refactoring) merge to zero diff = superseded, WITHDRAWN lines written; #10253 merges but keeps one 8-line TermRearmGoldenTest re-shape (event payload as array) that I could not run (no vendor): owner of the next run should check it against lib Term event signature before pushing. Nothing pushed to dossiq. Gate-19 candidates unchanged.
+- 2026-12-23T07:14:45Z cc-6 run-end 5m reason:other: free p1 app lanes (dossiq, openregister, opencatalogi) all saturated or waiting on queued CI per notes, no vendor tree; no code lanes:none
+- 2026-12-23T07:28:13Z ag-2 app-dossiq saturated per notes, released
+
+## 2026-12-23T07:33:06Z jc-2 (sonnet), app-dossiq
+- Conflict sweep: #10253 (feature/refactor-units-dossiq-1222-cc3 -> feature/refactoring) is CONFLICTING: merging feature/refactoring gives 28 conflicted files (TermService, TermServiceInterface, TermRung/TermRearm/TermCarryOver, Deadline*/Pause*/InformationRequest services and their tests), both sides refactored the same Term units. Not resolved by hand without a vendor tree to run tests; needs a run with composer installed (or WITHDRAW and redo the unit refactor on top of feature/refactoring). Nothing pushed to dossiq.

@@ -59,3 +59,4 @@
 - 2026-12-23T05:16:01Z ag-6 run-end 20m reason:context-full lanes:app-larpinq(short check),app-filinq
 2026-12-23T06:56:19Z ag-6 start
 2026-12-23T06:59:35Z ag-6 end app-decidiq refactor #3204 pushed; rest needs class split
+- 2026-12-23T07:11:59Z ag-6 run-end 15m reason:other: context-full; decidiq#3204, stackiq#2965 merged and #2966 pushed, notes written lanes:app-decidiq,app-stackiq

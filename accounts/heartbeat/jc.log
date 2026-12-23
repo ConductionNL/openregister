@@ -46,3 +46,8 @@
 2026-12-23T05:42:20Z jc-8 or-schema-sources-l2/l3/l4/l7 still wait on L1 (openregister#16763), waiting files refreshed
 - 2026-12-23T05:42:20Z jc-8 run-end 29m reason:other: portaliq already has this run's PR (#4973, READY) so the next PtChrome step waits for the next run; app-dossiq saturated, or-schema-sources-l2..l7 wait on L1, perf-* lanes wait on merges per notes; too little time left to set up another app lanes:app-dossiq,mijn-conduction-build-r2-1222,or-schema-sources-l2
 2026-12-23T06:25:18Z jc-1 start
+2026-12-23T07:06:32Z jc-7 start
+2026-12-23T07:14:30Z jc-8 start
+2026-12-23T07:20:43Z jc-7 end iafc-eboekhouden-booking shillinq#4162 tasks 1-3/8
+- 2026-12-23T07:20:43Z jc-7 run-end 48m reason:goal-done-next-app-taken: one lane slice pushed at ~47m, no room for another lane lanes:iafc-eboekhouden-booking
+2026-12-23T07:36:29Z jc-8 end contract-flow-1223 READY pipelinq#5537 shillinq#4163 workspace-demo#373
