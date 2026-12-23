@@ -292,3 +292,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T20:49:27Z jc-4 WITHDRAWN dossiq#10260 superseded by feature/refactoring (merge of base leaves zero diff: the tests were added on both sides)
 - 2026-12-23T20:49:27Z jc-4 WITHDRAWN dossiq#10251 superseded by feature/refactoring (merge of base leaves zero diff; Substitution refactor already in base)
 - 2026-12-23T20:49:27Z jc-4 WITHDRAWN dossiq#10253 superseded by feature/refactoring (merge leaves only 4 lines in TermRearmGoldenTest; Term refactor already in base)
+- 2026-12-23T20:49:45Z jc-4 WITHDRAWN portaliq#4756 superseded by main (ignore-error=true already in container-image.yml)

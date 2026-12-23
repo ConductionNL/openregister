@@ -307,3 +307,4 @@
 - 2026-12-23T19:51:53Z jc-4 run-end 12m reason:other: app lanes saturated (versioniq DONE, portaliq/dossiq coverage needs stack); spent run unblocking 6 conflicting PRs, 3 left need long semantic merges (decidiq#3069, hermiq#2469, portaliq#4846) lanes:app-versioniq,conflicts
 2026-12-23T19:51:53Z jc-4 end app-versioniq conflict unblocking done
 2026-12-23T20:45:35Z jc-4 start
+2026-12-23T20:49:45Z jc-4 end app-buildiq green:yes scenarios:none perf:0 sig:0
