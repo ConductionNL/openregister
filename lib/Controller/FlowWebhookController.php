@@ -241,7 +241,8 @@ class FlowWebhookController extends Controller {
 		}
 
 		$target  = ['trigger' => $trigger] + $live;
-		$refusal = (new FlowWebhookGate(request: $this->request, verifier: $this->services->targets->verifier, headers: $this->headers()))->refusal(target: $target, raw: $raw);
+		$gate    = new FlowWebhookGate(request: $this->request, verifier: $this->services->targets->verifier, headers: $this->headers());
+		$refusal = $gate->refusal(target: $target, raw: $raw);
 		if ($refusal !== null) {
 			return $refusal;
 		}

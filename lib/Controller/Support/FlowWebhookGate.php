@@ -37,6 +37,13 @@ use OCP\IRequest;
  * a call whose secret or signature does not hold. Split out of FlowWebhookController.
  *
  * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ *
+ * @psalm-type WebhookTarget = array{
+ *     trigger: array{flow: string, node: string, secret: string},
+ *     node: array<string, mixed>,
+ *     identity: string,
+ *     app: string
+ * }
  */
 final class FlowWebhookGate {
 
@@ -109,10 +116,9 @@ final class FlowWebhookGate {
 	 * only when the trigger declares it. A bad signature answers the same 404 as an
 	 * unknown address, as it always has; a missing or wrong shared secret answers 401.
 	 *
-	 * @param array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>, identity: string, app: string} $target The trigger, whose secret
-	 *                                                                                                            is checked, and its live node,
-	 *                                                                                                            whose config declares the check.
-	 * @param string                                                                                         $raw    The raw body.
+	 * @param WebhookTarget $target The trigger, whose secret is checked, its live node, whose config declares the
+	 *                              check, and the flow's credential identity and owning app.
+	 * @param string        $raw    The raw body.
 	 *
 	 * @return JSONResponse|null
 	 *
