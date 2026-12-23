@@ -689,6 +689,7 @@ Every aggregation response MUST include a `backend` field with one of `"postgres
 - **THEN** the JSON body MUST include a top-level `backend` field
 - **AND** the value MUST be one of `"postgres"` or `"php-fallback"`
 - **AND** a fallback path (Postgres rejecting the input shape) MUST attribute `"php-fallback"`, the backend that produced the result
+- @e2e exclude response field with no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiMetricTest::testPhpFallbackUngroupedMultiMetric (phpunit)
 
 ### Requirement: Saved views MUST be managed through an access-controlled CRUD lifecycle with a single default per user
 
