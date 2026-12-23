@@ -2181,3 +2181,4 @@
 2026-12-23T06:18:09Z cb-7 start
 2026-12-23T06:20:08Z cb-7 end iafc-merge-train shillinq#4146 READY, rest waits on CI
 2026-12-23T06:28:33Z cb-8 start
+2026-12-23T06:28:57Z cb-7 end app-openregister green:covered-by-open-PRs scenarios:1145->1138 perf:0 sig:0
