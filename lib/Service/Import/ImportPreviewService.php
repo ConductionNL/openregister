@@ -123,7 +123,8 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	) {
 		$this->lookup = new ImportPreviewLookup(targets: $targets, matching: $matching);
 		$this->decider = new ImportRowDecider(matching: $matching, targets: $targets);
-		$this->writer = new ImportBatchWriter(store: $store, sinks: new ImportWriteSinks(objects: $targets->objectService, provenance: $matching->provenance));
+		$sinks = new ImportWriteSinks(objects: $targets->objectService, provenance: $matching->provenance);
+		$this->writer = new ImportBatchWriter(store: $store, sinks: $sinks);
 	}//end __construct()
 
 	/**
