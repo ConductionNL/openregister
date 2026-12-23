@@ -127,3 +127,4 @@
 2026-12-23T04:07:02Z cb-5 end app-decidiq green:yes scenarios:none perf:0 sig:2 units (unpushed)
 - 2026-12-23T04:07:02Z cb-5 run-end 14m reason:other: auto mode refused Bash calls (push + phpunit), not retried per rules lanes:app-decidiq
 2026-12-23T05:04:10Z cb-5 start
+2026-12-23T05:04:29Z cb-5 end app-dossiq saturated, released
