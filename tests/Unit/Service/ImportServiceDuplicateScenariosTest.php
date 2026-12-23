@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportScope;
 use OCA\OpenRegister\Service\ImportService;
@@ -60,13 +61,17 @@ class ImportServiceDuplicateScenariosTest extends TestCase {
 	/**
 	 * Run a two-row CSV import against a stubbed save outcome.
 	 *
-	 * @param array<string, array<int, mixed>> $outcome The saveObjects() result.
+	 * @param array<string, array<int, mixed>> $outcome     The saveObjects() result.
+	 * @param string                           $csv         The CSV file content.
+	 * @param ImportOptions|null               $options     The import options, defaults when null.
+	 * @param array|null                       $batch       Receives the objects handed to saveObjects().
+	 * @param object|null                      $saveOptions Receives the options handed to saveObjects().
 	 *
 	 * @return array<string, mixed> The first sheet's summary.
 	 */
-	private function importTwoRows(array $outcome): array {
+	private function importTwoRows(array $outcome, string $csv="name\nJohn\nJane\n", ?ImportOptions $options=null, ?array &$batch=null, ?object &$saveOptions=null): array {
 		$file = tempnam(sys_get_temp_dir(), 'dup_import_');
-		file_put_contents($file, "name\nJohn\nJane\n");
+		file_put_contents($file, $csv);
 
 		$register = new Register();
 		$register->setTitle('TestRegister');
@@ -78,13 +83,20 @@ class ImportServiceDuplicateScenariosTest extends TestCase {
 		$schema->setProperties(['name' => ['type' => 'string']]);
 		$this->setId(entity: $schema, id: 2);
 
-		$this->objectService->method('saveObjects')->willReturn($outcome);
+		$this->objectService->method('saveObjects')->willReturnCallback(
+			static function (array $objects, $options) use ($outcome, &$batch, &$saveOptions): array {
+				$batch       = $objects;
+				$saveOptions = $options;
+				return $outcome;
+			}
+		);
 
 		try {
 			$result = $this->service->importFromCsv(
 				request: new ImportRequest(
 					filePath: $file,
 					scope: new ImportScope(register: $register, schema: $schema),
+					options: ($options ?? new ImportOptions()),
 				),
 			);
 		} finally {
@@ -152,4 +164,62 @@ class ImportServiceDuplicateScenariosTest extends TestCase {
 		$this->assertArrayNotHasKey('errorReportUrl', $sheet);
 		$this->assertCount(2, $sheet['created']);
 	}//end testARunWithoutFailuresHasNoErrorsAndNoErrorReportUrl()
+
+	/**
+	 * Rows whose id matches a stored object are updated, the rest are created, and the summary says so.
+	 *
+	 * @return void
+	 */
+	public function testRowsWithAMatchingIdAreUpdatedAndTheRestCreated(): void {
+		$batch = null;
+		$sheet = $this->importTwoRows(
+			outcome: [
+				'saved'     => [['@self' => ['id' => 'new-1']], ['@self' => ['id' => 'new-2']]],
+				'updated'   => [['@self' => ['id' => 'uuid-existing']]],
+				'unchanged' => [],
+			],
+			csv: "id,name\nuuid-existing,John\n,Jane\n,Joan\n",
+			batch: $batch
+		);
+
+		$this->assertSame('uuid-existing', $batch[0]['id']);
+		$this->assertArrayNotHasKey('id', array_filter($batch[1] ?? [], static fn ($v) => $v !== null && $v !== ''));
+		$this->assertCount(2, $sheet['created']);
+		$this->assertCount(1, $sheet['updated']);
+		$this->assertSame(3, $sheet['found']);
+	}//end testRowsWithAMatchingIdAreUpdatedAndTheRestCreated()
+
+	/**
+	 * Validation is off unless asked for, so the bulk save skips schema validation.
+	 *
+	 * @return void
+	 */
+	public function testSchemaValidationIsOffByDefault(): void {
+		$saveOptions = null;
+		$this->importTwoRows(outcome: ['saved' => [], 'updated' => [], 'unchanged' => []], saveOptions: $saveOptions);
+
+		$this->assertFalse($saveOptions->validation);
+	}//end testSchemaValidationIsOffByDefault()
+
+	/**
+	 * Asking for validation reaches the bulk save, and the failed rows are not part of the created ones.
+	 *
+	 * @return void
+	 */
+	public function testRequestedValidationReachesTheBulkSave(): void {
+		$saveOptions = null;
+		$sheet       = $this->importTwoRows(
+			outcome: [
+				'saved'     => [['@self' => ['id' => 'uuid-1']]],
+				'updated'   => [],
+				'unchanged' => [],
+				'invalid'   => [['error' => 'Required property titel is missing']],
+			],
+			options: new ImportOptions(validation: true),
+			saveOptions: $saveOptions
+		);
+
+		$this->assertTrue($saveOptions->validation);
+		$this->assertCount(1, $sheet['created']);
+	}//end testRequestedValidationReachesTheBulkSave()
 }//end class

@@ -150,6 +150,7 @@ The system MUST detect existing objects based on configurable matching fields (U
 - **THEN** the 50 matching objects MUST be updated with the CSV data
 - **AND** the remaining 150 rows MUST create new objects
 - **AND** the summary MUST report `created: 150, updated: 50`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testRowsWithAMatchingIdAreUpdatedAndTheRestCreated (a row carrying an existing id reaches the bulk save with that id and lands in `updated`, id-less rows land in `created`, the counts add up to `found`)
 
 #### Scenario: Detect duplicates by unique schema property
 - **GIVEN** schema `medewerkers` with property `personeelsnummer` marked as unique in the schema definition
