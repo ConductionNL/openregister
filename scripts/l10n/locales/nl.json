@@ -3,6 +3,7 @@
 	"scopeNote": "COGNATE RECORD for nl. Every value in l10n/nl.json that was byte-identical to the English source has been reviewed one by one: each is either recorded below with a written reason, or was replaced by a real translation in the same pass. The list is therefore closed - a NEW identical value in nl means a new judgement, not an existing licence.",
 	"cognates": {
 		"Week": "Dutch uses the same word: 'week' is the native Dutch noun for a seven-day period.",
+		"Items": "Dutch uses the loanword 'items' throughout this bundle ('Ingaande items', 'verwijderde items'); the run page's items tab keeps that term.",
 		"3": "Numeric literal; identical in every locale.",
 		"30": "Numeric literal; identical in every locale.",
 		"AVG / Verwerkingsregister": "The source string is already Dutch: AVG is the Dutch name for the GDPR and Verwerkingsregister the statutory register. Translating it would produce the same text.",
