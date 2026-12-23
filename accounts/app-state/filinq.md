@@ -463,3 +463,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 
 2026-12-23T04:14:26Z cb-6 (sonnet) app-filinq, goal 4
 - filinq#3036 (feature/sig-filinq-cb6b-1223 -> feature/refactoring, non-draft): AnonymizationLinkReader::storedObject <= 15 NLOC (findStored), new RBAC/multitenancy test, mutant killed. Left: DocumentAgentService, DocumentShareService (class cap), writeShape codecs, PackageCodec, OfficeTemplate*, SubjectErasure*.
+
+## 2026-12-23T05:16:01Z ag-6 (sonnet) app-filinq goal 4
+- filinq#3037 (feature/sig-filinq-ag6-1223 -> feature/refactoring, non-draft), 6 commits: DownloadAgreementRepository::rowsFor, SubjectErasureService preview/exclude, SubjectErasureAudit::record, SubjectErasureObligations::assessFile, EngineRedactionProfile::save, DocumentAgentService deliverThroughEditor/convertDocumentToPdf, OfficeTemplateRenderer fragments, OfficeTemplateFiller fill/fragment/block, BatchAnonymizationController::batchAnonymize (45 to <16). New/extended tests kill the mutants.
+- Left (lizard -l php -T nloc=25 -w lib): SigningService::signAct (39, ordering comments matter), PortalSigningReceiverController::resolveInvitedSigner (39), DocumentShareService (shareDocument/preflight/shareBundle), SubjectErasurePreview::build, SubjectErasureEraser eraseFinal/erasedCopy, SubjectErasureStore::save, SubjectErasureCertifier::issue, PersonalDataReport::row, UnattendedVerdict::decide, LegalHold*, PseudonymRestoreService restore/produce, FieldPlacements::normaliseOne, DocumentAgentService::record.
+- Setup: bash ~/st/bin/composer-cloud.sh ~/fl (cached, fast); mutate with sed on the lib file and run the touched dir only (the whole tests/unit takes over 8 minutes).
