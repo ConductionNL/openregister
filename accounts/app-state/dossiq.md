@@ -1553,3 +1553,17 @@
 - Pre-existing red on feature/refactoring: tests/vitest/dialogMixins.spec.js 'dsoCaseDialog sends the trimmed authority and note' (expects send called with 3 args incl. 'gm0363'). Next owner: fix on feature/refactoring.
 - Vue pair list tool: python3 script importing check_sig_maintainability dup_windows over src/**/*.vue (pairs by redundant lines). Next pairs: SubstitutionAdmin/Settings (#10324 covers), AdviceRequest/AdviceResponse 29, AssessmentDecision/CasePublish 25 (props assessments/classifications + countsError catch), Dso Collaboration/Forward 25 (skip: tests poke each dialog's vm; merging needs test rewrites), CaseTypeDecisions/PartyKinds widgets 22.
 - Avoid re.S regexes with lazy .*? over whole SFCs in Python: one hung for 2 min; line-index edits are instant.
+
+## 2026-12-23T21:55:15Z jc-8 (opus), app-dossiq
+- Goal 1: no open non-draft dossiq PR is CONFLICTING except the 3 already WITHDRAWN (#10260/#10253/#10251).
+- Goal 4: dossiq#10327 (feature/refactor-dossiq-jc8-1223 -> feature/refactoring, non-draft, 7 commits):
+  - Fixes the 5 vitest specs that were red on feature/refactoring: dialogMixins dsoCaseDialog (ag-7's note), dsoCaseApi, decisionAdviceApi, noticeTextsApi, lastDayAgreesEverywhere. All five followed the object-signature change. Full vitest is green: 1192 files.
+  - Mixins and helpers added:
+    - adviceDialog mixin: AdviceRequest and AdviceResponse dialogs.
+    - caseTypeSaver in mixins/caseTypeWidget.js: the PartyKinds and Decisions widgets.
+    - utils/responseSentence.js: replaces the sentenceOf copies in AssessmentDecision and DocumentAssess, and the inline copy in CasePublish.
+    - utils/caseActionPost.js: the PlanFollowUp and StartFlow dialogs.
+    - AssessedCaseController::asChanger: 5 acts.
+  - Each change mutation-checked. The branch merges #10326 (ag-7), so either PR can land first.
+- Remaining Vue pairs are boilerplate: SessionMinutes/SessionSchedule, ConsentRecord/Remind, AnswerPublish/RecordFinding. Each shares only data(), props and finally blocks: not worth a mixin. Pair lister: /tmp-free recipe = import check_sig_maintainability dup_windows over src/**/*.{vue,js}, count shared window keys per file pair.
+- Composer-local here took ~12 min (prefer-source cloning); start it in the background first.

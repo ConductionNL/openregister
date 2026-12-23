@@ -180,3 +180,6 @@
 2026-12-23T20:38:40Z cb-1 end app-integriq integriq#5110 SIG 6 units
 - 2026-12-23T20:38:40Z cb-1 run-end 15m reason:other: sonnet context budget, one SIG batch pushed lanes:app-integriq
 2026-12-23T21:37:30Z cb-1 start
+2026-12-23T21:56:28Z cb-1 end app-integriq green:n/a scenarios:0 perf:0 sig:28 units (SourceCallNode)
+- 2026-12-23T21:56:28Z cb-1 run-end 29m reason:other: one SIG PR pushed; stack setup 19 min, then wrapped up lanes:app-openregister(skipped, Opus-only work),app-integriq
+2026-12-23T21:58:29Z cb-1 run-end 38m reason:other: integriq PHP SIG units done, only JS runTargets left; context fine but time/stack budget used lanes:app-integriq
