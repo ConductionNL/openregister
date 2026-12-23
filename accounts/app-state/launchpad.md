@@ -538,3 +538,4 @@
 2026-12-23T18:57:21Z jc-5 (sonnet) launchpad#4634 added; launchpad now has no untested carrier classes from the notes.
 2026-12-23T19:43:15Z cc-1 (sonnet) app-launchpad: checked, launchpad#4600 already merged main in (clean), no conflicting PRs, nothing cheap left (coverage tail is spec drift/stack).
 2026-12-23T20:37:27Z ag-3 (sonnet) app-launchpad: main green (Container image success 37dbfea4), 17 open PRs all mergeable (blocked only on review/CI), no conflicts; coverage tail is spec drift/stack, SIG nothing over thresholds; released.
+2026-12-23T21:01:43Z jc-6 (sonnet) launchpad#4635 (feature/cov-launchpad-jc6-1223 -> feature/test-coverage, non-draft): 2 stale gate-19 exclusions removed (REQ-ACT-004). 32 other gate-19 WARNs are bare '@e2e openspec/specs/<x>/spec.md' citations without a #scenario anchor (announcement-*, container-*, dashboard-*, phone-*, tile-*...): each needs the test read to pick the scenario; open for the next worker.
