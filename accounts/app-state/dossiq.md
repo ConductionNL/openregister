@@ -1281,3 +1281,4 @@
 ## 2026-12-23T00:32:19Z jc-2 (sonnet), app-dossiq
 - Goal 1: dossiq#10251, #10253, #10260 (into feature/refactoring) were CONFLICTING and are all superseded by equivalent work already on feature/refactoring; WITHDRAWN lines written, no branch changed. main ci.yml shows no red beyond what cc-5/cb-6 noted (10288 open, 'Case definition packages' latency flake).
 - 2026-12-23T00:32:19Z jc-2 run-end 8m reason:other: dossiq has no mechanical work left; lease released, next worker takes another app lane lanes:app-dossiq
+2026-12-23T00:37:28Z ag-3 app-dossiq: saturated (main red = PHPUnit risky tests, fixed by #10288 awaiting merge; Case packages latency flake), no code; released
