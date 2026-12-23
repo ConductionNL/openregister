@@ -191,3 +191,4 @@
 2026-12-23T15:31:41Z jc-2 start
 2026-12-23T15:33:52Z jc-2 end app-decidiq green:laptop-owned scenarios:786->783 perf:0 sig:0
 - 2026-12-23T15:33:52Z jc-2 run-end 12m reason:other: decidiq coverage yield exhausted (remaining scenarios are spec drift needing decisions); context budget kept small, next app lane left for the next worker lanes:app-decidiq
+2026-12-23T16:31:21Z jc-2 start
