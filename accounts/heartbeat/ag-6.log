@@ -73,3 +73,6 @@
 - 2026-12-23T13:10:04Z ag-6 run-end 19m reason:other: time budget reached on dossiq coverage; PR #10307 pushed, notes written lanes:app-dossiq
 2026-12-23T13:10:04Z ag-6 end app-dossiq dossiq#10307 gate-19 2248->2243
 2026-12-23T13:56:39Z ag-6 start
+2026-12-23T13:59:50Z ag-6 end app-hermiq green:yes scenarios:covered 193->190 perf:0 sig:0
+- 2026-12-23T13:59:50Z ag-6 run-end 30m reason:context-full lanes:app-hermiq
+- 2026-12-23T14:02:41Z ag-6 run-end 8m reason:context-full (very large instruction context; sandbox clock shows 8m) lanes:app-hermiq

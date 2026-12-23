@@ -186,3 +186,4 @@
 2026-12-23T11:44:31Z cc-7 end app-larpinq no PR (browser-only remainder)
 2026-12-23T11:48:22Z cc-7 end app-pipelinq green:laptop-owned scenarios:2027->2019 perf:0 sig:0
 - 2026-12-23T11:48:22Z cc-7 run-end 27m reason:other: one PR per repo reached in portaliq (#4998 PtChrome flyout descriptions), integriq (#5093, 25 scenarios) and pipelinq (#5546, 8 scenarios) plus the coordinator pass; larpinq's remainder is browser-only (needs a stack, not reachable in the time left) and the next pipelinq/integriq scenarios need per-scenario spec reading that would not reach a verified push before ~45m lanes:coordinator,mijn-conduction-build-r2-1222,app-integriq,app-larpinq,app-pipelinq
+2026-12-23T14:21:17Z cc-7 start
