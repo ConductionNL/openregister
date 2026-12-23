@@ -129,18 +129,33 @@ class ObjectWriteKeepTest extends TestCase {
 	}//end testNoRuleChangesNothing()
 
 	/**
-	 * Keep leaves a readOnly field out of the write instead of re-sending its stored value.
+	 * A readOnly, generated identifier that keep names is written back as stored, so a replace write keeps it.
 	 *
 	 * @return void
 	 */
-	public function testAKeptReadOnlyFieldIsLeftOutNotReSent(): void {
-		$schema = new ObjectWriteSchemaFields(properties: ['isFinalStatus' => ['type' => 'boolean', 'readOnly' => true], 'owner' => ['type' => 'string']]);
-		$keep = (new ObjectWriteKeep(rule: ['fields' => ['isFinalStatus', 'owner']]))->forSchema(schema: $schema);
+	public function testANamedReadOnlyIdentifierIsWrittenBackAsStored(): void {
+		$schema = new ObjectWriteSchemaFields(properties: ['identifier' => ['type' => 'string', 'readOnly' => true], 'title' => ['type' => 'string']]);
+		$keep = (new ObjectWriteKeep(rule: ['fields' => ['identifier']]))->forSchema(schema: $schema);
 
-		$fields = $keep->apply(stored: ['isFinalStatus' => true, 'owner' => 'a'], fields: ['isFinalStatus' => false, 'owner' => 'b', 'title' => 't']);
+		$fields = $keep->apply(stored: ['identifier' => 'BUDGET-79', 'title' => 'old'], fields: ['identifier' => 'AQ-12', 'title' => 'new']);
+
+		self::assertSame(['title' => 'new', 'identifier' => 'BUDGET-79'], $fields);
+		self::assertSame(['title' => 'new'], $keep->apply(stored: ['title' => 'old'], fields: ['title' => 'new']));
+	}//end testANamedReadOnlyIdentifierIsWrittenBackAsStored()
+
+	/**
+	 * Under unmapped: true a readOnly derived field stays out of the write, so a stale derived value is never re-sent.
+	 *
+	 * @return void
+	 */
+	public function testUnmappedLeavesAReadOnlyDerivedFieldOut(): void {
+		$schema = new ObjectWriteSchemaFields(properties: ['isFinalStatus' => ['type' => 'boolean', 'readOnly' => true], 'owner' => ['type' => 'string'], 'title' => []]);
+		$keep = (new ObjectWriteKeep(rule: ['unmapped' => true]))->forSchema(schema: $schema);
+
+		$fields = $keep->apply(stored: ['isFinalStatus' => true, 'owner' => 'a', 'title' => 'old'], fields: ['title' => 't']);
 
 		self::assertSame(['title' => 't', 'owner' => 'a'], $fields);
-	}//end testAKeptReadOnlyFieldIsLeftOutNotReSent()
+	}//end testUnmappedLeavesAReadOnlyDerivedFieldOut()
 
 	/**
 	 * Under unmapped: true every declared, writable field the mapping does not write is written back as stored.

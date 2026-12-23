@@ -330,6 +330,37 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	}//end validateConfig()
 
 	/**
+	 * Refuse the config of a webhook trigger on a DISABLED flow.
+	 *
+	 * The same checks as {@see validateConfig()}, except that an EMPTY `runAs` is
+	 * accepted: an imported package cannot know a user of this instance. The
+	 * webhook endpoint answers only for an enabled flow, and enabling the flow
+	 * runs {@see validateConfig()} again, so nothing fires without an identity.
+	 *
+	 * @param array<string, mixed> $config The node's config.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the config is refused.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function validateConfigWhileDisabled(array $config): void {
+		if (trim((string)($config['runAs'] ?? '')) !== '') {
+			$this->validateConfig(config: $config);
+			return;
+		}
+
+		$this->assertKnownAuthentication(config: $config);
+		self::assertWebhookOptions(config: $config);
+		$response = FlowWebhookResponse::declared(config: $config);
+		if ($response !== null) {
+			FlowWebhookResponse::check(response: $response);
+		}
+	}//end validateConfigWhileDisabled()
+
+	/**
 	 * The trimmed `runAs` of a config, refused when it is empty.
 	 *
 	 * @param array<string, mixed> $config The node's config.

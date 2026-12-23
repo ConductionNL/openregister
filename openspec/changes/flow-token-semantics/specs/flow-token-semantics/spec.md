@@ -38,7 +38,7 @@ A node that declares `merge: "each"` SHALL instead fire once per arriving branch
 
 ### Requirement: Flows stored before this change keep their merge rule
 
-A repair step SHALL write `merge: "each"` on every merge of every stored flow that does not declare `merge`, and SHALL NOT write it on a join step. It SHALL run once, recorded by the app config flag `flow_merge_rule_pinned`, so that a flow saved after the upgrade keeps the new rule; a fresh install SHALL set the flag. When the flows cannot be read, the step SHALL warn and leave the flag unset.
+A repair step SHALL write `merge: "each"` on every merge of every stored flow that does not declare `merge`, and SHALL NOT write it on a join step. It SHALL run once, recorded by the app config flag `flow_merge_rule_pinned`, so that a flow saved after the upgrade keeps the new rule; a fresh install SHALL set the flag. When the flows cannot be read, the step SHALL warn and leave the flag unset. A flow that cannot be written SHALL be named in a warning and adopt the new rule, and the step SHALL go on with the other flows. The step SHALL reach stored flows through a Processes contract in the Kernel that sees the flows of every organisation, not through the flow storage itself.
 
 The preflight SHALL warn, with reason `merge-fires-per-arrival`, about every aggregate, anti-join or collect step that a merge with `merge: "each"` reaches without a waiting merge or join in between.
 

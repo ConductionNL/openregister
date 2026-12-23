@@ -30,8 +30,9 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 /**
  * Matches a source comment against the notes an earlier import wrote without a source id.
  *
- * Texts are compared with whitespace collapsed. A note of at least TRUNCATED_AT characters
- * matches a longer comment that starts with it, because the earlier import cut texts there.
+ * Texts are compared with whitespace collapsed. A note of about TRUNCATED_AT characters (at
+ * least TRUNCATED_AT minus CUT_SLACK) matches a longer comment that starts with it, because the
+ * earlier import cut texts there; a trailing ellipsis or `[...]` that import added is ignored.
  *
  * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
  */
@@ -43,6 +44,20 @@ final class ObjectNoteAdoption {
 	 * @var integer
 	 */
 	public const TRUNCATED_AT = 1000;
+
+	/**
+	 * How many characters short of TRUNCATED_AT a cut note may be: a trimmed cut or an added marker.
+	 *
+	 * @var integer
+	 */
+	public const CUT_SLACK = 10;
+
+	/**
+	 * A marker an earlier import put after a text it cut: an ellipsis or `[...]`.
+	 *
+	 * @var string
+	 */
+	private const CUT_MARKER = '/\s*(?:\[\s*(?:\.\.\.|…)\s*\]|\.\.\.|…)$/u';
 
 	/**
 	 * The ids of the un-linked notes the comment matches.
@@ -80,8 +95,35 @@ final class ObjectNoteAdoption {
 			return true;
 		}
 
-		return mb_strlen($stored) >= self::TRUNCATED_AT && $normalised !== '' && str_starts_with($wanted, $normalised) === true;
+		$start = $this->withoutCutMarker(text: $normalised);
+
+		return mb_strlen($stored) >= (self::TRUNCATED_AT - self::CUT_SLACK) && $start !== '' && str_starts_with($wanted, $start) === true;
 	}//end sameText()
+
+	/**
+	 * A normalised text without the marker an earlier import put after a text it cut.
+	 *
+	 * @param string $text The normalised text.
+	 *
+	 * @return string The text without a trailing ellipsis or `[...]`.
+	 */
+	private function withoutCutMarker(string $text): string {
+		return rtrim((string) preg_replace(self::CUT_MARKER, '', $text));
+	}//end withoutCutMarker()
+
+	/**
+	 * Whether two texts read the same with whitespace collapsed.
+	 *
+	 * @param string $one   A text.
+	 * @param string $other Another text.
+	 *
+	 * @return bool True when they read the same.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-adopts-a-cut-off-note-as-the-first-part-of-a-long-comment-req-syn-015
+	 */
+	public function sameReading(string $one, string $other): bool {
+		return $this->normalised(text: $one) === $this->normalised(text: $other);
+	}//end sameReading()
 
 	/**
 	 * A text with every run of whitespace collapsed to one space, trimmed.
