@@ -164,3 +164,6 @@
 2026-12-23T18:05:02Z cb-5 end perf-own-dossiq-dashboard-1223 no build: lever already measured no-gain, needs refstack
 2026-12-23T18:13:53Z cb-5 end or-main-gates-spec-1223 gates 14 + 119 PRs (#16876, #16879)
 - 2026-12-23T18:13:53Z cb-5 run-end 12m reason:other: no Sonnet-takeable lane had work I could finish without a reference stack; two gate fixes opened lanes:perf-own-dossiq-dashboard-1223,or-main-gates-spec-1223
+2026-12-23T19:05:00Z cb-5 start
+2026-12-23T19:06:28Z cb-5 end app-shillinq saturated, no code
+2026-12-23T19:06:28Z cb-5 run-end 20m reason:other: every app lane saturated or leased, openregister red phpmd already covered by 60+ open PRs, perf list has no free Sonnet item lanes:app-planninq,app-shillinq
