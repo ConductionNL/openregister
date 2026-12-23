@@ -55,3 +55,4 @@ nothing is indistinguishable from one that ran.
 #### Scenario: Mapping is available to every app's flows
 - **WHEN** a flow owned by `openconnector` or `hermiq` uses `openregister.map`
 - **THEN** the node resolves, because it is contributed to the shared catalogue rather than to one app's flows.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeCatalogueParityNodesTest::testTheMapNodeResolvesFromTheSharedCatalogueForEveryApp

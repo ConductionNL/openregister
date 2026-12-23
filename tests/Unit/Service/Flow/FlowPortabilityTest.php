@@ -440,6 +440,47 @@ class FlowPortabilityTest extends TestCase {
 	}//end testARefusedSaveRollsItsNewDraftBack()
 
 	/**
+	 * One flow's refused save fails that flow alone: its draft is rolled back and the package's other flows still import.
+	 *
+	 * @spec openspec/changes/flow-import-hygiene/specs/flow-import-hygiene/spec.md#scenario-a-refused-save-rolls-its-new-draft-back
+	 *
+	 * @return void
+	 */
+	public function testARefusedSaveFailsOnlyThatFlowAndTheRestStillImport(): void {
+		$first = $this->stored();
+		$second = $this->stored(uuid: '22222222-2222-4222-8222-222222222222');
+		$entryFirst = self::exported(flow: $first);
+		$entryFirst['nodes'][1]['config']['mapping'] = 'issue-v2';
+		$entrySecond = self::exported(flow: $second);
+		$entrySecond['nodes'][1]['config']['mapping'] = 'issue-v2';
+		$this->versions->method('versionsOf')->willReturn([]);
+		$this->versions->expects($this->exactly(2))->method('createDraft');
+		$calls = 0;
+		$this->flows->method('save')->willReturnCallback(
+			static function (array $data, ?string $uuid=null) use (&$calls, $second): Flow {
+				$calls++;
+				if ($calls === 1) {
+					throw new RuntimeException('runAs is required');
+				}
+
+				return $second;
+			}
+		);
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->expects($this->exactly(2))->method('beginTransaction');
+		$db->expects($this->once())->method('commit');
+		$db->expects($this->once())->method('rollBack');
+
+		$report = $this->portability(db: $db)->import(document: [$entryFirst, $entrySecond]);
+
+		$this->assertSame(expected: FlowPortability::ACTION_FAILED, actual: $report['flows'][0]['action']);
+		$this->assertSame(expected: 'runAs is required', actual: $report['flows'][0]['message']);
+		$this->assertSame(expected: FlowPortability::ACTION_UPDATE, actual: $report['flows'][1]['action']);
+		$this->assertSame(expected: 1, actual: $report['summary'][FlowPortability::ACTION_FAILED]);
+		$this->assertSame(expected: 1, actual: $report['summary'][FlowPortability::ACTION_UPDATE]);
+	}//end testARefusedSaveFailsOnlyThatFlowAndTheRestStillImport()
+
+	/**
 	 * A new draft and its graph write commit together.
 	 *
 	 * @return void

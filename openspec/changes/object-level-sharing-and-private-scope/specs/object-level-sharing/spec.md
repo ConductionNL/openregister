@@ -80,6 +80,7 @@ granted read-only who can see the object MUST still be refused the action.
 - **WHEN** a principal granted only read attempts an action their grant does not cover
 - **THEN** the action is refused
 - **AND** they can still read the object
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectGrantResolverGoldenTest::testAReadOnlyRecipientIsRefusedTheActionButStillReads
 
 ### Requirement: A caller can list what was shared with them
 

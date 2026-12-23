@@ -999,6 +999,7 @@ The change SHALL preserve the public API of `CnObjectSidebar` and the existing `
 - **WHEN** the schema is loaded after the change
 - **THEN** `linkedTypes` validation MUST pass
 - **AND** the schema MUST continue to limit integrations to the same two types
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Db\SchemaLinkedTypesTest::testExistingSchemaWithLinkedTypesWorksUnchanged
 
 #### Scenario: Schema author can narrow the migrated defaults
 

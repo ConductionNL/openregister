@@ -479,6 +479,7 @@ Changes to computed field values MUST be tracked in the audit trail just like ma
 - **GIVEN** a computed field with `evaluateOn: read`
 - **WHEN** the computed value changes because source data changed
 - **THEN** no audit trail entry MUST be created for the read-time computed field (since it is never persisted)
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testReadTimeComputedFieldsAreNotAudited
 
 ### Requirement: Import and Export Behavior
 During data import, computed field values in the import payload MUST be ignored for `evaluateOn: save` fields (they will be recomputed). During export, computed field values MUST be included in the exported data with a metadata indicator that they are computed.
@@ -1531,6 +1532,7 @@ refused while another migration of the same sequence is running.
 - **GIVEN** a schema declaring a second identifier with its own prefix
 - **WHEN** an object is created
 - **THEN** it carries both identifiers, each from its own sequence
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Listener\GeneratedIdentifierReservedTest::testASecondIdentifierDrawsItsOwnSequence
 
 #### Scenario: a reserved value is never issued
 - **GIVEN** a reserved value

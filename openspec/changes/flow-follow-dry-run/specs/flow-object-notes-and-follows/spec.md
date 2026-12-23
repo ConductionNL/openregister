@@ -9,8 +9,10 @@ In a dry run, the object-follow step MUST decide every item exactly as a run doe
 - WHEN the flow runs as a dry run
 - THEN no follow is stored
 - AND the items report `created`, `unchanged`, and `skipped` with "not an enabled user account"
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\ObjectFollowNodeTest::testADryRunDecidesEveryFollowAndWritesNone
 
 #### Scenario: A dry run keeps the run's refusals
 - GIVEN a run that may not change the object
 - WHEN the follow step is simulated
 - THEN the step fails as it would in a run
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\ObjectFollowNodeTest::testADryRunStillRefusesAnObjectTheRunMayNotChange
