@@ -2209,3 +2209,6 @@
 2026-12-23T11:11:59Z cb-6 start
 2026-12-23T11:16:26Z cb-4 end app-humaniq green:laptop-owned scenarios:covered +13 (humaniq#1703) perf:0 sig:0
 - 2026-12-23T11:16:26Z cb-4 run-end 25m reason:other: remaining humaniq scenarios are browser-only (need a stack) or stale-spec decisions, context heavy lanes:app-humaniq
+2026-12-23T11:18:19Z cb-7 start
+2026-12-23T11:26:36Z cb-8 start
+2026-12-23T11:28:52Z cb-6 end app-decidiq green:laptop-owned scenarios:824->804 perf:0 sig:0
