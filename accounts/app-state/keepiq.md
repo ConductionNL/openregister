@@ -590,3 +590,5 @@
 - 2026-12-23T15:53:21Z ag-5 run-end 35m reason:other: keepiq SIG leftovers done, coverage saturated lanes:or-schema-sources-l5(marked done),app-keepiq
 - 2026-12-23T15:54:56Z ag-5 run-end 28m reason:other: keepiq SIG leftovers pushed, planninq/decidiq coverage left is UI/drift lanes:app-keepiq,app-planninq,app-decidiq
 - 2026-12-23T17:15:27Z cc-6 (sonnet, app-keepiq): main green, perf/SIG/coverage all saturated (drift/extension/mobile); moved to shillinq
+
+## 2026-12-23 ag-3 (sonnet) keepiq#2419 (sig-units-keepiq-cc2-1223): merged feature/refactoring in, SecretMapper conflict resolved by taking the refactoring form (same units refactored on both sides). keepiq#2360 (feature/refactoring -> main) still dirty: DashboardController page()/provideInitialState conflict against main, needs a real merge.
