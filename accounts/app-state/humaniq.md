@@ -614,3 +614,5 @@
 
 2026-12-23T18:38:26Z ag-3 (sonnet) humaniq gate-19 on feature/test-coverage: 71 uncovered, 0 WARN. Checked beta-alignment (3 scenarios compare info.xml with conduction-website product page: cross-repo, not linkable here) and humaniq-manifest-pipeline (buildScripts.golden.test.mjs is generic, does not assert the 60-page expansion or the boot path). Nothing pushed.
 - 2026-12-23T18:38:26Z ag-3 run-end 1m reason:other: sonnet worker, every free app lane reduced to spec drift, cross-repo scenarios or live-stack Playwright; no honest candidate lanes:app-buildiq,app-humaniq,app-portaliq
+
+2026-12-23T18:51:37Z jc-4 (sonnet) app-humaniq goal 4: humaniq#1721 (feature/sig-units-humaniq-jc4-1223 -> feature/refactoring, non-draft): AgendaComposer::shiftEntries CCN 7 -> 4 via assignmentInWindow; Agenda tests 124 OK, phpcs/phpmd clean. Main green, no conflicting PRs, goal 2 saturated (71 uncovered, stack/drift). Left: NlCaoChecks::verlofMinimumSatisfied, SetupController::loadDataset CCN 7, ObjectListenerRegistrations 5 params. Vendor cache ~/w/vendor-humaniq-c12a2f1ca225.
