@@ -308,6 +308,8 @@ class ObjectActionRunnerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $answer['status']);
 		$this->assertSame('Step 1 failed: not-available', $answer['body']['error']);
+		$this->assertSame(['error', 'run', 'outcome', 'action', 'links'], array_keys($answer['body']));
+		$this->assertArrayNotHasKey('details', $answer['body']);
 	}//end testAFailedStepsRunIs422NamingTheError()
 
 	public function testAnActionOverATransitionKeepsTheTransitionsGuards(): void {

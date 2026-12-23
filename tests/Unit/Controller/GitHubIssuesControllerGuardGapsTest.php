@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\GitHubIssuesController;
+use OCA\OpenRegister\Controller\Support\GitHubFailureResponses;
 use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubGuards;
 use OCA\OpenRegister\Service\Configuration\GitHubRequestValidator;
@@ -99,7 +100,8 @@ class GitHubIssuesControllerGuardGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnErrorWithoutResponseIsNoRateLimit(): void {
-		$map = new ReflectionMethod(GitHubIssuesController::class, 'mapGitHubRateLimit');
+		$map      = new ReflectionMethod(GitHubFailureResponses::class, 'mapGitHubRateLimit');
+		$failures = new GitHubFailureResponses(logger: $this->createMock(LoggerInterface::class));
 		$withoutResponse = new class('no response') extends Exception {
 			/**
 			 * No response arrived.
@@ -111,7 +113,7 @@ class GitHubIssuesControllerGuardGapsTest extends TestCase {
 			}//end getResponse()
 		};
 
-		$this->assertNull($map->invoke($this->controller(), new Exception('plain')));
-		$this->assertNull($map->invoke($this->controller(), $withoutResponse));
+		$this->assertNull($map->invoke($failures, new Exception('plain')));
+		$this->assertNull($map->invoke($failures, $withoutResponse));
 	}//end testAnErrorWithoutResponseIsNoRateLimit()
 }//end class

@@ -17,6 +17,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerHmacInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
 use OCA\OpenRegister\Service\Flow\WebhookCall;
 use OCA\OpenRegister\Service\Flow\WebhookProfileVerifier;
 use OCA\OpenRegister\Service\Flow\WebhookVerificationProfile;
@@ -122,6 +124,17 @@ class WebhookProfileVerifierTest extends TestCase {
 		$this->assertFalse($verifier->admits(config: [], call: new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: 'alice')));
 	}//end testAdmitsReadsTheTriggerConfigAndFailsClosed()
 
+	public function testTheBrokerIsAskedAsTheFlowsOwningApp(): void {
+		$this->assertSame('integriq', $this->askedApp(appId: 'integriq'));
+		$this->assertSame('integriq', $this->askedApp(appId: '  integriq '));
+	}//end testTheBrokerIsAskedAsTheFlowsOwningApp()
+
+	public function testAFlowWithoutAnOwningAppIsCheckedAsOpenRegister(): void {
+		$this->assertSame(WebhookProfileVerifier::APP_ID, $this->askedApp(appId: ''));
+		$this->assertSame(WebhookProfileVerifier::APP_ID, $this->askedApp(appId: '   '));
+		$this->assertSame(WebhookProfileVerifier::APP_ID, $this->askedApp(appId: null));
+	}//end testAFlowWithoutAnOwningAppIsCheckedAsOpenRegister()
+
 	public function testTheProfileIsReadFromAJsonString(): void {
 		$profile = WebhookVerificationProfile::fromConfig(
 			config: ['verification' => (string)json_encode(['credentialRef' => HmacBrokerFixture::PLAIN, 'header' => 'X-Sig'])]
@@ -185,6 +198,37 @@ class WebhookProfileVerifierTest extends TestCase {
 	private function verify(WebhookVerificationProfile $profile, string $raw, array $headers): bool {
 		return $this->verifier()->verify(profile: $profile, call: new WebhookCall(raw: $raw, headers: $headers, actingUserId: 'alice'));
 	}//end verify()
+
+	/**
+	 * The app id a signed call made with this owning app reaches the broker with.
+	 *
+	 * @param string|null $appId The call's owning app, or null to leave it out.
+	 *
+	 * @return string
+	 */
+	private function askedApp(?string $appId): string {
+		$asked  = [];
+		$broker = $this->createMock(CredentialBrokerHmacInterface::class);
+		$broker->expects($this->once())->method('verifyHmac')->willReturnCallback(
+			static function (HmacCheck $check) use (&$asked): bool {
+				$asked[] = $check->appId;
+				return true;
+			}
+		);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn(self::NOW);
+		$headers = ['x-sig' => hash_hmac('sha256', self::BODY, HmacBrokerFixture::SECRET)];
+		$call    = match ($appId) {
+			null => new WebhookCall(raw: self::BODY, headers: $headers, actingUserId: 'alice'),
+			default => new WebhookCall(raw: self::BODY, headers: $headers, actingUserId: 'alice', appId: $appId),
+		};
+
+		$verified = (new WebhookProfileVerifier(broker: $broker, time: $time))->verify(profile: $this->profile(['header' => 'X-Sig']), call: $call);
+
+		$this->assertTrue($verified);
+
+		return $asked[0];
+	}//end askedApp()
 
 	/**
 	 * The verifier over the fixture's real broker, at NOW.
