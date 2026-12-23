@@ -165,3 +165,5 @@
 2026-12-23T05:16:22Z cc-7 end or-phpmd-size-2 TooManyMethods+ECC+TPM: 376->375 (openregister#16825)
 - 2026-12-23T05:16:22Z cc-7 run-end 54m reason:other: lane unit done past 45m (full-lib phpmd scan took ~20m) lanes:or-phpmd-size-2
 2026-12-23T05:22:49Z cc-7 start
+2026-12-23T05:58:34Z cc-7 end mijn-conduction-data-1222 READY pipelinq#5535 + portaliq#4975 (item 4)
+- 2026-12-23T05:58:34Z cc-7 run-end 46m reason:other: lane unit done at the 45m mark (item 4 both halves READY) lanes:mijn-conduction-data-1222

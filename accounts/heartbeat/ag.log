@@ -1986,3 +1986,5 @@
 2026-12-23T05:48:45Z ag-5 start
 2026-12-23T06:00:53Z ag-5 end app-learniq green:yes scenarios:covered +2 perf:0 sig:0
 - 2026-12-23T06:00:53Z ag-5 run-end 33m reason:other: remaining learniq scenarios need portaliq+filinq stack; other app lanes saturated lanes:app-learniq
+2026-12-23T05:55:34Z ag-6 start
+2026-12-23T05:57:23Z ag-6 end app-portaliq portaliq#4974 sig dup

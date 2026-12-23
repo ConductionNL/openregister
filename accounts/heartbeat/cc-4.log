@@ -147,3 +147,5 @@
 2026-12-23T03:02:00Z cc-4 end cov-decidiq-a-m scenarios:825->825 (no code, spec drift noted)
 - 2026-12-23T03:02:00Z cc-4 run-end 28m reason:other: only free lanes were saturated app-openregister and spec-drift decidiq coverage; no code lane left that fits Sonnet in the remaining time lanes:cov-decidiq-a-m
 2026-12-23T04:00:23Z cc-4 start
+2026-12-23T06:00:06Z cc-4 start
+2026-12-23T06:00:50Z cc-4 end perf-dialogs-alias-1222 finished, marked done

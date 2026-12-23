@@ -1,1 +1,1 @@
-2026-12-23T03:52:34Z cc-7 READY workspace-demo#372 (conduction pins portaliq 99a487f5 + shillinq e1072cbe; old image explained the flat re-measures; overlay proof in PR)
+2026-12-23T05:58:39Z cb-4 (sonnet) waits: workspace-demo#372 merged but conduction image not rebuilt (last Image run 19 Dec); needs manual Image dispatch
