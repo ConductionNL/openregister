@@ -11,6 +11,6 @@ Ruben, 23 Dec 2026: "admin merge them and then get main back to green". With the
 1. Find main's red. Read the Code Quality run on the newest main commit once. If it is still queued, run the same gates locally on a clean clone of main: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, `npm run lint`, and the Newman collection if the run has one. Compare with `main` before the merges (the parent of #16806's merge commit) so you fix only what the merges brought in, not older debt.
 2. Fix forward in small PRs to main, one concern each. Never silence an analyser: no new baseline entries, no suppressions, no lowered levels. If a finding cannot be fixed in under an hour, revert the change that caused it, in a PR that says why.
 3. "Green" means every required check on main passes. Write the check list and each one's result in RESULTS.md.
-4. #16777 still conflicts with main. Merge main into its branch (never rebase or force-push a pushed branch), fix it, and leave it open for the coordinator.
+4. The coordinator resolves the conflicting PRs itself on 23 Dec (Ruben: "resolve the conflicts and merge the rest") and is admin-merging every open own PR and minor dependabot bump into main. Do not touch other PR branches. Start from the newest main when you begin, since more merges land through the morning.
 
 The coordinator admin-merges your PRs on local green. When main is green, append to `iafc/RESULTS.md` (PR numbers, the check list), create `accounts/done/iafc-openregister-main-green`, say finished.
