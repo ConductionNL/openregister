@@ -155,6 +155,8 @@ final class SystemOperationContext implements SystemOperationContextInterface {
 	 * @throws SystemContextUnavailableException When elevation is not available.
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
+	 *
+	 * @orphan-auth exclude cross-app entry point on SystemOperationContextInterface; callers are consuming apps declaring a system write (REQ-SWD-001)
 	 */
 	#[\Override]
 	public function assertSystem(string $what, callable $operation) {
