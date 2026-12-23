@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Starts the flow at a record's date plus an offset.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
  */
 class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNodeInterface, IFlowNodeConfigForm {
 	use FormFieldsTrait;
@@ -70,7 +70,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -82,7 +82,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -94,7 +94,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -109,7 +109,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -121,7 +121,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -133,7 +133,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {

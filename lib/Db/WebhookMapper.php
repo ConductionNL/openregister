@@ -357,7 +357,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @return int How many webhooks were disabled.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	#[\Override]
 	public function disableOwnedBy(string $uid): int {

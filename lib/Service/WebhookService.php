@@ -629,7 +629,7 @@ class WebhookService {
 	 *
 	 * @return bool True to queue no job; always false for an administrator's webhook.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) OwnedWebhookView is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -934,7 +934,7 @@ class WebhookService {
 	 *
 	 * @return WebhookDelivery|null The delivery to send, or null.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	private function ownerView(WebhookDelivery $delivery): ?WebhookDelivery {
 		if (trim((string)$delivery->webhook->getOwner()) === '') {

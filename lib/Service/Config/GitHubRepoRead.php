@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/federated-config-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use RuntimeException;
  * GitHub API path, so a caller-supplied value can never reach another
  * endpoint or another host.
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/federated-config-sharing/spec.md
  */
 final class GitHubRepoRead {
 
@@ -75,7 +75,7 @@ final class GitHubRepoRead {
 	 *
 	 * @throws RuntimeException When the repository or the ref is not a safe GitHub coordinate.
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public static function of(string $repo, ?string $ref = null, ?string $credentialId = null, ?BrokerIdentity $identity = null): self {
 		[$owner, $name] = self::ownerAndName(repo: $repo);
@@ -172,7 +172,7 @@ final class GitHubRepoRead {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function apiPath(): string {
 		return '/repos/' . $this->owner . '/' . $this->name;
@@ -183,7 +183,7 @@ final class GitHubRepoRead {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function treeRef(): string {
 		return ($this->ref ?? 'HEAD');

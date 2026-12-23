@@ -104,7 +104,7 @@ final class ConfigPublishTarget {
 	 *
 	 * @return self A copy of this target with the description.
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function withDescription(string $description): self {
 		$copy = clone $this;
@@ -118,7 +118,7 @@ final class ConfigPublishTarget {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function description(): string {
 		return $this->description;

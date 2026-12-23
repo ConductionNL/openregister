@@ -413,7 +413,7 @@ final class AuditListParams {
 	 *
 	 * @return string|null The category, or null when the request names an unknown one.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function requestedCategory(): ?string {
 		$asked = $this->request->getParam('category');
