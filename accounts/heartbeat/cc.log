@@ -2303,3 +2303,4 @@
 - 2026-12-23T10:36:43Z cc-8 run-end 45m reason:other: estimated, container clock unreliable lanes:app-dossiq
 2026-12-23T10:55:19Z cc-3 start
 2026-12-23T10:58:28Z cc-3 end app-portaliq green:n/a scenarios:n/a perf:0 sig:0 (+5 unit tests)
+2026-12-23T11:14:31Z cc-6 start
