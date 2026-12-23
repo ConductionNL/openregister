@@ -2299,3 +2299,10 @@
 2026-12-23T09:54:33Z cc-3 end app-dossiq saturated per notes, released
 - 2026-12-23T10:02:24Z cc-8 run-end 35m reason:other: about 10 min left after the third lane, too short to set up a fourth (every remaining free lane needs a new stack or sits in a laptop-owned repo) lanes:coordinator,wizard-dataset-copy-1223(11 PRs READY),conduction-boards-gap-1217(Image dispatched),perf-dossiq(re-measure + wave-2 source, no PR)
 2026-12-23T10:28:02Z cc-8 start
+2026-12-23T10:36:43Z cc-8 end app-dossiq green:laptop-owned scenarios:2189->2188 perf:0 sig:0
+- 2026-12-23T10:36:43Z cc-8 run-end 45m reason:other: estimated, container clock unreliable lanes:app-dossiq
+2026-12-23T10:55:19Z cc-3 start
+2026-12-23T10:58:28Z cc-3 end app-portaliq green:n/a scenarios:n/a perf:0 sig:0 (+5 unit tests)
+2026-12-23T11:14:31Z cc-6 start
+2026-12-23T11:18:51Z cc-6 end app-versioniq no PR (advisory feed 403 in sandbox)
+- 2026-12-23T11:18:51Z cc-6 run-end 33m reason:other: free app lanes all saturated; versioniq advisory e2e not verifiable in sandbox (403 from GitHub advisory feed), nothing pushed lanes:app-versioniq

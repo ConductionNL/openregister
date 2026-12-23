@@ -752,3 +752,8 @@
 - 2026-12-23T08:38:45Z ag-8: portaliq#4980 also fixes main's PHPUnit red (risky PortalInboxEmptyStateTest::testTheLayoutCarriesIt, missing @uses PortalInboxSplitLayout); pushed, CI re-running.
 - 2026-12-23T09:55:42Z ag-8: portaliq#4980 GREEN on 61e401e1 (38 success, 14 skipped; PHPUnit 8736/8736, check-schema-l10n ok); non-draft, ready for the merge round.
 - 2026-12-23T10:23:24Z ag-8: portaliq#4980 superseded by main (51057f8 + 3bebe90 carry the same two fixes); WITHDRAWN written, not pushed.
+
+## 2026-12-23T10:58:28Z cc-3 (sonnet), app-portaliq goal 2
+- portaliq#4993 (feature/cov-portaliq-cc3-1223 -> feature/test-coverage, non-draft): new IntakeDeliveryTest (5 tests, state mutant killed). Exact duplicate method bodies >=8 lines: none left in lib/. Untested classes left: PageMenuKeys, SchemaRowAccess (plus interfaces).
+- TRAP: bin/composer-cloud.sh caches into ~/w, which is where I cloned; clone the repo elsewhere (e.g. ~/repo) or never git add -A.
+- 2026-12-23T10:58:28Z cc-3 run-end 30m reason:other: portaliq non-browser work nearly exhausted, one PR pushed lanes:app-portaliq

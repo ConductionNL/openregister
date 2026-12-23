@@ -577,3 +577,10 @@
 
 ## 2026-12-23T07:25:13Z jc-1 (sonnet) app-humaniq (scan only, no code)
 - No CONFLICTING PR; #1699 (main-green), #1698/#1649 promotions blocked on checks only. Goal 4 leftovers unchanged (AgendaComposer::shiftEntries, NlCaoChecks complexity limits; 5-param non-ctors; hoursPayFor commit 39c04045 needs forward tests).
+
+## 2026-12-23T11:11:44Z cb-4 (sonnet) app-humaniq goal 2
+- Coverage: humaniq#1703 (feature/cov-humaniq-cb4-1223 -> feature/test-coverage, non-draft): 11 scenarios linked, each cited test run green, mutants killed. time-entry-capture running total; loonaangifte 'sent filing' (scenario was stale: corrigeren edge was removed by filings-correction-message, scenario rewritten + new test); humaniq-manifest-pipeline route collision (check:manifest-parity, scenario text updated: derived pairs); goals-okr 3 (3 new declaration tests in OkrDeclarationTest); portal-contribution 2 (manager label asserted); hr-reports wage cost + leave balances (hrReports.test.mjs).
+- Stale scenarios found, not edited: verzuim-analytics-widgets 'Long-term widget' and 'Monthly sum' (dash-verzuim-langdurig / dash-leave-hours-month widgets no longer exist in the manifest); humaniq-manifest-pipeline '60 index pages' (225 pages now).
+- Left: browser-only scenarios (employee-and-contract-records, hrmq-personal-dashboard, record-audit-history, portal-audiences, first-time-setup marketplace); asset-management 10; hr-reports builder/export scenarios; avg-dsr 'legal-hold PDF refused' needs an erase-service test (no test reports a GeneratedDocument in held).
+- Setup: composer install --prefer-source ~8 min in background; npm ci 17s.
+- 2026-12-23T11:16:26Z cb-4 update: humaniq#1703 also has avg-dsr legal-hold PDF (AvgDsrServiceTest, mutant killed) and docudesk payslip action (DocumentActionsDeclarationTest). 13 scenarios in total. Full tests/Unit 6033 OK. Next: the contract/werkgeversverklaring actions (manifest labels differ from spec text: 'Generate employment contract' / 'Make employer statement'), browser-only specs via a stack.

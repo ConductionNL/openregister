@@ -1,1 +1,1 @@
-2026-12-23T10:15:40Z cc-6 (sonnet) app-dossiq saturated, released
+2026-12-23T10:36:43Z cc-8 dossiq#10299 3 drifts synced to shipped + 2 tests (gate-19 2189->2188); notes: drifts are decidable, not saturated
