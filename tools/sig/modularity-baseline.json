@@ -445,6 +445,7 @@
   "lib/Kernel/Contracts/Core/ActorForwardedRunInterface.php",
   "lib/Kernel/Contracts/Core/AdhocAggregationInterface.php",
   "lib/Kernel/Contracts/Core/AggregationCacheInterface.php",
+  "lib/Kernel/Contracts/Core/AnonymousRedactionInterface.php",
   "lib/Kernel/Contracts/Core/ApiVersionsInterface.php",
   "lib/Kernel/Contracts/Core/AppConfigurationImportInterface.php",
   "lib/Kernel/Contracts/Core/AppDeepLinksInterface.php",

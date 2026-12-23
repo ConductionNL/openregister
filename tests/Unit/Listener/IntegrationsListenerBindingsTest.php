@@ -50,6 +50,6 @@ class IntegrationsListenerBindingsTest extends TestCase
         $bindings = IntegrationsListenerBindings::BINDINGS;
         $this->assertSame(WebhookEventListener::class, $bindings[AppEventWebhookListenerInterface::class]);
         $this->assertSame(WebhookEventListener::class, $bindings[WebhookDeliveryListenerInterface::class]);
-        $this->assertCount(5, $bindings);
+        $this->assertCount(6, $bindings);
     }
 }

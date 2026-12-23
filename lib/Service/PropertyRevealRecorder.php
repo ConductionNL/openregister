@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\Rbac\PropertyReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCP\IUserSession;
@@ -52,6 +53,22 @@ final class PropertyRevealRecorder {
 		private readonly ?RevealCollector $reveals = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Record the reveal of one governed property the caller may read, when it is audited.
+	 *
+	 * @param SchemaProperty       $property The schema and the property name.
+	 * @param array<string, mixed> $object   The object the value is read from.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
+	 */
+	public function recordRead(SchemaProperty $property, array $object): void {
+		$authorization = (new PropertyAuthorization())->forProperty(properties: $property->schema->getProperties(), propertyName: $property->name);
+		$read = new ProtectedPropertyRead(schema: $property->schema, property: $property->name, authorization: $authorization, object: $object);
+		$this->record(read: $read);
+	}//end recordRead()
 
 	/**
 	 * Record a reveal, when the property asked for one.

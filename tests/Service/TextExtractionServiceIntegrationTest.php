@@ -29,6 +29,7 @@ use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use ReflectionProperty;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeDialect;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
@@ -182,6 +183,23 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return mixed
 	 */
 	private function invokePrivate(object $object, string $methodName, array $args = []): mixed {
+		// Collaborators the handler builds in its constructor own these methods now.
+		$moved = [
+			'postAnalyzeRequest' => ['analyzeClient', 'post'],
+			'buildAnalyzeRequestBody' => ['analyzeMapping', 'requestBody'],
+			'convertApiResultsToEntities' => ['analyzeMapping', 'entities'],
+			'mapToPresidioEntityTypes' => ['analyzeMapping', 'mapToPresidioEntityTypes'],
+			'mapFromPresidioEntityType' => ['analyzeMapping', 'typeFromBackend'],
+		];
+		if ($object instanceof EntityRecognitionHandler && isset($moved[$methodName]) === true) {
+			$holder = new ReflectionProperty(EntityRecognitionHandler::class, $moved[$methodName][0]);
+			$holder->setAccessible(true);
+			$target = $holder->getValue($object);
+			$method = new ReflectionMethod($target, $moved[$methodName][1]);
+			$method->setAccessible(true);
+			return $method->invokeArgs($target, $args);
+		}
+
 		$ref = new ReflectionMethod($object, $methodName);
 		$ref->setAccessible(true);
 		return $ref->invoke($object, ...$args);

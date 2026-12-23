@@ -105,16 +105,6 @@ final class ClassificationScale {
 		);
 	}//end fromBlock()
 
-	/**
-	 * Whether an administrator resolves their clearance from the group mappings instead of the top level.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
-	 */
-	public function bindsAdministrators(): bool {
-		return $this->bindsAdmin;
-	}//end bindsAdministrators()
 
 	/**
 	 * The object property that carries the label.
@@ -139,15 +129,21 @@ final class ClassificationScale {
 	}//end levels()
 
 	/**
-	 * The group to level mappings.
+	 * The group to level mappings and how an administrator is cleared.
 	 *
-	 * @return array<int, array{group: string, level: string}>
+	 * @return ClassificationClearances
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
-	public function clearances(): array {
-		return $this->clearances;
-	}//end clearances()
+	public function clearanceRules(): ClassificationClearances {
+		$administrator = self::ADMINISTRATORS_TOP;
+		if ($this->bindsAdmin === true) {
+			$administrator = self::ADMINISTRATORS_FROM_GROUPS;
+		}
+
+		return new ClassificationClearances(mappings: $this->clearances, administrator: $administrator);
+	}//end clearanceRules()
 
 	/**
 	 * The declared default clearance, else the lowest level.
