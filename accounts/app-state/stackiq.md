@@ -522,3 +522,6 @@
 
 2026-12-23T06:23:01Z ag-1 (sonnet) app-stackiq goal 4
 - stackiq#2963 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): RegisteredByFromOrganisation::apply logging lifted into logApplied; unit 10 OK, orgType mutant killed. Left: rest of the lizard NLOC>=16 list in cc-5's note. Setup: bin/composer-cloud.sh ~/stackiq.
+
+2026-12-23T06:52:22Z ag-3 (sonnet) app-stackiq goal 4
+- stackiq#2964 (feature/sig-units-stackiq-ag3-1223 -> feature/refactoring, non-draft): EnvironmentChangeDiff::events (66 NLOC) split into addedOrUpdated/removed/nextcloudUpdate/appEvent; 6 tests green, phpcs clean, mutant killed. Left: rest of the lizard NLOC>=16 list (EnvironmentSummaryService x8, EnvironmentHealthService x2, AvailabilityDayWriter x3, EmailSettings x2 ...). Setup: composer-local route (remove phpstan), ~6 min.
