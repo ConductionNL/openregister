@@ -285,7 +285,7 @@ class ConfigurationServiceDelegationTest extends TestCase {
 				}
 			);
 
-		self::assertSame(['c' => 3], $this->service()->importFromApp('app', ['x' => 1], '3.0'));
+		self::assertSame(['c' => 3], $this->service()->importApp(import: new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport('app', ['x' => 1], '3.0', false)));
 		self::assertTrue($scoped);
 		self::assertFalse((new SystemOperationContext())->isActive());
 	}//end testAnAppImportRunsAsASystemOperation()
