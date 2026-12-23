@@ -76,3 +76,5 @@
 2026-12-22T23:43:19Z ag-8 end jira-data-completeness-1220 + portal-signed-in-load-1222 checks, still waiting
 - 2026-12-22T23:43:19Z ag-8 run-end 32m reason:other: iafc-merge-train pass done (integriq#5071 vs #5066 conflict noted), portal-boards-commonground-1220 stack + signed-in render working but the remaining PtStart gaps need a stackiq schema + seed change that does not fit the ~10 min left; two waiting lanes re-checked lanes:iafc-merge-train,portal-boards-commonground-1220,jira-data-completeness-1220,portal-signed-in-load-1222
 2026-12-23T00:10:36Z ag-8 start
+2026-12-23T00:50:11Z ag-8 end iafc-string-readback openregister#16806 opened
+- 2026-12-23T00:51:49Z ag-8 run-end 43m reason:goal-done lane finished at 43m, too little left for a second lane (lost ~8m to a hung shallow-clone fetch) lanes:iafc-string-readback
