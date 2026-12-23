@@ -178,3 +178,4 @@
 2026-12-23T20:17:21Z cc-4 end app-dossiq dossiq#10323 19 scenarios linked; or#16894 gate 49; or#16896 draft
 - 2026-12-23T20:17:21Z cc-4 run-end 25m reason:other: classifier refused a repeated Bash call (markRaw link) so I stopped instead of retrying; lanes:thematiq-css-consolidation(waiting),or-main-gates-spec-1223,perf-own-ncvue-dashboard-conditions-1223(waiting),app-planninq(saturated),app-dossiq
 2026-12-23T21:01:21Z cc-4 start
+2026-12-23T21:01:55Z cc-4 end perf-own-portaliq-portals-1223 READY queued for portaliq#4943, waiting on merge
