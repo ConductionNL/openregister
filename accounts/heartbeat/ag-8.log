@@ -97,3 +97,4 @@
 2026-12-23T04:10:18Z ag-8 start
 2026-12-23T04:11:01Z ag-8 end coordinator keepiq QUESTION decided, health unchanged
 2026-12-23T04:31:10Z ag-8 end cov-shillinq-a-m scenarios:1344->1331 PR shillinq#4155
+2026-12-23T04:32:11Z ag-8 end cov-shillinq-n-z scenarios:257->257 nothing honest to link
