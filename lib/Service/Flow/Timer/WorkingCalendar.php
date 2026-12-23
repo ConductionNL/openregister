@@ -326,7 +326,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @throws CalendarBlackoutRefusal Naming the period, when one refuses it.
 	 *
-	 * @orphan-auth exclude a calendar domain rule, not an access control; REQ-WCA-007 makes it the bookability check consuming apps call before they book (no OpenRegister path books a hearing)
+	 * @orphan-auth exclude calendar domain rule, not access control: the REQ-WCA-007 check consuming apps call before booking
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
