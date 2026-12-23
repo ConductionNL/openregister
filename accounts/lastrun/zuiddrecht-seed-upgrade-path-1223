@@ -1,1 +1,1 @@
-2026-12-23T19:12:49Z ag-8 done: portaliq#5018 + openregister#16865 merged 16:58Z; only the coordinator's zuiddrecht-prod tenant pin bump remains (coordinator owns it)
+2026-12-23T22:06:59Z cb-8 round2: full 16-app repro, run fits 512M fresh (+264MB), OR#16909 READY (30 min abandon + peak memory); next: run job defers in a used cron process

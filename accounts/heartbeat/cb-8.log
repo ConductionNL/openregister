@@ -155,3 +155,5 @@
 2026-12-23T20:37:36Z cb-8 end app-shillinq green:covered-by-#4193/#4194 scenarios:n/a perf:0 sig:2 units (+1 89-line clone)
 - 2026-12-23T20:37:36Z cb-8 run-end 49m reason:goal-done-next-app-taken (time up at ~45m) lanes:perf-own-ncvue-dashboard-conditions-1223(skipped, refstack),app-decidiq,app-shillinq
 2026-12-23T21:25:59Z cb-8 start
+2026-12-23T22:06:59Z cb-8 end zuiddrecht-seed-upgrade-path-1223 OR#16909 READY; repro done, defer-in-used-process step next
+- 2026-12-23T22:06:59Z cb-8 run-end 44m reason:goal-done-next-app-taken (time up at ~45m; full stack repro took most of it) lanes:zuiddrecht-seed-upgrade-path-1223
