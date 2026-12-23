@@ -41,15 +41,24 @@ interface SearchBackendSettingsInterface {
 	public function getSearchBackendConfig(): array;
 
 	/**
-	 * Switch accent-insensitive search on or off; switching it on where the database cannot is refused.
-	 *
-	 * @param bool $enabled Whether object search is to ignore accents.
+	 * Switch accent-insensitive search on; refused where the database cannot fold accents.
 	 *
 	 * @return array{enabled: bool, available: bool, reason: string} The state afterwards.
 	 *
-	 * @throws InvalidArgumentException When enabling it where it is unavailable, or without app config.
+	 * @throws InvalidArgumentException When it is unavailable, or without app config.
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
-	public function setAccentInsensitive(bool $enabled): array;
+	public function enableAccentInsensitive(): array;
+
+	/**
+	 * Switch accent-insensitive search off.
+	 *
+	 * @return array{enabled: bool, available: bool, reason: string} The state afterwards.
+	 *
+	 * @throws InvalidArgumentException When there is no app config to store the setting in.
+	 *
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 */
+	public function disableAccentInsensitive(): array;
 }//end interface

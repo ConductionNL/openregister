@@ -626,22 +626,41 @@ class NoteService implements NoteServiceInterface {
 	 * becomes {@see self::LOCKED_VERB}, which {@see editNote()} and
 	 * {@see deleteNote()} refuse. Locking a locked note changes nothing.
 	 *
-	 * @param int  $noteId    The note to lock.
-	 * @param bool $mayManage Whether the caller manages the object the note hangs on.
+	 * The caller must be the note's author.
+	 *
+	 * @param int $noteId The note to lock.
 	 *
 	 * @throws Exception If no user is logged in or the note does not exist.
-	 * @throws NoteEditForbiddenException If the caller is neither the author nor a manager of the object.
+	 * @throws NoteEditForbiddenException If the caller is not the author of the note.
 	 *
 	 * @return array<string, mixed> The locked note.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	#[\Override]
-	public function lockNote(int $noteId, bool $mayManage): array {
-		$comment = $this->lockService->apply(noteId: $noteId, mayManage: $mayManage);
+	public function lockNote(int $noteId): array {
+		$comment = $this->lockService->apply(noteId: $noteId, mayManage: false);
 
 		return $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)])[0];
 	}//end lockNote()
+
+	/**
+	 * Lock a note as someone who manages the object it hangs on, whoever wrote it.
+	 *
+	 * @param int $noteId The note to lock.
+	 *
+	 * @throws Exception If no user is logged in or the note does not exist.
+	 *
+	 * @return array<string, mixed> The locked note.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 */
+	#[\Override]
+	public function lockNoteAsManager(int $noteId): array {
+		$comment = $this->lockService->apply(noteId: $noteId, mayManage: true);
+
+		return $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)])[0];
+	}//end lockNoteAsManager()
 
 	/**
 	 * Write the note-locked entry on the object's audit trail.
