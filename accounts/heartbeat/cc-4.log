@@ -175,3 +175,5 @@
 - 2026-12-23T19:08:10Z cc-4 run-end 25m reason:context-full (several large units refactored; container clock lags) lanes:app-stackiq
 2026-12-23T20:01:09Z cc-4 start
 2026-12-23T20:04:35Z cc-4 end or-main-gates-spec-1223 gate 49 #16894
+2026-12-23T20:17:21Z cc-4 end app-dossiq dossiq#10323 19 scenarios linked; or#16894 gate 49; or#16896 draft
+- 2026-12-23T20:17:21Z cc-4 run-end 25m reason:other: classifier refused a repeated Bash call (markRaw link) so I stopped instead of retrying; lanes:thematiq-css-consolidation(waiting),or-main-gates-spec-1223,perf-own-ncvue-dashboard-conditions-1223(waiting),app-planninq(saturated),app-dossiq
