@@ -27,10 +27,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use JsonSerializable;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCP\IUser;
-use OCP\IUserManager;
 use RuntimeException;
 use Throwable;
 
@@ -45,13 +43,11 @@ class AuditTrailReader
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects      Object reads (RBAC-enforcing) and the audit-trail read.
-	 * @param IUserManager              $userManager  Resolves the acting identity.
-	 * @param FlowNodePresentation      $presentation Translations for the refusals.
+	 * @param AuditTrailServices   $services     Object reads (RBAC-enforcing), the audit-trail read and the account lookup.
+	 * @param FlowNodePresentation $presentation Translations for the refusals.
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
-		private readonly IUserManager $userManager,
+		private readonly AuditTrailServices $services,
 		private readonly FlowNodePresentation $presentation,
 	) {
 	}//end __construct()
@@ -69,7 +65,7 @@ class AuditTrailReader
 	 */
 	public function owner(array $context): IUser {
 		$uid  = $this->runAsUid(context: $context);
-		$user = $this->userManager->get($uid);
+		$user = $this->services->userManager->get($uid);
 		if ($user === null || $user->isEnabled() === false) {
 			throw new RuntimeException(
 				$this->presentation->l10n->t(
@@ -145,13 +141,13 @@ class AuditTrailReader
 	 */
 	private function readEntries(IUser $owner, AuditTrailTarget $target): array {
 		try {
-			$logs = $this->objects->runAs(
+			$logs = $this->services->objects->runAs(
 				$owner,
 				function () use ($target): array {
 					// A lookup, not a person opening the record: read without an audit row.
-					$found = $this->objects->findSilent(id: $target->object);
+					$found = $this->services->objects->findSilent(id: $target->object);
 
-					return $this->objects->getLogs(uuid: (string)$found->getUuid(), filters: $target->filters());
+					return $this->services->objects->getLogs(uuid: (string)$found->getUuid(), filters: $target->filters());
 				}
 			);
 		} catch (Throwable $e) {

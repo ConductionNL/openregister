@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader;
+use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
@@ -48,6 +49,7 @@ use UnexpectedValueException;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
  * @uses \OCA\OpenRegister\Service\Flow\FlowItems
@@ -104,7 +106,7 @@ class AuditTrailNodeTest extends TestCase {
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $image): string => '/' . $app . '/img/' . $image);
 
 		$this->node = new AuditTrailNode(
-			reader: new AuditTrailReader(objects: $this->objects, userManager: $users, presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)),
+			reader: new AuditTrailReader(services: new AuditTrailServices(objects: $this->objects, userManager: $users), presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)),
 			presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
 		);
 	}//end setUp()

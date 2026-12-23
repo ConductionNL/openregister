@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader;
+use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(AuditTrailNode::class)]
 #[CoversClass(AuditTrailReader::class)]
+#[UsesClass(AuditTrailServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
@@ -77,7 +79,7 @@ class AuditTrailNodeTailTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		$node = new AuditTrailNode(
-			reader: new AuditTrailReader(objects: $objects, userManager: $users, presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))),
+			reader: new AuditTrailReader(services: new AuditTrailServices(objects: $objects, userManager: $users), presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))),
 			presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))
 		);
 
