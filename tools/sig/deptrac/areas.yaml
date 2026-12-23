@@ -974,6 +974,10 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicIndexDeclarations[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicIndexDescriber[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicIndexDropper[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicJsonColumnNarrower[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicLockClaim[.]php$'
@@ -1039,6 +1043,10 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicPaginatedSearch[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicPgTrgmProbe[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicPlainIndexes[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicPostgresIndexes[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicPropertyColumns[.]php$'
         - type: directory
@@ -1127,14 +1135,6 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicTableIndexRun[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexer[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/MagicIndexDescriber[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/MagicIndexDropper[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/MagicPlainIndexes[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/MagicPostgresIndexes[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexesInterface[.]php$'
         - type: directory
@@ -2106,6 +2106,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/FacetRun[.]php$'
         - type: directory
+          value: 'lib/Service/Object/FacetSchemaScope[.]php$'
+        - type: directory
           value: 'lib/Service/Object/FacetableFieldDiscovery[.]php$'
         - type: directory
           value: 'lib/Service/Object/FileActionRun[.]php$'
@@ -2165,6 +2167,8 @@ deptrac:
           value: 'lib/Service/Object/LockStores[.]php$'
         - type: directory
           value: 'lib/Service/Object/MagicNameLoadRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/MergeFileMover[.]php$'
         - type: directory
           value: 'lib/Service/Object/MergeHandler[.]php$'
         - type: directory
@@ -2309,6 +2313,8 @@ deptrac:
           value: 'lib/Service/Object/ObjectWrites[.]php$'
         - type: directory
           value: 'lib/Service/Object/OrphanDeletionGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/OrphanSharedDataCheck[.]php$'
         - type: directory
           value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory
@@ -3773,6 +3779,8 @@ deptrac:
           value: 'lib/Service/Schemas/ModelEdgeMatches[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PortalPropertyPolicy[.]php$'
+        - type: directory
+          value: 'lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PropertySourceDeclaration[.]php$'
         - type: directory
@@ -6522,13 +6530,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EndpointsControllerServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/FederatedShareReach[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/FederatedObjectChanges[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedObjectCreates[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareLookup[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedShareReach[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareVisibility[.]php$'
         - type: directory
@@ -7640,13 +7648,13 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorEmbeddingGenerationInterface[.]php$'
         - type: directory
-          value: 'lib/Search/Service/Vectorization/VectorEmbeddings[.]php$'
-        - type: directory
           value: 'lib/Search/Service/Vectorization/VectorEmbeddingRuns[.]php$'
         - type: directory
-          value: 'lib/Search/Service/Vectorization/VectorModelMismatch[.]php$'
+          value: 'lib/Search/Service/Vectorization/VectorEmbeddings[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorEmbeddingsInterface[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/VectorModelMismatch[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorStoreSearchInterface[.]php$'
         - type: directory
