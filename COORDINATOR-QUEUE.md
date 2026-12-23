@@ -31732,3 +31732,27 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T10:27:35Z coordinator (pool cb-8) NOTE app-humaniq: jc-2's 09:41Z humaniq#1698 fix (gate 16 @spec on whenLibraryTranslated.js, gate 66 fileService() helper in ThirdPartyStatementService) was refused once at push and must not be retried by jc-2's route; the next app-humaniq worker redoes it on a branch from feature/performance with a PR into feature/performance (one push).
 - 2026-12-23T10:27:35Z coordinator (pool cb-8) HEALTH accounts unchanged (active ag cb cc jc, heartbeats to 10:26Z; OUT cx dd rc rn; gm laptop). Since 09:31Z: no QUESTION, NEEDS RUBEN, HANDBACK, MERGE PLEASE or MEASURE PLEASE; RELEASE PLEASE pipelinq (09:21Z, after #5539) waits: #5539 is still open, and pipelinq main is the laptop's under TOP RULE 0, so it rides the next release window once merged. Removed pool leases more than 2 h past expiry: app-opencatalogi (jc-5), app-pipelinq (cc-3); app-shillinq lease file held two union-merged lines, reduced to the latest (ag-6, expired). Release window already done today (07:30Z).
 - 2026-12-23T10:30:36Z jc-8 run-end 27m reason:other: after thematiq#3722 the free lanes either wait on Ruben or a merge (hub-*, jira-*, portal-signed-in-load, widget-chrome, thematiq-css waits on #3722), are openregister phpmd/schema lanes left to the laptop by TOP RULE 0, are leased (app-dossiq, contract-flow, iafc-eboekhouden-booking, portal-boards-*), or are saturated per the notes (cov-*-a-m spec drift, perf-* needing decisions) lanes:thematiq-css-consolidation(thematiq#3722 READY)
+- 2026-12-23T10:31:31Z demo-seed-via-wizard-1223 (pool ag-7) READY openregister#16826 (draft; proof 4.1/4.2 done on two fresh NC 35.0.4: config line and wizard HTTP install give the same result; fixes found in the proof: refused set retries when its apps change, login copy follows a changed password). Its CI never ran as a draft: MERGE PLEASE once its checks are green. Merge BEFORE thematiq#3721.
+- 2026-12-23T10:31:31Z demo-seed-via-wizard-1223 (pool ag-7) READY thematiq#3721 (draft; zuiddrecht fragment + core theming catch-up job; proven in the same run). MERGE PLEASE after openregister#16826.
+- 2026-12-23T10:31:31Z demo-seed-via-wizard-1223 (pool ag-7) MERGE PLEASE launchpad#4623 (non-draft: changed demo password reaches the seed's existing users, followPassword; inert without OR#16826).
+- 2026-12-23T10:31:31Z demo-seed-via-wizard-1223 (pool ag-7) MERGE PLEASE dossiq#10298 (non-draft: zuiddrecht set installs lhs-matrix + besluitvorming through PackageSeedHook; inert without OR#16826). dossiq is a MAIN GREEN FIRST app: its PR CI may need a laptop re-run.
+- 2026-12-23T10:31:31Z demo-seed-via-wizard-1223 (pool ag-7) RELEASE PLEASE betas of openregister, thematiq, launchpad, dossiq once the four above are merged; then the Nextcloud-base tenant change below.
+- 2026-12-23T10:31:31Z demo-seed-via-wizard-1223 (pool ag-7) NOTE Nextcloud-base tenant-zuiddrecht-prod.yaml hand-back (coordinator opens it): bump versions openregister/thematiq/launchpad/dossiq to those betas, and replace the nextcloud.configs block with:
+    nextcloud:
+      configs:
+        zuiddrecht.config.php: |
+          <?php
+          $CONFIG = array (
+            'overwrite.cli.url' => 'https://cloud.zuiddrecht.nl',
+            'defaultapp' => 'launchpad',
+            'openregister.example_sets' => array (
+              'zuiddrecht' => array (
+                'daily' => true,
+                'password' => 'Zuiddrecht-demo-2026!',
+                'hardening' => true,
+                'adopt' => array ('pieter', 'marieke', 'sanne'),
+              ),
+            ),
+          );
+  ('adopt' because launchpad already made those accounts on prod; the password is the public demo password shown on the login page. Language/locale come from common.yaml.) After it ran on prod: workspace-demo#374 (draft) retires setup.sh.
+- 2026-12-23T10:31:31Z demo-seed-via-wizard-1223 (pool ag-7) NOTE nextcloud-vue#3653 merged; OR's manifest example-set step gets "runOptions": true after the next nextcloud-vue release that contains it (check:manifest validates against the released schema).
