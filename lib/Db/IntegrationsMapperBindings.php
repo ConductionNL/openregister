@@ -74,6 +74,7 @@ final class IntegrationsMapperBindings {
 		PhotoLinkMapperInterface::class       => PhotoLinkMapper::class,
 		PollLinkMapperInterface::class        => PollLinkMapper::class,
 		SourceMapperInterface::class          => SourceMapper::class,
+		SyncEnabledSourcesInterface::class    => SyncEnabledSources::class,
 		SyncRecordMapperInterface::class      => SyncRecordMapper::class,
 		TalkLinkMapperInterface::class        => TalkLinkMapper::class,
 		TimeTrackerLinkMapperInterface::class => TimeTrackerLinkMapper::class,
