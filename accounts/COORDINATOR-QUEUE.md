@@ -159,3 +159,6 @@
 - 2026-12-22T23:32:23Z or-schema-sources-l6 (pool ag-7) NOTE MEMORY: openregister l10n gates disagree on a plural form that equals the English SINGULAR at index >0 (hr/bs "2 reference"): runtime-check.mjs compares each form with both English forms and wants a cognate record, selfcheck/parity hasIdenticalForm compares form i only with English form i and then calls that record stale. Worked around by rewording; fix is one line in scripts/l10n/lib.js hasIdenticalForm (compare against m[1] or m[2]), origin copy vendored by openconnector.
 >>>>>>> 910082b5d6d1e707252904f861e82c9d4dd14ffd
 - 2026-12-23T00:05:12Z or-phpmd-coupling-2 (pool cc-4) WITHDRAWN openregister#16653 superseded by 332930b71 (main already has CredentialController/FederationController splits via CredentialUpdates, CredentialDataWrites, FederatedObject*; merge conflicts in all of them)
+- 2026-12-23T00:32:19Z jc-2 WITHDRAWN dossiq#10251 superseded by 7bf706e25 (feature/refactoring already has SubstitutionService::create(array $fields))
+- 2026-12-23T00:32:19Z jc-2 WITHDRAWN dossiq#10253 superseded by dc8086c19 (feature/refactoring already has TermService::recordEvent(array $event))
+- 2026-12-23T00:32:19Z jc-2 WITHDRAWN dossiq#10260 superseded (all 5 test files already exist on feature/refactoring: add/add conflicts)
