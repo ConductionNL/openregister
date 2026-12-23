@@ -237,7 +237,7 @@ $key = $register->getId() . '_' . $schema->getId();
 			});
 		}
 
-		return new SchemaDeletionService($db, new SchemaDeletionStores(tables: $magic, reader: $magic, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $registers, schemaMapper: $schemas, auditTrailMapper: $audit), $logger);
+		return \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make($db, new SchemaDeletionStores(tables: $magic, reader: $magic, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $registers, schemaMapper: $schemas, auditTrailMapper: $audit), $logger);
 	}//end service()
 
 	/**

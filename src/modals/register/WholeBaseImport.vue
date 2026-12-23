@@ -63,6 +63,7 @@
 						<input
 							v-model="address"
 							type="url"
+							autocomplete="off"
 							data-test="base-address"
 							@input="plan = null" />
 					</label>

@@ -36,6 +36,11 @@ use DateTimeImmutable;
  */
 final class ExampleSetInstallRequest {
 	/**
+	 * The password a check carries, so `{{set:password}}` resolves; a check writes nothing, so it is never stored.
+	 */
+	public const CHECK_PASSWORD = 'example-set-check';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $plan     A plan from ExampleSetCatalogue::gather().
@@ -52,4 +57,16 @@ final class ExampleSetInstallRequest {
 		public readonly DateTimeImmutable $today,
 	) {
 	}//end __construct()
+
+	/**
+	 * The values `{{set:...}}` placeholders draw on: the run password. A check carries CHECK_PASSWORD, so checking a
+	 * set that quotes the password does not refuse; an install without one leaves it empty, so the install refuses.
+	 *
+	 * @return array{password: string}
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+	 */
+	public function setValues(): array {
+		return ['password' => $this->password];
+	}//end setValues()
 }//end class

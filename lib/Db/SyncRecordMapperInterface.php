@@ -83,29 +83,13 @@ interface SyncRecordMapperInterface {
 	public function transitionStatus(SyncRecord $record, string $newStatus): SyncRecord;
 
 	/**
-	 * Tombstone every external id of a source a complete run did not see, and clear the tombstone of those it did.
+	 * The tombstone bookkeeping of the same table, for the pass a complete harvest run applies.
 	 *
-	 * @param int                 $sourceId The source.
-	 * @param array<string, true> $seenIds  External ids the run saw, as keys.
-	 * @param \DateTime           $at       The tombstone time.
-	 *
-	 * @return int How many external ids were newly tombstoned.
+	 * @return SyncRecordTombstonesInterface
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
-	public function markTombstones(int $sourceId, array $seenIds, \DateTime $at): int;
-
-	/**
-	 * The object uuids of a source's records tombstoned at one moment.
-	 *
-	 * @param int       $sourceId The source.
-	 * @param \DateTime $at       The tombstone time the pass wrote.
-	 *
-	 * @return list<string> The linked object uuids, without duplicates.
-	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
-	 */
-	public function objectUuidsTombstonedAt(int $sourceId, \DateTime $at): array;
+	public function tombstones(): SyncRecordTombstonesInterface;
 
 	/**
 	 * The latest record per external id of a source, optionally only those in one status.

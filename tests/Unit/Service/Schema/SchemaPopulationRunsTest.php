@@ -71,10 +71,8 @@ class SchemaPopulationRunsTest extends TestCase {
 		$container->expects($this->never())->method('get');
 
 		$service = new SchemaVersioningService(
-			changelogMapper: $this->createMock(\OCA\OpenRegister\Db\SchemaChangelogMapperInterface::class),
+			changelog: new \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder($this->createMock(\OCA\OpenRegister\Db\SchemaChangelogMapperInterface::class), $this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class)),
 			runs: $this->runsOver($container),
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$this->assertInstanceOf(SchemaVersioningService::class, $service);

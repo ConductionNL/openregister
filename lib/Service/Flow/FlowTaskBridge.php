@@ -367,7 +367,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	public static function outcomeBagFor(Task $task): array {
 		$state = (string)$task->getState();
 		$decided = ($state === Task::STATE_COMPLETED);
-		$outcome = self::shownOutcome(task: $task);
+		$outcome = (new TaskOutcomeFields())->shownOutcome(task: $task);
 
 		return [
 			'taskUuid' => $task->getUuid(),
@@ -378,43 +378,8 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			'comment' => $task->getComment(),
 			'result' => $task->getResultText(),
 			'answers' => ($task->getResponses() ?? []),
-		] + self::completionFields(task: $task);
+		] + (new TaskOutcomeFields())->completionFields(task: $task);
 	}//end outcomeBagFor()
-
-	/**
-	 * The task's outcome; an undecided task without one shows its state instead.
-	 *
-	 * @param Task $task The task.
-	 *
-	 * @return string|null The outcome.
-	 */
-	private static function shownOutcome(Task $task): ?string {
-		$state = (string)$task->getState();
-		$outcome = $task->getOutcome();
-		if ($state !== Task::STATE_COMPLETED && ($outcome === null || trim($outcome) === '')) {
-			return $state;
-		}
-
-		return $outcome;
-	}//end shownOutcome()
-
-	/**
-	 * Who completed the task, when, and on whose behalf.
-	 *
-	 * @param Task $task The task.
-	 *
-	 * @return array<string, mixed> The completion fields of the outcome bag.
-	 */
-	private static function completionFields(Task $task): array {
-		return [
-			'completedBy' => $task->getCompletedBy(),
-			'completedAt' => $task->getCompletedAt()?->format('c'),
-			'performerType' => $task->getPerformerType(),
-			'assignee' => $task->getAssignee(),
-			'onBehalfOf' => $task->getOnBehalfOf(),
-			'mandate' => $task->getMandate(),
-		];
-	}//end completionFields()
 
 	/**
 	 * A task the graph raised has ended: wake its run and spend the budget.
@@ -541,7 +506,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			return null;
 		}
 
-		return ['streamId' => $streamId, 'firings' => self::firingsFor(budget: $budget)];
+		return ['streamId' => $streamId, 'firings' => (new TaskOutcomeFields())->firingsFor(budget: $budget)];
 	}//end advanceTarget()
 
 	/**
@@ -586,25 +551,6 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	}//end streamParkedOnTaskNode()
 
 	/**
-	 * The firings a budget allows. The node's own re-entry is the first firing of the resumed
-	 * stream and is the completion LANDING, not the run being pushed: `N` transitions past the
-	 * node is therefore N + 1 firings; "all" is passed through.
-	 *
-	 * @param FlowAdvanceBudget $budget The node's budget.
-	 *
-	 * @return int|string The firings, or the stored unlimited value.
-	 *
-	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
-	 */
-	private static function firingsFor(FlowAdvanceBudget $budget): int|string {
-		if ($budget->isUnlimited() === true) {
-			return $budget->toStored();
-		}
-
-		return ((int)$budget->transitions() + 1);
-	}//end firingsFor()
-
-	/**
 	 * The live stream whose token stands on a node's input place, if any.
 	 *
 	 * A node's shared input place IS its id ({@see FlowGraph::inPlace()}), and
@@ -630,7 +576,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			return null;
 		}
 
-		return self::liveStreamOn(streams: $streams, nodeId: $nodeId);
+		return (new TaskOutcomeFields())->liveStreamOn(streams: $streams, nodeId: $nodeId);
 	}//end streamParkedOn()
 
 	/**
@@ -652,30 +598,6 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			return null;
 		}
 	}//end streamsOfRun()
-
-	/**
-	 * The id of the first live stream standing on the node or on one of its joins.
-	 *
-	 * @param array  $streams The run's streams.
-	 * @param string $nodeId  The node.
-	 *
-	 * @return string|null The stream id, or null when none stands there.
-	 */
-	private static function liveStreamOn(array $streams, string $nodeId): ?string {
-		$joinPrefix = $nodeId . FlowGraph::PLACE_JOIN;
-		foreach ($streams as $stream) {
-			if ($stream->isTerminal() === true) {
-				continue;
-			}
-
-			$place = (string)$stream->getPlace();
-			if ($place === $nodeId || str_starts_with($place, $joinPrefix) === true) {
-				return (string)$stream->getStreamId();
-			}
-		}
-
-		return null;
-	}//end liveStreamOn()
 
 	/**
 	 * The budget the node stored when it created the task.
