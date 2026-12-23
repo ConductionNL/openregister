@@ -180,3 +180,6 @@
 2026-12-23T21:58:47Z cb-3 end app-filinq sig:5 units (filinq#3065)
 - 2026-12-23T21:58:47Z cb-3 run-end 45m reason:context-full lanes:app-filinq
 - 2026-12-23T21:58:59Z cb-3 correction: previous run-end minutes were wrong, sandbox clock showed about 8m since start; reason:other: stopped after one PR (context budget)
+2026-12-23T22:51:19Z cb-3 start
+2026-12-23T22:52:16Z cb-3 end app-portaliq green:yes(no red seen) scenarios:none perf:0 sig:0
+- 2026-12-23T22:52:16Z cb-3 run-end 20m reason:other: portaliq has no code-only work left for a sonnet worker (main shows no red, open gaps need a stack/Playwright, PortalIntakeController split untested without PHP stack) lanes:app-portaliq
