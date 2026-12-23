@@ -13,16 +13,19 @@ expose an object the sharer could not themselves access.
 
 - **WHEN** an owner creates a link share on an object and the link is opened
 - **THEN** the object is reachable through that link at the permission it carries
+- @e2e exclude covered by tests/Unit/Controller/AccessLinkControllerTest.php::testALiveLinkServesItsSubject (phpunit)
 
 #### Scenario: A revoked link stops working immediately
 
 - **WHEN** the owner revokes the link
 - **THEN** opening it is refused
+- @e2e exclude covered by tests/Unit/Service/Sharing/AccessLinkServiceTest.php::testARevokedAnchorResolvesToNothing (phpunit); the open answers 404: tests/Unit/Controller/AccessLinkControllerTest.php::testAnUnknownRevokedOrExpiredAnchorAnswersTheSame404
 
 #### Scenario: An expired link stops working
 
 - **WHEN** a link's expiry date has passed
 - **THEN** opening it is refused
+- @e2e exclude covered by tests/Unit/Service/Sharing/AccessLinkServiceTest.php::testAnExpiredAnchorResolvesToNothing (phpunit); the open answers 404: tests/Unit/Controller/AccessLinkControllerTest.php::testAnUnknownRevokedOrExpiredAnchorAnswersTheSame404
 
 #### Scenario: A link cannot exceed the sharer's own access
 
