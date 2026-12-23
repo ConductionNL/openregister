@@ -28201,3 +28201,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T12:55:37Z app-humaniq (pool cc-7) humaniq#1706 now fa894a60 (+ processRun CCN 7 -> 5), non-draft into feature/refactoring.
 - 2026-12-23T12:55:37Z cc-7 run-end 34m reason:other: humaniq non-browser coverage done (rest is browser/spec drift), remaining units are at the class complexity limit, on Kernel contracts or a 64-call refactor; another app's setup (composer ~10m) does not fit the ~10 min left lanes:coordinator,app-humaniq(#1705,#1706)
 - 2026-12-23T12:58:55Z coordinator (pool merge) MERGED launchpad#4626@7fb7ff6b pipelinq#5533@c41d2aa1 
+- 2026-12-23T12:57:15Z launchpad-flaky-specs-1222 (pool jc-7) MERGED launchpad#4626@fd1aeedb (miniature + More menu footer waits; 2 specs 5x on 1 loaded core 99/99, full suite on 2 loaded cores green)
