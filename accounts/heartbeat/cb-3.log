@@ -173,3 +173,4 @@
 2026-12-23T20:03:55Z cb-3 end app-decidiq green:yes scenarios:775 unchanged (drift) perf:0 sig:0; 4 dirty PRs unblocked
 - 2026-12-23T20:25:24Z cb-3 run-end 33m reason:other: no free app lane with cheap work left after three unblock rounds and one SIG batch; stopped before a half-built batch lanes:app-decidiq,app-stackiq
 2026-12-23T20:25:24Z cb-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:5 units (stackiq#2983)
+2026-12-23T20:53:39Z cb-3 start
