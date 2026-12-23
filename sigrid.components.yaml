@@ -543,6 +543,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicRelationSql[.]php"
       - ".*/lib/Db/MagicMapper/MagicRelationsTable[.]php"
       - ".*/lib/Db/MagicMapper/MagicRowHydrator[.]php"
+      - ".*/lib/Db/MagicMapper/PropertyReadTypeTrait[.]php"
       - ".*/lib/Db/MagicMapper/MagicRowMetadata[.]php"
       - ".*/lib/Db/MagicMapper/MagicRowWrite[.]php"
       - ".*/lib/Db/MagicMapper/MagicSchemaColumns[.]php"
