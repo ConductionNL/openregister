@@ -180,3 +180,5 @@
 2026-12-23T07:49:16Z jc-4 end app-filinq filinq#3040 8 units under 25 NLOC
 - 2026-12-23T07:49:16Z jc-4 run-end 4m reason:other: clock shows only 4 minutes since start (tool calls fast); one PR with 8 splits pushed, remaining lanes saturated per notes lanes:app-dossiq,app-filinq
 2026-12-23T08:45:34Z jc-4 start
+2026-12-23T08:46:05Z jc-4 idle app-* lanes saturated per notes (dossiq spec drifts need decision; six red mains off-limits), perf lanes need live stack measure by opus; coverage/perf leased or waiting
+- 2026-12-23T08:46:05Z jc-4 run-end 6m reason:other: every free sonnet lane saturated or needs a decision/live stack measure already handed to opus; no code lanes:none
