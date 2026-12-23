@@ -1,0 +1,249 @@
+<?php
+
+/**
+ * Queues one run for an admitted webhook call and remembers its delivery id.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Controller
+ * @package  OCA\OpenRegister\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Controller\Support;
+
+use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
+use OCA\OpenRegister\Service\Flow\FlowWebhookRequest;
+use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use Throwable;
+
+/**
+ * Starts the run, answers a repeated delivery with the first run's id, and answers the caller.
+ *
+ * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ */
+final class FlowWebhookQueueing {
+
+	/**
+	 * How long a delivery id is remembered, in seconds.
+	 *
+	 * @var integer
+	 */
+	public const DELIVERY_TTL = 86400;
+
+	/**
+	 * The scope delivery ids are remembered under in the durable store.
+	 *
+	 * @var string
+	 */
+	public const DELIVERY_SCOPE = 'flow-webhook-delivery';
+
+	/**
+	 * The run trigger name of a webhook-fired run.
+	 *
+	 * @var string
+	 */
+	public const TRIGGER = 'webhook';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param FlowWebhookDeliveryStores $deliveries The delivery-id stores.
+	 * @param FlowWebhookRunning        $running    The run queue and the logger.
+	 * @param FlowWebhookCallReaders    $call       The call readers.
+	 * @param FlowWebhookAnswers        $answers    Answers the caller.
+	 */
+	public function __construct(
+		private readonly FlowWebhookDeliveryStores $deliveries,
+		private readonly FlowWebhookRunning $running,
+		private readonly FlowWebhookCallReaders $call,
+		private readonly FlowWebhookAnswers $answers,
+	) {
+	}//end __construct()
+
+	/**
+	 * Queue the run of an admitted call and answer the caller.
+	 *
+	 * @param array  $target  The admitted trigger and node.
+	 * @param string $token   The address token.
+	 * @param string $path    What follows the token in the address.
+	 * @param mixed  $input   The parsed body.
+	 * @param array  $headers The call's headers.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 */
+	public function accept(array $target, string $token, string $path, mixed $input, array $headers): JSONResponse {
+		$config = (array)($target['node']['config'] ?? []);
+		$queued = $this->queue(
+			trigger: $target['trigger'],
+			token: $token,
+			input: $input,
+			call: [
+				'request' => FlowWebhookRequest::bind(parts: $this->call->incoming(), path: $path, body: $input),
+				'delivery' => WebhookTriggerOptions::deliveryIdOf(config: $config, call: ['headers' => $headers, 'body' => $input]),
+			]
+		);
+		if (($queued instanceof FlowRun) === false) {
+			return $queued;
+		}
+
+		return $this->answers->respond(config: $config, run: $queued);
+	}//end accept()
+
+	/**
+	 * Queue the run unless this delivery id was seen.
+	 *
+	 * @param array  $trigger The stored trigger.
+	 * @param string $token   The address token.
+	 * @param mixed  $input   The parsed body.
+	 * @param array  $call    The bound request and the delivery id.
+	 *
+	 * @return JSONResponse|FlowRun The 202 of a repeat, the 404 of a refused run, or the queued run.
+	 */
+	private function queue(array $trigger, string $token, mixed $input, array $call): JSONResponse|FlowRun {
+		$delivery    = $call['delivery'];
+		$deliveryKey = md5($token . '|' . $delivery);
+		if ($delivery !== '') {
+			$seen = $this->seenDelivery(token: $token, deliveryKey: $deliveryKey);
+			if ($seen !== null) {
+				return new JSONResponse(['runId' => $seen], Http::STATUS_ACCEPTED);
+			}
+		}
+
+		$run = $this->startRun(
+			flowId: $trigger['flow'],
+			context: [
+				'payload' => $input,
+				FlowWebhookRequest::KEY => $call['request'],
+				'webhook' => ['nodeId' => $trigger['node'], 'deliveryId' => $delivery],
+			]
+		);
+		if ($run === null) {
+			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($delivery !== '') {
+			$this->rememberDelivery(token: $token, deliveryKey: $deliveryKey, runId: (string)$run->getUuid());
+		}
+
+		return $run;
+	}//end queue()
+
+	/**
+	 * Queue the run of a flow, or null when it is refused.
+	 *
+	 * @param string $flowId  The flow uuid.
+	 * @param array  $context The run context.
+	 *
+	 * @return FlowRun|null
+	 */
+	private function startRun(string $flowId, array $context): ?FlowRun {
+		try {
+			return $this->running->runs->queueRun(
+				flowId: $flowId,
+				options: new FlowRunQueueOptions(subject: [], trigger: self::TRIGGER, context: $context)
+			);
+		} catch (Throwable $e) {
+			$this->running->logger->warning(
+				message: '[FlowWebhookController] A signed call was not run: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flowId]
+			);
+			return null;
+		}
+	}//end startRun()
+
+	/**
+	 * The run id remembered for a delivery key.
+	 *
+	 * @param string $token       The address token.
+	 * @param string $deliveryKey The delivery key.
+	 *
+	 * @return mixed
+	 */
+	private function rememberedRunId(string $token, string $deliveryKey): mixed {
+		if ($this->deliveries->caches->isAvailable() === true || $this->deliveries->durable === null) {
+			return $this->deliveries->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
+		}
+
+		$found = $this->deliveries->durable->remembered(
+			scope: self::DELIVERY_SCOPE,
+			key: $deliveryKey,
+			binding: self::deliveryBinding(token: $token)
+		);
+		return ($found['answer']['runId'] ?? null);
+	}//end rememberedRunId()
+
+	/**
+	 * The run id of a delivery already seen, or null.
+	 *
+	 * @param string $token       The address token.
+	 * @param string $deliveryKey The delivery key.
+	 *
+	 * @return string|null
+	 */
+	private function seenDelivery(string $token, string $deliveryKey): ?string {
+		$runId = $this->rememberedRunId(token: $token, deliveryKey: $deliveryKey);
+
+		if (is_string($runId) === false || $runId === '') {
+			return null;
+		}
+
+		return $runId;
+	}//end seenDelivery()
+
+	/**
+	 * Remember the run a delivery started.
+	 *
+	 * @param string $token       The address token.
+	 * @param string $deliveryKey The delivery key.
+	 * @param string $runId       The run uuid.
+	 *
+	 * @return void
+	 */
+	private function rememberDelivery(string $token, string $deliveryKey, string $runId): void {
+		if ($this->deliveries->caches->isAvailable() === true || $this->deliveries->durable === null) {
+			$this->deliveries->caches->createDistributed('openregister-flow-hooks')->set($deliveryKey, $runId, self::DELIVERY_TTL);
+			return;
+		}
+
+		try {
+			$this->deliveries->durable->remember(
+				scope: self::DELIVERY_SCOPE,
+				key: $deliveryKey,
+				binding: self::deliveryBinding(token: $token),
+				answer: ['runId' => $runId]
+			);
+		} catch (Throwable $e) {
+			$this->running->logger->warning(
+				message: '[FlowWebhookController] Could not remember a delivery id; a repeat will start a new run: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+	}//end rememberDelivery()
+
+	/**
+	 * What a durable delivery record is bound to.
+	 *
+	 * @param string $token The address token.
+	 *
+	 * @return string
+	 */
+	private static function deliveryBinding(string $token): string {
+		return hash('sha256', 'flow-webhook|' . $token);
+	}//end deliveryBinding()
+}//end class

@@ -242,8 +242,9 @@ class EmlParserGoldenTest extends TestCase {
 		);
 		try {
 			if (array_key_exists('split', $scenario) === true) {
-				$split = new \ReflectionMethod(EmlParser::class, 'splitAddressList');
-				$out['split'] = $split->invoke($parser, $scenario['split']);
+				// The address-list split moved to EmlHeaderReader when EmlParser was split.
+				$split = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class, 'splitAddressList');
+				$out['split'] = $split->invoke(new \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader(), $scenario['split']);
 				return $out;
 			}
 
