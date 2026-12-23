@@ -657,3 +657,8 @@
 2026-12-23T01:36:30Z jc-2 (sonnet) app-integriq: integriq#5069 was CONFLICTING, merged main in (took main's AppImporterDouble register tests, dropped orphan RoutesTheImport trait), now mergeable; CI pending. Other dirty PRs are dependabot, promotion PRs, or already withdrawn.
 2026-12-23T02:09:47Z cc-5 app-integriq saturated (main CI queued, no red, no conflicting non-draft PR of ours), released
 - 2026-12-23T02:09:47Z cc-5 run-end 17m reason:other: dossiq and integriq both saturated by 8 parallel workers (main green or fix queued, only UI/drift scenarios left) lanes:app-dossiq,app-integriq
+
+## 2026-12-23T02:25:14Z jc-8 (opus) app-integriq
+- Goal 1: main 83f1425a red only on PHP Quality (phpmd): WebhookRegistration ExcessiveClassComplexity 52>50 (also the only red on #5069 and #5075). integriq#5077 (feature/fix-main-green-integriq-20261223-phpmd -> main, non-draft): target resolution moved to new WebhookTarget (+WebhookTargetTest 4). phpmd/phpcs/psalm/phpstan clean, SourceWebhook tests green.
+- Goal 2: integriq#5078 (feature/cov-integriq-units-jc8-1223 -> feature/test-coverage, non-draft): merges main into feature/test-coverage (was 244 behind, clean merge) + tests for ProbeExpectation, RemovedInJiraMark, ContractRecordFields, CaseFollowUpPass, RegistrationConfig, WorklogEntries (21 tests, all mutation-checked). Full unit suite 15730 OK.
+- Unit gap left: SourceCallPager, RepositoryPoll are covered indirectly (SourceCallNodePagingTest, IssuePollerTest); the rest are value objects/interfaces.
