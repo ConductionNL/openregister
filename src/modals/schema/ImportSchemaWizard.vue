@@ -255,7 +255,7 @@
 							v-for="item in references"
 							:key="planKey(item)"
 							:data-reference="planKey(item)">
-							<p>
+							<p class="or-import-wizard__reference-head">
 								<strong>{{ item.title || item.property }}</strong>
 								<span v-if="item.resolvedUrl">
 									{{ item.resolvedUrl }}</span
@@ -955,7 +955,7 @@ export default {
 }
 
 .or-import-wizard__cards {
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 
 .or-import-wizard__card,
@@ -972,6 +972,38 @@ export default {
 	color: var(--color-main-text);
 	text-align: start;
 	cursor: pointer;
+}
+
+.or-import-wizard__step {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--default-grid-baseline) * 4);
+}
+
+.or-import-wizard__card span,
+.or-import-wizard__row span {
+	color: var(--color-text-maxcontrast);
+	font-size: var(--font-size-small, 13px);
+	font-weight: normal;
+}
+
+.or-import-wizard__card:disabled span,
+.or-import-wizard__card--selected span,
+.or-import-wizard__row--selected span {
+	color: inherit;
+}
+
+.or-import-wizard__reference-head {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--default-grid-baseline) / 2);
+	margin: 0 0 calc(var(--default-grid-baseline) * 3);
+}
+
+.or-import-wizard__reference-head span {
+	color: var(--color-text-maxcontrast);
+	font-size: var(--font-size-small, 13px);
+	overflow-wrap: anywhere;
 }
 
 .or-import-wizard__card:focus-visible,
@@ -1003,8 +1035,17 @@ export default {
 	text-align: start;
 }
 
-.or-import-wizard__empty,
-.or-import-wizard__licence {
+.or-import-wizard__empty {
 	color: var(--color-text-maxcontrast);
+}
+
+.or-import-wizard__licence {
+	margin: 0;
+	padding: calc(var(--default-grid-baseline) * 2)
+		calc(var(--default-grid-baseline) * 3);
+	border-radius: var(--border-radius-large);
+	background: var(--color-primary-element-light);
+	box-shadow: inset 3px 0 0 0 var(--color-primary-element);
+	color: var(--color-main-text);
 }
 </style>
