@@ -24,6 +24,7 @@ actions only: an action added with `addAction()` never reached the client.
 - **WHEN** the notifier prepares a "Client changed" notification for client `c-1`
 - **THEN** the notification link is the absolute URL of `/apps/pipelinq/clients/c-1`
 - **AND** the View action links there too and is returned by the notifications API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: an unclaimed schema links to OpenRegister
 

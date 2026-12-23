@@ -299,6 +299,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** `ExportService::resolveUuidNameMap()` runs
 - **THEN** the pre-seeding step SHALL populate the name map from already-loaded objects (avoiding DB lookups for self-references)
 - **AND** only UUIDs not in the pre-seeded map SHALL be resolved via `CacheHandler::getMultipleObjectNames()`
+- @e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testOnlyUuidsOutsideTheExportAreResolvedThroughTheCache (phpunit)
 
 ### Requirement: Export MUST support streaming for large datasets
 
@@ -968,6 +969,7 @@ size-guard its input, and any cap applied SHALL be logged, never silent.
 - **WHEN** a file exceeds the configured extraction size ceiling
 - **THEN** its content is not loaded into memory
 - **AND** it is skipped with a logged, non-fatal outcome
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/ExtractionCeilingTest.php::testAnOversizedFileIsSkippedWithALoggedNonFatalOutcome (phpunit)
 
 ### Requirement: Raw append for high-volume writers
 
