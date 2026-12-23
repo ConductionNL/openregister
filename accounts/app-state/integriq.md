@@ -648,3 +648,18 @@
 - Goal 4: integriq#5072 (feature/sig-units-integriq-ag4-1222 -> feature/refactoring, non-draft): getNextEndpoint (carryOverQuery), Version2Date20260908000000::drain (loadOpenRegister, reportEntities), runExternToIntern (persistIfOwned), getAllObjectsFromSource (one no-fetch default), synchronizeInternToExtern (unwrapInternObject, findOrCreateInternContract), synchronizeContract (openLoggedContract, fetchExtraDataUnlessLater, skipWhenCurrent), updateTarget (writeToTargetType). Full unit suite 15462 green, phpcs 0 errors, mutants caught.
 - Left (lizard -l php -C 9): SynchronizationService::synchronize 17, EndpointService/EventService __construct 12 (DI params).
 - SETUP: `bash ~/st/bin/composer-cloud.sh .` finished in ~5 min; `vendor/bin/phpunit -c phpunit-unit.xml` runs the whole unit suite in 2.5 min.
+
+## 2026-12-23T00:59:20Z ag-6 (sonnet) app-integriq
+- Main 83f1425a: no failed check-run (CI queued); no CONFLICTING non-draft PR of ours.
+- Goal 2: integriq#5074 (feature/cov-integriq-units-ag6-1223 -> feature/test-coverage, non-draft): JiraCaseTagsTest (tags, custom field defaults, dates, AdfScalar); mutant caught, phpcs 0.
+- Left without tests are mostly value objects (S3Location, PollScope, ConnectionVerdict, CertificateExpiry); real gaps are the 588 n-z spec scenarios.
+- SETUP: bash ~/st/bin/composer-cloud.sh . took ~4 min; tests need named args + docblocks for phpcs.
+2026-12-23T01:36:30Z jc-2 (sonnet) app-integriq: integriq#5069 was CONFLICTING, merged main in (took main's AppImporterDouble register tests, dropped orphan RoutesTheImport trait), now mergeable; CI pending. Other dirty PRs are dependabot, promotion PRs, or already withdrawn.
+2026-12-23T02:09:47Z cc-5 app-integriq saturated (main CI queued, no red, no conflicting non-draft PR of ours), released
+- 2026-12-23T02:09:47Z cc-5 run-end 17m reason:other: dossiq and integriq both saturated by 8 parallel workers (main green or fix queued, only UI/drift scenarios left) lanes:app-dossiq,app-integriq
+
+## 2026-12-23T02:25:14Z jc-8 (opus) app-integriq
+- Goal 1: main 83f1425a red only on PHP Quality (phpmd): WebhookRegistration ExcessiveClassComplexity 52>50 (also the only red on #5069 and #5075). integriq#5077 (feature/fix-main-green-integriq-20261223-phpmd -> main, non-draft): target resolution moved to new WebhookTarget (+WebhookTargetTest 4). phpmd/phpcs/psalm/phpstan clean, SourceWebhook tests green.
+- Goal 2: integriq#5078 (feature/cov-integriq-units-jc8-1223 -> feature/test-coverage, non-draft): merges main into feature/test-coverage (was 244 behind, clean merge) + tests for ProbeExpectation, RemovedInJiraMark, ContractRecordFields, CaseFollowUpPass, RegistrationConfig, WorklogEntries (21 tests, all mutation-checked). Full unit suite 15730 OK.
+- Unit gap left: SourceCallPager, RepositoryPoll are covered indirectly (SourceCallNodePagingTest, IssuePollerTest); the rest are value objects/interfaces.
+- 2026-12-23T02:37:14Z jc-8 later: Goal 4: integriq#5080 (feature/sig-units-integriq-jc8-1223 -> feature/refactoring, non-draft): AdfMarkdown/AdfText delegate to Twig AdfToMarkdown/AdfToText (-230 dup lines), FoundObjectUuids (repair uuid loop), MessageRows (ROD/Verzuimloket/iWmo/OSO/UWLR findAll reads). gate-122 ratchet 0. Tried and dropped: moving ContractMatch/CommitNode pathOrDefault+assertOptionalPath into FlowConfigGuard (3-param static units fail the ratchet). Next dup levers: retry sweeps/markedSent/withoutNulls across the adapter services, VerzuimloketController vs RodController, IBabsAgendaItemNode/DsoAdviesverzoekNode loadSource.

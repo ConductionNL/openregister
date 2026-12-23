@@ -1,1 +1,1 @@
-2026-12-22T22:00:00Z ag-3 perf-learniq: lever 'today's changes own read' is already MERGED (learniq#3560, ChangedSessionsSource + LocalSessionTimetableSource); PlanninqTimetableSource has no ChangedSessionsSource (falls back to unwindowed read), only a live re-measure of timetable/mine is left, needs a stack
+2026-12-23T03:27:53Z ag-2 (sonnet) perf-learniq: cloned feature/performance 04c8f9b, no code; Enrolments item needs the full refstack (NC tarball + OR build + learniq build + A/B), not started

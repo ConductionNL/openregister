@@ -500,3 +500,10 @@
 - stackiq#2953 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): OwnershipTransferService::execute and ::plan split (moveItem, movingIndex). Unit suite 5926 OK, phpcs/phpmd clean, 2 mutants killed.
 - Tried and dropped: MergeOrganisatieService::saveFull (one-lining the log breaks the 150-char phpcs limit, stays 16 NLOC; needs a real extraction of the ObjectSaveOptions build). Left: ContactPersonHandler::setUserEnabled (class near method limits), OrganisationProfileReader::profileTarget, MaintenanceRecipientService::contactPeople, EntryTypeService::locate.
 - run-end ag-1 short: did one small batch only; next owner continues the lizard 16-19 list.
+- 2026-12-23T00:47:31Z cc-6 (sonnet) goal 4: stackiq#2954 (feature/sig-units-stackiq-cc6-1223 -> feature/refactoring, non-draft): UsageOwnerRecipientResolver::resolve now array_unique (mutation-checked, phpcs clean). NEXT: the other lizard 16-19 units from ag-3's list.
+
+## 2026-12-23T02:28:25Z jc-1 (sonnet) app-stackiq goal 4
+- stackiq#2955 (feature/sig-units-stackiq-jc1-1223 -> feature/refactoring, non-draft): OrganisationProfileReader::profileTarget (profileIds) and MaintenanceRecipientService::contactPeople (searchContacts) split. Unit suite 5926 OK, phpcs/phpmd/psalm clean, mutants killed. TRAP: EntryTypeService is at CouplingBetweenObjects 13; extracting findEntity from locate tips it to 14 (do not). Left: SettingsService units, ViewImageService::nodesOf, AttestationRoundAccess::isMember, LegacyCatalogueMigrationService::summary, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey.
+
+## 2026-12-23T03:23:27Z ag-1 (sonnet) app-stackiq goal 4
+- stackiq#2956 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): ViewImageService::nodesOf (withGeometry), AttestationRoundAccess::isMember (hasUuid), LegacyCatalogueMigrationService::summary (countDecisions). 54 related tests OK, phpcs lib clean; a new test (node size default/minimum) kills a surviving mutant. Left: SettingsService units, ArchiMateService::checkRoundTrip, CmdbExportImportService::archiveSheet/onePerKey.

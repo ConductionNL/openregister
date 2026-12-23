@@ -558,3 +558,9 @@
 ## 2026-12-22T23:59:46Z cb-4 (sonnet) app-learniq short check
 - No CONFLICTING PR (3564/3559/3521/3393 mergeable), main 4b19662 has no failing check-run. Goals 1 and 4 done. No code pushed.
 - Uncovered scenarios now (check_e2e_coverage.py from /opt/conduction-knowledge/hydra-gates/scripts/lib, --mode report, run in the learniq clone): 285 total; in competency (3), exam-schedule (2), grading 'A training company marks pass or fail', report-card (4). WerkprocesGradeEmitHandlerTest does NOT cover the pass-fail scenario (it is the werkproces path), so no honest exclude marker; needs a Playwright/API test on the stack (branch off feature/test-coverage).
+
+## 2026-12-23T01:10Z cb-3 (sonnet) app-learniq short check, no code
+- Same finding as cb-4: uncovered now 293 (check_e2e_coverage.py report). Checked: 'A criterion with twice the weight counts twice' is computed inside the library CnChoiceMatrix (src/utils/rubricMatrix.js only passes the weight through), so no honest learniq test; exam-schedule 'planner places an exam' / 'invigilator assigned and confirms' are only half covered by ExamSittingPlacementCheckTest/InvigilatorAssignmentCheckTest (the stored + shown-in-overview Then needs the stack), so no exclude marker was written. Needs the stack recipe above.
+
+## 2026-12-23T02:29:01Z ag-2 (sonnet) app-learniq short check, no code
+- Same as cb-3/cb-4: goals 1 and 4 done; remaining uncovered (check_e2e_coverage.py --mode report, run in the clone): competency (skills-gap of a class, groep-5 goals, rekenen link), grading pass-or-fail, report-card (4). All need the nginx+php-fpm+PG stack (cov-lane.md 'Faster stack'), which does not fit in the last 30 minutes of a run: start the stack first thing in a fresh run, then batch these.

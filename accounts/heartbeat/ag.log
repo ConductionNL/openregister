@@ -1945,3 +1945,24 @@
 2026-12-23T00:03:10Z ag-7 start
 2026-12-23T00:04:14Z ag-7 end iafc-run-log-size waiting (Ruben task 7, #16760 queued)
 2026-12-23T00:12:39Z ag-7 end or-schema-sources-l6 #16786 l10n 36/36 + relink picker; 6.5 open
+2026-12-23T01:03:09Z ag-7 start
+2026-12-23T01:28:08Z ag-7 end iafc-eboekhouden-staging-gaps integriq#5075 + shillinq#4146, item 3 open
+2026-12-23T01:29:11Z ag-7 end launchpad-budget-red-1219 recon only (wrap-vs-clip hypothesis logged)
+- 2026-12-23T01:29:18Z ag-7 run-end 26m reason:other: remaining free lanes need a live stack or long CI proof (launchpad budget), phpmd lanes saturated (~120 PRs in the CI queue), app-dossiq saturated; not enough run left to start one lanes:iafc-eboekhouden-staging-gaps,launchpad-budget-red-1219
+- 2026-12-23T01:32:42Z ag-7 run-end 30m reason:other: correction of the earlier run-end line (written at 26m); after the two lanes the free lanes left were stack-bound (perf-*, launchpad budget proof, mijn-conduction build) and would not reach a pushable state in the remaining ~15 min; used the time to run hydra gates on both new PRs (no new red) lanes:iafc-eboekhouden-staging-gaps,launchpad-budget-red-1219
+2026-12-23T01:42:00Z ag-4 start
+2026-12-23T01:45:00Z ag-4 app-dossiq released (saturated)
+2026-12-23T01:42:39Z ag-4 end perf-opencatalogi no open items
+2026-12-23T01:42:51Z ag-4 app-planninq DONE per notes, released
+2026-12-23T01:47:24Z ag-4 2026-12-23T01:47:24Z end app-shillinq PR 4148 sig:14 units
+2026-12-23T01:48:26Z ag-4 run-end 8m reason:other: heavy churn on one app lane, pushed 2 batches onto shillinq#4148; clock shows 8m by the shell; 90 CCN 8 units remain for the next owner lanes:app-dossiq,perf-opencatalogi,app-planninq,app-shillinq
+2026-12-23T02:04:40Z ag-7 start
+2026-12-23T02:42:18Z ag-4 start
+2026-12-23T02:54:57Z ag-4 end perf-learniq re-measured timetable/mine (+160ms over floor), no code
+- 2026-12-23T02:54:57Z ag-4 run-end 17m reason:other: only perf-learniq done (its code levers already merged; remaining item needs the nginx refstack, not built this run) lanes:perf-learniq
+2026-12-23T02:49:08Z ag-7 end or-phpmd-size TooManyMethods/TooManyPublicMethods/ExcessiveClassComplexity: 7->0 on 4 classes (openregister#16817)
+- 2026-12-23T02:49:08Z ag-7 run-end 44m reason:other: container restarted during end bookkeeping; lane work done (openregister#16817) lanes:or-phpmd-size
+2026-12-23T03:03:51Z ag-7 start
+2026-12-23T03:24:53Z ag-7 end or-schema-sources-l6 6.5 specs pushed, waits on L1
+2026-12-23T03:31:10Z ag-7 end portal-boards-commonground-1220 READY portaliq#4961
+- 2026-12-23T03:31:10Z ag-7 run-end 27m reason:goal-done-next-app-taken (45m reached after second lane) lanes:or-schema-sources-l6,portal-boards-commonground-1220

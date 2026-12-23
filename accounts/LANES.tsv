@@ -622,3 +622,5 @@ mijn-conduction-data-1222	2	app-lanes/prompts/mijn-conduction-data-1222.md	LANE=
 iafc-import-update-keeps-states	0	app-lanes/prompts/iafc-import-update-keeps-states.md	LANE=iafc-import-update-keeps-states	opus
 iafc-webhook-test-findings	0	app-lanes/prompts/iafc-webhook-test-findings.md	LANE=iafc-webhook-test-findings	opus
 iafc-string-readback	1	app-lanes/prompts/iafc-string-readback.md	LANE=iafc-string-readback	opus
+iafc-eboekhouden-staging-gaps	1	app-lanes/prompts/iafc-eboekhouden-staging-gaps.md	LANE=iafc-eboekhouden-staging-gaps	opus
+mijn-conduction-build-r2-1222	2	app-lanes/prompts/mijn-conduction-build-r2-1222.md	LANE=mijn-conduction-build-r2-1222	opus

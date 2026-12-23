@@ -1,1 +1,1 @@
-2026-12-22T23:17:00Z waits on merges (laptop round): openregister#16674 (non-draft, CI queued), #16537+.github#1154 (draft READY), hermiq#2519 (READY), then #16708 READY; checked by jc-8
+2026-12-23T03:25:16Z waits on merges (laptop round): openregister#16674 (blocked on checks), #16537+.github#1154 (draft READY), hermiq#2519 (draft READY), then #16708; rechecked by ag-7, nothing merged

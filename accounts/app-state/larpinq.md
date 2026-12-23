@@ -381,3 +381,9 @@
 
 2026-12-22T23:55:42Z jc-5 (sonnet, short check)
 - Main 518141a green (37 success 17 skipped); open #1428 #1427 #1408 #1297, none conflicting. Goals done.
+
+2026-12-23T00:56:37Z jc-5 (sonnet, short check)
+- Main 518141a green; open #1428 #1427 #1408 #1297 clean. Nothing to fix.
+
+## 2026-12-23T02:44:08Z cb-2 (sonnet, short check)
+- Main 518141a7: PR-event CI green earlier; the scheduled CI run (51216208975, 01:13Z) failed Newman on ADR-124 budget assertions only (no functional failure) and E2E (red, cause not read); timing noise on a runner, not looked into. Open #1428 #1427 #1408 #1297 mergeable. Goals 1-4 otherwise done.

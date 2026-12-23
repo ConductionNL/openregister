@@ -436,3 +436,9 @@
 2026-12-23T00:01:10Z jc-6 (sonnet) app-buildiq
 - buildiq#2569 (feature/refactor-buildiq-jc6b-20261223 -> feature/refactoring, non-draft): validateI18n 13, validateIndexViewConfig 13, fromDashboardCanvas 14 split; 15 specs green, mutation killed.
 - Left (lizard -C 5): journeyValidation branchFindings 13, writeFindings 13.
+
+2026-12-23T01:10:04Z cc-5 (sonnet) app-buildiq
+- buildiq#2571 (feature/refactor-buildiq-cc5-20261223 -> feature/refactoring, non-draft): journeyValidation branchFindings 13 and writeFindings 13 split; 23 specs green, mutation killed, prettier/eslint clean. Goal 4 list for JS (lizard -C 5) should now be empty; recheck the gate report. Setup: npm install --ignore-scripts, git checkout package*.json.
+
+2026-12-23T02:37:00Z ag-3 (sonnet) app-buildiq
+- Goal 1: buildiq main check-runs all green; open PRs are dependabot plus #2539 (feature/refactoring promotion) and #2482 (older fix branch), none reported CONFLICTING. Goal 4: JS and PHP lizard lists empty after cc-5 #2571. Goal 2: remaining uncovered scenarios are spec gaps or need the Playwright stack. Nothing new pushed; no DONE written because goal 2/3 were not re-verified.

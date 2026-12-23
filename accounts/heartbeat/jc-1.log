@@ -134,3 +134,11 @@
 2026-12-23T00:30:41Z jc-1 start
 2026-12-23T00:36:30Z jc-1 end or-phpmd-size-2 conflict fix #16502
 - 2026-12-23T00:36:30Z jc-1 run-end 36m reason:other: no phpunit/NC env for the multi-class refactors left; only the conflict fix landed lanes:or-phpmd-size-2
+2026-12-23T01:24:12Z jc-1 start
+2026-12-23T01:24:53Z jc-1 end app-dossiq,app-pipelinq short checks, no code
+- 2026-12-23T01:24:53Z jc-1 run-end 9m reason:other: every free app-* lane is saturated (notes say so, no CONFLICTING PRs, main CI queued); remaining lanes need a Nextcloud tree or are leased lanes:app-dossiq,app-pipelinq
+2026-12-23T02:24:46Z jc-1 start
+2026-12-23T02:28:25Z jc-1 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-23T02:28:25Z jc-1 run-end 17m reason:context-full lanes:app-planninq,app-stackiq
+2026-12-23T03:23:53Z jc-1 start
+2026-12-23T03:30:04Z jc-1 end app-portaliq local dedup only, push refused

@@ -512,3 +512,10 @@
 
 ## 2026-12-22T23:52:13Z cb-3 (sonnet) app-opencatalogi, short check
 - Stack tip #3850 passes node --check. Left JS (nloc>15): state (object.js, catalog.js), _fetchCollection (61 NLOC, menu-race, careful), fetchRelatedData (21, only the destructured params; API-bound), copyObject (80 NLOC, CCN 26), useFileSelection (34). No code pushed.
+
+## 2026-12-23T02:13:05Z cb-6 (sonnet) app-opencatalogi, goal 1
+- Main CI was red on phpstan only (6 errors: OaiPmhFetcher record type, PublisherStampListener event methods, PublicationFileAttacher labels docblock). opencatalogi#3852 (feature/fix-main-green-opencatalogi-20261223 -> main, non-draft) fixes them; not run locally (no vendor tree, composer takes ~8 min), CI decides. Next owner: if #3852 CI shows more phpstan errors, fix them on that branch.
+
+## 2026-12-23T02:57:59Z ag-6 (sonnet) app-opencatalogi, goal 4
+- #3852 (phpstan fixes) merged; main CI was queued, result not seen. opencatalogi#3853 (feature/refactor-oc-ag6-20261223 -> feature/refactor-oc-jc3-20261222b, non-draft, stacked on #3850): helpers out of useFileSelection (NLOC 34 to 32, still over 15; needs a state-object redesign to go lower); node harness old-vs-new 78 scenarios EQUAL. npm ci fails here (peer deps), so vitest could not run; harness stubs imports.
+- Left JS (nloc>15): useFileSelection (32), object.js (state, _fetchCollection, fetchRelatedData, copyObject), catalog.js state.

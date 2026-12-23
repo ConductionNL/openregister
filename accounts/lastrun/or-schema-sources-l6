@@ -1,1 +1,1 @@
-2026-12-23T00:12:39Z ag-7 progress: openregister#16786 draft (e635687b): ga/mt/rm done (parity green all 36), relink picker built (wizard at Find -> update dialog sends relink); full jest 10,700 green. Open: 6.5 Playwright (needs fake-provider fixture route + stack); L1 #16763 not merged
+2026-12-23T03:24:53Z ag-7 6.5 Playwright: 3 specs green locally + axe (pushed 1a1d0c76 to #16786); fixed parse-error escaping and focus return found by them; open: pixel diff vs boards, L1 merge

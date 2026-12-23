@@ -155,3 +155,10 @@
 - 2026-12-22T21:38:48Z jc-3 run-end 3m reason:other: no free lane with a small safe change; app-openregister and or-phpmd-coupling-2 saturated per notes, perf-* wait on merges or a live stack lanes:none
 2026-12-22T23:37:38Z jc-3 start
 2026-12-23T00:40:23Z jc-3 start
+2026-12-23T01:00:03Z jc-3 end app-thematiq green:#3710 pending scenarios:covered +32 perf:0 sig:0
+- 2026-12-23T01:00:03Z jc-3 run-end 20m reason:other: context nearly full after 8 test batches, state pushed lanes:app-thematiq
+2026-12-23T01:38:05Z jc-3 start
+2026-12-23T02:37:52Z jc-3 start
+2026-12-23T02:38:35Z jc-3 end app-versioniq short check
+2026-12-23T02:38:53Z jc-3 end app-hermiq saturated, released
+- 2026-12-23T02:38:53Z jc-3 run-end 6m reason:other: the free app lanes I checked (versioniq, hermiq) are saturated, no buildable work without a stack; the sibling lanes were all run within the last 40 minutes lanes:app-versioniq,app-hermiq

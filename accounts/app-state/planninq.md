@@ -232,3 +232,5 @@ Not started.
 
 ## 2026-12-22T22:36:45Z cb-1 (sonnet) short check
 - Main f19c0830 ok; open: #1693 draft + dependabot only; goal 4 left only TimetableController::sessions (API-bound). DONE planninq.
+- 2026-12-23T00:46:27Z jc-4 (sonnet) short check: DONE planninq confirmed (main f19c0830 green, only #1693 draft + dependabot).
+- 2026-12-23T02:25:20Z jc-1 (sonnet) short check: planninq DONE (state unchanged; main f19c0830, only #1693 draft + dependabot, goal 4 left only API-bound sessions).

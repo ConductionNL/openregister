@@ -58,3 +58,12 @@
 2026-12-22T22:48:58Z ag-5 start
 2026-12-22T22:49:25Z ag-5 end app-versioniq short check, done
 - 2026-12-22T22:49:38Z ag-5 run-end 6m reason:other: every app main green, only dependabot/feature-stream PRs open, remaining coverage/perf/SIG work needs a stack or is leased by recent owners; short check on versioniq only lanes:app-versioniq
+2026-12-23T00:49:34Z ag-5 start
+2026-12-23T00:50:13Z ag-5 end app-hermiq green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T00:50:13Z ag-5 run-end 6m reason:other: every app-* lane saturated or leased in the last hour (openregister, dossiq, filinq, stackiq, planninq, versioniq swept by others), hermiq re-checked with no conflicts; nothing left that fits without a stack lanes:app-hermiq
+2026-12-23T01:49:56Z ag-5 start
+2026-12-23T01:50:09Z ag-5 idle all app-* lanes leased or swept within the last 2h, no stack lane free
+- 2026-12-23T01:50:09Z ag-5 run-end 3m reason:other: every app-* lane leased or swept in the last 2h and main green, nothing free that fits without a stack lanes:none
+2026-12-23T02:48:27Z ag-5 start
+2026-12-23T02:48:41Z ag-5 idle all app-* lanes leased or swept within the last hour, perf-* lanes done or waiting
+- 2026-12-23T02:48:41Z ag-5 run-end 4m reason:other: every app-*/perf-* lane leased, done, waiting or swept <1h ago; nothing free lanes:none

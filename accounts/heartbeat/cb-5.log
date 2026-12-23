@@ -119,3 +119,7 @@
 2026-12-23T00:05:16Z cb-5 start
 2026-12-23T00:07:09Z cb-5 end app-dossiq green:n/a scenarios:none perf:0 sig:1 unit
 - 2026-12-23T00:07:09Z cb-5 run-end 3m reason:other: sandbox clock showed ~3 min since start; only remaining dossiq clones are manifest JSON, other app lanes not started lanes:app-dossiq
+2026-12-23T01:04:49Z cb-5 start
+2026-12-23T01:08:34Z cb-5 end app-shillinq shillinq#4144 #4145 six units split
+- 2026-12-23T01:08:34Z cb-5 run-end 12m reason:other: two refactor batches pushed, stopping to save budget lanes:app-shillinq
+2026-12-23T03:04:57Z cb-5 start

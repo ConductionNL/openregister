@@ -41,3 +41,12 @@
 2026-12-22T23:56:12Z ag-6 start
 2026-12-22T23:58:05Z ag-6 end app-pipelinq green:no(#5514 pending) scenarios:0 perf:0 sig:1 unit
 - 2026-12-22T23:58:05Z ag-6 run-end 14m reason:other: tool refusals by auto-mode classifier cost the run lanes:app-pipelinq
+2026-12-23T00:56:22Z ag-6 start
+2026-12-23T00:59:20Z ag-6 end app-integriq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-23T00:59:20Z ag-6 run-end 25m reason:other: coverage left is value objects or large spec work, one PR shipped; lanes:app-integriq
+2026-12-23T01:55:22Z ag-6 start
+2026-12-23T01:56:07Z ag-6 end perf-portaliq nothing to build
+- 2026-12-23T01:56:18Z ag-6 run-end 15m reason:other: app-dossiq saturated (5 workers released it), or-phpmd-coupling-2 lease lost to jc-5, perf-portaliq only has the library-side item; remaining perf lanes need a full learniq/OR live stack and measure-first work I did not start lanes:app-dossiq,perf-portaliq
+2026-12-23T02:56:20Z ag-6 start
+2026-12-23T02:57:59Z ag-6 end app-opencatalogi #3853 useFileSelection helpers
+- 2026-12-23T02:57:59Z ag-6 run-end 10m reason:other: tool friction (npm ci failed, cwd resets); one PR pushed lanes:app-opencatalogi
