@@ -655,3 +655,7 @@
 ## 2026-12-23T05:24:04Z ag-1 (sonnet), app-decidiq goal 4
 - decidiq#3201 (feature/refactor-decidiq-ag1-1223 -> feature/refactoring, non-draft): CopiesRenamedRows/MigrateMemberOnboarding/MigrateIntegrityDisclosures ::mapRow and MigrateVveToBodyConfiguration::mapConfiguration under CCN 6; Migration unit tests 197 green, phpcs/phpmd/psalm clean.
 - Left CCN 7-10: MigrateCommentsToTalkLeaf::migrateOne (10), MigrateConsultationsToOneSchema::mapAsk/mapAnswer (8), MigrateQuestionsToAgendaItems::migrateAll (8), RenameStepTypes::rewriteSchema (9), MigrateTheLastTwoDutchNames::mapRow, ImportOriCommand::execute. SETUP: composer-cloud.sh finished in ~3 min.
+
+## 2026-12-23T05:30:42Z ag-2 (sonnet), app-decidiq goal 4
+- decidiq#3202 (feature/refactor-decidiq-ag2-1223 -> feature/refactoring, non-draft): MigrateCommentsToTalkLeaf::migrateOne (10 -> 5) and MigrateConsultationsToOneSchema::mapAsk/mapAnswer under CCN 6; Migration unit dir 197 green, 2 mutants killed, phpcs/phpmd clean.
+- Left CCN 7-9: MigrateQuestionsToAgendaItems::migrateAll, RenameStepTypes::rewriteSchema, MigrateTheLastTwoDutchNames::mapRow, ImportOriCommand::execute, ApiRouteFolding, UrgencyTriggerGuard.
