@@ -1,1 +1,1 @@
-2026-12-23T20:47:43Z jc-3 stackiq#2985 two SIG units
+2026-12-23T21:43:48Z cb-7 READY stackiq#2986 (head 908fee2) environment-provisioning 1a/3a/6: provisioningRequest schema, order + status flow, platform inventory flow; next: 1b after board StEnvironmentOrder, 2/3b need the portal machine API

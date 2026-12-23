@@ -45,3 +45,10 @@
 - Left for PtInvoices: Betalen voor column + heading 'Eén factuur open, betaal voor <date>' (needs #5016's status 'when' with shillinq dueDate on the Facturen list).
 - Local PHPUnit: phpunit-10.5.phar --no-configuration --bootstrap (NC 3rdparty autoload + PSR-4 OCA\Portaliq\Tests -> tests/, OCA\Portaliq -> lib, OCP, OC); Cms suite 517 tests, 4 env failures (DNS, page history), ExampleSite 2 failures (store golden '/b', delete) unrelated to site files.
 - TRAP: container clock in this sandbox runs far behind (date said 21:14Z after ~35 min of work).
+
+## 2026-12-23T21:37:53Z cc-7 (opus)
+- portaliq#5032 (feature/choice-pills-field, non-draft, head cd6da86): PtTicketNew's NEW generic "choice pills" as an action-field widget, `widget: pills` (src/site/components/forms/ChoicePills.vue, SchemaField branch, group fieldset). FieldWidgetNormaliser keeps it; reconcile keeps it only with an options provider or `optionsFrom` (#4996). Requirement added straight to openspec/specs/site-forms/spec.md (as the tick widget did). tests/choice-pills-field.spec.mjs as check:choice-pills-field.
+- The type step already exists: `widget: choices` = ChoiceCards (radio card group).
+- NEXT (pipelinq, small): in PortalRequestTypes add a WIDGETS map (requestType choices; environment, affectedApp, topic, appToInstall pills) applied in withTypeConditions' loop, re-record tests/Unit/Portal/PortalContributionGolden.json. Branch it FROM pipelinq#5565's head (feature/portal-request-options-from-environments), PR base main: both re-record the golden, so an independent branch conflicts. Safe before portaliq#5032 merges (unknown widget is dropped fail-closed).
+- TRAP: `git checkout <file>` after a mutation check reverts your own uncommitted edit too; mutate with sed and undo with the reverse sed.
+- Local PHPUnit for plain lib/Contribution classes: composer-local route, then `composer dump-autoload` if the install was cut short, phpunit --no-configuration --bootstrap with a PSR-4 autoloader for OCA\\Portaliq (lib/) and OCA\\Portaliq\\Tests (tests/).

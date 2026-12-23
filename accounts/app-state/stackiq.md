@@ -624,3 +624,8 @@
 ## 2026-12-23T20:47:43Z jc-3 (sonnet) app-stackiq goal 4
 - stackiq#2985 (feature/sig-units-stackiq-jc3-1223 -> feature/refactoring, non-draft): ArchiMateExportService::addOrganizationItemToXml CCN 17 -> low (addOrganizationLabels, asList); SettingsController::status 46 -> ~25 (configurationStatusPayload). 521 ArchiMate + 263 SettingsController tests green, phpcs/phpmd clean, 3 mutants caught.
 - Left (lizard -T nloc=45): handleContactDeletion 46, checkIfModelExists 46, migrateType 46, ItsmExchangeService::buildFlows 46 (5 params), getVersionInfo 46, initialize 47, plus the 79/70 ones above. Setup: composer install --prefer-source works plainly in ~3 min here.
+
+## 2026-12-23T21:43Z cb-7 (opus) app-stackiq goal 2 (build)
+- stackiq#2986 (feature/environment-provisioning-1 -> main, non-draft, 2 commits): environment-provisioning tasks 1a + 3a (schema provisioningRequest in register.d/environment-provisioning.json, ProvisioningRequestService order()/advance(), ProvisioningStatus = design D2 pure decision) and task 6 (environment-status-feed S1 platform template environment-platform-inventory.json, kind `platform` in EnvironmentFeedService + EnvironmentFeed.vue, en/nl). Full phpunit-unit 6001 green, 0 risky, mutants caught.
+- TRAP: a register.d fragment that adds a NEW schema must also list it under components.registers.stackiq.schemas, or ReviewModerationOverlayReachesTheSchemaTest fails (orphan overlay).
+- Left in environment-provisioning: 1b order route + form (waits on board conduction/StEnvironmentOrder), 2 + 3b integriq flow to the portal (needs the portal machine API, openwoo-app-config), 4/5 depend on other repos, 7 human. Other stackiq changes: only human/live steps left.
