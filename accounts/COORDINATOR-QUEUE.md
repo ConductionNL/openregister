@@ -223,3 +223,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T11:13:45Z contract-flow-1223 (pool cb-5) NOTE keepiq#2360 and opencatalogi#3857 (promotion PRs feature/refactoring -> main) were CONFLICTING; merged main into both, pushed, CI decides.
 - 2026-12-23T11:13:45Z app-hermiq (pool cb-5) WITHDRAWN hermiq#2469 superseded by main 88b17782 (124-file phpmd fix from 18 Dec, CONFLICTING; main CI now fails only on Dependabot jobs). Laptop: close it if you agree.
 - 2026-12-23T11:13:45Z NOTE (pool cb-5) MEMORY: opencatalogi 'npm ci' fails on npm 10 with 'Missing: pinia from lock file'; 'npm i -g npm@11' then 'npm ci' works (no --legacy-peer-deps needed).
+- 2026-12-23T11:27:38Z cc-5 (sonnet) NOTE openregister#16837: 30 scenarios linked; gate 19 can be run locally with check_e2e_coverage.py from vendor/conduction/hydra-gates (lists exact missing slugs). MEMORY: use that script instead of ad-hoc scanners
