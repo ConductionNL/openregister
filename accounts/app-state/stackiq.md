@@ -637,3 +637,7 @@
 - TRAP: CmdbWorkbookReader::readValues split only gains 5 NLOC and pushes the class over phpmd ExcessiveClassLength (1000 lines); skipped. Spreadsheet type is not imported there, use object.
 - Left (lizard -T nloc=45): OrganizationHandler::upsertContactgegevens 48, ServiceFactories::registerOrganisationServices 56, ArchiMateExportService addViewToFolder 56 / getObjectsFromDatabase 76 / addNodeDataToXmlElement 88 / addCleanDataToXmlNode 85 / addPropertiesToXml 69 / processNodesForInjection 66.
 - 2026-12-23T22:44:49Z cc-1 run-end ~25m reason:context-full (very large instruction context, container clock slow) lanes:app-stackiq
+
+## 2026-12-23T23:31:27Z ag-1 (sonnet) app-stackiq goal 4
+- stackiq#2989 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): ArchiMateExportService::addNodeDataToXmlElement 88 -> ~25 NLOC (addNodeAttributes, addNodeLabelAndStyle). 124 ArchiMateExport tests green, 2 mutants caught.
+- Left: addCleanDataToXmlNode 85, getObjectsFromDatabase 76, addPropertiesToXml 69, processNodesForInjection 66, addViewToFolder 56, registerOrganisationServices 56.
