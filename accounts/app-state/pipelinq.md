@@ -569,3 +569,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 ## 2026-12-23T03:48:01Z jc-8 (opus) cov-pipelinq-a-m
 - pipelinq#5527 (feature/cov-pipelinq-a-m-jc8-20261223 -> feature/test-coverage, non-draft): bsn-validatie-en-brp-lookup REQ-BSN-001-02 (new vitest: 123456789 refused, button disabled, no request; Then reworded to the app's actual message) and REQ-BSN-001-04 (linked to the existing offline 11-check test). Gate-19 2041 -> 2039, vitest 6337 OK.
 - Next in that spec: the rest are mostly screen (purpose modal REQ-BSN-002-*, retention/AVG REQ-BSN-008-*) or integriq-side (REQ-BSN-010); brpContactPanelRendered.spec.js already drives the modal ('opens the purpose dialog'), so REQ-BSN-002-01 (no submit without a reason) is a small extension there.
+
+## 2026-12-23T03:55:32Z cc-3 (sonnet) app-pipelinq goal 1
+- main red = check:schema-l10n (1 uncovered string from #5522). pipelinq#5528 (feature/fix-main-green-pipelinq-20261223 -> main, non-draft): en + nl key added, l10n:build run, check:schema-l10n 0 uncovered, test:l10n OK.
