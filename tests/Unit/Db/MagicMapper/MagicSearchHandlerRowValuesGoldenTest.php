@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\LanguageServiceInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -221,7 +222,7 @@ class MagicSearchHandlerRowValuesGoldenTest extends TestCase {
 		$schema->setProperties(['firstName' => ['type' => 'string', 'format' => 'email'], 'count' => ['type' => 'integer'], 'note' => []]);
 
 		$expected = [
-			'types'   => ['firstName' => 'string', 'count' => 'integer', 'note' => 'string'],
+			'types'   => ['firstName' => 'string', 'count' => 'integer', 'note' => SchemaTypeConverterInterface::DECODED_STRING],
 			'formats' => ['firstName' => 'email'],
 			'columns' => ['first_name' => 'firstName', 'count' => 'count', 'note' => 'note'],
 		];

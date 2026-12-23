@@ -302,7 +302,9 @@ export default {
 	},
 
 	/**
-	 * @spec exclude list-view lifecycle; drops a pending debounced search reload so a list that is gone fetches nothing
+	 * Cancels a pending debounced search reload, so it never fires after the list is gone.
+	 *
+	 * @spec exclude list-view lifecycle; drops the debounced search timer on unmount (object-lifecycle contract)
 	 */
 	beforeUnmount() {
 		clearTimeout(this.searchTimeout)

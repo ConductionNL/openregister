@@ -88,6 +88,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 final class ActionLinkGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/action-link-golden.json';

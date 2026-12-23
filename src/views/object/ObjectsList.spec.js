@@ -118,8 +118,6 @@ async function type(wrapper, text) {
 	await wrapper.vm.$nextTick()
 }
 
-// A list left mounted keeps its debounced search timer, which would fire
-// inside a later test and count as one of its fetches.
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
