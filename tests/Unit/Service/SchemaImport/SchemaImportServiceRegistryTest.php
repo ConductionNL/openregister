@@ -28,6 +28,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
 use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
 use OCA\OpenRegister\Service\SchemaImport\BundledImporters;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
@@ -117,6 +119,17 @@ class SchemaImportServiceRegistryTest extends TestCase {
 		file_put_contents($this->root . '/schemaorg/version.json', json_encode(['version' => 'schemaorg-29.0']));
 
 		$this->assertSame('schemaorg-29.0', $this->service()->snapshotInfo('schema.org')['snapshotVersion']);
+	}
+
+	/**
+	 * REQ-SIE-010: the container-injected RDF importer registers under the dialect rdf.
+	 */
+	public function testTheInjectedRdfImporterRegistersUnderRdf(): void {
+		$rdf     = new RdfImporter($this->createMock(SchemaDocumentFetcher::class));
+		$service = new SchemaImportService(new DialectDetector(), new ThreeWayMerge(), $rdf);
+
+		$this->assertContains('rdf', $service->importableDialects());
+		$this->assertSame($rdf, $service->importerFor('rdf'));
 	}
 
 	public function testARegisteredImporterAnswersForItsDialectAndReplacesASameNamedOne(): void {

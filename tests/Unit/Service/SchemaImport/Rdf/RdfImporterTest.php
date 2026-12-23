@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Rdf;
+
+use OCA\OpenRegister\Exception\SchemaImportException;
+use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
+use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
+use OCA\OpenRegister\Service\SchemaImport\SourceReference;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * REQ-SIE-010: the live RDF importer probes, browses and imports over a fetched document.
+ *
+ * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassDraft
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassIndex
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentVersion
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDraftOptions
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLabels
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLocalName
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfRangeType
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfShapeMapper
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfShapeProperty
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfsClassMapper
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\PositionedTurtleParser
+ * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseQuery
+ * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseResult
+ * @uses \OCA\OpenRegister\Service\SchemaImport\ImportOptions
+ * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchema
+ * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition
+ * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading
+ * @uses \OCA\OpenRegister\Service\SchemaImport\ProbeResult
+ * @uses \OCA\OpenRegister\Service\SchemaImport\SourceReference
+ * @uses \OCA\OpenRegister\Service\SchemaImport\UpstreamVersion
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
+ * @uses \OCA\OpenRegister\Exception\SchemaImportException
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+ */
+class RdfImporterTest extends TestCase {
+
+	private const EX  = 'https://example.org/vocab/trees#';
+	private const URL = 'https://example.org/vocab/trees.ttl';
+
+	private function provider(array $config=[]): SchemaProvider {
+		return SchemaProvider::fromArray([
+			'id' => 'trees',
+			'kind' => 'rdf-vocabulary',
+			'title' => 'Trees',
+			'config' => $config + ['url' => self::URL],
+			'allowedHosts' => ['example.org'],
+		]);
+	}
+
+	private function importer(string $fixture='trees.ttl'): RdfImporter {
+		$body    = (string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/'.$fixture);
+		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
+		$fetcher->method('get')->willReturn(new FetchedDocument([
+			'url' => self::URL, 'body' => $body, 'contentType' => 'text/turtle',
+			'etag' => '"abc"', 'lastModified' => null, 'source' => 'live',
+		]));
+		return new RdfImporter($fetcher);
+	}
+
+	public function testDialectIsRdf(): void {
+		$this->assertSame('rdf', $this->importer()->dialect());
+	}
+
+	public function testProbeCountsClasses(): void {
+		$result = $this->importer()->probe($this->provider());
+
+		$this->assertTrue($result->reachable);
+		$this->assertSame(3, $result->detail['classes']);
+	}
+
+	public function testBrowseListsClassesAndFilters(): void {
+		$all = $this->importer()->browse($this->provider(), BrowseQuery::fromArray([]));
+		$one = $this->importer()->browse($this->provider(), BrowseQuery::fromArray(['q' => 'perceel']));
+
+		$this->assertCount(3, $all->items);
+		$this->assertCount(1, $one->items);
+		$this->assertSame(self::EX.'Perceel', $one->items[0]['id']);
+	}
+
+	public function testImportMapsAClassWithProvenance(): void {
+		$source = new SourceReference($this->provider(), self::EX.'Boom');
+		$result = $this->importer()->import($source, new ImportOptions([]));
+
+		$this->assertSame('Boom', $result->title);
+		$this->assertArrayHasKey('soort', $result->properties);
+		$this->assertSame('rdf', $result->importSource['dialect']);
+		$this->assertSame(self::EX.'Boom', $result->importSource['reference']);
+		$this->assertSame(hash('sha256', (string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees.ttl')), $result->importSource['upstream']['sha256']);
+		$this->assertSame($result->properties, $result->importSource['baseline']);
+	}
+
+	public function testImportAcceptsABareClassName(): void {
+		$result = $this->importer()->import(new SourceReference($this->provider(), 'Boom'), new ImportOptions([]));
+
+		$this->assertSame(self::EX.'Boom', $result->importSource['reference']);
+	}
+
+	public function testPropertySubsetReportsUnknownNames(): void {
+		$options = ImportOptions::fromArray(['propertySubset' => ['soort', 'bestaatNiet']]);
+		$result  = $this->importer()->import(new SourceReference($this->provider(), self::EX.'Boom'), $options);
+
+		$this->assertSame(['soort'], array_keys($result->properties));
+		$this->assertSame(['bestaatNiet'], $result->unknownRequested);
+	}
+
+	public function testUnknownClassIsRefused(): void {
+		$this->expectException(SchemaImportException::class);
+
+		$this->importer()->import(new SourceReference($this->provider(), self::EX.'Niets'), new ImportOptions([]));
+	}
+
+	public function testSyntaxErrorAnswersParseFailedWithTheLine(): void {
+		try {
+			$this->importer('trees-broken-line-42.ttl')->probe($this->provider());
+			$this->fail('A syntax error must be refused.');
+		} catch (SchemaFetchException $exception) {
+			$this->assertStringContainsString('42', $exception->getMessage());
+		}
+	}
+
+	public function testUpstreamVersionFallsBackToTheEtag(): void {
+		$version = $this->importer()->upstreamVersion($this->provider());
+
+		$this->assertNotSame('', $version->version);
+		$this->assertSame(self::URL, $version->url);
+	}
+}
