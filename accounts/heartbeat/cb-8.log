@@ -150,3 +150,5 @@
 2026-12-23T18:25:30Z cb-8 start
 2026-12-23T18:31:52Z cb-8 end mijn-conduction-data-1222 READY pipelinq#5565
 - 2026-12-23T18:31:52Z cb-8 run-end 41m reason:other: run time used (started 18:25Z, ~45m with wrap-up) lanes:widget-chrome-1218(recheck, waiting),mijn-conduction-data-1222
+2026-12-23T20:25:16Z cb-8 start
+2026-12-23T20:26:23Z cb-8 end app-decidiq green:yes scenarios:775->775 perf:0 sig:0

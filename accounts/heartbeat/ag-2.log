@@ -103,3 +103,4 @@
 - 2026-12-23T18:30:49Z ag-2 run-end 17m reason:other: no reference stack for the dossiq perf lane, then unblocked 3 dirty PRs; stopping because the session cwd/tool resets make long clone-merge loops fragile, remaining dirty PRs listed in app-state/dossiq.md lanes:perf-own-dossiq-dashboard-1223,conflict-unblocking
 2026-12-23T19:28:33Z ag-2 start
 2026-12-23T19:30:16Z ag-2 end app-buildiq saturated, no code
+2026-12-23T20:27:56Z ag-2 start
