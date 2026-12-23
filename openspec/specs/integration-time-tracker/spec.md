@@ -111,12 +111,14 @@ caller cannot read it MUST answer 404.
 - **WHEN** `anna` posts `{"start": "2026-11-29T10:15:00+01:00", "durationMinutes": 45, "note": "Intake call"}`
 - **THEN** a time entry from `2026-11-29 09:15:00` to `2026-11-29 10:00:00` UTC with note `Intake call` is written on that task
 - **AND** the answer is 201 with a `time` link to the object carrying duration 45
+- @e2e exclude covered by tests/Unit/Service/TimeEntryCaptureServiceTest.php::testTimeIsBookedOnTheObjectsLiveTaskAndLinked (phpunit; 09:15-10:00 UTC with note 'Intake call' on the live task, a time link of duration 45) and tests/Unit/Controller/TimeTrackerLinksControllerCaptureTimeTest.php::testTheTimeIsCapturedOnTheResolvedObjectAndAnswers201 (phpunit; 201)
 
 #### Scenario: A task is created under the client's project
 - **GIVEN** an object named `Zaak 12` with a linked client of `anna` and no linked task
 - **WHEN** `anna` posts a capture
 - **THEN** a task `Zaak 12` is created under `anna`'s project `Pipelinq` of that client, created first when missing
 - **AND** that task is linked to the object and carries the entry
+- @e2e exclude covered by tests/Unit/Service/TimeEntryCaptureServiceTest.php::testWithoutATaskOneIsCreatedUnderTheClientsExistingProjectAndLinked and tests/Unit/Service/TimeEntryCaptureServiceTest.php::testAMissingProjectIsCreatedUnderTheClient (phpunit; task 'Zaak 12' under the client's 'Pipelinq' project, created first when missing, linked to the object and carrying the entry)
 
 #### Scenario: Nowhere to book
 - **GIVEN** an object with no linked task or client of the caller
@@ -128,3 +130,4 @@ caller cannot read it MUST answer 404.
 - **GIVEN** a capture was posted with `Idempotency-Key: offline-7`
 - **WHEN** the same capture is posted again with the same key
 - **THEN** the answer is the first link with `Idempotent-Replayed: true` and no second entry exists
+- @e2e exclude {a REST replay with no screen of its own; asserted by phpunit:Controller\TimeTrackerLinksControllerCaptureTimeTest::testTheSameKeyAndBodyReplaysTheFirstAnswerAndCapturesOnce (the second post with Idempotency-Key offline-7 answers the first link with Idempotent-Replayed: true, and capture runs once)}
