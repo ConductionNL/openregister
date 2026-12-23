@@ -2276,3 +2276,5 @@
 2026-12-23T23:45:55Z cb-2 end app-dossiq nothing Sonnet-sized left
 2026-12-23T23:50:32Z cb-3 start
 2026-12-23T23:51:36Z cb-3 end app-learniq green:yes scenarios:244 uncovered perf:0 sig:0
+2026-12-23T23:54:08Z cb-7 end app-hermiq green:covered scenarios:+2 tests perf:0 sig:5 units (hermiq#2577)
+- 2026-12-23T23:54:08Z cb-7 run-end 33m reason:context-full lanes:app-hermiq
