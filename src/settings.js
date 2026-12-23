@@ -4,7 +4,10 @@ import { createPinia } from 'pinia'
 import { createApp, h } from 'vue'
 import Settings from './views/settings/Settings.vue'
 import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
-import { registerLibraryTranslations } from './services/libraryTranslations.js'
+import {
+	registerLibraryTranslations,
+	whenLibraryTranslated,
+} from './services/libraryTranslations.js'
 import {
 	moveSectionAnchorToTab,
 	scrollToWhenDrawn,
@@ -14,7 +17,7 @@ import './services/axiosDefaults.js'
 
 // Register nextcloud-vue's own catalogue before anything renders, so the
 // library's labels follow the reader's language on this page too.
-registerLibraryTranslations()
+const libraryTranslationsReady = registerLibraryTranslations()
 
 // Bootstrap the integration registry on the admin-settings bundle too —
 // any sub-component that calls useIntegrationRegistry() needs the registry
@@ -42,5 +45,5 @@ app.mixin({
 	},
 })
 app.use(pinia)
-app.mount('#settings')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#settings'))
 scrollToWhenDrawn(linkedSection)
