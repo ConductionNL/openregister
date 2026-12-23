@@ -132,3 +132,4 @@
 - 2026-12-23T01:02:57Z cb-3 run-end 20m reason:other: openregister CBO classes all sit in open PRs after my three; learniq and the other free app lanes need the Playwright stack or spec decisions per their notes, no honest quick test left lanes:app-openregister,app-learniq
 2026-12-23T01:02:57Z cb-3 end app-learniq short check, no code
 2026-12-23T01:51:06Z cb-3 start
+2026-12-23T02:02:53Z cb-3 end app-shillinq green:fix#4149 sig:9 units
