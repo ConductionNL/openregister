@@ -1216,6 +1216,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PatternedTermRun[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PropertyReadTypeTrait[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PurposeBoundTables[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/QuotedSqlColumn[.]php$'
@@ -6724,7 +6726,7 @@ deptrac:
         - type: directory
           value: 'lib/Federation/[^/]*$'
         - type: directory
-          value: 'lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|HandoffDeclarationChecksListener|HandoffQueueDrainListener|IntegrationsListenerBindings|LeafScriptListener|MailMessageLinksListener|MappingUserFunctionsListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookEventListener|WebhookRequestInterceptionListener)[.]php$'
+          value: 'lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|CredentialSecretPurgeListener|CredentialSecretRemoval|HandoffDeclarationChecksListener|HandoffQueueDrainListener|IntegrationsListenerBindings|LeafScriptListener|MailMessageLinksListener|MappingUserFunctionsListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookEventListener|WebhookRequestInterceptionListener)[.]php$'
         - type: directory
           value: 'lib/Listener/Registrar/IntegrationsListenerRegistrar[.]php$'
         - type: directory

@@ -179,7 +179,11 @@ class DoffinProviderTest extends TestCase {
 		// harvest searches ALL of GitHub for publiccode.yml (not one org, so
 		// there is nothing to enumerate) and reads each hit through rule 1.
 		// Read-only and pinned in GithubCodeSearchRuleTest.
-		$this->assertCount(19, $github['allowRules']);
+		// 24 since 2026-12-22: an organisation sync (integrations-as-flow-configuration)
+		// adds GET /repositories/* (GitHub's Link-header next page), GET /orgs/*/repos,
+		// GET /orgs/*/hooks, GET /orgs/*/hooks/* and POST /repos/*/issues/*/comments.
+		// The organisation-webhook writes stay refused; pinned in GithubSyncRulesTest.
+		$this->assertCount(24, $github['allowRules']);
 
 		// The search grant is READ-only and must stay so: a search rule that
 		// grew a write method would be a write to every repository the token can

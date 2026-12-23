@@ -177,6 +177,6 @@ describe('every entry that reaches nextcloud-vue registers its translations', ()
 				'utf8',
 			),
 		)
-		expect(helper).toMatch(/\bregisterTranslations\s*\(\s*\)/)
+		expect(helper).toMatch(/\bregisterTranslations\s*\(\s*(\{ appId: 'openregister' \})?\s*\)/)
 	})
 })
