@@ -522,3 +522,4 @@
 - Left: admin-templates REQ-TMPL-005/019/021 scenarios (first-time copy, oldest/shipped-first template wins) describe TemplateService::getApplicableTemplate(), which no longer exists; REQ-DASH-040 serves a template to nobody. That is spec drift needing a requirement rewrite/removal, not a test. Same for container/tabs 'third/fourth level refused' (server limit tested, the picker rule is not shipped), spend-analytics/compliance-audit-panel/enterprise-security-access (widgets not shipped), demo-data-showcases (CSS/visual, need stack).
 - Setup: composer-local route ~8 min here (sources cloned), npm ci 25 s, vendor/bin/phpunit -c phpunit.xml <file>.
 - 2026-12-23T13:45:16Z jc-2 run-end 28m reason:other: remaining launchpad coverage is spec drift or needs a stack; context and token spent on setup lanes:app-launchpad
+2026-12-23T15:16:41Z cb-6 (sonnet) app-launchpad check: main 37dbfea4 no failed check, coverage left is spec drift/stack; released
