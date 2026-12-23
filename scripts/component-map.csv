@@ -3499,6 +3499,8 @@ Service/Party/PartyAnnotationValidator.php,91,Service,Service,Service/Party/Part
 Service/Party/PartyDefinition.php,88,Service,Work,Work/Service/Party/PartyDefinition.php,0,309,Processes
 Service/Party/PartyIndicatorGuard.php,80,Service,Work,Work/Service/Party/PartyIndicatorGuard.php,1,312,Processes
 Service/Party/PartyLinkWriter.php,83,Service,Work,Work/Service/Party/PartyLinkWriter.php,0,,Processes
+Service/Party/PartyAddressUnion.php,,Service,Work,Work/Service/Party/PartyAddressUnion.php,0,,Processes
+Service/Party/PartyMergeCarry.php,,Service,Work,Work/Service/Party/PartyMergeCarry.php,0,,Processes
 Service/Party/PartyRoleService.php,234,Service,Work,Work/Service/Party/PartyRoleService.php,0,,Processes
 Service/Party/PartySearchService.php,97,Service,Work,Work/Service/Party/PartySearchService.php,0,281,Processes
 Service/Party/PartyService.php,279,Service,Work,Work/Service/Party/PartyService.php,0,76,Processes
