@@ -133,4 +133,24 @@ final class DsarDeadlineTrackingCalculationsTest extends TestCase {
 		$this->assertTrue($case['isOverdue']);
 		$this->assertSame('breached', $case['escalationTier']);
 	}
+
+	/**
+	 * @spec openspec/specs/dsar-deadline-tracking/spec.md#scenario-open-and-overdue-counts-are-available-declaratively
+	 */
+	public function testOpenAndOverdueCountsAreAvailableDeclaratively(): void {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/data_subject_request_register.json'), true);
+		$schema   = $register['components']['schemas']['dataSubjectRequest'];
+		$lifecycle    = $schema['x-openregister-lifecycle'];
+		$aggregations = $schema['x-openregister-aggregations'];
+
+		$open = array_values(array_diff($schema['properties']['status']['enum'], $lifecycle['final']));
+
+		$this->assertSame('count', $aggregations['openCaseCount']['metric']);
+		$this->assertEqualsCanonicalizing($open, $aggregations['openCaseCount']['filter']['status'], 'open = every status that is not final');
+
+		$this->assertSame('count', $aggregations['overdueCaseCount']['metric']);
+		$this->assertEqualsCanonicalizing($open, $aggregations['overdueCaseCount']['filter']['status']);
+		$this->assertTrue($aggregations['overdueCaseCount']['filter']['isOverdue'], 'overdue is the materialised effective-deadline flag');
+		$this->assertTrue($this->calculations['isOverdue']['materialise'], 'so the count can filter on it in the query');
+	}
 }//end class

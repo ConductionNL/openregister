@@ -41,6 +41,7 @@ app-local aggregation service that loops objects (ADR-031 anti-pattern).
 #### Scenario: Open and overdue counts are available declaratively
 - **WHEN** a steward requests the case-count aggregations for the register/schema
 - **THEN** the response MUST include an open-case count and an overdue-case count derived from the cases' status and effective deadline
+- @e2e exclude covered by tests/Unit/Settings/DsarDeadlineTrackingCalculationsTest.php::testOpenAndOverdueCountsAreAvailableDeclaratively (phpunit)
 
 #### Scenario: Aggregations respect RBAC and tenant scope
 - **WHEN** two tenants hold cases under the same schema
