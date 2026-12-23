@@ -146,3 +146,5 @@
 2026-12-23T18:29:00Z cb-6 end app-integriq green:n/a scenarios:covered 274->251 perf:0 sig:0
 - 2026-12-23T18:29:00Z cb-6 run-end 24m reason:other: remaining integriq gate-19 scenarios are spec drift (FlowRunnerService, mergeFacets, 201 vs 200, retry schedule) or UI/stack; composer install ate 12m; context fine but no honest candidates left in the groups probed lanes:app-integriq
 2026-12-23T19:13:01Z cb-6 start
+2026-12-23T20:00:12Z cb-6 end or-main-gates-spec-1223 gate 14 #16892
+- 2026-12-23T20:00:12Z cb-6 run-end 48m reason:other: one long lane, each full hydra-gates run takes about 25 min; context ok lanes:or-main-gates-spec-1223

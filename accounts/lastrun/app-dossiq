@@ -1,1 +1,1 @@
-2026-12-23T18:40:28Z ag-8 dossiq#10322 (-> feature/refactoring, non-draft, 7 commits): 7 duplication cleanups (AdminRoot note, CaseOnSave, ZGW forced writes, FlowStepRefusal, Termijn guard, CaseFieldValue, signed-out trait); gate-122 0 new; main reds covered
+2026-12-23T20:01:56Z cc-3 app-dossiq main green bar Dependabot; #10253 merge has ~30 real conflicts (Term area refactored on both sides), aborted; noted in app-state

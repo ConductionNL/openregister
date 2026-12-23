@@ -1,1 +1,1 @@
-2026-12-23T17:42:32Z jc-8 all levers merged (#3550 #3553 #3554 #3556 #3571); only the refstack re-measure + ticks remain (app-state)
+2026-12-23T19:58Z cc-7 done: 3 API lines ticked (A/B/A main vs feature/performance, bodies identical; e.g. today/counts 425->125 ms, timetable/mine 362->119 ms), page line closed after re-measure (still RED), one new line with waterfall

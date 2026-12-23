@@ -1522,3 +1522,8 @@
 - Tools: report + duplicate pairs: python3 check_sig_maintainability.py report . ; a pair lister importing its dup_windows() (per-file pairs, window counts). Remaining pairs: RenameDutchColumns/RenameDutchDeadlineColumns (mostly boilerplate), CaseFindingController/CaseSessionController (12), AcknowledgementController/CaseAssignmentController (9), Approval/Ending/Hold nodes still share 'answer' shape, AssessedCaseController auth+changeGate x4 (needs a psalm assert for $user), vue: SubstitutionAdmin/SubstitutionSettings table, Advice dialogs.
 - 2026-12-23T18:40:28Z ag-8: dossiq#10322 now 7 commits (added AcknowledgementController/CaseAssignmentController onto AnswersSignedOutCallers). Skipped CaseFinding/CaseSession 403 guards: unifying with CaseAccessRefusal would change response bodies (401 vs 403, message).
 - 2026-12-23T18:40:28Z ag-8 run-end 30m reason:context-full lanes:app-dossiq
+
+## 2026-12-23T20:01:56Z cc-3 (sonnet), app-dossiq
+- Main: only Dependabot/mirror reds (known). Tried dossiq#10253 (feature/refactor-units-dossiq-1222-cc3) merge of feature/refactoring: ~30 content conflicts incl. production code (TermServiceInterface, TermRungActions, CaseClockRebind, DeadlineExtension/Pause/InformationRequest services, Money/*, Term/TermCarryOver): both sides refactored the Term area. Aborted, nothing pushed. Needs an Opus owner who picks one side per class; #10260 likewise dirty.
+- run-end: see heartbeat
+- 2026-12-23T20:01:56Z cc-3 run-end 25m reason:other: remaining free lanes need Opus judgment (dossiq term-area merge conflicts), no stack for coverage/perf; thematiq#3726 pushed lanes:contract-flow-1223(waiting),thematiq-css-consolidation,app-dossiq
