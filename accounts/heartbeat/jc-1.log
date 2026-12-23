@@ -167,3 +167,5 @@
 2026-12-23T13:28:52Z jc-1 end or-phpmd-size-2 ExportService TMM 79->63 (#16846)
 - 2026-12-23T13:28:52Z jc-1 run-end 4m reason:other: fixed one phpmd lane then stopped early; other free lanes need Nextcloud stack, context pressure lanes:or-phpmd-size-2
 2026-12-23T14:23:56Z jc-1 start
+2026-12-23T14:26:07Z jc-1 end app-shillinq green:n/a scenarios:covered 1594->1593 perf:0 sig:0
+- 2026-12-23T14:26:07Z jc-1 run-end 20m reason:other: shillinq remaining scenarios are spec drift, tool budget of this run spent on triage; one PR opened lanes:app-shillinq
