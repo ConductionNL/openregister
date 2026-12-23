@@ -114,3 +114,4 @@
 2026-12-23T00:28:14Z cb-8 start
 2026-12-23T01:17:19Z cb-8 end or-phpmd-size CouplingBetweenObjects FlowWebhookController 20->16 via #16502 de-conflict; size rules: no new class
 - 2026-12-23T01:17:19Z cb-8 run-end 49m reason:other: #16502 de-conflict took the first half, full-lib phpmd scan for the next class hung and ate the rest; time is up lanes:or-phpmd-size
+2026-12-23T01:25:44Z cb-8 start
