@@ -32,6 +32,7 @@ failing.
 - **WHEN** quality statistics are requested
 - **THEN** the response MUST include a histogram of `qualityScore` frequencies across contiguous buckets spanning the `[0,1]` range
 - **AND** the histogram bucket counts MUST sum to the total object count
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testHistogramSumsToTotal (phpunit)
 
 #### Scenario: Empty schema returns zeroed statistics
 - **WHEN** statistics are requested for a register/schema with no readable objects
@@ -54,6 +55,7 @@ and its `qualityStatus`.
 #### Scenario: Worst objects first
 - **WHEN** a steward requests the lowest-quality listing for a register/schema
 - **THEN** the objects MUST be returned in ascending `qualityScore` order (lowest first)
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testLowestQualityOrdersAscendingByScore (phpunit)
 
 #### Scenario: Filter by status
 - **WHEN** the request filters `qualityStatus=poor`
@@ -63,6 +65,7 @@ and its `qualityStatus`.
 #### Scenario: Pagination
 - **WHEN** the request supplies a page size and page offset
 - **THEN** the response MUST return at most one page of items plus enough metadata (total and/or next page) to page through the full result set
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testLowestQualityPaginates (phpunit)
 
 #### Scenario: Listing respects RBAC
 - **WHEN** the caller lacks read access to some objects of the schema
@@ -87,6 +90,7 @@ tenant-scoped (inherited from `DuplicateDetectionService`, which reads via
 - **WHEN** a steward requests duplicate candidates for a register/schema declaring `x-openregister-dedup` match rules
 - **THEN** the response MUST list candidate pairs ordered by descending similarity score
 - **AND** each pair MUST include both object identifiers, the score, and the matched fields
+- @e2e exclude covered by tests/Unit/Search/Service/Quality/DuplicateDetectionServiceTest.php::testCandidatePairsHighestScoreFirst (phpunit)
 
 #### Scenario: Threshold filters weak pairs
 - **WHEN** the request supplies a `threshold` higher than the annotation default
