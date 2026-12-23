@@ -6928,6 +6928,10 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/BuiltIn/DerivedToolResults[.]php$'
         - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolInvoker[.]php$'
+        - type: directory
+          value: 'lib/Mcp/BuiltIn/DerivedToolVerbs[.]php$'
+        - type: directory
           value: 'lib/Mcp/BuiltIn/IntegrationsToolProvider[.]php$'
         - type: directory
           value: 'lib/Mcp/BuiltIn/ObjectsToolProvider[.]php$'

@@ -3484,6 +3484,8 @@ components:
       - ".*/lib/Mcp/BuiltIn/DerivedToolDefinition[.]php"
       - ".*/lib/Mcp/BuiltIn/DerivedToolDescriptors[.]php"
       - ".*/lib/Mcp/BuiltIn/DerivedToolResults[.]php"
+      - ".*/lib/Mcp/BuiltIn/DerivedToolInvoker[.]php"
+      - ".*/lib/Mcp/BuiltIn/DerivedToolVerbs[.]php"
       - ".*/lib/Mcp/BuiltIn/IntegrationsToolProvider[.]php"
       - ".*/lib/Mcp/BuiltIn/ObjectsToolProvider[.]php"
       - ".*/lib/Mcp/BuiltIn/RegistersToolProvider[.]php"
