@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCP\Migration\IRepairStep;
 use Throwable;
 
@@ -94,12 +95,12 @@ abstract class AbstractRegisterImportStep implements IRepairStep {
 		try {
 			$data = $this->readDescriptor(output: $output);
 			if ($data !== null) {
-				$this->import->configurationService->importFromApp(
+				$this->import->configurationService->importApp(import: new AppImport(
 					appId: static::CONFIG_APP_ID,
 					data: $data,
 					version: DescriptorVersion::of(data: $data, fallback: static::REGISTER_VERSION),
 					force: false
-				);
+				));
 				$output->info(static::IMPORTED);
 			}
 		} catch (Throwable $e) {
