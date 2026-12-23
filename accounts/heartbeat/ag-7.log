@@ -68,3 +68,4 @@
 2026-12-23T09:03:22Z ag-7 start
 2026-12-23T09:46:10Z ag-7 end demo-seed-via-wizard-1223 3.4 done on OR#16826, 2.6 on nextcloud-vue#3653
 - 2026-12-23T09:46:10Z ag-7 run-end 43m reason:other: about 45 minutes used, lane milestones pushed (OR#16826 3.4, nextcloud-vue#3653 2.6) lanes:demo-seed-via-wizard-1223
+2026-12-23T10:24:20Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (tools/sig/unit-baseline.json: took main's rows, files identical to main), head 737f1cae3d
