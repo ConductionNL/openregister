@@ -3681,6 +3681,7 @@ Service/Schemas/IdentityBreachCounter.php,62,Service,Service,Service/Schemas/Ide
 Service/Schemas/RandomSequenceCode.php,82,Service,Service,Service/Schemas/RandomSequenceCode.php,0,,Core
 Service/Schemas/PropertySourceDeclaration.php,109,Service,Service,Service/Schemas/PropertySourceDeclaration.php,0,,Core
 Service/Schemas/PropertyTitles.php,80,Service,Service,Service/Schemas/PropertyTitles.php,0,,Core
+Service/Schemas/PropertyDeleteAndLanguageRules.php,163,Service,Service,Service/Schemas/PropertyDeleteAndLanguageRules.php,0,,Core
 Service/Schemas/PropertySourceException.php,5,Service,Service,Service/Schemas/PropertySourceException.php,0,,Core
 Service/Schemas/PropertyDeleteAndLanguageRules.php,163,Service,Service,Service/Schemas/PropertyDeleteAndLanguageRules.php,0,,Core
 Service/Schemas/PropertyValidatorHandler.php,740,Service,Service,Service/Schemas/PropertyValidatorHandler.php,2,28,Core
@@ -4269,6 +4270,7 @@ Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
 Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
 Db/FlowRunQueueExpiry.php,,Db,,,,,Processes
@@ -6355,6 +6357,7 @@ Controller/Support/ExampleSetStepRuns.php,,Controller,,,,,Configuration
 Db/MagicMapper/TableQuery.php,,Db,,,,,Core
 Service/PropertyRevealRecorder.php,,Service,,,,,Core
 Db/MagicMapper/MagicRowHydrator.php,,Db,,,,,Core
+Db/MagicMapper/PropertyReadTypeTrait.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableNames.php,,Db,,,,,Core
 Controller/Support/FederatedShareReach.php,,Controller,,,,,Integrations
 Controller/Support/FederatedObjectChanges.php,,Controller,,,,,Integrations
@@ -6400,5 +6403,7 @@ Service/MassValidationOutcome.php,278,Service,Configuration,Configuration/Servic
 Service/MassValidationLog.php,209,Service,Configuration,Configuration/Service/MassValidationLog.php,0,,Configuration
 Service/PollRecordWriter.php,247,Service,Integrations,Integrations/Service/PollRecordWriter.php,0,,Integrations
 Service/PollRowReader.php,259,Service,Integrations,Integrations/Service/PollRowReader.php,0,,Integrations
+Listener/CredentialSecretPurgeListener.php,,Listener,,,,,Integrations
+Listener/CredentialSecretRemoval.php,,Listener,,,,,Integrations
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Controller/Support/RegisterLanguageCodes.php,,Controller,,,,,Core
