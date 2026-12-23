@@ -87,3 +87,5 @@
 2026-12-23T15:37:27Z ag-3 start
 2026-12-23T15:40:51Z ag-3 end app-pipelinq green:n/a scenarios:1938->1937 perf:0 sig:0
 - 2026-12-23T15:40:51Z ag-3 run-end 8m reason:other: slow-moving session, only one scenario batch finished before ending lanes:app-pipelinq
+2026-12-23T16:37:30Z ag-3 start
+2026-12-23T16:44:31Z ag-3 end app-shillinq green:not-checked scenarios:shillinq 1545->1543 portaliq 407->402 perf:0 sig:0
