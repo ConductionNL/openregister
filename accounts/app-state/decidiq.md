@@ -697,3 +697,7 @@
 
 ## 2026-12-23T14:31:45Z ag-2 (sonnet) app-decidiq goal 2
 - decidiq#3213 (feature/cov-decidiq-ag2-1223 -> feature/test-coverage, non-draft): gate-19 788 -> 787 (voting-system remote-cast, mutation-checked). Checked and left: decision-methods 'vote stage without a voting round is incomplete' (no validation note exists in the register: spec drift), planning-cycle overdue step (UI), manifest-version-bump (spec 0.4.0 vs manifest 2.1.0: spec drift), seed-profiles 'loading twice' (OpenRegister import, no app code). Setup: composer-cloud ~2 min; gate-19: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . 
+
+## 2026-12-23T15:33:52Z jc-2 (sonnet) app-decidiq goal 2
+- decidiq#3214 (feature/cov-decidiq-jc2-1223 -> feature/test-coverage, non-draft): gate-19 786 -> 783. New VotingOpenRequestParserScenariosTest (show of hands, secret ballot; mutant killed), tally matrix row 23/8/1; voting-round-management clear-majority, show-of-hands, secret-ballot scenarios linked.
+- Drift (no code, needs a decision): motion-status-management 'absolute majority' (no absolute rule in lib; code uses voteThreshold) and config-driven transitions (no workflowTemplate.transitions check in MotionService). Left: amendment-workflow, amendment-diff (UI), voting-system open vote.
