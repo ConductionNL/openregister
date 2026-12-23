@@ -396,10 +396,20 @@ jobs:
         # imports it the way an operator's mounted directory is imported.
         # Runs after the Newman orchestrator so its register does not change
         # the state the other collections start from.
+        env:
+          PERF_API_BUDGET_MS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '100' || '300' }}
         run: |
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ config:system:set openregister.seed_directory --value=/var/www/html/custom_apps/openregister/tests/fixtures/seed"
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ maintenance:repair"
-          newman run tests/integration/openregister-seed-directory.postman_collection.json \
+          # ADR-124: hold this collection's requests to the request budget, the
+          # way the shared workflow does, with the helper from the gates package.
+          PERF_DIR="$RUNNER_TEMP/perf-helper"
+          mkdir -p "$PERF_DIR"
+          for f in check_perf_budget.py check_newman_reach.py; do
+            curl -fsSL "https://raw.githubusercontent.com/ConductionNL/.github/main/hydra-gates/scripts/lib/$f" -o "$PERF_DIR/$f"
+          done
+          python3 "$PERF_DIR/check_perf_budget.py" inject tests/integration/openregister-seed-directory.postman_collection.json "$PERF_DIR/seed-budgeted.json" --budget-file tests/performance/budget.json
+          newman run "$PERF_DIR/seed-budgeted.json" \
             --env-var base_url=http://localhost:8080 \
             --env-var admin_user=admin \
             --env-var admin_password=admin
