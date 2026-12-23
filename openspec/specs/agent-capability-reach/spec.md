@@ -132,6 +132,8 @@ The system MUST treat a tool as requiring an explicit grant, and MUST route an u
 - **THEN** the system MUST NOT require a new approval solely because the tool's reach is `external`
 - **AND** OpenRegister RBAC MUST still authorize the invocation at invoke time
 
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testAnExplicitlyGrantedExternalToolIsResolved
+
 ### Requirement: A delegation cannot launder reach
 
 The system MUST evaluate a sub-agent delegation's effective reach as the MAXIMUM of the delegation tool's own reach and the highest reach among the target agent's resolved grants. The system MUST NOT let an agent whose own grants are all below `external` obtain `external` effect by delegating to an agent that holds `external` grants without that effective reach being accounted for. This requirement MUST compose with, and MUST NOT weaken, the existing delegation protections: a delegation targeting an agent with `requiresApproval` is refused outright, and a delegation attempted while the organisation kill-switch is engaged is refused before the target is invoked.
@@ -178,6 +180,7 @@ The system MUST accept an optional `#noapproval` fragment at the end of a grant 
 - **WHEN** the resolver parses it after this change
 - **THEN** the resolved set and the parsed argument constraints MUST be identical to those produced
   before this change
+- @e2e exclude {a grant parse with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testAnExistingGrantListParsesUnchanged (ids, constraints and an empty waiver map for a fragment-free list)}
 
 #### Scenario: A waiver survives a persist and read-back
 
@@ -219,3 +222,4 @@ The system MUST treat `#noapproval` as suppressing the human-approval gate for t
 - **GIVEN** an agent holding a granted, argument-conforming, waived grant for a gated tool
 - **WHEN** the agent invokes that tool within the grant's constraints
 - **THEN** the system MUST dispatch the invocation without creating a pending approval
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testAWaivedGrantedConformingInvocationIsCoveredByTheWaiver (a conforming argument is waived, an out-of-set one is not)}
