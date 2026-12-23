@@ -13,3 +13,8 @@
 ## 2026-12-23T06:53:53Z cb-8 (opus)
 - portaliq#4978 (feature/mijn-conduction-document-folders, non-draft, READY head dab8ec5): the coordinator's 06:15 Facturen -> Mijn zaken fix. Cause: navEntryForRoute returns null for a /mijn/<app>/<page> no contribution offers, and App falls back to defaultNavKey (cases). The folder links now go to new site pages /documenten/contracten and /documenten/facturen (nl, en). Guard: tests/mijn-conduction-site-links.spec.mjs. REQ-CDO-006 + task 9 in openspec/changes/client-documents-overview. Not rendered signed in.
 - A strip-cards folder, once built, should follow the same pattern: a /documenten/<folder> site page, added to every 'Mappen' list, and the spec's folder list extended.
+
+## 2026-12-23T18:38:30Z cc-8 (opus)
+- portaliq#5021 (feature/menu-flyout-counter, non-draft, head 9c6b404b, STACKED on #4998): residentMenu.summaries, the counted line at the foot of a dropdown (PtChrome "3 open, 1 waiting for you"). Rows come from the portal badge of the same item (recordRows already loaded), so no extra reads. Also catalogued #4998's descriptions schema strings (check:schema-l10n was red on #4998's head: 4 uncovered).
+- TRAP: menu items are copied with spreads (residentMenu.js lines ~505, 934, 1236), so a hidden property on an item does not reach residentBarMenu; pass what the bar needs through the describe argument instead.
+- Next: PtAccount (design-system#1593), then PtTicketNew + PtForm. PtTeam is done in lane portal-boards-conduction-1220 (#5016/#5020).
