@@ -110,22 +110,23 @@ final class ExtendReferenceResolver
 	 * @return bool True when there is something to resolve.
 	 */
 	private static function holdsReferences(mixed $value): bool {
-		if (self::isReference(value: $value) === true) {
-			return true;
-		}
+		return self::isReference(value: $value) === true || self::isReferenceList(value: $value) === true;
+	}//end holdsReferences()
 
+	/**
+	 * Whether a value is a non-empty list of which every entry is a reference.
+	 *
+	 * @param mixed $value The field's value.
+	 *
+	 * @return bool True for a list of references.
+	 */
+	private static function isReferenceList(mixed $value): bool {
 		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {
 			return false;
 		}
 
-		foreach ($value as $entry) {
-			if (self::isReference(value: $entry) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end holdsReferences()
+		return array_filter($value, static fn (mixed $entry): bool => self::isReference(value: $entry) === false) === [];
+	}//end isReferenceList()
 
 	/**
 	 * Whether a value is one reference: non-empty text or an id.
