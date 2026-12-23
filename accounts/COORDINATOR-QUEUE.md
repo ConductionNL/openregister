@@ -267,3 +267,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T18:46:40Z wizard-dataset-copy-1223 (pool cb-2) NOTE openregister left: the demo-data step key is an English string present in 37 locales (78 files incl. scripts/l10n/locales); needs the apply.js patch route per locale, not done this run. Remaining lane work is openregister only (hermiq#2554 open)
 - 2026-12-23T18:48:00Z cb-2 (sonnet): app-filinq stale exclude PR filinq#3061 (feature/test-coverage, non-draft)
 - 2026-12-23T18:57:27Z contract-flow-1223 (pool jc-8) READY pipelinq#5537 new head adecd1a5: merged main (phpcs reds were main's, fixed there), salesContract 1.8.0 above main's 1.7.0, main's 2 uncovered contract strings translated; unit 12025 OK
+2026-12-23T18:58:08Z or-schema-sources-l9 (pool ag-5) READY design-system#1595 openregister#16883 (OrSchemaImport, OrSchemaSource, OrAdminSchemaProviders)
