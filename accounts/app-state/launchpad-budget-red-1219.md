@@ -36,3 +36,4 @@
 - 2026-12-23T04:27:09Z ag-8: #4618 E2E shard 1: 6 reds, all also red on main 51149173335; PR comment updated.
 - 2026-12-23T04:27:54Z ag-8: #4618 E2E shard 7: 6 reds, all also red on main 51149173335; PR comment updated.
 - 2026-12-23T04:46:05Z ag-8: #4618 E2E shard 6: 3 reds (menu-widget-board:102, more-menu-favourites:187, people-widget-rendering:254), all red on main 51149173335; PR comment updated. Budget shard (5 or 8) still running.
+- 2026-12-23T04:50:32Z ag-8: #4618 BUDGET GREEN: dispatch 51230530688 'Workspace is usable' PASSED (main 51149173335: first useful 1112 vs 1006, LCP 1176); largest paint candidates now shell text only (span.lp-fp__tl 372 ms, h2.lp-fp__bh 388 ms). Every red also red on main (per-shard list in the PR comment), incl. workspace-first-paint 372 vs main 338 (rule 300). Gate re-check dispatch 51250518834 on 8c3e645 (pure refactor): if Hydra Gates + canaries green and no new red -> write READY launchpad#4618 (and mark ready).

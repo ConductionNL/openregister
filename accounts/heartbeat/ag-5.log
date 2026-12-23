@@ -71,3 +71,5 @@
 2026-12-23T04:07:16Z ag-5 end app-shillinq green:yes sig:5 units
 - 2026-12-23T04:07:16Z ag-5 run-end 50m reason:other: shillinq batch done, full suite takes 10 min lanes:app-shillinq
 2026-12-23T04:48:34Z ag-5 start
+2026-12-23T04:50:26Z ag-5 end app-keepiq green:yes scenarios:+1 spec linked perf:0 sig:1 unit
+- 2026-12-23T04:50:26Z ag-5 run-end 22m reason:other: remaining keepiq units are DI/entity ctors (not splittable), openregister saturated per notes, other app lanes ran within the last 40 min; stopped to save tokens lanes:app-openregister(released),app-keepiq

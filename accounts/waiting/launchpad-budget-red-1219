@@ -1,1 +1,1 @@
-2026-12-23T03:31:57Z waits on ci.yml dispatch 51230530688 (budget numbers, head 9800677), then one dispatch on 8c3e645 for the gates
+2026-12-23T04:50:32Z waits on ci.yml dispatch 51250518834 (launchpad#4618 head 8c3e645, gate re-check); budget already green on 51230530688
