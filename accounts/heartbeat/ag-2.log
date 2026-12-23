@@ -71,3 +71,4 @@
 2026-12-23T08:28:28Z ag-2 start
 2026-12-23T08:29:02Z ag-2 idle: priority-1 lanes saturated or blocked (conduction-boards-gap needs image dispatch, or-phpmd-* saturated with 68 open PRs, thematiq-css blocked by #3719, app-dossiq saturated); perf/app lanes need multi-hour stacks, none taken
 - 2026-12-23T08:29:02Z ag-2 run-end 9m reason:other: no lane workable in this run (see idle line) lanes:none
+2026-12-23T09:28:28Z ag-2 start
