@@ -68,3 +68,5 @@
 
 2026-12-23T11:56:50Z ag-6 (sonnet) app-versioniq: gate-19 on feature/test-coverage 22 uncovered (7 after ag-2's #1189). Looked at 'An admin installs an app released on self-managed GitLab': tests/e2e/gitlab.spec.ts only asserts arrayContaining of versions and the install, not newest-first order, release notes or the asset-link pattern, so it was NOT anchored; strengthening it needs the live stack with the forge fixture (not built this run). Nothing pushed.
 2026-12-23T13:12Z cb-5 versioniq: DONE, 7 left need a stack; moved to hermiq
+
+2026-12-23T13:39:22Z cc-7 (opus) app-versioniq: versioniq#1190 (feature/cov-versioniq-cc7-1223 -> feature/test-coverage, non-draft): dropped 25 stale @e2e exclusions on scenarios that running e2e tests cite (gate-19 WARN 25 -> 0; spot-checked 4 citing tests). Uncovered stays 7 (see ag-2/ag-6 notes). TIP for every app: `python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py .` WARN lines = cheap stale exclusions (fleet scan 23 Dec on feature/test-coverage: portaliq 295, buildiq 152, humaniq 86, pipelinq 81, launchpad 64, stackiq 53, hermiq 26, learniq 20, filinq 12, integriq 10, keepiq 5).

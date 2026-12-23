@@ -2325,3 +2325,8 @@
 2026-12-23T13:04:06Z cc-4 buildiq saturated, taking app-learniq (coverage; different scenarios than cc-3)
 2026-12-23T13:05:35Z cc-4 end app-learniq green:yes scenarios:none perf:0 sig:0
 - 2026-12-23T13:05:35Z cc-4 run-end 29m reason:other: keepiq, buildiq, learniq coverage all spec drift or needing a 10-min stack for 1-2 scenarios, no honest test found; no code lanes:app-keepiq,app-buildiq,app-learniq
+2026-12-23T13:14:21Z cc-6 start
+2026-12-23T13:17:13Z cc-6 end app-dossiq gate-19 2217->2216 (#10308)
+2026-12-23T13:22:59Z cc-7 start
+2026-12-23T13:37:04Z cc-7 end app-larpinq green:laptop-owned scenarios:34->33 perf:0 sig:0
+2026-12-23T13:39:22Z cc-7 end app-versioniq green:yes scenarios:7->7 warn:25->0

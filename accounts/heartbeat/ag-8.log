@@ -119,3 +119,6 @@
 2026-12-23T11:30:45Z ag-8 end portal-boards-conduction-1220 READY portaliq#4994 #4997 (PtEnvironment app count + maintenance card)
 2026-12-23T11:40:10Z ag-8 end app-learniq green:covered-by-laptop scenarios:278->278 perf:0 sig:0 (3 scenarios look unbuilt, see app-state)
 - 2026-12-23T11:40:10Z ag-8 run-end 30m reason:other: portaliq lane used its PR budget (READY #4994, #4997, branch feature/maintenance-card-window-range pushed for next run), app-versioniq DONE, app-learniq remaining scenarios browser-only or unbuilt; higher lanes paused/waiting lanes:portal-boards-conduction-1220,app-versioniq,app-learniq
+2026-12-23T13:10:02Z ag-8 start
+2026-12-23T13:24:58Z ag-8 end iafc-eboekhouden-booking READY shillinq#4177 (8.3c3d1 VAT code ledger links)
+- 2026-12-23T13:24:58Z ag-8 run-end 45m reason:other: estimated, clock unreliable; composer from source + gates used the run lanes:iafc-eboekhouden-booking
