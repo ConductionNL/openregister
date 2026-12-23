@@ -139,3 +139,5 @@
 2026-12-23T00:00:57Z jc-5 end app-shillinq green:yes scenarios:0 perf:0 sig:3 units
 - 2026-12-23T00:00:57Z jc-5 run-end 28m reason:other: container clock lags, one PR done; budget low-priority remaining lanes saturated lanes:app-larpinq,app-shillinq
 2026-12-23T00:55:45Z jc-5 start
+2026-12-23T00:56:37Z jc-5 end app-dossiq,app-larpinq saturated, nothing to fix
+- 2026-12-23T00:56:37Z jc-5 run-end 15m reason:other: app-dossiq and app-larpinq saturated per notes and checks, other app lanes leased or recently done with nothing free lanes:app-dossiq,app-larpinq
