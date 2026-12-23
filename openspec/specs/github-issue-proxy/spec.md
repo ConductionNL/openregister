@@ -259,6 +259,7 @@ directly.
 - **WHEN** the controller receives a valid GET request
 - **THEN** it SHALL call `GitHubHandler::listIssues` with the parsed arguments
 - **AND** it SHALL NOT instantiate a separate HTTP client
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerCharacterisationTest::testAMissAsksGitHubWithTheParsedLabelsAndCachesTheAnswer (the handler's listIssues gets the parsed selection)
 
 ### Requirement: App-level PAT usage for reads
 
@@ -313,6 +314,7 @@ across users) and not partitioned per user. The cache SHALL NOT apply to the POS
 - **WHEN** a cached response is older than 15 minutes and a new request arrives
 - **THEN** the endpoint SHALL refetch from GitHub
 - **AND** the response SHALL include `X-OpenRegister-GitHub-Cache: MISS`
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerCharacterisationTest::testAMissAsksGitHubWithTheParsedLabelsAndCachesTheAnswer (a miss refetches, answers MISS and caches for 900 s)
 
 ### Requirement: Rate-limit handling for reads
 

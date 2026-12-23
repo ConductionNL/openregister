@@ -29,17 +29,20 @@ unaffected.
 - **GIVEN** schema `base-person` implements `https://schema.org/Person` and schema `citizen` extends it via `allOf` while declaring no marker of its own
 - **WHEN** `citizen`'s implemented types are computed
 - **THEN** they include `https://schema.org/Person`, and `resolveSchemaByImplements("https://schema.org/Person")` can resolve to `citizen`
+- @e2e exclude {a resolver contract with no screen of its own; asserted by phpunit:Service\SemanticTypeResolverTest::testChildAllOfInheritsPersonType (citizen, with only allOf base-person, resolves for https://schema.org/Person) and ::testImplementedTypesOfFollowsAllOfAncestors}
 
 #### Scenario: Own markers and ancestor markers union
 
 - **GIVEN** a child that `allOf`-extends an `Organization` schema and itself declares `configuration.implements = ["https://openregister.app/ns#Vendor"]`
 - **WHEN** its implemented types are computed
 - **THEN** they include BOTH `https://openregister.app/ns#Vendor` and the inherited `https://schema.org/Organization`
+- @e2e exclude covered by tests/Unit/Service/SemanticTypeResolverTest.php::testOwnAndAncestorMarkersUnion (phpunit; the allOf child resolves both for its own Vendor IRI and for the inherited schema.org Organization)
 
 #### Scenario: No allOf is unchanged
 
 - **WHEN** a schema without any `allOf` computes its implemented types
 - **THEN** the result is exactly its own markers (no regression)
+- @e2e exclude {a resolver contract with no screen of its own; asserted by phpunit:Service\SemanticTypeResolverTest::testNoAllOfIsUnchanged (a schema without allOf resolves on its own marker only, and no parent is read)}
 
 ### Requirement: Nextcloud entities are exposed as read-only virtual schemas
 
