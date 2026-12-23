@@ -37,6 +37,7 @@ A PDF is laid out by the office server from one document holding every row, unli
 - **GIVEN** a schema with 4,000 matching objects
 - **WHEN** the user requests `format=pdf`
 - **THEN** the export proceeds and returns a valid PDF
+- @e2e exclude an export under the cap has no screen of its own and rendering needs an office server; asserted by phpunit:Service\ExportServicePdfTest::testGuardPdfRowCapAllowsExactlyAtCap (even exactly the cap is not refused) and ::testExportToPdfProducesValidPdfMagicBytes (the bytes start with %PDF)
 
 #### Scenario: Export request over the cap is rejected with 400
 - **GIVEN** a schema with 6,000 matching objects
@@ -65,6 +66,7 @@ openregister SHALL NOT render PDFs itself. It SHALL write the export (and a dash
 - **GIVEN** richdocuments or Euro-Office registers a provider for ODT to PDF
 - **WHEN** the user requests a PDF export
 - **THEN** the PDF is the provider's conversion of an ODT holding the export table, so text in any script keeps its characters
+- @e2e exclude the conversion is server-side with no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testRenderRowsToPdfConvertsAnOdtOfTheRows (the PDF is the converter's output of an ODT holding the title and a Polish name with its own characters)
 
 ### Requirement: PDF format is wired into the objects and register export endpoints
 `ObjectsController::export()` (`GET /api/objects/{register}/{schema}/export`) and `RegistersController::export()` (`GET /api/registers/{id}/export`) SHALL accept `format=pdf` alongside their existing `csv`/`excel`/`json`/`configuration` values, returning a `DataDownloadResponse` with `Content-Type: application/pdf` and a `.pdf` filename following the same `{register}_{schema}_{timestamp}` naming convention already used for `.csv`/`.xlsx` downloads. `RegistersController::export()`'s `pdf` case SHALL require an explicit `schema` query parameter and return HTTP 400 when absent, mirroring the existing `csv` case's single-schema requirement. `RegistersController::importTemplate()` SHALL NOT gain a `pdf` option — it downloads a blank, re-importable header-only template, and PDF cannot round-trip back through the import endpoint the way its existing `xlsx`/`csv` outputs do.
