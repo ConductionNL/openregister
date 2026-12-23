@@ -69,6 +69,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\LoopNode;
 use OCA\OpenRegister\Service\Flow\Nodes\MergeNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSync;
 use OCA\OpenRegister\Service\Flow\Nodes\RouterNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode;
@@ -387,6 +388,47 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 		$this->assertSame([], $this->preflight()->inspect(flow: $flow)['blocking']);
 
 	}//end testACorrectSubFlowStepPasses()
+
+	/**
+	 * An object-write step with transition inputs passes the publish preflight (REQ-FESR-019).
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWriteStepWithInputsPasses(): void {
+		$flow = $this->flowWith(
+			[
+				'id' => 'close-cases',
+				'type' => 'openregister.object-write',
+				'config' => [
+					'register' => 'cases',
+					'schema' => 'case',
+					'operation' => 'upsert',
+					'match' => [['property' => 'sourceId', 'value' => '{{key}}']],
+					'fields' => ['sourceId' => '{{key}}', 'status' => '{{status}}'],
+					'lifecycle' => 'import',
+					'inputs' => ['resultType' => '{{result}}'],
+				],
+			]
+		);
+
+		$report = $this->preflight()->inspect(flow: $flow);
+
+		$this->assertSame([], array_column($report['blocking'], 'reason'));
+		$this->preflight()->assertRunnable(flow: $flow);
+
+	}//end testAnObjectWriteStepWithInputsPasses()
+
+	/**
+	 * Every key the object-write sync options read is in the node's vocabulary, so none can be refused at publish.
+	 *
+	 * @return void
+	 */
+	public function testEveryObjectWriteSyncKeyIsInTheNodeVocabulary(): void {
+		$keys = $this->registry()->get('openregister.object-write')->configKeys();
+
+		$this->assertSame([], array_values(array_diff(ObjectWriteSync::CONFIG_KEYS, $keys)));
+
+	}//end testEveryObjectWriteSyncKeyIsInTheNodeVocabulary()
 
 	/**
 	 * A switch declaring config is refused — it reads none.
