@@ -160,3 +160,5 @@
 2026-12-23T17:10:00Z cc-5 end app-launchpad green:yes scenarios:n/a perf:0 sig:0
 - 2026-12-23T17:10:00Z cc-5 run-end 20m reason:other: launchpad main green, only conflicts fixed; remaining coverage is spec drift needing decisions lanes:app-launchpad
 2026-12-23T18:07:09Z cc-5 start
+2026-12-23T18:10:47Z cc-5 end app-portaliq green:main queued, #4951 unblocked sig:0 (blocked by phpmd class complexity)
+2026-12-23T18:13:27Z cc-5 end app-stackiq green:not checked scenarios:n/a perf:0 sig:3 units (stackiq#2979)
