@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
-use OCA\OpenRegister\Db\TranslationSourceLanguageBackfillInterface;
 use OCA\OpenRegister\Db\Translation\TranslationCoverageInterface;
 use OCA\OpenRegister\Db\Translation\TranslationRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusInterface;
@@ -41,7 +40,6 @@ final class TranslationMapperRolesTest extends TestCase {
 		TranslationRowStatusInterface::class,
 		TranslationRowsInterface::class,
 		TranslationCoverageInterface::class,
-		TranslationSourceLanguageBackfillInterface::class,
 	];
 
 	public function testThePortExtendsEveryRoleAndTheImplementationStillImplementsIt(): void {
@@ -61,8 +59,8 @@ final class TranslationMapperRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(14, $declared);
+		$this->assertCount(12, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(14, (new ReflectionClass(TranslationMapperInterface::class))->getMethods());
+		$this->assertCount(12, (new ReflectionClass(TranslationMapperInterface::class))->getMethods());
 	}
 }

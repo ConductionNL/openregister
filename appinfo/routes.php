@@ -2032,11 +2032,21 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // @spec openspec/specs/runtime-schema-api/spec.md
         ['name' => 'schemaMigration#conversions', 'url' => '/api/schemas/property-conversions', 'verb' => 'GET'],
         ['name' => 'schemaMigration#previewConversion', 'url' => '/api/schemas/{id}/conversions/preview', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+        // Schema providers (schema-import-external-sources, REQ-SIE-001): list open to users, writes admin-only.
+        ['name' => 'schemaProviders#index', 'url' => '/api/schema-providers', 'verb' => 'GET'],
+        ['name' => 'schemaProviders#create', 'url' => '/api/schema-providers', 'verb' => 'POST'],
+        ['name' => 'schemaProviders#update', 'url' => '/api/schema-providers/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#destroy', 'url' => '/api/schema-providers/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#probe', 'url' => '/api/schema-providers/{id}/probe', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#browse', 'url' => '/api/schema-providers/{id}/browse', 'verb' => 'GET', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#preview', 'url' => '/api/schema-providers/{id}/preview', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#import', 'url' => '/api/schema-providers/{id}/import', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
         // Schema import from external standards (schema-import-standards). Admin-gated by NC framework default.
         ['name' => 'schemaImport#types', 'url' => '/api/schema-import/{dialect}/types', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#snapshot', 'url' => '/api/schema-import/{dialect}/snapshot', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#import', 'url' => '/api/schema-import/{dialect}', 'verb' => 'POST', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#reimport', 'url' => '/api/schemas/{id}/reimport', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+        ['name' => 'schemaSourceUpdate#show', 'url' => '/api/schemas/{id}/source-update', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
         // Registers
         ['name' => 'registers#export', 'url' => '/api/registers/{id}/export', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'registers#import', 'url' => '/api/registers/{id}/import', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],

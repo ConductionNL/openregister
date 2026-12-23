@@ -37,7 +37,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
-use OCA\OpenRegister\Service\Flow\FlowNextHint;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCP\IL10N;
 
@@ -219,7 +218,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 				continue;
 			}
 
-			$entry = $this->shape(definition: $definition);
+			$entry = $definition->listing();
 			$entry['available'] = true;
 			$entries[] = $entry;
 		}
@@ -253,7 +252,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 * @return array<string, mixed> The entry.
 	 */
 	private function declaredEntry(ActionListingRun $run, ObjectActionDefinition $definition): array {
-		$entry  = $this->shape(definition: $definition);
+		$entry  = $definition->listing();
 		$move   = $this->moveOf(definition: $definition, available: $run->available);
 		$reason = $this->unavailableReason(run: $run, definition: $definition);
 		$entry['available'] = ($reason === null);
@@ -304,53 +303,12 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 * @return array<string, mixed> The entry.
 	 */
 	private function transitionEntry(array $move): array {
-		$entry = $this->moveFields(move: $move) + ['confirm' => null, 'mode' => 'sync', 'next' => FlowNextHint::STAY];
+		$inputs = $this->catalogue->inputs->fromTransitionInputs(inputs: (array)($move['inputs'] ?? []));
+		$entry  = ObjectActionDefinition::moveListing(move: $move, inputs: $inputs);
 		if ($entry['available'] === false) {
 			$entry['reason'] = $this->l10n->t('This step is blocked by a condition on the object.');
 		}
 
 		return $entry;
 	}//end transitionEntry()
-
-	/**
-	 * What a lifecycle move says of itself, in entry order up to its inputs.
-	 *
-	 * @param array<string, mixed> $move The transition from availableActions().
-	 *
-	 * @return array<string, mixed> The fields.
-	 */
-	private function moveFields(array $move): array {
-		return [
-			'key' => (string)$move['action'],
-			'kind' => ObjectActionDefinition::KIND_TRANSITION,
-			'label' => (string)($move['label'] ?? $move['action']),
-			'description' => ($move['description'] ?? null),
-			'icon' => null,
-			'surfaces' => ObjectActionDefinition::DEFAULT_SURFACES,
-			'available' => (($move['blocked'] ?? false) !== true),
-			'inputs' => $this->catalogue->inputs->fromTransitionInputs(inputs: (array)($move['inputs'] ?? [])),
-		];
-	}//end moveFields()
-
-	/**
-	 * The fields every declared-action entry carries.
-	 *
-	 * @param ObjectActionDefinition $definition The action.
-	 *
-	 * @return array<string, mixed> The entry, without availability.
-	 */
-	private function shape(ObjectActionDefinition $definition): array {
-		return [
-			'key' => $definition->key,
-			'kind' => $definition->kind,
-			'label' => $definition->label,
-			'description' => $definition->description,
-			'icon' => $definition->icon,
-			'surfaces' => $definition->surfaces,
-			'inputs' => $definition->inputs,
-			'confirm' => $definition->confirm,
-			'mode' => $definition->mode,
-			'next' => ($definition->next ?? FlowNextHint::STAY),
-		];
-	}//end shape()
 }//end class

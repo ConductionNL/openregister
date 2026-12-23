@@ -246,6 +246,6 @@ trait BreakGlassTakeSteps {
 			return [];
 		}
 
-		return array_map(static fn ($member) => $member->getUID(), $group->getUsers());
+		return array_values(array_map(static fn ($member) => $member->getUID(), $group->getUsers()));
 	}//end groupMembers()
 }//end trait

@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Oas\OasNamingRepair;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasSources;
 use OCP\IURLGenerator;
@@ -125,6 +126,10 @@ final class OasServiceTailW12Test extends TestCase {
 			]
 		);
 
-		$this->assertSame(['Things' => ['paths./things.get', 'paths./things.post']], $this->call('usedTags'));
+		$repair = new OasNamingRepair();
+		(new ReflectionProperty(OasNamingRepair::class, 'oas'))->setValue($repair, $this->oas());
+		$usedTags = (new ReflectionMethod(OasNamingRepair::class, 'usedTags'))->invoke($repair);
+
+		$this->assertSame(['Things' => ['paths./things.get', 'paths./things.post']], $usedTags);
 	}
 }//end class

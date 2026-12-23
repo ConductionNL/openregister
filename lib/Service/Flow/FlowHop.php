@@ -142,7 +142,8 @@ abstract class FlowHop {
 
 	/**
 	 * The log entry of a step that failed, with its own report: a step that
-	 * failed half-way records what it did before the throw.
+	 * failed half-way records what it did before the throw, and what it
+	 * received (count and the same capped sample a completed step keeps).
 	 *
 	 * @param Throwable $error The failure.
 	 *
@@ -153,6 +154,8 @@ abstract class FlowHop {
 	 */
 	public function failedEntry(Throwable $error): array {
 		$entry = $this->head(status: 'failed') + [
+			'itemsIn' => count($this->itemsIn),
+			'input' => $this->sample(items: $this->itemsIn),
 			'error' => $error->getMessage(),
 			'durationMs' => $this->elapsedMs(),
 		];
