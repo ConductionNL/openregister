@@ -2220,3 +2220,9 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - TIP: /tmp-style matcher (scenario words vs test method words, Jaccard >= 0.5) still finds ~1 real link in 8; read each Then. Shell: python3 vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_e2e_coverage.py . lists exact missing slugs (change specs under openspec/changes included).
 - NEXT: delegated-identity (5), agent-capability-reach waiver scenarios (ToolGrantResolverWaiver*Test exist), enhanced-audit-trail (5), api-client-libraries (6), content-versioning (6).
 - 2026-12-23T11:52:43Z jc-8 or-phpmd-coupling: openregister#16732 MERGED (SchemaDeletionService, SlaCalculator, FlowNodePreflight, FlowTokenRouter CBO -> ok).
+
+## 2026-12-23T12:35Z cb-5 (sonnet, app-openregister) goal 2
+- openregister#16840 (feature/test-coverage-openregister-cb5-20261223 -> feature/test-coverage, non-draft): 5 scenarios linked, gate-19 1105 -> 1092 locally. New mutation-checked tests: DelegatedIdentityCalleeDeclarationTest, WriteCauseTest cascade case (+ lookup linked), AuditTrailImportCauseFilterTest (SQLite, 800 rows), ObjectWriteResumedIdentityTest (identity disabled while suspended).
+- DRIFT (not linked): delegated-identity 'dead identity under a registered schedule' wants the schedule's owner notified; FlowScheduleService::reportUnattributed only logs. enhanced-audit-trail revoked-token entry: no listener found (PersonalTokenGrantRevokedListener is the nearest).
+- NEXT: flow-engine 'rights revoked during a suspension' (needs RBAC harness), content-versioning (optional change reason, relation diff), enhanced-audit-trail projection-overnight, computed-fields export/audit scenarios.
+- Note: phpcs named-parameter rule flags positional PHPUnit asserts in new tests (existing tests do the same); not fixed.
