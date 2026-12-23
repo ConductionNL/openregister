@@ -37,6 +37,8 @@ final class MagicSchemaColumns {
 
 	/**
 	 * Decides the column of an object-typed property.
+	 *
+	 * @var MagicObjectReferenceShape
 	 */
 	private readonly MagicObjectReferenceShape $objectReferences;
 
