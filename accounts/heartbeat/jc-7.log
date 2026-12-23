@@ -129,3 +129,5 @@
 2026-12-23T22:05:55Z jc-7 start
 2026-12-23T22:07:18Z jc-7 end coordinator two decisions, health
 2026-12-23T22:07:28Z jc-7 lease app-dossiq
+2026-12-23T22:21:59Z jc-7 end app-dossiq green:yes scenarios:- perf:0 sig:0 build:2 PRs (#10328 #10329)
+2026-12-23T22:22:07Z jc-7 lease app-pipelinq
