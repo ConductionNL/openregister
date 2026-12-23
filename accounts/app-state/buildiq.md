@@ -458,3 +458,8 @@
 - buildiq#2574 (feature/cov-buildiq-cb7-20261223 -> feature/test-coverage, non-draft): gate 120 -> 117. openbuild-runtime rollback-restores (pages + row count added), history-panel-is-empty (zero-version app via OR objects POST on buildiq/built-app), openbuild-first-time-setup a-finished-walkthrough-stays-closed. All mutation-checked.
 - SPEC GAPS / DEFECT: completed-setup-does-not-reappear FAILS live (setup wizard reopens with setup_completed_version=1; optional-step gating); history-panel-renders-snapshots (rows lack publishedAt/publishedBy/notes); empty-list-when-user-has-no-roles (copy absent); editor-sees-save-but-not-publish (buttons absent); page-designer Design/Raw JSON tab scenarios (no such tab pair).
 - Next: openbuild-walkthrough-editor (3), save-as-template (3), openbuild-template-catalogue (2) on a live stack.
+
+2026-12-23T12:03:56Z cc-4 (sonnet) app-buildiq goal 2
+- buildiq#2575 (feature/cov-buildiq-cc4-1223 -> feature/test-coverage, non-draft): procest-workflow-attachments 'tasks block hidden' covered by vitest, mutant caught; gate-19 120 -> 119 (before #2574).
+- Not coverable honestly without code/spec change: 'overlap-warning' and 'hit-policy-preview' (code emits 'Rules 0 and 1 overlap.', spec wants ranges text); 'designer-degrades-when-procest-is-missing' (Add button is not disabled, only the case-type select + hint); 'contract-surface-is-closed' (code calls /apps/dossiq/api/zgw, spec names /apps/procest routes). Spec drift to fix first.
+- Recipe: npm ci fails on npm 10; use 'npx -y npm@11 ci --ignore-scripts'. Gate: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py .
