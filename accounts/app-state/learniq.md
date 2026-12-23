@@ -569,3 +569,6 @@
 - No CONFLICTING PR; main has no failing check-run. Stack built in about 12 min (php -S + sqlite, openregister + learniq via composer-cloud.sh; sqlite gives HTTP 503 database busy with two Playwright workers, use --workers=1; Playwright browsers need chromium-1259 symlinks to /opt/pw-browsers/*-1243 via PLAYWRIGHT_BROWSERS_PATH; learniq e2e needs LEARNIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080).
 - PRODUCT BUG fixed in learniq#3565 (feature/fix-skills-gap-limit-param-cc6 -> main, non-draft): SkillsGapDashboard.vue sent limit=, OpenRegister needs _limit (plain limit returns an empty list), so the cohort skills-gap view always said it requires no competencies. Two new specs: competency-cohort-skills-gap (red before the fix), competency-subject-link, both mutation-checked.
 - Still uncovered: competency groep-5 goals, grading pass-or-fail, report-card (4), exam-schedule (2). Other views may send plain limit too: grep src for limit: in fetch helpers.
+
+## 2026-12-23T05:00:34Z jc-3 (sonnet) perf-learniq
+- Perf re-measure only, no code pushed: see the new last line of PERF-HANDOFF.md (Today reads 99-146 ms, all within budget; timetable/mine 266 ms with 43 queries, the rest is PHP work, profile next). Learniq feature/performance 04c8f9b has the #3560 changed-sessions lever already.
