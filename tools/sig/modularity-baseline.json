@@ -182,7 +182,6 @@
   "lib/Db/RunObjectLockMapperInterface.php",
   "lib/Db/Schema.php",
   "lib/Db/Schema/AnnotationVocabulary.php",
-  "lib/Db/Schema/AuthorizationCheckState.php",
   "lib/Db/Schema/TopLevelAnnotationFold.php",
   "lib/Db/Schema/VocabularyEntries.php",
   "lib/Db/SchemaCatalog.php",
@@ -1184,7 +1183,6 @@
   "lib/Service/Object/PermissionCheckOptions.php",
   "lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
-  "lib/Service/Object/ReferenceKey.php",
   "lib/Service/Object/SaveObject/ObjectSlugHandler.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
   "lib/Service/Object/ServerFilledProperty.php",
@@ -1267,7 +1265,6 @@
   "lib/Service/SchemaTeardownOverride.php",
   "lib/Service/Schemas/ApprovalChainDeclarations.php",
   "lib/Service/Schemas/ExtendingFormDeclarationInterface.php",
-  "lib/Service/Schemas/PropertyDeleteAndLanguageRules.php",
   "lib/Service/Schemas/PropertyValidatorHandlerInterface.php",
   "lib/Service/Schemas/PropertyVocabularyException.php",
   "lib/Service/Schemas/RequiredWhenDeclaration.php",
@@ -1322,13 +1319,13 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17616,
+  "Core": 17344,
   "Files": 264,
-  "Integrations": 2065,
-  "Kernel": 14167,
+  "Integrations": 2056,
+  "Kernel": 14135,
   "Notifications": 894,
   "Platform": 0,
-  "Processes": 685,
+  "Processes": 615,
   "Search": 346
  },
  "kernel_files": [
@@ -2132,7 +2129,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16997,
- "total_loc": 588076,
- "violation_degree": 0.002
+ "kernel_loc": 16980,
+ "total_loc": 594873,
+ "violation_degree": 0.0018
 }

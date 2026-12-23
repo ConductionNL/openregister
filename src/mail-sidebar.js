@@ -143,28 +143,57 @@ function mountSidebar() {
 	const tryMount = () => {
 		if (!isMailAppPage()) {
 			retries++
-			if (retries < MOUNT_MAX_RETRIES) {
-				setTimeout(tryMount, MOUNT_RETRY_INTERVAL)
-				return
-			}
-			// eslint-disable-next-line no-console
-			console.debug(
-				'[OpenRegister] Not a Mail page, skipping sidebar injection',
-			)
+			retryOrSkip(retries, tryMount)
 			return
 		}
 
-		// Check if already mounted (works for both expanded and collapsed sidebar).
-		if (document.getElementById(SIDEBAR_ROOT_ID)) {
-			// eslint-disable-next-line no-console
-			console.debug('[OpenRegister] Sidebar already mounted')
-			return
+		if (!isSidebarMounted()) {
+			whenMessageOpens(mountSidebarApp)
 		}
-
-		whenMessageOpens(mountSidebarApp)
 	}
 
 	tryMount()
+}
+
+/**
+ * Schedule another mount attempt, or give up once the retries are spent.
+ *
+ * @param {number} retries The attempts made so far.
+ * @param {Function} tryMount The mount attempt to schedule.
+ */
+function retryOrSkip(retries, tryMount) {
+	if (retries < MOUNT_MAX_RETRIES) {
+		setTimeout(tryMount, MOUNT_RETRY_INTERVAL)
+		return
+	}
+	// eslint-disable-next-line no-console
+	console.debug('[OpenRegister] Not a Mail page, skipping sidebar injection')
+}
+
+/**
+ * Whether the sidebar host is already on the page (expanded or collapsed).
+ *
+ * @return {boolean} True if the sidebar is mounted.
+ */
+function isSidebarMounted() {
+	if (!document.getElementById(SIDEBAR_ROOT_ID)) {
+		return false
+	}
+	// eslint-disable-next-line no-console
+	console.debug('[OpenRegister] Sidebar already mounted')
+	return true
+}
+
+/**
+ * Create the sidebar's host element and attach it to document.body.
+ *
+ * @return {HTMLElement} The host.
+ */
+function claimSidebarHost() {
+	const host = document.createElement('div')
+	host.id = SIDEBAR_ROOT_ID
+	document.body.appendChild(host)
+	return host
 }
 
 /**
@@ -175,9 +204,7 @@ function mountSidebar() {
  */
 async function mountSidebarApp() {
 	// Claim the host first, so a second tryMount() during the load sees it.
-	const host = document.createElement('div')
-	host.id = SIDEBAR_ROOT_ID
-	document.body.appendChild(host)
+	const host = claimSidebarHost()
 	try {
 		const { MailSidebar, createApp, t, n } = await loadSidebarApp()
 		// Vue 2 allowed `$mount()` with no argument — it rendered off-DOM
