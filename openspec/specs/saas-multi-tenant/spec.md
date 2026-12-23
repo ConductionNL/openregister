@@ -116,9 +116,9 @@ key material outside the server boundary.
 - **THEN** no route SHALL map to a controller method that returns
   `TenantKeyService::getCurrentTenantKey()` output in its HTTP
   response body, headers, or logs
-- @e2e exclude covered by tests/Unit/Architecture/TenantKeyNotExposedTest.php::testNoRestEndpointSurfacesThePlaintextKey (phpunit)
 - **AND** the rotation endpoint (if exposed) SHALL return only the
   metadata array (`tenant_id`, `rotated_at`, `retired_key_id`)
+- @e2e exclude covered by tests/Unit/Architecture/TenantKeyNotExposedTest.php::testNoRestEndpointSurfacesThePlaintextKey and tests/Unit/Service/TenantKeyServiceTest.php::testRotationReturnsMetadataOnlyAndNewKeyDiffers (phpunit)
 
 ### Requirement: A register or schema may be shared master data across organisations (REQ-SLE-001)
 
