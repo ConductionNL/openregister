@@ -131,3 +131,5 @@
 2026-12-23T22:07:28Z jc-7 lease app-dossiq
 2026-12-23T22:21:59Z jc-7 end app-dossiq green:yes scenarios:- perf:0 sig:0 build:2 PRs (#10328 #10329)
 2026-12-23T22:22:07Z jc-7 lease app-pipelinq
+2026-12-23T22:24:11Z jc-7 end app-pipelinq build:1 PR (#5576)
+2026-12-23T22:24:11Z jc-7 lease app-portaliq
