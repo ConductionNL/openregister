@@ -178,3 +178,5 @@
 2026-12-23T18:57:21Z jc-5 end app-launchpad green:yes scenarios:n/a perf:0 sig:0
 - 2026-12-23T18:57:21Z jc-5 run-end 19m reason:other: thematiq and launchpad saturated (green, no conflicts, no open perf items), one coverage PR pushed; stopped early on token economy lanes:app-thematiq,app-launchpad
 2026-12-23T19:56:16Z jc-5 start
+2026-12-23T20:46:58Z jc-5 end app-openregister green:no(component edges+PG test left) scenarios:n/a perf:0 sig:0
+- 2026-12-23T20:46:58Z jc-5 run-end 45m reason:other: one main-green fix PR pushed (#16899); remaining reds need component-edge work lanes:app-openregister
