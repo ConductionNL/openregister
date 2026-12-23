@@ -2171,6 +2171,7 @@ Service/Audit/OrganisationContextAttribution.php,16,Service,Compliance,Complianc
 Service/Audit/PurposeAttribution.php,59,Service,Compliance,Compliance/Service/Audit/PurposeAttribution.php,0,,Compliance
 Service/Audit/PurposeContext.php,53,Service,Compliance,Compliance/Service/Audit/PurposeContext.php,0,,Compliance
 Service/Audit/PurposeGuard.php,97,Service,Compliance,Compliance/Service/Audit/PurposeGuard.php,0,283,Compliance
+Service/Audit/PurposeRefusalTrail.php,,Service,,,,,Compliance
 Service/Audit/PurposeRefusedException.php,40,Service,Compliance,Compliance/Service/Audit/PurposeRefusedException.php,0,421,Compliance
 Service/Audit/PurposeRegistry.php,97,Service,Compliance,Compliance/Service/Audit/PurposeRegistry.php,0,,Compliance
 Service/Audit/ReadEventVisibility.php,58,Service,Compliance,Compliance/Service/Audit/ReadEventVisibility.php,0,360,Compliance
@@ -2359,6 +2360,7 @@ Service/ConfigurationDeployment/ConfigurationExplainer.php,127,Service,Configura
 Service/ConfigurationDeployment/ConfigurationKeyRegistry.php,103,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationKeyRegistry.php,0,,Configuration
 Service/ConfigurationDeployment/ConfigurationLayer.php,28,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationLayer.php,0,,Configuration
 Service/ConfigurationDeployment/ConfigurationSeedService.php,,Service,,,,,Configuration
+Service/ConfigurationDeployment/SeedEntryStager.php,,Service,,,,,Configuration
 Service/ConfigurationDeployment/SeedActionProviderInterface.php,,Service,,,,,Configuration
 Service/ConfigurationDeployment/SeedActionProviderRegistry.php,,Service,,,,,Configuration
 Service/ConfigurationDeployment/RegisterSeedActionProvidersEvent.php,,Service,,,,,Configuration

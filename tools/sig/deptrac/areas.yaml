@@ -6286,6 +6286,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/PurposeReadScope[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/PurposeRefusalTrail[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/PurposeRefusedException[.]php$'
         - type: directory
           value: 'lib/Service/Audit/PurposeRegistry[.]php$'
