@@ -426,6 +426,40 @@ class ProcessingLogServiceTest extends TestCase {
 	}//end testALargeListReadNamesNoIndividualObjects()
 
 	/**
+	 * A detail read and two relation reads buffer in memory and persist in a single batched insert.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 * @e2e avg-verwerkingsregister::one-request-flushes-as-one-batch
+	 *
+	 * @return void
+	 */
+	public function testOneRequestFlushesAsOneBatchNotOneInsertPerEntry(): void {
+		$this->stubSchemaConfig(
+			[
+				'x-openregister-processing' => ['logReads' => true, 'attribution' => ['default' => 'act']],
+			]
+		);
+		$this->stubResolvableActivity('act-uuid');
+
+		$this->service->recordRead(object: $this->makeObject(['bsn' => '1']), read: new ProcessingRead());
+		$this->service->recordRead(object: $this->makeObject(['bsn' => '2']), read: new ProcessingRead());
+		$this->service->recordRead(object: $this->makeObject(['bsn' => '3']), read: new ProcessingRead());
+
+		// Nothing is written while the response renders.
+		$this->assertSame(3, $this->service->pendingCount());
+
+		$this->logMapper->expects($this->once())->method('insertBatch')->willReturnCallback(
+			function (array $entries): int {
+				$this->assertCount(3, $entries);
+				return 3;
+			}
+		);
+
+		$this->assertSame(3, $this->service->flush());
+		$this->assertSame(0, $this->service->pendingCount());
+	}//end testOneRequestFlushesAsOneBatchNotOneInsertPerEntry()
+
+	/**
 	 * A failing flush is fail-soft: it returns 0 and retains the buffer,
 	 * never throwing into the read path.
 	 *
