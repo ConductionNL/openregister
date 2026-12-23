@@ -163,3 +163,4 @@
 2026-12-23T15:58:08Z cb-4 start
 2026-12-23T16:18:35Z cb-4 end app-pipelinq green:n/a scenarios:covered 1938->1916 perf:0 sig:0
 2026-12-23T17:00:26Z cb-4 start
+2026-12-23T17:31:40Z cb-4 end app-pipelinq green:laptop-owned scenarios:covered 1911->1897 perf:0 sig:0
