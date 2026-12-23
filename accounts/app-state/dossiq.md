@@ -1274,3 +1274,6 @@
 
 ## 2026-12-23T00:08:55Z cc-5 (sonnet), app-dossiq
 - Goal 1: dossiq#10288 (feature/fix-main-green-dossiq-20261223 -> main, non-draft): main's PHPUnit job failed only on 4 risky tests; added @uses SilenceSweepCursor (2 test classes) and GuardFailedException (StatusTransitionServiceEnforcementTest). Annotation-only, not run locally (no NC tree). Main also has a red 'Case definition packages' / 'Install packages on a clean instance' run and a red Quality Report: not looked at; next owner starts there.
+
+## 2026-12-23T00:12:00Z cb-6 (sonnet), app-dossiq
+- Goal 1: looked at main's red 'Case definition packages' run (51008124593, 22 Dec 08:13Z). Only failing step is 'Read the rows back': two latency budget asserts (property stemuitslag 314 ms, document type Raadsvoorstel 322 ms vs 300 ms) on a CI runner. Timing flake or a real perf item on the installed packages' read path; not a code bug and no threshold to be moved. Run is older than 10288's base; re-check on a fresh main run before acting. Nothing changed by cb-6.
