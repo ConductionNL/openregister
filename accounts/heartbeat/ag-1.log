@@ -108,3 +108,5 @@
 2026-12-23T22:22:16Z ag-1 start
 2026-12-23T22:23:10Z ag-1 end app-dossiq nothing free to build
 2026-12-23T23:21:09Z ag-1 start
+2026-12-23T23:31:27Z ag-1 end app-stackiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-23T23:31:27Z ag-1 run-end ~10m reason:context-full lanes:app-dossiq,app-stackiq
