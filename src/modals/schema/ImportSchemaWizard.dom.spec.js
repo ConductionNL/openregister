@@ -366,6 +366,28 @@ describe('ImportSchemaWizard', () => {
 		expect(wrapper.vm.registerLocked).toBe(true)
 	})
 
+	it('relinks: opens at find for the provider and hands the pick to the update dialog', async () => {
+		navigationStore.transferData = { relinkSchema: { id: 4, provider: 'don' } }
+		const wrapper = await mountWizard()
+		expect(wrapper.find('.stepper').attributes('data-current')).toBe('find')
+		expect(store.browse).toHaveBeenCalledWith('don', { q: '', page: 1 })
+		expect(primary(wrapper).text()).toBe('Relink')
+		expect(primary(wrapper).attributes('disabled')).toBeDefined()
+		expect(wrapper.find('footer').findAll('button')).toHaveLength(1)
+
+		await wrapper.find('.or-import-wizard__row').trigger('click')
+		await wrapper.vm.$nextTick()
+		await primary(wrapper).trigger('click')
+		await flushPromises()
+		expect(store.loadPreview).not.toHaveBeenCalled()
+		expect(navigationStore.setTransferData).toHaveBeenCalledWith({
+			relink: 'api',
+		})
+		expect(navigationStore.setModal).toHaveBeenCalledWith(
+			'updateSchemaFromSource',
+		)
+	})
+
 	it('flags a slug that is taken', async () => {
 		const wrapper = await mountWizard()
 		wrapper.vm.stepIndex = 3

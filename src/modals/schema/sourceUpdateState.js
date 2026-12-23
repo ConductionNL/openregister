@@ -58,17 +58,19 @@ export function diffRows(preview) {
 /**
  * Whether the update may be applied: every conflict decided and taken from
  * upstream (the server cannot keep a local version yet), and a breaking
- * update acknowledged.
+ * update acknowledged. A relink may be applied without a change, since it
+ * still binds the schema to the new reference.
  *
  * @param {object|null} preview The reimport preview.
  * @param {Object<string, string>} decisions Property to `local` or `upstream`.
  * @param {boolean} acknowledged Whether the breaking update is acknowledged.
+ * @param {boolean} relinking Whether the update relinks to a new reference.
  * @return {boolean} True when "Apply" is allowed.
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
  */
-export function canApplyUpdate(preview, decisions, acknowledged) {
-	if (!preview || diffRows(preview).length === 0) {
+export function canApplyUpdate(preview, decisions, acknowledged, relinking = false) {
+	if (!preview || (!relinking && diffRows(preview).length === 0)) {
 		return false
 	}
 	const conflicts = preview.diff?.conflicts || []
@@ -115,4 +117,33 @@ export function sourceState(importSource) {
 		return 'error'
 	}
 	return check.at ? 'up-to-date' : 'unchecked'
+}
+
+/**
+ * What the Source panel hands the wizard to relink a schema: the schema and
+ * its provider, so the wizard opens at "Find" for that provider.
+ *
+ * @param {object} schema The schema, with its configuration.
+ * @return {object|null} `{ id, provider }`, or null without a provider.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+export function relinkTarget(schema) {
+	const provider = schema?.configuration?.importSource?.provider
+	if (!provider || schema.id === undefined || schema.id === null) {
+		return null
+	}
+	return { id: schema.id, provider }
+}
+
+/**
+ * The extra reimport body for a relink: the new reference, or nothing.
+ *
+ * @param {string|null} relink The reference picked in the wizard.
+ * @return {object} `{ relink }` or an empty object.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+export function relinkBody(relink) {
+	return relink ? { relink: String(relink) } : {}
 }

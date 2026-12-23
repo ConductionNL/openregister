@@ -37,7 +37,7 @@ jest.mock('@nextcloud/vue', () => {
 	}
 })
 jest.mock('../../store/store.js', () => ({
-	navigationStore: { setModal: jest.fn() },
+	navigationStore: { setModal: jest.fn(), setTransferData: jest.fn() },
 }))
 
 const { navigationStore } = jest.requireMock('../../store/store.js')
@@ -124,8 +124,9 @@ describe('SchemaSourceCard', () => {
 			'Not found at the source',
 		)
 		await wrapper.find('[data-testid="schema-source-relink"]').trigger('click')
-		expect(navigationStore.setModal).toHaveBeenCalledWith(
-			'updateSchemaFromSource',
-		)
+		expect(navigationStore.setTransferData).toHaveBeenCalledWith({
+			relinkSchema: { id: 4, provider: 'don' },
+		})
+		expect(navigationStore.setModal).toHaveBeenCalledWith('importSchemaWizard')
 	})
 })

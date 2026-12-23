@@ -10,6 +10,8 @@ import {
 	breakingProperty,
 	canApplyUpdate,
 	diffRows,
+	relinkBody,
+	relinkTarget,
 	resolvedConflicts,
 	sourceState,
 } from './sourceUpdateState.js'
@@ -61,6 +63,13 @@ describe('canApplyUpdate', () => {
 		expect(canApplyUpdate(preview, { phone: 'upstream' }, true)).toBe(true)
 	})
 
+	it('lets a relink apply without a change, but not without a preview', () => {
+		const unchanged = { classification: 'safe', diff: {} }
+		expect(canApplyUpdate(unchanged, {}, false, true)).toBe(true)
+		expect(canApplyUpdate(null, {}, false, true)).toBe(false)
+		expect(canApplyUpdate(preview, {}, true, true)).toBe(false)
+	})
+
 	it('has nothing to apply without a change', () => {
 		expect(canApplyUpdate(null, {}, true)).toBe(false)
 		expect(canApplyUpdate({ classification: 'safe', diff: {} }, {}, false)).toBe(
@@ -109,5 +118,28 @@ describe('sourceState', () => {
 				lastCheck: { error: 'reference_not_found', updateAvailable: true },
 			}),
 		).toBe('not-found')
+	})
+})
+
+describe('relink', () => {
+	it('hands the wizard the schema and its provider', () => {
+		expect(
+			relinkTarget({
+				id: 4,
+				configuration: { importSource: { provider: 'ggm' } },
+			}),
+		).toEqual({ id: 4, provider: 'ggm' })
+		expect(relinkTarget({ id: 4, configuration: {} })).toBeNull()
+		expect(
+			relinkTarget({ configuration: { importSource: { provider: 'ggm' } } }),
+		).toBeNull()
+	})
+
+	it('adds the picked reference to the reimport body only when there is one', () => {
+		expect(relinkBody('v3.0.0/Kern#Ingeschrevenpersoon')).toEqual({
+			relink: 'v3.0.0/Kern#Ingeschrevenpersoon',
+		})
+		expect(relinkBody(null)).toEqual({})
+		expect(relinkBody('')).toEqual({})
 	})
 })

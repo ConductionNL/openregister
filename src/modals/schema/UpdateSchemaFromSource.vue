@@ -164,7 +164,12 @@ import {
 } from '@nextcloud/vue'
 import { useSchemaImportStore } from '../../store/modules/schemaImport.js'
 import { navigationStore, schemaStore } from '../../store/store.js'
-import { canApplyUpdate, diffRows, resolvedConflicts } from './sourceUpdateState.js'
+import {
+	canApplyUpdate,
+	diffRows,
+	relinkBody,
+	resolvedConflicts,
+} from './sourceUpdateState.js'
 
 /**
  * Update an imported schema from its source: the old and new upstream
@@ -196,6 +201,7 @@ export default {
 			decisions: {},
 			acknowledgeBreaking: false,
 			changeNotice: '',
+			relink: navigationStore.transferData?.relink ?? null,
 			opener: null,
 		}
 	},
@@ -226,6 +232,7 @@ export default {
 				this.preview,
 				this.decisions,
 				this.acknowledgeBreaking,
+				Boolean(this.relink),
 			)
 		},
 
@@ -290,7 +297,10 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				this.preview = await this.importStore.reimport(this.schema.id, {})
+				this.preview = await this.importStore.reimport(
+					this.schema.id,
+					relinkBody(this.relink),
+				)
 			} catch (error) {
 				this.error = error.message
 			} finally {
@@ -303,6 +313,7 @@ export default {
 			this.error = ''
 			try {
 				await this.importStore.reimport(this.schema.id, {
+					...relinkBody(this.relink),
 					apply: true,
 					acknowledgeBreaking: this.isBreaking
 						? this.acknowledgeBreaking
@@ -324,6 +335,9 @@ export default {
 
 		closeModal() {
 			navigationStore.setModal(false)
+			if (this.relink) {
+				navigationStore.setTransferData?.(null)
+			}
 		},
 	},
 }

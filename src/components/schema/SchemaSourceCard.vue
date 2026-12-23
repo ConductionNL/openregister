@@ -57,7 +57,7 @@
 			<NcButton
 				v-if="state === 'not-found'"
 				data-testid="schema-source-relink"
-				@click="openUpdate()">
+				@click="openRelink()">
 				{{ t('openregister', 'Relink') }}
 			</NcButton>
 		</div>
@@ -67,7 +67,7 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
-import { sourceState } from '../../modals/schema/sourceUpdateState.js'
+import { relinkTarget, sourceState } from '../../modals/schema/sourceUpdateState.js'
 import { useSchemaImportStore } from '../../store/modules/schemaImport.js'
 import { navigationStore } from '../../store/store.js'
 
@@ -173,6 +173,13 @@ export default {
 
 		openUpdate() {
 			navigationStore.setModal('updateSchemaFromSource')
+		},
+
+		openRelink() {
+			navigationStore.setTransferData({
+				relinkSchema: relinkTarget(this.schema),
+			})
+			navigationStore.setModal('importSchemaWizard')
 		},
 	},
 }

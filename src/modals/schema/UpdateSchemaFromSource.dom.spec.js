@@ -84,7 +84,12 @@ jest.mock('@nextcloud/vue', () => {
 	}
 })
 jest.mock('../../store/store.js', () => ({
-	navigationStore: { modal: 'updateSchemaFromSource', setModal: jest.fn() },
+	navigationStore: {
+		modal: 'updateSchemaFromSource',
+		transferData: null,
+		setModal: jest.fn(),
+		setTransferData: jest.fn(),
+	},
 	schemaStore: {
 		schemaItem: {
 			id: 4,
@@ -133,6 +138,7 @@ beforeEach(() => {
 				},
 	)
 	navigationStore.modal = 'updateSchemaFromSource'
+	navigationStore.transferData = null
 })
 
 describe('UpdateSchemaFromSource', () => {
@@ -182,6 +188,35 @@ describe('UpdateSchemaFromSource', () => {
 			resolvedConflicts: ['phone'],
 		})
 		expect(wrapper.text()).toContain('The schema is updated from its source.')
+	})
+
+	it('sends the reference picked for a relink with the preview and the apply', async () => {
+		navigationStore.transferData = { relink: 'v3.0.0/Kern#Persoon' }
+		store.reimport = jest.fn(async (id, body) =>
+			body.apply
+				? { schema: { id } }
+				: {
+						upstream: { version: 'v3.0.0' },
+						classification: 'safe',
+						diff: {},
+					},
+		)
+		const wrapper = mount(UpdateSchemaFromSource)
+		await flushPromises()
+		expect(store.reimport).toHaveBeenCalledWith(4, {
+			relink: 'v3.0.0/Kern#Persoon',
+		})
+		await applyButton(wrapper).trigger('click')
+		await flushPromises()
+		expect(store.reimport).toHaveBeenLastCalledWith(4, {
+			relink: 'v3.0.0/Kern#Persoon',
+			apply: true,
+			acknowledgeBreaking: undefined,
+			changeNotice: undefined,
+			resolvedConflicts: [],
+		})
+		wrapper.vm.closeModal()
+		expect(navigationStore.setTransferData).toHaveBeenCalledWith(null)
 	})
 
 	it('shows the refusal of the server', async () => {

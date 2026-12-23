@@ -384,7 +384,9 @@
 		</div>
 
 		<template #actions>
-			<NcButton v-if="stepIndex > 0 && step !== 'result'" @click="back()">
+			<NcButton
+				v-if="stepIndex > 0 && step !== 'result' && !relinkSchema"
+				@click="back()">
 				{{ t('openregister', 'Back') }}
 			</NcButton>
 			<NcButton v-if="step === 'result'" @click="importAnother()">
@@ -401,7 +403,9 @@
 				{{
 					step === 'target'
 						? t('openregister', 'Import')
-						: t('openregister', 'Next')
+						: relinkSchema
+							? t('openregister', 'Relink')
+							: t('openregister', 'Next')
 				}}
 			</NcButton>
 			<NcButton v-else variant="primary" @click="closeModal()">
@@ -468,12 +472,14 @@ export default {
 
 	data() {
 		const locked = navigationStore.transferData?.lockedRegister ?? null
+		const relinkSchema = navigationStore.transferData?.relinkSchema ?? null
 		return {
+			relinkSchema,
 			UPLOAD_SOURCE,
 			navigationStore,
 			importStore: useSchemaImportStore(),
-			stepIndex: 0,
-			providerId: null,
+			stepIndex: relinkSchema ? 1 : 0,
+			providerId: relinkSchema ? relinkSchema.provider : null,
 			query: '',
 			searched: false,
 			openFolder: null,
@@ -680,6 +686,9 @@ export default {
 		this.importStore.loadProviders().catch((error) => {
 			this.error = error.message
 		})
+		if (this.relinkSchema) {
+			this.search()
+		}
 	},
 
 	beforeUnmount() {
@@ -847,6 +856,10 @@ export default {
 			if (!this.canGoOn) {
 				return
 			}
+			if (this.relinkSchema && this.step === 'find') {
+				this.relink()
+				return
+			}
 			this.error = ''
 			this.busy = true
 			try {
@@ -898,6 +911,11 @@ export default {
 			this.plan = {}
 			this.slug = ''
 			this.title = ''
+		},
+
+		relink() {
+			navigationStore.setTransferData({ relink: this.reference })
+			navigationStore.setModal('updateSchemaFromSource')
 		},
 
 		closeModal() {
