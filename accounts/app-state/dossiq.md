@@ -1380,3 +1380,7 @@
 - dossiq#10301 (feature/cov-dossiq-ag4-1223 -> feature/test-coverage, non-draft): bezwaar-hearing waiver-after-hearing was a real code bug; SessionService::waive now refuses with 'Hoorzitting heeft reeds plaatsgevonden' when the case already holds an executed session of that key. Test added, mutation-checked.
 - Remaining drifts: stuf-zkn-outbound retired-sender scenarios (remove as retired), related-case-linking 'A legacy relation'.
 - 2026-12-23T11:43:47Z ag-4 run-end 25m reason:other: context/time budget used on one real fix; next owner continues drifts per app-state lanes:app-dossiq
+
+## 2026-12-23T12:02:13Z jc-4 (sonnet), app-dossiq
+- dossiq#10302 (feature/cov-dossiq-jc4-1223 -> feature/test-coverage, non-draft): 16 stuf-zkn-outbound scenarios marked retired/performed by integriq; related-case-linking 'A legacy relation' linked to CaseRelationServiceTest (ran green). All drifts from earlier notes are now handled; remaining gate-19 items need real new tests.
+- 2026-12-23T12:02:13Z jc-4 run-end 25m reason:other: context budget; one PR, drifts list cleared lanes:app-dossiq
