@@ -1,1 +1,1 @@
-2026-12-23T02:54:57Z ag-4 perf-learniq: re-measured timetable/mine on php -S stack (+160 ms over floor, was +344 on refstack); no code, refstack re-measure + Planninq source left
+2026-12-23T03:27:53Z ag-2 (sonnet) perf-learniq: cloned feature/performance 04c8f9b, no code; Enrolments item needs the full refstack (NC tarball + OR build + learniq build + A/B), not started

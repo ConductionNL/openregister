@@ -1292,3 +1292,6 @@
 ## 2026-12-23T02:15:09Z cb-5 (sonnet), cov-dossiq-a-m
 - No PR. composer install --prefer-source took ~10 min. gate-19 a-m biggest: admin-settings 41, case-management 40, consultation-management 34, mandaat-matrix 29, milestone-tracking 28.
 - milestone-tracking drifts (no test possible, need a decision): 'Sequential milestone dependency' / 'Parallel milestone dependencies' / 'No dependency configured' (no code rejects reaching a milestone with a message 'moet eerst bereikt zijn'; dependsOn is only read by MilestoneSchedule for projected dates), 'Milestone deadline calculation' (spec says 5 working days, schedule math is in MilestoneSchedule; check before linking).
+
+## 2026-12-23T03:32:18Z ag-7 (opus), app-dossiq
+- Goal 1: #10288 merged; main check-runs: only 'Mirror to Codeberg' (paused fleet-wide, Codeberg quota) and 'Sync OpenSpec to GitHub Issues' (HttpError: Server Error from GitHub, transient). No code.
