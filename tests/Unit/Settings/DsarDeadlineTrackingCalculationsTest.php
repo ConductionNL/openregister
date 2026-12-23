@@ -153,4 +153,16 @@ final class DsarDeadlineTrackingCalculationsTest extends TestCase {
 		$this->assertTrue($aggregations['overdueCaseCount']['filter']['isOverdue'], 'overdue is the materialised effective-deadline flag');
 		$this->assertTrue($this->calculations['isOverdue']['materialise'], 'so the count can filter on it in the query');
 	}
+
+	/**
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-a-new-data-subject-request-starts-in-the-received-state
+	 */
+	public function testANewDataSubjectRequestStartsInTheReceivedState(): void {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/data_subject_request_register.json'), true);
+		$schema   = $register['components']['schemas']['dataSubjectRequest'];
+
+		$this->assertSame('received', $schema['x-openregister-lifecycle']['initial'], 'the lifecycle starts a request in received');
+		$this->assertSame('received', $schema['properties']['status']['default'], 'and a create without a status stores it');
+		$this->assertSame('status', $schema['x-openregister-lifecycle']['field']);
+	}
 }//end class
