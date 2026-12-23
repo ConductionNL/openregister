@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -58,8 +59,8 @@ class SchemaTypeConverterTest extends TestCase {
 			'null-literal "null" stays string' => ['null', 'null', '"null" must NOT decode to PHP null'],
 			'numeric-shaped string stays string' => ['123', '123', '"123" must NOT decode to int (regression of MagicStatisticsHandler bug)'],
 			'quoted-string JSON keeps its quotes' => ['"foo"', '"foo"', 'escaped string must not be unwrapped'],
-			'array-shaped string DECODED for compat' => ['[1,2,3]', [1, 2, 3], 'array-shaped string under string type decodes for legacy compat'],
-			'object-shaped string DECODED for compat' => ['{"k":"v"}', ['k' => 'v'], 'object-shaped string under string type decodes for legacy compat'],
+			'array-shaped string stays string' => ['[1,2,3]', '[1,2,3]', 'a declared string reads back exactly as stored'],
+			'object-shaped string stays string' => ['{"k":"v"}', '{"k":"v"}', 'a declared string reads back exactly as stored'],
 			'plain text passes through' => ['hello', 'hello', 'plain text stays plain text'],
 		];
 	}//end stringCoercionProvider()
@@ -250,7 +251,7 @@ class SchemaTypeConverterTest extends TestCase {
 
 	public function testADecodedStringPropertyIsReEncodedWhenTheCallerDidNotTouchIt(): void {
 		$stored = json_encode([['status' => 'open'], ['status' => 'closed']]);
-		$decoded = $this->converter->convertValue($stored, 'string');
+		$decoded = $this->converter->convertValue($stored, SchemaTypeConverterInterface::DECODED_STRING);
 		$this->assertIsArray($decoded, 'precondition: the read path decodes this');
 
 		$restored = $this->converter->restoreStringTypedValues(
@@ -286,7 +287,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 */
 	public function testAnUntouchedTranslatablePropertyKeepsItsLocaleMap(): void {
 		$stored = json_encode(['nl' => '[Demo] Webshop']);
-		$decoded = $this->converter->convertValue($stored, 'string');
+		$decoded = $this->converter->convertValue($stored, SchemaTypeConverterInterface::DECODED_STRING);
 		$this->assertSame(['nl' => '[Demo] Webshop'], $decoded, 'precondition: the read path decodes the locale map');
 
 		$restored = $this->converter->restoreStringTypedValues(
@@ -381,7 +382,7 @@ class SchemaTypeConverterTest extends TestCase {
 		$stored = '[{"status":"open","at":"2026-09-11"},{"status":"closed","at":"2026-09-12"}]';
 
 		$restored = $this->converter->restoreStringTypedValues(
-			['notes' => $this->converter->convertValue($stored, 'string')],
+			['notes' => $this->converter->convertValue($stored, SchemaTypeConverterInterface::DECODED_STRING)],
 			['notes' => ['type' => 'string']]
 		);
 

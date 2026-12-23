@@ -4269,6 +4269,7 @@ Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
 Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
 Db/FlowRunQueueExpiry.php,,Db,,,,,Processes
@@ -6355,6 +6356,7 @@ Controller/Support/ExampleSetStepRuns.php,,Controller,,,,,Configuration
 Db/MagicMapper/TableQuery.php,,Db,,,,,Core
 Service/PropertyRevealRecorder.php,,Service,,,,,Core
 Db/MagicMapper/MagicRowHydrator.php,,Db,,,,,Core
+Db/MagicMapper/PropertyReadTypeTrait.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableNames.php,,Db,,,,,Core
 Controller/Support/FederatedShareReach.php,,Controller,,,,,Integrations
 Controller/Support/FederatedObjectChanges.php,,Controller,,,,,Integrations
