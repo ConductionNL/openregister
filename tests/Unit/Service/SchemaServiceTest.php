@@ -1108,6 +1108,36 @@ class SchemaServiceTest extends TestCase {
 	}
 
 	/**
+	 * The `@self` metadata of the sampled objects is not analysed as a property.
+	 *
+	 * @spec openspec/specs/schema-property-exploration/spec.md#scenario-the-self-metadata-key-is-excluded-from-analysis
+	 *
+	 * @return void
+	 */
+	public function testExploreSchemaPropertiesLeavesTheSelfMetadataOut(): void {
+		$schema = new Schema();
+		$schema->setTitle('Meldingen');
+		$schema->setProperties([]);
+		$this->schemaMapper->method('find')->with(1)->willReturn($schema);
+
+		$objects = [];
+		foreach (['Overlast', 'Losse tegel'] as $i => $title) {
+			$object = new ObjectEntity();
+			$object->setObject(['@self' => ['id' => 'uuid-' . $i, 'register' => 3], 'title' => $title]);
+			$objects[] = $object;
+		}
+
+		$this->objectMapper->method('findBySchema')->with(1)->willReturn($objects);
+
+		$result = $this->service->exploreSchemaProperties(schemaId: 1);
+
+		$this->assertSame(2, $result['total_objects']);
+		$this->assertArrayHasKey('title', $result['discovered_properties']);
+		$this->assertArrayNotHasKey('@self', $result['discovered_properties']);
+		$this->assertArrayNotHasKey('@self', $result['property_usage_stats']);
+	}
+
+	/**
 	 * Test exploreSchemaProperties throws exception for missing schema.
 	 *
 	 * @return void

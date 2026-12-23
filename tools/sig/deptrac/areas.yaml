@@ -704,6 +704,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RegisterIntegrations[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RegisterLanguageCodes[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RegisterMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterServices[.]php$'
