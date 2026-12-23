@@ -2229,3 +2229,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - DRIFT (not linked): delegated-identity 'dead identity under a registered schedule' wants the schedule's owner notified; FlowScheduleService::reportUnattributed only logs. enhanced-audit-trail revoked-token entry: no listener found (PersonalTokenGrantRevokedListener is the nearest).
 - NEXT: flow-engine 'rights revoked during a suspension' (needs RBAC harness), content-versioning (optional change reason, relation diff), enhanced-audit-trail projection-overnight, computed-fields export/audit scenarios.
 - Note: phpcs named-parameter rule flags positional PHPUnit asserts in new tests (existing tests do the same); not fixed.
+- 2026-12-23T12:55:02Z ag-1 or-phpmd-coupling-2: openregister#16842 also carries FilePublishingHandler CBO 23 -> clear (PublicationGuards, PublicShareWriter, PublishedFileAccess); 924 file/publication tests OK. Claims released. 4 classes on #16842 total.
