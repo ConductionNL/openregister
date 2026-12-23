@@ -651,3 +651,7 @@
 - decidiq#3200 (feature/refactor-decidiq-jc6-1223 -> feature/refactoring, non-draft): RosterTurnoverService::rows CCN 8 -> 6 via asPlainRow; 10 tests, mutant killed, phpcs/phpmd clean.
 - TRAP: UrgentRatificationService::appendRatification CCN 8 -> 6 works (ratificationRequired, ratifyingBodyOf, assertRatifierKnown) but the class is at phpmd ExcessiveClassComplexity 55 (+3 methods = 58); needs a class split first. lizard counts ?type in a signature as +1.
 - Left CCN 8: MigrateConsultationsToOneSchema::mapAsk/mapAnswer, MigrateQuestionsToAgendaItems::migrateAll, MigrateCommentsToTalkLeaf::migrateOne (10), CopiesRenamedRows::mapRow, MigrateMemberOnboarding::mapRow, MigrateVveToBodyConfiguration::mapConfiguration (9), RenameStepTypes::rewriteSchema (9), ApiRouteFolding::withVersionedPaths, ImportOriCommand::execute.
+
+## 2026-12-23T05:24:04Z ag-1 (sonnet), app-decidiq goal 4
+- decidiq#3201 (feature/refactor-decidiq-ag1-1223 -> feature/refactoring, non-draft): CopiesRenamedRows/MigrateMemberOnboarding/MigrateIntegrityDisclosures ::mapRow and MigrateVveToBodyConfiguration::mapConfiguration under CCN 6; Migration unit tests 197 green, phpcs/phpmd/psalm clean.
+- Left CCN 7-10: MigrateCommentsToTalkLeaf::migrateOne (10), MigrateConsultationsToOneSchema::mapAsk/mapAnswer (8), MigrateQuestionsToAgendaItems::migrateAll (8), RenameStepTypes::rewriteSchema (9), MigrateTheLastTwoDutchNames::mapRow, ImportOriCommand::execute. SETUP: composer-cloud.sh finished in ~3 min.
