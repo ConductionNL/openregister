@@ -144,3 +144,4 @@
 2026-12-23T15:27:12Z cb-8 start
 2026-12-23T15:47:34Z cb-8 end iafc-eboekhouden-booking shillinq#4173 8.4b1+8.4c1 pushed
 - 2026-12-23T15:47:34Z cb-8 run-end 20m reason:other: context nearly full after two task units (container clock lags; real start 15:27Z) lanes:iafc-eboekhouden-booking
+2026-12-23T17:25:41Z cb-8 start
