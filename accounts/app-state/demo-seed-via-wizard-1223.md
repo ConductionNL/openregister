@@ -61,3 +61,10 @@ Next (in order): 1) after nc-vue release: OR manifest runOptions:true (+ OR pack
 - nextcloud-vue#3653 MERGED 10:17Z, not yet in a release (dev.14 predates it).
 - Open: 'demo-bezoekers' only with the registration app (prod has it); opencatalogi value lists fail from occ (anonymous) so 18 Woo publications drop until cron fetches them (setup.sh had the same).
 Next: 1) after an nc-vue release with #3653: OR src/manifest.json example-set step "runOptions": true + package bump (separate small PR or onto #16826); 2) after merges + betas: coordinator opens the Nextcloud-base tenant change (YAML in COORDINATOR-QUEUE); 3) after it ran on prod: workspace-demo#374 READY.
+
+## 2026-12-23T16:31:54Z ag-7 (zuiddrecht-seed-upgrade-path-1223)
+- Reproduced the prod upgrade path on /opt/nextcloud-35 (6 apps at old pins -> 23 Dec pins + occ upgrade + config line). Run finishes in ~3 min with login copy + password, 7 users log in.
+- Cause 1: portaliq never installed the example site without setup.sh -> portaliq#5018 (ExampleSiteSeedHook + fragment seed).
+- Cause 2 (likely prod): no abandoned-run recovery -> openregister#16865 (trigger marks run older than 2 h failed, re-queues).
+- Occ install path (openregister:example-set:install) does NOT run seed hooks; only the admin service/trigger path does.
+- Next: merges + releases, tenant YAML pin bumps (portaliq, openregister), prod check of example_set_run_zuiddrecht.
