@@ -526,3 +526,6 @@
 - TRAP: PHP cannot unpack (...) after named args; put the spread first and merge the extra keys into the array.
 ## 2026-12-23T00:05Z ag-4 (sonnet, app-keepiq)
 - Goal 4: keepiq#2400 (feature/sig-units-keepiq-ag4-1222 -> feature/refactoring, non-draft): SecretController::index 12 -> 9 (searchLive); tests/Unit 7310 OK, mutant caught. Left: SecretService::__construct (27 DI params, positional, not splittable), SecretVersionService::fieldsChanged 9 (at the limit).
+
+## 2026-12-23T01:00:08Z cb-4 (sonnet, app-keepiq)
+- Main CI green (last push run 21 Dec), no conflicting PRs (#2400, #2401 pending). Nothing to do; DONE for now.

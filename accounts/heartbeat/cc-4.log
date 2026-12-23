@@ -138,3 +138,6 @@
 2026-12-23T00:03:10Z cc-4 start
 2026-12-23T00:36:28Z cc-4 end or-phpmd-coupling-2 CouplingBetweenObjects: FlowWebhookController 20->11 (#16805)
 - 2026-12-23T00:36:28Z cc-4 run-end 51m reason:context-full lanes:or-phpmd-coupling-2
+2026-12-23T00:59:47Z cc-4 start
+2026-12-23T01:04:59Z cc-4 end or-phpmd-coupling-2 CouplingBetweenObjects: SchemaVersioningService 17->12 (#16811)
+- 2026-12-23T01:04:59Z cc-4 run-end 25m reason:other: one PR delivered (#16811); remaining CBO classes need multi-file ctor changes, stopped early on low effort budget lanes:or-phpmd-coupling-2

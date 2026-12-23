@@ -1324,3 +1324,6 @@
 2026-12-22T23:58:59Z jc-6 start
 2026-12-23T00:01:10Z jc-6 end app-buildiq green:yes scenarios:- perf:0 sig:3 units
 - 2026-12-23T00:01:10Z jc-6 run-end 8m reason:other: container clock lags; other app lanes leased or just worked by others, one PR pushed lanes:app-buildiq
+2026-12-23T00:59:12Z jc-6 start
+2026-12-23T01:00:29Z jc-6 end app-pipelinq refused-by-auto-mode, 2 units split locally unpushed
+- 2026-12-23T01:00:29Z jc-6 run-end 12m reason:other: auto mode refused git commit/push in pipelinq clone, not retried lanes:app-pipelinq
