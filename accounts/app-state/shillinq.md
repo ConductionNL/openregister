@@ -671,3 +671,13 @@
 - shillinq#4188 (feature/cov-shillinq-cc6-1223 -> feature/test-coverage, non-draft): api-contract 2 scenarios linked, gate-19 1545 -> 1543 (new OpenApiControllerTest::testTheDescriptionIsReadableWithoutALogin, mutant caught). Mains of keepiq/decidiq/humaniq/buildiq/larpinq/stackiq/planninq/versioniq green; keepiq saturated.
 - cc-6 later: 4188 now also links app-administration read/write settings (gate-19 1541).
 - Next: other small specs in gate-19 (accounts-payable-consolidation, app-administration) not yet read.
+
+## 2026-12-23T17:50:27Z cb-2 (sonnet) app-shillinq goal 2
+- shillinq#4189 (feature/cov-shillinq-cb2b-1223 -> feature/test-coverage, non-draft): gate-19 1539 -> 1537. SourceInvariantScenariosTest gained testTheRetiredObjectStoreFileIsGone (mutant: re-adding object.js fails it) and testEachContractSlugHasExactlyOneFullDefinition; both spec scenarios carry the exclude line.
+- Checked, drift: bcf 'high-value claim' (spec wants lifecycle requires.approval-workflow plus an amount threshold, code has only an approval-chain without threshold), pension DC 480K (no calculation test, only enum), deferred-tax netting (only the gross/net enum is tested).
+- Left cheap-looking: manifest-boot-performance (3), first-time-setup (2), object-store-retirement diff-inspection (2, not testable from repo state).
+- 2026-12-23T17:50:27Z cb-2 run-end 32m reason:other: remaining shillinq scenarios are spec drift or need a stack; one PR pushed lanes:app-buildiq(released),app-shillinq
+
+## 2026-12-23T17:52:26Z cc-7 (lane iafc-eboekhouden-booking)
+- shillinq#4190 (feature/ledger-journal-entry-booking -> main, non-draft, 215b23d5, stacked on #4173 -> #4170): 8.6a JournalEntryBooking (type 7, each line its own ledger + side, no main ledger, BookingJournal refuses unbalanced, no VAT code applied D8c); JournalPostings::journalEntry routes it on booking: journal, else mapped posting unchanged; MaterialiseGlTransactionAction JournalEntry arm through it (context register+booking only, no AR/AP account reads). Booking tests 109 OK, Materialise 92 OK, mutant caught, phpcs(lib)/phpmd/psalm clean. composer install --prefer-dist --no-scripts worked here in seconds.
+- NEXT: 8.6b booking: journal on the JournalEntry post declaration (register version move); 8.5 bank matches (types 3-6); 8.4b2/8.4c2 declaration switches after #4177/#4179; BBV output-VAT ledger design choice (ag-7 16:33Z NOTE, options a/b) still open.

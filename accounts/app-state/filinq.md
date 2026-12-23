@@ -535,3 +535,7 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Pre-existing red on feature/refactoring: SchemaAuthorizationCoverageTest::testRbacBypassesAreRecorded (RECORDED_BYPASSES lists LibreSignCompletion 4, code differs); not mine.
 - Left: ~190 lines of `lizard -l php -T nloc=25 -w lib` (many 26-NLOC controllers/services), LibreOffice backend x3, SofficeProcessRunner::pumpUntilExit, charts renderers, SigningAssuranceGate::evidenceForAct.
 - Recipe: `bash ~/st/bin/composer-cloud.sh .`, `pip install lizard`, vendor/bin/phpunit -c phpunit.xml --no-coverage tests/unit (10050 tests, 1 pre-existing failure).
+
+2026-12-23T18:00:29Z cc-3 (sonnet) app-filinq goal 4
+- filinq#3060 (feature/sig-filinq-cc3-1223 -> feature/refactoring, non-draft): SigningAssuranceGate::evidenceForAct, SyncBulkGeneration::run + generateBulkItem, ContractRepository::save, SigningEnvelopeRepository::list under 25 NLOC; tests/unit 10050, only the known SchemaAuthorizationCoverageTest failure. Left: MailArchiveImportService map/runUnit, LibreOffice backend x3, SofficeProcessRunner::pumpUntilExit, charts renderers, plus the lizard list from `lizard -l php -T nloc=25 -w lib`.
+- 2026-12-23T18:00:29Z cc-3 run-end 20m reason:other: one filinq SIG PR pushed, context budget; remaining units noted in app-state lanes:app-filinq
