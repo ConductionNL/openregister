@@ -1,1 +1,1 @@
-2026-12-23T22:06:59Z cb-8 round2: full 16-app repro, run fits 512M fresh (+264MB), OR#16909 READY (30 min abandon + peak memory); next: run job defers in a used cron process
+2026-12-23T22:31:25Z ag-8 OR#16909 +3787cb03 run job defers to fresh cron process (unit-proven); waits merge+release
