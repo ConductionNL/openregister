@@ -591,3 +591,9 @@
 - #4164 merged at 10:40 but 8 later commits (8.3a-8.3c3b) were pushed onto its branch afterwards; they ride along in shillinq#4170 (feature/ledger-sales-booking, main merged in). #4162 closed as superseded.
 - #4170 adds 8.3c3c: SalesInvoiceJournalPosting / JournalPostingRows / BookingConfiguration; action takes the journal path for ARInvoice when declared `booking: journal`. Parity per account and VAT stamp tested; full unit suite OK.
 - NEXT: 8.3c3d (declaration switch) is held: seeded VatCodes have no ledgerId, so the switch would refuse every VAT invoice. Then 8.4 (APInvoice, ExpenseClaimEntry type 1), 8.5, 8.6, task 5.
+
+## 2026-12-23T12:53:08Z jc-4 (sonnet) app-shillinq goal 2
+- shillinq#4175 (feature/cov-shillinq-jc4-1223 -> feature/test-coverage, non-draft): gate-19 1614 -> 1608. PeriodCloseService now says "An audit-locked period is immutable" (REQ-PC-008); new PassThroughMarkupResolver test (mutation checked); linked mixed-mode, missing AR account, settlement-mode and rule-change-after-submission scenarios.
+- DRIFT found, not linkable (fix the specs or the code): three-way match 0.25% (code within_tolerance, spec auto_approved); moving-average totalValue (1149.99 vs 1150.00); cashflow horizon roll (+90 days, rolledOn vs +91, rolledOp); SDD submission windows (SubmissionWindowGuard has no caller; spec B2B D-1 example contradicts itself). Some gate-19 keys (bookkeeping-cbcr-pillar2::a-computed-dutch-jurisdiction-under-its-qdmtt, bookkeeping-accounts-receivable-core::a-customer-without-a-term...) have no '#### Scenario:' heading in openspec/specs; they come from change dirs or other formats.
+- Tip: gate script is /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . ; setup bash ~/st/bin/composer-cloud.sh ~/sh (3 min); vendor/bin/phpunit -c phpunit-unit.xml works.
+- 2026-12-23T12:53:08Z jc-4 run-end 8m (container clock; lags) reason:context-full lanes:app-shillinq
