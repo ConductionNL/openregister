@@ -127,17 +127,36 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 */
 	#[\Override]
 	public function configForm(): array {
+		return [...$this->sideFields(), ...$this->keyFields(), $this->emitField(), $this->matchedField(), $this->refuseEmptyRightField()];
+	}//end configForm()
+
+	/**
+	 * The fields that split the items into a left and a right side.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function sideFields(): array {
 		return [
 			$this->textField(
 				key: 'sideField',
 				label: $this->l10n->t('Side field'),
-				help: $this->l10n->t('The field that says which side an item is on, set on each branch before they merge, like "side".')
-			) + ['required' => true],
+				help: $this->l10n->t('Optional. The field that says which side an item is on, like "side". Empty: the branch it came from.')
+			),
 			$this->textField(
 				key: 'rightValue',
 				label: $this->l10n->t('Right side value'),
-				help: $this->l10n->t('Items whose side field holds this value form the right side. Every other item is on the left side.')
+				help: $this->l10n->t('Items whose side field (or branch) holds this value form the right side. Every other item is on the left side.')
 			) + ['required' => true],
+		];
+	}//end sideFields()
+
+	/**
+	 * The fields that name what a left and a right item match on.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function keyFields(): array {
+		return [
 			$this->textField(
 				key: 'leftKey',
 				label: $this->l10n->t('Left key'),
@@ -148,22 +167,37 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 				label: $this->l10n->t('Right key'),
 				help: $this->l10n->t('The field of a right item to match on. Defaults to the left key.')
 			),
-			$this->emitField(),
-			$this->textField(
-				key: 'matchedField',
-				label: $this->l10n->t('Match field'),
-				help: $this->l10n->t('With "all": the field that is set to true or false on each item. Defaults to "matched".')
-			),
-			[
-				'key' => 'refuseEmptyRight',
-				'label' => $this->l10n->t('Refuse an empty right side'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t(
-					'Fail the step when no right item arrives, so a source read that returned nothing never marks every left item as missing.'
-				),
-			],
 		];
-	}//end configForm()
+	}//end keyFields()
+
+	/**
+	 * The field set to true or false on each item with "all".
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function matchedField(): array {
+		return $this->textField(
+			key: 'matchedField',
+			label: $this->l10n->t('Match field'),
+			help: $this->l10n->t('With "all": the field that is set to true or false on each item. Defaults to "matched".')
+		);
+	}//end matchedField()
+
+	/**
+	 * The switch that fails the step when no right item arrives.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function refuseEmptyRightField(): array {
+		return [
+			'key' => 'refuseEmptyRight',
+			'label' => $this->l10n->t('Refuse an empty right side'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t(
+				'Fail the step when no right item arrives, so a source read that returned nothing never marks every left item as missing.'
+			),
+		];
+	}//end refuseEmptyRightField()
 
 	/**
 	 * A text field of the form.
@@ -209,15 +243,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		foreach (['sideField', 'leftKey'] as $key) {
-			if (trim((string)($config[$key] ?? '')) === '') {
-				throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "%s".', [$key]));
-			}
-		}
-
-		if (is_scalar($config['rightValue'] ?? null) === false) {
-			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "rightValue": the side field value of the right items.'));
-		}
+		$this->validateSides(config: $config);
 
 		if (array_key_exists('refuseEmptyRight', $config) === true && is_bool($config['refuseEmptyRight']) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"refuseEmptyRight" is true or false.'));
@@ -227,6 +253,25 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 			throw new UnexpectedValueException($this->l10n->t('"emit" is one of: %s.', [implode(', ', self::EMITS)]));
 		}
 	}//end validateConfig()
+
+	/**
+	 * Reject a step without a left key or a right side value.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When either is missing.
+	 */
+	private function validateSides(array $config): void {
+		if (trim((string)($config['leftKey'] ?? '')) === '') {
+			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "%s".', ['leftKey']));
+		}
+
+		if (is_scalar($config['rightValue'] ?? null) === false) {
+			throw new UnexpectedValueException($this->l10n->t('An anti-join step needs "rightValue": the side field value of the right items.'));
+		}
+	}//end validateSides()
 
 	/**
 	 * The left items, filtered or marked by whether the right side has their key.
@@ -293,7 +338,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 			$this->l10n->t(
 				'The anti-join refused to run: no right item (side field "%1$s" = "%2$s") arrived, '
 					. 'so all %3$d left items would count as missing. Check the step that reads the right side.',
-				[trim((string)$config['sideField']), (string)$config['rightValue'], $leftCount]
+				[self::orDefault(value: ($config['sideField'] ?? ''), default: 'branch'), (string)$config['rightValue'], $leftCount]
 			)
 		);
 	}//end refuseEmptyRight()
@@ -307,7 +352,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 * @return array{0: array<int, array>, 1: array<string, true>, 2: int} The left records, the right keys and the right count.
 	 */
 	private function sides(array $items, array $config): array {
-		$sideField  = trim((string)$config['sideField']);
+		$sideField  = trim((string)($config['sideField'] ?? ''));
 		$rightValue = (string)$config['rightValue'];
 		$rightKey   = self::orDefault(value: ($config['rightKey'] ?? ''), default: trim((string)$config['leftKey']));
 		$left       = [];
@@ -315,7 +360,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 		$rightCount = 0;
 		foreach (array_values($items) as $index => $item) {
 			$json = (array)($item[FlowItems::JSON] ?? []);
-			$side = FlowFieldPath::read(json: $json, path: $sideField);
+			$side = self::sideOf(item: (array)$item, sideField: $sideField);
 			if (is_scalar($side) === true && (string)$side === $rightValue) {
 				$rightCount++;
 				$key = self::keyOf(json: $json, path: $rightKey);
@@ -331,6 +376,25 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 
 		return [$left, $rightKeys, $rightCount];
 	}//end sides()
+
+	/**
+	 * The side an item is on: its side field, or, without one, the branch it
+	 * arrived over at the merge before this step.
+	 *
+	 * @param array  $item      The item.
+	 * @param string $sideField The side field, or '' for the branch.
+	 *
+	 * @return mixed The side.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	private static function sideOf(array $item, string $sideField): mixed {
+		if ($sideField === '') {
+			return FlowItems::branchOf(member: $item);
+		}
+
+		return FlowFieldPath::read(json: (array)($item[FlowItems::JSON] ?? []), path: $sideField);
+	}//end sideOf()
 
 	/**
 	 * A configured name, trimmed, or the default when it is blank.
