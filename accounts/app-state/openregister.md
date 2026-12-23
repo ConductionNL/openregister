@@ -2200,3 +2200,8 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - TIP: real uncovered counter = scenario block (up to next heading) with no '@e2e' and no '@e2e' in the 250 chars before the heading: 1723 left. Biggest: api-test-coverage 92, data-import-export 69, avg-verwerkingsregister 67, geo-metadata-kaart 58 (BAG/geocoding/map are aspirational or need harness), generic-integrations 56, mariadb-ci-matrix 50.
 - 2026-12-23T10:44:53Z ag-8 openregister#16819 superseded by main's own fixes (WITHDRAWN line written)
 - 2026-12-23T10:46:08Z ag-7 openregister#16773 MERGED (StaticAccess 2->0 on main; with #16761 none left outside the baseline).
+
+## 2026-12-23T11:03:20Z jc-4 (sonnet, app-openregister) goal 2
+- openregister#16836 (feature/test-coverage-openregister-jc4-20261223 -> feature/test-coverage, non-draft, head 4362acaa): 4 scenarios linked (data-import-export: skip unchanged, zero errors, duplicates by UUID; generic-integrations: stale linkedTypes id, mid-rollout ids). New tests mutation-checked: ImportServiceDuplicateScenariosTest (5), ExportServiceTest filtered CSV rows, LogDanglingLinkedTypesTest mid-rollout.
+- DRIFT (not linked): data-import-export 'Export filtered list to CSV' wants a UTF-8 BOM, ExportService::csvFor writes none (tsvFor does); 'Export with column selection' has no _columns support in lib; 'Download error report' and 'zero errors' name an errorReportUrl no code produces; 'validation disabled' wants a validation field in the summary (absent).
+- NEXT: generic-integrations 'Schema validator accepts any registered id' needs \OC::$server registry (hard to stub); parity scenarios live in nextcloud-vue; avg-verwerkingsregister (66 left) needs the real entity schema first.
