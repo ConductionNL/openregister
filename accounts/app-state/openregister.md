@@ -2226,3 +2226,7 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - DRIFT (not linked): delegated-identity 'dead identity under a registered schedule' wants the schedule's owner notified; FlowScheduleService::reportUnattributed only logs. enhanced-audit-trail revoked-token entry: no listener found (PersonalTokenGrantRevokedListener is the nearest).
 - NEXT: flow-engine 'rights revoked during a suspension' (needs RBAC harness), content-versioning (optional change reason, relation diff), enhanced-audit-trail projection-overnight, computed-fields export/audit scenarios.
 - Note: phpcs named-parameter rule flags positional PHPUnit asserts in new tests (existing tests do the same); not fixed.
+
+## 2026-12-23T12:51:13Z jc-2 (sonnet, app-openregister) goal 2
+- openregister#16843 (feature/test-coverage-openregister-jc2-20261223b -> feature/test-coverage, non-draft): 2 scenarios linked (flow-approval-consolidation retirement inventory; schema-import existing uploads, new sniff test). Slow run: composer install took ~10 min.
+- DRIFT: object-write-performance 'Differing RBAC flags' says the RBAC decision is still applied, but SchemaMapper::find ignores _rbac after the cache hit. 'API request computes no page initial state' and 'dependency status' concern pipelinq, not OR. flow-approval-consolidation anti-pattern scenarios belong to the hydra gate, not a phpunit test.
