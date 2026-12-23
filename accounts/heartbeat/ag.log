@@ -2042,3 +2042,5 @@
 2026-12-23T13:33:32Z ag-7 end portal-boards-conduction-1220 READY portaliq#4994
 2026-12-23T13:34:27Z ag-7 end cov-shillinq-a-m no PR (drift noted)
 2026-12-23T13:42:38Z ag-4 start
+2026-12-23T13:46:59Z ag-2 end app-dossiq dossiq#10310 gate-19 -11
+- 2026-12-23T13:46:59Z ag-2 run-end 24m reason:other: context budget used on one dossiq coverage PR; remaining dossiq scenarios are stack-bound UI or unshipped features lanes:app-dossiq
