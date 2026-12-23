@@ -1246,6 +1246,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/RbacResolvers[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/RbacRowPredicate[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/RbacSqlDialect[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/ReadPosture[.]php$'
@@ -3801,6 +3803,8 @@ deptrac:
           value: 'lib/Service/Schemas/PropertySourceException[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PropertyTitles[.]php$'
+        - type: directory
+          value: 'lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PropertyValidatorHandler[.]php$'
         - type: directory
