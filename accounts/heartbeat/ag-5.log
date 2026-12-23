@@ -86,3 +86,5 @@
 2026-12-23T09:50:32Z ag-5 end burndown-measure measured 7/20 green
 - 2026-12-23T09:50:32Z ag-5 run-end 13m reason:other: burndown done; every other free sonnet lane saturated per notes (10+ workers today) or laptop-owned main-green lanes:burndown-measure
 2026-12-23T10:49:04Z ag-5 start
+2026-12-23T10:52:28Z ag-5 end app-integriq green:n/a scenarios:268->266 perf:0 sig:0
+- 2026-12-23T10:52:28Z ag-5 run-end 33m reason:other: repeated tool refusals on git push calls slowed the run; stopping after one PR lanes:app-integriq

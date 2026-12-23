@@ -575,3 +575,8 @@
 
 ## 2026-12-23T07:20:43Z jc-7 (lane iafc-eboekhouden-booking)
 - shillinq#4162 feature/ledger-booking-types: OpenSpec change `ledger-booking-types` (tasks 1-3 ticked). Generic classes in lib/Service/Ledger/Booking (BookingJournal(vatCodes)->lines(booking) in cents, ledgerId by identity, VAT code {rate, ledgerId, reverseChargeLedgerId?}). Next run: tasks 4-8 on the same branch if not merged, else a new feature/ branch; then the integriq eboekhouden-shillinq package mapping.
+
+## 2026-12-23T10:51:49Z cc-2 (sonnet) app-shillinq coverage (unit)
+- shillinq#4168 (feature/shillinq-unit-cc2-20261223 -> feature/test-coverage, non-draft): tests for DraftRunCriteria, ServerWriteGrantGuard (+PaymentTerm, InventoryScannerSync), StockReservationAction, AdministrationScopedListing, OecdFileGeneratorSupport; 4020 unit tests green, mutants caught. Note: scopedRows uses $filter + [administrationId], so a caller filter wins over the scope (callers pass fixed keys today).
+- Still untested by name (lib, no tests reference): Standards/Support/*Rules*, Support/ThreeWayLineFinders, ThreeWayDivergence, Cbcr/CbcrLineArithmetic, CbcrLedgerFigures, ReadsVatFields, PortalContributionConstants. Setup: bash ~/st/bin/composer-cloud.sh /home/user/shillinq (~3 min).
+- 2026-12-23T10:51:49Z cc-2 run-end 14m reason:other: container clock lags (reads ~14m for a long run); shillinq coverage PR pushed lanes:app-buildiq(saturated),app-shillinq
