@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\FlowMapper
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\FlowReadCache
+ * @uses   \OCA\OpenRegister\Db\Flow\FlowListScope
  * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
