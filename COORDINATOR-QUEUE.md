@@ -28246,3 +28246,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T14:29:59Z app-dossiq (pool ag-8) WITHDRAWN dossiq#10251 superseded by 7bf706e2 on feature/refactoring (SubstitutionService::create already 9 params -> 1)
 - 2026-12-23T14:29:59Z app-dossiq (pool ag-8) WITHDRAWN dossiq#10253 superseded by dc8086c1 on feature/refactoring (TermService::recordEvent already 10 params -> 1)
 - 2026-12-23T14:31:03Z cc-7 run-end 40m reason:other: estimated (container clock unreliable); one board unit shipped as a draft (portaliq#5012, render still to do). Not enough time left to clone and verify a second lane lanes:portal-boards-conduction-1220
+- 2026-12-23T14:39:03Z portal-boards-commonground-1220 (pool jc-8) READY portaliq#5013
+- 2026-12-23T14:45:25Z jc-8 run-end 33m reason:other: one board unit shipped READY (portaliq#5013), then the state push hung 5 min on a shallow-clone fetch and had to be redone from a fresh clone; too little time left for a second lane's setup lanes:portal-boards-commonground-1220
