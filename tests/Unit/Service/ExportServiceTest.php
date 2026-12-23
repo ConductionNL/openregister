@@ -757,6 +757,38 @@ class ExportServiceTest extends TestCase {
 		$this->assertSame('uuid-1', $sheet->getCell('A2')->getValue());
 	}
 
+	/**
+	 * A filtered CSV export forwards the filter and holds exactly the matching rows.
+	 */
+	public function testAFilteredCsvExportHoldsExactlyTheMatchingRows(): void {
+		$schema = new Schema();
+		$schema->setSlug('meldingen');
+		$schema->setProperties([
+			'status' => ['type' => 'string'],
+		]);
+
+		$this->propertyRbacHandler
+			->method('canReadProperty')
+			->willReturn(true);
+
+		$matching = [];
+		for ($i = 0; $i < 3; $i++) {
+			$matching[] = $this->createObjectEntity("uuid-$i", "Melding $i", ['status' => 'afgehandeld']);
+		}
+
+		$this->objectService
+			->expects($this->once())
+			->method('searchObjects')
+			->with($this->callback(static fn ($query) => ($query['status'] ?? null) === 'afgehandeld'))
+			->willReturn($matching);
+
+		$csv = $this->service->exportToCsv(request: new ObjectExportRequest(schema: $schema, filters: ['status' => 'afgehandeld']));
+
+		$lines = array_filter(explode("\n", trim($csv)));
+		$this->assertCount(4, $lines, 'one header row and three data rows');
+		$this->assertStringContainsString('afgehandeld', $csv);
+	}
+
 	public function testExportToCsvWithMultipleObjectsVerifyRowCount(): void {
 		$schema = new Schema();
 		$schema->setSlug('count-test');
