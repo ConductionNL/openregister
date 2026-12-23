@@ -638,7 +638,7 @@ iafc-openregister-main-green	1	app-lanes/prompts/iafc-openregister-main-green.md
 or-schema-sources-l1-merge-1223	0	app-lanes/prompts/or-schema-sources-l1-merge-1223.md		any
 opencatalogi-21-or22-bridge-1223	10	app-lanes/prompts/opencatalogi-21-or22-bridge-1223.md	LANE=opencatalogi-21-or22-bridge-1223 REPO=opencatalogi	opus
 or-compat-ci-job-1223	10	app-lanes/prompts/or-compat-ci-job-1223.md	LANE=or-compat-ci-job-1223 REPO=.github	opus
-launchpad-group-dashboard-edit-1223	10	app-lanes/prompts/launchpad-group-dashboard-edit-1223.md	LANE=launchpad-group-dashboard-edit-1223 REPO=launchpad	opus
+launchpad-group-dashboard-edit-1223	1	app-lanes/prompts/launchpad-group-dashboard-edit-1223.md	LANE=launchpad-group-dashboard-edit-1223 REPO=launchpad	opus
 or-main-gates-security-1223	2	app-lanes/prompts/or-main-gates-1223.md	LANE=or-main-gates-security-1223 REPO=openregister PART=security	opus
 or-main-gates-spec-1223	2	app-lanes/prompts/or-main-gates-1223.md	LANE=or-main-gates-spec-1223 REPO=openregister PART=spec	any
 or-main-gates-contracts-1223	2	app-lanes/prompts/or-main-gates-1223.md	LANE=or-main-gates-contracts-1223 REPO=openregister PART=contracts	opus
@@ -655,3 +655,13 @@ iafc-integriq-broker-port	1	app-lanes/prompts/iafc-integriq-broker-port.md	LANE=
 iafc-webhooks-to-integriq-spec	1	app-lanes/prompts/iafc-webhooks-to-integriq-spec.md	LANE=iafc-webhooks-to-integriq-spec	opus
 promotion-fix-hermiq-performance-1223	2	app-lanes/prompts/promotion-fix-1223.md	LANE=promotion-fix-hermiq-performance-1223 REPO=hermiq PR=2551 BRANCH=feature/performance	any
 promotion-fix-hermiq-refactoring-1223	2	app-lanes/prompts/promotion-fix-1223.md	LANE=promotion-fix-hermiq-refactoring-1223 REPO=hermiq PR=2521 BRANCH=feature/refactoring	any
+perf-own-dossiq-case-page-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-dossiq-case-page-1223 REPO=dossiq KEY=dossiq case page fires ~40 OpenRegister requests	opus
+perf-own-dossiq-dashboard-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-dossiq-dashboard-1223 REPO=dossiq KEY=RE-MEASURED perf-dossiq pool cc-8 2026-12-23T09:51:36Z	any
+perf-own-learniq-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-learniq-1223 REPO=learniq KEY=learniq NOTE=all open learniq lines: live-learniq-1 2026-12-08 RED, perf-learniq 2026-12-21 Today reads, timetable/mine 48 findAll, and the BUILT-not-measured #3550/#3554 line	opus
+perf-own-versioniq-admin-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-versioniq-admin-1223 REPO=versioniq KEY=versioniq admin page (help-versioniq-1	any
+perf-own-ncvue-vuedraggable-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-ncvue-vuedraggable-1223 REPO=nextcloud-vue KEY=the vuedraggable part is done in the library	any
+perf-own-ncvue-dashboard-conditions-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-ncvue-dashboard-conditions-1223 REPO=nextcloud-vue KEY=CnDashboardPage reads visibleWhen NOTE=nextcloud-vue#2679 is open since 2 Dec, CONFLICTING and based on beta: rebuild it on development (new branch, merge development in, never rebase), close #2679 pointing at the new PR; pipelinq#4541 already merged	any
+perf-own-portaliq-portals-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-portaliq-portals-1223 REPO=portaliq KEY=re-measure Portals after it merges NOTE=portaliq#4943 is still a draft: finish it, READY, then re-measure	any
+perf-own-core-dashboard-floor-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-core-dashboard-floor-1223 REPO=openregister KEY=perf-K1 2026-11-30T06:28:00Z	any
+perf-own-or-search-grants-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-or-search-grants-1223 REPO=openregister KEY=ObjectGrantResolver::resolve 5.3 ms NOTE=Ruben 23 Dec: build it as a DRAFT with a security note, he reviews before merge	opus
+perf-own-ncvue-registry-1223	8	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-ncvue-registry-1223 REPO=nextcloud-vue KEY=OR every-page global script after #16557 NOTE=Ruben 23 Dec: yes, design and build. First an OpenSpec change in nextcloud-vue for the registry API (components resolved by the registry so apps stop bundling the Vue runtime and dompurify into openregister's every-page script), then build it, publish, and slim openregister's global script	opus

@@ -154,3 +154,6 @@
 - 2026-12-23T15:17:33Z cc-6 run-end 21m reason:other: sandbox tool-call reviews slowed the run, one SIG PR pushed lanes:app-stackiq
 2026-12-23T16:15:55Z cc-6 start
 2026-12-23T16:25:23Z cc-6 end app-stackiq green:n/a scenarios:stackiq 121->115 perf:0 sig:9 units
+2026-12-23T17:14:43Z cc-6 start
+2026-12-23T17:16:54Z cc-6 end app-shillinq green:yes scenarios:1545->1543 perf:0 sig:0
+- 2026-12-23T17:16:54Z cc-6 run-end 21m reason:other: context-full for a low-yield task; keepiq saturated, shillinq 2 scenarios linked lanes:app-keepiq,app-shillinq
