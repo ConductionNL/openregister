@@ -519,3 +519,6 @@
 ## 2026-12-23T02:57:59Z ag-6 (sonnet) app-opencatalogi, goal 4
 - #3852 (phpstan fixes) merged; main CI was queued, result not seen. opencatalogi#3853 (feature/refactor-oc-ag6-20261223 -> feature/refactor-oc-jc3-20261222b, non-draft, stacked on #3850): helpers out of useFileSelection (NLOC 34 to 32, still over 15; needs a state-object redesign to go lower); node harness old-vs-new 78 scenarios EQUAL. npm ci fails here (peer deps), so vitest could not run; harness stubs imports.
 - Left JS (nloc>15): useFileSelection (32), object.js (state, _fetchCollection, fetchRelatedData, copyObject), catalog.js state.
+
+## 2026-12-23T04:14:04Z jc-5 (sonnet) app-opencatalogi, goal 1
+- Main fd5f89dd red on phpcs (7 errors), phpmd (32), PHPUnit (21 settings tests), quality report. opencatalogi#3855 (feature/fix-main-green-opencatalogi-20261223b -> main, non-draft) fixes all: phpcs in code; unit tests failed only with a real OpenRegister (importApp mock returned null), fixed with tests/Support/ImporterMock.php, verified with OPENREGISTER_PATH=<openregister clone> (8589 tests green); phpmd via reasoned @SuppressWarnings (repo pattern). TIP: run unit tests with OPENREGISTER_PATH=~/or to match CI. Not run: psalm/phpstan (docblock-only edits).
