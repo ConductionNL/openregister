@@ -153,3 +153,5 @@
 - 2026-12-23T03:04:25Z cc-8 run-end 36m reason:other: second lane needs a seeded contact without inbox messages before its render; under 7 min left, not enough to start another lane lanes:mijn-conduction-boards-r2-1222,mijn-conduction-build-r2-1222
 - 2026-12-23T03:05:40Z cc-8 run-end 37m reason:other: correction of the 03:04 line (that line said under 7 min left, wrong: it was 36m); used the rest to find the inbox source for the #4956 empty-state shot (pipelinq portal tickets; PATCH 412), recorded in app-state lanes:mijn-conduction-boards-r2-1222,mijn-conduction-build-r2-1222
 2026-12-23T04:29:14Z cc-8 start
+2026-12-23T04:57:16Z cc-8 end or-phpmd-size TooManyPublicMethods: Schema 12->9 (openregister#16824)
+- 2026-12-23T04:58:51Z cc-8 run-end 33m reason:other: or-phpmd lanes paused by coordinator (Schema TPM change moved onto #16803); next free lanes waited on merges (waiting files written) or need a 20+ min CSS harness setup (thematiq-css-consolidation) that would not reach a push before the 45m mark lanes:or-phpmd-size

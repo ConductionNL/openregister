@@ -572,3 +572,9 @@
 
 ## 2026-12-23T05:00:34Z jc-3 (sonnet) perf-learniq
 - Perf re-measure only, no code pushed: see the new last line of PERF-HANDOFF.md (Today reads 99-146 ms, all within budget; timetable/mine 266 ms with 43 queries, the rest is PHP work, profile next). Learniq feature/performance 04c8f9b has the #3560 changed-sessions lever already.
+2026-12-23T04:58:47Z cb-1 (sonnet) app-learniq
+- learniq#3565 (cc-6 limit fix) still open, mergeable. New: learniq#3566 (grading pass-or-fail, 2 tests, mutation killed) and learniq#3567 (competency groep-5 matrix, mutation killed; includes #3566's commit) into feature/test-coverage, non-draft.
+- Stack lesson: sqlite cannot run the coverage rollup (JSON_CONTAINS missing, rollup logs 'Coverage not recomputed'); use PostgreSQL: service postgresql start, createuser nextcloud, createdb, occ maintenance:install --database pgsql, symlink apps; took ~3 min. Playwright needs PLAYWRIGHT_BROWSERS_PATH dir with chromium-1259 symlinks to the 1243 ones.
+- Spec wording: competency scenario 'groep 5 matrix' says no depth in the cell, requirement and view show '(master)'. Test follows the requirement.
+- Still uncovered: competency rekenen link (spec in #3565), report-card scenarios (need portaliq, filinq and the po example set), exam-schedule (2).
+- 2026-12-23T04:58:47Z cb-1 run-end 26m reason:other: coverage specs pushed, remaining uncovered scenarios need portaliq+filinq stack lanes:app-learniq
