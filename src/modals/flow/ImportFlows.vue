@@ -39,9 +39,9 @@
 				data-test="preview">
 				<thead>
 					<tr>
-						<th>{{ t('openregister', 'Flow') }}</th>
-						<th>{{ t('openregister', 'Status') }}</th>
-						<th>{{ t('openregister', 'Version') }}</th>
+						<th scope="col">{{ t('openregister', 'Flow') }}</th>
+						<th scope="col">{{ t('openregister', 'Status') }}</th>
+						<th scope="col">{{ t('openregister', 'Version') }}</th>
 					</tr>
 				</thead>
 				<tbody>
