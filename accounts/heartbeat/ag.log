@@ -2090,3 +2090,5 @@
 2026-12-23T22:35:13Z ag-7 end app-openregister green:no (phpmd reds left, see app-state) scenarios:- perf:0 sig:NoteService+FilesRegistrar (#16910)
 2026-12-23T22:35:13Z ag-7 run-end 32m
 2026-12-23T23:03:51Z ag-7 start
+2026-12-23T23:34:09Z ag-7 end portal-boards-conduction-1220 READY portaliq#5037 #5027, DRAFT #5040
+- 2026-12-23T23:34:09Z ag-7 run-end 46m reason:goal-done-next-app-taken (time limit reached after 2 READY + 1 draft) lanes:portal-boards-conduction-1220
