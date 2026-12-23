@@ -529,3 +529,8 @@
 
 ## 2026-12-23T01:00:08Z cb-4 (sonnet, app-keepiq)
 - Main CI green (last push run 21 Dec), no conflicting PRs (#2400, #2401 pending). Nothing to do; DONE for now.
+
+## 2026-12-23T02:36:15Z ag-1 (sonnet, app-keepiq)
+- Goal 4: keepiq#2402 (feature/refactor-keepiq-ag1-1223 -> feature/refactoring, non-draft): PortalHandoverList::row (itemFields, handoverFields), RotationApprovalService::detail (secretFacts), RotationRequestService::create (announce). Three test gaps closed (note/label/type/sender, secret id/owner); mutants killed. tests/Unit 7310 OK.
+- Left: Db entity constructors (Secret, HandoverItem, RotationRequest), HandoverDraft::item, SecretService::__construct (DI, not splittable), KeyGeneratorService::generateFromRegex.
+- TRAP again: git checkout of a file after a mutant discards uncommitted real edits; commit first (I lost one and redid it).

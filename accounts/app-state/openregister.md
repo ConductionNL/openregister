@@ -327,6 +327,8 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Env note: composer --prefer-source install takes ~12 min here; VectorEmbeddingsProbeAndBatchTest fails in the sandbox (llphant patch not applied), not a real red.
 
 ## or-phpmd claims
+- 2026-12-23T02:15:16Z ag-7 or-phpmd-size CLAIM: lib/Service/Flow/FlowService (ECC 71, TMM 36); only in withdrawn #16491.
+- 2026-12-23T02:13:26Z ag-7 or-phpmd-size CLAIM: lib/Service/PollLinkService (TMM 36), in no open PR (checked all ~199 open PRs' file lists). Note: MassValidationRun and PdfPayloadStripper only appear in withdrawn #16491.
 - 2026-12-23T02:12:42Z cc-8 or-phpmd-size-2: openregister#16816 (non-draft) ListenerRegistrar TooManyMethods 32->25: flow/task/case + publish slots -> Listener/FlowTaskListenerRegistrar (instance methods, order unchanged); size rules on touched 1->0; no CONFLICTING or-phpmd PRs (124 blocked on CI). Listener tests 1685 OK, AppInfo 72 OK; RuleEvaluationPointTest ObjectRemoval failure is main's. Claim released.
 - 2026-12-23T02:11:55Z ag-7 or-phpmd-size CLAIM: lib/Service/MassValidationRun (ECC 61, TMM 35), in no open PR's file list.
 - 2026-12-23T02:10:21Z ag-7 or-phpmd-size CLAIM: lib/Files/Service/File/Pdf/PdfPayloadStripper (ECC 90, TMM 28), in no open PR's file list; splitting into collaborators.

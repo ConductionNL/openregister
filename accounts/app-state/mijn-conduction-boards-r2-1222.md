@@ -19,3 +19,7 @@
 - Left: PtHome strip-card figure card (item 10 overview), item 6 (PtDocuments board already designed; the gap is the portal build), Dark twins, phone variants.
 - 2026-12-23T00:54:47Z cc-7: #1594 + dark twins of the four new boards (fb81436). Dark recipe: insert after the light board's </style></helmet> the block 'body{background:#0a172f}</style></helmet><dc-import name="DarkThemePt"> <helmet><style>' + PtDocumentsDark's board rules + extras; wrapper div class cn-d with #dce3f0 on #0a172f; PtHeader and PtFooter dark="ja".
 - 2026-12-23T00:57:21Z cc-7: #1594 head 8bc1d60 adds phone boards PtContractSignPhone, PtContractsPhone, PtStripCardsPhone (phone head = PtMessagesEmptyPhone's header + styles; copy .cn-status etc. from the sibling board's head when you reuse a body part).
+## 2026-12-23T02:34:13Z cc-8 (opus): #1593 unblocked + more boards
+- #1593 was dirty: merged main in (canvas/heights/screens.json; screens.json merged structurally with python, PtTeam keeps 1250). Head b37cb81.
+- Added on #1593: Dark twins PtTicketNewDark/PtFormDark/PtInvoicesDark; PtHome(+Dark) strip-card figure card (item 10 overview done, h 1700); PtTicketNewPhone, PtInvoicesPhone.
+- i18n tip: extract moves shared strings into _common.json; restore everything, then add only your new keys to your board's catalogue by hand (never let extract shrink an existing catalogue).
