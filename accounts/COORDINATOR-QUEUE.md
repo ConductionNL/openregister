@@ -206,3 +206,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T07:36:06Z contract-flow-1223 (pool jc-8) READY workspace-demo#373 e1416b42 (step 4: cloud.zuiddrecht.nl environment + three sent quotations hosting/build/strip card in mijn-conduction.json; portal-seed test.php ok)
 - 2026-12-23T07:43:02Z app-dossiq (pool ag-4) WITHDRAWN dossiq#10253 superseded: feature/refactoring already has dc8086c1 (TermService::recordEvent 10 params -> 1 array), 28 files conflict on the same Term units
 - 2026-12-23T07:51:19Z portal-boards-conduction-1220 (pool jc-8) READY portaliq#4982 eac23091 (PtTicket record head band: opt-in tokens --nldesign-website-record-head-band*, mijn-conduction values; rendered 1440/390; check:specs 405)
+- 2026-12-23T08:37:25Z cb-3 (pool) WITHDRAWN shillinq#4160 superseded by eafffd77 (main's GlTransactionWriter split already clears phpmd)
