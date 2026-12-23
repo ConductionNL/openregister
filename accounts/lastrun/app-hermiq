@@ -1,1 +1,1 @@
-2026-12-23T16:16:34Z cc-5 (sonnet) hermiq#2570 storeMessage 9->6 params; planninq/shillinq saturated
+2026-12-23T16:54:39Z cc-8 hermiq#2573 +ToolLoop::buildFunctionInfos 9->1 params (same PR as the promotion fix)
