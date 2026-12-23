@@ -133,3 +133,4 @@
 - 2026-12-23T09:57:26Z cb-8 run-end 30m reason:other: iafc-eboekhouden-booking advanced 7.2b (command + balanceItems in shillinq#4164 and integriq#5090), D8, 8.1, 8.2; its next step 8.3 is multi-hour (BookingJournal must carry GL stamps/sub-ledger fields first) and does not fit the ~10 min left; other priority-1/2 lanes are waiting (or-phpmd pause, conduction-boards image dispatch, launchpad laptop proof, perf-l10n promotion) or leased lanes:iafc-eboekhouden-booking
 2026-12-23T10:26:30Z cb-8 start
 2026-12-23T10:27:35Z cb-8 end coordinator health unchanged, 1 decision
+2026-12-23T10:58:23Z cb-8 end portal-boards-conduction-1220 READY portaliq#4991
