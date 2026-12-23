@@ -185,3 +185,5 @@
 2026-12-23T14:39:59Z jc-3 start
 2026-12-23T14:54:42Z jc-3 end app-openregister green:laptop-owned scenarios:1076->1075 perf:0 sig:0
 2026-12-23T16:40:01Z jc-3 start
+2026-12-23T17:04:34Z jc-3 end app-filinq green:n/a scenarios:none perf:0 sig:15 units
+- 2026-12-23T17:04:34Z jc-3 run-end 30m reason:other: context budget, one SIG PR with 15 units pushed lanes:app-filinq
