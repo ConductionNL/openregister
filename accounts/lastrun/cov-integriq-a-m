@@ -1,1 +1,1 @@
-2026-12-22T13:31:43Z ag-1 integriq#5049 (non-draft, into feature/test-coverage): 3 phpunit tests, 2 ibabs-notubiz scenarios credited; remaining a-m gaps: ibabs-notubiz 35, dso-omgevingsloket 34, flow-orchestration 24 (mostly multi-layer or notification Thens)
+2026-12-23T03:39:07Z jc-8 integriq#5081 4 scenarios linked (272->268), specs aligned to code; drift list in app-state
