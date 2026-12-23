@@ -2145,3 +2145,4 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - openregister#16823 (feature/fix-main-green-openregister-eml-golden-20261223-cb7 -> main, non-draft, 2 pushes): two main reds, test-only: EmlParserGoldenTest reflects on EmlHeaderReader::splitAddressList (10 failures on main), AggregatePathsAskPermissionTest allowlists MagicIndexDescriber/Dropper (1 failure on main). Separate PR from #16821 because the bases differ (main vs feature/test-coverage).
 - Still red on promotion #16561 after the merge (pre-existing, not from the merge): modularity_check 'newly exposed: lib/Db/Register/RegisterLanguages.php' (coverage-side RegistersController change) and main's unit_ratchet list (#16818).
 2026-12-23T04:48:02Z cc-2 app-openregister saturated per notes (main 5f8d6888 no completed ci run; red fixes #16818/#16819/#16823 open, nothing free), no code; released
+2026-12-23T04:50:00Z ag-5 app-openregister saturated per notes, no code; released
