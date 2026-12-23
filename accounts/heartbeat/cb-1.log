@@ -151,3 +151,4 @@
 2026-12-23T08:36:06Z cb-1 start
 2026-12-23T08:36:33Z cb-1 idle: sonnet lanes saturated (app-openregister per notes, perf-dossiq/learniq need live stack with no S items, other app-* saturated or done)
 - 2026-12-23T08:36:33Z cb-1 run-end 10m reason:other: no free sonnet lane with buildable work (all app-* saturated/done per notes; perf lanes need opus-sized stack work, only [S] perf item already 'nothing left') lanes:none
+2026-12-23T10:41:31Z cb-1 start
