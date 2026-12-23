@@ -1,0 +1,26 @@
+# Tasks: example-sets-from-config
+
+## 1. OpenRegister: the trigger
+- [ ] 1.1 `ExampleSetRunOptions` (password, daily, hardening) and the optional parameter on `ExampleSetAdminServiceInterface::start()`; seal the password in the queued run, drop it at start
+- [ ] 1.2 `ExampleSetConfigTriggerJob` (TimedJob, 300 s), registered in `info.xml`; fingerprints, `example_set_config_applied`, refusal waits for a changed line
+- [ ] 1.3 The run writes its outcome back to `example_set_config_applied` when it finishes; `daily` goes through `ExampleSetDailyMarksInterface::mark()`
+- [ ] 1.4 Unit tests: ExampleSetConfigTriggerJobTest, ExampleSetRunOptionsTest
+
+## 2. OpenRegister: set-level parts
+- [ ] 2.1 Run password on the set's own accounts (install and refresh); ExampleSetRunPasswordTest
+- [ ] 2.2 `{{set:password}}` in appConfig values, fingerprint in the record; ExampleSetAppConfigPasswordTest
+- [ ] 2.3 Platform-admin record and hardening, restored on remove; ExampleSetHardeningTest
+- [ ] 2.4 `registration` block in OpenRegister's fragment; ExampleSetRegistrationTest
+- [ ] 2.5 Seed hook interface and its resolution, apply and revert; ExampleSetSeedHookTest
+- [ ] 2.6 OpenRegister's wizard example-set step offers password, daily and hardening
+
+## 3. Other apps
+- [ ] 3.1 launchpad: `DemoSeedHook` implementing the hook; `DemoLoadCommand` calls it; `zuiddrecht` fragment with the boards, `beheer` in `launchpad-beheer`, hanneke's dismissed notice
+- [ ] 3.2 thematiq: `zuiddrecht` fragment (token set, `menu.*`, `login_copy` with `{{set:password}}`, pieter's walkthrough); core-theming sync on a change of the active set when `theming.sync_core` is `yes`
+- [ ] 3.3 dossiq: `show_support_note=false` and the `lhs-matrix` and `besluitvorming` packages in its `zuiddrecht` fragment
+- [ ] 3.4 OpenRegister's `zuiddrecht` set: registration block; cast memberships of pieter, marieke and sanne in `dossiq-medewerkers`, `behandelaars`, `sales`, `klantcontact`; `core lang en` preference
+
+## 4. Proof
+- [ ] 4.1 Fresh Nextcloud 35.0.4 with the zuiddrecht-prod pins and the config line: 7 demo users log in, theme, start pages, 9 cases for pieter, login shows the password, no extra admins
+- [ ] 4.2 Second fresh instance, wizard click with the same options: same result
+- [ ] 4.3 Hand back the Nextcloud-base YAML for zuiddrecht-prod and open the workspace-demo PR retiring `demos/zuiddrecht/tenant/setup.sh`
