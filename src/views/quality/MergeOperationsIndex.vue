@@ -38,15 +38,23 @@
 
 			<template v-else>
 				<table class="mergeOperationsTable">
-					<TableHeadRow
-						:labels="[
+					<thead>
+						<tr>
+							<th
+								v-for="label in [
 							t('openregister', 'Survivor'),
 							t('openregister', 'Merged from'),
 							t('openregister', 'Reason'),
 							t('openregister', 'Merged at'),
 							t('openregister', 'Status'),
 							t('openregister', 'Actions'),
-						]" />
+						]"
+								:key="label"
+								scope="col">
+								{{ label }}
+							</th>
+						</tr>
+					</thead>
 					<tbody>
 						<tr
 							v-for="operation in mergeOperations"
@@ -110,7 +118,6 @@ import {
 	NcLoadingIcon,
 } from '@nextcloud/vue'
 import Merge from 'vue-material-design-icons/Merge.vue'
-import TableHeadRow from '../avg/TableHeadRow.vue'
 import RangePager from './RangePager.vue'
 import { qualityStore } from '../../store/store.js'
 
@@ -128,7 +135,6 @@ export default {
 	name: 'MergeOperationsIndex',
 
 	components: {
-		TableHeadRow,
 		RangePager,
 		NcAppContent,
 		NcEmptyContent,

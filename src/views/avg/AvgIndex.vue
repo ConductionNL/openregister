@@ -75,15 +75,23 @@
 					</NcEmptyContent>
 
 					<table v-else class="avgTable">
-						<TableHeadRow
-							:labels="[
+						<thead>
+							<tr>
+								<th
+									v-for="label in [
 								t('openregister', 'Name'),
 								t('openregister', 'Code'),
 								t('openregister', 'Legal basis'),
 								t('openregister', 'Retention period'),
 								t('openregister', 'Status'),
 								t('openregister', 'Actions'),
-							]" />
+							]"
+									:key="label"
+									scope="col">
+									{{ label }}
+								</th>
+							</tr>
+						</thead>
 						<tbody>
 							<tr v-for="a in activities" :key="a.uuid">
 								<td>{{ a.name }}</td>
@@ -166,8 +174,10 @@
 					</NcEmptyContent>
 
 					<table v-else class="avgTable">
-						<TableHeadRow
-							:labels="[
+						<thead>
+							<tr>
+								<th
+									v-for="label in [
 								t('openregister', 'Activity'),
 								t('openregister', 'Legal basis'),
 								t('openregister', 'Retention period'),
@@ -176,7 +186,13 @@
 								t('openregister', 'Update'),
 								t('openregister', 'Delete'),
 								t('openregister', 'Read'),
-							]" />
+							]"
+									:key="label"
+									scope="col">
+									{{ label }}
+								</th>
+							</tr>
+						</thead>
 						<tbody>
 							<tr
 								v-for="row in accountability.activities"
@@ -399,14 +415,22 @@
 					</NcEmptyContent>
 
 					<table v-else class="avgTable">
-						<TableHeadRow
-							:labels="[
+						<thead>
+							<tr>
+								<th
+									v-for="label in [
 								t('openregister', 'Schema'),
 								t('openregister', 'Register'),
 								t('openregister', 'PII rows'),
 								t('openregister', 'Schema annotation'),
 								t('openregister', 'Register annotation'),
-							]" />
+							]"
+									:key="label"
+									scope="col">
+									{{ label }}
+								</th>
+							</tr>
+						</thead>
 						<tbody>
 							<tr
 								v-for="issue in complianceReport.issues
@@ -530,8 +554,10 @@
 						</NcEmptyContent>
 
 						<table v-else class="avgTable">
-							<TableHeadRow
-								:labels="[
+							<thead>
+								<tr>
+									<th
+										v-for="label in [
 									t('openregister', 'Subject'),
 									t('openregister', 'Type'),
 									t('openregister', 'Status'),
@@ -539,7 +565,13 @@
 									t('openregister', 'Deadline'),
 									t('openregister', 'Escalation'),
 									t('openregister', 'Actions'),
-								]" />
+								]"
+										:key="label"
+										scope="col">
+										{{ label }}
+									</th>
+								</tr>
+							</thead>
 							<tbody>
 								<tr v-for="c in filteredCases" :key="caseId(c)">
 									<td>{{ c.subjectId || '—' }}</td>
@@ -844,11 +876,19 @@
 								{{ t('openregister', 'No evidence collected yet.') }}
 							</p>
 							<table v-else class="avgTable">
-								<TableHeadRow
-									:labels="[
+								<thead>
+									<tr>
+										<th
+											v-for="label in [
 										t('openregister', 'Source'),
 										t('openregister', 'Status'),
-									]" />
+									]"
+											:key="label"
+											scope="col">
+											{{ label }}
+										</th>
+									</tr>
+								</thead>
 								<tbody>
 									<tr v-for="(ev, i) in caseEvidence" :key="i">
 										<td>
@@ -882,11 +922,19 @@
 								{{ t('openregister', 'No redactions applied.') }}
 							</p>
 							<table v-else class="avgTable">
-								<TableHeadRow
-									:labels="[
+								<thead>
+									<tr>
+										<th
+											v-for="label in [
 										t('openregister', 'Field'),
 										t('openregister', 'Ground'),
-									]" />
+									]"
+											:key="label"
+											scope="col">
+											{{ label }}
+										</th>
+									</tr>
+								</thead>
 								<tbody>
 									<tr v-for="(r, i) in caseRedactions" :key="i">
 										<td>
@@ -1046,7 +1094,6 @@ import RefreshButton from '../../components/shared/RefreshButton.vue'
 import DenialComposerDialog from '../../dialogs/avg/DenialComposerDialog.vue'
 import EditActivityDialog from '../../dialogs/avg/EditActivityDialog.vue'
 import RedactionDialog from '../../dialogs/avg/RedactionDialog.vue'
-import TableHeadRow from './TableHeadRow.vue'
 import { saveBlob, saveJson } from '../../services/saveFile.js'
 import {
 	CASE_LIFECYCLE_TRANSITIONS,
@@ -1205,7 +1252,6 @@ export default {
 	name: 'AvgIndex',
 
 	components: {
-		TableHeadRow,
 		NcAppContent,
 		NcButton,
 		NcActions,

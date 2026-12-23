@@ -1,6 +1,6 @@
 <template>
 	<div class="checkboxField">
-		<NcCheckboxRadioSwitch v-bind="$attrs">
+		<NcCheckboxRadioSwitch v-bind="$attrs" :aria-label="$attrs['aria-label']">
 			<slot />
 		</NcCheckboxRadioSwitch>
 		<p class="field-hint">

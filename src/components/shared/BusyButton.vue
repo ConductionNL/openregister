@@ -1,5 +1,5 @@
 <template>
-	<NcButton @click="$emit('click', $event)">
+	<NcButton :aria-label="$attrs['aria-label']" @click="$emit('click', $event)">
 		<template #icon>
 			<NcLoadingIcon v-if="busy" :size="20" />
 			<slot v-else name="icon" />
