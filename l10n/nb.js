@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Bevis",
     "Example" : "Eksempel",
     "Example data" : "Eksempeldata",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Eksempeldata fyller listene, detaljsidene og dashbordene, så du ser appen virke med en gang. Hvert kort har sin egen \"Last inn\"-knapp. Velg \"Ingen\" på en produksjonsinstallasjon.",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Eksempeldata fyller listene, detaljsidene og dashbordene, så du ser appen virke med en gang. Huk av settene du vil ha, og trykk på \"Last inn\". De avhukede settene lastes etter hverandre, og fremdriften vises på hvert sitt kort. Velg \"Ingen\" på en produksjonsinstallasjon.",
     "Example sets" : "Eksempelsett",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Eksempelsett er hele historier som går på tvers av flere apper. Sjekk et sett først for å se hva det vil skrive. Ikke last dem inn på en produksjonsinstallasjon.",
     "Example value" : "Eksempelverdi",

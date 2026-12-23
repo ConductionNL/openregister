@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Élément de preuve",
     "Example" : "Exemple",
     "Example data" : "Données d’exemple",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Les données d’exemple remplissent les listes, les pages de détail et les tableaux de bord, pour voir l’application fonctionner tout de suite. Chaque carte a son propre bouton \"Charger\". Choisissez \"Aucune\" sur une installation de production.",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Les données d’exemple remplissent les listes, les pages de détail et les tableaux de bord, pour voir l’application fonctionner tout de suite. Cochez les jeux voulus et cliquez sur \"Charger\". Les jeux cochés se chargent l’un après l’autre, la progression s’affichant sur leur propre carte. Choisissez \"Aucune\" sur une installation de production.",
     "Example sets" : "Jeux d'exemples",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Les jeux d'exemples sont des histoires complètes qui couvrent plusieurs applications. Vérifiez d'abord un jeu pour voir ce qu'il écrirait. Ne les chargez pas sur une installation de production.",
     "Example value" : "Valeur d'exemple",

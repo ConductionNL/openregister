@@ -396,7 +396,7 @@
         "Relink needed": "Relink needed",
         "Server address": "Server address",
         "Load example data?": "Load example data?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.",
         "None, I will set this up myself": "None, I will set this up myself",
         "Nothing is imported. You start with an empty app and add your own data.": "Nothing is imported. You start with an empty app and add your own data.",
         "Example data": "Example data",

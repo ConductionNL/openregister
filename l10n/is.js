@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Sönnunargagn",
     "Example" : "Dæmi",
     "Example data" : "Sýnigögn",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Sýnigögn fylla listana, upplýsingasíðurnar og mælaborðin, svo þú sérð forritið virka strax. Hvert spjald hefur sinn eigin \"Hlaða\"-hnapp. Veldu \"Engin\" á framleiðsluuppsetningu.",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Sýnigögn fylla listana, upplýsingasíðurnar og mælaborðin, svo þú sérð forritið virka strax. Hakaðu við gagnasettin sem þú vilt og ýttu á \"Hlaða\". Settin sem hakað er við hlaðast hvert á eftir öðru og framvindan sést á spjaldi hvers þeirra. Veldu \"Engin\" á framleiðsluuppsetningu.",
     "Example sets" : "Dæmasöfn",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Dæmasöfn eru heilar sögur sem ná yfir mörg forrit. Athugaðu safn fyrst til að sjá hvað það myndi skrifa. Ekki hlaða þeim inn á framleiðsluuppsetningu.",
     "Example value" : "Dæmigildi",

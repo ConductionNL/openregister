@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Bizonyítékelem",
     "Example" : "Példa",
     "Example data" : "Mintaadatok",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "A mintaadatok feltöltik a listákat, a részletoldalakat és az irányítópultokat, így azonnal működés közben látja az alkalmazást. Minden kártyának saját \"Betöltés\" gombja van. Éles telepítésen válassza a \"Nincs\" lehetőséget.",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "A mintaadatok feltöltik a listákat, a részletoldalakat és az irányítópultokat, így azonnal működés közben látja az alkalmazást. Jelölje be a kívánt készleteket, és kattintson a \"Betöltés\" gombra. A bejelölt készletek egymás után töltődnek be, az előrehaladás a saját kártyájukon látható. Éles telepítésen válassza a \"Nincs\" lehetőséget.",
     "Example sets" : "Példakészletek",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "A példakészletek több alkalmazáson átívelő, teljes történetek. Először ellenőrizd a készletet, hogy lásd, mit írna. Éles telepítésen ne töltsd be őket.",
     "Example value" : "Példaérték",

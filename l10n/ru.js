@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Доказательство",
     "Example" : "Пример",
     "Example data" : "Примеры данных",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Примеры данных заполняют списки, страницы подробностей и панели, чтобы вы сразу увидели приложение в работе. У каждой карточки есть своя кнопка \"Загрузить\". На рабочей установке выберите \"Нет\".",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Примеры данных заполняют списки, страницы подробностей и панели, чтобы вы сразу увидели приложение в работе. Отметьте нужные наборы и нажмите \"Загрузить\". Отмеченные наборы загружаются по очереди, а ход загрузки виден на их карточке. На рабочей установке выберите \"Нет\".",
     "Example sets" : "Примерные наборы",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Примерные наборы — это законченные истории, охватывающие несколько приложений. Сначала проверьте набор, чтобы увидеть, что он запишет. Не загружайте их на рабочую установку.",
     "Example value" : "Пример значения",

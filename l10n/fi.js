@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Todiste",
     "Example" : "Esimerkki",
     "Example data" : "Esimerkkitiedot",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Esimerkkitiedot täyttävät luettelot, tietosivut ja koontinäytöt, joten näet sovelluksen heti toiminnassa. Jokaisessa kortissa on oma \"Lataa\"-painike. Valitse tuotantoasennuksessa \"Ei mitään\".",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Esimerkkitiedot täyttävät luettelot, tietosivut ja koontinäytöt, joten näet sovelluksen heti toiminnassa. Valitse haluamasi sarjat ja paina \"Lataa\". Valitut sarjat ladataan peräkkäin, ja edistyminen näkyy kunkin oman kortissa. Valitse tuotantoasennuksessa \"Ei mitään\".",
     "Example sets" : "Esimerkkisarjat",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Esimerkkisarjat ovat kokonaisia tarinoita, jotka ulottuvat useaan sovellukseen. Tarkista sarja ensin nähdäksesi, mitä se kirjoittaisi. Älä lataa niitä tuotantoasennukseen.",
     "Example value" : "Esimerkkiarvo",

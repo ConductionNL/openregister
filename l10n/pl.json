@@ -371,7 +371,7 @@
         "Relink needed": "Wymagane ponowne połączenie",
         "Server address": "Adres serwera",
         "Load example data?": "Wczytać dane przykładowe?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Dane przykładowe wypełniają listy, strony szczegółów i pulpity, więc od razu zobaczysz działającą aplikację. Każda karta ma własny przycisk \"Wczytaj\". Na instalacji produkcyjnej wybierz \"Brak\".",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Dane przykładowe wypełniają listy, strony szczegółów i pulpity, więc od razu zobaczysz działającą aplikację. Zaznacz zestawy, które chcesz, i kliknij \"Wczytaj\". Zaznaczone zestawy wczytują się jeden po drugim, a postęp widać na ich karcie. Na instalacji produkcyjnej wybierz \"Brak\".",
         "None, I will set this up myself": "Brak, skonfiguruję to sam",
         "Nothing is imported. You start with an empty app and add your own data.": "Nic nie jest importowane. Zaczynasz od pustej aplikacji i dodajesz własne dane.",
         "Example data": "Dane przykładowe",

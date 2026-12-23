@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Biċċa evidenza",
     "Example" : "Eżempju",
     "Example data" : "Dejta ta’ eżempju",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Id-dejta ta’ eżempju timla l-listi, il-paġni tad-dettalji u d-dashboards, biex tara l-app taħdem mill-ewwel. Kull karta għandha l-buttuna \"Għabbi\" tagħha. Agħżel \"Xejn\" fuq installazzjoni tal-produzzjoni.",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Id-dejta ta’ eżempju timla l-listi, il-paġni tad-dettalji u d-dashboards, biex tara l-app taħdem mill-ewwel. Immarka s-settijiet li trid u agħfas \"Għabbi\". Is-settijiet immarkati jinġabru wieħed wara l-ieħor, bil-progress fuq il-karta tagħhom stess. Agħżel \"Xejn\" fuq installazzjoni tal-produzzjoni.",
     "Example sets" : "Settijiet ta’ eżempju",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Is-settijiet ta’ eżempju huma stejjer sħaħ li jkopru diversi apps. L-ewwel iċċekkja sett biex tara x’jikteb. Tagħbihomx fuq installazzjoni ta’ produzzjoni.",
     "Example value" : "Valur ta' eżempju",

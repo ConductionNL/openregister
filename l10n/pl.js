@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Dowód",
     "Example" : "Przykład",
     "Example data" : "Dane przykładowe",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Dane przykładowe wypełniają listy, strony szczegółów i pulpity, więc od razu zobaczysz działającą aplikację. Każda karta ma własny przycisk \"Wczytaj\". Na instalacji produkcyjnej wybierz \"Brak\".",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Dane przykładowe wypełniają listy, strony szczegółów i pulpity, więc od razu zobaczysz działającą aplikację. Zaznacz zestawy, które chcesz, i kliknij \"Wczytaj\". Zaznaczone zestawy wczytują się jeden po drugim, a postęp widać na ich karcie. Na instalacji produkcyjnej wybierz \"Brak\".",
     "Example sets" : "Zestawy przykładowe",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Zestawy przykładowe to pełne historie obejmujące kilka aplikacji. Najpierw sprawdź zestaw, aby zobaczyć, co by zapisał. Nie wczytuj ich w instalacji produkcyjnej.",
     "Example value" : "Przykładowa wartość",

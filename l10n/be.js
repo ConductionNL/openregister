@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Доказ",
     "Example" : "Прыклад",
     "Example data" : "Прыклады даных",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Прыклады даных запаўняюць спісы, старонкі падрабязнасцей і панэлі, каб вы адразу ўбачылі праграму ў працы. Кожная картка мае ўласную кнопку \"Загрузіць\". На працоўнай усталёўцы абярыце \"Няма\".",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Прыклады даных запаўняюць спісы, старонкі падрабязнасцей і панэлі, каб вы адразу ўбачылі праграму ў працы. Адзначце патрэбныя наборы і націсніце \"Загрузіць\". Адзначаныя наборы загружаюцца па чарзе, а ход загрузкі відаць на іх карткі. На працоўнай усталёўцы абярыце \"Няма\".",
     "Example sets" : "Прыкладныя наборы",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Прыкладныя наборы — гэта завершаныя гісторыі, якія ахопліваюць некалькі праграм. Спачатку праверце набор, каб убачыць, што ён запіша. На працоўнай усталёўцы не ўключайце іх.",
     "Example value" : "Прыклад значэння",
