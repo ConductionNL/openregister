@@ -172,3 +172,4 @@
 2026-12-23T21:19:55Z cc-6 end wizard-dataset-copy-1223 openregister#16903 READY, lane done
 2026-12-23T21:20:24Z cc-6 run-end 12m reason:auto-mode refusals
 2026-12-23T22:15:44Z cc-6 start
+- 2026-12-23T22:16:18Z cc-6 run-end 15m reason:other: free lanes all waiting on merges/cancelled-not-red CI, remaining work needs a built stack with no honest Sonnet candidate lanes:promotion-fix-hermiq-performance,perf-own-dossiq-dashboard
