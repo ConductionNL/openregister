@@ -28,3 +28,5 @@
 2026-12-23T03:16:01Z jc-8 end or-schema-sources-l5 waiting on L1 #16763 (unconflicted it)
 2026-12-23T03:29:04Z jc-8 end thematiq-css-consolidation PR #3716
 2026-12-23T03:39:07Z jc-8 end cov-integriq-a-m scenarios:272->268
+2026-12-23T03:40:13Z jc-8 end cov-integriq-n-z scenarios:unchanged (scan, recipe noted)
+- 2026-12-23T03:40:13Z jc-8 run-end 26m reason:other: remaining free work needs a long harness change; stopped with margin after 3 PRs/notes lanes:or-schema-sources-l5,thematiq-css-consolidation,app-openregister,cov-integriq-a-m,cov-integriq-n-z
