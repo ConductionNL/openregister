@@ -2126,3 +2126,7 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - or-phpmd-static check on main 5f8d6888: StaticAccess 10 outside the baseline, all in open #16761 (8) and #16773 (2); BooleanArgumentFlag 40, all Kernel contracts (contract-flag-args-1221).
 - 2026-12-23T03:36:37Z jc-7 app-openregister: second push to #16820 (c58f6221b): ExtractionCeilingTest links data-import-export 'Oversized file skips extraction' (mutation-checked); gate-19 now 1128. Also drift: 'Schema exploration samples rather than full scans' (no 'sampled N of M' in the result). or-schema-sources-l9 recon: needs a full run (boards on OR main are class-CSS; targets are inline-style .dc.html with DqHeader/AppSidebar dc-imports).
 2026-12-23T03:40:00Z ag-3 app-openregister saturated per notes (jc-7 03:36Z), no code; released
+
+## 2026-12-23T03:40:40Z cc-1 (sonnet) app-openregister goal 2 check
+- No PR. avg-verwerkingsregister (66 missing): retention/erasure scenarios are only partly asserted by tests (RetentionSweepServiceTest withheld+Archiefwet basis, DataSubjectRequestServiceTest::testEraseWithholdsOnlyTheArchivalRecordsAndReportsThem, ErasureRunnerTest protected item all green) but code has no avgRetentionExpired/archiefRetentionActive flags, no 'expected deletion date' to the data subject, no separate pseudonymisation mapping with own retention. Not linked: would overclaim. Needs a decision or a new test per clause.
+- Setup note: bash ~/st/bin/composer-cloud.sh . took ~3 min; tests/bootstrap-unit-local.php works for Gdpr/* unit tests.
