@@ -169,3 +169,4 @@
 - 2026-12-23T05:58:34Z cc-7 run-end 46m reason:other: lane unit done at the 45m mark (item 4 both halves READY) lanes:mijn-conduction-data-1222
 2026-12-23T06:22:04Z cc-7 start
 2026-12-23T06:22:58Z cc-7 end perf-portaliq items 0/3 PR none (waiting #4943)
+2026-12-23T06:55:05Z cc-7 end perf-learniq items 1/5 PR 3570
