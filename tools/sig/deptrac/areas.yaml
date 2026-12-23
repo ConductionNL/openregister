@@ -2378,6 +2378,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/OrphanDeletionGuard[.]php$'
         - type: directory
+          value: 'lib/Service/Object/OrphanSharedDataCheck[.]php$'
+        - type: directory
           value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory
           value: 'lib/Service/Object/PageRender[.]php$'
