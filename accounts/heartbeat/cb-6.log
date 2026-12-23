@@ -155,3 +155,5 @@
 2026-12-23T21:33:35Z cb-6 end app-shillinq shillinq#4196,#4197 refactor traits; larpinq/opencatalogi saturated
 - 2026-12-23T21:33:35Z cb-6 run-end 19m reason:other: repeated auto-mode refusals of git/gh calls cost time (each needed a retry or split); larpinq+opencatalogi saturated, shillinq main red already fixed by open #4193/#4194 lanes:app-larpinq,app-opencatalogi,app-shillinq
 2026-12-23T22:13:11Z cb-6 start
+2026-12-23T22:18:56Z cb-6 end app-thematiq saturated; withdrew portaliq#4756
+- 2026-12-23T22:18:56Z cb-6 run-end 14m reason:other: sonnet lanes saturated, remaining conflicts leased or not ours lanes:app-thematiq

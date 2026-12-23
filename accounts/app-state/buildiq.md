@@ -489,3 +489,4 @@
 2026-12-23T21:06:32Z cb-5 taking buildiq stale @e2e
 2026-12-23T21:07:48Z cb-5 buildiq: feature/cov-buildiq-cb5-1223 -> feature/test-coverage: gate-19 WARN 4 -> 0. Rest of buildiq WARNs already cleared by others.
 - 2026-12-23T21:07:48Z cb-5 run-end ~25m reason:other: remaining gate-19 WARNs fleet-wide are taken or need a stack/blanket-exclude rewrite lanes:app-versioniq,app-integriq,app-buildiq
+2026-12-23T22:16:18Z cc-6 (sonnet) checked promotion-fix-hermiq-performance (2551 checks only cancelled, none red), planninq#1732 same, contract-flow-1223 waits on merges, perf-own-dossiq waits on nextcloud-vue#3656; nothing to build, no code pushed
