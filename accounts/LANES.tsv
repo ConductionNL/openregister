@@ -462,7 +462,7 @@ app-humaniq	3	app-lanes/prompts/app-owner.md	LANE=app-humaniq REPO=humaniq	any
 app-versioniq	3	app-lanes/prompts/app-owner.md	LANE=app-versioniq REPO=versioniq	any
 app-planninq	3	app-lanes/prompts/app-owner.md	LANE=app-planninq REPO=planninq	any
 conduction-core-apps-findings-1219	5	app-lanes/prompts/conduction-core-apps-findings-1219.md	LANE=conduction-core-apps-findings-1219	any
-launchpad-budget-red-1219	1	app-lanes/prompts/launchpad-budget-red-1219.md	LANE=launchpad-budget-red-1219 REPO=launchpad	opus
+launchpad-budget-red-1219	2	app-lanes/prompts/launchpad-budget-red-1219.md	LANE=launchpad-budget-red-1219 REPO=launchpad	opus
 launchpad-environments-kpi-1219	1	app-lanes/prompts/launchpad-environments-kpi-1219.md	LANE=launchpad-environments-kpi-1219	any
 conduction-close-plain-x-1219	1	app-lanes/prompts/conduction-close-plain-x-1219.md	LANE=conduction-close-plain-x-1219	any
 wizard-card-buttons-centred-1219	1	app-lanes/prompts/wizard-card-buttons-centred-1219.md	LANE=wizard-card-buttons-centred-1219	any
@@ -624,4 +624,4 @@ iafc-webhook-test-findings	0	app-lanes/prompts/iafc-webhook-test-findings.md	LAN
 iafc-string-readback	1	app-lanes/prompts/iafc-string-readback.md	LANE=iafc-string-readback	opus
 iafc-eboekhouden-staging-gaps	1	app-lanes/prompts/iafc-eboekhouden-staging-gaps.md	LANE=iafc-eboekhouden-staging-gaps	opus
 mijn-conduction-build-r2-1222	2	app-lanes/prompts/mijn-conduction-build-r2-1222.md	LANE=mijn-conduction-build-r2-1222	opus
-demo-seed-via-wizard-1223	1	app-lanes/prompts/demo-seed-via-wizard-1223.md	LANE=demo-seed-via-wizard-1223 REPO=openregister	opus
+demo-seed-via-wizard-1223	0	app-lanes/prompts/demo-seed-via-wizard-1223.md	LANE=demo-seed-via-wizard-1223 REPO=openregister	opus
