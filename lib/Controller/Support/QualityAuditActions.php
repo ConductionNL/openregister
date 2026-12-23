@@ -68,8 +68,12 @@ final class QualityAuditActions {
 			return new JSONResponse(data: ['error' => $exception->getMessage(), 'faults' => $exception->faults()], statusCode: 400);
 		}
 
-		$status = match ($existing) { null => 201, default => 200 };
-		return new JSONResponse(data: $audit->jsonSerialize(), statusCode: $status);
+		$statusCode = 200;
+		if ($existing === null) {
+			$statusCode = 201;
+		}
+
+		return new JSONResponse(data: $audit->jsonSerialize(), statusCode: $statusCode);
 	}//end save()
 
 	/**
