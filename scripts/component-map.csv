@@ -2496,6 +2496,9 @@ Service/Deletion/CascadeRestorePlan.php,45,Service,Service,Service/Deletion/Casc
 Service/Deletion/CascadeRestoreRefusedException.php,30,Service,Service,Service/Deletion/CascadeRestoreRefusedException.php,0,,Core
 Service/Deletion/CascadeRestoreResult.php,25,Service,Service,Service/Deletion/CascadeRestoreResult.php,0,,Core
 Service/Deletion/CascadeRestoreService.php,200,Service,Service,Service/Deletion/CascadeRestoreService.php,0,,Core
+Service/Deletion/CascadeEvidence.php,100,Service,Service,Service/Deletion/CascadeEvidence.php,0,,Core
+Service/Deletion/CascadeRelinker.php,100,Service,Service,Service/Deletion/CascadeRelinker.php,0,,Core
+Service/Deletion/CascadeRestoreClassifier.php,150,Service,Service,Service/Deletion/CascadeRestoreClassifier.php,0,,Core
 Service/Deletion/CascadeSurvivorVerdicts.php,100,Service,Service,Service/Deletion/CascadeSurvivorVerdicts.php,0,,Core
 Service/Deletion/CascadeRestoreStore.php,,Service,,,,,Core
 Service/Deletion/CascadeVerdict.php,,Service,,,,,Core
