@@ -737,3 +737,7 @@
 - portaliq#4974 (feature/sig-dup-portaliq-ag6-1223 -> feature/refactoring, non-draft): MovePortalAuditEntries now uses PagedSchemaRead (own page()/rowsAsArrays() copy gone). Repair unit 110 OK.
 - TIP: vendor cached via bin/composer-cloud.sh (~2 min).
 - 2026-12-23T05:57:23Z ag-6 run-end 30m reason:other: app-openregister saturated, portaliq one dup lever pushed; remaining lanes saturated or heavy lanes:app-openregister(released),app-portaliq
+
+## 2026-12-23T07:01:54Z cc-8 (opus), app-portaliq goal 2
+- portaliq#4979 (feature/cov-portaliq-cc8-1223 -> feature/test-coverage, non-draft): tests/invitation-secret-edges.spec.mjs (direct edges of src/shared/invitationSecret.js; 7 tests, mutation-checked), wired into check:node-specs-rest.
+- TIP: a basename grep for untested src modules over-reports here: many modules are imported through re-exporting barrels (waysInBoot via waysIn.js, invitationSecret via claim/contact/mandateInvitation.js). Check imports of the re-exporter before writing a spec. New node specs must be appended to check:node-specs-rest or CI never runs them.
