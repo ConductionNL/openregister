@@ -95,3 +95,4 @@
 - 2026-12-23T16:42:27Z ag-2 run-end 40m reason:other: two promotion-fix lanes done, next lane would exceed budget lanes:promotion-fix-hermiq-performance-1223,promotion-fix-hermiq-refactoring-1223
 2026-12-23T17:28:56Z ag-2 start
 2026-12-23T17:29:21Z ag-2 end perf-own-versioniq-admin-1223 ticked
+2026-12-23T17:29:46Z ag-2 end perf-own-portaliq-portals-1223 waiting on portaliq#4943 (READY already queued)
