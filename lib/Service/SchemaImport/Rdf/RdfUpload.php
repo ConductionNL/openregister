@@ -71,42 +71,53 @@ class RdfUpload
      */
     public function provider(string $body, string $fileName, string $format='auto'): SchemaProvider
     {
-        if (strlen($body) > self::MAX_BYTES) {
-            throw new SchemaFetchException(
-                record: [
-                    'errorCode'  => 'document_too_large',
-                    'httpStatus' => 422,
-                    'message'    => 'The file is larger than 8 MiB and cannot be imported.',
-                ]
-            );
-        }
-
-        if (trim($body) === '') {
-            throw new SchemaFetchException(
-                record: [
-                    'errorCode'  => 'rdf_parse_failed',
-                    'httpStatus' => 422,
-                    'message'    => 'The file is empty.',
-                ]
-            );
-        }
+        $this->guard(body: $body);
 
         $title = 'Upload';
         if ($fileName !== '') {
             $title = $fileName;
         }
 
-        return new SchemaProvider(
-            record: [
-                'id'      => self::PROVIDER_ID,
-                'preset'  => null,
-                'enabled' => true,
-                'license' => [],
-                'kind'    => self::KIND,
-                'dialect' => RdfImporter::DIALECT,
-                'title'   => $title,
-                'config'  => ['body' => $body, 'fileName' => basename($fileName), 'format' => $format],
-            ]
-        );
+        $record = ['id' => self::PROVIDER_ID, 'preset' => null, 'enabled' => true, 'license' => [], 'kind' => self::KIND, 'title' => $title];
+        $record['dialect'] = RdfImporter::DIALECT;
+        $record['config']  = ['body' => $body, 'fileName' => basename($fileName), 'format' => $format];
+        return new SchemaProvider(record: $record);
+    }//end provider()
+
+    /**
+     * Refuses a body over 8 MiB or an empty one.
+     *
+     * @param string $body The document text.
+     *
+     * @return void
+     *
+     * @throws SchemaFetchException document_too_large or rdf_parse_failed (422).
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    private function guard(string $body): void
+    {
+        if (strlen($body) > self::MAX_BYTES) {
+            throw $this->refused(code: 'document_too_large', message: 'The file is larger than 8 MiB and cannot be imported.');
+        }
+
+        if (trim($body) === '') {
+            throw $this->refused(code: 'rdf_parse_failed', message: 'The file is empty.');
+        }
+    }//end guard()
+
+    /**
+     * The 422 refusal of an upload.
+     *
+     * @param string $code    The error code.
+     * @param string $message The message.
+     *
+     * @return SchemaFetchException The refusal.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    private function refused(string $code, string $message): SchemaFetchException
+    {
+        return new SchemaFetchException(record: ['errorCode' => $code, 'httpStatus' => 422, 'message' => $message]);
     }//end provider()
 }//end class

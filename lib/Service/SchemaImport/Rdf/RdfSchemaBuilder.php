@@ -58,44 +58,67 @@ class RdfSchemaBuilder
     public function build(SourceReference $source, ImportOptions $options, array $parsed): ImportedSchema
     {
         $provider = $source->provider;
-        $graph    = $parsed['graph'];
-        $iri      = (new RdfClassResolver())->resolve(graph: $graph, reference: $source->reference);
-
-        $draftOptions = new RdfDraftOptions(
-            record: [
-                'preferShapes'     => (($provider->config['preferShapes'] ?? true) !== false),
-                'shapes'           => $parsed['shapes'],
-                'includeAncestors' => $options->includeAncestors,
-                'arraysWhenUnbounded' => (($provider->config['arraysWhenUnbounded'] ?? false) === true),
-                'labelLanguages'   => $this->languagesOf(provider: $provider),
-            ]
-        );
-        $draft        = (new RdfClassDraft(options: $draftOptions))->draft(graph: $graph, classIri: $iri);
+        $iri      = (new RdfClassResolver())->resolve(graph: $parsed['graph'], reference: $source->reference);
+        $drafter  = new RdfClassDraft(options: $this->draftOptions(provider: $provider, options: $options, parsed: $parsed));
+        $draft    = $drafter->draft(graph: $parsed['graph'], classIri: $iri);
 
         [$properties, $unknown] = $this->subset(properties: ($draft['properties'] ?? []), options: $options);
-        $fileName               = (string) ($provider->config['fileName'] ?? '');
+        $provenance = ['version' => $parsed['version'], 'iri' => $iri, 'properties' => $properties];
+        $provenance['fileName'] = ($provider->config['fileName'] ?? '');
+        $parts      = ['properties' => $properties, 'unknown' => $unknown, 'license' => $provider->license];
+        $parts['importSource'] = $this->importSource(document: $parsed['document'], provenance: $provenance);
 
-        return new ImportedSchema(
+        return $this->schemaOf(draft: $draft, parts: $parts);
+    }//end build()
+
+    /**
+     * The draft options a provider and the import options ask for.
+     *
+     * @param SchemaProvider $provider The provider.
+     * @param ImportOptions  $options  The import options.
+     * @param array<string, mixed> $parsed   The parsed document; shapes is the parsed shapes graph, if the provider names one.
+     *
+     * @return RdfDraftOptions The draft options.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    private function draftOptions(SchemaProvider $provider, ImportOptions $options, array $parsed): RdfDraftOptions
+    {
+        return new RdfDraftOptions(
             record: [
-                'heading'          => new ImportedSchemaHeading(
-                    title: (string) $draft['title'],
-                    description: (string) $draft['description']
-                ),
-                'definition'       => new ImportedSchemaDefinition(properties: $properties, jsonld: ($draft['jsonld'] ?? [])),
-                'importSource'     => $this->importSource(
-                    document: $parsed['document'],
-                    version: $parsed['version'],
-                    iri: $iri,
-                    properties: $properties,
-                    fileName: $fileName
-                ),
-                'unknownRequested' => $unknown,
-                'warnings'         => ($draft['warnings'] ?? []),
-                'references'       => ($draft['references'] ?? []),
-                'license'          => $provider->license,
+                'preferShapes'        => (($provider->config['preferShapes'] ?? true) !== false),
+                'shapes'              => $parsed['shapes'],
+                'includeAncestors'    => $options->includeAncestors,
+                'arraysWhenUnbounded' => (($provider->config['arraysWhenUnbounded'] ?? false) === true),
+                'labelLanguages'      => $this->languagesOf(provider: $provider),
             ]
         );
-    }//end build()
+    }//end draftOptions()
+
+    /**
+     * The imported schema of a draft.
+     *
+     * @param array<string, mixed> $draft The class draft.
+     * @param array<string, mixed> $parts properties (the kept subset), unknown, importSource and license.
+     *
+     * @return ImportedSchema The schema.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    private function schemaOf(array $draft, array $parts): ImportedSchema
+    {
+        return new ImportedSchema(
+            record: [
+                'heading'          => new ImportedSchemaHeading(title: (string) $draft['title'], description: (string) $draft['description']),
+                'definition'       => new ImportedSchemaDefinition(properties: $parts['properties'], jsonld: ($draft['jsonld'] ?? [])),
+                'importSource'     => $parts['importSource'],
+                'unknownRequested' => $parts['unknown'],
+                'warnings'         => ($draft['warnings'] ?? []),
+                'references'       => ($draft['references'] ?? []),
+                'license'          => $parts['license'],
+            ]
+        );
+    }//end schemaOf()
 
     /**
      * Narrows the properties to the requested subset.
@@ -113,47 +136,36 @@ class RdfSchemaBuilder
             return [$properties, []];
         }
 
-        $kept    = [];
-        $unknown = [];
-        foreach ($options->propertySubset as $name) {
-            if (isset($properties[$name]) === true) {
-                $kept[$name] = $properties[$name];
-                continue;
-            }
+        // Kept in the requested order, with the mapped definitions.
+        $wanted = array_flip($options->propertySubset);
+        $kept   = array_intersect_key(array_replace($wanted, $properties), $properties, $wanted);
 
-            $unknown[] = $name;
-        }
-
-        return [$kept, $unknown];
+        return [$kept, array_values(array_diff($options->propertySubset, array_keys($properties)))];
     }//end subset()
 
     /**
      * The provenance block.
      *
      * @param FetchedDocument      $document   The fetched document.
-     * @param string               $version    The upstream version.
-     * @param string               $iri        The class IRI.
-     * @param array<string, mixed> $properties The mapped properties (the three-way merge baseline).
-     * @param string               $fileName   The uploaded file name, empty for a fetched document.
+     * @param array<string, mixed> $provenance version (upstream), iri (class), properties (the three-way merge baseline)
+     *                                         and fileName (empty for a fetched document).
      *
      * @return array<string, mixed> The importSource block.
      *
      * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
      */
-    private function importSource(FetchedDocument $document, string $version, string $iri, array $properties, string $fileName=''): array
+    private function importSource(FetchedDocument $document, array $provenance): array
     {
+        $upstream = ['version' => $provenance['version'], 'etag' => $document->etag, 'fileName' => (string) $provenance['fileName']];
+        $upstream['sha256'] = hash('sha256', $document->body);
+
         return [
-            'dialect'         => RdfImporter::DIALECT,
-            'reference'       => $iri,
-            'url'             => $document->url,
-            'upstream'        => [
-                'version'  => $version,
-                'etag'     => $document->etag,
-                'sha256'   => hash('sha256', $document->body),
-                'fileName' => $fileName,
-            ],
-            'importedAt'      => gmdate('c'),
-            'baseline'        => $properties,
+            'dialect'    => RdfImporter::DIALECT,
+            'reference'  => $provenance['iri'],
+            'url'        => $document->url,
+            'upstream'   => $upstream,
+            'importedAt' => gmdate('c'),
+            'baseline'   => $provenance['properties'],
         ];
     }//end importSource()
 

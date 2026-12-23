@@ -90,16 +90,8 @@ class RdfSourceReader
     private function documentOf(SchemaProvider $provider): FetchedDocument
     {
         if ($provider->kind === RdfUpload::KIND) {
-            return new FetchedDocument(
-                record: [
-                    'url'          => '',
-                    'body'         => (string) ($provider->config['body'] ?? ''),
-                    'contentType'  => null,
-                    'etag'         => null,
-                    'lastModified' => null,
-                    'source'       => 'upload',
-                ]
-            );
+            $record = ['url' => '', 'body' => (string) ($provider->config['body'] ?? ''), 'contentType' => null, 'etag' => null];
+            return new FetchedDocument(record: $record + ['lastModified' => null, 'source' => 'upload']);
         }
 
         return $this->fetcher->get(provider: $provider, url: (string) ($provider->config['url'] ?? ''));

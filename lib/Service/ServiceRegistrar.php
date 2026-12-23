@@ -351,14 +351,19 @@ final class ServiceRegistrar {
 	}//end buildFolderManagementHandler()
 
 	/**
-	 * Build the SchemaImportService service.
+	 * Build the SchemaImportService service, with the live RDF importer registered as dialect rdf.
+	 *
+	 * @param ContainerInterface $container The container.
 	 *
 	 * @return SchemaImportService
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
-	private static function buildSchemaImportService(): SchemaImportService {
+	private static function buildSchemaImportService(ContainerInterface $container): SchemaImportService {
 		return new SchemaImportService(
 			detector: new DialectDetector(),
-			merge: new ThreeWayMerge()
+			merge: new ThreeWayMerge(),
+			rdfImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter::class)
 		);
 	}//end buildSchemaImportService()
 }//end class

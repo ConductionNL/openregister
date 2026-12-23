@@ -31,6 +31,7 @@ use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\ProviderImportRequest;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfUpload;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCP\AppFramework\Controller;
@@ -118,30 +119,75 @@ class SchemaUploadController extends Controller
      */
     private function uploadedSource(): SourceReference|JSONResponse
     {
-        $user = $this->services->userSession->getUser();
-        if ($user === null || $this->services->groupManager->isAdmin($user->getUID()) === false) {
-            return $this->failure(code: 'forbidden', status: Http::STATUS_FORBIDDEN, message: 'Only administrators may create schemas.');
-        }
-
         $body      = $this->body();
         $reference = trim((string) ($body['reference'] ?? ''));
-        if ($reference === '') {
-            $message = 'reference: name the class to import.';
-            return $this->failure(code: 'reference_not_found', status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $message);
+        $refused   = ($this->refusedForNonAdmin() ?? $this->missingReference(reference: $reference));
+        if ($refused !== null) {
+            return $refused;
         }
 
         try {
-            $provider = (new RdfUpload())->provider(
-                body: (string) ($body['content'] ?? ''),
-                fileName: (string) ($body['fileName'] ?? ''),
-                format: (string) ($body['format'] ?? 'auto')
-            );
+            $provider = $this->uploadProvider(body: $body);
         } catch (SchemaFetchException $e) {
             return $this->failureOf(exception: $e);
         }
 
         return new SourceReference(provider: $provider, reference: $reference);
     }//end uploadedSource()
+
+    /**
+     * The 403 for a caller who is not an administrator, else null.
+     *
+     * @return JSONResponse|null The refusal.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    private function refusedForNonAdmin(): ?JSONResponse
+    {
+        $user = $this->services->userSession->getUser();
+        if ($user === null || $this->services->groupManager->isAdmin($user->getUID()) === false) {
+            return $this->failure(code: 'forbidden', status: Http::STATUS_FORBIDDEN, message: 'Only administrators may create schemas.');
+        }
+
+        return null;
+    }//end refusedForNonAdmin()
+
+    /**
+     * The 422 for an empty `reference`, else null.
+     *
+     * @param string $reference The class the request names.
+     *
+     * @return JSONResponse|null The refusal.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    private function missingReference(string $reference): ?JSONResponse
+    {
+        if ($reference !== '') {
+            return null;
+        }
+
+        $message = 'reference: name the class to import.';
+        return $this->failure(code: 'reference_not_found', status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $message);
+    }//end missingReference()
+
+    /**
+     * The virtual upload provider of the request body.
+     *
+     * @param array<string, mixed> $body The request body: content, fileName and format.
+     *
+     * @return SchemaProvider The provider.
+     *
+     * @throws SchemaFetchException document_too_large or rdf_parse_failed (422).
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    private function uploadProvider(array $body): SchemaProvider
+    {
+        $content  = (string) ($body['content'] ?? '');
+        $fileName = (string) ($body['fileName'] ?? '');
+        return (new RdfUpload())->provider(body: $content, fileName: $fileName, format: (string) ($body['format'] ?? 'auto'));
+    }//end uploadProvider()
 
     /**
      * The request parameters without the route.

@@ -79,13 +79,9 @@ class RdfShapeProperty {
 		$typed  = $this->type(shape: $shape);
 		$many   = $this->number(shape: $shape, term: 'maxCount') !== 1;
 		$schema = $typed['schema'] + $this->constraints(shape: $shape) + $this->headings(shape: $shape, path: $path);
-		return [
-			'name' => (new RdfLocalName())->of(iri: (string) $path->getUri()),
-			'iri' => (string) $path->getUri(),
-			'required' => $this->number(shape: $shape, term: 'minCount') >= 1,
-			'array' => $many,
-			'schema' => $this->wrap(schema: $schema, many: $many),
-		] + $typed;
+		$iri    = (string) $path->getUri();
+		$fields = ['name' => (new RdfLocalName())->of(iri: $iri), 'iri' => $iri, 'array' => $many, 'schema' => $this->wrap(schema: $schema, many: $many)];
+		return $fields + ['required' => $this->number(shape: $shape, term: 'minCount') >= 1] + $typed;
 	}//end of()
 
 	/**

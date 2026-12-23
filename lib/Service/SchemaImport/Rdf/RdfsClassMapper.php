@@ -266,25 +266,38 @@ class RdfsClassMapper {
 	private function addProperty(array $draft, Resource $property): array {
 		$name  = $this->localName(iri: (string) $property->getUri());
 		$typed = (new RdfRangeType(datatypes: $this->datatypes))->of(property: $property);
-		foreach ($typed['warnings'] as $message) {
-			$draft['warnings'][] = ['path' => 'properties.'.$name, 'message' => $message];
-		}
+		$notes = array_map(static fn (string $message): array => ['path' => 'properties.'.$name, 'message' => $message], $typed['warnings']);
+		$draft['warnings'] = array_merge($draft['warnings'], $notes);
 
 		$many = $this->isMany(property: $property);
 		if ($typed['class'] !== null) {
-			$draft['references'][] = $this->reference(name: $name, classIri: $typed['class']);
-			$draft['references'][array_key_last($draft['references'])]['array'] = $many;
+			$reference          = $this->reference(name: $name, classIri: $typed['class']);
+			$reference['array'] = $many;
+			$draft['references'][] = $reference;
 			return $draft;
 		}
 
-		$schema = $typed['schema'];
-		if ($many === true) {
-			$schema = ['type' => 'array', 'items' => $schema];
-		}
-
-		$draft['properties'][$name] = $schema + $this->headings(property: $property);
+		$draft['properties'][$name] = $this->wrapped(schema: $typed['schema'], many: $many) + $this->headings(property: $property);
 		return $draft;
 	}//end addProperty()
+
+	/**
+	 * The schema as an array of itself when the property is multi-valued.
+	 *
+	 * @param array<string, mixed> $schema The datatype schema.
+	 * @param bool                 $many   Whether the property is multi-valued.
+	 *
+	 * @return array<string, mixed> The schema.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	private function wrapped(array $schema, bool $many): array {
+		if ($many === false) {
+			return $schema;
+		}
+
+		return ['type' => 'array', 'items' => $schema];
+	}//end wrapped()
 
 	/**
 	 * Whether the property is multi-valued: the provider sets arraysWhenUnbounded and it is no owl:FunctionalProperty.

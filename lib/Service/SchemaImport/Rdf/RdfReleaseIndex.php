@@ -62,20 +62,40 @@ class RdfReleaseIndex {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
 	 */
 	public function latest(SchemaProvider $provider): ?string {
-		$url     = ($provider->config['versionIndexUrl'] ?? null);
-		$pattern = ($provider->config['versionPattern'] ?? null);
-		if (is_string($url) === false || $url === '' || is_string($pattern) === false || $pattern === '') {
+		$index = $this->indexOf(provider: $provider);
+		if ($index === null) {
 			return null;
 		}
 
 		try {
-			$body = $this->fetcher->get(provider: $provider, url: $url)->body;
+			$body = $this->fetcher->get(provider: $provider, url: $index['url'])->body;
 		} catch (SchemaFetchException) {
 			return null;
 		}
 
-		return $this->match(pattern: $pattern, body: $body);
+		return $this->match(pattern: $index['pattern'], body: $body);
 	}//end latest()
+
+	/**
+	 * The index URL and pattern a provider declares, or null when it lacks either.
+	 *
+	 * @param SchemaProvider $provider The provider.
+	 *
+	 * @return array{url: string, pattern: string}|null The index.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+	 */
+	private function indexOf(SchemaProvider $provider): ?array {
+		$index = array_filter(
+			['url' => ($provider->config['versionIndexUrl'] ?? null), 'pattern' => ($provider->config['versionPattern'] ?? null)],
+			static fn (mixed $value): bool => is_string($value) === true && $value !== ''
+		);
+		if (count($index) !== 2) {
+			return null;
+		}
+
+		return $index;
+	}//end indexOf()
 
 	/**
 	 * The first capture of the pattern in the body, when it looks like a version.
@@ -88,8 +108,26 @@ class RdfReleaseIndex {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
 	 */
 	public function match(string $pattern, string $body): ?string {
+		$version = trim((string) $this->firstCapture(pattern: $pattern, body: $body));
+		if (preg_match(self::VERSION_SHAPE, $version) !== 1) {
+			return null;
+		}
+
+		return $version;
+	}//end match()
+
+	/**
+	 * The first capture group of the pattern, without a warning for an invalid admin-supplied pattern.
+	 *
+	 * @param string $pattern The PCRE.
+	 * @param string $body    The text.
+	 *
+	 * @return string|null The capture, null when nothing matched or the pattern is invalid.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
+	 */
+	private function firstCapture(string $pattern, string $body): ?string {
 		$matches = [];
-		// An invalid admin-supplied pattern must not raise a warning; preg_match then answers false.
 		set_error_handler(static fn (): bool => true);
 		try {
 			$found = preg_match($pattern, $body, $matches);
@@ -97,16 +135,11 @@ class RdfReleaseIndex {
 			restore_error_handler();
 		}
 
-		if ($found !== 1 || isset($matches[1]) === false) {
+		if ($found !== 1) {
 			return null;
 		}
 
-		$version = trim($matches[1]);
-		if (preg_match(self::VERSION_SHAPE, $version) !== 1) {
-			return null;
-		}
-
-		return $version;
-	}//end match()
+		return ($matches[1] ?? null);
+	}//end firstCapture()
 
 }//end class

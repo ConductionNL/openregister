@@ -34,7 +34,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport;
 
 use OCA\OpenRegister\Exception\SchemaImportException;
-use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
 
 /**
  * Registers dialect importers and orchestrates standards imports.
@@ -73,14 +72,14 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @param DialectDetector $detector The dialect detector.
 	 * @param ThreeWayMerge   $merge    The pure three-way merge.
-	 * @param RdfImporter|null $rdfImporter The live RDF importer (dialect rdf), injected by the container.
+	 * @param SchemaDialectImporter|null $rdfImporter The live RDF importer (Rdf\RdfImporter, dialect rdf), passed by ServiceRegistrar.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BundledImporters is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function __construct(
 		private readonly DialectDetector $detector,
 		private readonly ThreeWayMerge $merge,
-		?RdfImporter $rdfImporter=null,
+		?SchemaDialectImporter $rdfImporter=null,
 	) {
 		$this->aliases = new PresetDialectAliases();
 		foreach (BundledImporters::bundled() as $importer) {

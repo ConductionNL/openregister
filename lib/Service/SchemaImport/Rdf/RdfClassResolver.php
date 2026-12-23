@@ -51,17 +51,16 @@ class RdfClassResolver
      */
     public function resolve(Graph $graph, string $reference): string
     {
-        $rows = (new RdfClassIndex())->search(graph: $graph, query: '');
-        $name = (new RdfLocalName())->of(iri: $reference);
-        foreach ($rows as $row) {
-            if ($row['id'] === $reference) {
-                return $reference;
-            }
+        $ids = array_map('strval', array_column((new RdfClassIndex())->search(graph: $graph, query: ''), 'id'));
+        if (in_array($reference, $ids, true) === true) {
+            return $reference;
         }
 
-        foreach ($rows as $row) {
-            if ((new RdfLocalName())->of(iri: (string) $row['id']) === $name) {
-                return (string) $row['id'];
+        // A bare name: the first class whose local name matches.
+        $names = new RdfLocalName();
+        foreach ($ids as $id) {
+            if ($names->of(iri: $id) === $names->of(iri: $reference)) {
+                return $id;
             }
         }
 

@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\SchemaImport\SchemaImportService
+ * @covers \OCA\OpenRegister\Service\ServiceRegistrar
  * @uses \OCA\OpenRegister\Service\SchemaImport\BundledImporters
  * @uses \OCA\OpenRegister\Service\SchemaImport\GgmImporter
  * @uses \OCA\OpenRegister\Service\SchemaImport\GgmSnapshot
@@ -132,6 +133,21 @@ class SchemaImportServiceRegistryTest extends TestCase {
 		$service = new SchemaImportService(new DialectDetector(), new ThreeWayMerge(), $rdf);
 
 		$this->assertContains('rdf', $service->importableDialects());
+		$this->assertSame($rdf, $service->importerFor('rdf'));
+	}
+
+	/**
+	 * REQ-SIE-010: the service the app container builds carries the RDF importer, so rdf
+	 * providers and uploads reach it in production and not only in tests.
+	 */
+	public function testTheContainerBuiltServiceRegistersTheRdfImporter(): void {
+		$rdf       = new RdfImporter(new RdfSourceReader($this->createMock(SchemaDocumentFetcher::class)));
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->with(RdfImporter::class)->willReturn($rdf);
+
+		$build   = new \ReflectionMethod(\OCA\OpenRegister\Service\ServiceRegistrar::class, 'buildSchemaImportService');
+		$service = $build->invoke(null, $container);
+
 		$this->assertSame($rdf, $service->importerFor('rdf'));
 	}
 
