@@ -1,1 +1,1 @@
-2026-12-22T22:58:49Z cb-8 #16780 24 scenarios linked (1055->1031), MagicSearchDutchTest on CI pgsql
+2026-12-23T00:28:44Z ag-2 app-openregister analysis only, no code (TranslationMapper split needs a whole run)
