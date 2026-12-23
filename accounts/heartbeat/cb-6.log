@@ -137,3 +137,5 @@
 - 2026-12-23T15:18:03Z cb-6 run-end 2m reason:other: every free lane's remaining work is stack-bound or spec drift (launchpad coverage, learniq perf M items, planninq saturated, stackiq lost lease race to cc-6); no code pushed, PERF-HANDOFF learniq lever note ticked lanes:app-stackiq(lost),app-launchpad,perf-learniq
 - 2026-12-23T15:29:43Z cb-6 run-end 8m reason:other: remaining lane work is stack-bound or spec drift; pushed launchpad#4630 (value-object tests) lanes:app-launchpad,perf-learniq
 2026-12-23T16:12:34Z cb-6 start
+2026-12-23T16:51:31Z cb-6 end launchpad-flaky-specs-1222 full suite green under load, nothing left
+- 2026-12-23T16:51:31Z cb-6 run-end 48m reason:other: or-phpmd lanes paused (62 open phpmd PRs > 40), launchpad flaky lane verified green under load lanes:or-phpmd-size,launchpad-flaky-specs-1222
