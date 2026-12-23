@@ -1,0 +1,191 @@
+<?php
+
+/**
+ * Unit test for the RDFS and OWL path of the RDF import (L5.3).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Rdf
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Rdf;
+
+use EasyRdf\Graph;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLabels;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfsClassMapper;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * REQ-SIE-010: a class from Turtle or JSON-LD becomes a draft with its datatype properties,
+ * class ranges as references, subClassOf parents for allOf (stop classes left out), labels in
+ * the provider's language order and the x-rdf-class marker.
+ *
+ * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfsClassMapper
+ * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfRangeType
+ * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLabels
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\PositionedTurtleParser
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\InlineJsonLdLoader
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+ */
+class RdfsClassMapperTest extends TestCase {
+
+	private const EX = 'https://example.org/vocab/trees#';
+
+	private const PREFIXES = "@prefix ex: <https://example.org/v#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n"
+		."@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n";
+
+	private function fixtureGraph(string $name): Graph {
+		$body = (string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/'.$name);
+		return (new RdfDocumentParser())->parse($body);
+	}
+
+	private function turtle(string $statements): Graph {
+		return (new RdfDocumentParser())->parse(self::PREFIXES.$statements, ['format' => 'turtle']);
+	}
+
+	/**
+	 * Scenario: Import a class from a Turtle URL (the mapping half).
+	 */
+	public function testATurtleClassBecomesADraftWithPropertiesAndAReference(): void {
+		$draft = (new RdfsClassMapper())->map($this->fixtureGraph('trees.ttl'), self::EX.'Boom');
+
+		$this->assertSame('Boom', $draft['title']);
+		$this->assertSame('Een boom in de openbare ruimte.', $draft['description']);
+		$this->assertSame(['x-rdf-class' => self::EX.'Boom'], $draft['configuration']);
+		$this->assertSame(['plantdatum', 'soort'], array_keys($draft['properties']));
+		$this->assertSame(['type' => 'string', 'format' => 'date', 'title' => 'plantdatum'], $draft['properties']['plantdatum']);
+		$this->assertSame(['type' => 'string', 'title' => 'soort'], $draft['properties']['soort']);
+		$this->assertSame(
+			[['property' => 'staatOp', 'array' => false, 'ref' => self::EX.'Perceel', 'resolvedUrl' => self::EX.'Perceel', 'title' => 'Perceel', 'suggested' => 'imported']],
+			$draft['references']
+		);
+		$this->assertSame([], $draft['parents']);
+		$this->assertSame([], $draft['warnings']);
+	}
+
+	public function testTheJsonLdVariantMapsTheSameClass(): void {
+		$draft = (new RdfsClassMapper())->map($this->fixtureGraph('trees.jsonld'), self::EX.'Boom');
+
+		$this->assertSame('Boom', $draft['title']);
+		$this->assertSame(['type' => 'string'], $draft['properties']['soort']);
+		$this->assertSame('staatOp', $draft['references'][0]['property']);
+	}
+
+	/**
+	 * Scenario: A parent class in Turtle becomes allOf (the parent list the plan takes).
+	 */
+	public function testASubClassListsItsParent(): void {
+		$this->assertSame([self::EX.'Boom'], (new RdfsClassMapper())->map($this->fixtureGraph('trees.ttl'), self::EX.'Loofboom')['parents']);
+	}
+
+	public function testStopClassesAreNotParents(): void {
+		$graph = $this->turtle("ex:A a owl:Class ; rdfs:subClassOf owl:Thing , rdfs:Resource , <https://schema.org/Thing> , ex:B .\nex:B a owl:Class .");
+
+		$this->assertSame(['https://example.org/v#B'], (new RdfsClassMapper())->map($graph, 'https://example.org/v#A')['parents']);
+	}
+
+	/**
+	 * Scenario: Labels follow the language order.
+	 */
+	public function testLabelsFollowTheLanguageOrder(): void {
+		$graph  = $this->fixtureGraph('trees.ttl');
+		$mapper = new RdfsClassMapper(new XsdDatatypeMap(), new RdfLabels(['en', 'nl']));
+		$draft  = $mapper->map($graph, self::EX.'Boom');
+
+		$this->assertSame('Tree', $draft['title']);
+		$this->assertSame('A tree in public space.', $draft['description']);
+		$this->assertSame('planting date', $draft['properties']['plantdatum']['title']);
+	}
+
+	public function testALabelInAnotherLanguageIsUsedWhenNoneMatches(): void {
+		$graph = $this->turtle("ex:A a owl:Class ; rdfs:label \"Arbre\"@fr .");
+
+		$this->assertSame('Arbre', (new RdfsClassMapper())->map($graph, 'https://example.org/v#A')['title']);
+	}
+
+	public function testAClassWithoutALabelIsTitledByItsLocalName(): void {
+		$this->assertSame('Perceelgrens', (new RdfsClassMapper())->map($this->turtle('ex:Perceelgrens a owl:Class .'), 'https://example.org/v#Perceelgrens')['title']);
+	}
+
+	public function testSchemaOrgDomainAndRangeIncludesAreRead(): void {
+		$graph = $this->turtle("@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\nex:A a rdfs:Class .\nex:naam a rdf:Property ; <https://schema.org/domainIncludes> ex:A ; <https://schema.org/rangeIncludes> xsd:string .");
+
+		$this->assertSame(['type' => 'string'], (new RdfsClassMapper())->map($graph, 'https://example.org/v#A')['properties']['naam']);
+	}
+
+	public function testAResourceThatIsNotTypedAsAPropertyIsLeftOut(): void {
+		$graph = $this->turtle("ex:A a owl:Class .\nex:los rdfs:domain ex:A ; rdfs:range xsd:string .");
+
+		$this->assertSame([], (new RdfsClassMapper())->map($graph, 'https://example.org/v#A')['properties']);
+	}
+
+	public function testRangesThatMixDatatypesAndClassesBecomeTextWithAWarning(): void {
+		$graph = $this->turtle("ex:A a owl:Class .\nex:B a owl:Class .\nex:p a owl:ObjectProperty ; rdfs:domain ex:A ; rdfs:range ex:B , xsd:string .");
+		$draft = (new RdfsClassMapper())->map($graph, 'https://example.org/v#A');
+
+		$this->assertSame(['type' => 'string'], $draft['properties']['p']);
+		$this->assertSame([], $draft['references']);
+		$this->assertSame('properties.p', $draft['warnings'][0]['path']);
+		$this->assertStringContainsString('mixes datatypes and classes', $draft['warnings'][0]['message']);
+	}
+
+	public function testDisagreeingDatatypesBecomeTextWithAWarning(): void {
+		$graph = $this->turtle("ex:A a owl:Class .\nex:p a owl:DatatypeProperty ; rdfs:domain ex:A ; rdfs:range xsd:integer , xsd:date .");
+		$draft = (new RdfsClassMapper())->map($graph, 'https://example.org/v#A');
+
+		$this->assertSame(['type' => 'string'], $draft['properties']['p']);
+		$this->assertStringContainsString('several datatypes', $draft['warnings'][0]['message']);
+	}
+
+	public function testAgreeingDatatypesKeepTheirType(): void {
+		$graph = $this->turtle("ex:A a owl:Class .\nex:p a owl:DatatypeProperty ; rdfs:domain ex:A ; rdfs:range xsd:int , xsd:integer .");
+
+		$this->assertSame(['type' => 'integer'], (new RdfsClassMapper())->map($graph, 'https://example.org/v#A')['properties']['p']);
+	}
+
+	public function testSeveralClassRangesTakeTheFirstWithAWarning(): void {
+		$graph = $this->turtle("ex:A a owl:Class .\nex:p a owl:ObjectProperty ; rdfs:domain ex:A ; rdfs:range ex:Z , ex:B .");
+		$draft = (new RdfsClassMapper())->map($graph, 'https://example.org/v#A');
+
+		$this->assertSame('https://example.org/v#B', $draft['references'][0]['resolvedUrl']);
+		$this->assertStringContainsString('several classes', $draft['warnings'][0]['message']);
+	}
+
+	public function testUntypedLiteralAndGeometryRangesAreDatatypes(): void {
+		$graph = $this->turtle("ex:A a owl:Class .\nex:p a owl:DatatypeProperty ; rdfs:domain ex:A ; rdfs:range rdfs:Literal .\n"
+			."ex:g a owl:DatatypeProperty ; rdfs:domain ex:A ; rdfs:range <http://www.opengis.net/ont/geosparql#wktLiteral> .\n"
+			."ex:d a rdfs:Datatype .\nex:q a owl:DatatypeProperty ; rdfs:domain ex:A ; rdfs:range ex:d .\nex:n a owl:DatatypeProperty ; rdfs:domain ex:A .");
+		$draft = (new RdfsClassMapper())->map($graph, 'https://example.org/v#A');
+
+		$this->assertSame('http://www.opengis.net/ont/geosparql#wktLiteral', $draft['properties']['g']['x-source-datatype']);
+		$this->assertSame('string', $draft['properties']['p']['type']);
+		$this->assertSame('https://example.org/v#d', $draft['properties']['q']['x-source-datatype']);
+		$this->assertSame(['type' => 'string'], $draft['properties']['n']);
+		$this->assertSame([], $draft['references']);
+	}
+
+	public function testLocalNamesAreCamelCased(): void {
+		$mapper = new RdfsClassMapper();
+
+		$this->assertSame('ligtInBuurt', $mapper->localName('https://example.org/nummeraanduiding/ligt-in-buurt'));
+		$this->assertSame('staatOp', $mapper->localName('https://example.org/v#staatOp'));
+		$this->assertSame('Boom', $mapper->localName('https://example.org/v/Boom/'));
+	}
+}
