@@ -1233,6 +1233,7 @@ SHALL be refused, never ignored.
 - AND beschikking B2 whose `subsidieaanvraag` is A2, and A2's `case` is C2
 - WHEN beschikkingen are searched with `_referenced[subsidieAanvraag][subsidieaanvraag][case]=C1`
 - THEN only B1 is returned
+- @e2e exclude covered by tests/Unit/Service/Query/ReferencedRowForwardDatabaseTest.php::testOnlyTheBeschikkingOfTheAskedCaseIsReturned (phpunit)
 
 #### Scenario: an application the caller may not read decides nothing
 - GIVEN A1 is not readable for the caller under its schema's authorization
@@ -1250,6 +1251,7 @@ column (`property_definition`).
 - **GIVEN** a `caseProperty` schema whose property `propertyDefinition` is stored in the column `property_definition`
 - **WHEN** cases are listed with `_related[caseProperty][case][propertyDefinition]=P`
 - **THEN** the clause reads `property_definition` and the cases with a `caseProperty` row for `P` are returned
+- @e2e exclude covered by tests/Unit/Service/Query/RelatedRowPropertyValueDatabaseTest.php::testABoundBelowBothValuesFindsBothCases (phpunit)
 
 ### Requirement: The object query filters on a field of a referenced object
 

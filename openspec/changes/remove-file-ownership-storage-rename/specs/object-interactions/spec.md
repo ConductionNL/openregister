@@ -108,6 +108,7 @@ file's whole storage; that repair and the method are gone, and the listing only 
 - @e2e exclude {listing JSON with files_lock disabled, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testFormatFileAuthenticatedLockProviderUnavailableReturnsLockedFalse (locked: false, no lock sub-object, getLocks() never called)}
 
 #### Scenario: Listing does not read file contents to probe ownership
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job (same exclusion as the main spec's copy of this scenario)
 - **GIVEN** object `abc-123` has attached files of varying sizes (including a 2 GB file)
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files`
 - **THEN** the access probe MUST use `$file->isReadable()` (a pure permission-bitmask check)
