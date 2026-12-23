@@ -149,6 +149,7 @@ For any endpoint returning object content, OR MUST set the `X-Source-Language` r
 - GIVEN an object whose translatable properties all declare `sourceLanguage = "nl"`
 - WHEN any endpoint returning that object is called
 - THEN the response MUST include header `X-Source-Language: nl`
+- @e2e exclude {a response header with no screen of its own; asserted by phpunit:Middleware\LanguageMiddlewareBehaviourTest::testResponseCarriesLanguageFallbackAndSourceHeaders (an object read answers X-Source-Language with the object's source language) and newman:openregister-i18n-source-of-truth 'X-Source-Language response header present' (Newman API Test Suite green on main 51701139)}
 
 #### Scenario: Mixed-source object exposes the dominant language
 - GIVEN an object with 2 translatable properties: `title.sourceLanguage = "nl"`, `description.sourceLanguage = "nl"`, `notes.sourceLanguage = "en"`
