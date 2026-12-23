@@ -1964,3 +1964,5 @@
 - 2026-12-23T02:49:08Z ag-7 run-end 44m reason:other: container restarted during end bookkeeping; lane work done (openregister#16817) lanes:or-phpmd-size
 2026-12-23T03:03:51Z ag-7 start
 2026-12-23T03:24:53Z ag-7 end or-schema-sources-l6 6.5 specs pushed, waits on L1
+2026-12-23T03:31:10Z ag-7 end portal-boards-commonground-1220 READY portaliq#4961
+- 2026-12-23T03:31:10Z ag-7 run-end 27m reason:goal-done-next-app-taken (45m reached after second lane) lanes:or-schema-sources-l6,portal-boards-commonground-1220
