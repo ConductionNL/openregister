@@ -126,6 +126,7 @@ process that worked, and SHALL be reported as such to every caller.
 - **THEN** the sequence MUST become terminal as rejected
 - **AND** the second and third tasks MUST be terminated with a reason naming the first position
 - **AND** none of the three MUST appear as actionable in any inbox
+- @e2e exclude sequence bookkeeping with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testARejectionClosesTheSequenceAndTerminatesEveryRemainingTask (sequence rejected, the enabled and the later task terminated with a reason naming position 1, nothing enabled)
 
 #### Scenario: A rejection without a comment is refused
 
@@ -141,6 +142,7 @@ process that worked, and SHALL be reported as such to every caller.
 - **WHEN** a new sequence is opened for the same object and template
 - **THEN** the rejected sequence and its decisions MUST still be readable
 - **AND** the two sequences MUST be distinguishable by their open time
+- @e2e exclude sequence state with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testANewAttemptDoesNotEraseTheRejectedOne
 
 ### Requirement: The role performer survives as a group performer with single-role routing
 
@@ -180,6 +182,7 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **WHEN** the sequence is inspected
 - **THEN** the task MUST be unassigned in the pool
 - **AND** the sequence MUST NOT advance past that position
+- @e2e exclude sequence state with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testAnEmptyRoleAssignsNobodyAndAdvancesNothing
 
 ### Requirement: The chain and step runtime is removed, and a migrated approval cannot be decided twice
 
@@ -408,6 +411,7 @@ suspended run is waiting to be told, without reading a JSON column by hand.
 - **GIVEN** a run suspended on a user-task node, and a correlation key resolving to it
 - **WHEN** a signal is delivered for that key
 - **THEN** the task MUST remain non-terminal and the run MUST remain suspended
+- @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testASignalWithADecisionDoesNotAnswerForThePerformer (a signal carrying a decision on an active task leaves the run suspended)
 
 ### Requirement: A human-in-the-loop semantic is not retired until it has a named home
 

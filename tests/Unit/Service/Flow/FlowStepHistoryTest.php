@@ -139,6 +139,100 @@ class FlowStepHistoryTest extends TestCase {
 		$this->assertSame([['first', 5], ['second', 6]], $recorded);
 	}//end testRecordedSequencesContinueFromTheSameBaseAttributionUsed()
 
+	public function testAResumedRunAppendsAfterItsEarlierStepsAndRemovesNone(): void {
+		$steps = $this->createMock(FlowRunStepMapper::class);
+		// Steps 0, 1 and 2 were recorded before the run suspended on its wait node.
+		$steps->method('highestSequence')->willReturn(2);
+		$steps->expects($this->never())->method('deleteByRun');
+		$steps->expects($this->never())->method('update');
+		$steps->expects($this->never())->method('delete');
+
+		$recorded = [];
+		$steps->method('insert')->willReturnCallback(
+			function (FlowRunStep $step) use (&$recorded) {
+				$recorded[] = [$step->getNodeId(), $step->getSequence()];
+
+				return $step;
+			}
+		);
+
+		(new FlowStepHistory(steps: $steps))->record(
+			run: $this->aRun(),
+			entries: [
+				['transition' => 'after-wait', 'status' => 'completed'],
+				['transition' => 'write', 'status' => 'completed'],
+			]
+		);
+
+		$this->assertSame([['after-wait', 3], ['write', 4]], $recorded);
+	}//end testAResumedRunAppendsAfterItsEarlierStepsAndRemovesNone()
+
+	public function testAFailedNodeKeepsItsOwnStatusErrorAndType(): void {
+		$steps = $this->createMock(FlowRunStepMapper::class);
+		$steps->method('highestSequence')->willReturn(-1);
+
+		$rows = [];
+		$steps->method('insert')->willReturnCallback(
+			function (FlowRunStep $step) use (&$rows) {
+				$rows[] = [$step->getNodeId(), $step->getNodeType(), $step->getStatus(), $step->getError()];
+
+				return $step;
+			}
+		);
+
+		(new FlowStepHistory(steps: $steps))->record(
+			run: $this->aRun(),
+			entries: [
+				['transition' => 'trigger', 'type' => 'openregister.trigger-object', 'status' => 'completed'],
+				['transition' => 'write', 'type' => 'openregister.object-write', 'status' => 'failed', 'error' => 'Schema not found'],
+				['transition' => 'notify', 'type' => 'openregister.notify', 'status' => 'completed'],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['trigger', 'openregister.trigger-object', 'completed', null],
+				['write', 'openregister.object-write', 'failed', 'Schema not found'],
+				['notify', 'openregister.notify', 'completed', null],
+			],
+			$rows
+		);
+	}//end testAFailedNodeKeepsItsOwnStatusErrorAndType()
+
+	/**
+	 * A step that wrote nothing has no attribution, and is still a history row
+	 * with its own status and timing.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-the-step-history-remains-authoritative-for-execution
+	 */
+	public function testAStepThatWroteNothingIsStillRecordedWithItsStatusAndTiming(): void {
+		$steps = $this->createMock(FlowRunStepMapper::class);
+		$steps->method('highestSequence')->willReturn(-1);
+
+		$rows = [];
+		$steps->method('insert')->willReturnCallback(
+			function (FlowRunStep $step) use (&$rows) {
+				$rows[] = $step;
+
+				return $step;
+			}
+		);
+
+		(new FlowStepHistory(steps: $steps))->record(
+			run: $this->aRun(),
+			entries: [
+				['transition' => 'decide', 'type' => 'openregister.condition', 'status' => 'completed', 'durationMs' => 7],
+			]
+		);
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('decide', $rows[0]->getNodeId());
+		$this->assertSame('completed', $rows[0]->getStatus());
+		$this->assertSame(7, $rows[0]->getDurationMs());
+		$this->assertNotNull($rows[0]->getCreated());
+		$this->assertNotNull($rows[0]->getFinished());
+	}//end testAStepThatWroteNothingIsStillRecordedWithItsStatusAndTiming()
+
 	public function testAFailedInsertDoesNotStopTheRemainingSteps(): void {
 		$steps = $this->createMock(FlowRunStepMapper::class);
 		$steps->method('highestSequence')->willReturn(0);
