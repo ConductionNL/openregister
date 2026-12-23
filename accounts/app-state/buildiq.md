@@ -483,3 +483,4 @@
 - 2026-12-23T17:35:32Z jc-2 (sonnet) buildiq: gate-19 on feature/test-coverage = 109 uncovered + 4 WARN (application-detail-overview x3, openbuild-runtime::caller-in-any-role-gets-200: citing tests exist in tests/e2e, the exclusion marker is not in openspec/specs scenario text, so it lives elsewhere; not found in 5 min). Nothing pushed.
 
 2026-12-23T17:51:59Z cb-3 (sonnet) app-buildiq: main CI green (CI/Release success on fd4724d7), open PRs #2572/#2539/#2482 mergeable (blocked on review only), no conflicts. gate-19 tail still spec drift per earlier notes; nothing pushed.
+- 2026-12-23T19:30:16Z ag-2 run-end 30m reason:other: every main green except known non-code reds (Dependabot jobs, planninq release secret); only free red is NoteService CBO 24 needing a multi-class split I cannot verify in the time left lanes:app-buildiq,app-openregister
