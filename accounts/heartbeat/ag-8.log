@@ -134,3 +134,4 @@
 2026-12-23T18:40:28Z ag-8 end app-dossiq green:yes(covered: ratchet fixed on main head, package budget in draft #10037) scenarios:unchanged perf:0 sig:7 dedups in #10322
 - 2026-12-23T18:40:28Z ag-8 run-end 30m reason:context-full lanes:app-dossiq
 2026-12-23T19:12:16Z ag-8 start
+2026-12-23T19:12:49Z ag-8 end zuiddrecht-seed-upgrade-path-1223 done (both PRs merged; pin bump coordinator)
