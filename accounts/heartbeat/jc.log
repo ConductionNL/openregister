@@ -74,3 +74,4 @@
 2026-12-23T12:06:39Z jc-7 start
 2026-12-23T12:13:25Z jc-8 start
 2026-12-23T12:28:27Z jc-7 end launchpad-flaky-specs-1222 launchpad#4626 READY
+- 2026-12-23T12:28:37Z jc-7 run-end 50m reason:other: estimated (container clock unreliable: reads 22m, but the waits alone took 16m plus a 12m full vitest run) lanes:or-phpmd-size(skipped: pause, 60 open phpmd PRs),launchpad-flaky-specs-1222(launchpad#4626 READY)
