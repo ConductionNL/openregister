@@ -18,7 +18,7 @@ use ReflectionMethod;
 /**
  * @covers \OCA\OpenRegister\Service\MassValidationRun
  * @covers \OCA\OpenRegister\Service\MassValidationOutcome
- * @covers \OCA\OpenRegister\Service\MassValidationResave
+ * @covers \OCA\OpenRegister\Service\MassValidationLog
  */
 class MassValidationRunTest extends TestCase {
 

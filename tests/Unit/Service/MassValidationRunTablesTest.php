@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\MassValidationRun
  * @covers \OCA\OpenRegister\Service\MassValidationOutcome
- * @covers \OCA\OpenRegister\Service\MassValidationResave
+ * @covers \OCA\OpenRegister\Service\MassValidationLog
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
