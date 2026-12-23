@@ -141,3 +141,6 @@
 - 2026-12-23T05:58:39Z cb-4 run-end 8m reason:other: only free sonnet lanes were app-/perf-/cov- stack lanes and the one taken is blocked on an Image dispatch; context kept small, no code changed lanes:conduction-boards-gap-1217
 2026-12-23T06:58:23Z cb-4 start
 2026-12-23T07:03:46Z cb-4 end app-shillinq #4161 12 CCN units refactored, 68->58
+2026-12-23T07:57:27Z cb-4 start
+2026-12-23T07:58:06Z cb-4 end app-larpinq green:scheduled-run-only-red scenarios:- perf:0 sig:0
+- 2026-12-23T07:58:06Z cb-4 run-end 8m reason:other: all free app lanes saturated per notes (larpinq checked, rest taken or saturated within the last hours), no free actionable work lanes:app-larpinq
