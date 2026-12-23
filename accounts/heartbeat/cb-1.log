@@ -134,3 +134,5 @@
 2026-12-23T02:38:08Z cb-1 end app-launchpad,app-pipelinq both checked green, nothing to fix
 - 2026-12-23T02:38:08Z cb-1 run-end 8m reason:other: free app lanes checked (launchpad, pipelinq) green and saturated, others leased or checked in the last hour lanes:app-launchpad,app-pipelinq
 2026-12-23T03:36:54Z cb-1 start
+2026-12-23T03:38:44Z cb-1 end app-integriq integriq#5082 one SIG unit
+- 2026-12-23T03:38:44Z cb-1 run-end 27m reason:other: app lanes saturated by parallel workers, one SIG unit shipped (integriq#5082), remaining item needs a public signature change lanes:app-integriq
