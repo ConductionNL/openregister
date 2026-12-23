@@ -2329,3 +2329,4 @@
 2026-12-23T13:17:13Z cc-6 end app-dossiq gate-19 2217->2216 (#10308)
 2026-12-23T13:22:59Z cc-7 start
 2026-12-23T13:37:04Z cc-7 end app-larpinq green:laptop-owned scenarios:34->33 perf:0 sig:0
+2026-12-23T13:39:22Z cc-7 end app-versioniq green:yes scenarios:7->7 warn:25->0
