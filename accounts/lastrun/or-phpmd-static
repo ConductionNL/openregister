@@ -1,1 +1,1 @@
-2026-12-23T06:09:38Z ag-7 rescan main 5f8d6888: StaticAccess 10 (all fixed by open #16761/#16773), BAF 39 all Kernel contracts; no CONFLICTING or-phpmd PRs; waiting
+2026-12-23T13:08:27Z jc-5 or-phpmd-static: StaticAccess 0, BAF 36 owned elsewhere, done

@@ -156,3 +156,4 @@
 - 2026-12-23T10:53:07Z cb-3 run-end 1m reason:other: context/tool budget used on one small batch lanes:app-pipelinq
 2026-12-23T11:51:44Z cb-3 start
 2026-12-23T12:51:31Z cb-3 start
+2026-12-23T13:00:17Z cb-3 end app-filinq green:n/a scenarios:gate19 38->35 perf:0 sig:0

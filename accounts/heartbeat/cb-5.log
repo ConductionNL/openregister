@@ -146,3 +146,6 @@
 2026-12-23T11:06:48Z cb-5 end contract-flow-1223 pipelinq#5537 conflict fixed
 2026-12-23T11:13:45Z cb-5 end app-opencatalogi green:n/a scenarios:0 perf:0 sig:0 (conflicts fixed: opencatalogi#3857 keepiq#2360 pipelinq#5537)
 - 2026-12-23T11:13:45Z cb-5 run-end 20m reason:other: remaining opencatalogi scenarios are spec drift (needs spec edits or Playwright stack); conflicts fixed in 3 promotion/feature PRs; hermiq#2469 WITHDRAWN-proposed lanes:contract-flow-1223,app-opencatalogi
+2026-12-23T13:05:16Z cb-5 start
+2026-12-23T13:07:25Z cb-5 end app-hermiq green:laptop-owned scenarios:hermiq 1 linked perf:0 sig:0
+- 2026-12-23T13:07:25Z cb-5 run-end 16m reason:other: coverage tails of versioniq/keepiq/hermiq saturated (stack-only, OR-side or spec drift); one scenario linked lanes:app-versioniq,app-hermiq
