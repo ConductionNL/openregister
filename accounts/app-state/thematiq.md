@@ -221,3 +221,5 @@
 - 2026-12-23T20:56:32Z ag-6 (sonnet) app-thematiq: main green (only Dependabot reds), no CONFLICTING non-draft; perf item (Theming boot reads) already dropped with numbers, coverage browser/spec drift. Nothing pushed; moving to versioniq.
 2026-12-23T22:02:56Z cc-1 (sonnet) thematiq#3727 (feature/cov-thematiq-cc1-1223 -> feature/test-coverage, non-draft): 224 stale @e2e exclusions dropped, gate-19 stale WARN 222 -> 10, uncovered 103 unchanged. bin/stale-exclusions.py now also handles the '- @e2e exclude' list form.
 2026-12-23T22:18:56Z cb-6 (sonnet) app-thematiq: saturated. Scanned all non-draft PRs: only conflicts left are openregister (leased ag-7), dossiq refactoring PRs 10251/10253/10260 (leased jc-7), hermiq#2469 (124 files, old phpmd fix), opencatalogi#3166 (SudoThijn, not ours), dependabot. portaliq#4756 superseded by main.
+2026-12-23T23:44:39Z ag-4 (sonnet) app-thematiq: thematiq#3725 was CONFLICTING (css-parser golden only); merged main, re-recorded golden (passes), pushed. Otherwise saturated.
+- 2026-12-23T23:44:40Z ag-4 run-end 20m reason:other: thematiq#3725 conflict fixed, other app lanes saturated/leased per lastrun notes lanes:app-thematiq
