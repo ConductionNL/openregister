@@ -57,3 +57,4 @@
 2026-12-23T08:38:20Z jc-8 end or-schema-sources-l6 wizard board diff fixed on #16786; waits on L1
 - 2026-12-23T08:38:20Z jc-8 run-end 54m reason:goal-done-next-app-taken (time up) lanes:or-schema-sources-l5,or-schema-sources-l6
 2026-12-23T09:13:53Z jc-8 start
+2026-12-23T09:14:26Z jc-8 end integriq-github-app-connection-1220 still waiting on Ruben, waiting refreshed
