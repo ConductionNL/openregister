@@ -1333,3 +1333,6 @@
 2026-12-23T02:58:38Z jc-6 start
 2026-12-23T03:31:08Z jc-6 end app-humaniq green:yes scenarios:n/a perf:0 sig:~30 units
 - 2026-12-23T03:31:08Z jc-6 run-end 37m reason:context-full lanes:app-humaniq
+2026-12-23T03:58:59Z jc-6 start
+2026-12-23T04:01:34Z jc-6 end app-thematiq 3 scenarios linked, patch saved, push refused
+- 2026-12-23T04:01:34Z jc-6 run-end 24m reason:other: auto mode refused push/PR calls repeatedly (rule 3) lanes:app-thematiq

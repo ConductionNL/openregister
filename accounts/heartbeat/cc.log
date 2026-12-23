@@ -2248,3 +2248,8 @@
 - 2026-12-23T02:56:03Z cc-7 run-end 36m reason:other: lane pass finished with a render, 9 min left would not fit another lane's setup lanes:portal-boards-conduction-1220
 2026-12-23T03:21:00Z cc-7 start
 2026-12-23T03:29:30Z cc-8 start
+2026-12-23T03:52:34Z cc-7 end conduction-boards-gap-1217 READY workspace-demo#372 (pin bump; image predates portal fixes)
+2026-12-23T03:55:59Z cc-7 end portal-boards-commonground-1220 READY portaliq#4966
+- 2026-12-23T03:55:59Z cc-7 run-end 40m reason:other: two lanes done (workspace-demo#372, portaliq#4966); remaining minutes too few to set up a third lane's stack lanes:conduction-boards-gap-1217,portal-boards-commonground-1220
+2026-12-23T04:04:17Z cc-8 end app-keepiq green:yes scenarios:covered 102->94 uncovered (93 with #2404) perf:0 sig:0
+- 2026-12-23T04:04:17Z cc-8 run-end 35m reason:other: keepiq lane closed with two PRs at 35m, context nearly full; remaining keepiq scenarios are mostly spec drift (logged) lanes:app-keepiq
