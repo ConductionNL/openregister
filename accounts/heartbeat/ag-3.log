@@ -69,3 +69,6 @@
 2026-12-23T07:38:06Z ag-3 start
 2026-12-23T07:44:56Z ag-3 end app-keepiq green:yes scenarios:0 perf:0 sig:1
 - 2026-12-23T07:44:56Z ag-3 run-end 22m reason:other: tool refusals on state pushes cost time, one unit refactored, remaining lanes leased or saturated lanes:app-keepiq
+2026-12-23T08:35:55Z ag-3 start
+2026-12-23T08:36:36Z ag-3 end app-dossiq saturated, no code
+- 2026-12-23T08:36:36Z ag-3 run-end 6m reason:other: all free lanes saturated per notes lanes:app-dossiq
