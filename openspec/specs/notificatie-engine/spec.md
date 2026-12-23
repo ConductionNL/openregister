@@ -35,7 +35,7 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
   - `subject` = `object_created` with parameters including register, schema, object UUID, and object title
   - `object` type = `register_object`, id = the object's database ID
 - AND the notification MUST appear in the Nextcloud notification bell within 2 seconds
-- AND clicking the notification MUST navigate to `/apps/openregister/#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`
+- AND clicking the notification MUST navigate to OpenRegister's object view `/apps/openregister/objects/{registerId}/{schemaId}/{objectUuid}` (no hash fragment), or the owning app's registered deep link when an app claimed the schema
 
 #### Scenario: Dismiss notifications when object is deleted
 - GIVEN user `behandelaar-1` has 3 unread notifications for object `melding-5`
@@ -48,8 +48,9 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - WHEN `prepare()` is called
 - THEN it MUST use `IFactory::get('openregister', 'nl')` to load Dutch translations
 - AND the parsed subject MUST read the schema's custom per-locale subject when declared, otherwise the canonical Dutch object-created string with the object title and register name substituted
-- AND it MUST add a primary action labelled `Bekijken` linking to the absolute route `openregister.dashboard.page` with fragment `#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`, request type `GET`
+- AND it MUST add a primary action labelled `Bekijken` linking to the object: the owning app's registered deep link when an app claimed the schema, else OpenRegister's object view `/apps/openregister/objects/{registerId}/{schemaId}/{objectUuid}` (no hash fragment), action type `WEB` (`IAction::TYPE_WEB`, a plain link the browser opens)
 - AND the notification icon MUST be set via `IURLGenerator::imagePath('openregister', ...)`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierTest::testRendersObjectCreatedInDutchWithABekijkenToTheObjectView
 
 #### Scenario: AnnotationNotifier renders object_updated with en i18n
 - GIVEN `AnnotationNotifier` receives an `INotification` with subject `object_updated` and `languageCode` = `en`

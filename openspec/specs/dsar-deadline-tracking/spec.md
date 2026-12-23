@@ -68,5 +68,6 @@ legacy notification dialect (singular `channel`/`recipient`, `idempotencyKey`,
 - **WHEN** the notification rules are declared on the schema
 - **THEN** they MUST use the canonical `x-openregister-notifications` dialect
 - **AND** they MUST NOT use the obsolete legacy dialect fields
+- @e2e exclude a static property of the register JSON, no screen involved; covered by DsarNotificationDialectTest::testRulesUseTheCanonicalNotificationDialect (phpunit)
 
 @e2e A case with a near deadline triggers a single reminder to its handler; after the deadline passes it triggers exactly one breach notification and does not duplicate on the next tick.
