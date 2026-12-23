@@ -61,8 +61,10 @@ class ReportRowReaderTest extends TestCase {
 			$registers ?? $this->createMock(RegisterMapperInterface::class),
 			$schemas ?? $this->createMock(SchemaMapperInterface::class),
 			$objects ?? $this->createMock(ObjectService::class),
-			new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($permissions ?? $this->createMock(PermissionHandler::class)),
-			new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($propertyRbac)
+			new \OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard(
+				new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($permissions ?? $this->createMock(PermissionHandler::class)),
+				new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($propertyRbac)
+			)
 		);
 	}//end reader()
 

@@ -34,6 +34,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\OwnedWebhookView::holdsTheRight
  * @uses \OCA\OpenRegister\Service\OwnedWebhookView
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\OwnedObjectReader::class)]
 final class OwnedWebhookViewHoldsTheRightTest extends TestCase {
 
 	/**

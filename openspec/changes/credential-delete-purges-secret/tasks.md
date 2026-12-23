@@ -1,0 +1,3 @@
+- [x] 1. Kernel contract `Integrations/CredentialSecretPurgeListenerInterface`, bound to `Listener/CredentialSecretPurgeListener` in `IntegrationsListenerBindings`.
+- [x] 2. Registered on `ObjectDeletedEvent` by `IntegrationsListenerRegistrar::credentialSecretPurge()`, right after webhook delivery; listener-order fixture and the Integrations area regex (deptrac, sigrid) updated.
+- [x] 3. Tests: `CredentialSecretPurgeListenerTest` (soft and permanent delete purge in scope; other schemas, unknown schema and other events do nothing; a store failure is logged, not thrown).

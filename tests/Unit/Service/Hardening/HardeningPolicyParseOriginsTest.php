@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
+use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -52,6 +53,9 @@ final class HardeningPolicyParseOriginsTest extends TestCase {
 	 */
 	#[DataProvider('lists')]
 	public function testTheListIsParsed(string $raw, array $origins): void {
-		$this->assertSame($origins, HardeningPolicy::parseOrigins(raw: $raw));
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->with(HardeningPolicy::APP_ID, HardeningPolicy::ORIGINS_KEY, '')->willReturn($raw);
+
+		$this->assertSame($origins, (new HardeningPolicy(appConfig: $config))->allowedOrigins());
 	}//end testTheListIsParsed()
 }//end class

@@ -32,7 +32,6 @@ use OCA\OpenRegister\Controller\Support\TagsControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
@@ -152,19 +151,19 @@ class TagsController extends Controller {
 	 *   the listing is that readable object's own tags.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->indexForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * index() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse JSON response with the object's tags
 	 */
-	private function indexForObject(ObjectRef $ref): JSONResponse {
+	private function indexForObject(ObjectLinkRoute $route): JSONResponse {
 		try {
-			$object = $this->selectObject(route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id));
+			$object = $this->selectObject(route: $route);
 			if ($object === null) {
 				return $this->objectNotFound();
 			}
@@ -191,19 +190,19 @@ class TagsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
 	 */
 	public function add(string $register, string $schema, string $id): JSONResponse {
-		return $this->addForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->addForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end add()
 
 	/**
 	 * add() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse JSON response with the updated tags
 	 */
-	private function addForObject(ObjectRef $ref): JSONResponse {
+	private function addForObject(ObjectLinkRoute $route): JSONResponse {
 		return $this->changeTags(
-			route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+			route: $route,
 			change: fn (ObjectEntity $object): JSONResponse => $this->addTag(object: $object)
 		);
 	}//end addForObject()
@@ -223,20 +222,20 @@ class TagsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
 	 */
 	public function remove(string $register, string $schema, string $id, string $tag): JSONResponse {
-		return $this->removeForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), tag: $tag);
+		return $this->removeForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), tag: $tag);
 	}//end remove()
 
 	/**
 	 * remove() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 * @param string    $tag The tag name to remove
 	 *
 	 * @return JSONResponse JSON response with the updated tags
 	 */
-	private function removeForObject(ObjectRef $ref, string $tag): JSONResponse {
+	private function removeForObject(ObjectLinkRoute $route, string $tag): JSONResponse {
 		return $this->changeTags(
-			route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+			route: $route,
 			change: fn (ObjectEntity $object): JSONResponse => $this->removeTag(object: $object, tag: $tag)
 		);
 	}//end removeForObject()

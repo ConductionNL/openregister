@@ -42,6 +42,8 @@ use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Service\SchemaImport\Check\ReimportAnswer;
+use OCA\OpenRegister\Service\SchemaImport\Check\ReimportRequest;
 use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaInterface;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
@@ -88,6 +90,13 @@ class SchemaImportController extends Controller {
 	private readonly ?SchemaVersioningService $schemaVersioning;
 
 	/**
+	 * Reimport through the schema provider a schema was imported from.
+	 *
+	 * @var ReimportAnswer|null
+	 */
+	private readonly ?ReimportAnswer $providerReimport;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $appName App name.
@@ -105,7 +114,8 @@ class SchemaImportController extends Controller {
 		$this->importService = $services->importService;
 		$this->schemaMapper = $services->schemaMapper;
 		$this->registerMapper = $services->registerMapper;
-		$this->schemaVersioning = $services->schemaVersioning;
+		$this->schemaVersioning = $services->updates?->versioning;
+		$this->providerReimport = $services->updates?->providerReimport;
 
 	}//end __construct()
 
@@ -230,7 +240,7 @@ class SchemaImportController extends Controller {
 			return $schema;
 		}
 
-		$diff = $this->sourceDiff(schema: $schema);
+		$diff = $this->providerOrSourceDiff(schema: $schema);
 		if ($diff instanceof JSONResponse) {
 			return $diff;
 		}
@@ -280,6 +290,24 @@ class SchemaImportController extends Controller {
 	}//end importSourceOf()
 
 	/**
+	 * The provider reimport's answer for a provider-imported schema, else the dialect merge.
+	 *
+	 * @param Schema $schema The imported schema.
+	 *
+	 * @return array<string, mixed>|JSONResponse The merge result, or the answer to return.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	private function providerOrSourceDiff(Schema $schema): array|JSONResponse {
+		$viaProvider = $this->providerReimport?->forSchema(schema: $schema, params: $this->request->getParams());
+		if ($viaProvider !== null) {
+			return new JSONResponse($viaProvider['body'], $viaProvider['status']);
+		}
+
+		return $this->sourceDiff(schema: $schema);
+	}//end providerOrSourceDiff()
+
+	/**
 	 * The three-way merge of the schema with its source, honouring the confirmed conflicts.
 	 *
 	 * @param Schema $schema The imported schema.
@@ -287,17 +315,14 @@ class SchemaImportController extends Controller {
 	 * @return array<string, mixed>|JSONResponse The merge result, or the import failure.
 	 */
 	private function sourceDiff(Schema $schema): array|JSONResponse {
-		$resolveConflicts = $this->request->getParam('resolveConflicts', []);
-		if (is_array($resolveConflicts) === false) {
-			$resolveConflicts = [];
-		}
+		$confirmed = new ReimportRequest(params: ['resolvedConflicts' => $this->request->getParam('resolveConflicts', [])]);
 
 		try {
 			return $this->importService->previewUpdateFromSource(
 				update: new SourceUpdate(
 					importSource: $this->importSourceOf(schema: $schema),
 					currentProperties: $schema->getProperties(),
-					resolvedConflicts: array_values(array_filter($resolveConflicts, 'is_string'))
+					resolvedConflicts: $confirmed->resolvedConflicts
 				)
 			);
 		} catch (SchemaImportException $e) {
