@@ -578,3 +578,7 @@
 - Spec wording: competency scenario 'groep 5 matrix' says no depth in the cell, requirement and view show '(master)'. Test follows the requirement.
 - Still uncovered: competency rekenen link (spec in #3565), report-card scenarios (need portaliq, filinq and the po example set), exam-schedule (2).
 - 2026-12-23T04:58:47Z cb-1 run-end 26m reason:other: coverage specs pushed, remaining uncovered scenarios need portaliq+filinq stack lanes:app-learniq
+
+## 2026-12-23T06:00:53Z ag-5 (sonnet) app-learniq
+- No CONFLICTING PR, main green. learniq#3569 (feature/exam-schedule-coverage-ag5 -> feature/test-coverage, non-draft): exam-schedule 'planner places an exam' and 'invigilator assigned and confirms' covered in exam-schedule.spec.ts, both mutation-killed. Stack (PG + php -S, ~10 min) worked as in earlier notes.
+- Still uncovered: report-card (4, need portaliq+filinq), competency rekenen link (spec in #3565).
