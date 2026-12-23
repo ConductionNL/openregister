@@ -162,3 +162,4 @@
 - 2026-12-23T00:32:19Z jc-2 WITHDRAWN dossiq#10251 superseded by 7bf706e25 (feature/refactoring already has SubstitutionService::create(array $fields))
 - 2026-12-23T00:32:19Z jc-2 WITHDRAWN dossiq#10253 superseded by dc8086c19 (feature/refactoring already has TermService::recordEvent(array $event))
 - 2026-12-23T00:32:19Z jc-2 WITHDRAWN dossiq#10260 superseded (all 5 test files already exist on feature/refactoring: add/add conflicts)
+- 2026-12-23T00:32:34Z jc-2 run-end 12m reason:other: every app-* lane is green/DONE or swept within the last hour with nothing mechanical left (dossiq, larpinq checked: no conflicts, main green); withdrew 3 superseded dossiq PRs lanes:app-dossiq
