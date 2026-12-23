@@ -345,6 +345,7 @@ The system MUST generate audit reports from the existing `AuditTrailMapper` data
 - **WHEN** the audit report includes a summary section
 - **THEN** the summary MUST include action distribution as already computed by `DashboardService::getAuditTrailActionDistribution()`
 - **AND** the most active objects list as computed by `DashboardService::getMostActiveObjects()`
+- @e2e exclude covered by tests/Unit/Service/Audit/AuditReportTest.php::testTheSummaryCountsActionsAndTheMostActiveObjectsFromTheListedRows (phpunit)
 
 #### Scenario: User activity audit report
 @e2e exclude an HTTP contract (userId-filtered entries and summary from GET /api/reports/audit) with no screen of its own; asserted by PHPUnit
