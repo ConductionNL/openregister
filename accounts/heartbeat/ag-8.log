@@ -116,3 +116,4 @@
 2026-12-23T10:44:24Z ag-8 end iafc-openregister-main-green READY openregister#16834; #16777 merged main; main green waits on #16829 #16823 #16834 #16572
 2026-12-23T10:44:24Z ag-8 run-end 36m reason:other: lanes at merge waits lanes:portal-boards-commonground-1220,iafc-openregister-main-green
 2026-12-23T11:10:39Z ag-8 start
+2026-12-23T11:30:45Z ag-8 end portal-boards-conduction-1220 READY portaliq#4994 #4997 (PtEnvironment app count + maintenance card)
