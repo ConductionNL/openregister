@@ -150,3 +150,5 @@
 2026-12-23T04:14:04Z jc-5 end app-opencatalogi #3855 main-green fix
 - 2026-12-23T04:14:04Z jc-5 run-end 50m reason:other: context filling after one big main-green fix; pushed #3855 lanes:app-launchpad,app-opencatalogi
 2026-12-23T04:55:30Z jc-5 start
+2026-12-23T04:56:00Z jc-5 end perf-nextcloud-vue no change
+- 2026-12-23T04:56:00Z jc-5 run-end 10m reason:other: app-openregister, app-dossiq and perf-nextcloud-vue all saturated per notes (many releases today, open fixes #16818/#16819/#16823 already filed); no code lanes:app-openregister,perf-nextcloud-vue
