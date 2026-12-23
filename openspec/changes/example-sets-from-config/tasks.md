@@ -12,7 +12,7 @@
 - [ ] 2.3 Platform-admin record and hardening, restored on remove; ExampleSetHardeningTest
 - [ ] 2.4 `registration` block in OpenRegister's fragment; ExampleSetRegistrationTest
 - [ ] 2.5 Seed hook interface and its resolution, apply and revert; ExampleSetSeedHookTest
-- [ ] 2.6 OpenRegister's wizard example-set step offers password, daily and hardening (backend: `POST /api/example-sets/{set}/install` takes `password` and `daily` — done; SetupController step and the wizard form still to do)
+- [ ] 2.6 OpenRegister's wizard example-set step offers password, daily and hardening (backend done: `POST /api/example-sets/{set}/install` and OpenRegister's own `load-example-set` step take `password` and `daily`; the wizard form fields in CnSetupWizard still to do)
 
 ## 3. Other apps
 - [ ] 3.1 launchpad: `DemoSeedHook` implementing the hook; `DemoLoadCommand` calls it; `zuiddrecht` fragment with the boards, `beheer` in `launchpad-beheer`, hanneke's dismissed notice

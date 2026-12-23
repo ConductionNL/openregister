@@ -141,16 +141,15 @@ class ExampleSetController extends Controller {
 	 * @return ExampleSetRunOptions
 	 *
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) A named constructor of the run options value object.
 	 */
 	private function runOptions(): ExampleSetRunOptions {
-		$password = $this->request->getParam('password', '');
-		if (is_string($password) === false) {
-			$password = '';
-		}
-
-		return new ExampleSetRunOptions(
-			password: $password,
-			daily: (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true)
+		return ExampleSetRunOptions::fromConfigEntry(
+			entry: [
+				'password' => $this->request->getParam('password', ''),
+				'daily'    => (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true),
+			]
 		);
 	}//end runOptions()
 

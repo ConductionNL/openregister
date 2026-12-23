@@ -39,6 +39,7 @@ use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\DemoDataServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunOptions;
 
 /**
  * First-time setup wizard endpoints.
@@ -318,6 +319,8 @@ class SetupController extends Controller {
 	 * @return JSONResponse `{ success, message, preview, runs }`; 409 while a run of a set is queued or running.
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) A named constructor of the run options value object.
 	 */
 	private function loadExampleSet(): JSONResponse {
 		$dryRun = filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
@@ -328,27 +331,36 @@ class SetupController extends Controller {
 			$action = 'check';
 		}
 
-		return $this->runExampleSets(action: $action, adopt: $adopt);
+		// The same reading as a line of system config, so the wizard and the config trigger agree.
+		$options = ExampleSetRunOptions::fromConfigEntry(
+			entry: [
+				'password' => $this->request->getParam('password', ''),
+				'daily'    => (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true),
+			]
+		);
+
+		return $this->runExampleSets(action: $action, adopt: $adopt, options: $options);
 
 	}//end loadExampleSet()
 
 	/**
 	 * Queue one run per posted example set and answer the wizard step.
 	 *
-	 * @param string             $action One of the admin service's actions: `check`, `install` or `remove`.
-	 * @param array<int, string> $adopt  Existing account ids an install or check may use.
+	 * @param string                    $action  One of the admin service's actions: `check`, `install` or `remove`.
+	 * @param array<int, string>        $adopt   Existing account ids an install or check may use.
+	 * @param ExampleSetRunOptions|null $options The password for new accounts and the daily mark of an install.
 	 *
 	 * @return JSONResponse `{ success, message, preview, runs }`; 202 when every set is queued.
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
-	private function runExampleSets(string $action, array $adopt=[]): JSONResponse {
+	private function runExampleSets(string $action, array $adopt=[], ?ExampleSetRunOptions $options=null): JSONResponse {
 		$sets = $this->postedSets();
 		if ($this->exampleSets === null || $sets === []) {
 			return $this->refusal(message: 'Name the example set to load.');
 		}
 
-		$started = $this->startExampleSets(sets: $sets, start: $this->exampleSetStarter(action: $action, adopt: $adopt));
+		$started = $this->startExampleSets(sets: $sets, start: $this->exampleSetStarter(action: $action, adopt: $adopt, options: $options));
 
 		if ($action === 'install' && $started['code'] === Http::STATUS_ACCEPTED) {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'example-set');
@@ -361,21 +373,22 @@ class SetupController extends Controller {
 	/**
 	 * The call that starts one set's run with this action; a removal adopts no accounts.
 	 *
-	 * @param string             $action One of the admin service's actions: `check`, `install` or `remove`.
-	 * @param array<int, string> $adopt  Existing account ids an install or check may use.
+	 * @param string                    $action  One of the admin service's actions: `check`, `install` or `remove`.
+	 * @param array<int, string>        $adopt   Existing account ids an install or check may use.
+	 * @param ExampleSetRunOptions|null $options The password for new accounts and the daily mark of an install.
 	 *
 	 * @return callable(string): array<string, mixed>
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
-	private function exampleSetStarter(string $action, array $adopt): callable {
+	private function exampleSetStarter(string $action, array $adopt, ?ExampleSetRunOptions $options=null): callable {
 		if ($action === 'remove') {
 			$adopt = [];
 		}
 
 		$exampleSets = $this->exampleSets;
 
-		return static fn (string $set): array => $exampleSets->start(action: $action, set: $set, adopt: $adopt);
+		return static fn (string $set): array => $exampleSets->start(action: $action, set: $set, adopt: $adopt, options: $options);
 
 	}//end exampleSetStarter()
 
