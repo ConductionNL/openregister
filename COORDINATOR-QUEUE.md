@@ -31604,3 +31604,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T07:01:09Z cc-4 run-end 8m reason:other: all free lanes saturated or waiting (launchpad-flaky waits on laptop proof; app-portaliq exhausted; app-shillinq leased by cb-4 and its main-green PRs #4149/#4159/#4160 await merge) lanes:launchpad-flaky-specs-1222,app-portaliq
 - 2026-12-23T07:02:09Z perf-learniq (pool cc-7) NOTE learniq#3570 (non-draft, into feature/performance) also fixes the ElectiveSlotsControllerTest golden red (date-dependent changedAt bound now a placeholder); full unit 9367 green.
 - 2026-12-23T07:03:20Z contract-flow-1223 (pool cb-8) READY pipelinq#5536
+- 2026-12-23T07:22:04Z mijn-conduction-build-r2-1222 (pool cb-8) NOTE portaliq#4978: whole CI run (head dab8ec5) cancelled 06:56:45Z in the main-green-first sweep; Quality Report red = cancelled, no verdict; needs one fresh CI run after main is green, still READY
