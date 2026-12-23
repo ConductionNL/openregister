@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
@@ -39,8 +40,30 @@ use Psr\Log\LoggerInterface;
  * One queued example-set run.
  *
  * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
  */
 class ExampleSetRunJob extends QueuedJob {
+	/**
+	 * Share of memory_limit a cron process may already use before the run waits for a fresh one.
+	 *
+	 * @var float
+	 */
+	public const DEFER_ABOVE_SHARE = 0.25;
+
+	/**
+	 * Seconds a deferred run waits before a cron process may pick it up again.
+	 *
+	 * @var integer
+	 */
+	public const DEFER_SECONDS = 300;
+
+	/**
+	 * Deferrals after which the run goes ahead anyway; kept below the trigger's ABANDONED_AFTER.
+	 *
+	 * @var integer
+	 */
+	public const MAX_DEFERRALS = 4;
+
 	/**
 	 * Records a malformed argument.
 	 *
@@ -54,6 +77,7 @@ class ExampleSetRunJob extends QueuedJob {
 	 * @param ITimeFactory                    $time    The clock.
 	 * @param LoggerInterface                 $logger  Records a malformed argument.
 	 * @param ExampleSetAdminServiceInterface $service Performs the run.
+	 * @param IJobList                        $jobs    Re-queues a deferred run.
 	 *
 	 * @return void
 	 */
@@ -61,6 +85,7 @@ class ExampleSetRunJob extends QueuedJob {
 		ITimeFactory $time,
 		LoggerInterface $logger,
 		private readonly ExampleSetAdminServiceInterface $service,
+		private readonly IJobList $jobs,
 	) {
 		$this->logger = $logger;
 		parent::__construct(time: $time);
@@ -82,6 +107,78 @@ class ExampleSetRunJob extends QueuedJob {
 			return;
 		}
 
+		$deferrals = (int) ($argument['deferrals'] ?? 0);
+		$limit     = self::limitBytes(limit: (string) ini_get('memory_limit'));
+		if (self::shouldDefer(used: $this->memoryInUse(), limit: $limit, deferrals: $deferrals) === true) {
+			// Cron runs every due job in one process and earlier jobs leak; the run needs a fresh process.
+			$this->logger->info(
+				'[ExampleSetRunJob] Deferred the run of '.$argument['set'].' to a fresh cron process',
+				['used' => $this->memoryInUse(), 'limit' => $limit, 'deferrals' => ($deferrals + 1)]
+			);
+			$this->jobs->scheduleAfter(
+				self::class,
+				($this->time->getTime() + self::DEFER_SECONDS),
+				['set' => $argument['set'], 'deferrals' => ($deferrals + 1)]
+			);
+			return;
+		}
+
 		(new ExampleSetBackgroundRun())->inBackgroundJob(run: fn () => $this->service->runQueued(set: $argument['set']));
 	}//end run()
+
+	/**
+	 * Memory this process holds now, in bytes.
+	 *
+	 * @return integer
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
+	 */
+	protected function memoryInUse(): int {
+		return memory_get_usage(true);
+	}//end memoryInUse()
+
+	/**
+	 * Whether the run should wait for a fresher cron process.
+	 *
+	 * @param integer $used      Bytes the process holds.
+	 * @param integer $limit     memory_limit in bytes, -1 for none.
+	 * @param integer $deferrals How often the run already waited.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
+	 */
+	public static function shouldDefer(int $used, int $limit, int $deferrals): bool {
+		if ($limit <= 0 || $deferrals >= self::MAX_DEFERRALS) {
+			return false;
+		}
+
+		return $used > (int) ($limit * self::DEFER_ABOVE_SHARE);
+	}//end shouldDefer()
+
+	/**
+	 * A php.ini memory_limit ('512M', '1G', '-1') in bytes, -1 for none.
+	 *
+	 * @param string $limit The ini value.
+	 *
+	 * @return integer
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
+	 */
+	public static function limitBytes(string $limit): int {
+		$value = trim($limit);
+		if ($value === '' || $value === '-1') {
+			return -1;
+		}
+
+		$number = (int) $value;
+		$unit   = strtolower(substr($value, -1));
+		$factor = match ($unit) {
+			'g' => 1024 ** 3,
+			'm' => 1024 ** 2,
+			'k' => 1024,
+			default => 1,
+		};
+		return $number * $factor;
+	}//end limitBytes()
 }//end class
