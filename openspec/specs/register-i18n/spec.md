@@ -446,6 +446,7 @@ The system MUST track and expose translation completeness metrics at both the ob
 - **AND** all 4 properties have Dutch values, 3 have English values, and 1 has a German value
 - **WHEN** the object completeness is calculated
 - **THEN** the completeness SHALL be: `{"nl": 100, "en": 75, "de": 25}` (percentages)
+- @e2e exclude completeness is computed by the service, no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testObjectCompletenessIsAShareOfTheTranslatablePropertiesPerLanguage
 
 #### Scenario: Register-level translation dashboard
 - **GIVEN** register `producten` with 100 objects, each with 3 translatable properties, and languages `["nl", "en"]`

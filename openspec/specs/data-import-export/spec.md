@@ -966,6 +966,7 @@ size-guard its input, and any cap applied SHALL be logged, never silent.
 - **WHEN** a large import payload is processed
 - **THEN** objects are persisted in bounded chunks (multiple save operations)
 - **AND** the whole payload is not buffered before a single save
+- @e2e exclude a PHP write path with no screen of its own; asserted by phpunit:Service\Import\ImportPreviewServiceTest::testALargeImportIsSavedInBoundedBatches
 
 #### Scenario: Oversized file skips extraction
 
