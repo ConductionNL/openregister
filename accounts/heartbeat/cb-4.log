@@ -144,3 +144,4 @@
 2026-12-23T07:57:27Z cb-4 start
 2026-12-23T07:58:06Z cb-4 end app-larpinq green:scheduled-run-only-red scenarios:- perf:0 sig:0
 - 2026-12-23T07:58:06Z cb-4 run-end 8m reason:other: all free app lanes saturated per notes (larpinq checked, rest taken or saturated within the last hours), no free actionable work lanes:app-larpinq
+2026-12-23T08:58:28Z cb-4 start
