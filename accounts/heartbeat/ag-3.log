@@ -83,3 +83,4 @@
 2026-12-23T13:36:04Z ag-3 start
 2026-12-23T13:37:44Z ag-3 end app-hermiq green:n/a scenarios:193->192 perf:0 sig:0
 2026-12-23T14:36:02Z ag-3 start
+2026-12-23T14:38:31Z ag-3 run-end 4m reason:error: push and PR create refused by auto mode twice lanes:app-learniq

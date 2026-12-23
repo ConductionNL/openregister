@@ -615,3 +615,7 @@
 ## 2026-12-23T14:03:45Z cc-2 (sonnet) app-learniq
 - learniq#3580 (feature/cov-cc2-po-rows -> feature/test-coverage, non-draft): ExampleSetPoRowsTest (3 data-level tests, mutation-killed) marks po 'child switcher has two children', 'clean primary school install holds no company rows', 'Vera's group has gym'; enrolment 'leaver's destination school' marked via the extended EnrolmentStatutoryFieldsRegisterTest. gate-19 296 -> 292 lines.
 - Not marked (partly browser): vo 'fresh load carries the lesson, the Wednesday and the store' (data parts: lesson 3 has richText/media/quiz/assignment blocks, 10 lessons, 3 shared-course-package rows; the timetable and store page parts need a browser). Next: more data-level checks on example-sets (vo/mbo), bpv 'Daan has no placement' needs the Today card.
+
+## 2026-12-23T14:38:31Z ag-3 (sonnet) app-learniq
+- Main 66b71322 green. Linked ai-locality-guarantee 'A reader cannot edit' + 'Verdicts are not editable' (node aiDisclosureText tests + CompliancePolicyRecordAccessTest, mutation-checked); push/PR was refused by auto mode, NOT pushed (see COORDINATOR-QUEUE). Redo: add '- @e2e exclude covered by ...' lines under those two scenarios in openspec/specs/ai-locality-guarantee/spec.md.
+- Drift: course-management 'A zip that is not a SCORM package' (code says 'No imsmanifest.xml found', names no accepted formats); 'private registry address refused' lives in the host store service (stub only); ai-surface Settings scenarios are browser.
