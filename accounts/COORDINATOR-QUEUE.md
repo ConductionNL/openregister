@@ -207,3 +207,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-23T07:43:02Z app-dossiq (pool ag-4) WITHDRAWN dossiq#10253 superseded: feature/refactoring already has dc8086c1 (TermService::recordEvent 10 params -> 1 array), 28 files conflict on the same Term units
 - 2026-12-23T07:51:19Z portal-boards-conduction-1220 (pool jc-8) READY portaliq#4982 eac23091 (PtTicket record head band: opt-in tokens --nldesign-website-record-head-band*, mijn-conduction values; rendered 1440/390; check:specs 405)
 - 2026-12-23T08:37:25Z cb-3 (pool) WITHDRAWN shillinq#4160 superseded by eafffd77 (main's GlTransactionWriter split already clears phpmd)
+- 2026-12-23T08:41:29Z app-shillinq (pool cb-6) WITHDRAWN shillinq#4159 superseded by 1a6c7b39 (main already carries the 14-day quick-draft spec fixes; branch diff vs main is empty)
