@@ -100,3 +100,4 @@
 2026-12-23T03:06:08Z jc-7 start
 2026-12-23T03:29:16Z jc-7 end or-phpmd-static StaticAccess: 2->2 (open #16761/#16773); 15 conflicting PRs merged with main; #16818 fixes main ratchet
 2026-12-23T03:34:13Z jc-7 end app-openregister green:2 reds left (#16818,#16819 open) scenarios:1142->1129 perf:0 sig:0
+2026-12-23T03:35:17Z jc-7 end or-schema-sources-l9 recon only (needs a full run), released
