@@ -55,18 +55,11 @@ class ViewPresentationService {
 	private ?ObjectOperationsInterface $objectService = null;
 
 	/**
-	 * The kanban grouping check, built from the constructor's mappers.
+	 * Config, identity, base query and grouping of a view's presentation.
 	 *
-	 * @var KanbanGrouping
+	 * @var ViewPresentationParts
 	 */
-	private readonly KanbanGrouping $grouping;
-
-	/**
-	 * The identity key of a calendar result row.
-	 *
-	 * @var ViewObjectIdentity
-	 */
-	private readonly ViewObjectIdentity $identity;
+	private readonly ViewPresentationParts $parts;
 
 	/**
 	 * Constructor.
@@ -93,12 +86,8 @@ class ViewPresentationService {
 		// slug resolves inside it. Absent, the lookup is the global one.
 		?RegisterMapperInterface $registerMapper = null,
 	) {
-		$this->grouping = new KanbanGrouping(
-			schemaMapper: $schemaMapper,
-			propertyRbac: $propertyRbac,
-			registerMapper: $registerMapper
-		);
-		$this->identity = new ViewObjectIdentity();
+		$this->parts = (new ViewPresentationParts(schemaMapper: $schemaMapper, propertyRbac: $propertyRbac))
+			->inRegisters(registerMapper: $registerMapper);
 	}//end __construct()
 
 	/**
@@ -132,13 +121,13 @@ class ViewPresentationService {
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
 	 */
 	public function getKanbanBoard(View $view, array $requestParams = []): array {
-		$board = new KanbanBoardRun(kanbanConfig: $this->grouping->config(view: $view), requestParams: $requestParams);
+		$board = new KanbanBoardRun(kanbanConfig: $this->parts->config(view: $view), requestParams: $requestParams);
 		$query = $view->getQuery() ?? [];
 		$enum = $this->openKanbanGrouping(groupByField: $board->groupByField, query: $query);
-		$baseQuery = $this->identity->baseQuery(query: $query);
+		$baseQuery = $this->parts->baseQuery(query: $query);
 
 		$columnValues = $this->declaredColumnValues(columnOrder: $board->columnOrder, enum: $enum)
-			?? $board->discoverDistinctValues(objects: $this->objects(), logger: $this->logger, baseQuery: $baseQuery);
+			?? $this->discovered(field: $board->groupByField, baseQuery: $baseQuery);
 
 		return [
 			'viewType' => 'kanban',
@@ -161,11 +150,11 @@ class ViewPresentationService {
 	 *
 	 */
 	private function openKanbanGrouping(string $groupByField, array $query): mixed {
-		[$registerRef, $schemaRef] = $this->grouping->scopeOf(query: $query, kind: 'Kanban');
+		[$registerRef, $schemaRef] = $this->parts->scopeOf(query: $query, kind: 'Kanban');
 
 		// The grouping is judged in the board's own register, the register
 		// setSchema() below resolves the slug in.
-		$enum = $this->grouping->enumOf(registerRef: $registerRef, schemaRef: $schemaRef, groupByField: $groupByField);
+		$enum = $this->parts->enumOf(scope: [$registerRef, $schemaRef], groupByField: $groupByField);
 
 		// Set register/schema context BEFORE any object-query call (including
 		// the enum/columnOrder-less fallback, which discovers distinct values
@@ -176,6 +165,20 @@ class ViewPresentationService {
 
 		return $enum;
 	}//end openKanbanGrouping()
+
+	/**
+	 * The distinct values the facet machinery observes for the grouping field.
+	 *
+	 * @param string               $field     The grouping field.
+	 * @param array<string, mixed> $baseQuery The base object query.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function discovered(string $field, array $baseQuery): array {
+		$discovery = new KanbanColumnDiscovery(objects: $this->objects(), logger: $this->logger);
+
+		return $discovery->values(groupByField: $field, baseQuery: $baseQuery);
+	}//end discovered()
 
 	/**
 	 * Fetch one page of cards per column.
@@ -219,7 +222,7 @@ class ViewPresentationService {
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-calendar-plots-objects-by-a-date-field-over-a-range-req-view-cal-04
 	 */
 	public function getCalendarObjects(View $view, CalendarRange $range): array {
-		$calendar = $this->identity->calendarSpec(view: $view);
+		$calendar = $this->parts->calendarSpec(view: $view);
 		$baseQuery = $this->calendarBaseQuery(query: ($view->getQuery() ?? []));
 		$calendar += ['rangeStart' => $range->start, 'rangeEnd' => $range->end];
 
@@ -237,12 +240,12 @@ class ViewPresentationService {
 	 *
 	 */
 	private function calendarBaseQuery(array $query): array {
-		[$registerRef, $schemaRef] = $this->grouping->scopeOf(query: $query, kind: 'Calendar');
+		[$registerRef, $schemaRef] = $this->parts->scopeOf(query: $query, kind: 'Calendar');
 
 		$this->objects()->setRegister(register: $registerRef);
 		$this->objects()->setSchema(schema: $schemaRef);
 
-		return $this->identity->baseQuery(query: $query);
+		return $this->parts->baseQuery(query: $query);
 	}//end calendarBaseQuery()
 
 	/**
@@ -280,7 +283,7 @@ class ViewPresentationService {
 		$objectsById = [];
 		foreach ($queries as $query) {
 			foreach (($this->objects()->searchObjectsPaginated(query: $query)['results'] ?? []) as $object) {
-				$objectsById[$this->identity->of(object: $object)] = $object;
+				$objectsById[$this->parts->of(object: $object)] = $object;
 			}
 		}
 

@@ -7728,7 +7728,7 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/KanbanBoardRun[.]php$'
         - type: directory
-          value: 'lib/Search/Service/KanbanGrouping[.]php$'
+          value: 'lib/Search/Service/KanbanColumnDiscovery[.]php$'
         - type: directory
           value: 'lib/Search/Service/MapMarkerSource[.]php$'
         - type: directory
@@ -7776,7 +7776,7 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/ViewPersonalState[.]php$'
         - type: directory
-          value: 'lib/Search/Service/ViewObjectIdentity[.]php$'
+          value: 'lib/Search/Service/ViewPresentationParts[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewPresentationService[.]php$'
         - type: directory

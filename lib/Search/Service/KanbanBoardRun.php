@@ -24,8 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * One kanban board build: the grouping field, the configured column order and
@@ -100,50 +98,6 @@ final class KanbanBoardRun {
 
 		return $queries;
 	}//end columnQueries()
-
-	/**
-	 * Discover the distinct observed values of a field via the existing
-	 * facet machinery (never a bespoke "SELECT DISTINCT" query, and never a
-	 * full-table scan — facets are computed over the existing search index).
-	 *
-	 * @param ObjectOperationsInterface $objects The object service scoped to the board
-	 * @param LoggerInterface $logger Logger for error tracking
-	 * @param array<string, mixed> $baseQuery Base object query (filters/sort) to scope discovery
-	 *
-	 * @return array<int, mixed> The distinct observed values
-	 *
-	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
-	 */
-	public function discoverDistinctValues(ObjectOperationsInterface $objects, LoggerInterface $logger, array $baseQuery): array {
-		try {
-			$facetQuery = $baseQuery;
-			$facetQuery['_facets'] = [$this->groupByField => ['type' => 'terms']];
-			$facets = $objects->getFacetsForObjects(query: $facetQuery);
-		} catch (\Throwable $e) {
-			$logger->error(
-				message: '[ViewPresentationService] Failed to discover distinct kanban column values: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'groupByField' => $this->groupByField]
-			);
-			return [];
-		}
-
-		return $this->bucketValues(facets: $facets, field: $this->groupByField);
-	}//end discoverDistinctValues()
-
-	/**
-	 * The non-null bucket values (or keys) of one field's terms facet.
-	 *
-	 * @param array<string, mixed> $facets       The facets answer.
-	 * @param string               $field  The faceted field.
-	 *
-	 * @return array<int, mixed>
-	 */
-	private function bucketValues(array $facets, string $field): array {
-		$buckets = $facets['facets'][$field]['data']['buckets'] ?? $facets['facets'][$field]['buckets'] ?? [];
-		$values = array_map(static fn ($bucket) => $bucket['value'] ?? $bucket['key'] ?? null, $buckets);
-
-		return array_values(array_filter($values, static fn ($value) => $value !== null));
-	}//end bucketValues()
 
 	/**
 	 * The value when it is an array, else null.

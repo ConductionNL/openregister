@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister ViewObjectIdentity (identity and base query of a view's object results)
+ * OpenRegister ViewPresentationParts (identity, base query, config and grouping of a view's presentation)
  *
  * The identity key of an object result row, used to collapse the same object
  * returned by two queries of one calendar read.
@@ -26,7 +26,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Search\Db\View;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Support\FilterParams;
 use OCP\AppFramework\Db\Entity;
 
@@ -38,7 +42,45 @@ use OCP\AppFramework\Db\Entity;
  *
  * @spec openspec/specs/saved-search-views/spec.md#requirement-calendar-plots-objects-by-a-date-field-over-a-range-req-view-cal-04
  */
-class ViewObjectIdentity {
+class ViewPresentationParts {
+
+	/**
+	 * The register mapper, when the parts read a board's register.
+	 *
+	 * @var RegisterMapperInterface|null
+	 */
+	private ?RegisterMapperInterface $registerMapper = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SchemaMapperInterface   $schemaMapper Schema mapper for the grouped property.
+	 * @param PropertyAccessInterface $propertyRbac Judges whether the caller may group on a governed property.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly PropertyAccessInterface $propertyRbac,
+	) {
+	}//end __construct()
+
+	/**
+	 * The same parts, reading the board's register so a register-scoped schema slug resolves inside it.
+	 *
+	 * @param RegisterMapperInterface|null $registerMapper The register mapper; null looks a slug up globally.
+	 *
+	 * @return static
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
+	 */
+	public function inRegisters(?RegisterMapperInterface $registerMapper): static {
+		$parts                 = clone $this;
+		$parts->registerMapper = $registerMapper;
+
+		return $parts;
+	}//end inRegisters()
+
 
 	/**
 	 * Derive a stable identity for an object result used to de-duplicate
@@ -47,6 +89,8 @@ class ViewObjectIdentity {
 	 * @param mixed $object A single result row from searchObjectsPaginated()
 	 *
 	 * @return string The object's identity key
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
 	 */
 	public function of(mixed $object): string {
 		if (is_array($object) === true) {
@@ -74,6 +118,8 @@ class ViewObjectIdentity {
 	 * @param array<string, mixed> $query The view's stored query
 	 *
 	 * @return array<string, mixed> The base object-query filters/sort
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
 	 */
 	public function baseQuery(array $query): array {
 		$objectQuery = [];
@@ -98,6 +144,8 @@ class ViewObjectIdentity {
 	 * @return array{dateField: string, endDateField: string|null}
 	 *
 	 * @throws InvalidArgumentException If the view is not a calendar view or has no dateField.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
 	 */
 	public function calendarSpec(View $view): array {
 		$presentation = $view->getPresentation();
@@ -178,4 +226,92 @@ class ViewObjectIdentity {
 
 		return null;
 	}//end entityIdentity()
+
+	/**
+	 * Read a kanban view's config, refusing a view that is not a usable kanban board.
+	 *
+	 * @param View $view The view.
+	 *
+	 * @return array<string, mixed> The kanban config, with a non-empty string groupByField.
+	 *
+	 * @throws InvalidArgumentException If the view is not a kanban view or has no groupByField.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
+	 */
+	public function config(View $view): array {
+		$presentation = $view->getPresentation();
+		$viewType = $presentation['viewType'] ?? 'table';
+		if ($viewType !== 'kanban') {
+			throw new InvalidArgumentException('View is not a kanban view (viewType is "' . $viewType . '")');
+		}
+
+		$kanbanConfig = $presentation['kanban'] ?? [];
+		$groupByField = $kanbanConfig['groupByField'] ?? null;
+		if (is_string($groupByField) === false || $groupByField === '') {
+			throw new InvalidArgumentException('Kanban view is missing kanban.groupByField');
+		}
+
+		return $kanbanConfig;
+	}//end config()
+
+
+	/**
+	 * The register and schema references a view's query names.
+	 *
+	 * @param array<string, mixed> $query The view's stored query.
+	 * @param string               $kind  The view kind, for the refusal message.
+	 *
+	 * @return array{0: mixed, 1: mixed} The register and schema references.
+	 *
+	 * @throws InvalidArgumentException If the query names no register or no schema.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
+	 */
+	public function scopeOf(array $query, string $kind): array {
+		$registerRef = $query['registers'][0] ?? null;
+		$schemaRef = $query['schemas'][0] ?? null;
+		if ($registerRef === null || $schemaRef === null) {
+			throw new InvalidArgumentException($kind . ' view requires a register and schema in its query');
+		}
+
+		return [$registerRef, $schemaRef];
+	}//end scopeOf()
+
+	/**
+	 * The grouped property's `enum`, if any, once the caller is allowed to group on it.
+	 *
+	 * @param array{0: mixed, 1: mixed} $scope        The board's register and schema references (see scopeOf()).
+	 * @param string                    $groupByField The grouping property.
+	 *
+	 * @return mixed The grouped property's `enum`, if any.
+	 *
+	 * @throws InvalidArgumentException If the caller may not see the property's values.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
+	 */
+	public function enumOf(array $scope, string $groupByField): mixed {
+		[$registerRef, $schemaRef] = $scope;
+		// The board's own register first: the same register setSchema() resolves
+		// the slug in, so the grouping and the cards name one schema.
+		$refs   = new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper);
+		$schema = $refs->find(schemaRef: $schemaRef, register: $registerRef);
+
+		// 🔴 A COLUMN HEADING IS A VALUE. This board is one column per DISTINCT
+		// VALUE of `groupByField`, so a governed grouping property becomes a row
+		// of headings naming every value it holds, to anybody who may open the
+		// view. The cards inside the columns are stripped correctly by the
+		// render path, which is exactly what makes this hard to notice: the
+		// board looks empty and correct while its headings are the leak.
+		if ($this->propertyRbac->maySummariseValues(schema: $schema, property: $groupByField) === false) {
+			throw new InvalidArgumentException(
+				sprintf(
+					'This board groups on \'%s\', which you may not read, so it cannot be drawn for you.',
+					$groupByField
+				)
+			);
+		}
+
+		return $schema->getProperties()[$groupByField]['enum'] ?? null;
+	}//end enumOf()
+
 }//end class
