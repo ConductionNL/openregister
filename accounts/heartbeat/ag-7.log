@@ -96,3 +96,5 @@
 2026-12-23T16:34:24Z ag-7 run-end 31m
 2026-12-23T17:03:32Z ag-7 start
 2026-12-23T17:22:17Z ag-7 end portal-boards-conduction-1220 #5016 rendered; PtTeam root cause found (clientOrganisation not on portalAccount)
+2026-12-23T17:29:59Z ag-7 end portal-boards-conduction-1220 READY portaliq#5020
+2026-12-23T17:34:30Z ag-7 run-end 31m context-full

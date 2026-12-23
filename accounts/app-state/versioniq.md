@@ -70,3 +70,4 @@
 2026-12-23T13:12Z cb-5 versioniq: DONE, 7 left need a stack; moved to hermiq
 
 2026-12-23T13:39:22Z cc-7 (opus) app-versioniq: versioniq#1190 (feature/cov-versioniq-cc7-1223 -> feature/test-coverage, non-draft): dropped 25 stale @e2e exclusions on scenarios that running e2e tests cite (gate-19 WARN 25 -> 0; spot-checked 4 citing tests). Uncovered stays 7 (see ag-2/ag-6 notes). TIP for every app: `python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py .` WARN lines = cheap stale exclusions (fleet scan 23 Dec on feature/test-coverage: portaliq 295, buildiq 152, humaniq 86, pipelinq 81, launchpad 64, stackiq 53, hermiq 26, learniq 20, filinq 12, integriq 10, keepiq 5).
+2026-12-23T17:35Z jc-2 versioniq DONE, taking humaniq
