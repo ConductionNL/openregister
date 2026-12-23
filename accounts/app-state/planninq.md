@@ -239,3 +239,5 @@ Not started.
 2026-12-23T10:42:04Z cb-1 (sonnet) short check: planninq DONE; main 302b9701 CI success, only promotion PRs #1732/#1733, #1693 draft + dependabot. Fleet saturated.
 
 2026-12-23T11:30:32Z ag-2 (sonnet) app-planninq goal 2: gate-19 on feature/test-coverage listed 1 uncovered scenario and 9 stale excludes. planninq#1736 (feature/cov-planninq-ag2-1223 -> feature/test-coverage, non-draft): excludes removed (kanban due-date x6, task-dependencies x2), my-work dashboard scenario covered by vitest + phpunit. gate-19 PASS. Left: 3 e2e tags without scenario anchor (project-display, task-dates-clear-and-order, time-estimate; warnings only). Recipe: composer-cloud ~/pq 3 min, npm ci 12s.
+- 2026-12-23T11:55:21Z jc-5 planninq DONE+saturated, taking app-hermiq (coverage)
+2026-12-23T12:01:03Z cc-4 (sonnet) planninq gate-19 only 1 uncovered (already fixed by #1736); moving to app-buildiq coverage

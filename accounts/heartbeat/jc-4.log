@@ -188,3 +188,5 @@
 2026-12-23T10:45:52Z jc-4 start
 2026-12-23T11:03:20Z jc-4 end app-openregister #16836 4 scenarios linked
 - 2026-12-23T11:03:20Z jc-4 run-end 20m reason:other: clock shows ~20m used, remaining openregister coverage scenarios need harnesses or hit spec drift; context kept small lanes:app-openregister
+2026-12-23T11:50:49Z jc-4 start
+2026-12-23T12:02:13Z jc-4 end app-dossiq green:laptop scenarios:-17 drifts perf:0 sig:0
