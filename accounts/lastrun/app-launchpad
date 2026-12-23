@@ -1,1 +1,1 @@
-2026-12-23T17:59:57Z cb-4 (sonnet) app-launchpad: resolved #4600 conflict locally, push refused by auto mode, nothing pushed; recipe in queue
+2026-12-23T18:57:21Z jc-5 (sonnet) app-launchpad: launchpad#4634 (feature/cov-launchpad-jc5-1223 -> feature/test-coverage, non-draft) RunCarrierObjectsTest for SubtreeDeletion, FilesWidgetUploadTarget, ShippedTemplateUpdateRun (ran green, coverage mode). Main green, conflicts all already resolved; keepiq#2360, decidiq#3196 mergeable; opencatalogi#3166 is SudoThijn's, conflicting, left alone.
