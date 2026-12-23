@@ -16,9 +16,18 @@ import {
 	useSchemaImportStore,
 } from './schemaImport.js'
 
+// Escapes parameters like @nextcloud/l10n does, unless `escape: false`.
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, s, vars = {}) =>
-		s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translate: (app, s, vars = {}, count, options = {}) =>
+		s.replace(/{(\w+)}/g, (m, k) => {
+			if (!(k in vars)) {
+				return m
+			}
+			const value = String(vars[k])
+			return options.escape === false
+				? value
+				: value.replace(/'/g, '&#39;').replace(/</g, '&lt;')
+		}),
 }))
 
 /**
@@ -114,6 +123,18 @@ describe('useSchemaImportStore', () => {
 		expect(error.status).toBe(422)
 		expect(parseErrorText(error)).toBe('Line 42: unexpected token')
 		expect(store.previewLoading).toBe(false)
+	})
+
+	it('shows the parser message as text, quotes not HTML-escaped', () => {
+		const error = new SchemaImportError(
+			{
+				error: 'rdf_parse_failed',
+				detail: { line: 3, message: "expected '.' after <x>" },
+			},
+			422,
+			'Bad',
+		)
+		expect(parseErrorText(error)).toBe("Line 3: expected '.' after <x>")
 	})
 
 	it('falls back to its own message when the body is not JSON', async () => {

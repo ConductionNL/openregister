@@ -118,6 +118,8 @@
 								'openregister',
 								"Nothing found for '{query}'. Try the Dutch or English name, or browse the folders.",
 								{ query },
+								undefined,
+								{ escape: false },
 							)
 						}}
 					</p>
@@ -216,9 +218,13 @@
 								<NcCheckboxRadioSwitch
 									v-model="include[name]"
 									:ariaLabel="
-										t('openregister', 'Include {property}', {
-											property: name,
-										})
+										t(
+											'openregister',
+											'Include {property}',
+											{ property: name },
+											undefined,
+											{ escape: false },
+										)
 									" />
 							</td>
 							<td>{{ property.title || name }}</td>
@@ -691,9 +697,12 @@ export default {
 		}
 	},
 
-	beforeUnmount() {
-		if (this.opener && typeof this.opener.focus === 'function') {
-			this.opener.focus()
+	unmounted() {
+		// The dialog's focus trap moves focus while it is torn down, so the
+		// opener is focused after that, not before.
+		const opener = this.opener
+		if (opener && typeof opener.focus === 'function') {
+			setTimeout(() => opener.focus(), 0)
 		}
 	},
 

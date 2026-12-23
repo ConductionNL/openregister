@@ -130,7 +130,14 @@ export function parseErrorText(error) {
 	const line = error?.detail?.line
 	const message = error?.detail?.message || error?.message || ''
 	if (error?.code === 'rdf_parse_failed' && line) {
-		return t('openregister', 'Line {line}: {message}', { line, message })
+		// Rendered as text by Vue, so the parser's quotes must not be HTML-escaped here.
+		return t(
+			'openregister',
+			'Line {line}: {message}',
+			{ line, message },
+			undefined,
+			{ escape: false },
+		)
 	}
 	return message
 }

@@ -139,10 +139,13 @@ export default {
 		importedLine() {
 			const at = this.importSource.importedAt || '-'
 			return this.importSource.importedBy
-				? t('openregister', '{at} by {user}', {
-						at,
-						user: this.importSource.importedBy,
-					})
+				? t(
+						'openregister',
+						'{at} by {user}',
+						{ at, user: this.importSource.importedBy },
+						undefined,
+						{ escape: false },
+					)
 				: at
 		},
 	},

@@ -236,6 +236,21 @@ describe('ImportSchemaWizard', () => {
 		expect(mount(ImportSchemaWizard).find('.dialog').exists()).toBe(false)
 	})
 
+	it('returns focus to the opener after the dialog is gone', async () => {
+		jest.useFakeTimers()
+		const opener = document.createElement('button')
+		document.body.appendChild(opener)
+		opener.focus()
+		const wrapper = mount(ImportSchemaWizard)
+		opener.blur()
+		wrapper.unmount()
+		expect(document.activeElement).not.toBe(opener)
+		jest.runOnlyPendingTimers()
+		expect(document.activeElement).toBe(opener)
+		jest.useRealTimers()
+		opener.remove()
+	})
+
 	it('shows the provider cards, the own file card and a turned-off preset', async () => {
 		const wrapper = await mountWizard()
 		const cards = wrapper.findAll('.or-import-wizard__card')
