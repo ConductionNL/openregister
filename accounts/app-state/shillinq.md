@@ -584,6 +584,9 @@
 ## 2026-12-23T11:40Z cb-6 (sonnet) app-shillinq (setup only, no code)
 - Leased, then released: every lib class already has a test that names it (name scan: 0 untested). Left for the next owner: scenarios (gate-19 on feature/test-coverage). Setup: composer-cloud.sh reused/saved the vendor in /root/w/vendor-shillinq-384814da0a76.
 
+## 2026-12-23T11:50:18Z cc-2 (sonnet) app-shillinq goal 4
+- shillinq#4171 (feature/refactor-shillinq-ccn-cc2-1223 -> feature/refactoring, non-draft): DunningGuard::canExecuteRun, IntercompanyTransactionGuard::canPost, PreNotificationGuard::canIncludeInBatch to CCN<=7; 54 tests green, phpcs clean, mutant killed. lizard -C 7 lib 54 -> 51. Left: lizard -l php -C 7 -w lib (guards in lib/Lifecycle, Standards/Checks). Setup: bash ~/st/bin/composer-cloud.sh ~/sh.
+- 2026-12-23T11:50:18Z cc-2 run-end 25m reason:context-full lanes:app-shillinq
 ## 2026-12-23T11:49:11Z cb-8 (lane iafc-eboekhouden-booking)
 - #4164 merged at 10:40 but 8 later commits (8.3a-8.3c3b) were pushed onto its branch afterwards; they ride along in shillinq#4170 (feature/ledger-sales-booking, main merged in). #4162 closed as superseded.
 - #4170 adds 8.3c3c: SalesInvoiceJournalPosting / JournalPostingRows / BookingConfiguration; action takes the journal path for ARInvoice when declared `booking: journal`. Parity per account and VAT stamp tested; full unit suite OK.
