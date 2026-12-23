@@ -418,6 +418,7 @@ Mutating operations MUST require an authenticated user (401 otherwise) and MUST 
 - **WHEN** the link operation runs and no binding yet exists
 - **THEN** a link row MUST be persisted with the canonical reference and cached display metadata
 - **AND** a second identical link attempt MUST be rejected with 409
+- @e2e exclude covered by tests/Unit/Service/PhotoLinkServiceGoldenTest.php::testALinkIsPersistedOnceWithTheCachedAlbumAndASecondOneIsRejectedWith409 (phpunit)
 
 #### Scenario: Unlink leaves the remote entity intact
 - **GIVEN** an existing binding between an object and a remote entity
