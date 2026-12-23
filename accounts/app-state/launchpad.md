@@ -524,3 +524,8 @@
 - 2026-12-23T13:45:16Z jc-2 run-end 28m reason:other: remaining launchpad coverage is spec drift or needs a stack; context and token spent on setup lanes:app-launchpad
 2026-12-23T15:16:41Z cb-6 (sonnet) app-launchpad check: main 37dbfea4 no failed check, coverage left is spec drift/stack; released
 2026-12-23T15:29:43Z cb-6 (sonnet) app-launchpad: launchpad#4630 (feature/cov-launchpad-cb6-1223 -> feature/test-coverage, non-draft) MoreValueObjectsTest, 4 carrier classes, mutation-checked. Untested left: SubtreeDeletion, FilesWidgetUploadTarget, ShippedTemplateUpdateRun.
+
+## 2026-12-23T16:29:27Z ag-8 (opus) widget-subscriptions-1223
+- launchpad#4631 (feature/widget-subscriptions -> main, non-draft): services/widgetSubscriptions.js subscribeToSources + tileCount forgetTileCounts; TodayFirstWidget and AttentionWidget follow cn:objects-changed; loadAttentionFeed returns read pairs. openspec/changes/widget-subscriptions. Full vitest 5766 green, lint green.
+- nextcloud-vue#3655 (feature/widget-subscriptions -> development): CnObjectListWidget, CnStatsBlockWidget, CnStatWidget follow the same event (own writes skipped via announceChanged).
+- Left (in tasks.md): banner "0 klanttickets" vs Klanttickets stat 1 (filter difference in the conduction template, needs a seeded instance), Weer card location clipping (needs a screenshot/stack; weather-card-location-1222 touched it), laptop check.
