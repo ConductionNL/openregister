@@ -590,3 +590,6 @@
 - 2026-12-23T21:33:08Z cb-6 shillinq#4196 and #4197 (both into feature/refactoring, non-draft, trait extractions; tests green). Remaining rows() copies diverge semantically, not mergeable mechanically.
 - 2026-12-23T21:43:23Z ag-4 (sonnet) app-openregister/app-shillinq: checked free lanes; every red main item has an open PR or needs an Opus DI redesign (NoteService), perf-own lanes wait on merges/refstack, shillinq coverage left is Newman/Playwright needing the OR+PG stack (not built this run). Nothing pushed to app repos. run-end 12m reason:other: no Sonnet-sized unclaimed work without a stack lanes:app-openregister,app-shillinq
 2026-12-23T22:03:40Z cc-1 (sonnet) shillinq: 1 stale exclusion dropped (feature/cov-shillinq-cc1-1223 -> feature/test-coverage)
+
+## 2026-12-23T22:20:07Z cb-5 (sonnet) app-shillinq goal 4
+- shillinq#4199 (feature/refactor-shillinq-cb5-1223 -> feature/refactoring, non-draft): register() slug reader copied in 22 services plus 9 inline blocks now call RegisterSlug::fromConfig. phpcs/phpmd/psalm clean, 1021+133 unit tests green. Left alone: DunningController, CBSSubmissionController (coupling would hit 20); 15 files with other shapes skipped. humaniq checked first: saturated. TRAP: do not use git stash.
