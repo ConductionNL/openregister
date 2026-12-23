@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSourceReader;
 use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
 use OCA\OpenRegister\Service\SchemaImport\BundledImporters;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
@@ -125,7 +126,7 @@ class SchemaImportServiceRegistryTest extends TestCase {
 	 * REQ-SIE-010: the container-injected RDF importer registers under the dialect rdf.
 	 */
 	public function testTheInjectedRdfImporterRegistersUnderRdf(): void {
-		$rdf     = new RdfImporter($this->createMock(SchemaDocumentFetcher::class));
+		$rdf     = new RdfImporter(new RdfSourceReader($this->createMock(SchemaDocumentFetcher::class)));
 		$service = new SchemaImportService(new DialectDetector(), new ThreeWayMerge(), $rdf);
 
 		$this->assertContains('rdf', $service->importableDialects());

@@ -12,6 +12,7 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSourceReader;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use PHPUnit\Framework\TestCase;
 
@@ -22,6 +23,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassDraft
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassIndex
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSourceReader
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSchemaBuilder
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassResolver
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentFacts
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentVersion
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDraftOptions
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLabels
@@ -68,7 +73,7 @@ class RdfImporterTest extends TestCase {
 			'url' => self::URL, 'body' => $body, 'contentType' => 'text/turtle',
 			'etag' => '"abc"', 'lastModified' => null, 'source' => 'live',
 		]));
-		return new RdfImporter($fetcher);
+		return new RdfImporter(new RdfSourceReader($fetcher));
 	}
 
 	public function testDialectIsRdf(): void {

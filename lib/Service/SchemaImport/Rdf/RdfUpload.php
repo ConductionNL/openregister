@@ -84,6 +84,11 @@ class RdfUpload
             );
         }
 
+        $title = 'Upload';
+        if ($fileName !== '') {
+            $title = $fileName;
+        }
+
         return new SchemaProvider(
             record: [
                 'id'      => 'upload',
@@ -92,7 +97,7 @@ class RdfUpload
                 'license' => [],
                 'kind'    => self::KIND,
                 'dialect' => RdfImporter::DIALECT,
-                'title'   => ($fileName !== '' ? $fileName : 'Upload'),
+                'title'   => $title,
                 'config'  => ['body' => $body, 'fileName' => basename($fileName), 'format' => $format],
             ]
         );

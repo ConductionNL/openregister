@@ -9,6 +9,7 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\ProvenanceBlock;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSourceReader;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfUpload;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassDraft
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassIndex
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSourceReader
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSchemaBuilder
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassResolver
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentFacts
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentVersion
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDraftOptions
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLabels
@@ -54,7 +59,7 @@ class RdfUploadTest extends TestCase {
 	}
 
 	private function importer(): RdfImporter {
-		return new RdfImporter($this->createMock(SchemaDocumentFetcher::class));
+		return new RdfImporter(new RdfSourceReader($this->createMock(SchemaDocumentFetcher::class)));
 	}
 
 	public function testUploadedTurtleCarriesUploadProvenance(): void {

@@ -24,15 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport\Rdf;
 
-use EasyRdf\Graph;
-use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
 use OCA\OpenRegister\Service\SchemaImport\BrowseResult;
-use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument;
-use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
-use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
-use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
@@ -59,29 +53,37 @@ class RdfImporter implements SchemaDialectImporter
     public const DIALECT = 'rdf';
 
     /**
-     * The parser.
+     * Fetches and parses a provider's document.
      *
-     * @var RdfDocumentParser
+     * @var RdfSourceReader
      */
-    private readonly RdfDocumentParser $parser;
+    private readonly RdfSourceReader $reader;
 
     /**
-     * The document version reader.
+     * Maps a class of the parsed document to an imported schema.
      *
-     * @var RdfDocumentVersion
+     * @var RdfSchemaBuilder
      */
-    private readonly RdfDocumentVersion $versions;
+    private readonly RdfSchemaBuilder $builder;
+
+    /**
+     * The class list and version of a document.
+     *
+     * @var RdfDocumentFacts
+     */
+    private readonly RdfDocumentFacts $facts;
 
     /**
      * Constructor.
      *
-     * @param SchemaDocumentFetcher $fetcher The guarded fetcher.
+     * @param RdfSourceReader $reader The reader of a provider's document (container-injected).
      */
     public function __construct(
-        private readonly SchemaDocumentFetcher $fetcher,
+        RdfSourceReader $reader,
     ) {
-        $this->parser   = new RdfDocumentParser();
-        $this->versions = new RdfDocumentVersion();
+        $this->reader  = $reader;
+        $this->builder = new RdfSchemaBuilder();
+        $this->facts   = new RdfDocumentFacts();
     }//end __construct()
 
     /**
@@ -109,14 +111,14 @@ class RdfImporter implements SchemaDialectImporter
     #[\Override]
     public function probe(SchemaProvider $provider): ProbeResult
     {
-        [$document, $graph] = $this->load(provider: $provider);
-        $classes            = count((new RdfClassIndex())->search(graph: $graph, query: ''));
+        [$document, $graph] = $this->reader->load(provider: $provider);
+        $classes            = count($this->facts->classes(graph: $graph, provider: $provider, query: ''));
 
         return new ProbeResult(
             record: [
                 'reachable' => true,
                 'message'   => sprintf('%s answered with %d classes.', $provider->title, $classes),
-                'detail'    => ['classes' => $classes, 'upstreamVersion' => $this->versionOf(document: $document, graph: $graph)],
+                'detail'    => ['classes' => $classes, 'upstreamVersion' => $this->facts->version(document: $document, graph: $graph)],
             ]
         );
     }//end probe()
@@ -134,13 +136,12 @@ class RdfImporter implements SchemaDialectImporter
     #[\Override]
     public function browse(SchemaProvider $provider, BrowseQuery $query): BrowseResult
     {
-        [$document, $graph] = $this->load(provider: $provider);
-        $labels             = new RdfLabels(languages: $this->languagesOf(provider: $provider));
-        $rows               = (new RdfClassIndex(labels: $labels))->search(graph: $graph, query: $query->query);
+        [$document, $graph] = $this->reader->load(provider: $provider);
+        $rows               = $this->facts->classes(graph: $graph, provider: $provider, query: $query->query);
 
         return $query->pageOf(
             candidates: $rows,
-            upstreamVersion: $this->versionOf(document: $document, graph: $graph)
+            upstreamVersion: $this->facts->version(document: $document, graph: $graph)
         );
     }//end browse()
 
@@ -160,31 +161,13 @@ class RdfImporter implements SchemaDialectImporter
     public function import(SourceReference $source, ImportOptions $options): ImportedSchema
     {
         $provider           = $source->provider;
-        [$document, $graph] = $this->load(provider: $provider);
-        $iri                = $this->classIri(graph: $graph, reference: $source->reference);
+        [$document, $graph] = $this->reader->load(provider: $provider);
+        $version            = $this->facts->version(document: $document, graph: $graph)->version;
 
-        $draftOptions = new RdfDraftOptions(
-            record: [
-                'preferShapes'     => (($provider->config['preferShapes'] ?? true) !== false),
-                'shapes'           => $this->shapesOf(provider: $provider),
-                'includeAncestors' => $options->includeAncestors,
-                'labelLanguages'   => $this->languagesOf(provider: $provider),
-            ]
-        );
-        $draft        = (new RdfClassDraft(options: $draftOptions))->draft(graph: $graph, classIri: $iri);
-
-        [$properties, $unknown] = $this->subset(properties: ($draft['properties'] ?? []), options: $options);
-
-        return new ImportedSchema(
-            record: [
-                'heading'          => new ImportedSchemaHeading(title: (string) $draft['title'], description: (string) $draft['description']),
-                'definition'       => new ImportedSchemaDefinition(properties: $properties, jsonld: ($draft['jsonld'] ?? [])),
-                'importSource'     => $this->importSource(document: $document, graph: $graph, iri: $iri, properties: $properties, fileName: (string) ($provider->config['fileName'] ?? '')),
-                'unknownRequested' => $unknown,
-                'warnings'         => ($draft['warnings'] ?? []),
-                'references'       => ($draft['references'] ?? []),
-                'license'          => $provider->license,
-            ]
+        return $this->builder->build(
+            source: $source,
+            options: $options,
+            parsed: ['document' => $document, 'graph' => $graph, 'shapes' => $this->reader->shapes(provider: $provider), 'version' => $version]
         );
     }//end import()
 
@@ -200,211 +183,8 @@ class RdfImporter implements SchemaDialectImporter
     #[\Override]
     public function upstreamVersion(SchemaProvider $provider): UpstreamVersion
     {
-        [$document, $graph] = $this->load(provider: $provider);
-        return $this->versionOf(document: $document, graph: $graph);
+        [$document, $graph] = $this->reader->load(provider: $provider);
+        return $this->facts->version(document: $document, graph: $graph);
     }//end upstreamVersion()
 
-    /**
-     * Fetches and parses the provider document.
-     *
-     * @param SchemaProvider $provider The provider.
-     *
-     * @return array{0: FetchedDocument, 1: Graph} The document and its graph.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
-     */
-    private function load(SchemaProvider $provider): array
-    {
-        $document = $this->documentOf(provider: $provider);
-        $graph    = $this->parser->parse(
-            body: $document->body,
-            options: array_filter(['format' => (string) ($provider->config['format'] ?? 'auto'), 'url' => $document->url], static fn (string $value): bool => $value !== '')
-        );
-
-        return [$document, $graph];
-    }//end load()
-
-    /**
-     * The provider's document: the uploaded body of an upload provider, else the live fetch.
-     *
-     * @param SchemaProvider $provider The provider.
-     *
-     * @return FetchedDocument The document.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
-     */
-    private function documentOf(SchemaProvider $provider): FetchedDocument
-    {
-        if ($provider->kind === RdfUpload::KIND) {
-            return new FetchedDocument(
-                record: [
-                    'url'          => '',
-                    'body'         => (string) ($provider->config['body'] ?? ''),
-                    'contentType'  => null,
-                    'etag'         => null,
-                    'lastModified' => null,
-                    'source'       => 'upload',
-                ]
-            );
-        }
-
-        return $this->fetcher->get(provider: $provider, url: (string) ($provider->config['url'] ?? ''));
-    }//end documentOf()
-
-    /**
-     * The shapes graph of a provider with a `shapesUrl`.
-     *
-     * @param SchemaProvider $provider The provider.
-     *
-     * @return Graph|null The graph, or null without a shapesUrl.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
-     */
-    private function shapesOf(SchemaProvider $provider): ?Graph
-    {
-        $url = ($provider->config['shapesUrl'] ?? null);
-        if (is_string($url) === false || $url === '') {
-            return null;
-        }
-
-        $document = $this->fetcher->get(provider: $provider, url: $url);
-        return $this->parser->parse(body: $document->body, options: ['url' => $document->url]);
-    }//end shapesOf()
-
-    /**
-     * The label languages of a provider, nl then en by default.
-     *
-     * @param SchemaProvider $provider The provider.
-     *
-     * @return array<int, string> The language codes.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
-     */
-    private function languagesOf(SchemaProvider $provider): array
-    {
-        $languages = ($provider->config['labelLanguages'] ?? null);
-        if (is_array($languages) === true && $languages !== []) {
-            return array_values(array_map('strval', $languages));
-        }
-
-        return ['nl', 'en'];
-    }//end languagesOf()
-
-    /**
-     * Resolves a reference (full IRI, or a bare name) to a class IRI of the document.
-     *
-     * @param Graph  $graph     The graph.
-     * @param string $reference The reference.
-     *
-     * @return string The class IRI.
-     *
-     * @throws SchemaImportException When no class matches.
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
-     */
-    private function classIri(Graph $graph, string $reference): string
-    {
-        $rows = (new RdfClassIndex())->search(graph: $graph, query: '');
-        $name = (new RdfLocalName())->of(iri: $reference);
-        foreach ($rows as $row) {
-            if ($row['id'] === $reference) {
-                return $reference;
-            }
-        }
-
-        foreach ($rows as $row) {
-            if ((new RdfLocalName())->of(iri: (string) $row['id']) === $name) {
-                return (string) $row['id'];
-            }
-        }
-
-        throw SchemaImportException::unknownReference($reference, self::DIALECT);
-    }//end classIri()
-
-    /**
-     * Narrows the properties to the requested subset.
-     *
-     * @param array<string, array<string, mixed>> $properties The mapped properties.
-     * @param ImportOptions                       $options    The options.
-     *
-     * @return array{0: array<string, array<string, mixed>>, 1: array<int, string>} The kept properties and the unknown names.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
-     */
-    private function subset(array $properties, ImportOptions $options): array
-    {
-        if ($options->hasSubset() === false) {
-            return [$properties, []];
-        }
-
-        $kept    = [];
-        $unknown = [];
-        foreach ($options->propertySubset as $name) {
-            if (isset($properties[$name]) === true) {
-                $kept[$name] = $properties[$name];
-                continue;
-            }
-
-            $unknown[] = $name;
-        }
-
-        return [$kept, $unknown];
-    }//end subset()
-
-    /**
-     * The provenance block.
-     *
-     * @param FetchedDocument      $document   The fetched document.
-     * @param Graph                $graph      The graph.
-     * @param string               $iri        The class IRI.
-     * @param array<string, mixed> $properties The mapped properties (the three-way merge baseline).
-     * @param string               $fileName   The uploaded file name, empty for a fetched document.
-     *
-     * @return array<string, mixed> The importSource block.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
-     */
-    private function importSource(FetchedDocument $document, Graph $graph, string $iri, array $properties, string $fileName=''): array
-    {
-        return [
-            'dialect'         => self::DIALECT,
-            'reference'       => $iri,
-            'url'             => $document->url,
-            'upstream'        => [
-                'version'  => $this->versionOf(document: $document, graph: $graph)->version,
-                'etag'     => $document->etag,
-                'sha256'   => hash('sha256', $document->body),
-                'fileName' => $fileName,
-            ],
-            'importedAt'      => gmdate('c'),
-            'baseline'        => $properties,
-        ];
-    }//end importSource()
-
-    /**
-     * The upstream version: the document's own, else its ETag, else a hash prefix.
-     *
-     * @param FetchedDocument $document The fetched document.
-     * @param Graph           $graph    The graph.
-     *
-     * @return UpstreamVersion The version.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
-     */
-    private function versionOf(FetchedDocument $document, Graph $graph): UpstreamVersion
-    {
-        $version = ($this->versions->of(graph: $graph) ?? $document->etag ?? substr(hash('sha256', $document->body), 0, 12));
-
-        return new UpstreamVersion(
-            record: [
-                'version'   => (string) $version,
-                'url'       => $document->url,
-                'etag'      => $document->etag,
-                'commit'    => null,
-                'fetchedAt' => gmdate('c'),
-            ]
-        );
-    }//end versionOf()
 }//end class

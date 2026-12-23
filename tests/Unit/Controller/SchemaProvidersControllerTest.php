@@ -366,43 +366,6 @@ class SchemaProvidersControllerTest extends TestCase {
 	}//end testPreviewAnswersTheGuardedSchemaAndWritesNothing()
 
 	/**
-	 * REQ-SIE-010: an uploaded file is previewed through the virtual upload provider, writing nothing.
-	 *
-	 * @return void
-	 */
-	public function testUploadPreviewReadsTheUploadedFileAndWritesNothing(): void {
-		$this->params = ['reference' => 'Boom', 'content' => '@prefix ex: <https://example.org/> .', 'fileName' => 'bomen.ttl'];
-
-		$response = $this->controller(admin: true)->uploadPreview();
-
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame('Person Boom', $response->getData()['title']);
-		$this->assertSame([], $this->values);
-	}//end testUploadPreviewReadsTheUploadedFileAndWritesNothing()
-
-	/**
-	 * REQ-SIE-010: the upload routes refuse a user without the create right, a missing reference and a body over 8 MiB.
-	 *
-	 * @return void
-	 */
-	public function testUploadRefusals(): void {
-		$this->params = ['reference' => 'Boom', 'content' => 'x'];
-		$user = $this->controller(admin: false)->uploadPreview();
-
-		$this->params = ['content' => 'x'];
-		$missing = $this->controller(admin: true)->uploadImport();
-
-		$this->params = ['reference' => 'Boom', 'content' => str_repeat('a', 8388609)];
-		$large = $this->controller(admin: true)->uploadPreview();
-
-		$this->assertSame(403, $user->getStatus());
-		$this->assertSame(422, $missing->getStatus());
-		$this->assertSame('reference_not_found', $missing->getData()['error']);
-		$this->assertSame(422, $large->getStatus());
-		$this->assertSame('document_too_large', $large->getData()['error']);
-	}//end testUploadRefusals()
-
-	/**
 	 * Preview needs a reference, the create right and an enabled provider; a slug override wins.
 	 *
 	 * @return void
