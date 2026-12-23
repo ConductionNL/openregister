@@ -145,11 +145,17 @@ function mountSidebar() {
 				setTimeout(tryMount, MOUNT_RETRY_INTERVAL)
 				return
 			}
+			// eslint-disable-next-line no-console
+			console.debug(
+				'[OpenRegister] Not a Mail page, skipping sidebar injection',
+			)
 			return
 		}
 
 		// Check if already mounted (works for both expanded and collapsed sidebar).
 		if (document.getElementById(SIDEBAR_ROOT_ID)) {
+			// eslint-disable-next-line no-console
+			console.debug('[OpenRegister] Sidebar already mounted')
 			return
 		}
 
@@ -183,6 +189,8 @@ async function mountSidebarApp() {
 		// per-app — each entry bundle must install `t`/`n` itself.
 		app.mixin({ methods: { t, n } })
 		app.mount(host)
+		// eslint-disable-next-line no-console
+		console.info('[OpenRegister] Mail sidebar mounted successfully')
 		return app
 	} catch (err) {
 		host.remove()
