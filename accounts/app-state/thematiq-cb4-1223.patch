@@ -1,0 +1,234 @@
+diff --git a/openspec/specs/frankendesk-token-set/spec.md b/openspec/specs/frankendesk-token-set/spec.md
+index 725fa18b..c88d5417 100644
+--- a/openspec/specs/frankendesk-token-set/spec.md
++++ b/openspec/specs/frankendesk-token-set/spec.md
+@@ -405,6 +405,7 @@ With the `frankendesk` set active, muted text MUST be #666666 in the light schem
+ - THEN muted and subtle MUST be #666666, the counter 22px high with an 11px radius, the head 12px/500 with a transparent fill, and the focus rule `outline: none` with the two-step ring
+ 
+ #### Scenario: The dark scopes use the DSFR dark surfaces
++@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheWorkplaceRolesAreTheBoardsInLightAndDark (phpunit)
+ - GIVEN the dark scopes of `css/token-overrides/frankendesk.css`
+ - WHEN the workplace variables are read
+ - THEN ground MUST be #161616, card #1e1e1e, field #242424, line #3a3a3a, link #8585f6 and muted #929292
+@@ -421,11 +422,13 @@ a group caption MUST be 12px bold (700) capitals tracked 0.04em, in `--frankende
+ `css/token-overrides/frankendesk.css`.
+ 
+ #### Scenario: An entry follows the board
++@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testAnEntryFollowsTheBoard (phpunit)
+ - GIVEN `css/token-overrides/frankendesk.css`
+ - WHEN the navigation entry rules are read
+ - THEN the link MUST be 40px high, padded 12px at its inline start, 15px, with a 12px gap and a 20px icon
+ 
+ #### Scenario: A caption follows the board
++@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testACaptionIsBoldTrackedCapitalsInTheSubtleGrey (phpunit)
+ - GIVEN `css/token-overrides/frankendesk.css`
+ - WHEN the caption rule is read
+ - THEN it MUST be 12px, weight 700, uppercase with 0.04em letter spacing, in `--frankendesk-workplace-subtle`
+@@ -480,11 +483,13 @@ seam above the navigation's foot MUST hang on the first block after the main lis
+ button. The rules MUST be in `css/token-overrides/frankendesk.css`.
+ 
+ #### Scenario: The seam sits above the foot
++@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheFootSeamFollowsTheListAndNotTheBody (phpunit)
+ - GIVEN `css/token-overrides/frankendesk.css`
+ - WHEN the seam rule is read
+ - THEN its selector MUST follow `.app-navigation__list` and MUST NOT follow `.app-navigation__body`
+ 
+ #### Scenario: Button, rows and captions are inset as the board
++@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testButtonRowsAndCaptionsAreInsetAsTheBoard (phpunit)
+ - GIVEN `css/token-overrides/frankendesk.css`
+ - WHEN the inset rules are read
+ - THEN the create button wrapper MUST pad 20px 14px 14px, the lists 8px 14px with no gap, and a caption name 10px inline-start
+@@ -501,11 +506,13 @@ tricolore band (`--frankendesk-workplace-band`, `--frankendesk-workplace-band-he
+ under it and 10px in from the rows' sides. The rules MUST be in `css/token-overrides/frankendesk.css`.
+ 
+ #### Scenario: Rows and captions are spaced as the board
++@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testRowsAndCaptionsAreSpacedAsTheBoard (phpunit)
+ - GIVEN `css/token-overrides/frankendesk.css`
+ - WHEN the navigation spacing rules are read
+ - THEN a row after a row MUST have a 2px top margin and a caption a 22px top margin
+ 
+ #### Scenario: The foot seam is inset as the board
++@e2e exclude covered by tests/Unit/FrankendeskNavigationSheetTest.php::testTheFootSeamIsTheBandInsetAsTheBoard (phpunit)
+ - GIVEN `css/token-overrides/frankendesk.css`
+ - WHEN the seam rule is read
+ - THEN it MUST have margin 12px 10px, be `--frankendesk-workplace-band-height` high and draw `--frankendesk-workplace-band`
+diff --git a/tests/Unit/FrankendeskNavigationSheetTest.php b/tests/Unit/FrankendeskNavigationSheetTest.php
+new file mode 100644
+index 00000000..cb83c094
+--- /dev/null
++++ b/tests/Unit/FrankendeskNavigationSheetTest.php
+@@ -0,0 +1,174 @@
++<?php
++
++/**
++ * Unit tests for the navigation rules of css/token-overrides/frankendesk.css: the declarations the
++ * frankendesk-token-set spec fixes for the Sidebar board (insets, spacing, foot seam, entries).
++ *
++ * SPDX-License-Identifier: EUPL-1.2
++ * SPDX-FileCopyrightText: 2026 Conduction B.V.
++ *
++ * @spec openspec/specs/frankendesk-token-set/spec.md
++ */
++
++declare(strict_types=1);
++
++namespace OCA\Thematiq\Tests\Unit;
++
++use PHPUnit\Framework\TestCase;
++
++/**
++ * The sheet is read as text: each test finds the rule a scenario names and asserts the declaration.
++ */
++class FrankendeskNavigationSheetTest extends TestCase {
++
++	/**
++	 * The sheet's text.
++	 *
++	 * @return string The stylesheet.
++	 */
++	private function sheet(): string {
++		$path = __DIR__ . '/../../css/token-overrides/frankendesk.css';
++		$this->assertFileExists(filename: $path);
++
++		return (string)file_get_contents($path);
++	}//end sheet()
++
++	/**
++	 * The declaration block of the first rule whose selector text ends with the given tail.
++	 *
++	 * @param string $selectorTail Literal end of the selector, whitespace-insensitive.
++	 *
++	 * @return string The text between the rule's braces.
++	 */
++	private function block(string $selectorTail): string {
++		$words   = preg_split('/\s+/', trim($selectorTail));
++		$pattern = implode('\s*', array_map(static fn (string $word): string => preg_quote($word, '/'), $words));
++		$matched = preg_match('/' . $pattern . '\s*\{([^}]*)\}/s', $this->sheet(), $found);
++		$this->assertSame(expected: 1, actual: $matched, message: 'No rule ends its selector with ' . $selectorTail);
++
++		return $found[1];
++	}//end block()
++
++	/**
++	 * The seam hangs on the first block after the main list, never on the create-button body.
++	 *
++	 * @return void
++	 */
++	public function testTheFootSeamFollowsTheListAndNotTheBody(): void {
++		$sheet = $this->sheet();
++		$this->assertStringContainsString(needle: '.app-navigation__list + :not(:empty)::before', haystack: preg_replace('/\s+/', ' ', $sheet));
++		$this->assertDoesNotMatchRegularExpression(
++			pattern: '/\.app-navigation__body\s*\+\s*[^{]*::before/',
++			string: $sheet
++		);
++	}//end testTheFootSeamFollowsTheListAndNotTheBody()
++
++	/**
++	 * The seam is the tricolore band, inset 10px from the rows' sides and 12px clear above and under.
++	 *
++	 * @return void
++	 */
++	public function testTheFootSeamIsTheBandInsetAsTheBoard(): void {
++		$block = $this->block(selectorTail: '.app-navigation__list + :not(:empty)::before');
++
++		$this->assertStringContainsString(needle: 'margin: 12px 10px', haystack: $block);
++		$this->assertStringContainsString(needle: 'height: var(--frankendesk-workplace-band-height)', haystack: $block);
++		$this->assertStringContainsString(needle: 'background: var(--frankendesk-workplace-band)', haystack: $block);
++	}//end testTheFootSeamIsTheBandInsetAsTheBoard()
++
++	/**
++	 * Rows are 2px apart and a caption sits 22px under the group above it, except one that opens the list.
++	 *
++	 * @return void
++	 */
++	public function testRowsAndCaptionsAreSpacedAsTheBoard(): void {
++		$rows = $this->block(selectorTail: '.app-navigation-entry-wrapper + .app-navigation-entry-wrapper');
++		$this->assertStringContainsString(needle: 'margin-top: 2px', haystack: $rows);
++
++		$caption = $this->block(selectorTail: '#app-navigation-vue .app-navigation-caption');
++		$this->assertStringContainsString(needle: 'margin-top: 22px', haystack: $caption);
++
++		$first = $this->block(selectorTail: '> .app-navigation-caption:first-child');
++		$this->assertStringContainsString(needle: 'margin-top: 0', haystack: $first);
++	}//end testRowsAndCaptionsAreSpacedAsTheBoard()
++
++	/**
++	 * The create button, the lists and the caption names stand in as the Sidebar board draws them.
++	 *
++	 * @return void
++	 */
++	public function testButtonRowsAndCaptionsAreInsetAsTheBoard(): void {
++		$button = $this->block(selectorTail: '#app-navigation-vue .cn-app-nav__primary-action');
++		$this->assertStringContainsString(needle: 'padding: 20px 14px 14px', haystack: $button);
++
++		$lists = $this->block(selectorTail: ':is(.app-navigation__list, .cn-app-nav__footer-list)');
++		$this->assertStringContainsString(needle: 'gap: 0', haystack: $lists);
++		$this->assertStringContainsString(needle: 'padding: 8px 14px', haystack: $lists);
++
++		$name = $this->block(selectorTail: '#app-navigation-vue .app-navigation-caption__name');
++		$this->assertStringContainsString(needle: 'padding-inline: 10px 0', haystack: $name);
++	}//end testButtonRowsAndCaptionsAreInsetAsTheBoard()
++
++	/**
++	 * A caption is 700 weight capitals tracked 0.04em in the subtle grey.
++	 *
++	 * @return void
++	 */
++	public function testACaptionIsBoldTrackedCapitalsInTheSubtleGrey(): void {
++		$name = $this->block(selectorTail: '#app-navigation-vue .app-navigation-caption__name');
++
++		$this->assertStringContainsString(needle: '--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle)', haystack: $name);
++		$this->assertStringContainsString(needle: '--thematiq-nav-caption-weight: 700', haystack: $name);
++		$this->assertStringContainsString(needle: '--thematiq-nav-caption-tracking: 0.04em', haystack: $name);
++		$this->assertStringContainsString(needle: 'text-transform: uppercase', haystack: $name);
++	}//end testACaptionIsBoldTrackedCapitalsInTheSubtleGrey()
++
++	/**
++	 * An entry is 40px high, 12px in, 15px, with a 12px gap and a 20px icon.
++	 *
++	 * @return void
++	 */
++	public function testAnEntryFollowsTheBoard(): void {
++		$sheet = $this->sheet();
++
++		foreach ([
++			'--thematiq-nav-entry-height: 40px',
++			'--thematiq-nav-inset: 12px',
++			'--thematiq-nav-font-size: 15px',
++			'--thematiq-nav-gap: 12px',
++			'--thematiq-nav-icon-size: 20px',
++		] as $declaration) {
++			$this->assertStringContainsString(needle: $declaration, haystack: $sheet);
++		}
++	}//end testAnEntryFollowsTheBoard()
++
++	/**
++	 * The light roles keep muted and subtle at #666666; the dark scopes use the DSFR dark surfaces.
++	 *
++	 * @return void
++	 */
++	public function testTheWorkplaceRolesAreTheBoardsInLightAndDark(): void {
++		$sheet = $this->sheet();
++
++		// The light values are declared before the first dark scope opens.
++		$darkAt = strpos($sheet, 'prefers-color-scheme: dark');
++		$this->assertNotFalse(condition: $darkAt);
++		$light = substr($sheet, 0, $darkAt);
++		$this->assertStringContainsString(needle: '--frankendesk-workplace-muted: #666666', haystack: $light);
++		$this->assertStringContainsString(needle: '--frankendesk-workplace-subtle: #666666', haystack: $light);
++
++		// Each dark scope (OS preference, explicit dark theme) carries the same six values.
++		$dark = [
++			'ground' => '#161616',
++			'card'   => '#1e1e1e',
++			'field'  => '#242424',
++			'line'   => '#3a3a3a',
++			'link'   => '#8585f6',
++			'muted'  => '#929292',
++		];
++		foreach ($dark as $role => $value) {
++			$count = preg_match_all('/--frankendesk-workplace-' . $role . ':\s*' . preg_quote($value, '/') . ';/', $sheet);
++			$this->assertGreaterThanOrEqual(expected: 2, actual: $count, message: 'dark ' . $role . ' ' . $value);
++		}
++	}//end testTheWorkplaceRolesAreTheBoardsInLightAndDark()
++}//end class
