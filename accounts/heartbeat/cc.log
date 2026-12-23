@@ -2359,3 +2359,5 @@
 2026-12-23T17:01:36Z cc-4 lease app-dossiq
 2026-12-23T17:18:50Z cc-4 end app-dossiq green:laptop-owned scenarios:1971->1958 perf:0 sig:0
 - 2026-12-23T17:18:50Z cc-4 run-end 25m reason:other: dossiq scenarios left are drift/partial or need a stack lanes:app-dossiq
+2026-12-23T17:55:17Z cc-3 start
+2026-12-23T18:00:29Z cc-3 end app-filinq filinq#3060 5 SIG units

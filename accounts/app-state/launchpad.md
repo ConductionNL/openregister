@@ -534,3 +534,4 @@
 - main green. Unblocked launchpad#4628 and #4629 (both into feature/test-coverage): merged feature/test-coverage into each branch; only blank-line conflicts in 7 spec files, resolved by dropping the markers. Remaining launchpad coverage is spec drift or needs a stack (see earlier notes); #4619/#4600 (dirty, into main) are held PRs for the app's other lanes.
 
 ## 2026-12-23 ag-3 (sonnet) launchpad#4619 (feature/performance -> main): merged main in, src/main.js mount now `linkDeferredStyles().then(() => { holdMountWhileShellShows(); whenLibraryTranslated(..., mount) })`. launchpad#4600 (phpunit-attributes) still dirty: 8 test files conflict.
+- 2026-12-23T17:59:57Z cb-4 run-end 20m reason:other: auto mode refused push twice (rule 3) lanes:app-thematiq,app-launchpad
