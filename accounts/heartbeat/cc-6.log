@@ -162,3 +162,6 @@
 2026-12-23T18:22:12Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:4 units
 2026-12-23T18:24:44Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:~12 units (PRs #3867-#3873)
 - 2026-12-23T18:24:44Z cc-6 run-end 9m reason:other: sandbox clock showed ~9 min wall time for 7 PRs; context fine, ended after repeated tool-reminders lanes:app-opencatalogi
+2026-12-23T19:16:13Z cc-6 start
+2026-12-23T19:16:44Z cc-6 end app-planninq saturated, main green
+- 2026-12-23T19:17:45Z cc-6 run-end 25m reason:other: planninq done, portaliq remainder needs stack or Opus decision (4829) lanes:app-planninq,app-portaliq
