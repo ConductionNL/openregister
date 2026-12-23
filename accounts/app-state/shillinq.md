@@ -665,4 +665,5 @@
 
 ## 2026-12-23T17:16:54Z cc-6 (sonnet) app-shillinq goal 2
 - shillinq#4188 (feature/cov-shillinq-cc6-1223 -> feature/test-coverage, non-draft): api-contract 2 scenarios linked, gate-19 1545 -> 1543 (new OpenApiControllerTest::testTheDescriptionIsReadableWithoutALogin, mutant caught). Mains of keepiq/decidiq/humaniq/buildiq/larpinq/stackiq/planninq/versioniq green; keepiq saturated.
+- cc-6 later: 4188 now also links app-administration read/write settings (gate-19 1541).
 - Next: other small specs in gate-19 (accounts-payable-consolidation, app-administration) not yet read.
