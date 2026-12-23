@@ -208,6 +208,8 @@ use OCA\OpenRegister\Service\Object\UpsertOnKeyHandler;
 use OCA\OpenRegister\Service\Object\UpsertOnKeyHandlerInterface;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
+use OCA\OpenRegister\Service\Object\ObjectWriteValidation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
 use OCA\OpenRegister\Service\Object\ValidationErrorResponseInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintValidatorInterface;
 use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
@@ -569,6 +571,7 @@ final class CoreServiceBindings {
 		TranslationHandlerInterface::class => TranslationHandler::class,
 		UpsertOnKeyHandlerInterface::class => UpsertOnKeyHandler::class,
 		ValidateObjectInterface::class => ValidateObject::class,
+		ObjectWriteValidationInterface::class => ObjectWriteValidation::class,
 		ValidationErrorResponseInterface::class => ValidateObject::class,
 		WriteConstraintValidatorInterface::class => ValidateObject::class,
 		ObjectHandlerAccessInterface::class => ObjectService::class,
@@ -733,6 +736,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\SearchResultOrderDateInterface::class => \OCA\OpenRegister\Service\Search\SearchResultDeclarations::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface::class => \OCA\OpenRegister\Service\Rbac\ObjectGrants::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface::class => ViewerReachResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface::class => AnonymousEnvelope::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
