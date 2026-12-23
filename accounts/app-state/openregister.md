@@ -2200,3 +2200,5 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - TIP: real uncovered counter = scenario block (up to next heading) with no '@e2e' and no '@e2e' in the 250 chars before the heading: 1723 left. Biggest: api-test-coverage 92, data-import-export 69, avg-verwerkingsregister 67, geo-metadata-kaart 58 (BAG/geocoding/map are aspirational or need harness), generic-integrations 56, mariadb-ci-matrix 50.
 - 2026-12-23T10:44:53Z ag-8 openregister#16819 superseded by main's own fixes (WITHDRAWN line written)
 - 2026-12-23T10:46:08Z ag-7 openregister#16773 MERGED (StaticAccess 2->0 on main; with #16761 none left outside the baseline).
+
+- 2026-12-23T10:46:24Z jc-7 or-phpmd-static: openregister#16761 MERGED (StaticAccess 5->2 plus RelationTimeline/AggregateHaving/MapMarkerGeometry). Left: TargetedSchemaChange::onTheServer + EnsureTaskKeyUniqueIndex::schema.
