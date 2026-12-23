@@ -2256,3 +2256,6 @@
 2026-12-23T19:40:31Z cb-8 end mijn-conduction-data-1222 READY pipelinq#5569; item 3 fixed on main (rendered)
 - 2026-12-23T19:30:16Z cb-4 run-end 33m reason:other: two app lanes worked (decidiq coverage rest is drift/UI, pipelinq SIG batch pushed as #5567); stopped at 33m to avoid a half-built batch, no lane blocked lanes:app-decidiq,app-pipelinq
 2026-12-23T20:18:30Z cb-7 start
+2026-12-23T20:52:53Z cb-7 end app-dossiq green:main known runner reds only scenarios:0 perf:0 sig:1 unit (#10324); #10170 unblocked
+- 2026-12-23T20:52:53Z cb-7 run-end 40m reason:other: a hung state-branch fetch cost about 8 minutes lanes:app-dossiq
+2026-12-23T20:58:34Z cb-4 start

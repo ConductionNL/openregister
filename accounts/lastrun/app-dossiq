@@ -1,1 +1,1 @@
-2026-12-23T20:17:21Z cc-4 (sonnet) dossiq#10323 now 19 scenarios linked (gate-19 uncovered 1938->1919); markRaw scenario (performance-hardening) fits performanceHardeningBoot.spec.js, not linked (call refused)
+2026-12-23T20:52:53Z cb-7 dossiq: #10170 conflicts fixed (main merged into feature/refactoring, 2 reds fixed); #10260/#10251/#10253 withdrawn as superseded; #10324 substitution mixin
