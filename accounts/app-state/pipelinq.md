@@ -573,3 +573,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 ## 2026-12-23T03:55:32Z cc-3 (sonnet) app-pipelinq goal 1
 - main red = check:schema-l10n (1 uncovered string from #5522). pipelinq#5528 (feature/fix-main-green-pipelinq-20261223 -> main, non-draft): en + nl key added, l10n:build run, check:schema-l10n 0 uncovered, test:l10n OK.
 2026-12-23T04:47:02Z ag-4 (sonnet) app-pipelinq: main green/queued, no conflicts, saturated per notes; released
+
+## 2026-12-23T05:38:15Z cb-7 (opus, cov-pipelinq-n-z)
+- pipelinq#5534 (feature/cov-pipelinq-n-z-cb7-20261223 -> feature/test-coverage, non-draft): 8 n-z scenarios linked, gate-19 2055 -> 2047. New: ReceiptServiceTail2Test line-item rows, WhatsAppAdapterTest template without opt-in refused before any provider, SmsAdapterTest send stays sent when its contact moment cannot be written. Linked existing: receipt company header, unsettled refund refusal (Then reworded to 'Transaction payment not settled'), SLA tenant closure range, skill-routing no-match + accept (Then reworded: row shows Assigned, panel does not close). Full tests/Unit 12002 OK, vitest 6452 OK, every link mutation-checked.
+- Drifts (need a decision): receipt layout width (ReceiptLayout::row never wraps; a long item overflows: real defect), receipt Twig scenarios (no Twig), ESC/POS ESC d not emitted, print offline/failed-print log (server opens no printer socket), cash payment uses tenderType, park only from draft (spec parks a confirmed sale), SLA contract-over-organisation tier lookup absent, skill-routing category-less request gets no candidates (spec: all agents).
+- TIP: composer-cloud.sh + npm ci --ignore-scripts both under 1 min here; phpunit-unit.xml full run ~2 min.
