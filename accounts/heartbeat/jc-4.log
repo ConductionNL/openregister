@@ -311,3 +311,4 @@
 2026-12-23T21:46:29Z jc-4 idle: app lanes saturated for sonnet (OR reds need Opus DI split; other mains green/queued; dossiq/humaniq/integriq/learniq leased)
 2026-12-23T22:45:48Z jc-4 start
 2026-12-23T22:47:34Z jc-4 end demo-public-images-1223 workspace-demo#376 draft; ghcr visibility/size/proof left
+- 2026-12-23T22:47:46Z jc-4 run-end 38m reason:other (one lane done to draft; other free lanes recently run or waiting on sibling lanes) lanes:demo-public-images-1223
