@@ -63,6 +63,8 @@ class SystemOperationContextBoundaryTest extends TestCase {
 		'lib/Service/Configuration/ImportHandler.php',
 		'lib/Repair/SeedVocabularyRegister.php',
 		'lib/Service/ExampleSet/ExampleSetStore.php',
+		'lib/Service/ExampleSet/ExampleSetRowReads.php',
+		'lib/Service/ExampleSet/ExampleSetRowWrites.php',
 		'lib/Service/Object/ValidateObject.php',
 		'lib/BackgroundJob/RelatedRetentionRecalculationJob.php',
 		// Run only by occ openregister:redaction-policy:import-filinq (no user to act for): migrates
