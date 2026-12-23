@@ -31423,3 +31423,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T00:21:42Z or-phpmd-coupling (pool cc-8) NOTE openregister#16777 +5a90d50b: its own CI red (Service Tests, OasValidationIntegrationTest reflected the moved validateServerUrls) fixed to drive validateOasIntegrity; needs a live NC, so not run locally. Another worker is also pushing step 2 onto this branch (e093620e).
 - 2026-12-23T00:28:42Z app-portaliq (pool jc-8) NOTE portaliq main reds (check:schema-l10n, phpmd) fixed on non-draft portaliq#4950; open portaliq PRs pick it up by merging main once it lands.
 - 2026-12-23T00:45:04Z portal-boards-commonground-1220 (pool cc-8) READY portaliq#4952 (non-draft already): a key figure may be measured against a second source (register 0.238.0 / portal 0.121.0)
+- 2026-12-23T00:45:00Z portal-boards-conduction-1220 (pool cc-7) READY pipelinq#5522 workspace-demo#369 (portaliq#4951 stays DRAFT until pipelinq#5522 is released)
