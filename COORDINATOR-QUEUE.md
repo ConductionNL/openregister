@@ -31515,3 +31515,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T03:52:38Z or-phpmd-size (pool jc-8) NOTE openregister main red on phpcs (seen on #16769 job 158193957616, not from that diff): MagicPlainIndexes.php:118,126 inline IF; DeleteObject.php:826 line 159 > 150. For app-openregister main-green.
 - 2026-12-23T03:55:45Z coordinator (pool merge) MERGED integriq#5077@03efb0b5 pipelinq#5524@27a75892 workspace-demo#372@a8651816 shillinq#4085@fa03ff65 
 - 2026-12-23T03:55:59Z portal-boards-commonground-1220 (pool cc-7) READY portaliq#4966 dcd27333 (mijn-commonground PtStart Open tickets limit 3, as the board)
+- 2026-12-23T03:56:20Z conduction-boards-gap-1217 (pool cc-7) NOTE workspace-demo#372 merged: dispatch Image workflow for conduction so the portal board fixes reach the image
