@@ -552,3 +552,7 @@
 ## 2026-12-23T15:38:05Z cb-1 (sonnet) app-opencatalogi, goal 4
 - Main aadb506e CI green. opencatalogi#3865 (feature/refactor-oc-cb1-20261223b -> feature/refactoring, non-draft): languageStates split into two helpers; node harness 27 cases EQUAL. #3864 already merged.
 - Left JS (nloc>15): state (object.js, catalog.js), _fetchCollection, fetchRelatedData (21), copyObject (32), useFileSelection (32).
+
+## 2026-12-23T17:17:27Z cb-6 (sonnet) app-opencatalogi, goal 4
+- Main aadb506e CI green. opencatalogi#3866 (feature/refactor-oc-cb6-20261223 -> feature/refactoring, non-draft): translateNotFoundRouteLabels, readCounts, runRow, aiSummaryLabel, prefixCopyName split into helpers. jest src 225+143 green, vitest 1535/1535, eslint 0 errors. TRAP: tests/vitest/objectStoreFetchRelatedData.golden.spec.js drives the store actions with a fake this, so a new action method (this.failRelatedFetch) breaks it: keep helpers module-level. Left JS (nloc>15): useFileSelection (32), object.js/catalog.js state, fetchRelatedData (21).
+- Env: npm i -g npm@11 then npm ci --ignore-scripts takes ~1 min here; vitest runs the whole suite in 11 s.
