@@ -139,6 +139,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schemas\ProcessReviewValidators::class)]
 final class SchemaMapperActionStepsAuthorTest extends TestCase {
 
 	/**

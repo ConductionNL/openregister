@@ -39,8 +39,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientSource
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationObjectRecipients
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 final class NotificationRecipientResolverExpressionTest extends TestCase {
 
 	/**

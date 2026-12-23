@@ -416,7 +416,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 */
 	private static function assertWebhookOptions(array $config): void {
 		if (self::authenticationOf(config: $config) === self::AUTH_PROFILE) {
-			WebhookVerificationProfile::fromConfig(config: $config);
+			WebhookVerificationProfile::allFromConfig(config: $config);
 		}
 
 		WebhookTriggerOptions::check(config: $config);

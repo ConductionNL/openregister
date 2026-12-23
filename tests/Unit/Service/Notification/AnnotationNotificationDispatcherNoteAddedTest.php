@@ -64,7 +64,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationObjectRecipients::class)]
 #[CoversClass(AnnotationNotificationDispatcher::class)]
 #[UsesClass(NoteTriggerContext::class)]
 #[UsesClass(ReadableRecipients::class)]
@@ -109,6 +108,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 class AnnotationNotificationDispatcherNoteAddedTest extends TestCase {
 
 	/**

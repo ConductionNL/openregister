@@ -93,11 +93,11 @@
             "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationPublication"
         ],
         "params": {
-            "organisationMapper": "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
-            "actingUser": "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationActingUser",
-            "logger": "Psr\\Log\\LoggerInterface",
-            "organisationService": "OCA\\OpenRegister\\Service\\OrganisationService",
-            "publication": "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationPublication"
+            "organisationMapper": "(no property)",
+            "actingUser": "(no property)",
+            "logger": "(no property)",
+            "organisationService": "(no property)",
+            "publication": "(no property)"
         }
     },
     "OCA\\OpenRegister\\Service\\ObjectSource\\ContactsObjectSourceProvider": {

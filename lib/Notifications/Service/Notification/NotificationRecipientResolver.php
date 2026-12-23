@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCP\IGroup;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IGroupManager;
 use OCP\IServerContainer;
 use OCP\IUserManager;
@@ -56,6 +56,20 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	private array $userExistsCache = [];
 
 	/**
+	 * Group and role expansion and the object ACL.
+	 *
+	 * @var GroupRecipients
+	 */
+	private readonly GroupRecipients $groups;
+
+	/**
+	 * The object's watchers who may still read it.
+	 *
+	 * @var WatcherRecipients
+	 */
+	private readonly WatcherRecipients $watchers;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IUserManager $userManager User resolver for uid verification.
@@ -65,11 +79,12 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 */
 	public function __construct(
 		private readonly IUserManager $userManager,
-		private readonly IGroupManager $groupManager,
+		IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
 		private readonly ?IServerContainer $serverContainer = null,
 	) {
-
+		$this->groups   = new GroupRecipients(groupManager: $groupManager, logger: $logger);
+		$this->watchers = new WatcherRecipients(serverContainer: $serverContainer, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -160,7 +175,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	private function resolveEntry(array $entry, RecipientSource $source): array {
 		$kind = $this->entryKind(entry: $entry);
 		return match ($kind) {
-			'groups' => $this->expandGroups(gids: (array)($entry['groups'] ?? []), kind: 'groups'),
+			'groups' => $this->groups->expandGroups(gids: (array)($entry['groups'] ?? []), kind: 'groups'),
 			'role' => $this->resolveRoleEntry(roleName: (string)($entry['role'] ?? ''), roleGroups: $source->roleGroups),
 			'referrers' => $this->resolveReferrersEntry(entry: $entry, source: $source),
 			default => ['uids' => $this->resolveUidEntry(entry: $entry, source: $source), 'unresolved' => []],
@@ -192,12 +207,12 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 */
 	private function resolveUidEntry(array $entry, RecipientSource $source): array {
 		return match ($this->entryKind(entry: $entry)) {
-			'watchers' => $this->objectRecipients()->resolveWatcherEntry(object: $source->object),
+			'watchers' => $this->resolveWatcherEntry(object: $source->object),
 			'users' => $this->existingUids(candidates: (array)($entry['users'] ?? [])),
 			'field' => $this->existingUids(candidates: [($source->data[(string)($entry['field'] ?? '')] ?? null)]),
 			'relation' => $this->resolveRelationEntry(relation: (string)($entry['relation'] ?? ''), data: $source->data),
-			'object-acl' => $this->objectRecipients()->resolveObjectAclEntry(entry: $entry, object: $source->object),
-			'expression' => $this->objectRecipients()->resolveExpressionEntry(entry: $entry, source: $source),
+			'object-acl' => $this->resolveObjectAclEntry(entry: $entry, object: $source->object),
+			'expression' => $this->resolveExpressionEntry(entry: $entry, source: $source),
 			default => [],
 		};
 	}//end resolveUidEntry()
@@ -273,6 +288,21 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	}//end existingUids()
 
 	/**
+	 * The watchers of the object, none without an object.
+	 *
+	 * @param ObjectEntity|null $object The object.
+	 *
+	 * @return array<int, string>
+	 */
+	private function resolveWatcherEntry(?ObjectEntity $object): array {
+		if ($object === null) {
+			return [];
+		}
+
+		return array_values($this->watchers->resolveWatcherRecipients(object: $object));
+	}//end resolveWatcherEntry()
+
+	/**
 	 * The existing users a typed relation (x-openregister-relations) points at.
 	 *
 	 * @param string               $relation The relation name.
@@ -294,6 +324,37 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 
 		return $uids;
 	}//end resolveRelationEntry()
+
+	/**
+	 * The users holding the entry's permission on the object, none without an object.
+	 *
+	 * @param array<string, mixed> $entry  The recipients entry.
+	 * @param ObjectEntity|null    $object The object.
+	 *
+	 * @return array<int, string>
+	 */
+	private function resolveObjectAclEntry(array $entry, ?ObjectEntity $object): array {
+		if ($object === null) {
+			return [];
+		}
+
+		$permission = (string)($entry['permission'] ?? 'read');
+		return array_values($this->groups->resolveObjectAclRecipients(object: $object, permission: $permission));
+	}//end resolveObjectAclEntry()
+
+	/**
+	 * The users an expression resolver returns, none without an object.
+	 *
+	 * @param array<string, mixed> $entry  The recipients entry.
+	 * @param RecipientSource      $source What the entry is resolved against.
+	 *
+	 * @return array<int, string>
+	 */
+	private function resolveExpressionEntry(array $entry, RecipientSource $source): array {
+		return array_values(
+			$this->resolveExpressionRecipients(resolverTag: (string)($entry['resolver'] ?? ''), source: $source)
+		);
+	}//end resolveExpressionEntry()
 
 	/**
 	 * Resolve a `role` entry through the groups the schema assigns that role.
@@ -318,123 +379,8 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 			return ['uids' => [], 'unresolved' => [['kind' => 'role', 'id' => $roleName, 'reason' => 'role-not-assigned']]];
 		}
 
-		return $this->expandGroups(gids: $assigned, kind: 'role');
+		return $this->groups->expandGroups(gids: $assigned, kind: 'role');
 	}//end resolveRoleEntry()
-
-	/**
-	 * Expand a list of group ids, skipping entries that are not non-empty strings.
-	 *
-	 * @param array<int|string, mixed> $gids The group ids.
-	 * @param string                   $kind `groups` or `role`, for the unresolved entries.
-	 *
-	 * @return array{uids: array<int, string>, unresolved: array<int, array{kind: string, id: string, reason: string}>}
-	 */
-	private function expandGroups(array $gids, string $kind): array {
-		$uids = [];
-		$unresolved = [];
-		foreach ($gids as $gid) {
-			if (is_string($gid) === false || $gid === '') {
-				continue;
-			}
-
-			$expanded = $this->expandGroup(gid: $gid, kind: $kind);
-			array_push($uids, ...array_values($expanded['uids']));
-			array_push($unresolved, ...array_values($expanded['unresolved']));
-		}
-
-		return ['uids' => $uids, 'unresolved' => $unresolved];
-	}//end expandGroups()
-
-	/**
-	 * Expand one group id to its members, saying so when the group is absent.
-	 *
-	 * Shared by the `groups` and `role` kinds so both report a vanished group
-	 * the same way — a second expansion is where "the team was warned" and "the
-	 * team was silently skipped" would start differing per kind.
-	 *
-	 * @param string $gid The Nextcloud group id.
-	 * @param string $kind The recipient kind asking, carried into the report.
-	 *
-	 * @return array{uids: array<int, string>, unresolved: array<int, array{kind: string, id: string, reason: string}>}
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-group-or-a-declared-role-is-a-recipient-req-nrg-001
-	 */
-	private function expandGroup(string $gid, string $kind): array {
-		$members = $this->groupMemberUids(gid: $gid);
-		if (is_string($members) === true) {
-			return [
-				'uids' => [],
-				'unresolved' => [['kind' => $kind, 'id' => $gid, 'reason' => $members]],
-			];
-		}
-
-		// A real group with no members is not a fault: the members are resolved
-		// at dispatch, and an empty team is a quiet team, not a broken rule.
-		return ['uids' => $members, 'unresolved' => []];
-	}//end expandGroup()
-
-	/**
-	 * The uids of a group's members, or why they could not be read.
-	 *
-	 * @param string $gid The Nextcloud group id.
-	 *
-	 * @return array<int, string>|string The member uids, or the reason: `group-not-found` or `group-lookup-failed` (logged).
-	 */
-	private function groupMemberUids(string $gid): array|string {
-		$group = $this->findGroup(gid: $gid);
-		if (is_string($group) === true) {
-			return $group;
-		}
-
-		try {
-			return $this->memberUidsOf(group: $group);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[NotificationRecipientResolver] group "%s" member read failed: %s', $gid, $e->getMessage())
-			);
-			return 'group-lookup-failed';
-		}
-	}//end groupMemberUids()
-
-	/**
-	 * Look a group up, or say why it could not be had.
-	 *
-	 * @param string $gid The Nextcloud group id.
-	 *
-	 * @return IGroup|string The group, or the reason: `group-not-found` or `group-lookup-failed` (logged).
-	 */
-	private function findGroup(string $gid): IGroup|string {
-		try {
-			$group = $this->groupManager->get($gid);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[NotificationRecipientResolver] group "%s" lookup failed: %s', $gid, $e->getMessage())
-			);
-			return 'group-lookup-failed';
-		}
-
-		if ($group === null) {
-			return 'group-not-found';
-		}
-
-		return $group;
-	}//end findGroup()
-
-	/**
-	 * The uids of a group's members, in the order the group lists them.
-	 *
-	 * @param IGroup $group The group.
-	 *
-	 * @return array<int, string> The member uids.
-	 */
-	private function memberUidsOf(IGroup $group): array {
-		$uids = [];
-		foreach ($group->getUsers() as $user) {
-			$uids[] = $user->getUID();
-		}
-
-		return $uids;
-	}//end memberUidsOf()
 
 	/**
 	 * Verify that a uid corresponds to an actual Nextcloud user.
@@ -503,18 +449,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 */
 	#[\Override]
 	public function groupExists(string $gid): bool {
-		if ($gid === '') {
-			return false;
-		}
-
-		try {
-			return $this->groupManager->groupExists($gid);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[NotificationRecipientResolver] groupExists check failed for "%s": %s', $gid, $e->getMessage())
-			);
-			return false;
-		}
+		return $this->groups->groupExists(gid: $gid);
 	}//end groupExists()
 
 	/**
@@ -579,13 +514,55 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	}//end nonEmptyString()
 
 	/**
-	 * The recipients read through the object and the server container.
+	 * Resolve recipients via a DI-tagged RecipientResolverInterface.
 	 *
-	 * @return NotificationObjectRecipients
+	 * Looks up the resolver via the injected IServerContainer so apps
+	 * can register their resolver class by FQCN and have NC autowire
+	 * its dependencies. Skips silently when the resolver doesn't exist
+	 * or doesn't implement the interface.
+	 *
+	 * @param string          $resolverTag DI tag (or FQCN) of the resolver service.
+	 * @param RecipientSource $source      The object whose recipients are being resolved (none: nobody)
+	 *                                     and the per-event context passed through to the resolver.
+	 *
+	 * @return array<int, string>
 	 */
-	private function objectRecipients(): NotificationObjectRecipients {
-		$recipients = new NotificationObjectRecipients(groupManager: $this->groupManager, logger: $this->logger);
+	private function resolveExpressionRecipients(string $resolverTag, RecipientSource $source): array {
+		$object = $source->object;
+		if ($object === null || $resolverTag === '' || $this->serverContainer === null) {
+			return [];
+		}
 
-		return $recipients->usingContainer(container: $this->serverContainer);
-	}//end objectRecipients()
+		try {
+			$resolver = $this->expressionResolver(resolverTag: $resolverTag);
+			return array_values(($resolver?->resolve($object, $source->context) ?? []));
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				sprintf('[NotificationRecipientResolver] expression resolver "%s" failed: %s', $resolverTag, $e->getMessage())
+			);
+			return [];
+		}
+	}//end resolveExpressionRecipients()
+
+	/**
+	 * The expression resolver registered under a tag, or null (logged) when the
+	 * service found there does not implement RecipientResolverInterface.
+	 *
+	 * @param string $resolverTag DI tag (or FQCN) of the resolver service.
+	 *
+	 * @return RecipientResolverInterface|null
+	 *
+	 * @throws \Throwable When the container cannot build the service.
+	 */
+	private function expressionResolver(string $resolverTag): ?RecipientResolverInterface {
+		$resolver = $this->serverContainer?->get($resolverTag);
+		if (($resolver instanceof RecipientResolverInterface) === false) {
+			$this->logger->warning(
+				sprintf('[NotificationRecipientResolver] expression resolver "%s" does not implement RecipientResolverInterface', $resolverTag)
+			);
+			return null;
+		}
+
+		return $resolver;
+	}//end expressionResolver()
 }//end class

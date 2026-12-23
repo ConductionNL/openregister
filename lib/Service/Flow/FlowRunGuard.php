@@ -97,12 +97,14 @@ class FlowRunGuard {
 	}//end __construct()
 
 	/**
-	 * Seconds this run has been walking.
+	 * Seconds this run has been walking, on the monotonic clock.
 	 *
 	 * @return float The elapsed time.
+	 *
+	 * @spec openspec/specs/flow-stale-runs/spec.md
 	 */
 	public function elapsed(): float {
-		return (microtime(true) - $this->clock->startedAt);
+		return $this->clock->elapsed();
 	}//end elapsed()
 
 	/**

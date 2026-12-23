@@ -86,7 +86,7 @@ class SearchResultCardTest extends TestCase {
 		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinks->method('resolveUrl')->willReturn(null);
 		$deepLinks->method('resolveIcon')->willReturn(null);
-		$deepLinks->method('resolveDisplayName')->willReturn('Dossiq');
+		$deepLinks->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
