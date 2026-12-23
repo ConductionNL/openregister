@@ -199,6 +199,40 @@ class FlowStepHistoryTest extends TestCase {
 		);
 	}//end testAFailedNodeKeepsItsOwnStatusErrorAndType()
 
+	/**
+	 * A step that wrote nothing has no attribution, and is still a history row
+	 * with its own status and timing.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-the-step-history-remains-authoritative-for-execution
+	 */
+	public function testAStepThatWroteNothingIsStillRecordedWithItsStatusAndTiming(): void {
+		$steps = $this->createMock(FlowRunStepMapper::class);
+		$steps->method('highestSequence')->willReturn(-1);
+
+		$rows = [];
+		$steps->method('insert')->willReturnCallback(
+			function (FlowRunStep $step) use (&$rows) {
+				$rows[] = $step;
+
+				return $step;
+			}
+		);
+
+		(new FlowStepHistory(steps: $steps))->record(
+			run: $this->aRun(),
+			entries: [
+				['transition' => 'decide', 'type' => 'openregister.condition', 'status' => 'completed', 'durationMs' => 7],
+			]
+		);
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('decide', $rows[0]->getNodeId());
+		$this->assertSame('completed', $rows[0]->getStatus());
+		$this->assertSame(7, $rows[0]->getDurationMs());
+		$this->assertNotNull($rows[0]->getCreated());
+		$this->assertNotNull($rows[0]->getFinished());
+	}//end testAStepThatWroteNothingIsStillRecordedWithItsStatusAndTiming()
+
 	public function testAFailedInsertDoesNotStopTheRemainingSteps(): void {
 		$steps = $this->createMock(FlowRunStepMapper::class);
 		$steps->method('highestSequence')->willReturn(0);
