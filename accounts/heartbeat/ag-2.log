@@ -107,3 +107,4 @@
 2026-12-23T20:51:43Z ag-2 end or-schema-sources-l2 READY openregister#16900
 - 2026-12-23T20:51:43Z ag-2 run-end 40m reason:other: one large lane built end to end (composer install took ~15m of it) lanes:or-schema-sources-l2
 - 2026-12-23T20:51:51Z ag-2 run-end-correction ~25m by the clock (earlier line said 40m) reason:context-full lanes:or-schema-sources-l2
+2026-12-23T21:28:25Z ag-2 start
