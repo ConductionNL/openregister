@@ -144,3 +144,6 @@
 2026-12-23T15:27:12Z cb-8 start
 2026-12-23T15:47:34Z cb-8 end iafc-eboekhouden-booking shillinq#4173 8.4b1+8.4c1 pushed
 - 2026-12-23T15:47:34Z cb-8 run-end 20m reason:other: context nearly full after two task units (container clock lags; real start 15:27Z) lanes:iafc-eboekhouden-booking
+2026-12-23T17:25:41Z cb-8 start
+2026-12-23T17:34:42Z cb-8 end perf-own-dossiq-case-page-1223 nextcloud-vue#3656 READY
+- 2026-12-23T17:34:42Z cb-8 run-end 9m reason:other: about 45 minutes used; one lane built to READY (nextcloud-vue#3656), it now waits on merge + publish lanes:perf-own-dossiq-case-page-1223

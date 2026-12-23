@@ -1281,11 +1281,8 @@
 2026-12-22T13:27:31Z jc-8 start launchpad-flaky-specs-1222
 2026-12-22T13:38:40Z jc-3 start
 2026-12-22T13:39:18Z jc-3 end app-launchpad check nothing to do
-<<<<<<< HEAD
 2026-12-22T13:41:54Z jc-3 end app-larpinq check nothing to do
-=======
 2026-12-22T13:41:20Z jc-8 end launchpad-flaky-specs-1222 launchpad#4613 DRAFT (3 specs)
->>>>>>> 2c809bb4f5e0b70e413b8fac03c1ab1e5cb706f9
 2026-12-22T13:43:14Z jc-3 end app-stackiq #2926 conflict resolved
 2026-12-22T13:44:04Z jc-3 end app-humaniq humaniq#1679 phpstan fix; stackiq#2926 conflict fixed; launchpad/larpinq nothing to do
 - 2026-12-22T13:44:04Z jc-3 run-end 29m reason:other: every remaining app-* lane checked is green with no dirty non-draft PR except dependabot/infra; lanes:app-launchpad,app-larpinq,app-stackiq,app-humaniq

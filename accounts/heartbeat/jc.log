@@ -113,3 +113,6 @@
 - 2026-12-23T16:49:00Z jc-8 run-end 34m reason:other: second lane turned out already done outside the pool; under 10 minutes left, too little to set up an app lane lanes:iafc-integriq-broker-port,iafc-webhooks-to-integriq-spec
 2026-12-23T17:07:14Z jc-7 start
 2026-12-23T17:14:05Z jc-7 end widget-subscriptions-1223 banner/figure count aligned on launchpad#4631
+2026-12-23T17:26:37Z jc-7 end mijn-conduction-data-1222 READY portaliq#4996
+2026-12-23T17:31:43Z jc-2 start
+2026-12-23T17:35:32Z jc-2 end app-humaniq/app-versioniq/app-openregister(NoteService CBO claim released) no push
