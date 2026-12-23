@@ -689,3 +689,8 @@
 ## 2026-12-23T12:5xZ cc-2 (sonnet) app-decidiq goal 2
 - decidiq#3210 (feature/cov-decidiq-cc2-1223 -> feature/test-coverage, non-draft): gate-19 804 -> 798. Marked by existing unit tests: 3 vote-casting email-reply scenarios (MailVoteReplyProcessorTest; spec fixed: third unreadable reply abandons), amendment conflict overlap (MotionAmendmentServiceTest; spec fixed: a Conflict note on the new amendment, not a notification, >3 shared words), agenda publish and empty-agenda refusal (AgendaServiceTest; spec fixed to the real message).
 - Drift left: ORI retry (code rethrows, no IJob), agenda 'Gepubliceerd' badge/calendar update claims.
+
+## 2026-12-23T14:10:03Z cc-5 (sonnet) app-decidiq goal 2
+- decidiq#3212 (feature/cov-decidiq-cc5-1223 -> feature/test-coverage, non-draft): gate-19 790 -> 787. Seeded grounds (ConfidentialityRegisterTest extended, mutation-checked), motion forwarding with approval (existing tests, spec text fixed: lifecycle proposed, notice to the person forwarding), meeting-agenda REQ-MTA-003-S1 (new AgendaServiceTest case, mutation-checked).
+- Drift: MotionForwardingService never checks motion_forwarding_roles (member-refused / chair-forwards scenarios have no code); overdue bekrachtiging KPI and agenda CSV export have no code or only UI. Next: amendment-workflow, motion-status-management (config-allowed transitions), meeting-agenda REQ-MTA-001/005/006 if AgendaService/controller tests exist.
+- Setup: composer-cloud.sh ~2 min; gate-19 as in the cb-6 note.

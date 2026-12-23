@@ -606,3 +606,14 @@
 ## 2026-12-23T13:34:27Z ag-7 cov-shillinq-a-m (short, end of run)
 - No PR. Looked at invoice-from-time-and-expense (15 uncovered). DRIFT, not linkable: 'Validate Prevents Double-Invoicing' and 'Prevent Duplicate Time Entry' expect 'Conflict: time-002 is already invoiced in 2026-001' / 'Source ID time-002 is already in posted invoice 2026-001'; InvoiceGenerationService::refuseConflicts says 'Conflict: source ids already invoiced (<ids>)' (asserted in InvoiceGenerationRechargeTest). Fix the spec wording or the message before linking. InvoiceDeduplicationServiceTest::testTimeEntryOverlapWithDraftInvoiceIsReported already proves the overlap detection itself.
 - Also from this run: shillinq#4176 (non-draft, to main) gives integer properties above 2^31 a BIGINT column; new guard IntegerPropertiesFitTheirColumnTest.
+
+## 2026-12-23T14:00:20Z cb-4 (sonnet) app-shillinq goal 2
+- shillinq#4178 (feature/cov-shillinq-cb4-1223 -> feature/test-coverage, non-draft): tests/Unit/Scenario/BookkeepingBtwOssEuRoutingScenariosTest.php, 7 bookkeeping-btw-oss-eu scenarios linked (B2B routing, VAT-ID reclassification, payment match, distribution, credit-note netting); mutant killed; gate-19 1607 -> 1594.
+- Left in that spec: non-blocking threshold warning, per-country accounts auto-created, journal credit split, draft return aggregates quarter, XSD validation, retention, stale TEDB, correction return.
+- 2026-12-23T14:00:20Z cb-4 run-end 25m reason:context-full lanes:app-shillinq
+
+## 2026-12-23T14:10:33Z ag-7 (lane iafc-eboekhouden-booking)
+- shillinq#4179 (feature/ledger-sales-booking-switch, stacked on #4177 -> #4170): task 8.3c3d2 done. ARInvoice issue action declares `booking: journal`; refusal names the unlinked code; version 0.6.0-beta.6.
+- ZZP seed chart 2110 BTW-schuld had no controlAccountFor, so new ZZP administrations would never link; fixed in the same PR with a per-chart test.
+- FINDING (design D7b): BBV chart has no output-VAT ledger, its 2110 is "Reserve infrastructuur"; the mapper posted BBV VAT there. With the switch BBV VAT invoices are refused naming the code until a VAT ledger is linked.
+- NEXT: link at chart seeding (SettingsService::seedRgsTemplate / seedLegislationPack), then 8.4b/8.4c/8.5/8.6, 5.2.

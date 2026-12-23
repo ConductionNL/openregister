@@ -2045,3 +2045,4 @@
 2026-12-23T13:50:16Z ag-4 end app-filinq gate-19 4 scenarios linked, filinq#3055
 2026-12-23T13:46:59Z ag-2 end app-dossiq dossiq#10310 gate-19 -11
 - 2026-12-23T13:46:59Z ag-2 run-end 24m reason:other: context budget used on one dossiq coverage PR; remaining dossiq scenarios are stack-bound UI or unshipped features lanes:app-dossiq
+2026-12-23T14:14:00Z ag-8 start
