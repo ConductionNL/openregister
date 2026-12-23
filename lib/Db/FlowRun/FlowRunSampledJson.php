@@ -31,7 +31,8 @@ use OCA\OpenRegister\Db\FlowRun;
  * run page take a minute to open and crashed the browser. The page reads
  * neither `items` nor `placeItems`, so the read serves the first SAMPLE items
  * of each, the same shapes, with `itemCount` exact and `itemsTruncated` set
- * when items were left out. The stored row is unchanged.
+ * when items were left out. The stored row is unchanged. A finished top-level
+ * run stores only its sample, and its exact count ({@see FlowRunTerminalItems}).
  *
  * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-run-read-serves-its-items-as-a-count-and-a-bounded-sample
  */
@@ -51,8 +52,8 @@ final class FlowRunSampledJson {
 		$items = array_values((array)($json['items'] ?? []));
 		$keep  = (new FlowRunTerminalPlaceItems())->keepFor(run: $run);
 		$json['items'] = array_slice($items, 0, $keep);
-		$json['itemCount'] = count($items);
-		$json['itemsTruncated'] = (count($items) > $keep);
+		$json['itemCount'] = ((new FlowRunTerminalItems())->countOf(run: $run) ?? count($items));
+		$json['itemsTruncated'] = ($json['itemCount'] > $keep);
 		if (is_array($json['placeItems'] ?? null) === true) {
 			$json['placeItems'] = (new FlowRunTerminalPlaceItems())->sampled(placeItems: $json['placeItems'], keep: $keep);
 		}
