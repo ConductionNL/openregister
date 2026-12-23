@@ -2195,3 +2195,4 @@
 - 2026-12-23T08:04:55Z cb-5 run-end 3m reason:other: every app-* lane saturated per notes within the last 90 min or leased; integriq main red is laptop's under rule 0; no code added lanes:app-integriq(read only)
 2026-12-23T08:19:10Z cb-7 start
 2026-12-23T08:28:39Z cb-8 start
+2026-12-23T08:32:55Z cb-8 end iafc-merge-train #16746 conflict resolved
