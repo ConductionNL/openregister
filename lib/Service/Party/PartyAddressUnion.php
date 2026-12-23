@@ -75,6 +75,22 @@ final class PartyAddressUnion {
 	}//end union()
 
 	/**
+	 * The survivor's party declaration, null when it is gone or not a party.
+	 *
+	 * @param string $survivorUuid The surviving party.
+	 *
+	 * @return PartyDefinition|null The declaration.
+	 */
+	public function definitionOf(string $survivorUuid): ?PartyDefinition {
+		$survivor = $this->parties->find(partyUuid: $survivorUuid);
+		if ($survivor === null) {
+			return null;
+		}
+
+		return $this->parties->definitionFor(party: $survivor);
+	}//end definitionOf()
+
+	/**
 	 * Save the survivor with the loser's new addresses added, when there are any.
 	 *
 	 * @param PartyAddressUnionRun $run The survivor, the party merged away and the carry-over.
@@ -90,13 +106,8 @@ final class PartyAddressUnion {
 		$survivor = $run->survivor;
 		$data = $survivor->getObject();
 		$data[$run->step->definition->addressesProperty()] = $united;
-		$this->objects->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $survivor->getRegister(), schema: $survivor->getSchema()),
-				uuid: $run->step->survivorUuid
-			)
-		);
+		$target = new ObjectFindTarget(register: $survivor->getRegister(), schema: $survivor->getSchema());
+		$this->objects->saveObject(object: $data, options: new ObjectSaveOptions(target: $target, uuid: $run->step->survivorUuid));
 	}//end saveUnion()
 
 	/**

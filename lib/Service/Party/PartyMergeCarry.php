@@ -46,12 +46,10 @@ final class PartyMergeCarry {
 	 * Constructor.
 	 *
 	 * @param ContactLinkMapperInterface $links   The link rows.
-	 * @param PartyServiceInterface      $parties The party records.
 	 * @param PartyAddressUnion          $union   The address union.
 	 */
 	public function __construct(
 		private readonly ContactLinkMapperInterface $links,
-		private readonly PartyServiceInterface $parties,
 		private readonly PartyAddressUnion $union,
 	) {
 	}//end __construct()
@@ -100,12 +98,7 @@ final class PartyMergeCarry {
 	 * @return PartyDefinition|null The declaration.
 	 */
 	private function survivorDefinition(string $survivorUuid): ?PartyDefinition {
-		$survivor = $this->parties->find(partyUuid: $survivorUuid);
-		if ($survivor === null) {
-			return null;
-		}
-
-		return $this->parties->definitionFor(party: $survivor);
+		return $this->union->definitionOf(survivorUuid: $survivorUuid);
 	}//end survivorDefinition()
 
 	/**

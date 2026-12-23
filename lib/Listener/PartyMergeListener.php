@@ -80,7 +80,7 @@ class PartyMergeListener implements IEventListener {
 		ObjectOperationsInterface $objects,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->carry = new PartyMergeCarry(links: $links, parties: $parties, union: new PartyAddressUnion(parties: $parties, objects: $objects));
+		$this->carry = new PartyMergeCarry(links: $links, union: new PartyAddressUnion(parties: $parties, objects: $objects));
 	}//end __construct()
 
 	/**

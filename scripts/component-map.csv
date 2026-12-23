@@ -3907,6 +3907,8 @@ Service/Task/TaskSequenceDecisionGuard.php,55,Service,Work,Work/Service/Task/Tas
 Service/Task/TaskSequenceService.php,240,Service,Flows,Flows/Service/Task/TaskSequenceService.php,5,,Processes
 Service/Task/PositionTaskData.php,,Service,,,,,Processes
 Service/Task/TaskSequenceRows.php,,Service,,,,,Processes
+Service/Task/TaskSequenceProgress.php,,Service,,,,,Processes
+Service/Task/TaskSequenceCloser.php,,Service,,,,,Processes
 Service/Task/TaskService.php,749,Service,Work,Work/Service/Task/TaskService.php,27,13,Processes
 Service/Task/TaskServiceInterface.php,40,Service,Work,Work/Service/Task/TaskServiceInterface.php,0,,Processes
 Service/Task/TaskAssignmentInterface.php,,Service,,,,,Processes
