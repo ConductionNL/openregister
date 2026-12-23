@@ -1951,3 +1951,4 @@
 - 2026-12-23T01:29:18Z ag-7 run-end 26m reason:other: remaining free lanes need a live stack or long CI proof (launchpad budget), phpmd lanes saturated (~120 PRs in the CI queue), app-dossiq saturated; not enough run left to start one lanes:iafc-eboekhouden-staging-gaps,launchpad-budget-red-1219
 - 2026-12-23T01:32:42Z ag-7 run-end 30m reason:other: correction of the earlier run-end line (written at 26m); after the two lanes the free lanes left were stack-bound (perf-*, launchpad budget proof, mijn-conduction build) and would not reach a pushable state in the remaining ~15 min; used the time to run hydra gates on both new PRs (no new red) lanes:iafc-eboekhouden-staging-gaps,launchpad-budget-red-1219
 2026-12-23T01:42:00Z ag-4 start
+2026-12-23T01:45:00Z ag-4 app-dossiq released (saturated)
