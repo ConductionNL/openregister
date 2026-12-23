@@ -76,8 +76,7 @@ final class LockHandlerExplicitAdvisoryTest extends TestCase {
 		);
 
 		$result = $handler->lock(
-			request: new LockRequest(identifier: 'createApp:demo', process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null)),
-			advisory: true
+			request: new LockRequest(identifier: 'createApp:demo', process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null), advisory: true)
 		);
 
 		$this->assertSame('createApp:demo', $result['uuid']);

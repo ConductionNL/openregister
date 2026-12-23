@@ -66,6 +66,13 @@ class FlowExpression {
 	private static bool $operatorsRegistered = false;
 
 	/**
+	 * The operators other apps contribute; none until the app has booted.
+	 *
+	 * @var FlowExpressionContributions|null
+	 */
+	private static ?FlowExpressionContributions $contributions = null;
+
+	/**
 	 * Build the document an expression is evaluated against.
 	 *
 	 * `subject` is always present and empty here; a caller whose expressions
@@ -195,8 +202,28 @@ class FlowExpression {
 		}
 
 		self::$operatorsRegistered = true;
-		foreach (FlowExpressionOperators::all() as $name => $operation) {
+		$builtIn = FlowExpressionOperators::all();
+		foreach ($builtIn as $name => $operation) {
 			JsonLogic::add_operation($name, $operation);
 		}
+
+		self::$contributions?->register(builtIn: array_keys($builtIn));
 	}//end registerOperators()
+
+	/**
+	 * Install the source of the operators other apps contribute; called once at app boot.
+	 *
+	 * Static because this class is built with `new` in many places and the
+	 * JSONLogic operator table it fills is global per request anyway. Nothing
+	 * is asked of the other apps until an expression is first evaluated.
+	 *
+	 * @param FlowExpressionContributions $contributions The contributed operators.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-expression-extensions/spec.md
+	 */
+	public static function useContributions(FlowExpressionContributions $contributions): void {
+		self::$contributions = $contributions;
+	}//end useContributions()
 }//end class

@@ -91,6 +91,10 @@ final class MappingTwigSandbox {
 	 * mapping is authored data — renaming a function silently breaks stored
 	 * templates.
 	 *
+	 * `fail` rejects the item being mapped with a reason
+	 * ({@see \OCA\OpenRegister\Twig\MappingLanguageExtension::fail()}); it throws
+	 * and reaches nothing.
+	 *
 	 * `attribute` reads a key whose name is computed (five Integriq connector
 	 * sets). On an array it is a lookup; on an object it goes through this
 	 * policy's method and property check, which allows none.
@@ -100,7 +104,8 @@ final class MappingTwigSandbox {
 	private const FUNCTIONS = [
 		'max', 'min', 'range', 'executeMapping', 'generateUuid', 'json_decode', 'jsonDecode',
 		'createSlug', 'getFileContents', 'getFiles', 'b64enc', 'b64dec',
-		'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid', 'attribute',
+		'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid', 'attribute', 'structured', 'fail',
+		MappingNativeValue::CAPTURE_FUNCTION,
 	];
 
 	/**
