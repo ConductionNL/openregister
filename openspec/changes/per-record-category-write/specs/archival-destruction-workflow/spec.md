@@ -18,11 +18,14 @@ record as `archival.classification_set` with the previous category, the new one 
 - **WHEN** an archivist sends `classification` `1.2` and a reason
 - **THEN** the record's `selectielijstCategorie` is `1.2` and its retention follows category `1.2`
 - **AND** an `archival.classification_set` audit row names `1.1`, `1.2` and the reason
+- @e2e exclude covered by tests/Unit/Controller/ArchivalClassificationControllerTest.php::testAnArchivistSetsTheCategoryThroughTheOverrideProperty (phpunit; the override property moves 1.1 -> 1.2, retention is re-derived, and the archival.classification_set row carries from, to and reason)
 
 #### Scenario: Someone who is not an archivist
 - **WHEN** a user outside `archivaris` who is not an administrator sends the request
 - **THEN** it is refused with 403 before the record is read
+- @e2e exclude covered by tests/Unit/Controller/ArchivalClassificationControllerTest.php::testAnyoneElseIsRefused (phpunit; 403 and the reader is never asked for the record)
 
 #### Scenario: A category nobody can resolve
 - **WHEN** an archivist sends a category no selectielijst row answers
 - **THEN** it is refused with 422 and the record is not stored
+- @e2e exclude covered by tests/Unit/Controller/ArchivalClassificationControllerTest.php::testAnUnknownCategoryIs422AndNothingIsStored (phpunit)
