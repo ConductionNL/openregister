@@ -1,1 +1,1 @@
-2026-12-23T07:03:20Z cb-8 READY pipelinq#5536 (head aee4e9f): step 1a, client audience gets myQuotes/myQuoteLines/acceptQuote + quotes/quote pages (menu:false); unit 11994 OK. Next: plan step 1.2 (quote kinds, quoteKind/slaPolicyRef/environmentRef, schema bump) and 1.3 (accepted quote -> salesContract), see app-state
+2026-12-23T07:36:29Z jc-8 READY pipelinq#5537 (ab1c49ed) shillinq#4163 (894c8bca) workspace-demo#373 (e1416b42); step 3 portaliq waits on #4978 merge + #5536 release

@@ -206,3 +206,5 @@
 2026-12-23T05:48:48Z cb-7 end cov-pipelinq-n-z scenarios:2055->2043 PR pipelinq#5534
 - 2026-12-23T05:48:48Z cb-7 run-end 30m reason:other: pipelinq#5534 is at its push budget for this run (3 pushes); the other free lanes are saturated per their notes (app-dossiq, perf-*) or wait on L1 #16763 (or-schema-sources-*) lanes:app-dossiq,dependabot-majors-1221,cov-pipelinq-n-z
 2026-12-23T07:19:24Z cb-7 start
+2026-12-23T07:51:17Z cb-7 end iafc-github-app-wiring integriq#5089 + openregister#16830; admin installations screen left
+- 2026-12-23T07:51:17Z cb-7 run-end 35m reason:other: lane milestone done (2 PRs, both locally green); remaining item is a UI+endpoint slice that does not fit the minutes left with its lint/test pass lanes:iafc-github-app-wiring

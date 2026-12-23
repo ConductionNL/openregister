@@ -471,3 +471,7 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 
 ## 2026-12-23T05:29:59Z jc-1 (sonnet) app-filinq goal 4
 - filinq#3039 (feature/sig-filinq-jc1-1223 -> feature/refactoring, non-draft): UnattendedVerdict::decide 34 -> under 25 NLOC (confidenceReasons helper); 22 tests green, mutant killed. Left: same list as ag-6 minus UnattendedVerdict.
+
+## 2026-12-23T07:49:16Z jc-4 (sonnet) app-filinq, goal 4
+- filinq#3040 (feature/sig-filinq-jc4-1223 -> feature/refactoring, non-draft): SubjectErasureCertifier::issue, MrzParser::passport, PersonalDataReport::row, LegalHoldCaseRepository::save, ConsentBasisBuilder::entryFor, LibreSignCompletion::syncAll, PseudonymRestoreService::restore, SubjectErasureEraser::erasedCopy under 25 NLOC; touched unit dirs green, mutants killed.
+- Left (lizard -l php -T nloc=25 -w lib): DocumentAgentService::record, DocumentShareService (class cap), SubjectErasurePreview::build, SubjectErasureEraser::eraseFinal, SubjectErasureStore::save, PseudonymRestoreService::produce, FieldPlacements::normaliseOne, FieldPlacementRenderer::render, NativeSigningProvider, SigningCancellationService, GuardianConsentGuard, LibreSignCompletion::sync, ReceiptCaptureService::capture, CvProfileParser::experienceYears, RegistryAnswer::person.

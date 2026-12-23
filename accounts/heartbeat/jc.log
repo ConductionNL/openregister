@@ -50,3 +50,6 @@
 2026-12-23T07:14:30Z jc-8 start
 2026-12-23T07:20:43Z jc-7 end iafc-eboekhouden-booking shillinq#4162 tasks 1-3/8
 - 2026-12-23T07:20:43Z jc-7 run-end 48m reason:goal-done-next-app-taken: one lane slice pushed at ~47m, no room for another lane lanes:iafc-eboekhouden-booking
+2026-12-23T07:36:29Z jc-8 end contract-flow-1223 READY pipelinq#5537 shillinq#4163 workspace-demo#373
+2026-12-23T07:51:19Z jc-8 end portal-boards-conduction-1220 READY portaliq#4982
+- 2026-12-23T07:51:19Z jc-8 run-end 37m reason:other: two lanes done (5 READY PRs: pipelinq#5537, shillinq#4163, workspace-demo#373, portaliq#4982; or-main-required-checks marked done), ~8 min left is too short for a third lane with a stack lanes:or-main-required-checks-1223,contract-flow-1223,portal-boards-conduction-1220

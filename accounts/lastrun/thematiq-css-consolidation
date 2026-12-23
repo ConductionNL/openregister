@@ -1,1 +1,1 @@
-2026-12-23T05:37:21Z ag-7 thematiq#3719 app-menu section headings as token rules (frankendesk, kvk, rijkshuisstijl), harness 0 diffs; next: kvk submit, frankendesk cn-brand-bar
+2026-12-23T07:54:52Z cc-3 (sonnet) examined, no change: #3719 still open (blocked on checks); remaining frankendesk cn-brand-bar rules (emblem-only 41x36 block on board-look apps) read as a deliberate brand shape, not upstreamable without the computed-style harness
