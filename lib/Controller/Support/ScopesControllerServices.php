@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 
 /**
  * The register and schema lookups the scopes endpoint lists from.
@@ -44,4 +45,20 @@ final readonly class ScopesControllerServices {
 		public SchemaMapperInterface $schemaMapper,
 	) {
 	}//end __construct()
+
+	/**
+	 * The report over these lookups and an RBAC evaluator.
+	 *
+	 * @param PermissionHandlerInterface $permissionHandler RBAC evaluator that owns the rule chain.
+	 *
+	 * @return ScopeReport The report.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-5
+	 */
+	public function scopeReport(PermissionHandlerInterface $permissionHandler): ScopeReport {
+		return new ScopeReport(
+			catalogue: new ScopeCatalogue(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper),
+			actions: new ScopeActions(permissionHandler: $permissionHandler)
+		);
+	}//end scopeReport()
 }//end class
