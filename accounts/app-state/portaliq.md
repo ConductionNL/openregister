@@ -751,3 +751,4 @@
 - 2026-12-23T07:39:38Z ag-8 final: #4981 35 scenarios (460 -> 425), two NEW node tests (link-rows timeline order, mijn-grid-saver draft beside published body). .mjs files are outside the repo's prettier format glob; do not prettier --write a whole existing spec (it rewrites 200+ lines).
 - 2026-12-23T08:38:45Z ag-8: portaliq#4980 also fixes main's PHPUnit red (risky PortalInboxEmptyStateTest::testTheLayoutCarriesIt, missing @uses PortalInboxSplitLayout); pushed, CI re-running.
 - 2026-12-23T09:55:42Z ag-8: portaliq#4980 GREEN on 61e401e1 (38 success, 14 skipped; PHPUnit 8736/8736, check-schema-l10n ok); non-draft, ready for the merge round.
+- 2026-12-23T10:23:24Z ag-8: portaliq#4980 superseded by main (51057f8 + 3bebe90 carry the same two fixes); WITHDRAWN written, not pushed.
