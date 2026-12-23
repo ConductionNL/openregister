@@ -22,6 +22,8 @@ ok() {
 }
 c=$(runs $head)
 [ -z "$(echo "$c" | grep -vF '${{' | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
+# A check whose latest run was cancelled (the round's queue clear, 23 Dec 2026) never tested this head: not green.
+[ -z "$(echo "$c" | grep -vF '${{' | grep -vE "Codeberg|Analyze \(|not yet blocking" | awk -F'\t' '$3=="cancelled"')" ] || { echo "checks cancelled, head not tested"; exit 2; }
 # Cancelled runs are not red: a superseded run is cancelled, and its jobs keep unexpanded matrix names (${{ ... }})
 # that no newer run ever reports again.
 fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|action_required|startup_failure)$/{print $1}' | grep -vF '${{' | grep -vE "Codeberg|Analyze \(|not yet blocking" | norm | sed '/^$/d')
