@@ -1193,11 +1193,11 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			return $this->persistValidated(plan: $plan, item: $item);
 		}
 
-		return $this->lifecycle->create(insert: fn (): ObjectEntity => $this->persistValidated(plan: $plan, item: $item));
+		return $this->lifecycle->keepingStates(write: fn (): ObjectEntity => $this->persistValidated(plan: $plan, item: $item));
 	}//end persist()
 
 	/**
-	 * Update the matched object; under `lifecycle: import` a changed state is moved off the edges first.
+	 * Update the matched object; under `lifecycle: import` it runs in the historic-import scope, a changed state moved off the edges first.
 	 *
 	 * @param ObjectWritePlan $plan The step's resolved plan.
 	 * @param ObjectWriteItem $item The item; its payload and match are resolved.
@@ -1205,11 +1205,14 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return ObjectEntity The updated object.
 	 */
 	private function persistUpdate(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
-		if ($plan->sync->importsLifecycle() === true) {
-			$this->lifecycle->beforeUpdate(plan: $plan, item: $item);
+		if ($plan->sync->importsLifecycle() === false) {
+			return $this->persistValidated(plan: $plan, item: $item);
 		}
 
-		return $this->persistValidated(plan: $plan, item: $item);
+		return $this->lifecycle->keepingStates(write: function () use ($plan, $item): ObjectEntity {
+			$this->lifecycle->beforeUpdate(plan: $plan, item: $item);
+			return $this->persistValidated(plan: $plan, item: $item);
+		});
 	}//end persistUpdate()
 
 	/**
