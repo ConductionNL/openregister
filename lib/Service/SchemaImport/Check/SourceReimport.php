@@ -1,0 +1,197 @@
+<?php
+
+/**
+ * OpenRegister Schema Import — SourceReimport.
+ *
+ * Previews or applies an update from the schema provider a schema was imported from.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\SchemaImport\Check
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\SchemaImport\Check;
+
+use DateTimeImmutable;
+use DateTimeInterface;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
+use OCA\OpenRegister\Service\SchemaImport\MergeInstruction;
+use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
+
+/**
+ * POST /api/schemas/{id}/reimport for a provider-imported schema.
+ *
+ * Merges the fresh mapping three-way against the baseline and the current
+ * properties, keeps excluded properties out unless the request adds them,
+ * refuses unconfirmed conflicts (409 conflicts_unresolved) and an
+ * unacknowledged breaking merge (409 breaking_change), and writes through
+ * the schema update gate. A relink points the schema at another reference
+ * of the same provider: every current property stays and the baseline is
+ * rebuilt from the new reference.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+ */
+class SourceReimport {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SourceUpdateCheck    $check  Fresh drafts and the classification the check answers.
+	 * @param SourceReimportWriter $writer The write half.
+	 */
+	public function __construct(
+		private readonly SourceUpdateCheck $check,
+		private readonly SourceReimportWriter $writer,
+	) {
+	}//end __construct()
+
+	/**
+	 * Preview or apply the update.
+	 *
+	 * @param Schema          $schema  The provider-imported schema.
+	 * @param ReimportRequest $request The request.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The answer.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function reimport(Schema $schema, ReimportRequest $request): array {
+		$importSource = $this->sourceOf(schema: $schema, request: $request);
+		$merge = $this->merge(schema: $schema, inputs: ['importSource' => $importSource, 'request' => $request]);
+		if ($request->apply === false || ($merge['conflicts'] !== [] && $request->relink === '')) {
+			return $this->unwritten(schema: $schema, merge: $merge);
+		}
+
+		$fresh = ['draft' => $merge['draft'], 'incoming' => $merge['incoming'], 'include' => $merge['include']];
+		$result = [
+			'properties' => $this->kept(schema: $schema, merge: $merge),
+			'importSource' => $this->refreshed(importSource: $importSource, fresh: $fresh),
+		];
+		return $this->written(schema: $schema, plan: new ReimportPlan(request: $request, result: $result));
+	}//end reimport()
+
+	/**
+	 * The three-way merge of the taken fresh properties, with draft, incoming, include, excluded and the request beside it.
+	 *
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $inputs importSource and request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function merge(Schema $schema, array $inputs): array {
+		$draft = $this->check->draftFor(importSource: $inputs['importSource']);
+		$included = new IncludedProperties(importSource: $inputs['importSource'], request: $inputs['request']);
+		$properties = (array) $draft['properties'];
+		$incoming = $included->taken(properties: $properties);
+		$instruction = new MergeInstruction(
+			baseline: (array) ($inputs['importSource']['baseline'] ?? []),
+			current: $schema->getProperties(),
+			incoming: $incoming,
+			resolved: $inputs['request']->resolvedConflicts
+		);
+		$extra = ['draft' => $draft, 'incoming' => $incoming, 'include' => $included->names, 'excluded' => $included->excluded(properties: $properties)];
+		return (new ThreeWayMerge())->compute(merge: $instruction) + $extra + ['request' => $inputs['request']];
+	}//end merge()
+
+	/**
+	 * The stored importSource, pointed at the relink reference when the request names one.
+	 *
+	 * @param Schema          $schema  The schema.
+	 * @param ReimportRequest $request The request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sourceOf(Schema $schema, ReimportRequest $request): array {
+		$importSource = (array) (($schema->getConfiguration() ?? [])['importSource'] ?? []);
+		if ($request->relink !== '') {
+			$importSource['reference'] = $request->relink;
+		}
+
+		return $importSource;
+	}//end sourceOf()
+
+	/**
+	 * The properties written: the merge without what the source dropped, or on a relink every current property.
+	 *
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $merge  The merge result with the request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function kept(Schema $schema, array $merge): array {
+		if ($merge['request']->relink !== '') {
+			return $schema->getProperties();
+		}
+
+		return array_diff_key($merge['merged'], array_flip($merge['removed']));
+	}//end kept()
+
+	/**
+	 * The preview, or the refusal of unconfirmed conflicts.
+	 *
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $merge  The merge result with excluded and the request.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private function unwritten(Schema $schema, array $merge): array {
+		$preview = $this->check->classified(schema: $schema, merge: $merge);
+		$preview['diff']['excluded'] = $merge['excluded'];
+		if ($merge['request']->apply === false) {
+			return ['status' => 200, 'body' => $preview];
+		}
+
+		$message = 'Confirm each conflicting property in resolvedConflicts before applying.';
+		$body = ['error' => 'conflicts_unresolved', 'message' => $message, 'detail' => ['conflicts' => $merge['conflicts']]];
+		return ['status' => 409, 'body' => $body];
+	}//end unwritten()
+
+	/**
+	 * Write the plan, or answer the breaking gate's refusal.
+	 *
+	 * @param Schema       $schema The schema.
+	 * @param ReimportPlan $plan   The plan.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private function written(Schema $schema, ReimportPlan $plan): array {
+		try {
+			return ['status' => 200, 'body' => ['schema' => $this->writer->write(schema: $schema, plan: $plan)]];
+		} catch (BreakingSchemaChangeException $e) {
+			return ['status' => 409, 'body' => ['error' => 'breaking_change', 'message' => $e->getMessage()] + $e->toResponse()];
+		}
+	}//end written()
+
+	/**
+	 * The importSource block after the update: new baseline, upstream, include, importedAt and lastCheck.
+	 *
+	 * @param array<string, mixed> $importSource The stored block.
+	 * @param array<string, mixed> $fresh        draft, incoming (the taken properties) and include.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function refreshed(array $importSource, array $fresh): array {
+		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$upstream = (array) ($fresh['draft']['upstream'] ?? []);
+		if ($upstream !== []) {
+			$importSource['upstream'] = $upstream;
+		}
+
+		$lastCheck = (new LastCheck(at: $now))->checked(version: (string) ($upstream['version'] ?? ''), updateAvailable: false);
+		return ['baseline' => $fresh['incoming'], 'include' => $fresh['include'], 'importedAt' => $now, 'lastCheck' => $lastCheck] + $importSource;
+	}//end refreshed()
+
+}//end class
