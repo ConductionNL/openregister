@@ -101,3 +101,5 @@
 2026-12-23T15:05:51Z jc-7 start
 2026-12-23T15:06:32Z jc-7 end integriq-github-app-connection-1220 still waiting on Ruben
 2026-12-23T15:25:43Z jc-7 end or-main-gates-security-1223 #16857 draft, gate 7 question
+2026-12-23T15:32:08Z jc-7 end promotion-fix-hermiq-coverage-1223 hermiq#2568 READY
+- 2026-12-23T15:32:08Z jc-7 run-end 50m reason:other: about 50 minutes of work done (sandbox clock lags, run measured by work) lanes:integriq-github-app-connection-1220(recheck),or-main-gates-security-1223,promotion-fix-hermiq-coverage-1223
