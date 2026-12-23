@@ -65,7 +65,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 		);
 
 		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
-		$deepLinks->method('resolveDisplayName')->with(3, 5)->willReturn('Dossiq');
+		$deepLinks->method('resolve')->with(3, 5)->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$deepLinks->method('resolveUrl')->willReturn($deepLink);
 		$deepLinks->method('resolveIcon')->with(3, 5)->willReturn('icon-dossiq');
 
