@@ -1,7 +1,7 @@
 # Tasks: example-sets-from-config
 
 ## 1. OpenRegister: the trigger
-- [x] 1.1 `ExampleSetRunOptions` (password and daily; hardening joins with 2.3) and the optional parameter on `ExampleSetAdminServiceInterface::start()`; seal the password in the queued run, drop it at start
+- [x] 1.1 `ExampleSetRunOptions` (password, daily, hardening) and the optional parameter on `ExampleSetAdminServiceInterface::start()`; seal the password in the queued run, drop it at start
 - [x] 1.2 `ExampleSetConfigTriggerJob` (TimedJob, 300 s), registered in `info.xml`; fingerprints, `example_set_config_applied`, refusal waits for a changed line
 - [x] 1.3 The trigger folds a finished run's outcome into `example_set_config_applied` on its next tick (`ExampleSetConfigTrigger::settle`); `daily` goes through `ExampleSetDailyMarksInterface::mark()`
 - [x] 1.4 Unit tests: ExampleSetConfigTriggerJobTest, ExampleSetRunOptionsTest
@@ -9,7 +9,7 @@
 ## 2. OpenRegister: set-level parts
 - [x] 2.1 Run password on the set's own accounts (install and refresh); ExampleSetRunPasswordTest
 - [ ] 2.2 `{{set:password}}` in appConfig values, fingerprint in the record; ExampleSetAppConfigPasswordTest
-- [ ] 2.3 Platform-admin record and hardening, restored on remove; ExampleSetHardeningTest
+- [x] 2.3 Platform-admin record and hardening, restored on remove (`ExampleSetHardening`, wired in `ExampleSetAdminService`); ExampleSetHardeningTest
 - [ ] 2.4 `registration` block in OpenRegister's fragment; ExampleSetRegistrationTest
 - [ ] 2.5 Seed hook interface and its resolution, apply and revert; ExampleSetSeedHookTest
 - [ ] 2.6 OpenRegister's wizard example-set step offers password, daily and hardening (backend done: `POST /api/example-sets/{set}/install` and OpenRegister's own `load-example-set` step take `password` and `daily`; the wizard form fields in CnSetupWizard still to do)

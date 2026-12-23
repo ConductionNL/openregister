@@ -334,8 +334,9 @@ class SetupController extends Controller {
 		// The same reading as a line of system config, so the wizard and the config trigger agree.
 		$options = ExampleSetRunOptions::fromConfigEntry(
 			entry: [
-				'password' => $this->request->getParam('password', ''),
-				'daily'    => (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true),
+				'password'  => $this->request->getParam('password', ''),
+				'daily'     => (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true),
+				'hardening' => (filter_var($this->request->getParam('hardening', false), FILTER_VALIDATE_BOOLEAN) === true),
 			]
 		);
 

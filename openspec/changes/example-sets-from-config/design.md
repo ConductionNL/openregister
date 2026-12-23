@@ -31,7 +31,7 @@ Alternative rejected: an install at app enable or upgrade (repair step). The con
 
 ### D2. One service, one run options object
 
-`ExampleSetAdminServiceInterface::start(string $action, string $set, array $adopt = [], ?ExampleSetRunOptions $options = null)`. `ExampleSetRunOptions` is a readonly value object with `password` and `daily`; `hardening` joins it with task 2.3. `POST /api/example-sets/{set}/install` reads `password` and `daily` from the request into the same object. The trigger job and the wizard both call `start()`; the job never calls the installer directly. The new parameter has a default, so existing callers in other apps keep working.
+`ExampleSetAdminServiceInterface::start(string $action, string $set, array $adopt = [], ?ExampleSetRunOptions $options = null)`. `ExampleSetRunOptions` is a readonly value object with `password`, `daily` and `hardening`. `POST /api/example-sets/{set}/install` and OpenRegister's own `load-example-set` wizard step read the same three from the request through `ExampleSetRunOptions::fromConfigEntry()`, so both routes parse them alike. The trigger job and the wizard both call `start()`; the job never calls the installer directly. The new parameter has a default, so existing callers in other apps keep working.
 
 The password is stored in the queued run sealed with `ICrypto`, like the new-account passwords today, and removed from the run record when the run starts. It is never logged and never put in the install record.
 

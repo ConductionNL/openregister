@@ -11,6 +11,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminRuntime;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetHardening;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetLock;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverInterface;
@@ -39,6 +40,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	private ExampleSetLock&MockObject $lock;
 	private LoggerInterface&MockObject $logger;
 	private ExampleSetDailyMarksInterface&MockObject $daily;
+	private ExampleSetHardening&MockObject $hardening;
 	private ExampleSetAdminService $service;
 
 	protected function setUp(): void {
@@ -54,6 +56,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->lock->method('busy')->willReturn('busy');
 		$this->logger    = $this->createMock(LoggerInterface::class);
 		$this->daily     = $this->createMock(ExampleSetDailyMarksInterface::class);
+		$this->hardening = $this->createMock(ExampleSetHardening::class);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default=''): string => ($this->config[$key] ?? $default));
@@ -76,6 +79,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 			remover: $this->remover,
 			runtime: new ExampleSetAdminRuntime(appConfig: $appConfig, jobs: $this->jobs, lock: $this->lock, crypto: $crypto, time: $time, logger: $this->logger),
 			daily: $this->daily,
+			hardening: $this->hardening,
 		);
 	}
 
@@ -284,5 +288,44 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$loose = ExampleSetRunOptions::fromConfigEntry(entry: ['daily' => 'yes', 'password' => 5]);
 		$this->assertSame('', $loose->password);
 		$this->assertFalse($loose->daily);
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 */
+	public function testAHardeningInstallRecordsTheAdminsFirstAndHardensAfter(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$order = [];
+		$this->hardening->expects($this->once())->method('recordPlatformAdmins')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'record';
+			return ['platform'];
+		});
+		$this->installer->method('install')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'install';
+			return ['refusals' => [], 'ok' => true];
+		});
+		$this->hardening->expects($this->once())->method('harden')->with('zuiddrecht')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'harden';
+			return [];
+		});
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(hardening: true));
+		$this->service->runQueued(set: 'zuiddrecht');
+
+		$this->assertSame(['record', 'install', 'harden'], $order);
+	}
+
+	public function testAnInstallWithoutHardeningOnlyRecordsAndARemoveRestores(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
+		$this->remover->method('remove')->willReturn(['installed' => true, 'removed' => [], 'left' => [], 'failed' => []]);
+		$this->hardening->expects($this->once())->method('recordPlatformAdmins');
+		$this->hardening->expects($this->never())->method('harden');
+		$this->hardening->expects($this->once())->method('restore')->with('zuiddrecht');
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+		$this->service->start(action: 'remove', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
 	}
 }

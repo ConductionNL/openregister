@@ -38,8 +38,9 @@ final class ExampleSetRunOptions {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $password One password for every new account; '' makes one per account.
-	 * @param bool   $daily    Mark the set for the daily refresh after a successful install.
+	 * @param string $password  One password for every new account; '' makes one per account.
+	 * @param bool   $daily     Mark the set for the daily refresh after a successful install.
+	 * @param bool   $hardening After the install, only the recorded platform administrators stay in group admin.
 	 *
 	 * @return void
 	 *
@@ -48,6 +49,7 @@ final class ExampleSetRunOptions {
 	public function __construct(
 		public readonly string $password='',
 		public readonly bool $daily=false,
+		public readonly bool $hardening=false,
 	) {
 	}//end __construct()
 
@@ -66,6 +68,10 @@ final class ExampleSetRunOptions {
 			$password = $entry['password'];
 		}
 
-		return new self(password: $password, daily: (($entry['daily'] ?? false) === true));
+		return new self(
+			password: $password,
+			daily: (($entry['daily'] ?? false) === true),
+			hardening: (($entry['hardening'] ?? false) === true)
+		);
 	}//end fromConfigEntry()
 }//end class

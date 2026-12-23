@@ -66,6 +66,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @param ExampleSetRemoverInterface   $remover   Removes a set.
 	 * @param ExampleSetAdminRuntime             $runtime   App config, job list, lock, crypto, clock and logger.
 	 * @param ExampleSetDailyMarksInterface|null $daily     Marks a set for the daily refresh when a run asks for it.
+	 * @param ExampleSetHardening|null           $hardening Records the platform administrators and keeps group admin to them.
 	 *
 	 * @return void
 	 */
@@ -76,6 +77,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		private readonly ExampleSetRemoverInterface $remover,
 		private readonly ExampleSetAdminRuntime $runtime,
 		private readonly ?ExampleSetDailyMarksInterface $daily=null,
+		private readonly ?ExampleSetHardening $hardening=null,
 	) {
 	}//end __construct()
 
@@ -198,7 +200,8 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			'adopt'    => array_values(array_filter(array_map('strval', $adopt), static fn (string $uid): bool => $uid !== '')),
 			'refresh'  => $refresh,
 			'queuedAt' => $this->runtime->time->getTime(),
-			'daily'    => $options->daily,
+			'daily'     => $options->daily,
+			'hardening' => $options->hardening,
 		];
 		if ($options->password !== '') {
 			$run['password'] = $this->runtime->crypto->encrypt($options->password);
@@ -305,6 +308,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		$set = (string) $run['set'];
 		if ($run['action'] === 'remove') {
 			$result = $this->remover->remove(set: $set);
+			$this->hardening?->restore(set: $set);
 			return $this->finished(run: $run, result: $result, ok: ($result['failed'] === []));
 		}
 
@@ -315,13 +319,14 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return $this->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
 		}
 
+		$this->hardening?->recordPlatformAdmins();
 		$plan['refresh'] = (($run['refresh'] ?? false) === true);
 		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
 		$passwords       = (array) ($result['passwords'] ?? []);
 		unset($result['passwords']);
 		$run = $this->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
-		if (($run['daily'] ?? false) === true && $result['refusals'] === [] && $this->daily !== null) {
-			$this->daily->mark(set: $set, daily: true);
+		if ($result['refusals'] === []) {
+			$this->afterInstall(run: $run);
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
@@ -336,6 +341,25 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 
 		return $run;
 	}//end perform()
+
+	/**
+	 * The daily mark and hardening an install that was not refused asked for.
+	 *
+	 * @param array<string, mixed> $run The finished record.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 */
+	private function afterInstall(array $run): void {
+		if (($run['daily'] ?? false) === true) {
+			$this->daily?->mark(set: (string) $run['set'], daily: true);
+		}
+
+		if (($run['hardening'] ?? false) === true) {
+			$this->hardening?->harden(set: (string) $run['set']);
+		}
+	}//end afterInstall()
 
 	/**
 	 * The run password, unsealed; '' when the run has none or it cannot be read.

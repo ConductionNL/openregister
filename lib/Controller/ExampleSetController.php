@@ -147,8 +147,9 @@ class ExampleSetController extends Controller {
 	private function runOptions(): ExampleSetRunOptions {
 		return ExampleSetRunOptions::fromConfigEntry(
 			entry: [
-				'password' => $this->request->getParam('password', ''),
-				'daily'    => (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true),
+				'password'  => $this->request->getParam('password', ''),
+				'daily'     => (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true),
+				'hardening' => (filter_var($this->request->getParam('hardening', false), FILTER_VALIDATE_BOOLEAN) === true),
 			]
 		);
 	}//end runOptions()
