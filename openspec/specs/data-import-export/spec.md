@@ -2068,6 +2068,7 @@ The preview SHALL run as a background job with progress.
 - @e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAMigrationIsInspectedBeforeItLands (phpunit)
 
 #### Scenario: a changed file is refused
+@e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAChangedFileIsRefusedAndNothingIsWritten (phpunit)
 
 - **GIVEN** a preview taken of one file
 - **WHEN** the write is requested with a different file

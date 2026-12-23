@@ -1679,6 +1679,7 @@ Every file read of an object SHALL require read on that object, decided by the s
 - **AND** no file content is returned
 
 #### Scenario: An admin reads the attachments
+@e2e exclude covered by tests/Unit/Controller/FilesControllerObjectAccessTest.php::testAnAdminListsAndDownloadsBothAttachments (phpunit)
 
 - **GIVEN** the same submission
 - **AND** user `admin` is a member of the `admin` group
