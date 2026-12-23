@@ -202,6 +202,7 @@ class PlatformCapabilityTest extends TestCase {
 		$platform = $this->platform(capability: $this->capability(registrations: []));
 
 		self::assertTrue($platform['objectReadBatch']);
+		self::assertTrue($platform['schemaReadBatch']);
 	}//end testTheObjectReadBatchIsAdvertised()
 
 	/**
