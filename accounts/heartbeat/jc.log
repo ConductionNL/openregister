@@ -132,3 +132,5 @@
 2026-12-23T19:29:50Z jc-8 end mijn-conduction-build-r2-1222 PtAccount plan written, no PR
 2026-12-23T19:28:20Z jc-6 end app-humaniq green:yes scenarios:- perf:0 sig:3 units
 - 2026-12-23T19:28:20Z jc-6 run-end 48m reason:goal-done-next-app-taken (all JS units over the limit in opencatalogi, integriq, humaniq split; open PRs opencatalogi#3875 #3876, integriq#5108, humaniq#1722) lanes:app-larpinq(saturated),app-opencatalogi,app-integriq,app-humaniq
+2026-12-23T19:37:10Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5026
+- 2026-12-23T19:37:10Z jc-8 run-end 23m reason:other: about 37 min of 45 used after two lanes (shillinq#4176 updated with main, portaliq#5026 PtAccount part 1); too little left to set up a third lane's stack lanes:conduction-boards-gap-1217,mijn-conduction-build-r2-1222
