@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-23T14:55:24Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-23T16:07:33Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 buildiq#2539 new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
 buildiq#2572 new red: Frontend Check (format);
 decidiq#3196 not mergeable (CONFLICTING)
@@ -19,6 +19,7 @@ integriq#5085 not mergeable (CONFLICTING)
 integriq#5095 new red: lint-check;
 keepiq#2360 not mergeable (CONFLICTING)
 launchpad#4600 not mergeable (CONFLICTING)
+launchpad#4619 not mergeable (CONFLICTING)
 learniq#3559 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
 nextcloud-vue#3654 not mergeable (CONFLICTING)
 openregister#16482 not mergeable (CONFLICTING)
@@ -42,16 +43,15 @@ openregister#16608 not mergeable (CONFLICTING)
 openregister#16622 not mergeable (CONFLICTING)
 openregister#16623 not mergeable (CONFLICTING)
 openregister#16638 not mergeable (CONFLICTING)
-planninq#1732 new red: Quality Report Vue Quality (eslint) lint-check;
 portaliq#4845 not mergeable (CONFLICTING)
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4847 not mergeable (CONFLICTING)
 portaliq#4951 not mergeable (CONFLICTING)
 portaliq#4972 new red: Hydra Gates;
 portaliq#4991 new red: Hydra Gates;
+portaliq#5013 not mergeable (CONFLICTING)
 shillinq#4166 new red: PHPUnit (PHP 8.4, NC stable35, pgsql) lint-check;
 shillinq#4170 new red: lint-check;
-shillinq#4172 new red: lint-check;
-shillinq#4173 new red: PHPUnit (PHP 8.4, NC stable35, pgsql) lint-check;
+shillinq#4172 not mergeable (CONFLICTING)
 shillinq#4176 new red: PHPUnit (PHP 8.4, NC stable35, pgsql) lint-check;
 thematiq#3715 new red: PHPUnit shards;

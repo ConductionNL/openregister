@@ -146,3 +146,4 @@
 2026-12-23T15:02:50Z cc-2 end app-hermiq keepiq#2419 sig:2 units
 - 2026-12-23T15:02:50Z cc-2 run-end 45m reason:other: saturated coverage lanes, hermiq SIG items too wide; one keepiq SIG PR lanes:perf-dossiq,app-hermiq,app-keepiq
 2026-12-23T15:47:43Z cc-2 start
+2026-12-23T16:02:47Z cc-2 end app-openregister green:laptop-owned scenarios:covered 1 perf:0 sig:0

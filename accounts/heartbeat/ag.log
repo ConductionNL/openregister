@@ -2056,3 +2056,5 @@
 2026-12-23T15:01:26Z ag-6 end app-pipelinq #5555 2 tests, zgw scenarios are drift
 - 2026-12-23T15:01:26Z ag-6 run-end 25m reason:other: remaining pipelinq candidates are drift/UI, no free non-saturated lane found worth setup lanes:app-pipelinq
 2026-12-23T15:46:08Z ag-4 start
+2026-12-23T16:10:29Z ag-4 end app-humaniq green:covered-by-laptop scenarios:none-coverable perf:0 sig:1 unit
+- 2026-12-23T16:10:29Z ag-4 run-end 50m reason:context-full lanes:app-humaniq
