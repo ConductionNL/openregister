@@ -514,11 +514,15 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ListingSyncParams[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/MachineCredentialAudit[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/MachineCredentialGrantServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MachineCredentialPlatformServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MachineCredentialsServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/MachineCredentialTokens[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MagicMappedTable[.]php$'
         - type: directory
@@ -800,9 +804,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/VersionsTarget[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/VocabularyConceptReader[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/VocabularyControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/VocabularyLanguage[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/VocabularyOptionsReader[.]php$'
         - type: directory
           value: 'lib/Controller/Support/WriteCaller[.]php$'
         - type: directory
