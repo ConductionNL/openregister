@@ -628,3 +628,4 @@ demo-seed-via-wizard-1223	0	app-lanes/prompts/demo-seed-via-wizard-1223.md	LANE=
 or-main-required-checks-1223	0	app-lanes/prompts/or-main-required-checks-1223.md	LANE=or-main-required-checks-1223 REPO=openregister	any
 or-schema-sources-l1b	3	app-lanes/prompts/or-schema-sources-l1b.md	LANE=or-schema-sources-l1b	opus
 iafc-eboekhouden-booking	1	app-lanes/prompts/iafc-eboekhouden-booking.md	LANE=iafc-eboekhouden-booking	opus
+contract-flow-1223	1	app-lanes/prompts/contract-flow-1223.md	LANE=contract-flow-1223	opus
