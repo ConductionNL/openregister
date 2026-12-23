@@ -31575,3 +31575,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-23T05:55:51Z coordinator (pool merge) MERGED keepiq#2404@25505a6e planninq#1731@b1ea309d portaliq#4950@919370cd portaliq#4949@23d104df 
 - 2026-12-23T05:58:34Z mijn-conduction-data-1222 (pool cc-7) READY portaliq#4975
 - 2026-12-23T06:00:07Z portal-boards-commonground-1220 (pool ag-8) READY portaliq#4972 again at 849c11b: merged origin/main (#4949/#4950/#4973; l10n source conflicts kept both sides, nl.js rebuilt); register 0.240.0 / portal 0.123.0 still above main's 0.239.0 / 0.122.0; register PHPUnit 40 OK, check:specs 406.
+- 2026-12-23T06:00:55Z app-humaniq (pool cc-8) WITHDRAWN humaniq#1655 superseded by main (src/manifest.effective.json and the canonical fixture are byte-identical on main)
