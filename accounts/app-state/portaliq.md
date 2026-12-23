@@ -721,3 +721,4 @@
 ## 2026-12-23T04:34:06Z jc-2 (sonnet), app-portaliq goal 4
 - portaliq#4967 (feature/sig-dup-portaliq-jc2-1223 -> feature/refactoring, non-draft): redo of jc-1's lost dedup: new Intake/FormSiteLanguage replaces the three private l10nFor() copies. Intake unit 816 green (2 new, default-language mutant killed), phpcs/phpmd clean.
 - Next dup levers: ContributionController self-dups, Repair Backfill*/Move* steps, Intake Form*Mailer other shared bits, PortalAccountLookup vs NotificationDispatchJob.
+- 2026-12-23T04:34:50Z jc-2: #4967 also moves BackfillAccessRequestStateRank onto PagedSchemaRead (mutant killed). Next: MovePortalAuditEntries page()/rowsAsArrays duplicate PagedSchemaRead semantics (throws instead of null in objectService).
