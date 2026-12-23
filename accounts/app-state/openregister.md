@@ -2302,3 +2302,8 @@ Read on feature/performance acd5dda0b4d, lib/Service/Rbac/ObjectGrantResolver.ph
 - 2026-12-23T16:04:58Z jc-7 openregister#16857 merged (gates 6/8/82); or-main-gates-security-1223 now waits only on the gate 7 decision
 
 - 2026-12-23T16:09:14Z jc-7 (opus, app-openregister) goal 2 CLAIM: register-i18n (24 open) then content-versioning; branch feature/test-coverage-openregister-jc7-20261223
+
+## 2026-12-23T16:21:18Z jc-7 (opus, app-openregister) goal 2
+- openregister#16863 (feature/test-coverage-openregister-jc7-20261223 -> feature/test-coverage, non-draft, 1 push): gate-19 1069 -> 1066 locally. archivering-vernietiging 'Approve destruction list' -> DestructionListRunBehaviourTest; object-interactions 'the collection grants nothing' (mutation-checked) and 'the source is named for a person' -> Comments* tests. Released the register-i18n claim.
+- DRIFT (not linked): register-i18n: _translationStatus/_translationLanguage/_searchLanguage/_bulkLanguage/approveTranslations params exist nowhere in lib; normalizeTranslationsForSave does NOT validate language keys against register languages (only warns on missing default); no translation-stats route; 'Reference properties cannot be translatable' message absent. computed-fields: no _ref_list and no MAX_REF_DEPTH in lib (ComputedFieldHandler resolves one level of $ref only), so SUM/AVG/empty-collection/nested scenarios are aspirational. object-interactions: no 'note.created'/'file.uploaded' audit actions in lib. content-versioning 'Default search excludes drafts' holds structurally (named drafts live in their own table) but has no direct test.
+- TIP: a name-match scan (scenario slug without dashes vs test method names) found only 2 hits fleet-wide in OR tests; the rest is drift or UI.
