@@ -1095,14 +1095,12 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @throws \Exception If the properties are invalid
 	 *
-	 * @return true True if the properties are valid
-	 *
-	 * @psalm-suppress PossiblyUnusedReturnValue
+	 * @return void
 	 */
-	private function validateProperties(PropertyValidatorHandlerInterface $validator): bool {
+	private function validateProperties(PropertyValidatorHandlerInterface $validator): void {
 		// Check if properties are set and not empty.
 		if (empty($this->properties) === true) {
-			return true;
+			return;
 		}
 
 		// Validate and normalize inversedBy properties to ensure they are strings.
@@ -1110,7 +1108,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		// from items property to configuration property.
 		$this->properties = (new InversedByNormaliser())->normalised(properties: $this->properties);
 
-		return $validator->validateProperties($this->properties);
+		$validator->validateProperties($this->properties);
 	}//end validateProperties()
 
 	/**
