@@ -42,6 +42,9 @@ class ExampleSetConfigTriggerTest extends TestCase {
 	/** @var array<string, bool> Whether a set's run is still active. */
 	private array $active = [];
 
+	/** @var array<string, array<string, int>> The startedAt/queuedAt of an active run. */
+	private array $activeSince = [];
+
 	/** @var array<string, array<int, string>> The apps that ship a set, as sets() reports them. */
 	private array $shipping = [];
 
@@ -76,7 +79,7 @@ class ExampleSetConfigTriggerTest extends TestCase {
 
 			return ['outcome' => $this->startOutcome, 'message' => '', 'run' => null];
 		});
-		$service->method('activeRun')->willReturnCallback(fn (string $set): ?array => (($this->active[$set] ?? false) === true ? ['state' => 'running'] : null));
+		$service->method('activeRun')->willReturnCallback(fn (string $set): ?array => (($this->active[$set] ?? false) === true ? (['state' => 'running'] + ($this->activeSince[$set] ?? [])) : null));
 		$service->method('sets')->willReturnCallback(function (): array {
 			$sets = [];
 			foreach ($this->runs as $id => $run) {
@@ -107,6 +110,32 @@ class ExampleSetConfigTriggerTest extends TestCase {
 		$this->assertTrue($this->started[0]['options']->daily);
 		$this->assertSame('queued', $this->applied()['zuiddrecht']['state']);
 		$this->assertStringNotContainsString('Demo-2026!', $this->appValues[ExampleSetConfigTrigger::APPLIED_KEY]);
+	}
+
+	public function testARunActiveTooLongIsMarkedFailedAndQueuedAgain(): void {
+		$this->system = ['zuiddrecht' => ['daily' => true]];
+		$this->trigger->tick();
+		$this->active['zuiddrecht']      = true;
+		$this->activeSince['zuiddrecht'] = ['startedAt' => (time() - ExampleSetConfigTrigger::ABANDONED_AFTER - 60)];
+		$this->runs['zuiddrecht']        = ['state' => 'running'];
+
+		$report = $this->trigger->tick();
+
+		$this->assertSame('failed', json_decode($this->appValues['example_set_run_zuiddrecht'], true)['state']);
+		$this->assertSame(['zuiddrecht' => 'queued'], $report);
+		$this->assertCount(2, $this->started);
+	}
+
+	public function testARecentlyStartedRunIsLeftAlone(): void {
+		$this->system = ['zuiddrecht' => ['daily' => true]];
+		$this->trigger->tick();
+		$this->active['zuiddrecht']      = true;
+		$this->activeSince['zuiddrecht'] = ['startedAt' => (time() - 60)];
+
+		$this->trigger->tick();
+
+		$this->assertArrayNotHasKey('example_set_run_zuiddrecht', $this->appValues);
+		$this->assertCount(1, $this->started);
 	}
 
 	public function testAnUnchangedLineQueuesNothing(): void {
