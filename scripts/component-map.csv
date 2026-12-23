@@ -343,6 +343,7 @@ Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/JsonLinesScan.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/OwnMailReverseLookup.php,,Controller,,,,,Integrations
+Controller/Support/EmailDispatchMessage.php,,Controller,,,,,Integrations
 Controller/Support/MailMessageIdReverseLookup.php,,Controller,,,,,Integrations
 Controller/ManifestController.php,83,Controller,Configuration,Configuration/Controller/ManifestController.php,0,,Configuration
 Controller/MapLinksController.php,124,Controller,Integrations,Integrations/Controller/MapLinksController.php,0,,Integrations
@@ -3361,6 +3362,7 @@ Service/Object/TranslatedNamePicker.php,70,Service,Service,Service/Object/Transl
 Service/Object/StoredLanguageMapDecoder.php,60,Service,Service,Service/Object/StoredLanguageMapDecoder.php,0,,Core
 Service/Object/UpsertOnKeyException.php,24,Service,Service,Service/Object/UpsertOnKeyException.php,0,,Core
 Service/Object/UpsertOnKeyHandler.php,140,Service,Service,Service/Object/UpsertOnKeyHandler.php,0,,Core
+Service/Object/UpsertOnKeyGuard.php,,Service,,,,,Core
 Service/Object/UserActivityStamper.php,32,Service,Service,Service/Object/UserActivityStamper.php,0,,Core
 Service/Object/UtilityHandler.php,41,Service,Service,Service/Object/UtilityHandler.php,0,,Core
 Service/Object/UuidPattern.php,6,Service,Service,Service/Object/UuidPattern.php,0,,Core

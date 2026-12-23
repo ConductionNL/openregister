@@ -2666,6 +2666,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/UpsertOnKeyHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/UpsertOnKeyGuard[.]php$'
+        - type: directory
           value: 'lib/Service/Object/UpsertOnKeyHandlerInterface[.]php$'
         - type: directory
           value: 'lib/Service/Object/UpsertOnKeyRequest[.]php$'
@@ -6705,6 +6707,8 @@ deptrac:
           value: 'lib/Controller/Support/OpenProjectLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OwnMailReverseLookup[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/EmailDispatchMessage[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PhotoLinksControllerServices[.]php$'
         - type: directory
