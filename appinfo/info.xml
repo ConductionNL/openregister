@@ -138,6 +138,7 @@ Vrij en open source onder de EUPL-licentie.
 
 	<background-jobs>
 		<job>OCA\OpenRegister\BackgroundJob\LogCleanUpTask</job>
+		<job>OCA\OpenRegister\BackgroundJob\CheckSchemaSourcesJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\RegisterFilesShareJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\RequestAlertJob</job>
@@ -147,6 +148,7 @@ Vrij en open source onder de EUPL-licentie.
 		<job>OCA\OpenRegister\BackgroundJob\OriginalRetentionJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ScheduledMessageSweepJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ExampleSetDailyRefreshJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\ExampleSetConfigTriggerJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\SharerAccessSweepJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\RecomputeTimersForCalendarJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\StateHistoryRebuildJob</job>
@@ -538,6 +540,10 @@ Vrij en open source onder de EUPL-licentie.
 			     openregister.seed_directory) imports once every register the
 			     app ships exists, so a seed file may use them. -->
 			<step>OCA\OpenRegister\Repair\SeedFromDirectory</step>
+			<!-- Gives schemas imported from the retired bundled Schema.org and GGM snapshots their
+			     schema provider, upstream release and licence (REQ-SIE-009). Idempotent: a migrated
+			     block names its provider and is skipped. -->
+			<step>OCA\OpenRegister\Repair\MigrateImportSourceSnapshots</step>
 		</post-migration>
 		<install>
 			<!-- FIRST, before any step writes an audit row: a fresh install runs the

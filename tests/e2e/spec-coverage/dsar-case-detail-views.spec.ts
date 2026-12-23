@@ -418,7 +418,7 @@ test.describe('dsar-case-detail-actions — evidence, export and the seams', () 
 		await expect(detail.locator('.caseDetailHeader h2')).toHaveText(
 			'Inzageverzoek P. Visser',
 		)
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		expect(downloads).toHaveLength(1)
 		const bundleCalls = seen.filter((s) =>
 			s.path.startsWith('/gdpr/cases/case-evidence/bundle'),

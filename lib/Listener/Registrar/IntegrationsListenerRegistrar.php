@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialSecretPurgeListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
@@ -81,6 +82,19 @@ final class IntegrationsListenerRegistrar {
 			$context->registerEventListener($event, WebhookDeliveryListenerInterface::class);
 		}
 	}//end webhookDelivery()
+
+	/**
+	 * Remove a brokered credential's stored secret when its object is deleted by any route.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/credential-delete-purges-secret/specs/credential-broker/spec.md#requirement-deleting-a-credential-by-any-route-removes-its-stored-secret
+	 */
+	public static function credentialSecretPurge(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectDeletedEvent::class, CredentialSecretPurgeListenerInterface::class);
+	}//end credentialSecretPurge()
 
 	/**
 	 * Webhook delivery on lock, unlock and revert.

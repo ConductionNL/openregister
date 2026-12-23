@@ -59,8 +59,8 @@ final class AuditRecorderRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(14, $declared);
+		$this->assertCount(13, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(14, (new ReflectionClass(AuditRecorderInterface::class))->getMethods());
+		$this->assertCount(13, (new ReflectionClass(AuditRecorderInterface::class))->getMethods());
 	}
 }

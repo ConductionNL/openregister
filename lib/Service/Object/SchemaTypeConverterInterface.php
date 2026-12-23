@@ -31,6 +31,16 @@ namespace OCA\OpenRegister\Service\Object;
 interface SchemaTypeConverterInterface {
 
 	/**
+	 * The read type of a string-stored property whose JSON container text reads back decoded.
+	 *
+	 * A property without a declared type, and a translatable one (stored as its locale map),
+	 * read this way. A property that declares `type: string` reads back exactly as stored.
+	 *
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
+	 */
+	public const DECODED_STRING = 'string-json-container';
+
+	/**
 	 * Convert a raw column value to the PHP type its schema property declares.
 	 *
 	 * @param mixed  $value      The raw column value as returned by the DB driver.
