@@ -1,1 +1,2 @@
 2026-12-23T05:37:21Z ag-7 thematiq#3719 app-menu section headings as token rules (frankendesk, kvk, rijkshuisstijl), harness 0 diffs; next: kvk submit, frankendesk cn-brand-bar
+2026-12-23T08:02:12Z cc-4 (sonnet) examined, no change: thematiq css lane needs the computed-style harness/stack and #3719 still blocks it

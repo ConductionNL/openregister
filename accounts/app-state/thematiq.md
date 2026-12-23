@@ -202,3 +202,9 @@
 ## 2026-12-23T05:38:18Z ag-3 (sonnet, app-thematiq)
 - Main ad60c704 green. Goal 2: thematiq#3720 (feature/cov-thematiq-ag3-1223 -> feature/test-coverage, non-draft): FrankendeskDarkSchemeTest (2 tests, mutant caught) links 'The dark scheme follows the DSFR dark'.
 - Spec drift, left unlinked: views corners (spec 4px, sheet 0), light roles (counter radius 9999px vs 11px, table head weight 700 vs 500), brand bar (spec hides emblem, sheet draws 41x36 emblem).
+
+## 2026-12-23T06:16:15Z cc-6 (sonnet, app-thematiq)
+- Main ad60c704 green (41 success, 15 skipped), no CONFLICTING non-draft PR of ours. feature/test-coverage 6acbbbe7: check_e2e_coverage 103 scenarios left (frankendesk 25, workplace-layout 19, admin-settings 10, baarn 5, zuiddrecht 4, rijkshuisstijl 3, kvk 3+2), almost all browser measurements or spec drift. Nothing pushed.
+- Tried to link component-playground 'An administrator changes the primary colour' to playgroundComponentEdit.spec.js 'shows an unsaved login button colour in the preview...': NOT linked, two mutations (admin.js:1309 preview setProperty, admin.js:4800 writeLiveToken) both left the 5 tests green, so the test does not prove the Then. Needs a mutation target first (find which writer paints #nldesign-preview for a component edit).
+- Unlinked candidates with no matching test: platform-properties 'favicon uploaded in core stays' (no test asserts the sync leaves a core favicon alone when no sync runs), 'administrator installs thematiq' (app store, browser), component-playground 'Choosing a component filters the editor' (no full-list control test).
+2026-12-23T07:56:20Z jc-5 (sonnet) app-thematiq: main green, no CONFLICTING PRs (3715/3718/3719 blocked on checks only). Remaining gate-19 items are browser measurements or spec drift; nothing pushed.

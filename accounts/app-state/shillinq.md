@@ -563,3 +563,15 @@
 
 ## 2026-12-23T05:13:12Z cb-6 (sonnet), app-shillinq goal 1
 - shillinq#4159 (feature/fix-main-green-shillinq-vitest-20261223 -> main, non-draft): 3 quick-draft vitest specs expected the old 30-day term after #4152; fixed, full vitest green except backendL10nKeys (needs #4149). Still red on main: phpmd (not investigated), Quality Report.
+
+##  cb-3 (sonnet) app-shillinq goal 1
+- main red = phpmd (MaterialiseGlTransactionAction 1305 lines / 38 methods), l10n and vitest (fixed by #4149, #4159). shillinq#4160 (feature/fix-main-green-shillinq-phpmd-20261223 -> main, non-draft): FX-at-booking step split into BookingAtRate; phpmd both rulesets clean, phpcs 0, phpstan 0, full phpunit-unit 16003 OK, mutant caught.
+- TIP: composer install --prefer-dist works here (vendor/bin phpmd/phpunit/phpstan). pdepend CBO counts static calls and type hints, so moving a call out of a class means no stray TypedFxRate:: left behind; phpmd StaticAccess flags BookingAtRate::x().
+
+## 2026-12-23T07:03:46Z cb-4 (sonnet) app-shillinq goal 4
+- shillinq#4161 (feature/refactor-shillinq-ccn-cb4b-1223 -> feature/refactoring, non-draft): 12 more CCN 8 units to <=7 (deriveQuantity, ConsolidationRunService::members, getStockDelta, configuredPairs, CashflowHorizonRun::field, PortalManifestWords::translate, discardRefusal, searchContactByNameAndIban, PaymentPlanBankMatcher::candidates, InvoiceDocuments::entryOf). Two boundary tests added (cut-off equality, amount tolerance); mutants killed. lizard -C 7 lib warnings 68 -> 58. Touched suites green, phpcs clean.
+- Left: lizard -l php -C 7 -w lib (e.g. EuDeclarationBuilder::submit, PeppolBisOrderMapper::toUblOrderXml, SelfBilledInvoiceReview::reject, PaymentReconciliationService::reconcile, SubscriptionCancellationService::cancel, PaymentPlanAllocator::allocate, controller show/clear/handle units). Push onto #4161 until it merges, then open a new branch from feature/refactoring. Setup: bash ~/st/bin/composer-cloud.sh ~/sh (cached).
+- 2026-12-23T07:03:46Z cb-4 run-end 10m reason:other: context-full (tool-heavy run; clock reads ~10m) lanes:app-shillinq green:main fixes #4149/#4159/#4160 pending merge scenarios:n/a perf:0 sig:12 units
+
+## 2026-12-23T07:20:43Z jc-7 (lane iafc-eboekhouden-booking)
+- shillinq#4162 feature/ledger-booking-types: OpenSpec change `ledger-booking-types` (tasks 1-3 ticked). Generic classes in lib/Service/Ledger/Booking (BookingJournal(vatCodes)->lines(booking) in cents, ledgerId by identity, VAT code {rate, ledgerId, reverseChargeLedgerId?}). Next run: tasks 4-8 on the same branch if not merged, else a new feature/ branch; then the integriq eboekhouden-shillinq package mapping.

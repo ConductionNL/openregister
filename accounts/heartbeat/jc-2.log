@@ -165,3 +165,12 @@
 2026-12-23T05:30:58Z jc-2 start
 2026-12-23T05:31:35Z jc-2 end app-planninq green:yes scenarios:none perf:0 sig:0
 - 2026-12-23T05:31:35Z jc-2 run-end 8m reason:other: all free lanes saturated (perf lanes waiting on Ruben/refstack, app lanes DONE with only dependabot PRs) lanes:app-planninq
+2026-12-23T06:30:58Z jc-2 start
+2026-12-23T06:33:44Z jc-2 end app-openregister green:unchanged scenarios:covered 1027->1026 perf:0 sig:0
+- 2026-12-23T06:33:44Z jc-2 run-end 12m reason:other: openregister coverage left is UI/drift needing a Playwright stack or decisions; every other lane is saturated, waiting or leased lanes:app-openregister
+2026-12-23T07:32:19Z jc-2 start
+2026-12-23T07:33:06Z jc-2 end app-dossiq green:main-ok scenarios:none perf:0 sig:0
+- 2026-12-23T07:33:06Z jc-2 run-end 12m reason:other: only free p1 lane dossiq held one 28-file semantic conflict (#10253) not safely resolvable without a vendor tree; other lanes saturated per notes lanes:app-dossiq
+2026-12-23T08:31:10Z jc-2 start
+2026-12-23T08:31:25Z jc-2 idle all sonnet-eligible app/perf lanes saturated or waiting per lastrun notes (dossiq held by conflict, others no buildable item)
+- 2026-12-23T08:31:25Z jc-2 run-end 6m reason:other: every sonnet-eligible lane saturated/waiting per fresh lastrun notes, nothing buildable lanes:none

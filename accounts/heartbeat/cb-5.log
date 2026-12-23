@@ -130,3 +130,9 @@
 2026-12-23T05:04:29Z cb-5 end app-dossiq saturated, released
 2026-12-23T05:38:12Z cb-5 end app-openregister Architecture 81% no failures
 - 2026-12-23T05:38:12Z cb-5 run-end 42m reason:other: openregister Architecture suite slow (25 min cap) and other app lanes saturated lanes:app-dossiq,app-openregister
+2026-12-23T06:04:15Z cb-5 start
+2026-12-23T06:08:17Z cb-5 end app-dossiq dossiq#10292 gate-19 -1
+- 2026-12-23T06:08:17Z cb-5 run-end 25m reason:other: free app lanes saturated or leased, one coverage PR pushed lanes:app-dossiq
+2026-12-23T07:05:40Z cb-5 start
+2026-12-23T07:06:31Z cb-5 end app-opencatalogi #3855 conflict resolved
+- 2026-12-23T07:06:31Z cb-5 run-end 17m reason:other: openregister saturated, opencatalogi/dossiq/portaliq done by others minutes ago, other app lanes leased or saturated lanes:app-openregister,app-opencatalogi

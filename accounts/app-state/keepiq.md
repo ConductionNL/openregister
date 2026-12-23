@@ -548,3 +548,6 @@
 - Goal 2: keepiq#2405 (feature/cov-keepiq-scenarios-cc8-1223 -> feature/test-coverage, non-draft): cc-8's last commit (secret-edit-modal.spec.ts) that missed #2403.
 - Goal 4: keepiq#2406 (feature/refactor-keepiq-ag5-1223b -> feature/refactoring, non-draft): KeyGeneratorService::generateFromRegex policy gate -> applyRegexPolicy; 148 tests OK, mutant killed. Left: Db entity ctors, HandoverDraft::item, SecretService::__construct (DI).
 - SETUP: composer-cloud.sh ~2 min. TRAP: 'git fetch origin <branch>' alone does not create origin/<branch> in a --single-branch clone; fetch with an explicit refs/remotes refspec.
+
+## 2026-12-23T07:44:56Z ag-3 (sonnet, app-keepiq)
+- Goal 4: keepiq#2409 (feature/refactor-keepiq-ag3-1223 -> feature/refactoring, non-draft): CertificateAuthorityService::storeRenewedChain 5 -> 3 params; 45 tests OK, mutant killed. Left in php unit interfacing: SecretService::fuzzyPagedScan (5), SecretController::searchLive (5); controller route methods are API signatures.

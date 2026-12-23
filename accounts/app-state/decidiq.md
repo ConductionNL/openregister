@@ -659,3 +659,14 @@
 ## 2026-12-23T05:30:42Z ag-2 (sonnet), app-decidiq goal 4
 - decidiq#3202 (feature/refactor-decidiq-ag2-1223 -> feature/refactoring, non-draft): MigrateCommentsToTalkLeaf::migrateOne (10 -> 5) and MigrateConsultationsToOneSchema::mapAsk/mapAnswer under CCN 6; Migration unit dir 197 green, 2 mutants killed, phpcs/phpmd clean.
 - Left CCN 7-9: MigrateQuestionsToAgendaItems::migrateAll, RenameStepTypes::rewriteSchema, MigrateTheLastTwoDutchNames::mapRow, ImportOriCommand::execute, ApiRouteFolding, UrgencyTriggerGuard.
+
+## 2026-12-23T06:07:17Z jc-6 (sonnet), app-decidiq goal 4
+- decidiq#3203 (feature/refactor-decidiq-jc6-1223b -> feature/refactoring, non-draft): MigrateQuestionsToAgendaItems::migrateAll (migrateSchema, typeIdFor) and RenameStepTypes::rewriteSchema (renamedSteps) split. Unit suite 7174 OK; a new test kills two surviving mutants. TRAP: phpcs forbids inline ternaries (use if/return); lizard counts || and && each.
+- Left CCN 7+: MigrateTheLastTwoDutchNames::mapRow, ImportOriCommand::execute, ApiRouteFolding, UrgencyTriggerGuard, UrgentRatificationService (needs class split first).
+
+## 2026-12-23T06:59:25Z ag-6 (sonnet), app-decidiq goal 4
+- decidiq#3204 (feature/refactor-decidiq-ag6-1223 -> feature/refactoring, non-draft): MigrateTheLastTwoDutchNames::mapRow/parentsFirst (isReference, waitsForParent) and ImportOriCommand::execute (importOrPreview) under CCN 8; new cycle/self-parent test; strict-failure mutant caught; phpcs, phpmd, phpstan clean.
+- NOT doable as a method split: UrgentRatificationService::appendRatification (+1 method pushes the class over phpmd ExcessiveClassComplexity 55) and ApiRouteFolding::withVersionedPaths (extracting placeOf moves CCN 8 into the helper and the class goes 59 > 55). Both need a class split (new collaborator) first. No CCN 8+ unit left otherwise (lizard -C 7).
+
+## 2026-12-23T08:01:40Z ag-6 (sonnet), app-decidiq goal 4
+- decidiq#3205 (feature/refactor-decidiq-ag6-1223b -> feature/refactoring, non-draft): UrgentRatificationService row readers moved to new RatificationRows (instance, injected with a default), ratifyingBodyOf extracted; class now has headroom for appendRatification split next. tests/Unit 7131 OK, phpmd clean. NOTE: Write tool paths must be under /root (~), not /home/user. Next: appendRatification CCN 8->6 now fits; ApiRouteFolding class split.

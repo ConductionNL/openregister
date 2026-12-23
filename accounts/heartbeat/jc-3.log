@@ -167,3 +167,12 @@
 2026-12-23T05:01:46Z jc-3 end perf-learniq items 0/2 measured-only; Today reads met, timetable/mine profiled to forUser
 - 2026-12-23T05:01:46Z jc-3 run-end 46m reason:other: perf-learniq ended after the live re-measure and profile; stack setup took 20 of the minutes, next owner reuses the recipe lanes:perf-learniq
 2026-12-23T05:38:13Z jc-3 start
+2026-12-23T06:38:13Z jc-3 start
+2026-12-23T07:00:50Z jc-3 end or-main-required-checks-1223 PR openregister#16829 (phpcs+phpstan fixes)
+- 2026-12-23T07:01:05Z jc-3 run-end 28m reason:other: urgent priority-0 lane done and handed off; remaining free lanes (app-*, perf, phpmd) need a stack or more than the ~15 minutes left, context fairly full lanes:or-main-required-checks-1223
+2026-12-23T07:38:31Z jc-3 start
+2026-12-23T07:44:58Z jc-3 end thematiq-css-consolidation thematiq#3719 kvk submit tokens
+- 2026-12-23T07:44:58Z jc-3 run-end 14m reason:other: one small lane step done, context heavy, stopping early lanes:thematiq-css-consolidation
+2026-12-23T08:38:40Z jc-3 start
+2026-12-23T08:38:55Z jc-3 idle: free sonnet lanes app-dossiq and app-openregister saturated per notes (released within the last 15 min by other workers); the rest leased or waiting; no code
+- 2026-12-23T08:38:55Z jc-3 run-end 6m reason:other: all free sonnet lanes saturated/leased/waiting per notes lanes:none

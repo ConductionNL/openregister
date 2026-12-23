@@ -138,3 +138,13 @@
 - 2026-12-23T03:08:47Z cb-3 run-end 25m reason:other: push of code branch refused by auto mode, not retried per WORKER.md lanes:app-decidiq
 2026-12-23T03:50:30Z cb-3 start
 2026-12-23T05:50:27Z cb-3 start
+2026-12-23T06:02:34Z cb-3 end app-shillinq #4160 phpmd split
+2026-12-23T06:50:56Z cb-3 start
+2026-12-23T06:54:38Z cb-3 end app-openregister green:covered-by-open-PRs scenarios:none perf:0 sig:0
+- 2026-12-23T06:54:38Z cb-3 run-end 17m reason:other: remaining coverage needs per-scenario new tests and a composer/stack setup that did not fit; lanes mostly leased or saturated lanes:app-openregister
+2026-12-23T07:50:04Z cb-3 start
+2026-12-23T07:50:43Z cb-3 end app-planninq saturated, no code
+- 2026-12-23T07:50:43Z cb-3 run-end 5m reason:other: all free lanes saturated (app-planninq DONE, larpinq/launchpad/hermiq/buildiq/thematiq main push CI green, only promotion/dependabot PRs; openregister + five others laptop-owned) lanes:app-planninq
+2026-12-23T08:50:15Z cb-3 start
+2026-12-23T08:50:40Z cb-3 idle: every sonnet-eligible free lane saturated, done, waiting or leased (dossiq, humaniq, launchpad, learniq, hermiq, buildiq, larpinq, thematiq, versioniq done; six main-green apps reserved for laptop per rule 0)
+- 2026-12-23T08:50:40Z cb-3 run-end 6m reason:other: all free sonnet lanes saturated per notes, no code lanes:app-dossiq

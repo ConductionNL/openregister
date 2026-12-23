@@ -2178,3 +2178,23 @@
 2026-12-23T05:11:02Z cb-6 start
 2026-12-23T05:13:12Z cb-6 end app-shillinq #4159 vitest fix; phpmd still red
 - 2026-12-23T05:13:12Z cb-6 run-end 25m reason:other: shillinq main fix pushed, rest of apps saturated per notes lanes:app-shillinq
+2026-12-23T06:18:09Z cb-7 start
+2026-12-23T06:20:08Z cb-7 end iafc-merge-train shillinq#4146 READY, rest waits on CI
+2026-12-23T06:28:33Z cb-8 start
+2026-12-23T06:28:57Z cb-7 end app-openregister green:covered-by-open-PRs scenarios:1145->1138 perf:0 sig:0
+2026-12-23T06:55:39Z cb-8 end mijn-conduction-build-r2-1222 READY portaliq#4978 (Documenten folders open own pages)
+2026-12-23T06:56:59Z cb-8 end contract-flow-1223 analysed, plan in app-state, no code
+2026-12-23T07:03:20Z cb-8 end contract-flow-1223 READY pipelinq#5536 (client quotes in portal)
+- 2026-12-23T07:03:20Z cb-8 run-end 38m reason:other: two READY PRs (portaliq#4978, pipelinq#5536); the next contract-flow step is a schema change with a version bump and tests, which does not fit the ~7 minutes left lanes:mijn-conduction-build-r2-1222,contract-flow-1223
+2026-12-23T07:12:26Z cb-6 start
+2026-12-23T07:12:48Z cb-6 end app-openregister saturated
+2026-12-23T07:12:59Z cb-6 end app-opencatalogi waiting on CI
+- 2026-12-23T07:12:59Z cb-6 run-end 6m reason:other: priority-1 app lanes saturated (open PRs cover every red, CI queued; others recently released); no code to add lanes:app-openregister,app-opencatalogi
+2026-12-23T08:04:39Z cb-5 start
+2026-12-23T08:04:55Z cb-5 idle all app/perf lanes saturated, leased, or protected main (integriq: only synchronize() 17 + DI constructs left, gate-123 needs structural change; no free work)
+- 2026-12-23T08:04:55Z cb-5 run-end 3m reason:other: every app-* lane saturated per notes within the last 90 min or leased; integriq main red is laptop's under rule 0; no code added lanes:app-integriq(read only)
+2026-12-23T08:19:10Z cb-7 start
+2026-12-23T08:28:39Z cb-8 start
+2026-12-23T08:32:55Z cb-8 end iafc-merge-train #16746 conflict resolved
+2026-12-23T08:37:32Z cb-8 end contract-flow-1223 shillinq#4166 listener
+2026-12-23T08:56:57Z cb-7 end iafc-eboekhouden-booking shillinq#4164 tasks 5.1/5.3/7.2a + integriq#5090 task 5.2

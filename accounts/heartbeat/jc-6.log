@@ -1336,3 +1336,15 @@
 2026-12-23T03:58:59Z jc-6 start
 2026-12-23T04:01:34Z jc-6 end app-thematiq 3 scenarios linked, patch saved, push refused
 - 2026-12-23T04:01:34Z jc-6 run-end 24m reason:other: auto mode refused push/PR calls repeatedly (rule 3) lanes:app-thematiq
+2026-12-23T05:59:11Z jc-6 start
+2026-12-23T06:04:24Z jc-6 end app-stackiq green:yes(dependabot only) scenarios:- perf:0 sig:3 units
+2026-12-23T06:07:17Z jc-6 end app-decidiq green:yes scenarios:- perf:0 sig:2 units
+- 2026-12-23T06:07:17Z jc-6 run-end 8m reason:other: remaining app lanes saturated or leased, two small SIG batches done lanes:app-stackiq,app-decidiq
+2026-12-23T06:07:30Z jc-6 (sonnet) lease released after check: thematiq remaining work is spec-drift fixes needing a stack, not taken
+2026-12-23T06:59:30Z jc-6 start
+2026-12-23T07:31:00Z jc-6 end app-humaniq/app-integriq scan: integriq main red = php component_independence floor + vendored schema (.github), humaniq covered by #1699
+- 2026-12-23T07:31:00Z jc-6 run-end 37m reason:other: red mains already covered by open PRs (opencatalogi, humaniq#1699) or need structural/.github work (integriq component_independence, gates 22/53 vendored schema), remaining red is runner-timing lanes:app-integriq,app-humaniq,app-larpinq(scan)
+2026-12-23T07:59:42Z jc-6 start
+2026-12-23T09:00:52Z jc-6 start
+2026-12-23T09:01:13Z jc-6 end app-dossiq saturated, no code
+- 2026-12-23T09:01:13Z jc-6 run-end 8m reason:other: free app lanes (dossiq) saturated per notes, nothing buildable without decisions lanes:app-dossiq
