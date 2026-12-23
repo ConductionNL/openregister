@@ -62,6 +62,8 @@ interface AppConfigurationImporterInterface extends AppConfigurationImportInterf
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 *
+	 * @deprecated Use importApp(new AppImport(...)); the force flag goes once no app passes it.
+	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
 	#[\Override]
