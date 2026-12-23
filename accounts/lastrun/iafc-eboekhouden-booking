@@ -1,1 +1,1 @@
-2026-12-23T16:33:49Z ag-7 analysis only (BBV VAT ledger needs per-chart hint or a fallback in VatCodeLedgerLinks; NOTE in queue); no code
+2026-12-23T17:21:40Z ag-8 integriq#5105 (booking rows state the source VAT, 0.4.0); shillinq 5.2 ticked on #4173; 8.6 plan in app-state
