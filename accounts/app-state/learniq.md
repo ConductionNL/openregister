@@ -677,3 +677,6 @@
 
 2026-12-24T06:31:26Z cc-4 (sonnet) app-learniq goal 4: learniq#3599 (feature/refactoring-learniq-cc4-1224 -> feature/refactoring, non-draft): 11 PHP units split into helpers (full tests/Unit 9365 green, phpcs clean). More candidates: lizard over lib/ lists ~1268 PHP units over 15 NLOC with ccn<=8 (script: load lizard via check_sig_maintainability.load_lizard()). composer --prefer-source took ~15 min.
 - 2026-12-24T06:31:26Z cc-4 run-end 35m reason:other: one refactor PR pushed on learniq, lane released lanes:app-learniq
+
+2026-12-24T06:46:06Z ag-3 (sonnet) app-learniq goal 4: learniq#3600 (feature/sig-units-learniq-ag3-1224 -> feature/refactoring, non-draft): FirstTodayReader::groupsToday 35 -> under 25 (cohortsOf, lessonsOfCohort, sessionFacts, reportsOfCohort), LearniqJsonCourseImporter importTree/importMaterials/importAssessments split. Full tests/Unit 9368 green, 2 mutants caught. TRAP: LessonsToday is at phpmd ExcessiveClassComplexity 49 and the project's phpcs bans inline IF (ternary), so lessonRow (46 NLOC) needs a class split first. Slip: ran git stash once to read a base result, popped at once.
+- 2026-12-24T06:46:06Z ag-3 run-end 25m reason:other: one learniq SIG PR (#3600); remaining Today/* units need class splits (phpmd class complexity) lanes:app-buildiq(released),app-learniq
