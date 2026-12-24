@@ -99,3 +99,23 @@
 2026-12-24T15:06:59Z launchpad feature/test-coverage #4643 held: new red: PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
 2026-12-24T15:07:23Z planninq feature/performance #1732 held: new red: Hydra Gates Quality Report;
 2026-12-24T15:07:29Z planninq feature/refactoring #1733 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Quality Report;
+2026-12-24T15:32:06Z dossiq feature/refactoring #10170 held: new red: Frontend Tests (unit) PHP Quality (phpcs) Vue Quality (eslint);
+2026-12-24T15:32:47Z integriq feature/performance #5085 held: new red: Security (composer) Vue Quality (eslint) lint-check;
+2026-12-24T15:33:10Z learniq feature/performance #3559 held: new red: PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, pgsql);
+2026-12-24T15:33:43Z humaniq feature/performance #1698 held: new red: Quality Report Vue Quality (eslint);
+2026-12-24T15:33:49Z humaniq feature/refactoring #1726 held: new red: PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2026-12-24T15:33:52Z humaniq feature/refactoring #1726 red told on humaniq#1737 (story #1750)
+2026-12-24T15:34:13Z filinq feature/performance #3038 held: new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+2026-12-24T15:34:37Z decidiq feature/performance #3198 held: new red: Frontend Check (format);
+2026-12-24T15:35:02Z keepiq feature/test-coverage #2430 held: new red: PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T15:35:17Z opencatalogi feature/refactoring #3857 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHP Quality (psalm) Vue Quality (eslint);
+2026-12-24T15:35:20Z opencatalogi feature/refactoring #3857 red told on opencatalogi#3886 (story #3897)
+2026-12-24T15:35:34Z buildiq feature/performance #2572 held: new red: Frontend Check (format);
+2026-12-24T15:35:48Z buildiq feature/test-coverage #2594 held: new red: Frontend Check (format);
+2026-12-24T15:36:05Z hermiq feature/refactoring #2521 held: new red: PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T15:36:08Z hermiq feature/refactoring #2521 red told on hermiq#2594 (story #2619)
+2026-12-24T15:36:14Z hermiq feature/test-coverage #2552 held: new red: PHP Quality (phpstan) PHP Quality (psalm);
+2026-12-24T15:36:35Z launchpad feature/performance #4619 held: new red: Frontend Check (format) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T15:36:49Z launchpad feature/test-coverage #4643 held: new red: PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T15:37:15Z planninq feature/performance #1732 held: new red: Hydra Gates Quality Report;
+2026-12-24T15:37:21Z planninq feature/refactoring #1733 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Quality Report;
