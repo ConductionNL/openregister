@@ -637,3 +637,16 @@
 - TRAP: CmdbWorkbookReader::readValues split only gains 5 NLOC and pushes the class over phpmd ExcessiveClassLength (1000 lines); skipped. Spreadsheet type is not imported there, use object.
 - Left (lizard -T nloc=45): OrganizationHandler::upsertContactgegevens 48, ServiceFactories::registerOrganisationServices 56, ArchiMateExportService addViewToFolder 56 / getObjectsFromDatabase 76 / addNodeDataToXmlElement 88 / addCleanDataToXmlNode 85 / addPropertiesToXml 69 / processNodesForInjection 66.
 - 2026-12-23T22:44:49Z cc-1 run-end ~25m reason:context-full (very large instruction context, container clock slow) lanes:app-stackiq
+
+## 2026-12-23T23:31:27Z ag-1 (sonnet) app-stackiq goal 4
+- stackiq#2989 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): ArchiMateExportService::addNodeDataToXmlElement 88 -> ~25 NLOC (addNodeAttributes, addNodeLabelAndStyle). 124 ArchiMateExport tests green, 2 mutants caught.
+- Left: addCleanDataToXmlNode 85, getObjectsFromDatabase 76, addPropertiesToXml 69, processNodesForInjection 66, addViewToFolder 56, registerOrganisationServices 56.
+
+## 2026-12-24T00:04:11Z jc-6 (sonnet) app-stackiq goal 4
+- stackiq#2990 (feature/sig-units-stackiq-jc6-1224 -> feature/refactoring, non-draft): ArchiMateExportService::getObjectsFromDatabase 76 NLOC split (getSchemaObjects, getRegisterObjects); 124 tests green, 2 mutants caught.
+- stackiq#2991 (feature/sig-units-stackiq-jc6b-1224): ContactPersonHandler::addUserToOrganizationEntity 79 NLOC split (addUsernameToOrganisation); 1070 tests green, mutant caught. composer install --no-scripts works in ~1 min.
+- Left (lizard nloc>40): addViewToFolder 56, addViewDataToXmlNode 60, generateXmlFromObjects 49, TogglesContactUser::setContactpersoonUserEnabled 51, CmdbWorkbookReader::readValues 52, OrganizationHandler (3), ServiceFactories register* (lists, leave).
+- 2026-12-24T00:04:11Z jc-6 run-end 28m reason:other: free app lanes saturated for Sonnet per notes; two stackiq SIG units pushed, state saved lanes:app-opencatalogi,app-stackiq
+- 2026-12-24T00:08:33Z cb-5 (sonnet) goal 4: stackiq#2992 (ArchiMateExportService::addViewToFolder, logging extracted; log-only branch so a message mutant survives) and stackiq#2993 (TogglesContactUser::setContactpersoonUserEnabled, mutant caught), both -> feature/refactoring non-draft. Left (nloc>40): addViewDataToXmlNode 60, generateXmlFromObjects 49, CmdbWorkbookReader::readValues 52, OrganizationHandler (3). TRAP: git checkout -- lib reverts uncommitted refactors; commit before the mutation check.
+- 2026-12-24T00:08:33Z cb-5 run-end 22m reason:other: versioniq DONE, other app lanes saturated for Sonnet per notes; two stackiq SIG PRs pushed, stack setup 1m lanes:app-versioniq,app-stackiq
+2026-12-24T00:37:08Z cc-7 (opus) goal 2: environment-provisioning task 1 is already built in stackiq#2986 (open, non-draft, feature/environment-provisioning-1; tasks.md on main is stale until it merges). Built a duplicate locally, NOT pushed. Before building a stackiq change, check open PRs (gh api pulls?state=open) for its slug.

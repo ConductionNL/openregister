@@ -171,3 +171,7 @@
 2026-12-23T21:04:38Z cb-5 start
 2026-12-23T21:07:48Z cb-5 end app-buildiq/integriq/versioniq stale @e2e: integriq#5111, buildiq PR; WARN 10->2, 4->0
 2026-12-23T23:05:28Z cb-5 start
+2026-12-23T23:21:11Z cb-5 end app-integriq green:covered scenarios:gate-19 247->246 perf:0 sig:0
+- 2026-12-23T23:21:11Z cb-5 run-end 21m reason:other: composer install consumed 14m, remaining open integriq scenarios are UI/drift/partial and I would not link them dishonestly; no other app lane free (all leased) lanes:app-integriq
+2026-12-24T00:06:06Z cb-5 start
+2026-12-24T00:08:33Z cb-5 end app-stackiq stackiq#2992 #2993 SIG units

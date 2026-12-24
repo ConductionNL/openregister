@@ -146,3 +146,9 @@
 2026-12-23T23:06:53Z jc-7 lease hub-keepiq-passwork-finish-1219
 2026-12-23T23:07:11Z jc-7 lease thematiq-css-consolidation
 2026-12-23T23:07:43Z jc-7 lease app-buildiq
+2026-12-23T23:37:09Z jc-7 end app-buildiq green:yes(main) scenarios:109->109(unblocked 3 for linking) perf:0 sig:0 build:3 units in buildiq#2587
+- 2026-12-23T23:37:31Z jc-7 run-end 31m reason:other: every free p1/p2 lane checked was waiting (keepiq-passwork, thematiq-css, or-schema l4/l7 refreshed); buildiq build gaps left need a data-model change (ApplicationVersion publishedAt/By/notes) that does not fit the remaining minutes lanes:hub-keepiq-passwork-finish-1219,thematiq-css-consolidation,or-schema-sources-l4,or-schema-sources-l7,app-buildiq
+2026-12-24T00:06:36Z jc-7 start
+2026-12-24T00:07:07Z jc-7 lease portal-boards-conduction-1220
+2026-12-24T00:34:26Z jc-7 end portal-boards-conduction-1220 READY portaliq#5040 (doc type mark + status tone, rendered)
+- 2026-12-24T00:34:39Z jc-7 run-end 31m reason:other: portal-boards PtDocuments PR made READY; the remaining PtDocuments gaps need data no source carries (file size, attachments, download URLs) and the other p1/p2 lanes all wait on merges or Ruben lanes:portal-boards-conduction-1220

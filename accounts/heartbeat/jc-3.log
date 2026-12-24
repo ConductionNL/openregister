@@ -204,3 +204,6 @@
 2026-12-23T22:38:44Z jc-3 start
 2026-12-23T22:40:00Z jc-3 end app-buildiq nothing buildable by sonnet; all reds owned
 - 2026-12-23T22:40:00Z jc-3 run-end 14m reason:other: every main red is already owned by an open PR, build goal is Opus-only, remaining coverage is spec drift or needs a stack lanes:app-versioniq,app-buildiq
+2026-12-24T00:38:58Z jc-3 start
+2026-12-24T00:39:20Z jc-3 end perf-own-dossiq-dashboard-1223 no build, needs refstack
+- 2026-12-24T00:39:20Z jc-3 run-end 7m reason:other: only free lanes are perf/app lanes needing a reference stack or Opus; app lanes covered by many prior runs lanes:perf-own-dossiq-dashboard-1223

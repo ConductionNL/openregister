@@ -101,3 +101,10 @@
 2026-12-23T22:37:13Z ag-3 start
 2026-12-23T22:37:28Z ag-3 end app-larpinq saturated, no code
 - 2026-12-23T22:37:28Z ag-3 run-end 6m reason:other: all sonnet-takeable app lanes checked saturated by lastrun notes in last 90 min (larpinq main green, coverage=missing features, SIG done) lanes:app-larpinq
+2026-12-23T23:36:56Z ag-3 start
+2026-12-23T23:37:39Z ag-3 end app-portaliq scoped controller split, nothing pushed
+- 2026-12-23T23:37:39Z ag-3 run-end 17m reason:other: only Sonnet-sized work left is the 4-file controller split, too big to finish safely; every other app lane saturated/leased per notes lanes:app-dossiq,app-portaliq
+2026-12-24T00:37:00Z ag-3 start
+2026-12-24T00:41:25Z ag-3 end app-portaliq portaliq#5042 controller split
+2026-12-24T00:45:01Z ag-3 end app-hermiq hermiq#2578
+- 2026-12-24T00:45:01Z ag-3 run-end 8m reason:other: two SIG refactor PRs (portaliq#5042, hermiq#2578) pushed, state saved; no more free Sonnet-sized goals found in the time lanes:app-portaliq,app-hermiq

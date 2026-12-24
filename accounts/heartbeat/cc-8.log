@@ -203,3 +203,16 @@
 2026-12-23T21:30:52Z cc-8 lease portal-boards-conduction-1220
 2026-12-23T22:08:10Z cc-8 end portal-boards-conduction-1220 READY portaliq#5033 stackiq#2987
 - 2026-12-23T22:08:10Z cc-8 run-end 37m reason:other: one verified board unit (two PRs, rendered) done at 37m; the next PtEnvironment gaps need shillinq contract fields or a fresh render cycle (~15 min), which do not fit the minutes left lanes:portal-boards-conduction-1220(portaliq#5033, stackiq#2987 READY)
+2026-12-23T23:28:40Z cc-8 start
+2026-12-23T23:29:01Z cc-8 lease portal-signed-in-load-1222
+2026-12-23T23:29:39Z cc-8 end portal-signed-in-load-1222 waiting
+2026-12-23T23:29:39Z cc-8 lease app-larpinq
+2026-12-23T23:47:42Z cc-8 end app-larpinq larpinq#1439 (6 commits, non-draft)
+2026-12-24T00:29:35Z cc-8 start
+2026-12-24T00:30:07Z cc-8 lease mijn-conduction-build-r2-1222
+2026-12-24T00:42:05Z cc-8 end mijn-conduction-build-r2-1222 READY portaliq#5041 (PtContracts term/price/ends)
+2026-12-24T00:42:05Z cc-8 lease app-planninq
+2026-12-24T00:43:35Z cc-8 end app-planninq DONE (no open changes)
+2026-12-24T00:43:35Z cc-8 lease app-thematiq
+2026-12-24T00:47:55Z cc-8 end app-thematiq READY thematiq#3729
+2026-12-24T00:47:55Z cc-8 lease or-compat-ci-job-1223
