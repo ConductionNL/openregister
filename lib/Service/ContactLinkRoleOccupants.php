@@ -85,18 +85,26 @@ final class ContactLinkRoleOccupants implements ObjectRoleOccupantsInterface {
 			return null;
 		}
 
-		// Fails closed: a link whose period cannot be read is not active, so it
-		// grants no role.
-		try {
-			$active = $link->isActiveOn();
-		} catch (Throwable $e) {
-			$active = false;
-		}
-
-		if ($active === false) {
+		if (self::isActiveToday(link: $link) === false) {
 			return null;
 		}
 
 		return $role;
 	}//end occupiedRole()
+
+	/**
+	 * Whether the link is active today. Fails closed: a link whose period
+	 * cannot be read is not active, so it grants no role.
+	 *
+	 * @param ContactLink $link The link.
+	 *
+	 * @return bool True when active.
+	 */
+	private static function isActiveToday(ContactLink $link): bool {
+		try {
+			return $link->isActiveOn();
+		} catch (Throwable $e) {
+			return false;
+		}
+	}//end isActiveToday()
 }//end class
