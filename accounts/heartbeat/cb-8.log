@@ -176,3 +176,4 @@
 2026-12-24T04:01:21Z cb-8 end app-portaliq green:covered(not touched) build:portaliq#5050 perf:0 sig:0
 - 2026-12-24T04:01:21Z cb-8 run-end 35m reason:other: both lanes' remaining items wait on releases or decisions (pipelinq#5586 release for portaliq 4.2; keepiq 0.1 for ClientOrganisationsRequestedEvent; SLA per-priority targets need a domain decision); CI of both PRs still queued lanes:build-dep-pipelinq-portal,app-portaliq
 2026-12-24T04:26:01Z cb-8 start
+2026-12-24T04:32:34Z cb-8 end mijn-conduction-build-r2-1222 READY portaliq#5054
