@@ -1,1 +1,1 @@
-2026-12-24T00:03:19Z waits on CI/merge of portaliq#4976 (CI queued), portaliq#5013 (behind 1, CI cancelled by queue clear), pipelinq#5545 (behind 20); no buildable board gap without them
+2026-12-24T03:04:53Z waits on portaliq#4976, #5013, pipelinq#5545 (all still open, blocked); re-checked by ag-7
