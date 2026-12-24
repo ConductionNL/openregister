@@ -150,6 +150,7 @@ import { NcButton, NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import EditSchemaProvider from '../../../modals/settings/EditSchemaProvider.vue'
 import ConnectionTestIcon from './ConnectionTestIcon.vue'
+import { probeProvider } from '../../../modals/settings/schemaProviderApi.js'
 import { kindLabel } from '../../../modals/settings/schemaProviderForm.js'
 
 const BASE = '/apps/openregister/api/schema-providers'
@@ -263,22 +264,8 @@ export default {
 		 */
 		async probe(provider) {
 			this.probing = provider.id
-			let answer
-			try {
-				const response = await axios.post(
-					generateUrl(BASE + '/{id}/probe', { id: provider.id }),
-				)
-				answer = { ...response.data }
-			} catch (error) {
-				const data = error?.response?.data || {}
-				answer = {
-					reachable: false,
-					message: data.message || '',
-					error: data.error || 'provider_unreachable',
-				}
-			} finally {
-				this.probing = ''
-			}
+			const answer = await probeProvider(provider.id)
+			this.probing = ''
 			this.probes = {
 				...this.probes,
 				[provider.id]: { ...answer, at: new Date().toISOString() },

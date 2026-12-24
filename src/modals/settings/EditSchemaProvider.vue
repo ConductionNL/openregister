@@ -141,8 +141,6 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import axios from '@nextcloud/axios'
-import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -151,6 +149,7 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import ConnectionTestIcon from '../../views/settings/sections/ConnectionTestIcon.vue'
+import { probeProvider, storeProvider } from './schemaProviderApi.js'
 import {
 	bodyFromForm,
 	CUSTOM_KINDS,
@@ -263,30 +262,41 @@ export default {
 		async save() {
 			this.saving = true
 			this.error = ''
-			const body = bodyFromForm(this.form, this.provider)
 			try {
-				const response = this.provider
-					? await axios.put(
-							generateUrl(
-								'/apps/openregister/api/schema-providers/{id}',
-								{ id: this.provider.id },
-							),
-							body,
-						)
-					: await axios.post(
-							generateUrl('/apps/openregister/api/schema-providers'),
-							body,
-						)
-				this.form.secret = ''
-				this.form.replaceSecret = !response.data?.hasSecret
-				this.$emit('saved', response.data)
+				const stored = await storeProvider(
+					bodyFromForm(this.form, this.provider),
+					this.provider,
+				)
+				this.afterSave(stored)
 			} catch (error) {
-				this.error =
-					error?.response?.data?.message
-					|| this.t('openregister', 'The provider could not be saved.')
+				this.error = this.saveFailure(error)
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Empty the credential field, show whether one is stored, hand the provider on.
+		 *
+		 * @param {object} stored The provider as the server stored it
+		 */
+		afterSave(stored) {
+			this.form.secret = ''
+			this.form.replaceSecret = !stored?.hasSecret
+			this.$emit('saved', stored)
+		},
+
+		/**
+		 * What to tell the admin when a save fails: the server's message, else a generic one.
+		 *
+		 * @param {Error} error The failed request
+		 * @return {string} The message
+		 */
+		saveFailure(error) {
+			return (
+				error?.response?.data?.message
+				|| this.t('openregister', 'The provider could not be saved.')
+			)
 		},
 
 		/**
@@ -297,22 +307,8 @@ export default {
 		 */
 		async probe() {
 			this.probing = true
-			try {
-				const response = await axios.post(
-					generateUrl(
-						'/apps/openregister/api/schema-providers/{id}/probe',
-						{ id: this.provider.id },
-					),
-				)
-				this.probeResult = response.data
-			} catch (error) {
-				this.probeResult = {
-					reachable: false,
-					message: error?.response?.data?.message || '',
-				}
-			} finally {
-				this.probing = false
-			}
+			this.probeResult = await probeProvider(this.provider.id)
+			this.probing = false
 		},
 	},
 }

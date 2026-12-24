@@ -104,17 +104,26 @@ export function kindLabel(kind, t) {
 export function formFromProvider(provider) {
 	const source = provider || {}
 	return {
-		id: source.id || '',
-		title: source.title || '',
+		...textFields(source, ['id', 'title', 'slugPrefix']),
 		kind: source.kind || 'json-schema-url',
 		enabled: source.enabled !== false,
 		config: configForForm(source.config),
 		license: licenceForForm(source.license),
-		slugPrefix: source.slugPrefix || '',
 		allowedHosts: (source.allowedHosts || []).join(', '),
 		secret: '',
 		replaceSecret: !source.hasSecret,
 	}
+}
+
+/**
+ * Text fields of a stored provider, an empty string where one is missing.
+ *
+ * @param {object} source The stored provider
+ * @param {string[]} keys The field names
+ * @return {object} The fields
+ */
+function textFields(source, keys) {
+	return Object.fromEntries(keys.map((key) => [key, source[key] || '']))
 }
 
 /**
@@ -177,23 +186,39 @@ function splitList(value) {
  * @return {object} The body
  */
 export function bodyFromForm(form, provider) {
-	const body = { enabled: form.enabled }
-	if (form.replaceSecret && form.secret !== '') {
-		body.secret = form.secret
-	}
+	const body = { enabled: form.enabled, ...typedSecret(form) }
 	if (provider && provider.preset) {
 		return body
 	}
 	return {
 		...body,
-		id: form.id.trim(),
-		title: form.title.trim(),
+		...trimmedText(form, ['id', 'title', 'slugPrefix']),
 		kind: form.kind,
 		config: { ...hiddenConfig(form, provider), ...shownConfig(form) },
 		license: trimmedLicence(form.license),
-		slugPrefix: form.slugPrefix.trim(),
 		allowedHosts: splitList(form.allowedHosts),
 	}
+}
+
+/**
+ * Text fields of the form, trimmed.
+ *
+ * @param {object} form The form
+ * @param {string[]} keys The field names
+ * @return {object} The fields
+ */
+function trimmedText(form, keys) {
+	return Object.fromEntries(keys.map((key) => [key, form[key].trim()]))
+}
+
+/**
+ * The credential, only when the admin typed a new one.
+ *
+ * @param {object} form The form
+ * @return {object} `{ secret }` or nothing
+ */
+function typedSecret(form) {
+	return form.replaceSecret && form.secret !== '' ? { secret: form.secret } : {}
 }
 
 /**
@@ -225,15 +250,25 @@ function hiddenConfig(form, provider) {
  * @return {object} The shown keys
  */
 function shownConfig(form) {
-	const config = {}
-	for (const field of KIND_FIELDS[form.kind] || []) {
-		const value = form.config[field.key]
-		if (value === undefined || value === '' || value === null) {
-			continue
-		}
-		config[field.key] = field.type === 'list' ? splitList(value) : value
-	}
-	return config
+	const fields = (KIND_FIELDS[form.kind] || []).filter((field) =>
+		isFilled(form.config[field.key]),
+	)
+	return Object.fromEntries(
+		fields.map((field) => {
+			const value = form.config[field.key]
+			return [field.key, field.type === 'list' ? splitList(value) : value]
+		}),
+	)
+}
+
+/**
+ * Whether a form value holds something to store.
+ *
+ * @param {string|boolean|null|undefined} value The value
+ * @return {boolean} False for undefined, null and the empty string
+ */
+function isFilled(value) {
+	return value !== undefined && value !== null && value !== ''
 }
 
 /**
