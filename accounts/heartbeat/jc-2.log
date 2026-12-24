@@ -205,3 +205,4 @@
 2026-12-23T23:31:02Z jc-2 start
 2026-12-23T23:31:42Z jc-2 end app-pipelinq nothing new
 2026-12-24T00:32:59Z jc-2 start
+2026-12-24T00:33:34Z jc-2 skip perf-own-ncvue-dashboard-conditions-1223 (needs full refstack A/B)
