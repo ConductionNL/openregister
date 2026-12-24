@@ -180,3 +180,5 @@
 2026-12-24T06:56:54Z cc-2 end app-humaniq green:yes scenarios:n/a perf:0 sig:8 units (humaniq#1733)
 - 2026-12-24T06:56:54Z cc-2 run-end 10m reason:other: clock shows only 10 minutes elapsed but context is long; stopping after one PR with 8 units lanes:app-humaniq
 2026-12-24T08:47:18Z cc-2 start
+2026-12-24T08:48:49Z cc-2 end app-humaniq no PR, saturated for Sonnet; run-end 21m
+- 2026-12-24T08:48:49Z cc-2 run-end 21m reason:other: every free app lane saturated for Sonnet per notes (dossiq, humaniq: remaining work is Playwright or spec drift or Opus build) lanes:app-dossiq,app-humaniq
