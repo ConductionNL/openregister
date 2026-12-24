@@ -357,5 +357,7 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T08:39:25Z app-shillinq (pool ag-3) READY shillinq#4216
 - 2026-12-24T09:13:42Z cb-6 COVERAGE 2026-12-24 measured (story .github#1173); cov/DELTA-2026-12-24.md
 - 2026-12-24T09:16:58Z or-main-gates-spec-1223 (pool jc-8) NOTE openregister PHPUnit pgsql shard 2 (run 51438370760, #16901): MagicSearchDutchTest errors with 'PDOException SQLSTATE[08006] missing "=" after "Jus~J+tc_KPeRl" in connection info string': the test builds a libpq conninfo string from the CI database password without quoting it, so a password with a space or special character breaks it. Test defect, not a code change; fix = quote/escape the conninfo values (or use a PDO DSN with separate user/password).
+- 2026-12-24T11:18:13Z cb-1 (pool cb-1) READY shillinq#4233
 - 2026-12-24T10:45:29Z or-compat-ci-job-1223 (pool cc-8) NOTE .github main red since #1165 (02c3e4b0): 'Merged shard coverage equals an unsharded run' — phpunit coverage cache key no longer ends in the sharded/database part (now fromJSON(needs.changes.outputs.phpunit_shards ...)). Also shows on .github#1163 after main was merged in; not that PR's.
 - 2026-12-24T10:49:20Z ConductionNL/.github#1187 (pool cc-8) READY .github#1163 (proof red/green linked in the PR; laptop merge)
+- 2026-12-24T11:08:26Z ConductionNL/opencatalogi#3893 (pool cc-8) READY opencatalogi#3894 (all checks green, no-new-red 0; worker merge refused by the session safety check, needs the round's merge)

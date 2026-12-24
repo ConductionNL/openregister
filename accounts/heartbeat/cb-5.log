@@ -202,3 +202,6 @@
 2026-12-24T10:04:36Z cb-5 start
 2026-12-24T10:05:30Z cb-5 end ConductionNL/.github#1185 already measured today 07:18Z, released, no change
 - 2026-12-24T10:05:30Z cb-5 run-end 1m reason:other: no workable ready story (1184 waits on image/measure released by others, 1185 done today, 16951 fully worked) stories:ConductionNL/.github#1184,ConductionNL/.github#1185
+2026-12-24T11:05:59Z cb-5 start
+2026-12-24T11:07:12Z cb-5 end ConductionNL/openregister#16989 released, all spec gates have open PRs
+- 2026-12-24T11:07:12Z cb-5 run-end 12m reason:no-ready-story stories:ConductionNL/thematiq#3742,ConductionNL/openregister#16989
