@@ -1,1 +1,1 @@
-2026-12-23T22:59:37Z cc-7 READY openregister#16911 (gate 57 updateObjectRelations chain removed); every other spec gate has an open PR, waits on their merges then a full gate run on main
+2026-12-24T01:39:19Z cb-5 gate 14 fixed in openregister#16925 (draft, php -l only); remaining spec gates (46,102,49,57,119,124 etc.) open; gate run log shows 4 composer-audit, 7 fail too
