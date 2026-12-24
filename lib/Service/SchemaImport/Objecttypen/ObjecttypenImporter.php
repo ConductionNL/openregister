@@ -52,12 +52,10 @@ class ObjecttypenImporter implements SchemaDialectImporter {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjecttypenApi       $api       The API reader.
-	 * @param ObjecttypenMapping   $mapping   Maps a chosen version into a schema.
-	 * @param ObjecttypenCatalogue $catalogue Searches the objecttypes and names the upstream version.
+	 * @param ObjecttypenMapping   $mapping   Reads, chooses and maps a version.
+	 * @param ObjecttypenCatalogue $catalogue Probes, searches and names the upstream version.
 	 */
 	public function __construct(
-		private readonly ObjecttypenApi $api,
 		private readonly ObjecttypenMapping $mapping,
 		private readonly ObjecttypenCatalogue $catalogue
 	) {
@@ -88,19 +86,7 @@ class ObjecttypenImporter implements SchemaDialectImporter {
 	 */
 	#[\Override]
 	public function probe(SchemaProvider $provider): ProbeResult {
-		try {
-			$list = $this->api->objecttypes(provider: $provider);
-		} catch (SchemaImportException $e) {
-			return new ProbeResult(record: ['reachable' => false, 'message' => $e->getMessage()]);
-		}
-
-		return new ProbeResult(
-			record: [
-				'reachable' => true,
-				'message' => sprintf('%s answered with %d objecttypes.', $provider->title, $list['count']),
-				'detail' => ['objecttypes' => $list['count'], 'apiRoot' => $this->api->root(provider: $provider)],
-			]
-		);
+		return $this->catalogue->probe(provider: $provider);
 	}//end probe()
 
 	/**
@@ -138,15 +124,7 @@ class ObjecttypenImporter implements SchemaDialectImporter {
 	 */
 	#[\Override]
 	public function import(SourceReference $source, ImportOptions $options): ImportedSchema {
-		$reference  = ObjecttypeReference::parse(reference: $source->reference);
-		$objecttype = $this->api->objecttype(provider: $source->provider, uuid: $reference->uuid);
-		$versions   = $this->api->versions(provider: $source->provider, uuid: $reference->uuid);
-		$version    = (new ObjecttypeVersions())->choose(versions: $versions, pinned: $reference->version);
-		if ($version === null) {
-			throw SchemaImportException::unknownReference($source->reference, $this->dialect());
-		}
-
-		return $this->mapping->map(provider: $source->provider, objecttype: $objecttype, version: $version, reference: $reference, options: $options);
+		return $this->mapping->importReference(source: $source, options: $options);
 	}//end import()
 
 	/**
@@ -163,7 +141,7 @@ class ObjecttypenImporter implements SchemaDialectImporter {
 	 */
 	#[\Override]
 	public function upstreamVersion(SchemaProvider $provider): UpstreamVersion {
-		return $this->catalogue->listVersion(provider: $provider, list: $this->api->objecttypes(provider: $provider));
+		return $this->catalogue->upstreamVersion(provider: $provider);
 	}//end upstreamVersion()
 
 }//end class

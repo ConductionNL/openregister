@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenApi;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenCatalogue;
+use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenDocuments;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenImporter;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenMapping;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
@@ -132,7 +133,7 @@ class ObjecttypenImporterTest extends TestCase {
 		$bound   = $this->createMock(BoundSchemaLookup::class);
 		$api     = new ObjecttypenApi($fetcher);
 
-		$this->importer = new ObjecttypenImporter($api, new ObjecttypenMapping($api, new RefResolver(new RefUrl(), new RefHostPolicy($guard)), $bound), new ObjecttypenCatalogue($api));
+		$this->importer = new ObjecttypenImporter(new ObjecttypenMapping($api, new ObjecttypenDocuments(new RefResolver(new RefUrl(), new RefHostPolicy($guard)), $bound)), new ObjecttypenCatalogue($api));
 	}//end setUp()
 
 	/**

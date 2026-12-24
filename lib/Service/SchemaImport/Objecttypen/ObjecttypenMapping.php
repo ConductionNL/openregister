@@ -22,16 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport\Objecttypen;
 
+use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
-use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
-use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
-use OCA\OpenRegister\Service\SchemaImport\Ref\RefContext;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument;
-use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolution;
+use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 
 /**
  * Maps one objecttype version into an imported schema: the `jsonSchema` runs through the reference
@@ -39,79 +38,109 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
  * and integer are the upstream facts.
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-005
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It assembles the dialect contract's value objects.
  */
 class ObjecttypenMapping {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjecttypenApi    $api      The API reader (for URLs).
-	 * @param RefResolver       $resolver The reference resolver.
-	 * @param BoundSchemaLookup $bound    Finds local schemas already imported from a URL.
+	 * @param ObjecttypenApi       $api       The API reader.
+	 * @param ObjecttypenDocuments $documents Resolves a version's references.
 	 */
 	public function __construct(
 		private readonly ObjecttypenApi $api,
-		private readonly RefResolver $resolver,
-		private readonly BoundSchemaLookup $bound
+		private readonly ObjecttypenDocuments $documents
 	) {
 	}//end __construct()
 
 	/**
+	 * Read the objecttype and its versions, choose one and map it.
+	 *
+	 * @param SourceReference $source  The provider and the reference (`<uuid>` or `<uuid>@<version>`).
+	 * @param ImportOptions   $options The import options.
+	 *
+	 * @return ImportedSchema The mapped schema.
+	 *
+	 * @throws SchemaImportException When the reference is malformed or no version can be imported.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
+	 */
+	public function importReference(SourceReference $source, ImportOptions $options): ImportedSchema {
+		$reference  = ObjecttypeReference::parse(reference: $source->reference);
+		$objecttype = $this->api->objecttype(provider: $source->provider, uuid: $reference->uuid);
+		$versions   = $this->api->versions(provider: $source->provider, uuid: $reference->uuid);
+		$version    = (new ObjecttypeVersions())->choose(versions: $versions, pinned: $reference->version);
+		if ($version === null) {
+			throw SchemaImportException::unknownReference($source->reference, DialectDetector::DIALECT_OBJECTTYPEN);
+		}
+
+		$record = ['provider' => $source->provider, 'objecttype' => $objecttype, 'version' => $version, 'reference' => $reference];
+
+		return $this->map(selection: new ObjecttypeSelection(record: $record), options: $options);
+	}//end importReference()
+
+	/**
 	 * Map a chosen version.
 	 *
-	 * @param SchemaProvider       $provider   The provider (its licence travels with the schema).
-	 * @param array<string, mixed> $objecttype The objecttype record.
-	 * @param array<string, mixed> $version    The chosen version record, with its `jsonSchema`.
-	 * @param ObjecttypeReference  $reference  The reference imported.
-	 * @param ImportOptions        $options    The import options.
+	 * @param ObjecttypeSelection $selection The provider, objecttype, version and reference.
+	 * @param ImportOptions       $options   The import options.
 	 *
 	 * @return ImportedSchema The mapped schema.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-005
 	 */
-	public function map(SchemaProvider $provider, array $objecttype, array $version,
-		ObjecttypeReference $reference, ImportOptions $options): ImportedSchema {
-		$versionUrl = $this->versionUrl(provider: $provider, reference: $reference, version: $version);
-		$resolution = $this->resolver->resolve(
-			document: new RefDocument(document: $version['jsonSchema'], fetchUrl: $versionUrl),
-			context: new RefContext(provider: $provider, bound: $this->bound)
-		);
-		$marked = $this->markRequired(properties: $resolution->properties, schema: $version['jsonSchema']);
+	public function map(ObjecttypeSelection $selection, ImportOptions $options): ImportedSchema {
+		$document   = new RefDocument(document: $selection->version['jsonSchema'], fetchUrl: $this->versionUrl(selection: $selection));
+		$resolution = $this->documents->resolve(provider: $selection->provider, document: $document);
+		$all        = $this->markRequired(properties: $resolution->properties, schema: $selection->version['jsonSchema']);
+		$unknown    = $this->unknownRequested(properties: $all, options: $options);
 
-		[$properties, $unknownRequested] = $this->subset(properties: $marked, options: $options);
+		$resolution->properties = $this->subset(properties: $all, options: $options);
 
-		$title   = (string) ($objecttype['name'] ?? $reference->uuid);
-		$heading = new ImportedSchemaHeading(title: $title, description: (string) ($objecttype['description'] ?? ''));
-		$origin  = $this->importSource(reference: $reference, versionUrl: $versionUrl, version: $version, properties: $properties);
-
-		return new ImportedSchema(
-			record: [
-				'heading' => $heading,
-				'definition' => new ImportedSchemaDefinition(properties: $properties, jsonld: []),
-				'importSource' => $origin,
-				'unknownRequested' => $unknownRequested,
-				'warnings' => $resolution->warnings,
-				'references' => $resolution->references,
-				'license' => $provider->license,
-			]
-		);
+		return new ImportedSchema(record: $this->record(selection: $selection, resolution: $resolution) + ['unknownRequested' => $unknown]);
 	}//end map()
+
+	/**
+	 * The import record without the unknown requested names.
+	 *
+	 * @param ObjecttypeSelection $selection  The selection.
+	 * @param RefResolution       $resolution The resolution, its properties already limited to the subset.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private function record(ObjecttypeSelection $selection, RefResolution $resolution): array {
+		$title = (string) ($selection->objecttype['name'] ?? $selection->reference->uuid);
+
+		return [
+			'heading' => new ImportedSchemaHeading(title: $title, description: (string) ($selection->objecttype['description'] ?? '')),
+			'definition' => new ImportedSchemaDefinition(properties: $resolution->properties, jsonld: []),
+			'importSource' => $this->importSource(selection: $selection, properties: $resolution->properties),
+			'warnings' => $resolution->warnings,
+			'references' => $resolution->references,
+			'license' => $selection->provider->license,
+		];
+	}//end record()
 
 	/**
 	 * The URL of a version: the one the API sent, else built from the API root.
 	 *
-	 * @param SchemaProvider       $provider  The provider.
-	 * @param ObjecttypeReference  $reference The reference.
-	 * @param array<string, mixed> $version   The chosen version.
+	 * @param ObjecttypeSelection $selection The selection.
 	 *
 	 * @return string The version URL.
 	 */
-	private function versionUrl(SchemaProvider $provider, ObjecttypeReference $reference, array $version): string {
-		if (is_string($version['url'] ?? null) === true && $version['url'] !== '') {
-			return $version['url'];
+	private function versionUrl(ObjecttypeSelection $selection): string {
+		$url = $selection->version['url'] ?? null;
+		if (is_string($url) === true && $url !== '') {
+			return $url;
 		}
 
-		return $this->api->root(provider: $provider) . '/objecttypes/' . $reference->uuid . '/versions/' . (int) $version['version'];
+		$root = $this->api->root(provider: $selection->provider);
+
+		return $root . '/objecttypes/' . $selection->reference->uuid . '/versions/' . (int) $selection->version['version'];
 	}//end versionUrl()
 
 	/**
@@ -138,33 +167,41 @@ class ObjecttypenMapping {
 	 * @param array<string, mixed> $properties The properties.
 	 * @param ImportOptions        $options    The options.
 	 *
-	 * @return array{0: array<string, mixed>, 1: array<int, string>} The properties and the requested names that do not exist.
+	 * @return array<string, mixed> The properties of the subset, or all of them without one.
 	 */
 	private function subset(array $properties, ImportOptions $options): array {
 		if ($options->hasSubset() === false) {
-			return [$properties, []];
+			return $properties;
 		}
 
-		$unknown = array_values(array_filter($options->propertySubset, static fn (string $name): bool => isset($properties[$name]) === false));
-
-		return [array_intersect_key($properties, array_flip($options->propertySubset)), $unknown];
+		return array_intersect_key($properties, array_flip($options->propertySubset));
 	}//end subset()
+
+	/**
+	 * The requested property names the version does not have.
+	 *
+	 * @param array<string, mixed> $properties The properties.
+	 * @param ImportOptions        $options    The options.
+	 *
+	 * @return array<int, string> The unknown names.
+	 */
+	private function unknownRequested(array $properties, ImportOptions $options): array {
+		return array_values(array_filter($options->propertySubset, static fn (string $name): bool => isset($properties[$name]) === false));
+	}//end unknownRequested()
 
 	/**
 	 * The import source block: reference, upstream version facts and the baseline.
 	 *
-	 * @param ObjecttypeReference  $reference  The reference.
-	 * @param string               $versionUrl The version URL.
-	 * @param array<string, mixed> $version    The chosen version.
+	 * @param ObjecttypeSelection  $selection  The selection.
 	 * @param array<string, mixed> $properties The imported properties.
 	 *
 	 * @return array<string, mixed> The block.
 	 */
-	private function importSource(ObjecttypeReference $reference, string $versionUrl, array $version, array $properties): array {
+	private function importSource(ObjecttypeSelection $selection, array $properties): array {
 		return [
 			'dialect' => DialectDetector::DIALECT_OBJECTTYPEN,
-			'reference' => $reference->toString(),
-			'upstream' => ['url' => $versionUrl, 'version' => (string) (int) $version['version']],
+			'reference' => $selection->reference->toString(),
+			'upstream' => ['url' => $this->versionUrl(selection: $selection), 'version' => (string) (int) $selection->version['version']],
 			'importedAt' => gmdate('c'),
 			'baseline' => $properties,
 		];

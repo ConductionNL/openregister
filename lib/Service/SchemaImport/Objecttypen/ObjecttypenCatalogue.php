@@ -26,6 +26,7 @@ use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
 use OCA\OpenRegister\Service\SchemaImport\BrowseResult;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
+use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
 
@@ -68,6 +69,49 @@ class ObjecttypenCatalogue {
 
 		return new BrowseResult(record: ['items' => $rows, 'upstreamVersion' => $page->upstreamVersion, 'query' => $query, 'hasMore' => $page->hasMore]);
 	}//end browse()
+
+	/**
+	 * Read the list: reachable with the number of objecttypes, or not JSON.
+	 *
+	 * @param SchemaProvider $provider The provider to probe.
+	 *
+	 * @return ProbeResult The probe result.
+	 *
+	 * @throws SchemaFetchException When the API cannot be fetched.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
+	 */
+	public function probe(SchemaProvider $provider): ProbeResult {
+		try {
+			$list = $this->api->objecttypes(provider: $provider);
+		} catch (SchemaImportException $e) {
+			return new ProbeResult(record: ['reachable' => false, 'message' => $e->getMessage()]);
+		}
+
+		return new ProbeResult(
+			record: [
+				'reachable' => true,
+				'message' => sprintf('%s answered with %d objecttypes.', $provider->title, $list['count']),
+				'detail' => ['objecttypes' => $list['count'], 'apiRoot' => $this->api->root(provider: $provider)],
+			]
+		);
+	}//end probe()
+
+	/**
+	 * What the API is at: the list's ETag when it sends one, else the number of objecttypes.
+	 *
+	 * @param SchemaProvider $provider The provider.
+	 *
+	 * @return UpstreamVersion The provider-wide version.
+	 *
+	 * @throws SchemaImportException When the API answers something other than JSON.
+	 * @throws SchemaFetchException When the API cannot be fetched.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+	 */
+	public function upstreamVersion(SchemaProvider $provider): UpstreamVersion {
+		return $this->listVersion(provider: $provider, list: $this->api->objecttypes(provider: $provider));
+	}//end upstreamVersion()
 
 	/**
 	 * Whether an objecttype matches the search term (name, plural name or description).
