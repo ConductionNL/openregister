@@ -19,3 +19,5 @@
 2026-12-24T22:25:00Z rc-8 end ConductionNL/shillinq#4235 draft PR #4251 (scanRubrieken split, phpmd TooManyMethods left)
 - 2026-12-24T22:25:00Z rc-8 run-end 45m reason:other: time budget used; thematiq#3741 profiled (no app-side cause, needs refstack), shillinq#4235 partial stories:ConductionNL/thematiq#3741,ConductionNL/shillinq#4235
 2026-12-24T22:34:28Z rc-2 start
+2026-12-24T23:02:18Z rc-2 end ConductionNL/shillinq#4241 PR #4252 into feature/refactoring fixes gate 122 (16 units), awaiting review; reviewed filinq#3121 (FIXED, handed back)
+- 2026-12-24T23:02:18Z rc-2 run-end 50m reason:story-done-next-taken stories:ConductionNL/shillinq#4241
