@@ -1,22 +1,28 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T21:22:05Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/opencatalogi#3857	d562f1a98098bf41256b226e4c38ee9a73ab9eaf	coordinator	2026-12-23	main<-feature/refactoring	feat: promote feature/refactoring
+# Unreviewed PRs whose checks are green, at 2026-12-24T21:55:03Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
 ConductionNL/openregister#16910	0ba651078db71ce3f1f97aac932238f319ca2cd7	ag-7	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-17-20261223-ag7	refactor(notes): split NoteService into reading, posting and editing roles
 ConductionNL/buildiq#2594	95198bb82bda9e64cf369a3da0223c1018133ad0	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/buildiq#2610	7247e1d3ba7eb29607002921fb68f2783d155086	ag-8	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-buildiq	perf(l10n): serve the library's strings from buildiq's own catalogue
-ConductionNL/dossiq#10389	b0e33b35c3a1222ed3d74fe7c9429acbf4aacbaa	jc-8	2026-12-24	feature/refactoring<-feature/10376/risky-uses-jc8	test: list the classes the 136 risky tests use
 ConductionNL/dossiq#10390	bc7cc8d0455ba06604935f4f1894a5a2fc28cd5d	cc-8	2026-12-24	feature/refactoring<-feature/10374/maintainability-batch3-cc8	refactor(portal): portal timeline writers within the maintainability thresholds
-ConductionNL/filinq#3097	dccd39c8e0f627565b01b1dc1ce9defb9f930d3b	cc-8	2026-12-24	feature/refactoring<-feature/3086/spec-tags-and-anchor	fix(filinq): add the missing @spec tags and point a chart test at its spec
-ConductionNL/filinq#3102	55bd3bbb46adeb23dc2abb178469fd962ab5125d	jc-2	2026-12-24	feature/refactoring<-feature/3085/units-batch-8-jc2	refactor(anonymization): split batchEntities within the maintainability threshol
-ConductionNL/filinq#3103	5641831cc2db69fd1d7bae619e96d8f3cfb9de35	jc-2	2026-12-24	feature/refactoring<-feature/3085/units-batch-9-jc2b	refactor(intake): split IntakeDefaultRuleService::match within the maintainabili
+ConductionNL/dossiq#10391	c404617957defcebd2eafef23d2a2ad53bfed76a	jc-7	2026-12-24	feature/refactoring<-feature/10376/merge-main-into-refactoring	chore: merge main into feature/refactoring
+ConductionNL/dossiq#10394	70f1d003d42fafca272eddab2ef82fd2e203ebc3	cc-7	2026-12-24	main<-feature/10362/repoint-archived-e2e-citations	test(e2e): cite the canonical vth-admin-settings spec, not its archived change
+ConductionNL/filinq#3105	ebca9dc398ff248834c5d0ddd4603c54db7ade2d	ag-8	2026-12-24	feature/refactoring<-feature/3086/promotion-refactoring-gates	fix(specs): clear gates 16 and 46 on the refactoring promotion
+ConductionNL/filinq#3107	ec5b9498dae1a2b99bba57d9b1d4f914fca63022	rc-7	2026-12-24	feature/performance<-feature/3104/dashboard-controller-quality	fix(quality): phpstan and phpmd green on feature/performance
+ConductionNL/hermiq#2629	8159a7d8f30d1f0c5f5c95cfe4d4d30c536037f6	jc-7	2026-12-24	feature/refactoring<-feature/2619/merge-main-into-refactoring	chore: merge main into feature/refactoring
+ConductionNL/hermiq#2630	74ee80275b7134d7afde8003eca328b57697ec5f	ag-1	2026-12-24	feature/performance<-feature/2628/lock-request-advisory-contract	fix(schedule): take the advisory claim through OpenRegister's published LockRequ
+ConductionNL/hermiq#2631	9021ba88866b9bf8d6f35d49e05c68f14819b201	jc-7	2026-12-24	feature/test-coverage<-feature/2620/phpcs-inline-docblock	fix(run): move the legacy lockObject arguments into a typed helper
 ConductionNL/humaniq#1753	2d2869d4b2c04764704bca1a081fb8d1a47ad087	jc-7	2026-12-24	feature/refactoring<-feature/1750/promotion-phpunit-psalm-jc7	fix: clear the psalm and risky-test reds on the refactoring promotion
 ConductionNL/humaniq#1755	2f2a2adf844fc8994c25fc96aabd460bce39a18c	ag-4	2026-12-24	feature/performance<-feature/1754/eslint-header	fix(lint): use legal comment header in whenLibraryTranslated
-ConductionNL/integriq#5214	c413dc391884f58a8d8db617175002e5b26732ac	rc-7	2026-12-24	feature/performance<-feature/5213/l10n-check-without-library	fix(l10n): l10n check and copyright header green on feature/performance
-ConductionNL/keepiq#2430	df9b648150f0e29b96e2dca4b260503e28021c95	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/keepiq#2471	8c7ca4b17b471eea46b1d10c35e74ae3e710dbdb	cb-6	2026-12-24	feature/refactoring<-feature/2459/team-folder-add-member-units	refactor(team-folder): split TeamFolderService::addMember under the unit thresho
-ConductionNL/keepiq#2473	635ef16147abd082a806301b35b2ac60894e657e	cb-6	2026-12-24	feature/refactoring<-feature/2459/group-share-revoke-unit	refactor(sharing): GroupShareService::revokeGroupShare within the thresholds
+ConductionNL/keepiq#2474	9f8f221b11b67eeba6a86ef3d33ad8765df18cfe	ag-7	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-keepiq	perf(l10n): serve the library's strings from keepiq's own catalogue
 ConductionNL/larpinq#1457	e8f74008021e4d8588d43bb077347744b749f0c5	ag-8	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-larpinq	perf(l10n): serve the library's strings from larpinq's own catalogue
+ConductionNL/larpinq#1458	d001452fbc382ae9e9b7dc3c12aaf544f6b6af2d	rc-2	2026-12-24	feature/refactoring<-feature/1454/remaining-ccn-units	refactor: bring the last three CCN 6 units to 5 or lower
 ConductionNL/launchpad#4695	918fa3c6e0826073ca58433326366a673718a6cf	ag-3	2026-12-24	main<-feature/4656/phpunit-13-other-tests	test: pass remaining test arguments positionally (PHPUnit 13, 4/5)
-ConductionNL/launchpad#4702	cbf61693f639b3a4a7e026fb36b098ed01975114	ag-7	2026-12-24	main<-feature/4674/first-paint-remeasure	test(perf): first-paint limit 400 ms on GitHub runners, re-measured once before 
+ConductionNL/launchpad#4704	08a7f6c0d1e32fb179e78f0ee3f3116f992d2a6b	ag-8	2026-12-24	feature/refactoring<-feature/4686/embed-test-uses	test(embed): declare HostOriginRefusal as used in EmbedTokenServiceTest
+ConductionNL/launchpad#4707	e3c6bb789899cba0ec76c441b4f3a12608d6784d	rc-7	2026-12-24	feature/refactoring<-feature/4705/spec-coverage-refactoring	docs(spec): method-level @spec on refusal() and transfer()
+ConductionNL/learniq#3619	4e0919b50d23b1a620b6a3fdf45f280c4bf219ac	rc-8	2026-12-24	feature/performance<-feature/3618/perf-promotion-green	fix(ci): make the feature/performance promotion green
 ConductionNL/nextcloud-vue#3675	2a4d024a3860442c01e4552eff29dd7b684342a8	ag-3	2026-12-24	development<-feature/3674/gallery-sample-test-timeout	test: make the widget gallery sample test pass on a cold cache
 ConductionNL/openregister#17069	f185d239d91d211d946ee076bac0bdd9348abdce	rubenvdlinde	2026-12-24	main<-hotfix/lifecycle-import-moves-with-the-case-type	fix(lifecycle): an import moves a state together with the case type it writes
-ConductionNL/stackiq#3043	18984199c7575dea115b949fcf2ba1e83325cdb1	jc-6	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-6-jc6	refactor: LegacyCatalogueMatcher constructor and performUserSync within threshol
+ConductionNL/openregister#17070	750d59023005d17099de65dec71a4eb74d2fa082	cb-7	2026-12-24	main<-feature/1188/urn-hinge-class-splits	refactor(phpmd): split UrnService and HingeAnnotationValidator under the class s
+ConductionNL/planninq#1745	46d0c75b0a4d34f4e89afdb034babde584c7d8e2	ag-1	2026-12-24	feature/performance<-feature/1744/promotion-quality-gates	fix(ci): make phpstan, psalm and the golden test pass on the promotion
+ConductionNL/portaliq#5166	83d98e0207bbe48e29c1bc929f19cd559afa5942	cc-2	2026-12-24	feature/refactoring<-feature/5154/merge-main-into-refactoring	chore: merge main into feature/refactoring
+ConductionNL/stackiq#3044	12db23844cb6038d516f6e5c9c281919340dfbd5	cb-8	2026-12-24	feature/refactoring<-feature/3041/gates-16-49-spec-throws	fix(gates): declare saveConvertedContact's throw and tag layerOf with its spec
