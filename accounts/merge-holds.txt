@@ -1,5 +1,6 @@
-# PRs the pool merge held at 2026-12-24T13:53:07Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-24T14:57:32Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2539 not mergeable (CONFLICTING)
+buildiq#2600 merge refused (clean): gh: Pull Request has merge conflicts (HTTP 405) 
 decidiq#3218 not mergeable (CONFLICTING)
 decidiq#3221 not mergeable (CONFLICTING)
 decidiq#3222 not mergeable (CONFLICTING)
@@ -32,8 +33,11 @@ openregister#16562 not mergeable (CONFLICTING)
 openregister#16563 not mergeable (CONFLICTING)
 openregister#16570 not mergeable (CONFLICTING)
 openregister#16622 not mergeable (CONFLICTING)
+openregister#16844 new red: Frontend Tests (unit);
 pipelinq#5572 not mergeable (CONFLICTING)
 pipelinq#5589 not mergeable (CONFLICTING)
+pipelinq#5618 not mergeable (CONFLICTING)
+portaliq#5030 not mergeable (CONFLICTING)
 portaliq#5069 not mergeable (CONFLICTING)
 shillinq#4210 not mergeable (CONFLICTING)
 shillinq#4211 not mergeable (CONFLICTING)
