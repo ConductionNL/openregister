@@ -2397,3 +2397,6 @@
 2026-12-24T07:40:51Z cc-1 start
 2026-12-24T07:41:05Z cc-1 lane conduction-boards-gap-1217
 2026-12-24T07:41:18Z cc-1 end conduction-boards-gap-1217 waiting on #377
+2026-12-24T07:41:30Z cc-1 lane app-shillinq
+2026-12-24T07:47:16Z cc-2 start
+2026-12-24T07:54:29Z cc-2 end app-keepiq green:covered scenarios:n/a perf:0 sig:9 units (keepiq#2435)

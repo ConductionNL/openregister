@@ -113,3 +113,5 @@
 2026-12-24T06:42:23Z ag-4 start
 2026-12-24T06:44:19Z ag-4 end app-thematiq green:covered scenarios:n/a perf:0 sig:1 unit (thematiq#3737)
 - 2026-12-24T06:44:19Z ag-4 run-end 25m reason:other: whole fleet saturated for Sonnet per app-state notes, one thematiq SIG PR pushed, remaining units need class splits lanes:app-dossiq,app-thematiq
+2026-12-24T07:42:25Z ag-4 start
+2026-12-24T07:43:13Z ag-4 end app-launchpad nothing Sonnet-sized; notes only

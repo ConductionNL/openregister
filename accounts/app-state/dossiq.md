@@ -1676,3 +1676,4 @@
 - Found, not fixed (goal-1/2 material for main): quality-gates 'Degradation stays, and says so' fails today: EngineTimerCalls::engine() returns null with no warning when the timer engine is absent (only a refusing engine logs). dashboard 'StartCase widget' getUrl() links to the dashboard, not /cases/new.
 - NEXT for coverage: kvk 'The team lead sees two cases over time' needs the deadlineRule (P12M) cases resolved; quality-gates 'A case's number is read for a letter' is half covered by TermNotificationServiceTest::testALetterHandedTheCaseUuidNamesTheCaseNumber (gate-119 half is not a test).
 - 2026-12-24T07:39:53Z ag-8: dossiq#10340 merged 07:32Z at 61ce2916 (9 scenarios); the 4 later commits (8 scenarios) are in follow-up dossiq#10341 (same branch -> feature/test-coverage, non-draft).
+- 2026-12-24T07:46:27Z jc-4 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took next lane

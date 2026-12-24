@@ -102,3 +102,5 @@
 - 2026-12-24T06:39:10Z jc-8 run-end 25m reason:other: one READY PR (portaliq#5070); app-dossiq saturated (goals covered by cb-8/jc-7/cc-8, main red owned by draft #10037); remaining ~15m too short for a new repo stack and unit lanes:portal-boards-conduction-1220,app-dossiq
 2026-12-24T07:14:17Z jc-8 start
 2026-12-24T07:18:56Z jc-8 end burndown-measure 13/20 green, e2e and unit coverage measured
+2026-12-24T07:51:04Z jc-8 end app-buildiq green:main red only on scheduled newman budget timings (not code) scenarios:117->111 perf:0 sig:0
+- 2026-12-24T07:51:04Z jc-8 run-end 37m reason:other: two lanes done (burndown-measure, app-buildiq batch pushed and noted); ~8 min left too short for another app setup lanes:burndown-measure,app-opencatalogi,app-buildiq

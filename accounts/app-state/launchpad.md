@@ -587,3 +587,5 @@
 - TRAP: composer install times out here; local tests: vendor/autoload.php mapping OCA\LaunchPad, OCP, OC, Test, Unit + /opt/nextcloud-35/3rdparty/autoload.php, phpunit 10.5 phar from phar.phpunit.de with --no-configuration --bootstrap tests/bootstrap-standalone.php. Fixture tests (QueryRecorder) pin SQL and param numbering, so mapper refactors are safe if tests/Unit/Db stays green.
 
 - 2026-12-24T07:14:58Z ag-7 (opus) goal 2: archived finished OpenSpec changes in one docs PR (see COORDINATOR-QUEUE 2026-12-24T07:14:58Z).
+2026-12-24T07:43:13Z ag-4 (sonnet) app-launchpad: main CI queued/in progress (no red), lizard on feature/refactoring shows no unit over the NLOC 50/CCN 10 floors that is Sonnet-safe (rest signature-bound, DRAFT access-control or phpmd-blocked); nothing pushed.
+- 2026-12-24T07:43:13Z ag-4 run-end 11m reason:other: only free lanes are launchpad (no unit over floors left) and app-dossiq/others touched within the last 15 min by other workers; lanes:app-launchpad
