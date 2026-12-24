@@ -239,3 +239,6 @@
 2026-12-24T22:37:37Z cb-1 start
 2026-12-24T22:41:25Z cb-1 end ConductionNL/openregister#16910 reviewed APPROVE (head 0ba65107); merge denied by auto mode, left to coordinator round
 - 2026-12-24T22:41:25Z cb-1 run-end 17m reason:other: review done, merge denied by auto mode, no story built (3672 already has PR 3673) stories:ConductionNL/openregister#16910
+2026-12-24T23:37:30Z cb-1 start
+2026-12-24T23:40:02Z cb-1 end ConductionNL/.github#1191 already fixed by #1192; proven on openregister#17068; story closed. merge of openregister#16570 denied by auto mode
+- 2026-12-24T23:40:02Z cb-1 run-end 16m reason:other: merge denied by auto mode, promotion PR too large to review stories:ConductionNL/.github#1191
