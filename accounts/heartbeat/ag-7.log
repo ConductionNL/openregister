@@ -106,3 +106,37 @@
 2026-12-23T21:04:10Z ag-7 start
 2026-12-23T21:05:13Z ag-7 end coordinator 1 decision, health unchanged
 2026-12-23T21:14:02Z ag-7 end app-dossiq green:yes(known runner reds only) scenarios:- perf:0 sig:2 units (dossiq#10326)
+2026-12-24T01:04:02Z ag-7 start
+2026-12-24T01:29:48Z ag-7 end contract-flow-1223 READY pipelinq#5541 459e9f06
+2026-12-24T01:33:11Z ag-7 end app-shillinq check only, nothing pushed
+2026-12-24T05:02:27Z ag-7 start
+2026-12-24T05:24:18Z ag-7 end portal-boards-conduction-1220 READY portaliq#5061 #5067 (PtEnvironment head)
+2026-12-24T05:27:09Z ag-7 end portal-boards-conduction-1220 + stackiq#3011
+2026-12-24T06:03:27Z ag-7 start
+2026-12-24T06:12:32Z ag-7 end iafc-eboekhouden-booking shillinq#4191 gate-122 cleared (2b3a623b)
+2026-12-24T06:33:27Z ag-7 end app-filinq green:yes scenarios:n/a perf:0 sig:13 units (#3077) cov:7 traits (#3078)
+- 2026-12-24T06:33:27Z ag-7 run-end 31m reason:context-full lanes:iafc-eboekhouden-booking,app-filinq
+- 2026-12-24T07:22:50Z ag-7 run-end ~30m reason:other: remaining archive candidates overlap open PRs; context large lanes:coordinator,app-shillinq,app-launchpad,app-humaniq,app-integriq,app-openregister,nextcloud-vue
+2026-12-24T08:04:42Z ag-7 start
+2026-12-24T08:05:39Z ag-7 end coordinator 1 NOTE decided, health unchanged
+2026-12-24T08:05:55Z ag-7 start-lane app-openregister
+2026-12-24T08:43:35Z ag-7 end app-openregister green:FlowWiring phpmd fixed (#16948), EntityEventPublisher left scenarios:n/a perf:0 sig:1 unit
+- 2026-12-24T08:43:35Z ag-7 run-end 39m reason:goal-done-next-app-taken lanes:coordinator,app-openregister(#16948)
+- 2026-12-24T08:43:46Z ag-7 run-end correction: reason:other: #16948 pushed at ~39m; ~6m left is too short for another openregister item (composer stack + suite takes longer), so the run ends here lanes:coordinator,app-openregister(#16948)
+2026-12-24T09:02:57Z ag-7 start
+2026-12-24T09:12:55Z ag-7 end portal-boards-conduction-1220 READY workspace-demo#380 (seed account is client administrator)
+2026-12-24T09:23:30Z ag-7 end app-buildiq buildiq#2602
+2026-12-24T11:03:42Z ag-7 start
+2026-12-24T11:34:33Z ag-7 end ConductionNL/portaliq#5085 READY portaliq#5144 (PtHome Open tickets reply-time lead); closed superseded #5025
+- 2026-12-24T11:34:33Z ag-7 run-end 34m reason:other: one unit of work finished at 34m, the rest of the budget is too short for another board change (stack plus suite) stories:ConductionNL/portaliq#5085
+2026-12-24T12:02:48Z ag-7 start
+2026-12-24T12:08:51Z ag-7 end ConductionNL/hydra#871 draft openregister#17040 (standing grants over service accounts; static checks and cloud proof next)
+- 2026-12-24T12:08:51Z ag-7 run-end 52m reason:other: budget used, one story built to draft stories:ConductionNL/hydra#871
+2026-12-24T13:05:06Z ag-7 start
+2026-12-24T13:26:42Z ag-7 end ConductionNL/hydra#869 integriq#5201 green (inherited lint header fixed, 4abebafe); merge refused by auto mode, left for the coordinator round
+- 2026-12-24T13:26:42Z ag-7 run-end 25m reason:other: story PR made green, merge refused by auto mode; the other ready opus stories wait on Ruben, merges or PRs already in flight stories:ConductionNL/hydra#869
+2026-12-24T14:03:56Z ag-7 start
+2026-12-24T14:22:21Z ag-7 end ConductionNL/launchpad#4674 ready as launchpad#4689 (replaces draft #4649, main merged in, 86dfe713); reviewed portaliq#4963 and #4990 (APPROVE)
+- 2026-12-24T14:22:21Z ag-7 run-end 18m reason:other: story PR made ready, two reviews posted; the remaining ready opus stories wait on Ruben, the laptop measurements or releases stories:ConductionNL/launchpad#4674
+2026-12-24T14:33:14Z ag-7 end reviews: portaliq#4987 APPROVE, portaliq#4986 CHANGES (default link ignores the current client; a second client can move an existing person)
+- 2026-12-24T14:33:14Z ag-7 run-end 29m reason:other: launchpad#4674 ready as #4689, four reviews posted; the remaining ready opus stories wait on Ruben, laptop measurements or releases, and only large promotion PRs are left in the review queue stories:ConductionNL/launchpad#4674

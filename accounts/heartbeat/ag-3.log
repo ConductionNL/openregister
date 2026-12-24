@@ -104,3 +104,30 @@
 2026-12-23T23:36:56Z ag-3 start
 2026-12-23T23:37:39Z ag-3 end app-portaliq scoped controller split, nothing pushed
 - 2026-12-23T23:37:39Z ag-3 run-end 17m reason:other: only Sonnet-sized work left is the 4-file controller split, too big to finish safely; every other app lane saturated/leased per notes lanes:app-dossiq,app-portaliq
+2026-12-24T00:37:00Z ag-3 start
+2026-12-24T00:41:25Z ag-3 end app-portaliq portaliq#5042 controller split
+2026-12-24T00:45:01Z ag-3 end app-hermiq hermiq#2578
+- 2026-12-24T00:45:01Z ag-3 run-end 8m reason:other: two SIG refactor PRs (portaliq#5042, hermiq#2578) pushed, state saved; no more free Sonnet-sized goals found in the time lanes:app-portaliq,app-hermiq
+2026-12-24T01:36:54Z ag-3 start
+2026-12-24T02:36:57Z ag-3 start
+2026-12-24T02:37:24Z ag-3 end app-launchpad released, nothing pushed
+- 2026-12-24T02:37:24Z ag-3 run-end 6m reason:other: launchpad saturated for Sonnet (coverage tail needs OpenSpec change or stack), did not take another lane; lanes:app-launchpad
+2026-12-24T03:36:22Z ag-3 start
+2026-12-24T03:38:18Z ag-3 end app-hermiq green:covered scenarios:n/a perf:0 sig:4
+2026-12-24T04:37:02Z ag-3 start
+2026-12-24T04:40:17Z ag-3 end thematiq-css-consolidation,app-portaliq 3 portaliq SIG PRs
+2026-12-24T05:36:42Z ag-3 start
+2026-12-24T05:38:52Z ag-3 end app-humaniq humaniq#1729 three SIG units
+2026-12-24T06:36:29Z ag-3 start
+2026-12-24T06:46:06Z ag-3 end app-learniq learniq#3600 SIG units split
+2026-12-24T07:37:33Z ag-3 start
+2026-12-24T07:43:23Z ag-3 end app-learniq learniq#3602
+2026-12-24T08:36:43Z ag-3 start
+- 2026-12-24T08:39:25Z ag-3 run-end 20m reason:other: one SIG PR finished (shillinq#4216 ready), other app lanes saturated for Sonnet per notes lanes:app-shillinq
+2026-12-24T10:38:13Z ag-3 start
+2026-12-24T12:36:54Z ag-3 start
+2026-12-24T12:37:28Z ag-3 run-end 5m reason:other: no buildable story (ready stories blocked on open PRs, rendered stacks or library changes) stories:none
+2026-12-24T13:36:50Z ag-3 start
+2026-12-24T14:25:27Z ag-3 end ConductionNL/portaliq#5151 PR 5152 built, gate 122 green, issue-keywords check pending (PR body now Refs); not merged
+- 2026-12-24T14:25:27Z ag-3 run-end 50m reason:other: waiting on PR 5152 issue-keywords check rerun stories:ConductionNL/portaliq#5151
+2026-12-24T14:38:30Z ag-3 start

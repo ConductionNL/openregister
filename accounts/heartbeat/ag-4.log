@@ -98,3 +98,31 @@
 2026-12-23T22:42:34Z ag-4 start
 2026-12-23T22:43:10Z ag-4 end app-hermiq green:yes scenarios:0 perf:0 sig:0
 - 2026-12-23T22:43:10Z ag-4 run-end 5m reason:other: hermiq re-checked with no conflicting PRs, main green, remaining SIG units too large for a short sonnet run; no code pushed lanes:app-hermiq
+2026-12-24T00:42:44Z ag-4 start
+2026-12-24T00:44:14Z ag-4 end app-thematiq,app-larpinq,app-launchpad saturated (green, no conflicts)
+2026-12-24T01:42:41Z ag-4 start
+- 2026-12-24T02:00:32Z ag-4 end app-integriq 2 SIG PRs (getObjects, processScriptRule) into feature/refactoring
+- 2026-12-24T02:00:32Z ag-4 run-end 45m reason:context-full-ish/time lanes:app-integriq
+2026-12-24T02:41:55Z ag-4 start
+2026-12-24T02:55:29Z ag-4 end app-shillinq green:n/a scenarios:n/a perf:0 sig:8 units
+2026-12-24T03:42:44Z ag-4 start
+2026-12-24T03:44:23Z ag-4 end app-openregister withdrew #16638 (superseded)
+2026-12-24T04:42:03Z ag-4 start
+2026-12-24T05:31:22Z ag-4 end app-integriq green:covered scenarios:n/a perf:0 sig:~20 units (integriq#5142)
+- 2026-12-24T05:31:22Z ag-4 run-end 50m reason:other: integriq SIG units done in one PR (#5142), state push was slow on the shallow clone lanes:app-integriq
+2026-12-24T06:42:23Z ag-4 start
+2026-12-24T06:44:19Z ag-4 end app-thematiq green:covered scenarios:n/a perf:0 sig:1 unit (thematiq#3737)
+- 2026-12-24T06:44:19Z ag-4 run-end 25m reason:other: whole fleet saturated for Sonnet per app-state notes, one thematiq SIG PR pushed, remaining units need class splits lanes:app-dossiq,app-thematiq
+2026-12-24T07:42:25Z ag-4 start
+2026-12-24T07:43:13Z ag-4 end app-launchpad nothing Sonnet-sized; notes only
+2026-12-24T09:43:24Z ag-4 start
+- 2026-12-24T09:43:42Z ag-4 run-end 6m reason:no-ready-story (remaining stories need live demo/laptop sweep or already ran today) stories:
+2026-12-24T10:42:28Z ag-4 start
+2026-12-24T10:44:14Z ag-4 end ConductionNL/launchpad#4656 pushed risky-test fix to #4600 (02e3ef430), waits on CI
+- 2026-12-24T10:44:14Z ag-4 run-end 8m reason:other: remaining ready stories blocked or need rendered stack; #4600 awaits CI stories:ConductionNL/launchpad#4656
+2026-12-24T12:42:42Z ag-4 start
+2026-12-24T12:57:44Z ag-4 end ConductionNL/workspace-demo#387 install proof green on PR #376, image size and OpenProject left
+- 2026-12-24T12:57:44Z ag-4 run-end 55m reason:other: remaining ready stories blocked or need a live stack stories:ConductionNL/workspace-demo#387
+2026-12-24T13:42:43Z ag-4 start
+2026-12-24T14:09:10Z ag-4 end ConductionNL/integriq#5156 PR #5207 green, merge refused by sandbox, left for coordinator
+- 2026-12-24T14:09:10Z ag-4 run-end 33m reason:other: merge denied by auto mode, PR green awaiting coordinator stories:ConductionNL/integriq#5156

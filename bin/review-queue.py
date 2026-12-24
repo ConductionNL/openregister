@@ -1,0 +1,446 @@
+#!/usr/bin/env python3
+"""Peer review between pool workers (accounts/WORKER.md, "Review"; Ruben, 24 Dec 2026).
+
+  bin/review-queue.py list   --worker <name> [--limit 3] [--repos r1 r2 ...] [--live]
+  bin/review-queue.py claim  <owner/repo#n> --worker <name>
+  bin/review-queue.py post   <owner/repo#n> --worker <name> --head <sha> --verdict APPROVE|CHANGES --body-file <f> [--comments-file <json>]
+  bin/review-queue.py gate   <owner/repo#n>        # exit 0: approved for the current head (or exempt); 1: not; 2: unreadable
+  bin/review-queue.py author <owner/repo#n>        # the author worker
+
+REST only (cloud workers have no GraphQL). A review is either a real GitHub review (reviewer and author are different
+GitHub users) or, while both act as the same user, a PR comment of this shape:
+
+    REVIEW: APPROVE            (or REVIEW: CHANGES)
+    Reviewer: <worker>
+    Head: <40-hex head sha>
+    <findings>
+
+A review covers the head it names. It stays valid while every commit added after it only brings the base in (a clean
+update-branch merge); any other push makes it stale. `list` never calls update-branch: it runs bin/no-new-red.sh with
+NNR_READONLY=1.
+"""
+import argparse
+import json
+import os
+import re
+import secrets
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+ORG = "ConductionNL"
+HERE = os.path.dirname(os.path.abspath(__file__))
+ST = os.environ.get("STATE_DIR") or os.path.dirname(HERE)
+REPOS = ("openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq "
+         "portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq hydra design-system workspace-demo "
+         "nextcloud-vue").split()
+NEVER = {"zaakafhandelapp", "softwarecatalogus", "Softwarecatalogus", ".github"}
+STREAMS = re.compile(r"^feature/(test-coverage|performance|refactoring)$")
+INTO_MAIN = re.compile(r"^(feature|hotfix|dependabot)/|^release/v")
+HEAD_LINE = re.compile(r"^Head:\s*([0-9a-f]{7,40})\b", re.M | re.I)
+REVIEWER_LINE = re.compile(r"^Reviewer:\s*(\S+)", re.M | re.I)
+WORKER_LINE = re.compile(r"^Worker:\s*`?([A-Za-z0-9_.-]+)`?", re.M | re.I)
+VERDICT = re.compile(r"^\s*REVIEW:\s*(APPROVE|CHANGES)\b")
+CLAIM = re.compile(r"^claim-review (\S+) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) ([0-9a-f]{8})", re.M)
+UNCLAIM = re.compile(r"^unclaim-review (\S+)", re.M)
+STORY_CLAIM = re.compile(r"^claim (\S+) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) ([0-9a-f]{8})", re.M)
+CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)/([\w.-]+))?#(\d+)", re.I)
+BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|gm)-?([1-8])(?:-|$)")  # feature/cov-scenarios-cb6-1224
+CLAIM_HOURS = 1
+SHARED = "rubenvdlinde"  # the login every worker without its own GitHub user still acts as
+
+
+def gh(*args, data=None, paginate=False):
+    cmd = ["gh", "api", *args] + (["--paginate"] if paginate else [])
+    if data is not None:
+        cmd += ["--input", "-"]
+    out = subprocess.run(cmd, input=json.dumps(data) if data is not None else None, capture_output=True, text=True)
+    if out.returncode != 0:
+        raise RuntimeError(out.stderr.strip()[:400])
+    txt = out.stdout.strip()
+    if not txt:
+        return {}
+    if paginate:  # --paginate concatenates one JSON array per page
+        res, dec, i = [], json.JSONDecoder(), 0
+        while i < len(txt):
+            page, i = dec.raw_decode(txt, i)
+            res += page
+            while i < len(txt) and txt[i].isspace():
+                i += 1
+        return res
+    return json.loads(txt)
+
+
+def lines(name):
+    try:
+        return [l.split("#")[0].strip() for l in open(os.path.join(ST, "accounts", name)) if l.split("#")[0].strip()]
+    except OSError:
+        return []
+
+
+def authors():
+    return set(lines("fleet-authors.txt")) or {SHARED}
+
+
+def login_short():
+    """GitHub login -> worker short (accounts/worker-logins.tsv: '<short> <login>')."""
+    m = {}
+    for l in lines("worker-logins.tsv"):
+        p = l.split()
+        if len(p) >= 2:
+            m[p[1].lower()] = p[0]
+    return m
+
+
+def ts(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def parse(ref):
+    m = re.match(r"(?:([^/]+)/)?([^#]+)#(\d+)$", ref)
+    if not m:
+        sys.exit("ref must be owner/repo#n")
+    return m.group(1) or ORG, m.group(2), int(m.group(3))
+
+
+def same_worker(a, b):
+    """cc-4 and cc-4 are the same worker; a bare short (cc) or login matches every worker of that account."""
+    a, b = (a or "").lower(), (b or "").lower()
+    if not a or not b:
+        return False
+    return a == b or a.split("-")[0] == b or b.split("-")[0] == a
+
+
+def exempt(pr):
+    """The two PRs that merge without a review (WORKER.md): the coordinator's workflow sync and a revert of a red merge."""
+    head = pr["head"]["ref"]
+    if head == "feature/workflow-sync":
+        return "workflow sync"
+    if head.startswith("hotfix/revert-") and pr["title"].startswith("Revert "):
+        return "revert"
+    return ""
+
+
+def is_promotion(pr):
+    return pr["base"]["ref"] in ("main", "development") and bool(STREAMS.match(pr["head"]["ref"]))
+
+
+def author_worker(o, r, pr):
+    """Worker that wrote the PR: its `Worker:` line, else the latest claim on the story it closes, else a worker name in
+    the head branch, else the login."""
+    if is_promotion(pr):
+        return "coordinator"
+    body = pr.get("body") or ""
+    m = WORKER_LINE.search(body)
+    if m:
+        return m.group(1)
+    for so, sr, sn in CLOSES.findall(body)[:2]:
+        try:
+            cs = gh(f"repos/{so or o}/{sr or r}/issues/{sn}/comments?per_page=100", paginate=True)
+        except RuntimeError:
+            continue
+        claims = [STORY_CLAIM.search(c.get("body") or "") for c in cs if c["user"]["login"] in authors()]
+        claims = [c.group(1) for c in claims if c]
+        if claims:
+            return claims[-1]
+    m = BRANCH_WORKER.search(pr["head"]["ref"])
+    if m:
+        return f"{m.group(1)}-{m.group(2)}"
+    login = pr["user"]["login"]
+    return login_short().get(login.lower(), login)
+
+
+class Delta:
+    """Is a review on sha `old` still valid for `head`? Yes when every newer commit only brings `base` in."""
+
+    def __init__(self, o, r, base):
+        self.o, self.r, self.base, self.cache = o, r, base, {}
+
+    def ok(self, old, head):
+        if head.startswith(old) or old.startswith(head):
+            return True
+        key = (old, head)
+        if key not in self.cache:
+            self.cache[key] = self._ok(old, head)
+        return self.cache[key]
+
+    def _ok(self, old, head):
+        try:
+            c = gh(f"repos/{self.o}/{self.r}/compare/{old}...{head}?per_page=250")
+            b = gh(f"repos/{self.o}/{self.r}/compare/{old}...{self.base}?per_page=250")
+        except RuntimeError:
+            return False
+        if c.get("status") != "ahead" or c.get("total_commits", 0) > 250 or b.get("total_commits", 0) > 250:
+            return False
+        frombase = {x["sha"] for x in b.get("commits", [])}
+        for x in c.get("commits", []):
+            if x["sha"] in frombase:
+                continue
+            ps = [p["sha"] for p in x.get("parents", [])]
+            if len(ps) >= 2 and all(p in frombase for p in ps[1:]):
+                continue  # a merge of the base into the PR
+            return False
+        return True
+
+
+def reviews(o, r, pr):
+    """Every trusted review on the PR: dicts with verdict, worker, login, sha, at."""
+    trusted, short = authors(), login_short()
+    n, out = pr["number"], []
+    for rv in gh(f"repos/{o}/{r}/pulls/{n}/reviews?per_page=100", paginate=True):
+        st, login = rv.get("state"), (rv.get("user") or {}).get("login", "")
+        if st not in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED") or login not in trusted or not rv.get("commit_id"):
+            continue
+        if st == "DISMISSED" and not VERDICT.search(rv.get("body") or ""):
+            continue  # a dismissed review counts only when its body still says what it decided (stale dismissal on push)
+        verdict = "APPROVE" if st == "APPROVED" else "CHANGES" if st == "CHANGES_REQUESTED" else VERDICT.search(rv["body"]).group(1)
+        m = REVIEWER_LINE.search(rv.get("body") or "")
+        out.append(dict(verdict=verdict, worker=m.group(1) if m else short.get(login.lower(), login), login=login,
+                        sha=rv["commit_id"], at=ts(rv["submitted_at"]), kind="review"))
+    for c in gh(f"repos/{o}/{r}/issues/{n}/comments?per_page=100", paginate=True):
+        body, login = c.get("body") or "", c["user"]["login"]
+        v, h, w = VERDICT.search(body), HEAD_LINE.search(body), REVIEWER_LINE.search(body)
+        if not (v and h and w) or login not in trusted:
+            continue
+        if ts(c["updated_at"]) - ts(c["created_at"]) > timedelta(seconds=60):
+            continue  # an edited verdict is not trusted: post a new review instead
+        own = short.get(login.lower())
+        if own and not same_worker(w.group(1), own):
+            continue  # a worker with its own login can only sign as one of its own workers
+        out.append(dict(verdict=v.group(1), worker=w.group(1), login=login, sha=h.group(1), at=ts(c["created_at"]),
+                        kind="comment"))
+    return sorted(out, key=lambda x: x["at"])
+
+
+def verdict(o, r, pr, author=None):
+    """('approved'|'changes'|'needs-review'|'exempt', reason, reviews valid for the head)."""
+    why = exempt(pr)
+    if why:
+        return "exempt", why, []
+    author = author or author_worker(o, r, pr)
+    alogin, head = pr["user"]["login"], pr["head"]["sha"]
+    d = Delta(o, r, pr["base"]["ref"])
+    valid = []
+    for x in reviews(o, r, pr):
+        if same_worker(x["worker"], author):
+            continue
+        if x["kind"] == "review" and x["login"] == alogin:
+            continue
+        if x["login"] != SHARED and alogin != SHARED and x["login"] == alogin:
+            continue  # both have their own GitHub user: it must be a different one
+        if d.ok(x["sha"], head):
+            valid.append(x)
+    approvals = [x for x in valid if x["verdict"] == "APPROVE"]
+    changes = [x for x in valid if x["verdict"] == "CHANGES"]
+    if approvals:
+        last = approvals[-1]
+        later = [x for x in changes if x["at"] > last["at"]]
+        if later:
+            return "changes", f"changes requested by {later[-1]['worker']} after approval by {last['worker']}", valid
+        return "approved", f"approved by {last['worker']} ({last['kind']}, head {last['sha'][:8]})", valid
+    if changes:
+        return "changes", f"changes requested by {changes[-1]['worker']} on head {changes[-1]['sha'][:8]}", valid
+    return "needs-review", f"needs a reviewer (author {author}, head {head[:8]})", valid
+
+
+def live_claims(o, r, n, since):
+    cutoff = max(datetime.now(timezone.utc) - timedelta(hours=CLAIM_HOURS), since)
+    claims, released = [], {}
+    for c in gh(f"repos/{o}/{r}/issues/{n}/comments?per_page=100", paginate=True):
+        if c["user"]["login"] not in authors():
+            continue
+        body, at = c.get("body") or "", ts(c["created_at"])
+        u = UNCLAIM.search(body)
+        if u:
+            released[u.group(1)] = at
+        m = CLAIM.search(body)
+        if m and at >= cutoff:
+            claims.append((at, m.group(1), m.group(3)))
+    return sorted(c for c in claims if c[1] not in released or c[0] > released[c[1]])
+
+
+def head_time(o, r, pr):
+    try:
+        c = gh(f"repos/{o}/{r}/commits/{pr['head']['sha']}")
+        return ts(c["commit"]["committer"]["date"])
+    except (RuntimeError, KeyError):
+        return datetime.now(timezone.utc) - timedelta(hours=CLAIM_HOURS)
+
+
+def green(o, r, pr):
+    """Read-only gate state: workstream bases run no CI (mergeable is enough); everything else per no-new-red."""
+    if STREAMS.match(pr["base"]["ref"]):
+        j = gh(f"repos/{o}/{r}/pulls/{pr['number']}")
+        return j.get("mergeable_state") not in ("dirty",), j.get("mergeable_state", "")
+    env = dict(os.environ, NNR_READONLY="1")
+    out = subprocess.run([os.path.join(HERE, "no-new-red.sh"), f"{o}/{r}", str(pr["number"])], capture_output=True,
+                         text=True, env=env)
+    return out.returncode == 0, out.stdout.strip()
+
+
+def candidates(repos):
+    trusted = authors()
+    for r in repos:
+        if r in NEVER:
+            continue
+        live = "development" if r == "nextcloud-vue" else "main"
+        try:
+            prs = gh(f"repos/{ORG}/{r}/pulls?state=open&per_page=100", paginate=True)
+        except RuntimeError:
+            continue
+        for pr in prs:
+            if pr["draft"] or pr["user"]["login"] not in trusted:
+                continue
+            if any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]):
+                continue
+            b, h = pr["base"]["ref"], pr["head"]["ref"]
+            if (b == live and INTO_MAIN.match(h)) or STREAMS.match(b):
+                yield r, pr
+
+
+def queue_file(repos):
+    """accounts/review-queue.tsv as (repo, pr) when the merge round wrote it in the last two hours, else None."""
+    try:
+        rows = open(os.path.join(ST, "accounts", "review-queue.tsv")).read().splitlines()
+        at = ts(re.search(r"at (\S+Z):", rows[0]).group(1))
+    except (OSError, IndexError, AttributeError):
+        return None
+    if datetime.now(timezone.utc) - at > timedelta(hours=2):
+        return None
+    out = []
+    for row in rows[1:]:
+        f = row.split("\t")
+        if len(f) < 2:
+            continue
+        o, r, n = parse(f[0])
+        if repos and r not in repos:
+            continue
+        try:
+            pr = gh(f"repos/{o}/{r}/pulls/{n}")
+        except RuntimeError:
+            continue
+        if pr["state"] != "open" or pr["draft"] or pr["head"]["sha"] != f[1]:
+            continue  # merged, closed or moved since the round checked it
+        if any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]):
+            continue
+        out.append((r, pr))
+    return out
+
+
+def cmd_list(a):
+    """The merge round's queue file when fresh (its checks are already read), else every candidate PR checked live."""
+    found, fast = 0, None if a.live else queue_file(a.repos)
+    allc = fast if fast is not None else sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
+    for r, pr in allc:
+        if found >= a.limit:
+            break
+        if exempt(pr):
+            continue
+        author = author_worker(ORG, r, pr)
+        if same_worker(a.worker, author):
+            continue
+        if a.login and pr["user"]["login"] == a.login and a.login != SHARED:
+            continue
+        state, why, valid = verdict(ORG, r, pr, author)
+        if state != "needs-review" or valid:
+            continue  # cost guard: one review per head
+        claims = live_claims(ORG, r, pr["number"], head_time(ORG, r, pr))
+        if claims and not same_worker(claims[0][1], a.worker):
+            continue
+        if fast is None and not green(ORG, r, pr)[0]:
+            continue
+        found += 1
+        print(f"{ORG}/{r}#{pr['number']}\thead:{pr['head']['sha']}\tauthor:{author}\tcreated:{pr['created_at'][:10]}"
+              f"\t{pr['base']['ref']}<-{pr['head']['ref']}\t{pr['title'][:80]}")
+
+
+def cmd_claim(a):
+    o, r, n = parse(a.ref)
+    pr = gh(f"repos/{o}/{r}/pulls/{n}")
+    if same_worker(a.worker, author_worker(o, r, pr)):
+        print("lost: you wrote this PR")
+        sys.exit(3)
+    tag = secrets.token_hex(4)
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST",
+       data={"body": f"claim-review {a.worker} {now} {tag}\nHead: {pr['head']['sha']}"})
+    time.sleep(20)
+    claims = live_claims(o, r, n, head_time(o, r, pr))
+    if claims and claims[0][2] == tag:
+        print(f"claimed review of {a.ref} as {a.worker} ({tag}), head {pr['head']['sha']}")
+        return
+    gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST", data={"body": f"unclaim-review {a.worker} {now}"})
+    print(f"lost: earliest live review claim is {claims[0][1] if claims else 'none'}")
+    sys.exit(3)
+
+
+def cmd_post(a):
+    o, r, n = parse(a.ref)
+    pr = gh(f"repos/{o}/{r}/pulls/{n}")
+    head = pr["head"]["sha"]
+    if not head.startswith(a.head):
+        print(f"stale: the PR moved to {head[:8]} while you reviewed {a.head[:8]}; review the new head or unclaim")
+        sys.exit(4)
+    if same_worker(a.worker, author_worker(o, r, pr)):
+        sys.exit("refused: you wrote this PR")
+    findings = open(a.body_file).read().strip()
+    me = gh("user").get("login", "")
+    if me != pr["user"]["login"]:
+        body = f"REVIEW: {a.verdict}\nReviewer: {a.worker}\nHead: {head}\n\n{findings}"
+        data = {"commit_id": head, "event": "APPROVE" if a.verdict == "APPROVE" else "REQUEST_CHANGES", "body": body}
+        if a.comments_file:
+            data["comments"] = json.load(open(a.comments_file))
+        res = gh(f"repos/{o}/{r}/pulls/{n}/reviews", "-X", "POST", data=data)
+        print(f"posted GitHub review {res.get('id')} ({a.verdict}) on {a.ref} head {head[:8]}")
+    else:
+        extra = ""
+        if a.comments_file:
+            extra = "\n\n" + "\n".join(f"- `{c['path']}:{c.get('line', '')}` {c['body']}" for c in json.load(open(a.comments_file)))
+        body = f"REVIEW: {a.verdict}\nReviewer: {a.worker}\nHead: {head}\n\n{findings}{extra}"
+        res = gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST", data={"body": body})
+        print(f"posted review comment {res.get('id')} ({a.verdict}) on {a.ref} head {head[:8]}")
+
+
+def cmd_gate(a):
+    o, r, n = parse(a.ref)
+    try:
+        pr = gh(f"repos/{o}/{r}/pulls/{n}")
+        state, why, _ = verdict(o, r, pr)
+    except RuntimeError as e:
+        print(f"review state not readable: {e}")
+        sys.exit(2)
+    print(f"{state}: {why}")
+    sys.exit(0 if state in ("approved", "exempt") else 1)
+
+
+def cmd_author(a):
+    o, r, n = parse(a.ref)
+    print(author_worker(o, r, gh(f"repos/{o}/{r}/pulls/{n}")))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author"])
+    ap.add_argument("ref", nargs="?")
+    ap.add_argument("--worker", default=os.environ.get("WORKER", ""))
+    ap.add_argument("--login", default="", help="your GitHub login, to skip PRs you opened as your own user")
+    ap.add_argument("--limit", type=int, default=3)
+    ap.add_argument("--repos", nargs="*")
+    ap.add_argument("--live", action="store_true", help="ignore accounts/review-queue.tsv and check every PR live")
+    ap.add_argument("--head", default="")
+    ap.add_argument("--verdict", choices=["APPROVE", "CHANGES"])
+    ap.add_argument("--body-file")
+    ap.add_argument("--comments-file")
+    a = ap.parse_args()
+    if a.cmd in ("list", "claim", "post") and not a.worker:
+        sys.exit("--worker (or $WORKER) is required")
+    if a.cmd in ("claim", "post", "gate", "author") and not a.ref:
+        sys.exit("a PR ref owner/repo#n is required")
+    if a.cmd == "post" and not (a.head and a.verdict and a.body_file):
+        sys.exit("post needs --head, --verdict and --body-file")
+    {"list": cmd_list, "claim": cmd_claim, "post": cmd_post, "gate": cmd_gate, "author": cmd_author}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()

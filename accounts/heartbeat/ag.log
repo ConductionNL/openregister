@@ -2094,3 +2094,81 @@
 - 2026-12-23T23:34:09Z ag-7 run-end 46m reason:goal-done-next-app-taken (time limit reached after 2 READY + 1 draft) lanes:portal-boards-conduction-1220
 2026-12-23T23:42:52Z ag-4 start
 2026-12-23T23:44:39Z ag-4 end app-thematiq fixed #3725 conflict
+2026-12-24T00:02:46Z ag-7 start
+2026-12-24T00:03:41Z ag-7 end widget-subscriptions-1223 done (both PRs merged, laptop check left)
+2026-12-24T00:35:42Z ag-7 end perf-own-dossiq-case-page-1223 3 PRs READY (dossiq#10331, nextcloud-vue#3658, #3659)
+2026-12-24T00:36:00Z ag-7 run-end 36m
+2026-12-24T00:56:24Z ag-6 start
+2026-12-24T02:03:00Z ag-7 start
+2026-12-24T02:18:43Z ag-7 end portal-boards-conduction-1220 READY shillinq#4203
+2026-12-24T02:10:37Z ag-8 start
+2026-12-24T02:12:05Z ag-8 end demo-seed-via-wizard-1223 #16844 synced with main, waits
+2026-12-24T02:23:23Z ag-8 end app-humaniq humaniq#1723 controller units split
+2026-12-24T03:04:20Z ag-7 start
+2026-12-24T03:10:43Z ag-8 start
+2026-12-24T03:13:36Z ag-8 end jira-data-completeness-1220 #16492 version bump beta.8 pushed
+2026-12-24T03:39:25Z ag-7 end app-openregister green:covered-by-open-PRs scenarios:- perf:0 sig:0 build:openregister#16931
+2026-12-24T03:41:07Z ag-7 end hub-keepiq-passwork-finish-1219 re-checked, still waits on Ruben's real Passwork (no work)
+- 2026-12-24T03:41:07Z ag-7 run-end 36m reason:other: app-openregister build goal done for this run (openregister#16931 pushed twice, PR updated); every priority-1 lane besides it waits on merges or Ruben (keepiq passwork, portal boards, jira, eboekhouden, widget-chrome re-checked); stopped before starting a fresh multi-file merge (#16638) with under 10 minutes left lanes:hub-keepiq-passwork-finish-1219(checked),app-openregister
+2026-12-24T03:45:41Z ag-8 end iafc-eboekhouden-booking #4173/#4190/#4191 reds fixed, 7 gate-122 left on #4191
+2026-12-24T03:45:53Z ag-8 run-end 36m reason:context-full
+2026-12-24T03:49:28Z ag-5 start
+2026-12-24T04:02:52Z ag-5 end app-opencatalogi green:n/a scenarios:- perf:0 sig:1 unit
+2026-12-24T03:55:34Z ag-6 start
+2026-12-24T03:57:29Z ag-6 end app-keepiq larpinq#1442 sig:1 unit
+2026-12-24T04:03:49Z ag-7 start
+2026-12-24T04:36:30Z ag-7 end portal-boards-conduction-1220 READY portaliq#5052 stackiq#3008
+- 2026-12-24T04:36:30Z ag-7 run-end 32m reason:other: one board unit (two PRs, rendered nl/en/390) done at 32m, too little left for another render cycle lanes:portal-boards-conduction-1220(portaliq#5052, stackiq#3008 READY)
+2026-12-24T04:28:51Z ag-2 start
+2026-12-24T04:29:40Z ag-2 end app-opencatalogi no units left (stale list)
+2026-12-24T05:29:09Z ag-2 start
+2026-12-24T05:29:55Z ag-2 end app-opencatalogi,app-decidiq saturated for Sonnet, mains red covered by open PRs
+2026-12-24T05:42:18Z ag-4 start
+2026-12-24T05:44:11Z ag-4 end app-filinq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-24T05:44:11Z ag-4 run-end ~12m reason:other: remaining filinq/other app units are class splits or covered by open PRs, build goal Opus-only; context kept short lanes:app-filinq
+2026-12-24T06:22:24Z ag-1 start
+2026-12-24T06:42:34Z ag-1 end app-openregister green:partial perf:0 sig:1 unit
+- 2026-12-24T06:42:34Z ag-1 run-end 56m reason:other: openregister composer install took ~12 min, one small PR; ExampleSet size ratchet needs Opus design (#16923) lanes:app-openregister
+2026-12-24T07:04:23Z ag-7 start
+2026-12-24T07:05:34Z ag-7 end coordinator release window done, 2 NOTEs decided
+2026-12-24T07:08:11Z ag-7 end app-shillinq shillinq#4215 archive
+2026-12-24T07:11:20Z ag-8 start
+2026-12-24T07:14:58Z ag-7 end app-launchpad/app-humaniq launchpad#4648 humaniq#1734 archive
+2026-12-24T07:22:50Z ag-7 end run: shillinq#4215 launchpad#4648 humaniq#1734 integriq#5149 openregister#16945 nextcloud-vue#3660 (OpenSpec archives)
+2026-12-24T07:38:04Z ag-8 end app-dossiq green:covered(draft #10037) scenarios:1917->1902 perf:0 sig:0
+- 2026-12-24T07:38:04Z ag-8 run-end 30m reason:context-full lanes:app-dossiq
+2026-12-24T07:29:39Z ag-2 start
+2026-12-24T07:32:21Z ag-2 end app-hermiq hermiq#2590 sig:2 units
+2026-12-24T07:39:53Z ag-8 dossiq#10340 merged; follow-up dossiq#10341 open (8 scenarios)
+2026-12-24T08:14:03Z ag-8 start
+2026-12-24T08:16:28Z ag-8 end iafc-eboekhouden-booking #4170 main merged for lint
+2026-12-24T08:31:50Z ag-8 end perf-own-dossiq-case-page-1223 dossiq#10343 + nextcloud-vue#3661 READY
+2026-12-24T08:41:00Z ag-8 end perf-own-portaliq-portals-1223 ticked 174->150
+2026-12-24T08:41:43Z ag-4 start
+2026-12-24T08:44:27Z ag-4 end app-decidiq green:covered scenarios:n/a perf:0 sig:2 units
+2026-12-24T08:50:28Z ag-8 end app-larpinq larpinq#1449
+2026-12-24T09:37:03Z ag-3 start
+2026-12-24T09:37:21Z ag-3 run-end 3m reason:no-ready-story (3 listed: burndown done today by jc-8; movie lane and env-sweep wait on laptop/demo access; migration RUNNING) stories:none
+2026-12-24T09:49:16Z ag-5 start
+- 2026-12-24T09:50:02Z ag-5 run-end 5m reason:no-ready-story stories:ConductionNL/.github#1185(released)
+2026-12-24T10:04:05Z ag-7 start
+2026-12-24T10:10:44Z ag-7 end ConductionNL/hydra#854 round A done (pool-merge blocked by auto mode; pruned 3, hydra#855 to FOR-RUBEN, green 16/20)
+2026-12-24T10:10:44Z ag-7 end ConductionNL/integriq#5156 draft PR integriq#5157 (phpcs/eslint/psalm/phpstan), phpmd open; opened decidiq#3236 shillinq#4221 for coverage-floor reds
+- 2026-12-24T10:10:44Z ag-7 run-end 35m reason:other: merges blocked by auto mode, red-main fixes handed off as ready stories stories:ConductionNL/hydra#854,ConductionNL/integriq#5156
+2026-12-24T10:23:39Z ag-1 start
+2026-12-24T10:24:15Z ag-1 end ConductionNL/thematiq#3742 released (needs rendered stack, waits on thematiq#3728); dossiq#10351 and shillinq#4221 blocked or covered by other PRs
+- 2026-12-24T10:24:15Z ag-1 run-end 8m reason:other: top ready stories blocked (library count source, rendered stack, PRs already open) stories:ConductionNL/thematiq#3742(released)
+2026-12-24T10:49:58Z ag-5 start
+2026-12-24T10:50:51Z ag-5 end ConductionNL/thematiq#3742 released: waits on #3728 and needs rendered stack
+- 2026-12-24T10:50:51Z ag-5 run-end 6m reason:other: remaining ready stories blocked (open duplicates, awaiting merges, need rendered stack/perf env) stories:ConductionNL/thematiq#3742
+2026-12-24T11:11:52Z ag-8 start
+2026-12-24T11:25:14Z ag-8 end ConductionNL/openregister#16989 nothing to build: psalm/snapshot reds have PRs #16946 #16891, spec gates all have PRs, merging blocked in cloud
+- 2026-12-24T11:25:14Z ag-8 run-end 40m reason:no-ready-story stories:ConductionNL/openregister#16989
+2026-12-24T11:21:50Z ag-1 start
+2026-12-24T11:22:51Z ag-1 end ConductionNL/decidiq#3242 main already green, story closed
+- 2026-12-24T11:22:51Z ag-1 run-end 14m reason:no-ready-story (remaining ready stories are done pending merge, wait on open PRs, or need a rendered stack) stories:ConductionNL/decidiq#3242
+2026-12-24T11:37:05Z ag-3 start
+- 2026-12-24T11:38:14Z ag-3 end none no takeable story (thematiq#3742 claimed by ag-2; openregister#16989, nextcloud-vue#3665, opencatalogi#3893, #16976, #17035 have PRs open or need measuring/CI)
+- 2026-12-24T11:38:14Z ag-3 run-end 12m reason:no-ready-story stories:none
+2026-12-24T11:42:56Z ag-4 start
+- 2026-12-24T11:43:14Z ag-4 run-end 8m reason:no-ready-story (Sonnet-takable stories blocked on open PRs/merges or need rendered stack; all recently claimed and released by others) stories:

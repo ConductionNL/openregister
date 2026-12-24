@@ -151,3 +151,42 @@
 2026-12-23T23:13:42Z ag-8 end coordinator decisions+health
 2026-12-23T23:15:02Z ag-8 end app-dossiq green:yes(covered) scenarios:- perf:0 sig:0 (QUESTION mandate escalation drift)
 - 2026-12-23T23:15:15Z ag-8 run-end ~40m reason:other: estimated (container clock unreliable); coordinator pass done, app-dossiq build goal blocked by a spec-drift QUESTION (no honest build left without the decision), too little of the hour left for another app setup (composer ~12 min) lanes:coordinator,app-dossiq
+2026-12-24T00:10:35Z ag-8 start
+2026-12-24T00:11:01Z ag-8 end hub-github-dossiq-twoway-sync-1219 recheck: waits on Ruben 5.2
+2026-12-24T00:11:29Z ag-8 end coordinator decisions+health
+2026-12-24T00:13:06Z ag-8 end app-humaniq/integriq survey: no buildable OpenSpec task (humaniq UPA/IPTO need third-party specs; integriq iafc program in its own lanes)
+2026-12-24T00:28:14Z ag-8 end app-keepiq keepiq#2426 READY (about-first fix + 2.3 e2e)
+2026-12-24T00:39:19Z ag-8 end app-keepiq keepiq#2426 READY (b14c9a60)
+- 2026-12-24T00:39:19Z ag-8 run-end 28m(clock; uptime suggests ~10m more) reason:other: push budget for keepiq#2426 used and the remaining 2.1 board items need a design read; every priority 1-2 lane rechecked as waiting on unmerged PRs lanes:hub-github-dossiq-twoway-sync-1219(recheck),coordinator,or-schema-sources-l3(recheck),app-keepiq
+2026-12-24T01:12:14Z ag-8 start
+2026-12-24T01:48:36Z ag-8 end portal-boards-conduction-1220 READY portaliq#5043
+2026-12-24T04:10:34Z ag-8 start
+2026-12-24T04:11:45Z ag-8 end coordinator decided shillinq 3.1 + OR aggregate refresh; health unchanged
+2026-12-24T04:24:19Z ag-8 end app-filinq green:promo #2988 fixed by #3074 (pending merge) scenarios:- perf:0 sig:6 classes split
+2026-12-24T04:24:29Z ag-8 run-end ~45m
+2026-12-24T05:11:17Z ag-8 start
+2026-12-24T05:39:33Z ag-8 end or-main-gates-contracts-1223 #16856 combined with #16899 (READY), #16937 FlowHopAudit phpmd (READY)
+2026-12-24T05:41:19Z ag-8 run-end 30m
+2026-12-24T06:10:56Z ag-8 start
+2026-12-24T06:12:06Z ag-8 end or-main-gates-contracts-1223 waiting on .github#1155 + openregister#16856 merge
+2026-12-24T06:40:33Z ag-8 end app-shillinq READY shillinq#4213
+2026-12-24T06:45:48Z ag-8 end app-shillinq READY shillinq#4213 + #4214
+- 2026-12-24T06:45:48Z ag-8 run-end 35m reason:other: two shillinq PRs pushed (build #4213, refactor #4214) at ~35m; one more unit would not reach a verified push before the 45m mark lanes:or-main-gates-contracts-1223(waiting on .github#1155+openregister#16856),app-shillinq
+2026-12-24T09:11:07Z ag-8 start
+2026-12-24T09:22:12Z ag-8 end app-decidiq PR #3232 (REQ-MSM-003 absolute majority, CI queued) + #3233 merged (SIG)
+2026-12-24T09:24:41Z ag-8 end app-stackiq promotion #3009 unblocked
+2026-12-24T09:30:23Z ag-8 end app-hermiq #2469 confirmed superseded (WITHDRAWN line), nothing buildable
+- 2026-12-24T09:30:23Z ag-8 run-end 45m reason:other: about the hour used (container clock runs slow, wall time longer than the 18m it shows); decidiq#3232 built (CI queued), decidiq#3233 + stackiq#3014 merged, stackiq promotion #3009 unblocked lanes:app-decidiq,app-stackiq,app-hermiq
+2026-12-24T10:10:49Z ag-8 start
+2026-12-24T10:28:55Z ag-8 end ConductionNL/integriq#5156 phpmd + security folded into #5157 (head 88a86c9e), queued READY
+2026-12-24T10:36:33Z ag-8 end ConductionNL/launchpad#4657 #4650 ratchet reds fixed in parallel by another session; released
+- 2026-12-24T10:36:33Z ag-8 run-end 45m reason:other: about the hour used (container clock runs slow); integriq#5156 all tasks done in #5157 (READY queued), launchpad#4657 released to the parallel session stories:ConductionNL/integriq#5156,ConductionNL/launchpad#4657
+2026-12-24T12:14:35Z ag-8 start
+2026-12-24T12:37:44Z ag-8 end ConductionNL/hydra#869 integriq#5201 non-draft, main merged in, READY queued; released
+2026-12-24T12:37:44Z ag-8 end ConductionNL/openregister#17001 refined to ready, built as draft openregister#17051 (test not yet run); released
+- 2026-12-24T12:37:44Z ag-8 run-end 50m reason:other: about the hour used (container clock runs slow); one story driven to READY, one refined and built as a draft stories:ConductionNL/hydra#869,ConductionNL/openregister#17001
+2026-12-24T13:11:49Z ag-8 start
+2026-12-24T13:32:40Z ag-8 end ConductionNL/openregister#17001 test ran (6/6, MagicMapper 3197 OK), empty-block scenario corrected, 2.2 moved to buildiq#2607, 3.3 withdrawn; ready PR openregister#17059 replaces draft #17051; released
+2026-12-24T13:32:40Z ag-8 end ConductionNL/openregister#17044 already built in openregister#16933 (checks running); linked with Closes, tasks ticked; released
+- 2026-12-24T13:32:40Z ag-8 run-end 35m reason:other: no buildable ready story left for the remaining time (priority 0 to 2 all wait on merges or Ruben; 17042 is a new nightly job, too big for the remainder) stories:ConductionNL/openregister#17001,ConductionNL/openregister#17044
+2026-12-24T14:12:25Z ag-8 start

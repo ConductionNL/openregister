@@ -186,3 +186,33 @@
 2026-12-23T21:58:32Z jc-5 end app-openregister saturated for sonnet, no code
 2026-12-23T22:55:57Z jc-5 start
 2026-12-23T23:37:14Z jc-5 end app-filinq green:yes scenarios:- perf:0 sig:28 units (filinq#3068)
+2026-12-23T23:55:12Z jc-5 start
+2026-12-23T23:55:41Z jc-5 end app-dossiq nothing sonnet-sized; released
+2026-12-24T01:56:06Z jc-5 start
+- 2026-12-24T01:56:29Z jc-5 run-end 6m reason:other: app lanes re-checked (versioniq, decidiq DONE or all PRs queued/blocked, goal 2 Opus-only, coverage tails need a stack); nothing pushed to app repos lanes:app-versioniq,app-decidiq
+2026-12-24T02:55:38Z jc-5 start
+2026-12-24T03:56:08Z jc-5 start
+2026-12-24T03:58:32Z jc-5 end app-stackiq green:covered scenarios:0 perf:0 sig:3 units
+2026-12-24T04:56:11Z jc-5 start
+2026-12-24T04:57:49Z jc-5 end app-filinq green:yes sig:1 unit
+- 2026-12-24T04:57:49Z jc-5 run-end 10m reason:other: filinq remaining SIG units need class splits, other app lanes leased or Sonnet-saturated per lastrun notes lanes:app-filinq
+2026-12-24T05:55:50Z jc-5 start
+2026-12-24T05:56:34Z jc-5 lane app-buildiq
+2026-12-24T06:17:15Z jc-5 end app-buildiq green:yes scenarios:n/a perf:0 sig:8 units (buildiq#2596)
+2026-12-24T08:56:09Z jc-5 start
+2026-12-24T09:25:40Z jc-5 end app-shillinq green:covered-by-others sig:1 unit (#4217, merge refused by auto mode)
+2026-12-24T10:56:41Z jc-5 start
+2026-12-24T10:58:03Z jc-5 end - no ready story I could build (thematiq#3742 waits on #3728, openregister#16989 waits on open PRs, .github#1185 done today); claims released
+- 2026-12-24T10:58:03Z jc-5 run-end 8m reason:no-ready-story stories:none
+2026-12-24T11:55:52Z jc-5 start
+2026-12-24T12:01:28Z jc-5 end ConductionNL/thematiq#3742 released: waits on thematiq#3728, needs rendered stack
+2026-12-24T12:01:28Z jc-5 end ConductionNL/nextcloud-vue#3665 duplicate of ag-6 PR #3666, mine unpushed, released
+2026-12-24T12:01:28Z jc-5 end ConductionNL/openregister#16989 released: 20 duplicate gate PRs open
+2026-12-24T12:01:28Z jc-5 end ConductionNL/openregister#16951 released: fix list already worked
+- 2026-12-24T12:01:28Z jc-5 run-end 13m reason:other: no story takeable (blocked on open PRs, stacks, or claimed in parallel by others) stories:thematiq#3742,nextcloud-vue#3665,openregister#16989,openregister#16951
+2026-12-24T12:55:42Z jc-5 start
+2026-12-24T12:58:14Z jc-5 end ConductionNL/launchpad#4656 pushed UsesClass fix to #4600 (bcfcbdc5), waits on CI
+- 2026-12-24T12:58:14Z jc-5 run-end 15m reason:other: remaining ready stories blocked on open predecessor PRs or need rendered stack; launchpad CI pending stories:ConductionNL/launchpad#4656
+2026-12-24T13:55:39Z jc-5 start
+2026-12-24T13:59:57Z jc-5 end ConductionNL/shillinq#4241 PR #4242 open (phpcs+phpmd fixes)
+- 2026-12-24T13:59:57Z jc-5 run-end 25m reason:other: one story done, review queue held only a 10k-line promotion PR, remaining ready stories need a rendered stack or are large stories:ConductionNL/shillinq#4241

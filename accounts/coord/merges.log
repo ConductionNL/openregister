@@ -1,0 +1,3 @@
+# Coordinator merge log: one line per pool-merge round (bin/pool-merge.sh). Earlier merges are in the archived coordinator queue (accounts/archive/, frozen 2026-12-24).
+2026-12-24T13:53:07Z pool-merge merged 0 skipped 403
+2026-12-24T14:28:55Z pool-merge merged 6 skipped 405: nextcloud-vue#3647@05154731 portaliq#4987@74b1f410 portaliq#5156@1503b690 shillinq#4233@12e021dc thematiq#3759@4e0ea024 workspace-demo#389@a8789214 

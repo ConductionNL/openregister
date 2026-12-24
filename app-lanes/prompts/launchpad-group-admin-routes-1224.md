@@ -1,0 +1,22 @@
+# launchpad-group-admin-routes-1224 (laptop session, 24 Dec 2026)
+
+Follow-up to lane `launchpad-group-dashboard-edit-1223`. launchpad#4632 (main, merged) and launchpad#4633 (stable1.1 backport, open, NOT merged) make `PermissionService` give `full` on a `group_shared` dashboard to sysadmins and to the Nextcloud group admins (subadmins) of that dashboard's group. The sysadmin case works end to end. The group-admin case does not, and Ruben wants it finished before 1.1.39 ships.
+
+## Verified on a live Nextcloud 35 (24 Dec, #4633's lib patch applied on top of a local build)
+- `DashboardResolver::buildResult()` and `PermissionService::canEditDashboard()` now agree. Sysadmin → full/yes, group admin of the group → full/yes, group admin of another group → view_only/no, plain member → view_only/no.
+- **Gap 1, saving.** The UI saves a group dashboard's layout and columns through `PUT /api/dashboards/group/{groupId}/{uuid}` (`src/stores/dashboard.js`: `api.updateGroupDashboard(active.groupId, active.uuid, {placements})` and `{gridColumns}`). `DashboardApiController::updateGroup()` carries `#[AuthorizedAdminSetting(LaunchPadAdmin::class)]`, so only Nextcloud admins pass. A group admin gets edit mode and then a 403 on every save. Same on main and stable1.1.
+- **Gap 2, reading.** `DashboardApiController::getGroup()` gates on `DashboardService::userCanAccessGroup()` (NC admin, or member of the group). A group admin who is not a member gets 403, while `PermissionService::reachesGroupDashboard()` (after #4632) lets them reach it. Check the other group routes that use `userCanAccessGroup()` the same way (`listGroup` and any others).
+
+## Goal
+1. **Group admins save layout and columns.** Let a request to `updateGroup()` through when `PermissionService::canEditDashboard($userId, $dashboard->getId())` is true. Keep the admin-only rule for what REQ-DASH-014 reserves for admins: changing the **name or description** (rename) and `DELETE`. For a non-admin, a body that sets `name` or `description` → 403, while `placements` and `gridColumns` go through. One way is to drop the attribute for `#[NoAdminRequired]` and check permissions in the method, *before* any write (ADR-005: the check precedes the operation). Keep the semantic-auth gate happy: the annotation must match what the body enforces. Keep the version-on-save behaviour (`saveGroupWithVersion`) for group admins too.
+2. **Group admins read their group's dashboards.** `userCanAccessGroup()` (or the routes using it) also returns true for a Nextcloud subadmin of that group. Reuse `GroupAdminPolicy` from #4632; do not add a second subadmin lookup. Never for the reserved default/everyone group.
+3. **Tests.** Controller-level PHPUnit for `updateGroup` and `getGroup`. Group admin of the group: placements → 200, gridColumns → 200, name → 403. Group admin of another group → 403. Plain member → 403. Sysadmin → 200 for all. Unit tests on `PermissionService` alone missed this gap, so the tests must go through the controller.
+4. **Point 2 on stable1.1.** On a local build (not stable1.1) a brand-new user got a personal copy of an admin template ("Mijn werkdag") instead of their group's default dashboard. On stable1.1, write a test where an admin template exists AND the user's group has a default group dashboard, and assert what a first visit returns. The expected behaviour is the group default. If stable1.1 hands out the template copy instead, fix the order in the backport and say so in the PR body. If main already behaves this way, note the test name; if not, fix main too.
+5. **Ship.** PR on main (merge on local green: diff check, then `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` once, `npm run lint`). Then push the same change onto the existing backport branch `hotfix/group-dashboard-edit-permissions-1.1` (PR #4633) with `git cherry-pick -x`. Do not open a second stable PR, and do not merge #4633. Write `READY launchpad#4633` with a one-line summary when it is green.
+
+## Rules
+- Conventional commits, scope `permissions`. No AI trailers, no Co-Authored-By. Never force-push or rebase; merge main in if needed.
+- Comments describe the code. `@spec openspec/specs/permissions/spec.md`; extend REQ-PERM-012 with the route rules (group admins: read, layout, columns; not rename or delete).
+- Do not touch the release or info.xml version; the laptop session cuts 1.1.39.
+
+Done when the main PR is merged and #4633 carries the change and is READY. Then create accounts/done/launchpad-group-admin-routes-1224.

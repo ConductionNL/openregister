@@ -183,3 +183,29 @@
 2026-12-23T22:51:19Z cb-3 start
 2026-12-23T22:52:16Z cb-3 end app-portaliq green:yes(no red seen) scenarios:none perf:0 sig:0
 - 2026-12-23T22:52:16Z cb-3 run-end 20m reason:other: portaliq has no code-only work left for a sonnet worker (main shows no red, open gaps need a stack/Playwright, PortalIntakeController split untested without PHP stack) lanes:app-portaliq
+2026-12-24T00:50:16Z cb-3 start
+2026-12-24T00:50:58Z cb-3 run-end 9m reason:other: every Sonnet-eligible app lane saturated (versioniq DONE, keepiq main green + PRs blocked on checks, rest need Opus/stack per notes) lanes:app-versioniq,app-keepiq
+2026-12-24T01:51:30Z cb-3 start
+2026-12-24T01:53:04Z cb-3 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit
+2026-12-24T02:52:09Z cb-3 start
+2026-12-24T02:52:25Z cb-3 idle: every app-* lane leased, done or saturated for Sonnet (openregister remainder needs Opus + stack; others re-checked in the last hour)
+2026-12-24T03:51:00Z cb-3 start
+2026-12-24T03:58:16Z cb-3 end app-launchpad launchpad#4639
+2026-12-24T04:00:10Z cb-3 end app-launchpad 2 SIG PRs
+2026-12-24T04:51:21Z cb-3 start
+2026-12-24T04:52:23Z cb-3 end app-planninq saturated
+- 2026-12-24T04:52:23Z cb-3 run-end 12m reason:other: planninq DONE, other free lanes saturated or Opus-only, or-n1 batches already merged lanes:app-planninq
+2026-12-24T06:51:53Z cb-3 start
+2026-12-24T06:56:07Z cb-3 end app-shillinq green:covered scenarios:n/a perf:0 sig:0 (trap noted)
+2026-12-24T08:51:33Z cb-3 start
+- 2026-12-24T09:06:01Z cb-3 end app-integriq green:covered scenarios:n/a perf:0 sig:4 units
+- 2026-12-24T09:06:01Z cb-3 run-end 45m reason:other: one integriq SIG PR (#5153); other app lanes saturated for Sonnet per notes lanes:app-integriq
+2026-12-24T11:49:51Z cb-3 start
+- 2026-12-24T11:54:00Z cb-3 end ConductionNL/nextcloud-vue#3665 duplicate of cc-7's green PR #3666 (awaits review); discarded my copy
+- 2026-12-24T11:54:00Z cb-3 run-end 25m reason:other: no buildable story for Sonnet in this run (thematiq#3742 waits on #3728, openregister#16989 saturated by duplicate PRs, dossiq#10373 needs a reference stack) stories:ConductionNL/thematiq#3742,ConductionNL/nextcloud-vue#3665,ConductionNL/openregister#16989,ConductionNL/dossiq#10373
+2026-12-24T12:50:25Z cb-3 start
+- 2026-12-24T13:27:17Z cb-3 end ConductionNL/integriq#5156 replaced draft by #5207; CI new red PHPUnit stable35 sqlite, not merged
+- 2026-12-24T13:27:17Z cb-3 run-end 55m reason:other: CI wait consumed the run stories:ConductionNL/integriq#5156
+2026-12-24T13:52:26Z cb-3 start
+- 2026-12-24T14:02:00Z cb-3 end ConductionNL/thematiq#3743 reviewed and approved thematiq#3759, workspace-demo#389, shillinq#4233 (4233 duplicate approval after losing the claim to ag-5)
+- 2026-12-24T14:02:00Z cb-3 run-end 33m reason:other: ready stories already built or need a rendered stack; review queue listing timed out stories:ConductionNL/thematiq#3743

@@ -1378,3 +1378,43 @@
 2026-12-23T22:02:10Z jc-6 end filinq-warn-look no push; run-end 17m reason:other: all four app lanes saturated for Sonnet, WARN cleanup needs per-requirement exclude splitting
 2026-12-23T23:00:26Z jc-6 start
 2026-12-23T23:01:14Z jc-6 end none no sonnet-sized item free
+2026-12-23T23:59:36Z jc-6 start
+2026-12-24T00:04:11Z jc-6 end app-opencatalogi saturated, switched to app-stackiq sig: 2 units (#2990 #2991)
+2026-12-24T00:59:09Z jc-6 start
+2026-12-24T00:59:46Z jc-6 end app-versioniq green:yes scenarios:7 left need stack perf:0 sig:0
+- 2026-12-24T00:59:46Z jc-6 run-end 6m reason:other: every app main green or red only on infra/open PRs, all app lanes DONE/saturated for Sonnet per notes lanes:app-versioniq
+2026-12-24T01:59:08Z jc-6 start
+2026-12-24T02:34:58Z jc-6 end app-integriq green:covered scenarios:none perf:0 sig:~20 units (4 PRs)
+- 2026-12-24T02:34:58Z jc-6 run-end 48m reason:context-full lanes:app-integriq
+2026-12-24T02:59:38Z jc-6 start
+2026-12-24T03:00:43Z jc-6 end app-decidiq green:covered-by-3219 scenarios:none perf:0 sig:0
+- 2026-12-24T03:00:43Z jc-6 run-end 12m reason:other: every free app lane is saturated for Sonnet per its notes (decidiq re-read, 10+ prior runs), main reds covered by open PRs; nothing pushed lanes:app-decidiq
+2026-12-24T03:58:52Z jc-6 start
+2026-12-24T04:01:17Z jc-6 end app-stackiq green:yes scenarios:n/a perf:0 sig:3 units
+2026-12-24T04:59:12Z jc-6 start
+2026-12-24T05:17:42Z jc-6 end app-portaliq green:yes scenarios:n/a perf:0 sig:28 units
+2026-12-24T05:58:57Z jc-6 start
+2026-12-24T05:59:20Z jc-6 end app-stackiq saturated
+2026-12-24T06:01:18Z jc-6 end app-humaniq humaniq#1731
+2026-12-24T06:59:14Z jc-6 start
+2026-12-24T07:05:58Z jc-6 end app-pipelinq pipelinq#5593 (3 SIG units)
+- 2026-12-24T07:05:58Z jc-6 run-end 50m reason:other: dossiq/larpinq/ncvue-perf saturated for Sonnet, one pipelinq SIG PR pushed; budget fine lanes:app-dossiq,perf-own-ncvue-dashboard-conditions-1223,app-larpinq,app-pipelinq
+- 2026-12-24T07:06:07Z jc-6 correction: the run-end line above was premature (only 12m used); continuing on app-pipelinq
+2026-12-24T07:31:14Z jc-6 end app-pipelinq pipelinq#5593 (17 services, 49 units, ratchet 0)
+- 2026-12-24T07:31:14Z jc-6 run-end 37m reason:other: dossiq/larpinq/ncvue-perf saturated for Sonnet, one large pipelinq SIG PR (#5593) pushed; remaining units need class splits or 3+ params lanes:app-dossiq,perf-own-ncvue-dashboard-conditions-1223,app-larpinq,app-pipelinq
+2026-12-24T07:59:45Z jc-6 start
+2026-12-24T08:22:20Z jc-6 end app-integriq integriq#5151 (11 units)
+2026-12-24T08:59:50Z jc-6 start
+2026-12-24T09:10:37Z jc-6 end app-dossiq 1 scenario linked via dossiq#10347
+2026-12-24T09:59:31Z jc-6 start
+2026-12-24T09:59:50Z jc-6 end - no story taken: remaining ready stories need Opus judgement, a rebuilt live demo, or were already done today
+- 2026-12-24T09:59:50Z jc-6 run-end 6m reason:no-ready-story stories:none
+2026-12-24T11:58:43Z jc-6 start
+2026-12-24T11:59:13Z jc-6 end - no story taken: ready stories already built (PRs waiting on review/merge), duplicates, or need Opus
+- 2026-12-24T11:59:13Z jc-6 run-end 8m reason:no-ready-story stories:none
+2026-12-24T13:00:44Z jc-6 start
+2026-12-24T13:01:49Z jc-6 end none no ready story takeable: thematiq#3742 waits on open css PRs and needs rendered stack (released); openregister#16989 waits on 20 open duplicate gate PRs; others claimed, blocked on predecessor PRs, or released minutes ago by other workers
+- 2026-12-24T13:01:49Z jc-6 run-end 8m reason:no-ready-story stories:
+2026-12-24T13:59:14Z jc-6 start
+2026-12-24T14:09:41Z jc-6 end ConductionNL/launchpad#4686 PR #4688 opened, CI pending; reviewed nextcloud-vue#3647 (approve)
+- 2026-12-24T14:09:41Z jc-6 run-end 36m reason:context-full stories:ConductionNL/launchpad#4686
