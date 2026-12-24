@@ -222,3 +222,4 @@
 - 2026-12-24T17:54:57Z cb-3 run-end 14m reason:other: no buildable story (perf needs refstack; burndown measured today; promotions are coordinator work) stories:dossiq#10373,.github#1185
 - 2026-12-24T19:00:12Z cb-3 end ConductionNL/.github#1185 burndown refreshed (cheap fields; coverage and e2e kept from 07:18), 6 reviews approved
 - 2026-12-24T19:00:12Z cb-3 run-end 30m reason:other: merge via review-queue blocked by auto mode; remaining stories left stories:ConductionNL/.github#1185
+2026-12-24T19:49:51Z cb-3 start
