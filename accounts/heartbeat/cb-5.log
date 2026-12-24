@@ -197,3 +197,5 @@
 2026-12-24T08:05:29Z cb-5 start
 2026-12-24T08:08:14Z cb-5 end app-humaniq humaniq#1736 SIG 8 units
 - 2026-12-24T08:08:14Z cb-5 run-end 30m reason:other: other app lanes saturated for Sonnet per notes; humaniq leftovers need class splits or are data lists lanes:app-humaniq
+2026-12-24T09:05:30Z cb-5 start
+2026-12-24T09:08:02Z cb-5 end app-buildiq green:yes scenarios:0 perf:0 sig:1 unit (#2600 open, merge refused by sandbox)

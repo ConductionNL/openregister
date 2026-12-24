@@ -1,1 +1,1 @@
-2026-12-24T08:38:30Z jc-8 #2596 unconflicted; buildiq#2598 4 parts (rule time budget 408, evaluate keys, empty apps list, 2 scenarios), gate-19 116->111
+2026-12-24T09:23:30Z ag-7 buildiq#2602 READY (feature/refactoring): ConnectorCredentialRefs split out of AppChannelApplier; merge refused by sandbox, for the round

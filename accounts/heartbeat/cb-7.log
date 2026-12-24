@@ -252,3 +252,6 @@
 2026-12-24T05:55:40Z cb-7 end hub-keepiq-passwork-finish-1219 still waits on Ruben's Passwork recordings
 2026-12-24T05:55:40Z cb-7 end app-pipelinq green:yes scenarios:0 perf:0 sig:31 units (pipelinq#5591), #5589 conflict resolved
 - 2026-12-24T05:55:40Z cb-7 run-end 39m reason:other: stopped at a pushed, verified milestone; a further unit batch could not be verified (full suite, psalm, gates) before the 45-minute mark lanes:hub-github-dossiq-twoway-sync-1219,hub-keepiq-passwork-finish-1219,app-pipelinq
+2026-12-24T09:19:34Z cb-7 start
+2026-12-24T09:40:59Z cb-7 end ConductionNL/.github#1184 re-measured on fresh image 9cb4e8d7 (Shell 39/10, cg-PtStart 23/7); portal fixes did not move the numbers; progress comment posted, claim released
+- 2026-12-24T09:40:59Z cb-7 run-end 27m reason:other: one story measured and handed over; remaining ready stories are the gm coordinator round (hydra#854), claimed (workspace-demo#383) or tables prototypes needing a fresh instance, too long for the ~15 min left stories:ConductionNL/.github#1184

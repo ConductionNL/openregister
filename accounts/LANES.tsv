@@ -1,3 +1,4 @@
+# FROZEN 24 Dec 2026 (Ruben): the pool no longer picks lanes. Work is epics and stories as GitHub issues (accounts/WORKER.md). Every open lane below was migrated to an epic or story: accounts/coord/stories-ledger.tsv maps lane:<name> to its issue. Do not add rows; do not delete this file.
 # lane	priority	prompt	args	model	(lower priority number = picked first; a lane is DONE when accounts/done/<lane> exists; priority bands (Ruben 13 Dec): 1-2 coordination, 10 fixes, 20 building, 30 performance, 40 refactoring, 50 test coverage; model: opus = Opus workers only, any/sonnet = every worker)
 perf-read	8	app-lanes/prompts/perf-read-d1.md	LANE=perf-read	any
 perf-create	8	app-lanes/prompts/perf-create-d1.md	LANE=perf-create	any
@@ -667,3 +668,5 @@ perf-own-ncvue-registry-1223	2	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-
 zuiddrecht-seed-upgrade-path-1223	0	app-lanes/prompts/zuiddrecht-seed-upgrade-path-1223.md	LANE=zuiddrecht-seed-upgrade-path-1223 REPO=openregister	opus
 versioniq-catalogue-oom-1224	0	app-lanes/prompts/versioniq-catalogue-oom-1224.md	LANE=versioniq-catalogue-oom-1224 REPO=versioniq	opus
 launchpad-group-admin-routes-1224	0	app-lanes/prompts/launchpad-group-admin-routes-1224.md	LANE=launchpad-group-admin-routes-1224 REPO=launchpad	opus
+iafc-app-owner-check	1	app-lanes/prompts/iafc-app-owner-check.md	LANE=iafc-app-owner-check	opus
+iafc-retire-old-issue-sync-ui	1	app-lanes/prompts/iafc-retire-old-issue-sync-ui.md	LANE=iafc-retire-old-issue-sync-ui	opus

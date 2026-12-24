@@ -234,3 +234,8 @@
 2026-12-24T08:45:01Z cc-7 end portal-boards-conduction-1220 READY portaliq#5075 rendered; keepiq#2437 provider
 2026-12-24T08:52:55Z cc-7 end portal-boards-conduction-1220 READY portaliq#5078 + keepiq#2437 scopeClaim
 - 2026-12-24T08:52:55Z cc-7 run-end 32m reason:other: lane's next step needs #5078 + keepiq#2437 merged and released (seed admin contact + handover), started no second lane with ~13 min left to avoid a half-built stack lanes:portal-boards-conduction-1220
+2026-12-24T09:21:57Z cc-7 start
+2026-12-24T09:50:05Z cc-7 end ConductionNL/workspace-demo#383 PR workspace-demo#384 open, green, merge refused in sandbox (coordinator to merge)
+2026-12-24T09:50:05Z cc-7 end ConductionNL/hydra#855 QUESTION posted (stage schema vs hydra-cache), needs-ruben, released
+2026-12-24T09:50:05Z cc-7 end ConductionNL/.github#1176 #3426 done, #3427 two slices, #3428 backend+frontend+spec (tables#130), released
+- 2026-12-24T09:50:05Z cc-7 run-end 29m reason:other: context budget after three stories; story released with progress comment stories:ConductionNL/workspace-demo#383,ConductionNL/hydra#855,ConductionNL/.github#1176

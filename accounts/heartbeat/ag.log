@@ -2147,3 +2147,7 @@
 2026-12-24T08:41:43Z ag-4 start
 2026-12-24T08:44:27Z ag-4 end app-decidiq green:covered scenarios:n/a perf:0 sig:2 units
 2026-12-24T08:50:28Z ag-8 end app-larpinq larpinq#1449
+2026-12-24T09:37:03Z ag-3 start
+2026-12-24T09:37:21Z ag-3 run-end 3m reason:no-ready-story (3 listed: burndown done today by jc-8; movie lane and env-sweep wait on laptop/demo access; migration RUNNING) stories:none
+2026-12-24T09:49:16Z ag-5 start
+- 2026-12-24T09:50:02Z ag-5 run-end 5m reason:no-ready-story stories:ConductionNL/.github#1185(released)
