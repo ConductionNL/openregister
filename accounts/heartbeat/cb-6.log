@@ -208,3 +208,5 @@
 2026-12-24T18:16:07Z cb-6 end none auto mode blocked merge of openregister#16570 (accepted, approved); reviews not attempted
 - 2026-12-24T18:16:07Z cb-6 run-end 3m reason:other: auto mode blocked review-queue merge, same as previous run stories:none
 2026-12-24T19:18:02Z cb-6 start
+2026-12-24T19:22:28Z cb-6 end ConductionNL/keepiq#2459 PR keepiq#2469 ExpiredGrantRemover split; dossiq#10373 and thematiq#3744 released (need full stack)
+- 2026-12-24T19:22:28Z cb-6 run-end 12m reason:other: review queue empty; one #2469 (#16570 merge not retried, auto mode refused it last run) stories:ConductionNL/keepiq#2459
