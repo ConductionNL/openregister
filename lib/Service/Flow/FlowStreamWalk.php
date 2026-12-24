@@ -354,30 +354,17 @@ class FlowStreamWalk {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public function claim(string $id, Transition $transition): ?array {
-		$places = array_map('strval', array_merge($transition->getFroms(), $transition->getTos()));
-
-		return $this->claimFiring(
-			firing: new FiringClaim(runUuid: (string)$this->run->getUuid(), streamId: $id, transition: $transition->getName(), places: $places)
+		$claimed = $this->parts->claims->claim(
+			firing: $this->limits->firingClaim(run: $this->run, streamId: $id, transition: $transition),
+			pass: $this->limits->claimPass()
 		);
-	}//end claim()
-
-	/**
-	 * Claim one firing's places for this pass; a refused stream is not walked again this pass.
-	 *
-	 * @param FiringClaim $firing The run, the stream, the transition and the places it touches.
-	 *
-	 * @return array<int, string>|null The claimed places, or null when refused.
-	 *
-	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
-	 */
-	private function claimFiring(FiringClaim $firing): ?array {
-		$claimed = $this->parts->claims->claim(firing: $firing, pass: new ClaimPass(owner: $this->limits->owner, runCap: $this->limits->runCap));
 		if ($claimed === null) {
-			$this->visits->refuse(id: $firing->streamId);
+			// A refused stream is not walked again this pass.
+			$this->visits->refuse(id: $id);
 		}
 
 		return $claimed;
-	}//end claimFiring()
+	}//end claim()
 
 	/**
 	 * Release claims without firing (an oversight refusal, a run-level end).
@@ -412,7 +399,7 @@ class FlowStreamWalk {
 			->withTokensTaken(tokensTaken: $this->tokensOn(places: $firing->froms))
 			->withStreamPath(path: $stream->path, parent: $stream->parent);
 
-		$result = $this->parts->commit->commitFiring(run: $this->run, firing: new FlowPassFiring(firing: $placed, owner: $this->limits->owner));
+		$result = $this->parts->commit->commitFiring(run: $this->run, firing: $this->limits->passFiring(firing: $placed));
 		$this->fired++;
 
 		// The commit is the authority on lineage, and a sibling pass may have
@@ -493,7 +480,7 @@ class FlowStreamWalk {
 	public function finalize(bool $enabled, ?string $forcedTerminal = null): string {
 		return $this->parts->commit->end(
 			run: $this->run,
-			ending: new FlowRunEnding(owner: $this->limits->owner, enabled: $enabled, forcedTerminal: $forcedTerminal, endedAt: new DateTime())
+			ending: $this->limits->ending(enabled: $enabled, forcedTerminal: $forcedTerminal)
 		);
 	}//end finalize()
 
