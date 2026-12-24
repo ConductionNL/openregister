@@ -136,3 +136,5 @@
 2026-12-24T18:43:42Z jc-8 end ConductionNL/stackiq#3028 batch 3 PR #3035 into feature/refactoring (4 units split, suite OK); stackiq#3034 PR #3036 fixes promotion #3009 phpstan (diff-scope trait false positive); review APPROVED portaliq#4845, merge command blocked by auto mode, left to the coordinator round
 - 2026-12-24T18:43:42Z jc-8 run-end 28m reason:other: review queue holds only large dirty promotions, two PRs open for review, merge blocked by auto mode stories:ConductionNL/stackiq#3028,ConductionNL/stackiq#3034
 2026-12-24T19:14:18Z jc-8 start
+2026-12-24T19:31:28Z jc-8 end ConductionNL/shillinq#4241 PR #4247 into feature/refactoring (phpmd coupling + 7 risky tests on promotion #4209, main merged in, verified locally); reviews APPROVED hermiq#2625, keepiq#2469; merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T19:31:28Z jc-8 run-end 38m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/shillinq#4241
