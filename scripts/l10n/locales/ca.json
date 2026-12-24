@@ -135,7 +135,8 @@
 		"Monumental": "Same spelling and meaning in Catalan as an adjective (here: listed as a monument).",
 		"Important:": "Native Catalan word \"important\" (adjective), spelled as in English; the colon is part of the source.",
 		"Errors": "Native Catalan plural of error (l'error, els errors); spelled the same as the English, not a loan.",
-		"_%n category_::_%n categories_": "Plural key: '%n categoria' / '%n categories'. 'categories' is the regular Catalan plural of 'categoria' (DIEC), spelled the same as English; form 0 already differs. or-x12 7 Dec 2026."
+		"_%n category_::_%n categories_": "Plural key: '%n categoria' / '%n categories'. 'categories' is the regular Catalan plural of 'categoria' (DIEC), spelled the same as English; form 0 already differs. or-x12 7 Dec 2026.",
+		"beta": "Catalan writes the release label beta identically to English; it is the established loanword, not an untranslated leftover."
 	},
 	"corrections": {
 		"Settings": "TERM-SETTINGS",
