@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Controller\Support;
 
 use Exception;
+use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -129,15 +130,26 @@ final class ObjectEmailLinks {
 		$data = $this->request->getParams();
 
 		if (empty($data['mailAccountId']) === true || empty($data['mailMessageId']) === true) {
-			return new JSONResponse(
-				['error' => 'mailAccountId and mailMessageId are required'],
-				400
-			);
+			return new JSONResponse(['error' => 'mailAccountId and mailMessageId are required'], 400);
 		}
 
 		$this->services->domain->emailLinkService->assertAccountOwnership(accountId: (int)$data['mailAccountId']);
 
-		$link = $this->services->domain->emailService->linkEmail(
+		return new JSONResponse($this->linked(object: $object, data: $data), 201);
+	}//end link()
+
+	/**
+	 * Link the named email to the object.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param array        $data   The request parameters naming the account and message.
+	 *
+	 * @return EmailLink The created link.
+	 *
+	 * @throws Exception When the link cannot be made.
+	 */
+	private function linked(ObjectEntity $object, array $data): EmailLink {
+		return $this->services->domain->emailService->linkEmail(
 			request: new EmailLinkRequest(
 				objectUuid: $object->getUuid(),
 				registerId: (int)$object->getRegister(),
@@ -145,9 +157,7 @@ final class ObjectEmailLinks {
 				mailMessageId: (int)$data['mailMessageId']
 			)
 		);
-
-		return new JSONResponse($link, 201);
-	}//end link()
+	}//end linked()
 
 	/**
 	 * Remove one of an object's email links; an object without a uuid has none.
