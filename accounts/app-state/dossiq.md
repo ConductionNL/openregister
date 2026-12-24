@@ -1695,3 +1695,5 @@
 - 2026-12-24T08:40:06Z jc-3 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-pipelinq
 2026-12-24T08:41:07Z cc-1 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-hermiq
 2026-12-24T08:47Z cb-2 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-versioniq
+2026-12-24T08:49Z jc-4 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-portaliq
+2026-12-24T08:47:49Z cc-2 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-humaniq

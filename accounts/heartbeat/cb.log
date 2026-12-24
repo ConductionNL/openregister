@@ -2311,3 +2311,4 @@
 2026-12-24T08:19:47Z cb-7 start
 2026-12-24T08:44:08Z cb-2 start
 2026-12-24T08:48:10Z cb-2 end app-versioniq green:covered scenarios:n/a perf:0 sig:10 units (#1202)
+2026-12-24T08:45:02Z cb-7 end app-stackiq green:main red only on Newman budget timing (no code red) scenarios:+8 annotated (view-enrichment-api) perf:0 sig:2 PRs unblocked
