@@ -50,9 +50,10 @@ Acceptance: browsing the live GGM provider shows twelve domains; importing `Verb
 
 ## L4. Objecttypen API adapter
 
-- [ ] 4.1 `ObjecttypenImporter` (dialect `objecttypen`, kind `objecttypen-api`): browse objecttypes with pagination, versions per objecttype, import the chosen or latest published version's `jsonSchema` through the JSON Schema mapper, title from `name`, description from `description`, `Authorization: Token` to the base host only, `upstream.version` integer and version URL; `upstreamVersion()` = latest published version. @spec REQ-SIE-005
-- [ ] 4.2 `DialectDetector` gains `objecttypen` for a document with `jsonSchema` and `objectType` keys; regression tests for the other dialects.
-- [ ] 4.3 Unit tests against a fake transport built from the Objecttypen v2 OpenAPI: browse, versions, import latest, update when version 3 appears, token not sent elsewhere. Expectation: both REQ-SIE-005 scenarios.
+- [x] 4.1 `ObjecttypenImporter` (dialect `objecttypen`, kind `objecttypen-api`): browse objecttypes with pagination, versions per objecttype, import the chosen or latest published version's `jsonSchema` through the JSON Schema mapper, title from `name`, description from `description`, `Authorization: Token` to the base host only, `upstream.version` integer and version URL; `upstreamVersion()` = latest published version. @spec REQ-SIE-005
+  - Built (24 Dec 2026): `Objecttypen/ObjecttypenImporter` over `ObjecttypenApi` (guarded fetcher, `next` links followed on the base host only, base URL with or without `/api/v2`), `ObjecttypenCatalogue` (browse rows with versions newest first and the default published one) and `ObjecttypenMapping` (the version's `jsonSchema` through `RefResolver`, required marked, subset, `upstream.url` and integer version). Reference is `<uuid>` (latest published) or `<uuid>@<n>` (pinned). `upstreamVersion()` of the provider is the list ETag, else the objecttype count, since an update check of a schema re-maps its reference fresh and so follows a new published version. Registered in `ServiceRegistrar::buildSchemaImportService`.
+- [x] 4.2 `DialectDetector` gains `objecttypen` for a document with `jsonSchema` and `objectType` keys; regression tests for the other dialects.
+- [x] 4.3 Unit tests against a fake transport built from the Objecttypen v2 OpenAPI: browse, versions, import latest, update when version 3 appears, token not sent elsewhere. Expectation: both REQ-SIE-005 scenarios.
 
 Acceptance: probe and import against a demo Objecttypen instance (manual, PR body).
 
