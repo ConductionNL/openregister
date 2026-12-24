@@ -2306,3 +2306,5 @@
 2026-12-24T07:19:02Z cb-7 start
 2026-12-24T08:00:07Z cb-7 end app-larpinq green:yes scenarios:+3 run green (#1448) perf:0 sig:2 units (#1447)
 - 2026-12-24T08:00:07Z cb-7 run-end 42m reason:other: about 45 minutes used; one app lane worked through goals 1, 4 and 5 lanes:app-larpinq
+2026-12-24T07:52:50Z cb-3 start
+2026-12-24T07:54:16Z cb-3 end app-openregister saturated for Sonnet

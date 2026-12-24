@@ -180,3 +180,10 @@
 2026-12-24T06:56:24Z jc-5 start
 2026-12-24T06:59:31Z jc-5 end app-versioniq versioniq#1195 SIG 5 units
 2026-12-24T07:06:40Z jc-7 start
+2026-12-24T07:40:54Z jc-7 end portal-boards-conduction-1220 READY portaliq#5072 #5073
+- 2026-12-24T07:40:54Z jc-7 run-end 36m reason:other: the lane's remaining boards wait on merges (#5016/#5020/#5052/#5061/#5067/#5070), and under 10 minutes left was not enough for another stack-and-render cycle lanes:portal-boards-conduction-1220
+2026-12-24T07:46:06Z jc-4 start
+2026-12-24T07:57:32Z jc-4 end app-pipelinq sig:2 units pipelinq#5595
+- 2026-12-24T07:57:32Z jc-4 run-end 33m reason:other: sonnet; dossiq saturated, openregister remaining reds Opus-sized, pipelinq two SIG units pushed, context getting large lanes:app-dossiq,app-openregister,app-pipelinq
+2026-12-24T07:55:36Z jc-5 start
+- 2026-12-24T07:58:59Z jc-4 run-end 25m reason:other: sonnet; dossiq saturated, openregister remaining reds Opus-sized (FlowWiring, EntityEventPublisher), pipelinq 4 SIG units pushed (#5595), no free Sonnet-sized item left lanes:app-dossiq,app-openregister,app-pipelinq
