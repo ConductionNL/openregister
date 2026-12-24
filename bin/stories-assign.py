@@ -68,7 +68,7 @@ def main():
     held, active = {}, []
     for login in logins():
         time.sleep(2.5)  # search allows 30 a minute
-        busy = gh(f"search/issues?q=org:{ORG}+involves:{login}+updated:>={since}&per_page=1").get("total_count", 0)
+        busy = gh(f"search/issues?q=org:{ORG}+is:issue+involves:{login}+updated:>={since}&per_page=1").get("total_count", 0)
         mine = ready(f"assignee:{login}", pages=1)
         keep = []
         for i in mine:
