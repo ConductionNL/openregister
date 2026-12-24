@@ -27,3 +27,7 @@
 2026-12-24T19:41:19Z cc-1 start
 2026-12-24T19:49:00Z cc-1 end ConductionNL/launchpad#4656 reviewed #4695 (no problems) but approve/merge was refused by auto mode; nothing built
 - 2026-12-24T19:49:00Z cc-1 run-end 17m reason:other: approve+merge refused by auto mode; other stories already covered or need a reference stack stories:ConductionNL/launchpad#4656
+2026-12-24T20:22:18Z cc-7 start
+2026-12-24T20:25:31Z cc-7 end ConductionNL/portaliq#5154 released: promotion #4846 needs main merged in, 43 conflicted files with semantic merges in refactored units (inventory in the story); nextcloud-vue#3663 waits on the live board check; hydra#868, filinq#3086, opencatalogi#3897, openregister#16989 wait on deploy or reviews by another login
+- 2026-12-24T20:25:31Z cc-7 run-end 30m reason:other: assigned stories all wait on deploy, live measure or another-login review; portaliq#5154 too large for the time left stories:ConductionNL/nextcloud-vue#3663,ConductionNL/portaliq#5154
+2026-12-24T20:30:59Z cc-8 start

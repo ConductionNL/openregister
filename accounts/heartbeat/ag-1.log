@@ -152,3 +152,6 @@
 2026-12-24T19:21:22Z ag-1 start
 2026-12-24T19:22:17Z ag-1 end ConductionNL/launchpad#4694 approved+accepted, merge blocked by auto mode; review queue empty
 - 2026-12-24T19:22:17Z ag-1 run-end 6m reason:other: auto mode blocked review-queue merge (launchpad#4694) stories:none
+2026-12-24T20:22:24Z ag-1 start
+2026-12-24T20:27:34Z ag-1 end ConductionNL/integriq#5196 pushed receiveReturn split to draft #5211; checks not run (composer fails)
+- 2026-12-24T20:27:34Z ag-1 run-end 17m reason:other: no ready story fit a short run; one unit pushed, checks not run stories:ConductionNL/integriq#5196
