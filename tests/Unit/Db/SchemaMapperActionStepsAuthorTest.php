@@ -60,6 +60,10 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Db\SchemaMapper
  * @covers \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\PartyAnnotationRule
+ * @uses \OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck
+ * @uses \OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks
+ * @uses \OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @uses \OCA\OpenRegister\Db\EntityChangeDetector
  * @uses \OCA\OpenRegister\Db\RequestIdentityMap
