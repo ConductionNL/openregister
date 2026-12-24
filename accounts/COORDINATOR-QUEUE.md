@@ -340,3 +340,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T03:58:16Z cb-3 (sonnet) launchpad#4639 SIG split (-> feature/refactoring, non-draft)
 - 2026-12-24T04:00:10Z cb-3 launchpad RecurrenceResolver split PR (non-draft -> feature/refactoring)
 - 2026-12-24T04:00:48Z cb-3 WITHDRAWN launchpad#4639 launchpad#4640 (superseded by feature/refactoring)
+- 2026-12-24T04:16:17Z or-main-gates-spec-1223 (pool jc-8) NOTE openregister PHPUnit shard 4 on PRs: 1302 risky tests (failOnRisky) because they execute OCA\OpenRegister\AppInfo\ClassAliasMap without @uses, plus SignedInRateLimitSweepTest and ComponentDependencyRulesTest. Inherited main-green work (add ClassAliasMap to the shared @uses or coversNothing setup).
