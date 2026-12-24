@@ -44,7 +44,17 @@ check() { ref=$1; log=$2; max=$3
   # Nobody merges their own PR (Ruben, 24 Dec 2026): another worker's approval of the current head, and no later
   # change request on it. Checked before no-new-red.sh, so an unreviewed PR never gets its branch updated.
   rv=$(python3 "$RQ" gate "ConductionNL/$repo#$num" 2>&1); rc=$?; rv=$(tail -1 <<<"$rv")
-  [ $rc = 0 ] || { echo "skip $ref $rv" >> $log; return; }
+  if [ $rc != 0 ]; then echo "skip $ref $rv" >> $log
+    # The review queue (accounts/review-queue.tsv): unreviewed PRs that are green read-only. A final verdict is cached
+    # per head for three hours, so a round re-checks only PRs that moved.
+    case "$rv" in needs-review:*)
+      head=$(jq -r .head.sha <<<"$j"); c=${TMPDIR:-/tmp}/review-green/${repo}_${num}_$head; mkdir -p ${c%/*}
+      if [ -n "$(find $c -mmin -180 2>/dev/null)" ]; then g=$(cat $c); else
+        case $(jq -r .base.ref <<<"$j") in feature/test-coverage|feature/performance|feature/refactoring) g=0;;
+          *) NNR_READONLY=1 $NNR ConductionNL/$repo $num >/dev/null; g=$?;; esac
+        [ $g = 2 ] || echo $g > $c; fi
+      [ $g = 0 ] && jq -r --arg a "$(sed -E 's/.*author ([^,]+),.*/\1/' <<<"$rv")" '["RQ","ConductionNL/'"$repo"'#\(.number)",.head.sha,$a,.created_at[:10],"\(.base.ref)<-\(.head.ref)",.title[:80]]|@tsv' <<<"$j" >> $log;;
+    esac; return; fi
   if [ -n "$DRY" ]; then
     why=$(NNR_READONLY=1 $NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
     echo "WOULD-MERGE $ref (mergeable_state $mg; $rv; checks: ${why:-green})" >> $log; return; fi
@@ -68,12 +78,15 @@ fi
 # The hold list the red-PR stories work from: every PR held for new red or a conflict, with the reason.
 { echo "# PRs the pool merge held at $(date -u +%Y-%m-%dT%H:%M:%SZ): <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these."
   grep -E "^skip .* (failing checks: new red|not mergeable \(CONFLICTING\)|merge refused)" $log | sed -E 's/^skip //; s/failing checks: //' | sort; } > accounts/merge-holds.txt
+# The review queue workers take from (bin/review-queue.py list), oldest first.
+{ echo "# Unreviewed PRs whose checks are green, at $(date -u +%Y-%m-%dT%H:%M:%SZ): ref, head, author worker, created, base<-head, title. Rewritten every merge round."
+  grep ^RQ $log | cut -f2- | sort -t$'\t' -k4,4 -k1,1; } > accounts/review-queue.tsv
 # The merge log: one line per round (accounts/coord/merges.log, union-merged).
 echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) pool-merge merged $m skipped $s$( [ "$m" -gt 0 ] && echo ": $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')")" >> accounts/coord/merges.log
-git add accounts/coord/merges.log accounts/merge-holds.txt
+git add accounts/coord/merges.log accounts/merge-holds.txt accounts/review-queue.tsv
 if ! git diff --cached --quiet; then
   git commit -qm "chore(state): pool merge round (merged $m)"
-  for i in $(seq 1 60); do git fetch -q origin sig-pipeline/state; git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1 || { sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' accounts/coord/merges.log; git checkout -q --ours accounts/merge-holds.txt 2>/dev/null; git add -A; git commit -qm "Merge sig-pipeline/state"; }; git push -q origin HEAD:sig-pipeline/state 2>/dev/null && break; done
+  for i in $(seq 1 60); do git fetch -q origin sig-pipeline/state; git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1 || { sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' accounts/coord/merges.log; git checkout -q --ours accounts/merge-holds.txt accounts/review-queue.tsv 2>/dev/null; git add -A; git commit -qm "Merge sig-pipeline/state"; }; git push -q origin HEAD:sig-pipeline/state 2>/dev/null && break; done
 fi
 echo "merged $m, skipped $s"; grep ^skip $log | cut -d' ' -f3- | sort | uniq -c | sort -rn | head -5
 [ -n "${POOL_MERGE_LOG:-}" ] && cp $log "$POOL_MERGE_LOG"; rm -f $log
