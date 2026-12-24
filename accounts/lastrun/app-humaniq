@@ -1,1 +1,1 @@
-2026-12-24T00:28:06Z cc-7 (opus) humaniq: open tasks all externally blocked
+2026-12-24T01:13:34Z cb-6 (sonnet) humaniq saturated for Sonnet (main CI green; goal 2 drift/stack, goal 4 leftovers trivial); fleet main scan: only decidiq red = coverage floor, fix decidiq#3219 already open. Nothing pushed.
