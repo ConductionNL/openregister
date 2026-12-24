@@ -235,3 +235,4 @@
 - 2026-12-23T22:32:45Z cb-7 CORRECTION: the run-end line above was wrong; the container clock is right (checked against GitHub), only 13m were used; continuing with app-decidiq
 2026-12-23T22:45:15Z cb-7 end app-decidiq decidiq#3218 READY
 - 2026-12-23T22:45:15Z cb-7 run-end 25m reason:other: decidiq's remaining build items need a board (forward dialog) or a decision (absolute majority); the free band-1/2 lanes all wait on merges or Ruben, and the other free work would be a second PR in pipelinq/portaliq/decidiq this run. Three READY build PRs: pipelinq#5575, portaliq#5038, decidiq#3218 lanes:mijn-conduction-build-r2-1222,app-decidiq
+2026-12-24T00:19:30Z cb-7 start
