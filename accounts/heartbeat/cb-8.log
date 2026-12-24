@@ -181,3 +181,4 @@
 2026-12-24T05:27:46Z cb-8 start
 2026-12-24T06:05:27Z cb-8 end app-dossiq green:covered scenarios:0 perf:0 sig:3 units (#10339)
 - 2026-12-24T06:05:27Z cb-8 run-end 39m reason:other: one dossiq SIG PR per run reached (#10339, pushed twice); the minutes left do not fit another verified unit split lanes:app-dossiq
+2026-12-24T06:26:42Z cb-8 start

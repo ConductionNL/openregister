@@ -465,3 +465,7 @@
 - 2026-12-24T04:14:09Z cb-6 run-end 8m reason:other: every main red already has an open fix PR (shillinq #4193/#4194, keepiq #2425, integriq #5114), build goal is Opus-only, SIG/coverage tails covered by open PRs lanes:app-larpinq,app-shillinq
 2026-12-24T04:57:09Z ag-6 (sonnet) app-larpinq: main green, only #1438-#1440 (Opus build) open; keepiq SecretController::create already split on feature/refactoring (jc-1/jc-2); perf backlog items all built or core-only; nothing buildable for Sonnet without a seeded stack. No code.
 2026-12-24T05:55:00Z cc-2 (sonnet) app-larpinq: nothing for Sonnet (notes: main green, remaining = Opus build/stack). No code.
+
+## 2026-12-24T06:18:07Z jc-7 (opus) app-larpinq goal 4
+- larpinq#1445 (feature/sig-larpinq-jc7-1224 -> feature/refactoring, non-draft, head f33bdefb): 7 units split, ratchet 0. TRAP: WorldCopyService is at phpmd ExcessiveClassComplexity 49 (one more branch anywhere in the class goes red).
+- Left over bounds on feature/refactoring (lizard): RegistrationChangeService::addParticipant (3 params, public), RegistrationService::syncParticipants 16 NLOC, CharacterPurchasesController::buy 16 NLOC (controller, try/catch), TicketCatalog::matchCode / CharacterConnectionGuard::checkMembership / CastingPreferenceGuard::check / PaymentFollowUp::overdueOutcome (3+ params), RegisterObjectFetcher::getObjects (6 params), RegistrationPlaces CCN fine now. Goal 2 still needs a seeded stack for #1438-#1440 Playwright proofs.

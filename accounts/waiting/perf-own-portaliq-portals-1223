@@ -1,2 +1,1 @@
-2026-12-24T04:54:45Z waiting on portaliq#4943 merge
-2026-12-24T04:50:01Z portaliq#4943 non-draft clean, waits on laptop merge; re-measure needs MariaDB ref stack
+2026-12-24T06:29:28Z portaliq#4943 still open (non-draft, clean) into feature/performance; re-measure after merge
