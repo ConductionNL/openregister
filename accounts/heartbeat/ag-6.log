@@ -115,3 +115,5 @@
 2026-12-24T05:56:23Z ag-6 start
 2026-12-24T06:02:54Z ag-6 end app-portaliq green:n/a scenarios:n/a perf:0 sig:11 units
 2026-12-24T06:56:40Z ag-6 start
+2026-12-24T07:07:34Z ag-6 end app-launchpad green:covered-by-laptop scenarios:0 perf:0 sig:4 units (launchpad#4647)
+- 2026-12-24T07:07:34Z ag-6 run-end 40m reason:other: lost versioniq lease race, launchpad composer install timed out, 4 SIG units pushed; clock-based minutes unreliable lanes:app-launchpad
