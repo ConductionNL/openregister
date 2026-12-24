@@ -7018,6 +7018,12 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/EmailsController[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/EmailLinkActions[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/EmailLinkWriter[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/EmailObjectAccess[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/EmailsControllerServices[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/EmailsDomain[.]php$'
@@ -8003,12 +8009,6 @@ deptrac:
           value: 'lib/Notifications/Controller/WebPushController[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/AddressedObject[.]php$'
-        - type: directory
-          value: 'lib/Notifications/Controller/Support/EmailLinkActions[.]php$'
-        - type: directory
-          value: 'lib/Notifications/Controller/Support/EmailLinkWriter[.]php$'
-        - type: directory
-          value: 'lib/Notifications/Controller/Support/EmailObjectAccess[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/GroupAdministration[.]php$'
         - type: directory
