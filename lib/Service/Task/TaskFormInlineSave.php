@@ -37,13 +37,6 @@ use OCA\OpenRegister\Service\Flow\FlowRunFrame;
  * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
  */
 final class TaskFormInlineSave {
-	/**
-	 * Writes the accepted values onto the subject.
-	 *
-	 * @var InlineSubjectWrite
-	 */
-	private readonly InlineSubjectWrite $writer;
-
 
 	/**
 	 * Constructor.
@@ -55,10 +48,10 @@ final class TaskFormInlineSave {
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		IUserSession $userSession,
+		private readonly IUserSession $userSession,
 		private readonly ?FlowRunContext $runContext = null,
 	) {
-		$this->writer = new InlineSubjectWrite(objects: $objects, userSession: $userSession);
+
 	}//end __construct()
 
 	/**
@@ -91,7 +84,7 @@ final class TaskFormInlineSave {
 		$this->runContext?->push(frame: new FlowRunFrame(runUuid: self::actingRun(task: $task), nodeId: 'task-form', sequence: 0));
 
 		try {
-			$this->writer->write(object: $object, accepted: $accepted);
+			(new InlineSubjectWrite(objects: $this->objects, userSession: $this->userSession))->write(object: $object, accepted: $accepted);
 		} finally {
 			// In a `finally`, so a refused write does not leave the request
 			// pretending to be a run for everything that follows it.

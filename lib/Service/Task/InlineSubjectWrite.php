@@ -64,18 +64,26 @@ final class InlineSubjectWrite {
 	 */
 	public function write(ObjectEntity $object, array $accepted): void {
 		try {
-			$this->objects->saveObject(
-				object: array_merge($object->getObject(), $accepted),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-					uuid: $object->getUuid(),
-					actor: new SaveActor(currentUser: $this->userSession->getUser())
-				)
-			);
+			$this->objects->saveObject(object: array_merge($object->getObject(), $accepted), options: $this->options(object: $object));
 		} catch (NotAuthorizedException $denied) {
 			throw new TaskAccessDeniedException(message: $denied->getMessage());
 		} catch (HookStoppedException | ValidationException | CustomValidationException $refused) {
 			throw new TaskSubjectWriteRefusedException(message: $refused->getMessage(), previous: $refused);
 		}
 	}//end write()
+
+	/**
+	 * The save options: the subject's own register, schema and uuid, saved as the signed-in user.
+	 *
+	 * @param ObjectEntity $object The subject object.
+	 *
+	 * @return ObjectSaveOptions
+	 */
+	private function options(ObjectEntity $object): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+			uuid: $object->getUuid(),
+			actor: new SaveActor(currentUser: $this->userSession->getUser())
+		);
+	}//end options()
 }//end class
