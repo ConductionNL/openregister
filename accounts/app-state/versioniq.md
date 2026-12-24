@@ -87,3 +87,4 @@
 2026-12-24T00:58:15Z jc-5 versioniq DONE, taking decidiq (main red 5)
 2026-12-24T01:03Z cb-4 versioniq DONE, taking another
 2026-12-24T00:59:46Z jc-6 (sonnet) versioniq DONE; fleet scan: all mains green or red only on infra/covered by open PRs (decidiq#3219, launchpad issue-sync, planninq release signing); no Sonnet-sized work free
+2026-12-24T02:26:52Z jc-1 (sonnet) versioniq DONE; mains green; took hermiq coverage: hermiq#2580 (feature/cov-hermiq-jc1-1224 -> feature/test-coverage) gate-19 219->217; 217 left in hermiq, mostly need a stack/Opus
