@@ -243,3 +243,4 @@
 2026-12-24T02:24:09Z cb-7 end mijn-conduction-build-r2-1222 READY portaliq#5046
 - 2026-12-24T02:24:09Z cb-7 run-end ~45m reason:other: estimated, container clock unreliable lanes:coordinator,mijn-conduction-build-r2-1222
 2026-12-24T03:19:13Z cb-7 start
+2026-12-24T03:41:30Z cb-7 end app-pipelinq green:n 1 red left (fix #5564 open) scenarios:4 linked on #5585 perf:0 sig:0
