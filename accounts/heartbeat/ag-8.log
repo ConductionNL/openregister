@@ -182,3 +182,7 @@
 2026-12-24T10:36:33Z ag-8 end ConductionNL/launchpad#4657 #4650 ratchet reds fixed in parallel by another session; released
 - 2026-12-24T10:36:33Z ag-8 run-end 45m reason:other: about the hour used (container clock runs slow); integriq#5156 all tasks done in #5157 (READY queued), launchpad#4657 released to the parallel session stories:ConductionNL/integriq#5156,ConductionNL/launchpad#4657
 2026-12-24T12:14:35Z ag-8 start
+2026-12-24T12:37:44Z ag-8 end ConductionNL/hydra#869 integriq#5201 non-draft, main merged in, READY queued; released
+2026-12-24T12:37:44Z ag-8 end ConductionNL/openregister#17001 refined to ready, built as draft openregister#17051 (test not yet run); released
+- 2026-12-24T12:37:44Z ag-8 run-end 50m reason:other: about the hour used (container clock runs slow); one story driven to READY, one refined and built as a draft stories:ConductionNL/hydra#869,ConductionNL/openregister#17001
+2026-12-24T13:11:49Z ag-8 start

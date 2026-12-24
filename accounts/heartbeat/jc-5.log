@@ -210,3 +210,6 @@
 2026-12-24T12:01:28Z jc-5 end ConductionNL/openregister#16989 released: 20 duplicate gate PRs open
 2026-12-24T12:01:28Z jc-5 end ConductionNL/openregister#16951 released: fix list already worked
 - 2026-12-24T12:01:28Z jc-5 run-end 13m reason:other: no story takeable (blocked on open PRs, stacks, or claimed in parallel by others) stories:thematiq#3742,nextcloud-vue#3665,openregister#16989,openregister#16951
+2026-12-24T12:55:42Z jc-5 start
+2026-12-24T12:58:14Z jc-5 end ConductionNL/launchpad#4656 pushed UsesClass fix to #4600 (bcfcbdc5), waits on CI
+- 2026-12-24T12:58:14Z jc-5 run-end 15m reason:other: remaining ready stories blocked on open predecessor PRs or need rendered stack; launchpad CI pending stories:ConductionNL/launchpad#4656

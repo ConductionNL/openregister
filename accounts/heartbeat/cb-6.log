@@ -191,3 +191,6 @@
 2026-12-24T11:12:29Z cb-6 end none no takeable story: 3665 built by cc-7 awaiting merge, 16989/16951/1185 already bounced by other workers
 - 2026-12-24T11:12:29Z cb-6 run-end 6m reason:no-ready-story stories:
 2026-12-24T12:13:37Z cb-6 start
+2026-12-24T12:34:15Z cb-6 end ConductionNL/thematiq#3744 talk tab clip fixed, draft PR, claim released
+- 2026-12-24T12:34:15Z cb-6 run-end 30m reason:other: context-full after one fix of five findings stories:ConductionNL/thematiq#3744
+2026-12-24T13:12:55Z cb-6 start
