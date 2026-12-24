@@ -1,1 +1,1 @@
-2026-12-24T06:07:44Z recheck jc-7: RdfGraphMapper not on main; openregister#16860 (l1b) open, blocked; waits on L1/L5 merge
+2026-12-24T08:26:09Z jc-1 (sonnet) precondition unmet: RdfGraphMapper not on openregister main

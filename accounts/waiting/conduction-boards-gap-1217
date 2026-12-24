@@ -1,1 +1,1 @@
-2026-12-24T07:41:18Z workspace-demo#377 (READY) not merged yet; items 3/4 re-measure need the new image after merge + Image run on main; item 3 blocked by Ruben 20 Dec decision
+2026-12-24T08:09:07Z waits on workspace-demo Image run 51542453315 (main 9cb4e8d7 = merge of #377, demo conduction, push true); when green pull TAG=latest and re-measure (BOARDS=conduction-Shell first)
