@@ -188,3 +188,4 @@
 2026-12-24T12:43:59Z cb-2 start
 2026-12-24T12:45:56Z cb-2 end none no workable ready story: thematiq#3742 held by ag-2 (and waits on #3728), dossiq#10351 stacked on unmerged #10350 and blocked on a nextcloud-vue count schema limit, openregister#17035 only needs a stack measurement
 - 2026-12-24T12:45:56Z cb-2 run-end 6m reason:no-ready-story stories:none
+2026-12-24T13:43:14Z cb-2 start
