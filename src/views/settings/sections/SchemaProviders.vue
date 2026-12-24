@@ -508,6 +508,12 @@ export default {
 </script>
 
 <style scoped>
+/* The table has eight columns: the section takes the whole row of the
+   settings grid, as the OrAdminSchemaProviders board draws it. */
+#schema-providers {
+	grid-column: 1 / -1;
+}
+
 .schema-providers-toolbar {
 	display: flex;
 	align-items: center;
@@ -521,7 +527,11 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+/* On a narrow screen the eight columns scroll inside the card instead of
+   being cut off by it. */
 .schema-providers-table {
+	display: block;
+	overflow-x: auto;
 	width: 100%;
 	border-collapse: collapse;
 }
