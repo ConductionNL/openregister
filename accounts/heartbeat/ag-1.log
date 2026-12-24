@@ -146,3 +146,6 @@
 - 2026-12-24T15:36:44Z ag-1 run-end 25m reason:other: context budget, one story stories:ConductionNL/dossiq#10376
 2026-12-24T17:22:56Z ag-1 start
 - 2026-12-24T17:23:57Z ag-1 run-end 8m reason:other: auto mode blocked posting review approve+merge on stackiq#3031 stories:none
+2026-12-24T18:22:41Z ag-1 start
+2026-12-24T18:26:52Z ag-1 end ConductionNL/dossiq#10383,keepiq#2466,launchpad#4701 approved (3 reviews); merge step blocked by auto mode; launchpad#4693/4694 waiting for ag-3
+- 2026-12-24T18:26:52Z ag-1 run-end 21m reason:other: auto mode blocked review-queue merge after approvals stories:none
