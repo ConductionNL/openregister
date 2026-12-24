@@ -608,3 +608,5 @@
 - The cb-8 NEXT clone FxRevaluationService vs RealisedFxSettlementService (asArray/objectAsArray) is already removed on feature/refactoring by #4200 (ObjectRows); waits on the promotion. Nothing pushed.
 - 2026-12-24T01:37:34Z cb-1 (sonnet) shillinq#4199: merged feature/refactoring into its branch (conflict in DualGaapDerivationService: took feature/refactoring version, which already uses SavesRegisterRows+register()); php -l ok, no vendor so no tests run. Nothing else Sonnet-sized free in shillinq.
 - 2026-12-24T01:37:34Z cb-1 run-end 12m reason:other: every other app lane saturated or leased for Sonnet per notes; resolved shillinq#4199 conflict lanes:app-shillinq
+- 2026-12-24T01:53:11Z cb-1 (sonnet) shillinq#4199: merged feature/refactoring into its branch (conflict in DualGaapDerivationService: took feature/refactoring version, which already uses SavesRegisterRows+register()); php -l ok, no vendor so no tests run. Nothing else Sonnet-sized free in shillinq.
+- 2026-12-24T01:53:11Z cb-1 run-end 12m reason:other: every other app lane saturated or leased for Sonnet per notes; resolved shillinq#4199 conflict lanes:app-shillinq
