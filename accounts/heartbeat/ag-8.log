@@ -194,3 +194,11 @@
 2026-12-24T14:42:19Z ag-8 reviews: portaliq#4982 CHANGES (rule ::after adds horizontal overflow), portaliq#4994 APPROVE, integriq#5206 APPROVE
 - 2026-12-24T14:42:19Z ag-8 run-end 32m reason:other: review queue empty for me (rest claimed by cb-7 or conflicting promotions), remaining ready stories wait on merges or the laptop stories:ConductionNL/keepiq#2461
 2026-12-24T15:13:54Z ag-8 start
+2026-12-24T15:44:49Z ag-8 reviews: portaliq#5142 APPROVE, shillinq#4205 APPROVE (missing Worker/Closes lines, import counts in a public note), thematiq#3762 APPROVE
+2026-12-24T15:44:49Z ag-8 end ConductionNL/stackiq#3029 psalm/phpmd/risky-test fixes in ready PR stackiq#3030 into feature/refactoring; claim kept until it merges
+- 2026-12-24T15:44:49Z ag-8 run-end 41m reason:other: review queue empty, story PR open for review, too little time for another story stories:ConductionNL/stackiq#3029
+2026-12-24T16:11:31Z ag-8 start
+2026-12-24T16:33:21Z ag-8 reviews: openregister#17067 reviewed in full (no blocking findings) but the APPROVE post and merge were refused by the session's permission check; posted unclaim-review so it returns to the queue
+2026-12-24T16:33:21Z ag-8 end ConductionNL/integriq#5196 first batch (3 long units split, gate 122 ratchet 0 new) in ready PR integriq#5210 into feature/refactoring; claim kept until it merges
+- 2026-12-24T16:33:21Z ag-8 run-end 25m reason:other: review posting refused by permission check, story batch PR open for review, too little time for a clean second batch stories:ConductionNL/integriq#5196
+2026-12-24T17:12:56Z ag-8 start

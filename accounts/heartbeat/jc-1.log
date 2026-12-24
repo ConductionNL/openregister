@@ -223,3 +223,9 @@
 2026-12-24T15:07:49Z jc-1 end ConductionNL/opencatalogi#3897 PR #3898 draft, phpmd left
 - 2026-12-24T15:07:49Z jc-1 run-end 45m reason:other: story partly done, phpmd needs refactor stories:ConductionNL/opencatalogi#3897
 2026-12-24T15:25:24Z jc-1 start
+2026-12-24T15:43:31Z jc-1 end ConductionNL/nextcloud-vue#3664 phase B dossiq PR dossiq#10382
+- 2026-12-24T15:43:31Z jc-1 run-end 28m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T16:25:01Z jc-1 start
+- 2026-12-24T16:36:06Z jc-1 run-end 17m reason:other: gate 122 refactor needs PHPUnit, left documented stories:ConductionNL/shillinq#4241
+2026-12-24T16:36:06Z jc-1 end ConductionNL/shillinq#4241 PRs #4243 #4244 open for review, gate 122 documented
+2026-12-24T17:25:01Z jc-1 start

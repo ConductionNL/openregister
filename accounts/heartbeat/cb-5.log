@@ -214,3 +214,6 @@
 2026-12-24T15:05:32Z cb-5 start
 2026-12-24T15:26:21Z cb-5 end ConductionNL/openregister#16989 no build: every spec gate already has an open PR; claim released; 4 PRs reviewed (pipelinq#5615, portaliq#5050, portaliq#5144, shillinq#4213, all APPROVE)
 - 2026-12-24T15:26:21Z cb-5 run-end 22m reason:no-ready-story stories:ConductionNL/openregister#16989
+2026-12-24T16:06:20Z cb-5 start
+2026-12-24T17:05:14Z cb-5 start
+- 2026-12-24T17:07:25Z cb-5 run-end 8m reason:other: auto mode blocked posting review+merge of shillinq#4170 stories:none

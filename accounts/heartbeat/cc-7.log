@@ -258,3 +258,7 @@
 2026-12-24T14:22:07Z cc-7 start
 2026-12-24T15:01:21Z cc-7 end reviews: buildiq#2539 CHANGES (conflict with main in ApplicationVersionService/Controller would drop main's release stamp; no checks on head), APPROVE portaliq#4999, pipelinq#5545 (includes unreviewed #5543), portaliq#5026, dossiq#10342, dossiq#10343, launchpad#4671
 - 2026-12-24T15:01:21Z cc-7 run-end 39m reason:other: run spent reviewing; review queue still long with heavy claim contention, no build started stories:none
+2026-12-24T16:23:27Z cc-7 start
+2026-12-24T16:53:15Z cc-7 end ConductionNL/filinq#3086 PR filinq#3092 into feature/refactoring: psalm diff-scope string-named listeners, phpstan File type, OcrService complexity via OcrSettings, phpmd unused params; opened draft story .github#1195 (diff-scoped psalm scans all lib)
+- 2026-12-24T16:53:15Z cc-7 run-end 32m reason:other: story to PR, remaining ready stories too large for the time left (review queue empty, opencatalogi#3900 handed back belongs to cc-2 under 2h) stories:ConductionNL/filinq#3086
+2026-12-24T17:22:51Z cc-7 start

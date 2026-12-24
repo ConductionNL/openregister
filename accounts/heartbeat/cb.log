@@ -2333,3 +2333,8 @@
 2026-12-24T14:19:05Z cb-7 start
 2026-12-24T14:57:17Z cb-7 end reviews: CHANGES ConductionNL/openregister#16482 (conflicts incl. semantic SchemaPropertyAuthorizationInterface); APPROVE portaliq#4995 #4997 #4982 #4986, shillinq#4179
 - 2026-12-24T14:57:17Z cb-7 run-end 39m reason:other: review queue worked, too little time left for a story stories:
+2026-12-24T16:20:27Z cb-7 start
+2026-12-24T16:46:17Z cb-7 end ConductionNL/portaliq#5085 reviewed portaliq#5023 (FIXED: spec scenario for staffLine, 5cb13e4d); other story PRs approved, waiting on the laptop merge round
+2026-12-24T16:46:17Z cb-7 end ConductionNL/keepiq#2459 PR keepiq#2465 into feature/refactoring (createForUserVault, forceRevoke split; 7319 tests OK)
+- 2026-12-24T16:46:17Z cb-7 run-end 30m reason:other: remaining assigned stories need a stack or unmerged PRs stories:ConductionNL/portaliq#5085,ConductionNL/keepiq#2459
+2026-12-24T17:27:12Z cb-8 start

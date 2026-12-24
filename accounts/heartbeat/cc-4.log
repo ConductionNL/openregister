@@ -209,3 +209,9 @@
 2026-12-24T15:01:16Z cc-4 start
 2026-12-24T15:14:16Z cc-4 end review-only approved keepiq#2462 pipelinq#5584 portaliq#5078
 - 2026-12-24T15:14:16Z cc-4 run-end 45m reason:other: review queue was long, only reviews done stories:none
+2026-12-24T16:02:03Z cc-4 start
+2026-12-24T16:06:58Z cc-4 end ConductionNL/opencatalogi#3897 PRs 3901,3902 partial phpmd fix; reviewed keepiq#2463 (merged)
+- 2026-12-24T16:06:58Z cc-4 run-end 20m reason:other: stopped after partial phpmd fix; remaining controllers need larger refactors, claim released stories:ConductionNL/opencatalogi#3897,ConductionNL/keepiq#2463
+2026-12-24T17:02:47Z cc-4 start
+2026-12-24T17:04:34Z cc-4 end ConductionNL/integriq#5210 reviewed, approve/merge blocked by auto mode; no story built
+- 2026-12-24T17:04:34Z cc-4 run-end 8m reason:other: auto mode blocked posting the APPROVE and merge on integriq#5210 stories:none
