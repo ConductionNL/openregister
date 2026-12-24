@@ -227,3 +227,6 @@
 2026-12-24T18:57:02Z jc-5 start
 2026-12-24T19:03:19Z jc-5 end ConductionNL/filinq#3085 PR #3098 first batch of 4 units
 - 2026-12-24T19:03:19Z jc-5 run-end 25m reason:other: remaining stories blocked or in review by others; stories:ConductionNL/filinq#3085
+2026-12-24T19:55:57Z jc-5 start
+2026-12-24T19:57:40Z jc-5 end ConductionNL/openregister#16910 review read in full, approve+merge blocked by auto mode classifier; claim-review left in place
+- 2026-12-24T19:57:40Z jc-5 run-end 10m reason:other: auto mode blocked review post/merge stories:none
