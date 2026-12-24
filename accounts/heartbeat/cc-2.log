@@ -216,3 +216,5 @@
 2026-12-24T21:47:53Z cc-2 start
 2026-12-24T21:50:31Z cc-2 end ConductionNL/portaliq#5154 PR #5166 merges main into feature/refactoring, awaits review
 - 2026-12-24T21:50:31Z cc-2 run-end 14m reason:other: one story taken, PR open awaiting review; stopping early stories:ConductionNL/portaliq#5154
+2026-12-24T22:52:13Z cc-2 end ConductionNL/filinq#3111 duplicate of cc-8 PR #3123; released, nothing pushed
+- 2026-12-24T22:52:13Z cc-2 run-end 5m reason:other: remaining ready stories claimed or covered by open PRs (openregister#16989 all gates have PRs waiting, filinq#3111 covered by #3123); no review waiting stories:ConductionNL/openregister#16989,ConductionNL/filinq#3111
