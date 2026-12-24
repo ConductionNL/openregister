@@ -2272,3 +2272,11 @@
 2026-12-23T22:34:23Z cb-4 end app-pipelinq green:covered(#5564) scenarios:- perf:0 sig:18 units (#5577)
 2026-12-23T23:20:10Z cb-7 start
 2026-12-23T23:25:57Z cb-8 start
+2026-12-23T23:45:16Z cb-2 start
+2026-12-23T23:45:55Z cb-2 end app-dossiq nothing Sonnet-sized left
+2026-12-23T23:50:32Z cb-3 start
+2026-12-23T23:51:36Z cb-3 end app-learniq green:yes scenarios:244 uncovered perf:0 sig:0
+2026-12-23T23:54:08Z cb-7 end app-hermiq green:covered scenarios:+2 tests perf:0 sig:5 units (hermiq#2577)
+- 2026-12-23T23:54:08Z cb-7 run-end 33m reason:context-full lanes:app-hermiq
+2026-12-23T23:57:33Z cb-8 end app-decidiq green:1 PR (#3219) scenarios:+4 linked perf:0 sig:0 build:#3220,#3222,#3223 fix:#3221
+- 2026-12-23T23:57:33Z cb-8 run-end 32m reason:other: wrapped up before a fifth build item that would not fit the remaining time; app-decidiq reached main-green PR + 4 PRs lanes:app-decidiq
