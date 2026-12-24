@@ -1,16 +1,15 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T16:04:00Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+# Unreviewed PRs whose checks are green, at 2026-12-24T16:26:31Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
 ConductionNL/shillinq#4170	87749b13f068d56a861190992332ab98cc931c42	rubenvdlinde	2026-12-23	main<-feature/ledger-sales-booking	feat(ledger): post a sales invoice through the booking journal when declared
-ConductionNL/dossiq#10381	8327e2ebb323fd226754bccaf9ff0141effaa185	ag-1	2026-12-24	feature/refactoring<-feature/10376/promotion-green	fix: make the feature/refactoring promotion checks green
+ConductionNL/buildiq#2594	33bb043f4f0b3af229d819f945d61388344cad0e	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/dossiq#10335	ee5db78293306bfa7554f077cbf86c636779b3b9	jc-8	2026-12-24	main<-feature/employee-complaint-threshold-alert-jc8	feat(complaints): alert hr and department heads at the employee complaint thresh
 ConductionNL/dossiq#10382	b867e2e1d3ad09d4b68b4de48bdfe42e176f7046	jc-1	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-dossiq	perf(l10n): dossiq serves the library catalogue through its own l10n files
-ConductionNL/hermiq#2621	dea08ad8df2849dedc4eea739ed0b04ddba74ef9	cb-6	2026-12-24	feature/test-coverage<-feature/2620/occurrence-claim-legacy-lock-call	fix(run): call the legacy advisory lockObject shape by callable so phpstan and p
-ConductionNL/hermiq#2622	f6f9a9bd0de8552a1e029ae28a5a4996fefba61f	cc-6	2026-12-24	feature/refactoring<-feature/2619/promotion-green	fix(quality): phpstan and psalm green on feature/refactoring
-ConductionNL/integriq#5207	b0fc799583e06e62b389dfdff0f68717a4e67ea3	ag-4	2026-12-24	main<-feature/5156/main-green	fix(quality): clear the phpcs, eslint, psalm and phpstan reds on main
-ConductionNL/keepiq#2463	d560a5899f3a91502456aabf762ac040c8725446	ag-8	2026-12-24	feature/test-coverage<-feature/2461/test-coverage-view-only-uses	test: list ViewOnlyCopyException as used by the version outcomes test
-ConductionNL/larpinq#1444	71f7930cb5116f21a356b6e1b0442ca283828ef8	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
-ConductionNL/launchpad#4690	8de618b11f7b74c958f75196b8c2fac131d741a1	cb-7	2026-12-24	feature/test-coverage<-feature/4687/launchpad-coverage-risky-uses	test(launchpad): declare the classes seven tests use, so none is risky
-ConductionNL/learniq#3598	8901fcc1c0c432c695f1ebd0f6da477b24aa953b	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
-ConductionNL/opencatalogi#3900	3564b1403aa0c8b5a713ca7fe1184f8c29d2c9ac	cc-2	2026-12-24	feature/refactoring<-feature/3897/phpmd-method-counts	refactor(edepot): move transfer failure reason into its own class
-ConductionNL/openregister#17067	724833ab483d2a3e5ca07e4310712ab86a812b4b	cc-1	2026-12-24	feature/refactoring<-feature/16978/thin-task-manager-interface	refactor(task): split TaskManagerInterface into three focused interfaces
+ConductionNL/filinq#3090	e066ee8dc93ce2716f9207eca37020c25bc66097	jc-6	2026-12-24	feature/refactoring<-feature/3085/maintainability-batch	refactor: split flagged JS units into smaller helpers
+ConductionNL/keepiq#2464	55828d72fbafe130dd0423089fc9395d95da5609	cb-4	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb4	refactor(maintainability): split two oversized units
+ConductionNL/launchpad#4691	8a09612237ebb4bea71052072f18a1c084267044	ag-3	2026-12-24	main<-feature/4656/launchpad-phpunit-13	test: run the suite on PHPUnit 13
+ConductionNL/learniq#3598	9e804365cbe0bf48bb7c73bffce0b86c256d8a18	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/opencatalogi#3901	927e8d7e764c39935d1353081957eb10a2bada2b	cc-4	2026-12-24	feature/refactoring<-feature/3897/changes-row-helpers	refactor(changes): move the row readers out of ChangesService
+ConductionNL/opencatalogi#3902	2c6ef68b84b0966e00f530eb3a781ffaaf326f3b	cc-4	2026-12-24	feature/refactoring<-feature/3897/dcat-publisher-mapper	refactor(dcat): move the publisher mapping out of DcatMappingService
 ConductionNL/pipelinq#5586	71be5d76051691e57cae5bd22fceff86509664a3	rubenvdlinde	2026-12-24	main<-feature/client-contract-documents	feat(portal): contract papers for the client; SLA first-response met on the firs
+ConductionNL/pipelinq#5618	cf8d4adbf4043936fe7eb66087f94231009a2b19	rubenvdlinde	2026-12-24	main<-feature/quote-contract-activates-sla	feat(quotes): a signed quote's contract joins its SLA policy's scope
 ConductionNL/stackiq#3012	8c3d8d9b5f90c2e3bd81922176a2515eea8720cb	cc-8	2026-12-24	main<-feature/view-enrichment-meta-cc8-0624	feat(views): enriched view answers carry _meta and _enrichment metadata
 ConductionNL/stackiq#3030	acb30a98dcdffa23e2cf4ee300334f971718321c	ag-8	2026-12-24	feature/refactoring<-feature/3029/refactoring-promotion-green	fix(refactoring): make psalm, phpmd and PHPUnit green for the promotion
