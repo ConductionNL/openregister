@@ -193,3 +193,6 @@
 2026-12-24T09:57:28Z cb-4 start
 2026-12-24T09:59:02Z cb-4 end ConductionNL/.github#1184,#1185,nextcloud-vue#3662 no code: all released (already measured / needs live demo sweep)
 - 2026-12-24T09:59:02Z cb-4 run-end 3m reason:no-ready-story stories:ConductionNL/.github#1184,ConductionNL/.github#1185,ConductionNL/nextcloud-vue#3662
+2026-12-24T10:58:51Z cb-4 start
+2026-12-24T10:59:43Z cb-4 end ConductionNL/thematiq#3742 released: predecessor PR #3728 open, needs rendered stack
+- 2026-12-24T10:59:43Z cb-4 run-end 8m reason:no-ready-story stories:ConductionNL/thematiq#3742

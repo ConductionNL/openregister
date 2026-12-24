@@ -332,3 +332,6 @@
 - 2026-12-24T07:22:17Z jc-4 run-end 37m reason:other: phpmd over lib/ ran 25 min without output; remaining reds (FlowStreamWalk, FlowWiring) need a design lanes:app-openregister
 2026-12-24T09:53:53Z jc-4 end ConductionNL/.github#1184 re-measured Shell 40/10, no code; findings + split recommendation commented; released
 - 2026-12-24T09:53:53Z jc-4 run-end 28m reason:other: no story takeable by sonnet (1184 needs page-level dossiq work, 1185 already measured today) stories:ConductionNL/.github#1184,ConductionNL/.github#1185
+2026-12-24T10:46:13Z jc-4 start
+2026-12-24T11:09:18Z jc-4 end ConductionNL/openregister#16978 PR 17034 merged RegisterInterface 18->13
+- 2026-12-24T11:09:18Z jc-4 run-end 55m reason:story-done-next-taken stories:ConductionNL/openregister#16978

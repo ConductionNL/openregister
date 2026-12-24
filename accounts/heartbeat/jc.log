@@ -205,3 +205,6 @@
 2026-12-24T09:55:37Z jc-5 start
 2026-12-24T09:55:52Z jc-5 end none no workable story: .github#1185 already measured today, #1184 needs Opus manifest work, nextcloud-vue#3662 and workspace-demo#382 need the live demo/laptop sweep
 - 2026-12-24T09:55:52Z jc-5 run-end 8m reason:other: no story a sonnet cloud worker can take (all four listed are blocked on daily cadence, Opus judgement or a laptop sweep) stories:none
+2026-12-24T10:59:38Z jc-6 start
+2026-12-24T11:00:59Z jc-6 end ConductionNL/openregister#16976 no finished main run (ci queued 12h), released; dossiq#10351 released (blocked)
+- 2026-12-24T11:00:59Z jc-6 run-end 8m reason:no-ready-story (all ready stories blocked, saturated or waiting on CI) stories:ConductionNL/dossiq#10351,ConductionNL/openregister#16976
