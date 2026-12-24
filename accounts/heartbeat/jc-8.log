@@ -105,3 +105,5 @@
 2026-12-24T07:51:04Z jc-8 end app-buildiq green:main red only on scheduled newman budget timings (not code) scenarios:117->111 perf:0 sig:0
 - 2026-12-24T07:51:04Z jc-8 run-end 37m reason:other: two lanes done (burndown-measure, app-buildiq batch pushed and noted); ~8 min left too short for another app setup lanes:burndown-measure,app-opencatalogi,app-buildiq
 2026-12-24T09:15:20Z jc-8 start
+2026-12-24T09:38:59Z jc-8 end ConductionNL/.github#1174 tables#3421 file column prototyped (draft ConductionNL/tables#127, insight partial), claim released
+- 2026-12-24T09:38:59Z jc-8 run-end 23m reason:other: one tables issue built and live-checked, ~10 min left too short for the next issue (hydra#854 left to the gm coordinator routines; workspace-demo#382 and nextcloud-vue#3662 wait on laptop runs) stories:ConductionNL/.github#1174
