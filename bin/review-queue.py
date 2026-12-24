@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Peer review between pool workers (accounts/WORKER.md, "Review"; Ruben, 24 Dec 2026).
 
-  bin/review-queue.py list   --worker <name> [--limit 3] [--repos r1 r2 ...]
+  bin/review-queue.py list   --worker <name> [--limit 3] [--repos r1 r2 ...] [--live]
   bin/review-queue.py claim  <owner/repo#n> --worker <name>
   bin/review-queue.py post   <owner/repo#n> --worker <name> --head <sha> --verdict APPROVE|CHANGES --body-file <f> [--comments-file <json>]
   bin/review-queue.py gate   <owner/repo#n>        # exit 0: approved for the current head (or exempt); 1: not; 2: unreadable
@@ -299,9 +299,39 @@ def candidates(repos):
                 yield r, pr
 
 
+def queue_file(repos):
+    """accounts/review-queue.tsv as (repo, pr) when the merge round wrote it in the last two hours, else None."""
+    try:
+        rows = open(os.path.join(ST, "accounts", "review-queue.tsv")).read().splitlines()
+        at = ts(re.search(r"at (\S+Z):", rows[0]).group(1))
+    except (OSError, IndexError, AttributeError):
+        return None
+    if datetime.now(timezone.utc) - at > timedelta(hours=2):
+        return None
+    out = []
+    for row in rows[1:]:
+        f = row.split("\t")
+        if len(f) < 2:
+            continue
+        o, r, n = parse(f[0])
+        if repos and r not in repos:
+            continue
+        try:
+            pr = gh(f"repos/{o}/{r}/pulls/{n}")
+        except RuntimeError:
+            continue
+        if pr["state"] != "open" or pr["draft"] or pr["head"]["sha"] != f[1]:
+            continue  # merged, closed or moved since the round checked it
+        if any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]):
+            continue
+        out.append((r, pr))
+    return out
+
+
 def cmd_list(a):
-    found = 0
-    allc = sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
+    """The merge round's queue file when fresh (its checks are already read), else every candidate PR checked live."""
+    found, fast = 0, None if a.live else queue_file(a.repos)
+    allc = fast if fast is not None else sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
     for r, pr in allc:
         if found >= a.limit:
             break
@@ -318,8 +348,7 @@ def cmd_list(a):
         claims = live_claims(ORG, r, pr["number"], head_time(ORG, r, pr))
         if claims and not same_worker(claims[0][1], a.worker):
             continue
-        ok, how = green(ORG, r, pr)
-        if not ok:
+        if fast is None and not green(ORG, r, pr)[0]:
             continue
         found += 1
         print(f"{ORG}/{r}#{pr['number']}\thead:{pr['head']['sha']}\tauthor:{author}\tcreated:{pr['created_at'][:10]}"
@@ -398,6 +427,7 @@ def main():
     ap.add_argument("--login", default="", help="your GitHub login, to skip PRs you opened as your own user")
     ap.add_argument("--limit", type=int, default=3)
     ap.add_argument("--repos", nargs="*")
+    ap.add_argument("--live", action="store_true", help="ignore accounts/review-queue.tsv and check every PR live")
     ap.add_argument("--head", default="")
     ap.add_argument("--verdict", choices=["APPROVE", "CHANGES"])
     ap.add_argument("--body-file")
