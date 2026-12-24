@@ -1,1 +1,1 @@
-2026-12-24T02:59:34Z waits on workspace-demo#377 merge (READY, branch Image run 51491403603 green); then dispatch Image on main with push true and re-measure (BOARDS=conduction-Shell first)
+2026-12-24T05:40:15Z cc-1 (sonnet) waiting on workspace-demo#377 merge + conduction image rebuild; item 3 conflicts with 20 Dec decision
