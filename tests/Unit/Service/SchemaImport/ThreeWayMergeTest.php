@@ -155,7 +155,7 @@ class ThreeWayMergeTest extends TestCase {
 		$baseline = ['age' => ['type' => 'integer']];
 		$current = ['age' => ['type' => 'integer', 'minimum' => 0]];
 		$incoming = ['age' => ['type' => 'integer', 'minimum' => 18]];
-		$instruction = new MergeInstruction($baseline, $current, $incoming, ['ghost'], ['age']);
+		$instruction = (new MergeInstruction($baseline, $current, $incoming, ['ghost']))->withKept(['age']);
 
 		$result = $this->merge->compute($instruction);
 

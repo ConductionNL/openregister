@@ -72,12 +72,9 @@ class SourceReimport {
 	public function reimport(Schema $schema, ReimportRequest $request): array {
 		$importSource = $this->sourceOf(schema: $schema, request: $request);
 		$merge = $this->merge(schema: $schema, inputs: ['importSource' => $importSource, 'request' => $request]);
-		if ($request->apply === true && $merge['unknown'] !== [] && $request->relink === '') {
-			return $this->unknownConflicts(unknown: $merge['unknown']);
-		}
-
-		if ($request->apply === false || ($merge['conflicts'] !== [] && $request->relink === '')) {
-			return $this->unwritten(schema: $schema, merge: $merge);
+		$unwritten = $this->unwrittenAnswer(schema: $schema, merge: $merge);
+		if ($unwritten !== null) {
+			return $unwritten;
 		}
 
 		$fresh = ['draft' => $merge['draft'], 'incoming' => $merge['incoming'], 'include' => $merge['include']];
@@ -101,18 +98,74 @@ class SourceReimport {
 		$included = new IncludedProperties(importSource: $inputs['importSource'], request: $inputs['request']);
 		$properties = (array) $draft['properties'];
 		$incoming = $included->taken(properties: $properties);
-		$instruction = new MergeInstruction(
-			baseline: (array) ($inputs['importSource']['baseline'] ?? []),
-			current: $schema->getProperties(),
-			incoming: $incoming,
-			resolved: $inputs['request']->resolvedConflicts,
-			kept: $inputs['request']->keptConflicts
-		);
+		$instruction = $this->instruction(schema: $schema, inputs: $inputs + ['incoming' => $incoming]);
 		$merger = new ThreeWayMerge();
 		$extra = ['draft' => $draft, 'incoming' => $incoming, 'include' => $included->names, 'excluded' => $included->excluded(properties: $properties)];
 		$extra['unknown'] = $merger->unknownSettled(merge: $instruction);
 		return $merger->compute(merge: $instruction) + $extra + ['request' => $inputs['request']];
 	}//end merge()
+
+	/**
+	 * The merge instruction: baseline, current and taken fresh properties with the request's confirmed and kept conflicts.
+	 *
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $inputs importSource, request and incoming.
+	 *
+	 * @return MergeInstruction
+	 */
+	private function instruction(Schema $schema, array $inputs): MergeInstruction {
+		$instruction = new MergeInstruction(
+			baseline: (array) ($inputs['importSource']['baseline'] ?? []),
+			current: $schema->getProperties(),
+			incoming: $inputs['incoming'],
+			resolved: $inputs['request']->resolvedConflicts
+		);
+		return $instruction->withKept(kept: $inputs['request']->keptConflicts);
+	}//end instruction()
+
+	/**
+	 * The answer that writes nothing (refusal or preview), or null when the update is written.
+	 *
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $merge  The merge result with unknown and the request.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null
+	 */
+	private function unwrittenAnswer(Schema $schema, array $merge): ?array {
+		if ($this->refusesUnknown(merge: $merge) === true) {
+			return $this->unknownConflicts(unknown: $merge['unknown']);
+		}
+
+		if ($this->writes(merge: $merge) === false) {
+			return $this->unwritten(schema: $schema, merge: $merge);
+		}
+
+		return null;
+	}//end unwrittenAnswer()
+
+	/**
+	 * Whether an applied update names a confirmed or kept conflict that does not exist.
+	 *
+	 * @param array<string, mixed> $merge The merge result with unknown and the request.
+	 *
+	 * @return bool
+	 */
+	private function refusesUnknown(array $merge): bool {
+		$request = $merge['request'];
+		return $request->apply === true && $request->relink === '' && $merge['unknown'] !== [];
+	}//end refusesUnknown()
+
+	/**
+	 * Whether the update is written: applied, and every conflict settled or a relink.
+	 *
+	 * @param array<string, mixed> $merge The merge result with the request.
+	 *
+	 * @return bool
+	 */
+	private function writes(array $merge): bool {
+		$request = $merge['request'];
+		return $request->apply === true && ($merge['conflicts'] === [] || $request->relink !== '');
+	}//end writes()
 
 	/**
 	 * The stored importSource, pointed at the relink reference when the request names one.

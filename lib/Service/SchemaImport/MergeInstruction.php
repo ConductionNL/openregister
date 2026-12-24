@@ -32,20 +32,25 @@ namespace OCA\OpenRegister\Service\SchemaImport;
  */
 final class MergeInstruction {
 	/**
+	 * Conflicting property names the caller chose to keep local.
+	 *
+	 * @var list<string>
+	 */
+	private array $kept = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, array<string,mixed>> $baseline Imported baseline property definitions.
 	 * @param array<string, array<string,mixed>> $current  Current schema property definitions.
 	 * @param array<string, array<string,mixed>> $incoming Freshly-imported property definitions.
 	 * @param array<int, string>                 $resolved Conflicting property names the caller confirmed to apply.
-	 * @param array<int, string>                 $kept     Conflicting property names the caller chose to keep local.
 	 */
 	public function __construct(
 		public readonly array $baseline,
 		public readonly array $current,
 		public readonly array $incoming,
 		public readonly array $resolved = [],
-		public readonly array $kept = [],
 	) {
 	}//end __construct()
 
@@ -70,6 +75,32 @@ final class MergeInstruction {
 	public function resolvedSet(): array {
 		return array_fill_keys($this->resolved, true);
 	}//end resolvedSet()
+
+	/**
+	 * A copy that keeps the named conflicts at their local definition.
+	 *
+	 * @param list<string> $kept Conflicting property names to keep local.
+	 *
+	 * @return self The copy.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function withKept(array $kept): self {
+		$copy = clone $this;
+		$copy->kept = array_values($kept);
+		return $copy;
+	}//end withKept()
+
+	/**
+	 * The conflict names the caller chose to keep local.
+	 *
+	 * @return list<string> The names.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function kept(): array {
+		return $this->kept;
+	}//end kept()
 
 	/**
 	 * The conflict names the caller chose to keep local, as a set keyed by name.

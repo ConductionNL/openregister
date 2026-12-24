@@ -155,7 +155,7 @@ class ThreeWayMerge {
 	 */
 	public function unknownSettled(MergeInstruction $merge): array {
 		$conflicts = $this->compute(merge: $merge->unresolved())['conflicts'];
-		$settled = array_unique(array_merge($merge->resolved, $merge->kept));
+		$settled = array_unique(array_merge($merge->resolved, $merge->kept()));
 		return array_values(array_diff($settled, $conflicts));
 	}//end unknownSettled()
 
