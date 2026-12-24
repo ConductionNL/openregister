@@ -591,3 +591,6 @@
 - 2026-12-24T01:06:59Z cb-4 run-end 17m reason:context-full lanes:app-versioniq(DONE),app-hermiq
 - 2026-12-24T01:46:12Z cb-7 (opus) app-hermiq goal 2 (build): every unticked task in openspec/changes needs a live provider account or machine (Anthropic cache-read check, OpenAI live check, Claude sign-in walk-through, persistent-llm-process measurement on an instance, Windows click via integriq, cli-runner live verification); nothing buildable without credentials. Goals 1/4 covered by open PRs (#2553, #2577-#2579). Nothing pushed.
 2026-12-24T02:26:52Z jc-1 (sonnet) hermiq#2580 two talk-chat-bridge-schema scenarios covered by phpunit (gate-19 219->217). Next: more schema-shape scenarios in talk-* specs.
+
+2026-12-24T03:38:18Z ag-3 (sonnet) app-hermiq goal 4: hermiq#2582 (feature/sig-hermiq-ag3-1224b -> feature/refactoring, non-draft): OrganisationKillSwitchCheck::engagedOrganisations, AnthropicCliRunner::assertPersonalScopeCredential, OpenAiResponsesLoop::payload, OutsideToolSurface::declaredTools under 25 NLOC. Left: EvalScheduleEditor::save, WorkspaceWrites::dispatch, WorkspaceToolset::listFiles, GraphTraversal::node, ProviderFactory callAnthropicChat/mapCliCompletion.
+- 2026-12-24T03:38:18Z ag-3 run-end 12m reason:other: hermiq#2582 pushed; context budget for this session spent, next owner continues EvalScheduleEditor::save etc. lanes:app-hermiq
