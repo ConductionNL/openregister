@@ -223,6 +223,7 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],
 				'wait' => ['boolean', false, null],
 				'fanOut' => ['boolean', false, null],
+				'keepItems' => ['boolean', false, null],
 			]],
 			'edit fields keeps its field maps in the JSON pane' => [$nodes . 'SetFieldsNode', [
 				'keepOnlySet' => ['boolean', false, null],
