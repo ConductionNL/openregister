@@ -40,10 +40,6 @@ check() { ref=$1; log=$2; max=$3
   for k in 1 2 3; do [ "$mg" = unknown ] || break; sleep 4; mg=$(gh api repos/ConductionNL/$repo/pulls/$num --jq .mergeable_state 2>/dev/null); done
   [ "$mg" = dirty ] && { echo "skip $ref not mergeable (CONFLICTING)" >> $log; return; }
   [ "$mg" = unknown ] && { echo "skip $ref not mergeable (UNKNOWN)" >> $log; return; }
-  # NO_BYPASS=1 (the cloud round): merge only what a normal merge may take. GitHub reports `blocked` when the ruleset
-  # would refuse it (a required check red, no approval from another user, the last push unapproved); an admin would
-  # bypass that silently, so the cloud round leaves it.
-  [ -n "${NO_BYPASS:-}" ] && [ "$mg" = blocked ] && { echo "skip $ref needs a bypass (ruleset blocks a normal merge)" >> $log; return; }
   jq -e --argjson a "$AUTH" '.user.login as $u | $a | index($u) != null' <<<"$j" >/dev/null || { echo "skip $ref other author" >> $log; return; }
   # Nobody merges their own PR (Ruben, 24 Dec 2026): another worker's approval of the current head, and no later
   # change request on it. Checked before no-new-red.sh, so an unreviewed PR never gets its branch updated.
@@ -63,6 +59,14 @@ check() { ref=$1; log=$2; max=$3
     why=$(NNR_READONLY=1 $NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
     echo "WOULD-MERGE $ref (mergeable_state $mg; $rv; checks: ${why:-green})" >> $log; return; fi
   why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
+  # NO_BYPASS=1 (the cloud round): merge only what a normal merge may take. Checked after the review gate and the
+  # checks, because GitHub also reports `blocked` for a PR that simply has no approval yet. What is left blocked here
+  # (a required check red on main too, an approval given only as a comment, the last push unapproved) an admin would
+  # bypass silently, so the cloud round leaves it.
+  if [ -n "${NO_BYPASS:-}" ]; then
+    mg=$(gh api repos/ConductionNL/$repo/pulls/$num --jq .mergeable_state 2>/dev/null)
+    [ "$mg" = blocked ] && { echo "skip $ref needs a bypass (ruleset blocks a normal merge)" >> $log; return; }
+  fi
   [ "$(grep -c ^MERGED $log)" -ge $max ] && return
   # Merges into one repo run one at a time: a parallel merge moves the base and GitHub refuses the next one.
   err=$(mktemp)

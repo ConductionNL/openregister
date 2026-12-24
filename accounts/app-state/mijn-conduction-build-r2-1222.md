@@ -112,3 +112,4 @@
 - 2026-12-24T09:46:18Z cc-8: portaliq#5041 head 7c8d86eb: Hydra gate-122 fix (records.js anonymous source map 18>15 NLOC and untilText 3 params): sourceFields(), untilValueOf(source,row), date cell built in rowLines; no unit over 15 NLOC (lizard), own-record-list 16/16, check:specs 409 OK.
 - 2026-12-24T15:09:37Z cc-8: portaliq#5041 APPROVED by cb-3 at b22cfd40. Follow-up for PtContracts: the price column shows valuePerInterval; show the interval (billingInterval is in CLIENT_CONTRACT_FIELDS) or a per-month figure so a yearly contract does not read as monthly.
 - 2026-12-24T15:17:02Z mijn-conduction-build-r2-1222 (pool cc-8) NOTE portaliq#5049 approved (jc-7); follow-up for the next nlLinkList change: the side-menu phone rule uses 48rem, WidgetGrid stacks at 768px; use one unit so they stay locked under a non-default root font size
+- 2026-12-24T19:21:18Z cc-8: portaliq#5041 MERGED (PtContracts term, price, 'Eindigt {until}').
