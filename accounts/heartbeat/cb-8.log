@@ -187,3 +187,4 @@
 2026-12-24T07:26:02Z cb-8 start
 2026-12-24T07:46:48Z cb-8 end launchpad-group-admin-routes-1224 #4650 + #4633 updated
 2026-12-24T07:47:25Z cb-8 start-lane app-dossiq
+2026-12-24T08:05:31Z cb-8 end app-dossiq green:covered(laptop/draft #10037) scenarios:+1 perf:0 sig:0 (#10342)
