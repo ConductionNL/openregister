@@ -182,3 +182,6 @@
 2026-12-24T02:15:52Z cc-6 start
 2026-12-24T02:21:52Z cc-6 end app-filinq filinq#3073 3 SIG units
 2026-12-24T03:14:51Z cc-6 start
+2026-12-24T03:14:46Z cc-6 start
+2026-12-24T03:36:11Z cc-6 end or-main-gates-spec-1223 no PR, full gate run too slow in foreground
+- 2026-12-24T03:36:11Z cc-6 run-end 27m reason:other: lanes needed a rendered stack or a >10min gate run; no new work produced lanes:thematiq-css-consolidation,or-main-gates-spec-1223
