@@ -225,3 +225,5 @@
 2026-12-24T22:14:48Z cc-6 start
 - 2026-12-24T22:17:01Z cc-6 run-end 5m reason:other: auto mode blocked posting the APPROVE review and merge of nextcloud-vue#3675 stories:none
 2026-12-24T23:16:10Z cc-6 start
+- 2026-12-24T23:19:46Z cc-6 end ConductionNL/openregister#16989 no new build possible, released; reviewed nextcloud-vue#3675 approve
+- 2026-12-24T23:19:46Z cc-6 run-end 25m reason:other: assigned story blocked on open PRs, queue empty stories:ConductionNL/openregister#16989
