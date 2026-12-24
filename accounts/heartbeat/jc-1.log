@@ -241,3 +241,6 @@
 2026-12-24T21:39:57Z jc-1 start
 - 2026-12-24T21:42:11Z jc-1 run-end 25m reason:other: review and assigned queues empty; fetch of state branch cost ~15 min; remaining ready stories need multi-hour builds or are stacked/claimed stories:none
 2026-12-24T23:24:24Z jc-1 start
+2026-12-24T23:40:19Z jc-1 end ConductionNL/humaniq#1750 PR #1758 (psalm taint escape + @uses); reviewed+merged filinq#3126, keepiq#2476, humaniq#1757
+2026-12-24T23:40:19Z jc-1 end ConductionNL/planninq#1742 PR #1746 five units, story stays open
+- 2026-12-24T23:40:19Z jc-1 run-end 21m reason:other: review queue empty except the 5.7k-line shillinq#4209 promotion (too large for one run); no other ready story left for sonnet worth starting stories:ConductionNL/humaniq#1750,ConductionNL/planninq#1742
