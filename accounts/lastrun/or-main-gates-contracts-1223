@@ -1,1 +1,1 @@
-2026-12-24T05:39:33Z ag-8 READY openregister#16856 (now combined with #16899: all 4 main PHPUnit reds) + READY #16937 FlowHopAudit phpmd
+2026-12-24T06:12:06Z ag-8 recheck: gate 67 parity of .github#1155 head vs current OR main still clean (30 files); main vs .github@main 10 FAIL until #1155 merges; #16856/#16899/#16937 still ready (blocked on checks)
