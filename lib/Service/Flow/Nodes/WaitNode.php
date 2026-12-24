@@ -188,7 +188,7 @@ class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IF
 	 *
 	 * @return array The items, unchanged, once the wait is over.
 	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-suspending-is-a-run-level-act-so-an-empty-firing-must-not-suspend
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-suspending-is-a-stream-level-act-and-an-empty-firing-must-not-suspend-e2e-exclude-engine-internal-suspend-rule-covered-by-waitnodetest
 	 *
 	 * @throws FlowSuspension On the first pass that carries items, to pause the
 	 *                        run. An EMPTY firing never suspends: there is
@@ -218,7 +218,7 @@ class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IF
 	 *
 	 * @throws FlowSuspension When the run must wait.
 	 *
-	 * @spec openspec/changes/or-flow-wait-node/specs/flow-wait-node/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-suspending-is-a-stream-level-act-and-an-empty-firing-must-not-suspend-e2e-exclude-engine-internal-suspend-rule-covered-by-waitnodetest
 	 */
 	private function suspendUntil(array $context, ?DateTime $resumeAt): void {
 		if ($resumeAt === null) {

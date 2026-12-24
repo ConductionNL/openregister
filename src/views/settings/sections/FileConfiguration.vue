@@ -1778,7 +1778,7 @@ export default {
 		 * The jurisdiction pattern sets an admin can switch on.
 		 *
 		 * @return {Array<object>} One option per known set code
-		 * @spec openspec/changes/detection-dutch-licence-plates
+		 * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
 		 */
 		entityPatternSetOptions() {
 			return Object.entries(PATTERN_SET_LABELS).map(([id, label]) => ({
@@ -1792,7 +1792,7 @@ export default {
 		 * label for still shows, under its code.
 		 *
 		 * @return {Array<object>} The selected options
-		 * @spec openspec/changes/detection-dutch-licence-plates
+		 * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
 		 */
 		selectedPatternSets() {
 			return (this.fileSettings.entityPatternSets || []).map(
@@ -2064,7 +2064,7 @@ export default {
 		 *
 		 * @param {Array<object>|null} options The selected options
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/detection-dutch-licence-plates
+		 * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
 		 */
 		async savePatternSets(options) {
 			this.fileSettings.entityPatternSets = (options || []).map(

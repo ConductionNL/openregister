@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * read, the reader falls back to the tree and the contents API, bounded by
  * bytes and files, and says when that bound cut the package short.
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
  */
 class GitHubRepoReader {
 
@@ -91,7 +91,7 @@ class GitHubRepoReader {
 	 *
 	 * @return array{files: array<string, string>, truncated: bool, source: string}
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	public function files(GitHubRepoRead $read, array $paths, int $maxBytes, int $maxFiles): array {
 		$wanted = self::matcher(paths: $paths);
@@ -117,7 +117,7 @@ class GitHubRepoReader {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	public function file(GitHubRepoRead $read, string $path): ?string {
 		$segments = self::pathSegments(path: $path);
@@ -135,7 +135,7 @@ class GitHubRepoReader {
 	 *
 	 * @return array<int, string>|null
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	public function blobPaths(GitHubRepoRead $read): ?array {
 		$answer = $this->get(read: $read, path: '/git/trees/' . rawurlencode($read->treeRef()) . '?recursive=1');
@@ -157,7 +157,7 @@ class GitHubRepoReader {
 	 * @return array{ok: bool, status: int, body: string, brokerUsed: bool}
 	 *
 	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	public function get(GitHubRepoRead $read, string $path): array {
 		$fullPath = $read->apiPath() . $path;

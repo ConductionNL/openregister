@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Config;
  * identity win over it. Without either, the call is made exactly as before:
  * as OpenRegister, with no asserted user.
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
  */
 final class BrokerIdentity {
 
@@ -62,7 +62,7 @@ final class BrokerIdentity {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md
 	 */
 	public static function of(?string $appId = null, ?string $actingUserId = null): self {
 		$app = trim((string)$appId);

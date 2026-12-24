@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-hr-workflows
+ * @spec openspec/specs/flow-user-task-node/spec.md#requirement-an-assignee-read-from-the-item-falls-back-to-the-declared-fallback
  */
 
 declare(strict_types=1);
