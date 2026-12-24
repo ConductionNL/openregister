@@ -2164,3 +2164,6 @@
 2026-12-24T11:11:52Z ag-8 start
 2026-12-24T11:25:14Z ag-8 end ConductionNL/openregister#16989 nothing to build: psalm/snapshot reds have PRs #16946 #16891, spec gates all have PRs, merging blocked in cloud
 - 2026-12-24T11:25:14Z ag-8 run-end 40m reason:no-ready-story stories:ConductionNL/openregister#16989
+2026-12-24T11:21:50Z ag-1 start
+2026-12-24T11:22:51Z ag-1 end ConductionNL/decidiq#3242 main already green, story closed
+- 2026-12-24T11:22:51Z ag-1 run-end 14m reason:no-ready-story (remaining ready stories are done pending merge, wait on open PRs, or need a rendered stack) stories:ConductionNL/decidiq#3242
