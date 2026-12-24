@@ -344,3 +344,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T04:23:59Z app-thematiq (pool cc-7) WITHDRAWN thematiq#3730 superseded by #3729 (same create-menu-one-entry-per-kind task 2.1, both green; #3729 also ticks login-hex-wave 10; my #3730 would conflict after it merges)
 - 2026-12-24T04:27:22Z jc-1 launchpad#4641 SIG PageController::index split (feature/refactoring)
 - 2026-12-24T04:29:17Z jc-1 keepiq#2428 SIG assertCreatable (feature/refactoring)
+- 2026-12-24T04:30:27Z jc-1 portaliq#5053 SIG PortalRecordHeadLinks::link (feature/refactoring)
