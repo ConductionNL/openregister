@@ -2318,3 +2318,6 @@
 2026-12-24T09:44:47Z cb-2 start
 2026-12-24T09:45:35Z cb-2 end ConductionNL/.github#1184 no code; progress comment, claim released
 - 2026-12-24T09:45:35Z cb-2 run-end 15m reason:other: only story with an unmeasurable fix without the demo; released stories:ConductionNL/.github#1184
+- 2026-12-24T09:50:59Z cb-3 start
+- 2026-12-24T09:51:42Z cb-3 end ConductionNL/.github#1185 already measured today (jc-8 07:18Z), released
+- 2026-12-24T09:51:42Z cb-3 run-end 5m reason:no-ready-story (remaining #382 and #3662 need laptop/live demo, claimed by none) stories:ConductionNL/.github#1185
