@@ -2348,3 +2348,9 @@
 2026-12-24T19:20:11Z cb-7 start
 2026-12-24T19:56:07Z cb-7 end ConductionNL/learniq#3608 PR #3617 narrows 20 of 49 transition handlers to register learniq; .github#1188 openregister#16549 merged main in, #16491 sent back to author; reviewed+merged portaliq#5160
 - 2026-12-24T19:56:07Z cb-7 run-end 36m reason:story-done-next-taken stories:ConductionNL/.github#1188,ConductionNL/learniq#3608,ConductionNL/portaliq#5160
+2026-12-24T20:20:43Z cb-7 start
+2026-12-24T20:40:52Z cb-7 end ConductionNL/.github#1188 conflicting-PR scenario done: #16491 closed, splits in openregister#17070
+- 2026-12-24T20:40:52Z cb-7 run-end 38m reason:other: budget of the run reached, launchpad#4695 too large to review in the time left stories:ConductionNL/.github#1188
+2026-12-24T20:26:56Z cb-8 start
+2026-12-24T20:42:04Z cb-8 end ConductionNL/versioniq#1208 PR #1210 InstallVersion::execute split
+- 2026-12-24T20:42:04Z cb-8 run-end 30m reason:other: review approve/merge blocked by auto mode; one story batch built stories:ConductionNL/versioniq#1208
