@@ -20,3 +20,5 @@
 2026-12-24T19:02:22Z cc-4 start
 2026-12-24T19:22:18Z cc-7 start
 2026-12-24T19:30:57Z cc-8 start
+2026-12-24T19:52:53Z cc-8 end ConductionNL/portaliq#5154 PR #5164 merges main into feature/refactoring (4 conflicts, golden re-pinned); ConductionNL/opencatalogi#3897 PR #3912 fixes phpmd TooManyMethods
+- 2026-12-24T19:52:53Z cc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/portaliq#5154,ConductionNL/opencatalogi#3897
