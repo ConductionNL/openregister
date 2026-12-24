@@ -1378,3 +1378,5 @@
 2026-12-23T22:02:10Z jc-6 end filinq-warn-look no push; run-end 17m reason:other: all four app lanes saturated for Sonnet, WARN cleanup needs per-requirement exclude splitting
 2026-12-23T23:00:26Z jc-6 start
 2026-12-23T23:01:14Z jc-6 end none no sonnet-sized item free
+2026-12-23T23:59:36Z jc-6 start
+2026-12-24T00:04:11Z jc-6 end app-opencatalogi saturated, switched to app-stackiq sig: 2 units (#2990 #2991)

@@ -597,3 +597,7 @@
 ## 2026-12-23T22:48:47Z cc-2 (sonnet) app-shillinq goal 4
 - shillinq#4200 (feature/refactor-shillinq-cc2-1223 -> feature/refactoring, non-draft): 12 private asArray() copies (+ objectAsArray/exported/objectPayload/arrayOrEmpty helpers) now call Util\ObjectRows::payload; 494 unit tests of the touched classes green, phpcs/phpmd clean. Left: SoftCloseSwingCheck and VatFiscalYearCorrectionService asArray (cast semantics differ), CycleCountService asArrays. Next jscpd clones: ConflictDetectionService:378, CogsPosterService:425, InboundPayableService:754, ProvisionGuard:456 vs PeriodStatusGuard:310, Repair steps (RetireCostProjectStep/BackfillLinkedObjects/BackfillControlAccountRoles ~19 lines).
 - 2026-12-23T22:48:47Z cc-2 run-end 6m reason:other: clock shows only 6m but context budget used; lanes:app-shillinq
+
+## 2026-12-24T00:00:08Z cb-1 (sonnet) app-shillinq goal 4
+- shillinq#4202 (feature/refactor-shillinq-cb1-1223 -> feature/refactoring, non-draft): Support\ReadsRegisterSlug trait replaces 41 private getRegisterSlug() copies; full unit suite 16369 OK, phpcs clean. NEXT: other repeated one-liners (grep -c in lib), jscpd clones from cb-8/cc-2 notes.
+- 2026-12-24T00:00:08Z cb-1 run-end 55m reason:other: one SIG PR pushed, composer setup took ~15m lanes:app-shillinq
