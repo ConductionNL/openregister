@@ -39,6 +39,7 @@ use OCA\OpenRegister\Files\Service\SplitLevel;
  * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
  * @uses   \OCA\OpenRegister\Files\Service\PendingExtractionWalk
  * @uses   \OCA\OpenRegister\Files\Service\TextSplitPass
+ * @uses   \OCA\OpenRegister\Files\Service\DocumentChunker
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
@@ -198,8 +199,8 @@ class TextExtractionServicePendingAndSplitGoldenTest extends TestCase {
 	#[DataProvider('splitScenarios')]
 	public function testRecursiveSplitGolden(string $text, array $separators, int $size, int $overlap): void {
 		$service = $this->service([]);
-		$method = new ReflectionMethod(TextExtractionService::class, 'recursiveSplit');
-		$this->calls[] = ['chunks', $method->invoke($service, $text, new SplitLevel(separators: $separators, sizing: new ChunkSizing($size, $overlap)))];
+		$method = new ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'recursiveSplit');
+		$this->calls[] = ['chunks', $method->invoke($service->chunker, $text, new SplitLevel(separators: $separators, sizing: new ChunkSizing($size, $overlap)))];
 		$this->assertGolden();
 	}
 

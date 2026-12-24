@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Service\Retention;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -75,7 +74,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 			}
 
 			foreach ($register->getSchemas() as $schemaId) {
-				$schema = $this->finder()->optedInSchema(register: $register, schemaId: $schemaId);
+				$schema = $this->reader()->optedInSchema(register: $register, schemaId: $schemaId);
 				if ($schema !== null) {
 					$tables[] = ['register' => $register, 'schema' => $schema];
 				}
@@ -99,22 +98,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 */
 	#[\Override]
 	public function expired(Register $register, Schema $schema, DateTimeImmutable $now, int $limit): array {
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		$qb    = $this->finder()->expiredQuery(table: $table, now: $now);
-		$qb->select('_uuid')->orderBy('_expires', 'ASC')->setMaxResults(max(1, $limit));
-
-		$objects = [];
-		$cursor  = $qb->executeQuery();
-		while (($row = $cursor->fetch()) !== false) {
-			$object = $this->finder()->load(table: $table, uuid: (string)($row['_uuid'] ?? ''));
-			if ($object !== null) {
-				$objects[] = $object;
-			}
-		}
-
-		$cursor->closeCursor();
-
-		return $objects;
+		return $this->reader()->withTable(register: $register, schema: $schema)->expired(now: $now, limit: $limit);
 	}//end expired()
 
 	/**
@@ -130,13 +114,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 */
 	#[\Override]
 	public function countExpired(Register $register, Schema $schema, DateTimeImmutable $now): int {
-		$qb = $this->finder()->expiredQuery(table: new RegisterSchema(register: $register, schema: $schema), now: $now);
-		$qb->select($qb->func()->count('*', 'expired'));
-		$cursor = $qb->executeQuery();
-		$count  = (int)$cursor->fetchOne();
-		$cursor->closeCursor();
-
-		return $count;
+		return $this->reader()->withTable(register: $register, schema: $schema)->countExpired(now: $now);
 	}//end countExpired()
 
 	/**
@@ -239,13 +217,13 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	}//end audit()
 
 	/**
-	 * The reader of a table's expired rows.
+	 * The reader of expired objects over the same sources.
 	 *
-	 * @return ExpiredObjectFinder
+	 * @return ExpiredObjectReader
 	 */
-	private function finder(): ExpiredObjectFinder {
-		return new ExpiredObjectFinder(sources: $this->sources, logger: $this->logger);
-	}//end finder()
+	private function reader(): ExpiredObjectReader {
+		return new ExpiredObjectReader(sources: $this->sources, logger: $this->logger);
+	}//end reader()
 
 	/**
 	 * Remove every file attached to an object.

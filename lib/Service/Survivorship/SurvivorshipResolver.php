@@ -32,7 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Survivorship;
 
-use DateTimeImmutable;
 use Generator;
 use Throwable;
 
@@ -119,7 +118,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	private function tierWinners(array $candidates, SurvivorshipRun $run): array {
 		$provenance = [];
 		foreach ($candidates as $attribute => $options) {
-			$winner = $this->pickWinner(options: $options, run: $run);
+			$winner = (new SurvivorshipWinnerPicker())->pick(options: $options, run: $run);
 			if ($winner !== null) {
 				$provenance[$attribute] = self::provenanceOf(winner: $winner);
 			}
@@ -331,7 +330,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 
 		$source = new SurvivorshipSource(
 			sourceSystem: (string)($record['sourceSystem'] ?? ''),
-			anchor: $this->recordAnchor(record: $record, anchorField: $run->policy->anchorField)
+			anchor: (new SurvivorshipWinnerPicker())->anchorOf(record: $record, anchorField: $run->policy->anchorField)
 		);
 
 		foreach ($values as $attribute => $value) {
@@ -340,7 +339,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 			}
 
 			$attribute = (string)$attribute;
-			$tier      = (new SurvivorshipEffectiveTier())->of(claim: new AttributeClaim(attribute: $attribute, source: $source), run: $run);
+			$tier      = $this->effectiveTier(claim: new AttributeClaim(attribute: $attribute, source: $source), run: $run);
 			if ($tier === $run->policy->discardTier) {
 				continue;
 			}
@@ -378,97 +377,96 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	}//end competingValues()
 
 	/**
-	 * The freshness anchor date of a record, null without an anchor field or a readable date.
+	 * The tier one source's value of one attribute competes at, after freshness decay.
 	 *
-	 * @param array<string, mixed> $record      The source record.
-	 * @param string               $anchorField Field holding the freshness anchor date.
+	 * @param AttributeClaim  $claim The attribute and the source supplying it.
+	 * @param SurvivorshipRun $run   The run's tiers and trust lookup.
 	 *
-	 * @return DateTimeImmutable|null The anchor.
+	 * @return string The effective tier.
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
 	 */
-	private function recordAnchor(array $record, string $anchorField): ?DateTimeImmutable {
-		$anchorValue = null;
-		if ($anchorField !== '') {
-			$anchorValue = ($record[$anchorField] ?? null);
-		}
+	private function effectiveTier(AttributeClaim $claim, SurvivorshipRun $run): string {
+		$trust    = $run->trust;
+		$source   = $claim->source;
+		$tuple    = new TrustTuple(entityType: $trust->entityType, attribute: $claim->attribute, sourceSystem: $source->sourceSystem);
+		$baseline = $this->baselineTier(tuple: $tuple, run: $run);
 
-		return SurvivorshipDate::parse(value: $anchorValue);
-	}//end recordAnchor()
+		return $trust->trustResolver->applyFreshnessDecay(
+			position: new TierPosition(tier: $baseline['tier'], tierOrder: $run->policy->tierOrder),
+			freshness: new SourceFreshness(decayDays: $baseline['decayDays'], anchor: $source->anchor, asOf: $trust->asOf)
+		);
+	}//end effectiveTier()
 
 	/**
-	 * Pick the winning candidate for one attribute: highest tier rank, then
-	 * (on a tie) the most recently updated source, compared as a parsed date.
+	 * The tier one tuple competes at before freshness decay, and its decay window.
 	 *
-	 * @param array<int, array<string, mixed>> $options Candidate options for one attribute.
-	 * @param SurvivorshipRun $run The run's tiers and trust engine (for tierRank).
+	 * A tuple with no trust row takes the default tier and does not decay.
 	 *
-	 * @return array<string, mixed>|null The winning candidate, or null when none are eligible.
+	 * @param TrustTuple      $tuple The (entityType, attribute, sourceSystem) tuple.
+	 * @param SurvivorshipRun $run   The run's tiers and trust lookup.
+	 *
+	 * @return array{tier: string, decayDays: int|null}
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
 	 */
-	private function pickWinner(array $options, SurvivorshipRun $run): ?array {
-		$trustResolver = $run->trust->trustResolver;
-		$tierOrder     = $run->policy->tierOrder;
-		$winner   = null;
-		$standing = new CandidateStanding(rank: -1, date: null);
+	private function baselineTier(TrustTuple $tuple, SurvivorshipRun $run): array {
+		$trust = $run->trust;
+		$tier  = $trust->trustResolver->resolveTier(tuple: $tuple, trustRows: $trust->trustRows, asOf: $trust->asOf);
 
-		foreach ($options as $option) {
-			$rank = $trustResolver->tierRank(tier: (string)$option['trustTier'], tierOrder: $tierOrder);
-			if ($rank < 0) {
+		if ($tier === null) {
+			return ['tier' => $run->policy->defaultTier, 'decayDays' => null];
+		}
+
+		return ['tier' => $tier, 'decayDays' => $this->decayDaysFor(trustRows: $trust->trustRows, tuple: $tuple)];
+	}//end baselineTier()
+
+	/**
+	 * Look up the `freshnessDecayDays` declared on the matching trust row(s)
+	 * for a tuple. Mirrors the match used by `TrustTierResolver::resolveTier()`
+	 * without duplicating its effectiveFrom-ranking logic — this reads the
+	 * decay window off the same row set the tier itself was resolved from.
+	 *
+	 * @param array<int, mixed> $trustRows Candidate trust-configuration rows; entries are
+	 *                                     untrusted external data and are re-validated as
+	 *                                     arrays below.
+	 * @param TrustTuple $tuple The (entityType, attribute, sourceSystem) tuple to match.
+	 *
+	 * @return int|null The decay window in days, or null when undeclared/unmatched.
+	 */
+	private function decayDaysFor(array $trustRows, TrustTuple $tuple): ?int {
+		foreach ($trustRows as $row) {
+			if ($this->rowMatchesTuple(row: $row, tuple: $tuple) === false) {
 				continue;
 			}
 
-			$candidate = new CandidateStanding(rank: $rank, date: SurvivorshipDate::parse(value: ($option['lastUpdated'] ?? null)));
-			if ($this->displaces(candidate: $candidate, winner: $standing) === true) {
-				$winner   = $option;
-				$standing = $candidate;
+			$days = ($row['freshnessDecayDays'] ?? null);
+			if (is_numeric($days) === true) {
+				return (int)$days;
 			}
 		}
 
-		return $winner;
-	}//end pickWinner()
+		return null;
+	}//end decayDaysFor()
 
 	/**
-	 * Whether an eligible candidate displaces the current winner: a higher
-	 * tier rank, or (on a tie) a strictly more recent date. With no winner
-	 * yet the winner rank is -1, which every eligible rank (>= 0) beats.
+	 * Whether a trust row is an array matching the tuple on entity type,
+	 * attribute and source system.
 	 *
-	 * @param CandidateStanding $candidate The candidate's tier rank (>= 0) and parsed date.
-	 * @param CandidateStanding $winner    The current winner's standing, rank -1 without a winner.
+	 * @param mixed      $row   Candidate trust row (untrusted).
+	 * @param TrustTuple $tuple The tuple to match.
 	 *
-	 * @return bool True when the candidate becomes the winner.
-	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @return bool True when the row matches.
 	 */
-	private function displaces(CandidateStanding $candidate, CandidateStanding $winner): bool {
-		return $candidate->rank > $winner->rank
-			|| ($candidate->rank === $winner->rank && $this->isMoreRecent(candidate: $candidate->date, current: $winner->date) === true);
-	}//end displaces()
-
-	/**
-	 * Compare two (possibly absent) parsed dates chronologically. An absent
-	 * date never counts as more recent — this is the date-correct
-	 * replacement for pipelinq's lexical `(string) $a > (string) $b` compare.
-	 *
-	 * @param DateTimeImmutable|null $candidate Candidate's parsed anchor date.
-	 * @param DateTimeImmutable|null $current Current winner's parsed anchor date.
-	 *
-	 * @return bool True when `$candidate` is strictly more recent than `$current`.
-	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
-	 */
-	private function isMoreRecent(?DateTimeImmutable $candidate, ?DateTimeImmutable $current): bool {
-		if ($candidate === null) {
+	private function rowMatchesTuple(mixed $row, TrustTuple $tuple): bool {
+		if (is_array($row) === false) {
 			return false;
 		}
 
-		if ($current === null) {
-			return true;
-		}
-
-		return $candidate->getTimestamp() > $current->getTimestamp();
-	}//end isMoreRecent()
+		return (string)($row['entityType'] ?? '') === $tuple->entityType
+			&& (string)($row['attribute'] ?? '') === $tuple->attribute
+			&& (string)($row['sourceSystem'] ?? '') === $tuple->sourceSystem;
+	}//end rowMatchesTuple()
 
 	/**
 	 * Resolve the config's `tierOrder`, falling back to the default when

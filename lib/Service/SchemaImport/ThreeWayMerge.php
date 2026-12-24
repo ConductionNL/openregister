@@ -145,7 +145,22 @@ class ThreeWayMerge {
 	}//end compareWithBaseline()
 
 	/**
-	 * Both sides changed: apply only when the caller explicitly resolved it.
+	 * The names the caller settled (confirmed or kept local) that are no conflict of this merge.
+	 *
+	 * @param MergeInstruction $merge The baseline, current and incoming maps plus the settled names.
+	 *
+	 * @return list<string> The unknown names, first given first.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function unknownSettled(MergeInstruction $merge): array {
+		$conflicts = $this->compute(merge: $merge->unresolved())['conflicts'];
+		$settled = array_unique(array_merge($merge->resolved, $merge->kept()));
+		return array_values(array_diff($settled, $conflicts));
+	}//end unknownSettled()
+
+	/**
+	 * Both sides changed: apply only when the caller explicitly resolved it; keep local when the caller chose that.
 	 *
 	 * @param MergeInstruction $sides The baseline, current and incoming maps plus the resolved set.
 	 * @param int|string                              $name  The property name.
@@ -155,6 +170,10 @@ class ThreeWayMerge {
 	private function resolveConflict(MergeInstruction $sides, int|string $name): string {
 		if (isset($sides->resolvedSet()[$name]) === true) {
 			return 'changed';
+		}
+
+		if (isset($sides->keptSet()[$name]) === true) {
+			return 'keptLocal';
 		}
 
 		return 'conflicts';

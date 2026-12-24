@@ -199,12 +199,12 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 		$path = self::exportPath(data: $data);
 		try {
 			$file = $this->replaceFile(data: $data, path: $path);
-			$run  = (new ExampleSetExportRunRecord(container: $this->container))->record(data: $data, file: $file);
+			$uuid = $this->writer()->record(data: $data, file: $file);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
-		return ['error' => '', 'entry' => ['uuid' => (string) $run->getUuid(), 'user' => $user, 'path' => $path]];
+		return ['error' => '', 'entry' => ['uuid' => $uuid, 'user' => $user, 'path' => $path]];
 	}//end write()
 
 	/**
@@ -322,4 +322,13 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 
 		return null;
 	}//end bytes()
+
+	/**
+	 * The writer of the export run, built on the same container.
+	 *
+	 * @return ExampleSetExportRunWriter
+	 */
+	private function writer(): ExampleSetExportRunWriter {
+		return new ExampleSetExportRunWriter(container: $this->container);
+	}//end writer()
 }//end class

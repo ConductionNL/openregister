@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Db\ObjectHandling;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
 use Psr\Log\LoggerInterface;
@@ -35,6 +34,13 @@ use Psr\Log\LoggerInterface;
  */
 final class MagicSchemaColumns {
 	use MagicColumnNameTrait;
+
+	/**
+	 * Decides the column of an object-typed property.
+	 *
+	 * @var MagicObjectReferenceShape
+	 */
+	private readonly MagicObjectReferenceShape $objectReferences;
 
 	/**
 	 * Schema keys that configure the schema instead of naming a property.
@@ -100,6 +106,7 @@ final class MagicSchemaColumns {
 	 * @param LoggerInterface $logger Receives skipped properties and collisions.
 	 */
 	public function __construct(private readonly LoggerInterface $logger) {
+		$this->objectReferences = new MagicObjectReferenceShape(logger: $logger);
 	}//end __construct()
 
 	/**
@@ -343,80 +350,13 @@ final class MagicSchemaColumns {
 	private function structuredColumn(string $propertyName, array $propertyConfig): array {
 		$shape = ['type' => 'json', 'nullable' => true];
 		if ($propertyConfig['type'] === 'object') {
-			$shape = $this->objectShape(propertyName: $propertyName, propertyConfig: $propertyConfig);
+			$shape = $this->objectReferences->shape(propertyName: $propertyName, propertyConfig: $propertyConfig);
 		}
 
 		$shape['nullable'] = $this->isRequiredIn(name: $propertyName, propertyConfig: $propertyConfig) === false;
 
 		return ['name' => $this->sanitizeColumnName(name: $propertyName)] + $shape;
 	}//end structuredColumn()
-
-	/**
-	 * The column shape of an object property: a reference or ordered JSON.
-	 *
-	 * @param string $propertyName   The property name.
-	 * @param array  $propertyConfig The property configuration.
-	 *
-	 * @return array Shape without name.
-	 */
-	private function objectShape(string $propertyName, array $propertyConfig): array {
-		$reference = $this->resolveObjectReference(propertyConfig: $propertyConfig);
-		if ($reference === null) {
-			return ['type' => 'json_ordered', 'nullable' => true, 'comment' => 'Order-preserving JSON (object-typed schema property)'];
-		}
-
-		$this->logger->debug(
-			message: '[MagicMapper] Detected object reference property, using VARCHAR for UUID storage',
-			context: ['propertyName' => $propertyName, '$ref' => $propertyConfig['$ref'] ?? 'nested in items.oneOf', 'handling' => $reference]
-		);
-
-		return ['type' => 'string', 'length' => 255, 'nullable' => true, 'comment' => 'Object reference (UUID)'];
-	}//end objectShape()
-
-	/**
-	 * The relating handling of a property that references another object, or
-	 * null when it does not. Without a handling of its own, the first
-	 * `items.oneOf` entry with a relating handling decides.
-	 *
-	 * @param array $propertyConfig The property configuration.
-	 *
-	 * @return string|null The handling (`related-object` or `related-schema`), or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectHandling::relates() is a pure enum-style helper
-	 */
-	private function resolveObjectReference(array $propertyConfig): ?string {
-		$source = $propertyConfig;
-		if (($propertyConfig['objectConfiguration']['handling'] ?? null) === null) {
-			$source = $this->firstRelatingItem(propertyConfig: $propertyConfig) ?? $propertyConfig;
-		}
-
-		$handling = $source['objectConfiguration']['handling'] ?? null;
-		if (isset($source['$ref']) === true && ObjectHandling::relates($handling) === true) {
-			return $handling;
-		}
-
-		return null;
-	}//end resolveObjectReference()
-
-	/**
-	 * The first `items.oneOf` entry with a relating handling.
-	 *
-	 * @param array $propertyConfig The property configuration.
-	 *
-	 * @return array|null The entry, or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectHandling::relates() is a pure enum-style helper
-	 */
-	private function firstRelatingItem(array $propertyConfig): ?array {
-		foreach ($propertyConfig['items']['oneOf'] ?? [] as $item) {
-			$handling = $item['objectConfiguration']['handling'] ?? null;
-			if ($handling !== null && ObjectHandling::relates($handling) === true) {
-				return $item;
-			}
-		}
-
-		return null;
-	}//end firstRelatingItem()
 
 	/**
 	 * The column of a string property; a translatable one is TEXT.
