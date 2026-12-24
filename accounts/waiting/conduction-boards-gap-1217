@@ -1,1 +1,1 @@
-2026-12-23T22:59:41Z shillinq#4176 MERGED (merge commit be544baedbf70d5ae13d1ea32ca502349408839a): next worker bumps SHILLINQ_REF in workspace-demo demos/conduction/apps.env to it, dispatches Image demo=conduction, then re-measures (BOARDS=conduction-Shell first)
+2026-12-24T02:28:08Z waits on workspace-demo Image run 51491403603 (branch feature/conduction-shillinq-bigint, draft workspace-demo#377, SHILLINQ_REF -> be544bae, push false): green -> mark #377 READY, after merge dispatch Image on main with push, then re-measure (BOARDS=conduction-Shell first)

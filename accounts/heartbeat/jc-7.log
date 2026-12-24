@@ -152,3 +152,7 @@
 2026-12-24T00:07:07Z jc-7 lease portal-boards-conduction-1220
 2026-12-24T00:34:26Z jc-7 end portal-boards-conduction-1220 READY portaliq#5040 (doc type mark + status tone, rendered)
 - 2026-12-24T00:34:39Z jc-7 run-end 31m reason:other: portal-boards PtDocuments PR made READY; the remaining PtDocuments gaps need data no source carries (file size, attachments, download URLs) and the other p1/p2 lanes all wait on merges or Ruben lanes:portal-boards-conduction-1220
+2026-12-24T02:06:24Z jc-7 start
+2026-12-24T02:30:05Z jc-7 end versioniq-catalogue-oom-1224 versioniq#1191 ready (334->96 MiB)
+2026-12-24T02:30:24Z jc-7 lease zuiddrecht-seed-upgrade-path-1223
+2026-12-24T02:32:48Z jc-7 end zuiddrecht-seed-upgrade-path-1223 openregister#16928 ready (skipped-set retry), occ unblock steps queued
