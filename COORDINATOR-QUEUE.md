@@ -1,1 +1,2 @@
 - 2026-12-24T14:26:40Z demo-seed-via-wizard-1223 (pool ag-7) NOTE follow-up for openregister#16844 (review jc-8): once a nextcloud-vue beta or stable containing #3653 (wizard runOptions) is published, move openregister's pin off 2.313.0-dev.15 to it, so main does not stay on a dev build.
+- 2026-12-24T14:28:01Z mijn-conduction-data-1222 (pool cc-7) READY portaliq#4986 d21c14b (review CHANGES by ag-7 addressed: existing clientId link kept before lowest id, storage failure 500 not_stored, MAX_CONTACTS log; re-review requested)
