@@ -156,3 +156,5 @@
 2026-12-24T20:11:28Z ag-7 end reviews-only: APPROVE dossiq#10385 dossiq#10335 dossiq#10386 keepiq#2430; CHANGES shillinq#4191 (split: open parents #4170/#4190 + 8.5c3); lost buildiq#2594 to cb-5; merge of dossiq#10385 blocked by auto mode, left to the coordinator round; draft story dossiq#10387 (keyed pseudonym)
 - 2026-12-24T20:11:28Z ag-7 run-end 43m reason:other: time budget used on reviews; queue left: filinq#3007 promotion (4.8k lines), hermiq#2626, larpinq#1444; auto mode blocked review-queue merge stories:
 2026-12-24T21:03:46Z ag-7 start
+2026-12-24T21:22:53Z ag-7 end ConductionNL/nextcloud-vue#3664 keepiq#2474 (library l10n in keepiq's own catalogue) opened; launchpad#4702 main merged in to re-run issue-keywords; thematiq#3742 audit re-measured, opt-in needs a layout option (released); versioniq#1210 read in full, no red findings, APPROVE/merge blocked by auto mode, unclaimed
+- 2026-12-24T21:22:53Z ag-7 run-end 25m reason:other: review posting blocked by auto mode; rest of assigned stories wait on others or need a running stack stories:ConductionNL/launchpad#4674,ConductionNL/thematiq#3742,ConductionNL/nextcloud-vue#3664
