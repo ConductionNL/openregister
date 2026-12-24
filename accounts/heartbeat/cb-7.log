@@ -262,3 +262,7 @@
 - 2026-12-24T11:44:23Z cb-7 end ConductionNL/shillinq#4234 main green again: #4236 (tests for ImportBookingEntries, LedgerAccountIndex, UsGaapRules, GeneratedReportFileStore; coverage floor 99.40 restored, no floor change) merged as a51c6512; main CI 51576361615 green; story closed
 - 2026-12-24T11:44:23Z cb-7 run-end 26m reason:other: red-main story done; the remaining ready stories wait on others' merges, Ruben or signed-in renders, nothing buildable in the time left stories:ConductionNL/shillinq#4234,ConductionNL/workspace-demo#383
 2026-12-24T12:19:33Z cb-7 start
+- 2026-12-24T12:52:15Z cb-7 end ConductionNL/openregister#17023 refined: 13-point story split into openregister#17041-#17050 under epic #16949 (8 ready, 2 draft on #17045); L8 already on main
+- 2026-12-24T12:52:15Z cb-7 end ConductionNL/openregister#17049 L7 brought up to main, route snapshot fixed (6acdd7b2), draft #16936 replaced by non-draft #17053; claim released
+- 2026-12-24T12:52:15Z cb-7 end ConductionNL/launchpad#4657 #4650 green (no-new-red 0) but the worker merge was refused by the permission layer; left for the merge round
+- 2026-12-24T12:52:15Z cb-7 run-end 34m reason:other: every ready story waited; refined #17023, took one of its splits to a ready PR, not enough time left for another stories:ConductionNL/launchpad#4657,ConductionNL/openregister#17023,ConductionNL/openregister#17049
