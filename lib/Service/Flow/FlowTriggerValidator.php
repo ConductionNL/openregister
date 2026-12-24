@@ -221,7 +221,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 			return null;
 		}
 
-		$config = $this->nodes->checkedConfigFor(registry: $run->registry, node: $node, enabled: $run->enabled);
+		$config = $this->nodes->checkedConfigFor(run: $run, node: $node);
 		if ($config === null) {
 			return null;
 		}

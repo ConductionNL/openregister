@@ -121,7 +121,7 @@ class FlowTriggerDelegationCheck {
 		// because a container could not build a service most saves never touch
 		// would turn an infrastructure fault into an editing outage — the same
 		// reasoning that makes registry() return null rather than throw.
-		$delegation = $this->delegationService(savedBy: $request->principal, runAs: $request->actingAs);
+		$delegation = $this->delegationService(request: $request);
 
 		return $delegation->verdictFor(request: $request);
 	}//end delegationVerdict()
@@ -168,8 +168,7 @@ class FlowTriggerDelegationCheck {
 	/**
 	 * The delegation service; failing to resolve it refuses the delegation (fail closed).
 	 *
-	 * @param string $savedBy The saving user.
-	 * @param string $runAs   The identity the trigger names.
+	 * @param DelegationRequest $request The saving user acting as the trigger's identity.
 	 *
 	 * @return DelegationService The service.
 	 *
@@ -177,24 +176,36 @@ class FlowTriggerDelegationCheck {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	private function delegationService(string $savedBy, string $runAs): DelegationService {
+	private function delegationService(DelegationRequest $request): DelegationService {
 		try {
 			return $this->container->get(DelegationService::class);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowTriggerValidator] Could not resolve the delegation service; refusing the delegation: '
-					. $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'savedBy' => $savedBy, 'runAs' => $runAs]
-			);
-
-			throw new InvalidArgumentException(
-				sprintf(
-					'Cannot verify that "%s" may schedule runs as "%s": the delegation store is unavailable. '
-					. 'The trigger has not been saved.',
-					$savedBy,
-					$runAs
-				)
-			);
-		}//end try
+			throw $this->storeUnavailable(request: $request, cause: $e);
+		}
 	}//end delegationService()
+
+	/**
+	 * Log a delegation service that would not resolve and return the refusal of the save.
+	 *
+	 * @param DelegationRequest $request The saving user acting as the trigger's identity.
+	 * @param Throwable         $cause   Why the service did not resolve.
+	 *
+	 * @return InvalidArgumentException The refusal.
+	 */
+	private function storeUnavailable(DelegationRequest $request, Throwable $cause): InvalidArgumentException {
+		$this->logger->error(
+			message: '[FlowTriggerValidator] Could not resolve the delegation service; refusing the delegation: '
+				. $cause->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'savedBy' => $request->principal, 'runAs' => $request->actingAs]
+		);
+
+		return new InvalidArgumentException(
+			sprintf(
+				'Cannot verify that "%s" may schedule runs as "%s": the delegation store is unavailable. '
+				. 'The trigger has not been saved.',
+				$request->principal,
+				$request->actingAs
+			)
+		);
+	}//end storeUnavailable()
 }//end class

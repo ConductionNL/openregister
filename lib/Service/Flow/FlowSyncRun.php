@@ -73,16 +73,16 @@ class FlowSyncRun {
 	 * semantics here would give the engine two places that decide what a broken
 	 * run means, and they would drift.
 	 *
-	 * @param FlowRun $run The run just queued.
-	 * @param string $flowId The flow's id.
-	 * @param array $subject The subject descriptor the trigger fired for.
+	 * @param QueuedFlowRun $queued  The run just queued and its flow's id.
+	 * @param array         $subject The subject descriptor the trigger fired for.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-execution-mode/spec.md
 	 */
-	public function runInline(FlowRun $run, string $flowId, array $subject): void {
-		$flow = $this->syncFlow(flowId: $flowId);
+	public function runInline(QueuedFlowRun $queued, array $subject): void {
+		$run  = $queued->run;
+		$flow = $this->syncFlow(flowId: $queued->flowId);
 		if ($flow === null) {
 			return;
 		}

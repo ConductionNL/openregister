@@ -61,28 +61,27 @@ class AuditTrailReader {
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function trailOf(IUser $owner, array $call): array {
-		return $this->trailFor(owner: $owner, target: $this->target(config: $call['config'], json: $call['json']));
+		return $this->trailFor(owner: $owner, target: $this->target(call: $call));
 	}//end trailOf()
 
 	/**
 	 * The object, and the entry if one is configured, rendered against one item.
 	 *
-	 * @param array $config The step configuration.
-	 * @param array $json   The item's record.
+	 * @param array $call `config`: the step configuration; `json`: the item's record.
 	 *
 	 * @return AuditTrailTarget The target of the read.
 	 *
 	 * @throws RuntimeException When a configured template renders empty or leaves a placeholder unresolved.
 	 */
-	private function target(array $config, array $json): AuditTrailTarget {
-		$object = $this->render(template: (string)$config['object'], json: $json, key: 'object');
-		if (trim((string)($config['entry'] ?? '')) === '') {
+	private function target(array $call): AuditTrailTarget {
+		$object = $this->render(call: $call, key: 'object');
+		if (trim((string)($call['config']['entry'] ?? '')) === '') {
 			return new AuditTrailTarget(object: $object);
 		}
 
 		return new AuditTrailTarget(
 			object: $object,
-			entry: $this->render(template: (string)$config['entry'], json: $json, key: 'entry')
+			entry: $this->render(call: $call, key: 'entry')
 		);
 	}//end target()
 
@@ -92,9 +91,8 @@ class AuditTrailReader {
 	 * An identifier that renders empty would read a different object than the
 	 * author meant — or none — and report success either way.
 	 *
-	 * @param string $template The template.
-	 * @param array  $json     The item's record.
-	 * @param string $key      The config key, for the message.
+	 * @param array  $call `config`: the step configuration; `json`: the item's record.
+	 * @param string $key  The config key holding the template, also named in the message.
 	 *
 	 * @return string The rendered identifier.
 	 *
@@ -102,8 +100,8 @@ class AuditTrailReader {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 */
-	private function render(string $template, array $json, string $key): string {
-		$rendered = FlowValueTemplate::renderTracked(value: $template, json: $json);
+	private function render(array $call, string $key): string {
+		$rendered = FlowValueTemplate::renderTracked(value: (string)$call['config'][$key], json: $call['json']);
 		$value    = trim((string)$rendered['value']);
 		if ($rendered['unresolved'] !== [] || $value === '') {
 			throw new RuntimeException(

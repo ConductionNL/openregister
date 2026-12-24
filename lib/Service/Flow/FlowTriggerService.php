@@ -164,9 +164,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 			// whole fan-out, so the one broken flow silenced every healthy
 			// flow wired to the same event. Log it against the flow and
 			// keep queuing the rest.
-			if ($this->acceptedBy(flowId: $flowId, trigger: $trigger) === true
-				&& $this->runQueue->queueOne(flowId: $flowId, trigger: $trigger) === true
-			) {
+			if ($this->queueAccepted(flowId: $flowId, trigger: $trigger) === true) {
 				$queued++;
 			}
 		}
@@ -175,6 +173,20 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		return $queued;
 
 	}//end queueAll()
+
+	/**
+	 * Queue the flow's run when its published triggers accept the firing.
+	 *
+	 * @param string      $flowId  The flow.
+	 * @param FlowTrigger $trigger The firing.
+	 *
+	 * @return bool Whether a run was queued.
+	 */
+	private function queueAccepted(string $flowId, FlowTrigger $trigger): bool {
+		return $this->acceptedBy(flowId: $flowId, trigger: $trigger) === true
+			&& $this->runQueue->queueOne(flowId: $flowId, trigger: $trigger) === true;
+
+	}//end queueAccepted()
 
 	/**
 	 * Record how many runs a firing queued.

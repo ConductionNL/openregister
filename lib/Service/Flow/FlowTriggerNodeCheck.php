@@ -33,9 +33,11 @@ class FlowTriggerNodeCheck {
 	/**
 	 * The trigger node's config after the node accepted it; null when the type is not a resolvable trigger.
 	 *
-	 * @param object $registry The node registry.
-	 * @param array  $node     The node as stored on the flow.
-	 * @param bool   $enabled  Whether the flow is saved enabled.
+	 * A flow saved disabled asks a node that can tell the difference to check only
+	 * what it needs while disabled ({@see TriggerWhileDisabledInterface}).
+	 *
+	 * @param FlowTriggerValidationRun $run  The node registry and whether the flow is saved enabled.
+	 * @param array                    $node The node as stored on the flow.
 	 *
 	 * @return array|null The checked config, or null for a node this instance does not validate.
 	 *
@@ -43,13 +45,26 @@ class FlowTriggerNodeCheck {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function checkedConfigFor(object $registry, array $node, bool $enabled): ?array {
-		$resolved = $this->triggerNodeFor(registry: $registry, node: $node);
+	public function checkedConfigFor(FlowTriggerValidationRun $run, array $node): ?array {
+		$resolved = $this->triggerNodeFor(registry: $run->registry, node: $node);
 		if ($resolved === null) {
 			return null;
 		}
 
-		return $this->checkedConfig(node: $node, resolved: $resolved, enabled: $enabled);
+		$config = $this->configOf(node: $node);
+
+		// The node's own message goes through unchanged: it names the key and
+		// says why, which is the point of asking the node rather than
+		// re-implementing its rules out here.
+		if ($run->enabled === false && $resolved instanceof TriggerWhileDisabledInterface) {
+			$resolved->validateConfigWhileDisabled($config);
+
+			return $config;
+		}
+
+		$resolved->validateConfig($config);
+
+		return $config;
 	}//end checkedConfigFor()
 
 	/**
@@ -119,37 +134,4 @@ class FlowTriggerNodeCheck {
 
 		return $config;
 	}//end configOf()
-
-	/**
-	 * Let the trigger refuse its config; the config when it passes.
-	 *
-	 * A schedule or webhook trigger on a DISABLED flow is asked through
-	 * {@see TriggerWhileDisabledInterface::validateConfigWhileDisabled()}, which
-	 * accepts an empty `runAs`. Every other trigger, and every enabled flow,
-	 * is asked through validateConfig() as before.
-	 *
-	 * @param array<string, mixed> $node     The stored node.
-	 * @param IFlowNode            $resolved The trigger node.
-	 * @param boolean              $enabled  Whether the flow is saved switched on.
-	 *
-	 * @return array<string, mixed> The config the node accepted.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function checkedConfig(array $node, IFlowNode $resolved, bool $enabled): array {
-		$config = $this->configOf(node: $node);
-
-		// The node's own message goes through unchanged: it names the key and
-		// says why, which is the point of asking the node rather than
-		// re-implementing its rules out here.
-		if ($enabled === false && $resolved instanceof TriggerWhileDisabledInterface) {
-			$resolved->validateConfigWhileDisabled($config);
-
-			return $config;
-		}
-
-		$resolved->validateConfig($config);
-
-		return $config;
-	}//end checkedConfig()
 }//end class
