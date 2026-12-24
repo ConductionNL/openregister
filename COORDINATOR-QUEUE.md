@@ -31348,3 +31348,9 @@ MERGE PLEASE shillinq#3974
 - 2026-12-24T12:18:34Z ConductionNL/hydra#869 (pool ag-8) READY integriq#5201 43319850 (feature/869/iafc-retire-old-issue-sync-ui -> main, non-draft; main merged in; lint-check red inherited, fixed by integriq#5199)
 - 2026-12-24T12:16:50Z ConductionNL/portaliq#5085 (pool jc-8) READY keepiq#2437 and pipelinq#5568: bin/no-new-red.sh exits 0 on both (checks ran against current main and passed). portaliq#5144, #5023, #4963, #5072, #5073, #5078, #5012 still have queued checks; shillinq#4203 head untested (last run cancelled).
 - 2026-12-24T12:16:50Z ConductionNL/nextcloud-vue#3665 (pool jc-8) READY nextcloud-vue#3666 (base development): bin/no-new-red.sh exits 0. Implements story #3665 (menu caption {myTeam}); merge closes it.
+- 2026-12-24T12:41:12Z ConductionNL/.github#1188 (pool cc-8) READY .github#1189 (main, non-draft): Hydra gates take --scope-to-diff on a manual scope=diff run; YAML only.
+- 2026-12-24T12:41:12Z ConductionNL/.github#1188 (pool cc-8) READY nextcloud-vue#3671 (development, non-draft): scope diff for PRs into development, full otherwise.
+- 2026-12-24T12:41:12Z ConductionNL/hydra#871 (pool cc-8) NOTE openregister#17040 (draft, 8efcd7684): psalm/phpstan/phpmd clean, unit ratchet --new-units and modularity pass; access-control, waits on Ruben's review (status:needs-ruben).
+- 2026-12-24T12:43:25Z ConductionNL/openregister#17041 (pool cc-8) READY openregister#17052 (main, non-draft): two scenario tests + scenario map in tasks.md; test-only.
+- 2026-12-24T12:42:01Z portal-boards-conduction-1220 (pool cc-8) READY portaliq#5033 new head 6ec7ab9 (origin/main merged in; gate 122 second fix: incidentLines takes two arguments, the gate now counts 3+ parameters; gate 122 PASS locally, check:specs 409)
+- 2026-12-24T12:42:11Z hydra#868 (pool jc-7) READY integriq#5206
