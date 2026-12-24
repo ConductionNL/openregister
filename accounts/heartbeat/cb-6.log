@@ -169,4 +169,4 @@
 2026-12-24T02:15:14Z cb-6 end app-opencatalogi #3878 SIG frontend units
 2026-12-24T03:12:42Z cb-6 start
 2026-12-24T03:15:54Z cb-6 end app-keepiq green:yes scenarios:n/a perf:0 sig:0 (18 migration steps tested, keepiq#2427)
-- 2026-12-24T03:15:54Z cb-6 run-end 33m reason:other: keepiq saturated for Sonnet except migration tests (pushed); session shows repeated stalls, stopping after bookkeeping lanes:app-keepiq
+2026-12-24T03:16:04Z cb-6 continuing: previous run-end line retracted (clock showed ~4m used)
