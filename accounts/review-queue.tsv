@@ -1,23 +1,28 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T22:22:52Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/filinq#2988	40c5506a36c7d72bb637b4862d79aba6e7f1849c	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/keepiq#2360	c402fbcc3849557f270e33de013ed9fadae76897	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/hermiq#2551	d14dc08d5e5c2be4ffdc99983b40d94087588735	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
-ConductionNL/integriq#5085	1b072bbe3bda94003a4a49c4aa8573e6cddbe2fe	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
-ConductionNL/openregister#16910	0ba651078db71ce3f1f97aac932238f319ca2cd7	ag-7	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-17-20261223-ag7	refactor(notes): split NoteService into reading, posting and editing roles
+# Unreviewed PRs whose checks are green, at 2026-12-24T22:53:10Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/hermiq#2551	0497efe9acb28e78b9b9e0d767bd668239403754	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
+ConductionNL/hermiq#2552	32c33fce99daeb93959361cdb649bed3474a27a3	coordinator	2026-12-23	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/integriq#5085	cc0226759898fafebe58645bb9da4c422f0738c4	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
 ConductionNL/buildiq#2610	7247e1d3ba7eb29607002921fb68f2783d155086	ag-8	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-buildiq	perf(l10n): serve the library's strings from buildiq's own catalogue
-ConductionNL/dossiq#10390	bc7cc8d0455ba06604935f4f1894a5a2fc28cd5d	cc-8	2026-12-24	feature/refactoring<-feature/10374/maintainability-batch3-cc8	refactor(portal): portal timeline writers within the maintainability thresholds
 ConductionNL/dossiq#10391	c404617957defcebd2eafef23d2a2ad53bfed76a	jc-7	2026-12-24	feature/refactoring<-feature/10376/merge-main-into-refactoring	chore: merge main into feature/refactoring
 ConductionNL/dossiq#10394	70f1d003d42fafca272eddab2ef82fd2e203ebc3	cc-7	2026-12-24	main<-feature/10362/repoint-archived-e2e-citations	test(e2e): cite the canonical vth-admin-settings spec, not its archived change
-ConductionNL/dossiq#10395	80d36db79882b8d8901365be004f523fd465a383	cc-8	2026-12-24	feature/refactoring<-feature/10374/maintainability-batch4-cc8	refactor: split four timeline and finding writers within the unit-size threshold
+ConductionNL/dossiq#10396	d312550c2bbe21b181e7f2e630721b5d4df49331	cc-7	2026-12-24	feature/refactoring<-feature/10374/maintainability-batch5-cc7	refactor: split thirteen more units past the maintainability threshold (batch 5)
 ConductionNL/filinq#3107	ec5b9498dae1a2b99bba57d9b1d4f914fca63022	rc-7	2026-12-24	feature/performance<-feature/3104/dashboard-controller-quality	fix(quality): phpstan and phpmd green on feature/performance
+ConductionNL/filinq#3120	008ccf9bca3b16e430310afaa1812026e672351b	jc-2	2026-12-24	feature/refactoring<-feature/3110/service-a-c-maintainability	refactor(service): split three oversized units in lib/Service A to C
+ConductionNL/filinq#3121	0f2c8715a84dc3c31eb69bd99aa3b03d90208ce3	jc-2	2026-12-24	feature/refactoring<-feature/3112/service-e-l-maintainability	refactor(service): bring lib/Service E to L within the maintainability limits
+ConductionNL/filinq#3123	7837f53cb6e12e30ec96bbbb21ae3ddebe5e5729	cc-8	2026-12-24	feature/refactoring<-feature/3111/service-d-maintainability	refactor(service): bring 34 lib/Service D units within the gate 122 bounds
+ConductionNL/filinq#3124	b67cbb9df861419236df655cb763ea008889e875	jc-2	2026-12-24	feature/refactoring<-feature/3115/service-editing-maintainability	refactor(editing): bring lib/Service/Editing within the maintainability limits
 ConductionNL/hermiq#2629	8159a7d8f30d1f0c5f5c95cfe4d4d30c536037f6	jc-7	2026-12-24	feature/refactoring<-feature/2619/merge-main-into-refactoring	chore: merge main into feature/refactoring
 ConductionNL/humaniq#1753	2d2869d4b2c04764704bca1a081fb8d1a47ad087	jc-7	2026-12-24	feature/refactoring<-feature/1750/promotion-phpunit-psalm-jc7	fix: clear the psalm and risky-test reds on the refactoring promotion
 ConductionNL/keepiq#2471	8c7ca4b17b471eea46b1d10c35e74ae3e710dbdb	cb-6	2026-12-24	feature/refactoring<-feature/2459/team-folder-add-member-units	refactor(team-folder): split TeamFolderService::addMember under the unit thresho
+ConductionNL/keepiq#2475	86c99be5a6443a34f0abb0f8326c920f2d890658	jc-8	2026-12-24	feature/refactoring<-feature/2460/gate-122-keepiq-batch1-jc8	refactor: bring 22 promotion units back within the gate-122 bounds
+ConductionNL/keepiq#2476	7c8ceb67e127581041bd1b466a5cf33130837579	cb-5	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb5	refactor(handover): bring recordRefusedReveal and reportObserved within the thre
+ConductionNL/keepiq#2477	8cf0326fd711282be2fb2eb2dddc7fe04d39d9c5	cb-5	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb5-b	refactor(passwork): bring attachments and assertReadOnlyBatch within the thresho
+ConductionNL/keepiq#2478	2528c3cabb0eef6d6fb1e3343c7ff77e97a78022	cb-5	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb5-c	refactor(handover): bring three handover units within the thresholds
+ConductionNL/keepiq#2479	92180ca2cf17e520520e7c2479bef273a8c85551	cb-8	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb8-d	refactor: Secret::holdsNoValues, assertEditableByHolder and PassworkCallProxy::a
 ConductionNL/larpinq#1457	e8f74008021e4d8588d43bb077347744b749f0c5	ag-8	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-larpinq	perf(l10n): serve the library's strings from larpinq's own catalogue
-ConductionNL/launchpad#4695	918fa3c6e0826073ca58433326366a673718a6cf	ag-3	2026-12-24	main<-feature/4656/phpunit-13-other-tests	test: pass remaining test arguments positionally (PHPUnit 13, 4/5)
-ConductionNL/launchpad#4708	9bc58056bb56aa827bb8a3c0ffbe5d3888b14614	ag-3	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-launchpad	perf(l10n): serve the library's strings through the app's own catalogue
+ConductionNL/launchpad#4695	8c2be73e4faf8c2fa72f04be13c783061aec7e31	ag-3	2026-12-24	main<-feature/4656/phpunit-13-other-tests	test: pass remaining test arguments positionally (PHPUnit 13, 4/5)
 ConductionNL/nextcloud-vue#3675	2a4d024a3860442c01e4552eff29dd7b684342a8	ag-3	2026-12-24	development<-feature/3674/gallery-sample-test-timeout	test: make the widget gallery sample test pass on a cold cache
 ConductionNL/openregister#17071	e57eb8e603519f5403dbc7042182e1d72276a6ba	ag-7	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-openregister	perf(l10n): load only the reader's library catalogue
-ConductionNL/shillinq#4248	02fa3022143de4c21b1bde6a1343dc109d4a3195	rc-4	2026-12-24	feature/refactoring<-feature/4235/invoicing-tail-checks-units	refactor: split InvoicingTailChecks::checks into per-rule-group units
-ConductionNL/shillinq#4249	e1d8a5b07003a4ed23509ed2cf090ce95e3c6d6d	rc-4	2026-12-24	feature/refactoring<-feature/4235/service-registrar-units	refactor: split ServiceRegistrar::register into binding groups
-ConductionNL/shillinq#4250	79958da419aee5c97ece578c83f5bdaebf5c6f33	rc-4	2026-12-24	feature/refactoring<-feature/4235/listener-registrar-units	refactor: split ListenerRegistrar::register into listener groups
+ConductionNL/portaliq#5167	0e506c74d41d90df7142764594841d292c62f068	rc-7	2026-12-24	feature/test-coverage<-feature/5157/risky-and-stale-spec-tests	test: make the test-coverage promotion's PHPUnit and validate checks green
+ConductionNL/stackiq#3046	efeddcc579a03e8e9e6e8385feeff0a0f89577fd	cb-8	2026-12-24	feature/refactoring<-feature/3041/psalm-suppress-username-check	fix(psalm): suppress UndefinedClass on usernameMissingCheck, where the Doctrine 
+ConductionNL/versioniq#1211	59f58ea77e3aef97c8be3197b41d2aa69fc55a1f	cb-7	2026-12-24	feature/refactoring<-feature/1208/maintainability-versioniq-cb7	refactor(cli): split ListVersions::renderTable into smaller helpers
