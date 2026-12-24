@@ -635,3 +635,10 @@
 - Left: rerun lizard (lib -l php -T nloc=25) for remaining units; recipe composer-cloud ~/hq ~4 min.
 - 2026-12-24T02:46:44Z jc-3 run-end 25m reason:other: humaniq SIG PR #1725 pushed; every other app lane saturated or Opus-only per notes lanes:app-humaniq
 2026-12-24T02:44:35Z jc-2 (sonnet) app-humaniq goal 4: humaniq#1724 (feature/refactor-hq-jc2-1224 -> feature/refactoring, non-draft): PayrollRunService::saveRunTotals split (runTotalsRecord) and payslipPayload (payslipIdentityFields), both mutation-checked, PayrollRun* 165 tests green. Composer: use bash ~/st/bin/composer-cloud.sh (plain composer install --prefer-source leaves vendor/bin missing). Also benefitSlip (benefitSlipBase). Left: PayrollNetPayService::recoverStalePending, PayrollGLPostService, LeaveBalanceProjectionService::workingTime, ReservationPayoutRunService::write.
+
+## 2026-12-24T05:23:20Z jc-7 (opus) app-humaniq goal 4
+- Goal 2 unchanged (every open task blocked outside humaniq, cc-7 00:27Z).
+- humaniq#1728 (feature/sig-units-humaniq-jc7-1224 -> feature/refactoring, non-draft): PayrollReproduceService::reproduce (-> verdict) and LeaveCostService::costOf (-> spanOf, nonWorkingDatesOf, resolvedByYear). Ratchet 6 units 0 findings; 66 tests green; 2 mutants caught.
+- TRAP: lizard counts the '?' of a nullable type (?array) as a branch: a helper taking or returning ?array gets McCabe +1 per '?'. Use [] for 'none' when a unit sits at the bound.
+- Tried and dropped: AnnouncementService::confirm (17 NLOC after the split; psalm rejects a refusal|array{} union for confirm's declared shape). Needs the confirmation row built by a helper taking (announcementId, uid) plus now, which breaks the 2-param bound: rethink.
+- Left (lizard -l php lib, NLOC>25, not in open PRs #1723-#1725/#1728): AssetDialectMigrationService::writeAssetRow, DepartmentFiguresService::unitRow, LeaveAccrualJob::accrueExisting, CalculationInputMapper::toPackInputs, RuleAuditService::buildCaoContext, DeploymentPlanService::schoolView, AvgDsrService::eraseSubject, UbdMessage::render, RetroAdjustmentService::payload/settle, PayrollMutationService::persist, plus repair steps and Standards/Checks seed tables.
