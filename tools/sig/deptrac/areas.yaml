@@ -868,7 +868,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/SlugBackfill[.]php$'
         - type: directory
-          value: 'lib/Db/EntityRelation/[^/]*$'
+          value: 'lib/Db/EntityRelation/EntityRelationFieldTypes[.]php$'
         - type: directory
           value: 'lib/Db/Integration/[^/]*$'
         - type: directory
@@ -7143,6 +7143,16 @@ deptrac:
           value: 'lib/Controller/Support/RedactionReviewMarkServices[.]php$'
         - type: directory
           value: 'lib/Db/(DecisionMetadataChange|EntityRelationMapper|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php$'
+        - type: directory
+          value: 'lib/Db/EntityRelation/DecisionAuditNotifier[.]php$'
+        - type: directory
+          value: 'lib/Db/EntityRelation/DecisionFieldEdits[.]php$'
+        - type: directory
+          value: 'lib/Db/EntityRelation/DecisionLinkSwap[.]php$'
+        - type: directory
+          value: 'lib/Db/EntityRelation/EntityRelationQueries[.]php$'
+        - type: directory
+          value: 'lib/Db/EntityRelation/EntityRelationRows[.]php$'
         - type: directory
           value: 'lib/Event/(AbstractObjectFileEvent|FileAddedEvent|FileCopiedEvent|FileLockedEvent|FileMovedEvent|FileRenamedEvent|FileRestrictionAdmitEvent|FileUnlockedEvent|FileVersionRestoredEvent)[.]php$'
         - type: directory
