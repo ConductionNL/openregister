@@ -187,3 +187,18 @@
 2026-12-24T00:39:29Z jc-1 end app-openregister green:SchemaFlowImportListener fixed in #16922 scenarios:- perf:0 sig:0
 2026-12-24T00:41:38Z jc-1 end app-decidiq green:covered by #3219 (queued) scenarios:- perf:0 sig:0
 2026-12-24T00:43:19Z jc-1 end app-openregister green:2 PRs (#16922 #16923) scenarios:- perf:0 sig:0
+2026-12-24T01:24:33Z jc-1 start
+2026-12-24T01:25:35Z jc-1 end app-larpinq check, no code
+- 2026-12-24T01:25:35Z jc-1 run-end 12m reason:other: sonnet, larpinq main green, open PRs only CI-queued opus builds; other reds (integriq covered by #5114, decidiq/openregister owned by opus lanes) not taken lanes:app-larpinq
+2026-12-24T02:24:56Z jc-1 start
+2026-12-24T02:26:52Z jc-1 end app-versioniq DONE; hermiq#2580 opened
+- 2026-12-24T02:26:52Z jc-1 run-end 40m reason:other: all mains green or red only on covered infra; Sonnet-sized work left is coverage needing a stack; pushed hermiq#2580 lanes:app-versioniq
+2026-12-24T03:24:17Z jc-1 start
+2026-12-24T03:24:51Z jc-1 end app-launchpad saturated for Sonnet, released
+- 2026-12-24T03:24:51Z jc-1 run-end 6m reason:other: every Sonnet-eligible lane saturated (main green or owned by open PRs, coverage tail is spec drift or needs stack/Opus build) lanes:app-launchpad
+2026-12-24T04:24:41Z jc-1 start
+2026-12-24T04:27:30Z jc-1 end app-launchpad sig:1 unit (launchpad#4641)
+2026-12-24T04:29:17Z jc-1 end app-keepiq sig:1 unit (keepiq#2428)
+- 2026-12-24T04:29:17Z jc-1 run-end 10m reason:other: both app lanes taken yielded one SIG PR each; remaining apps saturated/leased for Sonnet (build goal Opus-only), context kept short lanes:app-launchpad,app-keepiq
+2026-12-24T04:30:27Z jc-1 end app-portaliq sig:1 unit (portaliq#5053)
+- 2026-12-24T04:30:27Z jc-1 run-end 15m reason:other: three SIG PRs pushed (launchpad#4641, keepiq#2428, portaliq#5053); other lanes saturated/Opus-only, session tool budget kept small lanes:app-launchpad,app-keepiq,app-portaliq

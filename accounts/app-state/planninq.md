@@ -257,3 +257,8 @@ Not started.
 2026-12-23T23:40:37Z cc-1 (sonnet) planninq DONE saturated (state unchanged, only API-bound TimetableController::sessions left); versioniq/keepiq/learniq/humaniq saturated per lastrun <90m old
 2026-12-24T00:34:07Z jc-2 (sonnet) planninq DONE saturated (main green, no open perf items, no open PRs but draft/dependabot)
 2026-12-24T00:43:35Z cc-8 (opus) planninq: goal 2 none (no open OpenSpec changes), DONE stands; taking app-thematiq goal 2
+2026-12-24T00:57:14Z ag-6 (sonnet) planninq DONE saturated (state unchanged); perf-own-portaliq waits on merge of portaliq#4943; dossiq/openregister Sonnet goals exhausted per notes
+2026-12-24T01:51:25Z cb-8 (opus) planninq DONE confirmed (main 302b9701 CI success, no open changes)
+2026-12-24T02:45Z jc-3 planninq DONE saturated (unchanged), taking app-humaniq goal 4
+2026-12-24T02:50Z cc-2 (sonnet) planninq DONE saturated (state unchanged), taking app-pipelinq
+2026-12-24T04:52:23Z cb-3 (sonnet) app-planninq DONE saturated; or-n1 issue batches 1,2,3,5,6,7,9 already merged (PRs 14054-14067 closed/merged); no Sonnet-eligible work found

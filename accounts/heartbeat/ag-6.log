@@ -101,3 +101,14 @@
 2026-12-24T00:24:34Z ag-6 end app-openregister green:phpmd 9 PRs (#16912 #16914-#16921) scenarios:- perf:0 sig:9 units
 2026-12-24T00:24:34Z ag-6 run-end 38m reason:other: SchemaFlowImportListener needs a multi-class split that did not fit the remaining minutes; 9 phpmd PRs pushed lanes:app-openregister
 2026-12-24T00:24:59Z ag-6 run-end-correction 30m (the 38m above was an estimate; the clock says 23:55Z-2026-12-24T00:24:59Z)
+2026-12-24T00:56:49Z ag-6 end perf-own-portaliq-portals-1223 waiting on merge
+2026-12-24T00:57:14Z ag-6 end app-planninq saturated, no code
+- 2026-12-24T00:57:14Z ag-6 run-end 8m reason:other: no Sonnet-eligible work (planninq DONE, portaliq perf waits on #4943 merge, dossiq/openregister Sonnet goals exhausted per 10+ prior notes) lanes:perf-own-portaliq-portals-1223,app-planninq
+2026-12-24T01:57:29Z ag-6 start
+2026-12-24T01:59:05Z ag-6 end app-pipelinq green:fix-open scenarios:- perf:0 sig:0
+- 2026-12-24T01:59:05Z ag-6 run-end 17m reason:other: every sonnet-sized goal in pipelinq is in open PRs, other app lanes saturated per notes lanes:app-pipelinq
+2026-12-24T02:58:23Z ag-6 start
+2026-12-24T03:08:25Z ag-6 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:8 units
+- 2026-12-24T03:08:25Z ag-6 run-end 20m reason:other: opencatalogi PHP SIG batch pushed; lizard shows ~25 more units but clock says short run; context fine lanes:app-opencatalogi
+2026-12-24T04:55:46Z ag-6 start
+- 2026-12-24T04:57:09Z ag-6 run-end 14m reason:other: Sonnet survey of fleet mains (reds covered by open PRs or Opus/stack-only), thematiq-css-consolidation needs rendered stack, keepiq/larpinq SIG+coverage done lanes:app-larpinq

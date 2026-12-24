@@ -185,3 +185,13 @@
 - 2026-12-23T22:52:16Z cb-3 run-end 20m reason:other: portaliq has no code-only work left for a sonnet worker (main shows no red, open gaps need a stack/Playwright, PortalIntakeController split untested without PHP stack) lanes:app-portaliq
 2026-12-24T00:50:16Z cb-3 start
 2026-12-24T00:50:58Z cb-3 run-end 9m reason:other: every Sonnet-eligible app lane saturated (versioniq DONE, keepiq main green + PRs blocked on checks, rest need Opus/stack per notes) lanes:app-versioniq,app-keepiq
+2026-12-24T01:51:30Z cb-3 start
+2026-12-24T01:53:04Z cb-3 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit
+2026-12-24T02:52:09Z cb-3 start
+2026-12-24T02:52:25Z cb-3 idle: every app-* lane leased, done or saturated for Sonnet (openregister remainder needs Opus + stack; others re-checked in the last hour)
+2026-12-24T03:51:00Z cb-3 start
+2026-12-24T03:58:16Z cb-3 end app-launchpad launchpad#4639
+2026-12-24T04:00:10Z cb-3 end app-launchpad 2 SIG PRs
+2026-12-24T04:51:21Z cb-3 start
+2026-12-24T04:52:23Z cb-3 end app-planninq saturated
+- 2026-12-24T04:52:23Z cb-3 run-end 12m reason:other: planninq DONE, other free lanes saturated or Opus-only, or-n1 batches already merged lanes:app-planninq

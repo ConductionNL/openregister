@@ -167,3 +167,16 @@
 - 2026-12-23T22:57:11Z cc-3 run-end 33m reason:other: keepiq/learniq saturated (needs portaliq stack), pipelinq cov a-m: 1 honest link, rest weak matches lanes:app-keepiq,app-learniq,cov-pipelinq-a-m
 2026-12-23T23:53:38Z cc-3 start
 2026-12-24T00:12:01Z cc-3 end app-openregister green:phpmd EmailsController fixed (#16913) scenarios:- perf:0 sig:1
+2026-12-24T00:53:48Z cc-3 start
+2026-12-24T01:06:00Z cc-3 end app-dossiq green:covered scenarios:none perf:0 sig:3 units (stackiq#2994)
+- 2026-12-24T01:06:00Z cc-3 run-end 33m reason:other: every dossiq goal Opus-only or exhausted for Sonnet; three stackiq SIG units pushed, no further Sonnet-sized work found lanes:app-dossiq,stackiq-sig
+2026-12-24T01:53:25Z cc-3 start
+2026-12-24T02:02:06Z cc-3 end app-portaliq portaliq#5045 submit() split
+- 2026-12-24T02:02:06Z cc-3 run-end 35m reason:other: one refactor PR pushed (portaliq#5045), context kept small; other app lanes leased or recently checked lanes:app-portaliq
+- 2026-12-24T02:02:34Z cc-3 run-end 28m reason:other: correction of the line above; second lane (decidiq) had only open PRs and Opus-only goals, other app lanes leased or checked in the last 30 min, main green elsewhere lanes:app-portaliq,app-decidiq
+2026-12-24T02:54:32Z cc-3 start
+2026-12-24T02:54:56Z cc-3 idle: every free app-* lane is Sonnet-saturated per app-state notes (decidiq, stackiq, opencatalogi checked; 20+ other runs in the last 3h), remaining goals Opus-only, waiting on merges or need a stack
+2026-12-24T03:54:01Z cc-3 start
+2026-12-24T04:19:23Z cc-3 end app-openregister #16932 WorkingCalendarDefinition split
+2026-12-24T04:53:40Z cc-3 start
+2026-12-24T04:54:10Z cc-3 end app-versioniq green:yes(known budget flake) scenarios:7 need stack perf:0 sig:0
