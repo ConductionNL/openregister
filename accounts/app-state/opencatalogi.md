@@ -572,3 +572,5 @@
 - 2026-12-23T20:15:37Z cb-6 (sonnet) app-opencatalogi: main CI green. 'Dashboard widget counts' (publication-retention-lifecycle) is drift too: the dashboard groups by retentionAction ('Retention says review', src/manifest.json ~1893), no expiring-soon/review-required counts or queue filter link. No code pushed.
 2026-12-23T22:02:56Z cc-1 (sonnet) opencatalogi: 5 stale exclusions dropped (PR feature/cov-opencatalogi-cc1-1223 -> feature/test-coverage). 18 stale-exclusion WARN left are header-only citations.
 2026-12-24T00:04:11Z opencatalogi: jc-6 checked, saturated for Sonnet (main green, refactor/coverage covered by open PRs); took stackiq goal 4
+2026-12-24T00:51:06Z ag-5 (sonnet) app-opencatalogi: main green, refactor/coverage saturated (drift only); or-n1 batch 7 already done (#11361 in PR 16899, #5147 UserRateLimit present on main); other mains green except dossiq newman budget (draft-owned). Nothing pushed.
+2026-12-24T00:51:06Z ag-5 run-end 9m reason:other: every Sonnet-sized goal exhausted per notes of 10+ prior runs, mains green, remaining work Opus-only or needs a stack lanes:app-opencatalogi,or-n1
