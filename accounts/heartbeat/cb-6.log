@@ -197,3 +197,19 @@
 2026-12-24T14:12:56Z cb-6 start
 2026-12-24T14:17:40Z cb-6 end ConductionNL/filinq#3086 @uses tags added, PR filinq#3088 open for review
 - 2026-12-24T14:17:40Z cb-6 run-end 20m reason:other: context-full after one story stories:ConductionNL/filinq#3086
+2026-12-24T15:13:31Z cb-6 start
+2026-12-24T15:28:35Z cb-6 end ConductionNL/hermiq#2620 PR hermiq#2621 open; reviewed portaliq#5150, thematiq#3733 (APPROVE)
+- 2026-12-24T15:28:35Z cb-6 run-end 25m reason:context-full stories:ConductionNL/hermiq#2620
+2026-12-24T16:14:35Z cb-6 start
+2026-12-24T17:14:31Z cb-6 start
+2026-12-24T17:17:23Z cb-6 end none review of larpinq#1444 read in full, approve post blocked by auto mode; learniq#3598 claim left to expire
+- 2026-12-24T17:17:23Z cb-6 run-end 12m reason:other: auto mode blocked review post/merge stories:none
+2026-12-24T18:15:18Z cb-6 start
+2026-12-24T18:16:07Z cb-6 end none auto mode blocked merge of openregister#16570 (accepted, approved); reviews not attempted
+- 2026-12-24T18:16:07Z cb-6 run-end 3m reason:other: auto mode blocked review-queue merge, same as previous run stories:none
+2026-12-24T19:18:02Z cb-6 start
+2026-12-24T19:22:28Z cb-6 end ConductionNL/keepiq#2459 PR keepiq#2469 ExpiredGrantRemover split; dossiq#10373 and thematiq#3744 released (need full stack)
+- 2026-12-24T19:22:28Z cb-6 run-end 12m reason:other: review queue empty; one #2469 (#16570 merge not retried, auto mode refused it last run) stories:ConductionNL/keepiq#2459
+2026-12-24T20:13:52Z cb-6 start
+2026-12-24T20:33:45Z cb-6 end ConductionNL/keepiq#2459 addMember refactor, PR keepiq#2471; reviewed+merged stackiq#3038, stackiq#3040, shillinq#4245
+- 2026-12-24T20:33:45Z cb-6 run-end 40m reason:other: queue empty for me (rest claimed by others or too large), assigned stories blocked on review/stack; one refactor PR opened stories:ConductionNL/keepiq#2459

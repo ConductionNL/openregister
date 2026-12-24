@@ -2,9 +2,9 @@
  "rows": [
   {
    "app": "openregister",
-   "open_changes": 56,
+   "open_changes": 57,
    "main": "red",
-   "red_jobs": "Frontend Tests, PHP Quality, PHPUnit shards, Security",
+   "red_jobs": "PHP Quality",
    "maintainability": 5.17,
    "unit_line_coverage": null,
    "e2e_scenarios_covered": 10211,
@@ -52,7 +52,7 @@
   },
   {
    "app": "launchpad",
-   "open_changes": 16,
+   "open_changes": 14,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.21,
@@ -83,8 +83,8 @@
   {
    "app": "dossiq",
    "open_changes": 17,
-   "main": "green",
-   "red_jobs": "",
+   "main": "red",
+   "red_jobs": "PHP Quality",
    "maintainability": 3.81,
    "unit_line_coverage": 99.7,
    "e2e_scenarios_covered": 4414,
@@ -92,7 +92,7 @@
   },
   {
    "app": "pipelinq",
-   "open_changes": 10,
+   "open_changes": 14,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.0,
@@ -102,7 +102,7 @@
   },
   {
    "app": "shillinq",
-   "open_changes": 10,
+   "open_changes": 11,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.05,
@@ -122,7 +122,7 @@
   },
   {
    "app": "portaliq",
-   "open_changes": 80,
+   "open_changes": 85,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.59,
@@ -172,7 +172,7 @@
   },
   {
    "app": "humaniq",
-   "open_changes": 8,
+   "open_changes": 7,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.01,

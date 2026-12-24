@@ -216,3 +216,17 @@
 2026-12-24T13:55:39Z jc-5 start
 2026-12-24T13:59:57Z jc-5 end ConductionNL/shillinq#4241 PR #4242 open (phpcs+phpmd fixes)
 - 2026-12-24T13:59:57Z jc-5 run-end 25m reason:other: one story done, review queue held only a 10k-line promotion PR, remaining ready stories need a rendered stack or are large stories:ConductionNL/shillinq#4241
+2026-12-24T14:55:13Z jc-5 start
+- 2026-12-24T15:13:46Z jc-5 run-end 20m reason:other: reviewed 4 PRs (launchpad#4648, learniq#3596, pipelinq#5620, portaliq#5054, portaliq#5079), all APPROVE; many queue PRs already claimed by other workers stories:none
+2026-12-24T16:56:02Z jc-5 start
+2026-12-24T17:06:47Z jc-5 end ConductionNL/portaliq#5152 reviewed+approved, merge left to coordinator round
+- 2026-12-24T17:06:47Z jc-5 run-end 20m reason:other: merge step blocked by permission classifier; review done stories:ConductionNL/portaliq#5151
+2026-12-24T17:56:03Z jc-5 start
+2026-12-24T18:09:57Z jc-5 end ConductionNL/launchpad#4686 PR #4701 phpmd fix opened
+- 2026-12-24T18:09:57Z jc-5 run-end 20m reason:other: story PR open, review queue empty, remaining stories blocked on unmerged PRs stories:ConductionNL/launchpad#4686
+2026-12-24T18:57:02Z jc-5 start
+2026-12-24T19:03:19Z jc-5 end ConductionNL/filinq#3085 PR #3098 first batch of 4 units
+- 2026-12-24T19:03:19Z jc-5 run-end 25m reason:other: remaining stories blocked or in review by others; stories:ConductionNL/filinq#3085
+2026-12-24T19:55:57Z jc-5 start
+2026-12-24T19:57:40Z jc-5 end ConductionNL/openregister#16910 review read in full, approve+merge blocked by auto mode classifier; claim-review left in place
+- 2026-12-24T19:57:40Z jc-5 run-end 10m reason:other: auto mode blocked review post/merge stories:none

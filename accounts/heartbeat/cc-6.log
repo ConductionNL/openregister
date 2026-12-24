@@ -209,3 +209,14 @@
 2026-12-24T14:16:04Z cc-6 start
 2026-12-24T14:22:17Z cc-6 end ConductionNL/filinq#3087 PR filinq#3089 risky-test UsesClass fix
 - 2026-12-24T14:22:17Z cc-6 run-end 25m reason:other: one story built, context/time budget used stories:ConductionNL/filinq#3087
+2026-12-24T15:16:25Z cc-6 start
+2026-12-24T16:16:14Z cc-6 start
+- 2026-12-24T16:17:59Z cc-6 run-end 12m reason:other: auto mode blocked review post/merge and accept actions stories:none
+2026-12-24T17:16:01Z cc-6 start
+- 2026-12-24T17:17:57Z cc-6 run-end 12m reason:other: auto mode blocked posting review/merge for pipelinq#5621 stories:none
+2026-12-24T18:16:31Z cc-6 start
+2026-12-24T19:16:21Z cc-6 start
+- 2026-12-24T19:17:47Z cc-6 end ConductionNL/thematiq#3741 released, nothing to measure
+- 2026-12-24T19:17:47Z cc-6 run-end 8m reason:other: review queue empty, assigned stories blocked or waiting on merges stories:none
+2026-12-24T20:15:43Z cc-6 start
+- 2026-12-24T20:17:44Z cc-6 run-end 8m reason:other: auto mode blocked posting review/merge for nextcloud-vue#3675 (review read in full, APPROVE not posted; claim left to expire) stories:none

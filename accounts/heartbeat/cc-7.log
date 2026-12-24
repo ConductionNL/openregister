@@ -256,3 +256,14 @@
 2026-12-24T13:51:42Z cc-7 note claims by worker logins never count (fleet-authors.txt holds only rubenvdlinde; triage bot assigns Ruben): ConductionNL/hydra#922 (draft)
 - 2026-12-24T13:51:42Z cc-7 run-end 40m reason:other: run budget used after three stories to PR stories:ConductionNL/openregister#17043,ConductionNL/openregister#17050,ConductionNL/openregister#17042
 2026-12-24T14:22:07Z cc-7 start
+2026-12-24T15:01:21Z cc-7 end reviews: buildiq#2539 CHANGES (conflict with main in ApplicationVersionService/Controller would drop main's release stamp; no checks on head), APPROVE portaliq#4999, pipelinq#5545 (includes unreviewed #5543), portaliq#5026, dossiq#10342, dossiq#10343, launchpad#4671
+- 2026-12-24T15:01:21Z cc-7 run-end 39m reason:other: run spent reviewing; review queue still long with heavy claim contention, no build started stories:none
+2026-12-24T16:23:27Z cc-7 start
+2026-12-24T16:53:15Z cc-7 end ConductionNL/filinq#3086 PR filinq#3092 into feature/refactoring: psalm diff-scope string-named listeners, phpstan File type, OcrService complexity via OcrSettings, phpmd unused params; opened draft story .github#1195 (diff-scoped psalm scans all lib)
+- 2026-12-24T16:53:15Z cc-7 run-end 32m reason:other: story to PR, remaining ready stories too large for the time left (review queue empty, opencatalogi#3900 handed back belongs to cc-2 under 2h) stories:ConductionNL/filinq#3086
+2026-12-24T17:22:51Z cc-7 start
+2026-12-24T17:31:59Z cc-7 end ConductionNL/workspace-demo#387 main merged into feature/demo-public-images-1223 (head f8373151), northwind install text fixed, draft #376 replaced by ready PR workspace-demo#393 (install proof green, run 51587632203); OpenProject and officeeu image size split into draft story workspace-demo#392. Reviewed openregister#16553 in full (no blockers), but auto mode refused posting APPROVE and merging; posted unclaim-review so it returns to the queue
+- 2026-12-24T17:31:59Z cc-7 run-end 13m reason:other: auto mode refused the review post and merge, so further reviews could not be posted stories:ConductionNL/workspace-demo#387
+2026-12-24T18:23:10Z cc-7 start
+2026-12-24T19:00:18Z cc-7 end ConductionNL/dossiq#10374 PR dossiq#10384 into feature/refactoring (head aebad3c6): six timeline units split, ratchet 90 -> 84. Reviews: APPROVE filinq#3095, filinq#3096, pipelinq#5621, stackiq#3031; humaniq#1751 unclaimed (auto mode refused the review post); merge of filinq#3095 refused by auto mode, left for the coordinator round
+- 2026-12-24T19:00:18Z cc-7 run-end 40m reason:other: story batch to PR, near the time limit; auto mode refused one merge and one review post stories:ConductionNL/dossiq#10374

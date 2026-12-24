@@ -138,3 +138,20 @@
 2026-12-24T14:03:56Z ag-7 start
 2026-12-24T14:22:21Z ag-7 end ConductionNL/launchpad#4674 ready as launchpad#4689 (replaces draft #4649, main merged in, 86dfe713); reviewed portaliq#4963 and #4990 (APPROVE)
 - 2026-12-24T14:22:21Z ag-7 run-end 18m reason:other: story PR made ready, two reviews posted; the remaining ready opus stories wait on Ruben, the laptop measurements or releases stories:ConductionNL/launchpad#4674
+2026-12-24T14:33:14Z ag-7 end reviews: portaliq#4987 APPROVE, portaliq#4986 CHANGES (default link ignores the current client; a second client can move an existing person)
+- 2026-12-24T14:33:14Z ag-7 run-end 29m reason:other: launchpad#4674 ready as #4689, four reviews posted; the remaining ready opus stories wait on Ruben, laptop measurements or releases, and only large promotion PRs are left in the review queue stories:ConductionNL/launchpad#4674
+2026-12-24T15:04:02Z ag-7 start
+2026-12-24T15:26:23Z ag-7 end reviews: openregister#16933 APPROVE, stackiq#3004 APPROVE, stackiq#3012 APPROVE, stackiq#3013 APPROVE (thorough), thematiq#3734 APPROVE; hydra#862 QUESTION posted (task 7, child payload copy) + status:needs-ruben, claim released
+- 2026-12-24T15:26:23Z ag-7 run-end 23m reason:other: review queue empty after five reviews; hydra#862's only open item now waits on Ruben (QUESTION posted), and the other ready opus stories wait on OR #16844/#16927/#16928, the laptop measurements or releases; opencatalogi#3897 is still assigned to jc stories:ConductionNL/hydra#862
+2026-12-24T16:03:30Z ag-7 start
+2026-12-24T16:25:00Z ag-7 end ConductionNL/pipelinq#5616 PR #5621 into feature/performance (lens reads only its kinds, summary skips client names); measurement and shared-read cache left, claim released
+- 2026-12-24T16:25:00Z ag-7 run-end 48m reason:other: time budget used; review queue and assigned PRs were empty at start stories:ConductionNL/pipelinq#5616
+2026-12-24T17:03:50Z ag-7 start
+2026-12-24T17:18:58Z ag-7 end ConductionNL/launchpad#4673 draft PR #4699 (fetchGrantedDashboards split, tests not run here); reviews: keepiq#2465 APPROVE+merged; larpinq#1444 review blocked by auto mode, unclaimed
+- 2026-12-24T17:18:58Z ag-7 run-end 44m reason:other: time budget used; queue left: shillinq#4179 too large, promotions buildiq#2594/launchpad#4643, larpinq#1444 unclaimed after auto mode blocked my approval stories:ConductionNL/launchpad#4673
+2026-12-24T19:04:10Z ag-7 start
+2026-12-24T19:28:13Z ag-7 end ConductionNL/nextcloud-vue#3664 Phase B PRs into feature/performance: opencatalogi#3911 portaliq#5163 shillinq#4245 stackiq#3040 decidiq#3246 (7/18 apps); merged launchpad#4693; review of nextcloud-vue#3673 read in full but approval blocked by auto mode, unclaimed; draft story shillinq#4246 (red feature/performance)
+- 2026-12-24T19:28:13Z ag-7 run-end 24m reason:other: time budget used; review queue empty, auto mode blocked posting an APPROVE on nextcloud-vue#3673 stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T20:03:30Z ag-7 start
+2026-12-24T20:11:28Z ag-7 end reviews-only: APPROVE dossiq#10385 dossiq#10335 dossiq#10386 keepiq#2430; CHANGES shillinq#4191 (split: open parents #4170/#4190 + 8.5c3); lost buildiq#2594 to cb-5; merge of dossiq#10385 blocked by auto mode, left to the coordinator round; draft story dossiq#10387 (keyed pseudonym)
+- 2026-12-24T20:11:28Z ag-7 run-end 43m reason:other: time budget used on reviews; queue left: filinq#3007 promotion (4.8k lines), hermiq#2626, larpinq#1444; auto mode blocked review-queue merge stories:

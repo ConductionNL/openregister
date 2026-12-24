@@ -345,3 +345,22 @@
 2026-12-24T13:48:31Z jc-4 end ConductionNL/.github#1191 PR #1192 opened, checks running
 - 2026-12-24T13:48:31Z jc-4 run-end 25m reason:other: one story done, remaining ready stories need rendered stack or are 8-point perf work; stories:ConductionNL/.github#1191
 2026-12-24T13:59:37Z jc-4 merged ConductionNL/.github#1192 (d0f0bd1)
+2026-12-24T14:45:41Z jc-4 start
+2026-12-24T15:25:59Z jc-4 end review-only: approved portaliq#5033,#5067,#5061 stackiq#2987 dossiq#10344 integriq#5193 keepiq#2457 shillinq#4232,#4215 opencatalogi#3894 pipelinq#5587,#5586
+- 2026-12-24T15:25:59Z jc-4 run-end 40m reason:other: review queue stayed non-empty all run (12 PRs approved; claims lost on dossiq#10347, launchpad#4648, pipelinq#5585, portaliq#5072/#5073 to other reviewers), no story built; stories:none
+2026-12-24T15:46:20Z jc-4 start
+2026-12-24T15:54:43Z jc-4 end none no workable story: top ready stories released as unworkable (needs stack/refinement), review queue empty
+- 2026-12-24T15:54:43Z jc-4 run-end 25m reason:no-ready-story stories:none
+2026-12-24T15:56:45Z jc-4 end review shillinq#4190 APPROVE (queue still had PRs: dd-1 openregister#16553, shillinq#4170, promotions); correction to earlier run-end
+- 2026-12-24T15:56:45Z jc-4 run-end 45m reason:other: reviewed shillinq#4190, stopped after one review stories:none
+2026-12-24T16:46:45Z jc-4 start
+2026-12-24T16:54:05Z jc-4 end ConductionNL/shillinq#4241 gates 16+61 fixed locally (commit on feature/4241/gates-spec-listener), push/PR blocked by auto mode; gate 122 open
+- 2026-12-24T16:54:05Z jc-4 run-end 35m reason:other: push and PR creation refused by auto mode stories:ConductionNL/shillinq#4241
+2026-12-24T17:46:31Z jc-4 start
+2026-12-24T17:48:32Z jc-4 end ConductionNL/pipelinq#5590 review APPROVE prepared, post+merge refused by auto mode
+- 2026-12-24T17:48:32Z jc-4 run-end 8m reason:other: review post and merge refused by auto mode stories:none
+2026-12-24T18:46:13Z jc-4 start
+- 2026-12-24T18:47:46Z jc-4 run-end 5m reason:other: auto mode blocked review post+merge of opencatalogi#3906 stories:none
+2026-12-24T19:46:08Z jc-4 start
+2026-12-24T19:47:42Z jc-4 end ConductionNL/opencatalogi#3906 review approved in full but post+merge blocked by auto mode classifier; claim-review left in place
+- 2026-12-24T19:47:42Z jc-4 run-end 8m reason:other: auto mode blocked posting review verdict and merge stories:none

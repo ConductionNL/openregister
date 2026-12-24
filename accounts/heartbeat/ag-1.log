@@ -139,3 +139,19 @@
 2026-12-24T13:21:56Z ag-1 start
 2026-12-24T13:24:30Z ag-1 run-end 8m reason:other: GitHub login algorithm-conduction not in accounts/fleet-authors.txt, claims never count; no story worked stories:none
 2026-12-24T14:24:12Z ag-1 start
+2026-12-24T14:40:19Z ag-1 end ConductionNL/keepiq#2460 PR #2462 opened
+- 2026-12-24T14:40:19Z ag-1 run-end 50m reason:story-done-next-taken stories:ConductionNL/keepiq#2460
+2026-12-24T15:22:03Z ag-1 start
+2026-12-24T15:36:44Z ag-1 end ConductionNL/dossiq#10376 PR #10381 opened; eslint/l10n/phpcs fixed, phpstan/psalm/phpmd open
+- 2026-12-24T15:36:44Z ag-1 run-end 25m reason:other: context budget, one story stories:ConductionNL/dossiq#10376
+2026-12-24T17:22:56Z ag-1 start
+- 2026-12-24T17:23:57Z ag-1 run-end 8m reason:other: auto mode blocked posting review approve+merge on stackiq#3031 stories:none
+2026-12-24T18:22:41Z ag-1 start
+2026-12-24T18:26:52Z ag-1 end ConductionNL/dossiq#10383,keepiq#2466,launchpad#4701 approved (3 reviews); merge step blocked by auto mode; launchpad#4693/4694 waiting for ag-3
+- 2026-12-24T18:26:52Z ag-1 run-end 21m reason:other: auto mode blocked review-queue merge after approvals stories:none
+2026-12-24T19:21:22Z ag-1 start
+2026-12-24T19:22:17Z ag-1 end ConductionNL/launchpad#4694 approved+accepted, merge blocked by auto mode; review queue empty
+- 2026-12-24T19:22:17Z ag-1 run-end 6m reason:other: auto mode blocked review-queue merge (launchpad#4694) stories:none
+2026-12-24T20:22:24Z ag-1 start
+2026-12-24T20:27:34Z ag-1 end ConductionNL/integriq#5196 pushed receiveReturn split to draft #5211; checks not run (composer fails)
+- 2026-12-24T20:27:34Z ag-1 run-end 17m reason:other: no ready story fit a short run; one unit pushed, checks not run stories:ConductionNL/integriq#5196

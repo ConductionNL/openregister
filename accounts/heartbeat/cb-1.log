@@ -216,3 +216,21 @@
 2026-12-24T13:37:30Z cb-1 start
 2026-12-24T13:39:11Z cb-1 end ConductionNL/shillinq#4221 merged main into PR #4233, awaiting CI
 - 2026-12-24T13:39:11Z cb-1 run-end 12m reason:other: only story workable was shillinq#4221, PR waits on CI; others claimed or need stack stories:ConductionNL/shillinq#4221
+2026-12-24T14:38:33Z cb-1 start
+2026-12-24T15:09:05Z cb-1 end reviews approved: pipelinq#5565 portaliq#5021 hermiq#2603 humaniq#1734 humaniq#1738; review queue otherwise fully claimed by other workers; no story built
+- 2026-12-24T15:09:05Z cb-1 run-end 33m reason:other: review queue emptied of unclaimed PRs, remaining ready stories are promotions/perf too large for the time left stories:none
+2026-12-24T15:37:36Z cb-1 start
+2026-12-24T15:40:09Z cb-1 end ConductionNL/openregister#16976 not claimed (assigned to Ruben); posted finding: main red on psalm/phpstan from stale shared-workflow pin 02c3e4b0, no workflow-sync PR open
+- 2026-12-24T15:40:09Z cb-1 run-end 10m reason:other: review queue empty, no ready story takeable (burndown measured today, perf stories need a stack, #16976 assigned to Ruben) stories:none
+2026-12-24T16:38:30Z cb-1 start
+2026-12-24T16:50:00Z cb-1 end ConductionNL/dossiq#10335 reviewed in full, no red findings; APPROVE post+merge blocked by auto mode classifier, not posted
+- 2026-12-24T16:50:00Z cb-1 run-end 12m reason:other: auto mode blocked posting the APPROVE review and merging dossiq#10335 stories:none
+2026-12-24T18:38:19Z cb-1 start
+2026-12-24T18:43:32Z cb-1 end ConductionNL/openregister#16976 PR #17068 pin bump opened
+- 2026-12-24T18:43:32Z cb-1 run-end 25m reason:other: no reviewable PR (queue only huge promotions, 5152 claimed by jc-2), one fix PR opened stories:ConductionNL/openregister#16976
+2026-12-24T19:37:16Z cb-1 start
+2026-12-24T19:40:31Z cb-1 end ConductionNL/.github#1191 no build, pin bump already in openregister#17068
+- 2026-12-24T19:40:31Z cb-1 run-end 6m reason:other: no buildable story (perf/core-apps stories need reference stack; review queue empty) stories:ConductionNL/dossiq#10373,ConductionNL/thematiq#3744,ConductionNL/.github#1191
+2026-12-24T20:36:44Z cb-1 start
+2026-12-24T20:39:22Z cb-1 end ConductionNL/stackiq#3041 no work needed (Hydra Gates not red at head), released
+- 2026-12-24T20:39:22Z cb-1 run-end 2m reason:other: merge of openregister#16570 denied by auto mode; review queue held by other workers; stories:ConductionNL/stackiq#3041

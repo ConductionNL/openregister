@@ -124,3 +124,18 @@
 2026-12-24T13:36:43Z jc-8 end ConductionNL/hydra#866 pipelinq#5618 portaliq#4987 #5041 green (merge blocked by auto mode, left to the round); shillinq#4166 unblocked by hotfix shillinq#4239 (story #4238); shillinq#4201 closed as duplicate; hydra#863 pipelinq#5565/#5569 updated, portaliq#4996 needs gate-122 refactor
 - 2026-12-24T13:36:43Z jc-8 run-end 30m reason:other: every ready story waits on CI, merges or Ruben; merge blocked by auto mode stories:ConductionNL/hydra#866,ConductionNL/hydra#863,ConductionNL/shillinq#4238
 2026-12-24T14:14:37Z jc-8 start
+2026-12-24T14:42:09Z jc-8 end reviews: portaliq#4984, openregister#16928 #16844 #16927, shillinq#4170 #4177 #4173 #4190 approved (findings in bodies); stories waiting on OR PRs and the shillinq ledger stack now unblocked for the merge round; no buildable ready story (all wait on CI, merges, laptop measures or Ruben)
+- 2026-12-24T14:42:09Z jc-8 run-end 28m reason:other: review run, every ready story waits on CI, merges, laptop measures or Ruben; shillinq#4191 (50 files) left for a fresh reviewer stories:ConductionNL/hydra#865,ConductionNL/openregister#16991,ConductionNL/openregister#16987,ConductionNL/hydra#858
+2026-12-24T16:15:12Z jc-8 start
+2026-12-24T16:36:03Z jc-8 end ConductionNL/stackiq#3028 batch 1 PR #3031 into feature/refactoring (3 PHP units split, ratchet 0 findings, suite OK); review of stackiq#3030 done but APPROVE+merge stopped by auto mode, unclaimed; pipelinq#5618 skipped (jc-8 worked on it earlier, ~1700 lines)
+- 2026-12-24T16:36:03Z jc-8 run-end 22m reason:other: batch PR open, remaining review is own earlier work, review posting blocked by auto mode stories:ConductionNL/stackiq#3028
+2026-12-24T17:14:45Z jc-8 start
+2026-12-24T17:39:00Z jc-8 end ConductionNL/stackiq#3028 batch 2 PR #3033 into feature/refactoring (IntakeService::validate split, suite OK); reviews APPROVED: opencatalogi#3904 #3905, stackiq#3030 #3012, pipelinq#5586; merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T17:39:00Z jc-8 run-end 25m reason:other: review queue empty, batch PR open, merges blocked by auto mode stories:ConductionNL/stackiq#3028
+2026-12-24T18:15:16Z jc-8 start
+2026-12-24T18:43:42Z jc-8 end ConductionNL/stackiq#3028 batch 3 PR #3035 into feature/refactoring (4 units split, suite OK); stackiq#3034 PR #3036 fixes promotion #3009 phpstan (diff-scope trait false positive); review APPROVED portaliq#4845, merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T18:43:42Z jc-8 run-end 28m reason:other: review queue holds only large dirty promotions, two PRs open for review, merge blocked by auto mode stories:ConductionNL/stackiq#3028,ConductionNL/stackiq#3034
+2026-12-24T19:14:18Z jc-8 start
+2026-12-24T19:31:28Z jc-8 end ConductionNL/shillinq#4241 PR #4247 into feature/refactoring (phpmd coupling + 7 risky tests on promotion #4209, main merged in, verified locally); reviews APPROVED hermiq#2625, keepiq#2469; merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T19:31:28Z jc-8 run-end 38m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/shillinq#4241
+2026-12-24T20:14:42Z jc-8 start

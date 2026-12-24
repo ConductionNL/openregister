@@ -126,3 +126,21 @@
 2026-12-24T13:42:43Z ag-4 start
 2026-12-24T14:09:10Z ag-4 end ConductionNL/integriq#5156 PR #5207 green, merge refused by sandbox, left for coordinator
 - 2026-12-24T14:09:10Z ag-4 run-end 33m reason:other: merge denied by auto mode, PR green awaiting coordinator stories:ConductionNL/integriq#5156
+2026-12-24T14:42:29Z ag-4 start
+2026-12-24T15:12:28Z ag-4 end reviews only: portaliq#5022 CHANGES; APPROVE portaliq#5036 decidiq#3241 buildiq#2602 humaniq#1747 nextcloud-vue#3661 nextcloud-vue#3671 stackiq#3026
+- 2026-12-24T15:12:28Z ag-4 run-end 38m reason:other: review queue worked (8 reviews), no story built stories:none
+2026-12-24T15:43:51Z ag-4 start
+2026-12-24T15:47:47Z ag-4 end ConductionNL/learniq#3613 analysed, no lever buildable without reference stack; released
+- 2026-12-24T15:47:47Z ag-4 run-end 15m reason:no-ready-story stories:ConductionNL/learniq#3613
+2026-12-24T16:44:47Z ag-4 start
+2026-12-24T16:46:31Z ag-4 end ConductionNL/integriq#5156 PR #5207 approved by cb-4; merge refused by sandbox, left for coordinator round
+- 2026-12-24T16:46:31Z ag-4 run-end 8m reason:other: merge of approved PR refused by sandbox; remaining stories too large for time stories:ConductionNL/integriq#5156
+2026-12-24T17:44:05Z ag-4 start
+2026-12-24T17:46:28Z ag-4 end ConductionNL/opencatalogi#3906 review not posted (auto mode blocked post/accept)
+- 2026-12-24T17:46:28Z ag-4 run-end 8m reason:other: auto mode blocked accept/merge and review post stories:none
+2026-12-24T18:43:10Z ag-4 start
+- 2026-12-24T18:43:57Z ag-4 run-end 4m reason:other: auto mode blocked review-queue merge stories:none
+2026-12-24T19:43:12Z ag-4 start
+2026-12-24T19:45:03Z ag-4 end ConductionNL/dossiq#10349 released, needs reference stack with memcache
+- 2026-12-24T19:45:03Z ag-4 run-end 8m reason:other: no buildable story (workspace-demo#388 waits on siblings, dossiq#10349 needs bench stack); review queues empty stories:ConductionNL/workspace-demo#388,ConductionNL/dossiq#10349
+- 2026-12-24T20:42:31Z ag-4 start

@@ -1,0 +1,26 @@
+# Unreviewed PRs whose checks are green, at 2026-12-24T20:22:30Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/keepiq#2360	bbd86b6f687ea3644dda8f41ed9e778a5e95e320	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/openregister#16910	0ba651078db71ce3f1f97aac932238f319ca2cd7	ag-7	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-17-20261223-ag7	refactor(notes): split NoteService into reading, posting and editing roles
+ConductionNL/buildiq#2594	95198bb82bda9e64cf369a3da0223c1018133ad0	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/filinq#3097	dccd39c8e0f627565b01b1dc1ce9defb9f930d3b	cc-8	2026-12-24	feature/refactoring<-feature/3086/spec-tags-and-anchor	fix(filinq): add the missing @spec tags and point a chart test at its spec
+ConductionNL/filinq#3100	309a3167e3aa3268651bcdb06bce9fcc7fc7d92c	ag-3	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-filinq	perf(l10n): serve the library's strings from filinq's own catalogue
+ConductionNL/filinq#3101	6187a3431d45f0e5747638ebc37f594d4af0d2d5	jc-7	2026-12-24	feature/refactoring<-feature/3085/units-batch-7-jc7	refactor: two more units within the unit-size threshold (batch 7)
+ConductionNL/hermiq#2626	83e1874433e39f9e98ace0ced3c6a4bd5ec7c219	jc-7	2026-12-24	feature/test-coverage<-feature/2620/merge-main-into-test-coverage	fix: promotion feature/test-coverage green (merge main, phpstan on the legacy lo
+ConductionNL/hermiq#2627	d44e1e666d48e0e3cd50a954ecd7ce39612601af	ag-3	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-hermiq	perf(l10n): serve the library's strings from hermiq's own catalogue
+ConductionNL/integriq#5212	7fc5e09ec14062393e20588af3e774b6b6bc36b0	ag-3	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-integriq	perf(l10n): serve the library's strings from integriq's own catalogue
+ConductionNL/keepiq#2470	96d52b69468b93de7d2633efa27df603bf5e20cf	cb-8	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb8-b3	refactor: FederatedSharePuller::pull and WebAuthnVerifier::verifyUnlock within t
+ConductionNL/launchpad#4695	918fa3c6e0826073ca58433326366a673718a6cf	ag-3	2026-12-24	main<-feature/4656/phpunit-13-other-tests	test: pass remaining test arguments positionally (PHPUnit 13, 4/5)
+ConductionNL/learniq#3617	0aaf59a6fbb159c07d272198e1108669e4239cfa	cb-7	2026-12-24	feature/performance<-feature/3608/perf-learniq-d1	perf(listener): narrow twenty grading and scheduling transition handlers to regi
+ConductionNL/nextcloud-vue#3675	2a4d024a3860442c01e4552eff29dd7b684342a8	ag-3	2026-12-24	development<-feature/3674/gallery-sample-test-timeout	test: make the widget gallery sample test pass on a cold cache
+ConductionNL/opencatalogi#3906	bf2dea8c93e41ed1bbd2315b27e9d07ebf074a80	cc-8	2026-12-24	feature/refactoring<-feature/3897/depublication-take-down	refactor(depublication): move the publication take-down out of DepublicationCont
+ConductionNL/opencatalogi#3912	69592f090b70e583ebb080ff8c24eac7f2e809c3	cc-8	2026-12-24	feature/refactoring<-feature/3897/depublication-method-count	refactor(depublication): move the pure answer parts out of DepublicationControll
+ConductionNL/openregister#16931	d59c7d5df03dcf6210b111c5c7ff98697a318504	rubenvdlinde	2026-12-24	main<-feature/sub-flow-keep-items-2	feat(flow): the sub-flow node form offers keepItems
+ConductionNL/pipelinq#5590	da6732181d6a28cc75ac08b5a085c1ab189e20bd	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/planninq#1743	ca0688deca953524e9a926e605aac896bc12c73f	ag-3	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-planninq	perf(l10n): serve the library's strings from planninq's own catalogue
+ConductionNL/portaliq#5152	2f6c05bca4187dd080c37885076fd1d2227252a0	ag	2026-12-24	main<-feature/5151/support-hours-outage-line	feat(site): show support hours and outage line on signed-in pages
+ConductionNL/portaliq#5164	1ba0b4807bc6c0c6cfd7d641e3cd3e3c68662afa	cc-8	2026-12-24	feature/refactoring<-feature/5154/merge-main-into-refactoring	chore: merge main into feature/refactoring
+ConductionNL/portaliq#5165	1d9b2f3b2b6b2e8037eeb3f69ede018fd7554d22	ag-6	2026-12-24	feature/test-coverage<-feature/5157/note-widget-test-nested	test: expect the kept nested prop map in the note widget projection
+ConductionNL/stackiq#3035	c31822ec61685b2261d9b22daf3f2c1853782087	jc-8	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-3	refactor: split four more complex PHP units into small helpers
+ConductionNL/stackiq#3042	f1334d2b69fc942ff7044e121d2ab756530a18ca	cb-8	2026-12-24	feature/refactoring<-feature/3041/summary-service-phpmd-phpcs	fix(environment): EnvironmentSummaryService within phpmd's method limit and with
+ConductionNL/stackiq#3043	18984199c7575dea115b949fcf2ba1e83325cdb1	jc-6	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-6-jc6	refactor: LegacyCatalogueMatcher constructor and performUserSync within threshol
+ConductionNL/versioniq#1209	b11818b8e659c269ea08c049a10760067e0ad703	cb-2	2026-12-24	feature/refactoring<-feature/1208/maintainability-versioniq-cb2	refactor(source): serverAboveMaximum within the maintainability thresholds

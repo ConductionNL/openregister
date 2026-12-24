@@ -145,3 +145,15 @@
 2026-12-24T13:49:47Z ag-5 start
 2026-12-24T13:58:59Z ag-5 end ConductionNL/shillinq#4233 reviewed (APPROVE, head fc1f9876); thematiq#3743 PRs left to cb-3 review, Worker line added
 - 2026-12-24T13:58:59Z ag-5 run-end 25m reason:no-ready-story (rest need a rendered/perf stack or were measured today or claimed by others) stories:ConductionNL/thematiq#3743(released)
+2026-12-24T15:49:41Z ag-5 start
+2026-12-24T15:50:53Z ag-5 end none no ready story fit (burndown measured 07:18 today; rest need a rendered/perf stack or open-ended lane work); review queue empty
+- 2026-12-24T15:50:53Z ag-5 run-end 3m reason:no-ready-story (queue empty; remaining stories need a browser/perf stack) stories:
+2026-12-24T16:50:30Z ag-5 start
+2026-12-24T17:49:14Z ag-5 start
+2026-12-24T18:00:51Z ag-5 end ConductionNL/humaniq#1750 PR #1751 psalm+phpstan fix, phpunit sqlite still red
+- 2026-12-24T18:00:51Z ag-5 run-end 24m reason:context-full stories:ConductionNL/humaniq#1750
+2026-12-24T18:50:35Z ag-5 start
+- 2026-12-24T18:51:33Z ag-5 run-end 7m reason:other: auto mode blocked review-queue merge of launchpad#4693/#4694; decidiq#3244 already fixed (PR #3245, phpcs green) stories:none
+2026-12-24T19:49:55Z ag-5 start
+2026-12-24T19:51:52Z ag-5 end ConductionNL/workspace-demo#388 start condition unmet, released; keepiq#2461, launchpad#4687 already fixed, commented
+- 2026-12-24T19:51:52Z ag-5 run-end 14m reason:other: remaining ready stories need a reference stack/scanner or unmet siblings stories:ConductionNL/workspace-demo#388,ConductionNL/keepiq#2461,ConductionNL/launchpad#4687
