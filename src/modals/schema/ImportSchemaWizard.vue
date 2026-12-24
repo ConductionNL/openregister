@@ -215,9 +215,8 @@
 							:key="name"
 							:data-property="name">
 							<td>
-								<NcCheckboxRadioSwitch
-									v-model="include[name]"
-									:ariaLabel="
+								<NcCheckboxRadioSwitch v-model="include[name]">
+									<span class="hidden-visually">{{
 										t(
 											'openregister',
 											'Include {property}',
@@ -225,7 +224,8 @@
 											undefined,
 											{ escape: false },
 										)
-									" />
+									}}</span>
+								</NcCheckboxRadioSwitch>
 							</td>
 							<td>{{ property.title || name }}</td>
 							<td>{{ property.type || '' }}</td>
@@ -497,10 +497,20 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The id of the current step.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		step() {
 			return WIZARD_STEPS[this.stepIndex]
 		},
 
+		/**
+		 * The steps the stepper shows.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		stepList() {
 			return [
 				{ id: 'provider', label: t('openregister', 'Provider') },
@@ -511,14 +521,29 @@ export default {
 			]
 		},
 
+		/**
+		 * The preview the store holds.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		preview() {
 			return this.importStore.preview
 		},
 
+		/**
+		 * The references of the preview.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		references() {
 			return this.preview?.references || []
 		},
 
+		/**
+		 * The picked provider.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		provider() {
 			return (
 				this.importStore.providers.find(
@@ -527,18 +552,33 @@ export default {
 			)
 		},
 
+		/**
+		 * Whether the source is RDF, which offers a language for titles.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		isRdf() {
 			return (
 				this.providerId === UPLOAD_SOURCE || this.provider?.dialect === 'rdf'
 			)
 		},
 
+		/**
+		 * Whether the slug is taken by an existing schema.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		slugCollides() {
 			return (schemaStore.schemaList || []).some(
 				(schema) => schema.slug === this.slug,
 			)
 		},
 
+		/**
+		 * The fields the step checks and the payloads read.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		wizardState() {
 			return {
 				...pickFields(this, WIZARD_FIELDS),
@@ -546,10 +586,20 @@ export default {
 			}
 		},
 
+		/**
+		 * Whether the current step may be left.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		canGoOn() {
 			return canLeaveStep(this.step, this.wizardState)
 		},
 
+		/**
+		 * The number of mapped properties, as text.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		propertyCount() {
 			const total = Object.keys(this.preview?.properties || {}).length
 			return n(
@@ -563,6 +613,11 @@ export default {
 			)
 		},
 
+		/**
+		 * The number of warnings, as text.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		warningCount() {
 			const total = (this.preview?.warnings || []).length
 			return n('openregister', '{count} warning', '{count} warnings', total, {
@@ -570,6 +625,11 @@ export default {
 			})
 		},
 
+		/**
+		 * The number of references, as text.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		referenceCount() {
 			const total = this.references.length
 			return n(
@@ -583,6 +643,11 @@ export default {
 			)
 		},
 
+		/**
+		 * The counts line above the preview table.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		countsLine() {
 			return t(
 				'openregister',
@@ -596,6 +661,11 @@ export default {
 			)
 		},
 
+		/**
+		 * The warnings that belong to no single property.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		generalWarnings() {
 			const names = Object.keys(this.preview?.properties || {})
 			return (this.preview?.warnings || [])
@@ -608,6 +678,11 @@ export default {
 				.map(warningText)
 		},
 
+		/**
+		 * The three ways to handle a reference.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		modeOptions() {
 			return [
 				{ id: 'imported', label: t('openregister', 'Import too') },
@@ -616,6 +691,11 @@ export default {
 			]
 		},
 
+		/**
+		 * The local schemas a reference can be bound to.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		schemaOptions() {
 			return (schemaStore.schemaList || []).map((schema) => ({
 				id: String(schema.slug || schema.id),
@@ -623,6 +703,11 @@ export default {
 			}))
 		},
 
+		/**
+		 * The registers the schema can be added to.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		registerOptions() {
 			return (registerStore.registerList || []).map((register) => ({
 				id: register.id,
@@ -630,6 +715,11 @@ export default {
 			}))
 		},
 
+		/**
+		 * The select option of the target register.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		registerOption() {
 			return (
 				this.registerOptions.find(
@@ -638,10 +728,20 @@ export default {
 			)
 		},
 
+		/**
+		 * The languages titles can be taken from.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		languageOptions() {
 			return ['nl', 'en', 'de', 'fr']
 		},
 
+		/**
+		 * The licence sentence on the target step.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		licenceSentence() {
 			const license = this.preview?.license || this.provider?.license
 			if (!license || !(license.spdx || license.name)) {
@@ -661,6 +761,11 @@ export default {
 			)
 		},
 
+		/**
+		 * The count-in, count-out line of the result step.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		resultLine() {
 			const result = this.importStore.result || {}
 			return t(
@@ -676,6 +781,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Remember the opener for focus return and load the providers.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+	 */
 	mounted() {
 		this.opener = document.activeElement
 		this.importStore.reset()
@@ -687,6 +797,11 @@ export default {
 		}
 	},
 
+	/**
+	 * Return focus to the opener.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+	 */
 	unmounted() {
 		// The dialog's focus trap moves focus while it is torn down, so the
 		// opener is focused after that, not before.
@@ -703,6 +818,12 @@ export default {
 		propertyWarnings,
 		resultRows,
 		importedReferenceCount,
+		/**
+		 * The readable label of a provider kind.
+		 *
+		 * @param {string} kind The provider kind.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		kindLabel(kind) {
 			const labels = {
 				'json-schema-url': t('openregister', 'JSON Schema'),
@@ -715,10 +836,22 @@ export default {
 			return labels[kind] || kind || ''
 		},
 
+		/**
+		 * The reference a browse item is imported by.
+		 *
+		 * @param {object} item A browse item.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		itemReference(item) {
 			return String(item.reference ?? item.id ?? item.path ?? '')
 		},
 
+		/**
+		 * The title a browse item is shown under.
+		 *
+		 * @param {object} item A browse item.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		itemTitle(item) {
 			return item.title || item.label || item.name || this.itemReference(item)
 		},
@@ -727,6 +860,12 @@ export default {
 			return (this.preview?.required || []).includes(name)
 		},
 
+		/**
+		 * The readable label of an import outcome.
+		 *
+		 * @param {string} outcome created, updated, skipped or dropped.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		outcomeLabel(outcome) {
 			return (
 				{
@@ -738,10 +877,22 @@ export default {
 			)
 		},
 
+		/**
+		 * The URL of a created schema.
+		 *
+		 * @param {number|string} id The id.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		schemaLink(id) {
 			return generateUrl(`/apps/openregister/schemas/${id}`)
 		},
 
+		/**
+		 * Pick a provider card, forgetting the previous pick.
+		 *
+		 * @param {number|string} id The id.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		pickProvider(id) {
 			if (this.providerId !== id) {
 				this.reference = null
@@ -751,6 +902,12 @@ export default {
 			this.providerId = id
 		},
 
+		/**
+		 * The select option of the plan decision for a reference.
+		 *
+		 * @param {string} key The plan key of the reference.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		modeOption(key) {
 			return (
 				this.modeOptions.find((option) => option.id === this.plan[key]?.mode)
@@ -758,6 +915,12 @@ export default {
 			)
 		},
 
+		/**
+		 * The select option of the schema a reference is bound to.
+		 *
+		 * @param {string} key The plan key of the reference.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		boundOption(key) {
 			return (
 				this.schemaOptions.find(
@@ -766,6 +929,13 @@ export default {
 			)
 		},
 
+		/**
+		 * Set how a reference is handled.
+		 *
+		 * @param {string} key The plan key of the reference.
+		 * @param {object|null} option The picked select option, or null.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		setMode(key, option) {
 			this.plan = {
 				...this.plan,
@@ -773,6 +943,13 @@ export default {
 			}
 		},
 
+		/**
+		 * Bind a reference to an existing schema.
+		 *
+		 * @param {string} key The plan key of the reference.
+		 * @param {object|null} option The picked select option, or null.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		setBound(key, option) {
 			this.plan = {
 				...this.plan,
@@ -780,6 +957,12 @@ export default {
 			}
 		},
 
+		/**
+		 * Search the picked provider.
+		 *
+		 * @param {number} page The page to load.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		async search(page = 1) {
 			this.error = ''
 			try {
@@ -793,11 +976,22 @@ export default {
 			}
 		},
 
+		/**
+		 * Empty the search field and search again.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		clearSearch() {
 			this.query = ''
 			this.search()
 		},
 
+		/**
+		 * Open a folder of a tree provider.
+		 *
+		 * @param {object} item A browse item.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		async openPath(item) {
 			this.openFolder = this.itemReference(item)
 			this.error = ''
@@ -810,6 +1004,12 @@ export default {
 			}
 		},
 
+		/**
+		 * Read an uploaded file into the paste field.
+		 *
+		 * @param {Event} event The file input change event.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		readFile(event) {
 			const file = event.target.files && event.target.files[0]
 			if (!file) {
@@ -823,6 +1023,11 @@ export default {
 			reader.readAsText(file)
 		},
 
+		/**
+		 * Load the preview of the picked reference or the own file.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		async loadPreview() {
 			this.uploadError = ''
 			if (this.providerId === UPLOAD_SOURCE) {
@@ -841,6 +1046,11 @@ export default {
 			this.title = this.preview?.title || ''
 		},
 
+		/**
+		 * Send the import and refresh the schema list.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		async runImport() {
 			const payload = importPayload(this.wizardState)
 			if (this.providerId === UPLOAD_SOURCE) {
@@ -851,6 +1061,11 @@ export default {
 			schemaStore.refreshSchemaList?.()
 		},
 
+		/**
+		 * Leave the current step: search, preview or import as the step needs.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		async next() {
 			if (!this.canGoOn) {
 				return
@@ -887,11 +1102,22 @@ export default {
 			}
 		},
 
+		/**
+		 * Go one step back and clear the error.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		back() {
 			this.error = ''
 			this.stepIndex = Math.max(0, this.stepIndex - 1)
 		},
 
+		/**
+		 * Jump back to an earlier step from the stepper.
+		 *
+		 * @param {number|string} id The id.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		jumpTo(id) {
 			const index = WIZARD_STEPS.indexOf(id)
 			if (index >= 0 && index < this.stepIndex) {
@@ -899,6 +1125,11 @@ export default {
 			}
 		},
 
+		/**
+		 * Reset the wizard for another import.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		importAnother() {
 			this.importStore.reset()
 			this.stepIndex = 0
@@ -912,11 +1143,21 @@ export default {
 			this.title = ''
 		},
 
+		/**
+		 * Whether the wizard relinks an existing schema.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		relink() {
 			navigationStore.setTransferData({ relink: this.reference })
 			navigationStore.setModal('updateSchemaFromSource')
 		},
 
+		/**
+		 * Close the wizard and forget the transfer data.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		closeModal() {
 			navigationStore.setModal(false)
 			navigationStore.setTransferData?.(null)

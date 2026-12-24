@@ -27,6 +27,8 @@ export class SchemaImportError extends Error {
 	/**
 	 * @param {object} body The answer body `{ error, message, detail }`; `message` already holds the fallback.
 	 * @param {number} status The HTTP status.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 	 */
 	constructor(body, status) {
 		const { message = '', error = 'unknown', detail = {} } = body || {}
@@ -327,17 +329,7 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 		 */
 		importSchema(providerId, payload) {
-			return this.whileFlag('importing', async () => {
-				const failure = t(
-					'openregister',
-					'The schema could not be imported.',
-				)
-				this.result = await importRequest(
-					providerUrl(providerId, 'import'),
-					post(payload, failure),
-				)
-				return this.result
-			})
+			return this.importAt(providerUrl(providerId, 'import'), payload)
 		},
 
 		/**
@@ -366,15 +358,24 @@ export const useSchemaImportStore = defineStore('schemaImport', {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 		 */
 		importUpload(payload) {
+			return this.importAt(`${API_URL}/schema-import/upload/import`, payload)
+		},
+
+		/**
+		 * Send an import to its route and keep the count-in, count-out result.
+		 *
+		 * @param {string} url The import route.
+		 * @param {object} payload The import body.
+		 * @return {Promise<object>} The count-in, count-out result.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+		 */
+		importAt(url, payload) {
 			return this.whileFlag('importing', async () => {
 				const failure = t(
 					'openregister',
 					'The schema could not be imported.',
 				)
-				this.result = await importRequest(
-					`${API_URL}/schema-import/upload/import`,
-					post(payload, failure),
-				)
+				this.result = await importRequest(url, post(payload, failure))
 				return this.result
 			})
 		},

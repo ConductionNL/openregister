@@ -101,6 +101,11 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The stored provenance, with the result of a check made here laid over it.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		importSource() {
 			const stored = this.schema?.configuration?.importSource || {}
 			if (!this.checked) {
@@ -112,10 +117,20 @@ export default {
 			}
 		},
 
+		/**
+		 * The state of the source for the badge.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		state() {
 			return sourceState(this.importSource)
 		},
 
+		/**
+		 * The badge text for the source state.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		badge() {
 			return {
 				'update-available': t('openregister', 'Update available'),
@@ -126,20 +141,40 @@ export default {
 			}[this.state]
 		},
 
+		/**
+		 * The upstream version the schema was imported at.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		upstreamVersion() {
 			return this.importSource.upstream?.version || '-'
 		},
 
+		/**
+		 * The upstream URL, only when it is http or https.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		upstreamUrl() {
 			const url = this.importSource.upstream?.url || ''
 			return url.startsWith('https://') || url.startsWith('http://') ? url : ''
 		},
 
+		/**
+		 * The licence the schema was imported under.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		licence() {
 			const license = this.importSource.license || {}
 			return license.spdx || license.name || '-'
 		},
 
+		/**
+		 * When and by whom the schema was imported.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		importedLine() {
 			const at = this.importSource.importedAt || '-'
 			const user = this.importSource.importedBy
@@ -154,6 +189,11 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Check the source for updates.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		async check() {
 			this.checking = true
 			this.checkError = ''
@@ -169,6 +209,12 @@ export default {
 			}
 		},
 
+		/**
+		 * Show a failed check, and offer relink when the reference is gone.
+		 *
+		 * @param {Error} error The error the check threw.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		checkFailed(error) {
 			this.checkError = error.message
 			if (error.code === 'reference_not_found') {
@@ -178,10 +224,20 @@ export default {
 
 		t,
 
+		/**
+		 * Open the update-from-source dialog.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		openUpdate() {
 			navigationStore.setModal('updateSchemaFromSource')
 		},
 
+		/**
+		 * Open the wizard to relink the schema to another reference.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		openRelink() {
 			navigationStore.setTransferData({
 				relinkSchema: relinkTarget(this.schema),

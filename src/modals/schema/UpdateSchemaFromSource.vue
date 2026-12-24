@@ -4,7 +4,26 @@
 		:name="t('openregister', 'Update from source')"
 		size="large"
 		@closing="closeModal">
-		<div class="or-source-update">
+		<template #actions>
+			<NcButton @click="closeModal()">
+				{{ done ? t('openregister', 'Close') : t('openregister', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				v-if="!done"
+				variant="primary"
+				:disabled="!canApply || applying"
+				@click="apply()">
+				<template #icon>
+					<NcLoadingIcon v-if="applying" :size="20" />
+				</template>
+				{{
+					isBreaking
+						? t('openregister', 'Apply breaking update')
+						: t('openregister', 'Apply update')
+				}}
+			</NcButton>
+		</template>
+		<section class="or-source-update">
 			<p
 				class="or-source-update__versions"
 				data-testid="source-update-versions">
@@ -128,27 +147,7 @@
 						rows="3" />
 				</template>
 			</template>
-		</div>
-
-		<template #actions>
-			<NcButton @click="closeModal()">
-				{{ done ? t('openregister', 'Close') : t('openregister', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				v-if="!done"
-				variant="primary"
-				:disabled="!canApply || applying"
-				@click="apply()">
-				<template #icon>
-					<NcLoadingIcon v-if="applying" :size="20" />
-				</template>
-				{{
-					isBreaking
-						? t('openregister', 'Apply breaking update')
-						: t('openregister', 'Apply update')
-				}}
-			</NcButton>
-		</template>
+		</section>
 	</CnDialog>
 </template>
 
@@ -205,14 +204,29 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The navigation store, for the template.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		navigationStore() {
 			return navigationStore
 		},
 
+		/**
+		 * The schema import store.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		importStore() {
 			return useSchemaImportStore()
 		},
 
+		/**
+		 * The reimport body: relink, acknowledgement, change notice and taken conflicts.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		applyPayload() {
 			const breaking = this.isBreaking
 			return {
@@ -226,14 +240,29 @@ export default {
 			}
 		},
 
+		/**
+		 * The schema being updated.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		schema() {
 			return schemaStore.schemaItem || {}
 		},
 
+		/**
+		 * The provenance of the schema.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		importSource() {
 			return this.schema.configuration?.importSource || {}
 		},
 
+		/**
+		 * The diff as table rows.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		rows() {
 			return diffRows(this.preview)
 		},
@@ -242,10 +271,20 @@ export default {
 			return this.preview?.classification === 'breaking'
 		},
 
+		/**
+		 * Whether a conflict is set to keep the local version.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		keepsLocal() {
 			return Object.values(this.decisions).includes('local')
 		},
 
+		/**
+		 * Whether the update may be applied.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		canApply() {
 			return canApplyUpdate(this.preview, {
 				decisions: this.decisions,
@@ -254,6 +293,11 @@ export default {
 			})
 		},
 
+		/**
+		 * The imported and source versions.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		versionLine() {
 			const current =
 				this.importSource.upstream?.version || t('openregister', 'unknown')
@@ -271,11 +315,21 @@ export default {
 		},
 	},
 
+	/**
+	 * Remember the opener for focus return and load the diff.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+	 */
 	mounted() {
 		this.opener = document.activeElement
 		this.load()
 	},
 
+	/**
+	 * Return focus to the opener.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+	 */
 	beforeUnmount() {
 		if (this.opener && typeof this.opener.focus === 'function') {
 			this.opener.focus()
@@ -284,6 +338,12 @@ export default {
 
 	methods: {
 		t,
+		/**
+		 * The readable label of a diff bucket.
+		 *
+		 * @param {string} change The diff bucket.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		changeLabel(change) {
 			return (
 				{
@@ -297,6 +357,12 @@ export default {
 			)
 		},
 
+		/**
+		 * The local type and format of a property.
+		 *
+		 * @param {string} property The property name.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		localType(property) {
 			const local = this.schema.properties?.[property]
 			if (!local) {
@@ -307,10 +373,22 @@ export default {
 				: local.type || ''
 		},
 
+		/**
+		 * Record the decision for a conflict.
+		 *
+		 * @param {string} property The property name.
+		 * @param {string} decision `local` or `upstream`.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		decide(property, decision) {
 			this.decisions = { ...this.decisions, [property]: decision }
 		},
 
+		/**
+		 * Load the classified diff without applying it.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		async load() {
 			this.loading = true
 			this.error = ''
@@ -326,6 +404,11 @@ export default {
 			}
 		},
 
+		/**
+		 * Apply the update and refresh the schema list.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		async apply() {
 			this.applying = true
 			this.error = ''
@@ -340,6 +423,11 @@ export default {
 			}
 		},
 
+		/**
+		 * Close the dialog and forget a relink.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		closeModal() {
 			navigationStore.setModal(false)
 			if (this.relink) {
