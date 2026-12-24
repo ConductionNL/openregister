@@ -103,28 +103,42 @@ export function kindLabel(kind, t) {
  */
 export function formFromProvider(provider) {
 	const source = provider || {}
-	const config = { ...(source.config || {}) }
-	if (Array.isArray(config.labelLanguages)) {
-		config.labelLanguages = config.labelLanguages.join(', ')
-	}
 	return {
 		id: source.id || '',
 		title: source.title || '',
 		kind: source.kind || 'json-schema-url',
 		enabled: source.enabled !== false,
-		config,
-		license: {
-			spdx: '',
-			name: '',
-			url: '',
-			attribution: '',
-			...(source.license || {}),
-		},
+		config: configForForm(source.config),
+		license: licenceForForm(source.license),
 		slugPrefix: source.slugPrefix || '',
 		allowedHosts: (source.allowedHosts || []).join(', '),
 		secret: '',
 		replaceSecret: !source.hasSecret,
 	}
+}
+
+/**
+ * A stored provider's configuration as the form edits it: lists as text.
+ *
+ * @param {object|undefined} stored The stored configuration
+ * @return {object} The form's configuration
+ */
+function configForForm(stored) {
+	const config = { ...(stored || {}) }
+	if (Array.isArray(config.labelLanguages)) {
+		config.labelLanguages = config.labelLanguages.join(', ')
+	}
+	return config
+}
+
+/**
+ * A stored provider's licence with every field the form shows.
+ *
+ * @param {object|undefined} stored The stored licence
+ * @return {object} The form's licence
+ */
+function licenceForForm(stored) {
+	return { spdx: '', name: '', url: '', attribution: '', ...(stored || {}) }
 }
 
 /**
@@ -170,20 +184,48 @@ export function bodyFromForm(form, provider) {
 	if (provider && provider.preset) {
 		return body
 	}
-	// An existing provider keeps configuration keys the form does not show (idRewrite, checkBudget).
+	return {
+		...body,
+		id: form.id.trim(),
+		title: form.title.trim(),
+		kind: form.kind,
+		config: { ...hiddenConfig(form, provider), ...shownConfig(form) },
+		license: trimmedLicence(form.license),
+		slugPrefix: form.slugPrefix.trim(),
+		allowedHosts: splitList(form.allowedHosts),
+	}
+}
+
+/**
+ * The configuration keys an existing provider keeps although the form does
+ * not show them (idRewrite, checkBudget). A new provider has none.
+ *
+ * @param {object} form The form
+ * @param {object|null} provider The stored provider, null for a new one
+ * @return {object} The hidden keys
+ */
+function hiddenConfig(form, provider) {
+	if (!provider) {
+		return {}
+	}
 	const shown = new Set(
 		Object.values(KIND_FIELDS)
 			.flat()
 			.map((field) => field.key),
 	)
+	return Object.fromEntries(
+		Object.entries(form.config).filter(([key]) => !shown.has(key)),
+	)
+}
+
+/**
+ * The filled-in fields of the form's kind; a list field becomes an array.
+ *
+ * @param {object} form The form
+ * @return {object} The shown keys
+ */
+function shownConfig(form) {
 	const config = {}
-	if (provider) {
-		for (const [key, value] of Object.entries(form.config)) {
-			if (!shown.has(key)) {
-				config[key] = value
-			}
-		}
-	}
 	for (const field of KIND_FIELDS[form.kind] || []) {
 		const value = form.config[field.key]
 		if (value === undefined || value === '' || value === null) {
@@ -191,20 +233,19 @@ export function bodyFromForm(form, provider) {
 		}
 		config[field.key] = field.type === 'list' ? splitList(value) : value
 	}
-	const license = {}
-	for (const [key, value] of Object.entries(form.license)) {
-		if (String(value || '').trim() !== '') {
-			license[key] = String(value).trim()
-		}
-	}
-	return {
-		...body,
-		id: form.id.trim(),
-		title: form.title.trim(),
-		kind: form.kind,
-		config,
-		license,
-		slugPrefix: form.slugPrefix.trim(),
-		allowedHosts: splitList(form.allowedHosts),
-	}
+	return config
+}
+
+/**
+ * The licence fields that hold text, trimmed.
+ *
+ * @param {object} license The form's licence
+ * @return {object} The licence to store
+ */
+function trimmedLicence(license) {
+	return Object.fromEntries(
+		Object.entries(license)
+			.filter(([, value]) => String(value || '').trim() !== '')
+			.map(([key, value]) => [key, String(value).trim()]),
+	)
 }
