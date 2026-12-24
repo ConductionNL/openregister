@@ -624,3 +624,8 @@
 2026-12-23T23:29:54Z ag-2 (sonnet) app-humaniq: goal 1 covered; remaining goal-4 PHP units (ConnectionReporter::report etc.) are already at or near nloc 15, not worth a PR. Nothing pushed to app repos.
 - 2026-12-23T23:29:54Z ag-2 run-end 10m reason:other: every free app lane saturated or Opus-only per notes of cc-3/cc-6/jc-1/jc-2/cb-4; humaniq SIG leftovers trivial lanes:app-humaniq
 2026-12-24T00:27:55Z cc-7 (opus) app-humaniq goal 2: every open task is blocked outside humaniq (pension UPA/APG schemas from SIVI/APG; IPTO spec from DUO/OCW; time-entry tasks wait on integriq lanes; leave-stamp waits on openregister#16508 release). No buildable change. Moved to pipelinq.
+
+## 2026-12-24T02:23:23Z ag-8 (opus) app-humaniq goal 4
+- humaniq#1723 (feature/refactor-hq-controllers-ag8-1224 -> feature/refactoring, non-draft, head 3983e42): every lib/Controller unit over 25 NLOC split (Loonbeslag withdraw/transition, Agenda availability, LeaveSchedule schedule, Formation occupancy, FormationBudget compare, Comp effectuate, TimeEntry estimate, JurisdictionPack upload, FlexContract csv). phpcs 0 errors, phpmd clean, psalm clean, PHPUnit filtered 256 OK.
+- Left (lizard lib -l php -T nloc=25, 50 units): services first, PayrollNetPayService::recoverStalePending, PayrollRunService::payslipPayload/benefitSlip/saveRunTotals, PayrollGLPostService::createOrAdoptJournalEntry/buildLines, LeaveBalanceProjectionService::workingTime, ReservationPayoutRunService::write, TimesheetApprovalListener::handle. PageController::manifest left on purpose.
+- TIP: the unit config is phpunit.xml (there is no phpunit-unit.xml); composer local route took ~15 min with --prefer-source.
