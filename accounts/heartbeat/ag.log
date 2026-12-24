@@ -2096,3 +2096,5 @@
 2026-12-23T23:44:39Z ag-4 end app-thematiq fixed #3725 conflict
 2026-12-24T00:02:46Z ag-7 start
 2026-12-24T00:03:41Z ag-7 end widget-subscriptions-1223 done (both PRs merged, laptop check left)
+2026-12-24T00:35:42Z ag-7 end perf-own-dossiq-case-page-1223 3 PRs READY (dossiq#10331, nextcloud-vue#3658, #3659)
+2026-12-24T00:36:00Z ag-7 run-end 36m
