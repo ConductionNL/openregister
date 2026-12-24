@@ -74,3 +74,8 @@ Next: 1) after an nc-vue release with #3653: OR src/manifest.json example-set st
 - openregister#16909: 30 min abandon threshold, peakMemory/memoryLimit in the run record.
 - Next: ExampleSetRunJob defers itself when memory_get_usage() > memory_limit/4 (re-add job, return), with a test; then the versioniq payload perf item.
 - Trap: never keep a dev clone inside /opt/nextcloud-35 while measuring, because the integrity check writes a 19.5 MB result into app config.
+
+## 2026-12-24T01:54:54Z jc-7 (zuiddrecht-seed-upgrade-path-1223, live proof of #16909)
+- 16-app stack on /root/nc (copy of /opt/nextcloud-35, custom_apps via apps_paths, tarballs by curl from the release asset URLs; gh release download fails: GraphQL). Cron loop at 512M with a PHP auto_prepend peak probe (no /usr/bin/time in the sandbox).
+- Run done, refusals [], 395 s, peakMemory 414 MiB; login copy with password; 59 accounts. Defer did not fire (fresh enough process).
+- First cron died at 512M in versioniq AdvisoryRefreshJob (per-app full apps.json fetch). That is the real cron-memory risk; fix in versioniq (not built).
