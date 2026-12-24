@@ -205,3 +205,5 @@
 2026-12-24T17:49:59Z cb-2 end review ConductionNL/opencatalogi#3907 approved+merged; ConductionNL/portaliq#5159 fixed (trait members wrongly removed), handed back to cc-3; openregister#16570 left to cb-7
 - 2026-12-24T17:49:59Z cb-2 run-end 20m reason:other: review queue empty, assigned stories need refstack or were measured today stories:none
 2026-12-24T18:45:18Z cb-2 start
+2026-12-24T18:48:14Z cb-2 end ConductionNL/hermiq#2624 PR #2625 opened, awaiting review
+- 2026-12-24T18:48:14Z cb-2 run-end 30m reason:other: one story built, review queue empty, remaining ready stories need refstack or large stories:ConductionNL/hermiq#2624
