@@ -254,3 +254,11 @@ dossiq#10170@4c550e07
 opencatalogi#3857@8a870524
 humaniq#1698@1971507d
 filinq#2988@2d79f67d
+dossiq#10170@29b1541c
+shillinq#4209@eece71e9
+integriq#5085@e2bf27be
+learniq#3559@9b5c1107
+filinq#3038@ed6abf30
+filinq#2988@33d0b61d
+hermiq#2551@cc6fdaa4
+planninq#1732@23053c67
