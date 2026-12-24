@@ -54,9 +54,9 @@ cancelled it, clear its `resumeAt` and publish its end; for any other status it 
 - THEN it is stopped with "Cancelled by <user>." and is not resumed
 - @e2e exclude {PHPUnit FlowRunCancellationAndProgressTest::testASuspendedRunIsCancelled}
 
-### Requirement: A waited sub-flow run belongs to its caller until it ends
-A waited sub-flow run SHALL be written `running` and SHALL not read `queued` between its steps, so
-the flow worker never walks it beside the run that called it. A fire-and-forget sub-flow run SHALL
+### Requirement: A run its caller walks belongs to its caller until it ends
+A waited sub-flow run, and a test run its request walks, SHALL be written `running` and SHALL not read `queued` between its steps, so
+the flow worker never walks it beside the caller that walks it. A fire-and-forget sub-flow run SHALL
 be queued for the worker, as before.
 
 #### Scenario: The worker runs while a backfill fans out

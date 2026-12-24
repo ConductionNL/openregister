@@ -399,7 +399,7 @@ class FlowRunCommitTest extends TestCase {
 	 */
 	public function testARunItsCallerHoldsStaysRunningWhereItWouldBeQueued(): void {
 		$this->stream('s1', '0001', 'j#e1');
-		$this->row->setContext([FlowRun::HELD_BY_CALLER => true]);
+		$this->row->setContext([\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::HELD_BY_CALLER => true]);
 
 		$status = $this->commit->end(run: $this->row, ending: new FlowRunEnding(owner: 'me', enabled: true, forcedTerminal: null, endedAt: new DateTime()));
 

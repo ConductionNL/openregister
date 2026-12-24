@@ -79,7 +79,7 @@ class FlowRunRow {
 		$run->setContext($options->context);
 		$this->placeSubject(run: $run, subject: $options->subject);
 		$run->setParentRunUuid($this->parentRunUuid(options: $options));
-		if (($options->context[FlowRun::HELD_BY_CALLER] ?? false) === true) {
+		if (($options->context[FlowRunQueueOptions::HELD_BY_CALLER] ?? false) === true) {
 			$run->setStatus(FlowRun::STATUS_RUNNING);
 		}
 

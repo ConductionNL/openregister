@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunConstants;
 use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowStepCounts;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowToken;
@@ -84,7 +85,7 @@ final class SubFlowRun {
 	public function withChildToken(array $context): array {
 		$context[FlowToken::CONTEXT_KEY] = $this->parentToken()->all();
 		// A waited child runs at once in this process; written as queued, the flow worker could run it too.
-		$context[FlowRun::HELD_BY_CALLER] = (($this->config['wait'] ?? true) === true);
+		$context[FlowRunQueueOptions::HELD_BY_CALLER] = (($this->config['wait'] ?? true) === true);
 
 		return $context;
 	}//end withChildToken()

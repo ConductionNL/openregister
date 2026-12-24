@@ -506,7 +506,7 @@ class FlowRunCommit {
 	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
 	 */
 	private static function heldQueued(FlowRun $run, string $status): bool {
-		return $status === FlowRun::STATUS_QUEUED && ((($run->getContext() ?? [])[FlowRun::HELD_BY_CALLER] ?? false) === true);
+		return $status === FlowRun::STATUS_QUEUED && ((($run->getContext() ?? [])[FlowRunQueueOptions::HELD_BY_CALLER] ?? false) === true);
 	}//end heldQueued()
 
 	/**

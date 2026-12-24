@@ -117,13 +117,6 @@ class FlowRun extends Entity implements JsonSerializable {
 	public const PROGRESS_KEY = 'progress';
 
 	/**
-	 * The starting-context key of a run its caller executes itself, at once and to its end, in its
-	 * own process: a waited sub-flow. Such a run is written `running` and stays `running` between
-	 * its steps, never `queued`, so the flow worker cannot take it up and walk it beside its caller.
-	 */
-	public const HELD_BY_CALLER = 'heldByCaller';
-
-	/**
 	 * Statuses a run can hold.
 	 *
 	 * `suspended` is the one the engine did not previously have: the run is

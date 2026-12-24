@@ -33,8 +33,9 @@ the whole run completes.
 - **A waited sub-flow is never taken up by the worker.** Measured with the flow worker running
   beside a backfill: between two steps a child run's row read `queued`, the worker took it up and
   walked its last steps a second time (2 of 300 children ran their own sub-flow twice), and once a
-  parent got a child back as `queued` and failed. A waited child is now written `running` and stays
-  `running` between its steps (`FlowRun::HELD_BY_CALLER` in its starting context).
+  parent got a child back as `queued` and failed. A waited child, and a test run its request walks, is now
+  written `running` and stays `running` between its steps (`FlowRunQueueOptions::HELD_BY_CALLER` in its
+  starting context).
 - **A suspended step keeps its report.** The log entry of a step that suspends carries what it
   reported, as a completed step's does, so the outcomes of every slice reach the run summary.
 

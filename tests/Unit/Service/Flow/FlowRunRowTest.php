@@ -75,8 +75,8 @@ final class FlowRunRowTest extends TestCase {
 	public function testARunItsCallerHoldsIsWrittenRunning(): void {
 		$row = new FlowRunRow(attribution: ['user' => 'alice', 'organisation' => null], version: null);
 
-		$held = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [\OCA\OpenRegister\Db\FlowRun::HELD_BY_CALLER => true]));
-		$queued = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [\OCA\OpenRegister\Db\FlowRun::HELD_BY_CALLER => false]));
+		$held = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [FlowRunQueueOptions::HELD_BY_CALLER => true]));
+		$queued = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [FlowRunQueueOptions::HELD_BY_CALLER => false]));
 
 		$this->assertSame(\OCA\OpenRegister\Db\FlowRun::STATUS_RUNNING, $held->getStatus());
 		$this->assertSame(\OCA\OpenRegister\Db\FlowRun::STATUS_QUEUED, $queued->getStatus(), 'a fire-and-forget child is queued for the worker');
