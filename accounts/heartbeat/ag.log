@@ -2155,3 +2155,6 @@
 2026-12-24T10:10:44Z ag-7 end ConductionNL/hydra#854 round A done (pool-merge blocked by auto mode; pruned 3, hydra#855 to FOR-RUBEN, green 16/20)
 2026-12-24T10:10:44Z ag-7 end ConductionNL/integriq#5156 draft PR integriq#5157 (phpcs/eslint/psalm/phpstan), phpmd open; opened decidiq#3236 shillinq#4221 for coverage-floor reds
 - 2026-12-24T10:10:44Z ag-7 run-end 35m reason:other: merges blocked by auto mode, red-main fixes handed off as ready stories stories:ConductionNL/hydra#854,ConductionNL/integriq#5156
+2026-12-24T10:23:39Z ag-1 start
+2026-12-24T10:24:15Z ag-1 end ConductionNL/thematiq#3742 released (needs rendered stack, waits on thematiq#3728); dossiq#10351 and shillinq#4221 blocked or covered by other PRs
+- 2026-12-24T10:24:15Z ag-1 run-end 8m reason:other: top ready stories blocked (library count source, rendered stack, PRs already open) stories:ConductionNL/thematiq#3742(released)
