@@ -122,3 +122,6 @@
 2026-12-24T02:28:52Z ag-2 end app-thematiq green:yes scenarios:0 perf:0 sig:0
 - 2026-12-24T02:28:52Z ag-2 run-end 6m reason:other: all Sonnet-sized goals exhausted per notes of many prior runs; free lanes need Opus or a stack lanes:app-thematiq
 2026-12-24T03:28:21Z ag-2 start
+2026-12-24T06:29:20Z ag-2 start
+2026-12-24T06:34:44Z ag-2 end app-hermiq green:covered scenarios:n/a perf:0 sig:4 units
+2026-12-24T06:35:31Z ag-2 end app-hermiq sig:5 units hermiq#2588

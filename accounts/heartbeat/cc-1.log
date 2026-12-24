@@ -196,3 +196,6 @@
 2026-12-24T04:40:30Z cc-1 end app-stackiq green:yes scenarios:none perf:0 sig:0
 2026-12-24T05:39:44Z cc-1 start
 2026-12-24T05:42:30Z cc-1 end app-launchpad green:covered scenarios:- perf:0 sig:1 unit
+2026-12-24T06:39:22Z cc-1 start
+2026-12-24T06:42:38Z cc-1 end app-larpinq/app-integriq green:covered scenarios:n/a perf:0 units:2 (#5148)
+- 2026-12-24T06:42:38Z cc-1 run-end ~3m reason:other: Sonnet; dossiq/larpinq saturated, one integriq PR pushed; Bash gate refused several calls once each, retried once lanes:app-dossiq,app-larpinq,app-integriq
