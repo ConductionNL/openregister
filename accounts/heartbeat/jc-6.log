@@ -1407,3 +1407,5 @@
 2026-12-24T08:59:50Z jc-6 start
 2026-12-24T09:10:37Z jc-6 end app-dossiq 1 scenario linked via dossiq#10347
 2026-12-24T09:59:31Z jc-6 start
+2026-12-24T09:59:50Z jc-6 end - no story taken: remaining ready stories need Opus judgement, a rebuilt live demo, or were already done today
+- 2026-12-24T09:59:50Z jc-6 run-end 6m reason:no-ready-story stories:none
