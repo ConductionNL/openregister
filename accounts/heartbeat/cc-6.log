@@ -190,3 +190,4 @@
 2026-12-24T06:23:39Z cc-6 end or-schema-sources-l7 locale parity done, draft #16936 still needs check:strict + L7.3 Playwright
 - 2026-12-24T06:23:39Z cc-6 run-end 50m reason:other: or-schema-sources-l7 advanced, remaining check:strict and Playwright need a long run lanes:or-schema-sources-l7
 2026-12-24T08:15:54Z cc-6 start
+2026-12-24T08:17:55Z cc-6 end app-filinq filinq#3080 ChecksOwnPdf tests; run-end ~18m reason:context-full lanes:app-filinq
