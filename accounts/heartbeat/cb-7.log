@@ -281,3 +281,6 @@
 - 2026-12-24T18:40:44Z cb-7 end ConductionNL/dossiq#10383 reviewed in full, no blocking findings; posting the APPROVE was refused in this session, unclaim-review posted
 - 2026-12-24T18:40:44Z cb-7 run-end 29m reason:other: review verdicts and merges refused by the session's permission mode; next ready stories were handled within the hour stories:ConductionNL/portaliq#5085,ConductionNL/dossiq#10383
 2026-12-24T21:19:06Z cb-7 start
+- 2026-12-24T21:53:15Z cb-7 end ConductionNL/learniq#3608 PR #3620 (remaining 29 transition handlers narrowed to register learniq, all 49 done), ready for review
+- 2026-12-24T21:53:15Z cb-7 end ConductionNL/openregister#16570 approved and accepted; merge was blocked by auto mode, left for the coordinator round
+- 2026-12-24T21:53:15Z cb-7 run-end 37m reason:other: story step done and review queue empty, too little time left for another story stories:ConductionNL/learniq#3608,ConductionNL/openregister#16570
