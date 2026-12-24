@@ -444,8 +444,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ConflictTrail[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ConsumerTokenGrants[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ContextsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ConversationPlatform[.]php$'
@@ -682,8 +680,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PurgeRequest[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/QualityAuditActions[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordImportInput[.]php$'
@@ -805,8 +801,6 @@ deptrac:
           value: 'lib/Controller/Support/TablesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TagsControllerServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/TimeTrackerLinkActions[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TmloControllerServices[.]php$'
         - type: directory
@@ -2684,9 +2678,9 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/UpsertOnKeyException[.]php$'
         - type: directory
-          value: 'lib/Service/Object/UpsertOnKeyHandler[.]php$'
-        - type: directory
           value: 'lib/Service/Object/UpsertOnKeyGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/UpsertOnKeyHandler[.]php$'
         - type: directory
           value: 'lib/Service/Object/UpsertOnKeyHandlerInterface[.]php$'
         - type: directory
@@ -6196,6 +6190,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ProcessingPurposeControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/QualityAuditActions[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RetentionControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RetentionDomain[.]php$'
@@ -6656,6 +6652,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CompanyLookupControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ConsumerTokenGrants[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ConsumersControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContactsControllerServices[.]php$'
@@ -6712,6 +6710,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/DeckLinksControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/EmailDispatchMessage[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/EmailLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/EndpointsControllerServices[.]php$'
@@ -6764,8 +6764,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/OwnMailReverseLookup[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/EmailDispatchMessage[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/PhotoLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PollLinksControllerServices[.]php$'
@@ -6805,6 +6803,8 @@ deptrac:
           value: 'lib/Controller/Support/TalkRoomLinks[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeCaptureEndpoint[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TimeTrackerLinkActions[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeTrackerLinksControllerServices[.]php$'
         - type: directory
