@@ -1,1 +1,1 @@
-2026-12-23T22:45:15Z cb-7 BUILD decidiq#3218 READY (motion_forwarding_roles setting + admin checkboxes + per-meeting role check on forward, REQ-MFC-001/003); left: forward dialog needs a board, absolute majority needs a decision
+2026-12-23T23:57:33Z cb-8 decidiq#3219 main-green (coverage floor after PHPUnit 13), #3220 meeting cancel step, #3221 l10n parity, #3222 one open voting round, #3223 proxy revoke notice
