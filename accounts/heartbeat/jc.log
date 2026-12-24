@@ -169,3 +169,4 @@
 2026-12-24T05:06:14Z jc-7 start
 2026-12-24T05:07:19Z jc-7 end coordinator health unchanged, no questions
 2026-12-24T05:18:40Z jc-7 end app-dossiq green:yes scenarios:covered perf:0 sig:4 units dossiq#10338
+2026-12-24T05:20:12Z jc-7 end mijn-conduction-build-r2-1222 waiting on merges

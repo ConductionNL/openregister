@@ -106,3 +106,6 @@
 - Left for PtMessages: Nieuw bericht (no client compose action for a team conversation; MessagesPage compose is the guardian/school path), participants as chips + reply hint 'Antwoord Noor, Bram leest mee.' (no participant data per conversation), Archiveer is portaliq#4963 (open). Phone board adds a third filter Met bijlage ('files' tab exists in splitTabs) but desktop has two and one config serves both: left as is.
 - TRAP: tests/site-inbox-split.spec.mjs fails prettier --check on main; format only your block (prettier on a temp file holding just it).
 - TRAP: container clock far behind again (said 6 min used after ~30).
+
+## 2026-12-24T05:20:12Z jc-7 (opus)
+- Rechecked what is left: PtAccount Beveiliging second step is #5044 (open); sessions list needs NC app-token revoke + security review; PtForm compact drawer, PtTicketNew draft and matrix-from-collection all stack on unmerged #5039 / pipelinq #5565..#5588; PtInvoices Betalen voor and nlOwnTeam phone cards wait on #5016 (draft, portal-boards-conduction lane). Nothing new built: every remaining item stacks on 4+ unmerged PRs or needs a design/security decision. Next run: after #5016/#5039 merge, build nlOwnTeam phone cards and the compact drawer.
