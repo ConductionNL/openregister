@@ -186,3 +186,5 @@
 2026-12-24T12:42:11Z jc-7 end ConductionNL/hydra#868 integriq#5206 Disconnect built (non-draft, CI running; claim released)
 - 2026-12-24T12:42:11Z jc-7 run-end 38m reason:other: time budget reached after one story stories:ConductionNL/hydra#868
 2026-12-24T13:06:49Z jc-7 start
+2026-12-24T13:25:15Z jc-7 end ConductionNL/hydra#868 integriq#5206 green (no-new-red 0), REST merge refused by auto mode; #5202 waits on header fix; GitHub API then lost (No linked GitHub account)
+- 2026-12-24T13:25:15Z jc-7 run-end 25m reason:error: GitHub access lost mid-run (No linked GitHub account); merge refused stories:ConductionNL/hydra#868
