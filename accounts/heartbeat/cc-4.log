@@ -195,3 +195,5 @@
 2026-12-24T06:31:26Z cc-4 end app-learniq PR learniq#3599 11 PHP units refactored
 2026-12-24T07:02:07Z cc-4 start
 2026-12-24T08:01:05Z cc-4 start
+2026-12-24T08:04:31Z cc-4 end app-decidiq green:covered-by-#3219 scenarios:- perf:0 sig:2 units
+- 2026-12-24T08:04:31Z cc-4 run-end 25m reason:other: Sonnet run, one SIG PR pushed; remaining units need class-complexity checks lanes:app-decidiq
