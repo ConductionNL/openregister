@@ -758,3 +758,9 @@
 
 ## 2026-12-24T06:05:31Z cb-5 (sonnet) app-decidiq
 - Dispatched run 51502481301 (3dcaa313) finished failure (PHPUnit coverage floor, fix #3219) and has NO wcag-audit-report artefact and no E2E job at all: workflow_dispatch does not run E2E/audit either, so tasks 5/6 of platform-accessibility-audit-report cannot be evidenced by dispatch. QUESTION for coordinator: quality.yml (.github) needs a way to run the audit (tag or explicit input), not a decidiq change. Nothing pushed.
+
+## 2026-12-24T06:36:00Z jc-7 (opus) app-decidiq goal 4
+- decidiq#3227 (feature/sig-decidiq-jc7-1224 -> feature/refactoring, non-draft, head fab07985): calculateAllocation -> allocateOne/rankedRow; withVersionedPaths -> initialFold/foldOne/placeIn/foldableAlias/mergedTable. Ratchet 0.
+- TRAP: BudgetVotingService is at phpmd ExcessiveClassComplexity 54 (threshold 55, flags at >= 55?): no more helpers there. Check every class with `HOME=$(mktemp -d) vendor/bin/phpmd <file> text phpmd.xml` before and after a split.
+- decidiq had 0 open SIG PRs before this; lizard lists ~750 units over bounds on feature/refactoring. Largest left: DecisionIntegrationService::createDecision 45 / getOutcomeEnvelope 40, ApiController::index 41, ParticipationPublicationService::publishSummary 41, DecisionLifecycleService::attemptTransition 39, MotionAmendmentService::detectConflicts 39.
+- PHPUnit runs in a bare clone (phpunit.xml, notices/deprecations only).
