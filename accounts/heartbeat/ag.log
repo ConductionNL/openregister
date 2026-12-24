@@ -2139,3 +2139,4 @@
 - 2026-12-24T07:38:04Z ag-8 run-end 30m reason:context-full lanes:app-dossiq
 2026-12-24T07:29:39Z ag-2 start
 2026-12-24T07:32:21Z ag-2 end app-hermiq hermiq#2590 sig:2 units
+2026-12-24T07:39:53Z ag-8 dossiq#10340 merged; follow-up dossiq#10341 open (8 scenarios)
