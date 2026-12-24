@@ -137,7 +137,7 @@ class CascadeRestoreService {
 	 *
 	 * @return CascadeRestorePlan Every object the delete acted on, classified.
 	 *
-	 * @throws CascadeRestoreRefusedException 409 when the cascade is over {@see self::MAX_ROWS}.
+	 * Refuses with a CascadeRestoreRefusedException: 409 when the cascade is over {@see self::MAX_ROWS}.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
@@ -164,7 +164,7 @@ class CascadeRestoreService {
 	 *
 	 * @return CascadeRestoreResult The dependants brought back and the references put back.
 	 *
-	 * @throws CascadeRestoreRefusedException 403 when one object may not be restored, 409 over the cap.
+	 * Refuses with a CascadeRestoreRefusedException: 403 when one object may not be restored, 409 over the cap.
 	 * @throws \Throwable When a write fails; nothing is kept.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
@@ -176,11 +176,6 @@ class CascadeRestoreService {
 			return new CascadeRestoreResult(dependants: [], relinked: 0);
 		}
 
-		$plan = $this->preview(root: $root);
-		if ($plan->isForbidden() === true) {
-			throw CascadeRestoreRefusedException::forbidden(plan: $plan);
-		}
-
-		return $this->relinker->restoreInOneTransaction(root: $root, plan: $plan);
+		return $this->relinker->restoreInOneTransaction(root: $root, plan: $this->preview(root: $root));
 	}//end restore()
 }//end class

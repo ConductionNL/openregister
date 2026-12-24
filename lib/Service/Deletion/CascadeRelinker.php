@@ -103,9 +103,12 @@ class CascadeRelinker {
 	 *
 	 * @return CascadeRestoreResult The dependants brought back and the references put back.
 	 *
+	 * @throws CascadeRestoreRefusedException 403 when one object may not be restored.
 	 * @throws Throwable When a write fails; nothing is kept.
 	 */
 	public function restoreInOneTransaction(ObjectEntity $root, CascadeRestorePlan $plan): CascadeRestoreResult {
+		$this->refuseWhenForbidden(plan: $plan);
+
 		$this->store->db->beginTransaction();
 		try {
 			$this->store->objects->restoreObject(uuid: (string)$root->getUuid());
@@ -119,4 +122,19 @@ class CascadeRelinker {
 
 		return new CascadeRestoreResult(dependants: $dependants, relinked: $relinked, plan: $plan);
 	}//end restoreInOneTransaction()
+
+	/**
+	 * Refuse a plan that holds an object the caller may not restore.
+	 *
+	 * @param CascadeRestorePlan $plan The plan.
+	 *
+	 * @return void
+	 *
+	 * @throws CascadeRestoreRefusedException 403 when one object may not be restored.
+	 */
+	private function refuseWhenForbidden(CascadeRestorePlan $plan): void {
+		if ($plan->isForbidden() === true) {
+			throw CascadeRestoreRefusedException::forbidden(plan: $plan);
+		}
+	}//end refuseWhenForbidden()
 }//end class
