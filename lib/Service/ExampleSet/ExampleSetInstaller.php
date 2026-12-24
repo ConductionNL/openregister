@@ -770,10 +770,23 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return;
 		}
 
-		$name = $run->fragment['app'].'/'.$object['key'];
-		$run->record['objects'][$name] = ['register' => $object['register'], 'schema' => $object['schema'], 'id' => $made['id']];
+		$this->rememberObject(run: $run, object: $object, id: $made['id']);
 		$this->recordCreated(run: $run, created: $created);
 	}//end createObject()
+
+	/**
+	 * Note a written object in the set's record, under its fragment's app and its key.
+	 *
+	 * @param ExampleSetInstallRun $run    The install; its record grows.
+	 * @param array<string, mixed> $object The declared object.
+	 * @param string               $id     The id it was written as.
+	 *
+	 * @return void
+	 */
+	private function rememberObject(ExampleSetInstallRun $run, array $object, string $id): void {
+		$name = $run->fragment['app'].'/'.$object['key'];
+		$run->record['objects'][$name] = ['register' => $object['register'], 'schema' => $object['schema'], 'id' => $id];
+	}//end rememberObject()
 
 	/**
 	 * Create a resolved object as the set's organisation; a refused one is not written.
@@ -784,19 +797,17 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return array{id: string, error: string} The created id, or '' and why not.
 	 */
 	private function writeObject(ExampleSetInstallRun $run, ExampleSetResolvedObject $declared): array {
-		$object   = $declared->object;
-		$resolved = $declared->resolved;
-		if ($resolved['refusal'] !== '') {
-			return ['id' => '', 'error' => $resolved['refusal']];
+		if ($declared->resolved['refusal'] !== '') {
+			return ['id' => '', 'error' => $declared->resolved['refusal']];
 		}
 
 		return $this->forSetOrganisation(
 			run: $run,
 			write: fn (): array => $this->objects->store->create(
-				register: $object['register'],
-				schema: $object['schema'],
-				data: $resolved['sent'],
-				owner: $resolved['owner']
+				register: $declared->object['register'],
+				schema: $declared->object['schema'],
+				data: $declared->resolved['sent'],
+				owner: $declared->resolved['owner']
 			)
 		);
 	}//end writeObject()
