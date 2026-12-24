@@ -218,3 +218,5 @@
 2026-12-24T15:59:11Z jc-5 end none no story buildable: dossiq#10351 waits on #10352, portaliq#5081 nothing to fix; released both
 - 2026-12-24T15:59:11Z jc-5 run-end 12m reason:other: assigned stories blocked or no-op, review queue empty stories:ConductionNL/dossiq#10351,ConductionNL/portaliq#5081
 2026-12-24T16:07:40Z jc-7 start
+2026-12-24T16:34:16Z jc-7 end ConductionNL/filinq#3085 batch 2 PR #3091 into feature/refactoring (4 services under CCN 5); reviews: approved+merged dossiq#10381 hermiq#2621 launchpad#4690 openregister#17067 keepiq#2464, FIXED opencatalogi#3900 #3901, CHANGES launchpad#4691 (split), pipelinq#5586 unclaimed (approve/merge blocked by auto mode); refined dossiq#10356
+- 2026-12-24T16:34:16Z jc-7 run-end 28m reason:no-ready-story stories:ConductionNL/filinq#3085,ConductionNL/dossiq#10356
