@@ -832,3 +832,6 @@
 - 2026-12-24T04:01:21Z cb-8: portaliq#5050 third commit ticks portal-declared-overview 4.1 (built on main). client-request-first-response 2.3 (pipelinq change: portaliq month figure) is drawable today: mijn-conduction 'Deze maand' Reactietijd averages occurredAt->firstResponseAt.
 
 2026-12-24T04:30:27Z jc-1 (sonnet) app-portaliq goal 4: portaliq#5053 (feature/sig-portaliq-jc1-0424 -> feature/refactoring, non-draft) PortalRecordHeadLinks::link CCN 11 -> below 10 (localeLabels), mutant-checked. Left (CCN 11 each): OwnSessions::liveRows, SubmissionReceiptPdf::ownReceipt, EventRsvpService::attempt, CmsEditorController::editingContext, CollectionListKeys::rowsWhen. hermiq/humaniq/planninq/decidiq feature/refactoring: no unit over CCN 10.
+
+2026-12-24T04:53:29Z cb-1 (sonnet) app-portaliq goal 4: portaliq#5058 (feature/sig-portaliq-cb1-0440 -> feature/refactoring, non-draft): OwnSessions::liveRows, SubmissionReceiptPdf::ownReceipt, EventRsvpService::attempt, CollectionListKeys::rowsWhen under CCN 11 (predicates extracted), tests green, mutants caught. Left (CCN 11): CmsEditorController::editingContext (guards, needs a controller test run). Recipe: composer-local install needs 2 calls.
+- 2026-12-24T04:53:29Z cb-1 run-end 22m reason:other: stackiq saturated for Sonnet; one portaliq SIG PR (#5058), remaining unit is editingContext lanes:app-stackiq,app-portaliq
