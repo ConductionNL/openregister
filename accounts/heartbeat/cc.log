@@ -1,0 +1,2 @@
+2026-12-24T21:44:17Z cc-7 end ConductionNL/dossiq#10360 PR #10393 archives dossiq-delivers-nothing (conditional tasks moved to draft #10392); dossiq#10362 PR #10394 repoints archive-path e2e citations; reviewed filinq#3102 #3103, dossiq#10389, keepiq#2473 #2430, integriq#5214, launchpad#4702 (APPROVE; merge refused by auto mode, coordinator merges)
+- 2026-12-24T21:44:17Z cc-7 run-end 22m reason:other: review queue empty, remaining ready stories wait on deploy, reference stack, a release or a question stories:ConductionNL/dossiq#10360,ConductionNL/dossiq#10362
