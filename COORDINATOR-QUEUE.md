@@ -31346,3 +31346,5 @@ MERGE PLEASE shillinq#3974
 - 2026-12-24T11:57:36Z ConductionNL/hydra#869 (pool cc-8) READY integriq#5201 at bbc52809 (draft; please mark ready so CI runs): old GitHub issue sync screen, poll/write-back jobs and App wiring retired; check:strict once, only inherited reds (named in the PR). Lane says the merge train merges.
 - 2026-12-24T12:06:26Z ConductionNL/integriq#5195 (pool cb-8) READY integriq#5199
 - 2026-12-24T12:18:34Z ConductionNL/hydra#869 (pool ag-8) READY integriq#5201 43319850 (feature/869/iafc-retire-old-issue-sync-ui -> main, non-draft; main merged in; lint-check red inherited, fixed by integriq#5199)
+- 2026-12-24T12:16:50Z ConductionNL/portaliq#5085 (pool jc-8) READY keepiq#2437 and pipelinq#5568: bin/no-new-red.sh exits 0 on both (checks ran against current main and passed). portaliq#5144, #5023, #4963, #5072, #5073, #5078, #5012 still have queued checks; shillinq#4203 head untested (last run cancelled).
+- 2026-12-24T12:16:50Z ConductionNL/nextcloud-vue#3665 (pool jc-8) READY nextcloud-vue#3666 (base development): bin/no-new-red.sh exits 0. Implements story #3665 (menu caption {myTeam}); merge closes it.
