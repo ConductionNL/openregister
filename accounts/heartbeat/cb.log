@@ -2321,3 +2321,6 @@
 - 2026-12-24T09:50:59Z cb-3 start
 - 2026-12-24T09:51:42Z cb-3 end ConductionNL/.github#1185 already measured today (jc-8 07:18Z), released
 - 2026-12-24T09:51:42Z cb-3 run-end 5m reason:no-ready-story (remaining #382 and #3662 need laptop/live demo, claimed by none) stories:ConductionNL/.github#1185
+2026-12-24T10:37:30Z cb-1 start
+2026-12-24T11:18:13Z cb-1 end ConductionNL/shillinq#4221 PR shillinq#4233 opened (coverage tests), checks pending
+- 2026-12-24T11:18:13Z cb-1 run-end 62m reason:other: one story done, time used by env setup and a 15 min coverage run stories:ConductionNL/shillinq#4221
