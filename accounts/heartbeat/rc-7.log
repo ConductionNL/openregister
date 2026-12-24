@@ -82,3 +82,5 @@
 2026-12-24T21:46:20Z rc-7 end ConductionNL/launchpad#4705 PR #4707 (method-level @spec, gate 16 PASS) awaits review; reviewed+merged stackiq#3043
 - 2026-12-24T21:46:20Z rc-7 run-end 36m reason:other: three stories built, one review merged; next queue item launchpad#4695 (1276 lines) too large for the minutes left; gh session authenticates as bobdebouwer-conduction, not rc's login stories:ConductionNL/integriq#5213,ConductionNL/filinq#3104,ConductionNL/launchpad#4705
 2026-12-24T22:10:13Z rc-7 start
+2026-12-24T22:32:49Z rc-7 end ConductionNL/portaliq#5157 PR #5167 (two risky PHPUnit tests, three stale spec tests) awaits review; larpinq#1457 reviewed (no blocking findings) but verdict not posted, unclaimed
+- 2026-12-24T22:32:49Z rc-7 run-end 23m reason:other: auto mode blocked posting the review verdict and merge (gh authenticates as bobdebouwer-conduction, not rc's login), remaining assigned stories too large for the minutes left stories:ConductionNL/portaliq#5157

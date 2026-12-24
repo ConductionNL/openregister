@@ -6,3 +6,5 @@
 2026-12-24T22:50:43Z cc-7 end ConductionNL/hydra#868 PR integriq#5215 (disconnect service required) waits for review; cloud proof after deploy
 2026-12-24T22:50:43Z cc-7 end ConductionNL/openregister#17050 reran cancelled CI of #16883 (run 51597930484)
 - 2026-12-24T22:50:43Z cc-7 run-end 30m reason:other: auto mode refused posting an APPROVE and merging hermiq#2551 (promotion into main), so I left reviews alone; the other ready stories wait on reviews or a deploy stories:ConductionNL/opencatalogi#3897,ConductionNL/dossiq#10374,ConductionNL/hydra#868,ConductionNL/openregister#17050
+2026-12-24T22:29:20Z cc-8 start
+2026-12-24T22:47:41Z cc-2 start
