@@ -218,7 +218,7 @@ class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IF
 	 *
 	 * @throws FlowSuspension When the run must wait.
 	 *
-	 * @spec openspec/changes/or-flow-wait-node/specs/flow-wait-node/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function suspendUntil(array $context, ?DateTime $resumeAt): void {
 		if ($resumeAt === null) {
