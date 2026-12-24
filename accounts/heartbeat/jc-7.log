@@ -155,3 +155,4 @@
 2026-12-24T02:06:24Z jc-7 start
 2026-12-24T02:30:05Z jc-7 end versioniq-catalogue-oom-1224 versioniq#1191 ready (334->96 MiB)
 2026-12-24T02:30:24Z jc-7 lease zuiddrecht-seed-upgrade-path-1223
+2026-12-24T02:32:48Z jc-7 end zuiddrecht-seed-upgrade-path-1223 openregister#16928 ready (skipped-set retry), occ unblock steps queued
