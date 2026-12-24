@@ -197,3 +197,5 @@
 2026-12-24T09:31:21Z cb-8 end ConductionNL/.github#1175 nextcloud/tables#3429 prototyped partial: ConductionNL/tables#128 draft, 6 component tests pass, build ok
 - 2026-12-24T09:31:21Z cb-8 run-end 40m reason:other: one prototype slice done (tables#128, #3429 partial); too little time left for #3422's NcTable copy stories:ConductionNL/.github#1175
 2026-12-24T10:25:31Z cb-8 start
+2026-12-24T10:52:57Z cb-8 end ConductionNL/openregister#17005,#16998,#16997 archived in openregister#17018 (CI queued); ConductionNL/openregister#17002 task 7 in integriq#5194 (lint-check red inherited, waits integriq#5156)
+- 2026-12-24T10:52:57Z cb-8 run-end 34m reason:other: both PRs wait on CI (OR runners backlogged, integriq lint-check red from main); too little left for another story stories:ConductionNL/openregister#17005,ConductionNL/openregister#16998,ConductionNL/openregister#16997,ConductionNL/openregister#17002
