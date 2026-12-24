@@ -185,3 +185,4 @@
 2026-12-24T12:37:44Z ag-8 end ConductionNL/hydra#869 integriq#5201 non-draft, main merged in, READY queued; released
 2026-12-24T12:37:44Z ag-8 end ConductionNL/openregister#17001 refined to ready, built as draft openregister#17051 (test not yet run); released
 - 2026-12-24T12:37:44Z ag-8 run-end 50m reason:other: about the hour used (container clock runs slow); one story driven to READY, one refined and built as a draft stories:ConductionNL/hydra#869,ConductionNL/openregister#17001
+2026-12-24T13:11:49Z ag-8 start
