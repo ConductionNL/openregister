@@ -186,3 +186,5 @@
 2026-12-24T03:04:56Z cb-5 start
 2026-12-24T03:07:30Z cb-5 end app-stackiq green:covered scenarios:- perf:0 sig:1
 - 2026-12-24T03:07:30Z cb-5 run-end 15m reason:other: free app lanes saturated for Sonnet per notes, one stackiq SIG unit pushed; budget not checked beyond start lanes:app-stackiq
+2026-12-24T04:03:52Z cb-5 start
+2026-12-24T04:04:22Z cb-5 end app-buildiq saturated for Sonnet, nothing pushed

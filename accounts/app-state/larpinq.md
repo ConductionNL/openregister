@@ -462,3 +462,4 @@
 
 2026-12-24T03:37:49Z cb-1 (sonnet) app-larpinq goal 5: larpinq#1441 (feature/cov-larpinq-cb1-1224 -> feature/test-coverage, non-draft): testAnUnlinkedCharacterHasNoPlayerRecipient, mutant caught, gate-19 33 -> 32. The other 32 are browser/narrative scenarios or need a seeded stack; larpinq-adopt-or-abstractions manifest-loads-on-app-boot is not a src/main.js useAppManifest call (CnAppRoot path), so no cheap unit test. hermiq checked first: SIG covered by open #2577-#2581.
 - 2026-12-24T03:37:49Z cb-1 run-end 5m reason:other: hermiq SIG covered by open PRs, larpinq coverage tail browser-only; Sonnet cannot take build goal; wall clock read ~5m since start lanes:app-hermiq,app-larpinq
+- 2026-12-24T04:14:09Z cb-6 run-end 8m reason:other: every main red already has an open fix PR (shillinq #4193/#4194, keepiq #2425, integriq #5114), build goal is Opus-only, SIG/coverage tails covered by open PRs lanes:app-larpinq,app-shillinq
