@@ -355,3 +355,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T06:05:31Z cb-5 QUESTION decidiq: wcag-audit-report never produced; dispatch run 51502481301 has no E2E job (ADR-145 e2e promotion-only). Needs a .github quality.yml change or a tag build; see accounts/app-state/decidiq.md
 - 2026-12-24T07:32:20Z mijn-conduction-build-r2-1222 (pool jc-8) READY portaliq#5044 new head 3d837659 (phpmd ShortMethodName fix: of -> protectionOf; phpmd/phpcs/PHPUnit clean on the touched files)
 - 2026-12-24T08:39:25Z app-shillinq (pool ag-3) READY shillinq#4216
+- 2026-12-24T09:13:42Z cb-6 COVERAGE 2026-12-24 measured (story .github#1173); cov/DELTA-2026-12-24.md
