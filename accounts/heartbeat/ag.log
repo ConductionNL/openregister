@@ -2146,3 +2146,4 @@
 2026-12-24T08:41:00Z ag-8 end perf-own-portaliq-portals-1223 ticked 174->150
 2026-12-24T08:41:43Z ag-4 start
 2026-12-24T08:44:27Z ag-4 end app-decidiq green:covered scenarios:n/a perf:0 sig:2 units
+2026-12-24T08:50:28Z ag-8 end app-larpinq larpinq#1449
