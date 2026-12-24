@@ -655,3 +655,6 @@
 
 2026-12-24T01:54:36Z cb-2 (sonnet) app-stackiq goal 4: refactored SettingsService getDebugInfo, testEmailConnection (logging helpers), createAndConfigureUserGroups, tests green and mutants caught, but push/PR was refused by auto mode and NOT retried; not on GitHub (see COORDINATOR-QUEUE). Redo these three. Left: loadSettings 72, addViewDataToXmlNode 60, generateXmlFromObjects 49, CmdbWorkbookReader::readValues 52.
 - 2026-12-24T01:54:36Z cb-2 run-end 17m reason:other: push+PR for stackiq SIG branch refused by auto mode, not retried lanes:app-learniq,app-stackiq
+
+2026-12-24T02:03:38Z cc-4 (sonnet) app-stackiq goal 4: stackiq#2997 (feature/sig-units-stackiq-cc4-1224 -> feature/refactoring, non-draft): redo of cb-2's SettingsService splits: createAndConfigureUserGroups, getDebugInfo, testEmailConnection into helpers. 215 tests green, phpcs clean, 2 mutants caught. Left: loadSettings 72, addViewDataToXmlNode 60, generateXmlFromObjects 49, CmdbWorkbookReader::readValues 52.
+- 2026-12-24T02:03:38Z cc-4 run-end 30m reason:other: one SIG PR pushed; remaining stackiq units need ArchiMate PRs merged first lanes:app-stackiq
