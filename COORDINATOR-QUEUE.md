@@ -28609,3 +28609,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-24T05:29:47Z app-dossiq (pool cb-8) WITHDRAWN dossiq#10251 superseded by 7bf706e25 (SubstitutionService::create already takes one fields array building SubstitutionRequest)
 - 2026-12-24T05:29:47Z app-dossiq (pool cb-8) WITHDRAWN dossiq#10253 superseded by dc8086c19 (TermService::recordEvent already takes one event array)
 - 2026-12-24T05:29:47Z app-dossiq (pool cb-8) WITHDRAWN dossiq#10260 superseded by e0fc6f872 + 17a03676d (same five test classes already on feature/refactoring)
+- 2026-12-24T15:29:59Z portal-boards-conduction-1220 (pool ag-7) READY portaliq#5020 080ad626 (supersedes 39dc619a: merged origin/main for its 0.240.0 inbox archive; this PR stays at register 0.244.0 / portalAccount 0.22.0, above main; register PHPUnit 34 + account 12 green, schema-l10n 0 uncovered; gate 120 info.xml left to the release PR)
