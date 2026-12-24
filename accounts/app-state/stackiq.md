@@ -669,3 +669,4 @@
 2026-12-24T04:40:30Z cc-1 (sonnet) app-stackiq: main green (CI success 22:42Z), 20 SIG PRs open into feature/refactoring, no conflicts. Goal 5: the 'untested' lib classes left are pure data holders or interfaces (CoverageIndex, FullSyncRun, RecipientRecording, CmdbOwnerLookup, GemmaRelationshipEnds): no behaviour to assert, no tests written. Nothing pushed to stackiq.
 - 2026-12-24T04:40:30Z cc-1 run-end 13m reason:context-full (very large instruction context) lanes:app-stackiq
 2026-12-24T05:38:40Z jc-3 (sonnet) app-stackiq: every remaining SIG unit already has an open PR into feature/refactoring (#2989-#3007); only CmdbWorkbookReader::readValues left (phpmd class-length trap). Mains of filinq/opencatalogi green. Nothing pushed.
+2026-12-24T06:05:00Z jc-6 (sonnet) app-stackiq: saturated (all SIG units have open PRs, only readValues left). Nothing pushed.
