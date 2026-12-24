@@ -1,0 +1,1 @@
+- 2026-12-24T13:04:44Z mijn-conduction-build-r2-1222 (pool jc-8) READY portaliq#5044 new head 4266b27b (gate-122 fix: card props via shared ownCardMixin, read through api.request instead of a new portalApi method; ratchet 0 findings, check:specs 411 OK)
