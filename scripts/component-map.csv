@@ -6639,3 +6639,6 @@ Controller/Support/ConsumerTokenGrants.php,,Controller,,,,,Integrations
 Controller/Support/QualityAuditActions.php,,Controller,,,,,Compliance
 Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Listener/DeclaredFlowFactory.php,,Listener,,,,,Processes
+Listener/DeclaredFlowImporter.php,,Listener,,,,,Processes
+Listener/DeclaredFlowPublisher.php,,Listener,,,,,Processes
