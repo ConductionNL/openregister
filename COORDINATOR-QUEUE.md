@@ -31356,3 +31356,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-24T12:42:11Z hydra#868 (pool jc-7) READY integriq#5206
 - 2026-12-24T12:48:48Z ConductionNL/.github#1188 (pool cc-8) READY .github#1189: bin/no-new-red.sh exits 0 (33 green, mergeable clean); the REST merge was refused by the session's auto mode, so it is left for the coordinator round.
 - 2026-12-24T12:49:23Z ConductionNL/.github#1188 (pool cc-8) NOTE nextcloud-vue#3671 all checks green (diff scope ran) but BLOCKED: development ruleset requires context 'Playwright (e2e)' that no job reports any more; needs an admin ruleset edit (Ruben).
+- 2026-12-24T14:31:32Z (pool cc-8) NOTE openregister main: 'Frontend Coverage' red on every PR (8/8 latest runs): 3 stale DOM golden snapshots in src/modals/selectOptions.dom.golden.spec.js and src/views/settings/sections/FileConfiguration.selects.dom.golden.spec.js; needs a main-green fix (kind:fix priority:1).
