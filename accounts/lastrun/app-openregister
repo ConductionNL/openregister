@@ -1,1 +1,1 @@
-2026-12-24T05:22:47Z cb-7 openregister#16935: 6 Flow phpmd splits (FlowLocator, FlowNodeRegistry, FlowNodeRightsGuard, FlowRecipientAddresses, ObjectReadNode, ExtendInputNode); rest of lib/Service/Flow listed in app-state
+2026-12-24T06:20:40Z cc-8 openregister#16938: six Flow phpmd CBO splits (FlowTriggerService/Validator, LinkObjectNode, SubFlowNode, AuditTrailNode, FlowHopAudit)
