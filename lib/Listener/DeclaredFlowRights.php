@@ -80,7 +80,7 @@ class DeclaredFlowRights {
 	 */
 	public function assertMayAuthor(Flow $flow, ?array $stored): void {
 		$document = $this->documentOf(flow: $flow);
-		if ($stored !== null && json_encode($stored) === json_encode($document)) {
+		if ($this->unchanged(document: $document, stored: $stored) === true) {
 			return;
 		}
 
@@ -94,6 +94,18 @@ class DeclaredFlowRights {
 			throw new RuntimeException('the steps of this flow cannot be checked against the node rights');
 		}
 	}//end assertMayAuthor()
+
+	/**
+	 * Whether the declared graph equals the stored one.
+	 *
+	 * @param array<string, mixed>|null $document The declared graph.
+	 * @param array<string, mixed>|null $stored   The stored graph, or null on a first import.
+	 *
+	 * @return bool
+	 */
+	private function unchanged(?array $document, ?array $stored): bool {
+		return $stored !== null && json_encode($stored) === json_encode($document);
+	}//end unchanged()
 
 	/**
 	 * The node rights guard, or null when it cannot be resolved.
