@@ -20,39 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Registers;
 
-use InvalidArgumentException;
-use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Event\ApplicationCreatedEvent;
-use OCA\OpenRegister\Event\ApplicationDeletedEvent;
-use OCA\OpenRegister\Event\ApplicationUpdatedEvent;
-use OCA\OpenRegister\Event\ConfigurationCreatedEvent;
-use OCA\OpenRegister\Event\ConfigurationDeletedEvent;
-use OCA\OpenRegister\Event\ConfigurationUpdatedEvent;
-use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
-use OCA\OpenRegister\Event\FlowRunTerminalEvent;
-use OCA\OpenRegister\Event\OrganisationCreatedEvent;
-use OCA\OpenRegister\Event\OrganisationDeletedEvent;
-use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
-use OCA\OpenRegister\Event\RegisterCreatedEvent;
-use OCA\OpenRegister\Event\RegisterDeletedEvent;
-use OCA\OpenRegister\Event\RegisterUpdatedEvent;
-use OCA\OpenRegister\Event\SchemaCreatedEvent;
-use OCA\OpenRegister\Event\SchemaDeletedEvent;
-use OCA\OpenRegister\Event\SchemaUpdatedEvent;
-use OCA\OpenRegister\Event\SourceCreatedEvent;
-use OCA\OpenRegister\Event\SourceDeletedEvent;
-use OCA\OpenRegister\Event\SourceUpdatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\ApplicationInterface;
-use OCA\OpenRegister\Kernel\Contracts\ConfigurationInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
-use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
+use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
-use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -65,6 +37,33 @@ use OCP\EventDispatcher\IEventDispatcher;
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
  */
 final class EntityEventPublisher implements EntityEventsInterface {
+	/**
+	 * Application, configuration and organisation events.
+	 *
+	 * @var AppEntityEventPublisher
+	 */
+	private readonly AppEntityEventPublisher $app;
+
+	/**
+	 * Register and schema events.
+	 *
+	 * @var RegisterSchemaEventPublisher
+	 */
+	private readonly RegisterSchemaEventPublisher $registerSchema;
+
+	/**
+	 * Source events.
+	 *
+	 * @var SourceEventPublisher
+	 */
+	private readonly SourceEventPublisher $source;
+
+	/**
+	 * Relation decision and flow run events.
+	 *
+	 * @var RecordEventPublisher
+	 */
+	private readonly RecordEventPublisher $record;
 
 	/**
 	 * Constructor.
@@ -73,9 +72,11 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
-	public function __construct(
-		private readonly IEventDispatcher $dispatcher,
-	) {
+	public function __construct(IEventDispatcher $dispatcher) {
+		$this->app            = new AppEntityEventPublisher(dispatcher: $dispatcher);
+		$this->registerSchema = new RegisterSchemaEventPublisher(dispatcher: $dispatcher);
+		$this->source         = new SourceEventPublisher(dispatcher: $dispatcher);
+		$this->record         = new RecordEventPublisher(dispatcher: $dispatcher);
 	}//end __construct()
 
 	/**
@@ -89,7 +90,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function applicationCreated(Entity $application): void {
-		$this->dispatcher->dispatchTyped(new ApplicationCreatedEvent(application: self::narrow(entity: $application, class: ApplicationInterface::class)));
+		$this->app->applicationCreated(application: $application);
 	}//end applicationCreated()
 
 	/**
@@ -104,12 +105,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function applicationUpdated(Entity $newApplication, Entity $oldApplication): void {
-		$this->dispatcher->dispatchTyped(
-			new ApplicationUpdatedEvent(
-				newApplication: self::narrow(entity: $newApplication, class: ApplicationInterface::class),
-				oldApplication: self::narrow(entity: $oldApplication, class: ApplicationInterface::class)
-			)
-		);
+		$this->app->applicationUpdated(newApplication: $newApplication, oldApplication: $oldApplication);
 	}//end applicationUpdated()
 
 	/**
@@ -123,7 +119,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function applicationDeleted(Entity $application): void {
-		$this->dispatcher->dispatchTyped(new ApplicationDeletedEvent(application: self::narrow(entity: $application, class: ApplicationInterface::class)));
+		$this->app->applicationDeleted(application: $application);
 	}//end applicationDeleted()
 
 	/**
@@ -137,9 +133,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function configurationCreated(Entity $configuration): void {
-		$this->dispatcher->dispatchTyped(
-			new ConfigurationCreatedEvent(configuration: self::narrow(entity: $configuration, class: ConfigurationInterface::class))
-		);
+		$this->app->configurationCreated(configuration: $configuration);
 	}//end configurationCreated()
 
 	/**
@@ -154,12 +148,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function configurationUpdated(Entity $newConfiguration, Entity $oldConfiguration): void {
-		$this->dispatcher->dispatchTyped(
-			new ConfigurationUpdatedEvent(
-				newConfiguration: self::narrow(entity: $newConfiguration, class: ConfigurationInterface::class),
-				oldConfiguration: self::narrow(entity: $oldConfiguration, class: ConfigurationInterface::class)
-			)
-		);
+		$this->app->configurationUpdated(newConfiguration: $newConfiguration, oldConfiguration: $oldConfiguration);
 	}//end configurationUpdated()
 
 	/**
@@ -173,9 +162,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function configurationDeleted(Entity $configuration): void {
-		$this->dispatcher->dispatchTyped(
-			new ConfigurationDeletedEvent(configuration: self::narrow(entity: $configuration, class: ConfigurationInterface::class))
-		);
+		$this->app->configurationDeleted(configuration: $configuration);
 	}//end configurationDeleted()
 
 	/**
@@ -189,9 +176,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function organisationCreated(Entity $organisation): void {
-		$this->dispatcher->dispatchTyped(
-			new OrganisationCreatedEvent(organisation: self::narrow(entity: $organisation, class: Organisation::class))
-		);
+		$this->app->organisationCreated(organisation: $organisation);
 	}//end organisationCreated()
 
 	/**
@@ -206,12 +191,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function organisationUpdated(Entity $newOrganisation, Entity $oldOrganisation): void {
-		$this->dispatcher->dispatchTyped(
-			new OrganisationUpdatedEvent(
-				newOrganisation: self::narrow(entity: $newOrganisation, class: Organisation::class),
-				oldOrganisation: self::narrow(entity: $oldOrganisation, class: Organisation::class)
-			)
-		);
+		$this->app->organisationUpdated(newOrganisation: $newOrganisation, oldOrganisation: $oldOrganisation);
 	}//end organisationUpdated()
 
 	/**
@@ -225,9 +205,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function organisationDeleted(Entity $organisation): void {
-		$this->dispatcher->dispatchTyped(
-			new OrganisationDeletedEvent(organisation: self::narrow(entity: $organisation, class: Organisation::class))
-		);
+		$this->app->organisationDeleted(organisation: $organisation);
 	}//end organisationDeleted()
 
 	/**
@@ -241,7 +219,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function registerCreated(RegisterInterface $register): void {
-		$this->dispatcher->dispatchTyped(new RegisterCreatedEvent(register: self::narrow(entity: $register, class: Register::class)));
+		$this->registerSchema->registerCreated(register: $register);
 	}//end registerCreated()
 
 	/**
@@ -256,12 +234,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function registerUpdated(RegisterInterface $newRegister, RegisterInterface $oldRegister): void {
-		$this->dispatcher->dispatchTyped(
-			new RegisterUpdatedEvent(
-				newRegister: self::narrow(entity: $newRegister, class: Register::class),
-				oldRegister: self::narrow(entity: $oldRegister, class: Register::class)
-			)
-		);
+		$this->registerSchema->registerUpdated(newRegister: $newRegister, oldRegister: $oldRegister);
 	}//end registerUpdated()
 
 	/**
@@ -275,7 +248,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function registerDeleted(RegisterInterface $register): void {
-		$this->dispatcher->dispatchTyped(new RegisterDeletedEvent(register: self::narrow(entity: $register, class: Register::class)));
+		$this->registerSchema->registerDeleted(register: $register);
 	}//end registerDeleted()
 
 	/**
@@ -289,7 +262,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function schemaCreated(SchemaInterface $schema): void {
-		$this->dispatcher->dispatchTyped(new SchemaCreatedEvent(schema: self::narrow(entity: $schema, class: Schema::class)));
+		$this->registerSchema->schemaCreated(schema: $schema);
 	}//end schemaCreated()
 
 	/**
@@ -304,12 +277,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function schemaUpdated(SchemaInterface $newSchema, SchemaInterface $oldSchema): void {
-		$this->dispatcher->dispatchTyped(
-			new SchemaUpdatedEvent(
-				newSchema: self::narrow(entity: $newSchema, class: Schema::class),
-				oldSchema: self::narrow(entity: $oldSchema, class: Schema::class)
-			)
-		);
+		$this->registerSchema->schemaUpdated(newSchema: $newSchema, oldSchema: $oldSchema);
 	}//end schemaUpdated()
 
 	/**
@@ -323,7 +291,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function schemaDeleted(SchemaInterface $schema): void {
-		$this->dispatcher->dispatchTyped(new SchemaDeletedEvent(schema: self::narrow(entity: $schema, class: Schema::class)));
+		$this->registerSchema->schemaDeleted(schema: $schema);
 	}//end schemaDeleted()
 
 	/**
@@ -337,7 +305,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function sourceCreated(Entity $source): void {
-		$this->dispatcher->dispatchTyped(new SourceCreatedEvent(source: self::narrow(entity: $source, class: SourceInterface::class)));
+		$this->source->sourceCreated(source: $source);
 	}//end sourceCreated()
 
 	/**
@@ -352,12 +320,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function sourceUpdated(Entity $newSource, Entity $oldSource): void {
-		$this->dispatcher->dispatchTyped(
-			new SourceUpdatedEvent(
-				newSource: self::narrow(entity: $newSource, class: SourceInterface::class),
-				oldSource: self::narrow(entity: $oldSource, class: SourceInterface::class)
-			)
-		);
+		$this->source->sourceUpdated(newSource: $newSource, oldSource: $oldSource);
 	}//end sourceUpdated()
 
 	/**
@@ -371,7 +334,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function sourceDeleted(Entity $source): void {
-		$this->dispatcher->dispatchTyped(new SourceDeletedEvent(source: self::narrow(entity: $source, class: SourceInterface::class)));
+		$this->source->sourceDeleted(source: $source);
 	}//end sourceDeleted()
 
 	/**
@@ -386,13 +349,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function entityRelationDecisionUpdated(RelationDecisionUpdate $update): void {
-		$this->dispatcher->dispatchTyped(
-			new EntityRelationDecisionUpdatedEvent(
-				relation: self::narrow(entity: $update->relation, class: EntityRelation::class),
-				changedFields: $update->changedFields,
-				actingUser: $update->actingUser
-			)
-		);
+		$this->record->entityRelationDecisionUpdated(update: $update);
 	}//end entityRelationDecisionUpdated()
 
 	/**
@@ -406,28 +363,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function flowRunTerminal(FlowRunEnding $ending): void {
-		$event = new FlowRunTerminalEvent(runUuid: $ending->runUuid, status: $ending->status);
-		$this->dispatcher->dispatchTyped($event->withFailedWrites(count: $ending->failedWrites()));
+		$this->record->flowRunTerminal(ending: $ending);
 	}//end flowRunTerminal()
-
-	/**
-	 * The entity as the class its event carries, refused when a caller passed another class.
-	 *
-	 * @param E $entity The entity a mapper announced.
-	 * @param class-string<T> $class The class or Kernel contract the event carries.
-	 *
-	 * @return T&E
-	 *
-	 * @throws InvalidArgumentException When the entity is not of that class.
-	 *
-	 * @template E of object
-	 * @template T of object
-	 */
-	private static function narrow(object $entity, string $class): object {
-		if ($entity instanceof $class === false) {
-			throw new InvalidArgumentException('Expected ' . $class . ', got ' . get_class($entity) . '.');
-		}
-
-		return $entity;
-	}//end narrow()
 }//end class

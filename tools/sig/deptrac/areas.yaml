@@ -3762,9 +3762,25 @@ deptrac:
         - type: directory
           value: 'lib/Service/Reference/ReferenceCardDeclaration[.]php$'
         - type: directory
+          value: 'lib/Service/Registers/AppEntityEventPublisher[.]php$'
+        - type: directory
+          value: 'lib/Service/Registers/ApplicationEventPublisher[.]php$'
+        - type: directory
+          value: 'lib/Service/Registers/ConfigurationEventPublisher[.]php$'
+        - type: directory
           value: 'lib/Service/Registers/EntityEventPublisher[.]php$'
         - type: directory
+          value: 'lib/Service/Registers/NarrowsEventEntity[.]php$'
+        - type: directory
+          value: 'lib/Service/Registers/OrganisationEventPublisher[.]php$'
+        - type: directory
+          value: 'lib/Service/Registers/RecordEventPublisher[.]php$'
+        - type: directory
           value: 'lib/Service/Registers/RegisterCacheHandler[.]php$'
+        - type: directory
+          value: 'lib/Service/Registers/RegisterSchemaEventPublisher[.]php$'
+        - type: directory
+          value: 'lib/Service/Registers/SourceEventPublisher[.]php$'
         - type: directory
           value: 'lib/Service/Registry/[^/]*$'
         - type: directory
