@@ -3931,6 +3931,9 @@ Service/Translation/TranslationProviderInterface.php,7,Service,Configuration,Con
 Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Core
 Service/TranslationStatusService.php,143,Service,Configuration,Configuration/Service/TranslationStatusService.php,0,200,Core
 Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
+Service/Urn/UrnCatalogLookup.php,,Service,,,,,Core
+Service/Urn/UrnInstanceSlug.php,,Service,,,,,Core
+Service/Urn/UrnMoveTrail.php,,Service,,,,,Core
 Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLinkWriter.php,0,,Integrations
 Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/ImportReport.php,0,,Platform
 Service/UserMigration/ImportTarget.php,43,Service,Service,Service/UserMigration/ImportTarget.php,0,,Platform
