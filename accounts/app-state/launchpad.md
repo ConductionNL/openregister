@@ -567,3 +567,4 @@
 - 2026-12-24T03:58:16Z cb-3 run-end 17m reason:other: one SIG PR pushed; remaining app lanes saturated/leased for Sonnet, lanes:app-launchpad
 2026-12-24T04:00:10Z cb-3 (sonnet) launchpad#(see queue) RecurrenceResolver::validate split (branch feature/sig-launchpad-cb3-0412 -> feature/refactoring). Left: FirstPaintLayout::flowScaled 19, PlacementUpdater::applyDisplayUpdates 10.
 - 2026-12-24T04:00:10Z cb-3 run-end 28m reason:other: two SIG PRs pushed (launchpad#4639 + RecurrenceResolver); remaining units need layout-algorithm care/Opus, other app lanes saturated lanes:app-launchpad
+2026-12-24T04:00:48Z cb-3 launchpad#4639 and #4640 CLOSED: feature/refactoring already had the same TenantThemeService::refusalFor and RecurrenceResolver::validate splits. TRAP: feature/refactoring is ahead of main on launchpad; list units from a feature/refactoring checkout, not main.
