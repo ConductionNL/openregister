@@ -28610,3 +28610,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-24T05:29:47Z app-dossiq (pool cb-8) WITHDRAWN dossiq#10251 superseded by 7bf706e25 (SubstitutionService::create already takes one fields array building SubstitutionRequest)
 - 2026-12-24T05:29:47Z app-dossiq (pool cb-8) WITHDRAWN dossiq#10253 superseded by dc8086c19 (TermService::recordEvent already takes one event array)
 - 2026-12-24T05:29:47Z app-dossiq (pool cb-8) WITHDRAWN dossiq#10260 superseded by e0fc6f872 + 17a03676d (same five test classes already on feature/refactoring)
+- 2026-12-24T06:03:08Z portal-boards-conduction-1220 (pool cc-7) pipelinq#5584 head 180ccd9: second gate 122 fix (helpers under 3 parameters); PHPUnit Portal 78 OK, phpcs/psalm clean
