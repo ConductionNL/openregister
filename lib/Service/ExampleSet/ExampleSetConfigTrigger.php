@@ -62,6 +62,17 @@ class ExampleSetConfigTrigger {
 	public const APPLIED_KEY = 'example_set_config_applied';
 
 	/**
+	 * Seconds after which a queued or running run that never finished counts as abandoned.
+	 *
+	 * A run whose PHP process died (out of memory, a pod restart, an upgrade) keeps
+	 * state `running` for ever; without this the set never finishes or retries.
+	 * Thirty minutes is several times the longest run seen (a first Zuiddrecht
+	 * install takes minutes), so a dead run is retried within one demo session
+	 * instead of two hours later.
+	 */
+	public const ABANDONED_AFTER = 1800;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IConfig                         $config    Reads the system config.
@@ -243,6 +254,38 @@ class ExampleSetConfigTrigger {
 	}//end outcomeOf()
 
 	/**
+	 * Whether a set's run is still active; a run active for longer than ABANDONED_AFTER is marked failed instead.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-an-abandoned-run-does-not-block-the-config-line
+	 */
+	private function stillActive(string $set): bool {
+		$run = $this->service->activeRun(set: $set);
+		if ($run === null) {
+			return false;
+		}
+
+		$since = (int) ($run['startedAt'] ?? $run['queuedAt'] ?? 0);
+		if ($since === 0 || (time() - $since) < self::ABANDONED_AFTER) {
+			return true;
+		}
+
+		unset($run['passwordsWaiting']);
+		$run['state'] = 'failed';
+		$run['error'] = 'Abandoned: the run did not finish within '.self::ABANDONED_AFTER.' seconds; its process probably died'
+			.' (memory_limit '.ini_get('memory_limit').', a restart or an upgrade).';
+		$this->appConfig->setValueString(AppIdentity::APP_ID, ExampleSetAdminService::RUN_KEY_PREFIX.$set, json_encode($run, JSON_THROW_ON_ERROR));
+		$this->logger->warning(
+			'[ExampleSetConfigTrigger] An abandoned example-set run was marked failed and is queued again',
+			['app' => AppIdentity::APP_ID, 'set' => $set, 'since' => $since]
+		);
+		return false;
+	}//end stillActive()
+
+	/**
 	 * Fold the outcome of every finished queued run into the applied record.
 	 *
 	 * @param array<string, array<string, mixed>> $applied The applied record, updated in place.
@@ -253,7 +296,7 @@ class ExampleSetConfigTrigger {
 		$report = [];
 		$runs   = null;
 		foreach ($applied as $set => $entry) {
-			if (($entry['state'] ?? '') !== 'queued' || $this->service->activeRun(set: (string) $set) !== null) {
+			if (($entry['state'] ?? '') !== 'queued' || $this->stillActive(set: (string) $set) === true) {
 				continue;
 			}
 
