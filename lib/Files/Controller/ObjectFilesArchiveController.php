@@ -26,9 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller;
 
-use OCA\OpenRegister\Files\Controller\Support\ArchiveCaller;
 use OCA\OpenRegister\Files\Controller\Support\ArchiveDownload;
-use OCA\OpenRegister\Files\Controller\Support\ArchiveRequest;
+use OCA\OpenRegister\Files\Controller\Support\ArchiveRequests;
 use OCA\OpenRegister\Files\Controller\Support\ArchiveZipper;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
@@ -61,6 +60,13 @@ class ObjectFilesArchiveController extends Controller {
 	private readonly ArchiveDownload $download;
 
 	/**
+	 * Reads the archive request.
+	 *
+	 * @var ArchiveRequests
+	 */
+	private readonly ArchiveRequests $requests;
+
+	/**
 	 * Build the controller.
 	 *
 	 * @param IRequest                       $request      The request.
@@ -75,11 +81,12 @@ class ObjectFilesArchiveController extends Controller {
 		IRequest $request,
 		ObjectFilesArchiveInterface $archive,
 		LoggerInterface $logger,
-		private readonly IUserSession $userSession,
+		IUserSession $userSession,
 		?ReadPurposeCheckInterface $purposeGuard = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
+		$this->requests = new ArchiveRequests(request: $request, userSession: $userSession);
 		$this->download = new ArchiveDownload(
 			zipper: new ArchiveZipper(archive: $archive, logger: $logger),
 			purposeGuard: $purposeGuard
@@ -115,19 +122,6 @@ class ObjectFilesArchiveController extends Controller {
 		$objectService->setRegister(register: $register);
 		$objectService->setSchema(schema: $schema);
 
-		return $this->download->respond(objectService: $objectService, request: $this->archiveRequest(id: $id));
+		return $this->download->respond(objectService: $objectService, request: $this->requests->forObject(id: $id));
 	}//end downloadFiles()
-
-	/**
-	 * The request: the object and who asks under which file name.
-	 *
-	 * @param string $id The identifier of the object.
-	 *
-	 * @return ArchiveRequest
-	 */
-	private function archiveRequest(string $id): ArchiveRequest {
-		$caller = new ArchiveCaller(zipName: $this->request->getParam(key: 'filename'), signedIn: $this->userSession->getUser() !== null);
-
-		return new ArchiveRequest(id: $id, caller: $caller);
-	}//end archiveRequest()
 }//end class
