@@ -1,1 +1,1 @@
-2026-12-23T18:44:15Z openregister L1 merge (SchemaDocumentFetcher/RdfGraphMapper not on main; PRs 16860 l1b, 16839 l5 open)
+2026-12-24T02:13:14Z recheck ag-8: #16860 (l1b) had all CI cancelled and was 18 behind; main merged in (b1627ddd), CI restarted; still waits on its merge

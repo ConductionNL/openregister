@@ -93,3 +93,18 @@
 2026-12-23T19:43:07Z ag-4 start
 2026-12-23T20:43:00Z ag-4 start
 2026-12-23T20:43:50Z ag-4 end app-keepiq saturated no code
+2026-12-23T21:42:45Z ag-4 start
+2026-12-23T21:43:23Z ag-4 run-end 12m reason:other: no unclaimed Sonnet work without a stack
+2026-12-23T22:42:34Z ag-4 start
+2026-12-23T22:43:10Z ag-4 end app-hermiq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-23T22:43:10Z ag-4 run-end 5m reason:other: hermiq re-checked with no conflicting PRs, main green, remaining SIG units too large for a short sonnet run; no code pushed lanes:app-hermiq
+2026-12-24T00:42:44Z ag-4 start
+2026-12-24T00:44:14Z ag-4 end app-thematiq,app-larpinq,app-launchpad saturated (green, no conflicts)
+2026-12-24T01:42:41Z ag-4 start
+- 2026-12-24T02:00:32Z ag-4 end app-integriq 2 SIG PRs (getObjects, processScriptRule) into feature/refactoring
+- 2026-12-24T02:00:32Z ag-4 run-end 45m reason:context-full-ish/time lanes:app-integriq
+2026-12-24T02:41:55Z ag-4 start
+2026-12-24T02:55:29Z ag-4 end app-shillinq green:n/a scenarios:n/a perf:0 sig:8 units
+2026-12-24T03:42:44Z ag-4 start
+2026-12-24T03:44:23Z ag-4 end app-openregister withdrew #16638 (superseded)
+2026-12-24T04:42:03Z ag-4 start

@@ -171,3 +171,22 @@
 2026-12-23T21:08:57Z cc-5 start
 2026-12-23T21:10:07Z cc-5 end app-versioniq green:yes scenarios:none perf:0 sig:0
 - 2026-12-23T21:10:07Z cc-5 run-end 15m reason:other: versioniq DONE; cheap stale-exclusion fixes in filinq/keepiq/stackiq already done or ambiguous; no context-fit buildable goal for sonnet lanes:app-versioniq
+2026-12-23T22:08:27Z cc-5 start
+2026-12-23T22:09:16Z cc-5 end app-hermiq hermiq saturated (main green, no conflicts)
+2026-12-23T23:09:20Z cc-5 start
+2026-12-23T23:09:53Z cc-5 run-end 10m reason:other: all remaining app goals are taken, stack-only or Opus build; no honest Sonnet candidate lanes:app-versioniq
+2026-12-24T00:08:11Z cc-5 start
+2026-12-24T00:08:40Z cc-5 end app-dossiq saturated for Sonnet, nothing pushed
+2026-12-24T01:08:18Z cc-5 start
+2026-12-24T01:08:53Z cc-5 end app-decidiq saturated for Sonnet, nothing pushed
+- 2026-12-24T01:08:53Z cc-5 run-end 6m reason:other: decidiq open PRs all blocked on checks, no conflicts, remaining goals Opus-only or UI/drift; other app lanes saturated per lastrun lanes:app-decidiq
+2026-12-24T02:08:41Z cc-5 start
+2026-12-24T02:16:09Z cc-5 end or-main-gates-spec-1223 gate 46 fixed #16926
+- 2026-12-24T02:16:09Z cc-5 run-end 14m reason:context-full lanes:or-main-gates-spec-1223
+2026-12-24T03:08:07Z cc-5 start
+2026-12-24T03:08:30Z cc-5 end app-thematiq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-24T03:08:30Z cc-5 run-end 5m reason:other: every app lane saturated or Opus-only per app-state notes and main CI scan; no sonnet-sized work found lanes:app-thematiq
+2026-12-24T04:08:18Z cc-5 start
+2026-12-24T04:08:57Z cc-5 end app-versioniq green:yes scenarios:7 left need stack perf:0 sig:0
+2026-12-24T05:08:30Z cc-5 start
+2026-12-24T05:09:27Z cc-5 end app-learniq no code, saturated for sonnet

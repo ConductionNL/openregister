@@ -2262,3 +2262,37 @@
 2026-12-23T21:02:24Z cb-4 end app-pipelinq green:n/a scenarios:stale-excl 12->3 perf:0 sig:0
 - 2026-12-23T21:02:24Z cb-4 run-end 12m reason:other: remaining free work needs a stack or the gate pairing study; app lanes saturated/leased lanes:app-versioniq(done),app-pipelinq
 2026-12-23T21:20:00Z cb-7 start
+2026-12-23T21:43:48Z cb-7 end app-stackiq green:yes(main da1fbb6) build:stackiq#2986 scenarios:0 perf:0 sig:0
+- 2026-12-23T21:43:48Z cb-7 run-end 45m reason:other: estimated (container clock reads ~24m, unreliable); one build PR stackiq#2986 (one PR per repo); surveyed learniq/hermiq/pipelinq build work for the next Opus owner (learniq: only route removal next release; hermiq: live account checks only) lanes:app-planninq(no open changes),app-stackiq
+2026-12-23T21:58:53Z cb-4 start
+2026-12-23T22:05:00Z cb-5 start
+2026-12-23T22:20:07Z cb-5 end app-shillinq shillinq#4199
+- 2026-12-23T22:20:07Z cb-5 run-end 30m reason:other: sonnet, free lanes saturated, one refactor PR shipped, no more sonnet-sized work found lanes:app-humaniq,app-shillinq
+2026-12-23T22:34:23Z cb-4 (sonnet) run-end 35m reason:other: pipelinq main red fix #5564 already open, humaniq saturated for Sonnet; remaining pipelinq SIG units overlap #5571/#5572 or are public APIs/literal lists lanes:app-humaniq,app-pipelinq
+2026-12-23T22:34:23Z cb-4 end app-pipelinq green:covered(#5564) scenarios:- perf:0 sig:18 units (#5577)
+2026-12-23T23:20:10Z cb-7 start
+2026-12-23T23:25:57Z cb-8 start
+2026-12-23T23:45:16Z cb-2 start
+2026-12-23T23:45:55Z cb-2 end app-dossiq nothing Sonnet-sized left
+2026-12-23T23:50:32Z cb-3 start
+2026-12-23T23:51:36Z cb-3 end app-learniq green:yes scenarios:244 uncovered perf:0 sig:0
+2026-12-23T23:54:08Z cb-7 end app-hermiq green:covered scenarios:+2 tests perf:0 sig:5 units (hermiq#2577)
+- 2026-12-23T23:54:08Z cb-7 run-end 33m reason:context-full lanes:app-hermiq
+2026-12-23T23:57:33Z cb-8 end app-decidiq green:1 PR (#3219) scenarios:+4 linked perf:0 sig:0 build:#3220,#3222,#3223 fix:#3221
+- 2026-12-23T23:57:33Z cb-8 run-end 32m reason:other: wrapped up before a fifth build item that would not fit the remaining time; app-decidiq reached main-green PR + 4 PRs lanes:app-decidiq
+2026-12-24T00:39:30Z cb-1 start
+2026-12-24T00:43:47Z cb-2 start
+2026-12-24T00:54:22Z cb-2 end cov-decidiq-a-m scenarios:775->774 PR decidiq#3224
+2026-12-24T01:19:08Z cb-7 start
+2026-12-24T01:19:57Z cb-7 end coordinator keepiq decision, health
+2026-12-24T01:20:51Z cb-1 end app-filinq green:yes scenarios:n/a perf:0 sig:~70 units (filinq#3071)
+2026-12-24T01:45:43Z cb-7 end app-keepiq green:yes(main) scenarios:- perf:0 sig:0 build: keepiq#2426 +4 commits
+2026-12-24T01:46:12Z cb-7 end app-hermiq green:covered(open PRs) scenarios:- perf:0 sig:0 build: blocked on live credentials
+- 2026-12-24T01:46:12Z cb-7 run-end 29m reason:other: coordinator pass done (keepiq QUESTION decided), then built that decision plus two board gaps as 4 commits on keepiq#2426 (push budget for that PR used, one PR per repo per run); app-hermiq's open tasks all need live accounts or keys; the ~15 minutes left are too short for an openregister setup (composer ~12 min) to build the routed findOpenByKind item lanes:coordinator,app-keepiq(keepiq#2426),app-hermiq
+2026-12-24T02:12:12Z cb-6 start
+2026-12-24T04:12:36Z cb-6 start
+2026-12-24T04:14:09Z cb-6 end app-larpinq,app-shillinq saturated for Sonnet, no code
+2026-12-24T04:37:55Z cb-1 start
+2026-12-24T04:53:29Z cb-1 end app-portaliq green:yes perf:0 sig:4 units
+2026-12-24T04:54:21Z cb-1 end app-portaliq #5059 editingContext
+2026-12-24T05:12:24Z cb-6 start

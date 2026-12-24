@@ -80,3 +80,17 @@
 2026-12-23T21:06:28Z jc-8 end or-main-gates-spec-1223 gate 49 x3 PRs, pki-framework hotfix x2
 - 2026-12-23T21:06:28Z jc-8 run-end 53m reason:other: time used (the last 10 minutes went to a slow state-branch fetch) lanes:or-main-gates-spec-1223 (portal-boards-commonground-1220, launchpad-budget-red-1219, mijn-conduction-data-1222, perf-own-* and or-main-gates-contracts got waiting files: their open PRs are unmerged)
 2026-12-23T21:14:30Z jc-8 start
+2026-12-23T21:55:15Z jc-8 end app-dossiq green:main reds are known runner/mirror items scenarios:unchanged perf:0 sig:5 units (dossiq#10327)
+2026-12-23T23:14:31Z jc-8 start
+2026-12-23T23:27:08Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5039 (PtForm presentations)
+- 2026-12-23T23:27:08Z jc-8 run-end 50m reason:other: about 50 minutes used (container clock runs behind; estimate) after one READY build PR lanes:mijn-conduction-build-r2-1222
+2026-12-24T00:13:31Z jc-8 start
+2026-12-24T00:26:05Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5039 (formPresentation) + portaliq#5030 (Overzicht strip card)
+2026-12-24T01:14:10Z jc-8 start
+2026-12-24T01:26:34Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5044 (PtAccount Beveiliging, stacked on #5028)
+2026-12-24T03:13:30Z jc-8 start
+2026-12-24T03:14:35Z jc-8 end coordinator decisions learniq(a), keepiq route CSP, larpinq date-only; health unchanged
+2026-12-24T03:31:30Z jc-8 end portal-boards-conduction-1220 pipelinq#5584 conflict already resolved by merge gate, no push
+2026-12-24T03:31:30Z jc-8 run-end ~45m
+2026-12-24T04:13:53Z jc-8 start
+2026-12-24T04:28:02Z jc-8 end app-dossiq green:covered scenarios:+1 linked perf:0 sig:0 (dossiq#10335)

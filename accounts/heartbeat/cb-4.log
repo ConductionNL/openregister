@@ -170,3 +170,15 @@
 2026-12-23T19:59:48Z cb-4 end app-stackiq green:yes scenarios:n/a perf:0 sig:1 unit
 - 2026-12-23T19:59:48Z cb-4 run-end ~25m reason:other: context budget nearly spent by the very large instruction context; one SIG PR pushed lanes:app-stackiq
 - 2026-12-23T20:00:49Z cb-4 run-end ~9m reason:context-full (very large instruction context) lanes:app-stackiq
+2026-12-23T22:59:01Z cb-4 start
+2026-12-23T22:59:53Z cb-4 sonnet run-end 8m reason:other: free app lanes reduced to stack-only Playwright, spec drift or Opus-only build; no honest sonnet-sized candidate lanes:app-humaniq
+2026-12-23T23:57:30Z cb-4 start
+2026-12-23T23:58:41Z cb-4 end app-launchpad nothing free: all reds have owner PRs
+2026-12-24T00:58:35Z cb-4 start
+2026-12-24T01:06:59Z cb-4 end app-hermiq green:covered scenarios:n/a perf:0 sig:~17 units (hermiq#2579)
+2026-12-24T01:57:32Z cb-4 start
+2026-12-24T02:59:05Z cb-4 start
+2026-12-24T02:59:45Z cb-4 end app-openregister green:covered scenarios:n/a perf:0 sig:0 (4 stale PRs WITHDRAWN)
+2026-12-24T03:57:31Z cb-4 start
+2026-12-24T04:58:31Z cb-4 start
+2026-12-24T04:58:53Z cb-4 end app-hermiq saturated, no code

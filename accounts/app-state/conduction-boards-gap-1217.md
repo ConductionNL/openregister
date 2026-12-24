@@ -16,3 +16,7 @@
 ## 2026-12-23T09:37:01Z cc-8
 - Dispatched workspace-demo Image (demo=conduction, ref main 97268780, push true) as run 51299524830: the image now carries workspace-demo#372 (merged 03:55Z), the rebuild the 05:58Z waiting line asked for. Next worker: when that run is green, pull TAG=latest and re-measure (BOARDS=conduction-Shell first).
 - On rn-7's 'Alle zaken vs Mijn zaken' item: dossiq main's menu has Your queue, Queue (team-queue), Assigned to me (my-work), My work (MyWorkHome), All cases, but no menu item for the my-cases saved view. So pointing the conduction-Shell row at ?savedView=default:my-cases will not make a 'Mijn zaken' item current; the board's current item needs a dossiq menu entry (or the board follows 'Aan mij toegewezen'). Verify on the running demo before changing either side.
+
+## 2026-12-24T02:28:08Z cb-8
+- shillinq#4176 merged (be544bae). workspace-demo#377 (draft, feature/conduction-shillinq-bigint) moves demos/conduction/apps.env SHILLINQ_REF from e1072cbe to be544bae, nothing else. Image run 51491403603 dispatched on that branch (demo conduction, push false, screenshots false).
+- Next: when 51491403603 is green, write READY workspace-demo#377 in the queue; after it merges dispatch Image on main (push true), pull TAG=latest and re-measure (BOARDS=conduction-Shell first). If it fails again, the log names the next seed defect.

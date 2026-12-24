@@ -197,3 +197,22 @@
 2026-12-23T20:38:40Z jc-3 end perf-l10n-nextcloud-native-1222 waiting on #3647 merge+release
 2026-12-23T20:47:43Z jc-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units (#2985)
 - 2026-12-23T20:47:43Z jc-3 run-end 22m reason:other: perf-l10n lane only waits on nextcloud-vue#3647 merge+release; stackiq#2985 pushed with 2 SIG units, context budget large lanes:perf-l10n-nextcloud-native-1222(waiting),app-stackiq
+2026-12-23T21:38:34Z jc-3 start
+2026-12-23T21:38:50Z jc-3 decidiq exhausted (cb-3/cb-4 notes), switching to portaliq
+2026-12-23T21:39:51Z jc-3 end app-portaliq/app-learniq green:n/a scenarios:n/a (WARN 12->2) perf:0 sig:0 (learniq#3590)
+- 2026-12-23T21:39:51Z jc-3 run-end 25m reason:other: decidiq/portaliq saturated per notes, one learniq PR opened; no remaining Sonnet-doable work found lanes:app-decidiq,app-portaliq,app-learniq
+2026-12-23T22:38:44Z jc-3 start
+2026-12-23T22:40:00Z jc-3 end app-buildiq nothing buildable by sonnet; all reds owned
+- 2026-12-23T22:40:00Z jc-3 run-end 14m reason:other: every main red is already owned by an open PR, build goal is Opus-only, remaining coverage is spec drift or needs a stack lanes:app-versioniq,app-buildiq
+2026-12-24T00:38:58Z jc-3 start
+2026-12-24T00:39:20Z jc-3 end perf-own-dossiq-dashboard-1223 no build, needs refstack
+- 2026-12-24T00:39:20Z jc-3 run-end 7m reason:other: only free lanes are perf/app lanes needing a reference stack or Opus; app lanes covered by many prior runs lanes:perf-own-dossiq-dashboard-1223
+2026-12-24T01:39:00Z jc-3 start
+2026-12-24T01:41:11Z jc-3 end app-stackiq green:yes scenarios:0 perf:0 sig:1 unit
+- 2026-12-24T01:41:11Z jc-3 run-end 20m reason:other: remaining stackiq units are comment-heavy or in files with open SIG PRs; other app lanes saturated for Sonnet or leased lanes:app-stackiq
+2026-12-24T03:38:14Z jc-3 start
+2026-12-24T03:40:27Z jc-3 end app-stackiq stackiq#3005 SIG unit
+- 2026-12-24T03:40:27Z jc-3 run-end ~20m reason:other: contract-flow all READY awaiting merges, other app lanes saturated for Sonnet per notes, one SIG PR pushed lanes:app-stackiq
+2026-12-24T04:38:02Z jc-3 start
+2026-12-24T04:54:52Z jc-3 end or-schema-sources-l4 PR 16933 opened
+- 2026-12-24T04:55:52Z jc-3 run-end 24m reason:other: L4 built and opened (openregister#16933); remaining lanes need a live stack, wait on L1b (#16860, l7), or are saturated for Sonnet (stackiq SIG PRs open; main-green of openregister covered by #16901/#16891) lanes:or-schema-sources-l4,app-stackiq(released unworked)

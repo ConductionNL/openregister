@@ -158,3 +158,18 @@
 2026-12-23T19:44:35Z cb-2 start
 2026-12-23T19:49:51Z cb-2 end app-thematiq saturated; pipelinq#5570 3 SIG units
 2026-12-23T20:43:28Z cb-2 start
+2026-12-23T21:44:40Z cb-2 start
+2026-12-23T21:45:09Z cb-2 end perf-own-dossiq-dashboard-1223 needs refstack, released; or-schema-sources-l3 waiting on L1/L5
+2026-12-23T21:46:12Z cb-2 end app-learniq learniq#3591 gate-19 263->262
+2026-12-23T22:43:55Z cb-2 start
+2026-12-24T01:43:03Z cb-2 start
+2026-12-24T01:44:14Z cb-2 end app-learniq unblocked #3589/#3590, rest needs stack
+2026-12-24T01:54:36Z cb-2 end app-stackiq refused push, queued
+2026-12-24T02:43:44Z cb-2 start
+2026-12-24T02:46:19Z cb-2 end app-dossiq green:covered sig:1 unit (stackiq#3002)
+2026-12-24T03:44:09Z cb-2 start
+2026-12-24T03:45:02Z cb-2 end app-thematiq,app-buildiq saturated, nothing pushed
+- 2026-12-24T03:45:02Z cb-2 run-end 8m reason:other: thematiq and buildiq saturated for Sonnet (all classes tested, gate-19 tail is browser/spec drift), no actionable red or conflict found lanes:app-thematiq,app-buildiq
+2026-12-24T04:43:47Z cb-2 start
+2026-12-24T04:44:10Z cb-2 end app-humaniq saturated for Sonnet, nothing pushed
+- 2026-12-24T04:44:10Z cb-2 run-end 6m reason:other: every app lane saturated for Sonnet per app-state notes (humaniq SIG leftovers in open PRs #1721-#1725; others checked by cb-5/cb-6/cc-5/ag-8 within the last hour) lanes:app-humaniq

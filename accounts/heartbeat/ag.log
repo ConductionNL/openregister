@@ -2085,3 +2085,39 @@
 2026-12-23T21:21:54Z ag-5 end app-openregister green:1 red left (MagicSearchDutch) scenarios:n/a perf:0 sig:0 (#16904)
 2026-12-23T21:21:54Z ag-5 sonnet run-end 41m reason:other: one fix pushed (openregister#16904), stack setup cost 25 min lanes:app-openregister
 2026-12-23T21:36:53Z ag-3 start
+2026-12-23T21:39:37Z ag-3 --- end app-openregister/app-planninq: nothing unclaimed for sonnet
+2026-12-23T22:02:53Z ag-7 start
+2026-12-23T22:35:13Z ag-7 end app-openregister green:no (phpmd reds left, see app-state) scenarios:- perf:0 sig:NoteService+FilesRegistrar (#16910)
+2026-12-23T22:35:13Z ag-7 run-end 32m
+2026-12-23T23:03:51Z ag-7 start
+2026-12-23T23:34:09Z ag-7 end portal-boards-conduction-1220 READY portaliq#5037 #5027, DRAFT #5040
+- 2026-12-23T23:34:09Z ag-7 run-end 46m reason:goal-done-next-app-taken (time limit reached after 2 READY + 1 draft) lanes:portal-boards-conduction-1220
+2026-12-23T23:42:52Z ag-4 start
+2026-12-23T23:44:39Z ag-4 end app-thematiq fixed #3725 conflict
+2026-12-24T00:02:46Z ag-7 start
+2026-12-24T00:03:41Z ag-7 end widget-subscriptions-1223 done (both PRs merged, laptop check left)
+2026-12-24T00:35:42Z ag-7 end perf-own-dossiq-case-page-1223 3 PRs READY (dossiq#10331, nextcloud-vue#3658, #3659)
+2026-12-24T00:36:00Z ag-7 run-end 36m
+2026-12-24T00:56:24Z ag-6 start
+2026-12-24T02:03:00Z ag-7 start
+2026-12-24T02:18:43Z ag-7 end portal-boards-conduction-1220 READY shillinq#4203
+2026-12-24T02:10:37Z ag-8 start
+2026-12-24T02:12:05Z ag-8 end demo-seed-via-wizard-1223 #16844 synced with main, waits
+2026-12-24T02:23:23Z ag-8 end app-humaniq humaniq#1723 controller units split
+2026-12-24T03:04:20Z ag-7 start
+2026-12-24T03:10:43Z ag-8 start
+2026-12-24T03:13:36Z ag-8 end jira-data-completeness-1220 #16492 version bump beta.8 pushed
+2026-12-24T03:39:25Z ag-7 end app-openregister green:covered-by-open-PRs scenarios:- perf:0 sig:0 build:openregister#16931
+2026-12-24T03:41:07Z ag-7 end hub-keepiq-passwork-finish-1219 re-checked, still waits on Ruben's real Passwork (no work)
+- 2026-12-24T03:41:07Z ag-7 run-end 36m reason:other: app-openregister build goal done for this run (openregister#16931 pushed twice, PR updated); every priority-1 lane besides it waits on merges or Ruben (keepiq passwork, portal boards, jira, eboekhouden, widget-chrome re-checked); stopped before starting a fresh multi-file merge (#16638) with under 10 minutes left lanes:hub-keepiq-passwork-finish-1219(checked),app-openregister
+2026-12-24T03:45:41Z ag-8 end iafc-eboekhouden-booking #4173/#4190/#4191 reds fixed, 7 gate-122 left on #4191
+2026-12-24T03:45:53Z ag-8 run-end 36m reason:context-full
+2026-12-24T03:49:28Z ag-5 start
+2026-12-24T04:02:52Z ag-5 end app-opencatalogi green:n/a scenarios:- perf:0 sig:1 unit
+2026-12-24T03:55:34Z ag-6 start
+2026-12-24T03:57:29Z ag-6 end app-keepiq larpinq#1442 sig:1 unit
+2026-12-24T04:03:49Z ag-7 start
+2026-12-24T04:36:30Z ag-7 end portal-boards-conduction-1220 READY portaliq#5052 stackiq#3008
+- 2026-12-24T04:36:30Z ag-7 run-end 32m reason:other: one board unit (two PRs, rendered nl/en/390) done at 32m, too little left for another render cycle lanes:portal-boards-conduction-1220(portaliq#5052, stackiq#3008 READY)
+2026-12-24T04:28:51Z ag-2 start
+2026-12-24T04:29:40Z ag-2 end app-opencatalogi no units left (stale list)

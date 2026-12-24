@@ -108,3 +108,21 @@
 2026-12-23T17:50:21Z ag-5 start
 2026-12-23T18:01:06Z ag-5 end or-main-gates-spec-1223 gate 13 fixed on #16853
 - 2026-12-23T18:01:06Z ag-5 run-end ~25m reason:other: full OR gate run takes >9m and perf lane needs a full NC stack; stopped after one gate fix lanes:or-main-gates-spec-1223
+2026-12-23T21:49:17Z ag-5 start
+2026-12-23T21:51:26Z ag-5 end app-portaliq green:n/a scenarios:493->492 perf:0 sig:0
+- 2026-12-23T21:51:26Z ag-5 run-end 17m reason:other: only no-stack work left for sonnet (rest needs Playwright stack); one anchor PR pushed lanes:app-planninq,app-portaliq
+2026-12-23T22:49:48Z ag-5 start
+2026-12-23T22:51:05Z ag-5 end app-thematiq/app-planninq/or-schema-sources-l2 saturated, no code pushed; remaining lane conduction-core-apps-findings needs a measured NC stack
+- 2026-12-23T22:51:05Z ag-5 run-end 14m reason:other: every Sonnet-eligible app lane DONE/saturated or leased (thematiq, planninq, or-schema-sources-l2 PR#16900 already READY); only core-apps lane left needs a measured stack lanes:app-thematiq,app-planninq,or-schema-sources-l2
+2026-12-23T23:49:23Z ag-5 start
+2026-12-24T00:03:14Z ag-5 end app-pipelinq green:covered perf:0 sig:4 units (#5580)
+2026-12-24T00:49:39Z ag-5 start
+2026-12-24T00:51:06Z ag-5 end app-opencatalogi saturated for Sonnet
+2026-12-24T01:49:48Z ag-5 start
+2026-12-24T01:50:23Z ag-5 end app-opencatalogi saturated, nothing pushed
+- 2026-12-24T01:50:23Z ag-5 run-end 9m reason:other: app-opencatalogi exhausted for Sonnet per 10+ prior notes, mains show no new red, remaining work Opus-only or needs a stack lanes:app-opencatalogi
+2026-12-24T02:50:00Z ag-5 start
+2026-12-24T02:54:33Z ag-5 end app-portaliq green:covered scenarios:n/a perf:0 sig:11 units (portaliq#5048)
+2026-12-24T04:49:24Z ag-5 start
+2026-12-24T04:49:53Z ag-5 end perf-l10n-nextcloud-native-1222 waiting on #3647
+2026-12-24T04:51:58Z ag-5 end app-launchpad launchpad#4642 sig:1 unit

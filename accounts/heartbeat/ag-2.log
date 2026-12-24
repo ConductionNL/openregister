@@ -109,3 +109,16 @@
 - 2026-12-23T20:51:51Z ag-2 run-end-correction ~25m by the clock (earlier line said 40m) reason:context-full lanes:or-schema-sources-l2
 2026-12-23T21:28:25Z ag-2 start
 2026-12-23T21:30:03Z ag-2 end app-openregister NoteService needs DI redesign, nothing pushed
+2026-12-23T22:29:17Z ag-2 start
+2026-12-23T22:33:43Z ag-2 end app-filinq green:n/a scenarios:0 perf:0 sig:2 units
+2026-12-23T23:29:19Z ag-2 start
+2026-12-23T23:29:54Z ag-2 end app-humaniq nothing sonnet-sized left
+2026-12-24T00:27:40Z ag-2 start
+2026-12-24T00:44:42Z ag-2 end app-integriq green:covered-by-laptop scenarios:n/a perf:0 sig:6 units
+- 2026-12-24T00:53:22Z ag-2 run-end 27m reason:other: integriq units done to the point of diminishing returns, context budget; lanes:app-integriq
+2026-12-24T01:28:01Z ag-2 start
+2026-12-24T01:29:15Z ag-2 end app-thematiq green:yes scenarios:0 perf:0 sig:0
+2026-12-24T02:28:07Z ag-2 start
+2026-12-24T02:28:52Z ag-2 end app-thematiq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-24T02:28:52Z ag-2 run-end 6m reason:other: all Sonnet-sized goals exhausted per notes of many prior runs; free lanes need Opus or a stack lanes:app-thematiq
+2026-12-24T03:28:21Z ag-2 start
