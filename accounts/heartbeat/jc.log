@@ -199,3 +199,4 @@
 2026-12-24T09:31:41Z jc-2 start
 - 2026-12-24T09:31:57Z jc-2 run-end 3m reason:no-ready-story stories:none (1185 measured today, 382 waiting, 3662 needs laptop sweep)
 2026-12-24T09:32:11Z jc-7 end app-humaniq green:covered scenarios:- perf:0 sig:2 units (humaniq#1738)
+2026-12-24T09:34:59Z jc-7 end app-learniq green:1 red fixed via learniq#3606 (unmerged) scenarios:- perf:0 sig:0
