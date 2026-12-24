@@ -128,3 +128,5 @@
 2026-12-24T08:27:53Z ag-2 start
 2026-12-24T08:43:20Z ag-2 end app-keepiq green:main-unchecked scenarios:n/a perf:0 sig:4 units (keepiq#2436 open, merge refused)
 2026-12-24T09:28:51Z ag-2 start
+2026-12-24T09:32:47Z ag-2 end app-filinq green:main-unchecked scenarios:2 covered perf:0 sig:0 units filinq#3083
+- 2026-12-24T09:32:47Z ag-2 run-end 35m reason:other: one coverage PR merged, pool story migration still running lanes:app-filinq
