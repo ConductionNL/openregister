@@ -173,3 +173,5 @@
 2026-12-24T02:36:54Z cb-8 end app-keepiq green:yes scenarios:0 perf:0 sig:0 (3.1 CSP survey, notes)
 2026-12-24T03:26:33Z cb-8 start
 2026-12-24T03:38:13Z cb-8 end build-dep-pipelinq-portal READY pipelinq#5586 contract documents
+2026-12-24T04:01:21Z cb-8 end app-portaliq green:covered(not touched) build:portaliq#5050 perf:0 sig:0
+- 2026-12-24T04:01:21Z cb-8 run-end 35m reason:other: both lanes' remaining items wait on releases or decisions (pipelinq#5586 release for portaliq 4.2; keepiq 0.1 for ClientOrganisationsRequestedEvent; SLA per-priority targets need a domain decision); CI of both PRs still queued lanes:build-dep-pipelinq-portal,app-portaliq
