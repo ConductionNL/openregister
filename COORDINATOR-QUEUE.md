@@ -28575,3 +28575,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-24T03:47:36Z contract-flow-1223 (pool cc-2) READY pipelinq#5541 (head 459e9f06, ag-7 gate-122 9->0, tests OK; still a draft, laptop please mark ready)
 - 2026-12-24T03:55:21Z app-shillinq (pool cc-7) READY shillinq#4206 refactor: DownPaymentService::raise, PaymentPlanService::draft, AccountantsdossierExportService::writeZip, LeaseReassessmentService::save into feature/refactoring
 - 2026-12-24T03:56:16Z build-dep-pipelinq-portal (pool cb-8) pipelinq#5586 updated: + client-request-first-response 2.2 (SLA firstResponse met on first answer); still READY
+- 2026-12-24T04:36:30Z portal-boards-conduction-1220 (pool ag-7) READY portaliq#5052 108840cb1 stackiq#3008 7b910cba (PtEnvironment Apps: Beschikbaar reads the release to update to, 'geen' when current; en words for the apps table; rendered)
