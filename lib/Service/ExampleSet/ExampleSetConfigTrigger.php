@@ -149,10 +149,7 @@ class ExampleSetConfigTrigger {
 	 */
 	private function queueChanged(string $set, array $entry, array &$applied): ?string {
 		$fingerprint = self::fingerprint(entry: $entry);
-		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint
-			&& $this->retriesRefusal(set: $set, applied: $applied[$set]) === false
-			&& $this->retriesSkip(set: $set, applied: $applied[$set]) === false
-		) {
+		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retries(set: $set, applied: $applied[$set]) === false) {
 			return null;
 		}
 
@@ -335,6 +332,18 @@ class ExampleSetConfigTrigger {
 		$applied[$set]['apps']  = $this->shippingApps(set: $set);
 		return $state;
 	}//end settleRun()
+
+	/**
+	 * Whether an unchanged line should be queued again: a refusal or a skip the shipping apps have since resolved.
+	 *
+	 * @param string               $set     The set id.
+	 * @param array<string, mixed> $applied Its applied record.
+	 *
+	 * @return bool
+	 */
+	private function retries(string $set, array $applied): bool {
+		return $this->retriesRefusal(set: $set, applied: $applied) === true || $this->retriesSkip(set: $set, applied: $applied) === true;
+	}//end retries()
 
 	/**
 	 * Whether a refused, uninstalled set should be queued again: the apps that ship it changed since.
