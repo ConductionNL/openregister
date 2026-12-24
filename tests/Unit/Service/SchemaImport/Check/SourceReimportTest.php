@@ -225,6 +225,61 @@ class SourceReimportTest extends TestCase {
 	}//end testAConflictNeedsConfirmation()
 
 	/**
+	 * Every conflict kept local: the update applies and the local values stay.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 *
+	 * @return void
+	 */
+	public function testAllConflictsKeptLocalApply(): void {
+		$schema = $this->schema();
+		$schema->setProperties(['name' => ['type' => 'string', 'maxLength' => 10]]);
+
+		$applied = $this->reimport(['name' => ['type' => 'string', 'maxLength' => 50]])->answer($schema, ['apply' => true, 'keptConflicts' => ['name']]);
+
+		$this->assertSame(200, $applied['status']);
+		$this->assertSame(10, $schema->getProperties()['name']['maxLength']);
+	}//end testAllConflictsKeptLocalApply()
+
+	/**
+	 * One conflict taken from the source and one kept local apply together.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 *
+	 * @return void
+	 */
+	public function testMixedTakeSourceAndKeepLocal(): void {
+		$schema = $this->schema();
+		$schema->setProperties(['name' => ['type' => 'string', 'maxLength' => 10], 'code' => ['type' => 'string', 'maxLength' => 3]]);
+		$fresh = ['name' => ['type' => 'string', 'maxLength' => 50], 'code' => ['type' => 'string', 'maxLength' => 8]];
+
+		$applied = $this->reimport($fresh)->answer($schema, ['apply' => true, 'resolvedConflicts' => ['name'], 'keptConflicts' => ['code']]);
+
+		$this->assertSame(200, $applied['status']);
+		$this->assertSame(50, $schema->getProperties()['name']['maxLength']);
+		$this->assertSame(3, $schema->getProperties()['code']['maxLength']);
+	}//end testMixedTakeSourceAndKeepLocal()
+
+	/**
+	 * A kept name that is no conflict of the update is refused with 422 and nothing is written.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownConflictIsRefused(): void {
+		$schema = $this->schema();
+		$schema->setProperties(['name' => ['type' => 'string', 'maxLength' => 10]]);
+
+		$refused = $this->reimport(['name' => ['type' => 'string', 'maxLength' => 50]])->answer($schema, ['apply' => true, 'keptConflicts' => ['name', 'nope']]);
+
+		$this->assertSame(422, $refused['status']);
+		$this->assertSame('unknown_conflict', $refused['body']['error']);
+		$this->assertSame(['nope'], $refused['body']['detail']['unknown']);
+		$this->assertSame([], $this->saved);
+	}//end testAnUnknownConflictIsRefused()
+
+	/**
 	 * A relink binds the schema to another reference: every current property stays, reference and baseline follow the new one.
 	 *
 	 * @return void

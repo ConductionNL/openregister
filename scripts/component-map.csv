@@ -6639,3 +6639,5 @@ Controller/Support/ConsumerTokenGrants.php,,Controller,,,,,Integrations
 Controller/Support/QualityAuditActions.php,,Controller,,,,,Compliance
 Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
+Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
