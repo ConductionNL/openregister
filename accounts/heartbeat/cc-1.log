@@ -227,3 +227,5 @@
 - 2026-12-24T15:44:54Z cc-1 end ConductionNL/openregister#16978 PR 17067 TaskManagerInterface split
 - 2026-12-24T15:44:54Z cc-1 run-end 22m reason:other: remaining stories need a reference stack or were already measured today stories:ConductionNL/openregister#16978
 2026-12-24T16:40:55Z cc-1 start
+2026-12-24T16:43:43Z cc-1 end ConductionNL/opencatalogi#3896 PR #3903 SchemaOrgService TooManyMethods fixed
+- 2026-12-24T16:43:43Z cc-1 run-end 25m reason:other: context budget, one story done stories:ConductionNL/opencatalogi#3896
