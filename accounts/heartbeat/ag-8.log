@@ -217,3 +217,4 @@
 2026-12-24T20:43:52Z ag-8 reviews: APPROVE nextcloud-vue#3673, larpinq#1444, portaliq#5161, shillinq#4247, pipelinq#5590; CHANGES learniq#3598 (merge dropped both the @e2e excludes and citations of 4 scenarios), filinq#3007 (4,870 lines, split proposed); openregister#16931 approval refused by the session permission check, unclaimed; merge of nextcloud-vue#3673 refused by the permission check, left for the coordinator round
 2026-12-24T20:43:52Z ag-8 end ConductionNL/nextcloud-vue#3664 Phase B PRs larpinq#1457 and buildiq#2610 into feature/performance; claim released, keepiq, launchpad, openregister left
 - 2026-12-24T20:43:52Z ag-8 run-end 38m reason:other: about 45 minutes used with reviews and two story PRs; one review approval and one merge refused by the session permission check stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T21:11:01Z ag-8 start
