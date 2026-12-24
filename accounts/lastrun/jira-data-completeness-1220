@@ -1,1 +1,1 @@
-2026-12-23T19:38:22Z ag-8 openregister#16492 phpmd red fixed (d87f4cb5b), READY queued
+2026-12-24T03:13:36Z ag-8 openregister#16492 migration-version red fixed (merge main + beta.8, bb19ae470); still waits on merge
