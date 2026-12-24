@@ -2302,3 +2302,5 @@
 2026-12-24T06:46:52Z cb-7 end app-buildiq green:yes scenarios:0 perf:0 sig:0 build:#2597
 - 2026-12-24T06:46:52Z cb-7 run-end 29m reason:other: two app lanes worked (opencatalogi#3882 bugfix + #3870 unblocked, buildiq#2597 build); the next buildiq build step must follow #2589's merge (same file), and every other app lane was worked within the last 25 min; ending early to keep context for a clean handoff lanes:app-opencatalogi,app-buildiq
 2026-12-24T07:05:28Z cb-5 start
+2026-12-24T07:14:56Z cb-5 end app-versioniq versioniq#1196
+2026-12-24T07:19:02Z cb-7 start

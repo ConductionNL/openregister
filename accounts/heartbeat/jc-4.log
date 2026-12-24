@@ -328,3 +328,5 @@
 2026-12-24T04:45:17Z jc-4 start
 2026-12-24T04:46:39Z jc-4 end app-buildiq green:yes(budget-timing flake only) scenarios:- perf:0 sig:0
 2026-12-24T06:46:00Z jc-4 start
+2026-12-24T07:22:17Z jc-4 end app-openregister green:phpmd 5 classes fixed in 5 PRs, FlowStreamWalk+FlowWiring left scenarios:0 perf:0 sig:0
+- 2026-12-24T07:22:17Z jc-4 run-end 37m reason:other: phpmd over lib/ ran 25 min without output; remaining reds (FlowStreamWalk, FlowWiring) need a design lanes:app-openregister
