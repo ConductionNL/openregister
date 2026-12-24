@@ -1,5 +1,6 @@
 # Account roster (Ruben, 13 Dec 2026)
 
+- **Coordination runs in the cloud since 24 Dec 2026 (Ruben):** gm routines "coordinator round A" (:13) and "coordinator round B" (:43) run app-lanes/prompts/coordinator-round.md: merges into main and the workstream branches, promotions, CI prune, branch check, questions, round log in accounts/coord/round-log.md. The laptop round is off; the laptop session only steps in when Ruben asks.
 One coordinator account, the rest are workers. Workers run a POOL: every worker routine picks the next free lane from accounts/LANES.tsv (accounts/WORKER.md), so no lane belongs to an account and an account that runs out of tokens costs nothing but capacity.
 
 Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is kept off this public branch.
