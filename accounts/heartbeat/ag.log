@@ -2152,3 +2152,6 @@
 2026-12-24T09:49:16Z ag-5 start
 - 2026-12-24T09:50:02Z ag-5 run-end 5m reason:no-ready-story stories:ConductionNL/.github#1185(released)
 2026-12-24T10:04:05Z ag-7 start
+2026-12-24T10:10:44Z ag-7 end ConductionNL/hydra#854 round A done (pool-merge blocked by auto mode; pruned 3, hydra#855 to FOR-RUBEN, green 16/20)
+2026-12-24T10:10:44Z ag-7 end ConductionNL/integriq#5156 draft PR integriq#5157 (phpcs/eslint/psalm/phpstan), phpmd open; opened decidiq#3236 shillinq#4221 for coverage-floor reds
+- 2026-12-24T10:10:44Z ag-7 run-end 35m reason:other: merges blocked by auto mode, red-main fixes handed off as ready stories stories:ConductionNL/hydra#854,ConductionNL/integriq#5156
