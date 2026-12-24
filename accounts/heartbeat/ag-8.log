@@ -205,3 +205,4 @@
 2026-12-24T17:43:43Z ag-8 reviews: dossiq#10382 FIXED (library en values overrode the app's identity keys: 'Task deadline' rendered 'Deadline'; fixed in 64d293aa + regenerated catalogues a1c642e3, handed back to jc-1); shillinq#4243 reviewed in full with no blocking findings but APPROVE+merge refused by the session permission check again, unclaim-review posted
 2026-12-24T17:43:43Z ag-8 end ConductionNL/larpinq#1454 batch PR larpinq#1456 into feature/refactoring (CastingService::refusal CCN 6->4, unit suite green); claim kept
 - 2026-12-24T17:43:43Z ag-8 run-end 33m reason:other: approvals refused by permission check so further reviews cannot land, story batch PR open, too little time for a signature-changing unit stories:ConductionNL/larpinq#1454
+2026-12-24T18:12:06Z ag-8 start
