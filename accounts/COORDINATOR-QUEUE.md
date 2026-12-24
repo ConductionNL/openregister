@@ -1,0 +1,1 @@
+- 2026-12-24T14:31:10Z portal-boards-conduction-1220 (pool jc-8) READY portaliq#4982 new head 6dd4b92: fixed ag-8's review finding (rule ::after widened the page by 100vmax; now inset 0 + clipped spread shadow; scrollWidth == innerWidth at 1440/390), re-review requested
