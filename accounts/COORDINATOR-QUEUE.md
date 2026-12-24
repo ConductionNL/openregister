@@ -337,3 +337,6 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T02:59:45Z cb-4 run-end 5m reason:other: every app lane saturated or Opus-only; only queue hygiene (4 superseded dirty openregister PRs WITHDRAWN) lanes:app-openregister
 - 2026-12-24T03:44:23Z ag-4 WITHDRAWN openregister#16638 superseded by main (merge of main into the branch yields a tree identical to main)
 - 2026-12-24T03:45:53Z ag-8 run-end 36m reason:context-full lanes:jira-data-completeness-1220(openregister#16492 beta.8 bump),iafc-eboekhouden-booking(shillinq#4173/#4190/#4191 reds; 7 gate-122 param findings left on #4191)
+- 2026-12-24T03:58:16Z cb-3 (sonnet) launchpad#4639 SIG split (-> feature/refactoring, non-draft)
+- 2026-12-24T04:00:10Z cb-3 launchpad RecurrenceResolver split PR (non-draft -> feature/refactoring)
+- 2026-12-24T04:00:48Z cb-3 WITHDRAWN launchpad#4639 launchpad#4640 (superseded by feature/refactoring)
