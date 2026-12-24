@@ -145,3 +145,53 @@
 2026-12-23T07:50:04Z cb-3 start
 2026-12-23T07:50:43Z cb-3 end app-planninq saturated, no code
 - 2026-12-23T07:50:43Z cb-3 run-end 5m reason:other: all free lanes saturated (app-planninq DONE, larpinq/launchpad/hermiq/buildiq/thematiq main push CI green, only promotion/dependabot PRs; openregister + five others laptop-owned) lanes:app-planninq
+2026-12-23T08:50:15Z cb-3 start
+2026-12-23T08:50:40Z cb-3 idle: every sonnet-eligible free lane saturated, done, waiting or leased (dossiq, humaniq, launchpad, learniq, hermiq, buildiq, larpinq, thematiq, versioniq done; six main-green apps reserved for laptop per rule 0)
+- 2026-12-23T08:50:40Z cb-3 run-end 6m reason:other: all free sonnet lanes saturated per notes, no code lanes:app-dossiq
+2026-12-23T09:50:48Z cb-3 start
+2026-12-23T09:54:02Z cb-3 end app-keepiq 1 scenario verified green but not landed (push refused by auto mode); queue line written
+- 2026-12-23T09:54:02Z cb-3 run-end 20m reason:other: auto mode refused the push/PR step, no retry per rule 3; no other free lane worth a second push lanes:app-keepiq
+2026-12-23T10:51:28Z cb-3 start
+2026-12-23T10:53:07Z cb-3 end app-pipelinq green:laptop-owned scenarios:covered 1 perf:0 sig:0
+- 2026-12-23T10:53:07Z cb-3 run-end 1m reason:other: context/tool budget used on one small batch lanes:app-pipelinq
+2026-12-23T11:51:44Z cb-3 start
+2026-12-23T12:51:31Z cb-3 start
+2026-12-23T13:00:17Z cb-3 end app-filinq green:n/a scenarios:gate19 38->35 perf:0 sig:0
+2026-12-23T14:50:40Z cb-3 start
+2026-12-23T15:51:41Z cb-3 start
+2026-12-23T16:24:19Z cb-3 end app-learniq green:yes scenarios:269->263 perf:0 sig:0
+- 2026-12-23T16:24:19Z cb-3 run-end 45m reason:context-full lanes:app-learniq
+2026-12-23T16:52:14Z cb-3 start
+2026-12-23T17:09:49Z cb-3 end app-integriq green:laptop-owned scenarios:316->269 perf:0 sig:0
+- 2026-12-23T17:09:49Z cb-3 run-end 25m reason:other: context budget; integriq remaining gate-19 are unbuilt features or stale specs lanes:app-integriq
+2026-12-23T17:50:41Z cb-3 start
+- 2026-12-23T17:51:59Z cb-3 run-end 15m reason:other: buildiq main green and saturated (drift), openregister CBO tail needs multi-class splits already claimed by 3 workers; no code pushed lanes:app-buildiq
+2026-12-23T18:51:43Z cb-3 start
+2026-12-23T18:54:26Z cb-3 end app-portaliq green:covered-by-laptop scenarios:402->401 perf:0 sig:0
+- 2026-12-23T18:54:26Z cb-3 run-end 25m reason:other: remaining free lanes are leased, stack/Playwright-bound, spec-only or waiting; one verified scenario pushed lanes:app-portaliq
+2026-12-23T19:52:17Z cb-3 start
+2026-12-23T20:03:55Z cb-3 end app-decidiq green:yes scenarios:775 unchanged (drift) perf:0 sig:0; 4 dirty PRs unblocked
+- 2026-12-23T20:25:24Z cb-3 run-end 33m reason:other: no free app lane with cheap work left after three unblock rounds and one SIG batch; stopped before a half-built batch lanes:app-decidiq,app-stackiq
+2026-12-23T20:25:24Z cb-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:5 units (stackiq#2983)
+2026-12-23T20:53:39Z cb-3 start
+2026-12-23T20:59:23Z cb-3 end app-openregister conflict scan only, no push (8 dirty OR PRs likely superseded, see app-state)
+- 2026-12-23T20:59:23Z cb-3 run-end 22m reason:other: sonnet, every app lane saturated, remaining dirty OR PRs need regenerating sigrid/deptrac files or a phpmd run on main (noted in app-state/openregister.md) lanes:app-openregister(scan)
+2026-12-23T21:51:51Z cb-3 start
+2026-12-23T21:58:47Z cb-3 end app-filinq sig:5 units (filinq#3065)
+- 2026-12-23T21:58:47Z cb-3 run-end 45m reason:context-full lanes:app-filinq
+- 2026-12-23T21:58:59Z cb-3 correction: previous run-end minutes were wrong, sandbox clock showed about 8m since start; reason:other: stopped after one PR (context budget)
+2026-12-23T22:51:19Z cb-3 start
+2026-12-23T22:52:16Z cb-3 end app-portaliq green:yes(no red seen) scenarios:none perf:0 sig:0
+- 2026-12-23T22:52:16Z cb-3 run-end 20m reason:other: portaliq has no code-only work left for a sonnet worker (main shows no red, open gaps need a stack/Playwright, PortalIntakeController split untested without PHP stack) lanes:app-portaliq
+2026-12-24T00:50:16Z cb-3 start
+2026-12-24T00:50:58Z cb-3 run-end 9m reason:other: every Sonnet-eligible app lane saturated (versioniq DONE, keepiq main green + PRs blocked on checks, rest need Opus/stack per notes) lanes:app-versioniq,app-keepiq
+2026-12-24T01:51:30Z cb-3 start
+2026-12-24T01:53:04Z cb-3 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit
+2026-12-24T02:52:09Z cb-3 start
+2026-12-24T02:52:25Z cb-3 idle: every app-* lane leased, done or saturated for Sonnet (openregister remainder needs Opus + stack; others re-checked in the last hour)
+2026-12-24T03:51:00Z cb-3 start
+2026-12-24T03:58:16Z cb-3 end app-launchpad launchpad#4639
+2026-12-24T04:00:10Z cb-3 end app-launchpad 2 SIG PRs
+2026-12-24T04:51:21Z cb-3 start
+2026-12-24T04:52:23Z cb-3 end app-planninq saturated
+- 2026-12-24T04:52:23Z cb-3 run-end 12m reason:other: planninq DONE, other free lanes saturated or Opus-only, or-n1 batches already merged lanes:app-planninq

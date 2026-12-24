@@ -65,3 +65,50 @@
 2026-12-23T07:36:32Z ag-7 end demo-seed-via-wizard-1223 OR#16826 +2.2 set:password; thematiq#3721 draft fragment + catch-up
 - 2026-12-23T07:36:32Z ag-7 run-end 36m reason:other: lane milestone pushed (2.2 + thematiq part); remaining lane steps (OR placeholder + launchpad hook) each need more than the ~9 minutes left lanes:demo-seed-via-wizard-1223
 2026-12-23T07:58:14Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (component-map.csv appended rows, kept both; component-patterns --check exit 0), head cee9df4e92, mergeable
+2026-12-23T09:03:22Z ag-7 start
+2026-12-23T09:46:10Z ag-7 end demo-seed-via-wizard-1223 3.4 done on OR#16826, 2.6 on nextcloud-vue#3653
+- 2026-12-23T09:46:10Z ag-7 run-end 43m reason:other: about 45 minutes used, lane milestones pushed (OR#16826 3.4, nextcloud-vue#3653 2.6) lanes:demo-seed-via-wizard-1223
+2026-12-23T10:24:20Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (tools/sig/unit-baseline.json: took main's rows, files identical to main), head 737f1cae3d
+2026-12-23T10:51:31Z ag-7 or-schema-sources-l6: merged main into openregister#16786 again (component-map.csv rows from both sides, component-patterns --check 0), head bace3f6119
+2026-12-23T11:05:32Z ag-7 start
+2026-12-23T11:27:15Z ag-7 end portal-boards-commonground-1220 READY pipelinq#5543 portaliq#4995 (Akkoord geven / Sluiten on the waiting ticket)
+2026-12-23T11:33:19Z ag-7 end mijn-conduction-data-1222 DRAFT portaliq#4996 (item 4b spec + task 1.1)
+2026-12-23T11:36:55Z ag-7 end app-pipelinq pipelinq#5544 5 scenarios
+2026-12-23T11:36:55Z ag-7 run-end 31m
+2026-12-23T11:38:20Z ag-7 end app-pipelinq pipelinq#5544 6 scenarios; run-end 33m
+2026-12-23T11:58:55Z ag-7 or-schema-sources-l6 READY openregister#16786; l5 waiting file removed (L1 merged)
+2026-12-23T12:03:16Z ag-7 start
+2026-12-23T12:20:17Z ag-7 end or-schema-sources-l5 openregister#16839 draft part 1
+2026-12-23T12:20:17Z ag-7 run-end
+2026-12-23T12:20:35Z ag-7 resume or-schema-sources-l5 (earlier run-end was a clock misread)
+2026-12-23T12:36:00Z ag-7 end or-schema-sources-l5 openregister#16839 draft, mapping layer done, importer wiring next
+2026-12-23T12:36:00Z ag-7 run-end 33m
+2026-12-23T14:02:43Z ag-7 start
+2026-12-23T14:10:33Z ag-7 end iafc-eboekhouden-booking shillinq#4179 READY: 8.3c3d2 journal switch + refusal naming the unlinked code + ZZP chart VAT role
+- 2026-12-23T14:10:33Z ag-7 run-end 45m reason:other: about 45m used (container clock lags), one lane step finished and pushed lanes:iafc-eboekhouden-booking
+2026-12-23T15:03:04Z ag-7 start
+2026-12-23T15:33:39Z ag-7 end portal-boards-conduction-1220 DRAFT portaliq#5016 (PtTeam roles/lede, PtDocuments due line), READY pipelinq#5556 (customerNumber)
+- 2026-12-23T15:33:39Z ag-7 run-end 45m reason:other: about 45m used (real clock), lane step pushed, too little left for another lane setup lanes:portal-boards-conduction-1220
+2026-12-23T16:03:15Z ag-7 start
+2026-12-23T16:31:54Z ag-7 end zuiddrecht-seed-upgrade-path-1223 portaliq#5018 openregister#16865 handed back
+2026-12-23T16:32:46Z ag-7 end coordinator health unchanged, 1 decision
+2026-12-23T16:33:49Z ag-7 end iafc-eboekhouden-booking analysis note, no code
+2026-12-23T16:34:24Z ag-7 run-end 31m
+2026-12-23T17:03:32Z ag-7 start
+2026-12-23T17:22:17Z ag-7 end portal-boards-conduction-1220 #5016 rendered; PtTeam root cause found (clientOrganisation not on portalAccount)
+2026-12-23T17:29:59Z ag-7 end portal-boards-conduction-1220 READY portaliq#5020
+2026-12-23T17:34:30Z ag-7 run-end 31m context-full
+2026-12-23T18:39:08Z ag-7 or-schema-sources-l6: openregister#16786 ratchet red was tools/sig/deptrac/areas.yaml stale against newer main; merged main (db0bae471c), generated files now equal main, tools/sig unittests 87 OK
+2026-12-23T19:03:56Z ag-7 start
+2026-12-23T19:19:55Z ag-7 end iafc-eboekhouden-booking shillinq#4191 +8.5c3 payment-memorials check
+2026-12-23T19:19:55Z ag-7 run-end 45m reason:other: estimated, clock unreliable lanes:iafc-eboekhouden-booking
+2026-12-23T19:48:16Z ag-7 or-schema-sources-l6: openregister#16786 ratchet (unit size/complexity ceilings for js/vue) fixed by splitting the PR's units, 9016b3e106; unit_ratchet --check and --new-units pass, jest 929/931 (2 golden specs red on main too)
+2026-12-23T21:04:10Z ag-7 start
+2026-12-23T21:05:13Z ag-7 end coordinator 1 decision, health unchanged
+2026-12-23T21:14:02Z ag-7 end app-dossiq green:yes(known runner reds only) scenarios:- perf:0 sig:2 units (dossiq#10326)
+2026-12-24T01:04:02Z ag-7 start
+2026-12-24T01:29:48Z ag-7 end contract-flow-1223 READY pipelinq#5541 459e9f06
+2026-12-24T01:33:11Z ag-7 end app-shillinq check only, nothing pushed
+2026-12-24T05:02:27Z ag-7 start
+2026-12-24T05:24:18Z ag-7 end portal-boards-conduction-1220 READY portaliq#5061 #5067 (PtEnvironment head)
+2026-12-24T05:27:09Z ag-7 end portal-boards-conduction-1220 + stackiq#3011

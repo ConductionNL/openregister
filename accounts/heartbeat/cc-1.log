@@ -149,3 +149,48 @@
 2026-12-23T06:39:25Z cc-1 start
 2026-12-23T06:39:56Z cc-1 end app-portaliq green:yes scenarios:none perf:0 sig:0
 - 2026-12-23T06:39:56Z cc-1 run-end 5m reason:other: app-portaliq saturated (4 dup PRs pushed by others today, goals 1-2 exhausted for non-browser work), remaining levers need a cold composer stack; all other app lanes ran within the last 90 minutes with the same finding lanes:app-portaliq
+2026-12-23T08:40:13Z cc-1 start
+2026-12-23T08:41:33Z cc-1 end dependabot-majors-1221 0 merged-ready, 1 question (phpunit 13)
+- 2026-12-23T08:41:33Z cc-1 run-end 12m reason:other: p1-3 app lanes saturated per notes (6 main-green apps laptop-owned); dependabot majors found superseded, closed out lanes:dependabot-majors-1221
+2026-12-23T09:45:03Z cc-1 start
+2026-12-23T09:45:48Z cc-1 end app-launchpad green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T09:45:48Z cc-1 run-end 15m reason:other: every free app lane checked saturated or main-green-owned by laptop; keepiq phpmd red leased by cb-2 lanes:app-launchpad
+2026-12-23T10:40:29Z cc-1 start
+2026-12-23T10:40:46Z cc-1 idle: free lanes (app-hermiq, app-buildiq, others) saturated per app-state, rest leased/waiting; nothing buildable
+- 2026-12-23T10:40:46Z cc-1 run-end 7m reason:other: all free lanes saturated per app-state notes, others leased or waiting lanes:none
+2026-12-23T11:39:08Z cc-1 start
+2026-12-23T11:41:02Z cc-1 end perf-dossiq no perf lever; mandaat-matrix drift synced (dossiq PR into feature/test-coverage)
+2026-12-23T12:39:34Z cc-1 start
+2026-12-23T12:54:17Z cc-1 end app-pipelinq green:laptop-owned scenarios:2040->2014 perf:0 sig:0
+- 2026-12-23T12:54:17Z cc-1 run-end 22m reason:context-full lanes:app-pipelinq (planninq and keepiq checked, saturated or spec drift)
+2026-12-23T13:39:11Z cc-1 start
+2026-12-23T13:43:00Z cc-1 end app-portaliq green:laptop scenarios:covered unchanged, 599 stale excludes dropped perf:0 sig:0
+- 2026-12-23T13:43:00Z cc-1 run-end 20m reason:other: stale-exclude sweep finished across 8 apps; remaining gate-19 items need live stack lanes:app-thematiq(saturated),app-portaliq
+2026-12-23T14:46:56Z cc-1 start
+2026-12-23T14:51:07Z cc-1 end contract-flag-args-1221 BooleanArgumentFlag: 36->32 (open #16854)
+- 2026-12-23T14:51:07Z cc-1 run-end 5m reason:other: clock shows only ~5 min of work between start and finish; lane taken was contract-flag-args-1221, remaining findings need cross-app PRs. lanes:contract-flag-args-1221
+2026-12-23T16:39:50Z cc-1 start
+2026-12-23T16:49:33Z cc-1 end app-dossiq green:laptop-owned scenarios:linked 1 (PR 10320) perf:0 sig:0
+2026-12-23T17:40:51Z cc-1 start
+2026-12-23T17:51:37Z cc-1 end app-dossiq green:laptop scenarios:1958->1958 perf:0 sig:0
+2026-12-23T18:39:24Z cc-1 start
+2026-12-23T18:41:24Z cc-1 end app-hermiq hermiq#2576 keepiq#2421 gate-19 WARN cleanup
+2026-12-23T19:41:30Z cc-1 start
+2026-12-23T19:43:15Z cc-1 end app-hermiq,app-launchpad green:yes scenarios:none perf:0 sig:0
+2026-12-23T20:39:14Z cc-1 start
+2026-12-23T21:40:13Z cc-1 start
+2026-12-23T22:02:56Z cc-1 end app-learniq green:yes scenarios:covered 0 (stale exclusions dropped: portaliq 27, thematiq 224, opencatalogi 5) perf:0 sig:0
+- 2026-12-23T22:03:40Z cc-1 run-end 33m reason:other: all reachable coverage work done (stack lanes blocked by spec/nav drift, stale-exclusion WARNs cleared on portaliq/thematiq/opencatalogi/shillinq; rest covered by open PRs); clock-limited lanes:app-learniq
+2026-12-23T22:40:49Z cc-1 start
+2026-12-23T22:44:49Z cc-1 end app-stackiq green:yes(main per notes) scenarios:n/a perf:0 sig:4 units
+2026-12-23T23:40:14Z cc-1 start
+2026-12-23T23:40:37Z cc-1 end app-planninq saturated, no code
+- 2026-12-23T23:40:37Z cc-1 run-end 8m reason:other: all Sonnet-eligible app lanes saturated per notes, rest leased or Opus-only build lanes:app-planninq
+2026-12-24T00:39:58Z cc-1 start
+2026-12-24T01:40:17Z cc-1 start
+2026-12-24T01:41:18Z cc-1 end thematiq-css-consolidation no change (unverifiable css)
+- 2026-12-24T01:41:51Z cc-1 run-end 20m reason:other: Sonnet-free work exhausted: thematiq css left needs a rendered stack/opus, decidiq/integriq/nextcloud-vue red mains already have open fix PRs (decidiq#3219,#3221), learniq rest needs PG stack with too little run left lanes:thematiq-css-consolidation
+2026-12-24T03:42:21Z cc-1 run-end app-opencatalogi opencatalogi#3880 7 SIG units
+2026-12-24T03:43:52Z cc-1 end app-opencatalogi #3880 9 SIG units
+2026-12-24T04:39:33Z cc-1 start
+2026-12-24T04:40:30Z cc-1 end app-stackiq green:yes scenarios:none perf:0 sig:0

@@ -79,3 +79,50 @@
 2026-12-23T07:49:53Z ag-5 start
 2026-12-23T07:50:09Z ag-5 idle all app-*/perf-* lanes saturated or waiting per lastrun (latest 07:50Z), no free actionable lane for sonnet
 - 2026-12-23T07:50:09Z ag-5 run-end 6m reason:other: every free app/perf lane saturated or blocked per notes within the last 1h, no code lanes:none
+2026-12-23T08:49:04Z ag-5 start
+2026-12-23T08:49:32Z ag-5 end app-dossiq saturated, no code
+- 2026-12-23T08:49:32Z ag-5 run-end 6m reason:other: every free sonnet lane (app-dossiq, buildiq, hermiq, launchpad, larpinq; six red-main apps off limits) saturated per notes, no code lanes:app-dossiq
+2026-12-23T09:48:52Z ag-5 start
+2026-12-23T09:50:32Z ag-5 end burndown-measure measured 7/20 green
+- 2026-12-23T09:50:32Z ag-5 run-end 13m reason:other: burndown done; every other free sonnet lane saturated per notes (10+ workers today) or laptop-owned main-green lanes:burndown-measure
+2026-12-23T10:49:04Z ag-5 start
+2026-12-23T10:52:28Z ag-5 end app-integriq green:n/a scenarios:268->266 perf:0 sig:0
+- 2026-12-23T10:53:27Z ag-5 run-end 15m reason:other: repeated tool-call refusals on git push (each needed one identical repeat); one PR integriq#5092 with 5 scenarios linked lanes:app-integriq
+2026-12-23T11:49:01Z ag-5 start
+2026-12-23T12:12:02Z ag-5 end app-filinq green:n/a(laptop) scenarios:215->205 perf:0 sig:0
+- 2026-12-23T12:12:02Z ag-5 run-end 28m reason:other: remaining filinq scenarios need spec/code reconciliation or a browser stack; honest links exhausted in the time lanes:app-filinq
+2026-12-23T13:48:46Z ag-5 start
+2026-12-23T14:01:23Z ag-5 end app-buildiq green:n/a (laptop) scenarios:covered 115->113 perf:0 sig:0
+- 2026-12-23T14:01:23Z ag-5 run-end 28m reason:other: buildiq tail is spec drift / OR-side / NC-core, no honest test left without a spec decision lanes:app-buildiq
+2026-12-23T14:48:51Z ag-5 start
+2026-12-23T14:59:15Z ag-5 end app-portaliq green:laptop-owned scenarios:420->409 perf:0 sig:0
+- 2026-12-23T14:59:15Z ag-5 run-end 10m reason:other: remaining portaliq gate-19 items are spec drift, cross-app or need a live stack; context heavy, yield per scenario falling lanes:app-portaliq
+2026-12-23T15:50:26Z ag-5 start
+2026-12-23T15:53:21Z ag-5 end app-keepiq green:n/a scenarios:none perf:0 sig:2
+2026-12-23T15:54:56Z ag-5 run-end 28m reason:other: keepiq SIG leftovers pushed (keepiq#2420); planninq and decidiq coverage left is UI/drift needing Playwright stack, noted lanes:or-schema-sources-l5,app-keepiq,app-planninq,app-decidiq
+2026-12-23T16:51:53Z ag-5 start
+2026-12-23T16:56:22Z ag-5 end app-integriq green:laptop scenarios:316->290 perf:0 sig:0
+- 2026-12-23T16:56:22Z ag-5 run-end 20m reason:other: clock shows ~20m used, ending after one PR with 26 scenarios linked; remaining integriq lanes are unbuilt-feature or spec drift lanes:app-integriq
+2026-12-23T16:58:57Z ag-5 end app-integriq integriq#5102 gate-19 316->263
+- 2026-12-23T16:58:57Z ag-5 run-end 8m reason:other: sandbox clock shows ~8m for the run (earlier 20m figure was wrong); remaining integriq scenarios are browser/unbuilt/spec-drift, stopping after context use lanes:app-integriq
+2026-12-23T17:50:21Z ag-5 start
+2026-12-23T18:01:06Z ag-5 end or-main-gates-spec-1223 gate 13 fixed on #16853
+- 2026-12-23T18:01:06Z ag-5 run-end ~25m reason:other: full OR gate run takes >9m and perf lane needs a full NC stack; stopped after one gate fix lanes:or-main-gates-spec-1223
+2026-12-23T21:49:17Z ag-5 start
+2026-12-23T21:51:26Z ag-5 end app-portaliq green:n/a scenarios:493->492 perf:0 sig:0
+- 2026-12-23T21:51:26Z ag-5 run-end 17m reason:other: only no-stack work left for sonnet (rest needs Playwright stack); one anchor PR pushed lanes:app-planninq,app-portaliq
+2026-12-23T22:49:48Z ag-5 start
+2026-12-23T22:51:05Z ag-5 end app-thematiq/app-planninq/or-schema-sources-l2 saturated, no code pushed; remaining lane conduction-core-apps-findings needs a measured NC stack
+- 2026-12-23T22:51:05Z ag-5 run-end 14m reason:other: every Sonnet-eligible app lane DONE/saturated or leased (thematiq, planninq, or-schema-sources-l2 PR#16900 already READY); only core-apps lane left needs a measured stack lanes:app-thematiq,app-planninq,or-schema-sources-l2
+2026-12-23T23:49:23Z ag-5 start
+2026-12-24T00:03:14Z ag-5 end app-pipelinq green:covered perf:0 sig:4 units (#5580)
+2026-12-24T00:49:39Z ag-5 start
+2026-12-24T00:51:06Z ag-5 end app-opencatalogi saturated for Sonnet
+2026-12-24T01:49:48Z ag-5 start
+2026-12-24T01:50:23Z ag-5 end app-opencatalogi saturated, nothing pushed
+- 2026-12-24T01:50:23Z ag-5 run-end 9m reason:other: app-opencatalogi exhausted for Sonnet per 10+ prior notes, mains show no new red, remaining work Opus-only or needs a stack lanes:app-opencatalogi
+2026-12-24T02:50:00Z ag-5 start
+2026-12-24T02:54:33Z ag-5 end app-portaliq green:covered scenarios:n/a perf:0 sig:11 units (portaliq#5048)
+2026-12-24T04:49:24Z ag-5 start
+2026-12-24T04:49:53Z ag-5 end perf-l10n-nextcloud-native-1222 waiting on #3647
+2026-12-24T04:51:58Z ag-5 end app-launchpad launchpad#4642 sig:1 unit

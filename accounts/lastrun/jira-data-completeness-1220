@@ -1,1 +1,1 @@
-2026-12-22T23:43:19Z ag-8 check: #16492 only inherited reds (ratchet = main's deptrac/PropertyDeleteAndLanguageRules, fixed by #16760); still waiting on merge
+2026-12-24T03:13:36Z ag-8 openregister#16492 migration-version red fixed (merge main + beta.8, bb19ae470); still waits on merge

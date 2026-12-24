@@ -154,3 +154,51 @@
 2026-12-23T08:25:55Z jc-1 end app-dossiq saturated per notes, released
 2026-12-23T08:25:55Z jc-1 idle: remaining free lanes (app-*, perf-*) saturated per notes or waiting on decisions
 - 2026-12-23T08:25:55Z jc-1 run-end 10m reason:other: free sonnet lanes saturated per app-state notes (app-dossiq, perf-dossiq/learniq, app-learniq); nothing new to build lanes:app-dossiq
+2026-12-23T09:24:04Z jc-1 start
+2026-12-23T09:26:51Z jc-1 end app-filinq green:yes sig:3 units
+2026-12-23T10:24:35Z jc-1 start
+2026-12-23T10:24:57Z jc-1 idle all free sonnet app lanes saturated per notes, laptop-owned or leased/waiting; no code lanes
+- 2026-12-23T10:24:57Z jc-1 run-end 8m reason:other: every free sonnet app lane saturated per notes (dossiq, buildiq, hermiq, larpinq, launchpad, thematiq, planninq, versioniq), openregister leased/active by jc-7, remaining mains laptop-owned lanes:none
+2026-12-23T11:24:02Z jc-1 start
+2026-12-23T12:24:30Z jc-1 start
+- 2026-12-23T12:42:30Z jc-1 end app-filinq green:laptop scenarios:202->199 perf:0 sig:0
+- 2026-12-23T12:42:30Z jc-1 run-end 19m reason:context-full lanes:app-filinq
+2026-12-23T13:24:08Z jc-1 start
+2026-12-23T13:28:52Z jc-1 end or-phpmd-size-2 ExportService TMM 79->63 (#16846)
+- 2026-12-23T13:28:52Z jc-1 run-end 4m reason:other: fixed one phpmd lane then stopped early; other free lanes need Nextcloud stack, context pressure lanes:or-phpmd-size-2
+2026-12-23T14:23:56Z jc-1 start
+2026-12-23T14:26:07Z jc-1 end app-shillinq green:n/a scenarios:covered 1594->1593 perf:0 sig:0
+- 2026-12-23T14:26:07Z jc-1 run-end 20m reason:other: shillinq remaining scenarios are spec drift, tool budget of this run spent on triage; one PR opened lanes:app-shillinq
+2026-12-23T15:24:30Z jc-1 start
+2026-12-23T15:48:50Z jc-1 end app-openregister green:laptop-owned scenarios:1069->1059 perf:0 sig:0
+- 2026-12-23T15:48:50Z jc-1 run-end 34m reason:context-full lanes:app-openregister
+2026-12-23T17:24:30Z jc-1 start
+2026-12-23T18:00:12Z jc-1 end app-decidiq decidiq#3215 merged + #3216 open: unit_interfacing 3.49->3.58, tests/Unit 7178 OK
+- 2026-12-23T18:00:12Z jc-1 run-end 35m reason:context-full-ish/other: decidiq SIG interfacing left is Override/ctor/many-caller units lanes:app-decidiq
+2026-12-23T18:25:15Z jc-1 start
+2026-12-23T18:33:22Z jc-1 end app-keepiq green:pipelinq fix PR #5564 scenarios:none perf:0 sig:0
+- 2026-12-23T18:33:22Z jc-1 run-end 17m reason:other: remaining reds fixed already or leased (dossiq ag-8), keepiq/humaniq saturated; one main-green PR pipelinq#5564 lanes:app-keepiq,pipelinq
+2026-12-23T20:25:30Z jc-1 start
+2026-12-23T20:26:14Z jc-1 end app-learniq green:yes scenarios:261 (spec drift #3588) perf:0 sig:0
+- 2026-12-23T20:26:14Z jc-1 run-end 12m reason:other: context/time budget used on a stack-free item; remaining learniq work needs the PG stack lanes:app-learniq
+2026-12-23T23:24:41Z jc-1 start
+2026-12-23T23:25:59Z jc-1 end app-dossiq green:covered scenarios:0 perf:0 sig:0
+2026-12-24T00:24:49Z jc-1 start
+2026-12-24T00:39:29Z jc-1 end app-openregister green:SchemaFlowImportListener fixed in #16922 scenarios:- perf:0 sig:0
+2026-12-24T00:41:38Z jc-1 end app-decidiq green:covered by #3219 (queued) scenarios:- perf:0 sig:0
+2026-12-24T00:43:19Z jc-1 end app-openregister green:2 PRs (#16922 #16923) scenarios:- perf:0 sig:0
+2026-12-24T01:24:33Z jc-1 start
+2026-12-24T01:25:35Z jc-1 end app-larpinq check, no code
+- 2026-12-24T01:25:35Z jc-1 run-end 12m reason:other: sonnet, larpinq main green, open PRs only CI-queued opus builds; other reds (integriq covered by #5114, decidiq/openregister owned by opus lanes) not taken lanes:app-larpinq
+2026-12-24T02:24:56Z jc-1 start
+2026-12-24T02:26:52Z jc-1 end app-versioniq DONE; hermiq#2580 opened
+- 2026-12-24T02:26:52Z jc-1 run-end 40m reason:other: all mains green or red only on covered infra; Sonnet-sized work left is coverage needing a stack; pushed hermiq#2580 lanes:app-versioniq
+2026-12-24T03:24:17Z jc-1 start
+2026-12-24T03:24:51Z jc-1 end app-launchpad saturated for Sonnet, released
+- 2026-12-24T03:24:51Z jc-1 run-end 6m reason:other: every Sonnet-eligible lane saturated (main green or owned by open PRs, coverage tail is spec drift or needs stack/Opus build) lanes:app-launchpad
+2026-12-24T04:24:41Z jc-1 start
+2026-12-24T04:27:30Z jc-1 end app-launchpad sig:1 unit (launchpad#4641)
+2026-12-24T04:29:17Z jc-1 end app-keepiq sig:1 unit (keepiq#2428)
+- 2026-12-24T04:29:17Z jc-1 run-end 10m reason:other: both app lanes taken yielded one SIG PR each; remaining apps saturated/leased for Sonnet (build goal Opus-only), context kept short lanes:app-launchpad,app-keepiq
+2026-12-24T04:30:27Z jc-1 end app-portaliq sig:1 unit (portaliq#5053)
+- 2026-12-24T04:30:27Z jc-1 run-end 15m reason:other: three SIG PRs pushed (launchpad#4641, keepiq#2428, portaliq#5053); other lanes saturated/Opus-only, session tool budget kept small lanes:app-launchpad,app-keepiq,app-portaliq

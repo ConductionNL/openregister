@@ -1,1 +1,2 @@
-2026-12-23T05:33:14Z Phase A PRs all merged into feature/performance (18/18) but not yet promoted to main (whenLibraryTranslated.js absent on main; checked cc-8); then nextcloud-vue#3647 READY
+2026-12-24T04:54:40Z waiting on nextcloud-vue#3647 merge
+2026-12-24T04:49:53Z nextcloud-vue#3647 open non-draft base beta, blocked (not merged); Phase B waits on merge+release

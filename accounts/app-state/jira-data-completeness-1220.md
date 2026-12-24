@@ -66,3 +66,18 @@
 ## 2026-12-22T17:42:29Z cb-7
 - openregister#16492 head 04041832: merged origin/main in (conflict in LifecycleStatesKeeper + its test: main #16508 added LifecycleStatesQueryInterface::isKeepingStates; kept main docblock + both @spec lines, took main test names + its extra test). tests/Unit/Service/Lifecycle 828 OK, historic-import tests 11 OK, ImportServiceTest 116 OK, phpcs clean. Mergeable again; still DRAFT, READY line from jc-7 12:40Z stands.
 - 2026-12-22T21:07:29Z ag-7: openregister#16492 (head 04041832, non-draft, mergeable): CI reds are ratchet (main's deptrac/PropertyDeleteAndLanguageRules, fixed by #16760), Newman (main's), quality run cancelled; nothing in its own code. Still waits on its merge, laptop local load, integriq parity.
+
+## 2026-12-23T16:52:15Z cb-7
+- openregister#16492 head f68b2c513: merged origin/main in (conflicts: ImportJobAuditStampInterface, AuditRecorderRolesTest, sigrid.yaml, sigrid.components.yaml, deptrac areas.yaml). Main's 7d5e64341 removed objectUuidsByImportJobId from the contract; kept that removal plus the branch's recordImportedHistory/tombstoneImportedHistory, role count 13. YAML lists keep both ImportWriteSinks and ImportedRowHistory. Mergeable again (non-draft).
+- Local: Kernel/Contracts 360 OK, Db 9983 OK, Service/Import 521 OK, Db/AuditRecording 21 OK. Controller has 11 failures from main's AnonRateLimit attributes (#16857: B15SettingsRegistryControllersGoldenTest, SchemaRegisterReadRateLimitTest, SignedInRateLimitSweepTest), not this branch.
+- NEW finding for the PR: phpmd TooManyPublicMethods on AuditTrailRecorder, 12 public (main is now 10 after 7d5e64341). The two pass-throughs ARE used: ImportService reaches them via ImportServiceStores::$auditTrailMapper (AuditRecorderInterface), so they cannot simply be dropped. Fix: give ImportServiceStores a separate ImportedHistoryWriter role (new small contract, implemented by a class over AuditTrailMapperInterface) and take both methods off ImportJobAuditStampInterface.
+- Lane still waits on: #16492 merge, laptop local-load verification, integriq parity.
+
+## 2026-12-23T19:38:22Z ag-8
+- openregister#16492 head d87f4cb5b: phpmd TooManyPublicMethods on AuditTrailRecorder fixed per cb-7's plan. New Core contract ImportedHistoryWriterInterface (recordImportedHistory, tombstoneImportedHistory) answered by Db/AuditRecording/ImportedHistoryWriter over AuditTrailMapperInterface, bound in DbRegistrar; both methods off ImportJobAuditStampInterface + AuditTrailRecorder (back to 10 public); ImportServiceStores gains importedHistory (5th arg); AuditRecorderRolesTest 13 -> 11; modularity baseline lists the new contract.
+- Local (real NC 35 tree): phpmd touched lib clean, phpcs 0, psalm touched files clean, unit_ratchet + deptrac_areas pass, modularity pass after baseline; PHPUnit Kernel/Contracts + Service/Import + Db/AuditRecording 902 OK, tests/Unit/Db 10,210 OK, ImportService* 301 OK.
+- Lane still waits on: #16492 merge, laptop local-load verification, integriq parity.
+
+## 2026-12-24T03:28:00Z ag-8
+- openregister#16492 head bb19ae470: merged origin/main in (clean, 12 behind) and bumped info.xml 2.2.0-beta.7 -> beta.8: main reached beta.7 itself, so 'Conflict markers and PHP syntax' (check:migration-version) refused the branch's migration. check-migration-version-bump.php OK locally. Other reds on the previous head were not the branch's: Security (composer) = new spomky-labs/pki-framework advisory (composer-advisories lane), PHPUnit shards coverage merge, Newman + Frontend Coverage red on main too; Frontend Tests (unit) failed on selectOptions/FileConfiguration golden specs the branch does not touch (re-runs on the new head).
+- Lane still waits on: #16492 merge, laptop local-load verification, integriq parity.

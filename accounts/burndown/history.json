@@ -157,9 +157,19 @@
   {
    "date": "2026-12-22",
    "changes_archived": 0,
+   "prs_merged": 511,
+   "lane_passes": 832,
+   "green_apps": 12,
+   "unit_line_coverage_avg": null,
+   "e2e_scenarios_covered": 45715,
+   "e2e_scenarios_total": 57624
+  },
+  {
+   "date": "2026-12-23",
+   "changes_archived": 0,
    "prs_merged": null,
    "lane_passes": null,
-   "green_apps": 12,
+   "green_apps": 7,
    "unit_line_coverage_avg": null,
    "e2e_scenarios_covered": 45715,
    "e2e_scenarios_total": 57624

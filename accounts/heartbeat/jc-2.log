@@ -174,3 +174,45 @@
 2026-12-23T08:31:10Z jc-2 start
 2026-12-23T08:31:25Z jc-2 idle all sonnet-eligible app/perf lanes saturated or waiting per lastrun notes (dossiq held by conflict, others no buildable item)
 - 2026-12-23T08:31:25Z jc-2 run-end 6m reason:other: every sonnet-eligible lane saturated/waiting per fresh lastrun notes, nothing buildable lanes:none
+2026-12-23T09:31:25Z jc-2 start
+2026-12-23T09:33:33Z jc-2 end app-hermiq green:yes scenarios:n/a perf:0 sig:0 (tour fix hermiq#2553)
+2026-12-23T09:41:31Z jc-2 run-end 12m reason:other: auto mode refused a commit/push call (humaniq gate fix), not retried lanes:app-hermiq,app-larpinq,app-humaniq
+2026-12-23T10:31:45Z jc-2 start
+2026-12-23T10:43:02Z jc-2 end app-openregister green:n/a scenarios:covered +6 perf:0 sig:0 (#16835)
+- 2026-12-23T10:43:02Z jc-2 run-end 13m reason:other: context budget for this run spent after one verified batch (6 scenarios, #16835) lanes:app-openregister
+2026-12-23T11:32:44Z jc-2 start
+2026-12-23T12:34:22Z jc-2 start
+2026-12-23T12:51:13Z jc-2 end app-openregister green:laptop scenarios:covered 2 (#16843) perf:0 sig:0
+- 2026-12-23T12:51:13Z jc-2 run-end 50m reason:other: slow composer setup, only 2 scenarios linked lanes:app-openregister
+2026-12-23T13:31:25Z jc-2 start
+2026-12-23T13:45:16Z jc-2 end app-launchpad green:yes scenarios:153->150 plus 28 stale excludes perf:0 sig:0
+2026-12-23T14:35:23Z jc-2 start
+2026-12-23T15:09:42Z jc-2 end app-dossiq green:laptop-owned scenarios:covered 2181->2077 (PRs 10313 merged, 10314 open) perf:0 sig:0
+2026-12-23T15:31:41Z jc-2 start
+2026-12-23T15:33:52Z jc-2 end app-decidiq green:laptop-owned scenarios:786->783 perf:0 sig:0
+- 2026-12-23T15:33:52Z jc-2 run-end 12m reason:other: decidiq coverage yield exhausted (remaining scenarios are spec drift needing decisions); context budget kept small, next app lane left for the next worker lanes:app-decidiq
+2026-12-23T16:31:21Z jc-2 start
+2026-12-23T16:55:45Z jc-2 end or-phpmd-coupling-2 CouplingBetweenObjects: 2 classes 17,18 -> 0 (openregister#16868)
+- 2026-12-23T16:55:45Z jc-2 run-end 24m reason:other: remaining CBO classes need multi-run splits (GeneratedIdentifierListener, ViewPresentationService, NoteService, BaseImportRun) and no unclaimed small class is left lanes:or-phpmd-coupling-2
+2026-12-23T18:31:02Z jc-2 start
+2026-12-23T19:00:47Z jc-2 end or-main-gates-spec-1223 5 PRs: gates 46,124,43,32,54,51
+- 2026-12-23T19:00:47Z jc-2 run-end 33m reason:other: or-main-gates-spec-1223 partially done (5 PRs); gate 49 needs per-method service @throws reading, gate 26 needs a stack, rest not assessable here lanes:or-main-gates-spec-1223
+2026-12-23T19:32:58Z jc-2 start
+2026-12-23T21:31:57Z jc-2 start
+2026-12-23T21:33:32Z jc-2 end app-openregister green:phpmd NoteService left (Opus) scenarios:n/a perf:0 sig:0 (withdrew #16622 #16562)
+2026-12-23T22:32:26Z jc-2 start
+2026-12-23T22:32:59Z jc-2 end app-planninq green:yes scenarios:n/a perf:0 sig:0
+2026-12-23T23:31:02Z jc-2 start
+2026-12-23T23:31:42Z jc-2 end app-pipelinq nothing new
+2026-12-24T00:32:59Z jc-2 start
+2026-12-24T00:33:34Z jc-2 skip perf-own-ncvue-dashboard-conditions-1223 (needs full refstack A/B)
+2026-12-24T00:34:07Z jc-2 end app-planninq DONE saturated
+- 2026-12-24T00:34:07Z jc-2 run-end 14m reason:other: Sonnet-eligible lanes all DONE/waiting/leased; perf-own lanes need refstack A/B (NC34 tarball + full stack) not feasible; rest Opus-only lanes:perf-own-ncvue-dashboard-conditions-1223,app-planninq
+2026-12-24T01:30:27Z jc-2 start
+2026-12-24T01:35:45Z jc-2 end thematiq-css-consolidation thematiq#3732
+- 2026-12-24T01:35:45Z jc-2 run-end 17m reason:other: one PR opened; stopped early on tool cadence, remaining app lanes untouched lanes:thematiq-css-consolidation
+2026-12-24T03:32:03Z jc-2 start
+2026-12-24T04:33:33Z jc-2 start
+2026-12-24T04:35:23Z jc-2 end app-keepiq keepiq#2429
+- 2026-12-24T04:35:23Z jc-2 run-end 20m reason:other: sonnet, every other app lane saturated/leased per notes; one keepiq SIG PR lanes:app-keepiq
+2026-12-24T05:31:02Z jc-2 start

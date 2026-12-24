@@ -126,3 +126,56 @@
 2026-12-23T07:43:51Z cb-8 start perf-learniq
 2026-12-23T07:59:25Z cb-8 end perf-learniq learniq#3571
 - 2026-12-23T08:01:21Z cb-8 run-end 36m reason:other: two lanes to READY PRs (nextcloud-vue#3652, learniq#3571); every other free priority-1/2 lane is saturated or waits on the laptop or merges (widget-chrome-1218 measure, or-schema-sources-l5 L1 merge, or-phpmd-* saturated, app-openregister/app-dossiq saturated), and perf-learniq's next step is a live vo refstack measure (~20 min setup) that does not fit the ~10 min left lanes:support-dialog-and-wizard-datasets-1223,perf-learniq
+2026-12-23T09:27:31Z cb-8 start
+2026-12-23T09:52:11Z cb-8 end iafc-eboekhouden-booking 7.2b command + balanceItems, shillinq#4164 integriq#5090
+2026-12-23T09:56:50Z cb-8 end iafc-eboekhouden-booking 7.2b + balanceItems + D8/8.1/8.2, shillinq#4164 integriq#5090
+2026-12-23T09:57:26Z cb-8 end iafc-eboekhouden-booking 8.3 plan recorded
+- 2026-12-23T09:57:26Z cb-8 run-end 30m reason:other: iafc-eboekhouden-booking advanced 7.2b (command + balanceItems in shillinq#4164 and integriq#5090), D8, 8.1, 8.2; its next step 8.3 is multi-hour (BookingJournal must carry GL stamps/sub-ledger fields first) and does not fit the ~10 min left; other priority-1/2 lanes are waiting (or-phpmd pause, conduction-boards image dispatch, launchpad laptop proof, perf-l10n promotion) or leased lanes:iafc-eboekhouden-booking
+2026-12-23T10:26:30Z cb-8 start
+2026-12-23T10:27:35Z cb-8 end coordinator health unchanged, 1 decision
+2026-12-23T10:58:23Z cb-8 end portal-boards-conduction-1220 READY portaliq#4991
+2026-12-23T10:58:33Z cb-8 run-end 32m
+2026-12-23T13:25:20Z cb-8 start
+2026-12-23T13:37:36Z cb-8 end app-integriq green:covered-by-laptop scenarios:235->228 perf:0 sig:0
+- 2026-12-23T13:37:36Z cb-8 run-end 12m reason:context-full lanes:app-integriq
+2026-12-23T14:25:14Z cb-8 start
+2026-12-23T15:09:17Z cb-8 end iafc-eboekhouden-booking shillinq#4179 +4 commits: seeding links VAT codes, purchase codes linked
+- 2026-12-23T15:09:34Z cb-8 run-end 45m reason:other: 45-minute budget reached after pushing iafc-eboekhouden-booking work onto shillinq#4179 lanes:iafc-eboekhouden-booking
+2026-12-23T15:27:12Z cb-8 start
+2026-12-23T15:47:34Z cb-8 end iafc-eboekhouden-booking shillinq#4173 8.4b1+8.4c1 pushed
+- 2026-12-23T15:47:34Z cb-8 run-end 20m reason:other: context nearly full after two task units (container clock lags; real start 15:27Z) lanes:iafc-eboekhouden-booking
+2026-12-23T17:25:41Z cb-8 start
+2026-12-23T17:34:42Z cb-8 end perf-own-dossiq-case-page-1223 nextcloud-vue#3656 READY
+- 2026-12-23T17:34:42Z cb-8 run-end 9m reason:other: about 45 minutes used; one lane built to READY (nextcloud-vue#3656), it now waits on merge + publish lanes:perf-own-dossiq-case-page-1223
+2026-12-23T18:25:30Z cb-8 start
+2026-12-23T18:31:52Z cb-8 end mijn-conduction-data-1222 READY pipelinq#5565
+- 2026-12-23T18:31:52Z cb-8 run-end 41m reason:other: run time used (started 18:25Z, ~45m with wrap-up) lanes:widget-chrome-1218(recheck, waiting),mijn-conduction-data-1222
+2026-12-23T20:25:16Z cb-8 start
+2026-12-23T20:26:23Z cb-8 end app-decidiq green:yes scenarios:775->775 perf:0 sig:0
+2026-12-23T20:37:36Z cb-8 end app-shillinq green:covered-by-#4193/#4194 scenarios:n/a perf:0 sig:2 units (+1 89-line clone)
+- 2026-12-23T20:37:36Z cb-8 run-end 49m reason:goal-done-next-app-taken (time up at ~45m) lanes:perf-own-ncvue-dashboard-conditions-1223(skipped, refstack),app-decidiq,app-shillinq
+2026-12-23T21:25:59Z cb-8 start
+2026-12-23T22:06:59Z cb-8 end zuiddrecht-seed-upgrade-path-1223 OR#16909 READY; repro done, defer-in-used-process step next
+- 2026-12-23T22:06:59Z cb-8 run-end 44m reason:goal-done-next-app-taken (time up at ~45m; full stack repro took most of it) lanes:zuiddrecht-seed-upgrade-path-1223
+2026-12-23T22:26:42Z cb-8 start
+2026-12-23T22:46:07Z cb-8 end app-larpinq green:yes(main) scenarios:built 4 (e2e proof pending) perf:0 sig:0
+2026-12-23T22:53:13Z cb-8 end app-larpinq green:yes(main) scenarios:built 6 (e2e proof pending) perf:0 sig:0
+2026-12-23T22:56:24Z cb-8 end app-launchpad green:yes(main per notes) scenarios:+4 tagged (3 new) perf:0 sig:0
+- 2026-12-23T22:57:41Z cb-8 run-end 32m reason:other: every priority 1-2 lane waits on merges or Ruben; larpinq build goals left need a stack (e2e proofs) or an nc-vue change (world delete counts); launchpad's 4 remaining bare citations need an OpenSpec change; context near its useful end lanes:app-larpinq,app-launchpad
+2026-12-24T00:27:37Z cb-8 start
+2026-12-24T01:08:10Z cb-8 end app-buildiq green:yes(main, Dependabot only) scenarios:covered +3 (gate-19 120->117) build:3 features perf:0 sig:0
+- 2026-12-24T01:08:10Z cb-8 run-end 40m reason:context-full lanes:app-buildiq(buildiq#2589)
+2026-12-24T01:25:55Z cb-8 start
+2026-12-24T01:50:52Z cb-8 end app-launchpad green:yes scenarios:150->146 perf:0 sig:0 (PR #4638 fix to main)
+2026-12-24T01:52:53Z cb-8 end app-planninq,app-decidiq,app-buildiq checks: no reds, buildiq preview finding noted
+2026-12-24T02:25:36Z cb-8 start
+2026-12-24T02:28:08Z cb-8 end conduction-boards-gap-1217 workspace-demo#377 draft, Image run 51491403603 running
+2026-12-24T02:36:54Z cb-8 end app-keepiq green:yes scenarios:0 perf:0 sig:0 (3.1 CSP survey, notes)
+2026-12-24T03:26:33Z cb-8 start
+2026-12-24T03:38:13Z cb-8 end build-dep-pipelinq-portal READY pipelinq#5586 contract documents
+2026-12-24T04:01:21Z cb-8 end app-portaliq green:covered(not touched) build:portaliq#5050 perf:0 sig:0
+- 2026-12-24T04:01:21Z cb-8 run-end 35m reason:other: both lanes' remaining items wait on releases or decisions (pipelinq#5586 release for portaliq 4.2; keepiq 0.1 for ClientOrganisationsRequestedEvent; SLA per-priority targets need a domain decision); CI of both PRs still queued lanes:build-dep-pipelinq-portal,app-portaliq
+2026-12-24T04:26:01Z cb-8 start
+2026-12-24T04:32:34Z cb-8 end mijn-conduction-build-r2-1222 READY portaliq#5054
+- 2026-12-24T04:33:27Z cb-8 run-end ~40m reason:other: estimated (container clock unreliable, reads 7m); prio 0-2 lanes above rechecked and all wait on Ruben or merges (iafc-run-log-size task 7, integriq-github-app, demo-seed #16844, portal-signed-in-load, hub-github-dossiq, launchpad-budget, or-main-gates-*); one build PR, the minutes left could not reach another verified push lanes:iafc-run-log-size(recheck),mijn-conduction-build-r2-1222(portaliq#5054 READY)
+2026-12-24T05:27:46Z cb-8 start

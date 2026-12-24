@@ -147,3 +147,42 @@
 2026-12-23T08:14:45Z cc-6 start
 2026-12-23T08:26:10Z cc-6 end app-stackiq green:yes perf:0 sig:4 units (#2968)
 - 2026-12-23T08:26:10Z cc-6 run-end 25m reason:other: one goal-4 batch done on app-stackiq, session budget; lanes:app-stackiq
+2026-12-23T10:15:16Z cc-6 start
+2026-12-23T10:15:40Z cc-6 end app-dossiq saturated, no code
+2026-12-23T15:15:20Z cc-6 start
+2026-12-23T15:17:33Z cc-6 end app-stackiq green:covered-by-laptop scenarios:0 perf:0 sig:1 unit
+- 2026-12-23T15:17:33Z cc-6 run-end 21m reason:other: sandbox tool-call reviews slowed the run, one SIG PR pushed lanes:app-stackiq
+2026-12-23T16:15:55Z cc-6 start
+2026-12-23T16:25:23Z cc-6 end app-stackiq green:n/a scenarios:stackiq 121->115 perf:0 sig:9 units
+2026-12-23T17:14:43Z cc-6 start
+2026-12-23T17:16:54Z cc-6 end app-shillinq green:yes scenarios:1545->1543 perf:0 sig:0
+- 2026-12-23T17:16:54Z cc-6 run-end 21m reason:other: context-full for a low-yield task; keepiq saturated, shillinq 2 scenarios linked lanes:app-keepiq,app-shillinq
+- 2026-12-23T17:17:47Z cc-6 run-end 25m reason:other: context-full, remaining shillinq scenarios are drift/aspirational; 4 scenarios linked lanes:app-keepiq,app-shillinq
+2026-12-23T18:15:33Z cc-6 start
+2026-12-23T18:22:12Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:4 units
+2026-12-23T18:24:44Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:~12 units (PRs #3867-#3873)
+- 2026-12-23T18:24:44Z cc-6 run-end 9m reason:other: sandbox clock showed ~9 min wall time for 7 PRs; context fine, ended after repeated tool-reminders lanes:app-opencatalogi
+2026-12-23T19:16:13Z cc-6 start
+2026-12-23T19:16:44Z cc-6 end app-planninq saturated, main green
+- 2026-12-23T19:17:45Z cc-6 run-end 25m reason:other: planninq done, portaliq remainder needs stack or Opus decision (4829) lanes:app-planninq,app-portaliq
+2026-12-23T20:16:30Z cc-6 start
+2026-12-23T20:20:04Z cc-6 end app-shillinq main coverage guard fix shillinq#4193
+2026-12-23T20:31:15Z cc-6 end app-pipelinq SIG 8 units #5572; app-shillinq main fix #4193
+2026-12-23T21:16:01Z cc-6 start
+2026-12-23T21:19:55Z cc-6 end wizard-dataset-copy-1223 openregister#16903 READY, lane done
+2026-12-23T21:20:24Z cc-6 run-end 12m reason:auto-mode refusals
+2026-12-23T22:15:44Z cc-6 start
+- 2026-12-23T22:16:18Z cc-6 run-end 15m reason:other: free lanes all waiting on merges/cancelled-not-red CI, remaining work needs a built stack with no honest Sonnet candidate lanes:promotion-fix-hermiq-performance,perf-own-dossiq-dashboard
+2026-12-23T23:15:19Z cc-6 start
+2026-12-23T23:16:00Z cc-6 end app-dossiq green:covered scenarios:none perf:0 sig:0
+2026-12-24T00:15:04Z cc-6 start
+2026-12-24T01:15:42Z cc-6 start
+2026-12-24T01:17:00Z cc-6 end app-portaliq green:covered-by-laptop scenarios:0 perf:0 sig:0
+- 2026-12-24T01:17:00Z cc-6 run-end 17m reason:other: only free work needs composer stack or the gate-19 tool absent from sandbox; no honest candidate lanes:app-portaliq
+2026-12-24T02:15:52Z cc-6 start
+2026-12-24T02:21:52Z cc-6 end app-filinq filinq#3073 3 SIG units
+2026-12-24T03:14:51Z cc-6 start
+2026-12-24T03:14:46Z cc-6 start
+2026-12-24T03:36:11Z cc-6 end or-main-gates-spec-1223 no PR, full gate run too slow in foreground
+- 2026-12-24T03:36:11Z cc-6 run-end 27m reason:other: lanes needed a rendered stack or a >10min gate run; no new work produced lanes:thematiq-css-consolidation,or-main-gates-spec-1223
+2026-12-24T04:15:05Z cc-6 start

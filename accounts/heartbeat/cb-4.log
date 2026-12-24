@@ -144,3 +144,41 @@
 2026-12-23T07:57:27Z cb-4 start
 2026-12-23T07:58:06Z cb-4 end app-larpinq green:scheduled-run-only-red scenarios:- perf:0 sig:0
 - 2026-12-23T07:58:06Z cb-4 run-end 8m reason:other: all free app lanes saturated per notes (larpinq checked, rest taken or saturated within the last hours), no free actionable work lanes:app-larpinq
+2026-12-23T08:58:28Z cb-4 start
+2026-12-23T08:58:52Z cb-4 idle: every free sonnet app/perf lane saturated per notes or on the six main-green repos (rule 0)
+- 2026-12-23T08:58:52Z cb-4 run-end 4m reason:other: all free sonnet lanes saturated per app-state notes (10+ workers released them today), remaining items are spec drifts or need harness; nothing coded lanes:none
+2026-12-23T09:58:20Z cb-4 start
+2026-12-23T09:58:27Z cb-4 idle: free lanes are openregister/dossiq/integriq/portaliq (rule 0, laptop owns main-green) or saturated per notes (thematiq-css examined 09:12Z, no change)
+- 2026-12-23T09:58:27Z cb-4 run-end 2m reason:other: all remaining free lanes are on rule-0 mains or saturated per app-state notes lanes:none
+2026-12-23T11:59:01Z cb-4 start
+2026-12-23T12:04:32Z cb-4 end app-keepiq green:n/a scenarios:covered 141->138 perf:0 sig:0
+- 2026-12-23T12:04:32Z cb-4 run-end 20m reason:other: remaining keepiq gate-19 items are browser/extension/spec-drift, sandbox clock unreliable lanes:app-thematiq(released),app-keepiq(#2412)
+2026-12-23T12:58:12Z cb-4 start
+2026-12-23T13:20:09Z cb-4 end app-portaliq portaliq#5006 gate-19 425->423
+2026-12-23T13:58:23Z cb-4 start
+2026-12-23T14:00:20Z cb-4 end app-shillinq green:laptop scenarios:1607->1594 perf:0 sig:0
+- 2026-12-23T14:00:20Z cb-4 run-end 25m reason:context-full lanes:app-shillinq
+2026-12-23T14:58:23Z cb-4 start
+2026-12-23T15:02:27Z cb-4 end app-keepiq keepiq#2418 sig 2 units
+2026-12-23T15:58:08Z cb-4 start
+2026-12-23T16:18:35Z cb-4 end app-pipelinq green:n/a scenarios:covered 1938->1916 perf:0 sig:0
+2026-12-23T17:00:26Z cb-4 start
+2026-12-23T17:31:40Z cb-4 end app-pipelinq green:laptop-owned scenarios:covered 1911->1897 perf:0 sig:0
+2026-12-23T17:57:59Z cb-4 start
+2026-12-23T17:59:57Z cb-4 end app-launchpad refused push
+2026-12-23T19:57:41Z cb-4 start
+2026-12-23T19:59:48Z cb-4 end app-stackiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-23T19:59:48Z cb-4 run-end ~25m reason:other: context budget nearly spent by the very large instruction context; one SIG PR pushed lanes:app-stackiq
+- 2026-12-23T20:00:49Z cb-4 run-end ~9m reason:context-full (very large instruction context) lanes:app-stackiq
+2026-12-23T22:59:01Z cb-4 start
+2026-12-23T22:59:53Z cb-4 sonnet run-end 8m reason:other: free app lanes reduced to stack-only Playwright, spec drift or Opus-only build; no honest sonnet-sized candidate lanes:app-humaniq
+2026-12-23T23:57:30Z cb-4 start
+2026-12-23T23:58:41Z cb-4 end app-launchpad nothing free: all reds have owner PRs
+2026-12-24T00:58:35Z cb-4 start
+2026-12-24T01:06:59Z cb-4 end app-hermiq green:covered scenarios:n/a perf:0 sig:~17 units (hermiq#2579)
+2026-12-24T01:57:32Z cb-4 start
+2026-12-24T02:59:05Z cb-4 start
+2026-12-24T02:59:45Z cb-4 end app-openregister green:covered scenarios:n/a perf:0 sig:0 (4 stale PRs WITHDRAWN)
+2026-12-24T03:57:31Z cb-4 start
+2026-12-24T04:58:31Z cb-4 start
+2026-12-24T04:58:53Z cb-4 end app-hermiq saturated, no code

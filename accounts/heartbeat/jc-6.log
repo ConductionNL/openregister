@@ -1281,11 +1281,8 @@
 2026-12-22T13:27:31Z jc-8 start launchpad-flaky-specs-1222
 2026-12-22T13:38:40Z jc-3 start
 2026-12-22T13:39:18Z jc-3 end app-launchpad check nothing to do
-<<<<<<< HEAD
 2026-12-22T13:41:54Z jc-3 end app-larpinq check nothing to do
-=======
 2026-12-22T13:41:20Z jc-8 end launchpad-flaky-specs-1222 launchpad#4613 DRAFT (3 specs)
->>>>>>> 2c809bb4f5e0b70e413b8fac03c1ab1e5cb706f9
 2026-12-22T13:43:14Z jc-3 end app-stackiq #2926 conflict resolved
 2026-12-22T13:44:04Z jc-3 end app-humaniq humaniq#1679 phpstan fix; stackiq#2926 conflict fixed; launchpad/larpinq nothing to do
 - 2026-12-22T13:44:04Z jc-3 run-end 29m reason:other: every remaining app-* lane checked is green with no dirty non-draft PR except dependabot/infra; lanes:app-launchpad,app-larpinq,app-stackiq,app-humaniq
@@ -1345,3 +1342,54 @@
 2026-12-23T07:31:00Z jc-6 end app-humaniq/app-integriq scan: integriq main red = php component_independence floor + vendored schema (.github), humaniq covered by #1699
 - 2026-12-23T07:31:00Z jc-6 run-end 37m reason:other: red mains already covered by open PRs (opencatalogi, humaniq#1699) or need structural/.github work (integriq component_independence, gates 22/53 vendored schema), remaining red is runner-timing lanes:app-integriq,app-humaniq,app-larpinq(scan)
 2026-12-23T07:59:42Z jc-6 start
+2026-12-23T09:00:52Z jc-6 start
+2026-12-23T09:01:13Z jc-6 end app-dossiq saturated, no code
+- 2026-12-23T09:01:13Z jc-6 run-end 8m reason:other: free app lanes (dossiq) saturated per notes, nothing buildable without decisions lanes:app-dossiq
+2026-12-23T09:59:05Z jc-6 start
+2026-12-23T09:59:28Z jc-6 end app-versioniq green:yes
+2026-12-23T10:01:41Z jc-6 end app-filinq green:yes scenarios:n/a perf:0 sig:5 units
+- 2026-12-23T10:01:41Z jc-6 run-end 40m reason:goal-done-next-app-taken lanes:app-versioniq,app-filinq
+2026-12-23T10:59:19Z jc-6 start
+2026-12-23T11:11:46Z jc-6 end app-learniq pr#3575 marker only, 279->278
+- 2026-12-23T11:11:46Z jc-6 run-end 40m reason:other: remaining learniq scenarios need the full stack or a spec fix, one honest marker pushed lanes:app-learniq
+2026-12-23T12:17:38Z jc-6 end app-buildiq buildiq#2576 gate19 117->115, 2 specs
+- 2026-12-23T12:17:38Z jc-6 run-end 38m reason:other: remaining buildiq gate-19 items are spec drift or need a page-designer route that does not mount; lanes:app-buildiq
+2026-12-23T12:59:29Z jc-6 start
+2026-12-23T13:16:33Z jc-6 end app-openregister green:laptop-owned scenarios:covered 1097->1092 perf:0 sig:0
+- 2026-12-23T13:16:33Z jc-6 run-end 25m reason:other: clock-based minutes only 25 but context large and remaining uncovered scenarios are spec drift needing spec rewrites; PR 16845 pushed lanes:app-openregister
+2026-12-23T15:02:00Z jc-6 start
+2026-12-23T15:15:02Z jc-6 end app-thematiq #3722 conflict resolved
+2026-12-23T15:59:44Z jc-6 start
+2026-12-23T16:34:58Z jc-6 end or-main-gates-spec-1223 gates 32,34,51,54,58,60 fixed on #16853
+- 2026-12-23T16:34:58Z jc-6 run-end 46m reason:context-full lanes:or-main-gates-spec-1223
+2026-12-23T17:01:40Z jc-6 start
+2026-12-23T17:02:17Z jc-6 end app-larpinq green:yes scenarios:none perf:0 sig:0
+2026-12-23T17:59:13Z jc-6 start
+2026-12-23T18:20:26Z jc-6 end app-openregister #16880
+- 2026-12-23T18:20:54Z jc-6 run-end 24m reason:context-full lanes:app-openregister
+2026-12-23T20:00:20Z jc-6 start
+- 2026-12-23T20:20:12Z jc-6 run-end 50m reason:goal-done lanes:app-larpinq(saturated),app-pipelinq(fix already #5564),app-shillinq(main green fix #4194)
+2026-12-23T20:20:12Z jc-6 end app-shillinq green:fix-open scenarios:- perf:0 sig:0
+2026-12-23T20:59:50Z jc-6 start
+2026-12-23T21:01:43Z jc-6 end app-launchpad launchpad#4635
+- 2026-12-23T21:01:43Z jc-6 run-end 14m reason:other: only cheap work left was reading ~32 test files to anchor bare @e2e citations (judgment work, left in app-state/launchpad.md); every other app lane was leased or saturated, no build lanes for sonnet lanes:app-versioniq,app-launchpad
+2026-12-23T21:59:46Z jc-6 start
+2026-12-23T22:01:23Z jc-6 end app-stackiq green:yes scenarios:none perf:0 sig:0
+2026-12-23T22:02:10Z jc-6 end filinq-warn-look no push; run-end 17m reason:other: all four app lanes saturated for Sonnet, WARN cleanup needs per-requirement exclude splitting
+2026-12-23T23:00:26Z jc-6 start
+2026-12-23T23:01:14Z jc-6 end none no sonnet-sized item free
+2026-12-23T23:59:36Z jc-6 start
+2026-12-24T00:04:11Z jc-6 end app-opencatalogi saturated, switched to app-stackiq sig: 2 units (#2990 #2991)
+2026-12-24T00:59:09Z jc-6 start
+2026-12-24T00:59:46Z jc-6 end app-versioniq green:yes scenarios:7 left need stack perf:0 sig:0
+- 2026-12-24T00:59:46Z jc-6 run-end 6m reason:other: every app main green or red only on infra/open PRs, all app lanes DONE/saturated for Sonnet per notes lanes:app-versioniq
+2026-12-24T01:59:08Z jc-6 start
+2026-12-24T02:34:58Z jc-6 end app-integriq green:covered scenarios:none perf:0 sig:~20 units (4 PRs)
+- 2026-12-24T02:34:58Z jc-6 run-end 48m reason:context-full lanes:app-integriq
+2026-12-24T02:59:38Z jc-6 start
+2026-12-24T03:00:43Z jc-6 end app-decidiq green:covered-by-3219 scenarios:none perf:0 sig:0
+- 2026-12-24T03:00:43Z jc-6 run-end 12m reason:other: every free app lane is saturated for Sonnet per its notes (decidiq re-read, 10+ prior runs), main reds covered by open PRs; nothing pushed lanes:app-decidiq
+2026-12-24T03:58:52Z jc-6 start
+2026-12-24T04:01:17Z jc-6 end app-stackiq green:yes scenarios:n/a perf:0 sig:3 units
+2026-12-24T04:59:12Z jc-6 start
+2026-12-24T05:17:42Z jc-6 end app-portaliq green:yes scenarios:n/a perf:0 sig:28 units

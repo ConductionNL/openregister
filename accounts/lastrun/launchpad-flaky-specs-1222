@@ -1,1 +1,1 @@
-2026-12-23T07:00:42Z cc-4 no-op, waits on laptop
+2026-12-23T16:51:31Z cb-6 launchpad#4626 already merged; full vitest under 2-core load (4 cores, 2x yes): 623 files/5758 tests green, no failure to fix

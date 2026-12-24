@@ -136,3 +136,57 @@
 2026-12-23T07:05:40Z cb-5 start
 2026-12-23T07:06:31Z cb-5 end app-opencatalogi #3855 conflict resolved
 - 2026-12-23T07:06:31Z cb-5 run-end 17m reason:other: openregister saturated, opencatalogi/dossiq/portaliq done by others minutes ago, other app lanes leased or saturated lanes:app-openregister,app-opencatalogi
+2026-12-23T10:04:58Z cb-5 start
+2026-12-23T10:05:40Z cb-5 end perf-learniq no buildable item
+2026-12-23T10:18:13Z cb-5 end app-learniq green:pending(#3573,#3574) scenarios:0 perf:0 sig:0
+- 2026-12-23T10:18:13Z cb-5 run-end-pending 14m so far, continuing with the next lane
+2026-12-23T10:21:55Z cb-5 end app-keepiq green:pending(#2410) scenarios:0 perf:0 sig:0
+- 2026-12-23T10:21:55Z cb-5 run-end 17m reason:other: learniq#3574 and keepiq#2410 fix the two red-main phpmd jobs of eligible apps; remaining apps are DONE/saturated or on the laptop's main-green list lanes:perf-learniq,app-learniq,app-planninq(checked),app-keepiq
+2026-12-23T11:04:20Z cb-5 start
+2026-12-23T11:06:48Z cb-5 end contract-flow-1223 pipelinq#5537 conflict fixed
+2026-12-23T11:13:45Z cb-5 end app-opencatalogi green:n/a scenarios:0 perf:0 sig:0 (conflicts fixed: opencatalogi#3857 keepiq#2360 pipelinq#5537)
+- 2026-12-23T11:13:45Z cb-5 run-end 20m reason:other: remaining opencatalogi scenarios are spec drift (needs spec edits or Playwright stack); conflicts fixed in 3 promotion/feature PRs; hermiq#2469 WITHDRAWN-proposed lanes:contract-flow-1223,app-opencatalogi
+2026-12-23T13:05:16Z cb-5 start
+2026-12-23T13:07:25Z cb-5 end app-hermiq green:laptop-owned scenarios:hermiq 1 linked perf:0 sig:0
+- 2026-12-23T13:07:25Z cb-5 run-end 16m reason:other: coverage tails of versioniq/keepiq/hermiq saturated (stack-only, OR-side or spec drift); one scenario linked lanes:app-versioniq,app-hermiq
+2026-12-23T14:06:11Z cb-5 start
+2026-12-23T14:08:44Z cb-5 end app-dossiq green:laptop-owned scenarios:covered 2191->2181 perf:0 sig:0
+- 2026-12-23T14:08:44Z cb-5 run-end 25m reason:other: context budget; one PR pushed lanes:app-dossiq
+2026-12-23T15:05:02Z cb-5 start
+2026-12-23T15:46:59Z cb-5 end eslint-config-91-headers-1223 7 dependabot PRs + shillinq#4185 pushed, lint green
+- 2026-12-23T15:47:45Z cb-5 run-end 43m reason:goal-done, next lane would exceed 45m lanes:eslint-config-91-headers-1223
+2026-12-23T16:05:24Z cb-5 start
+2026-12-23T16:07:46Z cb-5 end app-shillinq read-only, drift notes only
+2026-12-23T17:04:56Z cb-5 start
+2026-12-23T17:07:16Z cb-5 end app-thematiq green:yes scenarios:none perf:0 sig:0 (decidiq#3210 conflict fixed)
+- 2026-12-23T17:07:16Z cb-5 run-end 22m reason:other: thematiq saturated, one conflict fixed (decidiq#3210); auto mode refused a lease file git rm; session time spent on status gaps lanes:app-planninq,app-thematiq
+2026-12-23T18:04:16Z cb-5 start
+2026-12-23T18:05:02Z cb-5 end perf-own-dossiq-dashboard-1223 no build: lever already measured no-gain, needs refstack
+2026-12-23T18:13:53Z cb-5 end or-main-gates-spec-1223 gates 14 + 119 PRs (#16876, #16879)
+- 2026-12-23T18:13:53Z cb-5 run-end 12m reason:other: no Sonnet-takeable lane had work I could finish without a reference stack; two gate fixes opened lanes:perf-own-dossiq-dashboard-1223,or-main-gates-spec-1223
+2026-12-23T19:05:00Z cb-5 start
+2026-12-23T19:06:28Z cb-5 end app-shillinq saturated, no code
+2026-12-23T19:06:28Z cb-5 run-end 20m reason:other: every app lane saturated or leased, openregister red phpmd already covered by 60+ open PRs, perf list has no free Sonnet item lanes:app-planninq,app-shillinq
+2026-12-23T20:05:17Z cb-5 start
+2026-12-23T21:04:38Z cb-5 start
+2026-12-23T21:07:48Z cb-5 end app-buildiq/integriq/versioniq stale @e2e: integriq#5111, buildiq PR; WARN 10->2, 4->0
+2026-12-23T23:05:28Z cb-5 start
+2026-12-23T23:21:11Z cb-5 end app-integriq green:covered scenarios:gate-19 247->246 perf:0 sig:0
+- 2026-12-23T23:21:11Z cb-5 run-end 21m reason:other: composer install consumed 14m, remaining open integriq scenarios are UI/drift/partial and I would not link them dishonestly; no other app lane free (all leased) lanes:app-integriq
+2026-12-24T00:06:06Z cb-5 start
+2026-12-24T00:08:33Z cb-5 end app-stackiq stackiq#2992 #2993 SIG units
+2026-12-24T01:06:18Z cb-5 start
+2026-12-24T01:39:19Z cb-5 end or-main-gates-spec-1223 gate14 PR openregister#16925 draft
+- 2026-12-24T01:39:19Z cb-5 run-end 45m reason:tool-limit (composer install timed out, gate run took ~25m) lanes:or-main-gates-spec-1223
+2026-12-24T02:04:08Z cb-5 start
+2026-12-24T02:20:44Z cb-5 end app-dossiq stackiq#2998 SIG split pushed
+2026-12-24T02:22:55Z cb-5 run-end app-dossiq stackiq#2998 #2999
+2026-12-24T02:24:25Z cb-5 run-end app-dossiq stackiq#2998 #2999 #3000
+2026-12-24T02:26:57Z cb-5 run-end app-dossiq stackiq#2998 #2999 #3000; 4th split unpushed
+2026-12-24T03:04:56Z cb-5 start
+2026-12-24T03:07:30Z cb-5 end app-stackiq green:covered scenarios:- perf:0 sig:1
+- 2026-12-24T03:07:30Z cb-5 run-end 15m reason:other: free app lanes saturated for Sonnet per notes, one stackiq SIG unit pushed; budget not checked beyond start lanes:app-stackiq
+2026-12-24T04:03:52Z cb-5 start
+2026-12-24T04:04:22Z cb-5 end app-buildiq saturated for Sonnet, nothing pushed
+2026-12-24T05:06:14Z cb-5 start
+2026-12-24T05:07:09Z cb-5 end app-dossiq green:covered scenarios:0 perf:0 sig:0 (saturated for Sonnet)

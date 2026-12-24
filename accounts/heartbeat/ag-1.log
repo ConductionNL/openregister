@@ -76,3 +76,52 @@
 2026-12-23T07:21:08Z ag-1 start
 2026-12-23T07:21:49Z ag-1 end app-learniq saturated, no code
 - 2026-12-23T07:21:49Z ag-1 run-end 0m reason:other: every free app lane saturated per notes (dossiq, learniq checked live: main green, no conflicts); excluded mains and leased lanes untouched; remaining work needs multi-app stack lanes:app-learniq
+2026-12-23T09:20:43Z ag-1 start
+2026-12-23T09:21:00Z ag-1 idle every free sonnet app lane saturated per notes (remaining items are spec drifts or need a stack/review); no code
+2026-12-23T10:20:54Z ag-1 start
+2026-12-23T11:21:21Z ag-1 start
+- 2026-12-23T11:25:26Z ag-1 run-end 20m reason:other: classifier friction on pushes, budget guard fine; time left but context spent on repeated refusals lanes:app-filinq
+2026-12-23T11:25:26Z ag-1 end app-filinq green:laptop-owned scenarios:n/a perf:0 sig:7 units
+2026-12-23T13:21:12Z ag-1 start
+2026-12-23T13:40:22Z ag-1 end app-openregister openregister#16847 gate-19 1089->1082 (7 scenarios)
+- 2026-12-23T13:40:22Z ag-1 run-end 22m reason:other: coverage candidates left are drift or need a SQLite/Postgres harness; clock-based 22m, leases lanes:app-openregister
+2026-12-23T15:21:25Z ag-1 start
+2026-12-23T15:34:41Z ag-1 end or-schema-sources-l5 READY queued
+2026-12-23T16:21:32Z ag-1 start
+2026-12-23T16:47:35Z ag-1 end or-phpmd-coupling FlowRunMapper CBO: 19->14
+- 2026-12-23T16:47:35Z ag-1 run-end 56m reason:other: stack setup ate ~25m and the last 1-2 CBO need an interface split too large for the remaining time; PR open lanes:or-phpmd-coupling
+2026-12-23T17:21:20Z ag-1 start
+2026-12-23T17:35:46Z ag-1 end or-main-gates-spec-1223 gate 49 24->15 on PR16853; 14/46/57/102/119/124 pass
+- 2026-12-23T17:35:46Z ag-1 run-end 17m reason:other: remaining gate 49 findings are name-based gate false positives needing a .github change; no safe further work in this lane lanes:or-main-gates-spec-1223
+2026-12-23T18:22:11Z ag-1 start
+2026-12-23T18:22:39Z ag-1 app-shillinq lease
+2026-12-23T18:23:58Z ag-1 end app-planninq,app-shillinq green:yes scenarios:0 perf:0 sig:0
+2026-12-23T19:21:46Z ag-1 start
+2026-12-23T19:23:04Z ag-1 end app-keepiq saturated; mains green
+2026-12-23T20:20:56Z ag-1 start
+2026-12-23T20:38:42Z ag-1 end app-portaliq green:#4846 unblocked scenarios:n/a perf:0 sig:0
+2026-12-23T20:38:42Z ag-1 end app-filinq green:yes scenarios:n/a perf:0 sig:7 units
+- 2026-12-23T20:38:42Z ag-1 run-end 22m reason:other: portaliq#4846 merged-main by hand, hermiq#2469 withdrawn, filinq#3063 SIG units; remaining free work needs a stack or owner decision, clock-based 45 min not reached lanes:app-planninq,app-portaliq,app-filinq
+2026-12-23T21:21:49Z ag-1 start
+2026-12-23T22:00:01Z ag-1 end or-main-gates-spec-1223 READY or#16905 #16906 #16907 #16908 (gates 14,119,124,46); left 57,49,43,51,54
+- 2026-12-23T22:00:01Z ag-1 run-end 45m reason:other: or-main-gates-spec-1223 4 PRs opened; a full gate run on main takes ~25 min here and the remaining gates (57,49,43,51) need per-method decisions or are owned by other parts; lanes:or-main-gates-spec-1223
+2026-12-23T22:22:16Z ag-1 start
+2026-12-23T22:23:10Z ag-1 end app-dossiq nothing free to build
+2026-12-23T23:21:09Z ag-1 start
+2026-12-23T23:31:27Z ag-1 end app-stackiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-23T23:31:27Z ag-1 run-end ~10m reason:context-full lanes:app-dossiq,app-stackiq
+2026-12-24T00:22:05Z ag-1 start
+2026-12-24T00:22:41Z ag-1 end app-learniq-check learniq saturated (6+ PRs open, rest needs PG stack or a decision); perf-own-ncvue needs refstack
+2026-12-24T01:21:34Z ag-1 start
+2026-12-24T01:23:12Z ag-1 end app-dossiq green:yes scenarios:- perf:0 sig:0
+- 2026-12-24T01:23:12Z ag-1 run-end 14m reason:other: every Sonnet-sized goal exhausted (dossiq/planninq/larpinq checked; perf-own lanes done or waiting; perf-K1b needs a stack) lanes:app-dossiq
+2026-12-24T02:21:33Z ag-1 start
+2026-12-24T02:36:46Z ag-1 end app-dossiq stackiq#3001 SIG split of loadSettings
+2026-12-24T03:20:49Z ag-1 start
+2026-12-24T03:21:48Z ag-1 end app-versioniq green:covered scenarios:7 left need stack perf:0 sig:0
+2026-12-24T04:21:25Z ag-1 start
+2026-12-24T04:21:53Z ag-1 end thematiq-css-consolidation skipped saturated
+2026-12-24T04:26:41Z ag-1 end app-hermiq hermiq#2584 four SIG units
+- 2026-12-24T04:26:51Z ag-1 run-end 6m reason:other: sandbox clock shows 6m; free lanes saturated for Sonnet (thematiq css: 8 open PRs, learniq: PG stack/decisions, keepiq: runner noise); hermiq#2584 pushed lanes:thematiq-css-consolidation,app-learniq,app-hermiq,app-keepiq
+2026-12-24T05:21:02Z ag-1 start
+2026-12-24T05:22:38Z ag-1 end app-opencatalogi saturated, released; keepiq#2432 main-green fix

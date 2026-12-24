@@ -1984,6 +1984,8 @@
 - 2026-12-23T05:35:45Z ag-8 run-end 31m reason:other: portal-boards item shipped (pipelinq#5533 + portaliq#4972 READY), its next board (PtTickets) needs a second PR in portaliq this run, which the one-PR-per-repo rule forbids; app-dossiq and app-buildiq saturated per notes (dossiq now has a waiting file); remaining free lanes are waiting on merges or Ruben lanes:portal-boards-commonground-1220,app-dossiq
 2026-12-23T05:39:41Z ag-7 run-end 41m
 2026-12-23T05:48:45Z ag-5 start
+2026-12-23T05:55:34Z ag-6 start
+2026-12-23T05:57:23Z ag-6 end app-portaliq portaliq#4974 sig dup
 2026-12-23T06:00:53Z ag-5 end app-learniq green:yes scenarios:covered +2 perf:0 sig:0
 - 2026-12-23T06:00:53Z ag-5 run-end 33m reason:other: remaining learniq scenarios need portaliq+filinq stack; other app lanes saturated lanes:app-learniq
 2026-12-23T05:55:34Z ag-6 start
@@ -2006,3 +2008,118 @@
 - 2026-12-23T08:21:55Z ag-1 run-end 6m reason:other: every free lane saturated (app-dossiq/buildiq/launchpad/hermiq per notes), or-phpmd paused by coordinator, openregister excluded by rule 0 lanes:app-dossiq
 2026-12-23T08:22:05Z ag-8 end contract-flow-1223 shillinq#4166 draft (contract invoices)
 - 2026-12-23T08:22:05Z ag-8 run-end 41m reason:other: lane step finished at 41m, too little left for another lane's setup (composer alone took 12m) lanes:contract-flow-1223
+2026-12-23T08:45:46Z ag-7 end demo-seed-via-wizard-1223 2.5 OR#16826 seed hook + launchpad#4621 ready
+- 2026-12-23T08:45:46Z ag-7 run-end 52m reason:other: lane milestone pushed (OR 2.5 + launchpad#4621); state push needed a fresh clone after the shallow fetch hung lanes:demo-seed-via-wizard-1223
+2026-12-23T09:10:14Z ag-8 start
+2026-12-23T09:56:23Z ag-6 start
+2026-12-23T10:02:33Z ag-7 start
+2026-12-23T09:54:06Z ag-8 end launchpad-budget-red-1219 launchpad#4622 draft, proof 51302851696
+- 2026-12-23T09:54:06Z ag-8 run-end 43m reason:goal-done-next-app-taken-not-possible (45 min reached after one lane) lanes:launchpad-budget-red-1219
+2026-12-23T10:28:17Z ag-2 start
+2026-12-23T10:28:48Z ag-2 end app-launchpad nothing to do (main green, no conflicts)
+- 2026-12-23T10:28:48Z ag-2 run-end 6m reason:other: all free app lanes are red-main apps reserved for the laptop or saturated (launchpad checked: green, no conflicts); no free perf/cov lane lanes:app-launchpad
+2026-12-23T10:31:31Z ag-7 end demo-seed-via-wizard-1223 proof done, 3 PRs (lp#4623, dq#10298, wd#374 draft), OR#16826 2 fixes
+2026-12-23T10:32:02Z ag-7 end hub-keepiq-passwork-finish-1219 waits on Ruben (recordings, pilot)
+2026-12-23T10:32:32Z ag-7 end portal-signed-in-load-1222 waits on a cloud measurement
+2026-12-23T10:32:32Z ag-7 run-end 30m
+2026-12-23T11:41:57Z ag-4 start
+2026-12-23T11:43:47Z ag-4 end app-dossiq dossiq#10301 waiver guard fix
+2026-12-23T12:10:10Z ag-8 start
+2026-12-23T12:14:33Z ag-8 end portal-boards-conduction-1220 READY portaliq#5003
+2026-12-23T12:24:48Z ag-8 end iafc-eboekhouden-booking READY shillinq#4173
+2026-12-23T12:21:35Z ag-1 start
+2026-12-23T12:49:34Z ag-1 end or-phpmd-coupling CouplingBetweenObjects: 3 classes cleared (openregister#16842)
+2026-12-23T12:49:56Z ag-5 start
+2026-12-23T12:55:02Z ag-1 end or-phpmd-coupling-2 CouplingBetweenObjects: FilePublishingHandler cleared (openregister#16842, 4 classes total)
+2026-12-23T12:54:19Z ag-5 end app-hermiq green:laptop-owned scenarios:covered -2 perf:0 sig:0
+- 2026-12-23T12:54:19Z ag-5 run-end 40m reason:other: remaining hermiq scenarios need OpenRegister or a browser stack; PR pushed lanes:app-opencatalogi(released),app-hermiq
+- 2026-12-23T12:55:22Z ag-1 run-end 36m reason:other: four CBO classes cleared on openregister#16842; next free CBO classes are multi-run (ExampleSetStore 26, BaseImportRun 35) or already in open phpmd PRs; remaining lanes leased/laptop-owned lanes:or-phpmd-coupling,or-phpmd-coupling-2
+2026-12-23T13:02:30Z ag-7 start
+2026-12-23T13:06:26Z ag-7 end demo-seed-via-wizard-1223 READY openregister#16844
+2026-12-23T13:20:35Z ag-7 end conduction-boards-gap-1217 READY shillinq#4176
+2026-12-23T13:28:41Z ag-2 start
+2026-12-23T13:30:48Z ag-7 end portal-boards-commonground-1220 READY pipelinq#5545
+2026-12-23T13:33:32Z ag-7 end portal-boards-conduction-1220 READY portaliq#4994
+2026-12-23T13:34:27Z ag-7 end cov-shillinq-a-m no PR (drift noted)
+2026-12-23T13:42:38Z ag-4 start
+2026-12-23T13:50:16Z ag-4 end app-filinq gate-19 4 scenarios linked, filinq#3055
+2026-12-23T13:46:59Z ag-2 end app-dossiq dossiq#10310 gate-19 -11
+- 2026-12-23T13:46:59Z ag-2 run-end 24m reason:other: context budget used on one dossiq coverage PR; remaining dossiq scenarios are stack-bound UI or unshipped features lanes:app-dossiq
+2026-12-23T14:14:00Z ag-8 start
+2026-12-23T14:21:16Z ag-1 start
+2026-12-23T14:21:44Z ag-1 perf-dossiq skipped: items need live multi-hour stack (see prior lastrun)
+2026-12-23T14:22:02Z ag-1 planninq saturated (only API-bound), taking app-pipelinq coverage
+2026-12-23T14:31:42Z ag-8 end app-dossiq green:laptop-owned(rule0) scenarios:2191->2164 perf:0 sig:0
+- 2026-12-23T14:31:42Z ag-8 run-end 20m reason:context-full lanes:app-dossiq
+- 2026-12-23T14:37:11Z ag-1 run-end 21m reason:other: clock-limited, each lane yields few linkable scenarios (spec drift); pipelinq#5554 (28 scenarios) and shillinq#4182 (2) pushed lanes:app-pipelinq,app-shillinq
+2026-12-23T14:56:27Z ag-6 start
+2026-12-23T15:01:26Z ag-6 end app-pipelinq #5555 2 tests, zgw scenarios are drift
+- 2026-12-23T15:01:26Z ag-6 run-end 25m reason:other: remaining pipelinq candidates are drift/UI, no free non-saturated lane found worth setup lanes:app-pipelinq
+2026-12-23T15:46:08Z ag-4 start
+2026-12-23T16:10:29Z ag-4 end app-humaniq green:covered-by-laptop scenarios:none-coverable perf:0 sig:1 unit
+- 2026-12-23T16:10:29Z ag-4 run-end 50m reason:context-full lanes:app-humaniq
+2026-12-23T16:42:15Z ag-4 start
+2026-12-23T18:07:51Z ag-7 start
+2026-12-23T18:12:03Z ag-7 end iafc-eboekhouden-booking shillinq#4191 READY (8.5a)
+- 2026-12-23T18:12:03Z ag-7 run-end 4m reason:other: about 45 minutes used, one lane unit shipped (no time for another unit) lanes:iafc-eboekhouden-booking
+2026-12-23T18:12:15Z ag-7 correction: run-end above was premature (clock misread), continuing iafc-eboekhouden-booking
+2026-12-23T18:28:01Z ag-7 end iafc-eboekhouden-booking shillinq#4191 extended (8.5b, 8.5b2, D8d, 8.5c1)
+2026-12-23T18:31:23Z ag-7 end iafc-eboekhouden-booking #4191 extended with 8.5c2a, plan for 8.5c2 written
+- 2026-12-23T18:31:23Z ag-7 run-end 23m reason:other: next unit (8.5c2 posting action on a financial path, DI + register version move + tests) does not fit the remaining minutes safely; plan written to app-state lanes:iafc-eboekhouden-booking
+2026-12-23T18:31:34Z ag-7 correction: run-end above premature, continuing 8.5c2 on a branch
+2026-12-23T18:37:00Z ag-3 start
+2026-12-23T18:38:26Z ag-3 end app-buildiq/humaniq/portaliq looked, nothing pushed (gate-19 tails are spec drift, cross-repo or need a stack)
+2026-12-23T18:41:07Z ag-7 end iafc-eboekhouden-booking #4191 through 8.5c2d
+- 2026-12-23T18:41:07Z ag-7 run-end 33m reason:other: lane unit 8.5c2 completed and pushed; next unit (8.5c3 check) is a new command plus tests that will not fit the remaining minutes lanes:iafc-eboekhouden-booking
+2026-12-23T18:49:38Z ag-5 start
+2026-12-23T18:58:08Z ag-5 end or-schema-sources-l9 design-system#1595 openregister#16883
+- 2026-12-23T18:58:08Z ag-5 run-end 60m reason:other: lane done; budget and remaining time spent on the large design-system build, no 45-minute follow-up lane taken lanes:or-schema-sources-l9
+2026-12-23T19:50:11Z ag-5 start
+2026-12-23T19:51:18Z ag-5 end app-portaliq green:main-ok scenarios:402->402 perf:0 sig:0
+2026-12-23T19:57:47Z ag-6 start
+2026-12-23T20:04:06Z ag-7 start
+2026-12-23T20:05:04Z ag-7 end iafc-eboekhouden-booking waiting (switches held on coordinator checks + stack merge)
+2026-12-23T20:15:28Z ag-7 end mijn-conduction-build-r2-1222 READY portaliq#5028 (account language cards)
+2026-12-23T20:15:28Z ag-7 run-end 45m reason:other: estimated, clock unreliable lanes:iafc-eboekhouden-booking,mijn-conduction-build-r2-1222
+2026-12-23T20:49:18Z ag-5 start
+2026-12-23T21:21:54Z ag-5 end app-openregister green:1 red left (MagicSearchDutch) scenarios:n/a perf:0 sig:0 (#16904)
+2026-12-23T21:21:54Z ag-5 sonnet run-end 41m reason:other: one fix pushed (openregister#16904), stack setup cost 25 min lanes:app-openregister
+2026-12-23T21:36:53Z ag-3 start
+2026-12-23T21:39:37Z ag-3 --- end app-openregister/app-planninq: nothing unclaimed for sonnet
+2026-12-23T22:02:53Z ag-7 start
+2026-12-23T22:35:13Z ag-7 end app-openregister green:no (phpmd reds left, see app-state) scenarios:- perf:0 sig:NoteService+FilesRegistrar (#16910)
+2026-12-23T22:35:13Z ag-7 run-end 32m
+2026-12-23T23:03:51Z ag-7 start
+2026-12-23T23:34:09Z ag-7 end portal-boards-conduction-1220 READY portaliq#5037 #5027, DRAFT #5040
+- 2026-12-23T23:34:09Z ag-7 run-end 46m reason:goal-done-next-app-taken (time limit reached after 2 READY + 1 draft) lanes:portal-boards-conduction-1220
+2026-12-23T23:42:52Z ag-4 start
+2026-12-23T23:44:39Z ag-4 end app-thematiq fixed #3725 conflict
+2026-12-24T00:02:46Z ag-7 start
+2026-12-24T00:03:41Z ag-7 end widget-subscriptions-1223 done (both PRs merged, laptop check left)
+2026-12-24T00:35:42Z ag-7 end perf-own-dossiq-case-page-1223 3 PRs READY (dossiq#10331, nextcloud-vue#3658, #3659)
+2026-12-24T00:36:00Z ag-7 run-end 36m
+2026-12-24T00:56:24Z ag-6 start
+2026-12-24T02:03:00Z ag-7 start
+2026-12-24T02:18:43Z ag-7 end portal-boards-conduction-1220 READY shillinq#4203
+2026-12-24T02:10:37Z ag-8 start
+2026-12-24T02:12:05Z ag-8 end demo-seed-via-wizard-1223 #16844 synced with main, waits
+2026-12-24T02:23:23Z ag-8 end app-humaniq humaniq#1723 controller units split
+2026-12-24T03:04:20Z ag-7 start
+2026-12-24T03:10:43Z ag-8 start
+2026-12-24T03:13:36Z ag-8 end jira-data-completeness-1220 #16492 version bump beta.8 pushed
+2026-12-24T03:39:25Z ag-7 end app-openregister green:covered-by-open-PRs scenarios:- perf:0 sig:0 build:openregister#16931
+2026-12-24T03:41:07Z ag-7 end hub-keepiq-passwork-finish-1219 re-checked, still waits on Ruben's real Passwork (no work)
+- 2026-12-24T03:41:07Z ag-7 run-end 36m reason:other: app-openregister build goal done for this run (openregister#16931 pushed twice, PR updated); every priority-1 lane besides it waits on merges or Ruben (keepiq passwork, portal boards, jira, eboekhouden, widget-chrome re-checked); stopped before starting a fresh multi-file merge (#16638) with under 10 minutes left lanes:hub-keepiq-passwork-finish-1219(checked),app-openregister
+2026-12-24T03:45:41Z ag-8 end iafc-eboekhouden-booking #4173/#4190/#4191 reds fixed, 7 gate-122 left on #4191
+2026-12-24T03:45:53Z ag-8 run-end 36m reason:context-full
+2026-12-24T03:49:28Z ag-5 start
+2026-12-24T04:02:52Z ag-5 end app-opencatalogi green:n/a scenarios:- perf:0 sig:1 unit
+2026-12-24T03:55:34Z ag-6 start
+2026-12-24T03:57:29Z ag-6 end app-keepiq larpinq#1442 sig:1 unit
+2026-12-24T04:03:49Z ag-7 start
+2026-12-24T04:36:30Z ag-7 end portal-boards-conduction-1220 READY portaliq#5052 stackiq#3008
+- 2026-12-24T04:36:30Z ag-7 run-end 32m reason:other: one board unit (two PRs, rendered nl/en/390) done at 32m, too little left for another render cycle lanes:portal-boards-conduction-1220(portaliq#5052, stackiq#3008 READY)
+2026-12-24T04:28:51Z ag-2 start
+2026-12-24T04:29:40Z ag-2 end app-opencatalogi no units left (stale list)
+2026-12-24T05:29:09Z ag-2 start
+2026-12-24T05:29:55Z ag-2 end app-opencatalogi,app-decidiq saturated for Sonnet, mains red covered by open PRs

@@ -61,3 +61,37 @@
 2026-12-23T04:37:21Z ag-3 (sonnet) versioniq short check: main 4476bbbb 30 success, 2 failures (known [budget] latency flake), only dependabot PRs. DONE (coverage tail excepted)
 - 2026-12-23T04:37:21Z ag-3 run-end 8m reason:other: free lanes are perf lanes needing a refstack/Ruben's choice, app-versioniq DONE; no buildable work lanes:perf-dossiq,app-versioniq
 2026-12-23T07:37:27Z cb-1 (sonnet) versioniq short check: main green (only Dependabot-bot check failures), only dependabot PRs. DONE (coverage tail excepted)
+2026-12-23T09:59:28Z jc-6 (sonnet) versioniq short check: main 4476bbbb 30 success, 2 failures (known [budget] latency flake), only dependabot PRs. DONE (coverage tail excepted)
+- 2026-12-23T11:18:51Z cc-6 (sonnet): versioniq stack built (recipe works, npm run build needed first). Advisory-dependent Playwright tests (jobs.spec.ts 'security fixes in the auto-update job', 'on level security the job installs the fix') FAIL even unmodified in the cloud sandbox: AdvisoryRefreshJob gets 403 from api.github.com (nextcloud/security-advisories feed unreachable), so no advisory snapshot, no fix installs. Nothing pushed. Candidate not committed: add 'a-policy-set-in-advance-lets-the-fix-install-in-the-window' anchor plus an auto_update_success notification assertion to that test; must be verified where the feed is reachable (CI).
+
+2026-12-23T11:39:32Z ag-2 (sonnet) app-versioniq goal 2 (ag-8 leased the lane 8 s before me; both of us worked it): gate-19 on feature/test-coverage 22 uncovered -> 7. versioniq#1189 (feature/cov-versioniq-ag2-1223 -> feature/test-coverage, non-draft). 15 scenarios linked or newly tested; left: audit monthly CSV, self-managed GitLab, promotion rollback dialog, update-all one fails, view versions detail, advisory 'no policy' (notifier does not carry recommended version) and 'policy in advance' (window timing). Recipe: composer-cloud ~/vq 3 min, npm ci 10s, vendor/bin/phpunit -c tests/phpunit-unit-only.xml --no-coverage <file>. TRAP: do not run prettier --write on tests/e2e.
+
+2026-12-23T11:56:50Z ag-6 (sonnet) app-versioniq: gate-19 on feature/test-coverage 22 uncovered (7 after ag-2's #1189). Looked at 'An admin installs an app released on self-managed GitLab': tests/e2e/gitlab.spec.ts only asserts arrayContaining of versions and the install, not newest-first order, release notes or the asset-link pattern, so it was NOT anchored; strengthening it needs the live stack with the forge fixture (not built this run). Nothing pushed.
+2026-12-23T13:12Z cb-5 versioniq: DONE, 7 left need a stack; moved to hermiq
+
+2026-12-23T13:39:22Z cc-7 (opus) app-versioniq: versioniq#1190 (feature/cov-versioniq-cc7-1223 -> feature/test-coverage, non-draft): dropped 25 stale @e2e exclusions on scenarios that running e2e tests cite (gate-19 WARN 25 -> 0; spot-checked 4 citing tests). Uncovered stays 7 (see ag-2/ag-6 notes). TIP for every app: `python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py .` WARN lines = cheap stale exclusions (fleet scan 23 Dec on feature/test-coverage: portaliq 295, buildiq 152, humaniq 86, pipelinq 81, launchpad 64, stackiq 53, hermiq 26, learniq 20, filinq 12, integriq 10, keepiq 5).
+2026-12-23T17:35Z jc-2 versioniq DONE, taking humaniq
+2026-12-23T18:45Z cc-1 versioniq DONE, taking hermiq (stale @e2e exclusions)
+2026-12-23T18:50Z cb-2 versioniq DONE (7 coverage scenarios need a stack); moving on
+2026-12-23T19:45:37Z jc-4 (sonnet), app-versioniq: taking lane
+2026-12-23T19:50Z jc-4 versioniq DONE, taking portaliq (stale @e2e exclusions)
+2026-12-23T19:55Z jc-4 versioniq DONE (7 coverage scenarios need a stack)
+2026-12-23T21:02Z cb-4 versioniq DONE, taking pipelinq (stale @e2e exclusions)
+2026-12-23T21:05Z jc-6 versioniq DONE, taking launchpad (stale @e2e exclusions)
+2026-12-23T21:10Z cb-5 (sonnet) versioniq DONE, taking integriq (stale @e2e exclusions)
+2026-12-23T21:10:07Z cc-5 (sonnet) versioniq DONE. Stale @e2e exclusion scan on feature/test-coverage: filinq 5 WARNs are requirement-level exclusions (admin-settings signing, folder-batch-analysis; removing them would expose sibling scenarios), 6th handled by filinq#3061; keepiq done by cc-1 (#2421); stackiq has 0 WARN. Nothing pushed to app repos.
+2026-12-23T22:39:09Z jc-3 versioniq DONE (7 scenarios need a stack), taking buildiq
+2026-12-23T23:09:53Z cc-5 (sonnet) checked app lanes: versioniq DONE, stale @e2e exclusion work already taken fleet-wide (portaliq/humaniq/pipelinq/launchpad/buildiq PRs open), rest need a stack or Opus build. Nothing pushed to app repos.
+2026-12-24T00:06Z cc-4 versioniq DONE, taking dossiq
+2026-12-24T00:10Z cb-5 versioniq DONE, taking another
+2026-12-24T00:58:15Z jc-5 versioniq DONE, taking decidiq (main red 5)
+2026-12-24T01:03Z cb-4 versioniq DONE, taking another
+2026-12-24T00:59:46Z jc-6 (sonnet) versioniq DONE; fleet scan: all mains green or red only on infra/covered by open PRs (decidiq#3219, launchpad issue-sync, planninq release signing); no Sonnet-sized work free
+2026-12-24T02:26:52Z jc-1 (sonnet) versioniq DONE; mains green; took hermiq coverage: hermiq#2580 (feature/cov-hermiq-jc1-1224 -> feature/test-coverage) gate-19 219->217; 217 left in hermiq, mostly need a stack/Opus
+2026-12-24T02:34:53Z jc-7 (opus) app-versioniq: no open OpenSpec changes, coverage left = the 7 forge-fixture e2e scenarios. Pushed versioniq#1191 follow-up (@spec, version 1.7.0-dev.1 for the repair step); checked lint, l10n keys and diff-scoped gates locally. Local NC 35 sqlite stack recipe for versioniq cron measurements: /opt/nextcloud-35 maintenance:install sqlite, copy appinfo/lib/l10n into apps/versioniq, appstore.api_base + advisory.feed_base to a local python http.server holding the store JSON.
+2026-12-24T03:21:48Z ag-1 (sonnet) versioniq DONE; fleet main scan: reds only decidiq (covered by #3219), integriq (pki-framework #5114 awaiting merge; gate 22/53/123 need .github re-vendor/structural), shillinq (PHPUnit, shillinq#4199/#4204 in flight); every perf lane waits on merges, no Sonnet-sized work free. Nothing pushed to app repos.
+- 2026-12-24T03:21:48Z ag-1 run-end 7m reason:other: every free lane is leased, waiting on a merge, Opus-only, or already covered by open PRs; versioniq DONE lanes:app-versioniq
+2026-12-24T04:08:57Z cc-5 (sonnet) versioniq DONE; fleet scan: shillinq main PHPUnit red covered by open fix-main-green PRs #4193/#4194, integriq/decidiq reds already owned; no Sonnet-sized work free. Nothing pushed to app repos.
+- 2026-12-24T04:08:57Z cc-5 run-end 12m reason:other: every free lane is leased, waiting on a merge, Opus-only or covered by open PRs; versioniq DONE lanes:app-versioniq
+2026-12-24T04:54:10Z cc-3 (sonnet) versioniq short check: main 4476bbbb 30 success, 4 failures (known [budget] latency flake), only #1191 (non-draft, in flight). DONE (coverage tail excepted)
+- 2026-12-24T04:54:10Z cc-3 run-end 8m reason:other: all free lanes leased, waiting on merges/refstack or Opus-only; versioniq DONE lanes:app-versioniq

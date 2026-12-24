@@ -1,1 +1,1 @@
-2026-12-23T05:25:00Z ag-1 paused-lane or-phpmd-size-2 skipped
+2026-12-23T14:48:21Z jc-4 or-phpmd-size-2: merged main into openregister#16628 (CONFLICTING, 3 generated sigrid/areas files, name sets unioned, component-patterns.py output unchanged), pushed 0d21f0065; the other open or-phpmd PRs were not conflicting; new phpmd work held by the coordinator pause

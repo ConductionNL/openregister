@@ -131,3 +131,46 @@
 2026-12-23T07:46:54Z cc-2 start
 2026-12-23T07:49:02Z cc-2 end app-stackiq green:yes scenarios:- perf:0 sig:1 unit
 - 2026-12-23T07:49:02Z cc-2 run-end 22m reason:context-full lanes:app-dossiq,app-stackiq
+2026-12-23T08:47:19Z cc-2 start
+2026-12-23T08:47:47Z cc-2 end app-dossiq green:yes scenarios:- perf:0 sig:0 saturated
+- 2026-12-23T08:47:47Z cc-2 run-end 9m reason:other: every free sonnet app lane saturated per notes (main green, remaining items are spec drifts or blocked on review/release), no code lanes:app-dossiq
+2026-12-23T09:47:33Z cc-2 start
+2026-12-23T09:47:53Z cc-2 idle all free sonnet/any lanes saturated per app-state notes (dossiq, openregister main-green is laptop, others released by 10+ workers today)
+2026-12-23T10:47:21Z cc-2 start
+2026-12-23T10:51:49Z cc-2 end app-shillinq green:n/a(laptop) scenarios:n/a perf:0 sig:0; shillinq#4168 6 classes tested
+2026-12-23T11:47:15Z cc-2 start
+2026-12-23T11:50:18Z cc-2 end app-shillinq green:laptop scenarios:n/a perf:0 sig:3 units
+2026-12-23T12:47:19Z cc-2 start
+2026-12-23T12:47:38Z cc-2 launchpad skipped (thin), taking decidiq
+2026-12-23T14:46:57Z cc-2 start
+2026-12-23T15:02:50Z cc-2 end app-hermiq keepiq#2419 sig:2 units
+- 2026-12-23T15:02:50Z cc-2 run-end 45m reason:other: saturated coverage lanes, hermiq SIG items too wide; one keepiq SIG PR lanes:perf-dossiq,app-hermiq,app-keepiq
+2026-12-23T15:47:43Z cc-2 start
+2026-12-23T16:02:47Z cc-2 end app-openregister green:laptop-owned scenarios:covered 1 perf:0 sig:0
+2026-12-23T16:46:16Z cc-2 start
+2026-12-23T17:23:38Z cc-2 end app-app-hermiq green:covered-by-laptop scenarios:none(saturated, drift) perf:0 sig:6 units (hermiq#2574)
+- 2026-12-23T17:23:38Z cc-2 run-end 38m reason:other: SIG units done in hermiq (6 methods), remaining ones (Engine::processMessage ~50 refs, runAgentAsOwner suppressed on purpose) too wide for the time left; openregister/larpinq coverage left is drift/browser lanes:app-hermiq
+2026-12-23T17:48:03Z cc-2 start
+2026-12-23T17:49:34Z cc-2 end perf-own-core-dashboard-floor-1223 audit done, re-measure left
+2026-12-23T17:50:43Z cc-2 end app-pipelinq green:yes scenarios:#5553 unblocked perf:0 sig:0
+- 2026-12-23T17:50:43Z cc-2 run-end 8m reason:other: free lanes left need a live Nextcloud stack with built apps (perf re-measures) or an Opus worker (build); sonnet-free coverage lanes saturated lanes:perf-own-core-dashboard-floor-1223,app-pipelinq
+2026-12-23T18:48:50Z cc-2 start
+2026-12-23T19:48:07Z cc-2 start
+2026-12-23T20:47:41Z cc-2 start
+2026-12-23T20:48:29Z cc-2 end app-hermiq green:yes scenarios:none perf:0 sig:0
+2026-12-23T21:47:31Z cc-2 start
+2026-12-23T21:48:22Z cc-2 end app-launchpad launchpad#4636 anchors
+2026-12-23T22:46:30Z cc-2 start
+2026-12-23T22:48:47Z cc-2 end app-shillinq shillinq#4200 refactor
+2026-12-23T23:47:19Z cc-2 start
+2026-12-24T01:47:33Z cc-2 start
+2026-12-24T02:00:33Z cc-2 end app-dossiq stackiq#2996 exportOrganization split
+2026-12-24T02:46:17Z cc-2 start
+- 2026-12-24T02:49:51Z cc-2 run-end 15m reason:other: every app lane is DONE/saturated for Sonnet (planninq, pipelinq checked: remaining coverage is spec drift or unbuilt, SIG units sit in open PRs; stackiq/decidiq/filinq/opencatalogi per notes <45m old), rest leased or Opus-only lanes:app-planninq,app-pipelinq
+2026-12-24T03:47:02Z cc-2 start
+2026-12-24T03:47:36Z cc-2 end contract-flow-1223 waiting on merges
+2026-12-24T03:51:05Z cc-2 end app-hermiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-24T03:51:05Z cc-2 run-end 38m reason:other: contract-flow only waiting on merges, keepiq saturated, one hermiq SIG PR pushed; remaining lanes need stack/Opus lanes:contract-flow-1223,app-keepiq,app-hermiq
+2026-12-24T04:47:55Z cc-2 start
+2026-12-24T04:54:33Z cc-2 end or-main-gates-spec-1223 saturated: every gate has an open PR; no new PR
+2026-12-24T05:01:03Z cc-2 end app-hermiq sig:9 units hermiq#2585

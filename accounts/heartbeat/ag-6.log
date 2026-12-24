@@ -60,3 +60,55 @@
 2026-12-23T06:56:19Z ag-6 start
 2026-12-23T06:59:35Z ag-6 end app-decidiq refactor #3204 pushed; rest needs class split
 - 2026-12-23T07:11:59Z ag-6 run-end 15m reason:other: context-full; decidiq#3204, stackiq#2965 merged and #2966 pushed, notes written lanes:app-decidiq,app-stackiq
+2026-12-23T08:56:08Z ag-6 start
+2026-12-23T09:56:54Z ag-6 end app-thematiq saturated, no code
+2026-12-23T09:56:54Z ag-6 idle all app/perf lanes done, saturated or leased (openregister/dossiq reserved for laptop per rule 0)
+- 2026-12-23T09:56:54Z ag-6 run-end 10m reason:other: every app-* and perf-* lane is DONE/saturated or reserved (rule 0); thematiq checked, nothing left but browser/spec-drift scenarios lanes:app-thematiq
+2026-12-23T10:55:44Z ag-6 start
+2026-12-23T10:57:30Z ag-6 end app-larpinq units-without-test 3->0 (larpinq#1433)
+2026-12-23T11:55:46Z ag-6 start
+2026-12-23T11:56:50Z ag-6 end app-versioniq green:laptop scenarios:no change perf:0 sig:0
+- 2026-12-23T11:56:50Z ag-6 run-end 20m reason:other: remaining versioniq/buildiq/planninq/thematiq items need a live stack with fixture forge or are spec drift; hermiq taken by jc-5; no verifiable change possible lanes:app-versioniq
+2026-12-23T12:56:06Z ag-6 start
+- 2026-12-23T13:10:04Z ag-6 run-end 19m reason:other: time budget reached on dossiq coverage; PR #10307 pushed, notes written lanes:app-dossiq
+2026-12-23T13:10:04Z ag-6 end app-dossiq dossiq#10307 gate-19 2248->2243
+2026-12-23T13:56:39Z ag-6 start
+2026-12-23T13:59:50Z ag-6 end app-hermiq green:yes scenarios:covered 193->190 perf:0 sig:0
+- 2026-12-23T13:59:50Z ag-6 run-end 30m reason:context-full lanes:app-hermiq
+- 2026-12-23T14:02:41Z ag-6 run-end 8m reason:context-full (very large instruction context; sandbox clock shows 8m) lanes:app-hermiq
+2026-12-23T16:57:30Z ag-6 start
+2026-12-23T17:26:43Z ag-6 end app-openregister green:phpmd CBO 1 class fixed scenarios:0 perf:0 sig:1 unit
+2026-12-23T17:55:40Z ag-6 start
+2026-12-23T17:56:28Z ag-6 end app-openregister survey only, no code
+2026-12-23T18:57:31Z ag-6 start
+2026-12-23T19:40:34Z ag-6 end app-filinq green:yes scenarios:none perf:0 sig:20 units
+- 2026-12-23T19:40:34Z ag-6 run-end 45m reason:other: one lane worked (app-filinq), tool refusals slowed the chains lanes:app-filinq
+2026-12-23T20:55:30Z ag-6 start
+2026-12-23T20:56:32Z ag-6 end app-thematiq green:yes scenarios:none perf:0 sig:0
+2026-12-23T20:58:01Z ag-6 end app-buildiq green:yes scenarios:warn 4->2 perf:0 sig:0
+- 2026-12-23T20:58:01Z ag-6 run-end 33m reason:other: thematiq saturated, versioniq DONE, buildiq only spec-drift tail left; every main green (Dependabot only) lanes:app-thematiq,app-buildiq
+2026-12-23T21:56:52Z ag-6 start
+2026-12-23T22:08:40Z ag-6 end app-learniq green:yes scenarios:rbac-groups 3 perf:0 sig:0
+- 2026-12-23T22:08:40Z ag-6 run-end 39m reason:other: one stack-backed PR pushed, context fine but next goals need a fresh stack session lanes:app-learniq
+2026-12-23T22:57:08Z ag-6 start
+2026-12-23T23:04:29Z ag-6 end thematiq-css-consolidation #3728
+2026-12-23T23:12:53Z ag-6 end app-pipelinq green:fix-in-flight scenarios:- perf:0 sig:3 units
+2026-12-23T23:17:35Z ag-6 end app-integriq green:- scenarios:- perf:0 sig:0 (conflict fixes)
+2026-12-23T23:19:44Z ag-6 end app-launchpad conflict fixes
+2026-12-23T23:27:19Z ag-6 end app-integriq green:- scenarios:- perf:0 sig:8 units (#5116-#5120)
+2026-12-23T23:29:54Z ag-6 run-end 36m reason:context-full lanes:thematiq-css-consolidation,app-pipelinq,app-integriq,app-launchpad
+2026-12-23T23:55:38Z ag-6 start
+2026-12-24T00:24:34Z ag-6 end app-openregister green:phpmd 9 PRs (#16912 #16914-#16921) scenarios:- perf:0 sig:9 units
+2026-12-24T00:24:34Z ag-6 run-end 38m reason:other: SchemaFlowImportListener needs a multi-class split that did not fit the remaining minutes; 9 phpmd PRs pushed lanes:app-openregister
+2026-12-24T00:24:59Z ag-6 run-end-correction 30m (the 38m above was an estimate; the clock says 23:55Z-2026-12-24T00:24:59Z)
+2026-12-24T00:56:49Z ag-6 end perf-own-portaliq-portals-1223 waiting on merge
+2026-12-24T00:57:14Z ag-6 end app-planninq saturated, no code
+- 2026-12-24T00:57:14Z ag-6 run-end 8m reason:other: no Sonnet-eligible work (planninq DONE, portaliq perf waits on #4943 merge, dossiq/openregister Sonnet goals exhausted per 10+ prior notes) lanes:perf-own-portaliq-portals-1223,app-planninq
+2026-12-24T01:57:29Z ag-6 start
+2026-12-24T01:59:05Z ag-6 end app-pipelinq green:fix-open scenarios:- perf:0 sig:0
+- 2026-12-24T01:59:05Z ag-6 run-end 17m reason:other: every sonnet-sized goal in pipelinq is in open PRs, other app lanes saturated per notes lanes:app-pipelinq
+2026-12-24T02:58:23Z ag-6 start
+2026-12-24T03:08:25Z ag-6 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:8 units
+- 2026-12-24T03:08:25Z ag-6 run-end 20m reason:other: opencatalogi PHP SIG batch pushed; lizard shows ~25 more units but clock says short run; context fine lanes:app-opencatalogi
+2026-12-24T04:55:46Z ag-6 start
+- 2026-12-24T04:57:09Z ag-6 run-end 14m reason:other: Sonnet survey of fleet mains (reds covered by open PRs or Opus/stack-only), thematiq-css-consolidation needs rendered stack, keepiq/larpinq SIG+coverage done lanes:app-larpinq

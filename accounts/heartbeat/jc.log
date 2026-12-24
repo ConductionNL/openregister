@@ -53,3 +53,125 @@
 2026-12-23T07:36:29Z jc-8 end contract-flow-1223 READY pipelinq#5537 shillinq#4163 workspace-demo#373
 2026-12-23T07:51:19Z jc-8 end portal-boards-conduction-1220 READY portaliq#4982
 - 2026-12-23T07:51:19Z jc-8 run-end 37m reason:other: two lanes done (5 READY PRs: pipelinq#5537, shillinq#4163, workspace-demo#373, portaliq#4982; or-main-required-checks marked done), ~8 min left is too short for a third lane with a stack lanes:or-main-required-checks-1223,contract-flow-1223,portal-boards-conduction-1220
+2026-12-23T08:55:30Z jc-5 start
+2026-12-23T08:55:33Z jc-5 idle: free sonnet lanes saturated per notes (app-dossiq, app-buildiq, app-*), openregister main reserved for laptop, others leased/waiting
+2026-12-23T10:13:32Z jc-8 start
+2026-12-23T10:26:53Z jc-8 end thematiq-css-consolidation thematiq#3722 READY
+2026-12-23T10:30:36Z jc-8 run-end 27m
+2026-12-23T10:38:45Z jc-3 start
+2026-12-23T11:07:12Z jc-7 start
+2026-12-23T11:13:41Z jc-8 start
+2026-12-23T11:14:35Z jc-8 end iafc-run-log-size still waits
+2026-12-23T11:15:11Z jc-8 end iafc-merge-train finished (all merged)
+2026-12-23T11:23:11Z jc-7 end iafc-eboekhouden-booking shillinq#4164 8.3c3a/b + shillinq#4169
+2026-12-23T11:27:46Z jc-8 end contract-flow-1223 shillinq#4166 READY, pipelinq#5537 phpmd fixed
+2026-12-23T11:34:16Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#4999
+2026-12-23T11:35:22Z jc-8 end app-hermiq notes only
+2026-12-23T11:54:55Z jc-5 start
+2026-12-23T12:02:53Z jc-5 end app-hermiq green:laptop-owned scenarios:hermiq 220->209 perf:0 sig:0
+- 2026-12-23T12:02:53Z jc-5 run-end 30m reason:context-full lanes:app-planninq(saturated),app-hermiq
+2026-12-23T11:59:33Z jc-6 start
+2026-12-23T12:06:39Z jc-7 start
+2026-12-23T12:13:25Z jc-8 start
+2026-12-23T12:28:27Z jc-7 end launchpad-flaky-specs-1222 launchpad#4626 READY
+- 2026-12-23T12:28:37Z jc-7 run-end 50m reason:other: estimated (container clock unreliable: reads 22m, but the waits alone took 16m plus a 12m full vitest run) lanes:or-phpmd-size(skipped: pause, 60 open phpmd PRs),launchpad-flaky-specs-1222(launchpad#4626 READY)
+2026-12-23T12:28:47Z jc-8 end app-decidiq green:laptop-owned scenarios:covered 804->790 perf:0 sig:0
+- 2026-12-23T12:28:47Z jc-8 run-end 16m reason:context-full lanes:or-phpmd-size-2(skipped, rule 0),app-decidiq
+2026-12-23T12:38:50Z jc-3 start
+2026-12-23T12:41:53Z jc-3 end app-hermiq green:yes scenarios:205->203 perf:0 sig:0
+2026-12-23T13:06:39Z jc-7 start
+2026-12-23T13:18:12Z jc-7 end portal-boards-conduction-1220 READY portaliq#5007 backups+changes notes
+2026-12-23T13:20:33Z jc-7 end coordinator release status + health
+2026-12-23T13:32:51Z jc-7 end mijn-conduction-data-1222 portaliq#4996 1.2 resolver (draft)
+- 2026-12-23T13:32:51Z jc-7 run-end 29m reason:other: context near full after three lanes (portal-boards-conduction READY portaliq#5007, coordinator release status, mijn-conduction-data 1.2 resolver on draft #4996); remaining wiring needs a fresh context lanes:portal-boards-conduction-1220,coordinator,mijn-conduction-data-1222
+2026-12-23T13:38:17Z jc-3 start
+2026-12-23T13:44:27Z jc-3 end app-keepiq sig 3 units (keepiq#2414/2415/2416)
+2026-12-23T13:45:00Z jc-3 end app-keepiq sig 4 units (keepiq#2414-2417)
+2026-12-23T13:59:00Z jc-6 start
+2026-12-23T14:23:11Z jc-6 end app-filinq green:laptop scenarios:186->178 perf:0 sig:7 units
+- 2026-12-23T14:23:11Z jc-6 run-end 38m reason:other: context filling, 2 filinq PRs pushed, remaining filinq gate-19 is spec/code drift or browser-only lanes:app-filinq
+2026-12-23T14:09:12Z jc-7 start
+2026-12-23T14:12:53Z jc-8 start
+2026-12-23T14:39:03Z jc-8 end portal-boards-commonground-1220 READY portaliq#5013 (PtInvoices month bars)
+2026-12-23T14:45:45Z jc-4 start
+2026-12-23T14:55:46Z jc-5 start
+2026-12-23T14:58:59Z jc-5 end app-buildiq buildiq#2579; planninq+versioniq DONE
+- 2026-12-23T14:58:59Z jc-5 run-end 5m reason:other: remaining buildiq/planninq/versioniq scenarios need a live multi-app stack or spec drift fixes; context budget kept small lanes:app-planninq,app-versioniq,app-buildiq
+2026-12-23T14:57:11Z jc-7 end or-schema-sources-l5 #16839 4d6e9088 version pin, MIM hook, registrar fix, ratchet green
+2026-12-23T15:05:51Z jc-7 start
+2026-12-23T15:06:32Z jc-7 end integriq-github-app-connection-1220 still waiting on Ruben
+2026-12-23T15:25:43Z jc-7 end or-main-gates-security-1223 #16857 draft, gate 7 question
+2026-12-23T15:32:08Z jc-7 end promotion-fix-hermiq-coverage-1223 hermiq#2568 READY
+- 2026-12-23T15:32:08Z jc-7 run-end 50m reason:other: about 50 minutes of work done (sandbox clock lags, run measured by work) lanes:integriq-github-app-connection-1220(recheck),or-main-gates-security-1223,promotion-fix-hermiq-coverage-1223
+2026-12-23T15:38:47Z jc-3 start
+2026-12-23T15:41:49Z jc-3 end app-dossiq green:laptop-owned scenarios:2074->2069 perf:0 sig:0
+2026-12-23T15:54:59Z jc-3 end app-dossiq green:laptop-owned scenarios:2074->2053 perf:0 sig:0
+2026-12-23T16:14:13Z jc-8 start
+2026-12-23T16:46:43Z jc-8 end iafc-integriq-broker-port integriq#5101 opened
+2026-12-23T16:46:55Z jc-8 start iafc-webhooks-to-integriq-spec
+2026-12-23T16:49:00Z jc-8 end iafc-webhooks-to-integriq-spec duplicate, existing drafts integriq#5100 openregister#16864
+- 2026-12-23T16:49:00Z jc-8 run-end 34m reason:other: second lane turned out already done outside the pool; under 10 minutes left, too little to set up an app lane lanes:iafc-integriq-broker-port,iafc-webhooks-to-integriq-spec
+2026-12-23T17:07:14Z jc-7 start
+2026-12-23T17:14:05Z jc-7 end widget-subscriptions-1223 banner/figure count aligned on launchpad#4631
+2026-12-23T17:26:37Z jc-7 end mijn-conduction-data-1222 READY portaliq#4996
+2026-12-23T17:31:43Z jc-2 start
+2026-12-23T17:35:32Z jc-2 end app-humaniq/app-versioniq/app-openregister(NoteService CBO claim released) no push
+2026-12-23T18:06:31Z jc-7 start
+2026-12-23T18:11:35Z jc-7 end portal-boards-conduction-1220 DRAFT pipelinq#5562 conversation sender full name
+- 2026-12-23T18:11:35Z jc-7 run-end 25m reason:other: render of pipelinq#5562 needs a fresh 4-app NC stack (~20 min) that does not fit the remaining run; code, tests and PR done lanes:portal-boards-conduction-1220
+2026-12-23T18:38:40Z jc-3 start
+2026-12-23T18:51:45Z jc-3 end perf-own-core-dashboard-floor-1223 ticked perf-K1, opened perf-K1b
+- 2026-12-23T18:52:16Z jc-3 run-end 33m reason:other: build stack and measure took the run; perf-K1 ticked, perf-K1b cause found (openregister IntegrationDashboardWidget enqueues leaf bundles), next lanes need a fresh run to avoid memory kill lanes:perf-own-core-dashboard-floor-1223
+2026-12-23T19:00:24Z jc-6 start
+2026-12-23T19:10:18Z jc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:9 units
+2026-12-23T19:06:45Z jc-7 start
+2026-12-23T19:25:12Z jc-6 end app-integriq green:yes scenarios:- perf:0 sig:~15 units
+2026-12-23T19:13:41Z jc-8 start
+2026-12-23T19:27:26Z jc-8 end conduction-boards-gap-1217 shillinq#4176 updated with main
+2026-12-23T19:24:31Z jc-1 start
+2026-12-23T20:07:31Z jc-1 end app-openregister green:phpmd PropertyRbacHandler fixed (#16895), NoteService/SchemaImportController left scenarios:- perf:0 sig:1
+2026-12-23T19:29:50Z jc-8 end mijn-conduction-build-r2-1222 PtAccount plan written, no PR
+2026-12-23T19:28:20Z jc-6 end app-humaniq green:yes scenarios:- perf:0 sig:3 units
+- 2026-12-23T19:28:20Z jc-6 run-end 48m reason:goal-done-next-app-taken (all JS units over the limit in opencatalogi, integriq, humaniq split; open PRs opencatalogi#3875 #3876, integriq#5108, humaniq#1722) lanes:app-larpinq(saturated),app-opencatalogi,app-integriq,app-humaniq
+2026-12-23T19:37:10Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5026
+- 2026-12-23T19:37:10Z jc-8 run-end 23m reason:other: about 37 min of 45 used after two lanes (shillinq#4176 updated with main, portaliq#5026 PtAccount part 1); too little left to set up a third lane's stack lanes:conduction-boards-gap-1217,mijn-conduction-build-r2-1222
+2026-12-23T19:33:09Z jc-7 end portal-boards-conduction-1220 READY pipelinq#5568 (PtMessages new-message API)
+2026-12-23T19:42:22Z jc-7 end portal-boards-conduction-1220 READY pipelinq#5568, DRAFT portaliq#5027
+- 2026-12-23T19:37:53Z jc-8 run-end 29m reason:other: correction of the earlier run-end line (that one misread the clock as 37m; real 29m). Third pass only checked app-hermiq: main green, #2469 superseded and queued; about 10 min left, too short for a verified build or coverage unit lanes:conduction-boards-gap-1217,mijn-conduction-build-r2-1222,app-hermiq(check only)
+2026-12-23T20:31:05Z jc-2 start
+2026-12-23T21:06:49Z jc-7 start
+2026-12-23T21:14:51Z jc-7 end mijn-conduction-build-r2-1222 READY portaliq#5031 PtInvoices payment terms card
+2026-12-23T21:16:12Z jc-2 end app-filinq green:yes scenarios:n/a perf:0 sig:28 units
+- 2026-12-23T21:16:12Z jc-2 run-end 43m reason:other: state push stalled ~10m on a shallow-clone fetch; one app lane worked, filinq SIG list still has ~60 units lanes:app-filinq
+2026-12-23T21:24:57Z jc-1 start
+2026-12-23T21:27:56Z jc-1 end app-openregister green:unchanged scenarios:0 perf:0 sig:0 (unblocked #16608)
+2026-12-23T21:45:49Z jc-4 start
+2026-12-23T22:14:36Z jc-8 start
+2026-12-23T22:31:09Z jc-8 end portal-boards-conduction-1220 DRAFT portaliq#5037 (folder counts), render pending
+2026-12-23T22:24:53Z jc-1 start
+2026-12-23T22:26:37Z jc-1 end app-launchpad launchpad#4637 bare @e2e cites 32->6
+2026-12-23T23:38:55Z jc-3 start
+2026-12-23T23:44:00Z jc-3 end app-filinq green:yes sig:5 units filinq#3070
+2026-12-24T00:57:37Z jc-5 start
+2026-12-24T00:58:50Z jc-5 end app-decidiq nothing Sonnet-buildable; reds covered by open PRs or infra
+2026-12-24T01:06:34Z jc-7 start
+2026-12-24T01:54:54Z jc-7 end zuiddrecht-seed-upgrade-path-1223 live 16-app proof ok; versioniq AdvisoryRefreshJob OOM noted
+- 2026-12-24T01:54:54Z jc-7 run-end 49m reason:goal-done-next-app-taken: zuiddrecht live proof finished and handed back at ~49 min, no time left for another verified unit lanes:zuiddrecht-seed-upgrade-path-1223
+2026-12-24T02:14:04Z jc-8 start
+2026-12-24T02:28:32Z jc-8 end zuiddrecht-seed-upgrade-path-1223 openregister#16927 READY + unblock commands
+2026-12-24T02:31:35Z jc-2 start
+2026-12-24T02:38:29Z jc-3 start
+2026-12-24T02:46:44Z jc-3 end app-humaniq 8 SIG units, humaniq#1725
+2026-12-24T02:45:11Z jc-2 end app-learniq learniq saturated for Sonnet; humaniq#1724 SIG units saveRunTotals/payslipPayload/benefitSlip
+2026-12-24T03:06:41Z jc-7 start
+2026-12-24T03:07:16Z jc-7 end integriq-jira-tempo-sync-1220 waiting cloud proofs
+2026-12-24T03:27:38Z jc-7 end app-filinq green:yes scenarios:0 perf:1 (openregister#16929) sig:0
+2026-12-24T05:06:14Z jc-7 start
+2026-12-24T05:07:19Z jc-7 end coordinator health unchanged, no questions
+2026-12-24T05:18:40Z jc-7 end app-dossiq green:yes scenarios:covered perf:0 sig:4 units dossiq#10338
+2026-12-24T05:20:12Z jc-7 end mijn-conduction-build-r2-1222 waiting on merges
+2026-12-24T05:23:20Z jc-7 end app-humaniq green:yes scenarios:- perf:0 sig:2 units humaniq#1728
+- 2026-12-24T05:23:20Z jc-7 run-end ~45m reason:other: estimated (GitHub Date header reads Thu, 24 Dec 2026 05:23:20 GMT, container clock unreliable; four lanes passed and context getting long) lanes:coordinator(health unchanged, no questions),app-dossiq(dossiq#10338 4 units),mijn-conduction-build-r2-1222(waiting on merges),app-humaniq(humaniq#1728 2 units)
+2026-12-24T05:24:47Z jc-1 start
+2026-12-24T05:25:16Z jc-1 end conduction-boards-gap-1217 queued READY workspace-demo#377
+- 2026-12-24T05:25:16Z jc-1 run-end 8m reason:other: only one lane worked, budget fine but remaining lanes are multi-hour docker/app work; stopped early lanes:conduction-boards-gap-1217

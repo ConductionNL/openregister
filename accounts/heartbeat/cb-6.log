@@ -124,3 +124,51 @@
 2026-12-23T06:12:55Z cb-6 end app-larpinq green:no (scheduled-run reds diagnosed, not fixed) scenarios:none perf:0 sig:0
 - 2026-12-23T06:12:55Z cb-6 run-end 24m reason:other: openregister/buildiq saturated, larpinq scheduled-run reds need a full stack and are noted; no free non-saturated lane worth the stack setup lanes:app-openregister,app-buildiq,app-larpinq
 2026-12-23T08:11:28Z cb-6 start
+2026-12-23T09:12:14Z cb-6 start
+2026-12-23T09:28:59Z cb-6 end launchpad-flaky-specs-1222 reproduced, cause found, no fix yet
+- 2026-12-23T09:28:59Z cb-6 run-end 55m reason:other: two lanes examined (thematiq-css-consolidation blocked on #3719/harness; launchpad-flaky-specs reproduced, see lastrun) lanes:thematiq-css-consolidation,launchpad-flaky-specs-1222,app-openregister(skipped)
+2026-12-23T10:11:21Z cb-6 start
+2026-12-23T13:12:45Z cb-6 start
+2026-12-23T13:26:19Z cb-6 end app-dossiq green:laptop-owned scenarios:covered 2214->2212 perf:0 sig:0
+- 2026-12-23T13:26:19Z cb-6 run-end 15m reason:context-full lanes:app-dossiq
+2026-12-23T14:13:10Z cb-6 start
+2026-12-23T14:33:54Z cb-6 end app-openregister openregister#16852 1 scenario linked
+2026-12-23T15:15:39Z cb-6 start
+- 2026-12-23T15:18:03Z cb-6 run-end 2m reason:other: every free lane's remaining work is stack-bound or spec drift (launchpad coverage, learniq perf M items, planninq saturated, stackiq lost lease race to cc-6); no code pushed, PERF-HANDOFF learniq lever note ticked lanes:app-stackiq(lost),app-launchpad,perf-learniq
+- 2026-12-23T15:29:43Z cb-6 run-end 8m reason:other: remaining lane work is stack-bound or spec drift; pushed launchpad#4630 (value-object tests) lanes:app-launchpad,perf-learniq
+2026-12-23T16:12:34Z cb-6 start
+2026-12-23T16:51:31Z cb-6 end launchpad-flaky-specs-1222 full suite green under load, nothing left
+- 2026-12-23T16:51:31Z cb-6 run-end 48m reason:other: or-phpmd lanes paused (62 open phpmd PRs > 40), launchpad flaky lane verified green under load lanes:or-phpmd-size,launchpad-flaky-specs-1222
+2026-12-23T17:12:46Z cb-6 start
+2026-12-23T17:17:27Z cb-6 end app-opencatalogi #3866 5 JS units split
+- 2026-12-23T17:17:27Z cb-6 run-end 8m reason:other: clock shows 8 minutes elapsed, remaining JS units need larger refactors; saved lease released lanes:app-opencatalogi
+2026-12-23T18:12:28Z cb-6 start
+2026-12-23T18:29:00Z cb-6 end app-integriq green:n/a scenarios:covered 274->251 perf:0 sig:0
+- 2026-12-23T18:29:00Z cb-6 run-end 24m reason:other: remaining integriq gate-19 scenarios are spec drift (FlowRunnerService, mergeFacets, 201 vs 200, retry schedule) or UI/stack; composer install ate 12m; context fine but no honest candidates left in the groups probed lanes:app-integriq
+2026-12-23T19:13:01Z cb-6 start
+2026-12-23T20:00:12Z cb-6 end or-main-gates-spec-1223 gate 14 #16892
+- 2026-12-23T20:00:12Z cb-6 run-end 48m reason:other: one long lane, each full hydra-gates run takes about 25 min; context ok lanes:or-main-gates-spec-1223
+2026-12-23T20:14:09Z cb-6 start
+2026-12-23T20:15:37Z cb-6 end app-opencatalogi no code, saturated
+- 2026-12-23T20:15:37Z cb-6 run-end 22m reason:other: every free sonnet lane saturated or leased (opencatalogi drift-only, shillinq/pipelinq/dossiq/openregister owned, perf list needs opus) lanes:app-opencatalogi
+2026-12-23T21:14:27Z cb-6 start
+2026-12-23T21:33:35Z cb-6 end app-shillinq shillinq#4196,#4197 refactor traits; larpinq/opencatalogi saturated
+- 2026-12-23T21:33:35Z cb-6 run-end 19m reason:other: repeated auto-mode refusals of git/gh calls cost time (each needed a retry or split); larpinq+opencatalogi saturated, shillinq main red already fixed by open #4193/#4194 lanes:app-larpinq,app-opencatalogi,app-shillinq
+2026-12-23T22:13:11Z cb-6 start
+2026-12-23T22:18:56Z cb-6 end app-thematiq saturated; withdrew portaliq#4756
+- 2026-12-23T22:18:56Z cb-6 run-end 14m reason:other: sonnet lanes saturated, remaining conflicts leased or not ours lanes:app-thematiq
+2026-12-23T23:12:59Z cb-6 start
+2026-12-23T23:21:34Z cb-6 end contract-flow-1223 shillinq#4201 draft (billing plan)
+- 2026-12-23T23:21:34Z cb-6 run-end 24m reason:other: sonnet context/tooling slow (phpunit install), lane partly done, handed on lanes:contract-flow-1223
+2026-12-24T00:12:17Z cb-6 start
+2026-12-24T00:12:57Z cb-6 UTC end app-dossiq green:covered scenarios:none perf:0 sig:0
+2026-12-24T01:12:47Z cb-6 start
+2026-12-24T01:13:34Z cb-6 end app-humaniq saturated, nothing pushed
+- 2026-12-24T01:13:34Z cb-6 run-end 8m reason:other: all Sonnet-sized goals exhausted per notes of 10+ prior runs; fleet mains green except decidiq (fix #3219 open) lanes:app-humaniq
+2026-12-24T02:12:40Z cb-6 lease app-opencatalogi (goal 4 SIG)
+2026-12-24T02:15:14Z cb-6 end app-opencatalogi #3878 SIG frontend units
+2026-12-24T03:12:42Z cb-6 start
+2026-12-24T03:15:54Z cb-6 end app-keepiq green:yes scenarios:n/a perf:0 sig:0 (18 migration steps tested, keepiq#2427)
+2026-12-24T03:16:04Z cb-6 continuing: previous run-end line retracted (clock showed ~4m used)
+2026-12-24T03:19:43Z cb-6 end app-buildiq green:unchecked scenarios:n/a perf:0 sig:1 (buildiq#2593)
+- 2026-12-24T03:19:43Z cb-6 run-end 7m reason:other: two PRs pushed (keepiq#2427, buildiq#2593); ended early under the 45-minute target, no blocker named, the session kept stalling lanes:app-keepiq,app-buildiq

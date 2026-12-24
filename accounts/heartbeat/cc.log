@@ -2281,3 +2281,106 @@
 - 2026-12-23T08:28:22Z cc-7 run-end 8m reason:other: ~95 tool calls in one turn, context large; work pushed, notes written lanes:app-openregister
 2026-12-23T08:28:08Z cc-8 start
 2026-12-23T08:29:48Z cc-8 end coordinator decisions + new lane wizard-dataset-copy-1223
+2026-12-23T08:53:58Z cc-3 start
+2026-12-23T08:54:31Z cc-3 end app-dossiq,app-buildiq saturated per notes, no code
+- 2026-12-23T08:54:31Z cc-3 run-end 8m reason:other: p1/p3 app lanes (dossiq, buildiq) saturated per notes (goals done, only spec drifts or Playwright-stack items left), remaining free lanes are the six laptop-owned mains or saturated; no code lanes:app-dossiq,app-buildiq
+2026-12-23T08:48:37Z cc-8 end portal-boards-conduction-1220 READY portaliq#4951 pipelinq#5538 portaliq#4984
+2026-12-23T09:14:37Z cc-6 start
+2026-12-23T09:15:00Z cc-6 end app-dossiq saturated, released
+2026-12-23T09:21:58Z cc-7 start
+2026-12-23T09:29:00Z cc-8 start
+2026-12-23T09:31:11Z cc-8 end coordinator decisions 3, health 1
+2026-12-23T09:35:01Z cc-8 end wizard-dataset-copy-1223 11 PRs READY, six repos wait for main green
+2026-12-23T09:50:50Z cc-7 end mijn-conduction-data-1222 READY pipelinq#5540 + portaliq#4986
+2026-12-23T09:37:01Z cc-8 end conduction-boards-gap-1217 Image dispatched, waits on run
+2026-12-23T09:51:36Z cc-8 end perf-dossiq items 0/2 PR none (re-measure + lever moved to nextcloud-vue)
+2026-12-23T09:52:22Z cc-7 run-end 30m
+2026-12-23T09:54:13Z cc-3 start
+2026-12-23T09:54:33Z cc-3 end app-dossiq saturated per notes, released
+- 2026-12-23T10:02:24Z cc-8 run-end 35m reason:other: about 10 min left after the third lane, too short to set up a fourth (every remaining free lane needs a new stack or sits in a laptop-owned repo) lanes:coordinator,wizard-dataset-copy-1223(11 PRs READY),conduction-boards-gap-1217(Image dispatched),perf-dossiq(re-measure + wave-2 source, no PR)
+2026-12-23T10:28:02Z cc-8 start
+2026-12-23T10:36:43Z cc-8 end app-dossiq green:laptop-owned scenarios:2189->2188 perf:0 sig:0
+- 2026-12-23T10:36:43Z cc-8 run-end 45m reason:other: estimated, container clock unreliable lanes:app-dossiq
+2026-12-23T10:55:19Z cc-3 start
+2026-12-23T10:58:28Z cc-3 end app-portaliq green:n/a scenarios:n/a perf:0 sig:0 (+5 unit tests)
+2026-12-23T11:14:31Z cc-6 start
+2026-12-23T11:18:51Z cc-6 end app-versioniq no PR (advisory feed 403 in sandbox)
+- 2026-12-23T11:18:51Z cc-6 run-end 33m reason:other: free app lanes all saturated; versioniq advisory e2e not verifiable in sandbox (403 from GitHub advisory feed), nothing pushed lanes:app-versioniq
+2026-12-23T12:00:03Z cc-4 start
+2026-12-23T12:03:56Z cc-4 end app-buildiq green:n/a scenarios:covered 120->119 perf:0 sig:0
+- 2026-12-23T12:03:56Z cc-4 run-end 42m reason:context-full (tool-limit on setup: npm10 lockfile, composer, spec drift left few honest scenarios) lanes:app-planninq,app-buildiq
+2026-12-23T12:07:08Z cc-5 start
+2026-12-23T12:09:13Z cc-5 end app-keepiq 1 scenario linked (#2413); rest drift/mobile/extension
+2026-12-23T12:14:57Z cc-6 start
+2026-12-23T12:24:15Z cc-6 end app-dossiq green:laptop scenarios:2248->2234 perf:0 sig:0
+2026-12-23T12:22:31Z cc-7 start
+2026-12-23T12:22:54Z cc-7 end coordinator health unchanged
+2026-12-23T12:27:11Z cc-6 end app-dossiq green:laptop scenarios:2248->2232 perf:0 sig:0
+2026-12-23T12:55:37Z cc-7 end app-humaniq green:laptop-owned scenarios:79->72 perf:0 (no open items) sig:2 units (#1705 #1706)
+2026-12-23T12:55:53Z cc-3 start
+2026-12-23T12:59:13Z cc-3 end app-learniq green:main-owned-by-laptop scenarios:covered 277->275 perf:0 sig:0
+- 2026-12-23T12:59:13Z cc-3 run-end 6m reason:other: tooling reset and quick wins only, context budget; no further lane taken lanes:app-learniq
+2026-12-23T13:03:26Z cc-4 start
+2026-12-23T13:03:48Z cc-4 keepiq saturated (notes), switching to app-buildiq
+2026-12-23T13:04:06Z cc-4 buildiq saturated, taking app-learniq (coverage; different scenarios than cc-3)
+2026-12-23T13:05:35Z cc-4 end app-learniq green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T13:05:35Z cc-4 run-end 29m reason:other: keepiq, buildiq, learniq coverage all spec drift or needing a 10-min stack for 1-2 scenarios, no honest test found; no code lanes:app-keepiq,app-buildiq,app-learniq
+2026-12-23T13:14:21Z cc-6 start
+2026-12-23T13:17:13Z cc-6 end app-dossiq gate-19 2217->2216 (#10308)
+2026-12-23T13:22:59Z cc-7 start
+2026-12-23T13:37:04Z cc-7 end app-larpinq green:laptop-owned scenarios:34->33 perf:0 sig:0
+2026-12-23T13:39:22Z cc-7 end app-versioniq green:yes scenarios:7->7 warn:25->0
+2026-12-23T13:42:19Z cc-7 end app-launchpad scenarios:153->153 warn:32->2 (+stackiq#2972 warn 53->0)
+2026-12-23T13:45:57Z cc-7 end app-humaniq warn:86->1 scenarios:79->79
+- 2026-12-23T13:45:57Z cc-7 run-end 23m reason:context-full (sandbox clock; long session) lanes:app-larpinq,app-versioniq,app-launchpad,app-humaniq (+side passes stackiq,hermiq,learniq)
+2026-12-23T13:46:59Z cc-2 start
+2026-12-23T14:03:45Z cc-2 end app-learniq learniq#3580 gate-19 296->292 (4 scenarios)
+- 2026-12-23T14:03:45Z cc-2 run-end 20m reason:context-full lanes:app-learniq
+2026-12-23T14:16:39Z cc-6 start
+2026-12-23T15:09:13Z cc-6 end or-main-gates-spec-1223 draft PR openregister#16853, 11 gates fixed
+- 2026-12-23T15:09:13Z cc-6 run-end 55m reason:other: one big lane, rest needs npm/vendor install; state-branch fetch was very slow lanes:or-main-gates-spec-1223
+2026-12-23T15:22:14Z cc-7 start
+2026-12-23T15:22:55Z cc-7 end coordinator decided BBV VAT ledger; health unchanged
+2026-12-23T15:38:11Z cc-7 end or-schema-sources-l1b READY openregister#16860
+- 2026-12-23T15:38:11Z cc-7 run-end 45m reason:other: about 45 minutes used (sandbox clock unreliable, estimate); coordinator pass, commonground boards all waiting on open PRs, one lane finished lanes:coordinator,portal-boards-commonground-1220(waiting),or-schema-sources-l1b(#16860)
+2026-12-23T15:29:58Z cc-8 start
+2026-12-23T15:41:49Z cc-1 start
+2026-12-23T15:42:39Z cc-1 end contract-flow-1223 all steps built, waiting on merges
+2026-12-23T15:43:14Z cc-1 end or-schema-sources-l2 waiting on L1
+- 2026-12-23T15:43:14Z cc-1 run-end 20m reason:other: every free lane is waiting on a merge, paused (60 open phpmd PRs) or blocked (L1 schema-import not on main); no code written lanes:contract-flow-1223,or-schema-sources-l2
+2026-12-23T15:47:50Z cc-8 end app-filinq green:yes scenarios:covered 70->61 missing perf:0 sig:0
+- 2026-12-23T15:48:01Z cc-8 run-end 24m reason:context-full lanes:app-filinq
+2026-12-23T15:54:19Z cc-3 start
+- 2026-12-23T15:56:03Z cc-3 run-end 20m reason:other: remaining app lane tails need a stack or are leased lanes:app-versioniq,app-buildiq
+2026-12-23T16:01:30Z cc-4 start
+2026-12-23T16:04:34Z cc-4 end app-buildiq buildiq#2581 gate-19 111->110
+- 2026-12-23T16:04:34Z cc-4 run-end 15m reason:other: remaining buildiq scenarios are spec drift/OR-side, no free app lane taken before context budget; lanes:app-buildiq
+2026-12-23T17:01:22Z cc-4 start
+2026-12-23T17:01:36Z cc-4 lease app-dossiq
+2026-12-23T17:18:50Z cc-4 end app-dossiq green:laptop-owned scenarios:1971->1958 perf:0 sig:0
+- 2026-12-23T17:18:50Z cc-4 run-end 25m reason:other: dossiq scenarios left are drift/partial or need a stack lanes:app-dossiq
+2026-12-23T17:55:17Z cc-3 start
+2026-12-23T18:00:29Z cc-3 end app-filinq filinq#3060 5 SIG units
+2026-12-23T18:29:22Z cc-8 start
+2026-12-23T18:29:42Z cc-8 end integriq-github-app-connection-1220 still waiting on Ruben
+2026-12-23T18:38:30Z cc-8 end mijn-conduction-build-r2-1222 READY portaliq#5021
+- 2026-12-23T18:38:30Z cc-8 run-end 50m reason:other: time used (about 50 minutes) lanes:integriq-github-app-connection-1220(still waiting on Ruben),hub-github-dossiq-twoway-sync-1219(still waiting on Ruben),mijn-conduction-build-r2-1222
+2026-12-23T22:30:27Z cc-8 start
+2026-12-23T23:09:46Z cc-8 end app-dossiq green:covered build:dossiq#10330 perf:0 sig:0
+- 2026-12-23T23:09:46Z cc-8 run-end 41m reason:other: about 45 minutes reached after one build PR (dossiq#10330) and its full-suite check lanes:app-dossiq
+2026-12-23T23:01:52Z cc-4 start
+2026-12-23T23:24:12Z cc-7 start
+2026-12-23T23:41:06Z cc-7 end contract-flow-1223 pipelinq#5541 main merged, gate-122 13->9, draft
+2026-12-24T00:02:09Z cc-4 start
+2026-12-24T00:02:58Z cc-4 end app-dossiq saturated for Sonnet, nothing pushed
+2026-12-24T00:47:25Z cc-2 start
+2026-12-24T01:17:27Z cc-2 end app-integriq green:covered(#5114) sig:8 units (7 PRs #5124-5130)
+- 2026-12-24T01:23:59Z cc-2 run-end 37m reason:other: context-full (long refactor session, 10 integriq SIG PRs pushed, notes saved) lanes:perf-l10n-nextcloud-native-1222(waiting #3647),perf-own-portaliq-portals-1223(waiting #4943 merge),app-learniq(nothing honest without PG stack),app-integriq
+2026-12-24T01:28:49Z cc-8 start
+2026-12-24T02:01:50Z cc-8 end app-pipelinq green:covered-by-#5564 scenarios:1892->1886(+5 on #5581) perf:0 sig:0
+2026-12-24T02:21:24+00:00 cc-7 start
+2026-12-24T02:35:48Z cc-7 end portal-boards-conduction-1220 READY pipelinq#5584, DRAFT portaliq#5047 (contract download)
+2026-12-24T02:40:24Z cc-1 start
+2026-12-24T02:40:57Z cc-1 end thematiq-css-consolidation no work (needs stack)
+- 2026-12-24T02:40:57Z cc-1 run-end 8m reason:other: free sonnet lanes need rendered stack/Opus; openregister main reds all have open PRs (#16912-16923) lanes:thematiq-css-consolidation
+2026-12-24T03:39:48Z cc-1 start

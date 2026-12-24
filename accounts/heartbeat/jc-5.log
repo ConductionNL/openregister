@@ -158,3 +158,41 @@
 - 2026-12-23T06:56:03Z jc-5 run-end 8m reason:other: every app/perf lane either run saturated within the last hour, leased, waiting or done; opencatalogi main-green fixes #3854/#3855 await merge lanes:app-opencatalogi
 2026-12-23T07:55:40Z jc-5 start
 - 2026-12-23T07:56:20Z jc-5 run-end 10m reason:other: every free app lane saturated per notes (dossiq, thematiq checked, main green, no conflicts; remaining work is spec drift or browser stack needing a decision), no code lanes:app-dossiq,app-thematiq
+2026-12-23T09:55:22Z jc-5 start
+2026-12-23T09:55:59Z jc-5 end app-buildiq saturated, no code
+- 2026-12-23T09:55:59Z jc-5 run-end 10m reason:other: all app lanes saturated per notes within the last hour or leased (buildiq main CI green, no conflicts); nothing actionable without a decision lanes:app-buildiq
+2026-12-23T10:56:05Z jc-5 start
+2026-12-23T11:02:52Z jc-5 end app-hermiq green:yes scenarios:covered 261->220 uncovered perf:0 sig:0 (hermiq#2555)
+- 2026-12-23T11:02:52Z jc-5 run-end 10m reason:other: hermiq goal 2 batch pushed (hermiq#2555); session clock showed ~10 min elapsed, context filling, remaining scenarios need per-scenario test reading lanes:app-hermiq
+2026-12-23T12:55:44Z jc-5 start
+2026-12-23T13:08:27Z jc-5 end or-phpmd-static StaticAccess 0 on main
+2026-12-23T13:56:24Z jc-5 start
+2026-12-23T13:58:18Z jc-5 end app-portaliq green:laptop scenarios:423->420 perf:0 sig:0
+- 2026-12-23T13:58:18Z jc-5 run-end 24m reason:other: remaining portaliq/versioniq gate-19 items need a live stack or are spec drift lanes:app-versioniq,app-portaliq
+2026-12-23T15:55:51Z jc-5 start
+2026-12-23T16:12:38Z jc-5 end app-dossiq green:laptop scenarios:2078->2060 perf:0 sig:0
+- 2026-12-23T16:12:38Z jc-5 run-end 20m reason:context-full lanes:app-dossiq
+2026-12-23T17:55:16Z jc-5 start
+2026-12-23T18:17:56Z jc-5 end app-dossiq green:main red = newman perf budgets only scenarios:0 perf:0 sig:0 (3 conflicts unblocked)
+2026-12-23T18:54:59Z jc-5 start
+2026-12-23T18:57:21Z jc-5 end app-launchpad green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-23T18:57:21Z jc-5 run-end 19m reason:other: thematiq and launchpad saturated (green, no conflicts, no open perf items), one coverage PR pushed; stopped early on token economy lanes:app-thematiq,app-launchpad
+2026-12-23T19:56:16Z jc-5 start
+2026-12-23T20:46:58Z jc-5 end app-openregister green:no(component edges+PG test left) scenarios:n/a perf:0 sig:0
+- 2026-12-23T20:46:58Z jc-5 run-end 45m reason:other: one main-green fix PR pushed (#16899); remaining reds need component-edge work lanes:app-openregister
+2026-12-23T20:57:21Z jc-5 start
+- 2026-12-23T20:58:54Z jc-5 run-end 20m reason:other: remaining free app lanes recently worked or leased, coverage tail needs PG stack; one PR opened lanes:app-learniq
+2026-12-23T21:57:22Z jc-5 start
+2026-12-23T21:58:32Z jc-5 end app-openregister saturated for sonnet, no code
+2026-12-23T22:55:57Z jc-5 start
+2026-12-23T23:37:14Z jc-5 end app-filinq green:yes scenarios:- perf:0 sig:28 units (filinq#3068)
+2026-12-23T23:55:12Z jc-5 start
+2026-12-23T23:55:41Z jc-5 end app-dossiq nothing sonnet-sized; released
+2026-12-24T01:56:06Z jc-5 start
+- 2026-12-24T01:56:29Z jc-5 run-end 6m reason:other: app lanes re-checked (versioniq, decidiq DONE or all PRs queued/blocked, goal 2 Opus-only, coverage tails need a stack); nothing pushed to app repos lanes:app-versioniq,app-decidiq
+2026-12-24T02:55:38Z jc-5 start
+2026-12-24T03:56:08Z jc-5 start
+2026-12-24T03:58:32Z jc-5 end app-stackiq green:covered scenarios:0 perf:0 sig:3 units
+2026-12-24T04:56:11Z jc-5 start
+2026-12-24T04:57:49Z jc-5 end app-filinq green:yes sig:1 unit
+- 2026-12-24T04:57:49Z jc-5 run-end 10m reason:other: filinq remaining SIG units need class splits, other app lanes leased or Sonnet-saturated per lastrun notes lanes:app-filinq
