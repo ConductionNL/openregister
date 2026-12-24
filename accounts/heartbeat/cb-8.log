@@ -209,3 +209,4 @@
 - 2026-12-24T13:25:58Z cb-8 start
 2026-12-24T13:40:19Z cb-8 end ConductionNL/hydra#870 tasks 1-3 in integriq#5208 (ready, no-new-red 0; author clydebarcode-conduction not in fleet-authors, not merged); task 4 split to hydra#921 with QUESTION (label writes 403)
 - 2026-12-24T13:40:19Z cb-8 run-end 19m reason:no-ready-story (every other ready story waits on Ruben, a laptop measurement or is claimed; hydra label and sub-issue writes refused 403) stories:ConductionNL/hydra#870,ConductionNL/hydra#921
+- 2026-12-24T13:55:39Z cb-8 note: integriq#5208 gate-122 red was real; fixed in 71d43ad1, CI rerunning
