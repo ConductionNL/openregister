@@ -53,19 +53,18 @@ final class ArchiveZipper {
 	 * Build the ZIP this caller may download: published files only without a user, every file for a signed-in reader.
 	 *
 	 * @param ObjectEntity $object  The object whose files are archived.
-	 * @param string|null  $zipName  The requested file name, or null for the default.
-	 * @param bool         $signedIn Whether the caller has a user.
+	 * @param ArchiveCaller $caller The requested file name and whether the caller has a user.
 	 *
 	 * @return array The temporary file (`path`), its `filename` and `mimeType`.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function build(ObjectEntity $object, ?string $zipName, bool $signedIn): array {
-		if ($signedIn === false) {
-			return $this->archive->createPublishedFilesZip(object: $object, zipName: $zipName);
+	public function build(ObjectEntity $object, ArchiveCaller $caller): array {
+		if ($caller->signedIn === false) {
+			return $this->archive->createPublishedFilesZip(object: $object, zipName: $caller->zipName);
 		}
 
-		return $this->archive->createAllFilesZip(object: $object, zipName: $zipName);
+		return $this->archive->createAllFilesZip(object: $object, zipName: $caller->zipName);
 	}//end build()
 
 	/**

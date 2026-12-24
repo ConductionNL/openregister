@@ -60,19 +60,18 @@ final class ArchiveDownload {
 	 *
 	 * @param string                    $id            The identifier of the object.
 	 * @param ObjectOperationsInterface $objectService The object service, register and schema set.
-	 * @param string|null               $zipName       The requested file name, or null for the default.
-	 * @param bool                      $signedIn      Whether the caller has a user.
+	 * @param ArchiveCaller             $caller        The requested file name and whether the caller has a user.
 	 *
 	 * @return JSONResponse|DataDownloadResponse Download response or error.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function respond(string $id, ObjectOperationsInterface $objectService, ?string $zipName, bool $signedIn): JSONResponse|DataDownloadResponse {
+	public function respond(string $id, ObjectOperationsInterface $objectService, ArchiveCaller $caller): JSONResponse|DataDownloadResponse {
 		try {
 			// DOELBINDING (#3976), before any file is read: the archive answers the
 			// object's content in bulk, so it needs the purpose the object GET needs.
 			return $this->purposeRefusal(objectService: $objectService)
-				?? $this->archiveDownload(id: $id, objectService: $objectService, zipName: $zipName, signedIn: $signedIn);
+				?? $this->archiveDownload(id: $id, objectService: $objectService, caller: $caller);
 		} catch (\Exception $exception) {
 			return self::failure(exception: $exception, id: $id);
 		}//end try
@@ -84,8 +83,7 @@ final class ArchiveDownload {
 	 *
 	 * @param string                    $id            The identifier of the object.
 	 * @param ObjectOperationsInterface $objectService The object service, register and schema set.
-	 * @param string|null               $zipName       The requested file name, or null for the default.
-	 * @param bool                      $signedIn      Whether the caller has a user.
+	 * @param ArchiveCaller             $caller        The requested file name and whether the caller has a user.
 	 *
 	 * @return DataDownloadResponse The ZIP file.
 	 *
@@ -93,7 +91,7 @@ final class ArchiveDownload {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function archiveDownload(string $id, ObjectOperationsInterface $objectService, ?string $zipName, bool $signedIn): DataDownloadResponse {
+	private function archiveDownload(string $id, ObjectOperationsInterface $objectService, ArchiveCaller $caller): DataDownloadResponse {
 		// Get the object to ensure it exists and we have access.
 		$object = (new WriteCause())->asLookup(fn () => $objectService->find(id: $id));
 
@@ -103,7 +101,7 @@ final class ArchiveDownload {
 		// object read check above and may list and download each file one by
 		// one, so the ZIP holds them too. The optional custom filename comes
 		// from the query parameters.
-		$zipInfo = $this->zipper->build(object: $object, zipName: $zipName, signedIn: $signedIn);
+		$zipInfo = $this->zipper->build(object: $object, caller: $caller);
 
 		$zipContent = $this->zipper->take(path: $zipInfo['path']);
 		$this->zipper->audit(object: $object, zipInfo: $zipInfo);
