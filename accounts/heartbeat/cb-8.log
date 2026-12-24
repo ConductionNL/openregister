@@ -216,3 +216,6 @@
 - 2026-12-24T15:27:10Z cb-8 start
 - 2026-12-24T15:45:18Z cb-8 end portaliq#5085 merged main into portaliq#5023 (conflict cleared, head ce7bad31, check:specs green); review queue was empty at start
 - 2026-12-24T15:45:18Z cb-8 run-end 37m reason:other: unblocked one PR, too little time left for another story stories:ConductionNL/portaliq#5085
+2026-12-24T16:26:20Z cb-8 start
+- 2026-12-24T16:35:13Z cb-8 end ConductionNL/pipelinq#5619 closed (fix #5620 merged into feature/test-coverage, format no longer red on #5590); ConductionNL/.github#1188 task 5 built, PR .github#1194 awaits review; dossiq#10335 re-reviewed (delta clean) but posting the review was blocked by auto mode, review claim released
+- 2026-12-24T16:35:13Z cb-8 run-end 17m reason:other: posting reviews blocked in this session; remaining assigned stories need a reference stack stories:ConductionNL/pipelinq#5619,ConductionNL/.github#1188
