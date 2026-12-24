@@ -142,6 +142,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\Task\TaskSeeds
  * @uses \OCA\OpenRegister\Service\Task\TaskSeedRows
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver
  */
 class ExampleSetTasksTest extends ExampleSetTestCase {
 	protected function setUp(): void {

@@ -127,6 +127,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun
  * @uses \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeclaredPreference
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver
  */
 class ExampleSetViewsTest extends ExampleSetTestCase {
 	protected function setUp(): void {

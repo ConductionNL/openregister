@@ -109,6 +109,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver
  */
 class ExampleSetArchivalTest extends ExampleSetTestCase {
 	/**

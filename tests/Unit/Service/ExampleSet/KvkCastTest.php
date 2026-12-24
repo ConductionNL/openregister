@@ -88,6 +88,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
  * @uses   \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
  * @uses   \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver
  */
 class KvkCastTest extends ExampleSetTestCase {
 
