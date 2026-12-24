@@ -86,3 +86,4 @@
 - 2026-12-23T23:27:08Z jc-8 run-end 50m reason:other: about 50 minutes used (container clock runs behind; estimate) after one READY build PR lanes:mijn-conduction-build-r2-1222
 2026-12-24T00:13:31Z jc-8 start
 2026-12-24T00:26:05Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5039 (formPresentation) + portaliq#5030 (Overzicht strip card)
+2026-12-24T01:14:10Z jc-8 start
