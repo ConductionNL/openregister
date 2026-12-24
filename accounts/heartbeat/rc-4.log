@@ -166,3 +166,5 @@
 2026-12-24T22:52:46Z rc-4 end ConductionNL/dossiq#10351,thematiq#3741 no change: dossiq stacked on blocked draft #10352; thematiq needs reference stack; both released
 - 2026-12-24T22:52:46Z rc-4 run-end 6m reason:other: no takeable story (dossiq#10351 blocked on draft #10352, thematiq#3741 needs refstack) stories:ConductionNL/dossiq#10351,ConductionNL/thematiq#3741
 2026-12-24T23:49:53Z rc-4 start
+2026-12-24T23:51:26Z rc-4 end ConductionNL/buildiq#2610 review done (approve not posted: blocked by auto mode)
+- 2026-12-24T23:51:26Z rc-4 run-end 8m reason:other: auto mode blocked posting review/merge stories:none
