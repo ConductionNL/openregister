@@ -2356,3 +2356,5 @@
 - 2026-12-24T20:42:04Z cb-8 run-end 30m reason:other: review approve/merge blocked by auto mode; one story batch built stories:ConductionNL/versioniq#1208
 2026-12-24T20:51:23Z cb-3 start
 2026-12-24T22:04:26Z cb-5 start
+2026-12-24T22:34:08Z cb-5 end ConductionNL/keepiq#2459 PRs #2476 #2477 #2478 (six units split); reviewed launchpad#4707 #4704 #4708, keepiq#2474, planninq#1745, shillinq#4248 (approved; merges blocked by auto mode)
+- 2026-12-24T22:34:08Z cb-5 run-end 31m reason:other: review queue empty except promotions (too large); merge of openregister#16570 and approved PRs blocked by auto mode stories:ConductionNL/keepiq#2459
