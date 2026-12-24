@@ -191,3 +191,5 @@
 2026-12-24T08:15:07Z jc-8 start
 2026-12-24T08:38:30Z jc-8 end app-buildiq green:yes(main CI queued) scenarios:116->111 perf:0 sig:0 (#2596 unconflicted)
 - 2026-12-24T08:38:26Z jc-8 run-end 25m reason:context-full (long buildiq session: #2596 conflict resolution + 4-part #2598; next free lanes are waiting, Sonnet-saturated, or hermiq build needing provider credentials) lanes:app-buildiq
+2026-12-24T08:45:32Z jc-4 start
+2026-12-24T08:51:35Z jc-4 end app-portaliq green:covered scenarios:n/a perf:0 sig:5 units (portaliq#5077)
