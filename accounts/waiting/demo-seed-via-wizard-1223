@@ -1,1 +1,1 @@
-2026-12-24T02:12:05Z ag-8: merged main (80 behind) into openregister#16844 @91e1d37c, its PR-only reds were inherited (format on 8 main files, jest main.spec/settings.spec, composer advisory feed); waits on its CI + merge, the zuiddrecht-prod tenant change, then workspace-demo#374
+2026-12-24T05:14:27Z jc-8: openregister#16844 still open (CI queued, ratchet/Newman/Frontend Coverage red as inherited), workspace-demo#374 draft; waits on merge + zuiddrecht-prod tenant change
