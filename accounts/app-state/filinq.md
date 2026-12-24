@@ -619,3 +619,10 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 
 2026-12-24T08:17:55Z cc-6 (sonnet) app-filinq goal 5: filinq#3080 (feature/cov-filinq-cc6-1224 -> feature/test-coverage, non-draft): direct tests for ChecksOwnPdf trait (10 tests, 0 risky with pcov, mutant caught). All traits now tested except two empty exceptions. Setup: plain composer install --no-scripts works (~20s); phpcs wants named args on createMock(originalClassName: ...). Left: scenario coverage per accounts/remaining-work/cov.md.
 - 2026-12-24T08:17:55Z cc-6 run-end 18m reason:other: filinq coverage PR pushed, state saved lanes:app-filinq
+
+## 2026-12-24T08:49:16Z cb-7 (opus) app-filinq: conflict pass only
+- #3072 (jc4): took feature/refactoring's Pdfa3MetadataAssembler (37d7d64, same split); 8 other files kept, 224 tests green.
+- #3073 (cc6): took refactoring's PublicationPipelineService + SigningFolderService; keeps PdfService only. 123 tests green.
+- #3070 (jc3b): took refactoring's ExternalMountValidator, FinalDocumentService, TemplateRenderer; keeps DocumentGenerationRequestService + OcrService. 205 tests green.
+- #3067 (cb1) WITHDRAWN: superseded by 087702e.
+- Pattern: several workers split the same method into different helpers; before a SIG split, check open PRs AND feature/refactoring for the unit.
