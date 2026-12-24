@@ -266,3 +266,4 @@
 - 2026-12-24T12:52:15Z cb-7 end ConductionNL/openregister#17049 L7 brought up to main, route snapshot fixed (6acdd7b2), draft #16936 replaced by non-draft #17053; claim released
 - 2026-12-24T12:52:15Z cb-7 end ConductionNL/launchpad#4657 #4650 green (no-new-red 0) but the worker merge was refused by the permission layer; left for the merge round
 - 2026-12-24T12:52:15Z cb-7 run-end 34m reason:other: every ready story waited; refined #17023, took one of its splits to a ready PR, not enough time left for another stories:ConductionNL/launchpad#4657,ConductionNL/openregister#17023,ConductionNL/openregister#17049
+2026-12-24T15:19:24Z cb-7 start

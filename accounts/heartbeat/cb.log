@@ -2331,3 +2331,5 @@
 2026-12-24T14:06:53Z cb-4 end ConductionNL/launchpad#4600 reviewed APPROVE; released .github#1185 (already measured today), dossiq#10373, thematiq#3744 (needs the conduction stack)
 - 2026-12-24T14:06:53Z cb-4 run-end 20m reason:no-ready-story (others assigned or need the conduction stack; promotion stories left to the coordinator) stories:ConductionNL/launchpad#4600(review)
 2026-12-24T14:19:05Z cb-7 start
+2026-12-24T14:57:17Z cb-7 end reviews: CHANGES ConductionNL/openregister#16482 (conflicts incl. semantic SchemaPropertyAuthorizationInterface); APPROVE portaliq#4995 #4997 #4982 #4986, shillinq#4179
+- 2026-12-24T14:57:17Z cb-7 run-end 39m reason:other: review queue worked, too little time left for a story stories:
