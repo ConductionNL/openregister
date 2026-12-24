@@ -239,3 +239,4 @@
 2026-12-24T00:53:05Z cb-7 end app-dossiq green:covered scenarios:+3 linked perf:0 sig:0 build:dossiq#10332
 - 2026-12-24T00:53:23Z cb-7 run-end 36m reason:other: app-dossiq build goal delivered (dossiq#10332, 3 commits, gates green); next free lane burndown-measure needs 20 clones plus gate-19 runs, which do not fit the ~9 minutes left, so left for a full run lanes:app-dossiq
 2026-12-24T02:18:01Z cb-7 start
+2026-12-24T02:19:00Z cb-7 end coordinator decisions launchpad+dossiq, health
