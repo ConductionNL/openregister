@@ -1,1 +1,1 @@
-2026-12-24T06:07:33Z pipelinq#5569 waits portaliq#4996 + pipelinq#5565 merge (both open, blocked)
+2026-12-24T08:20:22Z portaliq#4996 + pipelinq#5565/#5569 open, waits merge+release then signed-in render (cb-7 recheck)

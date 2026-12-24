@@ -194,3 +194,6 @@
 2026-12-24T06:04:53Z cb-5 end contract-flow-1223 nothing to do (already READY)
 2026-12-24T06:05:31Z cb-5 end app-decidiq no Sonnet-sized work, QUESTION queued
 - 2026-12-24T06:05:31Z cb-5 run-end 20m reason:other: all free lanes saturated, waiting, already READY or Opus-only for Sonnet (contract-flow READY, spec gates have PRs open, decidiq goals exhausted); QUESTION queued lanes:contract-flow-1223,app-decidiq
+2026-12-24T08:05:29Z cb-5 start
+2026-12-24T08:08:14Z cb-5 end app-humaniq humaniq#1736 SIG 8 units
+- 2026-12-24T08:08:14Z cb-5 run-end 30m reason:other: other app lanes saturated for Sonnet per notes; humaniq leftovers need class splits or are data lists lanes:app-humaniq

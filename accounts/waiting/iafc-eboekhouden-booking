@@ -1,1 +1,1 @@
-2026-12-24T06:12:32Z waits on CI of shillinq#4191 head 2b3a623b (gate-122 now clear locally) and #4173/#4190; declaration switches held on coordinator :8080 checks
+2026-12-24T08:16:28Z waits on CI of shillinq#4170 (4e3fedd86), #4173, #4177, #4190, #4191; every open task is a declaration switch held on coordinator :8080 checks
