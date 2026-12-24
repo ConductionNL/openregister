@@ -190,3 +190,4 @@
 2026-12-24T01:24:33Z jc-1 start
 2026-12-24T01:25:35Z jc-1 end app-larpinq check, no code
 - 2026-12-24T01:25:35Z jc-1 run-end 12m reason:other: sonnet, larpinq main green, open PRs only CI-queued opus builds; other reds (integriq covered by #5114, decidiq/openregister owned by opus lanes) not taken lanes:app-larpinq
+2026-12-24T02:24:56Z jc-1 start
