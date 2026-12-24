@@ -1,12 +1,7 @@
 <?php
 
 /**
- * OpenRegister MachineCredentialAudit
- *
  * Records a machine credential change in the audit trail.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Support
@@ -15,7 +10,8 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
  * @link https://www.OpenRegister.app
  *
@@ -36,8 +32,7 @@ use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
- * Writes an issued or revoked machine credential to the audit trail, with the
- * signed-in administrator as actor. A failing trail never undoes the change.
+ * Writes one audit row per issued or revoked machine credential; a failed write never undoes the change.
  *
  * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
  */
@@ -46,52 +41,51 @@ final class MachineCredentialAudit {
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserSession               $userSession The acting administrator.
-	 * @param MachineCredentialsServices $services    The platform's trail and logger.
+	 * @param IUserSession                     $userSession The calling administrator.
+	 * @param MachineCredentialPlatformServices $platform    Audit trail and logger.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly MachineCredentialsServices $services,
+		private readonly MachineCredentialPlatformServices $platform,
 	) {
 	}//end __construct()
 
 	/**
-	 * Record one change; a failure is logged, never thrown.
+	 * Record one change; an unexpected failure is logged and swallowed.
 	 *
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $changed What changed.
+	 * @param string               $action  The audit action
+	 * @param array<string, mixed> $changed What changed
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
 	public function record(string $action, array $changed): void {
-		$row = $this->auditEntry(action: $action, changed: $changed);
+		$row = $this->entry(action: $action, changed: $changed);
 		try {
-			(new AuditEntryRecorder(trail: $this->services->platform->trail, logger: $this->services->platform->logger))->record(
+			(new AuditEntryRecorder(trail: $this->platform->trail, logger: $this->platform->logger))->record(
 				entries: [$row],
 				failure: '[MachineCredentialsController] Could not record a machine credential change; the change itself was made'
 			);
 		} catch (Throwable $unexpected) {
-			$this->services->platform->logger->error(message: $unexpected->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
+			$this->platform->logger->error(message: $unexpected->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
 		}
 	}//end record()
 
 	/**
-	 * The audit row for a change by the signed-in user.
+	 * The audit row for one change.
 	 *
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $changed What changed.
+	 * @param string               $action  The audit action
+	 * @param array<string, mixed> $changed What changed
 	 *
-	 * @return AuditEntry The row.
+	 * @return AuditEntry
 	 */
-	private function auditEntry(string $action, array $changed): AuditEntry {
+	private function entry(string $action, array $changed): AuditEntry {
 		$user = $this->userSession->getUser();
-
 		return new AuditEntry(
 			uuid: Uuid::v4()->toRfc4122(),
 			change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
 			actor: new AuditActor(user: (string)$user?->getUID(), userName: (string)$user?->getDisplayName()),
 		);
-	}//end auditEntry()
+	}//end entry()
 }//end class

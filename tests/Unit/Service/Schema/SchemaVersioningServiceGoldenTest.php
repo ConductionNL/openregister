@@ -65,10 +65,8 @@ class SchemaVersioningServiceGoldenTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 
 		$this->service = new SchemaVersioningService(
-			$this->changelogMapper,
-			new SchemaPopulationRuns($this->runMapper, $this->runEntryMapper, $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
-			$userSession,
-			$this->logger
+			new \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder($this->changelogMapper, $userSession, $this->logger),
+			new SchemaPopulationRuns($this->runMapper, $this->runEntryMapper, $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class))
 		);
 	}
 

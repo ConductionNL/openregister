@@ -32,7 +32,6 @@ use OCA\OpenRegister\Controller\Support\MachineCredentialTokens;
 use OCA\OpenRegister\Controller\Support\MachineCredentialsServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Authorization\ServiceAccountRequest;
-use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -69,14 +68,14 @@ class MachineCredentialsController extends Controller {
 	public const ACTION_REVOKED = 'machine-credential.revoked';
 
 	/**
-	 * The service accounts' tokens and grants.
+	 * Token grants of the credentials.
 	 *
 	 * @var MachineCredentialTokens
 	 */
 	private readonly MachineCredentialTokens $tokens;
 
 	/**
-	 * Records issued and revoked credentials.
+	 * Audit trail writer.
 	 *
 	 * @var MachineCredentialAudit
 	 */
@@ -96,7 +95,7 @@ class MachineCredentialsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->tokens = new MachineCredentialTokens(services: $services, userSession: $userSession);
-		$this->audit  = new MachineCredentialAudit(userSession: $userSession, services: $services);
+		$this->audit  = new MachineCredentialAudit(userSession: $userSession, platform: $services->platform);
 	}//end __construct()
 
 	/**
@@ -118,7 +117,7 @@ class MachineCredentialsController extends Controller {
 		$tokensByUser = $this->tokens->tokenIdsByUser();
 		$results      = [];
 		foreach ($this->services->accounts->serviceAccounts() as $uid) {
-			$account = $this->tokens->listedAccount(uid: $uid, tokenIds: ($tokensByUser[$uid] ?? []));
+			$account = $this->listedAccount(uid: $uid, tokenIds: ($tokensByUser[$uid] ?? []));
 			if ($account !== null) {
 				$results[] = $account;
 			}
@@ -126,6 +125,27 @@ class MachineCredentialsController extends Controller {
 
 		return new JSONResponse(data: ['results' => $results]);
 	}//end index()
+
+
+	/**
+	 * One service account as the list shows it: its description, whether it is enabled, and its tokens.
+	 *
+	 * @param string       $uid      The service account
+	 * @param list<string> $tokenIds The ids of its stored token grants
+	 *
+	 * @return array<string, mixed>|null Null when the account is no longer described
+	 */
+	private function listedAccount(string $uid, array $tokenIds): ?array {
+		$account = $this->services->accounts->describe(uid: $uid);
+		if ($account === []) {
+			return null;
+		}
+
+		$account['enabled'] = ($this->services->platform->users->get($uid)?->isEnabled() ?? false);
+		$account['tokens']  = $this->tokens->tokensOf(uid: $uid, tokenIds: $tokenIds);
+
+		return $account;
+	}//end listedAccount()
 
 	/**
 	 * Provision a service account and issue its token.
@@ -144,12 +164,12 @@ class MachineCredentialsController extends Controller {
 			return self::refusal(status: Http::STATUS_FORBIDDEN, message: 'Only an administrator manages machine credentials');
 		}
 
-		$grant = $this->request->getParam(TokenGrant::KEY);
-		if (is_array($grant) === false) {
+		$issue = $this->tokens->issueFrom(request: $this->request);
+		if ($issue === null) {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'A machine credential needs a grant');
 		}
 
-		return $this->createFor(issue: $this->tokens->issueOf(grant: $grant));
+		return $this->createFor(issue: $issue);
 	}//end create()
 
 	/**
@@ -195,6 +215,7 @@ class MachineCredentialsController extends Controller {
 		);
 	}//end issueTo()
 
+
 	/**
 	 * The signed-in user's id, or an empty string when nobody is signed in.
 	 *
@@ -235,6 +256,10 @@ class MachineCredentialsController extends Controller {
 
 		return new JSONResponse(data: ['id' => $id, 'revoked' => true]);
 	}//end destroy()
+
+
+
+
 
 	/**
 	 * The account details from the request.
@@ -277,6 +302,8 @@ class MachineCredentialsController extends Controller {
 
 		return $uid !== null && $this->services->platform->groups->isAdmin($uid) === true;
 	}//end isAdministrator()
+
+
 
 	/**
 	 * A refusal response.

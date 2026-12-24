@@ -1,12 +1,7 @@
 <?php
 
 /**
- * OpenRegister MachineCredentialTokens
- *
- * The service accounts' tokens and their stored grants.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * Stored token grants of machine credentials: listing, issuing and removal.
  *
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Support
@@ -15,7 +10,8 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
  * @link https://www.OpenRegister.app
  *
@@ -28,13 +24,14 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
+use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
+use OCP\IRequest;
 use OCP\IUserSession;
 
 /**
- * Lists, stores and removes the app-password tokens of service accounts with
- * the grants they carry.
+ * Reads, writes and removes the token grants behind machine credentials.
  *
  * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
  */
@@ -43,8 +40,10 @@ final class MachineCredentialTokens {
 	/**
 	 * Constructor.
 	 *
-	 * @param MachineCredentialsServices $services    Accounts, grants, passwords and platform.
-	 * @param IUserSession               $userSession The issuing administrator.
+	 * @param MachineCredentialsServices $services    Accounts, passwords, grants and platform.
+	 * @param IUserSession               $userSession The calling administrator.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
 	public function __construct(
 		private readonly MachineCredentialsServices $services,
@@ -53,17 +52,22 @@ final class MachineCredentialTokens {
 	}//end __construct()
 
 	/**
-	 * The grant to issue now, checked against the verbs the catalogue knows.
+	 * The issue request for the grant in the request, or null when it carries no grant object.
 	 *
-	 * @param array<string, mixed> $grant The grant as sent.
+	 * @param IRequest $request The request
 	 *
-	 * @return TokenGrantIssue The issue to validate and store.
+	 * @return TokenGrantIssue|null
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
-	public function issueOf(array $grant): TokenGrantIssue {
+	public function issueFrom(IRequest $request): ?TokenGrantIssue {
+		$grant = $request->getParam(TokenGrant::KEY);
+		if (is_array($grant) === false) {
+			return null;
+		}
+
 		return new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->grants->catalogue->verbs(), now: new DateTimeImmutable());
-	}//end issueOf()
+	}//end issueFrom()
 
 	/**
 	 * The ids of every stored token grant, per user.
@@ -82,26 +86,42 @@ final class MachineCredentialTokens {
 	}//end tokenIdsByUser()
 
 	/**
-	 * One service account as the list shows it: its description, whether it is enabled, and its tokens.
+	 * Issue the account's app password and keep the grant on the issued token.
 	 *
-	 * @param string       $uid      The service account
-	 * @param list<string> $tokenIds The ids of its stored token grants
+	 * @param array<string, mixed> $account The provisioned service account
+	 * @param TokenGrantIssue      $issue   The validated grant being issued
 	 *
-	 * @return array<string, mixed>|null Null when the account is no longer described
+	 * @return array{tokenId: string, token: string} The issued token
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
-	public function listedAccount(string $uid, array $tokenIds): ?array {
-		$account = $this->services->accounts->describe(uid: $uid);
-		if ($account === []) {
-			return null;
+	public function storeToken(array $account, TokenGrantIssue $issue): array {
+		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
+		$actor  = (string)$this->userSession->getUser()?->getUID();
+		$this->services->grants->store->write(
+			token: new PersonalTokenRef(uid: $account['uid'], tokenId: $issued['tokenId']),
+			issue: new TokenGrantWrite(grant: $issue->grant, actor: $actor, now: $issue->now, label: $account['name'])
+		);
+
+		return $issued;
+	}//end storeToken()
+
+	/**
+	 * Remove every stored token grant of one user.
+	 *
+	 * @param string $uid The user whose grants go
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+	 */
+	public function removeGrantsOf(string $uid): void {
+		foreach ($this->services->grants->store->all() as $entry) {
+			if ($entry['uid'] === $uid) {
+				$this->services->grants->store->remove(uid: $uid, tokenId: $entry['tokenId']);
+			}
 		}
-
-		$account['enabled'] = ($this->services->platform->users->get($uid)?->isEnabled() ?? false);
-		$account['tokens']  = $this->tokensOf(uid: $uid, tokenIds: $tokenIds);
-
-		return $account;
-	}//end listedAccount()
+	}//end removeGrantsOf()
 
 	/**
 	 * The tokens of one account, with grant, expiry and last use.
@@ -110,8 +130,10 @@ final class MachineCredentialTokens {
 	 * @param list<string> $tokenIds Its token ids that carry a grant.
 	 *
 	 * @return list<array<string, mixed>> The tokens.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
-	private function tokensOf(string $uid, array $tokenIds): array {
+	public function tokensOf(string $uid, array $tokenIds): array {
 		$tokens = [];
 		foreach ($tokenIds as $tokenId) {
 			$token = $this->tokenOf(uid: $uid, tokenId: $tokenId);
@@ -162,42 +184,4 @@ final class MachineCredentialTokens {
 
 		return ($grant['expiresAt'] ?? null);
 	}//end expiryOf()
-
-	/**
-	 * Issue the account's app password and keep the grant on the issued token.
-	 *
-	 * @param array<string, mixed> $account The provisioned service account
-	 * @param TokenGrantIssue      $issue   The validated grant being issued
-	 *
-	 * @return array{tokenId: string, token: string} The issued token
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
-	 */
-	public function storeToken(array $account, TokenGrantIssue $issue): array {
-		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
-		$actor  = (string) $this->userSession->getUser()?->getUID();
-		$this->services->grants->store->write(
-			token: new PersonalTokenRef(uid: $account['uid'], tokenId: $issued['tokenId']),
-			issue: new TokenGrantWrite(grant: $issue->grant, actor: $actor, now: $issue->now, label: $account['name'])
-		);
-
-		return $issued;
-	}//end storeToken()
-
-	/**
-	 * Remove every stored token grant of one user.
-	 *
-	 * @param string $uid The user whose grants go
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
-	 */
-	public function removeGrantsOf(string $uid): void {
-		foreach ($this->services->grants->store->all() as $entry) {
-			if ($entry['uid'] === $uid) {
-				$this->services->grants->store->remove(uid: $uid, tokenId: $entry['tokenId']);
-			}
-		}
-	}//end removeGrantsOf()
 }//end class

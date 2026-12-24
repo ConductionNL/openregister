@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowRunConstants;
 use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowToken;
@@ -91,6 +92,22 @@ final class SubFlowRun {
 
 		return $context;
 	}//end withChildToken()
+
+	/**
+	 * The items a child is seeded with: each record without the run's constants,
+	 * which reach the child through its token.
+	 *
+	 * @param array $items The step's items.
+	 *
+	 * @return array The seed items.
+	 *
+	 * @spec openspec/changes/flow-run-constants/specs/flow-token/spec.md
+	 */
+	public function seedItems(array $items): array {
+		$constants = new FlowRunConstants();
+
+		return $constants->strip(items: $items, constants: $constants->of(context: $this->context));
+	}//end seedItems()
 
 	/**
 	 * Merge what a waited-on child gathered into the parent's token; the
