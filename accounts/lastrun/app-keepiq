@@ -1,1 +1,2 @@
 2026-12-24T03:15:54Z cb-6 (sonnet) keepiq#2427 migration idempotence tests
+2026-12-24T03:57:29Z ag-6 (sonnet) keepiq main red only on Newman [budget] timing asserts (runner noise, 100-130 ms limits missed by 1-20 ms, not fixable by code; no floor lowered); larpinq#1442 (feature/sig-units-larpinq-ag6-1224 -> feature/refactoring, non-draft): addParticipant 17 -> 10 NLOC via bookingStamp, 20 tests OK, mutant caught. larpinq now has no unit over 16 NLOC.
