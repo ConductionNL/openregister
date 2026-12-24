@@ -485,8 +485,9 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		}
 
 		$moved = 0;
+		$rules = new FlowRunMigrationMapping();
 		foreach ($this->timers->timers->findOpenByRun(runUuid: $migration->runUuid) as $timer) {
-			if ((new FlowRunMigrationMapping())->nodeMoved(timer: $timer, mapping: $mapping) === true && $this->supersede(timer: $timer, migration: $migration) === true) {
+			if ($rules->nodeMoved(timer: $timer, mapping: $mapping) === true && $this->supersede(timer: $timer, migration: $migration) === true) {
 				$moved++;
 			}
 		}
