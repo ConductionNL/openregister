@@ -45,20 +45,13 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
-use OCA\OpenRegister\Service\Flow\FieldAssignment;
-use OCA\OpenRegister\Service\Flow\FlowFieldPath;
-use OCA\OpenRegister\Service\Flow\FlowItemOptions;
-use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCP\IUser;
 use OCP\IUserManager;
 use RuntimeException;
-use Throwable;
 use UnexpectedValueException;
 
 /**
@@ -80,6 +73,20 @@ class ExtendInputNode extends ObjectNodeBase implements
 	public const NODE_ID = 'openregister.extend-input';
 
 	/**
+	 * Resolves the run's acting identity, whose rights bound the reads.
+	 *
+	 * @var ExtendRunOwner
+	 */
+	private readonly ExtendRunOwner $owners;
+
+	/**
+	 * Replaces the references in an item's fields by the objects they name.
+	 *
+	 * @var ExtendReferences
+	 */
+	private readonly ExtendReferences $references;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects      Object reads (RBAC-enforcing).
@@ -93,6 +100,11 @@ class ExtendInputNode extends ObjectNodeBase implements
 		private readonly FlowNodePresentation $presentation,
 		private readonly LookupReadInterface $lookups,
 	) {
+		$this->owners     = new ExtendRunOwner(userManager: $this->userManager, presentation: $this->presentation);
+		$this->references = new ExtendReferences(
+			presentation: $this->presentation,
+			reads: new ExtendObjectRead(objects: $this->objects, lookups: $this->lookups)
+		);
 	}//end __construct()
 
 	/**
@@ -212,60 +224,11 @@ class ExtendInputNode extends ObjectNodeBase implements
 			return [];
 		}
 
-		$scope = $this->scope(call: $call);
+		// The fields and the identity are both checked before any item is touched.
+		$scope = $this->owners->scope(properties: $this->properties(config: $call->config), context: $call->context);
 
-		$out = [];
-		foreach ($call->items as $index => $item) {
-			$out[] = FlowItems::item(
-				json: $this->extendJson(json: (array)($item[FlowItems::JSON] ?? []), scope: $scope),
-				options: new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: (int)$index)
-			);
-		}
-
-		return $out;
+		return $this->references->extendItems(items: $call->items, scope: $scope);
 	}//end execute()
-
-	/**
-	 * The fields to extend and the identity to read as, both checked before any item is touched.
-	 *
-	 * @param FlowNodeCall $call The step configuration and the run context.
-	 *
-	 * @return ExtendReferenceScope
-	 *
-	 * @throws UnexpectedValueException When no field, or a field that is not text, is named.
-	 * @throws RuntimeException         When the run has no usable acting identity.
-	 */
-	private function scope(FlowNodeCall $call): ExtendReferenceScope {
-		$properties = $this->properties(config: $call->config);
-
-		return new ExtendReferenceScope(properties: $properties, owner: $this->resolveOwner(context: $call->context));
-	}//end scope()
-
-	/**
-	 * One item's record with the references in each configured field replaced by the objects.
-	 *
-	 * @param array                $json  The item's record.
-	 * @param ExtendReferenceScope $scope The fields and the acting identity.
-	 *
-	 * @return array The extended record.
-	 *
-	 * @throws RuntimeException When a reference does not resolve.
-	 */
-	private function extendJson(array $json, ExtendReferenceScope $scope): array {
-		foreach ($scope->properties as $property) {
-			$value = FlowFieldPath::read(json: $json, path: $property);
-			if (self::holdsReferences(value: $value) === false) {
-				continue;
-			}
-
-			FlowFieldPath::assign(
-				json: $json,
-				write: new FieldAssignment(path: $property, value: $this->extend(owner: $scope->owner, value: $value, property: $property))
-			);
-		}
-
-		return $json;
-	}//end extendJson()
 
 	/**
 	 * What kind of step this is: it reads from the register.
@@ -369,195 +332,4 @@ class ExtendInputNode extends ObjectNodeBase implements
 
 		return trim($property);
 	}//end trimmedProperty()
-
-	/**
-	 * Whether a value is a reference or a list of references to resolve.
-	 *
-	 * Absent, null and empty hold none; a keyed array is an object already.
-	 *
-	 * @param mixed $value The field's value.
-	 *
-	 * @return bool True when there is something to resolve.
-	 */
-	private static function holdsReferences(mixed $value): bool {
-		if (self::isReference(value: $value) === true) {
-			return true;
-		}
-
-		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {
-			return false;
-		}
-
-		foreach ($value as $entry) {
-			if (self::isReference(value: $entry) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end holdsReferences()
-
-	/**
-	 * Whether a value is one reference: non-empty text or an id.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a reference.
-	 */
-	private static function isReference(mixed $value): bool {
-		return is_int($value) === true || (is_string($value) === true && trim($value) !== '');
-	}//end isReference()
-
-	/**
-	 * The object, or list of objects, a field's reference names.
-	 *
-	 * @param IUser  $owner    The acting identity.
-	 * @param mixed  $value    One reference or a list of them.
-	 * @param string $property The field, for the message.
-	 *
-	 * @return array The object, or the list of objects in the order of the references.
-	 *
-	 * @throws RuntimeException When a reference does not resolve for the acting identity.
-	 */
-	private function extend(IUser $owner, mixed $value, string $property): array {
-		if (is_array($value) === false) {
-			return $this->resolve(owner: $owner, reference: (string)$value, property: $property);
-		}
-
-		return array_map(fn ($entry): array => $this->resolve(owner: $owner, reference: (string)$entry, property: $property), $value);
-	}//end extend()
-
-	/**
-	 * Read one referenced object as the acting identity.
-	 *
-	 * A URL names its object by its last path segment, as the endpoint rule
-	 * read it.
-	 *
-	 * @param IUser  $owner     The acting identity.
-	 * @param string $reference The uuid, id or URL.
-	 * @param string $property  The field, for the message.
-	 *
-	 * @return array The object.
-	 *
-	 * @throws RuntimeException When the object cannot be read.
-	 */
-	private function resolve(IUser $owner, string $reference, string $property): array {
-		$identifier = self::identifierOf(reference: $reference);
-
-		try {
-			$object = $this->readAs(owner: $owner, identifier: $identifier);
-		} catch (Throwable $e) {
-			throw new RuntimeException($this->readFailure(where: [$identifier, $property], error: $e), 0, $e);
-		}
-
-		return (array)$object->jsonSerialize();
-	}//end resolve()
-
-	/**
-	 * The object identifier a reference names: itself, trimmed, or a URL's last path segment.
-	 *
-	 * @param string $reference The uuid, id or URL.
-	 *
-	 * @return string The identifier.
-	 */
-	private static function identifierOf(string $reference): string {
-		$identifier = trim($reference);
-		if (filter_var($identifier, FILTER_VALIDATE_URL) !== false) {
-			$segments   = explode('/', rtrim($identifier, '/'));
-			$identifier = (string)end($segments);
-		}
-
-		return $identifier;
-	}//end identifierOf()
-
-	/**
-	 * Read one object as the acting identity, audited as a lookup.
-	 *
-	 * @param IUser  $owner      The acting identity.
-	 * @param string $identifier The object's uuid or id.
-	 *
-	 * @return object The object.
-	 *
-	 * @throws Throwable When the object cannot be read or is not found.
-	 */
-	private function readAs(IUser $owner, string $identifier): object {
-		return $this->objects->runAs(
-			$owner,
-			// The object is handed on to the next step, so the read is audited, as a
-			// lookup: a flow step reading an object is not a person opening it.
-			fn () => $this->lookups->asLookup(fn () => $this->objects->find(id: $identifier))
-				?? throw new RuntimeException('Object not found')
-		);
-	}//end readAs()
-
-	/**
-	 * The message of a reference that could not be read.
-	 *
-	 * @param array{0: string, 1: string} $where The object identifier and the field it was named in.
-	 * @param Throwable                   $error Why the read failed.
-	 *
-	 * @return string The translated message.
-	 */
-	private function readFailure(array $where, Throwable $error): string {
-		return $this->presentation->l10n->t(
-			'The extend-references step could not read object "%1$s" in field "%2$s": %3$s',
-			[$where[0], $where[1], $error->getMessage()]
-		);
-	}//end readFailure()
-
-	/**
-	 * The run's acting identity, whose rights bound the reads.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return IUser The acting identity.
-	 *
-	 * @throws RuntimeException When the run names no usable, enabled account.
-	 */
-	private function resolveOwner(array $context): IUser {
-		return $this->enabledUser(uid: $this->runAsUid(context: $context));
-	}//end resolveOwner()
-
-	/**
-	 * The run's acting identity's uid, trimmed.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return string The uid.
-	 *
-	 * @throws RuntimeException When the run names no acting identity.
-	 */
-	private function runAsUid(array $context): string {
-		$uid = ($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? null);
-		if (is_string($uid) === false || trim($uid) === '') {
-			throw new RuntimeException(
-				$this->presentation->l10n->t('This flow run has no acting identity (runAs); reading referenced objects must be attributable.')
-			);
-		}
-
-		return trim($uid);
-	}//end runAsUid()
-
-	/**
-	 * The enabled account with this uid.
-	 *
-	 * @param string $uid The uid.
-	 *
-	 * @return IUser The account.
-	 *
-	 * @throws RuntimeException When there is no such account or it is disabled.
-	 */
-	private function enabledUser(string $uid): IUser {
-		$user = $this->userManager->get($uid);
-		if ($user === null || $user->isEnabled() === false) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is not an enabled user account; reading referenced objects is refused.',
-					[$uid]
-				)
-			);
-		}
-
-		return $user;
-	}//end enabledUser()
 }//end class
