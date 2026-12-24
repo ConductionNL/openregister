@@ -116,7 +116,7 @@ final class IterationRun {
 	 *
 	 * @return IterationPass The pass.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function pass(int $index): IterationPass {
 		$context = $this->step->context;
@@ -138,7 +138,7 @@ final class IterationRun {
 	 *
 	 * @return bool True when the loop goes on.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function hasMorePages(): bool {
 		return $this->page === null || $this->page->hasNext();

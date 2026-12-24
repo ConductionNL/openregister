@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+ * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ final class IterationPass {
 	 * @param array<string, mixed> $context The pass's context, `iteration` included.
 	 * @param FlowPageCursor|null  $cursor  The page this pass reads, when paging by cursor.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
 	public function __construct(
 		public readonly array $context,
@@ -56,7 +56,7 @@ final class IterationPass {
 	 *
 	 * @return int The index.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
 	public function index(): int {
 		return (int)($this->context['iteration']['index'] ?? 0);
@@ -67,7 +67,7 @@ final class IterationPass {
 	 *
 	 * @return array<string, mixed> The source's context.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	public function sourceContext(): array {
 		$context = $this->context;

@@ -510,7 +510,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 * @throws RuntimeException What the source or the body threw, after the pass is recorded as failed.
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
 	private function pass(IterationRun $run, IterationPass $pass): ?array {
 		return $pass->trace->record(run: fn (): ?array => $this->runPass(run: $run, pass: $pass));
@@ -573,7 +573,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @throws RuntimeException When a source paged by cursor says nothing about the next page.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	private function sourced(IterationRun $run, IterationPass $pass): array {
 		$seed = $this->seedFor(upstream: $run->step->items, iteration: $pass->context['iteration']);
@@ -595,7 +595,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @throws RuntimeException When the source did not answer.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	private function assertAnswered(?FlowPageCursor $cursor, array $source): void {
 		if ($cursor === null || $cursor->answered() === true) {

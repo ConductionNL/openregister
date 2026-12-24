@@ -156,7 +156,7 @@ class FlowStepReport {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function subStep(FlowSubStep $step): void {
 		$this->subStepLog()->add(step: $step);
@@ -169,7 +169,7 @@ class FlowStepReport {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
 	 */
 	public function beginSubStep(FlowSubStep $step): void {
 		$this->subStepLog()->begin(step: $step);
@@ -180,7 +180,7 @@ class FlowStepReport {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
 	 */
 	public function endSubStep(): void {
 		$this->subStepLog()->end();

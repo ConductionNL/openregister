@@ -112,7 +112,7 @@ class IterateNodeCursorPagingTest extends TestCase {
 	/**
 	 * Each pass reads the page the previous one named, and the page called last ends the loop.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#scenario-a-cursor-source-reads-one-page-per-pass
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-a-cursor-source-reads-one-page-per-pass
 	 *
 	 * @return void
 	 */
@@ -204,7 +204,7 @@ class IterateNodeCursorPagingTest extends TestCase {
 	/**
 	 * A source that does not answer the cursor fails the step instead of rereading page one until the limit.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#scenario-a-source-that-does-not-page-by-cursor-is-refused
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-a-source-that-does-not-page-by-cursor-is-refused
 	 *
 	 * @return void
 	 */
@@ -221,7 +221,7 @@ class IterateNodeCursorPagingTest extends TestCase {
 	/**
 	 * Every page is a sub-step of the repeat step, with what the source recorded as its children.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#scenario-every-page-shows-in-the-run
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-every-page-shows-in-the-run
 	 *
 	 * @return void
 	 */
@@ -258,7 +258,7 @@ class IterateNodeCursorPagingTest extends TestCase {
 	/**
 	 * A page that fails is recorded as a failed sub-step before the error goes on.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#scenario-a-failing-page-is-a-failed-sub-step
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-a-failing-page-is-a-failed-sub-step
 	 *
 	 * @return void
 	 */
