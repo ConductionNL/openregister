@@ -1,1 +1,1 @@
-2026-12-24T03:41:37Z cc-8 dispatched decidiq CI 51502481301 for the wcag-audit-report artefact (push runs never run E2E); waits on it
+2026-12-24T05:29:55Z ag-2 (sonnet) app-decidiq: main red = coverage floor, fix #3219 open; #3218-3224 queued; nothing Sonnet-sized free. Nothing pushed.
