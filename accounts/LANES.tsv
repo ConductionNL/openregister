@@ -1,3 +1,4 @@
+# FROZEN 24 Dec 2026 (Ruben): the pool no longer picks lanes. Work is epics and stories as GitHub issues (accounts/WORKER.md). Every open lane below was migrated to an epic or story: accounts/coord/stories-ledger.tsv maps lane:<name> to its issue. Do not add rows; do not delete this file.
 # lane	priority	prompt	args	model	(lower priority number = picked first; a lane is DONE when accounts/done/<lane> exists; priority bands (Ruben 13 Dec): 1-2 coordination, 10 fixes, 20 building, 30 performance, 40 refactoring, 50 test coverage; model: opus = Opus workers only, any/sonnet = every worker)
 perf-read	8	app-lanes/prompts/perf-read-d1.md	LANE=perf-read	any
 perf-create	8	app-lanes/prompts/perf-create-d1.md	LANE=perf-create	any

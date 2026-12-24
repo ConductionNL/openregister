@@ -5,6 +5,8 @@
 # never-land list, zaakafhandelapp or Softwarecatalogus. Usage: bin/pool-merge.sh [max]
 st=${STATE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; cd $st || exit 1
 git fetch -q origin sig-pipeline/state && git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1
+# Authors the pool trusts, one login per line (accounts/fleet-authors.txt); a jq array for the filters below.
+AUTH=$(grep -vE '^\s*(#|$)' "${STATE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}/accounts/fleet-authors.txt" 2>/dev/null | jq -R . | jq -sc . ); [ -n "$AUTH" ] && [ "$AUTH" != "[]" ] || AUTH='["rubenvdlinde"]'
 max=${1:-40}; n=0; log=$(mktemp); export NNR="$st/bin/no-new-red.sh"
 # A bare '#n' that directly continues a list started by 'repo#m' on the same line ('pipelinq#5239 aafa48cc, #5240 e21f4c79',
 # 'hermiq#2392-#2395 #2397') belongs to that repo. Any other word in between ends the list, so a bare ref in prose is never guessed.
@@ -18,10 +20,10 @@ held() { { grep -oE "^[a-z-]+#[0-9]+" coord/hold.txt; grep -oE "(WITHDRAWN|READY
 # Every non-draft PR of Ruben's from feature/* or hotfix/* to main is ready under the branch model (Ruben, 16 Dec
 # 2026: lanes often report a PR only in their own logs), plus what the queue names.
 ready() { for r in openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq hydra design-system workspace-demo; do
-  gh api --paginate "repos/ConductionNL/$r/pulls?state=open&base=main&per_page=100" --jq ".[]|select(.draft==false and .user.login==\"rubenvdlinde\" and (.head.ref|test(\"^(feature|hotfix)/\")))|\"$r#\\(.number)\"" 2>/dev/null; done
+  gh api --paginate "repos/ConductionNL/$r/pulls?state=open&base=main&per_page=100" --jq ".[]|select(.draft==false and (.user.login as \$u | $AUTH | index(\$u) != null) and (.head.ref|test(\"^(feature|hotfix)/\")))|\"$r#\\(.number)\"" 2>/dev/null; done
   # nextcloud-vue keeps development as its live branch (every -dev npm release comes from it; dd-5 20 Dec 2026).
-  gh api --paginate "repos/ConductionNL/nextcloud-vue/pulls?state=open&base=development&per_page=100" --jq ".[]|select(.draft==false and .user.login==\"rubenvdlinde\" and (.head.ref|test(\"^(feature|hotfix)/\")))|\"nextcloud-vue#\\(.number)\"" 2>/dev/null; }
-src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then { comm -12 <(queued) <(echo "$open"); ready; } | sort -u | comm -23 - <(held); else { queued; ready; } | sort -u | comm -23 - <(held); fi; }
+  gh api --paginate "repos/ConductionNL/nextcloud-vue/pulls?state=open&base=development&per_page=100" --jq ".[]|select(.draft==false and (.user.login as \$u | $AUTH | index(\$u) != null) and (.head.ref|test(\"^(feature|hotfix)/\")))|\"nextcloud-vue#\\(.number)\"" 2>/dev/null; }
+src() { open=$(for a in $(jq -r '.[]' <<<"$AUTH"); do gh api --paginate -X GET search/issues -f q="is:pr is:open draft:false author:$a org:ConductionNL" -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null; done | sort -u); if [ -n "$open" ]; then { comm -12 <(queued) <(echo "$open"); ready; } | sort -u | comm -23 - <(held); else { queued; ready; } | sort -u | comm -23 - <(held); fi; }
 check() { ref=$1; log=$2; max=$3
   repo=${ref%#*}; num=${ref#*#}
   # Only Ruben merges in ConductionNL/.github, by hand.
@@ -34,7 +36,7 @@ check() { ref=$1; log=$2; max=$3
   for k in 1 2 3; do [ "$mg" = unknown ] || break; sleep 4; mg=$(gh api repos/ConductionNL/$repo/pulls/$num --jq .mergeable_state 2>/dev/null); done
   [ "$mg" = dirty ] && { echo "skip $ref not mergeable (CONFLICTING)" >> $log; return; }
   [ "$mg" = unknown ] && { echo "skip $ref not mergeable (UNKNOWN)" >> $log; return; }
-  [ "$(jq -r '.user.login' <<<"$j")" = rubenvdlinde ] || { echo "skip $ref other author" >> $log; return; }
+  jq -e --argjson a "$AUTH" '.user.login as $u | $a | index($u) != null' <<<"$j" >/dev/null || { echo "skip $ref other author" >> $log; return; }
   why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
   [ "$(grep -c ^MERGED $log)" -ge $max ] && return
   # Merges into one repo run one at a time: a parallel merge moves the base and GitHub refuses the next one.
