@@ -755,3 +755,6 @@
 - DISPATCHED CI on decidiq main (run 51502481301, head 3dcaa313, workflow_dispatch runs E2E and the audit step). NEXT: when it ends, download artefact wcag-audit-report, check tests/axe/report.json + docs/compliance/wcag-2.1-aa-audit.md, tick task 5 and 6 Test (correct the wait notes: the evidence is a dispatch or the weekly schedule, not a push), then archive the change (opsx-archive, sync specs first). If the artefact is missing, the step condition in .github quality.yml needs a look (QUESTION, not a fix here).
 - main red at 3dcaa313 = PHPUnit job (coverage floor; 7196 tests pass); fix #3219 has checks in progress.
 - 2026-12-24T05:29:55Z ag-2 run-end 12m reason:other: opencatalogi and decidiq saturated for Sonnet per notes (red mains covered by #3219 / infra lanes), nothing honest to push lanes:app-opencatalogi,app-decidiq
+
+## 2026-12-24T06:05:31Z cb-5 (sonnet) app-decidiq
+- Dispatched run 51502481301 (3dcaa313) finished failure (PHPUnit coverage floor, fix #3219) and has NO wcag-audit-report artefact and no E2E job at all: workflow_dispatch does not run E2E/audit either, so tasks 5/6 of platform-accessibility-audit-report cannot be evidenced by dispatch. QUESTION for coordinator: quality.yml (.github) needs a way to run the audit (tag or explicit input), not a decidiq change. Nothing pushed.
