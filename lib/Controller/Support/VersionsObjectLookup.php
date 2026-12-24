@@ -22,10 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IUserSession;
 use Throwable;
@@ -53,21 +54,47 @@ final class VersionsObjectLookup {
 	}//end __construct()
 
 	/**
-	 * The object a versions route names, with its schema and the caller; null when it does not resolve.
+	 * The signed-in caller's uid, or null when nobody is signed in.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 */
+	public function callerUid(): ?string {
+		return $this->userSession->getUser()?->getUID();
+	}//end callerUid()
+
+	/**
+	 * The object, schema and caller a route names, or null when the object cannot be read.
 	 *
 	 * @param array{0: string, 1: string, 2: string} $route  Register, schema and object id.
-	 * @param string                                 $caller The signed-in caller's user id.
+	 * @param string                                 $caller The signed-in caller's uid.
 	 *
 	 * @return VersionsTarget|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function target(array $route, string $caller): ?VersionsTarget {
+		$found = $this->readable(route: $route);
+		if ($found === null) {
+			return null;
+		}
+
+		return new VersionsTarget(object: $found[0], schema: $found[1], caller: $caller);
+	}//end target()
+
+	/**
+	 * The object and schema a route names, or null when the object cannot be read.
+	 *
+	 * @param array{0: string, 1: string, 2: string} $route Register, schema and object id.
+	 *
+	 * @return array{0: ObjectEntity, 1: Schema}|null
+	 */
+	private function readable(array $route): ?array {
 		try {
-			$reg          = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
-			$schemaEntity = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
-			$options      = ['register' => $reg, 'schema' => $schemaEntity];
-			$object       = $this->objects->find(id: $route[2], options: new ObjectFindOptions(...$options, render: false, audit: false));
+			$schema   = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
+			$register = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
+			$object   = $this->objects->find(id: $route[2], options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false));
 		} catch (Throwable) {
 			return null;
 		}
@@ -76,6 +103,6 @@ final class VersionsObjectLookup {
 			return null;
 		}
 
-		return new VersionsTarget(object: $object, schema: $schemaEntity, caller: $caller);
-	}//end target()
+		return [$object, $schema];
+	}//end readable()
 }//end class

@@ -19,17 +19,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller\Settings;
 
-use OCA\OpenRegister\Files\Controller\Support\FileExtractionStats;
-use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
-use OCA\OpenRegister\Files\Controller\Support\FileSettingsDocument;
-use OCA\OpenRegister\Files\Controller\Support\ServiceHealthProbe;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use Exception;
+use OCA\OpenRegister\Files\Controller\Support\FileExtractionStatsReader;
+use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\FileSettingsEndpoints;
+use OCA\OpenRegister\Files\Controller\Support\ServiceConnectionChecks;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Container\ContainerInterface;
 
 /**
  * Controller for file processing settings.
@@ -49,38 +50,55 @@ use OCP\IRequest;
 class FileSettingsController extends Controller {
 
 	/**
-	 * The cURL options of a JSON GET with a ten-second timeout.
+	 * The file extraction statistics served when nothing could be measured, in response order.
 	 *
-	 * @var array<int, mixed>
+	 * Extraction keeps no per-file queue state, so pendingFiles, failed and processing stay 0
+	 * and extractedTextStorageMB is not measured.
+	 *
+	 * @var array<string, bool|int|string>
 	 */
-	private const JSON_GET_OPTIONS = [
-		CURLOPT_RETURNTRANSFER => true,
-		CURLOPT_HTTPHEADER => [
-			'Content-Type: application/json',
-		],
-		CURLOPT_TIMEOUT => 10,
+	private const EMPTY_EXTRACTION_STATS = [
+		'success' => true,
+		'totalFiles' => 0,
+		'processedFiles' => 0,
+		'pendingFiles' => 0,
+		'untrackedFiles' => 0,
+		'extractedTextStorageMB' => '0.00',
+		'totalFilesStorageMB' => '0.00',
+		'completed' => 0,
+		'failed' => 0,
+		'indexed' => 0,
+		'processing' => 0,
+		'vectorized' => 0,
 	];
 
 	/**
-	 * The container, the settings service and the logger.
+	 * Reads and saves the file settings.
 	 *
-	 * @var FileSettingsControllerServices
+	 * @var FileSettingsEndpoints
 	 */
-	private readonly FileSettingsControllerServices $services;
+	private readonly FileSettingsEndpoints $endpoints;
 
 	/**
-	 * Reads and writes the file settings.
+	 * DI container, for the optional anonymisation backend.
 	 *
-	 * @var FileSettingsDocument
+	 * @var ContainerInterface
 	 */
-	private readonly FileSettingsDocument $settingsDocument;
+	private readonly ContainerInterface $container;
 
 	/**
-	 * The file extraction statistics.
+	 * Health checks of the extraction and anonymisation services.
 	 *
-	 * @var FileExtractionStats
+	 * @var ServiceConnectionChecks
 	 */
-	private readonly FileExtractionStats $extractionStats;
+	private readonly ServiceConnectionChecks $checks;
+
+	/**
+	 * Measures the file extraction statistics.
+	 *
+	 * @var FileExtractionStatsReader
+	 */
+	private readonly FileExtractionStatsReader $extractionStats;
 
 	/**
 	 * Constructor.
@@ -93,9 +111,10 @@ class FileSettingsController extends Controller {
 		FileSettingsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->services = $services;
-		$this->settingsDocument = new FileSettingsDocument(services: $services);
-		$this->extractionStats = new FileExtractionStats(container: $services->container);
+		$this->container = $services->container;
+		$this->endpoints = new FileSettingsEndpoints(services: $services);
+		$this->checks = new ServiceConnectionChecks();
+		$this->extractionStats = new FileExtractionStatsReader(container: $services->container);
 	}//end __construct()
 
 	/**
@@ -114,7 +133,7 @@ class FileSettingsController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function getFileSettings(): JSONResponse {
-		return $this->settingsDocument->read();
+		return $this->endpoints->read();
 	}//end getFileSettings()
 
 	/**
@@ -128,7 +147,7 @@ class FileSettingsController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateFileSettings(): JSONResponse {
-		return $this->settingsDocument->update(params: $this->request->getParams());
+		return $this->endpoints->update(params: $this->request->getParams());
 	}//end updateFileSettings()
 
 	/**
@@ -154,30 +173,11 @@ class FileSettingsController extends Controller {
 				return $this->error(message: 'API endpoint and API key are required', status: 400);
 			}
 
-			$result = $this->performHealthCheck(probe: self::dolphinProbe(apiEndpoint: $apiEndpoint, apiKey: $apiKey));
-
-			return new JSONResponse(data: $result);
+			return new JSONResponse(data: $this->checks->dolphin(apiEndpoint: $apiEndpoint, apiKey: $apiKey));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
 	}//end testDolphinConnection()
-
-	/**
-	 * The health probe for a Dolphin endpoint, authenticated with its API key.
-	 *
-	 * @param string $apiEndpoint Dolphin API endpoint URL
-	 * @param string $apiKey      Dolphin API key
-	 *
-	 * @return ServiceHealthProbe The probe.
-	 */
-	private static function dolphinProbe(string $apiEndpoint, string $apiKey): ServiceHealthProbe {
-		$headers = [
-			'Authorization: Bearer ' . $apiKey,
-			'Content-Type: application/json',
-		];
-
-		return new ServiceHealthProbe(serviceName: 'Dolphin', url: $apiEndpoint . '/health', headers: $headers);
-	}//end dolphinProbe()
 
 	/**
 	 * Test Presidio API connection
@@ -201,31 +201,11 @@ class FileSettingsController extends Controller {
 				return $this->error(message: 'API endpoint is required', status: 400);
 			}
 
-			return new JSONResponse(data: $this->presidioHealth(apiEndpoint: $apiEndpoint));
+			return new JSONResponse(data: $this->checks->presidio(apiEndpoint: $apiEndpoint));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
 	}//end testPresidioConnection()
-
-	/**
-	 * Presidio's health check, with its supported entities when it is up.
-	 *
-	 * @param string $apiEndpoint Presidio API endpoint URL
-	 *
-	 * @return array The health check result, with `capabilities` on success.
-	 */
-	private function presidioHealth(string $apiEndpoint): array {
-		$result = $this->performHealthCheck(
-			probe: new ServiceHealthProbe(serviceName: 'Presidio', url: $apiEndpoint . '/health')
-		);
-
-		if ($result['success'] === true) {
-			// Try to get supported entities.
-			$result['capabilities'] = $this->fetchPresidioCapabilities(apiEndpoint: $apiEndpoint);
-		}
-
-		return $result;
-	}//end presidioHealth()
 
 	/**
 	 * Test OpenAnonymiser ExApp availability.
@@ -255,34 +235,14 @@ class FileSettingsController extends Controller {
 	 */
 	public function testOpenAnonymiserConnection(string $apiEndpoint = ''): JSONResponse {
 		try {
-			/*
-			 * @var AnonymisationBackendServiceInterface $service
-			 */
-
-			$service = $this->services->container->get(AnonymisationBackendServiceInterface::class);
+			$service = $this->container->get(AnonymisationBackendServiceInterface::class);
 			$probe = $service->testConnection(method: BackendMethodsInterface::METHOD_OPENANONYMISER);
 
-			return new JSONResponse(data: self::openAnonymiserResult(reachable: $probe->reachable, error: $probe->error));
+			return new JSONResponse(data: $this->checks->openAnonymiserResult(reachable: $probe->reachable, error: $probe->error));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
 	}//end testOpenAnonymiserConnection()
-
-	/**
-	 * The connection-test answer for an OpenAnonymiser probe.
-	 *
-	 * @param bool        $reachable Whether the AppAPI probe reached the ExApp.
-	 * @param string|null $error     The probe's error, if any.
-	 *
-	 * @return array{success: bool, message?: string, error?: string} The answer.
-	 */
-	private static function openAnonymiserResult(bool $reachable, ?string $error): array {
-		if ($reachable === true) {
-			return ['success' => true, 'message' => 'OpenAnonymiser ExApp detected via AppAPI'];
-		}
-
-		return ['success' => false, 'error' => ($error ?? 'OpenAnonymiser ExApp not available')];
-	}//end openAnonymiserResult()
 
 	/**
 	 * Get file extraction statistics
@@ -315,131 +275,15 @@ class FileSettingsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 */
 	public function getFileExtractionStats(): JSONResponse {
-		return $this->extractionStats->answer();
+		try {
+			$stats = array_merge(self::EMPTY_EXTRACTION_STATS, $this->extractionStats->measure());
+		} catch (Exception $e) {
+			// Return zeros instead of error to avoid breaking UI.
+			$stats = array_merge(self::EMPTY_EXTRACTION_STATS, ['error' => $e->getMessage()]);
+		}
+
+		return new JSONResponse(data: $stats);
 	}//end getFileExtractionStats()
-
-	/**
-	 * Perform a health check HTTP request against a service endpoint.
-	 *
-	 * Executes a GET request to the given URL with optional headers and returns
-	 * a standardized result array indicating success or failure.
-	 *
-	 * @param ServiceHealthProbe $probe The service name, the URL to check and its optional headers.
-	 *
-	 * @return array{success: bool, message?: string, error?: string} Health check result.
-	 *
-	 * @spec exclude Private helper: shared cURL health-check used by the connection-test endpoints;
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function performHealthCheck(ServiceHealthProbe $probe): array {
-		$ch = curl_init($probe->url);
-		curl_setopt_array($ch, $this->healthCheckCurlOptions(probe: $probe));
-
-		curl_exec($ch);
-		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-		$curlError = curl_error($ch);
-		// No curl_close(): deprecated since PHP 8.0 and a no-op — the
-		// CurlHandle object is freed when it goes out of scope.
-		if ($curlError !== '') {
-			return [
-				'success' => false,
-				'error' => 'Connection failed: ' . $curlError,
-			];
-		}
-
-		return $this->healthCheckStatusResult(probe: $probe, httpCode: $httpCode);
-	}//end performHealthCheck()
-
-	/**
-	 * The cURL options of a health check request; without headers it sends a JSON content type.
-	 *
-	 * @param ServiceHealthProbe $probe The service name, the URL to check and its optional headers.
-	 *
-	 * @return array<int, mixed> The cURL options.
-	 *
-	 * @spec exclude Private helper of performHealthCheck();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function healthCheckCurlOptions(ServiceHealthProbe $probe): array {
-		$headers = $probe->headers;
-		if (empty($headers) === true) {
-			$headers = ['Content-Type: application/json'];
-		}
-
-		return [
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_HTTPHEADER => $headers,
-			CURLOPT_TIMEOUT => 10,
-			CURLOPT_SSL_VERIFYPEER => true,
-		];
-	}//end healthCheckCurlOptions()
-
-	/**
-	 * The health check result for the HTTP status a reachable service answered with.
-	 *
-	 * @param ServiceHealthProbe $probe    The probed service.
-	 * @param int                $httpCode The HTTP status code it answered with.
-	 *
-	 * @return array{success: bool, message?: string, error?: string} Health check result.
-	 *
-	 * @spec exclude Private helper of performHealthCheck();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function healthCheckStatusResult(ServiceHealthProbe $probe, int $httpCode): array {
-		if ($httpCode === 200 || $httpCode === 201) {
-			return [
-				'success' => true,
-				'message' => $probe->serviceName . ' connection successful',
-			];
-		}
-
-		return [
-			'success' => false,
-			'error' => $probe->serviceName . ' API returned HTTP ' . $httpCode,
-		];
-	}//end healthCheckStatusResult()
-
-	/**
-	 * Fetch Presidio supported entity capabilities.
-	 *
-	 * Makes a separate request to the Presidio /supportedentities endpoint
-	 * and returns the capabilities array.
-	 *
-	 * @param string $apiEndpoint The Presidio API base endpoint URL.
-	 *
-	 * @return array Capabilities array, potentially containing 'supported_entities'.
-	 *
-	 * @spec exclude Private helper: fetches Presidio supported-entities for the connection test;
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function fetchPresidioCapabilities(string $apiEndpoint): array {
-		$entities = self::fetchJson(url: $apiEndpoint . '/supportedentities');
-		if (is_array($entities) === true) {
-			return ['supported_entities' => $entities];
-		}
-
-		return [];
-	}//end fetchPresidioCapabilities()
-
-	/**
-	 * GET a URL as JSON with a ten-second timeout.
-	 *
-	 * @param string $url The URL.
-	 *
-	 * @return mixed The decoded body, or null when the request failed or the body is not JSON.
-	 */
-	private static function fetchJson(string $url): mixed {
-		$ch = curl_init($url);
-		curl_setopt_array($ch, self::JSON_GET_OPTIONS);
-		$response = curl_exec($ch);
-		// No curl_close(): deprecated since PHP 8.0 and a no-op — the
-		// CurlHandle object is freed when it goes out of scope.
-		if (is_string($response) === false) {
-			return null;
-		}
-
-		return json_decode($response, true);
-	}//end fetchJson()
 
 	/**
 	 * A failed response: `success` false and the error.

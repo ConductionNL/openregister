@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -123,6 +124,7 @@ class ExampleSetController extends Controller {
 	 * @return JSONResponse The start outcome.
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function install(string $set): JSONResponse {
@@ -130,8 +132,27 @@ class ExampleSetController extends Controller {
 			return $this->started(outcome: $this->sets->startRefreshingInstall(set: $set, adopt: $this->adopted()));
 		}
 
-		return $this->started(outcome: $this->sets->start(action: 'install', set: $set, adopt: $this->adopted()));
+		return $this->started(outcome: $this->sets->start(action: 'install', set: $set, adopt: $this->adopted(), options: $this->runOptions()));
 	}//end install()
+
+	/**
+	 * The posted password for new accounts and daily mark, the options the config trigger also passes.
+	 *
+	 * @return ExampleSetRunOptions
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) A named constructor of the run options value object.
+	 */
+	private function runOptions(): ExampleSetRunOptions {
+		return ExampleSetRunOptions::fromConfigEntry(
+			entry: [
+				'password'  => $this->request->getParam('password', ''),
+				'daily'     => (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true),
+				'hardening' => (filter_var($this->request->getParam('hardening', false), FILTER_VALIDATE_BOOLEAN) === true),
+			]
+		);
+	}//end runOptions()
 
 	/**
 	 * Start a removal of a set.

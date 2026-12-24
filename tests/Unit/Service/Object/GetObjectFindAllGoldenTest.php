@@ -41,6 +41,9 @@ use Psr\Log\NullLogger;
  * Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
  * @covers \OCA\OpenRegister\Service\Object\GetObject
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectReadAudit
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectSourceReads
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectTableListing
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
@@ -137,8 +140,10 @@ class GetObjectFindAllGoldenTest extends TestCase {
 
 		return new GetObject(
 			objectMapper: $mapper,
-			auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
-			readHistory: $this->createMock(ReadHistoryInterface::class),
+			audit: new \OCA\OpenRegister\Service\Object\GetObjectReadAudit(
+				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
+				readHistory: $this->createMock(ReadHistoryInterface::class)
+			),
 			sources: new \OCA\OpenRegister\Service\Object\GetObjectSources(
 				objectSourceRegistry: $registry,
 				logger: new NullLogger()

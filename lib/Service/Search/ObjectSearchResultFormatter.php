@@ -214,12 +214,8 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return ObjectSearchHit The labelled hit.
 	 */
 	private function labelled(ObjectSearchHit $hit): ObjectSearchHit {
-		return $hit->withAppLabel(
-			$this->deepLinkRegistry->resolveDisplayName(
-				registerId: $hit->registerId(),
-				schemaId: $hit->schemaId()
-			)
-		);
+		$registration = $this->deepLinkRegistry->resolve(registerId: $hit->registerId(), schemaId: $hit->schemaId());
+		return $hit->withAppLabel($registration?->label());
 	}//end labelled()
 
 	/**

@@ -29,18 +29,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
-use OCA\OpenRegister\Controller\Support\DepartmentMatrixPreview;
 use OCA\OpenRegister\Controller\Support\ScopeCaller;
-use OCA\OpenRegister\Controller\Support\ScopeCatalogue;
-use OCA\OpenRegister\Controller\Support\ScopeProbe;
-use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
+use OCA\OpenRegister\Controller\Support\ScopeReport;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserManager;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
 
 /**
  * Discovery endpoint for the current user's effective RBAC scopes.
@@ -55,28 +54,14 @@ class ScopesController extends Controller {
 	 *
 	 * @var array<int, string>
 	 */
-	public const ACTIONS = ScopeProbe::ACTIONS;
+	public const ACTIONS = ScopeReport::ACTIONS;
 
 	/**
-	 * The registers and schemas a discovery reports on.
+	 * Builds the scope entries.
 	 *
-	 * @var ScopeCatalogue
+	 * @var ScopeReport
 	 */
-	private readonly ScopeCatalogue $catalogue;
-
-	/**
-	 * The RBAC probe over that catalogue.
-	 *
-	 * @var ScopeProbe
-	 */
-	private readonly ScopeProbe $probe;
-
-	/**
-	 * The administrator's department-matrix preview.
-	 *
-	 * @var DepartmentMatrixPreview
-	 */
-	private readonly DepartmentMatrixPreview $preview;
+	private readonly ScopeReport $report;
 
 	/**
 	 * Constructor.
@@ -92,14 +77,11 @@ class ScopesController extends Controller {
 		IRequest $request,
 		private readonly ControllerSession $session,
 		ScopesControllerServices $services,
-		PermissionHandlerInterface $permissionHandler,
+		private readonly PermissionHandlerInterface $permissionHandler,
 		private readonly ?IUserManager $userManager = null,
 	) {
+		$this->report = $services->scopeReport(permissionHandler: $permissionHandler);
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-
-		$this->catalogue = new ScopeCatalogue(registerMapper: $services->registerMapper, schemaMapper: $services->schemaMapper);
-		$this->probe = new ScopeProbe(permissionHandler: $permissionHandler);
-		$this->preview = new DepartmentMatrixPreview(schemaMapper: $services->schemaMapper, permissionHandler: $permissionHandler);
 	}//end __construct()
 
 	/**
@@ -164,8 +146,9 @@ class ScopesController extends Controller {
 		}
 
 		$isAdmin = AdministratorCheck::isAdministrator(groupManager: $this->session->groupManager, user: $user);
-		$scopes = $this->probe->scopesFor(
-			catalogue: $this->catalogue->forFilters(register: $register, schema: $schema),
+
+		$scopes = $this->report->scopes(
+			filters: ['register' => $register, 'schema' => $schema],
 			caller: new ScopeCaller(userId: $userId, isAdmin: $isAdmin)
 		);
 
@@ -196,7 +179,7 @@ class ScopesController extends Controller {
 	public function matrixPreview(string $id, string $user = ''): JSONResponse {
 		$caller = $this->session->userSession->getUser();
 		if ($caller === null || $this->session->groupManager->isAdmin($caller->getUID()) === false) {
-			return $this->preview->forbidden();
+			return new JSONResponse(['error' => 'Only an administrator can preview a rights matrix'], Http::STATUS_FORBIDDEN);
 		}
 
 		$target = null;
@@ -204,6 +187,17 @@ class ScopesController extends Controller {
 			$target = $this->userManager?->get(trim($user));
 		}
 
-		return $this->preview->forUser(id: $id, target: $target);
+		if ($target === null) {
+			return new JSONResponse(['error' => 'User not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$schema = $this->report->schema(id: $id);
+		if ($schema === null) {
+			return new JSONResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$preview = $this->permissionHandler->previewDepartmentMatrix($schema, $target);
+
+		return new JSONResponse(['schema' => $schema->getId(), 'user' => $target->getUID()] + $preview);
 	}//end matrixPreview()
 }//end class
