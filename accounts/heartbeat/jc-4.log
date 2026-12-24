@@ -362,3 +362,5 @@
 2026-12-24T18:46:13Z jc-4 start
 - 2026-12-24T18:47:46Z jc-4 run-end 5m reason:other: auto mode blocked review post+merge of opencatalogi#3906 stories:none
 2026-12-24T19:46:08Z jc-4 start
+2026-12-24T19:47:42Z jc-4 end ConductionNL/opencatalogi#3906 review approved in full but post+merge blocked by auto mode classifier; claim-review left in place
+- 2026-12-24T19:47:42Z jc-4 run-end 8m reason:other: auto mode blocked posting review verdict and merge stories:none
