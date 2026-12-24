@@ -28,9 +28,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Dashboard;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
 use OCA\OpenRegister\Service\EntryScripts;
-use OCP\App\IAppManager;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\IWidget;
 use OCP\IL10N;
@@ -43,43 +42,27 @@ use OCP\IURLGenerator;
 class IntegrationDashboardWidget implements IWidget, IIconWidget {
 
 	/**
-	 * The webpack entry a providing app builds its leaves into (`js/<app>-leaves.js`),
-	 * the same entry LeafScriptListener enqueues on consuming app pages.
+	 * The initial-state key carrying the leaf bundle URLs to the tile
+	 * (`initial-state-openregister-dashboard-leaf-scripts`; read in src/user-dashboard.js).
 	 *
 	 * @var string
 	 */
-	private const LEAF_ENTRY = 'leaves';
-
-	/**
-	 * Translation service.
-	 *
-	 * @var IL10N
-	 */
-	private IL10N $l10n;
-
-	/**
-	 * URL generator for icon resolution.
-	 *
-	 * @var IURLGenerator
-	 */
-	private IURLGenerator $urlGenerator;
+	public const LEAF_SCRIPTS_STATE = 'dashboard-leaf-scripts';
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IL10N                      $l10n         Translation service.
-	 * @param IURLGenerator              $urlGenerator URL generator.
-	 * @param LeafClientBundlesInterface $leaves       The leaf catalogue's client half.
-	 * @param IAppManager                $appManager   App enablement lookups.
+	 * @param IL10N                $l10n         Translation service.
+	 * @param IURLGenerator        $urlGenerator URL generator for icon resolution.
+	 * @param IInitialState        $initialState Hands the leaf bundle URLs to the tile.
+	 * @param DashboardLeafScripts $leafScripts  The leaf bundles the grid draws.
 	 */
 	public function __construct(
-		IL10N $l10n,
-		IURLGenerator $urlGenerator,
-		private readonly LeafClientBundlesInterface $leaves,
-		private readonly IAppManager $appManager,
+		private readonly IL10N $l10n,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly IInitialState $initialState,
+		private readonly DashboardLeafScripts $leafScripts,
 	) {
-		$this->l10n = $l10n;
-		$this->urlGenerator = $urlGenerator;
 	}//end __construct()
 
 	/**
@@ -149,7 +132,8 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 
 	/**
 	 * Bootstrap: enqueue the umbrella entry bundle that mounts the Vue
-	 * app inside the NC dashboard tile. The bundle is responsible for
+	 * app inside the NC dashboard tile, and hand the tile the leaf bundle
+	 * URLs it loads when drawn. The bundle is responsible for
 	 * installing the integration registry, registering builtins +
 	 * leaves, and rendering {@see CnIntegrationWidgetGrid}.
 	 *
@@ -163,37 +147,14 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 
 		// The Nextcloud dashboard is not an app that ships a register
 		// descriptor, so LeafScriptListener puts no leaf bundle on it. The
-		// grid this widget mounts asks for every leaf's `user-dashboard`
-		// widget, so a cross-app leaf (planninq-projects) renders here only
-		// when its providing app's bundle is enqueued by the widget itself.
-		foreach ($this->leafApps() as $providingApp) {
-			(new EntryScripts())->add(appId: $providingApp, entry: self::LEAF_ENTRY, fallbackScript: $providingApp . '-' . self::LEAF_ENTRY);
-		}
+		// grid asks for every leaf's `user-dashboard` widget, so a cross-app
+		// leaf (planninq-projects) renders only when its providing app's
+		// bundle is loaded. Nextcloud calls load() on every Dashboard, also
+		// without this tile on the layout, so the bundles are not enqueued
+		// here: the tile loads these URLs when it is drawn.
+		$this->initialState->provideLazyInitialState(
+			self::LEAF_SCRIPTS_STATE,
+			fn (): array => $this->leafScripts->urls(language: $this->l10n->getLanguageCode())
+		);
 	}//end load()
-
-	/**
-	 * The providing apps whose leaf bundle the dashboard grid needs.
-	 *
-	 * A render-surface leaf of another app, enabled for the user and with a
-	 * built `js/<app>-leaves.js`; built-in leaves ride on OpenRegister's own
-	 * bundle. Each app is listed once.
-	 *
-	 * @return string[] App ids, in catalogue order.
-	 *
-	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
-	 */
-	public function leafApps(): array {
-		$apps = [];
-		foreach ($this->leaves->renderSurfaceApps() as $providingApp) {
-			if ($providingApp === null || $providingApp === AppIdentity::APP_ID || in_array($providingApp, $apps, true) === true) {
-				continue;
-			}
-
-			if ($this->appManager->isEnabledForUser($providingApp) === true && $this->leaves->hasLeafBundle(appId: $providingApp) === true) {
-				$apps[] = $providingApp;
-			}
-		}
-
-		return $apps;
-	}//end leafApps()
 }//end class

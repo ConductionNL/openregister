@@ -236,6 +236,91 @@ describe('user-dashboard entry', () => {
 		jest.dontMock('./user-dashboard/umbrella.js')
 	})
 
+	/**
+	 * Put the widget's leaf-script initial state on the page, as Nextcloud renders it.
+	 *
+	 * @param {*} value The state value
+	 * @return {void}
+	 */
+	function leafState(value) {
+		const input = document.createElement('input')
+		input.type = 'hidden'
+		input.id = 'initial-state-openregister-dashboard-leaf-scripts'
+		input.value = btoa(JSON.stringify(value))
+		document.body.appendChild(input)
+	}
+
+	/**
+	 * The script URLs the entry added to the document head.
+	 *
+	 * @return {string[]}
+	 */
+	function headScripts() {
+		return [...document.head.querySelectorAll('script')].map((script) =>
+			script.getAttribute('src'),
+		)
+	}
+
+	it('loads no leaf bundle while there is no tile', () => {
+		document.head.innerHTML = ''
+		leafState(['/apps/planninq/js/planninq-leaves.js?v=1'])
+		load()
+		expect(headScripts()).toEqual([])
+	})
+
+	it('loads the leaf bundles in order, without async, once the tile is drawn', () => {
+		document.head.innerHTML = ''
+		const register = jest.fn()
+		window.OCA = { Dashboard: { register } }
+		leafState([
+			'/apps/planninq/l10n/nl.js?v=1',
+			'/apps/planninq/js/planninq-leaves.js?v=1',
+			42,
+		])
+		load()
+		expect(headScripts()).toEqual([])
+
+		const panel = document.createElement('div')
+		document.body.appendChild(panel)
+		register.mock.calls[0][1](panel, { widget: {} })
+
+		expect(headScripts()).toEqual([
+			'/apps/planninq/l10n/nl.js?v=1',
+			'/apps/planninq/js/planninq-leaves.js?v=1',
+		])
+		document.head.querySelectorAll('script').forEach((script) => {
+			expect(script.async).toBe(false)
+		})
+	})
+
+	it('does not add a leaf bundle that is already on the page', () => {
+		document.head.innerHTML =
+			'<script src="/apps/planninq/js/planninq-leaves.js?v=1"></script>'
+		document.body.innerHTML = '<div id="openregister-integrations"></div>'
+		leafState(['/apps/planninq/js/planninq-leaves.js?v=1'])
+		load()
+		expect(headScripts()).toEqual(['/apps/planninq/js/planninq-leaves.js?v=1'])
+	})
+
+	it('mounts without leaf bundles when the state is absent or unreadable', async () => {
+		document.head.innerHTML = ''
+		document.body.innerHTML = '<div id="openregister-integrations"></div>'
+		const input = document.createElement('input')
+		input.id = 'initial-state-openregister-dashboard-leaf-scripts'
+		input.value = 'not base64 json'
+		document.body.appendChild(input)
+		load()
+		await flush()
+		expect(headScripts()).toEqual([])
+		expect(document.querySelector('.grid')).not.toBeNull()
+
+		document.head.innerHTML = ''
+		document.body.innerHTML = '<div id="openregister-integrations"></div>'
+		leafState({ not: 'a list' })
+		load()
+		expect(headScripts()).toEqual([])
+	})
+
 	it('has no static imports, so the entry never joins the shared vendor chunk', () => {
 		const fs = require('fs')
 		const path = require('path')

@@ -8374,6 +8374,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectCollectionsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Dashboard/DashboardLeafScripts[.]php$'
+        - type: directory
           value: 'lib/Dashboard/IntegrationDashboardWidget[.]php$'
         - type: directory
           value: 'lib/Db/(Feedback|FeedbackMapper|FeedbackMapperInterface|PlatformMapperBindings|PlatformMapperRegistrar)[.]php$'

@@ -4201,6 +4201,7 @@ components:
       - ".*/lib/Controller/Support/ConversationDomain[.]php"
       - ".*/lib/Controller/Support/ConversationFailure[.]php"
       - ".*/lib/Controller/Support/ObjectCollectionsControllerServices[.]php"
+      - ".*/lib/Dashboard/DashboardLeafScripts[.]php"
       - ".*/lib/Dashboard/IntegrationDashboardWidget[.]php"
       - ".*/lib/Db/(Feedback|FeedbackMapper|FeedbackMapperInterface|PlatformMapperBindings|PlatformMapperRegistrar)[.]php"
       - ".*/lib/Listener/(CollectionHint|ListenerBootstrap|NotifyPushBatch|NotifyPushListener|NotifyPushRun|PlatformListenerBindings|RecentlyActiveUsers|RegisterFlowWriteThroughListener)[.]php"
