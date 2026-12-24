@@ -262,3 +262,4 @@ Not started.
 2026-12-24T02:45Z jc-3 planninq DONE saturated (unchanged), taking app-humaniq goal 4
 2026-12-24T02:50Z cc-2 (sonnet) planninq DONE saturated (state unchanged), taking app-pipelinq
 2026-12-24T04:52:23Z cb-3 (sonnet) app-planninq DONE saturated; or-n1 issue batches 1,2,3,5,6,7,9 already merged (PRs 14054-14067 closed/merged); no Sonnet-eligible work found
+2026-12-24T07:33:12Z cc-8 (opus) planninq DONE confirmed: main a752d0c2 only red is unstable/release (signing cert secret, known, not counted); taking app-portaliq

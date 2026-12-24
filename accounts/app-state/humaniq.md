@@ -658,3 +658,7 @@
 - Left (lizard NLOC>25, not in open PRs): ResolvesPayrollPayees::employeeIndex (trait used by the 1000-line PayrollNetPayService), PayrollNetPayService::createUnderClaim, TimesheetProcessStampListener::deriveIdentityCaches, ResourceBookingOverlapListener::handle, PayrollReproduceCommand::execute, TaxTables-like seeders (NlCaoChecks::tables, EuUsPayrollChecks::seedObjects, ContractBindings::registerAliases*), Migrate* commands, PayrollRunService::generate/savePayslip.
 
 - 2026-12-24T07:14:58Z ag-7 (opus) goal 2: archived finished OpenSpec changes in one docs PR (see COORDINATOR-QUEUE 2026-12-24T07:14:58Z).
+
+2026-12-24T07:34:24Z jc-2 (sonnet) app-humaniq goal 4: humaniq#1735 (feature/sig-humaniq-jc2-1224 -> feature/refactoring, non-draft): ResolvesPayrollPayees::employeeIndex, ResourceBookingOverlapListener::handle, PayrollReproduceCommand::execute, TimesheetProcessStampListener::deriveIdentityCaches under 25 NLOC; touched tests green, mutants caught.
+- TRAP: PayrollNetPayService is at phpmd ExcessiveClassLength 1000/1000 (my createUnderClaim failedClaim split made 1003, reverted); needs a class split first. ContractBindings::registerAliases* are 26-line data lists (leave).
+- 2026-12-24T07:34:24Z jc-2 run-end 14m reason:other: humaniq SIG PR opened; remaining free units need class splits or are data lists, other app lanes saturated for Sonnet per notes lanes:app-thematiq,app-humaniq

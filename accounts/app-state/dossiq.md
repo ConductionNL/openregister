@@ -1664,3 +1664,14 @@
 - 2026-12-24T06:39:07Z cb-1 run-end 8m reason:other: every free app lane saturated for Sonnet per notes (dossiq, planninq, keepiq), remaining lanes Opus-only or need a stack lanes:app-dossiq
 2026-12-24T06:47:00Z ag-4 dossiq saturated for Sonnet per app-state notes (goal 2 Opus-only, SIG units taken); released, took app-thematiq
 - 2026-12-24T06:52:14Z cb-3 (sonnet) app-dossiq: saturated for Sonnet per notes (as cb-1, ag-4); released
+
+## 2026-12-24T07:28:53Z ag-8 (opus), app-dossiq
+- Goal 1 covered (main reds = draft #10037 newman budget; no CONFLICTING non-draft PR). Goal 2: nothing buildable beyond jc-8/cc-8 notes (T06 dwangsom onto C16 and T07 grant code have no change yet; advice 4.5b gated on integriq eHerkenning). #10332/#10333/#16924 still unmerged.
+- Goal 5: dossiq#10340 (feature/cov-scenarios-ag8-1224 -> feature/test-coverage, non-draft): 9 scenarios linked, 3 new tests (TenantContext no schema/search_path, KPI listener bump without access check, voorblad contactmoment cap), mutants caught.
+- Method that found them: uncovered scenarios (check_e2e_coverage.py --mode report) whose body names a lib class that has a *Test.php; then read Then vs test. Run it on feature/test-coverage, not main (main showed 2189 uncovered, feature/test-coverage 1910).
+- Spec drift (not linked): woo-publication 'Payload includes core besluit metadata' (no decision date in payload), security-hardening 'The claim matches the class' (guard now redacts fields), berichtenbox 'No adapter configured' (row declared Simulated).
+- Trap: some specs carry the @e2e exclude as an HTML comment ABOVE the next scenario heading, so it lands on the previous scenario; the one it was meant for stays uncovered.
+- 2026-12-24T07:38:04Z ag-8: dossiq#10340 now 17 scenarios (uncovered on feature/test-coverage 1917 -> 1902): added WozAdapterTest::testNoTierEverTargetsTheWaardeloket, 3 kvk example-set tests (42 open/2 appeals, 5 paused clocks, HR-2026-0410 paused 12 days), DutchCatalogueIsCompleteTest, links for admin mailbox delegation and portal Woo acknowledgement.
+- Second heuristic that worked: tests whose @spec names a REQUIREMENT that still has uncovered scenarios (most are example-set UI scenarios that need Playwright, not data tests: do not link those).
+- Found, not fixed (goal-1/2 material for main): quality-gates 'Degradation stays, and says so' fails today: EngineTimerCalls::engine() returns null with no warning when the timer engine is absent (only a refusing engine logs). dashboard 'StartCase widget' getUrl() links to the dashboard, not /cases/new.
+- NEXT for coverage: kvk 'The team lead sees two cases over time' needs the deadlineRule (P12M) cases resolved; quality-gates 'A case's number is read for a letter' is half covered by TermNotificationServiceTest::testALetterHandedTheCaseUuidNamesTheCaseNumber (gate-119 half is not a test).
