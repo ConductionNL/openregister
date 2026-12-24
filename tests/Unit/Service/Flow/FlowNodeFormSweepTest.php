@@ -100,6 +100,7 @@ use ReflectionNamedType;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\IterateNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectWriter
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LockStepContext
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase

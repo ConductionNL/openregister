@@ -64,7 +64,7 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 	 * @return LinkObjectNode
 	 */
 	private function link(): LinkObjectNode {
-		return new LinkObjectNode($this->objects, $this->handoffs, $this->l10n, $this->createMock(IURLGenerator::class), new \OCA\OpenRegister\Service\WriteCauseLookup());
+		return new LinkObjectNode(new \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectWriter($this->objects, new \OCA\OpenRegister\Service\WriteCauseLookup()), $this->handoffs, $this->l10n, $this->createMock(IURLGenerator::class));
 	}//end link()
 
 	/**

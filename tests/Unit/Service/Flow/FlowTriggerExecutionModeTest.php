@@ -23,6 +23,8 @@ use stdClass;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerRunQueue
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSyncRun
  * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  * @uses \OCA\OpenRegister\Db\FlowRun
  * @uses \OCA\OpenRegister\Service\Flow\FlowItems

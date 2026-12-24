@@ -52,6 +52,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\IterateNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectWriter
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LoopNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNode

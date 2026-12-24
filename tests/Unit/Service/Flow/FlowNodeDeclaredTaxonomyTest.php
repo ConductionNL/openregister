@@ -52,6 +52,7 @@ use ReflectionClass;
  *
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectWriter
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TransitionNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode

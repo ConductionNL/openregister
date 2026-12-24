@@ -39,31 +39,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;
 use UnexpectedValueException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
 /**
  * Creates a related object, or runs a declared handoff, per item.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate::render() and FlowItems::item() are the
- *   stateless renderer and item builder every node uses.
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::item() is the stateless item builder every node uses.
  *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
@@ -89,18 +82,16 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects  The object write path.
-	 * @param ObjectHandoffInterface    $handoffs The handoff engine.
-	 * @param IL10N                     $l10n     Translations.
-	 * @param IURLGenerator             $urls     For the palette icon.
-	 * @param LookupReadInterface       $lookups  Labels the source read as a lookup.
+	 * @param LinkObjectWriter       $writer   Creates the object and writes the relation.
+	 * @param ObjectHandoffInterface $handoffs The handoff engine.
+	 * @param IL10N                  $l10n     Translations.
+	 * @param IURLGenerator          $urls     For the palette icon.
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
+		private readonly LinkObjectWriter $writer,
 		private readonly ObjectHandoffInterface $handoffs,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
-		private readonly LookupReadInterface $lookups,
 	) {
 	}//end __construct()
 
@@ -366,81 +357,25 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 * @param array<string, mixed> $config The step configuration.
 	 *
 	 * @return array<string, mixed> The created object.
+	 *
+	 * @throws RuntimeException When the object to link from no longer exists.
 	 */
 	private function createAndLink(array $json, array $config): array {
-		$created = $this->objects->saveObject(
-			object: (array)FlowValueTemplate::render(value: ($config['data'] ?? []), json: $json),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: (string)$config['register'], schema: (string)$config['schema'])
-			)
-		);
+		$created = $this->writer->create(json: $json, config: $config);
 
 		$relation = trim((string)($config['relation'] ?? ''));
 		if ($relation !== '') {
-			$this->writeRelation(json: $json, link: new RelationLink(relation: $relation, uuid: (string)$created->getUuid()));
+			$subject = $this->subjectOf(json: $json);
+			if ($this->writer->linkInto(sourceUuid: $subject['uuid'], link: new RelationLink(relation: $relation, uuid: $created['uuid'])) === false) {
+				throw new RuntimeException($this->l10n->t('The object to link to no longer exists.'));
+			}
 		}
 
-		return $created->jsonSerialize();
+		return $created['object'];
 	}//end createAndLink()
 
-	/**
-	 * Write a uuid into a relation property of the item's object.
-	 *
-	 * @param array<string, mixed> $json The item's record.
-	 * @param RelationLink         $link The property and the related object's uuid.
-	 *
-	 * @return void
-	 */
-	private function writeRelation(array $json, RelationLink $link): void {
-		$source = $this->linkSource(json: $json);
 
-		$this->objects->saveObject(
-			object: $this->withRelation(data: $source->getObject(), link: $link),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $source->getRegister(), schema: $source->getSchema()),
-				uuid: (string)$source->getUuid()
-			)
-		);
-	}//end writeRelation()
 
-	/**
-	 * The item's object, looked up to write back to.
-	 *
-	 * @param array<string, mixed> $json The item's record.
-	 *
-	 * @return ObjectEntity The object to link from.
-	 *
-	 * @throws RuntimeException When the object no longer exists.
-	 */
-	private function linkSource(array $json): ObjectEntity {
-		$subject = $this->subjectOf(json: $json);
-		// A lookup to write back to, not a person opening the object.
-		$source = $this->lookups->asLookup(fn () => $this->objects->find(id: $subject['uuid']));
-		if ($source === null) {
-			throw new RuntimeException($this->l10n->t('The object to link to no longer exists.'));
-		}
-
-		return $source;
-	}//end linkSource()
-
-	/**
-	 * The object's data with the uuid written into the relation: appended
-	 * (once) to a list relation, otherwise set.
-	 *
-	 * @param array<string, mixed> $data The object's data.
-	 * @param RelationLink         $link The property and the related object's uuid.
-	 *
-	 * @return array<string, mixed> The data to save.
-	 */
-	private function withRelation(array $data, RelationLink $link): array {
-		$current = ($data[$link->relation] ?? null);
-		$data[$link->relation] = $link->uuid;
-		if (is_array($current) === true) {
-			$data[$link->relation] = array_values(array_unique(array_merge($current, [$link->uuid])));
-		}
-
-		return $data;
-	}//end withRelation()
 
 	/**
 	 * The uuid, register and schema of the object an item is about.

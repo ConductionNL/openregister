@@ -87,7 +87,7 @@ final class ObjectNodesGoldenTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$nodes = [
 			new TransitionNode(engine: $this->createMock(TransitionEngine::class), presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)),
-			new LinkObjectNode(objects: $objects, handoffs: $this->createMock(ObjectHandoffInterface::class), l10n: $l10n, urls: $urls, lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()),
+			new LinkObjectNode(writer: new \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectWriter(objects: $objects, lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()), handoffs: $this->createMock(ObjectHandoffInterface::class), l10n: $l10n, urls: $urls),
 			new ObjectReadNode(
 				sources: new ObjectNodeSources(objects: $objects, registers: $registers, schemas: $schemas),
 				userManager: $users,
