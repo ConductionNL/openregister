@@ -57,7 +57,8 @@ class SearchTrailServiceGoldenTest extends TestCase {
 	private function service(?int $retentionDays = null, ?bool $selfClearing = null): SearchTrailService {
 		return new SearchTrailService(
 			$this->trailMapper,
-			new \OCA\OpenRegister\Service\SearchTrailNameEnricher($this->registerMapper, $this->schemaMapper),
+			$this->registerMapper,
+			$this->schemaMapper,
 			$retentionDays,
 			$selfClearing
 		);

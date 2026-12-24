@@ -1,12 +1,8 @@
 <?php
 
 /**
- * OpenRegister SearchTrailReports
- *
- * The analytics read side of the search trails: statistics, popular terms, activity, register/schema combinations and user agents.
- *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service
@@ -16,8 +12,6 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://OpenRegister.app
- *
- * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
  */
 
 declare(strict_types=1);
@@ -28,47 +22,42 @@ use DateTime;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
 
 /**
- * Search trail analytics, each report read from the mapper and shaped with
- * its period.
- *
- * Built by {@see SearchTrailService}.
+ * The search analytics: statistics, popular terms, activity, register and schema combinations and user agents.
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
  */
 final class SearchTrailReports {
 
 	/**
-	 * Adds rates and period metrics to the raw counts.
+	 * Calculates the derived statistics.
 	 *
 	 * @var SearchTrailStatistics
 	 */
 	private readonly SearchTrailStatistics $statistics;
 
 	/**
-	 * Reads peaks and trends from search activity.
+	 * Calculates the activity insights.
 	 *
 	 * @var SearchTrailActivityInsights
 	 */
 	private readonly SearchTrailActivityInsights $activityInsights;
 
 	/**
-	 * Adds browser information to user-agent rows.
+	 * Parses user agent strings.
 	 *
 	 * @var SearchTrailUserAgentParser
 	 */
 	private readonly SearchTrailUserAgentParser $userAgentParser;
 
 	/**
-	 * Constructor.
-	 *
-	 * @param SearchTrailMapperInterface $mapper The search trail store.
+	 * @param SearchTrailMapperInterface $searchTrailMapper The trail rows.
 	 */
 	public function __construct(
-		private readonly SearchTrailMapperInterface $mapper,
+		private readonly SearchTrailMapperInterface $searchTrailMapper,
 	) {
-		$this->statistics = new SearchTrailStatistics();
+		$this->statistics       = new SearchTrailStatistics();
 		$this->activityInsights = new SearchTrailActivityInsights();
-		$this->userAgentParser = new SearchTrailUserAgentParser();
+		$this->userAgentParser  = new SearchTrailUserAgentParser();
 	}//end __construct()
 
 	/**
@@ -82,7 +71,7 @@ final class SearchTrailReports {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getSearchStatistics(?DateTime $from = null, ?DateTime $to = null): array {
-		$mapper = $this->mapper;
+		$mapper = $this->searchTrailMapper;
 		$stats = $this->statistics->withOutcomeRates(stats: $mapper->getSearchStatistics(from: $from, to: $to));
 		$stats['unique_search_terms'] = $mapper->getUniqueSearchTermsCount(from: $from, to: $to);
 		$stats['unique_users'] = $mapper->getUniqueUsersCount(from: $from, to: $to);
@@ -103,7 +92,7 @@ final class SearchTrailReports {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getPopularSearchTerms(SearchPeriod $period=new SearchPeriod(), int $limit=10): array {
-		$terms = $this->mapper->getPopularSearchTerms(limit: $limit, from: $period->from, to: $period->to);
+		$terms = $this->searchTrailMapper->getPopularSearchTerms(limit: $limit, from: $period->from, to: $period->to);
 
 		return $this->statistics->termsReport(terms: $terms, period: $period);
 	}//end getPopularSearchTerms()
@@ -119,7 +108,7 @@ final class SearchTrailReports {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getSearchActivity(SearchPeriod $period=new SearchPeriod(), string $interval='day'): array {
-		$activity = $this->mapper->getSearchActivityByTime(interval: $interval, from: $period->from, to: $period->to);
+		$activity = $this->searchTrailMapper->getSearchActivityByTime(interval: $interval, from: $period->from, to: $period->to);
 
 		return [
 			'activity' => $activity,
@@ -140,7 +129,7 @@ final class SearchTrailReports {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getRegisterSchemaStatistics(?DateTime $from = null, ?DateTime $to = null): array {
-		$stats = $this->mapper->getSearchStatisticsByRegisterSchema(from: $from, to: $to);
+		$stats = $this->searchTrailMapper->getSearchStatisticsByRegisterSchema(from: $from, to: $to);
 
 		return $this->statistics->combinationsReport(stats: $stats, period: new SearchPeriod(from: $from, to: $to));
 	}//end getRegisterSchemaStatistics()
@@ -156,7 +145,7 @@ final class SearchTrailReports {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getUserAgentStatistics(SearchPeriod $period=new SearchPeriod(), int $limit=10): array {
-		$stats = $this->mapper->getUserAgentStatistics(limit: $limit, from: $period->from, to: $period->to);
+		$stats = $this->searchTrailMapper->getUserAgentStatistics(limit: $limit, from: $period->from, to: $period->to);
 		$enhancedStats = $this->userAgentParser->withBrowserInfo(stats: $stats);
 
 		return $this->statistics->userAgentReport(userAgentStats: $enhancedStats, period: $period);

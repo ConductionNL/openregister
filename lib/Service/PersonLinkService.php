@@ -38,18 +38,19 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 class PersonLinkService implements PersonLinkServiceInterface {
 
 	/**
-	 * Writes the user or contact link row.
-	 *
-	 * @var PersonLinkContactWriter
+	 * @var PersonLinkRoles The role vocabulary and its check.
+	 */
+	private readonly PersonLinkRoles $roles;
+
+	/**
+	 * @var PersonLinkContactWriter Writes the user or contact link.
 	 */
 	private readonly PersonLinkContactWriter $writer;
 
 	/**
-	 * Reads the role, period and note a payload carries.
-	 *
-	 * @var PersonLinkPayload
+	 * @var PersonLinkChanges Finds and changes the links.
 	 */
-	private readonly PersonLinkPayload $payload;
+	private readonly PersonLinkChanges $changes;
 
 	/**
 	 * @param ContactLinkMapperInterface $links The link rows.
@@ -60,11 +61,12 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	public function __construct(
 		private readonly ContactLinkMapperInterface $links,
 		private readonly PersonLinkTargets $targets,
-		SchemaMapperInterface $schemas,
+		private readonly SchemaMapperInterface $schemas,
 		private readonly PersonLinkEvents $events,
 	) {
-		$this->writer  = new PersonLinkContactWriter(targets: $targets);
-		$this->payload = new PersonLinkPayload(schemas: $schemas);
+		$this->roles  = new PersonLinkRoles(schemas: $schemas);
+		$this->writer = new PersonLinkContactWriter(targets: $targets);
+		$this->changes = new PersonLinkChanges(links: $links, targets: $targets);
 	}//end __construct()
 
 	/**
@@ -120,7 +122,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function roleVocabulary(?int $schemaId): array {
-		return $this->payload->roleVocabulary(schemaId: $schemaId);
+		return $this->roles->vocabulary(schemaId: $schemaId);
 	}//end roleVocabulary()
 
 	/**
@@ -139,12 +141,12 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 */
 	#[\Override]
 	public function linkPerson(PersonLinkTarget $target, array $payload): ContactLink {
-		$role = $this->payload->roleOf(payload: $payload);
-		$this->payload->assertRoleAllowed(schemaId: $target->schemaId, role: $role);
+		$role = $this->roles->roleOf(payload: $payload);
+		$this->roles->assertAllowed(schemaId: $target->schemaId, role: $role);
 
-		$link = $this->writer->linkContact(placement: new PersonLinkPlacement(target: $target, role: $role), payload: $payload);
+		$link = $this->writer->write(placement: $this->roles->placement(target: $target, payload: $payload), payload: $payload);
 
-		$link = $this->applyPeriodAndNote(link: $link, payload: $payload);
+		$link = $this->changes->applyPeriodAndNote(link: $link, payload: $payload);
 		$this->events->linked(link: $link);
 
 		return $link;
@@ -163,14 +165,14 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 */
 	#[\Override]
 	public function changeLink(PersonLinkChange $change): ContactLink {
-		$link = $this->findLink(ref: $change->ref);
+		$link = $this->changes->findLink(ref: $change->ref);
 		if (array_key_exists('role', $change->changes) === true) {
-			$role = $this->payload->roleOf(payload: $change->changes);
-			$this->payload->assertRoleAllowed(schemaId: $change->schemaId, role: $role);
-			$link = $this->applyRole(link: $link, role: $role);
+			$role = $this->roles->roleOf(payload: $change->changes);
+			$this->roles->assertAllowed(schemaId: $change->schemaId, role: $role);
+			$link = $this->changes->applyRole(link: $link, role: $role);
 		}
 
-		$link = $this->applyPeriodAndNote(link: $link, payload: $change->changes);
+		$link = $this->changes->applyPeriodAndNote(link: $link, payload: $change->changes);
 		$this->events->updated(link: $link);
 
 		return $link;
@@ -189,10 +191,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 */
 	#[\Override]
 	public function removeLinks(PersonLinkRef $ref): int {
-		$targets = $this->unlinkTargets(ref: $ref);
-		if ($targets === []) {
-			throw new Exception('Contact link not found', 404);
-		}
+		$targets = $this->changes->unlinkTargets(ref: $ref);
 
 		foreach ($targets as $link) {
 			$this->targets->contacts->unlinkContact(linkId: (int)$link->getId());
@@ -201,100 +200,5 @@ class PersonLinkService implements PersonLinkServiceInterface {
 
 		return count($targets);
 	}//end removeLinks()
-
-	/**
-	 * The links an unlink removes: the one in the named role, else all of the person's on the object.
-	 *
-	 * @param PersonLinkRef $ref The object, the person, and only this role or null for all.
-	 *
-	 * @return array<int, ContactLink> The links.
-	 *
-	 * @throws Exception 404 when the named role's link does not exist.
-	 */
-	private function unlinkTargets(PersonLinkRef $ref): array {
-		if ($ref->role !== null) {
-			return [$this->findLink(ref: $ref)];
-		}
-
-		$contactUid = $ref->contactUid;
-
-		return array_values(
-			array_filter(
-				$this->links->findByObjectUuid($ref->objectUuid),
-				static fn (ContactLink $link): bool => $link->getContactUid() === $contactUid
-			)
-		);
-	}//end unlinkTargets()
-
-
-
-
-	/**
-	 * Set validity and note from a payload; a key absent is left alone, null or '' clears.
-	 *
-	 * @param ContactLink $link The link.
-	 * @param array<string, mixed> $payload The payload.
-	 *
-	 * @return ContactLink The stored link, unchanged when the payload carried none of the keys.
-	 */
-	private function applyPeriodAndNote(ContactLink $link, array $payload): ContactLink {
-		if ($this->payload->applyPeriodAndNote(link: $link, payload: $payload) === false) {
-			return $link;
-		}
-
-		return $this->links->update($link);
-	}//end applyPeriodAndNote()
-
-
-
-	/**
-	 * Move a link to another role; a contact link's vCard follows.
-	 *
-	 * @param ContactLink $link The link.
-	 * @param string|null $role The new role.
-	 *
-	 * @return ContactLink The stored link.
-	 */
-	private function applyRole(ContactLink $link, ?string $role): ContactLink {
-		if ($link->isUserLink() === false && $role !== null) {
-			return $this->targets->contacts->updateRole(linkId: (int)$link->getId(), role: $role);
-		}
-
-		$link->setRole($role);
-
-		return $this->links->update($link);
-	}//end applyRole()
-
-	/**
-	 * One link of a person on an object: the role's when named, else the first.
-	 *
-	 * @param PersonLinkRef $ref The object, the person, and the role or null for the first link found.
-	 *
-	 * @return ContactLink The link.
-	 *
-	 * @throws Exception 404 when there is none.
-	 */
-	private function findLink(PersonLinkRef $ref): ContactLink {
-		$objectUuid = $ref->objectUuid;
-		$contactUid = $ref->contactUid;
-		$role       = $ref->role;
-		$link       = null;
-		if ($role !== null) {
-			$link = $this->links->findByObjectContactAndRole(ref: $ref);
-		}
-
-		if ($role === null) {
-			$link = $this->links->findByObjectAndContact(objectUuid: $objectUuid, contactUid: $contactUid);
-		}
-
-		if ($link === null) {
-			throw new Exception('Contact link not found', 404);
-		}
-
-		return $link;
-	}//end findLink()
-
-
-
 
 }//end class

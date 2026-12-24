@@ -27,8 +27,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\PersonLinkService
- * @covers \OCA\OpenRegister\Service\PersonLinkPayload
- * @uses \OCA\OpenRegister\Service\PersonLinkContactWriter
  * @uses \OCA\OpenRegister\Service\PersonLinkTargets
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\SourceMapper;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -86,7 +87,7 @@ final class SourceMapperOrganisationScopeTest extends TestCase {
 	public function testListingSourcesIsScopedToTheActiveOrganisation(): void {
 		$this->queuedRows = [[]];
 
-		$this->mapper()->findAll();
+		$this->mapper()->findList(query: ListQuery::unbounded());
 
 		$this->assertSame(
 			[

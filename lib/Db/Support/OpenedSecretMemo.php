@@ -89,7 +89,8 @@ final class OpenedSecretMemo {
 			return null;
 		}
 
-		$found = apcu_fetch($this->key(sealed: $sealed), $success);
+		$success = false;
+		$found   = apcu_fetch($this->key(sealed: $sealed), $success);
 		if ($success === true && is_string($found) === true) {
 			return $found;
 		}

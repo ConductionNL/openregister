@@ -33,7 +33,8 @@ class SearchTrailServiceTest extends TestCase {
 
 		$this->service = new SearchTrailService(
 			$this->searchTrailMapper,
-			new \OCA\OpenRegister\Service\SearchTrailNameEnricher($this->registerMapper, $this->schemaMapper)
+			$this->registerMapper,
+			$this->schemaMapper
 		);
 	}
 
@@ -76,7 +77,8 @@ class SearchTrailServiceTest extends TestCase {
 	public function testCreateSearchTrailWithSelfClearingEnabled(): void {
 		$service = new SearchTrailService(
 			$this->searchTrailMapper,
-			new \OCA\OpenRegister\Service\SearchTrailNameEnricher($this->registerMapper, $this->schemaMapper),
+			$this->registerMapper,
+			$this->schemaMapper,
 			365,
 			true
 		);

@@ -54,7 +54,7 @@ async function openEditDialog(page: Page): Promise<Locator> {
 			.locator('tr')
 			.filter({ has: page.locator('span[title="Property: naam"]') }),
 	).toContainText(TITLE)
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 	return dialog
 }
 

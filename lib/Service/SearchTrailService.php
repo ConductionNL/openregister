@@ -31,6 +31,8 @@ namespace OCA\OpenRegister\Service;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
 use OCA\OpenRegister\Db\SearchTrailOutcome;
@@ -64,14 +66,14 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	private int $retentionDays = 365;
 
 	/**
-	 * The paged and single read of trails, named after their register and schema.
+	 * Lists and reads trails.
 	 *
 	 * @var SearchTrailListing
 	 */
 	private readonly SearchTrailListing $listing;
 
 	/**
-	 * The analytics reports.
+	 * The search analytics.
 	 *
 	 * @var SearchTrailReports
 	 */
@@ -84,7 +86,8 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 * Sets retention period and self-clearing flag if provided.
 	 *
 	 * @param SearchTrailMapperInterface $searchTrailMapper Mapper for search trail database operations
-	 * @param SearchTrailNameEnricher $nameEnricher Names the registers and schemas of the trails.
+	 * @param RegisterMapperInterface $registerMapper Names the registers of the trails.
+	 * @param SchemaMapperInterface $schemaMapper Names the schemas of the trails.
 	 * @param int|null $retentionDays Optional retention period in days (default: 365)
 	 * @param bool|null $selfClearing Optional flag to enable/disable self-clearing
 	 *                                (default: false, use cron jobs instead)
@@ -93,14 +96,15 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	public function __construct(
 		private readonly SearchTrailMapperInterface $searchTrailMapper,
-		SearchTrailNameEnricher $nameEnricher,
+		RegisterMapperInterface $registerMapper,
+		SchemaMapperInterface $schemaMapper,
 		?int $retentionDays = null,
 		?bool $selfClearing = null,
 	) {
 		$this->retentionDays = $retentionDays ?? $this->retentionDays;
 		$this->selfClearingEnabled = $selfClearing ?? $this->selfClearingEnabled;
-		$this->listing = new SearchTrailListing(mapper: $searchTrailMapper, nameEnricher: $nameEnricher);
-		$this->reports = new SearchTrailReports(mapper: $searchTrailMapper);
+		$this->listing = new SearchTrailListing(searchTrailMapper: $searchTrailMapper, registerMapper: $registerMapper, schemaMapper: $schemaMapper);
+		$this->reports = new SearchTrailReports(searchTrailMapper: $searchTrailMapper);
 	}//end __construct()
 
 	/**
@@ -378,8 +382,5 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 			return ['success' => false, 'deleted' => 0, 'error' => $e->getMessage(), 'message' => $messages['failed']];
 		}
 	}//end clearExpiredLogs()
-
-
-
 
 }//end class

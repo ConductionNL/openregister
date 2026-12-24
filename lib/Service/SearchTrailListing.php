@@ -1,12 +1,8 @@
 <?php
 
 /**
- * OpenRegister SearchTrailListing
- *
- * The paged and single read of search trails, with register and schema names.
- *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service
@@ -16,73 +12,67 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://OpenRegister.app
- *
- * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
- * Lists search trails page by page, or reads one, each named after its
- * register and schema.
- *
- * Built by {@see SearchTrailService}.
+ * Lists and reads search trails: query processing, paging and register and schema names.
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
  */
 final class SearchTrailListing {
 
 	/**
-	 * Turns request parameters into the query.
+	 * Turns request parameters into mapper arguments.
 	 *
 	 * @var SearchTrailQueryConfig
 	 */
 	private readonly SearchTrailQueryConfig $queryConfig;
 
 	/**
-	 * Constructor.
+	 * Adds register and schema names to trails.
 	 *
-	 * @param SearchTrailMapperInterface $mapper       The search trail store.
-	 * @param SearchTrailNameEnricher    $nameEnricher Names the registers and schemas of the trails.
+	 * @var SearchTrailNameEnricher
+	 */
+	private readonly SearchTrailNameEnricher $nameEnricher;
+
+	/**
+	 * @param SearchTrailMapperInterface $searchTrailMapper The trail rows.
+	 * @param RegisterMapperInterface    $registerMapper    Names the registers of the trails.
+	 * @param SchemaMapperInterface      $schemaMapper      Names the schemas of the trails.
 	 */
 	public function __construct(
-		private readonly SearchTrailMapperInterface $mapper,
-		private readonly SearchTrailNameEnricher $nameEnricher,
+		private readonly SearchTrailMapperInterface $searchTrailMapper,
+		RegisterMapperInterface $registerMapper,
+		SchemaMapperInterface $schemaMapper,
 	) {
-		$this->queryConfig = new SearchTrailQueryConfig();
+		$this->queryConfig  = new SearchTrailQueryConfig();
+		$this->nameEnricher = new SearchTrailNameEnricher(registerMapper: $registerMapper, schemaMapper: $schemaMapper);
 	}//end __construct()
 
 	/**
-	 * Get paginated search trail logs
+	 * One page of trails with the total and the paging.
 	 *
-	 * @param array $config Configuration array containing:
-	 *                      - limit: Maximum number of results to return
-	 *                      - offset: Number of results to skip
-	 *                      - page: Page number (alternative to offset)
-	 *                      - filters: Filter criteria
-	 *                      - sort: Sort criteria
-	 *                      - search: Search term
-	 *                      - from: Start date filter
-	 *                      - to: End date filter
+	 * @param array $config Query parameters: limit, offset, page, filters, sort, search, from, to.
 	 *
-	 * @return (array|float|int)[]
-	 *
-	 * @psalm-return array{results: array, total: int, page: float|int<1, max>, pages: int, limit: int<1, max>, offset: int}
+	 * @return array{results: array, total: int, page: float|int, pages: int, limit: int, offset: int}
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 	 */
-	public function page(array $config = []): array {
-		$query = $this->queryConfig->process(config: $config);
+	public function page(array $config): array {
+		$query          = $this->queryConfig->process(config: $config);
 		$enrichedTrails = $this->nameEnricher->enrich(trails: $this->findTrails(query: $query));
-		$total = $this->countTrails(query: $query);
+		$total          = $this->countTrails(query: $query);
 
 		return [
 			'results' => $enrichedTrails,
@@ -95,23 +85,18 @@ final class SearchTrailListing {
 	}//end page()
 
 	/**
-	 * Get a specific search trail by ID
+	 * One trail by id, with register and schema names.
 	 *
-	 * @param int $id The search trail ID
+	 * @param int $id The search trail ID.
 	 *
-	 * @return SearchTrail The search trail entity
+	 * @return SearchTrail The trail.
 	 *
-	 * @throws DoesNotExistException If the search trail is not found
-	 *
-	 * @spec exclude Thin find-by-id then name-enrich of a single trail; no analytics or orchestration.
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 	 */
 	public function one(int $id): SearchTrail {
-		$trail = $this->mapper->find($id);
+		$trail = $this->searchTrailMapper->find($id);
 
-		// Enrich single trail with register and schema names.
-		$enrichedTrails = $this->nameEnricher->enrich(trails: [$trail]);
-
-		return $enrichedTrails[0];
+		return $this->nameEnricher->enrich(trails: [$trail])[0];
 	}//end one()
 
 	/**
@@ -122,7 +107,7 @@ final class SearchTrailListing {
 	 * @return SearchTrail[]
 	 */
 	private function findTrails(array $query): array {
-		return $this->mapper->findAll(
+		return $this->searchTrailMapper->findAll(
 			query: new ListQuery(limit: ($query['limit'] ?? ListQuery::UNBOUNDED), offset: $query['offset'], sort: $query['sort']),
 			criteria: $this->criteria(query: $query)
 		);
@@ -152,7 +137,7 @@ final class SearchTrailListing {
 	 * @return int
 	 */
 	private function countTrails(array $query): int {
-		return $this->mapper->count(criteria: $this->criteria(query: $query));
+		return $this->searchTrailMapper->count(criteria: $this->criteria(query: $query));
 	}//end countTrails()
 
 	/**
