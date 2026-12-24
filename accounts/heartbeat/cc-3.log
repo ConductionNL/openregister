@@ -203,3 +203,5 @@
 2026-12-24T15:08:50Z cc-3 end none reviewed keepiq#2436 and pipelinq#5585 (both APPROVE); remaining queue PRs claimed by others, no buildable sonnet story
 - 2026-12-24T15:08:50Z cc-3 run-end 20m reason:other: reviews posted, other queue PRs already claimed, no sonnet-buildable ready story stories:none
 2026-12-24T15:55:14Z cc-3 start
+2026-12-24T15:57:36Z cc-3 end none no buildable story (ready list needs reference stack, workspace-demo stack or is held by a draft; review queue empty)
+- 2026-12-24T15:57:36Z cc-3 run-end 8m reason:no-ready-story stories:none
