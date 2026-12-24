@@ -61,6 +61,9 @@ for r in $apps; do for s in performance refactoring test-coverage; do
     if [ $rc = 0 ] && [ "$mg" = true ]; then
       rv=$(STATE_DIR=$st python3 "$st/bin/review-queue.py" gate "$R#$pr" 2>&1) || { echo "$(date -u +%FT%TZ) $r $b #$pr held: $(tail -1 <<<"$rv")" >> "$log"; rc=3; }
     fi
+    if [ $rc = 0 ] && [ "$mg" = true ] && [ -n "${NO_BYPASS:-}" ] && [ "$(gh api repos/$R/pulls/$pr --jq .mergeable_state 2>/dev/null)" = blocked ]; then
+      echo "$(date -u +%FT%TZ) $r $b #$pr held: needs a bypass (ruleset blocks a normal merge)" >> "$log"; rc=3
+    fi
     if [ $rc = 0 ] && [ "$mg" = true ]; then
       gh api -X PUT repos/$R/pulls/$pr/merge -f merge_method=merge >/dev/null 2>&1 && echo "$(date -u +%FT%TZ) $r $b PROMOTED #$pr" >> "$log"
       # Auto-delete of merged head branches must never take a workstream branch away: recreate it from main.
