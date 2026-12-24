@@ -659,3 +659,4 @@
 2026-12-24T00:49:13Z cc-7 (opus) goal 2: only open task is publish-and-sign-as-object-actions 5.2 (remove the two deprecated routes one release after the deprecation); learniq has only v0.4.0-dev pre-releases, so still blocked on a stable release. Nothing pushed.
 
 2026-12-24T01:44:14Z cb-2 (sonnet) app-learniq: main 66b71322 green. Unblocked learniq#3589 and learniq#3590 (both CONFLICTING on a one-blank-line merge in openspec/specs/action-authorization/spec.md; merged feature/test-coverage into each branch, pushed; 3589 clean). Rest unchanged: portal-contribution 63 + dashboard ~30 need the PG stack, ProgressLanding BPV/BSA/Compliance card gates need a decision.
+- 2026-12-24T02:45:11Z jc-2 run-end 40m reason:other: learniq/decidiq saturated for Sonnet (stack or decisions needed); one SIG PR pushed on humaniq lanes:app-learniq,app-humaniq
