@@ -174,7 +174,7 @@ final class NearDuplicateSearch {
 	 */
 	private function folderIdParam(): ?int {
 		$raw = $this->request->getParam('folderId');
-		if ($raw === null || (is_string($raw) === true && trim($raw) === '')) {
+		if ($this->isAbsent(raw: $raw) === true) {
 			return null;
 		}
 
@@ -184,6 +184,17 @@ final class NearDuplicateSearch {
 
 		return (int)$raw;
 	}//end folderIdParam()
+
+	/**
+	 * Whether a raw parameter is missing or a blank string.
+	 *
+	 * @param mixed $raw The parameter as given.
+	 *
+	 * @return bool
+	 */
+	private function isAbsent(mixed $raw): bool {
+		return $raw === null || (is_string($raw) === true && trim($raw) === '');
+	}//end isAbsent()
 
 	/**
 	 * Whether a raw parameter is a positive integer.
