@@ -216,3 +216,4 @@
 - 2026-12-24T15:26:21Z cb-5 run-end 22m reason:no-ready-story stories:ConductionNL/openregister#16989
 2026-12-24T16:06:20Z cb-5 start
 2026-12-24T17:05:14Z cb-5 start
+- 2026-12-24T17:07:25Z cb-5 run-end 8m reason:other: auto mode blocked posting review+merge of shillinq#4170 stories:none
