@@ -127,3 +127,5 @@
 2026-12-24T14:09:10Z ag-4 end ConductionNL/integriq#5156 PR #5207 green, merge refused by sandbox, left for coordinator
 - 2026-12-24T14:09:10Z ag-4 run-end 33m reason:other: merge denied by auto mode, PR green awaiting coordinator stories:ConductionNL/integriq#5156
 2026-12-24T14:42:29Z ag-4 start
+2026-12-24T15:12:28Z ag-4 end reviews only: portaliq#5022 CHANGES; APPROVE portaliq#5036 decidiq#3241 buildiq#2602 humaniq#1747 nextcloud-vue#3661 nextcloud-vue#3671 stackiq#3026
+- 2026-12-24T15:12:28Z ag-4 run-end 38m reason:other: review queue worked (8 reviews), no story built stories:none
