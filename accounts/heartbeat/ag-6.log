@@ -139,3 +139,5 @@
 - 2026-12-24T14:05:21Z ag-6 run-end 18m reason:context-full stories:ConductionNL/portaliq#5153
 2026-12-24T14:56:48Z ag-6 start
 2026-12-24T16:56:41Z ag-6 start
+2026-12-24T16:58:33Z ag-6 end none no story built: assigned stories need a full NC stack (perf) or a large refactor without vendor deps; no claim taken
+- 2026-12-24T16:58:33Z ag-6 run-end 12m reason:other: no feasible story for a sonnet worker in the time (assigned perf stories need the reference stack, launchpad/larpinq maintainability needs composer deps); review queue and mine were empty stories:none
