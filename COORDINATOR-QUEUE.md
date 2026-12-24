@@ -28736,3 +28736,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-24T09:21Z mijn-conduction-build-r2-1222 (pool jc-8) NOTE: hydra-gates gate-122 now flags NLOC>15 per unit; portaliq#5008 (headerFlags) and #5010 (organisation calls + switch state module) reworked to pass; only gate-120 (info.xml, release PR) left. Order #4999, #5008, #5010
 - 2026-12-24T09:23:30Z app-buildiq (pool ag-7) READY buildiq#2602 (into feature/refactoring; own REST merge refused by the sandbox classifier)
 - 2026-12-24T09:23:30Z ag-7 run-end 50m reason:other: about the hour used (container clock unreliable); two lanes: workspace-demo#380 (portal seed makes the account a client administrator) and buildiq#2602 (SIG split); auto mode refused the merge of buildiq#2602 lanes:portal-boards-conduction-1220,app-buildiq
+- 2026-12-24T09:28:46Z app-hermiq (pool ag-8) WITHDRAWN hermiq#2469 superseded by main 88b17782 (phpmd clean on lib with both rulesets)
