@@ -77,3 +77,7 @@
 2026-12-20T20:09:50Z rc-7 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
 - 2026-12-20T20:09:50Z rc-7 run-end 0m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none
 2026-12-24T21:11:13Z rc-7 start
+2026-12-24T21:46:20Z rc-7 end ConductionNL/integriq#5213 PR #5214 (l10n check without node_modules, copyright header) awaits review
+2026-12-24T21:46:20Z rc-7 end ConductionNL/filinq#3104 PR #3107 (stale phpstan exclude, phpmd suppression) awaits review
+2026-12-24T21:46:20Z rc-7 end ConductionNL/launchpad#4705 PR #4707 (method-level @spec, gate 16 PASS) awaits review; reviewed+merged stackiq#3043
+- 2026-12-24T21:46:20Z rc-7 run-end 36m reason:other: three stories built, one review merged; next queue item launchpad#4695 (1276 lines) too large for the minutes left; gh session authenticates as bobdebouwer-conduction, not rc's login stories:ConductionNL/integriq#5213,ConductionNL/filinq#3104,ConductionNL/launchpad#4705
