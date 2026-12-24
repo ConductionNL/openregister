@@ -1,3 +1,5 @@
+> **STOPPED 24 Dec 2026: built locally by the coordinator (apps-extra-11) on Ruben's order ("This is blocking so lets build and fix it locally"). Do not lease.**
+
 # Lane iafc-slim-flow-items: a sync flow reads its settings once instead of copying them into every item (24 Dec 2026, priority 1)
 
 First read `app-lanes/prompts/iafc/COMMON.md`, and follow it. Repos: integriq (packages, branch `fix/slim-flow-items` from `main`) and openregister only if an engine capability is missing (branch `feature/flow-run-constants` from `main`). Small PRs.
