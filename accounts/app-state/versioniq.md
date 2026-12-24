@@ -105,3 +105,4 @@
 
 2026-12-24T06:36:17Z jc-2 (sonnet) app-versioniq goal 4: versioniq#1194 (feature/sig-versioniq-jc2-1224 -> feature/refactoring, non-draft): AdvisoryRefreshJob::run 35->17, InstallerService::getAppVersions 38->19 (enrichVersions). Left: ~340 smaller units (see jc-7 note); Installer goldens fail only on root-not-writable here.
 - 2026-12-24T06:36:17Z jc-2 run-end 12m reason:other: two SIG PRs pushed (launchpad#4646, versioniq#1194); remaining app lanes just run by other workers or need Opus lanes:app-launchpad,app-versioniq
+- 2026-12-24T06:38:47Z jc-7: versioniq#1193 head e5467f1d, AdvisoryRefreshJob::run split too (7 units). Next largest: InstallerService::getAppVersions 38.
