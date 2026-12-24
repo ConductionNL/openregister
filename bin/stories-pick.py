@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Pick, claim, release and finish pool stories (accounts/WORKER.md).
 
-  bin/stories-pick.py list  [--model sonnet|opus] [--limit 20]
+  bin/stories-pick.py list  [--model sonnet|opus] [--login <your login>] [--limit 20]
   bin/stories-pick.py claim <owner/repo#n> --worker <name> [--assignee <login>]
   bin/stories-pick.py release <owner/repo#n> --worker <name> [--stale]
   bin/stories-pick.py stale [--hours 2]           # claimed stories with no comment for 2 h
 
 REST only. `list` searches open `story` issues labelled `status:ready` and
 not `status:claimed` across the organisation (hydra included when the token
-can read it), ordered by priority:N, then oldest. `claim` writes the claim
+can read it), ordered by priority:N, then oldest: first those assigned to
+--login (bin/stories-assign.py), then unassigned ones. `claim` writes the claim
 comment, adds status:claimed (and the assignee once a worker has its own
 GitHub account), waits 20 s and checks that its claim is the earliest live
 one; it exits 0 when the story is ours and 3 when another worker won.
@@ -60,21 +61,33 @@ def ref(issue):
     return f"{repo[-2]}/{repo[-1]}#{issue['number']}"
 
 
-def cmd_list(a):
-    q = f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed"
+def search(q, pages=10):
     items, page = [], 1
     while True:
         res = gh(f"search/issues?q={q.replace(' ', '+')}&per_page=100&page={page}&sort=created&order=asc")
         items += res.get("items", [])
-        if len(res.get("items", [])) < 100 or page >= 10:
+        if len(res.get("items", [])) < 100 or page >= pages:
             break
         page += 1
         time.sleep(2.5)  # search allows 30 a minute
-    if a.model == "sonnet":
+    return items
+
+
+def ready(extra, model="opus", pages=10):
+    items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {extra}", pages)
+    if model == "sonnet":
         items = [i for i in items if not any(l["name"] == "model:opus" for l in i["labels"])]
-    items.sort(key=lambda i: (prio(i), i["created_at"]))
-    for i in items[: a.limit]:
-        print(f"{prio(i):>3}  {ref(i):<40} {i['title'][:90]}")
+    return sorted(items, key=lambda i: (prio(i), i["created_at"]))
+
+
+def cmd_list(a):
+    """Stories assigned to your account's login first, then unassigned ones; a story assigned to another account is
+    theirs."""
+    mine = ready(f"assignee:{a.login}", a.model, 1) if a.login else []
+    rest = ready("no:assignee", a.model)
+    for tag, items in (("assigned", mine), ("open", rest)):
+        for i in items[: a.limit]:
+            print(f"{prio(i):>3}  {ref(i):<40} {tag:<8} {i['title'][:90]}")
 
 
 def parse(r):
@@ -155,6 +168,7 @@ def main():
     ap.add_argument("story", nargs="?")
     ap.add_argument("--worker", default=os.environ.get("WORKER", "worker"))
     ap.add_argument("--assignee", default="")
+    ap.add_argument("--login", default="", help="your account's GitHub login (accounts/worker-logins.tsv)")
     ap.add_argument("--model", default="opus")
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--hours", type=float, default=2)

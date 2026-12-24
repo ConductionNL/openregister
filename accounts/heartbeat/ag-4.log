@@ -129,3 +129,6 @@
 2026-12-24T14:42:29Z ag-4 start
 2026-12-24T15:12:28Z ag-4 end reviews only: portaliq#5022 CHANGES; APPROVE portaliq#5036 decidiq#3241 buildiq#2602 humaniq#1747 nextcloud-vue#3661 nextcloud-vue#3671 stackiq#3026
 - 2026-12-24T15:12:28Z ag-4 run-end 38m reason:other: review queue worked (8 reviews), no story built stories:none
+2026-12-24T15:43:51Z ag-4 start
+2026-12-24T15:47:47Z ag-4 end ConductionNL/learniq#3613 analysed, no lever buildable without reference stack; released
+- 2026-12-24T15:47:47Z ag-4 run-end 15m reason:no-ready-story stories:ConductionNL/learniq#3613

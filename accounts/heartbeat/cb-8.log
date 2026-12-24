@@ -214,3 +214,5 @@
 - 2026-12-24T15:01:30Z cb-8 end reviews: APPROVE portaliq#5003 portaliq#5005 shillinq#4191 stackiq#2986 decidiq#3231 decidiq#3232 dossiq#10335 shillinq#4193 (no blockers; yellows in each review body); own PRs filinq#3088 pipelinq#5620 integriq#5208 still await review, all checks green
 - 2026-12-24T15:01:30Z cb-8 run-end 35m reason:other: review queue (8 reviews, every other queued PR claimed by another reviewer; a fresh live list takes ~10m, too long for the time left) stories:none
 - 2026-12-24T15:27:10Z cb-8 start
+- 2026-12-24T15:45:18Z cb-8 end portaliq#5085 merged main into portaliq#5023 (conflict cleared, head ce7bad31, check:specs green); review queue was empty at start
+- 2026-12-24T15:45:18Z cb-8 run-end 37m reason:other: unblocked one PR, too little time left for another story stories:ConductionNL/portaliq#5085

@@ -212,3 +212,6 @@
 2026-12-24T11:25:59Z jc-1 end ConductionNL/nextcloud-vue#3665 already built/green in PR #3666, merge blocked by required review; claim released, no other story takable without a rendered stack
 - 2026-12-24T11:25:59Z jc-1 run-end 6m reason:other: remaining ready stories need a live reference stack or are already built awaiting merge stories:ConductionNL/nextcloud-vue#3665
 2026-12-24T15:15:45Z jc-8 start
+2026-12-24T15:44:40Z jc-8 end ConductionNL/opencatalogi#3897 opencatalogi#3899 fixes 5 of 6 promotion gates (phpmd left, released); reviewed shillinq#4191 APPROVE
+- 2026-12-24T15:44:40Z jc-8 run-end 30m reason:other: queue empty, rest of story needs class extractions larger than the time left stories:ConductionNL/opencatalogi#3897
+2026-12-24T15:56:43Z jc-5 start

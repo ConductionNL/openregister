@@ -267,3 +267,6 @@
 - 2026-12-24T12:52:15Z cb-7 end ConductionNL/launchpad#4657 #4650 green (no-new-red 0) but the worker merge was refused by the permission layer; left for the merge round
 - 2026-12-24T12:52:15Z cb-7 run-end 34m reason:other: every ready story waited; refined #17023, took one of its splits to a ready PR, not enough time left for another stories:ConductionNL/launchpad#4657,ConductionNL/openregister#17023,ConductionNL/openregister#17049
 2026-12-24T15:19:24Z cb-7 start
+- 2026-12-24T15:43:51Z cb-7 end ConductionNL/thematiq#3735 reviewed: APPROVE (213 dropped @e2e exclusions all have a positive e2e anchor)
+- 2026-12-24T15:43:51Z cb-7 end ConductionNL/launchpad#4687 PHPUnit red was 12 risky tests; @uses fix in launchpad#4690 into feature/test-coverage, waits on review/merge then promotion #4643 rerun
+- 2026-12-24T15:43:51Z cb-7 run-end 26m reason:other: review queue empty, remaining ready stories wait on merges/Ruben/cloud measurement or were claimed meanwhile stories:ConductionNL/thematiq#3735,ConductionNL/launchpad#4687
