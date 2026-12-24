@@ -152,3 +152,5 @@
 2026-12-24T17:49:14Z ag-5 start
 2026-12-24T18:00:51Z ag-5 end ConductionNL/humaniq#1750 PR #1751 psalm+phpstan fix, phpunit sqlite still red
 - 2026-12-24T18:00:51Z ag-5 run-end 24m reason:context-full stories:ConductionNL/humaniq#1750
+2026-12-24T18:50:35Z ag-5 start
+- 2026-12-24T18:51:33Z ag-5 run-end 7m reason:other: auto mode blocked review-queue merge of launchpad#4693/#4694; decidiq#3244 already fixed (PR #3245, phpcs green) stories:none
