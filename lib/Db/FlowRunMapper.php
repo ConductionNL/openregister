@@ -806,6 +806,35 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	}//end touch()
 
 	/**
+	 * Write a run's `subjects` column alone, by id.
+	 *
+	 * Deliberately not an entity save: update() dispatches the terminal event
+	 * for a finished run, and a repair that only records a subject must not
+	 * re-fire it (the task, case and lock listeners act on it).
+	 *
+	 * @param FlowRun $run The run, with its id and subjects set.
+	 *
+	 * @return boolean Whether a row was updated.
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md
+	 */
+	#[\Override]
+	public function writeSubjects(FlowRun $run): bool {
+		$subjects = $run->getSubjects();
+		$encoded  = null;
+		if ($subjects !== null) {
+			$encoded = json_encode($subjects, JSON_THROW_ON_ERROR);
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('subjects', $qb->createNamedParameter($encoded))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter((int)$run->getId(), IQueryBuilder::PARAM_INT)));
+
+		return $qb->executeStatement() > 0;
+	}//end writeSubjects()
+
+	/**
 	 * Delete every run of one flow, returning their uuids.
 	 *
 	 * @param string $flowId The flow uuid.

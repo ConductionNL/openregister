@@ -43,10 +43,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\ExportRunMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use Psr\Log\LoggerInterface;
 
@@ -206,7 +208,10 @@ class ExportRunRecorder {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function listFor(?string $actor, bool $isAdmin=false, array $filters=[], int $limit=50, int $offset=0): array {
-		return $this->listVisible(viewer: new ExportRunViewer(actor: $actor, seesEveryRun: $isAdmin), query: new ListQuery(limit: $limit, offset: $offset, filters: $filters));
+		return $this->listVisible(
+			viewer: new ExportRunViewer(actor: $actor, seesEveryRun: $isAdmin),
+			query: new ListQuery(limit: $limit, offset: $offset, filters: $filters)
+		);
 	}//end listFor()
 
 	/**

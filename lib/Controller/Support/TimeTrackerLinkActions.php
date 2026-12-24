@@ -110,7 +110,7 @@ final class TimeTrackerLinkActions {
 	public function capture(Closure $targetOf, string $table): Closure {
 		return fn (ObjectEntity $object): JSONResponse => $this->timeCapture->answer(
 			object: $object,
-			target: $targetOf(object: $object),
+			target: $targetOf($object),
 			table: $table
 		);
 	}//end capture()

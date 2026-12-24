@@ -319,28 +319,35 @@ class SetupController extends Controller {
 			$action = 'check';
 		}
 
-		return $this->runExampleSets(action: $action, adopt: $adopt);
+		$entry = [
+			'adopt'     => $adopt,
+			'password'  => $this->request->getParam('password', ''),
+			'daily'     => (filter_var($this->request->getParam('daily', false), FILTER_VALIDATE_BOOLEAN) === true),
+			'hardening' => (filter_var($this->request->getParam('hardening', false), FILTER_VALIDATE_BOOLEAN) === true),
+		];
+
+		return $this->runExampleSets(action: $action, entry: $entry);
 
 	}//end loadExampleSet()
 
 	/**
 	 * Queue one run per posted example set and answer the wizard step.
 	 *
-	 * @param string             $action One of the admin service's actions: `check`, `install` or `remove`.
-	 * @param array<int, string> $adopt  Existing account ids an install or check may use.
+	 * @param string                    $action One of the admin service's actions: `check`, `install` or `remove`.
+	 * @param array<string, mixed>|null $entry  The adopt, password, daily and hardening fields of an install or check, as in system config.
 	 *
 	 * @return JSONResponse `{ success, message, preview, runs }`; 202 when every set is queued.
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
-	private function runExampleSets(string $action, array $adopt=[]): JSONResponse {
+	private function runExampleSets(string $action, ?array $entry=null): JSONResponse {
 		$sets = $this->postedSets();
 		if ($this->exampleSets === null || $sets === []) {
 			return $this->refusal(message: 'Name the example set to load.');
 		}
 
-		$report  = new ExampleSetRunReport();
-		$started = $report->collect(sets: $sets, start: $this->exampleSetStarter(action: $action, adopt: $adopt));
+		$report  = new ExampleSetRunReport(exampleSets: $this->exampleSets);
+		$started = $report->start(action: $action, sets: $sets, entry: $entry);
 
 		if ($action === 'install' && $started['code'] === Http::STATUS_ACCEPTED) {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'example-set');
@@ -349,27 +356,6 @@ class SetupController extends Controller {
 		return $report->response(started: $started);
 
 	}//end runExampleSets()
-
-	/**
-	 * The call that starts one set's run with this action; a removal adopts no accounts.
-	 *
-	 * @param string             $action One of the admin service's actions: `check`, `install` or `remove`.
-	 * @param array<int, string> $adopt  Existing account ids an install or check may use.
-	 *
-	 * @return callable(string): array<string, mixed>
-	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
-	 */
-	private function exampleSetStarter(string $action, array $adopt): callable {
-		if ($action === 'remove') {
-			$adopt = [];
-		}
-
-		$exampleSets = $this->exampleSets;
-
-		return static fn (string $set): array => $exampleSets->start(action: $action, set: $set, adopt: $adopt);
-
-	}//end exampleSetStarter()
 
 	/**
 	 * The set ids posted as the step's `sets` list or as a single `set`, without blanks or repeats.
