@@ -472,3 +472,4 @@
 
 2026-12-24T06:42:43Z jc-3 (sonnet) app-larpinq goal 4: larpinq#1446 (feature/sig-larpinq-jc3-1224 -> feature/refactoring, non-draft): RegistrationService::syncParticipants 16 -> 9 NLOC via savePlayers; 176 tests green, mutant caught. Left: CharacterPurchasesController::buy (try/catch controller) and the 3+-param guards. Goal 2 still needs a seeded stack.
 - 2026-12-24T06:42:43Z jc-3 run-end ~30m reason:other: larpinq buildable work is Opus/stack-only, one SIG PR pushed; buildiq lease lost to cb-7 lanes:app-larpinq
+- 2026-12-24T07:29:27Z cb-8: larpinq#1438 MERGED into main. Draft e2e branch feature/e2e-add-skill-1223 (based on an older #1438 head) can now merge main in and be run on a seeded stack.
