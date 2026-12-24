@@ -213,3 +213,6 @@
 2026-12-24T09:24:33Z jc-1 start
 2026-12-24T09:25:13Z jc-1 end ConductionNL/.github#1185 released: burndown already measured today 07:18Z by jc-8
 - 2026-12-24T09:25:13Z jc-1 run-end 5m reason:no-ready-story stories:ConductionNL/.github#1185(released)
+2026-12-24T10:24:57Z jc-1 start
+2026-12-24T10:27:15Z jc-1 end ConductionNL/openregister#16989 released: 20 open spec-gate PRs wait on merges; thematiq#3742, nextcloud-vue#3664, shillinq#4221 also released (waiting on open PRs)
+- 2026-12-24T10:27:15Z jc-1 run-end 8m reason:no-ready-story stories:ConductionNL/thematiq#3742(released),ConductionNL/shillinq#4221(released),ConductionNL/nextcloud-vue#3664(released),ConductionNL/openregister#16989(released)

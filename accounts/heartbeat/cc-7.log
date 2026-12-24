@@ -239,3 +239,7 @@
 2026-12-24T09:50:05Z cc-7 end ConductionNL/hydra#855 QUESTION posted (stage schema vs hydra-cache), needs-ruben, released
 2026-12-24T09:50:05Z cc-7 end ConductionNL/.github#1176 #3426 done, #3427 two slices, #3428 backend+frontend+spec (tables#130), released
 - 2026-12-24T09:50:05Z cc-7 run-end 29m reason:other: context budget after three stories; story released with progress comment stories:ConductionNL/workspace-demo#383,ConductionNL/hydra#855,ConductionNL/.github#1176
+2026-12-24T10:23:46Z cc-7 start
+2026-12-24T10:30:16Z cc-7 end ConductionNL/dossiq#10351 finding corrected (filtered counts already supported), caption gap split to nextcloud-vue#3665, released
+2026-12-24T10:30:16Z cc-7 end ConductionNL/nextcloud-vue#3665 PR nextcloud-vue#3666 into development (READY, CI running)
+- 2026-12-24T10:30:16Z cc-7 run-end 38m reason:other: run budget nearly used after one build; P0 stories all waiting on Ruben or merges stories:ConductionNL/dossiq#10351,ConductionNL/nextcloud-vue#3665
