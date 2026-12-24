@@ -73,6 +73,13 @@ class ExampleSetConfigTrigger {
 	public const ABANDONED_AFTER = 1800;
 
 	/**
+	 * Tells a live run from an abandoned one and marks the abandoned one failed.
+	 *
+	 * @var ExampleSetAbandonedRun
+	 */
+	private readonly ExampleSetAbandonedRun $abandoned;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IConfig                         $config    Reads the system config.
@@ -88,6 +95,7 @@ class ExampleSetConfigTrigger {
 		private readonly ExampleSetAdminServiceInterface $service,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->abandoned = new ExampleSetAbandonedRun(appConfig: $appConfig, service: $service, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -153,13 +161,38 @@ class ExampleSetConfigTrigger {
 			return null;
 		}
 
-		$outcome = $this->queue(set: $set, entry: $entry);
+		$outcome = $this->queueReclaiming(set: $set, entry: $entry);
 		if ($outcome !== 'busy') {
 			$applied[$set] = ['fingerprint' => $fingerprint, 'state' => $outcome, 'at' => time()];
 		}
 
 		return $outcome;
 	}//end queueChanged()
+
+	/**
+	 * Queue one set; a busy answer from an abandoned run marks that run failed and queues once more.
+	 *
+	 * A busy answer without an active run (another process holds the set's lock) is left for the next tick.
+	 *
+	 * Settling only looks at sets the applied record holds as queued. A run left
+	 * `running` by a dead process under any other record (the record was cleared by
+	 * hand, or written by an older release) answered busy on every tick for ever.
+	 *
+	 * @param string       $set   The set id.
+	 * @param array<mixed> $entry Its options.
+	 *
+	 * @return string `queued`, `busy` or `skipped`.
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-an-abandoned-run-does-not-block-the-config-line
+	 */
+	private function queueReclaiming(string $set, array $entry): string {
+		$outcome = $this->queue(set: $set, entry: $entry);
+		if ($outcome === 'busy' && $this->abandoned->reclaims(set: $set) === true) {
+			$outcome = $this->queue(set: $set, entry: $entry);
+		}
+
+		return $outcome;
+	}//end queueReclaiming()
 
 	/**
 	 * A stable fingerprint of one entry; key order does not matter.
@@ -254,38 +287,6 @@ class ExampleSetConfigTrigger {
 	}//end outcomeOf()
 
 	/**
-	 * Whether a set's run is still active; a run active for longer than ABANDONED_AFTER is marked failed instead.
-	 *
-	 * @param string $set The set id.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-an-abandoned-run-does-not-block-the-config-line
-	 */
-	private function stillActive(string $set): bool {
-		$run = $this->service->activeRun(set: $set);
-		if ($run === null) {
-			return false;
-		}
-
-		$since = (int) ($run['startedAt'] ?? $run['queuedAt'] ?? 0);
-		if ($since === 0 || (time() - $since) < self::ABANDONED_AFTER) {
-			return true;
-		}
-
-		unset($run['passwordsWaiting']);
-		$run['state'] = 'failed';
-		$run['error'] = 'Abandoned: the run did not finish within '.self::ABANDONED_AFTER.' seconds; its process probably died'
-			.' (memory_limit '.ini_get('memory_limit').', a restart or an upgrade).';
-		$this->appConfig->setValueString(AppIdentity::APP_ID, ExampleSetAdminService::RUN_KEY_PREFIX.$set, json_encode($run, JSON_THROW_ON_ERROR));
-		$this->logger->warning(
-			'[ExampleSetConfigTrigger] An abandoned example-set run was marked failed and is queued again',
-			['app' => AppIdentity::APP_ID, 'set' => $set, 'since' => $since]
-		);
-		return false;
-	}//end stillActive()
-
-	/**
 	 * Fold the outcome of every finished queued run into the applied record.
 	 *
 	 * @param array<string, array<string, mixed>> $applied The applied record, updated in place.
@@ -296,7 +297,7 @@ class ExampleSetConfigTrigger {
 		$report = [];
 		$runs   = null;
 		foreach ($applied as $set => $entry) {
-			if (($entry['state'] ?? '') !== 'queued' || $this->stillActive(set: (string) $set) === true) {
+			if (($entry['state'] ?? '') !== 'queued' || $this->abandoned->stillActive(set: (string) $set) === true) {
 				continue;
 			}
 
