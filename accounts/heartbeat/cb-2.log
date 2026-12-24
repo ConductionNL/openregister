@@ -179,3 +179,6 @@
 - 2026-12-24T06:46:40Z cb-2 run-end 8m reason:other: all app lanes saturated or leased for Sonnet; main reds are release/Dependabot jobs only lanes:app-planninq
 2026-12-24T07:43:25Z cb-2 start
 2026-12-24T07:47:25Z cb-2 end app-decidiq sig:5 units
+- 2026-12-24T10:44:18Z cb-2 start
+- 2026-12-24T10:44:18Z cb-2 end none no buildable ready story: thematiq#3742, dossiq#10351, or#16989, .github#1185, or#16951 released by other workers or waiting on open PRs/merges; or#16976 main ci.yml cancelled by merge churn
+- 2026-12-24T10:44:18Z cb-2 run-end 6m reason:no-ready-story stories:
