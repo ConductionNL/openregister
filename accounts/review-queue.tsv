@@ -1,55 +1,12 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T14:28:55Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/buildiq#2587	9bcd5712e6b3c6f8bb9faf7f72b8cdbcf4b143e0	rubenvdlinde	2026-12-23	main<-feature/template-gallery-manage-1	feat: template gallery management, closed setup wizard stays closed, empty Apps 
-ConductionNL/filinq#3070	445a683f092b80b661791ced321179893657e930	rubenvdlinde	2026-12-23	feature/refactoring<-feature/sig-filinq-jc3b-1223	refactor: three more filinq units under 25 NLOC
-ConductionNL/keepiq#2424	3f74ea977cf9d71bfd8ddf7d7f39f6e8fd9ea353	jc-7	2026-12-23	main<-feature/example-set-loader-or-service-jc7	feat(setup): install example sets through OpenRegister's example-set service
-ConductionNL/keepiq#2425	b104409d13f3887ae659c33f4d658a5dc477290f	rubenvdlinde	2026-12-23	main<-feature/fix-main-green-keepiq-pki-framework	fix(deps): bump spomky-labs/pki-framework to 1.6.5
-ConductionNL/larpinq#1439	aa8c74401cb78aab7d724bed5ab777dacaa0b28a	cc-8	2026-12-23	main<-feature/world-delete-guard-cc8	feat(worlds): guarded world delete, active-world pickers; event-fee payment requ
-ConductionNL/nextcloud-vue#3657	6888bea890e45fd2c7a3e289f98bf00ce3c2ca34	rubenvdlinde	2026-12-23	development<-feature/registry-lazy-loader-descriptors	perf(integrations): register built-in descriptors without evaluating Vue
-ConductionNL/openregister#16860	223902c2a632d7fc2ae561df8e4102a32ee9d820	cc-7	2026-12-23	main<-feature/schema-import-external-sources-l1b	feat(schema-import): keep a conflicting property local on update from source
-ConductionNL/openregister#16893	e867ca8c3e50613d886de7afa919eb024d07fe44	jc-3	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-15-20261223-jc3	refactor(schema-import): SchemaImportController CBO 23 -> 12 (phpmd coupling)
-ConductionNL/pipelinq#5545	e24758559fd0760efb09fd410329de8801acf1e9	rubenvdlinde	2026-12-23	main<-feature/portal-request-reply-files	feat(portal): an organisation answers its own request with files
-ConductionNL/pipelinq#5565	e43e184cccc20d3a48dbaef6d21c8aaf1099f83c	rubenvdlinde	2026-12-23	main<-feature/portal-request-options-from-environments	feat(portal): request environment and app from the client's environments
-ConductionNL/pipelinq#5568	c2fc95785398923a5cfc3a5f6e0dc4abe27f0745	rubenvdlinde	2026-12-23	main<-feature/portal-message-start	feat(portal): a client starts a conversation in the customer portal (PtMessages)
-ConductionNL/pipelinq#5569	e25a60d6a5363bb5bbe45884135a769139577c52	rubenvdlinde	2026-12-23	main<-feature/client-contracts-projection	fix(portal): project clientContracts to the client's contract fields
-ConductionNL/pipelinq#5575	cc1e6c1cba95ec2fac956673c59b3a4897980c86	rubenvdlinde	2026-12-23	main<-feature/portal-request-type-widgets	feat(portal): draw the request type as cards and its lists as pills
-ConductionNL/portaliq#4994	eedf2f10605a7b5673f601950129f441846e1ab1	rubenvdlinde	2026-12-23	main<-feature/head-rows-list-size	feat(site): mijn-conduction's environment lede counts the client's apps (PtEnvir
-ConductionNL/portaliq#4995	8556bd6dfae8d20b23f79aeef4dd17ae172d8e2d	rubenvdlinde	2026-12-23	main<-feature/commonground-ticket-approve	feat(site): mijn-commonground's waiting ticket offers Sluiten and Akkoord geven 
-ConductionNL/portaliq#4997	8dd72afbc1a0a38aefa4f66ad8830424cc536d28	rubenvdlinde	2026-12-23	main<-feature/environment-maintenance-window	feat(site): mijn-conduction's environment shows the maintenance window as one ca
-ConductionNL/portaliq#4999	1b93886216b534738cd4406c7074d5f0f3f019d2	rubenvdlinde	2026-12-23	main<-feature/account-entry-first	feat(site): the own area may come first in the account menu (PtChrome)
-ConductionNL/portaliq#5003	ac557071377c6ef38a22369e53050436ee573f89	rubenvdlinde	2026-12-23	main<-feature/maintenance-card-window-range	feat(site): the maintenance card may title the window as its time span (PtEnviro
-ConductionNL/portaliq#5005	9f0d8c714bbde8dfe49a2712426d3f2617782238	rubenvdlinde	2026-12-23	main<-feature/table-foot-documents-zip	feat(site): a table foot downloads the documents of its rows as one zip (PtInvoi
-ConductionNL/portaliq#5007	8b722f064a18922d083b298d941c4e55ba49fb7e	rubenvdlinde	2026-12-23	main<-feature/environment-backups-and-changes	feat(site): mijn-conduction's environment lists back-up runs and latest changes 
-ConductionNL/portaliq#5012	f4db052620d74655df854a0c2175a9ac4880a6d9	rubenvdlinde	2026-12-23	main<-feature/environment-usage-under-detail	feat(site): mijn-conduction's environment shows storage and users under it (PtEn
-ConductionNL/portaliq#5021	e1d17c7310ef4c1281ac89435a75e1ca393cd2b7	rubenvdlinde	2026-12-23	main<-feature/menu-flyout-counter	feat(site): a menu dropdown may close with a counted line (PtChrome)
-ConductionNL/portaliq#5022	7f0b1c47f1338efae9852107576c44101a83b62f	rubenvdlinde	2026-12-23	main<-feature/wizard-dataset-copy	fix(setup): demo-data step copy matches the checkbox and footer Load step
-ConductionNL/portaliq#5026	6656d06ae1a330c727c309fc445ed88259407873	rubenvdlinde	2026-12-23	main<-feature/mijn-conduction-account-page	feat(site): Mijn Conduction gets its own account page (PtAccount)
-ConductionNL/portaliq#5028	294c5210f2975394f30123b004be26fe9480444b	rubenvdlinde	2026-12-23	main<-feature/mijn-conduction-account-language	feat(site): the account page offers the portal's languages as choice cards
-ConductionNL/portaliq#5029	9bd76aab17e2086e65ce478bd81009c505949e88	rubenvdlinde	2026-12-23	main<-feature/detail-label-from-field-config	fix(site): a detail card reads the field config label when its column names none
-ConductionNL/portaliq#5031	71c9c99b414e4e8f972729416ef327348a66d969	rubenvdlinde	2026-12-23	main<-feature/mijn-conduction-invoice-terms	feat(site): mijn-conduction's invoices page states the payment terms (PtInvoices
-ConductionNL/portaliq#5032	ac0ee7899649568e25293dfd0c2ed1591e30171b	rubenvdlinde	2026-12-23	main<-feature/choice-pills-field	feat(site): an action field may ask for choice pills (PtTicketNew)
-ConductionNL/portaliq#5033	6ec7ab9dd3de4639c30575848accc533959e3cd1	rubenvdlinde	2026-12-23	main<-feature/environment-availability-display	feat(site): a collection block draws day rows as availability over a period (PtE
-ConductionNL/portaliq#5036	dbc418eb01dba6016dc6acf17dfa11181ea26c57	jc-7	2026-12-23	main<-feature/example-set-loader-or-service-jc7	feat(setup): load example sets through OpenRegister's example-set service
-ConductionNL/portaliq#5038	ba0123ed5fb1018bb5beafcde03941079a86b66b	rubenvdlinde	2026-12-23	main<-feature/mijn-conduction-ticket-new-aside	feat(site): mijn-conduction gets its own new-ticket page (PtTicketNew)
-ConductionNL/shillinq#4170	4e3fedd86982d862338a93e8eee0f269aa1eb37e	rubenvdlinde	2026-12-23	main<-feature/ledger-sales-booking	feat(ledger): post a sales invoice through the booking journal when declared
-ConductionNL/shillinq#4173	78d57b7173c576ef099e57ccf50e052f4c6f0208	rubenvdlinde	2026-12-23	main<-feature/ledger-purchase-booking	feat(ledger): a purchase invoice builds as a type 1 booking with its own input V
-ConductionNL/shillinq#4177	8dd6da2c0ccc9b3d840e3f03a969543019a530b6	rubenvdlinde	2026-12-23	main<-feature/ledger-vat-code-links	feat(ledger): link the seeded sales VAT codes to each administration's VAT ledge
-ConductionNL/shillinq#4179	22d94a60d323624118c27d78e75031882f992ece	rubenvdlinde	2026-12-23	main<-feature/ledger-sales-booking-switch	feat(ledger): post issued sales invoices through the booking journal
-ConductionNL/shillinq#4190	221afdc62eac1e907bcd746621213c98ae26bf0c	rubenvdlinde	2026-12-23	main<-feature/ledger-journal-entry-booking	feat(ledger): post a journal entry as a type 7 booking when declared
-ConductionNL/shillinq#4191	2c659ef8dfbdbd157a2df8b3e3f5395ecac888ea	rubenvdlinde	2026-12-23	main<-feature/ledger-bank-match-booking	feat(ledger): book a bank line as type 3 to 6 through the journal
-ConductionNL/shillinq#4193	21584f472b83fa8a7ef14367011e525cbb5f3514	rubenvdlinde	2026-12-23	main<-feature/fix-main-green-shillinq-covers-20261223	test(coverage): attribute extracted check classes and import helpers to their te
-ConductionNL/shillinq#4194	637ad2ff8ae5619e1c82793de82a41803cc5c6c0	rubenvdlinde	2026-12-23	main<-feature/fix-main-green-shillinq-20261223-cov	fix(coverage): count the golden rule-engine test as coverage of the check helper
-ConductionNL/stackiq#2986	e8e578426155d4b8a274a65e5652903225b13e58	rubenvdlinde	2026-12-23	main<-feature/environment-provisioning-1	feat(environment-provisioning): environment orders, their status flow and the pl
-ConductionNL/stackiq#2987	37fb3055b387ab7a763ced44d56a12be433c673e	rubenvdlinde	2026-12-23	main<-feature/environment-availability-card	feat(portal): the environment page shows its availability over 30 days (PtEnviro
-ConductionNL/thematiq#3728	ac281cc7cada9db47abdf5a6474d6df54c7d7349	rubenvdlinde	2026-12-23	main<-feature/css-upstream-bar-band-inset	refactor(css): the bar's band inset is one shared token rule
-ConductionNL/buildiq#2596	4d58ba0e93267002009db203ac07d48c9176bc30	jc-5	2026-12-24	feature/refactoring<-feature/refactor-buildiq-jc5-1224	refactor(github-sync): GitHubAppSyncService::pull split into small units
+# Unreviewed PRs whose checks are green, at 2026-12-24T14:57:32Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/portaliq#4986	d21c14b00cca76ed472022e7c0ec2f03ba061ab8	rubenvdlinde	2026-12-23	main<-feature/client-organisation-switch	feat(identity): a person at several clients switches the organisation they read
+ConductionNL/portaliq#5022	cc64cf3ffbeaf10ca0600f442dca04b0cb265cc9	rubenvdlinde	2026-12-23	main<-feature/wizard-dataset-copy	fix(setup): demo-data step copy matches the checkbox and footer Load step
 ConductionNL/buildiq#2597	5f9aa9bd4ac92f473bf803638b0d6eb35b5c5cab	rubenvdlinde	2026-12-24	main<-feature/rule-table-preview-1	feat(rules,github-sync): rule-table preview, dry-run log flag, sync shas in stat
 ConductionNL/buildiq#2598	5b893ad5827c8482f4ebeee31b3cb3d814d4be00	rubenvdlinde	2026-12-24	main<-feature/rule-evaluation-hard-budget-1	feat(rules,apps): rule time budget, evaluate keys, empty apps list
-ConductionNL/buildiq#2599	d88871430160a8b8058b07765e51d7b5faea335f	ag-6	2026-12-24	feature/refactoring<-feature/refactor-buildiq-ag6-1224	refactor: split six over-long units (Copilot task, aggregation gateway, applicat
-ConductionNL/buildiq#2600	f612b46551b655645606be633e2e9e874e7b8b25	cb-5	2026-12-24	feature/refactoring<-feature/refactor-buildiq-cb5-1224	refactor(dashboard): split OpenRegisterAggregationGateway::value (34 -> 17 NLOC)
 ConductionNL/buildiq#2602	e987903661bd7a6cd968dde900122f8eeaec2eff	ag-7	2026-12-24	feature/refactoring<-feature/refactor-buildiq-ag7-1224	refactor(channels): move connector credential lookup out of AppChannelApplier
-ConductionNL/decidiq#3231	857fdb85a41b6f10fe32c42667a85edd7dc92d49	ag-4	2026-12-24	feature/refactoring<-feature/sig-decidiq-ag4-1224	refactor(service): split RegulatorExportService::collect and generate
 ConductionNL/decidiq#3232	703c57eb2b20253892717af35466a9edd7f3535c	rubenvdlinde	2026-12-24	main<-feature/msm-003-absolute-majority	feat(voting): absolute majority counts For against every eligible voter
 ConductionNL/decidiq#3241	e522cedc8b8d3e726e6074fb1877966df7887cfa	rubenvdlinde	2026-12-24	main<-feature/stories-tracking-issues	chore(openspec): link each open change to its tracking story
+ConductionNL/decidiq#3245	82c12582a758e4b1f45b82adffaee4023e1de4ba	cc-5	2026-12-24	feature/refactoring<-feature/3244/phpcs-pathway-steps	fix: wrap over-long docblock line in PathwaySteps
 ConductionNL/dossiq#10335	bfa97648e5508fd329696081109adf72b0b5adc7	jc-8	2026-12-24	main<-feature/employee-complaint-threshold-alert-jc8	feat(complaints): alert hr and department heads at the employee complaint thresh
 ConductionNL/dossiq#10342	4b4b1e5f9b19761188337d097be491210086a5ae	rubenvdlinde	2026-12-24	main<-feature/fix-main-green-dossiq-20261224-engine-absent	fix(termijn): log an absent timer engine once, naming it
 ConductionNL/dossiq#10343	720af3b7500393d5e8af34b09b3deac6b9e9f42c	rubenvdlinde	2026-12-24	feature/performance<-feature/perf-case-page-ncvue-dev17	perf(case-page): take nextcloud-vue 2.313.0-dev.17
@@ -71,7 +28,6 @@ ConductionNL/integriq#5149	40b9ee4436514655ecb5ffa31fbdef336189630e	ag-7	2026-12
 ConductionNL/integriq#5151	399d5a344d141698f5ca73be40626106fa83edf3	jc-6	2026-12-24	feature/refactoring<-feature/refactor-iq-jc6-20261224	refactor: split three repair steps under 25 NLOC
 ConductionNL/integriq#5193	4d44c14b4de24435cd5690d9da4af10a6438622e	rubenvdlinde	2026-12-24	main<-feature/stories-tracking-issues	chore(openspec): link each open change to its tracking story
 ConductionNL/integriq#5201	4abebafe98de8b94a1342b1f077ff3f039b4b233	ag-7	2026-12-24	main<-feature/869/iafc-retire-old-issue-sync-ui	feat(issue-sync): retire the old GitHub issue sync's screen, jobs and App wiring
-ConductionNL/integriq#5206	1b2ffb48fa2b9c1357bb818eae017432bcea8490	rubenvdlinde	2026-12-24	main<-feature/868/github-app-disconnect	feat(github-app): disconnect the GitHub App from the connection screen
 ConductionNL/integriq#5207	b0fc799583e06e62b389dfdff0f68717a4e67ea3	ag-4	2026-12-24	main<-feature/5156/main-green	fix(quality): clear the phpcs, eslint, psalm and phpstan reds on main
 ConductionNL/integriq#5208	71d43ad176b64e5c407ab0f1d1ef5cdae60e9dbd	cb	2026-12-24	main<-feature/870/iafc-config-import-on-a-real-server	fix(import): configuration import works on a real server
 ConductionNL/keepiq#2432	efbad59b65517e78dd0161bb63f8a0f69066574e	rubenvdlinde	2026-12-24	main<-feature/fix-main-green-keepiq-20261224	test(db): RecordingDatabase guards fetchFirstColumn for NC stable32
@@ -79,6 +35,8 @@ ConductionNL/keepiq#2436	dfb2bb6bb4ec1125630b68d086f3881e146d73fa	ag-2	2026-12-2
 ConductionNL/keepiq#2437	fbfbe6eb44da16530e6b8f19aff0b036d89be37e	rubenvdlinde	2026-12-24	main<-feature/portal-handover-contribution	feat(portal): client portal gets the credential handover collection and its page
 ConductionNL/keepiq#2438	4f0a05012f102b6553ad42ea784d2eb3478ae47c	rubenvdlinde	2026-12-24	main<-feature/keepiq-share-recipient-band-footer	feat(link-share): band as page header, expiry in the form footer, hourly purge o
 ConductionNL/keepiq#2457	5ed87a566956d6a3b513435b1f61b764aae774b0	rubenvdlinde	2026-12-24	main<-feature/stories-tracking-issues	chore(openspec): link each open change to its tracking story
+ConductionNL/keepiq#2462	7ccf0e4e71174a62746b95ffe71b56585ef9766b	ag-1	2026-12-24	feature/refactoring<-feature/2460/promotion-green-keepiq	fix: make the feature/refactoring promotion green (phpcs, phpmd, phpstan, openap
+ConductionNL/keepiq#2463	d560a5899f3a91502456aabf762ac040c8725446	ag-8	2026-12-24	feature/test-coverage<-feature/2461/test-coverage-view-only-uses	test: list ViewOnlyCopyException as used by the version outcomes test
 ConductionNL/larpinq#1449	206de77a65c1a4d95b2b9aef049c6b4142339b10	ag-8	2026-12-24	feature/test-coverage<-feature/cov-larpinq-ag8-1224	test(e2e): the Stats tab lists the abilities of the character's world
 ConductionNL/launchpad#4648	8af4ab6d96d2caa07467bceb12393a6fbac964ef	ag-7	2026-12-24	main<-feature/archive-finished-changes-ag7-1224	docs(openspec): archive two finished changes and sync their specs
 ConductionNL/launchpad#4671	aedf201b5032eb235a3fb24524365491b13688da	rubenvdlinde	2026-12-24	main<-feature/stories-tracking-issues	chore(openspec): link each open change to its tracking story
@@ -97,6 +55,7 @@ ConductionNL/opencatalogi#3892	b4ba5a54cf90ef4999a4ac3313da3c42a494919f	rubenvdl
 ConductionNL/opencatalogi#3894	d6ba3bf92a3f8b1f2953a3d74e49b814062afcdf	cb-1	2026-12-24	main<-feature/3893/dataset-view-grouped-only	fix(tables): the dataset view groups through OpenRegister's grouped() only
 ConductionNL/openregister#16933	f98171074d9ce296707510cce4b82dce75fb73f0	rubenvdlinde	2026-12-24	main<-feature/schema-import-external-sources-l4	feat(schema-import): Objecttypen API adapter (L4)
 ConductionNL/openregister#17053	9fa41070ebd04abad0b961d8d2473212dcdd3521	cb-7	2026-12-24	main<-feature/schema-import-external-sources-l7	feat(schema-import): admin section for schema providers (L7)
+ConductionNL/openregister#17065	838590f40b9b10eda5b0ddce88c9e839c881613d	jc-7	2026-12-24	feature/refactoring<-feature/17061/phpmd-wmc-audit-query	refactor(audit): move the creation-window row filter and sort out of AuditQueryS
 ConductionNL/pipelinq#5584	088b9acc522dbaa4e40b3b3bedae13a1fea1998e	rubenvdlinde	2026-12-24	main<-feature/portal-contract-documents	feat(portal): a client downloads the papers of its own contract (PtDocuments)
 ConductionNL/pipelinq#5585	5dd0d3b3de0714e2b19289a9c21b8d968bbf9afd	rubenvdlinde	2026-12-24	main<-feature/callback-citizen-notifications-1	feat(callbacks): the citizen hears about their callback request
 ConductionNL/pipelinq#5586	9eb287b68f1876a2245aac8300a956e45aa18d6f	rubenvdlinde	2026-12-24	main<-feature/client-contract-documents	feat(portal): contract papers for the client; SLA first-response met on the firs
@@ -104,7 +63,6 @@ ConductionNL/pipelinq#5587	2c5d5ab7d1f0c525987ce76f343410948b43c877	rubenvdlinde
 ConductionNL/pipelinq#5588	59e6ab1e1c9c298bd1aad83b43588ceb52c424cb	rubenvdlinde	2026-12-24	main<-feature/portal-request-steps	feat(portal): the request form runs in steps with an attachments step (PtTicketN
 ConductionNL/pipelinq#5599	c54fe5e2c215d1aca6da095416c2014b8783c7a8	jc-3	2026-12-24	feature/refactoring<-feature/sig-units-pipelinq-jc3-1224	refactor: split three repair-step units under 25 NLOC
 ConductionNL/pipelinq#5615	fac45194595ef1f3610726b60e2a1d03ce76fcf6	rubenvdlinde	2026-12-24	main<-feature/stories-tracking-issues	chore(openspec): link each open change to its tracking story
-ConductionNL/pipelinq#5618	269aa057e33ec5ab9ed264970856abe00c361cb3	rubenvdlinde	2026-12-24	main<-feature/quote-contract-activates-sla	feat(quotes): a signed quote's contract joins its SLA policy's scope
 ConductionNL/pipelinq#5620	2fdf5cedaa66839a0d586989f253bdacecc607d3	cb-5	2026-12-24	feature/test-coverage<-feature/5619/format-test-coverage	style: format vitest specs on feature/test-coverage
 ConductionNL/portaliq#5041	b22cfd400d9c77fa4011a04ff21f6544291711ad	rubenvdlinde	2026-12-24	main<-feature/contracts-term-and-price	feat(site): a contract row shows its term and price per interval (PtContracts)
 ConductionNL/portaliq#5046	641847fb60eb54b7b8cb9c42150890fbee3dc2a7	rubenvdlinde	2026-12-24	main<-feature/mijn-conduction-record-list-phone-cards	feat(site): the own record list reads as cards on a phone (PtDocumentsPhone)
@@ -140,10 +98,11 @@ ConductionNL/stackiq#3012	7bfd003543ce9c3d4ec6025142483df59d10763e	cc-8	2026-12-
 ConductionNL/stackiq#3013	1736a1a8ffb1f24711aa63437c2ddeadfdc79e33	cb-7	2026-12-24	main<-feature/view-enrichment-organization-cb7-0834	feat(views): organization parameter, no-organization warning and enrichment cach
 ConductionNL/stackiq#3026	67b8203d84490b1f5bff5a7ef772a85d39f1ca41	rubenvdlinde	2026-12-24	main<-feature/stories-tracking-issues	chore(openspec): link each open change to its tracking story
 ConductionNL/thematiq#3733	99268b2717dc4bb34ba6f8ba6f69bf1bf819a94c	rubenvdlinde	2026-12-24	main<-feature/core-apps-proof-frankendesk	test(core-apps): mark the first-run wizard seen when seeding; frankendesk proof 
-ConductionNL/thematiq#3734	c3c778d9d51de693a17bb54650daf574b4811a1d	coordinator	2026-12-24	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/thematiq#3735	951d600967ded275f31f8ef3ae3942ccfce144d8	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/thematiq#3734	2b0b75b49c7a07f4ad5a97a55ea2361f8187eaa9	coordinator	2026-12-24	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/thematiq#3735	34565f9d5295984ccc9b01f6786e72141e99530d	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/thematiq#3738	2a1876fd3c9ed517f8aa2d40d62eaf93bec046cc	rubenvdlinde	2026-12-24	main<-feature/frankendesk-deck-nav-actions-square	fix(deck,notes,frankendesk): frankendesk core-apps findings on Deck, Notes and d
 ConductionNL/thematiq#3756	5658a4c677ff3a1cfacdb539cf412decec50cda7	rubenvdlinde	2026-12-24	main<-feature/stories-tracking-issues	chore(openspec): link each open change to its tracking story
+ConductionNL/thematiq#3762	1335208ec59ad2d88cd9d81d938e5c93c5a93b32	jc	2026-12-24	main<-feature/3743/archive-menu-app-titles	docs(openspec): archive menu-app-titles into workplace-layout
 ConductionNL/versioniq#1202	65d170d1d3238992f2ff55bcde6f11345f013d11	cb-2	2026-12-24	feature/refactoring<-feature/sig-versioniq-cb2-1224	refactor: split four units over 17 NLOC (Pat, PatResolver, SkipList, PatchPolicy
 ConductionNL/versioniq#1203	d8cade08d1911eb59172aa0bd764a2075bd9f009	cc-4	2026-12-24	feature/refactoring<-feature/sig-versioniq-cc4-1224	refactor(api): split setPolicy, updateAutoUpdateSettings, filePolicies
 ConductionNL/workspace-demo#380	b04f9567ce40ba294982fe6529f6f8b371948a7a	rubenvdlinde	2026-12-24	main<-feature/portal-seed-client-administrator	feat(portal-seed): make the seeded account a client administrator
