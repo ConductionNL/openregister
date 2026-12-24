@@ -230,3 +230,4 @@
 2026-12-24T21:51:11Z cb-3 start
 2026-12-24T21:52:37Z cb-3 end none looked at hermiq#2624, nextcloud-vue#3672 (fix already in PR #3673 awaiting review); no build
 - 2026-12-24T21:52:37Z cb-3 run-end 6m reason:other: review queue empty; PR 16570 already refused once, not retried; assigned stories need the reference stack or another worker's review stories:none
+2026-12-24T22:50:35Z cb-3 start
