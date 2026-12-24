@@ -1,1 +1,1 @@
-2026-12-24T02:28:08Z waits on workspace-demo Image run 51491403603 (branch feature/conduction-shillinq-bigint, draft workspace-demo#377, SHILLINQ_REF -> be544bae, push false): green -> mark #377 READY, after merge dispatch Image on main with push, then re-measure (BOARDS=conduction-Shell first)
+2026-12-24T02:59:34Z waits on workspace-demo#377 merge (READY, branch Image run 51491403603 green); then dispatch Image on main with push true and re-measure (BOARDS=conduction-Shell first)

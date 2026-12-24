@@ -184,3 +184,5 @@
 2026-12-24T01:00:24Z cc-4 start
 2026-12-24T02:01:29Z cc-4 start
 2026-12-24T02:03:38Z cc-4 end app-stackiq green:covered scenarios:- perf:0 sig:3 units
+2026-12-24T03:01:15Z cc-4 start
+2026-12-24T03:02:04Z cc-4 end app-openregister saturated, taking app-integriq
