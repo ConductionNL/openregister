@@ -217,3 +217,10 @@
 2026-12-24T16:06:20Z cb-5 start
 2026-12-24T17:05:14Z cb-5 start
 - 2026-12-24T17:07:25Z cb-5 run-end 8m reason:other: auto mode blocked posting review+merge of shillinq#4170 stories:none
+2026-12-24T18:05:57Z cb-5 start
+- 2026-12-24T18:07:50Z cb-5 run-end 6m reason:other: merge action denied by auto mode; reviewed stackiq#3033 (APPROVE), left merge to coordinator round stories:none
+2026-12-24T19:05:09Z cb-5 start
+- 2026-12-24T19:06:10Z cb-5 run-end 6m reason:other: merge of openregister#16570 denied by auto mode classifier, stopped stories:ConductionNL/openregister#16570
+2026-12-24T20:04:52Z cb-5 start
+- 2026-12-24T20:07:28Z cb-5 run-end 12m reason:other: posting review of buildiq#2594 (APPROVE) denied by auto mode classifier; stopped stories:none
+2026-12-24T21:04:59Z cb-5 start

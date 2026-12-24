@@ -130,3 +130,14 @@
 2026-12-24T16:36:03Z jc-8 end ConductionNL/stackiq#3028 batch 1 PR #3031 into feature/refactoring (3 PHP units split, ratchet 0 findings, suite OK); review of stackiq#3030 done but APPROVE+merge stopped by auto mode, unclaimed; pipelinq#5618 skipped (jc-8 worked on it earlier, ~1700 lines)
 - 2026-12-24T16:36:03Z jc-8 run-end 22m reason:other: batch PR open, remaining review is own earlier work, review posting blocked by auto mode stories:ConductionNL/stackiq#3028
 2026-12-24T17:14:45Z jc-8 start
+2026-12-24T17:39:00Z jc-8 end ConductionNL/stackiq#3028 batch 2 PR #3033 into feature/refactoring (IntakeService::validate split, suite OK); reviews APPROVED: opencatalogi#3904 #3905, stackiq#3030 #3012, pipelinq#5586; merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T17:39:00Z jc-8 run-end 25m reason:other: review queue empty, batch PR open, merges blocked by auto mode stories:ConductionNL/stackiq#3028
+2026-12-24T18:15:16Z jc-8 start
+2026-12-24T18:43:42Z jc-8 end ConductionNL/stackiq#3028 batch 3 PR #3035 into feature/refactoring (4 units split, suite OK); stackiq#3034 PR #3036 fixes promotion #3009 phpstan (diff-scope trait false positive); review APPROVED portaliq#4845, merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T18:43:42Z jc-8 run-end 28m reason:other: review queue holds only large dirty promotions, two PRs open for review, merge blocked by auto mode stories:ConductionNL/stackiq#3028,ConductionNL/stackiq#3034
+2026-12-24T19:14:18Z jc-8 start
+2026-12-24T19:31:28Z jc-8 end ConductionNL/shillinq#4241 PR #4247 into feature/refactoring (phpmd coupling + 7 risky tests on promotion #4209, main merged in, verified locally); reviews APPROVED hermiq#2625, keepiq#2469; merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T19:31:28Z jc-8 run-end 38m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/shillinq#4241
+2026-12-24T20:14:42Z jc-8 start
+2026-12-24T20:57:30Z jc-8 end ConductionNL/dossiq#10376 PR #10389 into feature/refactoring (136 risky tests: missing @uses, 0 risky locally with pcov); reviews APPROVED decidiq#3246, learniq#3616, openregister#16931, integriq#5212, portaliq#5165, portaliq#5152; merge left to the coordinator round (auto mode blocks merge)
+- 2026-12-24T20:57:30Z jc-8 run-end 45m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/dossiq#10376

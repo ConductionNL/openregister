@@ -208,3 +208,14 @@
 2026-12-24T16:54:40Z cc-3 start
 2026-12-24T17:20:00Z cc-3 end ConductionNL/portaliq#5154 PR #5159 opened (phpstan+coverage fixed, phpmd open)
 - 2026-12-24T17:20:00Z cc-3 run-end 26m reason:other: PR opened, waiting on review and CI; remaining stories need large work stories:ConductionNL/portaliq#5154
+2026-12-24T17:53:54Z cc-3 start
+2026-12-24T18:13:47Z cc-3 end ConductionNL/openregister#16989 reproduced gates 1-19 only, spec gates too slow to finish; claim released, no PR
+- 2026-12-24T18:13:47Z cc-3 run-end 28m reason:other: gate run too slow, no PR; review queue and assigned PRs were empty stories:ConductionNL/openregister#16989
+2026-12-24T18:55:46Z cc-3 start
+2026-12-24T18:58:10Z cc-3 end ConductionNL/stackiq#3035 review read in full (no findings) but approve+merge was blocked by auto mode; stackiq#3036 reviewed and merged
+- 2026-12-24T18:58:10Z cc-3 run-end 14m reason:other: auto mode blocked approve/merge post on stackiq#3035 stories:none
+2026-12-24T19:54:15Z cc-3 start
+2026-12-24T19:56:05Z cc-3 end ConductionNL/openregister#16867 reviewed in full, APPROVE posted; merge step blocked by auto mode, left for coordinator round
+- 2026-12-24T19:56:05Z cc-3 run-end 8m reason:other: auto mode blocked review-queue merge on openregister#16867; no further work taken stories:none
+2026-12-24T20:54:20Z cc-3 start
+2026-12-24T20:55:48Z cc-3 run-end 8m reason:other: auto mode blocked posting the review approval and merge for buildiq#2610 stories:none

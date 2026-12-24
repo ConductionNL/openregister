@@ -206,3 +206,15 @@
 2026-12-24T16:58:40Z cb-4 start
 2026-12-24T17:20:00Z cb-4 end ConductionNL/filinq#3091 reviewed+merged; integriq#5202 review post/merge blocked by auto mode
 - 2026-12-24T17:20:00Z cb-4 run-end 22m reason:other: auto mode blocked review post+merge of integriq#5202 stories:none
+2026-12-24T17:58:39Z cb-4 start
+2026-12-24T18:03:37Z cb-4 end ConductionNL/filinq#3093,#3094,#3092 reviewed+merged; integriq#5202 approved, merge blocked by auto mode (left for merge round); openregister#16570 left for merge round (checks running)
+- 2026-12-24T18:03:37Z cb-4 run-end 19m reason:other: auto mode blocked review-queue merge of integriq#5202; no stories built stories:none
+2026-12-24T18:58:21Z cb-4 start
+2026-12-24T18:59:36Z cb-4 end none openregister#16570 approved, merge blocked by auto mode (left for merge round); no stories built
+- 2026-12-24T18:59:36Z cb-4 run-end 6m reason:other: auto mode blocked review-queue merge of openregister#16570; assigned stories need a live Nextcloud stack, none built stories:none
+2026-12-24T19:59:07Z cb-4 start
+2026-12-24T20:01:57Z cb-4 end ConductionNL/stackiq#3042 reviewed APPROVE (merge refused: needs-review, left for round)
+- 2026-12-24T20:01:57Z cb-4 run-end 12m reason:other: remaining review-queue PRs too large (>1500 lines) to review in full; own PR openregister#16570 merge left for round (exit 5) stories:none
+2026-12-24T20:58:12Z cb-4 start
+2026-12-24T21:03:21Z cb-4 end ConductionNL/keepiq#2472,dossiq#10388 reviewed APPROVE and merged; openregister#17069 review post+merge blocked by auto mode classifier (left unposted); stackiq#3041 nothing to build, released
+- 2026-12-24T21:03:21Z cb-4 run-end 13m reason:other: auto mode blocked the openregister#17069 approve+merge; remaining queue PRs >1500 lines or promotions stories:stackiq#3041

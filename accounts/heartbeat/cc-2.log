@@ -203,3 +203,13 @@
 2026-12-24T16:46:55Z cc-2 start
 2026-12-24T16:51:55Z cc-2 end ConductionNL/opencatalogi#3900 accepted and merged handed-back PR; stories thematiq#3741, openregister#17035 (need live reference stack) and dossiq#10374 (no concrete flagged units, no test stack) released with comments
 - 2026-12-24T16:51:55Z cc-2 run-end 12m reason:other: no story workable without reference stack or test stack; queue empty stories:opencatalogi#3900
+- 2026-12-24T18:01:11Z cc-2 end portaliq#5154 PR #5160 baselines 6 phpstan errors; phpmd open
+- 2026-12-24T18:01:11Z cc-2 run-end 25m reason:other: no phpstan/phpmd locally, ending after one PR stories:ConductionNL/portaliq#5154
+2026-12-24T18:48:18Z cc-2 start
+- 2026-12-24T18:49:07Z cc-2 run-end 12m reason:other: queues empty, assigned stories need gate/perf stacks absent here, others claimed or covered by cc-8 stories:none
+2026-12-24T19:47:17Z cc-2 start
+2026-12-24T19:47:56Z cc-2 end none no story taken: review/mine queues empty; top ready stories need a live perf stack or wait on open PRs
+- 2026-12-24T19:47:56Z cc-2 run-end 8m reason:other: no tractable ready story (perf needs live stack; gate stories wait on 20 open PRs; maintainability story already shows nothing flagged) stories:
+2026-12-24T20:47:27Z cc-2 start
+2026-12-24T20:48:25Z cc-2 end none review/mine queues empty; assigned stories wait on open PR merges (portaliq#5164, or-gates-spec PRs)
+- 2026-12-24T20:48:25Z cc-2 run-end 6m reason:no-ready-story stories:

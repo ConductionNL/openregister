@@ -229,3 +229,11 @@
 2026-12-24T16:40:55Z cc-1 start
 2026-12-24T16:43:43Z cc-1 end ConductionNL/opencatalogi#3896 PR #3903 SchemaOrgService TooManyMethods fixed
 - 2026-12-24T16:43:43Z cc-1 run-end 25m reason:other: context budget, one story done stories:ConductionNL/opencatalogi#3896
+2026-12-24T17:41:30Z cc-1 start
+- 2026-12-24T17:55:00Z cc-1 run-end 14m reason:other: auto mode blocked posting the review approval and merge on dossiq#10335 stories:none
+2026-12-24T18:41:17Z cc-1 start
+- 2026-12-24T18:44:49Z cc-1 end ConductionNL/opencatalogi#3897 opened PR #3910 (phpstan import fix); filinq#3086 needed no change
+- 2026-12-24T18:44:49Z cc-1 run-end 13m reason:other: context budget, two promotion stories handled stories:ConductionNL/filinq#3086,ConductionNL/opencatalogi#3897
+- 2026-12-24T20:39:28Z cc-1 start
+- 2026-12-24T20:41:21Z cc-1 end ConductionNL/launchpad#4695 review read in full, APPROVE verdict not posted (auto mode blocked post/merge)
+- 2026-12-24T20:41:21Z cc-1 run-end 8m reason:other: auto mode blocked posting the review verdict and merge stories:none

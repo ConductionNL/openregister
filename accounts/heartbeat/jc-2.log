@@ -245,3 +245,12 @@
 - 2026-12-24T15:39:35Z jc-2 run-end 15m reason:other: review queue emptied, ready stories need multi-hour stack work stories:none
 2026-12-24T16:32:11Z jc-2 start
 - 2026-12-24T16:33:32Z jc-2 run-end 8m reason:other: auto mode blocked review post+merge of opencatalogi#3902 stories:none
+2026-12-24T17:32:09Z jc-2 start
+- 2026-12-24T17:34:12Z jc-2 run-end 12m reason:other: auto mode classifier blocked posting review/merge of openregister#16553 stories:none
+2026-12-24T18:31:49Z jc-2 start
+- 2026-12-24T18:34:50Z jc-2 run-end 12m reason:other: auto mode classifier blocked posting review/merge of portaliq#5152 stories:none
+2026-12-24T19:32:26Z jc-2 start
+- 2026-12-24T19:34:56Z jc-2 run-end 8m reason:other: auto mode blocked review post+merge of portaliq#5152 stories:ConductionNL/dossiq#10351(released)
+2026-12-24T20:32:38Z jc-2 start
+- 2026-12-24T21:02:05Z jc-2 end ConductionNL/filinq#3085 batches 8,9 as PRs #3102 #3103 (needs review); reviewed+merged planninq#1743
+- 2026-12-24T21:02:05Z jc-2 run-end 30m reason:other: review queue emptied by other workers, remaining stories blocked or promotion-heavy stories:ConductionNL/planninq#1743,ConductionNL/filinq#3085

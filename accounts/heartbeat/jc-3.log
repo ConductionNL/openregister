@@ -248,3 +248,14 @@
 - 2026-12-24T15:40:13Z jc-3 run-end 6m reason:no-ready-story (remaining ready stories need the live demo/reference stack, released by others the same way) stories:none
 2026-12-24T16:39:46Z jc-3 start
 - 2026-12-24T16:41:11Z jc-3 run-end 8m reason:other: auto mode blocked posting review/merge of pipelinq#5618 stories:none
+2026-12-24T17:38:47Z jc-3 start
+- 2026-12-24T17:40:57Z jc-3 run-end 8m reason:other: auto mode blocked review post/merge on launchpad#4695 stories:none
+- 2026-12-24T18:39:08Z jc-3 start
+- 2026-12-24T18:41:44Z jc-3 end ConductionNL/keepiq#2460 PR #2467 opened (phpmd+phpstan fixes)
+- 2026-12-24T18:41:44Z jc-3 run-end 12m reason:other: context budget, one story built, review queue empty stories:ConductionNL/keepiq#2460
+2026-12-24T19:39:07Z jc-3 start
+2026-12-24T19:43:55Z jc-3 end ConductionNL/filinq#3085 measured only, claim released
+- 2026-12-24T19:43:55Z jc-3 run-end 20m reason:other: ready stories blocked (dossiq#10351 on #10352 draft/library release), in review (portaliq#5151), or need a profiled stack (portaliq#5081); filinq#3085 measured, no change stories:ConductionNL/dossiq#10351,ConductionNL/portaliq#5151,ConductionNL/portaliq#5081,ConductionNL/filinq#3085
+2026-12-24T20:38:37Z jc-3 start
+2026-12-24T20:40:30Z jc-3 end none no buildable ready story (checked dossiq#10351 blocked, portaliq#5151 in review, .github#1173 done today, dossiq#10373 needs reference stack)
+- 2026-12-24T20:40:30Z jc-3 run-end 12m reason:no-ready-story stories:none

@@ -225,3 +225,12 @@
 2026-12-24T16:38:30Z cb-1 start
 2026-12-24T16:50:00Z cb-1 end ConductionNL/dossiq#10335 reviewed in full, no red findings; APPROVE post+merge blocked by auto mode classifier, not posted
 - 2026-12-24T16:50:00Z cb-1 run-end 12m reason:other: auto mode blocked posting the APPROVE review and merging dossiq#10335 stories:none
+2026-12-24T18:38:19Z cb-1 start
+2026-12-24T18:43:32Z cb-1 end ConductionNL/openregister#16976 PR #17068 pin bump opened
+- 2026-12-24T18:43:32Z cb-1 run-end 25m reason:other: no reviewable PR (queue only huge promotions, 5152 claimed by jc-2), one fix PR opened stories:ConductionNL/openregister#16976
+2026-12-24T19:37:16Z cb-1 start
+2026-12-24T19:40:31Z cb-1 end ConductionNL/.github#1191 no build, pin bump already in openregister#17068
+- 2026-12-24T19:40:31Z cb-1 run-end 6m reason:other: no buildable story (perf/core-apps stories need reference stack; review queue empty) stories:ConductionNL/dossiq#10373,ConductionNL/thematiq#3744,ConductionNL/.github#1191
+2026-12-24T20:36:44Z cb-1 start
+2026-12-24T20:39:22Z cb-1 end ConductionNL/stackiq#3041 no work needed (Hydra Gates not red at head), released
+- 2026-12-24T20:39:22Z cb-1 run-end 2m reason:other: merge of openregister#16570 denied by auto mode; review queue held by other workers; stories:ConductionNL/stackiq#3041
