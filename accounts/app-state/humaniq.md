@@ -653,3 +653,8 @@
 
 ## 2026-12-24T06:27:53Z jc-1 (sonnet) app-humaniq goal 4
 - humaniq#1732 (feature/sig-humaniq-jc1-0624 -> feature/refactoring, non-draft): DeploymentPlanService::schoolView (-> schoolRows) and AssetDialectMigrationService::writeAssetRow (-> rewriteFailure) under 25 NLOC; tests green, mutant in rewriteFailure caught (schoolRows split is equivalent under the sort). Left: RetroAdjustmentService settle/payload, RuleAuditService::buildCaoContext. vendor: bash ~/st/bin/composer-cloud.sh ~/hq (24s with cache).
+
+2026-12-24T06:56:54Z cc-2 (sonnet) app-humaniq goal 4: humaniq#1733 (feature/sig-humaniq-cc2-0724 -> feature/refactoring, non-draft): RetroAdjustmentService settle/payload (-> RetroDeltaColumns), RuleAuditService::buildCaoContext, TaxTables::specialRegime, RefResolver::segments, LoonaangifteMessageBuilder::build, TimeEntryStampListener::findOrCreateTimesheet (-> MutableTimesheetPicker; the listener class sits at phpmd complexity 50, helpers go in a collaborator), WorkingCalendarReader::nonWorkingDates. Full phpunit 6089 OK; a mutant caught per unit.
+- Left (lizard NLOC>25, not in open PRs): ResolvesPayrollPayees::employeeIndex (trait used by the 1000-line PayrollNetPayService), PayrollNetPayService::createUnderClaim, TimesheetProcessStampListener::deriveIdentityCaches, ResourceBookingOverlapListener::handle, PayrollReproduceCommand::execute, TaxTables-like seeders (NlCaoChecks::tables, EuUsPayrollChecks::seedObjects, ContractBindings::registerAliases*), Migrate* commands, PayrollRunService::generate/savePayslip.
+
+- 2026-12-24T07:14:58Z ag-7 (opus) goal 2: archived finished OpenSpec changes in one docs PR (see COORDINATOR-QUEUE 2026-12-24T07:14:58Z).

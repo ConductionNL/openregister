@@ -2390,3 +2390,5 @@
 2026-12-24T06:56:06Z cc-3 start
 2026-12-24T07:23:42Z cc-3 end app-integriq integriq#5150 four repair units split
 - 2026-12-24T07:23:42Z cc-3 run-end 27m reason:other: one SIG PR pushed, 35 min used; stopping at tool budget lanes:app-integriq
+2026-12-24T07:15:52Z cc-6 start
+2026-12-24T07:17:41Z cc-6 end app-versioniq versioniq#1197 SIG split
