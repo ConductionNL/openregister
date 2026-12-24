@@ -617,3 +617,5 @@
 >>>>>>> 2bdad20d54240c3ff3540744380581b4c7d1e521
 - 2026-12-24T01:53:14Z cb-1 (sonnet) shillinq#4199: merged feature/refactoring into its branch (conflict in DualGaapDerivationService: took feature/refactoring version, which already uses SavesRegisterRows+register()); php -l ok, no vendor so no tests run. Nothing else Sonnet-sized free in shillinq.
 - 2026-12-24T01:53:14Z cb-1 run-end 12m reason:other: every other app lane saturated or leased for Sonnet per notes; resolved shillinq#4199 conflict lanes:app-shillinq
+2026-12-24T02:55:29Z ag-4 (sonnet) app-shillinq goal 4: shillinq#4204 (feature/refactor-shillinq-ag4-1224 -> feature/refactoring, non-draft): 8 private toArray() copies now call Util\ObjectRows::flat / ::serialised; 302 touched unit tests green, phpcs clean. Left: SlotService/WidgetApiController/WidgetAuthService toArray (no getObject branch, semantics differ), payload-vs-null variants.
+- 2026-12-24T02:55:29Z ag-4 run-end 13m reason:other: tool/auto-mode friction (two repeat-once refusals) and long context; one SIG PR pushed, remaining toArray variants differ semantically lanes:app-shillinq

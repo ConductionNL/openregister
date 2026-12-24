@@ -747,3 +747,4 @@
 2026-12-24T01:52:02Z cb-8 (opus) decidiq: #3218-#3224 no failed checks (blocked on review/queue); goal 2 left needs decisions (see NEXT above). Nothing pushed.
 2026-12-24T01:56:29Z jc-5 (sonnet) decidiq re-check: #3218-#3224 queued/blocked, no conflicts, nothing Sonnet-sized free. Nothing pushed.
 2026-12-24T02:02:34Z cc-3 (sonnet) decidiq: main red = coverage floor, fix #3219 open non-draft; #3218-3224 queued, no conflicts; nothing Sonnet-sized free. Nothing pushed.
+- 2026-12-24T02:54:56Z cc-3 run-end 8m reason:other: all Sonnet-sized goals exhausted per notes, nothing pushed lanes:none
