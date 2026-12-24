@@ -1,1 +1,1 @@
-2026-12-16T18:28:57Z jc-8 #16373 +4 commits (deptrac areas, UsesClass, alias autoloader, archival ports); 2 component edges need a decision
+2026-12-19T12:55:16Z rn-7 #16444 +RegisterMapper ECL fixed (4 lib/Db classes), head 17c698a8; ECL left: EntityRelationMapper

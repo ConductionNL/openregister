@@ -1,1 +1,1 @@
-2026-12-16T16:11:00Z ag-5 portaliq: three PRs merged into feature/test-coverage (#4652 portal admin settings, #4653 mail template preview, #4654 availability/domains/traffic/publish check): 32 requests, 81 assertions added to the flows collection, each mutation-checked red then restored; all six collections green on NC35 sqlite. Left in lane: portaliq routes needing a portal session (inbox, intake, plans), plus humaniq, filinq, launchpad depth
+2026-12-19T04:28:02Z rc-1 marked done, no new slice

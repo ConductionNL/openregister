@@ -1,0 +1,1 @@
+2026-12-17T10:16:00Z ci-report-github: all four PART=github items have PRs open (.github#1095 supersession check, #1096 backport pull_request, #1097 release blob-less checkout, #1098 staging). Not done: PHPUnit canary leg (needs the phpunit job split), backport caller switch is the apps part.

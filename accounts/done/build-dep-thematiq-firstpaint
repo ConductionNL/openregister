@@ -1,0 +1,1 @@
+2026-12-19T10:44:00Z rn-8 nothing to build: thematiq main already declares --lp-first-paint-column-width 1280px and --lp-first-paint-item-margin 10px in css/token-overrides/kvk.css:512-513 and rijkshuisstijl.css:85-86; launchpad first-paint-page-column 3.1 only needs ticking (build-launchpad)

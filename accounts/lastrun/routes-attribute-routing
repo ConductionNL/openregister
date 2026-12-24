@@ -1,1 +1,1 @@
-2026-12-16T00:19:29Z cc-7 recheck: .github#1063 still open
+2026-12-17T06:46:50Z ag-8 batch 1 openregister#16414 (29 routes: setup, exampleSet, federation, federatedConfig; AttributeRoutes reader for RouteTemplates + newman coverage); routes.php 2705 -> 2673

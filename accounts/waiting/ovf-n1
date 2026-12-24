@@ -1,1 +1,1 @@
-2026-12-16T17:20:49Z waiting on merges (prompt items and pipelinq browser findings all done earlier)
+2026-12-19T09:32:41Z nothing buildable: prompt items done, every build-<app> lane done except keepiq (external only) and portaliq/learniq (own lanes); re-checked cx-8

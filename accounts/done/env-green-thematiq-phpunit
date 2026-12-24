@@ -1,0 +1,1 @@
+2026-12-17T01:06:15Z PHPUnit (50 shards) and PHPUnit coverage green on thematiq main run 49707822378; remaining red there (Hydra Gates, Newman, E2E, Quality Report) belongs to other env-green-thematiq lanes

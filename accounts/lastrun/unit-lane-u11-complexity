@@ -1,1 +1,1 @@
-2026-12-16T03:57:12Z cc-7 no PR: complexity picks are MagicMapper/ObjectsController/MagicSearchHandler (perf read path) or ConfigurationFlowTransfer::importFlow whose CCN 7 is nullable-type '?' tokens counted by lizard; nothing honest to cut
+2026-12-17T05:36:36Z ag-8 PR 16404 merged to feature/refactoring: EncryptedSetHeader::isKnown, BagAddressLookup::answer, FlowRunSeeds::seed split (fitted McCabe>10 lines 84 -> 17); next by fitted McCabe: EvaluationCorpus::document, ReportSectionSource::__construct, BaseAttachments::fromCell, PartyProfile::compareProperty

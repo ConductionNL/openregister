@@ -1,1 +1,1 @@
-2026-12-16T03:50:55Z cc-7 PR 16333 merged to feature/refactoring: 4 PermissionHandler refusal-logging units within 15 lines (22 -> 18 over bound)
+2026-12-19T05:37:24Z cx-7 PR 16442 merged to feature/refactoring: initializeSearchHandler 28->7, availableActions split, registrar wiring fixture fixed

@@ -1,0 +1,1 @@
+2026-12-19T04:42:28Z newman-1 apps: openregister 1290/1290 routes reached (earlier runs), decidiq reds are sqlite-only (need PG), larpinq has 5 collections (reach-read/write, flows, standard, main) over 63 routes; remaining work is depth on larpinq and needs a full NC stack, not started by rc-3

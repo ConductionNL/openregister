@@ -1,1 +1,1 @@
-2026-12-16T14:41:56Z ag-7 #16370 merged up with feature/performance (0270f0a9); Architecture suite >9 min here, baseline comparison not finished; #14064 not started
+2026-12-16T22:14:13Z jc-8 finished: all three ported (#16370 #16381 merged into feature/performance, #16366 ready to main)

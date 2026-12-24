@@ -1,1 +1,1 @@
-2026-12-16T15:01:24Z waits on hermiq#2443 CI (now also carries the PHPUnit fixes) and merge; left: openai-php audit ignore (Ruben), gate-7 product decision, phpmd structural, Playwright, 3 unread PHPUnit failures
+2026-12-19T11:27:41Z .github#1135 (gate-122 ctor params / preamble clones, Ruben merges; still open) then hermiq#2469 CI re-run

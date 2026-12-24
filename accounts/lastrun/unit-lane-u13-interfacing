@@ -1,1 +1,1 @@
-2026-12-16T02:50:27Z jc-8 PR 16316 merged to feature/refactoring: broker guards take BrokerCallRun/CredentialAdmissionRequest; noted lizard parameter-attribute blind spot
+2026-12-19T05:29:16Z cx-7 PR 16441 merged to feature/refactoring: MagicSearchHandler ctor 14 params -> 4 bundles

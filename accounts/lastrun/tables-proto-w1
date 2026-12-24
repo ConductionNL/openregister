@@ -1,0 +1,1 @@
+2026-12-19T10:35:12Z cx-7 #3420 reader-gets-403 unit test pushed (2d8348f, ColumnServiceCreatePermissionTest, draft ConductionNL/tables#107); next: live CSV import into a json column and a run of column-json.spec.ts on a stack with Tables installed (php-scoper missing from composer-cloud vendor: post-install failed, vendor otherwise usable), then #3421

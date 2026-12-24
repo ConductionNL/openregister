@@ -63,3 +63,26 @@
 - 2026-12-12T19:05:08Z END of run. Merged: hermiq#2355 (AgentDetail duplicate layout id 11: the CnDashboardGrid late-cell NOTE), planninq#1601 (comment row spec follows CnNotesTab), integriq#4756 (emptied allowlist sent as null), pipelinq#5069 (quote without lines cannot be sent), shillinq#3834 (VAT correction/fiscal year headerActions). MERGE PLEASE: nextcloud-vue#3542 (validateManifest warns on duplicate grid ids), #3543 (CnObjectListWidget editableWhen/lockedNote). FREE with plan in queue: pipelinq sent-quote lines read-only (after #3543 -dev), shillinq Not found on btw-correcties/fiscal-years detail. Nothing verified live this run (no stack). NEXT RUN: check #3542/#3543 merged; then pipelinq adoption of editableWhen. Leases released.
 - 2026-12-12T19:10:51Z coordinator merged nextcloud-vue#3542 (validateManifest warns on duplicate grid ids). Still queued: #3543
 - 2026-12-12T19:11:09Z coordinator merged nextcloud-vue#3543 (CnObjectListWidget editableWhen/lockedNote). All PRs of this run settled. NEXT: pipelinq quote-lines editableWhen + lockedNote once the next -dev is out (plan in queue)
+- 2026-12-19T09:38:56Z HALTED (13 Dec halt; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T10:39:02Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T11:39:10Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T12:39:13Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T13:39:10Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T14:39:03Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T15:39:07Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T16:39:11Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T17:39:01Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T18:39:07Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T20:39:03Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T21:39:06Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T22:38:55Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T23:38:58Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-20T00:39:10Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-20T01:39:05Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-20T02:38:50Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-20T03:39:03Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-20T04:39:10Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-20T05:39:01Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-20T06:39:04Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-20T07:39:09Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-20T08:39:21Z HALTED (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held. Paused own routine trig_01WiZbyq8irhWJshoswGvLYM (enabled:false).

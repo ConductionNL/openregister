@@ -1,0 +1,6 @@
+# Lane floor-none (17 Dec 2026): component_independence / component_entanglement measure "none"
+
+Read accounts/WORKER.md first. The main-green work of 17 Dec found that ConductionNL/.github's maintainability floor check (`floor_check.py against-floor`, in the Hydra Gates job) measures `component_independence` and `component_entanglement` as `none` on launchpad and filinq, against committed floors like 5.50, so the floor step is red for a reason that is not the code. Separately, filinq's PHP component_independence floor (94.5%) was never met under today's counting (93.8% at the commit it was recorded at, aff2d60). See audit/maintainability-floor-2026-12-17.md and .github#1091 (floors measured with their recorded counting).
+1. Find why the measurement returns none (component detection, scope, a counting change after #1075/#1091) and fix the measurement in ConductionNL/.github, with a regression test on a fixture app. Never lower a floor; a floor recorded under a different counting is compared under that counting (as #1091 does).
+2. Re-measure launchpad, filinq and the other fleet apps and list, per app, the floor checks that are red for real.
+PR to ConductionNL/.github main, non-draft, `MERGE PLEASE (Ruben) .github#<n>` in COORDINATOR-QUEUE.md. Touch accounts/done/$LANE when it is open.

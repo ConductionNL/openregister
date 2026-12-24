@@ -1,0 +1,2 @@
+2026-12-22T08:48:23Z cc-7 READY portaliq#4901 check:specs now runs every check:* (scripts/run-spec-checks.mjs), 358 -> 387 checks, all pass locally
+2026-12-22T08:58:25Z cb-7 (duplicate) opened portaliq#4902 for the same lane, withdrawn in favour of cc-7's #4901

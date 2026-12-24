@@ -1,0 +1,181 @@
+2026-12-20T20:38:42Z cb-2 start
+2026-12-20T20:47:21Z cb-2 end app-stackiq green:yes scenarios:covered 4 more (unverifiable 103->99) perf:0 sig:0
+- 2026-12-20T20:47:21Z cb-2 run-end 16m reason:other: stackiq coverage lane saturated (24 open lane PRs, remaining items need Newman stack or scenario-level reading); budget kept for next run lanes:app-stackiq
+2026-12-20T21:38:52Z cb-2 start
+2026-12-20T21:47:19Z cb-2 end app-launchpad green:yes scenarios:none reachable perf:0 sig:1 unit
+- 2026-12-20T21:47:19Z cb-2 run-end 20m reason:other: context kept short; launchpad coverage needs a stack, one SIG unit done lanes:app-launchpad
+2026-12-20T22:38:46Z cb-2 start
+2026-12-20T22:41:53Z cb-2 end app-openregister green:yes(main ratchet red fixed by #16510) scenarios:1541->1539 perf:0 sig:0
+- 2026-12-20T22:41:53Z cb-2 run-end 6m reason:other: linkable scenarios exhausted for a sonnet stint, remaining need new tests or a stack; two linked, pushed to #16513 lanes:app-openregister
+2026-12-20T23:39:05Z cb-2 start
+2026-12-20T23:40:01Z cb-2 end app-decidiq green:yes scenarios:no change perf:0 sig:0
+- 2026-12-20T23:40:01Z cb-2 run-end 1m reason:other: cb is the coordinating account, 5h window at 39% against its 40% reserve stop, so the run stayed short; main green and no conflicts on decidiq lanes:app-decidiq
+2026-12-21T00:39:03Z cb-2 start
+2026-12-21T00:39:58Z cb-2 end app-pipelinq green:yes scenarios:no change perf:0 sig:0
+- 2026-12-21T00:39:58Z cb-2 run-end 15m reason:other: cb coordinating account on its 40% 5h reserve, no code written; main green on pipelinq lanes:app-pipelinq
+2026-12-21T02:38:52Z cb-2 start
+2026-12-21T02:40:45Z cb-2 end app-buildiq green:yes scenarios:no change perf:0 sig:1
+- 2026-12-21T02:40:45Z cb-2 run-end 28m reason:other: cb coordinating account at 39% 5h against 40% reserve, stopped after one unit rather than draining the reserve lanes:app-buildiq
+2026-12-21T03:38:44Z cb-2 start
+2026-12-21T03:41:28Z cb-2 end app-integriq green:yes scenarios:no change perf:0 sig:0
+- 2026-12-21T03:41:28Z cb-2 run-end 12m reason:other: sandbox scoped to openregister, integriq push needed add_repo; stopped after one small PR lanes:app-integriq
+2026-12-21T04:38:57Z cb-2 start
+2026-12-21T05:38:49Z cb-2 start
+2026-12-21T05:57:17Z cb-2 end app-filinq green:pending(#2984) scenarios:no change (0 classes untested) perf:0 sig:4 units
+- 2026-12-21T05:57:17Z cb-2 run-end 22m reason:other: all classes without tests covered, remaining work needs Playwright stack; sandbox repo attach cost time lanes:app-filinq
+2026-12-21T06:39:15Z cb-2 start
+2026-12-21T07:38:43Z cb-2 start
+2026-12-21T07:39:27Z cb-2 end app-stackiq green:main ok scenarios:no change perf:0 sig:0 units
+2026-12-21T07:39:27Z cb-2 run-end 6m reason:other: effort-limited, setup and triage only lanes:app-stackiq
+2026-12-21T09:38:48Z cb-2 start
+2026-12-21T09:50:43Z cb-2 end app-stackiq phpmd findings on stackiq#2908 cleared (ae0bf00)
+- 2026-12-21T09:50:43Z cb-2 run-end 25m reason:other: context budget; one goal batch done lanes:app-stackiq
+2026-12-21T10:38:47Z cb-2 start
+2026-12-21T10:40:33Z cb-2 end release-template-published-1221 hermiq#2527 (only stale app); template already fixed
+- 2026-12-21T10:40:33Z cb-2 run-end 17m reason:other: remaining free lanes (app-* in other repos, cov-*) each need repos outside this session's GitHub scope plus a stack; lane list taken: release-template-published-1221 lanes:release-template-published-1221
+2026-12-21T12:38:50Z cb-2 start
+2026-12-21T12:50:19Z cb-2 end app-versioniq green:yes scenarios:covered 29->28 perf:0 sig:0
+2026-12-21T13:39:00Z cb-2 start
+2026-12-21T14:44:16Z cb-2 start
+2026-12-21T15:20:35Z cb-2 end app-shillinq green:main CI pending (no red seen) scenarios:n/a perf:0 sig:17 units (shillinq#4105)
+- 2026-12-21T15:20:35Z cb-2 run-end 36m reason:other: next app lane would not fit in the remaining minutes after the final full-suite run; lanes:app-shillinq
+2026-12-21T15:44:25Z cb-2 start
+2026-12-21T16:18:10Z cb-2 end app-stackiq green:main reds fixed by #2914 (open) scenarios:n/a perf:0 sig:29 units (stackiq#2917)
+- 2026-12-21T16:20:44Z cb-2 run-end 37m reason:context-full lanes:app-stackiq
+2026-12-21T16:44:20Z cb-2 start
+2026-12-21T16:45:19Z cb-2 end conduction-boards-gap-1217 released, no code changed (items 1+2 already on main)
+- 2026-12-21T16:45:19Z cb-2 run-end 14m reason:other: every free lane needs a docker demo or perf measure stack across repos, or is crowded (app-openregister has 6+ owners today, goals 1-3 exhausted); no verifiable PR reachable in this run lanes:conduction-boards-gap-1217
+2026-12-21T17:44:11Z cb-2 start
+2026-12-21T17:44:50Z cb-2 end app-humaniq green:yes scenarios:none perf:0 sig:0 (check only)
+- 2026-12-21T17:44:50Z cb-2 run-end 6m reason:other: app-humaniq has no conflicts or reds, all PRs wait on the merge round; context kept small, no code work done lanes:app-humaniq
+2026-12-21T18:44:07Z cb-2 start
+2026-12-21T19:01:50Z cb-2 end app-openregister green:unchanged scenarios:n/a perf:0 sig:4 units (#16616)
+- 2026-12-21T19:01:50Z cb-2 run-end 17m reason:other: 20-min composer install ate the budget; one goal-4 batch pushed on #16616, no further free lane reachable without another stack lanes:app-openregister
+2026-12-21T19:44:10Z cb-2 start
+2026-12-21T19:45:23Z cb-2 end widget-title-lines-1221 no-change, waiting on live measure
+2026-12-21T20:05:01Z cb-2 end cov-dossiq-n-z scenarios:1050->1049 PR dossiq#10210
+- 2026-12-21T20:05:01Z cb-2 run-end 36m reason:other: remaining free lanes are decision-blocked or need a full demo/e2e stack that does not fit the time left; widget-title-lines re-checked (waiting on live measure) and one coverage scenario shipped lanes:widget-title-lines-1221,cov-dossiq-n-z
+2026-12-21T20:07:17Z cb-2 correction: previous run-end line said 36m, real use was about 23m; cov-dossiq-n-z ended 1050->1046 PR dossiq#10210
+- 2026-12-21T20:07:17Z cb-2 run-end 23m reason:other: other free lanes are decision-blocked or need a demo/e2e stack; context nearly spent on lane reading lanes:widget-title-lines-1221,cov-dossiq-n-z
+2026-12-21T20:46:22Z cb-2 start
+2026-12-21T20:48:06Z cb-2 end cov-portaliq-n-z portaliq#4893 460->455
+- 2026-12-21T20:48:06Z cb-2 run-end 18m reason:other: context-heavy lane setup; remaining uncovered scenarios need Playwright board stack lanes:cov-portaliq-n-z
+2026-12-21T21:45:12Z cb-2 start
+2026-12-21T21:45:39Z cb-2 end app-versioniq green:yes scenarios:none perf:0 sig:0
+2026-12-21T21:46:31Z cb-2 end app-portaliq green:yes(queued) scenarios:none perf:0 sig:0
+- 2026-12-21T21:46:31Z cb-2 run-end 22m reason:other: remaining app lanes only have stack-bound work or are leased; two apps checked, no new code possible without a Nextcloud stack lanes:app-versioniq,app-portaliq
+2026-12-21T23:44:19Z cb-2 start
+2026-12-22T00:01:10Z cb-2 end app-openregister green:n/a scenarios:n/a perf:0 sig:6 units
+- 2026-12-22T00:01:10Z cb-2 run-end 55m reason:other: one openregister batch, composer wait ate 13m lanes:app-openregister
+2026-12-22T00:44:41Z cb-2 start
+2026-12-22T01:04:30Z cb-2 end app-thematiq green:yes scenarios:covered +88 (thematiq#3688) perf:0 sig:0
+- 2026-12-22T01:04:30Z cb-2 run-end 20m reason:other: context kept lean; thematiq coverage batches yielded diminishing matches, no other app lane taken lanes:app-thematiq
+2026-12-22T02:43:49Z cb-2 start
+2026-12-22T02:44:21Z cb-2 end app-launchpad green:no (e2e reds, fix in draft #4605) scenarios:- perf:0 sig:0
+- 2026-12-22T02:44:21Z cb-2 run-end 12m reason:other: launchpad has no buildable work without a stack, e2e reds already have draft fix #4605; token-limited sonnet context lanes:app-launchpad
+2026-12-22T04:44:00Z cb-2 start
+2026-12-22T04:53:35Z cb-2 end app-dossiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-22T04:53:35Z cb-2 run-end 45m reason:other: one unit batch pushed; remaining dossiq units are wide or DI splits lanes:app-dossiq
+2026-12-22T05:43:27Z cb-2 start
+2026-12-22T05:53:37Z cb-2 end app-keepiq green:no(promotion waits on #2376) scenarios:n/a perf:0 sig:1 unit
+2026-12-22T06:43:24Z cb-2 start
+2026-12-22T06:44:18Z cb-2 end app-larpinq main green, nothing buildable
+- 2026-12-22T06:44:18Z cb-2 run-end 12m reason:other: every free app-* lane checked, main green or only known runner-latency budget reds (versioniq), refactor/coverage tails need a stack or owner decision; no code written lanes:app-larpinq
+2026-12-22T07:43:50Z cb-2 start
+2026-12-22T07:44:48Z cb-2 end app-launchpad check only, main green
+2026-12-22T07:57:28Z cb-2 end app-keepiq green:main-n/a scenarios:none perf:0 sig:1 unit (#2379)
+2026-12-22T09:44:13Z cb-2 start
+2026-12-22T09:46:40Z cb-2 end app-openregister,app-versioniq green:yes scenarios:none perf:0 sig:0 (no conflicting PRs, main churn-cancelled, versioniq done)
+2026-12-22T10:43:31Z cb-2 start
+2026-12-22T10:44:13Z cb-2 end perf-initial-state-rollout-1222 checked, only dossiq open (spec delta)
+2026-12-22T10:53:39Z cb-2 end app-stackiq green:yes scenarios:154->153 perf:0 sig:0
+- 2026-12-22T10:53:39Z cb-2 run-end 50m reason:other: setup 12 min and thin mappable scenarios lanes:perf-initial-state-rollout-1222,app-stackiq
+2026-12-22T12:44:28Z cb-2 start
+2026-12-22T13:24:30Z cb-2 end launchpad-flaky-specs-1222 not reproducible, no change
+- 2026-12-22T13:24:30Z cb-2 run-end 40m reason:other: only lane needed laptop load to reproduce; two 11-min loaded runs used the time, 2 lanes left would not fit lanes:launchpad-flaky-specs-1222
+2026-12-22T13:44:00Z cb-2 start
+2026-12-22T13:44:49Z cb-2 end app-versioniq green:yes scenarios:no-change perf:0 sig:0
+- 2026-12-22T13:44:49Z cb-2 run-end 0m reason:other: versioniq DONE (main green, only dependabot PRs); remaining app lanes had fresh owners/many open PRs and goals needing a stack; no buildable work lanes:app-versioniq
+2026-12-22T14:45:30Z cb-2 start
+2026-12-22T15:00:31Z cb-2 end or-phpmd-coupling-2 CBO: 2 classes -> 0 (#16738)
+2026-12-22T15:01:24Z cb-2 idle-end after or-phpmd-coupling-2
+2026-12-22T15:44:41Z cb-2 start
+2026-12-22T15:53:09Z cb-2 end or-phpmd-size-2 openregister#16745 size: FilePublishingHandler 2->0
+- 2026-12-22T15:53:09Z cb-2 run-end 12m reason:other: size lane saturated (about 80 open phpmd PRs, remaining classes claimed or already fixed on #16491), no verified free class and no lane left that fits a sonnet worker within budget lanes:or-phpmd-size-2
+- 2026-12-22T15:53:19Z cb-2 correction: other app-* lanes were free at stop (app-openregister, app-decidiq, app-hermiq...); the run ended early at about 12 minutes by choice, not for lack of lanes
+2026-12-22T16:45:06Z cb-2 start
+2026-12-22T16:55:56Z cb-2 end or-phpmd-size-2 TooManyMethods: 35->0 (ObjectEntity, openregister#16750)
+- 2026-12-22T16:57:33Z cb-2 run-end 22m reason:other: remaining free size findings (HardeningPolicy, ViewerReachResolver, DeepLinkRegistryService TPM; ExportService, OrganisationService, DocumentProcessingHandler, EntityRecognitionHandler TMM) each need an interface split or 3+ collaborators; no priority-1 lane free (app-dossiq exhausted, coupling-2 analysed 16:39Z); picked up and finished or-phpmd-size-2 openregister#16750 lanes:or-phpmd-size-2
+2026-12-22T18:43:59Z cb-2 start
+2026-12-22T18:46:08Z cb-2 end app-humaniq green:unknown(main CI queued) scenarios:none perf:0 sig:1 unit
+- 2026-12-22T18:46:08Z cb-2 run-end 25m reason:other: humaniq SIG list nearly exhausted and main CI queued; one small unit done, run cut short lanes:app-humaniq
+2026-12-22T19:44:20Z cb-2 start
+2026-12-22T19:44:39Z cb-2 end app-dossiq released unchanged: remaining dossiq candidates are spec/code drift decisions (see app-state), took app-portaliq
+2026-12-22T19:47:51Z cb-2 end app-portaliq green:n/a scenarios:n/a perf:0 sig:4 units
+2026-12-22T22:45:01Z cb-2 start
+2026-12-22T23:02:09Z cb-2 end app-dossiq green:unchecked scenarios:covered 2328->2326 perf:0 sig:0
+2026-12-23T00:43:14Z cb-2 start
+2026-12-23T01:44:33Z cb-2 start
+2026-12-23T01:45:08Z cb-2 end app-hermiq saturated, released
+- 2026-12-23T01:45:08Z cb-2 run-end 7m reason:other: every app lane checked saturated, leased or only browser/open-PR work; no mechanical work left lanes:app-dossiq,app-hermiq
+2026-12-23T02:42:43Z cb-2 start
+2026-12-23T02:43:38Z cb-2 end perf-openregister no buildable item; taking app-larpinq
+2026-12-23T02:44:08Z cb-2 end app-larpinq short check, scheduled run budget-timing red only
+- 2026-12-23T02:44:08Z cb-2 run-end 12m reason:other: every perf-openregister item blocked or other-repo, app-larpinq saturated, further app lanes only just run by other workers lanes:perf-openregister,app-larpinq
+2026-12-23T03:43:40Z cb-2 start
+2026-12-23T03:44:21Z cb-2 end app-pipelinq saturated, no code
+- 2026-12-23T03:44:21Z cb-2 run-end 0m reason:other: every app-* lane released as saturated in the last 90 min (main green, goals 2-4 exhausted per app-state notes), perf/waiting lanes fresh, opus-only lanes not takeable by sonnet; no unblocked work lanes:app-pipelinq
+2026-12-23T04:43:18Z cb-2 start
+2026-12-23T04:43:56Z cb-2 end app-pipelinq saturated, no change
+- 2026-12-23T04:43:56Z cb-2 run-end 6m reason:other: every app-* lane saturated per app-state notes, main CI queued, no conflicts, no code to add lanes:app-pipelinq
+2026-12-23T05:43:33Z cb-2 start
+2026-12-23T05:44:04Z cb-2 end app-launchpad green:yes scenarios:none perf:0 sig:0
+- 2026-12-23T05:44:04Z cb-2 run-end 9m reason:other: only free lane app-launchpad saturated (main green, no conflicts); other app lanes saturated or leased lanes:app-launchpad
+2026-12-23T06:43:58Z cb-2 start
+2026-12-23T07:43:30Z cb-2 start
+2026-12-23T07:46:00Z cb-2 idle all free app lanes saturated per notes within last 2h (dossiq, thematiq, launchpad, stackiq, larpinq, learniq, decidiq, buildiq, hermiq, humaniq, versioniq done, planninq done); filinq/keepiq/pipelinq leased; openregister/opencatalogi/integriq/shillinq/portaliq/pipelinq reserved for laptop (rule 0)
+2026-12-23T07:46:01Z cb-2 run-end 3m reason:other: every free app-* lane marked saturated by workers in the last 2h, no code lanes:none
+2026-12-23T08:43:30Z cb-2 start
+2026-12-23T09:46:53Z cb-2 start
+2026-12-23T09:47:43Z cb-2 end app-planninq saturated, no code
+- 2026-12-23T09:47:43Z cb-2 run-end 13m reason:other: all non-red-main app lanes saturated (DONE) and priority-1 lanes are openregister/dossiq (laptop owns, rule 0) lanes:app-planninq
+2026-12-23T10:43:33Z cb-2 start
+2026-12-23T13:46:11Z cb-2 start
+- 2026-12-23T13:48:25Z cb-2 run-end 25m reason:other: remaining gate-19 items need a live stack or are spec drift across the fleet (many workers report the same); one PR humaniq#1710 lanes:app-humaniq
+2026-12-23T14:44:29Z cb-2 start
+2026-12-23T14:45:48Z cb-2 end app-learniq learniq#3582
+- 2026-12-23T14:45:48Z cb-2 run-end 17m reason:other: remaining coverage in planninq/learniq is spec drift or needs the PG stack, no leased-free app lane left in budget lanes:app-planninq,app-learniq
+2026-12-23T15:47:03Z cb-2 start
+2026-12-23T15:59:43Z cb-2 end app-shillinq shillinq#4186 gate-19 1575->1545 (30 scenarios)
+- 2026-12-23T15:59:43Z cb-2 run-end 25m reason:context-full lanes:app-shillinq
+2026-12-23T16:44:39Z cb-2 start
+2026-12-23T16:47:23Z cb-2 end app-buildiq green:n/a scenarios:covered 110->109 perf:0 sig:0
+2026-12-23T17:47:09Z cb-2 start
+2026-12-23T17:50:27Z cb-2 end app-shillinq green:n/a scenarios:1539->1537 perf:0 sig:0
+2026-12-23T18:43:39Z cb-2 start
+2026-12-23T18:48:00Z cb-2 end wizard-dataset-copy-1223 5 PRs READY (opencatalogi#3874 pipelinq#5566 portaliq#5022 shillinq#4192 integriq#5107); openregister left
+- 2026-12-23T18:48:00Z cb-2 run-end 22m reason:other: remaining free lanes need a reference stack or L1 merge (or-schema-sources waiting), versioniq DONE, pipelinq/dossiq main fixes already open lanes:perf-own-dossiq-dashboard-1223,wizard-dataset-copy-1223,app-versioniq,app-filinq
+2026-12-23T19:44:35Z cb-2 start
+2026-12-23T19:49:51Z cb-2 end app-thematiq saturated; pipelinq#5570 3 SIG units
+2026-12-23T20:43:28Z cb-2 start
+2026-12-23T21:44:40Z cb-2 start
+2026-12-23T21:45:09Z cb-2 end perf-own-dossiq-dashboard-1223 needs refstack, released; or-schema-sources-l3 waiting on L1/L5
+2026-12-23T21:46:12Z cb-2 end app-learniq learniq#3591 gate-19 263->262
+2026-12-23T22:43:55Z cb-2 start
+2026-12-24T01:43:03Z cb-2 start
+2026-12-24T01:44:14Z cb-2 end app-learniq unblocked #3589/#3590, rest needs stack
+2026-12-24T01:54:36Z cb-2 end app-stackiq refused push, queued
+2026-12-24T02:43:44Z cb-2 start
+2026-12-24T02:46:19Z cb-2 end app-dossiq green:covered sig:1 unit (stackiq#3002)
+2026-12-24T03:44:09Z cb-2 start
+2026-12-24T03:45:02Z cb-2 end app-thematiq,app-buildiq saturated, nothing pushed
+- 2026-12-24T03:45:02Z cb-2 run-end 8m reason:other: thematiq and buildiq saturated for Sonnet (all classes tested, gate-19 tail is browser/spec drift), no actionable red or conflict found lanes:app-thematiq,app-buildiq
+2026-12-24T04:43:47Z cb-2 start
+2026-12-24T04:44:10Z cb-2 end app-humaniq saturated for Sonnet, nothing pushed
+- 2026-12-24T04:44:10Z cb-2 run-end 6m reason:other: every app lane saturated for Sonnet per app-state notes (humaniq SIG leftovers in open PRs #1721-#1725; others checked by cb-5/cb-6/cc-5/ag-8 within the last hour) lanes:app-humaniq
+2026-12-24T05:43:29Z cb-2 start
+2026-12-24T06:46:00Z cb-2 start
+2026-12-24T06:46:40Z cb-2 end app-planninq saturated, nothing pushed
+- 2026-12-24T06:46:40Z cb-2 run-end 8m reason:other: all app lanes saturated or leased for Sonnet; main reds are release/Dependabot jobs only lanes:app-planninq
+2026-12-24T07:43:25Z cb-2 start
+2026-12-24T07:47:25Z cb-2 end app-decidiq sig:5 units

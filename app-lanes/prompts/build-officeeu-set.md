@@ -1,0 +1,12 @@
+# Lane build-officeeu-set (thematiq, priority 0)
+
+Build the Office EU set (thematiq `officeeu`) to its new boards on design-system main: #1567 (Office EU boards follow Nextcloud 35, dark twins) and #1568 (workplace header, app menu and light-workplace login). Ruben, 17 Dec 2026: Office EU switches to thematiq's workplace header and light-workplace login, like conduction-new.
+
+Read first, on design-system main: `screens-src/officeeu/Shell.buildmap.md` (its settings table lists the layout values the demo needed: `header_style=workplace`, `workplace_layout=light`, `navigation_width=264`, `menu.topBarTitles`, `menu.pinned`, `menu.externalApps`), `SignIn.buildmap.md` (light-workplace login markup, the login-copy keys), `Files.buildmap.md`. Build from the maps, not from the pictures.
+
+Do, on thematiq main, one PR per area (shell, sign-in, Files), `feature/` heads:
+1. Make the Office EU set carry the workplace look by default: put the layout/menu/login values from Shell.buildmap.md's settings table into the officeeu entry of `token-sets.json` (layout, app_menu, login title/subtitle "Welkom terug" + subline per SignIn.buildmap.md, footer), following conduction-new's entry. Token-first: shared rules in the shared layer, the set's override file only for what is truly Office EU (token-set gate).
+2. Shell, sign-in and Files CSS per the maps, light AND dark: the dark workplace bar and the dark login card currently fall back to Nextcloud's generic dark; the maps give the Office EU dark values; apply them for `data-themes=default` under `prefers-color-scheme: dark` too (the demo's users keep the theme on default).
+3. Known thematiq gaps the maps name: a pinned EXTERNAL app (EU Email) renders no pin; the app menu has no team groups for the set (`app_menu: null`). If either needs code beyond CSS, do it in the shared header/app-menu code with tests, or write a QUESTION with the trade-off.
+4. Prove per PR: pixel diff per board (pixelmatch 0.1, same content) on a NC35 sandbox with the workspace-demo officeeu snapshot or seed (`./demo up officeeu` where Docker exists; otherwise ENV-INSTALL + the snapshot's seed), light and dark, 1440 and 390; axe on the live pages; token-set gate; the css-parser-declarations golden re-recorded on the merged tree (`THEMATIQ_GOLDEN_RECORD=1`) when another sheet PR landed; full vitest once (`--testTimeout=30000`).
+`READY thematiq#<pr> <sha8>` with the diff table; `Refs`, never closing keywords. Rules: accounts/WORKER.md.

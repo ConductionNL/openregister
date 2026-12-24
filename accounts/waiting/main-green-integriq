@@ -1,1 +1,1 @@
-2026-12-16T17:47:12Z main runs cancelled/pending since 12:15Z; last readable red (phpmd, Security composer, Hydra Gates) predates the symfony/cache fix #4871; wait for a completed main run
+2026-12-18T19:41:50Z integriq#4888 pool merge

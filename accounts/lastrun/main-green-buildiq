@@ -1,1 +1,1 @@
-2026-12-16T18:48:41Z ag-5 buildiq#2479 no red on head, remaining checks queued; waiting
+2026-12-19T12:28:09Z rc-1 buildiq#2482: .github#1127 merged, reran failed jobs (gate-14); waits on that run

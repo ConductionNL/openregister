@@ -44,3 +44,12 @@
 
 ## 2026-12-16T02:46:26Z jc-3 (pool) run
 - OPEN opencatalogi#3770 (MERGE PLEASE; auto mode refused my merge): dashboard::spa-renders-through-the-manifest-driven-shell, green, red under a menu-label mutation. Stack ~15 min (composer-cloud, npm ci/build, :8095). Opencatalogi UI scenarios left are mostly sandbox-blocked; prefer another app next.
+
+## 2026-12-19T12:10:50Z cx-1 (pool) run
+- OPEN opencatalogi#3793 (base feature/test-coverage, 2 commits; my own merge refused by auto mode, MERGE PLEASE): retrofit-2026-05-26-object-modals::modal-opens-for-an-existing-object, ::required-fields-block-save (new object-modal-edit.spec.ts), ::migration-requires-a-valid-mapping (anchor on 'No mapping, no migration'), publications::a-component-is-edited-from-the-list-in-the-object-modal-with-its-files (catalog-other-schema-objects.spec.ts), retrofit-2026-05-26-dashboard-widgets::counts-derived-from-publications (new dashboard-status-counts.spec.ts). Gate-19 uncovered 292 -> 287. Each green locally and red under a mutation (getModalTitle, canSave, canMigrate, onEdit, kpis concept/depublished).
+- Stack: NC35 + PostgreSQL 16 + nginx/php-fpm 8.4 as root on :8095 (fpm pool user root, php-fpm8.4 -R; nginx user root), firstrunwizard + nextcloud_announcements disabled. The UI renders fine on PG (the old sqlite 'no cards' problem is gone). ~8 min from scratch.
+- opencatalogi main: `npm ci` FAILS (package-lock.json misses pinia@4.1.1, a peer of @conduction/nextcloud-vue); used `npm install` and restored the lock.
+- Not coverable in the UI: object-modals::merge-requires-a-target (list always hands MergeObject a target; step 1 unreachable). Depublished on the dashboard = depublicationDate in the past (archived counts as Published).
+- Sandbox red, not touched: merge-and-migrate 'A reader has no merge action' passes on a fresh stack, fails after other specs ran (the Set up Catalogi wizard opens for the non-admin reader).
+- Next: woo-transparency (24), ooapi-catalog-publication (17), citizen-collections (16); object-modals ::new-tag-is-added, ::oversized-file-is-rejected, ::publish-action-gated-by-state (Files tab).
+- 2026-12-19T12:14:37Z cx-1: #3793 MERGED into feature/test-coverage.

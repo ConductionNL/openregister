@@ -1,0 +1,40 @@
+# Hydra gates failing on a FULL-REPO run of main, 17 Dec 2026 ~18:00Z (gate-122's full-repo figure excluded: measurement fault)
+opencatalogi: 
+integriq: 
+filinq: gate-106:cross-app-schema-slug gate-123:sig-floor 
+thematiq: gate-123:sig-floor 
+launchpad: gate-123:sig-floor gate-22:manifest-validation gate-53:effective-manifest-crossref 
+stackiq: gate-101:demo-data-coverage gate-106:cross-app-schema-slug gate-123:sig-floor gate-26:visual-coverage 
+larpinq: 
+dossiq: gate-101:demo-data-coverage gate-124:perf-budget gate-14:route-reachability gate-23:or-abstraction-anti-patterns gate-46:spec-anchor-existence gate-49:controller-exception-translation gate-53:effective-manifest-crossref gate-60:icon-vocabulary gate-7:no-admin-idor 
+pipelinq: gate-101:demo-data-coverage gate-119:procedure-code gate-123:sig-floor gate-16:spec-coverage gate-23:or-abstraction-anti-patterns gate-26:visual-coverage gate-46:spec-anchor-existence gate-50:security-config-fail-mode gate-51:schema-property-titles gate-53:effective-manifest-crossref gate-55:detail-page-discipline gate-57:orphaned-write-capability gate-58:e2e-networkidle gate-66:openregister-dependency-shape gate-7:no-admin-idor 
+shillinq: gate-101:demo-data-coverage gate-119:procedure-code gate-16:spec-coverage gate-23:or-abstraction-anti-patterns gate-26:visual-coverage gate-66:openregister-dependency-shape 
+learniq: gate-101:demo-data-coverage gate-16:spec-coverage gate-18:notification-dialect gate-23:or-abstraction-anti-patterns 
+portaliq: gate-123:sig-floor gate-16:spec-coverage gate-26:visual-coverage 
+decidiq: gate-16:spec-coverage gate-4:composer-audit gate-61:listener-work-placement 
+buildiq: gate-101:demo-data-coverage gate-14:route-reachability gate-16:spec-coverage gate-4:composer-audit 
+keepiq: 
+hermiq: gate-4:composer-audit gate-7:no-admin-idor 
+versioniq: 
+
+# Other red jobs on main
+openregister pending=0 FAIL: Newman API Test Suite(1)  PHPUnit Api Tests(1)  PHPUnit Database Tests(1)  PHPUnit Service Tests(1)  quality / E2E Tests(1)  quality / Frontend Check(1)  quality / Integration Tests(1)  quality / PHP Quality(2)  quality / PHPUnit(18)  quality / PHPUnit shards(1)  quality / Quality Report(1)  quality / Security(1)  quality / Vue Quality(1)  ratchet(1) 
+opencatalogi pending=0 FAIL: quality / Hydra Gates(1)  quality / Quality Report(1) 
+integriq pending=0 FAIL: quality / Hydra Gates(1)  quality / Quality Report(1) 
+filinq pending=0 FAIL: quality / Hydra Gates(1)  quality / PHP Quality(1)  quality / Quality Report(1) 
+thematiq pending=20 FAIL: quality / Hydra Gates(1) 
+launchpad pending=0 FAIL: quality / Hydra Gates(1)  quality / Quality Report(1) 
+stackiq pending=0 FAIL: quality / Hydra Gates(1)  quality / PHP Quality(1)  quality / Quality Report(1) 
+larpinq pending=0 FAIL: quality / Hydra Gates(1)  quality / Quality Report(1) 
+dossiq pending=0 FAIL: quality / Hydra Gates(1)  quality / Quality Report(1) 
+pipelinq pending=0 FAIL: quality / Hydra Gates(1)  quality / PHP Quality(1)  quality / Quality Report(1) 
+shillinq pending=0 FAIL: quality / Hydra Gates(1)  quality / PHP Quality(1)  quality / Quality Report(1) 
+learniq pending=0 FAIL: quality / Hydra Gates(1)  quality / PHP Quality(1)  quality / Quality Report(1) 
+portaliq pending=0 FAIL: quality / Hydra Gates(1)  quality / PHP Quality(1)  quality / Quality Report(1) 
+decidiq pending=0 FAIL: quality / Hydra Gates(1)  quality / PHP Quality(2)  quality / PHPUnit(1)  quality / Quality Report(1)  quality / Security(1) 
+buildiq pending=0 FAIL: quality / Hydra Gates(1)  quality / Quality Report(1)  quality / Security(1) 
+keepiq pending=0 FAIL: quality / Hydra Gates(1)  quality / Quality Report(1) 
+hermiq pending=0 FAIL: quality / Hydra Gates(1)  quality / PHP Quality(1)  quality / Quality Report(1)  quality / Security(1)  unstable / release(1) 
+humaniq pending=0 FAIL: unstable / release(1) 
+versioniq pending=0 FAIL: quality / Hydra Gates(1)  quality / Quality Report(1) 
+planninq pending=0 FAIL: unstable / release(1) 

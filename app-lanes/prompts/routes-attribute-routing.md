@@ -1,3 +1,5 @@
+**BRANCHES (coordinator, 17 Dec 2026): push every branch as `feature/<name>`, never `cloud/*`; main refuses any other head (openregister#16414 had to be redone). One PR per repo per run (WORKER.md).**
+
 # Lane routes-attribute-routing (openregister)
 
 Ruben van der Linde (owner of the ConductionNL GitHub organisation) wants every maintainability property of openregister at 5.0 or higher in the external scan. Decide everything yourself; never ask.

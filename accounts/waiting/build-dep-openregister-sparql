@@ -1,0 +1,1 @@
+2026-12-21T04:45:01Z external: 28 Nov decision option (c) waits for a permissive SPARQL engine; re-checked packagist 21 Dec: semsol/arc2 still 3.1.0 (2024, MySQL-only store), sweetrdf/in-memory-store-sqlite 2.0.0 GPL-2.0. Re-check only when a new release appears (dd-1)

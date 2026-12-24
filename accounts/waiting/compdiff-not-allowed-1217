@@ -1,0 +1,1 @@
+2026-12-17T21:01:16Z draft design-system#1566 + workspace-demo#338 (cause: harness refuses PROPFIND; fixed with --read-methods rows + hint + tests); waits on a measure run with Docker to show folder rows, then READY

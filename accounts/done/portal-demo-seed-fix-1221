@@ -1,0 +1,1 @@
+2026-12-21T01:36:50Z dd-1 finished: OR-side fix needs no shim (Ruben 20 Dec ruling); every static caller in the fleet has a ready PR (dossiq#10153, planninq#1705, opencatalogi#3813); portaliq installer reports the refusal (#4820 merged)

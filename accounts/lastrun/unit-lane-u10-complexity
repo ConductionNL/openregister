@@ -1,1 +1,1 @@
-2026-12-16T02:39:17Z cc-7 PR 16305 merged to feature/refactoring: MagicMapper readableUuidsIn/findByUuidsIn/runUnionBatch/crossTableHitIsReadable split (php complexity>5 2.92% -> 2.87%)
+2026-12-17T06:28:42Z ag-7 PR 16410 (3 units under McCabe 10) open into feature/refactoring, merge refused by auto mode

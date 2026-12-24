@@ -1,0 +1,132 @@
+2026-12-18T12:27:04Z rc-1 start
+2026-12-18T12:49:28Z rc-1 end cov-pw-integriq-2 integriq#4893 merged +1 scenario
+2026-12-18T12:49:40Z rc-1 start-lane cov-pw-integriq-3
+2026-12-18T12:49:54Z rc-1 end cov-pw-integriq-3 released unworked (spec drift)
+2026-12-18T15:27:40Z rc-1 start
+2026-12-18T15:28:20Z rc-1 end conduction-boards-gap-1217 waiting on image rebuild (#350), no code
+2026-12-18T15:28:44Z rc-1 end main-green-larpinq only floor red (.github#1116 open)
+2026-12-18T15:29:19Z rc-1 end launchpad-hexwave-setting-1218 done (merged, release is coordinator's)
+2026-12-18T15:51:56Z rc-1 end cov-pw-openregister-2 PR 16435 open on feature/test-coverage, 4 scenarios, merge blocked
+2026-12-18T16:27:44Z rc-1 start
+2026-12-18T16:30:04Z rc-1 end main-green-decidiq #3069 gate-46 fixed, gate-7 waits .github#1118
+2026-12-18T16:30:32Z rc-1 end main-green-learniq nothing codeable, waits .github#1116
+2026-12-18T16:53:04Z rc-1 end main-green-stackiq stackiq#2835 opened (coverage floor fix)
+2026-12-18T16:54:24Z rc-1 end build-portaliq nothing buildable (render checks, design questions)
+2026-12-18T16:54:43Z rc-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-18T17:27:21Z rc-1 start
+2026-12-18T17:27:55Z rc-1 end pipelinq-website-leads-1218 already merged+released, queued for coordinator, marked done
+2026-12-18T17:28:41Z rc-1 end cov-pw-hermiq merged hermiq#2470, ceiling reached
+2026-12-18T17:42:22Z rc-1 end cov-pw-pipelinq no PR, client-management gaps logged
+2026-12-18T17:44:09Z rc-1 end cov-pw-versioniq no PR (App Store needed), logged
+2026-12-18T17:47:38Z rc-1 end cov-pw-humaniq no PR, API-only specs found, logged
+2026-12-18T18:27:37Z rc-1 start
+2026-12-18T18:28:20Z rc-1 end main-green-larpinq floor-only, waits on .github#1116
+2026-12-18T18:28:36Z rc-1 end red-pr-c fixed 0 closed 0 withdrawn 0
+2026-12-18T18:47:16Z rc-1 end main-green-openregister psalm 201->179 on #16437
+2026-12-18T18:47:31Z rc-1 end red-pr-a fixed 0 closed 0 withdrawn 0
+2026-12-18T18:50:03Z rc-1 end build-pipelinq-spec-gaps-1218 picker+grand total pushed (#5360), export+categories next
+2026-12-18T18:51:39Z rc-1 end build-pipelinq-spec-gaps-1218 categories pushed, export QUESTION
+2026-12-18T18:52:36Z rc-1 end movie-lane-mov nothing new
+2026-12-18T19:01:24Z rc-1 end cov-pw-thematiq +2 scenarios thematiq#3586 merged
+2026-12-18T19:07:07Z rc-1 end cov-pw-thematiq +1 scenario thematiq#3587 merged (3 this run)
+2026-12-18T20:27:07Z rc-1 start
+2026-12-18T20:33:45Z rc-1 end thematiq-css-consolidation fold-button token rule pushed to #3572, vitest green
+2026-12-18T22:27:33Z rc-1 start
+2026-12-18T22:48:17Z rc-1 end thematiq-css-consolidation settings-nav caption fix pushed to #3572
+2026-12-18T23:27:23Z rc-1 start
+2026-12-18T23:30:05Z rc-1 end red-pr-b fixed 3 (2 merge-main, 1 spec tags), closed 0, withdrawn 0; stackiq#2832 still needs coverage + unit split
+2026-12-19T00:27:17Z rc-1 start
+2026-12-19T00:30:25Z rc-1 end thematiq-css-consolidation verified head d7f1e3b8 green (vitest/eslint/stylelint), no new slice
+2026-12-19T04:27:30Z rc-1 start
+2026-12-19T04:28:02Z rc-1 end cov-newman-6 marked done (nothing left per log)
+2026-12-19T04:53:19Z rc-1 end cov-pw-shillinq-2 shillinq#4035 over-allocation e2e + 2 fixes
+2026-12-19T04:57:24Z rc-1 end cov-pw-shillinq-3 shillinq#4035 dashboard e2e + finding
+2026-12-19T05:27:40Z rc-1 start
+2026-12-19T05:30:02Z rc-1 end red-pr-c fixed 1, closed 0, withdrawn 0 (larpinq#1376 format; gates red on main)
+2026-12-19T05:30:54Z rc-1 end cov-newman-4 not started: stack build (nginx+pg+OR+hermiq newman) not begun this run; lane untouched
+2026-12-19T10:17:42Z rc-1 start
+2026-12-19T10:34:04Z rc-1 end red-pr-b fixed 2, thematiq#3603 push blocked, closed 0, withdrawn 0
+2026-12-19T11:29:35Z rc-1 start
+2026-12-19T11:47:07Z rc-1 end cov-newman-4 hermiq collections 17,18 pushed to feature/test-coverage, mutants red
+2026-12-19T11:50:09Z rc-1 end cov-newman-4 hermiq collections 17,18,19 pushed, mutants red
+2026-12-19T11:54:10Z rc-1 end cov-newman-4 hermiq collections 17-20 pushed, mutants red
+2026-12-19T12:27:16Z rc-1 start
+2026-12-19T12:28:09Z rc-1 end main-green-buildiq reran #2482 failed jobs after .github#1127 merge
+2026-12-19T12:28:34Z rc-1 end red-pr-b fixed 0 (no holds)
+2026-12-19T12:33:17Z rc-1 end app-buildiq green:yes(#2482 pending merge) scenarios:- perf:0 sig:0
+2026-12-19T15:27:11Z rc-1 start
+2026-12-19T15:52:40Z rc-1 end app-planninq green:yes scenarios:65->17 uncovered perf:0 sig:0
+2026-12-19T16:04:57Z rc-1 end app-hermiq green:no (gate-122 7 findings left on #2479, CI not yet re-read) scenarios:- perf:0 sig:10 units
+- 2026-12-19T16:04:57Z rc-1 run-end 39m reason:other: both lanes gave what fit; hermiq gate-122 down to units needing a larger dispatchToFacade split and four clone extractions, pushed cap for PR #2479 reached (6 pushes), written up in accounts/app-state/hermiq.md lanes:app-planninq,app-hermiq
+2026-12-19T16:27:35Z rc-1 start
+2026-12-19T16:28:17Z rc-1 end app-planninq goals 3,4 clear, 17 stack-bound scenarios left; taking app-hermiq
+2026-12-19T16:50:46Z rc-1 end app-hermiq gate-122 7->0 on #2479 (5b785347), waits CI
+2026-12-19T16:54:41Z rc-1 end app-integriq #4917 3 scenarios linked, 964->961
+2026-12-19T16:55:54Z rc-1 end app-integriq #4917 now 4 scenarios linked (964->960)
+2026-12-19T17:27:05Z rc-1 start
+2026-12-19T17:38:31Z rc-1 end app-larpinq green:yes scenarios:none perf:0 sig:3 units
+2026-12-19T18:27:07Z rc-1 start
+2026-12-19T19:02:47Z rc-1 end app-pipelinq green:no new reds (fix #5405 open, green) scenarios:covered 2605->2568 uncovered perf:0 done sig:0 units
+- 2026-12-19T19:07:12Z rc-1 run-end 40m reason:other: goal 2 batches done and pushed (pipelinq#5406), goals 3 and 4 need a live stack or a large refactor and fewer than 5 minutes were left lanes:app-pipelinq
+2026-12-19T19:27:31Z rc-1 start
+2026-12-19T20:26:41Z rc-1 start
+2026-12-19T22:27:30Z rc-1 start
+2026-12-19T22:37:30Z rc-1 end app-larpinq green:yes scenarios:no change perf:0 sig:5 units
+- 2026-12-19T22:37:30Z rc-1 run-end 12m reason:other: one stash slip restored at once; larpinq#1403 pushed, session context nearly spent lanes:app-larpinq
+- 2026-12-19T22:39:11Z rc-1 run-end 13m reason:other: corrected line, earlier run-end line at 22:37 was wrong; I stopped because remaining units need class splits that exceed phpmd limits and this session has little budget left lanes:app-larpinq
+2026-12-20T00:27:19Z rc-1 start
+2026-12-20T00:27:59Z rc-1 end app-planninq green:yes scenarios:no change perf:0 sig:0
+2026-12-20T00:39:02Z rc-1 end app-learniq green:yes scenarios:419->415 local only, push refused perf:0 sig:0
+- 2026-12-20T00:39:02Z rc-1 run-end 11m reason:other: auto mode refused push to learniq and further commands there; stopped per rule 3 lanes:app-planninq,app-learniq
+2026-12-20T01:26:52Z rc-1 start
+2026-12-20T02:01:48Z rc-1 end perf-dossiq items 0/2 (measured, no PR); queue QUESTION on shared remoteReads memo
+- 2026-12-20T02:02:38Z rc-1 run-end 38m reason:other: perf-dossiq measured and written up; remaining dossiq work is the queued shared-memo decision, and the leftover 7 minutes cannot cover another lane's stack set-up lanes:perf-dossiq
+2026-12-20T02:26:44Z rc-1 start
+2026-12-20T03:03:37Z rc-1 end app-openregister green:main-ci-pending(phpmd only) scenarios:3797->3753 perf:0 sig:0 units
+- 2026-12-20T03:03:37Z rc-1 run-end 37m reason:other: coverage title-matching ran dry (under 1 verified anchor per minute, the rest need new tests or a UI stack); notes in app-state/openregister.md say what to write next lanes:app-openregister
+2026-12-20T03:26:51Z rc-1 start
+2026-12-20T04:11:16Z rc-1 end app-learniq green:main-green-per-notes scenarios:0 perf:0 sig:12 units
+- 2026-12-20T04:11:16Z rc-1 run-end 49m reason:other: no lane left within the 50 minute budget after splitting 12 units; learniq#3510 holds the work lanes:app-learniq
+2026-12-20T04:26:59Z rc-1 start
+2026-12-20T04:29:58Z rc-1 end perf-dossiq items 0/1 PR nextcloud-vue#3622
+- 2026-12-20T04:30:52Z rc-1 run-end 3m reason:other: stopped early to save tokens after one built PR (nextcloud-vue#3622); remaining free lanes are app-* lanes with runs in the last 20 minutes lanes:perf-dossiq
+2026-12-20T05:27:45Z rc-1 start
+2026-12-20T05:27:45Z rc-1 budget-stop ?/89 (coordinating reserve: week >=85)
+2026-12-20T07:26:44Z rc-1 start
+2026-12-20T07:26:55Z rc-1 budget-stop ?/89 (coordinating reserve: week >=85; USAGE row stale but week% cannot have dropped before reset Dec 24)
+- 2026-12-20T07:26:55Z rc-1 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T08:27:40Z rc-1 start
+2026-12-20T08:27:40Z rc-1 budget-stop ?/89 (coordinating reserve: week>=85; row stale but week cannot drop before reset Dec 24)
+- 2026-12-20T08:27:40Z rc-1 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T09:27:18Z rc-1 start
+2026-12-20T09:27:18Z rc-1 budget-stop ?/89 (coordinating reserve: week>=85; USAGE row stale but week cannot drop before reset Dec 24)
+- 2026-12-20T09:27:18Z rc-1 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T10:26:57Z rc-1 start
+2026-12-20T10:27:35Z rc-1 end conduction-boards-gap-1217 still waiting on portaliq#4586 + image rebuild
+2026-12-20T10:34:13Z rc-1 end app-larpinq green:yes scenarios:- perf:0 sig:9 units
+- 2026-12-20T10:34:13Z rc-1 run-end 17m reason:other: remaining free app lanes need long stacks or have only 3-param units left; context budget used lanes:conduction-boards-gap-1217(waiting),app-larpinq
+2026-12-20T11:27:01Z rc-1 start
+2026-12-20T11:27:01Z rc-1 budget-stop ?/93 (coordinating reserve 85 week)
+2026-12-20T12:26:54Z rc-1 start
+2026-12-20T12:26:54Z rc-1 budget-stop ?/93 (coordinating reserve: week>=85)
+2026-12-20T13:26:50Z rc-1 start
+2026-12-20T13:26:50Z rc-1 budget-stop ?/93 (rc coordinating reserve: week>=85, ROSTER says pool rc-1..8 stop at the reserve)
+2026-12-20T14:26:49Z rc-1 start
+2026-12-20T14:26:56Z rc-1 budget-stop ?/93 (rc coordinating reserve: week>=85)
+- 2026-12-20T14:26:56Z rc-1 run-end 1m reason:other: budget-stop (rc week 93% >= 85% coordinator reserve) lanes:none
+2026-12-20T15:27:15Z rc-1 start
+2026-12-20T15:27:15Z rc-1 budget-stop ?/93 (rc coordinating reserve: week>=85; USAGE stale, ROSTER 89% at 05:09Z)
+- 2026-12-20T15:27:15Z rc-1 run-end 1m reason:other: budget-stop (rc coordinating reserve) lanes:none
+2026-12-20T16:27:28Z rc-1 start
+2026-12-20T17:04:35Z rc-1 end app-filinq green:yes scenarios:n/a perf:0 units:6
+2026-12-20T17:21:16Z rc-1 end app-filinq-final head 1386a4d5
+- 2026-12-20T17:21:16Z rc-1 run-end 53m reason:other: next-app setup would not fit the remaining minutes, filinq goal 4 pushed lanes:app-filinq
+2026-12-20T17:30:54Z rc-1 start
+2026-12-20T17:30:54Z rc-1 budget-stop ?/98
+2026-12-20T18:26:40Z rc-1 start
+2026-12-20T18:26:41Z rc-1 budget-stop ?/98
+2026-12-20T19:26:57Z rc-1 start
+2026-12-20T19:26:57Z rc-1 budget-stop ?/98
+2026-12-20T20:26:53Z rc-1 start
+2026-12-20T20:35:28Z rc-1 end app-portaliq green:main-pending(#4792 unblocked) scenarios:covered 1343->1332 perf:0 sig:0 (looked)
+2026-12-20T20:37:33Z rc-1 end app-shillinq green:main-green-at-start scenarios:n/a perf:0 sig:2 units

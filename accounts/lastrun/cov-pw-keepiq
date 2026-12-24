@@ -1,1 +1,1 @@
-2026-12-16T06:29:48Z jc-6 keepiq#2278: 5 secret-request e2e tests, gate-19 keepiq 239->250, PR open for merge (classifier refused self-merge)
+2026-12-19T11:08:11Z rn-2 cov-pw-keepiq +4 secrets scenarios (keepiq#2327 merged into feature/test-coverage), mutation-checked; stack recipe logged

@@ -1,0 +1,141 @@
+2026-12-19T10:40:29Z rn-2 start
+2026-12-19T10:43:40Z rn-2 end burndown-measure measured 3/20 green, e2e 33191/57539, unit coverage null
+2026-12-19T10:45:17Z rn-2 end main-green-dossiq reran dossiq#10034 failed job, waiting on CI
+2026-12-19T11:08:11Z rn-2 end cov-pw-keepiq +4 gate-19 scenarios keepiq#2327 merged, mutation-checked
+2026-12-19T11:39:53Z rn-2 start
+2026-12-19T11:58:24Z rn-2 end cov-pw-shillinq-3 shillinq#4041 merged, 3 scenarios
+2026-12-19T12:08:02Z rn-2 end cov-pw-shillinq-3 2 PRs merged (#4041 #4043), 3 findings (range filter empty, duplicate pair stored, no ISO list)
+2026-12-19T12:17:34Z rn-2 end cov-pw-launchpad launchpad#4502 merged, 1 scenario
+2026-12-19T12:40:05Z rn-2 start
+2026-12-19T12:55:39Z rn-2 end app-larpinq green:floor-only(waits .github#1116) scenarios:covered 155->129 uncovered perf:0 sig:0
+2026-12-19T13:40:21Z rn-2 start
+2026-12-19T13:52:31Z rn-2 end app-larpinq green:no(floor, .github#1116) scenarios:146->140 perf:0 sig:0
+2026-12-19T13:53:31Z rn-2 end app-larpinq green:no(floor, .github#1116) scenarios:146->138 perf:0 sig:0
+2026-12-19T14:40:30Z rn-2 start
+2026-12-19T14:41:56Z rn-2 end app-versioniq green:yes sig:floor passes
+2026-12-19T14:42:14Z rn-2 start app-thematiq
+2026-12-19T14:53:26Z rn-2 end app-thematiq green:yes scenarios:879->860 perf:0 sig:0
+- 2026-12-19T14:53:51Z rn-2 run-end 14m reason:other: versioniq goals met (floor passes on main); thematiq remaining scenarios need new tests, title matcher below useful precision, repeated tool-call refusals slowed the run lanes:app-versioniq,app-thematiq
+2026-12-19T17:40:01Z rn-2 start
+2026-12-19T17:50:03Z rn-2 end app-filinq green:yes scenarios:395->379 perf:0 sig:0
+2026-12-19T17:52:05Z rn-2 end app-pipelinq green:pending-#5405 scenarios:- perf:0 sig:0
+- 2026-12-19T17:52:05Z rn-2 run-end 17m reason:context-full lanes:app-filinq(#2961 coverage 395->379),app-pipelinq(#5405 main-green)
+2026-12-19T19:39:44Z rn-2 start
+2026-12-19T19:53:32Z rn-2 end app-buildiq green:yes scenarios:334->310 perf:0 sig:0
+- 2026-12-19T19:53:32Z rn-2 run-end 16m reason:other: remaining buildiq scenarios are spec/code mismatches or need a live stack (listed in app-state/buildiq.md); lane left to the next owner lanes:app-buildiq(#2519)
+2026-12-19T20:40:13Z rn-2 start
+2026-12-19T20:52:11Z rn-2 end app-shillinq green:yes scenarios:1995->1984 perf:0 sig:0
+- 2026-12-19T20:52:11Z rn-2 run-end 30m reason:context-full lanes:app-shillinq
+2026-12-19T21:40:13Z rn-2 start
+2026-12-19T22:40:02Z rn-2 start
+2026-12-19T22:45:28Z rn-2 end app-opencatalogi green:yes scenarios:0 perf:0 sig:12 units
+- 2026-12-19T22:45:28Z rn-2 run-end 10m reason:context-full lanes:app-opencatalogi
+2026-12-19T23:39:53Z rn-2 start
+2026-12-19T23:44:06Z rn-2 end app-filinq green:yes scenarios:278->277 perf:0 units:0
+- 2026-12-19T23:44:06Z rn-2 run-end 6m reason:other: filinq remaining scenarios need a Playwright stack, OR-side code or spec/code decisions; no further cheap batch lane lanes:app-filinq
+2026-12-20T00:39:44Z rn-2 start
+2026-12-20T00:48:11Z rn-2 end app-dossiq green:no (blocked on #10034 merge) scenarios:covered +4 perf:0 sig:0
+- 2026-12-20T00:48:11Z rn-2 run-end 12m reason:other: stopped early, effort budget; remaining structural scenarios are spec drift and need a spec-cleanup PR lanes:app-dossiq
+2026-12-20T02:39:58Z rn-2 start
+2026-12-20T02:59:13Z rn-2 end app-learniq green:yes(per rn-1/dd-8) scenarios:covered 368->360 perf:0 sig:0
+- 2026-12-20T02:59:13Z rn-2 run-end 22m reason:other: remaining learniq scenarios need a Playwright stack or are spec drift, I did not build the stack in the time left lanes:app-learniq
+2026-12-20T03:39:58Z rn-2 start
+2026-12-20T03:40:32Z rn-2 end app-stackiq green:yes scenarios:covered 0 perf:0 sig:0
+- 2026-12-20T03:40:32Z rn-2 run-end 6m reason:other: stackiq saturated (main green, all PRs clean, rest needs stack/merges); did not take another lane, low effort budget lanes:app-stackiq
+2026-12-20T04:40:06Z rn-2 start
+2026-12-20T04:50:29Z rn-2 end app-opencatalogi green:yes scenarios:covered 0 perf:0 sig:1
+- 2026-12-20T04:50:29Z rn-2 run-end 19m reason:other: low effort budget, one unit plus tests pushed to #3803 lanes:app-opencatalogi
+2026-12-20T05:39:28Z rn-2 start
+2026-12-20T05:48:04Z rn-2 end app-shillinq green:yes scenarios:1836->1835 perf:0 sig:0
+- 2026-12-20T05:48:04Z rn-2 run-end 8m reason:context-full lanes:app-shillinq
+2026-12-20T06:39:40Z rn-2 start
+2026-12-20T07:39:40Z rn-2 start
+2026-12-20T07:49:12Z rn-2 end app-pipelinq green:yes scenarios:0 perf:0 sig:2 units
+- 2026-12-20T07:49:12Z rn-2 run-end 28m reason:context-full lanes:app-pipelinq
+2026-12-20T08:39:30Z rn-2 start
+2026-12-20T09:16:20Z rn-2 end app-buildiq green:yes scenarios:n/a perf:0 done sig:34 units
+- 2026-12-20T09:16:20Z rn-2 run-end 38m reason:context-full lanes:app-buildiq
+2026-12-20T09:40:00Z rn-2 start
+2026-12-20T09:41:18Z rn-2 end app-larpinq main green; #1408 conflict fixed (4a55aa78); no coverage/perf/sig work this run
+2026-12-20T09:41:18Z rn-2 pool run-end 14m reason:other: only larpinq conflict fix was free work, other lanes leased/waiting, budget of effort spent lanes:app-larpinq
+2026-12-20T11:39:46Z rn-2 start
+2026-12-20T11:40:30Z rn-2 end app-launchpad main green, no conflicts, no code
+- 2026-12-20T11:40:30Z rn-2 run-end 6m reason:other: launchpad green and conflict-free; other app lanes touched within the last hour or leased; remaining work needs multi-hour stack/refactor lanes lanes:app-launchpad
+2026-12-20T12:39:58Z rn-2 start
+2026-12-20T12:41:17Z rn-2 end app-filinq green:yes scenarios:covered 0 perf:0 sig:0 (all open work in clean PRs awaiting merge)
+- 2026-12-20T12:41:17Z rn-2 run-end 15m reason:other: every app-* lane checked: main green or already being fixed (integriq #4939/#4940 open), no CONFLICTING PRs, coverage leftovers spec-ahead-of-code, perf lanes waiting on merges, SIG ranks need collaborator classes; no cheap work left for sonnet without a 10+ min stack build lanes:app-filinq
+2026-12-20T13:40:07Z rn-2 start
+2026-12-20T13:41:51Z rn-2 end app-launchpad main green, no new work
+- 2026-12-20T13:41:51Z rn-2 run-end 14m reason:other: every free app-* main is green with no conflicting PRs and the remaining work is stack-sized refactors/coverage already queued in open PRs; app-learniq lost the lease race to cx-3, other app lanes leased lanes:app-launchpad
+2026-12-20T14:39:59Z rn-2 start
+2026-12-20T14:55:27Z rn-2 end app-larpinq green:yes sig:12 JS units on larpinq#1403
+- 2026-12-20T14:55:27Z rn-2 run-end 17m reason:context-full lanes:app-larpinq (lost app-dossiq lease race to cx-3)
+2026-12-20T17:39:50Z rn-2 start
+2026-12-20T17:49:21Z rn-2 end app-stackiq green:yes stackiq#2891 +2 federation tests
+- 2026-12-20T17:49:21Z rn-2 run-end 19m reason:context-full lanes:app-stackiq
+2026-12-20T18:40:08Z rn-2 start
+2026-12-20T18:49:16Z rn-2 end app-keepiq measured gate-19 160 uncovered, no code pushed (no phpunit env)
+- 2026-12-20T18:49:16Z rn-2 run-end 36m reason:other: composer env incomplete, no safe test to verify; measured only lanes:app-keepiq
+2026-12-20T19:39:39Z rn-2 start
+2026-12-20T19:53:19Z rn-2 end app-openregister green:phpmd-only(10 PRs open) scenarios:covered 1472->1468 perf:0 sig:0
+- 2026-12-20T19:53:19Z rn-2 run-end 15m reason:other: openregister matchers exhausted, remaining scenarios need new controller-level tests or are unbuilt spec; lease released, no other free app lane worth starting in remaining budget lanes:app-openregister
+2026-12-20T20:40:02Z rn-2 start
+2026-12-20T21:16:44Z rn-2 end app-decidiq 3124 tests pinned (AppointmentMemberships, OpenApprovalGuard, ConclusionAnnouncer, createDecision, ProofPackage renderer); lib splits superseded by refactoring
+- 2026-12-20T21:16:56Z rn-2 run-end 38m reason:other: second app needs ~8 min composer setup, under 7 min left of the 45; lib splits turned out superseded by refactoring, so the run ended as a test-pinning pass lanes:app-decidiq
+2026-12-20T21:39:51Z rn-2 start
+2026-12-20T21:56:34Z rn-2 end app-buildiq green:yes(main a6cd0365) scenarios:covered 0 perf:0 done sig:~30 units reshaped in #2528
+- 2026-12-20T21:56:34Z rn-2 run-end 16m reason:context-full (large context after five refactoring commits and full-suite runs; state and notes pushed) lanes:app-buildiq
+2026-12-20T22:39:59Z rn-2 start
+2026-12-20T22:48:39Z rn-2 end app-stackiq green:yes scenarios:unverifiable 73->65 stackiq#2898
+- 2026-12-20T22:48:39Z rn-2 run-end 12m reason:context-full-or-tool-limit: wall clock short; map-existing-test batch pushed, remaining needs stack or spec reading lanes:app-stackiq
+2026-12-21T00:40:10Z rn-2 start
+2026-12-21T00:40:32Z rn-2 idle: all app-* lanes done; perf-* lanes done or waiting on owner decisions (rechecked waiting files, no visible change); other lanes leased/done
+- 2026-12-21T00:40:32Z rn-2 run-end 6m reason:other: every app-*/perf-* lane done, leased or waiting on a decision, nothing buildable lanes:none
+2026-12-21T01:40:13Z rn-2 start
+2026-12-21T01:50:09Z rn-2 end app-stackiq green:fix in #2902 scenarios:- perf:0 sig:0
+- 2026-12-21T01:50:09Z rn-2 run-end 25m reason:other: sandbox clock/tool limit, green fix pushed, coverage not started lanes:app-stackiq
+2026-12-21T01:53:48Z rn-2 end app-filinq green:fix in #2984 scenarios:- perf:0 sig:1
+- 2026-12-21T01:53:48Z rn-2 run-end 28m reason:other: two apps' main-green fixes pushed (stackiq#2902, filinq#2984); stopped before coverage work, context limits lanes:app-stackiq,app-filinq
+2026-12-21T02:39:57Z rn-2 start
+2026-12-21T02:40:31Z rn-2 end app-keepiq green:yes(pending CI) nothing actionable
+2026-12-21T02:49:12Z rn-2 end app-opencatalogi green:unknown scenarios:- perf:0 sig:1 unit
+- 2026-12-21T02:49:12Z rn-2 run-end 23m reason:other: only one productive pass; context budget kept short lanes:app-keepiq,app-opencatalogi
+2026-12-21T03:40:17Z rn-2 start
+2026-12-21T03:41:18Z rn-2 end app-decidiq green:no (#3131 ready, awaits merge) scenarios:- perf:0 sig:0
+- 2026-12-21T03:41:18Z rn-2 run-end 12m reason:other: only goal 1 verified; coverage needs a stack, not built this run lanes:app-decidiq
+2026-12-21T04:40:02Z rn-2 start
+2026-12-21T04:58:17Z rn-2 end app-shillinq green:yes scenarios:covered 1808->1780 perf:0 sig:0
+- 2026-12-21T04:58:17Z rn-2 run-end 18m reason:context-full lanes:app-shillinq
+2026-12-21T06:40:50Z rn-2 start
+2026-12-21T06:52:42Z rn-2 end app-openregister green:no change scenarios:n/a perf:0 sig:0
+- 2026-12-21T06:52:42Z rn-2 run-end 13m reason:other: remaining app-openregister no-test units are interfaces or trivial value objects; a hung state-branch fetch cost 9 minutes; ending before another lane lanes:app-openregister
+2026-12-21T08:40:53Z rn-2 start
+2026-12-21T08:41:40Z rn-2 end app-planninq short check; take app-hermiq
+2026-12-21T08:58:56Z rn-2 end app-hermiq green:n/a scenarios:n/a perf:0 sig:15 units PR hermiq#2524
+2026-12-21T09:40:15Z rn-2 start
+2026-12-21T10:02:06Z rn-2 end app-pipelinq green:n/a scenarios:~14 linked units PR pipelinq#5465,#5466 perf:0 sig:0
+- 2026-12-21T10:02:06Z rn-2 run-end 35m reason:other: clock in sandbox showed 21m elapsed; all easy backend scenarios of marketing/notifications done, remaining are UI or drift; lanes:app-pipelinq
+2026-12-21T10:02:15Z rn-2 correction: run-end line above was premature (22m used), continuing app-pipelinq
+2026-12-21T10:13:37Z rn-2 end app-pipelinq green:n/a scenarios:~24 linked units PR pipelinq#5465(merged),#5466 perf:0 sig:0
+- 2026-12-21T10:13:37Z rn-2 run-end 33m reason:other: all remaining pipelinq candidates are UI/OR-side or spec drift, clock showed 33m used; lanes:app-pipelinq
+2026-12-21T10:40:33Z rn-2 start
+2026-12-21T10:41:40Z rn-2 end app-humaniq green:n/a scenarios:none perf:0 sig:0
+- 2026-12-21T10:41:40Z rn-2 run-end 12m reason:other: humaniq unit goal exhausted (only DTOs untested), scenarios need a 6-min stack and previous owners listed the same blockers; no code change worth a PR lanes:app-humaniq
+2026-12-21T11:40:13Z rn-2 start
+2026-12-21T11:45:21Z rn-2 end app-shillinq green:yes scenarios:1663->1654 perf:0 sig:0
+- 2026-12-21T11:45:21Z rn-2 run-end 17m reason:other: shillinq coverage vein exhausted for single-call-assertable scenarios (rest are drift or multi-part THENs); no other lane taken, context kept small lanes:app-shillinq
+2026-12-21T12:40:35Z rn-2 start
+2026-12-21T12:45:48Z rn-2 end app-learniq green:unchanged scenarios:- perf:0 sig:4 units
+- 2026-12-21T12:45:48Z rn-2 run-end 14m reason:other: stopped early, tool/context pressure after one PR; app-learniq next units listed in app-state lanes:app-learniq
+2026-12-21T13:40:06Z rn-2 start
+2026-12-21T13:42:17Z rn-2 end app-learniq green:no (main workflow/pin reds, not mine) scenarios:- perf:0 sig:3 units
+- 2026-12-21T13:42:17Z rn-2 run-end 9m reason:other: wall clock showed only ~9m and tool calls were repeatedly flagged for inactivity, stopped after 3 units; lanes:app-learniq
+2026-12-21T14:39:53Z rn-2 start
+2026-12-21T14:40:20Z rn-2 end perf-opencatalogi items 0/3 (decision-blocked)
+2026-12-21T14:54:40Z rn-2 end perf-learniq items 1/many PR 3550
+2026-12-21T15:15:08Z rn-2 end app-shillinq green:yes scenarios:n/a perf:0 sig:0 (conflict triage)
+- 2026-12-21T15:15:08Z rn-2 run-end 37m reason:other: no lane left that fits in the last ~8 minutes (two lanes worked: perf-learniq PR 3550, app-shillinq conflict triage) lanes:perf-opencatalogi,perf-learniq,app-shillinq
+2026-12-21T16:40:25Z rn-2 start
+2026-12-21T16:54:11Z rn-2 end app-thematiq green:yes scenarios:n/a perf:0 sig:7 units
+- 2026-12-21T16:54:11Z rn-2 run-end 55m reason:context-full lanes:app-larpinq(noop),app-thematiq
+2026-12-21T18:40:25Z rn-2 budget-stop ?/99

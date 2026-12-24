@@ -1,0 +1,1 @@
+2026-12-18T04:42:27Z jc-3 workspace-demo#344 draft: measure.sh --user-setting + run.sh RUN_PHASE; stub-tested, not live (Docker Hub 429 blocks stack build); needs ./demo measure officeeu on a machine with the stack

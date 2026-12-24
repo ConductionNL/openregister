@@ -1,0 +1,121 @@
+2026-12-19T10:00:56Z rn-5 start
+2026-12-19T10:24:15Z rn-5 end cov-pw-dossiq 2 scenarios merged into feature/test-coverage
+2026-12-19T11:01:12Z rn-5 start
+2026-12-19T11:21:06Z rn-5 end cov-pw-larpinq 5 scenarios anchored in larpinq#1379-1381 area
+2026-12-19T11:31:29Z rn-5 end cov-pw-decidiq 3 scenarios in 2 PRs merged into feature/test-coverage
+2026-12-19T12:00:58Z rn-5 start
+2026-12-19T12:04:54Z rn-5 end conduction-boards-gap-1217 measured LpToday on rebuilt image (16/5, border colour fixed); notes for next run
+2026-12-19T14:01:05Z rn-5 start
+2026-12-19T14:11:10Z rn-5 end app-learniq green:yes(main) scenarios:#3494 merged, 0 new; blocked on composer auth
+2026-12-19T15:01:21Z rn-5 start
+2026-12-19T15:16:28Z rn-5 end app-opencatalogi green:yes(main) scenarios:128->127 perf:0 sig:0 units
+2026-12-19T15:16:28Z rn-5 run-end 25m reason:other: remaining coverage is UI-only and needs the Playwright stack; the vue-duplication refactor (345 lines) did not fit the time left and is planned in app-state lanes:app-opencatalogi
+2026-12-19T16:01:09Z rn-5 start
+2026-12-19T16:38:37Z rn-5 end app-humaniq green:yes(main, Release secret red not code) scenarios:824->647 perf:0 sig:0
+- 2026-12-19T16:38:37Z rn-5 run-end 37m reason:other: one app lane worked to a solid stopping point (177 scenarios in humaniq#1620); remaining specs need Playwright stack or #1619 merged first lanes:app-humaniq
+2026-12-19T16:40:27Z rn-5 run-end 39m reason:other: humaniq#1620 reached a clean stopping point after 186 scenarios; the specs left need the Playwright stack or #1619 merged first lanes:app-humaniq
+2026-12-19T17:01:22Z rn-5 start
+2026-12-19T17:29:15Z rn-5 end app-stackiq green:yes scenarios:covered 249->211 perf:0 done sig:0 units
+2026-12-19T17:36:42Z rn-5 end app-launchpad green:yes scenarios:covered 404->401 perf:0 done sig:0 units
+- 2026-12-19T17:36:42Z rn-5 run-end 38m reason:other: two app lanes worked (stackiq #2860 249->211, launchpad 404->401); rest is stale specs or needs the stack lanes:app-stackiq,app-launchpad
+2026-12-19T18:01:18Z rn-5 start
+2026-12-19T18:13:28Z rn-5 end app-launchpad green:yes scenarios:covered 376->367 perf:0 sig:0 units
+- 2026-12-19T18:13:28Z rn-5 run-end 42m reason:other: context budget and elapsed time reached after one app lane (launchpad, goals 1-2) lanes:app-launchpad
+2026-12-19T19:00:45Z rn-5 start
+2026-12-19T19:24:08Z rn-5 end app-filinq green:yes scenarios:covered 373->361 (3 code fixes to main) perf:0 sig:0
+- 2026-12-19T19:24:08Z rn-5 run-end 30m reason:other: tool-call budget of this session reached, lease released, filinq notes written lanes:app-filinq
+2026-12-19T20:00:35Z rn-5 start
+2026-12-19T20:37:20Z rn-5 end app-filinq green:yes scenarios:covered 373->288 (#2965) perf:0 sig:0 units
+- 2026-12-19T20:37:20Z rn-5 run-end 39m reason:context-full lanes:app-filinq
+2026-12-19T21:00:33Z rn-5 start
+2026-12-19T21:10:52Z rn-5 end app-shillinq green:yes scenarios:covered 1984->1980 perf:0 sig:0
+- 2026-12-19T21:10:52Z rn-5 run-end 11m reason:other: sandbox clock showed 11m but tool calls were slow and session was repeatedly flagged as silent, saved state and ended lanes:app-shillinq
+2026-12-19T23:00:45Z rn-5 start
+2026-12-19T23:10:43Z rn-5 end perf-integriq items 1/1 PR 4921
+2026-12-19T23:11:17Z rn-5 start perf-learniq
+2026-12-19T23:30:43Z rn-5 end perf-integriq+rollout PRs shillinq#4062 keepiq#2345 larpinq#1405 decidiq#3107 filinq#2970
+- 2026-12-19T23:30:59Z rn-5 run-end 32m reason:context-full lanes:perf-integriq (user_preferences rollout: integriq#4921 shillinq#4062 keepiq#2345 larpinq#1405 decidiq#3107 filinq#2970; learniq/buildiq/hermiq/launchpad/stackiq still open, service-based boot reads)
+2026-12-20T00:01:08Z rn-5 start
+2026-12-20T01:01:06Z rn-5 start
+2026-12-20T03:00:41Z rn-5 start
+2026-12-20T03:09:56Z rn-5 end app-decidiq green:yes scenarios:covered 1042->1038 perf:0 sig:0
+- 2026-12-20T03:09:56Z rn-5 run-end 9m reason:other: coverage yield low after 4 provable scenarios, spec drift logged lanes:app-decidiq
+2026-12-20T06:00:43Z rn-5 start
+2026-12-20T06:21:21Z rn-5 end app-shillinq green:yes scenarios:n/a perf:0 sig:7 units
+- 2026-12-20T06:21:21Z rn-5 run-end 30m reason:context-full lanes:app-shillinq
+2026-12-20T07:00:41Z rn-5 start
+2026-12-20T07:04:44Z rn-5 end app-thematiq green:yes scenarios:875->862 perf:0 sig:0
+2026-12-20T07:14:30Z rn-5 end app-thematiq green:yes scenarios:875->832 perf:0 sig:0
+- 2026-12-20T07:14:30Z rn-5 run-end 15m reason:context-full lanes:app-thematiq
+2026-12-20T08:00:34Z rn-5 start
+2026-12-20T10:00:26Z rn-5 start
+2026-12-20T10:00:59Z rn-5 end perf-filinq no open item
+2026-12-20T10:22:38Z rn-5 end app-buildiq green:yes scenarios:none perf:0 sig:35 units
+- 2026-12-20T10:22:38Z rn-5 run-end 22m reason:context-full lanes:perf-filinq,app-buildiq
+2026-12-20T11:02:23Z rn-5 end app-humaniq unblock check, nothing to resolve
+- 2026-12-20T11:02:23Z rn-5 run-end 1m reason:other: lanes perf-portaliq (waits on portaliq#4757) and app-humaniq (all PRs clean, merge-bound) had nothing to do; other free app lanes were not taken lanes:perf-portaliq,app-humaniq
+2026-12-20T12:00:34Z rn-5 start
+2026-12-20T12:01:07Z rn-5 end perf-shillinq nothing to do, waiting on #4061/#4062
+2026-12-20T12:31:05Z rn-5 end app-integriq green:yes scenarios:covered 0 perf:0 sig:51 units
+- 2026-12-20T12:31:05Z rn-5 run-end 30m reason:context-full (large pasted instructions plus long unit listings; pushed and noted) lanes:perf-shillinq(nothing to do, waiting),app-integriq
+2026-12-20T13:00:30Z rn-5 start
+2026-12-20T13:06:58Z rn-5 end app-keepiq green:yes
+- 2026-12-20T13:07:34Z rn-5 run-end 7m reason:other: keepiq had nothing small left, auto mode refused several state-branch pushes (repeated once each), stopped rather than risk a parked session lanes:app-keepiq
+2026-12-20T14:00:41Z rn-5 start
+2026-12-20T14:34:57Z rn-5 end app-dossiq green:main-green-per-rn-3 scenarios:n/a perf:0 sig:~45 units (dossiq#10111)
+- 2026-12-20T14:34:57Z rn-5 run-end 38m reason:other: one app lane worked to a clean stopping point, remaining candidates listed in app-state/dossiq.md lanes:app-dossiq
+2026-12-20T15:00:40Z rn-5 start
+2026-12-20T15:13:52Z rn-5 end app-openregister green:n/a scenarios:1676->1675 perf:0 sig:0
+- 2026-12-20T15:13:52Z rn-5 run-end ~35m reason:other: sandbox composer setup took ~11m, only one unit-testable scenario found; context kept short lanes:app-openregister
+2026-12-20T16:00:48Z rn-5 start
+2026-12-20T16:33:21Z rn-5 end app-shillinq green:yes scenarios:- perf:0 sig:7 units
+- 2026-12-20T16:33:21Z rn-5 run-end 33m reason:other: full-suite run takes 8 min and composer setup 10 min in this sandbox; remaining time too short for another batch lanes:app-shillinq
+2026-12-20T18:00:52Z rn-5 start
+2026-12-20T18:11:09Z rn-5 end app-buildiq green:yes scenarios:- perf:0 sig:9 units
+- 2026-12-20T18:11:09Z rn-5 run-end 28m reason:other: sandbox kept stalling on tool latency, 9 units pushed, no further lane taken lanes:app-buildiq
+2026-12-20T19:01:05Z rn-5 start
+2026-12-20T19:13:04Z rn-5 end app-openregister #16469 head 0e5f3d6f 4 scenarios linked
+- 2026-12-20T19:13:04Z rn-5 run-end 13m reason:other: link-by-name candidates for openregister exhausted (1 in 8 hold up), next needs new tests and a stack; stopped without a second app lane lanes:app-openregister
+2026-12-20T20:01:28Z rn-5 start
+2026-12-20T20:11:58Z rn-5 end app-decidiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-20T20:11:58Z rn-5 run-end 10m reason:other: only 1 app lane free and decidiq work stopped after the first unit; setup (composer) consumed the middle of the run lanes:app-decidiq
+2026-12-20T20:17:31Z rn-5 end app-decidiq green:yes scenarios:- perf:0 sig:7 units
+- 2026-12-20T20:17:31Z rn-5 run-end 16m reason:context-full lanes:app-decidiq
+2026-12-20T22:01:11Z rn-5 start
+2026-12-20T22:14:50Z rn-5 end or-phpmd-coupling-2 coupling: 13->12 on ObjectHistoryForReaders (#16498)
+- 2026-12-20T22:14:50Z rn-5 run-end 14m reason:other: one small extraction pushed; session slow-start (composer 12m); context budget kept lean lanes:or-phpmd-coupling-2
+2026-12-21T01:01:13Z rn-5 start
+2026-12-21T01:05:22Z rn-5 end app-humaniq humaniq#1642 3 test classes
+- 2026-12-21T01:05:22Z rn-5 run-end 12m reason:other: remaining untested humaniq classes are DTOs/interfaces or need an OpenRegister stack; no other app lane picked (short run, context kept lean) lanes:app-humaniq
+2026-12-21T02:01:18Z rn-5 start
+2026-12-21T02:12:18Z rn-5 end app-openregister green:main-red-phpmd-owned-by-other-lanes scenarios:n/a (unit-only, gate unchanged) perf:0 sig:0 units; #16538 40 specs
+- 2026-12-21T02:12:18Z rn-5 run-end 11m reason:context-full lanes:app-openregister
+2026-12-21T03:00:50Z rn-5 start
+2026-12-21T03:06:58Z rn-5 end app-openregister green:unchanged scenarios:n/a (unit specs only) perf:0 sig:0 units; #16547
+2026-12-21T03:17:27Z rn-5 end app-thematiq green:yes scenarios:n/a perf:0 sig:8 units (#3665)
+- 2026-12-21T03:17:27Z rn-5 run-end 17m reason:other: openregister jest vein exhausted, thematiq coverage needs an NC stack, next sig units need value objects; context large lanes:app-openregister,app-thematiq
+2026-12-21T04:00:50Z rn-5 start
+2026-12-21T04:01:51Z rn-5 end app-dossiq green:1 red left (packages latency) scenarios:none perf:0 sig:0
+- 2026-12-21T04:01:51Z rn-5 run-end 8m reason:other: only free work was the dossiq budget red, which needs a stack or Ruben's decision; lanes:app-dossiq
+2026-12-21T06:11:07Z rn-5 end app-integriq green:no integriq#4975 scenarios:0 perf:0 sig:0
+- 2026-12-21T06:11:07Z rn-5 run-end 20m reason:other: context budget, wrapped after one fix PR lanes:app-integriq
+2026-12-21T07:01:39Z rn-5 start
+2026-12-21T07:12:34Z rn-5 end app-hermiq green:yes scenarios:n/a perf:0 sig:6 units (hermiq#2522)
+- 2026-12-21T07:12:34Z rn-5 run-end 20m reason:other: clock shows ~20 min used, context-heavy composer wait; 6 units on #2522, lane released lanes:app-hermiq
+2026-12-21T10:01:30Z rn-5 start
+2026-12-21T10:25:30Z rn-5 end app-thematiq green:yes(main CI queued) scenarios:0 perf:0 sig:3 units (thematiq#3675)
+- 2026-12-21T10:25:30Z rn-5 run-end 25m reason:context-full lanes:app-thematiq
+2026-12-21T11:01:25Z rn-5 start
+2026-12-21T11:02:07Z rn-5 end app-learniq green:1 red left (fix in #3539) scenarios:no change perf:0 sig:0
+- 2026-12-21T11:02:07Z rn-5 run-end 14m reason:other: sonnet short pass, remaining learniq goals need stack/owned by open PRs lanes:app-learniq
+2026-12-21T14:01:17Z rn-5 start
+2026-12-21T14:11:29Z rn-5 end perf-learniq PR learniq#3549
+- 2026-12-21T14:11:29Z rn-5 run-end 40m reason:context-full lanes:perf-learniq
+2026-12-21T17:01:08Z rn-5 start
+2026-12-21T17:01:32Z rn-5 end app-versioniq green, nothing buildable
+2026-12-21T17:28:21Z rn-5 end app-decidiq 21 units split (decidiq#3157), tests green
+- 2026-12-21T17:28:21Z rn-5 run-end 27m reason:other: two app lanes worked (versioniq nothing buildable, decidiq goal 4 21 units on #3157); context filling, remaining units listed in app-state/decidiq.md lanes:app-versioniq,app-decidiq
+2026-12-21T18:01:08Z rn-5 start
+2026-12-21T18:42:42Z rn-5 end or-phpmd-size-2 TalkLinkService TMM 26->ok #16614
+- 2026-12-21T18:42:42Z rn-5 run-end 42m reason:other: composer/vendor setup took ~25 of 42 minutes (phpstan dist 403), Architecture suite exceeded budget; one class done lanes:or-phpmd-size-2
+2026-12-21T19:01:15Z rn-5 budget-stop ?/99

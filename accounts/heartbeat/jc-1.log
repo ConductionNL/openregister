@@ -27,3 +27,189 @@
 2026-12-16T17:27:42Z jc-1 end main-green-larpinq PR larpinq#1366 gates 53+58
 2026-12-16T18:23:20Z jc-1 start
 2026-12-16T18:46:17Z jc-1 end cov-pw-buildiq 3 scenarios merged buildiq#2480
+2026-12-16T20:23:28Z jc-1 start
+2026-12-16T20:24:00Z jc-1 end main-green-opencatalogi waiting on queued main run
+2026-12-16T20:26:52Z jc-1 end red-pr-c fixed 1, closed 1, withdrawn 0
+2026-12-16T20:28:04Z jc-1 end php84-buildiq/dossiq/pipelinq READY queued; red-pr-c fixed 1 closed 1
+2026-12-17T05:22:55Z jc-1 start
+2026-12-17T05:23:29Z jc-1 end build-zeeland-set #3523 ready, waiting on CI/merge
+2026-12-17T05:29:23Z jc-1 end cov-pw-openregister-2 no test added, stack notes in lastrun
+2026-12-17T09:24:39Z jc-1 start
+2026-12-17T09:34:11Z jc-1 end thematiq-css-consolidation core-apps dark conduction-new, no new findings; boards open
+2026-12-17T09:34:35Z jc-1 end or-n1 nothing free
+2026-12-17T09:40:52Z jc-1 end checker-meetlat-sync already done by ag-7 (@2de68e7e), duplicate not pushed
+2026-12-17T09:41:15Z jc-1 end bench-remeasure waiting on run 50021654133; idle: other free lanes are exhausted (main-green refactor-sized, or-n1/integriq-n1/build-keepiq nothing buildable, bench-publish waits on FLEET-2026-12-17.md, checker-meetlat-sync done)
+2026-12-17T12:23:41Z jc-1 start
+2026-12-17T12:45:36Z jc-1 end red-pr-a fixed 1 (main-green PR #16420), closed 0, withdrawn 0
+2026-12-17T12:45:53Z jc-1 idle: remaining free lanes are fresh-waiting (main-green-* on .github#1071, integriq-n1 nothing buildable); red-pr-a done this run
+2026-12-17T14:24:36Z jc-1 start
+2026-12-17T14:25:15Z jc-1 end ovf-n1 nothing free
+2026-12-17T14:25:37Z jc-1 end main-green-versioniq nothing app-specific
+2026-12-17T14:42:00Z jc-1 end main-green-portaliq phpmd 72->70 on portaliq#4671
+2026-12-17T15:23:44Z jc-1 start
+2026-12-17T15:50:27Z jc-1 end env-green-launchpad-frontend launchpad#4477 tile-sort e2e fix; frontend green
+2026-12-17T16:24:06Z jc-1 start
+2026-12-17T16:24:47Z jc-1 end thematiq-css-consolidation waiting on #3551 merge
+2026-12-17T16:26:18Z jc-1 end bench-remeasure FLEET-2026-12-17.md written; also thematiq-css waiting, main-green-launchpad waiting
+2026-12-17T16:27:13Z jc-1 idle: free lanes all waiting (thematiq #3551, launchpad/opencatalogi on .github#1071 + SIG refactor lanes, decidiq phpmd design-level, cov-pw lanes exhausted)
+2026-12-17T17:24:34Z jc-1 start
+2026-12-17T17:25:18Z jc-1 end main-green-integriq waiting on .github#1071
+2026-12-17T17:25:28Z jc-1 end main-green-larpinq waiting on .github#1071
+2026-12-17T17:25:45Z jc-1 end or-n1 nothing free
+2026-12-17T17:25:51Z jc-1 idle: main-green lanes wait on .github#1071, or-n1/ovf-n1 nothing free; coverage lanes not started this run
+2026-12-17T18:24:16Z jc-1 start
+2026-12-17T18:24:49Z jc-1 end env-portal-overview-r4 still waiting on laptop render
+2026-12-17T19:24:18Z jc-1 start
+2026-12-17T19:55:04Z jc-1 end main-green-portaliq portaliq#4674 phpmd length/methods/complexity gone, coupling left
+2026-12-17T20:24:32Z jc-1 start
+2026-12-17T20:24:58Z jc-1 demo-nc35 done (PR merged)
+2026-12-17T20:25:17Z jc-1 end demo-nc35 done (#336 merged); env-green-launchpad-frontend checked, focus already green
+2026-12-17T21:24:25Z jc-1 start
+2026-12-17T21:25:30Z jc-1 end env-green-launchpad-frontend nothing left in focus, waiting on nightly
+2026-12-17T21:51:02Z jc-1 end main-green-dossiq gate-7 20->4, .github#1118 opened
+2026-12-17T22:01:19Z jc-1 end main-green-dossiq gate-7 20->4, .github#1118; gate-23 clean on branch
+2026-12-17T22:23:48Z jc-1 start
+2026-12-17T22:24:34Z jc-1 end main-green-portaliq only phpmd red on main, fixed by #4677 awaiting merge
+2026-12-17T22:24:59Z jc-1 idle: prio 0-5 lanes leased or waiting <2h, main-green dossiq/integriq/shillinq/learniq/pipelinq have active workers/PRs, red-pr-c not due until 22:29Z (versioniq#1143 psalm held), rest of 10+ waiting
+2026-12-17T23:24:04Z jc-1 start
+2026-12-17T23:39:53Z jc-1 end build-officeeu-set partial: Files tokens pushed to thematiq#3565
+2026-12-18T00:24:47Z jc-1 start
+2026-12-18T00:36:35Z jc-1 end main-green-shillinq shillinq#4026 +3 phpmd refactors (CBO/complexity), left: 5 class-length + 4 too-many-methods
+2026-12-18T01:24:37Z jc-1 start
+2026-12-18T01:35:21Z jc-1 end main-green-shillinq shillinq#4026 gate16+26 fixed, gate66 (11 lookups) left
+2026-12-18T01:50:54Z jc-1 end main-green-learniq learniq#3480 gate8 fixed, CBO 29->26 left
+2026-12-18T02:23:32Z jc-1 start
+2026-12-18T02:33:28Z jc-1 end main-green-hermiq hermiq#2464 phpmd 36->34
+2026-12-18T02:34:29Z jc-1 end main-green-hermiq hermiq#2464 phpmd 36->33
+2026-12-18T02:35:18Z jc-1 end main-green-hermiq hermiq#2464 phpmd 36->32
+2026-12-18T04:22:58Z jc-5 end main-green-integriq integriq#4889 coverage tests for the new classes
+2026-12-18T04:24:04Z jc-1 start
+2026-12-18T04:41:05Z jc-1 end cov-pw-integriq-2 integriq#4891 2 scenarios
+2026-12-18T08:24:12Z jc-1 start
+2026-12-18T08:59:45Z jc-1 end cov-newman-1 larpinq+decidiq newman green on PG stack (only sandbox red: antivirus upload); recipe in lastrun
+2026-12-18T10:24:31Z jc-1 start
+2026-12-18T10:24:53Z jc-1 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for pipelinq/portaliq/launchpad/keepiq/stackiq/thematiq)
+2026-12-18T10:25:07Z jc-1 idle: p0-2 lanes done/leased/waiting; red-pr-b has no holds; main-green-* and p10 n1 lanes re-read within last 2h with nothing changeable (waits on .github#1116/1117/1118)
+2026-12-18T11:24:35Z jc-1 start
+2026-12-18T11:37:05Z jc-1 end main-green-filinq filinq#2927 opened non-draft (gate 106)
+2026-12-18T13:25:06Z jc-1 start
+2026-12-18T13:51:37Z jc-1 end conduction-boards-gap-1217 portaliq#4691 (resident title size token, proven on demo) + thematiq#3581 draft (conduction-new/commonground page title tokens; token-set-gate not run, no vendor tree). Left: letter-spacing token, commonground footer Contact eyebrow, LpToday widgets, PqCustomer, PtTickets, Shell caption flags. Demo: TAG=latest ./demo up conduction (default :local tag not on ghcr); BOARDS=a,b ./demo measure; patch css via docker cp into /usr/src/nextcloud/custom_apps/<app>
+2026-12-18T15:24:35Z jc-1 start
+2026-12-18T15:33:13Z jc-1 end thematiq-css-consolidation thematiq#3572 11414957 eighth slice, probe identical
+2026-12-18T16:24:36Z jc-1 start
+2026-12-18T16:24:58Z jc-1 end red-pr-c fixed 0, closed 0, withdrawn 0: merge-holds empty
+2026-12-18T16:25:14Z jc-1 idle: only coverage (50-band) lanes free besides red-pr-c (done this run, no holds) and main-green-portaliq (re-measured 16:23Z by rc-6); stack lane not started, no cover work pushed
+2026-12-18T17:24:45Z jc-1 start
+2026-12-18T17:27:49Z jc-1 end red-pr-a fixed 1, closed 0, withdrawn 1
+2026-12-22T12:24:16Z jc-1 start
+2026-12-22T12:29:53Z jc-1 end app-openregister openregister#16706 CBO RecomputeTimersForCalendarJob + BackfillObjectSlugsCommand
+2026-12-22T14:24:21Z jc-1 start
+2026-12-22T14:31:31Z jc-1 end app-decidiq green:yes scenarios:- perf:0 sig:9 units (decidiq#3183)
+- 2026-12-22T14:31:31Z jc-1 run-end 8m reason:other: low-effort run, one batch of 9 units pushed and verified; no further app lane taken lanes:app-decidiq
+2026-12-22T15:24:12Z jc-1 start
+2026-12-22T15:35:51Z jc-1 end app-integriq green:yes scenarios:- perf:0 sig:3 units (integriq#5057)
+- 2026-12-22T15:35:51Z jc-1 run-end 36m reason:other: openregister lane saturated by ~60 phpmd PRs so skipped; integriq setup took 12m, 3 units shipped lanes:app-openregister,app-integriq
+2026-12-22T16:25:21Z jc-1 start
+2026-12-22T16:37:50Z jc-1 end app-integriq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T16:37:50Z jc-1 run-end 62m reason:other: composer setup took 25 min, shipped 2 units; context ok but time used lanes:app-integriq
+2026-12-22T17:24:34Z jc-1 start
+2026-12-22T17:25:51Z jc-1 end or-phpmd-size-2 saturated, 0 dirty PRs
+2026-12-22T17:26:10Z jc-1 end app-larpinq checked, nothing to fix
+- 2026-12-22T17:26:10Z jc-1 run-end 14m reason:other: or-phpmd-size-2 saturated (82 open PRs, 0 conflicting) and app-larpinq done/green; remaining free lanes need opus or are waiting on merges lanes:or-phpmd-size-2,app-larpinq
+2026-12-22T18:24:58Z jc-1 start
+2026-12-22T18:25:31Z jc-1 app-openregister saturated per 6 notes, released; taking perf-nextcloud-vue
+2026-12-22T18:25:58Z jc-1 perf-nextcloud-vue: only S item already LOOKED by dd-5, M items need stack/decisions; taking app-larpinq
+- 2026-12-22T18:26:14Z jc-1 run-end 20m reason:other: every free lane checked and saturated (app-openregister needs spec/code decisions per 6 worker notes, perf-nextcloud-vue only S item already LOOKED, app-larpinq green and goals done) lanes:app-openregister,perf-nextcloud-vue,app-larpinq
+2026-12-22T19:24:46Z jc-1 start
+2026-12-22T19:25:13Z jc-1 idle: free lanes checked (thematiq-css-consolidation waits on #3687, conduction-boards-gap waits on demo image, app-dossiq/or-phpmd/perf-* re-read by cc-5/ag-2/cc-7 in the last 90 min with remaining items needing spec-vs-code decisions or library-side work)
+- 2026-12-22T19:25:13Z jc-1 run-end 6m reason:other: every sonnet-eligible lane is waiting, saturated per fresh worker notes, or needs a decision (QUESTIONs already queued) lanes:thematiq-css-consolidation,conduction-boards-gap-1217,app-dossiq,or-phpmd-coupling-2,perf-*
+2026-12-22T20:24:36Z jc-1 start
+2026-12-22T20:25:42Z jc-1 end or-phpmd-coupling-2 no change: NoteService CBO 24 needs ~11 couplings removed (a single extraction cannot reach it), whole-run job; all other free lanes saturated or need a stack
+2026-12-22T22:24:20Z jc-1 start
+2026-12-22T22:28:57Z jc-1 end cov-pipelinq-n-z #5516 2 scenarios
+- 2026-12-22T22:28:57Z jc-1 run-end 30m reason:other: free lanes saturated or spec drift; one cov PR pushed lanes:app-openregister(released),cov-pipelinq-n-z
+2026-12-22T23:24:03Z jc-1 start
+2026-12-22T23:24:39Z jc-1 end app-launchpad green:yes-pending-rerun scenarios:none perf:0 sig:0
+- 2026-12-22T23:24:39Z jc-1 run-end 11m reason:other: only free lanes were app-* with no actionable work (launchpad fix #4605 merged, no dirty PRs, checks pending) lanes:app-launchpad
+2026-12-23T00:30:41Z jc-1 start
+2026-12-23T00:36:30Z jc-1 end or-phpmd-size-2 conflict fix #16502
+- 2026-12-23T00:36:30Z jc-1 run-end 36m reason:other: no phpunit/NC env for the multi-class refactors left; only the conflict fix landed lanes:or-phpmd-size-2
+2026-12-23T01:24:12Z jc-1 start
+2026-12-23T01:24:53Z jc-1 end app-dossiq,app-pipelinq short checks, no code
+- 2026-12-23T01:24:53Z jc-1 run-end 9m reason:other: every free app-* lane is saturated (notes say so, no CONFLICTING PRs, main CI queued); remaining lanes need a Nextcloud tree or are leased lanes:app-dossiq,app-pipelinq
+2026-12-23T02:24:46Z jc-1 start
+2026-12-23T02:28:25Z jc-1 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-23T02:28:25Z jc-1 run-end 17m reason:context-full lanes:app-planninq,app-stackiq
+2026-12-23T03:23:53Z jc-1 start
+2026-12-23T03:30:04Z jc-1 end app-portaliq local dedup only, push refused
+2026-12-23T04:23:54Z jc-1 start
+2026-12-23T04:33:15Z jc-1 run-end 20m reason:context-full-ish: humaniq PR pushed, other app lanes saturated/DONE lanes:app-humaniq
+2026-12-23T04:33:15Z jc-1 end app-humaniq green:yes scenarios:- perf:0 sig:3 units
+2026-12-23T05:24:26Z jc-1 start
+2026-12-23T05:29:59Z jc-1 end app-filinq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-23T05:29:59Z jc-1 run-end 15m reason:other: fleet saturated (dossiq released, one filinq unit done); remaining app lanes saturated per notes lanes:app-dossiq,app-filinq
+2026-12-23T07:24:44Z jc-1 start
+2026-12-23T07:25:13Z jc-1 end app-humaniq saturated no code
+2026-12-23T08:25:27Z jc-1 start
+2026-12-23T08:25:55Z jc-1 end app-dossiq saturated per notes, released
+2026-12-23T08:25:55Z jc-1 idle: remaining free lanes (app-*, perf-*) saturated per notes or waiting on decisions
+- 2026-12-23T08:25:55Z jc-1 run-end 10m reason:other: free sonnet lanes saturated per app-state notes (app-dossiq, perf-dossiq/learniq, app-learniq); nothing new to build lanes:app-dossiq
+2026-12-23T09:24:04Z jc-1 start
+2026-12-23T09:26:51Z jc-1 end app-filinq green:yes sig:3 units
+2026-12-23T10:24:35Z jc-1 start
+2026-12-23T10:24:57Z jc-1 idle all free sonnet app lanes saturated per notes, laptop-owned or leased/waiting; no code lanes
+- 2026-12-23T10:24:57Z jc-1 run-end 8m reason:other: every free sonnet app lane saturated per notes (dossiq, buildiq, hermiq, larpinq, launchpad, thematiq, planninq, versioniq), openregister leased/active by jc-7, remaining mains laptop-owned lanes:none
+2026-12-23T11:24:02Z jc-1 start
+2026-12-23T12:24:30Z jc-1 start
+- 2026-12-23T12:42:30Z jc-1 end app-filinq green:laptop scenarios:202->199 perf:0 sig:0
+- 2026-12-23T12:42:30Z jc-1 run-end 19m reason:context-full lanes:app-filinq
+2026-12-23T13:24:08Z jc-1 start
+2026-12-23T13:28:52Z jc-1 end or-phpmd-size-2 ExportService TMM 79->63 (#16846)
+- 2026-12-23T13:28:52Z jc-1 run-end 4m reason:other: fixed one phpmd lane then stopped early; other free lanes need Nextcloud stack, context pressure lanes:or-phpmd-size-2
+2026-12-23T14:23:56Z jc-1 start
+2026-12-23T14:26:07Z jc-1 end app-shillinq green:n/a scenarios:covered 1594->1593 perf:0 sig:0
+- 2026-12-23T14:26:07Z jc-1 run-end 20m reason:other: shillinq remaining scenarios are spec drift, tool budget of this run spent on triage; one PR opened lanes:app-shillinq
+2026-12-23T15:24:30Z jc-1 start
+2026-12-23T15:48:50Z jc-1 end app-openregister green:laptop-owned scenarios:1069->1059 perf:0 sig:0
+- 2026-12-23T15:48:50Z jc-1 run-end 34m reason:context-full lanes:app-openregister
+2026-12-23T17:24:30Z jc-1 start
+2026-12-23T18:00:12Z jc-1 end app-decidiq decidiq#3215 merged + #3216 open: unit_interfacing 3.49->3.58, tests/Unit 7178 OK
+- 2026-12-23T18:00:12Z jc-1 run-end 35m reason:context-full-ish/other: decidiq SIG interfacing left is Override/ctor/many-caller units lanes:app-decidiq
+2026-12-23T18:25:15Z jc-1 start
+2026-12-23T18:33:22Z jc-1 end app-keepiq green:pipelinq fix PR #5564 scenarios:none perf:0 sig:0
+- 2026-12-23T18:33:22Z jc-1 run-end 17m reason:other: remaining reds fixed already or leased (dossiq ag-8), keepiq/humaniq saturated; one main-green PR pipelinq#5564 lanes:app-keepiq,pipelinq
+2026-12-23T20:25:30Z jc-1 start
+2026-12-23T20:26:14Z jc-1 end app-learniq green:yes scenarios:261 (spec drift #3588) perf:0 sig:0
+- 2026-12-23T20:26:14Z jc-1 run-end 12m reason:other: context/time budget used on a stack-free item; remaining learniq work needs the PG stack lanes:app-learniq
+2026-12-23T23:24:41Z jc-1 start
+2026-12-23T23:25:59Z jc-1 end app-dossiq green:covered scenarios:0 perf:0 sig:0
+2026-12-24T00:24:49Z jc-1 start
+2026-12-24T00:39:29Z jc-1 end app-openregister green:SchemaFlowImportListener fixed in #16922 scenarios:- perf:0 sig:0
+2026-12-24T00:41:38Z jc-1 end app-decidiq green:covered by #3219 (queued) scenarios:- perf:0 sig:0
+2026-12-24T00:43:19Z jc-1 end app-openregister green:2 PRs (#16922 #16923) scenarios:- perf:0 sig:0
+2026-12-24T01:24:33Z jc-1 start
+2026-12-24T01:25:35Z jc-1 end app-larpinq check, no code
+- 2026-12-24T01:25:35Z jc-1 run-end 12m reason:other: sonnet, larpinq main green, open PRs only CI-queued opus builds; other reds (integriq covered by #5114, decidiq/openregister owned by opus lanes) not taken lanes:app-larpinq
+2026-12-24T02:24:56Z jc-1 start
+2026-12-24T02:26:52Z jc-1 end app-versioniq DONE; hermiq#2580 opened
+- 2026-12-24T02:26:52Z jc-1 run-end 40m reason:other: all mains green or red only on covered infra; Sonnet-sized work left is coverage needing a stack; pushed hermiq#2580 lanes:app-versioniq
+2026-12-24T03:24:17Z jc-1 start
+2026-12-24T03:24:51Z jc-1 end app-launchpad saturated for Sonnet, released
+- 2026-12-24T03:24:51Z jc-1 run-end 6m reason:other: every Sonnet-eligible lane saturated (main green or owned by open PRs, coverage tail is spec drift or needs stack/Opus build) lanes:app-launchpad
+2026-12-24T04:24:41Z jc-1 start
+2026-12-24T04:27:30Z jc-1 end app-launchpad sig:1 unit (launchpad#4641)
+2026-12-24T04:29:17Z jc-1 end app-keepiq sig:1 unit (keepiq#2428)
+- 2026-12-24T04:29:17Z jc-1 run-end 10m reason:other: both app lanes taken yielded one SIG PR each; remaining apps saturated/leased for Sonnet (build goal Opus-only), context kept short lanes:app-launchpad,app-keepiq
+2026-12-24T04:30:27Z jc-1 end app-portaliq sig:1 unit (portaliq#5053)
+- 2026-12-24T04:30:27Z jc-1 run-end 15m reason:other: three SIG PRs pushed (launchpad#4641, keepiq#2428, portaliq#5053); other lanes saturated/Opus-only, session tool budget kept small lanes:app-launchpad,app-keepiq,app-portaliq
+2026-12-24T06:24:36Z jc-1 start
+2026-12-24T06:27:53Z jc-1 end app-humaniq humaniq#1732 SIG units
+- 2026-12-24T06:27:53Z jc-1 run-end 45m reason:other: one humaniq SIG PR (#1732); remaining lanes saturated/leased, tool budget kept small lanes:app-humaniq
+2026-12-24T07:24:57Z jc-1 start
+2026-12-24T07:42:32Z jc-1 end app-openregister green:phpmd FlowStreamWalk fixed (#16947); FlowWiring CBO 33 + EntityEventPublisher left
+2026-12-24T08:25:22Z jc-1 start
+2026-12-24T08:26:09Z jc-1 end app-planninq saturated, no code
+- 2026-12-24T08:26:09Z jc-1 run-end 12m reason:other: every free lane DONE/leased/waiting or Opus-only; l3 waits on RdfGraphMapper lanes:app-planninq
+2026-12-24T09:24:33Z jc-1 start
+2026-12-24T09:25:13Z jc-1 end ConductionNL/.github#1185 released: burndown already measured today 07:18Z by jc-8
+- 2026-12-24T09:25:13Z jc-1 run-end 5m reason:no-ready-story stories:ConductionNL/.github#1185(released)

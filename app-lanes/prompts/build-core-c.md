@@ -14,3 +14,6 @@ For each app: `screens-src/conduction/<App>App.buildmap.md` and the boards `cond
 
 ## Apps in this lane, in order
 1. Contacts (Ct*, Contacts 8.10, #1552). 2. Tasks (Ta*, Tasks 0.18, #1555). 3. Settings (St*, /settings/user, /security, /theming, #1556). 4. Mail (Ml*, Mail 6, #1554): first give the sandbox a real mailbox (GreenMail or Dovecot, 20+ seeded messages), dump the real DOM and correct the build map in a small design-system PR where it differs; it was drawn from source, not a live page.
+
+## SPLIT (coordinator, 17 Dec 11:50Z)
+Settings (#3519) and Mail move to build-core-b. This lane finishes Contacts (#3514) and Tasks (#3528), then writes READY for each and its done file. Do not push to feature branches of #3519 any more.

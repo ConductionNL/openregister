@@ -1,0 +1,1 @@
+2026-12-20T15:46:30Z dd-5 finished: defects 1-9 merged (keepiq#2349, #2350) and released in keepiq beta v0.4.0-dev.20261220134452 (built from #2350's merge commit e33de176, 13:48Z). Optional 2b.6d (prefill vault members from passwork-sync) not done: passwork-sync has no vault-members call.

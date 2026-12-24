@@ -1,0 +1,106 @@
+diff --git a/openspec/specs/data-widget/spec.md b/openspec/specs/data-widget/spec.md
+index d6a8a21a..3b81d37f 100644
+--- a/openspec/specs/data-widget/spec.md
++++ b/openspec/specs/data-widget/spec.md
+@@ -109,6 +109,7 @@ When several data widgets on a page, or a data widget and the detail page's visi
+ #### Scenario: The object store and a card read the same record
+ 
+ - GIVEN the object store fetches record `<uuid>` by id (no `_extend`) while a data card names the same record, in either order
++- AND a fetch by id WITH `_extend` is offered too (its body is the whole record plus the markers), so a plain read of the same UUID, from any store or card, joins it; a read with `_extend` never joins a plain read, which lacks the markers
+ - WHEN the page opens
+ - THEN one read is sent: the card joins the store's read, or the store joins the card's read while it runs and caches its answer
+ - AND the store never takes an answer that has already settled (it may predate a write), and a store write forgets every shared read
+diff --git a/src/store/useObjectStore.js b/src/store/useObjectStore.js
+index 2f8d2dc2..6c9ee582 100644
+--- a/src/store/useObjectStore.js
++++ b/src/store/useObjectStore.js
+@@ -1261,7 +1261,7 @@ const baseActions = {
+ 			return existing
+ 		}
+ 		const request = extend.length > 0
+-			? this._requestObject(type, id, url, extend)
++			? this._offerExtendedRead(id, this._requestObject(type, id, url, extend))
+ 			: this._joinOrRequestObject(type, id, url)
+ 		_inflightObjectFetches.set(key, request)
+ 		try {
+@@ -1271,6 +1271,27 @@ const baseActions = {
+ 		}
+ 	},
+ 
++	/**
++	 * Offer a fetch-by-id with `_extend` to the plain readers of the same
++	 * UUID: its body is the whole record plus the asked markers, so a plain
++	 * read (another store's, a data card's) may join it. It never joins a
++	 * plain read itself, as that answer lacks the markers.
++	 *
++	 * @param {string} id The object id
++	 * @param {Promise<object|null>} request The running request
++	 * @return {Promise<object|null>} The same request
++	 * @spec openspec/specs/data-widget/spec.md#requirement-a-related-record-is-read-once-per-page-open
++	 */
++	_offerExtendedRead(id, request) {
++		offerRelatedRead(String(id), request.then((data) => {
++			if (data === null || data === undefined) {
++				throw new Error('no record')
++			}
++			return data
++		}))
++		return request
++	},
++
+ 	/**
+ 	 * Fetch-by-id without `_extend`, shared with the page's related-record
+ 	 * reads (utils/readRelatedOnce): a data card reading the same record by
+diff --git a/tests/store/useObjectStoreSharesRelatedRead.spec.js b/tests/store/useObjectStoreSharesRelatedRead.spec.js
+index 9316d1a7..22f9ccea 100644
+--- a/tests/store/useObjectStoreSharesRelatedRead.spec.js
++++ b/tests/store/useObjectStoreSharesRelatedRead.spec.js
+@@ -109,12 +109,46 @@ describe('useObjectStore.fetchObject shares a related read by UUID', () => {
+ 		expect(cardGet).toHaveBeenCalledTimes(1)
+ 	})
+ 
+-	it('shares nothing for a read with _extend or a non-UUID id', async () => {
++	it('shares nothing for a non-UUID id', async () => {
+ 		const s = store()
+-		await s.fetchObject('decision', UUID, { extend: ['@self.can'] })
+ 		await s.fetchObject('decision', '42')
+ 		const cardGet = jest.fn(async () => ROW)
+ 		await readRelatedOnce(`dossiq/44/${UUID}`, cardGet)
+ 		expect(cardGet).toHaveBeenCalledTimes(1)
+ 	})
++
++	it('lets a plain read of another store join a read with _extend in flight', async () => {
++		const detail = store()
++		const other = createObjectStore('share-related-other')()
++		other.registerObjectType('case', '28', '50')
++		const extended = { ...ROW, '@self': { id: UUID, can: { update: true } } }
++		global.fetch = jest.fn(async () => ok(extended))
++		const [fromDetail, fromOther] = await Promise.all([
++			detail.fetchObject('decision', UUID, { extend: ['@self.can'] }),
++			other.fetchObject('case', UUID),
++		])
++		expect(global.fetch).toHaveBeenCalledTimes(1)
++		expect(global.fetch.mock.calls[0][0]).toContain('_extend')
++		expect(fromDetail).toEqual(extended)
++		expect(fromOther).toEqual(extended)
++		expect(other.objects.case[UUID]).toEqual(extended)
++	})
++
++	it('does not let a read with _extend join a plain read in flight', async () => {
++		const s = store()
++		const plain = s.fetchObject('decision', UUID)
++		const extended = s.fetchObject('decision', UUID, { extend: ['@self.can'] })
++		await Promise.all([plain, extended])
++		expect(global.fetch).toHaveBeenCalledTimes(2)
++		expect(global.fetch.mock.calls[1][0]).toContain('_extend')
++	})
++
++	it('does not offer a failed read with _extend', async () => {
++		const s = store()
++		global.fetch = jest.fn(async () => ({ ok: false, status: 404, statusText: 'Not Found', json: async () => ({}), text: async () => '' }))
++		expect(await s.fetchObject('decision', UUID, { extend: ['@self.can'] })).toBeNull()
++		const cardGet = jest.fn(async () => ROW)
++		expect(await readRelatedOnce(`dossiq/44/${UUID}`, cardGet)).toEqual(ROW)
++		expect(cardGet).toHaveBeenCalledTimes(1)
++	})
+ })

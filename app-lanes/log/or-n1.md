@@ -72,3 +72,13 @@
 - 2026-12-16T03:36:26Z or-n1 (pool ag-3): no code. #1904 residue checked on main d9ad97f5: LockHandler 'Only an administrator may break a lock' and 'User does not have permission to unlock this object' are already keys with real values in all 37 catalogues (nl/de verified), and the controllers return them as 403 so the 4xx middleware translates them; DeleteObject 'no identifier' is an internal service fault (no 4xx route), FilePropertyConfigs schema faults are configuration errors (internal). #1904 has no slice left except #16326 awaiting merge. No leases held.
 - 2026-12-16T04:19:17Z or-n1 (pool jc-8) openregister#16326 merged 03:48Z (Refs #1904 file property refusals). NEXT #1904 slice may start.
 - 2026-12-16T07:36:01Z or-n1 (pool ag-3): nothing free, no code; list unchanged since 03:36Z. No leases held.
+- 2026-12-16T22:12:58Z or-n1 (pool jc-8): nothing free, no code; no new issues. No leases held.
+- 2026-12-17T08:25:23Z or-n1 (pool jc-1): or-n1: VERIFIED on main (ff73c7c2), issues still open: #2426 (scalarFilter reads top-level register/schema), #2434 (getMapper resolves slugs, unknown stays unconstrained only for type hints), #2726 (_name mirror cut by mb_substr, MagicRowMetadata), #3593 (409 ambiguous-identifier by design, no uuids leaked). No code change.
+- 2026-12-17T11:50:23Z or-n1 (pool ag-5): nothing free, no code; no new rubenvdlinde issues since 08:00Z. No leases held.
+2026-12-17T16:32:04Z jc-2 nothing free, no code; open items need a live stack or are others' issues
+2026-12-17T17:51:31Z ag-5 nothing free, no code; no new issues by rubenvdlinde since 11:50Z. No leases held.
+- 2026-12-18T08:39:11Z or-n1 (pool jc-3): nothing free, no code. New issue #16424 (aggregate source for x-openregister-handoff, from pipelinq) is feature-sized and needs a design call; not on the fixes list. No leases held.
+- 2026-12-18T13:32:40Z or-n1 (pool jc-2): nothing free, no code; no new issues since 08:39Z. No leases held.
+- 2026-12-18T23:42:17Z or-n1 (pool rc-3): nothing free, no code; no new issues since 13:30Z. No leases held.
+- 2026-12-20T16:57:11Z or-n1 (pool cc-4): nothing free, no code; no new issues since 2026-12-18T13:30Z. No leases held.
+2026-12-21T03:49:59Z cc-3 nothing free, no code; no new issues since 2026-12-18T13:30Z; decisions/triage rows need laptop, other repos or are done

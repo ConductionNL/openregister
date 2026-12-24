@@ -14,3 +14,9 @@ For each app: `screens-src/conduction/<App>App.buildmap.md` and the boards `cond
 
 ## Apps in this lane, in order
 1. Notes (Nt*, Notes 6.1, #1548). 2. Tables (Tl*, #1550). 3. Deck (Dk*, Deck 1.19, #1551).
+
+## NEXT (coordinator, 17 Dec 11:50Z): Settings, then Mail
+Notes, Tables and Deck are merged (beta.5). This lane now takes two apps off build-core-c so they run in parallel:
+1. **Settings**: continue thematiq#3519 (feature/ branch of build-core-c, draft). Read build-core-c's 18:39Z note in COORDINATOR-QUEUE.md first: on NC 35 `/settings/user` is "Profile & contact" with different markup than SettingsApp.buildmap.md, so measure the real NC35 DOM and amend the map where it differs (design-system PR from a `feature/` head). Same sandbox recipe as build-core-c 04:48Z (ENV-INSTALL, sqlite, copy thematiq into apps/).
+2. **Mail**: build-core-c's plan says a live mailbox comes first: set up a local IMAP/SMTP (e.g. a greenmail or dovecot container in the sandbox), seed messages matching the Mail boards, then build `css/workplace-apps/mail.css` from MailApp.buildmap.md.
+Rules as above. Every sheet PR re-records tests/Unit/fixtures/golden/css-parser-declarations.golden.json; when it conflicts, take main's file and re-record with THEMATIQ_GOLDEN_RECORD=1 on the merged tree. Write READY <pr> <sha8> per app.

@@ -1,1 +1,1 @@
-2026-12-16T14:50:04Z jc-8 openregister#16379 (non-draft): SearchTrailRows binding, 22 UsesClass, yaml regen, route snapshot, TmloServiceInterface to Kernel/Contracts/Core, RecordCategoryWrite via Core ports; left: ExportServiceAccess->PropertyRbacHandler edge, ContractIsALeaf (Aggregation value objects)
+2026-12-24T08:13:17Z cc-5 (sonnet) stale since 21 Dec (READY #16540); main ci.yml runs all cancelled

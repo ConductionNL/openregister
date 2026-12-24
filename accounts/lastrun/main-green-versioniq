@@ -1,1 +1,1 @@
-2026-12-16T18:27:20Z ag-7 versioniq#1135 READY (PHP fatal: duplicate NcscCorrelation::ranges on main); psalm map of uncovered files in queue
+2026-12-17T22:27:00Z rc-7 versioniq#1143 psalm fixed (f25d179f), floor PASS locally, waits on CI

@@ -1,0 +1,12 @@
+# eslint-config-91-headers-1223 (2026-12-23T15:46:59Z cb-5)
+- pipelinq #5286: pushed d03c549 (plus one eslint-disable block around deprecated buttonVariant radio in RequestForm.vue)
+- buildiq #2364: pushed ee91ae6 (plus 6 JSDoc @param types)
+- hermiq #2343: pushed 4f12a6d
+- planninq #1583: pushed 0187a62
+- launchpad #4467: pushed (headers, lint 0 errors)
+- portaliq #4324: pushed 52de135
+- openregister #16211: pushed 443a4b50 (plus eslint-disable for deprecated buttonVariant in 3 files, JSDoc types, pruned eslint-suppressions.json)
+- shillinq: main already on 9.1 and red (673 errors): hotfix/eslint-headers-shillinq, PR shillinq#4185
+- humaniq, integriq: already done earlier. decidiq, learniq, stackiq, versioniq: main on 9.1, lint exits 0, nothing to do.
+- opencatalogi, dossiq, filinq, keepiq, larpinq, nextcloud-vue, thematiq: no 9.1 bump open and main still on 9.0.1 / no eslint-config: skipped (not due).
+- Trap: npm 10 cannot npm ci buildiq lock (needs npm 11: npm i -g npm@11). openregister eslint-suppressions.json goes stale after the fix: run eslint --prune-suppressions.

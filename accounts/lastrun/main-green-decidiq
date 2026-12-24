@@ -1,1 +1,1 @@
-2026-12-16T17:40:01Z ag-8 re-checked decidiq main locally: vitest/phpcs/schema-l10n/6 PHPUnit green; phpmd structural; wait for full run
+2026-12-19T12:19:09Z cx-6 nothing codeable: decidiq main red only on psalm writeFor, fixed by green non-draft #3069 (blocked, waits merge)

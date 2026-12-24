@@ -1,0 +1,120 @@
+2026-12-18T11:34:29Z rc-2 start
+2026-12-18T11:35:08Z rc-2 end or-n1 nothing free, no new issues
+2026-12-18T11:35:43Z rc-2 end ovf-n1 no code; quote items mostly on main, rest need live stack. stopping early: remaining free lanes are stack/coverage-sized
+2026-12-18T13:34:35Z rc-2 start
+2026-12-18T14:13:24Z rc-2 end thematiq-css-consolidation gate 0, vitest 3936, core-apps conduction-new partial (see queue)
+2026-12-18T14:35:01Z rc-2 start
+2026-12-18T14:35:34Z rc-2 end red-pr-c fixed 0, closed 0, withdrawn 0 (no held PRs in group)
+2026-12-18T14:36:16Z rc-2 end main-green-integriq nothing to fix (gate-122 push-delta only)
+2026-12-18T14:50:07Z rc-2 end cov-newman-4 shillinq +47 newman requests (54-56) on feature/test-coverage, mutants red
+2026-12-18T15:34:29Z rc-2 start
+2026-12-18T15:43:18Z rc-2 end thematiq-css-consolidation #3572 ninth slice pushed, draft
+2026-12-18T15:44:08Z rc-2 end main-green-buildiq waiting on .github#1127
+2026-12-18T16:34:17Z rc-2 start
+2026-12-18T16:35:46Z rc-2 end main-green-shillinq main red only on .github#1116 floor counting
+2026-12-18T16:36:25Z rc-2 end main-green-decidiq #3069 CI running, gate-7 waits .github#1118
+2026-12-18T16:36:46Z rc-2 end main-green-openregister CI running on #16419, no push
+2026-12-18T16:38:02Z rc-2 end cov-pw-integriq integriq#4894 spec excludes for 2 retired scenarios
+2026-12-18T16:59:07Z rc-2 end cov-pw-launchpad +6 scenarios on launchpad feature/test-coverage c3bb468
+2026-12-18T17:05:09Z rc-2 end cov-pw-launchpad +7 scenarios on launchpad feature/test-coverage c69cf66
+2026-12-18T18:34:01Z rc-2 start
+2026-12-18T18:35:18Z rc-2 end ovf-n1 nothing free (prompt items done, rest leased or L)
+2026-12-18T19:35:07Z rc-2 start
+2026-12-18T19:37:34Z rc-2 end red-pr-b fixed 2 (portaliq#4700, #4699 pushed, CI pending)
+2026-12-18T20:34:36Z rc-2 start
+2026-12-18T20:57:20Z rc-2 end build-officeeu-set thematiq#3588 draft opened, live diff owed
+2026-12-18T20:57:51Z rc-2 start-2
+2026-12-18T20:59:52Z rc-2 end red-pr-a fixed 1, closed 0, withdrawn 0
+2026-12-18T22:34:20Z rc-2 start
+2026-12-18T22:41:25Z rc-2 end main-green-openregister modularity baseline + 3 psalm fixes on openregister#16438; composer audit QUESTION
+2026-12-18T23:33:40Z rc-2 start
+2026-12-18T23:34:18Z rc-2 end main-green-thematiq only floor none red (.github#1116 open); waiting renewed
+2026-12-18T23:34:36Z rc-2 end nothing actionable: main-green lanes only floor-none red (.github#1116 open), red-pr holds belong to rc-1 work, or-n1 has no new issues
+2026-12-19T01:34:34Z rc-2 start
+2026-12-19T01:35:16Z rc-2 end env-sweep-shared-r1 no-change, waits on #3609 review
+2026-12-19T01:35:16Z rc-2 idle: remaining free lanes are main-green (waiting on .github#1116 floor-none), red-pr holds, conduction-boards-gap (rc-8 ran 01:07Z, waits on image rebuild)
+2026-12-19T03:33:44Z rc-2 start
+2026-12-19T03:34:22Z rc-2 end main-green-stackiq no-change, waits on .github#1116
+2026-12-19T03:34:22Z rc-2 idle: other free lanes are main-green (waiting on .github#1116/#1135 or CI), build-portaliq (design questions), p10 n1 lanes (done lists); coverage lanes (50) not started this run, no stack built
+2026-12-19T04:34:04Z rc-2 start
+2026-12-19T04:34:39Z rc-2 released cov-pw-integriq-2 unworked (remaining scenarios stale/backend per rc-1/rc-2 logs), took cov-pw-thematiq
+2026-12-19T04:46:24Z rc-2 end cov-pw-thematiq thematiq#3593 merged (+3 scenarios)
+2026-12-19T04:54:38Z rc-2 end cov-pw-thematiq +6 scenarios (thematiq#3593, #3594, #3595)
+2026-12-19T06:34:10Z rc-2 start
+2026-12-19T06:36:23Z rc-2 end thematiq-css-consolidation golden re-recorded on thematiq#3572 (7aa191897), CI re-running
+2026-12-19T10:34:05Z rc-2 start
+2026-12-19T10:34:33Z rc-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-19T10:35:38Z rc-2 end cov-pw-integriq no drivable scenarios (all blocked on spec decisions); waiting file written; red-pr-a no holds
+2026-12-19T12:34:05Z rc-2 start
+2026-12-19T12:41:54Z rc-2 end app-versioniq green:yes scenarios:none units-tested:+8 classes
+2026-12-19T13:34:17Z rc-2 start
+2026-12-19T13:46:49Z rc-2 end app-portaliq green:fix PR#4730 open scenarios:covered +22 (tagged) perf:0 sig:1 unit
+2026-12-19T14:33:56Z rc-2 start
+2026-12-19T14:49:47Z rc-2 end app-humaniq green:yes scenarios:covered 917->824 uncovered perf:0 sig:0
+- 2026-12-19T14:49:47Z rc-2 run-end 19m reason:context-full lanes:app-humaniq
+2026-12-19T15:34:27Z rc-2 start
+2026-12-19T15:49:49Z rc-2 end app-keepiq green:yes scenarios:covered 605->597 perf:0 sig:0
+- 2026-12-19T15:49:49Z rc-2 run-end 20m reason:other: keepiq has no more cleanly assertable backend scenarios (rest are UI/mobile/extension needing Playwright or new fixtures) and the one-PR-per-repo cap was already used; other app lanes leased or just run lanes:app-keepiq
+2026-12-19T17:33:54Z rc-2 start
+2026-12-19T17:57:02Z rc-2 end app-hermiq green:yes(#2479 green, waits on merge) scenarios:covered 1051->826 uncovered perf:0 sig:0 units
+- 2026-12-19T17:57:02Z rc-2 run-end 28m reason:context-full lanes:app-hermiq
+2026-12-19T20:34:05Z rc-2 start
+2026-12-19T20:46:54Z rc-2 end app-dossiq green:no(#10034 waits on merge) scenarios:covered 5 linked perf:0 sig:0 units
+- 2026-12-19T20:46:54Z rc-2 run-end 14m reason:other: dossiq matcher exhausted, remaining scenarios need a stack or test strengthening lanes:app-dossiq
+2026-12-19T21:33:50Z rc-2 start
+2026-12-19T21:59:14Z rc-2 end app-pipelinq green:yes scenarios:covered 2605->2567 uncovered perf:0 sig:0 units
+- 2026-12-19T21:59:14Z rc-2 run-end 27m reason:other: pipelinq name and docblock matcher exhausted (remaining scenarios are UI rows needing a stack with MariaDB or PostgreSQL, or spec drift); no free refactoring unit; context kept small lanes:app-pipelinq
+2026-12-19T22:33:45Z rc-2 start
+2026-12-19T23:02:17Z rc-2 end app-shillinq green:yes scenarios:1953->1915 perf:0 sig:0
+- 2026-12-19T23:02:17Z rc-2 run-end 30m reason:context-full lanes:app-shillinq
+2026-12-20T00:33:50Z rc-2 start
+2026-12-20T00:57:21Z rc-2 end app-hermiq green:yes scenarios:382->360 perf:0 sig:0
+- 2026-12-20T00:57:21Z rc-2 run-end 23m reason:context-full lanes:app-hermiq
+2026-12-20T01:34:00Z rc-2 start
+2026-12-20T01:44:50Z rc-2 end app-launchpad green:not-checked scenarios:+34 seed facts perf:0 sig:0
+- 2026-12-20T01:45:35Z rc-2 run-end 17m reason:context-full lanes:app-launchpad
+2026-12-20T02:33:49Z rc-2 start
+2026-12-20T02:34:42Z rc-2 end thematiq-css-consolidation waiting on drafts
+2026-12-20T02:35:07Z rc-2 idle: all 18 app-* lanes leased or done/waiting; perf-* done/waiting/opus-only; thematiq-css-consolidation waits on drafts 3629/3509; or-n1/ovf-n1 found nothing 19 Dec; burndown-measure not due
+- 2026-12-20T02:35:07Z rc-2 run-end 1m reason:other: all-app-lanes-leased, remaining free lanes opus-only, waiting on drafts or not due lanes:thematiq-css-consolidation(waiting)
+2026-12-20T04:34:07Z rc-2 start
+2026-12-20T04:35:04Z rc-2 end app-stackiq green:yes scenarios:n/a perf:0 sig:0
+2026-12-20T04:46:46Z rc-2 end app-larpinq green:yes scenarios:n/a perf:0 sig:1 commit
+2026-12-20T04:52:22Z rc-2 end app-decidiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-20T04:52:22Z rc-2 run-end 20m reason:other: each remaining app lane needs a stack or a 10+ minute composer setup for one small unit; stopped after stackiq (saturated), larpinq and decidiq SIG commits lanes:app-stackiq,app-larpinq,app-decidiq
+2026-12-20T05:33:48Z rc-2 start
+2026-12-20T05:33:48Z rc-2 budget-stop ?/89 (coordinating reserve, week>=85)
+2026-12-20T06:35:07Z rc-2 start
+2026-12-20T06:35:07Z rc-2 budget-stop ?/89 (coordinating reserve 85% week; roster says pool stops at reserve)
+2026-12-20T07:34:36Z rc-2 start
+2026-12-20T07:34:36Z rc-2 budget-stop ?/89 (coordinating reserve, week>=85; USAGE row stale but week% cannot drop before Dec 24)
+- 2026-12-20T07:34:36Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T08:33:57Z rc-2 start
+2026-12-20T08:34:10Z rc-2 budget-stop ?/89 (coordinating reserve, week>=85; USAGE row stale but rc week resets Dec 24 so 89% is a lower bound)
+- 2026-12-20T08:34:10Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T09:33:41Z rc-2 start
+2026-12-20T09:33:41Z rc-2 budget-stop ?/89 (coordinating reserve, week>=85 per ROSTER; USAGE older than 45m, rc week resets Dec 24)
+- 2026-12-20T09:33:41Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T11:33:52Z rc-2 start
+2026-12-20T11:33:52Z rc-2 budget-stop ?/93 (coordinating reserve: week>=85)
+2026-12-20T12:34:30Z rc-2 start
+2026-12-20T12:34:30Z rc-2 budget-stop ?/93 (coordinating reserve: week>=85; USAGE stale but ROSTER says 89% at 05:09Z)
+- 2026-12-20T12:34:30Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve lanes:none
+2026-12-20T13:34:03Z rc-2 budget-stop ?/93 (rc coordinating reserve: week 85%)
+2026-12-20T14:33:55Z rc-2 start
+2026-12-20T14:34:06Z rc-2 budget-stop ?/93 (rc coordinating reserve: week>=85; ROSTER 89% at 05:09Z, USAGE stale)
+- 2026-12-20T14:34:06Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve lanes:none
+2026-12-20T15:33:34Z rc-2 start
+2026-12-20T15:33:34Z rc-2 budget-stop ?/93 (rc coordinating reserve: week>=85; ROSTER 89%, USAGE stale)
+- 2026-12-20T15:33:34Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve lanes:none
+2026-12-20T16:34:17Z rc-2 start
+2026-12-20T17:13:02Z rc-2 end app-decidiq green:yes scenarios:- perf:0 sig:16 units (decidiq#3105)
+- 2026-12-20T17:13:11Z rc-2 run-end 42m reason:other: one more verify+push cycle (~8 min) would not fit the 45 min budget; list of next units is in app-state/decidiq.md lanes:app-decidiq
+2026-12-20T17:33:54Z rc-2 budget-stop ?/98
+2026-12-20T18:34:50Z rc-2 start
+2026-12-20T18:47:54Z rc-2 end app-portaliq green:yes scenarios:-4 (portaliq#4798) perf:0 sig:0
+- 2026-12-20T18:47:54Z rc-2 run-end 25m reason:other: rc week budget at 98% (USAGE) so stopped after one batch lanes:app-portaliq
+2026-12-20T19:33:46Z rc-2 start
+2026-12-20T19:33:58Z rc-2 budget-stop ?/98 (rc coordinating reserve: week >85%, USAGE 17:07Z stale but last known 98%, week resets Dec 24)
+2026-12-20T20:33:31Z rc-2 start
+2026-12-20T20:34:17Z rc-2 thematiq-css-consolidation waiting on #3656 merge

@@ -1,0 +1,196 @@
+2026-12-20T18:09:52Z cc-6 start
+2026-12-20T19:10:30Z cc-6 start
+2026-12-20T19:23:35Z cc-6 end app-portaliq green:yes(main red only a transient GitHub 5xx sync) scenarios:covered 12 (#4739 gate-19 965->953) perf:0 sig:0
+- 2026-12-20T19:23:35Z cc-6 run-end 16m reason:other: cheap portaliq scenario matches used up, remaining ones are browser-only, context large lanes:app-portaliq
+2026-12-20T21:09:59Z cc-6 start
+2026-12-20T21:10:58Z cc-6 end app-buildiq green:yes scenarios:none perf:0 sig:0
+- 2026-12-20T21:10:58Z cc-6 run-end 14m reason:other: only conflict fix on #2527 done, rest needs a full stack/vendor setup; lanes:app-buildiq
+2026-12-20T22:10:04Z cc-6 start
+2026-12-20T22:42:43Z cc-6 end app-dossiq green:yes(perf-budget flake in packages) scenarios:- perf:0 sig:3 units (#10136)
+- 2026-12-20T22:42:43Z cc-6 run-end 36m reason:other: one lane done, 25 of 36 min spent on composer install; stopped to leave state saved lanes:app-dossiq
+2026-12-20T23:10:04Z cc-6 start
+2026-12-20T23:26:03Z cc-6 end app-dossiq green:yes(perf-budget flake open) scenarios:- perf:0 sig:~15 units (#10140)
+- 2026-12-20T23:26:03Z cc-6 run-end 17m reason:other: composer sandbox install took 10m and the split candidates left are blocked by phpmd ECC bounds / catch allowlist, stopping early to avoid risky splits lanes:app-dossiq
+2026-12-21T00:10:12Z cc-6 start
+2026-12-21T00:21:01Z cc-6 end app-openregister #16526 goal2 2 scenarios linked, 2 jest tests
+- 2026-12-21T00:21:01Z cc-6 run-end ~12m reason:other: wall clock showed only ~12 minutes; remaining openregister missing-@e2e scenarios checked were drift (no code), so yield was low; lease released lanes:app-openregister
+2026-12-21T01:10:14Z cc-6 start
+2026-12-21T01:10:52Z cc-6 end app-planninq short check, nothing actionable
+2026-12-21T01:18:53Z cc-6 end app-decidiq #3131 verified ready; goals 2-4 not started
+- 2026-12-21T01:18:53Z cc-6 run-end 31m reason:other: PR is draft and cloud cannot mark ready; remaining app goals need a full NC stack build (10+ min) and other free lanes are leased, waiting or opus-only; lanes:app-planninq,app-decidiq
+2026-12-21T02:10:17Z cc-6 start
+2026-12-21T02:12:41Z cc-6 end app-integriq green:yes (#4884 unblocked, #4965 opened)
+- 2026-12-21T02:12:41Z cc-6 run-end 13m reason:other: ended after one batch, tool calls were repeatedly held by auto mode; next run continues integriq vitest gaps lanes:app-integriq
+2026-12-21T03:10:09Z cc-6 start
+2026-12-21T04:10:00Z cc-6 start
+2026-12-21T05:10:19Z cc-6 start
+2026-12-21T05:10:49Z cc-6 idle: app-openregister leased by cb-5 until ~05:15Z, perf-openregister empty (cb-6 05:12Z), remaining free sonnet lanes need repos outside session scope (only openregister/.github reachable), openregister or-* lanes opus-only
+- 2026-12-21T05:10:49Z cc-6 run-end 2m reason:other: all in-scope lanes leased/empty/opus-only; out-of-scope repos unreachable lanes:none
+2026-12-21T08:10:12Z cc-6 start
+2026-12-21T09:10:05Z cc-6 start
+2026-12-21T09:22:00Z cc-6 end perf-learniq items 0/1 PR learniq#3538 draft
+- 2026-12-21T09:22:00Z cc-6 run-end 25m reason:other: context budget, one lane built (learniq#3538 draft, unmeasured), no stack set up lanes:perf-learniq
+2026-12-21T10:10:04Z cc-6 start
+2026-12-21T10:10:46Z cc-6 end perf-dossiq released: re-measured today by dd-3, remaining levers outside dossiq
+2026-12-21T12:09:57Z cc-6 start
+2026-12-21T12:09:57Z cc-6 start
+2026-12-21T12:11:56Z cc-6 end cov-decidiq-n-z scenarios:409->409 (none linkable)
+- 2026-12-21T12:11:56Z cc-6 run-end 8m reason:other: remaining free lanes need a 15+ min Playwright stack for UI scenarios whose spec drifts; judged low yield, no pass spent on it. lanes:app-openregister(released),cov-decidiq-n-z
+2026-12-21T13:09:59Z cc-6 start
+2026-12-21T13:12:13Z cc-6 end app-openregister goals exhausted, decidiq#3151 refactor PR
+- 2026-12-21T13:12:13Z cc-6 run-end 30m reason:other: openregister goals exhausted (8 owners today), only openregister/.github/decidiq in GitHub scope, one decidiq refactor PR opened; context cost of setting up other repos too high lanes:app-openregister,decidiq-goal4
+2026-12-21T14:09:59Z cc-6 start
+- 2026-12-21T14:25:57Z cc-6 run-end 26m reason:context-full-ish/other: setup consumed 15m composer; unblocked stackiq#2914 only lanes:app-stackiq
+2026-12-21T14:25:57Z cc-6 end app-stackiq green:yes(2914 unblocked) scenarios:- perf:0 sig:0
+2026-12-21T15:15:13Z cc-6 start
+2026-12-21T15:15:59Z cc-6 end perf-dossiq no new lever, items 0/2 (blocked on shell/endpoint decision)
+- 2026-12-21T15:15:59Z cc-6 run-end 8m reason:other: perf-dossiq has no unblocked lever (last re-measures 20-21 Dec), no stack built; run ended early, remaining lanes need a full stack build beyond this session's budget lanes:perf-dossiq
+2026-12-21T16:15:22Z cc-6 start
+2026-12-21T17:14:00Z cc-6 start
+2026-12-21T18:14:28Z cc-6 start
+2026-12-21T18:15:20Z cc-6 end conduction-boards-gap-1217 released, no code
+- 2026-12-21T18:15:20Z cc-6 run-end 8m reason:other: only large docker-demo lanes were free at priority 1-2 and this run had no capacity to build the demo stack; lane released with notes lanes:conduction-boards-gap-1217
+2026-12-21T19:15:46Z cc-6 start
+2026-12-21T19:29:37Z cc-6 end app-integriq green:fix PR 5009 scenarios:n/a perf:0 sig:0
+2026-12-21T21:15:40Z cc-6 start
+2026-12-21T22:03:52Z cc-6 end or-phpmd-size-2 AccessLinkController: size 2->0 draft #16625
+- 2026-12-21T22:03:52Z cc-6 run-end 48m reason:other: tool-limit on slow architecture suite (18+ min); lane or-phpmd-size-2 only; draft PR pushed
+2026-12-21T22:19:51Z cc-6 start
+2026-12-21T22:38:39Z cc-6 end app-shillinq green:yes scenarios:n/a perf:0 sig:8 units
+- 2026-12-21T22:38:39Z cc-6 run-end 27m reason:tool-limit (auto mode refused Bash calls twice, not retried further) lanes:app-shillinq
+2026-12-21T23:15:41Z cc-6 start
+2026-12-21T23:18:17Z cc-6 end app-dossiq green:not-checked scenarios:2439->2436 perf:0 sig:0
+2026-12-22T00:16:30Z cc-6 start
+2026-12-22T00:47:40Z cc-6 end app-openregister green:not-touched scenarios:n/a perf:0 sig:16 units (#16629)
+2026-12-22T01:15:30Z cc-6 start
+2026-12-22T02:14:45Z cc-6 start
+2026-12-22T02:16:04Z cc-6 end widget-title-lines-1221 duplicate of nextcloud-vue#3639, no push
+2026-12-22T02:16:19Z cc-6 end composer-advisories-1221 marked done
+2026-12-22T02:16:53Z cc-6 run-end 10m reason:other: remaining free lanes need a live stack or are already covered by open PRs (widget-title-lines duplicate of nextcloud-vue#3639; learniq clean) lanes:widget-title-lines-1221,composer-advisories-1221(done),app-learniq
+2026-12-22T03:15:18Z cc-6 start
+2026-12-22T03:15:49Z cc-6 end thematiq-css-consolidation waiting on #3687
+2026-12-22T04:23:23Z cc-6 start
+2026-12-22T04:24:21Z cc-6 end widget-title-lines-1221 read-only triage, no code
+- 2026-12-22T04:24:21Z cc-6 run-end 16m reason:other: only large live-stack lanes free to a sonnet worker, no safe blind change made lanes:widget-title-lines-1221,conduction-boards-gap-1217(released)
+2026-12-22T05:15:20Z cc-6 start
+2026-12-22T05:21:47Z cc-6 end app-pipelinq pipelinq#5481 four units split
+2026-12-22T05:24:03Z cc-6 end app-humaniq humaniq#1669
+- 2026-12-22T05:24:03Z cc-6 run-end 10m reason:other: two app lanes (pipelinq#5481, humaniq#1669) pushed; session tooling kept interrupting with check-in prompts lanes:app-pipelinq,app-humaniq
+2026-12-22T06:15:36Z cc-6 start
+2026-12-22T06:40:59Z cc-6 end app-stackiq stackiq#2927 85 units split, ratchet 0, tests green
+- 2026-12-22T06:40:59Z cc-6 run-end 33m reason:context-full lanes:conduction-boards-gap-1217,app-stackiq
+2026-12-22T07:14:44Z cc-6 start
+2026-12-22T07:17:12Z cc-6 end or-phpmd-size-2 merged main into #16552
+2026-12-22T09:15:31Z cc-6 start
+2026-12-22T10:17:27Z cc-6 start
+2026-12-22T10:19:53Z cc-6 end app-buildiq green:yes scenarios:- perf:0 sig:1 unit
+2026-12-22T10:27:48Z cc-6 end app-pipelinq green:yes perf:0 sig:8 units
+2026-12-22T10:30:46Z cc-6 end app-hermiq green:yes perf:0 sig:2 units
+2026-12-22T10:39:58Z cc-6 end app-humaniq green:yes perf:0 sig:4 units
+2026-12-22T10:42:48Z cc-6 end app-larpinq green:yes sig:1 unit
+2026-12-22T10:46:52Z cc-6 end app-planninq green:yes sig:3 units
+2026-12-22T11:02:11Z cc-6 end app-shillinq green:yes sig:4 units
+2026-12-22T11:17:55Z cc-6 start
+2026-12-22T11:24:02Z cc-6 end app-openregister #16694 OrganisationObjectSourceProvider CBO fixed; 2 other classes tried, no gain
+- 2026-12-22T11:24:02Z cc-6 run-end 25m reason:other: remaining free phpmd classes (GetObject, ObjectRelationService, OAuth2ConnectService) need ctor-holder rewrites that tests construct directly; no safe small win left, other app lanes leased/held lanes:app-openregister
+2026-12-22T11:26:39Z cc-6 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit (plan 6->4)
+- 2026-12-22T11:26:39Z cc-6 run-end 11m reason:context-full: heavy PERF-HANDOFF/state reading and two reverted phpmd attempts filled context after two PRs (openregister#16694, buildiq#2560) lanes:app-openregister,app-buildiq
+2026-12-22T13:15:34Z cc-6 start
+2026-12-22T13:20:03Z cc-6 end app-openregister green:phpmd MagicTableIndexer cleared scenarios:- perf:0 sig:1 unit (#16720)
+2026-12-22T14:15:33Z cc-6 start
+2026-12-22T14:46:05Z cc-6 end app-hermiq green:yes(base failures only) scenarios:n/a perf:0 sig:~25 units split (hermiq#2546)
+- 2026-12-22T14:46:05Z cc-6 run-end 30m reason:context-full lanes:app-hermiq
+2026-12-22T15:15:39Z cc-6 start
+2026-12-22T15:30:21Z cc-6 end app-dossiq green:unchanged scenarios:covered 4 perf:0 sig:0
+- 2026-12-22T15:30:21Z cc-6 run-end 21m reason:other: dossiq linkable scenarios exhausted at reasonable effort; further coverage needs a Nextcloud stack lanes:app-dossiq
+2026-12-22T16:15:30Z cc-6 start
+2026-12-22T16:16:05Z cc-6 end app-filinq green:yes scenarios:n/a perf:0 sig:0 (waiting on merge round)
+- 2026-12-22T16:16:05Z cc-6 run-end 7m reason:other: filinq main green, 7 own-lane PRs unmerged so more branches would conflict; other priority-1 lanes released by others for saturated CI lanes:app-filinq
+2026-12-22T17:16:04Z cc-6 start
+2026-12-22T17:31:17Z cc-6 end app-keepiq green:no(promotion #2360 blocked) scenarios:- perf:0 sig:1 unit
+- 2026-12-22T17:31:17Z cc-6 run-end 29m reason:other: one goal-4 unit done after the coupling lane proved saturated lanes:or-phpmd-coupling-2,app-keepiq
+2026-12-22T18:15:47Z cc-6 start
+2026-12-22T19:14:45Z cc-6 start
+- 2026-12-22T19:18:07Z cc-6 run-end 8m reason:other: tool calls repeatedly paused by auto-mode review lanes:app-filinq
+2026-12-22T20:16:40Z cc-6 start
+2026-12-22T20:19:28Z cc-6 end app-openregister no code, drift findings noted
+- 2026-12-22T20:19:28Z cc-6 run-end 10m reason:other: every free lane saturated or drift-only (openregister goal 2 needs spec/code decisions, dossiq same, boards-gap parked) lanes:app-openregister
+2026-12-22T21:16:05Z cc-6 start
+2026-12-22T21:19:03Z cc-6 end app-openregister green:#16775 scenarios:n/a perf:0 sig:0
+- 2026-12-22T21:19:03Z cc-6 run-end 25m reason:other: session nudged mid-run, wrapped up after pushing the fix lanes:app-openregister
+2026-12-22T22:14:45Z cc-6 start
+2026-12-22T22:55:49Z cc-6 end or-phpmd-coupling-2 coupling: 14->12 on TalkLinksController (#16785), #16653 withdrawn
+- 2026-12-22T22:55:49Z cc-6 run-end 40m reason:other: one lane worked, local Architecture suite and phpmd scans used the run lanes:or-phpmd-coupling-2
+2026-12-22T23:15:13Z cc-6 start
+2026-12-22T23:56:29Z cc-6 end perf-dialogs-alias-1222 8 apps PRs opened into feature/performance (6 ready, 3 draft); keepiq#2398 planninq#1730 stackiq#2952 learniq#3564 opencatalogi#3851 shillinq#4142 draft: dossiq#10285 integriq#5073 pipelinq#5519
+- 2026-12-22T23:56:29Z cc-6 run-end 42m reason:other: lane worked 9 apps, next apps need new builds lanes:perf-dialogs-alias-1222
+2026-12-23T00:14:50Z cc-6 start
+2026-12-23T00:47:31Z cc-6 end app-stackiq green:n/a scenarios:none perf:0 sig:1 unit
+- 2026-12-23T00:47:31Z cc-6 run-end 25m reason:other: free lanes saturated (dossiq drifts only, versioniq DONE); one SIG unit pushed; ~15 min lost to shallow-clone fetch lanes:app-versioniq,app-stackiq
+2026-12-23T01:15:52Z cc-6 start
+2026-12-23T01:34:45Z cc-6 end or-phpmd-coupling-2 CBO: 2 classes 17->12 (#16813)
+2026-12-23T02:14:02Z cc-6 start
+2026-12-23T03:15:06Z cc-6 start
+2026-12-23T03:36:11Z cc-6 end app-learniq learniq#3565 fix + 2 scenarios
+- 2026-12-23T03:36:11Z cc-6 run-end 50m reason:context-full lanes:app-learniq
+2026-12-23T04:13:57Z cc-6 start
+2026-12-23T04:15:22Z cc-6 end or-phpmd-coupling-2 conflict sweep only: 0 conflicting of 68 open phpmd PRs, no refactor done
+- 2026-12-23T04:15:22Z cc-6 run-end 8m reason:other: only or-phpmd (needs 10+ min NC stack and 68 PRs already await CI) was free for a sonnet worker at prio 1; conflict sweep clean lanes:or-phpmd-coupling-2
+2026-12-23T05:14:40Z cc-6 start
+2026-12-23T05:26:15Z cc-6 end app-stackiq stackiq#2960 3 units split
+- 2026-12-23T05:26:15Z cc-6 run-end 40m reason:context-full lanes:app-dossiq(released),app-stackiq
+2026-12-23T06:14:24Z cc-6 start
+2026-12-23T06:16:15Z cc-6 end app-thematiq main green, no code, released
+- 2026-12-23T06:16:15Z cc-6 run-end 19m reason:other: free app lanes saturated per notes (openregister/buildiq/integriq/hermiq/launchpad), thematiq left work is browser/spec drift with no verifiable mutation; budget kept lanes:app-thematiq
+2026-12-23T07:14:22Z cc-6 start
+2026-12-23T07:14:45Z cc-6 idle: app-dossiq/openregister/opencatalogi free but saturated or waiting on CI per notes; main dossiq green; no code
+2026-12-23T08:14:45Z cc-6 start
+2026-12-23T08:26:10Z cc-6 end app-stackiq green:yes perf:0 sig:4 units (#2968)
+- 2026-12-23T08:26:10Z cc-6 run-end 25m reason:other: one goal-4 batch done on app-stackiq, session budget; lanes:app-stackiq
+2026-12-23T10:15:16Z cc-6 start
+2026-12-23T10:15:40Z cc-6 end app-dossiq saturated, no code
+2026-12-23T15:15:20Z cc-6 start
+2026-12-23T15:17:33Z cc-6 end app-stackiq green:covered-by-laptop scenarios:0 perf:0 sig:1 unit
+- 2026-12-23T15:17:33Z cc-6 run-end 21m reason:other: sandbox tool-call reviews slowed the run, one SIG PR pushed lanes:app-stackiq
+2026-12-23T16:15:55Z cc-6 start
+2026-12-23T16:25:23Z cc-6 end app-stackiq green:n/a scenarios:stackiq 121->115 perf:0 sig:9 units
+2026-12-23T17:14:43Z cc-6 start
+2026-12-23T17:16:54Z cc-6 end app-shillinq green:yes scenarios:1545->1543 perf:0 sig:0
+- 2026-12-23T17:16:54Z cc-6 run-end 21m reason:other: context-full for a low-yield task; keepiq saturated, shillinq 2 scenarios linked lanes:app-keepiq,app-shillinq
+- 2026-12-23T17:17:47Z cc-6 run-end 25m reason:other: context-full, remaining shillinq scenarios are drift/aspirational; 4 scenarios linked lanes:app-keepiq,app-shillinq
+2026-12-23T18:15:33Z cc-6 start
+2026-12-23T18:22:12Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:4 units
+2026-12-23T18:24:44Z cc-6 end app-opencatalogi green:yes scenarios:- perf:0 sig:~12 units (PRs #3867-#3873)
+- 2026-12-23T18:24:44Z cc-6 run-end 9m reason:other: sandbox clock showed ~9 min wall time for 7 PRs; context fine, ended after repeated tool-reminders lanes:app-opencatalogi
+2026-12-23T19:16:13Z cc-6 start
+2026-12-23T19:16:44Z cc-6 end app-planninq saturated, main green
+- 2026-12-23T19:17:45Z cc-6 run-end 25m reason:other: planninq done, portaliq remainder needs stack or Opus decision (4829) lanes:app-planninq,app-portaliq
+2026-12-23T20:16:30Z cc-6 start
+2026-12-23T20:20:04Z cc-6 end app-shillinq main coverage guard fix shillinq#4193
+2026-12-23T20:31:15Z cc-6 end app-pipelinq SIG 8 units #5572; app-shillinq main fix #4193
+2026-12-23T21:16:01Z cc-6 start
+2026-12-23T21:19:55Z cc-6 end wizard-dataset-copy-1223 openregister#16903 READY, lane done
+2026-12-23T21:20:24Z cc-6 run-end 12m reason:auto-mode refusals
+2026-12-23T22:15:44Z cc-6 start
+- 2026-12-23T22:16:18Z cc-6 run-end 15m reason:other: free lanes all waiting on merges/cancelled-not-red CI, remaining work needs a built stack with no honest Sonnet candidate lanes:promotion-fix-hermiq-performance,perf-own-dossiq-dashboard
+2026-12-23T23:15:19Z cc-6 start
+2026-12-23T23:16:00Z cc-6 end app-dossiq green:covered scenarios:none perf:0 sig:0
+2026-12-24T00:15:04Z cc-6 start
+2026-12-24T01:15:42Z cc-6 start
+2026-12-24T01:17:00Z cc-6 end app-portaliq green:covered-by-laptop scenarios:0 perf:0 sig:0
+- 2026-12-24T01:17:00Z cc-6 run-end 17m reason:other: only free work needs composer stack or the gate-19 tool absent from sandbox; no honest candidate lanes:app-portaliq
+2026-12-24T02:15:52Z cc-6 start
+2026-12-24T02:21:52Z cc-6 end app-filinq filinq#3073 3 SIG units
+2026-12-24T03:14:51Z cc-6 start
+2026-12-24T03:14:46Z cc-6 start
+2026-12-24T03:36:11Z cc-6 end or-main-gates-spec-1223 no PR, full gate run too slow in foreground
+- 2026-12-24T03:36:11Z cc-6 run-end 27m reason:other: lanes needed a rendered stack or a >10min gate run; no new work produced lanes:thematiq-css-consolidation,or-main-gates-spec-1223
+2026-12-24T04:15:05Z cc-6 start
+2026-12-24T06:16:38Z cc-6 start
+2026-12-24T06:23:39Z cc-6 end or-schema-sources-l7 locale parity done, draft #16936 still needs check:strict + L7.3 Playwright
+- 2026-12-24T06:23:39Z cc-6 run-end 50m reason:other: or-schema-sources-l7 advanced, remaining check:strict and Playwright need a long run lanes:or-schema-sources-l7
+2026-12-24T08:15:54Z cc-6 start
+2026-12-24T08:17:55Z cc-6 end app-filinq filinq#3080 ChecksOwnPdf tests; run-end ~18m reason:context-full lanes:app-filinq
+2026-12-24T09:15:54Z cc-6 start
+2026-12-24T09:16:15Z cc-6 end none no workable story: workspace-demo#382 needs the laptop movie lane state; nextcloud-vue#3662 needs the live conduction demo sweep (axe at 4 modes), not available in this sandbox
+- 2026-12-24T09:16:15Z cc-6 run-end 5m reason:no-ready-story stories:none

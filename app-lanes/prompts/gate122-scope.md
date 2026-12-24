@@ -1,0 +1,6 @@
+# Lane gate122-scope (coordinator, 18 Dec 2026): two measurement faults in gate-122
+
+Read accounts/WORKER.md first. ConductionNL/.github, branch feature/gate122-scope, one PR to main, non-draft, `MERGE PLEASE (Ruben) .github#<n>` in COORDINATOR-QUEUE.md.
+1. Clone detection (jscpd) counts each file's header as a duplicated fragment: the licence docblock, `declare`, `namespace` and the `use` list. Exclude the lines from the top of the file up to the first class, interface, trait or enum line from clone detection in gate-122. Real duplicated code below that line still counts.
+2. The five-star parameter bound (more than 2 parameters) blocks on `__construct`, which in a Nextcloud app is dependency injection (a controller alone needs appName and request). Report constructor parameter findings as non-blocking notes in gate-122; keep them blocking for every other method. Do not touch gate-123 or the floors: the maintainability score still counts constructors, so nothing is hidden from the rating.
+Fixtures and tests for both: a file whose only "clone" is its header passes; a real 6+ line clone in a method body still fails; a 3-parameter constructor is a note; a 3-parameter method still fails. Run the existing gate self-tests. Touch accounts/done/$LANE when the PR is open.

@@ -1,1 +1,0 @@
-2026-12-16T18:42:08Z waiting on planninq#1666 merge and the queued main run 49868634580; remaining main reds read: Newman (#1666) and the maintainability floor (duplication, unit complexity, unit interfacing dipped below the committed floor), a refactor needing its own lane

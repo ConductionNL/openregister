@@ -1,0 +1,97 @@
+2026-12-18T11:02:03Z rc-6 start
+2026-12-18T11:41:28Z rc-6 end cov-newman-4 shillinq collections 52+53 on feature/test-coverage, mutation-checked
+2026-12-18T12:02:26Z rc-6 start
+2026-12-18T12:42:04Z rc-6 end main-green-portaliq portaliq#4687 floor partial
+2026-12-18T13:03:17Z rc-6 start
+2026-12-18T13:09:45Z rc-6 end thematiq-css-consolidation thematiq#3572 fifth slice (officeeu Files name rules), vitest green
+2026-12-18T13:10:21Z rc-6 end env-sweep-shared-r1 no-change, waits on #3609 review
+2026-12-18T13:11:03Z rc-6 end red-pr-a fixed 0 closed 0 withdrawn 0 (hermiq#2469 decided, main-green-hermiq's)
+2026-12-18T13:11:53Z rc-6 end red-pr-c fixed 1 closed 0 withdrawn 0
+2026-12-18T13:18:33Z rc-6 end thematiq-css-consolidation thematiq#3572 sixth slice nav column, vitest green
+2026-12-18T13:23:03Z rc-6 end main-green-portaliq portaliq#4690 12 JS units below McCabe 6
+2026-12-18T13:23:41Z rc-6 end conduction-boards-gap-1217 no work (needs the Docker demo measure; ended with this run's budget, jc-4's lastrun stands)
+2026-12-18T18:02:33Z rc-6 start
+2026-12-18T18:21:44Z rc-6 end main-green-openregister openregister#16437 opened, psalm partly fixed
+2026-12-18T19:01:40Z rc-6 start
+2026-12-18T19:02:31Z rc-6 end cov-pw-decidiq released unworked, remaining scenarios drift/API-only; band-10 lanes have nothing buildable
+2026-12-18T21:02:27Z rc-6 start
+2026-12-18T21:05:31Z rc-6 end thematiq-css-consolidation no change, vitest green on PR 3572, item 3 needs screenshot stack
+2026-12-18T22:02:09Z rc-6 start
+2026-12-18T22:02:43Z rc-6 idle: band-3 main-green lanes all blocked on open .github#1116/#1118 or pending merges (dossiq, integriq, launchpad, stackiq, decidiq, thematiq, pipelinq); or-n1 no new issues; build-keepiq nothing changeable; bands 0-2 done/leased/waiting
+2026-12-19T01:02:08Z rc-6 start
+2026-12-19T01:03:39Z rc-6 end red-pr-a fixed 1 (nextcloud-vue#3609 merged development in, 7ae99c1e), closed 0, withdrawn 0; other holds belong to red-pr-b (ran 00:37Z); build-officeeu-set blocked on private snapshot
+2026-12-19T03:02:03Z rc-6 start
+2026-12-19T03:08:11Z rc-6 end build-officeeu-set no code change, remaining flags are harness
+2026-12-19T04:02:05Z rc-6 start
+2026-12-19T04:36:37Z rc-6 end cov-newman-4 hermiq collections 7-14 pushed to feature/test-coverage (budgets, guardrails, settings, remote agents, tenant ops, switches, tool oversight, parse-when+prefs), 8 collections 389 asserts, mutants red
+2026-12-19T06:01:45Z rc-6 start
+2026-12-19T06:34:57Z rc-6 end main-green-shillinq shillinq#4037 VatChecks split
+2026-12-19T12:02:16Z rc-6 start
+2026-12-19T12:02:49Z rc-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-19T12:27:12Z rc-6 end cov-pw-stackiq 2 connection-diagram scenarios covered, merged into feature/test-coverage
+2026-12-19T14:02:16Z rc-6 start
+2026-12-19T14:19:09Z rc-6 end app-openregister green:no (no new fix) scenarios:audit-trail-immutable 14 mapped perf:0 sig:0
+2026-12-19T15:01:56Z rc-6 start
+2026-12-19T15:16:28Z rc-6 end app-decidiq green:yes scenarios:1328->1296 perf:0 sig:0 (#3103 open, merge refused by auto mode)
+- 2026-12-19T15:16:28Z rc-6 run-end 14m reason:other: merge of decidiq#3103 refused by auto mode, so stopped after bookkeeping rather than work around it lanes:app-decidiq
+2026-12-19T17:02:17Z rc-6 start
+2026-12-19T17:14:54Z rc-6 end app-pipelinq green:yes scenarios:covered 2605->2599 perf:0 sig:0
+2026-12-19T17:16:09Z rc-6 end app-opencatalogi green:yes scenarios:none perf:0 sig:0
+- 2026-12-19T17:16:09Z rc-6 run-end 14m reason:other: pipelinq and opencatalogi backend scenarios exhausted (remaining are UI needing a stack, or spec drift written to app-state); no stack built lanes:app-pipelinq,app-opencatalogi
+2026-12-19T18:02:45Z rc-6 start
+2026-12-19T18:14:03Z rc-6 end app-larpinq green:yes scenarios:none perf:0 sig:2 units (on #1401)
+- 2026-12-19T18:14:03Z rc-6 run-end 27m reason:other: earlier tool-limit/idle prompt; larpinq coverage left is spec drift, two SIG units split and pushed to #1401 lanes:app-larpinq
+2026-12-19T19:02:01Z rc-6 start
+2026-12-19T19:12:31Z rc-6 end app-dossiq green:no (main waits on #10034) scenarios:+1 perf:0 sig:0
+- 2026-12-19T19:12:31Z rc-6 run-end 22m reason:other: context budget; one fix PR #10067 pushed, rest of dossiq goals need a stack/long coverage run lanes:app-dossiq
+2026-12-19T21:02:41Z rc-6 start
+2026-12-19T21:37:19Z rc-6 end app-openregister green:unknown(main CI never started jobs, no new red) scenarios:~130 anchored on #16469 perf:0 refactor:0
+- 2026-12-19T21:37:19Z rc-6 run-end 34m reason:other: coverage batches left need a live stack or new service doubles, and every push to #16469 restarts its CI (12+ pushes already) lanes:app-openregister
+2026-12-20T00:02:13Z rc-6 start
+- 2026-12-20T00:13:20Z rc-6 run-end 13m reason:other: hermiq coverage remainder is UI/OR-side, other app lanes leased or recently worked lanes:app-hermiq
+2026-12-20T01:02:13Z rc-6 start
+2026-12-20T01:10:36Z rc-6 end app-dossiq green:no(#10034 waits on merge) scenarios:3442->3440 perf:0 sig:0
+- 2026-12-20T01:10:36Z rc-6 run-end 22m reason:other: remaining dossiq coverage needs a live stack or test strengthening; other free app lanes worked <30 min ago by dd/rn/rc lanes:app-dossiq
+2026-12-20T03:02:05Z rc-6 start
+2026-12-20T04:02:34Z rc-6 start
+2026-12-20T04:35:36Z rc-6 end app-opencatalogi green:yes scenarios:0 perf:0 sig:57 units (524->467 lizard, opencatalogi#3803 b9279c5)
+- 2026-12-20T04:35:36Z rc-6 run-end 32m reason:context-full lanes:app-opencatalogi
+2026-12-20T05:01:59Z rc-6 start
+2026-12-20T05:02:58Z rc-6 end app-portaliq main red was transient npm ECONNRESET (rerun), nothing else free to do
+- 2026-12-20T05:02:58Z rc-6 run-end 22m reason:other: portaliq cheap leads used up by earlier workers, every other app-* lane leased or worked within the last 30 minutes lanes:app-portaliq
+2026-12-20T06:02:02Z rc-6 start
+2026-12-20T06:02:02Z rc-6 budget-stop ?/89 (coordinating reserve: week >=85)
+2026-12-20T08:01:59Z rc-6 start
+2026-12-20T08:01:59Z rc-6 budget-stop ?/89 (USAGE 05:08Z is stale; last known week 89% >= coordinating reserve 85)
+- 2026-12-20T08:01:59Z rc-6 run-end 1m reason:other: budget-stop, rc coordinating reserve (last known week 89%, USAGE stale) lanes:none
+2026-12-20T09:01:51Z rc-6 start
+2026-12-20T09:01:51Z rc-6 budget-stop ?/89 (coordinating reserve: week>=85; row stale but week cannot drop before reset Dec 24)
+- 2026-12-20T09:01:51Z rc-6 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T10:01:36Z rc-6 start
+2026-12-20T10:10:04Z rc-6 end app-larpinq green:yes scenarios:0 perf:0 sig:1 unit
+- 2026-12-20T10:10:04Z rc-6 run-end 25m reason:other: sonnet low-effort short run, one unit refactored on larpinq#1403, lease released lanes:app-larpinq
+2026-12-20T11:01:46Z rc-6 start
+2026-12-20T11:21:53Z rc-6 end app-portaliq green:yes scenarios:0 perf:0 sig:4 units
+- 2026-12-20T11:21:53Z rc-6 run-end 21m reason:other: sonnet low-effort run; remaining goal-4 candidates are spec-pinned or scoped-CSS traps, handed to the next owner lanes:app-portaliq
+2026-12-20T12:01:59Z rc-6 budget-stop ?/93 (coordinating reserve: week>=85)
+2026-12-20T13:01:55Z rc-6 start
+2026-12-20T13:01:55Z rc-6 budget-stop ?/93 (rc coordinating reserve: week>=85)
+2026-12-20T14:02:29Z rc-6 start
+2026-12-20T14:02:40Z rc-6 budget-stop ?/93 (rc coordinating reserve: week>=85%, ROSTER 89% on 20 Dec 05:09Z)
+- 2026-12-20T14:02:40Z rc-6 run-end 1m reason:other: budget-stop, coordinating account week above 85% reserve lanes:none
+2026-12-20T15:02:04Z rc-6 start
+2026-12-20T15:02:04Z rc-6 budget-stop ?/93 (rc coordinating, reserve 85% week; ROSTER 89% on 20 Dec 05:09Z, USAGE stale)
+- 2026-12-20T15:02:04Z rc-6 run-end 1m reason:other: budget-stop, coordinating account week above 85% reserve lanes:none
+2026-12-20T16:01:28Z rc-6 start
+2026-12-20T16:01:40Z rc-6 budget-stop ?/93 (rc coordinating, reserve 85% week; week usage only rises until its Thu 22:00 reset and was 93% at 11:08Z)
+- 2026-12-20T16:01:40Z rc-6 run-end 1m reason:other: budget-stop, coordinating account week above 85% reserve lanes:none
+2026-12-20T17:02:00Z rc-6 start
+2026-12-20T17:02:01Z rc-6 budget-stop ?/93 (rc coordinating, reserve 85% week; USAGE row stale but week only rises until Thu reset)
+- 2026-12-20T17:02:01Z rc-6 run-end 1m reason:other: budget-stop, coordinating account week above 85% reserve lanes:none
+2026-12-20T18:02:20Z rc-6 start
+2026-12-20T18:02:20Z rc-6 budget-stop ?/98 (rc coordinating reserve: stop at week 85%)
+2026-12-20T19:01:53Z rc-6 start
+2026-12-20T19:01:53Z rc-6 budget-stop ?/89+ (rc coordinating reserve: week>=85% per ROSTER, USAGE row 98%)
+2026-12-20T20:02:14Z rc-6 start
+2026-12-20T20:02:25Z rc-6 budget-stop ?/89+ (rc coordinating reserve 85% week; ROSTER 89% at 05:09Z, week resets Thu 24 Dec)
+- 2026-12-20T20:02:25Z rc-6 run-end 1m reason:other: budget-stop, rc coordinating reserve week>=85% lanes:none

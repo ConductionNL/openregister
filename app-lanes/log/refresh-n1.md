@@ -5,3 +5,4 @@
 - 2026-12-12T15:49Z refresh-n1 run: ended at once, shared lease leases/refresh-c1.lease held live by refresh-c1 (since 15:44Z, expires 17:44Z) [skip ci]
 - 2026-12-12T17:50Z refresh-n1 run: no work; every CONFLICTING rubenvdlinde PR is already decided, cloud/mod-*, excluded or inside 2 h; unknown-state PRs checked with local merge-tree, all clean [skip ci]
 - 2026-12-12T18:51Z refresh-n1 run: no work; every CONFLICTING rubenvdlinde PR in scope is already decided, out of scope (development base / stacked), cloud/mod-*, or excluded; unknown-state PRs checked with local merge-tree (deep fetch), clean [skip ci]
+- 2026-12-20T02:45:13Z refresh-n1 HALTED; routine trig_014V3oZNn4on63s3wBEDePzL paused (enabled:false)

@@ -1,0 +1,65 @@
+2026-12-19T18:15:51Z rc-8 start
+2026-12-19T18:44:22Z rc-8 end app-dossiq green:no (waits on #10034 merge) scenarios:+60 linked (#10066) perf:0 sig:0
+- 2026-12-19T18:44:22Z rc-8 run-end 30m reason:other: app-dossiq goal-2 batch pushed (60 links); context large, stopping cleanly lanes:app-dossiq
+2026-12-19T21:15:44Z rc-8 start
+2026-12-19T21:42:08Z rc-8 end app-dossiq green:no (main reds fixed by #10034, waiting on merge) scenarios:covered +72 (dossiq#10071) perf:0 sig:0
+- 2026-12-19T21:42:08Z rc-8 run-end 27m reason:context-full lanes:app-dossiq
+2026-12-20T00:16:06Z rc-8 start
+2026-12-20T00:55:51Z rc-8 end app-shillinq green:yes scenarios:1875->1836 perf:0 sig:0
+- 2026-12-20T00:55:51Z rc-8 run-end 40m reason:other: about 45 minutes reached after the second push; batch pushed and state written lanes:app-shillinq
+2026-12-20T01:16:07Z rc-8 start
+2026-12-20T01:49:48Z rc-8 end app-dossiq green:main reds fixed by #10034 (now mergeable) scenarios:+19 perf:0 sig:0
+- 2026-12-20T01:49:48Z rc-8 run-end 33m reason:other: ~45m budget nearly used after the second push; batch pushed and state written lanes:app-dossiq
+2026-12-20T01:50:04Z rc-8 resume app-dossiq (previous run-end line was early: 33m, not ~45m)
+2026-12-20T01:52:00Z rc-8 end app-dossiq green:main reds fixed by #10034 (now passes no-new-red) scenarios:+21 perf:0 sig:0
+- 2026-12-20T01:52:00Z rc-8 run-end 36m reason:other: ~40m reached with the third push of dossiq#10077; state written (an earlier run-end line at 33m was premature) lanes:app-dossiq
+2026-12-20T02:16:08Z rc-8 start
+2026-12-20T02:42:14Z rc-8 end app-keepiq green:yes scenarios:unchanged perf:0 (none open) sig:9 units (keepiq#2346)
+2026-12-20T02:42:57Z rc-8 end coordinator 2 decisions, health unchanged
+- 2026-12-20T02:43:16Z rc-8 run-end 30m reason:other: keepiq SIG batch pushed (keepiq#2346) and the due coordinator pass done; under 15 min left, less than a fresh app setup takes here (composer ~10 min) lanes:app-keepiq,coordinator
+2026-12-20T03:16:38Z rc-8 start
+2026-12-20T03:53:23Z rc-8 end app-buildiq green:yes scenarios:unchanged perf:0 sig:52 units
+- 2026-12-20T03:53:23Z rc-8 run-end 37m reason:other: one app lane worked for the run; at 37m the next batch would not finish verification and a push before 45m lanes:app-buildiq
+2026-12-20T05:16:12Z rc-8 start
+2026-12-20T05:16:12Z rc-8 budget-stop ?/89
+- 2026-12-20T05:16:12Z rc-8 run-end 1m reason:other: budget-stop, coordinating account rc week at 89% (reserve 85%) lanes:none
+2026-12-20T06:15:57Z rc-8 start
+2026-12-20T06:15:57Z rc-8 budget-stop ?/89 (coordinating reserve: week >=85)
+- 2026-12-20T06:15:57Z rc-8 run-end 1m reason:other: budget-stop, coordinating account rc week at 89% (reserve 85%) lanes:none
+2026-12-20T07:15:58Z rc-8 start
+2026-12-20T07:15:58Z rc-8 budget-stop ?/89 (coordinating reserve: week>=85%)
+- 2026-12-20T07:15:58Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T08:16:18Z rc-8 start
+2026-12-20T08:16:18Z rc-8 budget-stop ?/89 (coordinating reserve: week>=85%; USAGE stale but week cannot drop before Dec 24)
+- 2026-12-20T08:16:18Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T09:15:59Z rc-8 start
+2026-12-20T09:15:59Z rc-8 budget-stop ?/89 (coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T09:15:59Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T10:15:48Z rc-8 start
+2026-12-20T10:15:48Z rc-8 budget-stop ?/89 (coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T10:15:48Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T11:15:49Z rc-8 start
+2026-12-20T11:15:49Z rc-8 budget-stop ?/93 (coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T11:15:49Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T12:16:11Z rc-8 start
+2026-12-20T12:16:11Z rc-8 budget-stop ?/93 (coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T12:16:11Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T14:16:02Z rc-8 start
+2026-12-20T14:16:02Z rc-8 budget-stop ?/93 (coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T14:16:02Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T15:16:02Z rc-8 start
+2026-12-20T15:16:02Z rc-8 budget-stop ?/93 (coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T15:16:02Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T16:16:28Z rc-8 start
+2026-12-20T16:16:28Z rc-8 budget-stop ?/93 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T16:16:28Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 93% >= 85%) lanes:none
+2026-12-20T17:16:37Z rc-8 budget-stop ?/98
+2026-12-20T18:16:05Z rc-8 start
+2026-12-20T18:16:05Z rc-8 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T18:16:05Z rc-8 run-end 1m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none
+2026-12-20T19:16:42Z rc-8 start
+2026-12-20T19:16:42Z rc-8 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T19:16:42Z rc-8 run-end 1m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none
+2026-12-20T20:16:07Z rc-8 start
+2026-12-20T20:16:07Z rc-8 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
+- 2026-12-20T20:16:07Z rc-8 run-end 1m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none

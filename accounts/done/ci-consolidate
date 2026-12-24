@@ -1,0 +1,1 @@
+2026-12-18T02:44:56Z jc-8 all 20 apps run on the ADR-141 synced callers (dossiq#10012 + 19 feature/workflow-sync PRs, last openregister#16423 merged 02:44Z). Open follow-up outside this lane: FLEET_DISPATCH_TOKEN needs workflow scope for the automatic sync (FOR-RUBEN); nextcloud-vue (development model) not migrated.

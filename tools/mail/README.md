@@ -1,0 +1,7 @@
+Mail/Settings sandbox recipe (jc-5, 17 Dec 2026), NC 35.0.4 from ENV-INSTALL, sqlite:
+- occ maintenance:install --database sqlite --admin-user admin --admin-pass admin; copy thematiq into apps/ (info.xml php min 8.3); app:disable firstrunwizard (its modal covers every page); config:system default_language nl; thematiq:theme:set conduction-new; config:app:set thematiq workplaceLayout light; php -S 127.0.0.1:8099 -t /opt/nextcloud-35
+- Mail 5.13.7 (newest tag; NC35 ok): curl -L https://github.com/nextcloud-releases/mail/releases/download/v5.13.7/mail-v5.13.7.tar.gz, untar into apps/, occ app:enable mail
+- IMAP: apt-get install -y dovecot-imapd dovecot-core works; passwd-file + maildir config used: user noor / secret123, mail_uid vmail, ssl=no, special-use Drafts/Sent/Trash/Junk; `dovecot` (backgrounds itself; run it with output to a file or it holds the pipe)
+- python3 seed_mail.py (24 inbox messages, 1 sent); occ mail:account:create admin "Noor de Vries" noor@conduction.nl 127.0.0.1 143 none noor secret123 127.0.0.1 25 none noor secret123
+- /apps/mail/ shows no folders (stock Mail: they are display:none on the Priority route); open /apps/mail/box/2 (Drafts), then click Postvak IN.
+- shot.js (Settings pages), mshot.js (Mail), board.js (boards via file://, ds clone in ~/ds), axe.js; pixdiff.js is in tools/. npm i pixelmatch@5 pngjs in a work dir; playwright via NODE_PATH=$(npm root -g).

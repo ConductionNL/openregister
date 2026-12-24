@@ -1,1 +1,1 @@
-2026-12-16T09:54:14Z jc-3 PR planninq#1662 open into feature/test-coverage (2 task-project-move scenarios, red under mutation); self-merge blocked by auto mode, needs a merge. gate-19 uncovered 138 -> 136 once merged
+2026-12-19T11:57:00Z cx-8 merged planninq#1675-#1678 (uncovered 132->129); self-assign notification defect queued

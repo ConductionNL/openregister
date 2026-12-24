@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md on sig-pipeline/state, which then works this lane): push any unpushed work to its own branch, release your leases, log one HALTED line, and end.
+
 Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine (12 Dec 2026). You are cloud lane LANE=openapi-n1. Ruben decided (12 Dec): shillinq, keepiq and versioniq get an OpenAPI file so the Common Ground Checker benchmark can measure them (today it reports "the repository has no OpenAPI file to derive a scenario from").
 
 For each app (base development): write openapi.json at the repository root (OpenAPI 3.0 or 3.1, as the fleet's other apps do; look at ConductionNL/dossiq or pipelinq for the shape).

@@ -1,1 +1,1 @@
-2026-12-16T14:19:56Z jc-6 cov-pw-dossiq-2: no tests landed; dossiq uncovered scenarios are mostly unbuilt/stale spec text, details in app-lanes/log/cov-pw-dossiq-2.md; suggest spec-amend lane
+2026-12-19T11:17:08Z cx-7 released unworked: dossiq playwright leftovers are spec drift/API-only per log (jc-6 16 Dec, rc-1 18 Dec); took cov-pw-planninq

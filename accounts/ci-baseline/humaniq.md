@@ -20,3 +20,6 @@ humaniq#1557 (MERGE PLEASE): gate-46 (stub @spec -> exclude form), gate-51 (Leav
 - PHPUnit pgsql legs: 5483 tests pass; red only on 2 risky tests under failOnRisky (ConnectionReporterTest, FleetAppIdResolutionTest): their class_exists() misses run the OpenRegister class loader an earlier test's ShellRegistrations::register() installed. humaniq#1576 adds @uses ShellRegistrations. MERGE PLEASE.
 - gate-122: AttendanceTodayService::__construct 6 params (IL10N from #1514); gate-16: RosterAssignmentProjectionService::projectShift no @spec. humaniq#1577 fixes both, verified with the .github hydra-gates helpers against origin/development (0 findings, count=0). MERGE PLEASE.
 - Left: gate-22/53 (manifest vs vendored schema), Playwright (stack-bound).
+
+## 2026-12-17T11:49:21Z jc-3
+- Main run 50032026129 (164baded, after #1596) red only on gate-122: HoursRegisterGateway::findObjectData grew a third parameter. humaniq#1597 restores two parameters and adds findObjectDataAsCaller (shared private readPayload). Full PHPUnit 5484 OK locally. MERGE PLEASE.

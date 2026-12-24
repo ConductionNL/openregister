@@ -1,3 +1,11 @@
+# INTERVENTION (Ruben, 17 Dec 2026 evening): every app's main fully green, for real
+
+Priority 3. What counts as the work list: every Hydra gate that FAILS on a full-repo run of main (accounts/main-green/hydra-full-repo-1217.txt has the list per app as measured 17 Dec 18:00Z), plus PHP Quality (phpmd and others), Security / composer-audit, PHPUnit and the release job where they are red on main. NOT on the list: gate-122's full-repo figure (a push without a base counts the whole repo as new; .github#1071 fixes that measurement) and Mirror to Codeberg (paused, .github#1108).
+- 'Refactor-sized' or 'does not fit one run' is NOT a reason to wait or to write a waiting file. Do as much as fits, one PR per app per run, push it non-draft when it is green locally, log where you stopped, and the next run continues. Large phpmd sets: refactor the methods (extract, split classes); never raise thresholds, add suppressions or exclude paths.
+- gate-123 (sig-floor): the app fell below its committed floor; refactor until it is back above it (do not lower the floor).
+- A gate you believe is wrong for your app: write QUESTION with the gate, the file and why, and carry on with the rest. A fix to the gate itself goes to ConductionNL/.github as its own PR (MERGE PLEASE (Ruben)), not as a reason to wait.
+- Do not create a waiting file in this lane while any item on the list is left in code you can change.
+
 > **NO [skip ci] (Ruben, 14 Dec 2026):** never add [skip ci] to a commit, merge, PR title or queue line; workflows only run for main/stable*, so feature branches and the state branch start no runners. This overrides any [skip ci] instruction below.
 
 # Lane main-green-<app> (Ruben, 14 Dec 2026: main fully green first)

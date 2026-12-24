@@ -1,1 +1,1 @@
-2026-12-15T17:53:45Z cb-4 live-n1: CLOUD rows re-read; only stack-build items remain. No PR.
+2026-12-17T04:55:04Z ag-6 live-n1: own CLOUD rows unchanged, only stack-build items remain; env install ran but PHP stays 8.3.6 (php8.4 source api.launchpad.net and download.nextcloud.com refused by sandbox network), so no OR stack. No PR.

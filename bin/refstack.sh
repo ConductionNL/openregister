@@ -20,7 +20,9 @@ pgrep -x mariadbd >/dev/null || (mkdir -p /run/mysqld && chown mysql:mysql /run/
 mysql -e "CREATE DATABASE IF NOT EXISTS nc CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci; CREATE USER IF NOT EXISTS 'nc'@'localhost' IDENTIFIED BY 'nc'; GRANT ALL ON nc.* TO 'nc'@'localhost'; FLUSH PRIVILEGES;"
 # Redis
 pgrep -x redis-server >/dev/null || redis-server --daemonize yes --unixsocket /run/redis.sock --unixsocketperm 777 --port 6379
-# php-fpm: static pool, opcache without revalidation, pcov off
+# php-fpm: static pool, opcache without revalidation, pcov off, no Xdebug (the cloud setup script enables it
+# for every SAPI in develop mode; it adds ~60 ms per request and ~250 ms per page, dd-8 19 Dec 2026)
+rm -f /etc/php/$PHPV/fpm/conf.d/*xdebug*.ini
 FPMCONF=/etc/php/$PHPV/fpm/pool.d/www.conf
 sed -i -e 's/^pm = .*/pm = static/' -e 's/^pm.max_children = .*/pm.max_children = 8/' -e 's/^;clear_env = no/clear_env = no/' $FPMCONF
 cat > /etc/php/$PHPV/fpm/conf.d/99-ref.ini <<'EOF'

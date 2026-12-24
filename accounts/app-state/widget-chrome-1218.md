@@ -1,0 +1,5 @@
+
+## 2026-12-20T08:34:56Z, dd-1
+- launchpad#4537 (non-draft, branch feature/fix-widget-chrome-footer-links-1220): post-migration repair step MoveSeededViewAllLinksToFooter for the 07:56Z cloud measure. Older seeds stored headerLink with `placement: header` (git log -S'"placement": "header"' on data/demo-seed/conduction-boards.json); the step drops placement where widgetId+href+label (nl/en/map) equal the shipped ones. Spec requirement added to conduction-dashboard-seed; e2e tests/e2e/seeded-view-all-links-footer-upgrade.spec.ts stages the upgrade via occ maintenance:repair.
+- Local e2e: LAUNCHPAD_E2E_OCC="env -C /opt/nextcloud-35 php occ" (prefix must end in "php occ"), BASE_URL=http://127.0.0.1:8090, symlink /opt/pw-browsers/chromium{,_headless_shell}-1259 -> -1243 (Playwright 1.66 wants 1259).
+- Other seeds (officeeu, kvk, zuiddrecht, ...) still ship many header links with placement header on purpose or not; out of this lane's scope unless Ruben wants every view-all link in the footer fleet-wide.

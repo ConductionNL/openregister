@@ -1,0 +1,162 @@
+From 490b731318f38175f521fbac277b80cfac57bf69 Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <rubenvdlinde@gmail.com>
+Date: Mon, 30 Nov 2026 09:26:28 +0100
+Subject: [PATCH] fix(files_external): fail the S3 folder delete when the
+ storage refuses a key
+
+DeleteObjects reports a refused key in the Errors array of its result
+instead of throwing. batchDelete() ignored that result, so rmdir()
+returned true when nothing was deleted: Nextcloud dropped the filecache
+rows, answered 204, and a later scan gave the files new file ids.
+
+batchDelete() now logs every refused key with its code and message and
+returns false, and keeps the folder marker object.
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ .../lib/Lib/Storage/AmazonS3.php              |  11 +-
+ .../tests/Storage/Amazons3BatchDeleteTest.php | 103 ++++++++++++++++++
+ 2 files changed, 113 insertions(+), 1 deletion(-)
+ create mode 100644 apps/files_external/tests/Storage/Amazons3BatchDeleteTest.php
+
+diff --git a/apps/files_external/lib/Lib/Storage/AmazonS3.php b/apps/files_external/lib/Lib/Storage/AmazonS3.php
+index e20db535d..5b561d1a3 100644
+--- a/apps/files_external/lib/Lib/Storage/AmazonS3.php
++++ b/apps/files_external/lib/Lib/Storage/AmazonS3.php
+@@ -276,7 +276,7 @@ class AmazonS3 extends Common {
+ 				$objects = $connection->listObjectsV2($params);
+ 				// ... so we can delete the files in batches
+ 				if (isset($objects['Contents'])) {
+-					$connection->deleteObjects([
++					$result = $connection->deleteObjects([
+ 						'Bucket' => $this->bucket,
+ 						'Delete' => [
+ 							'Quiet' => true,
+@@ -286,6 +286,15 @@ class AmazonS3 extends Common {
+ 						]
+ 					]);
+ 					$this->testTimeout();
++					// a per-key failure does not throw, it is only reported in the result
++					if (!empty($result['Errors'])) {
++						foreach ($result['Errors'] as $error) {
++							$this->logger->error('Failed to delete ' . $error['Key'] . ' from bucket ' . $this->bucket . ': ' . ($error['Code'] ?? '') . ' ' . ($error['Message'] ?? ''), [
++								'app' => 'files_external',
++							]);
++						}
++						return false;
++					}
+ 				}
+ 				// we reached the end when the list is no longer truncated
+ 			} while ($objects['IsTruncated']);
+diff --git a/apps/files_external/tests/Storage/Amazons3BatchDeleteTest.php b/apps/files_external/tests/Storage/Amazons3BatchDeleteTest.php
+new file mode 100644
+index 000000000..d37806edc
+--- /dev/null
++++ b/apps/files_external/tests/Storage/Amazons3BatchDeleteTest.php
+@@ -0,0 +1,103 @@
++<?php
++
++declare(strict_types=1);
++/**
++ * SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
++ * SPDX-License-Identifier: AGPL-3.0-or-later
++ */
++
++namespace OCA\Files_External\Tests\Storage;
++
++use Aws\CommandInterface;
++use Aws\MockHandler;
++use Aws\Result;
++use Aws\S3\S3Client;
++use OCA\Files_External\Lib\Storage\AmazonS3;
++use PHPUnit\Framework\MockObject\MockObject;
++use Psr\Log\LoggerInterface;
++use Test\TestCase;
++
++/**
++ * Tests the handling of per-key errors in a DeleteObjects response, without a live S3 backend.
++ */
++class Amazons3BatchDeleteTest extends TestCase {
++	private MockHandler $handler;
++	/** @var list<string> */
++	private array $commands = [];
++	private LoggerInterface&MockObject $logger;
++	private AmazonS3&MockObject $storage;
++
++	protected function setUp(): void {
++		parent::setUp();
++
++		$this->logger = $this->createMock(LoggerInterface::class);
++		$this->overwriteService(LoggerInterface::class, $this->logger);
++
++		$this->handler = new MockHandler([], function (): void {
++		}, function (): void {
++		});
++		$client = new S3Client([
++			'region' => 'us-east-1',
++			'version' => 'latest',
++			'credentials' => false,
++			'handler' => function (CommandInterface $command, $request) {
++				$this->commands[] = $command->getName();
++				return ($this->handler)($command, $request);
++			},
++		]);
++
++		$this->storage = $this->getMockBuilder(AmazonS3::class)
++			->setConstructorArgs([['bucket' => 'test-bucket']])
++			->onlyMethods(['getConnection', 'file_exists'])
++			->getMock();
++		$this->storage->method('getConnection')->willReturn($client);
++		$this->storage->method('file_exists')->willReturn(true);
++	}
++
++	protected function tearDown(): void {
++		$this->restoreService(LoggerInterface::class);
++		parent::tearDown();
++	}
++
++	private function listing(): Result {
++		return new Result([
++			'IsTruncated' => false,
++			'Contents' => [
++				['Key' => 'folder/a.txt'],
++				['Key' => 'folder/b.txt'],
++			],
++		]);
++	}
++
++	public function testRmdirFailsWhenStorageRefusesAKey(): void {
++		$this->handler->append(
++			$this->listing(),
++			new Result([
++				'Errors' => [
++					['Key' => 'folder/b.txt', 'Code' => 'AccessDenied', 'Message' => 'Access Denied'],
++				],
++			]),
++		);
++
++		$this->logger->expects($this->once())
++			->method('error')
++			->with($this->stringContains('folder/b.txt'));
++
++		$this->assertFalse($this->storage->rmdir('folder'));
++		// the folder marker is kept when its contents could not be deleted
++		$this->assertSame(['ListObjectsV2', 'DeleteObjects'], $this->commands);
++	}
++
++	public function testRmdirSucceedsWithoutErrors(): void {
++		$this->handler->append(
++			$this->listing(),
++			new Result([]),
++			new Result([]),
++		);
++
++		$this->logger->expects($this->never())->method('error');
++
++		$this->assertTrue($this->storage->rmdir('folder'));
++		$this->assertSame(['ListObjectsV2', 'DeleteObjects', 'DeleteObject'], $this->commands);
++	}
++}
+-- 
+2.43.0
+

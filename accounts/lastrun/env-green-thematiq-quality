@@ -1,1 +1,1 @@
-2026-12-16T17:17:16Z ag-6 PR thematiq#3516 (Playwright action-colour-unset fixed locally; Newman 5 collections 0 failed locally; format+eslint clean; gate 123 sig-floor still red, refactor-sized); waiting on main CI
+2026-12-18T16:10:26Z rc-7 thematiq main 5ff3770: format, phpmd, psalm, lint, Newman, Playwright all green; only Hydra Gates maintainability floor red (main-green-thematiq #3583 + .github#1116)

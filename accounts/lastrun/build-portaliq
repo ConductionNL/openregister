@@ -1,1 +1,1 @@
-2026-12-16T18:36:28Z ag-3 recheck: changes still gated, nothing buildable
+2026-12-19T09:18:45Z cx-4 audit of the 20 open changes on main: every open task is a render/live check (laptop), waits on another app (pipelinq Q1/Q5, shillinq plans kind for #4668, stackiq pages) or a decision; portal-declared-overview 4.1 (time-of-day greeting) is built on main (GreetingBlock.vue) but still unticked. Nothing buildable.

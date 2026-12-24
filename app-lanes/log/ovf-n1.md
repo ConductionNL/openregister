@@ -110,3 +110,22 @@
 - 2026-12-16T01:18:25Z ovf-n1 (pool cc-7) checked: pipelinq sent-quote lock IS implemented (nextcloud-vue CnObjectListWidget editableWhen/lockedNote hides Add + addActions, tests in CnObjectListWidgetEditableWhen.spec.js, present in pinned 2.312.0-dev.126; 82-quotes.json gates on status=draft); cb-3 00:46Z note was wrong. Other prompt items done earlier (#5069 #5126 #5127). Nothing free, no PR.
 - 2026-12-16T08:41:36Z ovf-n1 (pool ag-4) nothing free: prompt items done earlier, rest waits on merges. No PR.
 - 2026-12-16T17:20:49Z ovf-n1 (pool ag-1) nothing free: prompt items done earlier, rest waits on merges. No PR.
+- 2026-12-16T22:23:46Z ovf-n1 (pool jc-1) nothing free: prompt items done earlier, rest waits on merges. No PR.
+- 2026-12-17T04:30:21Z ovf-n1 (pool jc-2) nothing free: prompt items done earlier, rest waits on merges (openregister#16383 open). No PR.
+- 2026-12-17T14:25:15Z ovf-n1 (pool jc-1) nothing free: prompt items done earlier, openregister#16383 now merged; rest waits on merges. No PR.
+- 2026-12-18T18:35:18Z ovf-n1 (pool rc-2) nothing free: prompt items done earlier (pipelinq quote findings merged 12 Dec), integriq/openregister batches leased or live-check/L only. No PR.
+- 2026-12-19T04:03:46Z ovf-n1 (pool cx-3) nothing free: openregister#16383 merged long ago, prompt items done earlier, batches leased or live-check/L. No PR.
+- 2026-12-19T06:25:34Z ovf-n1 (pool cx-8) nothing free: same as 04:03Z, prompt items done, batches leased or live-check/L. No PR.
+- 2026-12-19T12:34:03Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-19T13:34:10Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-19T14:33:56Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-19T17:34:08Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-19T18:33:54Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-19T21:34:04Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-19T22:33:57Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-19T23:33:50Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-20T00:33:55Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-20T01:33:58Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-20T02:34:01Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-20T03:34:04Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-20T04:34:09Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)

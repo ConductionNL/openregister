@@ -1,0 +1,1 @@
+2026-12-19T11:07:56Z cx-2 #3427 partial: 899ecb6 on ConductionNL/tables#125, links to a table or view are emptied when it is deleted or leaves the application (ContextServiceTest +2); next: drop unopenable links from the page response, repair step, import mapping, links/quicklinks/tile/menu widgets

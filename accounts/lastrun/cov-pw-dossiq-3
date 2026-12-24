@@ -1,1 +1,1 @@
-2026-12-16T05:08:13Z ag-4 stack built (NC34+OR+dossiq), existing dossiq e2e spec too slow on php -S sqlite to verify any new test; no PR; notes in accounts/waiting/cov-pw-dossiq-3
+2026-12-19T11:33:28Z cx-2 released unworked: dossiq playwright leftovers spec-drift/no-UI (rn-5 10:24Z, cx-7 11:17Z); took cov-newman-1
