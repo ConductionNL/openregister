@@ -228,3 +228,6 @@
 2026-12-24T10:31:13Z jc-2 start
 2026-12-24T10:31:39Z jc-2 end none no actionable story: all ready stories claimed/waiting/measured today
 - 2026-12-24T10:31:39Z jc-2 run-end 5m reason:no-ready-story stories:
+2026-12-24T11:31:19Z jc-2 start
+2026-12-24T11:35:52Z jc-2 end ConductionNL/nextcloud-vue#3665 already built in PR #3666; released
+- 2026-12-24T11:35:52Z jc-2 run-end 20m reason:other: remaining ready stories blocked (thematiq#3728 open, 20 duplicate or-gates PRs, #3666 awaiting review) stories:thematiq#3742,nextcloud-vue#3665,openregister#16989

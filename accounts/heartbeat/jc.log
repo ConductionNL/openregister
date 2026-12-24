@@ -209,3 +209,5 @@
 2026-12-24T11:00:59Z jc-6 end ConductionNL/openregister#16976 no finished main run (ci queued 12h), released; dossiq#10351 released (blocked)
 - 2026-12-24T11:00:59Z jc-6 run-end 8m reason:no-ready-story (all ready stories blocked, saturated or waiting on CI) stories:ConductionNL/dossiq#10351,ConductionNL/openregister#16976
 2026-12-24T11:24:47Z jc-1 start
+2026-12-24T11:25:59Z jc-1 end ConductionNL/nextcloud-vue#3665 already built/green in PR #3666, merge blocked by required review; claim released, no other story takable without a rendered stack
+- 2026-12-24T11:25:59Z jc-1 run-end 6m reason:other: remaining ready stories need a live reference stack or are already built awaiting merge stories:ConductionNL/nextcloud-vue#3665

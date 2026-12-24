@@ -205,3 +205,6 @@
 2026-12-24T11:05:59Z cb-5 start
 2026-12-24T11:07:12Z cb-5 end ConductionNL/openregister#16989 released, all spec gates have open PRs
 - 2026-12-24T11:07:12Z cb-5 run-end 12m reason:no-ready-story stories:ConductionNL/thematiq#3742,ConductionNL/openregister#16989
+2026-12-24T12:04:19Z cb-5 start
+2026-12-24T12:05:00Z cb-5 end none no ready story takeable (3742 claimed ag-2, 3665 has PR 3666, 3893 PR 3894 awaiting review, 10373 needs ref stack)
+- 2026-12-24T12:05:00Z cb-5 run-end 14m reason:no-ready-story stories:none
