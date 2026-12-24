@@ -48,6 +48,11 @@ use Psr\Log\LoggerInterface;
  * Register and schema references, the every-50-rows checkpoint and the staged copy's removal.
  *
  * @covers \OCA\OpenRegister\Service\Import\ImportPreviewService
+ * @uses   \OCA\OpenRegister\Service\Import\ImportRowDecider
+ * @uses   \OCA\OpenRegister\Service\Import\ImportBatchWriter
+ * @uses   \OCA\OpenRegister\Service\Import\ImportSaveOptions
+ * @uses   \OCA\OpenRegister\Service\Import\ImportRowFrame
+ * @uses   \OCA\OpenRegister\Service\Import\ImportWriteSinks
  * @uses \OCA\OpenRegister\Db\ImportPreview
  * @uses \OCA\OpenRegister\Db\ImportPreviewRow
  * @uses \OCA\OpenRegister\Db\Register

@@ -95,19 +95,19 @@ class ObjectWriteLifecycleImportTest extends TestCase {
 		return $item;
 	}
 
-	public function testCreateRunsTheInsertWhileTheKeeperKeepsStates(): void {
+	public function testAWriteRunsWhileTheKeeperKeepsStates(): void {
 		$created = new ObjectEntity();
 		$keeper  = $this->createMock(LifecycleStatesKeeperInterface::class);
 		$keeper->expects($this->once())->method('keepingStates')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
-		$this->assertSame($created, $this->import(keeper: $keeper)->create(static fn (): ObjectEntity => $created));
+		$this->assertSame($created, $this->import(keeper: $keeper)->keepingStates(write: static fn (): ObjectEntity => $created));
 	}
 
-	public function testCreateWithoutAKeeperIsRefused(): void {
+	public function testAWriteWithoutAKeeperIsRefused(): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('imports lifecycle states, and this OpenRegister cannot.');
 
-		$this->import()->create(static fn (): ObjectEntity => new ObjectEntity());
+		$this->import()->keepingStates(write: static fn (): ObjectEntity => new ObjectEntity());
 	}
 
 	public function testInputsAreHeldForTheMatchedObjectDuringTheWriteAndReleasedAfter(): void {

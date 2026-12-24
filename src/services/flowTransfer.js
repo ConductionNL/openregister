@@ -19,9 +19,12 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
  */
 export async function exportFlows(ids) {
-	const response = await axios.get(generateUrl('/apps/openregister/api/flows/export'), {
-		params: { ids: ids.join(',') },
-	})
+	const response = await axios.get(
+		generateUrl('/apps/openregister/api/flows/export'),
+		{
+			params: { ids: ids.join(',') },
+		},
+	)
 	return response.data
 }
 
@@ -33,7 +36,10 @@ export async function exportFlows(ids) {
  * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
  */
 export async function previewFlowImport(document) {
-	const response = await axios.post(generateUrl('/apps/openregister/api/flows/import/preview'), { document })
+	const response = await axios.post(
+		generateUrl('/apps/openregister/api/flows/import/preview'),
+		{ document },
+	)
 	return response.data
 }
 
@@ -45,7 +51,10 @@ export async function previewFlowImport(document) {
  * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
  */
 export async function importFlows(document) {
-	const response = await axios.post(generateUrl('/apps/openregister/api/flows/import'), { document })
+	const response = await axios.post(
+		generateUrl('/apps/openregister/api/flows/import'),
+		{ document },
+	)
 	return response.data
 }
 
@@ -58,7 +67,9 @@ export async function importFlows(document) {
  * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
  */
 export function downloadJson(document, filename) {
-	const blob = new Blob([JSON.stringify(document, null, 2)], { type: 'application/json' })
+	const blob = new Blob([JSON.stringify(document, null, 2)], {
+		type: 'application/json',
+	})
 	const url = URL.createObjectURL(blob)
 	const link = window.document.createElement('a')
 	link.href = url
@@ -89,14 +100,14 @@ export function exportFilename(count, now = new Date()) {
  */
 export function actionLabel(flow) {
 	switch (flow.action) {
-	case 'create':
-		return t('openregister', 'New')
-	case 'update':
-		return t('openregister', 'Changed')
-	case 'unchanged':
-		return t('openregister', 'Unchanged')
-	default:
-		return t('openregister', 'Failed')
+		case 'create':
+			return t('openregister', 'New')
+		case 'update':
+			return t('openregister', 'Changed')
+		case 'unchanged':
+			return t('openregister', 'Unchanged')
+		default:
+			return t('openregister', 'Failed')
 	}
 }
 
@@ -112,7 +123,10 @@ export function versionOutcome(flow) {
 		return flow.message || ''
 	}
 	if (flow.action === 'create') {
-		return t('openregister', 'Created as a disabled draft. Publish it to use it.')
+		return t(
+			'openregister',
+			'Created as a disabled draft. Publish it to use it.',
+		)
 	}
 	return draftOutcome(flow)
 }
@@ -126,12 +140,31 @@ export function versionOutcome(flow) {
  */
 function draftOutcome(flow) {
 	if (flow.draft === 'new') {
-		return t('openregister', 'New draft version {version}. The published version keeps running until you publish the draft.', { version: flow.draftVersion })
+		return newDraftOutcome(flow)
 	}
 	if (flow.draft === 'existing') {
-		return t('openregister', 'Updates draft version {version}.', { version: flow.draftVersion })
+		return t('openregister', 'Updates draft version {version}.', {
+			version: flow.draftVersion,
+		})
 	}
-	return flow.action === 'update' ? t('openregister', 'Details updated. The version stays the same.') : ''
+	return flow.action === 'update'
+		? t('openregister', 'Details updated. The version stays the same.')
+		: ''
+}
+
+/**
+ * The outcome for a matched flow that gets a new draft version.
+ *
+ * @param {object} flow One entry of the preview or import report with a new draft.
+ * @return {string} The outcome.
+ * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ */
+function newDraftOutcome(flow) {
+	return t(
+		'openregister',
+		'New draft version {version}. The published version keeps running until you publish the draft.',
+		{ version: flow.draftVersion },
+	)
 }
 
 /**
@@ -142,5 +175,7 @@ function draftOutcome(flow) {
  * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
  */
 export function hasWork(report) {
-	return Boolean(report && ((report.summary?.create ?? 0) + (report.summary?.update ?? 0)) > 0)
+	return Boolean(
+		report && (report.summary?.create ?? 0) + (report.summary?.update ?? 0) > 0,
+	)
 }

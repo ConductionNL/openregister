@@ -23,10 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
-use OCA\OpenRegister\Service\BulkJob\ReversibilityAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Calculation\PropertyCalculationsInterface;
-use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueValidatorInterface;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver;
@@ -53,9 +51,7 @@ final class ProcessDeclarationValidatorsTest extends TestCase {
 			'calculation'           => ['calculation', CalculationAnnotationValidatorInterface::class],
 			'property calculations' => ['propertyCalculations', PropertyCalculationsInterface::class],
 			'lifecycle'             => ['lifecycle', LifecycleAnnotationValidatorInterface::class],
-			'reversibility'         => ['reversibility', ReversibilityAnnotationValidatorInterface::class],
 			'dependent values'      => ['dependentValues', DependentValueValidatorInterface::class],
-			'review'                => ['review', ReviewAnnotationValidatorInterface::class],
 		];
 	}//end factories()
 
