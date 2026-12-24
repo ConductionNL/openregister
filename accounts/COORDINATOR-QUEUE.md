@@ -1,0 +1,1 @@
+- 2026-12-24T17:17:12Z ConductionNL/nextcloud-vue#3672 (pool jc-7) READY nextcloud-vue#3673 (test-only fix for the flaky gallery samples timeout; green incl. unit tests; unblocks nextcloud-vue#3670 once development is merged into it)
