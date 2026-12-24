@@ -1,1 +1,1 @@
-2026-12-24T07:51:04Z jc-8 buildiq#2597 +4 parts: rule preview UI, dryRun log flag, GitHub sync shas, test-case results; gate-19 117->111
+2026-12-24T08:38:30Z jc-8 #2596 unconflicted; buildiq#2598 4 parts (rule time budget 408, evaluate keys, empty apps list, 2 scenarios), gate-19 116->111
