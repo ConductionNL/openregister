@@ -158,3 +158,4 @@
 2026-12-24T01:54:54Z jc-7 end zuiddrecht-seed-upgrade-path-1223 live 16-app proof ok; versioniq AdvisoryRefreshJob OOM noted
 - 2026-12-24T01:54:54Z jc-7 run-end 49m reason:goal-done-next-app-taken: zuiddrecht live proof finished and handed back at ~49 min, no time left for another verified unit lanes:zuiddrecht-seed-upgrade-path-1223
 2026-12-24T02:14:04Z jc-8 start
+2026-12-24T02:28:32Z jc-8 end zuiddrecht-seed-upgrade-path-1223 openregister#16927 READY + unblock commands

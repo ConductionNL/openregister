@@ -1,1 +1,1 @@
-2026-12-24T01:54:54Z jc-7 live 16-app proof: run done at 512M (peak 414 MiB, 0 refusals, login copy ok); cron killer is versioniq AdvisoryRefreshJob, noted
+2026-12-24T02:28:32Z jc-8 round 3: #16927 READY (busy start reclaims an abandoned run under any applied record); exact prod state already restarts in code; hand-unblock occ commands in queue
