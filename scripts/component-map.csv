@@ -6648,3 +6648,5 @@ Files/Service/NoteSyncWrites.php,,Files,,,,,Files
 Files/Service/NoteServiceWiring.php,,Files,,,,,Files
 Files/Service/NoteStore.php,,Files,,,,,Files
 Files/Service/NoteContext.php,,Files,,,,,Files
+Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
+Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
