@@ -1,3 +1,5 @@
+> **STOPPED 24 Dec 2026: built locally by the coordinator (apps-extra-11) on Ruben's order ("This is blocking so lets build and fix it locally"). Do not lease.**
+
 # Lane iafc-package-fixes-from-cloud: fold the hand fixes made on cloud back into the packages (24 Dec 2026, priority 1)
 
 First read `app-lanes/prompts/iafc/COMMON.md`, and follow it. Repos: integriq (branch `fix/package-fixes-from-cloud` from `main`) and the PRIVATE repo ConductionNL/jira-migration (branch `fix/overlay-from-cloud`, its default branch). One small PR each.

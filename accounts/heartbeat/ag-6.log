@@ -125,3 +125,5 @@
 2026-12-24T09:56:57Z ag-6 end none no takeable story (1184 needs opus/split, 1185 measured today, 3662 needs laptop sweep, 382 film needs private state)
 - 2026-12-24T09:56:57Z ag-6 run-end 8m reason:no-ready-story stories:
 2026-12-24T10:56:08Z ag-6 start
+2026-12-24T10:57:44Z ag-6 end ConductionNL/decidiq#3236 verified coverage guard green on main (PR 3239), story closed; thematiq#3742, dossiq#10351, nextcloud-vue#3665 and perf stories not takeable (claimed, blocked on unmerged PRs, or need measured stack)
+- 2026-12-24T10:57:44Z ag-6 run-end 12m reason:no-ready-story stories:ConductionNL/decidiq#3236
