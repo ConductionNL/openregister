@@ -669,3 +669,4 @@ zuiddrecht-seed-upgrade-path-1223	0	app-lanes/prompts/zuiddrecht-seed-upgrade-pa
 versioniq-catalogue-oom-1224	0	app-lanes/prompts/versioniq-catalogue-oom-1224.md	LANE=versioniq-catalogue-oom-1224 REPO=versioniq	opus
 launchpad-group-admin-routes-1224	0	app-lanes/prompts/launchpad-group-admin-routes-1224.md	LANE=launchpad-group-admin-routes-1224 REPO=launchpad	opus
 iafc-app-owner-check	1	app-lanes/prompts/iafc-app-owner-check.md	LANE=iafc-app-owner-check	opus
+iafc-retire-old-issue-sync-ui	1	app-lanes/prompts/iafc-retire-old-issue-sync-ui.md	LANE=iafc-retire-old-issue-sync-ui	opus
