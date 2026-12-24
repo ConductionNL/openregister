@@ -2107,3 +2107,42 @@
 2026-12-24T03:04:20Z ag-7 start
 2026-12-24T03:10:43Z ag-8 start
 2026-12-24T03:13:36Z ag-8 end jira-data-completeness-1220 #16492 version bump beta.8 pushed
+2026-12-24T03:39:25Z ag-7 end app-openregister green:covered-by-open-PRs scenarios:- perf:0 sig:0 build:openregister#16931
+2026-12-24T03:41:07Z ag-7 end hub-keepiq-passwork-finish-1219 re-checked, still waits on Ruben's real Passwork (no work)
+- 2026-12-24T03:41:07Z ag-7 run-end 36m reason:other: app-openregister build goal done for this run (openregister#16931 pushed twice, PR updated); every priority-1 lane besides it waits on merges or Ruben (keepiq passwork, portal boards, jira, eboekhouden, widget-chrome re-checked); stopped before starting a fresh multi-file merge (#16638) with under 10 minutes left lanes:hub-keepiq-passwork-finish-1219(checked),app-openregister
+2026-12-24T03:45:41Z ag-8 end iafc-eboekhouden-booking #4173/#4190/#4191 reds fixed, 7 gate-122 left on #4191
+2026-12-24T03:45:53Z ag-8 run-end 36m reason:context-full
+2026-12-24T03:49:28Z ag-5 start
+2026-12-24T04:02:52Z ag-5 end app-opencatalogi green:n/a scenarios:- perf:0 sig:1 unit
+2026-12-24T03:55:34Z ag-6 start
+2026-12-24T03:57:29Z ag-6 end app-keepiq larpinq#1442 sig:1 unit
+2026-12-24T04:03:49Z ag-7 start
+2026-12-24T04:36:30Z ag-7 end portal-boards-conduction-1220 READY portaliq#5052 stackiq#3008
+- 2026-12-24T04:36:30Z ag-7 run-end 32m reason:other: one board unit (two PRs, rendered nl/en/390) done at 32m, too little left for another render cycle lanes:portal-boards-conduction-1220(portaliq#5052, stackiq#3008 READY)
+2026-12-24T04:28:51Z ag-2 start
+2026-12-24T04:29:40Z ag-2 end app-opencatalogi no units left (stale list)
+2026-12-24T05:29:09Z ag-2 start
+2026-12-24T05:29:55Z ag-2 end app-opencatalogi,app-decidiq saturated for Sonnet, mains red covered by open PRs
+2026-12-24T05:42:18Z ag-4 start
+2026-12-24T05:44:11Z ag-4 end app-filinq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-24T05:44:11Z ag-4 run-end ~12m reason:other: remaining filinq/other app units are class splits or covered by open PRs, build goal Opus-only; context kept short lanes:app-filinq
+2026-12-24T06:22:24Z ag-1 start
+2026-12-24T06:42:34Z ag-1 end app-openregister green:partial perf:0 sig:1 unit
+- 2026-12-24T06:42:34Z ag-1 run-end 56m reason:other: openregister composer install took ~12 min, one small PR; ExampleSet size ratchet needs Opus design (#16923) lanes:app-openregister
+2026-12-24T07:04:23Z ag-7 start
+2026-12-24T07:05:34Z ag-7 end coordinator release window done, 2 NOTEs decided
+2026-12-24T07:08:11Z ag-7 end app-shillinq shillinq#4215 archive
+2026-12-24T07:11:20Z ag-8 start
+2026-12-24T07:14:58Z ag-7 end app-launchpad/app-humaniq launchpad#4648 humaniq#1734 archive
+2026-12-24T07:22:50Z ag-7 end run: shillinq#4215 launchpad#4648 humaniq#1734 integriq#5149 openregister#16945 nextcloud-vue#3660 (OpenSpec archives)
+2026-12-24T07:38:04Z ag-8 end app-dossiq green:covered(draft #10037) scenarios:1917->1902 perf:0 sig:0
+- 2026-12-24T07:38:04Z ag-8 run-end 30m reason:context-full lanes:app-dossiq
+2026-12-24T07:29:39Z ag-2 start
+2026-12-24T07:32:21Z ag-2 end app-hermiq hermiq#2590 sig:2 units
+2026-12-24T07:39:53Z ag-8 dossiq#10340 merged; follow-up dossiq#10341 open (8 scenarios)
+2026-12-24T08:14:03Z ag-8 start
+2026-12-24T08:16:28Z ag-8 end iafc-eboekhouden-booking #4170 main merged for lint
+2026-12-24T08:31:50Z ag-8 end perf-own-dossiq-case-page-1223 dossiq#10343 + nextcloud-vue#3661 READY
+2026-12-24T08:41:00Z ag-8 end perf-own-portaliq-portals-1223 ticked 174->150
+2026-12-24T08:41:43Z ag-4 start
+2026-12-24T08:44:27Z ag-4 end app-decidiq green:covered scenarios:n/a perf:0 sig:2 units

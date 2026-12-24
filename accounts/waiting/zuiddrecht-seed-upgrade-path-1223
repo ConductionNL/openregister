@@ -1,1 +1,1 @@
-2026-12-24T02:32:48Z waits on openregister#16928 merge + coordinator prod check with the occ steps
+2026-12-24T07:19:53Z cb-7: rechecked, OR #16844/#16927/#16928 still open, nothing changed; still waits as before

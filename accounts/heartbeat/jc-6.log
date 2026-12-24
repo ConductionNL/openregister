@@ -1389,3 +1389,18 @@
 2026-12-24T02:59:38Z jc-6 start
 2026-12-24T03:00:43Z jc-6 end app-decidiq green:covered-by-3219 scenarios:none perf:0 sig:0
 - 2026-12-24T03:00:43Z jc-6 run-end 12m reason:other: every free app lane is saturated for Sonnet per its notes (decidiq re-read, 10+ prior runs), main reds covered by open PRs; nothing pushed lanes:app-decidiq
+2026-12-24T03:58:52Z jc-6 start
+2026-12-24T04:01:17Z jc-6 end app-stackiq green:yes scenarios:n/a perf:0 sig:3 units
+2026-12-24T04:59:12Z jc-6 start
+2026-12-24T05:17:42Z jc-6 end app-portaliq green:yes scenarios:n/a perf:0 sig:28 units
+2026-12-24T05:58:57Z jc-6 start
+2026-12-24T05:59:20Z jc-6 end app-stackiq saturated
+2026-12-24T06:01:18Z jc-6 end app-humaniq humaniq#1731
+2026-12-24T06:59:14Z jc-6 start
+2026-12-24T07:05:58Z jc-6 end app-pipelinq pipelinq#5593 (3 SIG units)
+- 2026-12-24T07:05:58Z jc-6 run-end 50m reason:other: dossiq/larpinq/ncvue-perf saturated for Sonnet, one pipelinq SIG PR pushed; budget fine lanes:app-dossiq,perf-own-ncvue-dashboard-conditions-1223,app-larpinq,app-pipelinq
+- 2026-12-24T07:06:07Z jc-6 correction: the run-end line above was premature (only 12m used); continuing on app-pipelinq
+2026-12-24T07:31:14Z jc-6 end app-pipelinq pipelinq#5593 (17 services, 49 units, ratchet 0)
+- 2026-12-24T07:31:14Z jc-6 run-end 37m reason:other: dossiq/larpinq/ncvue-perf saturated for Sonnet, one large pipelinq SIG PR (#5593) pushed; remaining units need class splits or 3+ params lanes:app-dossiq,perf-own-ncvue-dashboard-conditions-1223,app-larpinq,app-pipelinq
+2026-12-24T07:59:45Z jc-6 start
+2026-12-24T08:22:20Z jc-6 end app-integriq integriq#5151 (11 units)

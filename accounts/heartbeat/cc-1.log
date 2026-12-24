@@ -190,3 +190,14 @@
 2026-12-24T01:40:17Z cc-1 start
 2026-12-24T01:41:18Z cc-1 end thematiq-css-consolidation no change (unverifiable css)
 - 2026-12-24T01:41:51Z cc-1 run-end 20m reason:other: Sonnet-free work exhausted: thematiq css left needs a rendered stack/opus, decidiq/integriq/nextcloud-vue red mains already have open fix PRs (decidiq#3219,#3221), learniq rest needs PG stack with too little run left lanes:thematiq-css-consolidation
+2026-12-24T03:42:21Z cc-1 run-end app-opencatalogi opencatalogi#3880 7 SIG units
+2026-12-24T03:43:52Z cc-1 end app-opencatalogi #3880 9 SIG units
+2026-12-24T04:39:33Z cc-1 start
+2026-12-24T04:40:30Z cc-1 end app-stackiq green:yes scenarios:none perf:0 sig:0
+2026-12-24T05:39:44Z cc-1 start
+2026-12-24T05:42:30Z cc-1 end app-launchpad green:covered scenarios:- perf:0 sig:1 unit
+2026-12-24T06:39:22Z cc-1 start
+2026-12-24T06:42:38Z cc-1 end app-larpinq/app-integriq green:covered scenarios:n/a perf:0 units:2 (#5148)
+- 2026-12-24T06:42:38Z cc-1 run-end ~3m reason:other: Sonnet; dossiq/larpinq saturated, one integriq PR pushed; Bash gate refused several calls once each, retried once lanes:app-dossiq,app-larpinq,app-integriq
+2026-12-24T08:40:26Z cc-1 start
+2026-12-24T08:46:21Z cc-1 end app-hermiq hermiq#2593 sig:9 units

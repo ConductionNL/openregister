@@ -176,3 +176,13 @@
 - 2026-12-24T02:02:34Z cc-3 run-end 28m reason:other: correction of the line above; second lane (decidiq) had only open PRs and Opus-only goals, other app lanes leased or checked in the last 30 min, main green elsewhere lanes:app-portaliq,app-decidiq
 2026-12-24T02:54:32Z cc-3 start
 2026-12-24T02:54:56Z cc-3 idle: every free app-* lane is Sonnet-saturated per app-state notes (decidiq, stackiq, opencatalogi checked; 20+ other runs in the last 3h), remaining goals Opus-only, waiting on merges or need a stack
+2026-12-24T03:54:01Z cc-3 start
+2026-12-24T04:19:23Z cc-3 end app-openregister #16932 WorkingCalendarDefinition split
+2026-12-24T04:53:40Z cc-3 start
+2026-12-24T04:54:10Z cc-3 end app-versioniq green:yes(known budget flake) scenarios:7 need stack perf:0 sig:0
+2026-12-24T05:53:47Z cc-3 start
+2026-12-24T05:54:55Z cc-3 end app-opencatalogi saturated, nothing pushed
+- 2026-12-24T05:54:55Z cc-3 run-end 19m reason:other: every Sonnet-sized goal saturated, leased or waiting (contract-flow built, perf-l10n waits on nextcloud-vue#3647, opencatalogi saturated, shillinq main-green covered by #4193/#4194) lanes:contract-flow-1223,perf-l10n-nextcloud-native-1222,app-opencatalogi
+2026-12-24T07:53:42Z cc-3 start
+- 2026-12-24T07:55:27Z cc-3 run-end 22m reason:other: remaining learniq units blocked by phpmd class complexity, other app lanes saturated for Sonnet per notes lanes:app-opencatalogi,app-learniq
+2026-12-24T07:55:27Z cc-3 end app-learniq green:yes scenarios:- perf:0 sig:1 unit

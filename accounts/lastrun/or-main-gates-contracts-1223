@@ -1,1 +1,1 @@
-2026-12-23T15:29:14Z cc-8 openregister#16858 closed as duplicate of cb-7's #16856; .github#1155 refreshed (gate 67) READY
+2026-12-24T06:12:06Z ag-8 recheck: gate 67 parity of .github#1155 head vs current OR main still clean (30 files); main vs .github@main 10 FAIL until #1155 merges; #16856/#16899/#16937 still ready (blocked on checks)

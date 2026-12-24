@@ -179,3 +179,11 @@
 2026-12-24T01:57:32Z cb-4 start
 2026-12-24T02:59:05Z cb-4 start
 2026-12-24T02:59:45Z cb-4 end app-openregister green:covered scenarios:n/a perf:0 sig:0 (4 stale PRs WITHDRAWN)
+2026-12-24T03:57:31Z cb-4 start
+2026-12-24T04:58:31Z cb-4 start
+2026-12-24T04:58:53Z cb-4 end app-hermiq saturated, no code
+2026-12-24T05:58:35Z cb-4 start
+2026-12-24T05:59:07Z cb-4 end app-learniq saturated, switching
+2026-12-24T06:58:47Z cb-4 start
+2026-12-24T07:57:55Z cb-4 start
+2026-12-24T08:00:24Z cb-4 end app-pipelinq pipelinq#5596 3 SIG units
