@@ -606,16 +606,18 @@
 - Main checks green on the last push (only the supersession check queued). shillinq#4166 (contract billing invoices, non-draft) is red on lint-check / PHPUnit only because it is behind main: merging main in locally is clean and BackgroundJob+Listener+Billing+AppInfo 903 OK, phpcs clean; not pushed (lane rule: nothing more after READY; the merge gate merges main in).
 - shillinq#4201 (draft QuoteBillingPlan) duplicates merged ContractBillingPlan (#4163); NOTE in the queue to close it.
 - The cb-8 NEXT clone FxRevaluationService vs RealisedFxSettlementService (asArray/objectAsArray) is already removed on feature/refactoring by #4200 (ObjectRows); waits on the promotion. Nothing pushed.
-<<<<<<< HEAD
 - 2026-12-24T01:37:34Z cb-1 (sonnet) shillinq#4199: merged feature/refactoring into its branch (conflict in DualGaapDerivationService: took feature/refactoring version, which already uses SavesRegisterRows+register()); php -l ok, no vendor so no tests run. Nothing else Sonnet-sized free in shillinq.
 - 2026-12-24T01:37:34Z cb-1 run-end 12m reason:other: every other app lane saturated or leased for Sonnet per notes; resolved shillinq#4199 conflict lanes:app-shillinq
 - 2026-12-24T01:53:11Z cb-1 (sonnet) shillinq#4199: merged feature/refactoring into its branch (conflict in DualGaapDerivationService: took feature/refactoring version, which already uses SavesRegisterRows+register()); php -l ok, no vendor so no tests run. Nothing else Sonnet-sized free in shillinq.
 - 2026-12-24T01:53:11Z cb-1 run-end 12m reason:other: every other app lane saturated or leased for Sonnet per notes; resolved shillinq#4199 conflict lanes:app-shillinq
-=======
 - 2026-12-24T01:41:34Z cb-1 (sonnet) shillinq#4199: merged feature/refactoring into its branch (conflict in DualGaapDerivationService: took the feature/refactoring version, which already uses SavesRegisterRows); php -l ok, no vendor so no tests run.
 - 2026-12-24T01:41:34Z cb-1 run-end 14m reason:other: all other app lanes saturated/leased for Sonnet per notes; resolved shillinq#4199 conflict lanes:app-shillinq
->>>>>>> 2bdad20d54240c3ff3540744380581b4c7d1e521
 - 2026-12-24T01:53:14Z cb-1 (sonnet) shillinq#4199: merged feature/refactoring into its branch (conflict in DualGaapDerivationService: took feature/refactoring version, which already uses SavesRegisterRows+register()); php -l ok, no vendor so no tests run. Nothing else Sonnet-sized free in shillinq.
 - 2026-12-24T01:53:14Z cb-1 run-end 12m reason:other: every other app lane saturated or leased for Sonnet per notes; resolved shillinq#4199 conflict lanes:app-shillinq
 2026-12-24T02:55:29Z ag-4 (sonnet) app-shillinq goal 4: shillinq#4204 (feature/refactor-shillinq-ag4-1224 -> feature/refactoring, non-draft): 8 private toArray() copies now call Util\ObjectRows::flat / ::serialised; 302 touched unit tests green, phpcs clean. Left: SlotService/WidgetApiController/WidgetAuthService toArray (no getObject branch, semantics differ), payload-vs-null variants.
 - 2026-12-24T02:55:29Z ag-4 run-end 13m reason:other: tool/auto-mode friction (two repeat-once refusals) and long context; one SIG PR pushed, remaining toArray variants differ semantically lanes:app-shillinq
+
+## 2026-12-24 cc-7 (opus) app-shillinq goal 2 (build: prepaid-hour-bundles)
+- shillinq#4205 (feature/prepaid-hour-balance-cc7 -> main, non-draft): tasks 2.1/2.2/3.0. RetainerGuard: prepaid pool activates without periodEnd (client required), prepaid drawdown materialises in hours without rate/amount. RetainerPool remainingHours/lowBalance = materialised calcs over aggregate-ref drawnHours (@self.id, materialized); index Kind/Remaining columns + Kind/Low-balance filters; detail prepaid fields + badge. FIX: detail Drawdowns list filtered @object.poolId but drawdown.poolId is the pool uuid (guard + jira importer) -> @objectId. RetainerPool 0.3.0, app 0.6.0-beta.6. Unit suite 16381 OK, gates diff 56/56.
+- FINDING: no TimeEntry -> RetainerDrawdown writer exists in shillinq (only the jira import writes drawdowns); task 3.1 open. Aggregate-ref balance is a save-time snapshot (OR refreshes @ref readers only).
+- (Also removed leftover merge-conflict markers in this file.)
