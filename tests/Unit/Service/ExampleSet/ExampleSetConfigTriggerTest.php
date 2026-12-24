@@ -283,6 +283,37 @@ class ExampleSetConfigTriggerTest extends TestCase {
 		$this->assertCount(2, $this->started);
 	}
 
+	/**
+	 * Mid-upgrade the app that ships the set is not enabled yet, so the tick
+	 * skips it. Once an enabled app ships it, the next tick queues it, though
+	 * the config line did not change.
+	 */
+	public function testASetSkippedWhileNoAppShippedItIsQueuedOnceAnAppShipsIt(): void {
+		$this->system = ['nope' => []];
+		$this->assertSame(['nope' => 'skipped'], $this->trigger->tick());
+		$this->assertSame([], $this->trigger->tick(), 'still not shipped: nothing to retry');
+
+		$this->runs['nope']   = null;
+		$this->loaded['nope'] = false;
+		$this->started        = [];
+		$this->system         = ['nope' => []];
+		// The upgraded app now ships it; the stub still answers unknown-set for
+		// `nope`, so look at the attempt, not the outcome.
+		$this->trigger->tick();
+		$this->assertCount(1, $this->started);
+	}
+
+	public function testASkippedSetThatIsInstalledIsNotQueuedAgain(): void {
+		$this->system = ['nope' => []];
+		$this->trigger->tick();
+		$this->runs['nope']   = null;
+		$this->loaded['nope'] = true;
+		$this->started        = [];
+
+		$this->assertSame([], $this->trigger->tick());
+		$this->assertSame([], $this->started);
+	}
+
 	public function testNoConfigQueuesNothing(): void {
 		$this->system = 'garbage';
 
