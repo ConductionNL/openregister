@@ -1,15 +1,30 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T16:26:31Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+# Unreviewed PRs whose checks are green, at 2026-12-24T16:57:23Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
 ConductionNL/shillinq#4170	87749b13f068d56a861190992332ab98cc931c42	rubenvdlinde	2026-12-23	main<-feature/ledger-sales-booking	feat(ledger): post a sales invoice through the booking journal when declared
-ConductionNL/buildiq#2594	33bb043f4f0b3af229d819f945d61388344cad0e	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/shillinq#4179	a8d8f5c8795aca8faf4c6ed449c890da8d0e8d31	rubenvdlinde	2026-12-23	main<-feature/ledger-sales-booking-switch	feat(ledger): post issued sales invoices through the booking journal
+ConductionNL/buildiq#2594	95198bb82bda9e64cf369a3da0223c1018133ad0	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/dossiq#10335	ee5db78293306bfa7554f077cbf86c636779b3b9	jc-8	2026-12-24	main<-feature/employee-complaint-threshold-alert-jc8	feat(complaints): alert hr and department heads at the employee complaint thresh
 ConductionNL/dossiq#10382	b867e2e1d3ad09d4b68b4de48bdfe42e176f7046	jc-1	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-dossiq	perf(l10n): dossiq serves the library catalogue through its own l10n files
 ConductionNL/filinq#3090	e066ee8dc93ce2716f9207eca37020c25bc66097	jc-6	2026-12-24	feature/refactoring<-feature/3085/maintainability-batch	refactor: split flagged JS units into smaller helpers
-ConductionNL/keepiq#2464	55828d72fbafe130dd0423089fc9395d95da5609	cb-4	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb4	refactor(maintainability): split two oversized units
-ConductionNL/launchpad#4691	8a09612237ebb4bea71052072f18a1c084267044	ag-3	2026-12-24	main<-feature/4656/launchpad-phpunit-13	test: run the suite on PHPUnit 13
-ConductionNL/learniq#3598	9e804365cbe0bf48bb7c73bffce0b86c256d8a18	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
-ConductionNL/opencatalogi#3901	927e8d7e764c39935d1353081957eb10a2bada2b	cc-4	2026-12-24	feature/refactoring<-feature/3897/changes-row-helpers	refactor(changes): move the row readers out of ChangesService
-ConductionNL/opencatalogi#3902	2c6ef68b84b0966e00f530eb3a781ffaaf326f3b	cc-4	2026-12-24	feature/refactoring<-feature/3897/dcat-publisher-mapper	refactor(dcat): move the publisher mapping out of DcatMappingService
+ConductionNL/filinq#3091	a13c6d470a9dcbf3cf2f21dff0711c452d3d139d	jc-7	2026-12-24	feature/refactoring<-feature/3085/maintainability-batch-2	refactor: split four frontend services under the complexity threshold
+ConductionNL/filinq#3092	c8936c4353838c55adba27cd09ae6cbf1cbfe858	cc-7	2026-12-24	feature/refactoring<-feature/3086/promotion-static-analysis	fix(quality): green psalm, phpstan and phpmd on the refactoring promotion
+ConductionNL/integriq#5202	e7ce60fefc21c66664ca08d3c33c2738923ddb38	rubenvdlinde	2026-12-24	main<-feature/868/iafc-app-owner-check	fix(app-registration): refuse an App owner that is not an organisation
+ConductionNL/integriq#5210	58e413eb53bdc21caebad2efeac89a7388fbd8df	ag-8	2026-12-24	feature/refactoring<-feature/5196/integriq-unit-size	refactor: split three long units flagged by the maintainability gate
+ConductionNL/keepiq#2430	ca9d8714f1078910fce31f3a80622c969f622941	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/keepiq#2465	2630f7c27156fab325ef64b23e744c9021674515	cb-7	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb7	refactor: split createForUserVault and forceRevoke (keepiq#2459)
+ConductionNL/larpinq#1444	aa418ff984824cf9b66a1acc5a55ec68287082ce	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/larpinq#1455	dc028df05835a54f354ba86931385d69aafcc27e	ag-1	2026-12-24	feature/refactoring<-feature/1454/connection-guard-membership	refactor: split CharacterConnectionGuard::checkMembership
+ConductionNL/launchpad#4643	f59a360824fcc6d8a55f68d17ebd52c5140e1817	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/learniq#3598	59d2c4cacb1b21946cab8482d28e9846baabca8c	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/opencatalogi#3902	9ec3c2e71350ea54f38daeb9e8d89adf753865bd	cc-4	2026-12-24	feature/refactoring<-feature/3897/dcat-publisher-mapper	refactor(dcat): move the publisher mapping out of DcatMappingService
+ConductionNL/opencatalogi#3903	e537e555984604df2ef9d614a95910405c3b1300	cc-1	2026-12-24	feature/refactoring<-feature/3896/schema-org-value-helpers	refactor(schema-org): move value normalisers into their own class
+ConductionNL/opencatalogi#3904	6e2f6e45afe4c97bcfe3799f159a4947a2e2070a	cc-8	2026-12-24	feature/refactoring<-feature/3897/service-catalogue-source-answers	refactor(catalogue): move case type source answers out of ServiceCatalogueContro
+ConductionNL/opencatalogi#3905	79a6519223750d286157b98e4fe52423b87fd51b	cc-8	2026-12-24	feature/refactoring<-feature/3897/listings-controller-helpers	refactor(listings): move the scoped delete and the search query out of ListingsC
 ConductionNL/pipelinq#5586	71be5d76051691e57cae5bd22fceff86509664a3	rubenvdlinde	2026-12-24	main<-feature/client-contract-documents	feat(portal): contract papers for the client; SLA first-response met on the firs
+ConductionNL/pipelinq#5590	ab5895bc1e2f1cc5060ae749dd7d891f48d1a221	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/pipelinq#5618	cf8d4adbf4043936fe7eb66087f94231009a2b19	rubenvdlinde	2026-12-24	main<-feature/quote-contract-activates-sla	feat(quotes): a signed quote's contract joins its SLA policy's scope
+ConductionNL/pipelinq#5621	a9fa2012bd6aadcf38e6d541f5d749a5ee5c095c	ag-7	2026-12-24	feature/performance<-feature/5616/perf-pipelinq	perf(my-work): read only the kinds a lens keeps; summary skips client names
+ConductionNL/shillinq#4243	df10443354b1ee97e7a4ee84aac5e84491280455	jc-1	2026-12-24	feature/refactoring<-feature/4241/uses-class-risky-tests	test: declare the classes the unit tests execute as UsesClass
+ConductionNL/shillinq#4244	0a814d78e67a7f287eebe84c6565c95dd1f18b2e	jc-1	2026-12-24	feature/refactoring<-feature/4241/hydra-gates-green-refactoring	fix(gates): spec tags and a justified bounded listener read
 ConductionNL/stackiq#3012	8c3d8d9b5f90c2e3bd81922176a2515eea8720cb	cc-8	2026-12-24	main<-feature/view-enrichment-meta-cc8-0624	feat(views): enriched view answers carry _meta and _enrichment metadata
 ConductionNL/stackiq#3030	acb30a98dcdffa23e2cf4ee300334f971718321c	ag-8	2026-12-24	feature/refactoring<-feature/3029/refactoring-promotion-green	fix(refactoring): make psalm, phpmd and PHPUnit green for the promotion
+ConductionNL/stackiq#3031	97dd3d3e50b6ce7c94447f2d528c24c49c721b34	jc-8	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch	refactor: split three complex PHP units into small helpers
