@@ -241,3 +241,4 @@
 - PHPUnit Unit tests run in a bare clone (vendor ocp); tests/Server need a Nextcloud tree.
 - 51 units over bounds left (lizard on feature/refactoring), e.g. DarkPaletteService::deriveDarkDeclarations, FaviconRasteriser::render, LoginGridValidator::widgetErrors, AppMenuSections::group, AuditController::describeActor, FigmaCssValue::cycles: check phpmd class headroom before splitting.
 2026-12-24T06:44:19Z ag-4 (sonnet) app-thematiq goal 4: thematiq#3737 (feature/sig-thematiq-ag4-1224 -> feature/refactoring, non-draft): FaviconRasteriser::render split (pngOf); real Imagick path skips locally. TRAP: ConfigBundleService is at phpmd TooManyMethods 25, apply() split reverted; DarkPaletteService::renderDarkCss (21) untried. All lib units now <=22 NLOC by lizard; most left need a class split first.
+2026-12-24T07:32:37Z jc-2 (sonnet) app-thematiq: saturated (lizard residue = 1-3 NLOC over, class complexity traps); released, taking app-humaniq
