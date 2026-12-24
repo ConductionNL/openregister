@@ -336,3 +336,5 @@
 2026-12-24T11:09:18Z jc-4 end ConductionNL/openregister#16978 PR 17034 merged RegisterInterface 18->13
 - 2026-12-24T11:09:18Z jc-4 run-end 55m reason:story-done-next-taken stories:ConductionNL/openregister#16978
 2026-12-24T11:45:24Z jc-4 start
+2026-12-24T11:47:42Z jc-4 end none no workable ready story (thematiq#3742 waits on #3728, dossiq#10351 blocked on #10350, dossiq#10373 needs measured stack, openregister#16989 waits on open PRs)
+- 2026-12-24T11:47:43Z jc-4 run-end 5m reason:no-ready-story stories:none
