@@ -1,1 +1,0 @@
-- 2026-12-24T14:16:06Z portal-boards-commonground-1220 (pool ag-8) NOTE portaliq#4976 approved by jc-7, CI green at d437ee2e; follow-up for the next PtTickets PR: commonground Details shows both 'Categorie' and 'App' (both 'Omgeving'), mijn-conduction omits category; decide against the board's Details rows
