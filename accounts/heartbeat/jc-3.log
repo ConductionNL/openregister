@@ -208,3 +208,5 @@
 2026-12-24T00:39:20Z jc-3 end perf-own-dossiq-dashboard-1223 no build, needs refstack
 - 2026-12-24T00:39:20Z jc-3 run-end 7m reason:other: only free lanes are perf/app lanes needing a reference stack or Opus; app lanes covered by many prior runs lanes:perf-own-dossiq-dashboard-1223
 2026-12-24T01:39:00Z jc-3 start
+2026-12-24T01:41:11Z jc-3 end app-stackiq green:yes scenarios:0 perf:0 sig:1 unit
+- 2026-12-24T01:41:11Z jc-3 run-end 20m reason:other: remaining stackiq units are comment-heavy or in files with open SIG PRs; other app lanes saturated for Sonnet or leased lanes:app-stackiq
