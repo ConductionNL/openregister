@@ -171,3 +171,5 @@
 2026-12-24T01:06:00Z cc-3 end app-dossiq green:covered scenarios:none perf:0 sig:3 units (stackiq#2994)
 - 2026-12-24T01:06:00Z cc-3 run-end 33m reason:other: every dossiq goal Opus-only or exhausted for Sonnet; three stackiq SIG units pushed, no further Sonnet-sized work found lanes:app-dossiq,stackiq-sig
 2026-12-24T01:53:25Z cc-3 start
+2026-12-24T02:02:06Z cc-3 end app-portaliq portaliq#5045 submit() split
+- 2026-12-24T02:02:06Z cc-3 run-end 35m reason:other: one refactor PR pushed (portaliq#5045), context kept small; other app lanes leased or recently checked lanes:app-portaliq
