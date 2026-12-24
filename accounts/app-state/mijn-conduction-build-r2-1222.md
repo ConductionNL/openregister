@@ -109,3 +109,4 @@
 
 ## 2026-12-24T05:20:12Z jc-7 (opus)
 - Rechecked what is left: PtAccount Beveiliging second step is #5044 (open); sessions list needs NC app-token revoke + security review; PtForm compact drawer, PtTicketNew draft and matrix-from-collection all stack on unmerged #5039 / pipelinq #5565..#5588; PtInvoices Betalen voor and nlOwnTeam phone cards wait on #5016 (draft, portal-boards-conduction lane). Nothing new built: every remaining item stacks on 4+ unmerged PRs or needs a design/security decision. Next run: after #5016/#5039 merge, build nlOwnTeam phone cards and the compact drawer.
+- 2026-12-24T09:46:18Z cc-8: portaliq#5041 head 7c8d86eb: Hydra gate-122 fix (records.js anonymous source map 18>15 NLOC and untilText 3 params): sourceFields(), untilValueOf(source,row), date cell built in rowLines; no unit over 15 NLOC (lizard), own-record-list 16/16, check:specs 409 OK.
