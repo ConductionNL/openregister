@@ -472,3 +472,9 @@
 
 2026-12-24T06:42:43Z jc-3 (sonnet) app-larpinq goal 4: larpinq#1446 (feature/sig-larpinq-jc3-1224 -> feature/refactoring, non-draft): RegistrationService::syncParticipants 16 -> 9 NLOC via savePlayers; 176 tests green, mutant caught. Left: CharacterPurchasesController::buy (try/catch controller) and the 3+-param guards. Goal 2 still needs a seeded stack.
 - 2026-12-24T06:42:43Z jc-3 run-end ~30m reason:other: larpinq buildable work is Opus/stack-only, one SIG PR pushed; buildiq lease lost to cb-7 lanes:app-larpinq
+
+## 2026-12-24T07:38:55Z cb-7 (opus) app-larpinq
+- Goal 1: main 2e113db/92340d58 green (last completed CI success); no open OpenSpec changes in openspec/changes (only archive), no larpinq perf items open.
+- Unblocked larpinq#1439 (was CONFLICTING after #1438/#1440): merged main in at aa8c7440, l10n source JSON kept both sides, l10n/*.js regenerated with l10n:build; vitest 1107 OK, test:l10n/check:l10n-js/check:specs OK. Versions unchanged (0.4.0-dev.2 / register 1.5.0 above main).
+- Goal 4: larpinq#1447 (feature/sig-larpinq-cb7-1224 -> feature/refactoring, non-draft, c11f81fb): RegisterObjectFetcher::getObjects 6 -> 4 params (unused sort/search dropped, findAll config unchanged), CharacterPurchasesController::buy 16 -> 13 NLOC. With it no larpinq unit is over 15 NLOC and none over 4 params except constructors (lizard on feature/refactoring + open PRs). PHPUnit 1658 OK, mutant caught, 49 gates green, floor PASS.
+- Started a local stack (NC35 sqlite + OR main + larpinq main) to run cb-8's unrun spec on feature/e2e-add-skill-1223 (#1438 is merged now).
