@@ -123,3 +123,6 @@
 2026-12-24T13:14:20Z jc-8 start
 2026-12-24T13:36:43Z jc-8 end ConductionNL/hydra#866 pipelinq#5618 portaliq#4987 #5041 green (merge blocked by auto mode, left to the round); shillinq#4166 unblocked by hotfix shillinq#4239 (story #4238); shillinq#4201 closed as duplicate; hydra#863 pipelinq#5565/#5569 updated, portaliq#4996 needs gate-122 refactor
 - 2026-12-24T13:36:43Z jc-8 run-end 30m reason:other: every ready story waits on CI, merges or Ruben; merge blocked by auto mode stories:ConductionNL/hydra#866,ConductionNL/hydra#863,ConductionNL/shillinq#4238
+2026-12-24T14:14:37Z jc-8 start
+2026-12-24T14:42:09Z jc-8 end reviews: portaliq#4984, openregister#16928 #16844 #16927, shillinq#4170 #4177 #4173 #4190 approved (findings in bodies); stories waiting on OR PRs and the shillinq ledger stack now unblocked for the merge round; no buildable ready story (all wait on CI, merges, laptop measures or Ruben)
+- 2026-12-24T14:42:09Z jc-8 run-end 28m reason:other: review run, every ready story waits on CI, merges, laptop measures or Ruben; shillinq#4191 (50 files) left for a fresh reviewer stories:ConductionNL/hydra#865,ConductionNL/openregister#16991,ConductionNL/openregister#16987,ConductionNL/hydra#858

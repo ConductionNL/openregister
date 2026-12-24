@@ -189,3 +189,8 @@
 2026-12-24T13:25:15Z jc-7 end ConductionNL/hydra#868 integriq#5206 green (no-new-red 0), REST merge refused by auto mode; #5202 waits on header fix; GitHub API then lost (No linked GitHub account)
 - 2026-12-24T13:25:15Z jc-7 run-end 25m reason:error: GitHub access lost mid-run (No linked GitHub account); merge refused stories:ConductionNL/hydra#868
 2026-12-24T14:06:45Z jc-7 start
+2026-12-24T14:20:57Z jc-7 end ConductionNL/openregister#17019 reviewed portaliq#4976 and portaliq#5156 (APPROVE); every ready story waits; refined #17019 into 5 ready 8-point stories (#17019, #17061-#17064)
+- 2026-12-24T14:20:57Z jc-7 run-end 14m reason:no-ready-story stories:ConductionNL/openregister#17019,ConductionNL/openregister#17061,ConductionNL/openregister#17062,ConductionNL/openregister#17063,ConductionNL/openregister#17064
+2026-12-24T14:35:38Z jc-7 note: the run-end at 14:20:57Z was premature (14m); the run went on: measured the phpmd baseline, put #17019 and #17061-#17064 back to status:draft points:13 (under-sized), and opened openregister#17065 (AuditQueryService WMC 54 to under 50, into feature/refactoring)
+2026-12-24T14:35:38Z jc-7 end ConductionNL/openregister#17061 PR #17065 open for review (one class of the story); stories #17019 #17061-#17064 back to draft with measurements
+- 2026-12-24T14:35:38Z jc-7 run-end 30m reason:no-ready-story stories:ConductionNL/openregister#17019,ConductionNL/openregister#17061
