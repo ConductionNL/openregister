@@ -2129,3 +2129,7 @@
 2026-12-24T06:22:24Z ag-1 start
 2026-12-24T06:42:34Z ag-1 end app-openregister green:partial perf:0 sig:1 unit
 - 2026-12-24T06:42:34Z ag-1 run-end 56m reason:other: openregister composer install took ~12 min, one small PR; ExampleSet size ratchet needs Opus design (#16923) lanes:app-openregister
+2026-12-24T07:04:23Z ag-7 start
+2026-12-24T07:05:34Z ag-7 end coordinator release window done, 2 NOTEs decided
+2026-12-24T07:08:11Z ag-7 end app-shillinq shillinq#4215 archive
+2026-12-24T07:11:20Z ag-8 start
