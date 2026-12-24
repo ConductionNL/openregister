@@ -749,3 +749,8 @@
 2026-12-24T02:02:34Z cc-3 (sonnet) decidiq: main red = coverage floor, fix #3219 open non-draft; #3218-3224 queued, no conflicts; nothing Sonnet-sized free. Nothing pushed.
 - 2026-12-24T02:54:56Z cc-3 run-end 8m reason:other: all Sonnet-sized goals exhausted per notes, nothing pushed lanes:none
 2026-12-24T03:00:43Z jc-6 (sonnet) decidiq: #3218-3223 blocked on queue/review, #3224 clean, no conflicts, main-green fix #3219 open; goals 1,3,4,5 exhausted for Sonnet per notes, goal 2 Opus only. Nothing pushed.
+
+## 2026-12-24T03:41:37Z cc-8 (opus) app-decidiq goal 2 (platform-accessibility-audit-report, the one open change)
+- FINDING: tasks 5/6 wait on "the first push to main that carries wcag-audit-command", but that can never come: ci.yml passes the input, yet quality.yml's changes job emits e2e=false for every push that is not beta/stable*/tags (ADR-145, e2e-promotion-only), and the audit step only runs on tags or refs/heads/main. 30 main CI runs checked: E2E skipped on every push; the weekly schedule run (Tue 02:53Z) is the only automatic one, and its E2E was cancelled on 22 Dec. decidiq's ci.yml does not trigger on tags.
+- DISPATCHED CI on decidiq main (run 51502481301, head 3dcaa313, workflow_dispatch runs E2E and the audit step). NEXT: when it ends, download artefact wcag-audit-report, check tests/axe/report.json + docs/compliance/wcag-2.1-aa-audit.md, tick task 5 and 6 Test (correct the wait notes: the evidence is a dispatch or the weekly schedule, not a push), then archive the change (opsx-archive, sync specs first). If the artefact is missing, the step condition in .github quality.yml needs a look (QUESTION, not a fix here).
+- main red at 3dcaa313 = PHPUnit job (coverage floor; 7196 tests pass); fix #3219 has checks in progress.

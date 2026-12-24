@@ -2110,3 +2110,6 @@
 2026-12-24T03:39:25Z ag-7 end app-openregister green:covered-by-open-PRs scenarios:- perf:0 sig:0 build:openregister#16931
 2026-12-24T03:41:07Z ag-7 end hub-keepiq-passwork-finish-1219 re-checked, still waits on Ruben's real Passwork (no work)
 - 2026-12-24T03:41:07Z ag-7 run-end 36m reason:other: app-openregister build goal done for this run (openregister#16931 pushed twice, PR updated); every priority-1 lane besides it waits on merges or Ruben (keepiq passwork, portal boards, jira, eboekhouden, widget-chrome re-checked); stopped before starting a fresh multi-file merge (#16638) with under 10 minutes left lanes:hub-keepiq-passwork-finish-1219(checked),app-openregister
+2026-12-24T03:45:41Z ag-8 end iafc-eboekhouden-booking #4173/#4190/#4191 reds fixed, 7 gate-122 left on #4191
+2026-12-24T03:45:53Z ag-8 run-end 36m reason:context-full
+2026-12-24T03:49:28Z ag-5 start

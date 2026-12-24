@@ -513,3 +513,4 @@
 - 2026-12-24T02:47:34Z jc-4 run-end ~35m reason:other: remaining buildiq goals Opus-only or class splits; one SIG PR pushed lanes:app-buildiq
 
 - 2026-12-24T03:19:43Z cb-6 (sonnet) app-buildiq goal 4: buildiq#2593 (feature/refactor-buildiq-cb6-1224 -> feature/refactoring, non-draft): releaseVersion record access moved to Support/ReleaseRecords (64 -> ~40 NLOC, service 26 -> 24 methods), ReleaseRecordsTest 5 cases, mutant caught, 899 version service/controller tests green. FormLiveValuesRecomputerCoverageTest has 6 failures on the checkout (unrelated to this change; not checked on base). Process slip: ran git stash -u once by mistake, popped at once, nothing lost.
+2026-12-24T03:45:02Z cb-2 (sonnet) app-buildiq: every lib class is named by a test already; goal 5 unit side saturated, nothing pushed.
