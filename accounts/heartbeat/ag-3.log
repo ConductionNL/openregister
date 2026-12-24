@@ -127,3 +127,9 @@
 2026-12-24T10:38:13Z ag-3 start
 2026-12-24T12:36:54Z ag-3 start
 2026-12-24T12:37:28Z ag-3 run-end 5m reason:other: no buildable story (ready stories blocked on open PRs, rendered stacks or library changes) stories:none
+2026-12-24T13:36:50Z ag-3 start
+2026-12-24T14:25:27Z ag-3 end ConductionNL/portaliq#5151 PR 5152 built, gate 122 green, issue-keywords check pending (PR body now Refs); not merged
+- 2026-12-24T14:25:27Z ag-3 run-end 50m reason:other: waiting on PR 5152 issue-keywords check rerun stories:ConductionNL/portaliq#5151
+2026-12-24T14:38:30Z ag-3 start
+2026-12-24T15:06:36Z ag-3 end review-only openregister#16893,thematiq#3728,shillinq#4194,shillinq#4193,keepiq#2425,larpinq#1439,nextcloud-vue#3657,keepiq#2424,buildiq#2587,portaliq#4994,keepiq#2463 all APPROVE; later queue claims lost to other workers
+- 2026-12-24T15:06:36Z ag-3 run-end 26m reason:other: review queue saturated by other workers, every further claim lost stories:none (11 reviews)

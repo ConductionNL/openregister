@@ -139,3 +139,9 @@
 2026-12-24T12:28:30Z ag-2 start
 2026-12-24T12:29:04Z ag-2 end none no Sonnet-takeable story: perf stories need a reference stack, others released/blocked on review or merges
 - 2026-12-24T12:29:04Z ag-2 run-end 5m reason:no-ready-story stories:none
+2026-12-24T13:28:40Z ag-2 start
+2026-12-24T13:36:00Z ag-2 end none claim failed: GitHub login algorithm-conduction not in accounts/fleet-authors.txt, so live_claims ignores its claims
+- 2026-12-24T13:36:00Z ag-2 run-end 8m reason:error: claims ignored, login not in fleet-authors.txt stories:
+2026-12-24T14:29:05Z ag-2 start
+2026-12-24T14:58:38Z ag-2 end reviews 9 approvals: buildiq#2587 keepiq#2425 larpinq#1439 pipelinq#5569 pipelinq#5575 portaliq#5029 portaliq#5038 buildiq#2600 integriq#5149 (integriq#5149 review says the red gate-4 is the pki-framework advisory; the log only shows composer-audit, the link is inferred from the fix branch name)
+- 2026-12-24T14:58:38Z ag-2 run-end 31m reason:other: review queue kept refilling, queue snapshot slow (3-4 min per list), no story built stories:

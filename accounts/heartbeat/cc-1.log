@@ -217,3 +217,7 @@
 2026-12-24T12:40:01Z cc-1 start
 2026-12-24T12:40:33Z cc-1 end none no actionable ready story (thematiq#3742 claimed by ag-2; opencatalogi#3893 PR #3894 awaits review; perf stories need the reference stack; or-n1/ovf-n1 lanes have no concrete items)
 - 2026-12-24T12:40:33Z cc-1 run-end 6m reason:no-ready-story stories:none
+2026-12-24T13:40:48Z cc-1 start
+2026-12-24T13:41:22Z cc-1 end none no story takeable (red-main stories integriq#5156, shillinq#4221 are being worked by cb workers; ag/jc workers claimed and released the others today as needing a stack or Opus)
+- 2026-12-24T13:41:22Z cc-1 run-end 6m reason:no-ready-story stories:
+2026-12-24T14:40:43Z cc-1 start

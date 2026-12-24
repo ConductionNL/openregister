@@ -136,3 +136,9 @@
 2026-12-24T12:21:31Z ag-1 start
 2026-12-24T12:22:57Z ag-1 end ConductionNL/openregister#16989 released, 20 or-gates-spec PRs open, nothing new to build
 - 2026-12-24T12:22:57Z ag-1 run-end 10m reason:no-ready-story (sonnet worker; ready stories claimed, PR-pending or need a live stack) stories:ConductionNL/openregister#16989
+2026-12-24T13:21:56Z ag-1 start
+2026-12-24T13:24:30Z ag-1 run-end 8m reason:other: GitHub login algorithm-conduction not in accounts/fleet-authors.txt, claims never count; no story worked stories:none
+2026-12-24T14:24:12Z ag-1 start
+2026-12-24T14:40:19Z ag-1 end ConductionNL/keepiq#2460 PR #2462 opened
+- 2026-12-24T14:40:19Z ag-1 run-end 50m reason:story-done-next-taken stories:ConductionNL/keepiq#2460
+2026-12-24T15:22:03Z ag-1 start

@@ -4,3 +4,7 @@
 2026-12-24T11:01:23Z cc-4 start
 2026-12-24T11:01:35Z cc-4 end none no story takeable (thematiq#3742 waits on #3728 and needs a rendered stack; openregister#16951/16976/16989 and .github#1185 blocked or done today; perf stories need a stack)
 - 2026-12-24T11:01:35Z cc-4 run-end 3m reason:no-ready-story stories:
+2026-12-24T14:28:47Z cc-8 start
+2026-12-24T15:05:21Z cc-8 end reviews ConductionNL/buildiq#2599,dossiq#10347,filinq#3072,filinq#3088,learniq#3606,launchpad#4688,learniq#3604,larpinq#1449 all APPROVE (no story built: review queue first, under 15 min left after)
+- 2026-12-24T15:05:21Z cc-8 run-end 37m reason:other: reviewed 8 PRs, remaining queue entries claimed by other reviewers stories:
+2026-12-24T15:22:33Z cc-7 start

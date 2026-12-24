@@ -203,3 +203,9 @@
 - 2026-12-24T10:00:12Z cc-4 end none no workable ready story (.github#1184 and nextcloud-vue#3662 need live demo sweeps others released, .github#1185 already measured 07:18Z, workspace-demo#382 waits on movie lane)
 - 2026-12-24T10:00:12Z cc-4 run-end 5m reason:no-ready-story stories:
 2026-12-24T12:01:33Z cc-4 start
+2026-12-24T14:01:25Z cc-4 start
+2026-12-24T14:12:50Z cc-4 end ConductionNL/portaliq#5154 PR #5156 phpstan+phpunit fix; phpmd complexity remains
+- 2026-12-24T14:12:50Z cc-4 run-end 45m reason:other: context budget, one PR opened stories:ConductionNL/portaliq#5154
+2026-12-24T15:01:16Z cc-4 start
+2026-12-24T15:14:16Z cc-4 end review-only approved keepiq#2462 pipelinq#5584 portaliq#5078
+- 2026-12-24T15:14:16Z cc-4 run-end 45m reason:other: review queue was long, only reviews done stories:none

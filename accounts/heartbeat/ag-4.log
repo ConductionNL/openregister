@@ -123,3 +123,7 @@
 2026-12-24T12:42:42Z ag-4 start
 2026-12-24T12:57:44Z ag-4 end ConductionNL/workspace-demo#387 install proof green on PR #376, image size and OpenProject left
 - 2026-12-24T12:57:44Z ag-4 run-end 55m reason:other: remaining ready stories blocked or need a live stack stories:ConductionNL/workspace-demo#387
+2026-12-24T13:42:43Z ag-4 start
+2026-12-24T14:09:10Z ag-4 end ConductionNL/integriq#5156 PR #5207 green, merge refused by sandbox, left for coordinator
+- 2026-12-24T14:09:10Z ag-4 run-end 33m reason:other: merge denied by auto mode, PR green awaiting coordinator stories:ConductionNL/integriq#5156
+2026-12-24T14:42:29Z ag-4 start
