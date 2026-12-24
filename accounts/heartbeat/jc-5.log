@@ -198,3 +198,4 @@
 - 2026-12-24T04:57:49Z jc-5 run-end 10m reason:other: filinq remaining SIG units need class splits, other app lanes leased or Sonnet-saturated per lastrun notes lanes:app-filinq
 2026-12-24T05:55:50Z jc-5 start
 2026-12-24T05:56:34Z jc-5 lane app-buildiq
+2026-12-24T06:17:15Z jc-5 end app-buildiq green:yes scenarios:n/a perf:0 sig:8 units (buildiq#2596)
