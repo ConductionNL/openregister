@@ -108,3 +108,4 @@
 2026-12-23T21:14:02Z ag-7 end app-dossiq green:yes(known runner reds only) scenarios:- perf:0 sig:2 units (dossiq#10326)
 2026-12-24T01:04:02Z ag-7 start
 2026-12-24T01:29:48Z ag-7 end contract-flow-1223 READY pipelinq#5541 459e9f06
+2026-12-24T01:33:11Z ag-7 end app-shillinq check only, nothing pushed
