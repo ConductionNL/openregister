@@ -237,3 +237,5 @@
 - 2026-12-24T09:03:56Z cc-8 run-end 38m reason:other: launchpad refactoring reds cleared except two access-control classes (need Ruben); too little time left for another app lane lanes:app-launchpad
 2026-12-24T09:29:32Z cc-8 start
 2026-12-24T09:41:10Z cc-8 end ConductionNL/.github#1178 tables#3437 backend slice on tables#129 (partial)
+2026-12-24T10:04:43Z cc-8 end ConductionNL/.github#1178 tables#3437 built end to end on draft tables#129 (backend, form page, page dialog; NcStepper copy and export/import left), claim released
+- 2026-12-24T10:04:43Z cc-8 run-end 35m reason:other: one story issue built end to end; remaining ready stories all wait on external input, too little time for another tables issue stories:ConductionNL/.github#1178
