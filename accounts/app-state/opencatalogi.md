@@ -595,3 +595,4 @@
 - Goal 2: the three open changes are blocked (tilburg-woo-ui needs a person, dcat-sparql waits on build-dep-openregister-sparql, officer-flow 1.3 needs a CI E2E job that reaches the tests: every E2E job on any branch since 23 Dec was cancelled; 4.3 needs a person). No opencatalogi items open in PERF-HANDOFF.
 2026-12-24T07:14:00Z cb-6 (sonnet) app-opencatalogi: still saturated for Sonnet, released; keepiq main Newman red is only [budget] timing assertions (15, incl. NC core routes), not fixable in code; PHPUnit part covered by #2432. Taking app-decidiq goal 4.
 2026-12-24T07:19:32Z jc-8 (opus) app-opencatalogi: saturated per notes (cb-7 06:40Z: goal 2 blocked, no perf items, SIG/coverage covered); released for app-buildiq goal 2
+2026-12-24T07:53:59Z cc-3 (sonnet) app-opencatalogi: saturated per notes (cb-7 06:40Z, jc-8 07:19Z); released, taking next app lane
