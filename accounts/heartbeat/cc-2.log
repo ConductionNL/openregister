@@ -198,3 +198,5 @@
 2026-12-24T15:37:44Z cc-2 end review ConductionNL/buildiq#2596,#2598 integriq#5151,#5201,#5208 pipelinq#5599,#5588 portaliq#5076,#5077 shillinq#4217,#4237 stackiq#2998 all APPROVE; review queue empty
 - 2026-12-24T15:37:44Z cc-2 run-end 37m reason:other: review queue empty after 12 approvals, under 10 minutes left so no new story started stories:none
 2026-12-24T15:47:22Z cc-2 start
+2026-12-24T15:53:59Z cc-2 end ConductionNL/opencatalogi#3897 PR #3900 edepot phpmd half-step; 6 TooManyMethods classes remain, claim released
+- 2026-12-24T15:53:59Z cc-2 run-end 25m reason:context-full stories:ConductionNL/opencatalogi#3897
