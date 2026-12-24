@@ -53,3 +53,4 @@
 - Site files read lifecycleState, hostingLocation, invoiceDate from clientContracts; salesContract has none of them (dead references in mijn-conduction/mijn-commonground json).
 - Seed trap: workspace-demo portal-seed fails salesQuote (paymentTerm type) and salesQuoteLine (kind enum) against pipelinq dev 0.6.0-dev.20261223145613, so myQuotes is empty in a local stack.
 - Remaining: none of items 1-6 open in this lane beyond waits (portaliq#4996, pipelinq#5565 merge + release, then render 4b); 7/8 are the build lane's.
+- 2026-12-24T15:16:40Z cb-8 pipelinq#5565 MERGED (item 4b pipelinq half); render waits on portaliq#4996 release
