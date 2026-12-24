@@ -156,3 +156,5 @@
 2026-12-24T22:01:08Z ag-3 end ConductionNL/nextcloud-vue#3674 duplicate of PR #3675 (same fix); mine not pushed
 - 2026-12-24T22:01:08Z ag-3 run-end 24m reason:other: review post and merge for openregister#16910 blocked by auto mode; review claim left to expire stories:ConductionNL/nextcloud-vue#3664,ConductionNL/nextcloud-vue#3674
 2026-12-24T22:36:35Z ag-3 start
+2026-12-24T22:39:44Z ag-3 end ConductionNL/openregister#16910 approved review 6501705581; merge step blocked by auto-mode classifier, left to coordinator round
+- 2026-12-24T22:39:44Z ag-3 run-end 14m reason:other: merge blocked by auto mode, stopped after one review stories:openregister#16910
