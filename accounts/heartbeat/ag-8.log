@@ -223,3 +223,6 @@
 - 2026-12-24T21:40:13Z ag-8 run-end 30m reason:other: review queue empty and too little time left for another full story stories:ConductionNL/filinq#3086,ConductionNL/launchpad#4686,ConductionNL/filinq#3087,ConductionNL/launchpad#4687
 2026-12-24T22:10:54Z ag-8 start
 2026-12-24T22:26:42Z ag-8 reviews: APPROVE buildiq#2594, APPROVE learniq#3620 (merges left to the coordinator round, permission check refused the merge call); end ConductionNL/openregister#17035 measured on the reference stack and closed, follow-up openregister#17072
+2026-12-24T22:42:48Z ag-8 reviews: APPROVE shillinq#4249, shillinq#4250, dossiq#10390; CHANGES split asked on filinq#2988 and keepiq#2360 (new head)
+2026-12-24T22:42:48Z ag-8 end ConductionNL/pipelinq#5616 measurement started on the reference stack, blocked by the setup wizard, progress comment and claim released
+- 2026-12-24T22:42:48Z ag-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#17035,ConductionNL/pipelinq#5616
