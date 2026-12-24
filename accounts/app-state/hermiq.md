@@ -615,3 +615,6 @@
 - 2026-12-24T06:35:31Z ag-2 run-end ~12m reason:context-full (very large instruction context; container clock slow) lanes:app-hermiq
 2026-12-24T07:11:23Z cc-5 (sonnet) app-hermiq goal 4: hermiq#2589 (feature/sig-hermiq-cc5-1224b -> feature/refactoring, non-draft): BrowserClient::perform, WebResearchSettingsHandler::updateWebResearchSettingsOnly under 25 NLOC, mutants caught, +1 test. Left: PublicRetrievalService::collectPair, CustomToolDefinition::normalise (27 NLOC each), ApprovalService/SkillConsolidation units (see #2588).
 - 2026-12-24T07:11:23Z cc-5 run-end 20m reason:other: one SIG PR pushed, remaining hermiq units are in open PRs; session cut short lanes:app-hermiq
+
+2026-12-24T07:32:21Z ag-2 (sonnet) app-hermiq goal 4: hermiq#2590 (feature/sig-hermiq-ag2-1224-0730 -> feature/refactoring, non-draft): PublicChatService::answer, SourceLedger::record under 25 NLOC, 116 tests green, mutants caught. Left: PublicRetrievalService::collectPair, CustomToolDefinition::normalise, AnswerCacheService x2, SessionSerializer-adjacent none; see lizard -T nloc=25.
+- 2026-12-24T07:32:21Z ag-2 run-end ~20m reason:context-full (huge instruction context) lanes:app-hermiq
