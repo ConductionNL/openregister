@@ -179,3 +179,4 @@
 2026-12-24T01:39:19Z cb-5 end or-main-gates-spec-1223 gate14 PR openregister#16925 draft
 - 2026-12-24T01:39:19Z cb-5 run-end 45m reason:tool-limit (composer install timed out, gate run took ~25m) lanes:or-main-gates-spec-1223
 2026-12-24T02:04:08Z cb-5 start
+2026-12-24T02:20:44Z cb-5 end app-dossiq stackiq#2998 SIG split pushed
