@@ -1,22 +1,13 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T17:57:07Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/openregister#16910	0ba651078db71ce3f1f97aac932238f319ca2cd7	ag-7	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-17-20261223-ag7	refactor(notes): split NoteService into reading, posting and editing roles
-ConductionNL/buildiq#2594	95198bb82bda9e64cf369a3da0223c1018133ad0	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
-ConductionNL/dossiq#10335	ee5db78293306bfa7554f077cbf86c636779b3b9	jc-8	2026-12-24	main<-feature/employee-complaint-threshold-alert-jc8	feat(complaints): alert hr and department heads at the employee complaint thresh
-ConductionNL/filinq#3092	c8936c4353838c55adba27cd09ae6cbf1cbfe858	cc-7	2026-12-24	feature/refactoring<-feature/3086/promotion-static-analysis	fix(quality): green psalm, phpstan and phpmd on the refactoring promotion
-ConductionNL/filinq#3093	013beaa9e17eca22ccdf824eb14f77141782b431	jc-1	2026-12-24	feature/refactoring<-feature/3085/maintainability-batch-3	refactor(wizard): split isAsked and conditionHolds below the complexity threshol
-ConductionNL/filinq#3094	1da7ca1220f0dc053106ec7166a441a12f301a37	jc-7	2026-12-24	feature/refactoring<-feature/3085/maintainability-batch-4-jc7	refactor(page-layout): fill the form's text fields from a defaults table
-ConductionNL/integriq#5202	e7ce60fefc21c66664ca08d3c33c2738923ddb38	rubenvdlinde	2026-12-24	main<-feature/868/iafc-app-owner-check	fix(app-registration): refuse an App owner that is not an organisation
-ConductionNL/integriq#5210	58e413eb53bdc21caebad2efeac89a7388fbd8df	ag-8	2026-12-24	feature/refactoring<-feature/5196/integriq-unit-size	refactor: split three long units flagged by the maintainability gate
-ConductionNL/keepiq#2430	e93ed8dd5b671892ec73ada483a2929aeab07230	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
-ConductionNL/larpinq#1444	aa418ff984824cf9b66a1acc5a55ec68287082ce	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+# Unreviewed PRs whose checks are green, at 2026-12-24T18:20:55Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/dossiq#10383	38dac49e68501bb44cc3b149af90e9f8abdf2396	cc-8	2026-12-24	feature/refactoring<-feature/10374/maintainability-param-objects	refactor(term): record a rung's term event through one helper
+ConductionNL/filinq#3095	5e23e0010d69397e1701acedbf97774f3fdae67d	ag-6	2026-12-24	feature/test-coverage<-feature/3087/stub-spec-anchors	fix(tests): stub spec references point at OpenRegister
+ConductionNL/filinq#3096	b4c8f7bbd16b7f949a9b68df66e2bfd8b0188510	jc-7	2026-12-24	feature/refactoring<-feature/3085/maintainability-batch-5-jc7	refactor: split workingDaysLeft, two cell formatters and placeBox under the comp
+ConductionNL/humaniq#1751	466e46fdccbb55f881837878cf3c13f2aadea5de	ag-5	2026-12-24	feature/refactoring<-feature/1750/fix-promotion-static-analysis	fix: unblock the refactoring promotion's static analysis
+ConductionNL/keepiq#2466	bcfc6c8d898ebee563d1561c0ed84fab1d0f0823	cb-8	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb8	refactor: split writeCopyBlobs and revokeSuite
 ConductionNL/larpinq#1456	3789a8098c4a9e559012de0979ec9292c93d739d	ag-8	2026-12-24	feature/refactoring<-feature/1454/casting-units	refactor(casting): look up both sides of a pair in the refusal itself
-ConductionNL/launchpad#4695	918fa3c6e0826073ca58433326366a673718a6cf	ag-3	2026-12-24	main<-feature/4656/phpunit-13-other-tests	test: pass remaining test arguments positionally (PHPUnit 13, 4/5)
 ConductionNL/launchpad#4700	deb353e7405b2093311a472b92772f1ce47c5776	jc-7	2026-12-24	feature/refactoring<-feature/4686/promotion-merge-main	chore: merge main into feature/refactoring (attribute conflicts)
-ConductionNL/learniq#3598	59d2c4cacb1b21946cab8482d28e9846baabca8c	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
-ConductionNL/nextcloud-vue#3673	a446efb1dcc7cd34b30eb3a54655a0175ba35297	jc-7	2026-12-24	development<-feature/3672/widget-preview-samples-timeout	test(gallery): load only the two widget registrations the samples test needs
+ConductionNL/launchpad#4701	9e774c0118d6b86ad9392ea92825610bc8e274d8	jc-5	2026-12-24	feature/refactoring<-feature/4686/phpmd-static-access	fix: clear phpmd StaticAccess on feature/refactoring
 ConductionNL/opencatalogi#3906	bf2dea8c93e41ed1bbd2315b27e9d07ebf074a80	cc-8	2026-12-24	feature/refactoring<-feature/3897/depublication-take-down	refactor(depublication): move the publication take-down out of DepublicationCont
-ConductionNL/pipelinq#5590	ad25edc90606da33628c176861e2544998818239	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/pipelinq#5621	a9fa2012bd6aadcf38e6d541f5d749a5ee5c095c	ag-7	2026-12-24	feature/performance<-feature/5616/perf-pipelinq	perf(my-work): read only the kinds a lens keeps; summary skips client names
+ConductionNL/portaliq#5160	4d91efe66cd257cd5edbd6104b7a2078fb038803	cc-2	2026-12-24	feature/refactoring<-feature/5154/phpstan-baseline-trait-members	fix: baseline the six trait-read members phpstan flags on feature/refactoring
 ConductionNL/stackiq#3031	97dd3d3e50b6ce7c94447f2d528c24c49c721b34	jc-8	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch	refactor: split three complex PHP units into small helpers
-ConductionNL/stackiq#3033	0c0a63e97eda0cb6af6837cba0ad8db6a70794c0	jc-8	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-2	refactor(intake): split the required-field and length checks out of validate
-ConductionNL/workspace-demo#393	f8373151551e2f8280ec46ebdf29003d7edad208	cc-7	2026-12-24	main<-feature/demo-public-images-1223	feat(demo): pull-only install for officeeu and northwind, publish on main
