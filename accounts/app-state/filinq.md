@@ -626,3 +626,5 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - #3070 (jc3b): took refactoring's ExternalMountValidator, FinalDocumentService, TemplateRenderer; keeps DocumentGenerationRequestService + OcrService. 205 tests green.
 - #3067 (cb1) WITHDRAWN: superseded by 087702e.
 - Pattern: several workers split the same method into different helpers; before a SIG split, check open PRs AND feature/refactoring for the unit.
+
+2026-12-24T09:32:47Z ag-2 (sonnet) app-filinq goal 5: filinq#3083 (feature/cov-scenarios-ag2-1224 -> feature/test-coverage, merged): batch-anonymization 'TTL is reset on status poll' linked to BatchStateServiceKeepAliveTest (mutant caught); 'Batch upload requires authentication' covered by new BatchAnonymizationControllerAnonymousAccessTest (mutant caught). Method: scenarios whose @e2e exclude names no test ('grep -v covered by|asserted by') are the open list; admin-settings (29), consent-management (25), anonymization (24) lead.
