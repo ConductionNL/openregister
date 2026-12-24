@@ -225,3 +225,4 @@
 - 2026-12-24T20:07:28Z cb-5 run-end 12m reason:other: posting review of buildiq#2594 (APPROVE) denied by auto mode classifier; stopped stories:none
 2026-12-24T21:04:59Z cb-5 start
 2026-12-24T23:07:44Z cb-5 start
+- 2026-12-24T23:09:03Z cb-5 run-end 3m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (and earlier review posts); stopped stories:none
