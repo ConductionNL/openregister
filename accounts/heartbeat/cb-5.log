@@ -190,3 +190,7 @@
 2026-12-24T04:04:22Z cb-5 end app-buildiq saturated for Sonnet, nothing pushed
 2026-12-24T05:06:14Z cb-5 start
 2026-12-24T05:07:09Z cb-5 end app-dossiq green:covered scenarios:0 perf:0 sig:0 (saturated for Sonnet)
+2026-12-24T06:04:28Z cb-5 start
+2026-12-24T06:04:53Z cb-5 end contract-flow-1223 nothing to do (already READY)
+2026-12-24T06:05:31Z cb-5 end app-decidiq no Sonnet-sized work, QUESTION queued
+- 2026-12-24T06:05:31Z cb-5 run-end 20m reason:other: all free lanes saturated, waiting, already READY or Opus-only for Sonnet (contract-flow READY, spec gates have PRs open, decidiq goals exhausted); QUESTION queued lanes:contract-flow-1223,app-decidiq
