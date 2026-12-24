@@ -130,3 +130,5 @@
 2026-12-24T11:34:33Z ag-7 end ConductionNL/portaliq#5085 READY portaliq#5144 (PtHome Open tickets reply-time lead); closed superseded #5025
 - 2026-12-24T11:34:33Z ag-7 run-end 34m reason:other: one unit of work finished at 34m, the rest of the budget is too short for another board change (stack plus suite) stories:ConductionNL/portaliq#5085
 2026-12-24T12:02:48Z ag-7 start
+2026-12-24T12:08:51Z ag-7 end ConductionNL/hydra#871 draft openregister#17040 (standing grants over service accounts; static checks and cloud proof next)
+- 2026-12-24T12:08:51Z ag-7 run-end 52m reason:other: budget used, one story built to draft stories:ConductionNL/hydra#871
