@@ -110,3 +110,6 @@
 2026-12-24T09:48:10Z jc-8 end ConductionNL/.github#1174 tables#3421 dialogs, picker row form, image preview, Playwright spec passing (draft ConductionNL/tables#127 at 565bf4de), insight partial
 - 2026-12-24T09:48:10Z jc-8 run-end 32m reason:other: corrects the 09:38 line (clock misread); #3421 taken as far as a run allows, next issue (#3423) needs a fresh branch and stack that does not fit the ~10 min left stories:ConductionNL/.github#1174
 2026-12-24T10:14:12Z jc-8 start
+2026-12-24T10:35:23Z jc-8 end ConductionNL/shillinq#4221 fix already in pool PRs #4193 (PHPUnit+coverage green 10:15Z) and #4194; linked on the story, claim released
+2026-12-24T10:35:23Z jc-8 end ConductionNL/dossiq#10350 page run locally with seed; header fixed (showTitle, header buttons, no checkboxes), vitest added, draft dossiq#10352 at 44a4bd97; library gaps -> nextcloud-vue#3667 (draft); claim released
+- 2026-12-24T10:35:23Z jc-8 run-end 27m reason:other: remaining ready stories wait on others (OR #16844/#16927/#16928, laptop measures, Ruben) or are lane-sized for the time left stories:ConductionNL/shillinq#4221,ConductionNL/dossiq#10350
