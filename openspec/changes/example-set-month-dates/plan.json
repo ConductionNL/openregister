@@ -1,0 +1,31 @@
+{
+  "change": "example-set-month-dates",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 16998,
+  "feature_branch": "feature/16998/example-set-month-dates",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `m<±n><±d>` in ExampleSetMoment's day pattern, `monthStart()`.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `ExampleSetMoment::month()` and the `month` kind in ExampleSetValues.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 ExampleSetMomentBehaviourTest: month days, month names, malformed references, 31 January.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.1 shillinq's Conduction example set uses them for a year of monthly invoices and payments (lane env-commercial-shillinq, task 4.1).",
+      "status": "pending"
+    }
+  ]
+}

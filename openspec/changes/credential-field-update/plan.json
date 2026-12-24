@@ -1,0 +1,31 @@
+{
+  "change": "credential-field-update",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 16997,
+  "feature_branch": "feature/16997/credential-field-update",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. `CredentialFieldChanges` (set, unset, expected version; applies changes to a JSON object, keeps the rest byte for byte) and `CredentialSlot`. Test: `tests/Unit/Service/Credential/CredentialBrokerFieldUpdateTest.php`.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. `InjectableSecretWriter::updateFields()`: read and write under the credential lock, wait once, version check, `CredentialFieldConflictException`. Test: the same file, including a second writer that runs between the fi",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. `CredentialBrokerService::updateInjectableFields()`: guards, refusals and the audit line without values. Test: the same file.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. integriq: `AppRegistrationCredentials` and `BrokerWebhookSecrets` (integriq #4989, #4985) call `updateInjectableFields` when it exists instead of reading and rewriting the document. Follows once both are merged.",
+      "status": "pending"
+    }
+  ]
+}
