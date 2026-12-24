@@ -669,3 +669,6 @@
 ## 2026-12-24T03:46:02Z cc-8 (opus) app-learniq goal 2
 - learniq#3596 (draft -> READY in queue, head 70262999, stacked on #3593): decision (a). menu-layout.simple.json view 'bpv' has visibleIf user.primaryRole in [instructor, coordinator, administration-manager, admin]; new structureProfile.gateViewsOfPage (after page overlays) keeps gated views only when run.passes, strips visibleIf, drops widgets only that view placed, moves defaultView. Tests: structureProfileSteps unit (mutation-checked), structureProfile bpv gate test, todayConfigFor(role) helper for the Today config/schema tests. test:js-unit 1585 OK, check:specs OK.
 - TRAP: tests/**/*.mjs are outside the prettier format glob; do not prettier --write them (it rewrites hundreds of lines).
+
+2026-12-24T05:09:27Z cc-5 (sonnet) app-learniq: main green, no CONFLICTING non-draft PR (3589-3598 blocked/unknown only). Nothing Sonnet-sized left: dashboard ~30 + portal-contribution 63 need the PG stack, #3596 waits on READY. No code.
+- 2026-12-24T05:09:27Z cc-5 run-end 25m reason:other: learniq saturated for Sonnet per 8 prior notes, all other app-* lanes just run by other workers lanes:app-learniq
