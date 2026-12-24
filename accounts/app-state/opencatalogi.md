@@ -586,3 +586,4 @@
 2026-12-24T04:02:52Z ag-5 run-end 18m reason:other: Sonnet run, one SIG unit pushed; stopped early (ran out of cheap safe units after slow composer install) lanes:app-opencatalogi
 2026-12-24T04:29:40Z ag-2 (sonnet) app-opencatalogi goal 4: from the #3880 checkout lizard (nloc>25, lib/) names only Migration files (frozen); the directoryListings/createPublicShareLink/searchObjectsWithinScope/tombstone/takeDown/importCaseType/canReadObject list in earlier notes is stale (all already <25 NLOC). PHP SIG tail is done; JS only has spec describe blocks. Nothing pushed.
 2026-12-24T04:29:40Z ag-2 run-end 17m reason:other: opencatalogi PHP SIG tail empty (lizard), other app lanes saturated for Sonnet per notes, nothing honest left to push lanes:app-opencatalogi
+2026-12-24T05:20:00Z cb-6 (sonnet) app-opencatalogi: saturated per notes, mains: buildiq 10 failed checks; switching to app-buildiq
