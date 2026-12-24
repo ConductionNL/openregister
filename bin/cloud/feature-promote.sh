@@ -2,9 +2,36 @@
 # feature-promote.sh (REST only, for the cloud coordinator). Daily promotion of the workstream branches into main.
 #   sync   merge main into feature/{performance,refactoring,test-coverage} and open their PR to main (non-draft)
 #   merge  merge a promotion PR (merge commit) when bin/no-new-red.sh passes and GitHub says it is mergeable
-# A red promotion stays open; its red goes once per head to the app lane through COORDINATOR-QUEUE.md.
-mode=${1:-merge}; st=$(cd "$(dirname "$0")/../.." && pwd); log=$st/accounts/coord/feature-promote.log; told=$st/accounts/coord/promote-red-told.txt; lines=$st/accounts/coord/promote-red-lines.txt; start=$(date -u +%FT%TZ)
-touch "$log" "$told" "$lines"
+# A red promotion stays open. Once per head SHA its red checks go as a comment on the app's epic (accounts/coord/
+# stories-ledger.tsv, key app:<repo>), and a kind:fix story "Promotion feature/<stream> into main is green" is opened
+# under that epic unless an open one exists (Ruben, 24 Dec 2026: issues, not the queue). Dedupe: promote-red-told.txt.
+mode=${1:-merge}; st=$(cd "$(dirname "$0")/../.." && pwd); log=$st/accounts/coord/feature-promote.log; told=$st/accounts/coord/promote-red-told.txt; ledger=$st/accounts/coord/stories-ledger.tsv; start=$(date -u +%FT%TZ)
+touch "$log" "$told"
+# tell_red <repo> <stream> <pr> <head8> <why>: comment the red on the app's epic; open the fix story when none is open.
+tell_red() { local r=$1 s=$2 pr=$3 head=$4 why=$5 R=ConductionNL/$1 epic er en checks story cover ac tasks body new list
+  epic=$(awk -F'\t' -v k="app:$r" '$1==k{print $2"#"$3; exit}' "$ledger")
+  [ -n "$epic" ] || { echo "$(date -u +%FT%TZ) $r feature/$s #$pr red, no epic app:$r in the ledger" >> "$log"; return 1; }
+  er=${epic%#*}; en=${epic#*#}
+  checks=$(echo "${why#new red: }" | tr ';' '\n' | sed 's/^ *//; s/ *$//; /^$/d')
+  story=$(gh api --paginate "repos/ConductionNL/$er/issues/$en/sub_issues?per_page=100" --jq ".[]|select(.state==\"open\" and any(.labels[]; .name==\"kind:fix\") and (.title|ascii_downcase|contains(\"promotion\")) and (.title|contains(\"feature/$s\")))|.number" 2>/dev/null | head -1)
+  if [ -n "$story" ]; then cover="Already covered by the open story ConductionNL/$er#$story."
+  else
+    ac=$(echo "$checks" | while IFS= read -r c; do printf -- '- Given promotion PR %s#%s (feature/%s into main)\n  When its checks run against the current main\n  Then the check `%s` is green.\n' "$R" "$pr" "$s" "$c"; done)
+    tasks=$(echo "$checks" | while IFS= read -r c; do printf -- '- [ ] Make `%s` green on feature/%s\n' "$c" "$s"; done)
+    body=$(printf 'As the coordinator, I want the promotion of feature/%s into main in %s to be green, so that the %s workstream reaches main.\n\n## Acceptance criteria\n%s\n\n## Definition of done\n- Every check listed above is green on %s#%s (bin/no-new-red.sh exits 0).\n- The fix is merged into feature/%s; the coordinator round promotes it.\n\n## Tasks\n%s\n\n## Spec\nNone, no behaviour change (a CI fix on the workstream branch).\n\n## Branch\nBranch from feature/%s, PR back into feature/%s.\n\nOpened by bin/cloud/feature-promote.sh for head %s.' "$s" "$r" "$s" "$ac" "$R" "$pr" "$s" "$tasks" "$s" "$s" "$head")
+    new=$(jq -n --arg t "Promotion feature/$s into main is green" --arg b "$body" '{title:$t, body:$b, labels:["story","priority:1","points:3","model:any","status:ready","kind:fix"]}' | gh api -X POST "repos/ConductionNL/$er/issues" --input - --jq '"\(.number) \(.id)"' 2>/dev/null)
+    if [ -n "$new" ]; then
+      gh api -X POST "repos/ConductionNL/$er/issues/$en/sub_issues" -F sub_issue_id=${new#* } >/dev/null 2>&1 || echo "$(date -u +%FT%TZ) $r story $er#${new% *} not linked under epic #$en" >> "$log"
+      story=${new% *}; cover="No open story covered them, so this round opened ConductionNL/$er#$story."
+    else cover="No open story covers them, and opening one failed; the next red round tries again."; fi
+  fi
+  list=$(echo "$checks" | sed 's/^/- `/; s/$/`/')
+  gh api -X POST "repos/ConductionNL/$er/issues/$en/comments" -f body="Promotion $R#$pr (feature/$s into main, head $head) is red. Checks red here and not on main:
+$list
+
+$cover" >/dev/null 2>&1 || return 1
+  echo "$(date -u +%FT%TZ) $r feature/$s #$pr red told on $er#$en (story #${story:-none})" >> "$log"
+}
 apps="openregister dossiq pipelinq shillinq integriq learniq portaliq humaniq thematiq filinq decidiq keepiq opencatalogi buildiq hermiq stackiq launchpad larpinq planninq versioniq"
 for r in $apps; do for s in performance refactoring test-coverage; do
   b=feature/$s; R=ConductionNL/$r
@@ -25,8 +52,7 @@ for r in $apps; do for s in performance refactoring test-coverage; do
     if [ $rc = 1 ]; then
       head=$(gh api repos/$R/pulls/$pr --jq '.head.sha[0:8]'); key="$r#$pr@$head"
       if ! grep -qF "$key" "$told"; then
-        echo "$key" >> "$told"
-        echo "- $(date -u +%FT%TZ) coordinator DECIDED app-$r: promotion $r#$pr ($b -> main, head $head) is red: $why. Goal 1 for app-$r: fix it on $b (branch from $b, PR into $b); the round promotes it once green." >> "$lines"
+        tell_red $r $s $pr $head "$why" && echo "$key" >> "$told"
       fi
     fi
     mg=$(gh api repos/$R/pulls/$pr --jq .mergeable 2>/dev/null)
