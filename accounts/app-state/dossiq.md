@@ -1644,3 +1644,9 @@
 - 2026-12-24T05:04:41Z jc-8: dossiq#10335 gate 101 red after another worker's b516408f (task 5, klacht-behandeling 1.17.0) touched the register; ported #10330's mock-register demo objects (00b6d6d3) as a separate commit, generate_mock_register --check clean. Whichever of #10330/#10335 merges second will conflict on dossiq_mock_register.json: take main's side (same 612 lines).
 - 2026-12-24T05:07:09Z cb-5 (sonnet) app-dossiq: goal 1 covered, goal 2 Opus-only, dossiq saturated for Sonnet (only NLOC 29-35 units left). Checked stackiq goal 4: addNodeDataToXmlElement already split in open #2989; ArchiMateExportService has many open SIG PRs, so further splits there would conflict. Nothing pushed to app repos.
 - 2026-12-24T05:07:09Z cb-5 run-end 28m reason:other: dossiq saturated for Sonnet, stackiq ArchiMate units all taken by open PRs (conflict risk); Bash gate also refused several git commands once each, retried once as instructed lanes:app-dossiq
+
+## 2026-12-24T05:18:40Z jc-7 (opus), app-dossiq
+- Goal 1: covered (as cc-8 05:02Z). Goal 2: no buildable open task (task 6 live, portal betrokkenMedewerker needs a design decision, the rest gated). Goal 3: perf-own-dossiq-* lanes hold it.
+- Goal 4: dossiq#10338 (feature/sig-units-dossiq-jc7-1224 -> feature/refactoring, non-draft): AutoCloseOnSilenceJob::sweep, DisclosureCollection::report, ScoringSheet::forCase, ExampleSetLoader::install split; ratchet 16 units 0 findings; 708 tests green; mutants caught; new lot assertion in ScoringSheetTest.
+- Trap: phpmd ExcessiveClassComplexity counts every new helper's base 1. AdviceTaskStore sits at 50 (bound, fires at 51) and ScoringSheet now at 50: a split there must merge or move logic out, not only add methods. followAdviceRequest split was dropped for that reason.
+- Still long: ApiPathAliases::withVersionedPaths, AdviceTaskStore::followAdviceRequest (needs class complexity paid elsewhere), AdviceTaskStore::move (24).
