@@ -2144,3 +2144,5 @@
 2026-12-24T08:16:28Z ag-8 end iafc-eboekhouden-booking #4170 main merged for lint
 2026-12-24T08:31:50Z ag-8 end perf-own-dossiq-case-page-1223 dossiq#10343 + nextcloud-vue#3661 READY
 2026-12-24T08:41:00Z ag-8 end perf-own-portaliq-portals-1223 ticked 174->150
+2026-12-24T08:41:43Z ag-4 start
+2026-12-24T08:44:27Z ag-4 end app-decidiq green:covered scenarios:n/a perf:0 sig:2 units
