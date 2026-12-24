@@ -190,3 +190,6 @@
 2026-12-24T08:58:16Z cb-4 start
 2026-12-24T09:51:53Z cb-4 end or-schema-sources-l7 check:strict timed out at 30m, nothing pushed; next run: run phpcs/phpmd/psalm/phpstan separately
 - 2026-12-24T09:51:53Z cb-4 run-end 55m reason:other: composer check:strict exceeded the 30m background limit on or-schema-sources-l7; split the gates next run lanes:or-schema-sources-l7
+2026-12-24T09:57:28Z cb-4 start
+2026-12-24T09:59:02Z cb-4 end ConductionNL/.github#1184,#1185,nextcloud-vue#3662 no code: all released (already measured / needs live demo sweep)
+- 2026-12-24T09:59:02Z cb-4 run-end 3m reason:no-ready-story stories:ConductionNL/.github#1184,ConductionNL/.github#1185,ConductionNL/nextcloud-vue#3662
