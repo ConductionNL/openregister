@@ -2113,3 +2113,4 @@
 2026-12-24T03:45:41Z ag-8 end iafc-eboekhouden-booking #4173/#4190/#4191 reds fixed, 7 gate-122 left on #4191
 2026-12-24T03:45:53Z ag-8 run-end 36m reason:context-full
 2026-12-24T03:49:28Z ag-5 start
+2026-12-24T04:02:52Z ag-5 end app-opencatalogi green:n/a scenarios:- perf:0 sig:1 unit
