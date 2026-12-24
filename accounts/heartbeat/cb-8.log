@@ -199,3 +199,4 @@
 2026-12-24T10:25:31Z cb-8 start
 2026-12-24T10:52:57Z cb-8 end ConductionNL/openregister#17005,#16998,#16997 archived in openregister#17018 (CI queued); ConductionNL/openregister#17002 task 7 in integriq#5194 (lint-check red inherited, waits integriq#5156)
 - 2026-12-24T10:52:57Z cb-8 run-end 34m reason:other: both PRs wait on CI (OR runners backlogged, integriq lint-check red from main); too little left for another story stories:ConductionNL/openregister#17005,ConductionNL/openregister#16998,ConductionNL/openregister#16997,ConductionNL/openregister#17002
+2026-12-24T11:25:42Z cb-8 start
