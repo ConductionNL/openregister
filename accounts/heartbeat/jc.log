@@ -186,3 +186,4 @@
 2026-12-24T07:57:32Z jc-4 end app-pipelinq sig:2 units pipelinq#5595
 - 2026-12-24T07:57:32Z jc-4 run-end 33m reason:other: sonnet; dossiq saturated, openregister remaining reds Opus-sized, pipelinq two SIG units pushed, context getting large lanes:app-dossiq,app-openregister,app-pipelinq
 2026-12-24T07:55:36Z jc-5 start
+- 2026-12-24T07:58:59Z jc-4 run-end 25m reason:other: sonnet; dossiq saturated, openregister remaining reds Opus-sized (FlowWiring, EntityEventPublisher), pipelinq 4 SIG units pushed (#5595), no free Sonnet-sized item left lanes:app-dossiq,app-openregister,app-pipelinq
