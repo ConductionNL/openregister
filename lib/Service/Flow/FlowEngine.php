@@ -123,19 +123,7 @@ class FlowEngine {
 	 */
 	private readonly FlowHopRouting $routing;
 
-	/**
-	 * The checks around a step.
-	 *
-	 * @var FlowHopGuards
-	 */
-	private readonly FlowHopGuards $guards;
 
-	/**
-	 * Picks the transition to fire.
-	 *
-	 * @var FlowTransitionChoice
-	 */
-	private readonly FlowTransitionChoice $choice;
 
 
 
@@ -163,8 +151,6 @@ class FlowEngine {
 		private readonly FlowEngineServices $services=new FlowEngineServices(),
 	) {
 		$this->routing = new FlowHopRouting(services: $services);
-		$this->guards  = new FlowHopGuards(logger: $logger, oversight: $oversight);
-		$this->choice  = new FlowTransitionChoice(services: $services);
 	}//end __construct()
 
 	/**
@@ -333,10 +319,10 @@ class FlowEngine {
 
 		$pass->fired++;
 		if ($pass->fired > self::MAX_TRANSITIONS) {
-			return $pass->result(status: self::STATUS_FAILED) + ['error' => $this->guards->ceilingReached(pass: $pass)];
+			return $pass->result(status: self::STATUS_FAILED) + ['error' => (new FlowHopGuards(logger: $this->logger, oversight: $this->oversight))->ceilingReached(pass: $pass)];
 		}
 
-		$transition = $this->choice->selectTransition(enabled: $enabled, pass: $pass);
+		$transition = (new FlowTransitionChoice(services: $this->services))->selectTransition(enabled: $enabled, pass: $pass);
 		if ($transition === null) {
 			return $pass->result(status: self::STATUS_COMPLETED);
 		}
@@ -451,7 +437,7 @@ class FlowEngine {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function dispatchStep(FlowWalkHop|FlowStreamHop $hop): array {
-		$this->guards->assertOversightAllows(hop: $hop);
+		(new FlowHopGuards(logger: $this->logger, oversight: $this->oversight))->assertOversightAllows(hop: $hop);
 
 		$produced = $hop->pass->dispatcher->dispatch(step: $hop->step, items: $hop->itemsIn, context: $hop->pass->context);
 		$hop->pass->items = FlowItems::normalise(value: $produced);
@@ -488,7 +474,7 @@ class FlowEngine {
 		}
 
 		if ($failure->outcome === FlowStepFailure::BRANCHED) {
-			$this->guards->logStepFailure(hop: $hop, error: $error);
+			(new FlowHopGuards(logger: $this->logger, oversight: $this->oversight))->logStepFailure(hop: $hop, error: $error);
 			$pass->items = FlowItems::normalise(value: $failure->items);
 			return null;
 		}
@@ -588,7 +574,7 @@ class FlowEngine {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function streamCeilingReached(FlowStreamPass $pass): array {
-		$error = $this->guards->ceilingReached(pass: $pass);
+		$error = (new FlowHopGuards(logger: $this->logger, oversight: $this->oversight))->ceilingReached(pass: $pass);
 		$pass->streams->finalize(enabled: false, forcedTerminal: self::STATUS_FAILED);
 
 		return $pass->result(status: self::STATUS_FAILED) + ['error' => $error];
@@ -611,7 +597,7 @@ class FlowEngine {
 	private function claimStreamHop(FlowStreamPass $pass, string $streamId): ?FlowStreamHop {
 		// This stream's candidates, narrowed by edge conditions exactly as
 		// the single-stream walk narrows them.
-		$transition = $this->choice->selectTransition(enabled: $pass->candidatesFor(streamId: $streamId), pass: $pass);
+		$transition = (new FlowTransitionChoice(services: $this->services))->selectTransition(enabled: $pass->candidatesFor(streamId: $streamId), pass: $pass);
 		if ($transition === null) {
 			$pass->streams->exhaust(id: $streamId);
 			return null;
@@ -735,7 +721,7 @@ class FlowEngine {
 			return $this->parkOnStream(hop: $hop, suspension: $failure->suspension);
 		}
 
-		$policy = $this->guards->logStepFailure(hop: $hop, error: $error);
+		$policy = (new FlowHopGuards(logger: $this->logger, oversight: $this->oversight))->logStepFailure(hop: $hop, error: $error);
 		if ($failure->outcome === FlowStepFailure::BRANCHED) {
 			$hop->pass->items = FlowItems::normalise(value: $failure->items);
 		}
@@ -821,7 +807,7 @@ class FlowEngine {
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
 	 */
 	private function outcomeForFailedStep(FlowWalkHop $hop, Throwable $error): ?array {
-		$policy = $this->guards->logStepFailure(hop: $hop, error: $error);
+		$policy = (new FlowHopGuards(logger: $this->logger, oversight: $this->oversight))->logStepFailure(hop: $hop, error: $error);
 
 		if ($policy === self::ON_ERROR_CONTINUE) {
 			return null;

@@ -55,7 +55,7 @@ class FlowHopAttempts {
 			return $state;
 		}
 
-		if ($pass instanceof FlowWalkPass && FlowStepRetry::for(step: $hop->step) !== null) {
+		if (self::keepsState(hop: $hop) === true) {
 			$state = FlowResumeState::fromArray(stored: $state);
 			$pass->context[FlowResumeState::CONTEXT_KEY] = $state;
 			return $state;
@@ -63,6 +63,19 @@ class FlowHopAttempts {
 
 		return null;
 	}//end attemptState()
+
+	/**
+	 * Whether the hop is a walk hop whose step declares a retry.
+	 *
+	 * @param FlowWalkHop|FlowStreamHop $hop The hop.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStepRetry is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function keepsState(FlowWalkHop|FlowStreamHop $hop): bool {
+		return $hop->pass instanceof FlowWalkPass && FlowStepRetry::for(step: $hop->step) !== null;
+	}//end keepsState()
 
 	/**
 	 * Forget a step's failed attempts once it has completed.
