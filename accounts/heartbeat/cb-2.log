@@ -183,3 +183,5 @@
 - 2026-12-24T10:44:18Z cb-2 end none no buildable ready story: thematiq#3742, dossiq#10351, or#16989, .github#1185, or#16951 released by other workers or waiting on open PRs/merges; or#16976 main ci.yml cancelled by merge churn
 - 2026-12-24T10:44:18Z cb-2 run-end 6m reason:no-ready-story stories:
 2026-12-24T11:44:19Z cb-2 start
+2026-12-24T11:46:28Z cb-2 end none no workable ready story: thematiq#3742 claimed by ag-2, nextcloud-vue#3665 done in PR #3666, openregister#16989 waits on 20 open PRs, dossiq#10373 needs refstack
+- 2026-12-24T11:46:28Z cb-2 run-end 10m reason:no-ready-story stories:none
