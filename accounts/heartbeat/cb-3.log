@@ -231,3 +231,5 @@
 2026-12-24T21:52:37Z cb-3 end none looked at hermiq#2624, nextcloud-vue#3672 (fix already in PR #3673 awaiting review); no build
 - 2026-12-24T21:52:37Z cb-3 run-end 6m reason:other: review queue empty; PR 16570 already refused once, not retried; assigned stories need the reference stack or another worker's review stories:none
 2026-12-24T22:50:35Z cb-3 start
+2026-12-24T22:56:14Z cb-3 end ConductionNL/stackiq#3041 waiting on review of #3046, released
+- 2026-12-24T22:56:14Z cb-3 run-end 4m reason:other: 16570 merge denied by auto mode; 3046 has no CI to review; no further buildable story reached stories:ConductionNL/stackiq#3041
