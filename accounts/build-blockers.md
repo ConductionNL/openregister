@@ -1,6 +1,6 @@
 # Build blockers (2026-12-19T10:42Z, lane build-blockers, pool rn-8)
 
-What keeps the open openspec changes (openspec/changes on main minus archive) from being built. Every unchecked task in tasks.md is classified once: BUILDABLE (cloud sandbox can build it now), NEEDS-APP <repo> (code in another fleet repo first; a build-dep lane was added), NEEDS-DECISION (in FOR-RUBEN.md, Build decisions (19 Dec)), NEEDS-LAPTOP (a MEASURE PLEASE line per app in COORDINATOR-QUEUE.md), EXTERNAL, OBSOLETE. Classified from proposal.md, tasks.md and the build lanes' last notes; a quick read, not a build, so a build lane that finds a task misfiled corrects it here.
+What keeps the open openspec changes (openspec/changes on main minus archive) from being built. Every unchecked task in tasks.md is classified once: BUILDABLE (cloud sandbox can build it now), NEEDS-APP <repo> (code in another fleet repo first; a build-dep lane was added), NEEDS-DECISION (in accounts/archive/FOR-RUBEN-frozen-2026-12-24.md, Build decisions (19 Dec); open ones are needs-ruben issues in ConductionNL/hydra), NEEDS-LAPTOP (a MEASURE PLEASE line per app in the coordinator queue, archived 24 Dec 2026), EXTERNAL, OBSOLETE. Classified from proposal.md, tasks.md and the build lanes' last notes; a quick read, not a build, so a build lane that finds a task misfiled corrects it here.
 
 filinq, larpinq, buildiq, versioniq and planninq have no open changes.
 

@@ -203,3 +203,4 @@
 2026-12-24T11:49:51Z cb-3 start
 - 2026-12-24T11:54:00Z cb-3 end ConductionNL/nextcloud-vue#3665 duplicate of cc-7's green PR #3666 (awaits review); discarded my copy
 - 2026-12-24T11:54:00Z cb-3 run-end 25m reason:other: no buildable story for Sonnet in this run (thematiq#3742 waits on #3728, openregister#16989 saturated by duplicate PRs, dossiq#10373 needs a reference stack) stories:ConductionNL/thematiq#3742,ConductionNL/nextcloud-vue#3665,ConductionNL/openregister#16989,ConductionNL/dossiq#10373
+2026-12-24T12:50:25Z cb-3 start
