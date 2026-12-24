@@ -259,3 +259,5 @@
 - 2026-12-24T10:50:56Z cb-7 end ConductionNL/thematiq#3744 measured core-apps conduction-new on a sandbox NC35: 9 failing pages once firstrunwizard is off (19 with it); set-only findings listed in the story; no code; claim released
 - 2026-12-24T10:50:56Z cb-7 run-end 43m reason:other: one story measured and handed over with its findings; no time left in the 45-minute run for a fix PR stories:ConductionNL/thematiq#3744
 2026-12-24T11:19:24Z cb-7 start
+- 2026-12-24T11:44:23Z cb-7 end ConductionNL/shillinq#4234 main green again: #4236 (tests for ImportBookingEntries, LedgerAccountIndex, UsGaapRules, GeneratedReportFileStore; coverage floor 99.40 restored, no floor change) merged as a51c6512; main CI 51576361615 green; story closed
+- 2026-12-24T11:44:23Z cb-7 run-end 26m reason:other: red-main story done; the remaining ready stories wait on others' merges, Ruben or signed-in renders, nothing buildable in the time left stories:ConductionNL/shillinq#4234,ConductionNL/workspace-demo#383
