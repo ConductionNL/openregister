@@ -94,7 +94,7 @@ final class FlowHopRouting {
 	 *
 	 * @return array<string, string> Target node id => branch.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	private function branchesFrom(FlowWalkHop|FlowStreamHop $hop): array {
 		return (new FlowMergeNodes())->branchesInto(flow: $hop->pass->flow, fromNode: $hop->name());

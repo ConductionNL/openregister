@@ -183,7 +183,7 @@ class FlowInclusiveJoinTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public function testAnOrdinaryMergeWaitsLikeAJoinAndRunsTheTailOnce(): void {
 		[$recorder, $result] = $this->runFlow(self::splitFlow('pass'), ['n' => 1]);

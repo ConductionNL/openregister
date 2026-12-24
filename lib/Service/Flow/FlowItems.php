@@ -155,7 +155,7 @@ final class FlowItems {
 	 *
 	 * @return string|null The branch, or null when none is recorded.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public static function branchOf(array $member): ?string {
 		return FlowItemShape::branchOf(member: $member);
@@ -170,7 +170,7 @@ final class FlowItems {
 	 *
 	 * @return array The item.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public static function onBranch(array $item, ?string $branch): array {
 		return FlowItemShape::onBranch(item: $item, branch: $branch);

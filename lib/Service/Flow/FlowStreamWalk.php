@@ -313,7 +313,7 @@ class FlowStreamWalk {
 	 *
 	 * @return array<string, int> Place => streams.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public function tokensOn(array $places): array {
 		$tokens = [];

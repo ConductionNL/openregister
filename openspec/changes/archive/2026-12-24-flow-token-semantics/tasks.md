@@ -7,4 +7,5 @@
 - [x] 5. Stored-run harness and end-to-end tests (`Harness/StoredFlowRunHarness`, `FlowTokenSemanticsEndToEndTest`) (finding 33).
 - [x] 6. Repair step `PinPerArrivalMerges` (with `PerArrivalMergePin`, self-contained so the repair area does not reach into the flow engine) and the preflight warning, with tests (`PinPerArrivalMergesTest`).
 - [x] 6b. The repair step reads and writes stored flows only through the Kernel contract `Processes\FlowGraphMaintenanceInterface` (implemented by `Service\Flow\FlowGraphMaintenance`, bound in `ProcessesServiceBindings`), never through the flow mapper (ADR-013 Rule 1; `ComponentDependencyRulesTest`), with tests (`FlowGraphMaintenanceTest`, `PinPerArrivalMergesTest`).
-- [ ] 7. integriq: drop the hand-set `side` fields of `jira-reconcile` and `tempo-reconcile` once this lands, or keep them (they still work).
+- [x] 7. integriq: drop the hand-set `side` fields of `jira-reconcile` and `tempo-reconcile` once this lands, or keep them (they still work).
+  Done in integriq: no reconcile flow sets `side` by hand any more (removed from tempo-reconcile in 2100af98; jira-reconcile carries none on main).
