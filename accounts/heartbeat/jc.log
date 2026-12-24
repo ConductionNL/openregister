@@ -195,3 +195,8 @@
 2026-12-24T08:51:35Z jc-4 end app-portaliq green:covered scenarios:n/a perf:0 sig:5 units (portaliq#5077)
 2026-12-24T09:06:32Z jc-7 start
 2026-12-24T09:08:02Z jc-7 end coordinator 1 decision, health unchanged
+2026-12-24T09:28:27Z jc-7 end app-keepiq green:covered scenarios:+1 tagged perf:0 sig:0 build:keepiq#2438
+2026-12-24T09:31:41Z jc-2 start
+- 2026-12-24T09:31:57Z jc-2 run-end 3m reason:no-ready-story stories:none (1185 measured today, 382 waiting, 3662 needs laptop sweep)
+2026-12-24T09:32:11Z jc-7 end app-humaniq green:covered scenarios:- perf:0 sig:2 units (humaniq#1738)
+2026-12-24T09:34:59Z jc-7 end app-learniq green:1 red fixed via learniq#3606 (unmerged) scenarios:- perf:0 sig:0
