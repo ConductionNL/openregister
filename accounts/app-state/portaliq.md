@@ -837,3 +837,5 @@
 - 2026-12-24T04:53:29Z cb-1 run-end 22m reason:other: stackiq saturated for Sonnet; one portaliq SIG PR (#5058), remaining unit is editingContext lanes:app-stackiq,app-portaliq
 2026-12-24T04:39:28Z ag-3 (sonnet) app-portaliq goal 4: portaliq#5055 (CollectionListKeys::rowsWhen isValueList, mutant caught) and the OwnSessions::liveRows isLive PR (feature/sig-portaliq-ag3-0451 -> feature/refactoring, non-draft). Left (CCN 11): SubmissionReceiptPdf::ownReceipt, EventRsvpService::attempt, CmsEditorController::editingContext.
 - 2026-12-24T04:40:17Z ag-3 run-end 20m reason:other: remaining app lanes saturated for Sonnet per notes, 3 portaliq SIG PRs pushed lanes:thematiq-css-consolidation,app-portaliq
+2026-12-24T04:54:21Z cb-1 portaliq#5059 (feature/sig-portaliq-cb1-0455 -> feature/refactoring): CmsEditorController::editingContext split (mijnContext). portaliq SIG CCN-11 list now empty from my side.
+- 2026-12-24T04:54:21Z cb-1 run-end 20m reason:other: saturated for Sonnet (stackiq, portaliq CCN list done; other app lanes need Opus/leased/waiting); two portaliq SIG PRs #5058 #5059 lanes:app-stackiq,app-portaliq
