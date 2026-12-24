@@ -317,9 +317,9 @@ class FlowEngine {
 			return $pass->result(status: self::STATUS_COMPLETED);
 		}
 
-		$pass->fired++;
-		if ($pass->fired > self::MAX_TRANSITIONS) {
-			return $pass->result(status: self::STATUS_FAILED) + ['error' => (new FlowHopGuards(logger: $this->logger, oversight: $this->oversight))->ceilingReached(pass: $pass)];
+		if (++$pass->fired > self::MAX_TRANSITIONS) {
+			$guards = new FlowHopGuards(logger: $this->logger, oversight: $this->oversight);
+			return $pass->result(status: self::STATUS_FAILED) + ['error' => $guards->ceilingReached(pass: $pass)];
 		}
 
 		$transition = (new FlowTransitionChoice(services: $this->services))->selectTransition(enabled: $enabled, pass: $pass);
@@ -597,7 +597,8 @@ class FlowEngine {
 	private function claimStreamHop(FlowStreamPass $pass, string $streamId): ?FlowStreamHop {
 		// This stream's candidates, narrowed by edge conditions exactly as
 		// the single-stream walk narrows them.
-		$transition = (new FlowTransitionChoice(services: $this->services))->selectTransition(enabled: $pass->candidatesFor(streamId: $streamId), pass: $pass);
+		$choice     = new FlowTransitionChoice(services: $this->services);
+		$transition = $choice->selectTransition(enabled: $pass->candidatesFor(streamId: $streamId), pass: $pass);
 		if ($transition === null) {
 			$pass->streams->exhaust(id: $streamId);
 			return null;
