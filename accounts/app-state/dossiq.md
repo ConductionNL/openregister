@@ -1657,3 +1657,9 @@
 - Goal 4: dossiq#10339 (feature/sig-units-dossiq-cb8-1224 -> feature/refactoring, non-draft, fe4ac449): ApiPathAliases::withVersionedPaths and expanded split; route positions/keys moved to new RouteOrder (class complexity had gone to 56); AdviceTaskStore::followAdviceRequest delegates to new AdviceRequestTaskFollower (counterpart of ConsultationTaskFollower). Ratchet 0 findings, phpmd/phpcs/psalm clean on the touched dirs, mutants caught, no risky under Xdebug.
 - Trap: jscpd flags a constructor identical to a sibling class (same promoted-property list) as a duplicated fragment; vary the dependencies (here the follower takes the actor id, not IUserSession).
 - Still long: AdviceTaskStore::move (24 NLOC, McCabe 8), consultationTask (23), write (4 params), inRowState (3 params).
+
+## 2026-12-24T06:39:10Z jc-8 (opus), app-dossiq
+- Goal 1: covered. main f0295346 reds: Mirror to Codeberg and 'Install packages on a clean instance' = 3 Newman [budget] timings in the tender chain (case POST 1695/1528 ms vs 1506, scoring 727 ms vs 690, run 51367062059); owned by draft #10037, not touched.
+- Goals 2/4: nothing new beyond cb-8 06:05Z. Coverage: every lib/ class except Kernel/Contracts interfaces has a test naming it; coverage-report/clover.xml in the repo is stale (procest paths), do not use it to pick targets.
+- 2026-12-24T06:39:07Z cb-1 run-end 8m reason:other: every free app lane saturated for Sonnet per notes (dossiq, planninq, keepiq), remaining lanes Opus-only or need a stack lanes:app-dossiq
+2026-12-24T06:47:00Z ag-4 dossiq saturated for Sonnet per app-state notes (goal 2 Opus-only, SIG units taken); released, took app-thematiq

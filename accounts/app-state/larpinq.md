@@ -469,3 +469,6 @@
 ## 2026-12-24T06:18:07Z jc-7 (opus) app-larpinq goal 4
 - larpinq#1445 (feature/sig-larpinq-jc7-1224 -> feature/refactoring, non-draft, head f33bdefb): 7 units split, ratchet 0. TRAP: WorldCopyService is at phpmd ExcessiveClassComplexity 49 (one more branch anywhere in the class goes red).
 - Left over bounds on feature/refactoring (lizard): RegistrationChangeService::addParticipant (3 params, public), RegistrationService::syncParticipants 16 NLOC, CharacterPurchasesController::buy 16 NLOC (controller, try/catch), TicketCatalog::matchCode / CharacterConnectionGuard::checkMembership / CastingPreferenceGuard::check / PaymentFollowUp::overdueOutcome (3+ params), RegisterObjectFetcher::getObjects (6 params), RegistrationPlaces CCN fine now. Goal 2 still needs a seeded stack for #1438-#1440 Playwright proofs.
+
+2026-12-24T06:42:43Z jc-3 (sonnet) app-larpinq goal 4: larpinq#1446 (feature/sig-larpinq-jc3-1224 -> feature/refactoring, non-draft): RegistrationService::syncParticipants 16 -> 9 NLOC via savePlayers; 176 tests green, mutant caught. Left: CharacterPurchasesController::buy (try/catch controller) and the 3+-param guards. Goal 2 still needs a seeded stack.
+- 2026-12-24T06:42:43Z jc-3 run-end ~30m reason:other: larpinq buildable work is Opus/stack-only, one SIG PR pushed; buildiq lease lost to cb-7 lanes:app-larpinq

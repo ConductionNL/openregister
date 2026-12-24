@@ -764,3 +764,4 @@
 - TRAP: BudgetVotingService is at phpmd ExcessiveClassComplexity 54 (threshold 55, flags at >= 55?): no more helpers there. Check every class with `HOME=$(mktemp -d) vendor/bin/phpmd <file> text phpmd.xml` before and after a split.
 - decidiq had 0 open SIG PRs before this; lizard lists ~750 units over bounds on feature/refactoring. Largest left: DecisionIntegrationService::createDecision 45 / getOutcomeEnvelope 40, ApiController::index 41, ParticipationPublicationService::publishSummary 41, DecisionLifecycleService::attemptTransition 39, MotionAmendmentService::detectConflicts 39.
 - PHPUnit runs in a bare clone (phpunit.xml, notices/deprecations only).
+- 2026-12-24T06:37:38Z jc-7: tried DecisionIntegrationService::createDecision split; reverted: the class goes from under 55 to 59 on phpmd ExcessiveClassComplexity (any helper adds its base point), and phpcs forbids ?: (implicit true + inline if). Needs a class split (e.g. a DecisionCreation collaborator) first.

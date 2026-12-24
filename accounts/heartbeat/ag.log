@@ -2127,3 +2127,5 @@
 2026-12-24T05:44:11Z ag-4 end app-filinq green:yes scenarios:n/a perf:0 sig:2 units
 - 2026-12-24T05:44:11Z ag-4 run-end ~12m reason:other: remaining filinq/other app units are class splits or covered by open PRs, build goal Opus-only; context kept short lanes:app-filinq
 2026-12-24T06:22:24Z ag-1 start
+2026-12-24T06:42:34Z ag-1 end app-openregister green:partial perf:0 sig:1 unit
+- 2026-12-24T06:42:34Z ag-1 run-end 56m reason:other: openregister composer install took ~12 min, one small PR; ExampleSet size ratchet needs Opus design (#16923) lanes:app-openregister
