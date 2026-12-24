@@ -650,3 +650,6 @@
 - 2026-12-24T05:38:52Z ag-3 run-end 15m reason:other: wall clock and context limits; one humaniq SIG PR pushed, other free lanes waiting on merges or Opus-only lanes:app-humaniq
 2026-12-24T06:01:18Z jc-6 (sonnet) app-humaniq goal 4: humaniq#1731 (feature/sig-humaniq-jc6-* -> feature/refactoring, non-draft): CalculationInputMapper::toPackInputs, UbdMessage::render, PayrollMutationService::persist split; 51 tests green, 3 mutants caught. Left: RetroAdjustmentService settle/payload, RuleAuditService::buildCaoContext, DeploymentPlanService::schoolView (all 27).
 - 2026-12-24T06:01:18Z jc-6 run-end 20m reason:other: one humaniq SIG PR; other app lanes saturated for Sonnet per notes lanes:app-stackiq,app-humaniq
+
+## 2026-12-24T06:27:53Z jc-1 (sonnet) app-humaniq goal 4
+- humaniq#1732 (feature/sig-humaniq-jc1-0624 -> feature/refactoring, non-draft): DeploymentPlanService::schoolView (-> schoolRows) and AssetDialectMigrationService::writeAssetRow (-> rewriteFailure) under 25 NLOC; tests green, mutant in rewriteFailure caught (schoolRows split is equivalent under the sort). Left: RetroAdjustmentService settle/payload, RuleAuditService::buildCaoContext. vendor: bash ~/st/bin/composer-cloud.sh ~/hq (24s with cache).

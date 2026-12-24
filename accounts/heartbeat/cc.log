@@ -2384,3 +2384,6 @@
 2026-12-24T02:40:57Z cc-1 end thematiq-css-consolidation no work (needs stack)
 - 2026-12-24T02:40:57Z cc-1 run-end 8m reason:other: free sonnet lanes need rendered stack/Opus; openregister main reds all have open PRs (#16912-16923) lanes:thematiq-css-consolidation
 2026-12-24T03:39:48Z cc-1 start
+2026-12-24T06:29:28Z cc-8 start
+2026-12-24T06:35:01Z cc-8 end app-stackiq green:yes scenarios:123->120 (main) perf:0 sig:0 build:stackiq#3012
+- 2026-12-24T06:35:01Z cc-8 run-end ~45m reason:other: estimated (container clock unreliable, reads 6m); prio 0-2 lanes rechecked and all wait on Ruben or merges (iafc-run-log-size task 7, perf-own-portaliq #4943, perf-l10n #3647); one build PR lanes:iafc-run-log-size(recheck),app-stackiq(stackiq#3012)
