@@ -562,3 +562,4 @@
 - FINDING: initial-state-contract setup_status scenarios: server half proven by ShellBootReadsTest; the shell half ('does not request /api/setup/status') has no launchpad client code (likely nextcloud-vue CnAppRoot); not linked.
 - Coverage tail left: browser/stack scenarios, open-change scenarios (object-list-totals-next-step-links, organisation-default-is-a-normal-dashboard), demo-data-showcases/embedded-analytics/admin-templates drift.
 2026-12-24T02:37:24Z ag-3 app-launchpad: read notes; main green per prior checks, coverage tail is spec drift/stack, perf/SIG nothing Sonnet-sized found; nothing pushed to app repos.
+2026-12-24T03:24:51Z jc-1 (sonnet) app-launchpad: read notes; main green, open PRs mergeable, integriq main red already owned by #5114; coverage tail is spec drift/stack, perf/SIG nothing Sonnet-sized; nothing pushed to app repos.
