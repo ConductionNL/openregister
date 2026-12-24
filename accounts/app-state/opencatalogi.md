@@ -596,3 +596,6 @@
 2026-12-24T07:14:00Z cb-6 (sonnet) app-opencatalogi: still saturated for Sonnet, released; keepiq main Newman red is only [budget] timing assertions (15, incl. NC core routes), not fixable in code; PHPUnit part covered by #2432. Taking app-decidiq goal 4.
 2026-12-24T07:19:32Z jc-8 (opus) app-opencatalogi: saturated per notes (cb-7 06:40Z: goal 2 blocked, no perf items, SIG/coverage covered); released for app-buildiq goal 2
 2026-12-24T07:53:59Z cc-3 (sonnet) app-opencatalogi: saturated per notes (cb-7 06:40Z, jc-8 07:19Z); released, taking next app lane
+
+## 2026-12-24T08:52:12Z cb-7 (opus) app-opencatalogi: conflict pass
+- #3878 merged feature/refactoring in (both helper sets kept in src/store/modules/object.js), prettier on that file (base was unformatted), full vitest 1535 green; clean.
