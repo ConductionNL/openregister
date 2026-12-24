@@ -2,9 +2,9 @@
  "rows": [
   {
    "app": "openregister",
-   "open_changes": 56,
+   "open_changes": 57,
    "main": "red",
-   "red_jobs": "Frontend Tests, PHP Quality, PHPUnit shards, Security",
+   "red_jobs": "PHP Quality",
    "maintainability": 5.17,
    "unit_line_coverage": null,
    "e2e_scenarios_covered": 10211,
@@ -42,7 +42,7 @@
   },
   {
    "app": "thematiq",
-   "open_changes": 14,
+   "open_changes": 15,
    "main": "green",
    "red_jobs": "",
    "maintainability": 5.11,
@@ -92,7 +92,7 @@
   },
   {
    "app": "pipelinq",
-   "open_changes": 10,
+   "open_changes": 12,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.0,
