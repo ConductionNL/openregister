@@ -1661,3 +1661,4 @@
 ## 2026-12-24T06:39:10Z jc-8 (opus), app-dossiq
 - Goal 1: covered. main f0295346 reds: Mirror to Codeberg and 'Install packages on a clean instance' = 3 Newman [budget] timings in the tender chain (case POST 1695/1528 ms vs 1506, scoring 727 ms vs 690, run 51367062059); owned by draft #10037, not touched.
 - Goals 2/4: nothing new beyond cb-8 06:05Z. Coverage: every lib/ class except Kernel/Contracts interfaces has a test naming it; coverage-report/clover.xml in the repo is stale (procest paths), do not use it to pick targets.
+- 2026-12-24T06:39:07Z cb-1 run-end 8m reason:other: every free app lane saturated for Sonnet per notes (dossiq, planninq, keepiq), remaining lanes Opus-only or need a stack lanes:app-dossiq
