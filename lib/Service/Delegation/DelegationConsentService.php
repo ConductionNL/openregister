@@ -57,7 +57,6 @@ use DateInterval;
 use DateTime;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\DelegationGrantMapperInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use InvalidArgumentException;
 
 /**
@@ -98,14 +97,12 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param DelegationGrantMapperInterface $grants          Reads and writes grants.
-	 * @param ITimeFactory                   $clock           The moment of asking, answering and withdrawing.
-	 * @param ServiceAccounts|null           $serviceAccounts Which accounts may carry a standing grant; null means none.
+	 * @param DelegationGrantMapperInterface $grants      Reads and writes grants.
+	 * @param DelegationConsentEnvironment   $environment The clock and the service accounts.
 	 */
 	public function __construct(
 		private readonly DelegationGrantMapperInterface $grants,
-		private readonly ITimeFactory $clock,
-		private readonly ?ServiceAccounts $serviceAccounts = null,
+		private readonly DelegationConsentEnvironment $environment,
 	) {
 	}//end __construct()
 
@@ -193,7 +190,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 			throw new InvalidArgumentException('Only an administrator may give a standing grant.');
 		}
 
-		if ($this->serviceAccounts?->contains($ask->actingAs) !== true) {
+		if ($this->environment->serviceAccounts?->contains($ask->actingAs) !== true) {
 			throw new InvalidArgumentException(
 				sprintf('"%s" is not a service account; acting as a person needs that person\'s consent.', $ask->actingAs)
 			);
@@ -249,7 +246,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 * @return DelegationGrant The unsaved grant.
 	 */
 	private function pendingGrant(ConsentRequest $ask): DelegationGrant {
-		$now   = $this->clock->getDateTime();
+		$now   = $this->environment->clock->getDateTime();
 		$grant = new DelegationGrant();
 		$grant->setUuid($this->newUuid());
 		$grant->setPrincipal($ask->principal);
@@ -309,7 +306,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 		$this->assertMayAnswer(grant: $grant, caller: $caller);
 		$this->assertOutstanding(grant: $grant);
 
-		$now = $this->clock->getDateTime();
+		$now = $this->environment->clock->getDateTime();
 		$grant->setAnsweredAt($now);
 		$grant->setGrantedBy($answeredBy);
 
@@ -416,7 +413,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 		}
 
 		$grant->setStatus(DelegationGrant::STATUS_REVOKED);
-		$grant->setRevokedAt($this->clock->getDateTime());
+		$grant->setRevokedAt($this->environment->clock->getDateTime());
 
 		return $this->grants->update($grant);
 	}//end revoke()
@@ -450,14 +447,8 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 			'principal' => $grant->getPrincipal(),
 			'actingAs' => $grant->getActingAs(),
 			'scope' => ($grant->getScope() ?? []),
-			'expiresAt' => $grant->getExpiresAt()?->format('c'),
-			'requestedAt' => $grant->getRequestedAt()?->format('c'),
-			'answeredAt' => $grant->getAnsweredAt()?->format('c'),
-			'revokedAt' => $grant->getRevokedAt()?->format('c'),
+			...$this->moments(grant: $grant),
 			'grantedBy' => $grant->getGrantedBy(),
-			// Only a standing grant over a service account is granted with no
-			// expiry; an answered request always gets one.
-			'standing' => ($grant->getStatus() === DelegationGrant::STATUS_GRANTED && $grant->getExpiresAt() === null),
 			// Quoted, attributed, and never interpolated into the sentence the
 			// system speaks in its own voice.
 			'statedReason' => $grant->getReason(),
@@ -467,6 +458,26 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 			),
 		];
 	}//end describe()
+
+	/**
+	 * A grant's moments, ISO 8601, and whether it is standing.
+	 *
+	 * Only a standing grant over a service account is granted with no expiry;
+	 * an answered request always gets one.
+	 *
+	 * @param DelegationGrant $grant The grant.
+	 *
+	 * @return array<string, string|boolean|null> The moments and the standing flag.
+	 */
+	private function moments(DelegationGrant $grant): array {
+		return [
+			'expiresAt' => $grant->getExpiresAt()?->format('c'),
+			'requestedAt' => $grant->getRequestedAt()?->format('c'),
+			'answeredAt' => $grant->getAnsweredAt()?->format('c'),
+			'revokedAt' => $grant->getRevokedAt()?->format('c'),
+			'standing' => ($grant->getStatus() === DelegationGrant::STATUS_GRANTED && $grant->getExpiresAt() === null),
+		];
+	}//end moments()
 
 	/**
 	 * A fresh uuid.

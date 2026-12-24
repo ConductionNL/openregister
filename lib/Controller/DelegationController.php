@@ -269,12 +269,24 @@ class DelegationController extends Controller {
 			);
 		}
 
+		return $this->askOrGrant(caller: $caller, actingAs: $actingAs);
+	}//end request()
+
+	/**
+	 * Store a consent request, or, when the body says `standing: true`, give a standing grant.
+	 *
+	 * @param string $caller   The signed-in user.
+	 * @param string $actingAs The identity asked for.
+	 *
+	 * @return JSONResponse The request, the grant, or the refusal.
+	 */
+	private function askOrGrant(string $caller, string $actingAs): JSONResponse {
 		if (($this->request->getParams()['standing'] ?? false) === true) {
 			return $this->standingGrant(caller: $caller, actingAs: $actingAs);
 		}
 
 		return $this->storedRequest(caller: $caller, actingAs: $actingAs);
-	}//end request()
+	}//end askOrGrant()
 
 	/**
 	 * Give a standing grant over a service account, as the signed-in administrator.
@@ -300,7 +312,7 @@ class DelegationController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 
-		$this->auditStanding(event: 'created', grant: $grant, by: $caller);
+		$this->auditStanding(event: 'created', grant: $grant);
 
 		return new JSONResponse($this->consent->describe($grant), Http::STATUS_CREATED);
 	}//end standingGrant()
@@ -308,13 +320,14 @@ class DelegationController extends Controller {
 	/**
 	 * Write a standing grant's creation or withdrawal to the audit log.
 	 *
+	 * The signed-in user is the one who did it.
+	 *
 	 * @param string          $event What happened: created or revoked.
 	 * @param DelegationGrant $grant The standing grant.
-	 * @param string          $by    Who did it.
 	 *
 	 * @return void
 	 */
-	private function auditStanding(string $event, DelegationGrant $grant, string $by): void {
+	private function auditStanding(string $event, DelegationGrant $grant): void {
 		$this->logger->info(
 			message: '[DelegationController] Standing grant ' . $event,
 			context: [
@@ -322,7 +335,7 @@ class DelegationController extends Controller {
 				'principal' => $grant->getPrincipal(),
 				'actingAs' => $grant->getActingAs(),
 				'grantedBy' => $grant->getGrantedBy(),
-				'by' => $by,
+				'by' => (string)$this->callerUid(),
 			]
 		);
 	}//end auditStanding()
@@ -423,7 +436,7 @@ class DelegationController extends Controller {
 			act: fn (mixed $caller): DelegationGrant => $this->consent->revoke(grant: $grant, caller: $caller)
 		);
 		if ($standing === true && $response->getStatus() === Http::STATUS_OK) {
-			$this->auditStanding(event: 'revoked', grant: $grant, by: (string)$this->callerUid());
+			$this->auditStanding(event: 'revoked', grant: $grant);
 		}
 
 		return $response;

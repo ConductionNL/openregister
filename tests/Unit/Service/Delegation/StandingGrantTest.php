@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\DelegationGrantMapper;
 use OCA\OpenRegister\Service\Delegation\ConsentRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationCaller;
+use OCA\OpenRegister\Service\Delegation\DelegationConsentEnvironment;
 use OCA\OpenRegister\Service\Delegation\DelegationConsentService;
 use OCA\OpenRegister\Service\Delegation\ServiceAccounts;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -90,7 +91,7 @@ class StandingGrantTest extends TestCase {
 			$accounts = $this->serviceAccounts(group: 'service');
 		}
 
-		return new DelegationConsentService($mapper, $clock, $accounts);
+		return new DelegationConsentService($mapper, new DelegationConsentEnvironment($clock, $accounts));
 	}//end service()
 
 	/**

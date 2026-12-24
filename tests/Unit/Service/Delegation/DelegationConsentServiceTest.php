@@ -38,6 +38,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\DelegationGrantMapper;
 use OCA\OpenRegister\Service\Delegation\DelegationCaller;
+use OCA\OpenRegister\Service\Delegation\DelegationConsentEnvironment;
 use OCA\OpenRegister\Service\Delegation\DelegationConsentService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
@@ -103,7 +104,7 @@ class DelegationConsentServiceTest extends TestCase {
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getDateTime')->willReturnCallback(fn (): DateTime => clone $this->now);
 
-		return new DelegationConsentService($mapper, $clock);
+		return new DelegationConsentService($mapper, new DelegationConsentEnvironment($clock));
 	}
 
 	/**
