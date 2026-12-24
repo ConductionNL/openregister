@@ -262,7 +262,9 @@ class SubFlowNode extends LogicNodeBase implements
 			return $items;
 		}
 
-		return $this->dispatch(run: new SubFlowRun(target: $target, config: $config, context: $context), items: $items);
+		$run = new SubFlowRun(target: $target, config: $config, context: $context);
+
+		return $this->dispatch(run: $run, items: $run->seedItems(items: $items));
 	}//end execute()
 
 	/**
