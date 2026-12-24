@@ -17,6 +17,14 @@ First read `app-lanes/prompts/iafc/COMMON.md`, and follow it. App: integriq, bra
 - **Tests:** unit tests with a mocked HTTP client for each outcome, both paths, plus no-ownerCheck config. A vitest for the inline error if the component has tests. No live GitHub calls.
 - openspec: add the scenario to the existing `github-app-manifest-flow` / app-registration spec in the same PR.
 
+## Also: a way to disconnect (Ruben, 24 Dec)
+After deleting the wrong App on GitHub, Ruben found no way to remove it from the integriq admin screen. Add a "Verbinding verwijderen" / "Disconnect" action to the GitHub-app-verbinding screen (admin only, confirm dialog in its own file under `src/dialogs/`):
+- deletes the `github_app_connection` app config value;
+- removes `credentialId` from `issue_tracker_sync` when it names this connection's credential. This matters: `GitHubAppSyncWiring::wireSync()` only wires a new App when that value is empty, so a stale id silently leaves a NEW App unwired;
+- deletes the App credential through the broker as the acting admin (an organisation credential); if the broker refuses, say so and still clear integriq's own values;
+- tells the admin to delete or uninstall the App on GitHub too (link to its settings page when the slug is known).
+Tests for each step, including the stale-id case. Same PR is fine; split if it grows past ~400 lines.
+
 ## Do NOT
 Do not merge or release; the coordinator (local session apps-extra-11) merges. Do not touch the credential broker.
 
