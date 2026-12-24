@@ -188,3 +188,4 @@
 2026-12-24T01:51:30Z cb-3 start
 2026-12-24T01:53:04Z cb-3 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit
 2026-12-24T02:52:09Z cb-3 start
+2026-12-24T02:52:25Z cb-3 idle: every app-* lane leased, done or saturated for Sonnet (openregister remainder needs Opus + stack; others re-checked in the last hour)
