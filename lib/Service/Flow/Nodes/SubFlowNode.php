@@ -182,39 +182,72 @@ class SubFlowNode extends LogicNodeBase implements
 	 */
 	#[\Override]
 	public function configForm(): array {
-		// `flow` is the older spelling of `flowId`; the form writes `flowId`,
-		// which wins when both are present.
-		return [
-			[
-				'key' => 'flowId',
-				'label' => $this->l10n->t('Flow to run'),
-				'type' => 'select',
-				'help' => $this->l10n->t('It receives this step\'s items and runs as a run of its own, with its own log.'),
-				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/v1/flows',
-			],
-			[
-				'key' => 'wait',
-				'label' => $this->l10n->t('Wait for it to finish'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('On by default: the flow\'s result becomes this '
-					. 'step\'s items. Off queues the flow and carries on with the items as they were.'),
-			],
-			[
-				'key' => 'fanOut',
-				'label' => $this->l10n->t('Run once per item'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('Off by default: the flow runs once with every item.'),
-			],
-			[
-				'key' => 'keepItems',
-				'label' => $this->l10n->t('Keep this step\'s own items'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('Off by default. On, the flow still runs and a failed run still fails this '
-					. 'step, but the next steps get the items this step received instead of the flow\'s result.'),
-			],
-		];
+		return [$this->flowField(), $this->waitField(), $this->fanOutField(), $this->keepItemsField()];
 	}//end configForm()
+
+	/**
+	 * The form field naming the flow to run.
+	 *
+	 * `flow` is the older spelling of `flowId`; the form writes `flowId`, which wins when both are present.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function flowField(): array {
+		return [
+			'key' => 'flowId',
+			'label' => $this->l10n->t('Flow to run'),
+			'type' => 'select',
+			'help' => $this->l10n->t('It receives this step\'s items and runs as a run of its own, with its own log.'),
+			'required' => true,
+			'optionsFrom' => '/apps/openregister/api/v1/flows',
+		];
+	}//end flowField()
+
+	/**
+	 * The form field switching between waiting for the flow and queueing it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function waitField(): array {
+		return [
+			'key' => 'wait',
+			'label' => $this->l10n->t('Wait for it to finish'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t('On by default: the flow\'s result becomes this '
+				. 'step\'s items. Off queues the flow and carries on with the items as they were.'),
+		];
+	}//end waitField()
+
+	/**
+	 * The form field running the flow once per item.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function fanOutField(): array {
+		return [
+			'key' => 'fanOut',
+			'label' => $this->l10n->t('Run once per item'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t('Off by default: the flow runs once with every item.'),
+		];
+	}//end fanOutField()
+
+	/**
+	 * The form field keeping the step's own items instead of the flow's result.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
+	 */
+	private function keepItemsField(): array {
+		return [
+			'key' => 'keepItems',
+			'label' => $this->l10n->t('Keep this step\'s own items'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t('Off by default. On, the flow still runs and a failed run still fails this '
+				. 'step, but the next steps get the items this step received instead of the flow\'s result.'),
+		];
+	}//end keepItemsField()
 
 	/**
 	 * Reject a sub-flow step that names no flow.
