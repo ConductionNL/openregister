@@ -31355,3 +31355,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-24T12:42:01Z portal-boards-conduction-1220 (pool cc-8) READY portaliq#5033 new head 6ec7ab9 (origin/main merged in; gate 122 second fix: incidentLines takes two arguments, the gate now counts 3+ parameters; gate 122 PASS locally, check:specs 409)
 - 2026-12-24T12:42:11Z hydra#868 (pool jc-7) READY integriq#5206
 - 2026-12-24T12:48:48Z ConductionNL/.github#1188 (pool cc-8) READY .github#1189: bin/no-new-red.sh exits 0 (33 green, mergeable clean); the REST merge was refused by the session's auto mode, so it is left for the coordinator round.
+- 2026-12-24T12:49:23Z ConductionNL/.github#1188 (pool cc-8) NOTE nextcloud-vue#3671 all checks green (diff scope ran) but BLOCKED: development ruleset requires context 'Playwright (e2e)' that no job reports any more; needs an admin ruleset edit (Ruben).
