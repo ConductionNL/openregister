@@ -454,7 +454,7 @@ final class WebhookDeliveryRecorder {
 		switch ($webhook->getRetryPolicy()) {
 			case 'exponential':
 				// Exponential backoff: 2^attempt minutes.
-				return pow(2, $attempt) * 60;
+				return (int) pow(2, $attempt) * 60;
 			case 'linear':
 				// Linear backoff: attempt * 5 minutes.
 				return $attempt * 300;

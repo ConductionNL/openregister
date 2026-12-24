@@ -24,6 +24,19 @@ namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 
+if (function_exists('OCA\\OpenRegister\\Files\\Controller\\Support\\curl_init') === false) {
+	/**
+	 * Shadow of \curl_init().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function curl_init(mixed ...$args): mixed {
+		return FunctionShadow::call('curl_init', $args);
+	}
+}
+
 if (function_exists('OCA\\OpenRegister\\Files\\Controller\\Support\\file_get_contents') === false) {
 	/**
 	 * Shadow of \file_get_contents().

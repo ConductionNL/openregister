@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  * The pass-through members of OAuth2ConnectService.
  */
 #[CoversClass(OAuth2ConnectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2AuthorizationUrls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectCompletion::class)]
 #[UsesClass(OAuth2ConnectClients::class)]
 #[UsesClass(OAuth2ConnectSteps::class)]
 #[UsesClass(OAuth2ClientRegistration::class)]

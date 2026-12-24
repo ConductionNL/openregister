@@ -40,14 +40,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\VocabularyCodedOptions;
-use OCA\OpenRegister\Controller\Support\VocabularyConcepts;
+use OCA\OpenRegister\Controller\Support\VocabularyConceptReader;
 use OCA\OpenRegister\Controller\Support\VocabularyControllerServices;
+use OCA\OpenRegister\Controller\Support\VocabularyOptionsReader;
+use OCA\OpenRegister\Service\Vocabulary\DeclarationLookup;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http;
 use OCP\IRequest;
 
 /**
@@ -57,19 +61,25 @@ use OCP\IRequest;
  */
 class VocabularyController extends Controller {
 
-	/**
-	 * The concept reads: by uri, by (scheme, notation), and a scheme's concepts.
-	 *
-	 * @var VocabularyConcepts
-	 */
-	private readonly VocabularyConcepts $concepts;
+
+
+
+
 
 	/**
-	 * The coded-property option read.
+	 * Concept and scheme reads.
 	 *
-	 * @var VocabularyCodedOptions
+	 * @var VocabularyConceptReader
 	 */
-	private readonly VocabularyCodedOptions $codedOptions;
+	private readonly VocabularyConceptReader $concepts;
+
+	/**
+	 * The options one coded property offers.
+	 *
+	 * @var VocabularyOptionsReader
+	 */
+	private readonly VocabularyOptionsReader $options;
+
 
 	/**
 	 * Constructor.
@@ -86,8 +96,8 @@ class VocabularyController extends Controller {
 		VocabularyControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->concepts = new VocabularyConcepts(objectService: $services->objectService, request: $request);
-		$this->codedOptions = new VocabularyCodedOptions(services: $services, request: $request);
+		$this->concepts = new VocabularyConceptReader(objectService: $services->objectService);
+		$this->options = new VocabularyOptionsReader(request: $request, services: $services);
 	}//end __construct()
 
 	/**
@@ -119,9 +129,26 @@ class VocabularyController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function propertyOptions(): JSONResponse {
-		return $this->codedOptions->answer();
+		$schemaRef = trim((string)$this->request->getParam('schema', ''));
+		$property = trim((string)$this->request->getParam('property', ''));
+		$schemeUri = trim((string)$this->request->getParam('scheme', ''));
+
+		if (($schemaRef === '' || $property === '') && $schemeUri === '') {
+			return new JSONResponse(['message' => 'Either "schema" and "property", or "scheme", must be given.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$answer = $this->options->answer(new DeclarationLookup(schemaRef: $schemaRef, property: $property, schemeUri: $schemeUri));
+		if ($answer === null) {
+			return $this->notFound();
+		}
+
+		return new JSONResponse($answer);
 	}//end propertyOptions()
+
+
+
 
 	/**
 	 * GET /api/vocabulary/concept?uri=...
@@ -141,8 +168,14 @@ class VocabularyController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function resolveByUri(): JSONResponse {
-		return $this->concepts->byUri();
+		$uri = trim((string)$this->request->getParam('uri', ''));
+		if ($uri === '') {
+			return $this->notFound();
+		}
+
+		return $this->conceptAnswer(concept: $this->concepts->byUri(uri: $uri));
 	}//end resolveByUri()
 
 	/**
@@ -160,9 +193,31 @@ class VocabularyController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function resolveByNotation(): JSONResponse {
-		return $this->concepts->byNotation();
+		$scheme = trim((string)$this->request->getParam('scheme', ''));
+		$notation = trim((string)$this->request->getParam('notation', ''));
+		if ($scheme === '' || $notation === '') {
+			return $this->notFound();
+		}
+
+		return $this->conceptAnswer(concept: $this->concepts->byNotation(scheme: $scheme, notation: $notation));
 	}//end resolveByNotation()
+
+	/**
+	 * The concept, or the standard 404 when none was found.
+	 *
+	 * @param array<string, mixed>|null $concept The concept.
+	 *
+	 * @return JSONResponse The concept object, or the 404.
+	 */
+	private function conceptAnswer(?array $concept): JSONResponse {
+		if ($concept === null) {
+			return $this->notFound();
+		}
+
+		return new JSONResponse($concept);
+	}//end conceptAnswer()
 
 	/**
 	 * GET /api/vocabulary/concepts?scheme=...&q=...&_limit=&_offset=
@@ -180,7 +235,63 @@ class VocabularyController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function listConcepts(): JSONResponse {
-		return $this->concepts->list();
+		$scheme = trim((string)$this->request->getParam('scheme', ''));
+		if ($scheme === '') {
+			return new JSONResponse(['message' => 'Query parameter "scheme" is required.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$schemeUuid = $this->concepts->schemeUuid(schemeUriOrUuid: $scheme);
+		if ($schemeUuid === null) {
+			return $this->notFound();
+		}
+
+		$matching = $this->concepts->matching(schemeUuid: $schemeUuid, query: trim((string)$this->request->getParam('q', '')));
+		if ($matching === null) {
+			return new JSONResponse(['message' => 'Unable to list concepts.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return $this->conceptPage(matching: $matching);
 	}//end listConcepts()
+
+
+
+	/**
+	 * One page of concepts in the standard paginated objects envelope.
+	 *
+	 * @param array<int, array<string, mixed>> $matching The matching concepts.
+	 *
+	 * @return JSONResponse The envelope.
+	 */
+	private function conceptPage(array $matching): JSONResponse {
+		$limit = max(1, min(200, (int)$this->request->getParam('_limit', 20)));
+		$offset = max(0, (int)$this->request->getParam('_offset', 0));
+		$total = count($matching);
+
+		return new JSONResponse(
+			[
+				'results' => array_slice($matching, $offset, $limit),
+				'total' => $total,
+				'limit' => $limit,
+				'offset' => $offset,
+				'page' => ((int)floor($offset / max(1, $limit)) + 1),
+				'pages' => ((int)ceil($total / max(1, $limit))),
+			]
+		);
+	}//end conceptPage()
+
+
+
+
+
+
+	/**
+	 * The standard 404 error shape.
+	 *
+	 * @return JSONResponse
+	 */
+	private function notFound(): JSONResponse {
+		return new JSONResponse(['message' => 'Not Found'], Http::STATUS_NOT_FOUND);
+	}//end notFound()
 }//end class
