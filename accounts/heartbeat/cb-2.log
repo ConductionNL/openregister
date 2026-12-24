@@ -192,3 +192,5 @@
 2026-12-24T13:51:37Z cb-2 end ConductionNL/shillinq#4221 PR #4233 green, merge refused by sandbox, left for coordinator
 - 2026-12-24T13:51:37Z cb-2 run-end 12m reason:other: merge refused by sandbox, no further ready story stories:ConductionNL/shillinq#4221
 2026-12-24T14:44:33Z cb-2 start
+2026-12-24T14:50:26Z cb-2 end ConductionNL/dossiq#10373 released, needs refstack + ncvue lever; review queue fully claimed by jc-2/3/4
+- 2026-12-24T14:50:26Z cb-2 run-end 10m reason:other: review queue claimed by others, only ready sonnet story needs refstack stories:ConductionNL/dossiq#10373
