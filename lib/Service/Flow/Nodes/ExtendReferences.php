@@ -93,7 +93,7 @@ class ExtendReferences {
 
 			FlowFieldPath::assign(
 				json: $json,
-				write: new FieldAssignment(path: $property, value: $this->extend(owner: $scope->owner, value: $value, property: $property))
+				write: new FieldAssignment(path: $property, value: $this->extend(owner: $scope->owner, field: new FieldAssignment(path: $property, value: $value)))
 			);
 		}
 
@@ -114,18 +114,23 @@ class ExtendReferences {
 			return true;
 		}
 
+		return self::isReferenceList(value: $value);
+	}//end holdsReferences()
+
+	/**
+	 * Whether a value is a non-empty list of references.
+	 *
+	 * @param mixed $value The field's value.
+	 *
+	 * @return bool True for a list whose every entry is a reference.
+	 */
+	private static function isReferenceList(mixed $value): bool {
 		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {
 			return false;
 		}
 
-		foreach ($value as $entry) {
-			if (self::isReference(value: $entry) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end holdsReferences()
+		return array_filter($value, static fn (mixed $entry): bool => self::isReference(value: $entry) === false) === [];
+	}//end isReferenceList()
 
 	/**
 	 * Whether a value is one reference: non-empty text or an id.
@@ -141,20 +146,22 @@ class ExtendReferences {
 	/**
 	 * The object, or list of objects, a field's reference names.
 	 *
-	 * @param IUser  $owner    The acting identity.
-	 * @param mixed  $value    One reference or a list of them.
-	 * @param string $property The field, for the message.
+	 * @param IUser           $owner The acting identity.
+	 * @param FieldAssignment $field The field (for the message) and its value: one reference or a list of them.
 	 *
 	 * @return array The object, or the list of objects in the order of the references.
 	 *
 	 * @throws RuntimeException When a reference does not resolve for the acting identity.
 	 */
-	private function extend(IUser $owner, mixed $value, string $property): array {
-		if (is_array($value) === false) {
-			return $this->resolve(owner: $owner, reference: (string)$value, property: $property);
+	private function extend(IUser $owner, FieldAssignment $field): array {
+		if (is_array($field->value) === false) {
+			return $this->resolve(owner: $owner, reference: new FieldAssignment(path: $field->path, value: (string)$field->value));
 		}
 
-		return array_map(fn ($entry): array => $this->resolve(owner: $owner, reference: (string)$entry, property: $property), $value);
+		return array_map(
+			fn ($entry): array => $this->resolve(owner: $owner, reference: new FieldAssignment(path: $field->path, value: (string)$entry)),
+			$field->value
+		);
 	}//end extend()
 
 	/**
@@ -163,21 +170,20 @@ class ExtendReferences {
 	 * A URL names its object by its last path segment, as the endpoint rule
 	 * read it.
 	 *
-	 * @param IUser  $owner     The acting identity.
-	 * @param string $reference The uuid, id or URL.
-	 * @param string $property  The field, for the message.
+	 * @param IUser           $owner     The acting identity.
+	 * @param FieldAssignment $reference The field (for the message) and the uuid, id or URL it holds.
 	 *
 	 * @return array The object.
 	 *
 	 * @throws RuntimeException When the object cannot be read.
 	 */
-	private function resolve(IUser $owner, string $reference, string $property): array {
-		$identifier = self::identifierOf(reference: $reference);
+	private function resolve(IUser $owner, FieldAssignment $reference): array {
+		$identifier = self::identifierOf(reference: (string)$reference->value);
 
 		try {
 			$object = $this->reads->readAs(owner: $owner, identifier: $identifier);
 		} catch (Throwable $e) {
-			throw new RuntimeException($this->readFailure(where: [$identifier, $property], error: $e), 0, $e);
+			throw new RuntimeException($this->readFailure(where: [$identifier, $reference->path], error: $e), 0, $e);
 		}
 
 		return (array)$object->jsonSerialize();
