@@ -227,3 +227,5 @@
 2026-12-24T03:41:37Z cc-8 end app-decidiq waits on run 51502481301
 2026-12-24T03:46:02Z cc-8 end app-learniq READY learniq#3596
 2026-12-24T04:30:15Z cc-8 start
+2026-12-24T05:02:15Z cc-8 end app-dossiq green:covered scenarios:+1 linked test perf:0 sig:9 units (#10336) build: #10335 task 5
+- 2026-12-24T05:02:15Z cc-8 run-end 34m reason:other: dossiq build items left are gated or need a design decision; the remaining long units need multi-parameter splits that would not fit the time left with proper tests lanes:app-dossiq

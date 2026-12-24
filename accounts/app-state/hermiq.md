@@ -598,5 +598,7 @@
 
 2026-12-24T04:25:20Z ag-1 (sonnet) app-hermiq goal 4: hermiq#2584 (feature/sig-hermiq-ag1-1224 -> feature/refactoring, non-draft): GraphTraversal::node, EvalScheduleEditor::save, WorkspaceWrites::dispatch under 25 NLOC, tests green, mutant caught. Left: ProviderFactory::mapCliCompletion/callAnthropicChat; lizard -l php -T nloc=25 -w lib.
 - 2026-12-24T04:26:36Z ag-1 added ProviderFactory::mapCliCompletion split + CLI usage test to hermiq#2584; left callAnthropicChat (14 params, needs request object)
+2026-12-24T05:01:03Z cc-2 (sonnet) app-hermiq goal 4: hermiq#2585 (feature/sig-hermiq-cc2-1224b -> feature/refactoring, non-draft): CodeSandboxToolDescriptors x3, CustomToolDescriptors::describe, AgentMemoryTools::recallMemory, ScheduleRunJob::run, PublicChatEntryPoint::ask, Agent{Department,Ensemble}GuardListener::handle under 25 NLOC, mutant caught. Left: RegisterAgentLeafListener::handle, ListenerRegistrar x2, ProviderFactory::callAnthropicChat.
+- 2026-12-24T05:01:03Z cc-2 run-end 13m reason:other: openregister gates/perf lanes saturated or waiting, hermiq SIG pushed; stopping early (long tool-call blocks) lanes:thematiq-css-consolidation,or-main-gates-spec-1223,app-hermiq
 2026-12-24T04:58:53Z cb-4 (sonnet) app-hermiq: surveyed notes; SIG units all covered by open PRs #2577-#2584, build goal Sonnet-skipped, nothing buildable. No code pushed.
 - 2026-12-24T04:58:53Z cb-4 run-end 5m reason:other: hermiq saturated (SIG units covered by open PRs, build/perf none), all other app-* lanes leased or saturated per lastrun notes lanes:app-hermiq
