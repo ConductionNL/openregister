@@ -623,3 +623,4 @@
 2026-12-23T21:59:58Z cb-4 (sonnet) humaniq saturated (main green, nothing sonnet-sized); taking app-pipelinq goal 1 (main red check:schema-l10n)
 2026-12-23T23:29:54Z ag-2 (sonnet) app-humaniq: goal 1 covered; remaining goal-4 PHP units (ConnectionReporter::report etc.) are already at or near nloc 15, not worth a PR. Nothing pushed to app repos.
 - 2026-12-23T23:29:54Z ag-2 run-end 10m reason:other: every free app lane saturated or Opus-only per notes of cc-3/cc-6/jc-1/jc-2/cb-4; humaniq SIG leftovers trivial lanes:app-humaniq
+2026-12-24T00:27:55Z cc-7 (opus) app-humaniq goal 2: every open task is blocked outside humaniq (pension UPA/APG schemas from SIVI/APG; IPTO spec from DUO/OCW; time-entry tasks wait on integriq lanes; leave-stamp waits on openregister#16508 release). No buildable change. Moved to pipelinq.
