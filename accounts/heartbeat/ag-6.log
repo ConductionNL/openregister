@@ -102,3 +102,5 @@
 2026-12-24T00:24:34Z ag-6 run-end 38m reason:other: SchemaFlowImportListener needs a multi-class split that did not fit the remaining minutes; 9 phpmd PRs pushed lanes:app-openregister
 2026-12-24T00:24:59Z ag-6 run-end-correction 30m (the 38m above was an estimate; the clock says 23:55Z-2026-12-24T00:24:59Z)
 2026-12-24T00:56:49Z ag-6 end perf-own-portaliq-portals-1223 waiting on merge
+2026-12-24T00:57:14Z ag-6 end app-planninq saturated, no code
+- 2026-12-24T00:57:14Z ag-6 run-end 8m reason:other: no Sonnet-eligible work (planninq DONE, portaliq perf waits on #4943 merge, dossiq/openregister Sonnet goals exhausted per 10+ prior notes) lanes:perf-own-portaliq-portals-1223,app-planninq
