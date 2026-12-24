@@ -212,3 +212,5 @@
 2026-12-24T18:13:47Z cc-3 end ConductionNL/openregister#16989 reproduced gates 1-19 only, spec gates too slow to finish; claim released, no PR
 - 2026-12-24T18:13:47Z cc-3 run-end 28m reason:other: gate run too slow, no PR; review queue and assigned PRs were empty stories:ConductionNL/openregister#16989
 2026-12-24T18:55:46Z cc-3 start
+2026-12-24T18:58:10Z cc-3 end ConductionNL/stackiq#3035 review read in full (no findings) but approve+merge was blocked by auto mode; stackiq#3036 reviewed and merged
+- 2026-12-24T18:58:10Z cc-3 run-end 14m reason:other: auto mode blocked approve/merge post on stackiq#3035 stories:none
