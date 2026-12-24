@@ -5,16 +5,18 @@
 #   - base main (nextcloud-vue: development) from feature/*, hotfix/*, dependabot/* or release/v*, or any head into
 #     feature/{test-coverage,performance,refactoring};
 #   - author in accounts/fleet-authors.txt, open, non-draft, mergeable, no `hold` label, bin/no-new-red.sh passing;
+#   - approved for its current head by a worker other than its author, with no later change request
+#     (`bin/review-queue.py gate`, since 24 Dec 2026; the workflow sync and a revert of a red merge are exempt);
 #   - never the never-land list, zaakafhandelapp, Softwarecatalogus or ConductionNL/.github.
 # Usage: bin/pool-merge.sh [max] [repo ...]. DRY=1 prints what it would merge and skip, merges nothing, writes nothing
-# and never runs bin/no-new-red.sh (that script can update a PR branch), so a dry run changes nothing anywhere.
+# and runs bin/no-new-red.sh only with NNR_READONLY=1 (no update-branch), so a dry run changes nothing anywhere.
 st=${STATE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; cd $st || exit 1
 export DRY=${DRY:-}
 [ -n "$DRY" ] || { git fetch -q origin sig-pipeline/state && git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1; }
 # Authors the pool trusts, one login per line (accounts/fleet-authors.txt); a jq array for the filters below.
 AUTH=$(grep -vE '^\s*(#|$)' "$st/accounts/fleet-authors.txt" 2>/dev/null | jq -R . | jq -sc . ); [ -n "$AUTH" ] && [ "$AUTH" != "[]" ] || AUTH='["rubenvdlinde"]'
 export AUTH
-max=${1:-40}; shift 2>/dev/null; n=0; log=$(mktemp); export NNR="$st/bin/no-new-red.sh"
+max=${1:-40}; shift 2>/dev/null; n=0; log=$(mktemp); export NNR="$st/bin/no-new-red.sh" RQ="$st/bin/review-queue.py" STATE_DIR="$st"
 repos=${*:-openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq hydra design-system workspace-demo nextcloud-vue}
 # One PR list per repo; the labels come with it, so a `hold` costs no extra call. Prints "<ok|hold> <repo>#<n>".
 src() { for r in $repos; do
@@ -39,7 +41,13 @@ check() { ref=$1; log=$2; max=$3
   [ "$mg" = dirty ] && { echo "skip $ref not mergeable (CONFLICTING)" >> $log; return; }
   [ "$mg" = unknown ] && { echo "skip $ref not mergeable (UNKNOWN)" >> $log; return; }
   jq -e --argjson a "$AUTH" '.user.login as $u | $a | index($u) != null' <<<"$j" >/dev/null || { echo "skip $ref other author" >> $log; return; }
-  if [ -n "$DRY" ]; then echo "WOULD-MERGE $ref (mergeable_state $mg; bin/no-new-red.sh not run in a dry run)" >> $log; return; fi
+  # Nobody merges their own PR (Ruben, 24 Dec 2026): another worker's approval of the current head, and no later
+  # change request on it. Checked before no-new-red.sh, so an unreviewed PR never gets its branch updated.
+  rv=$(python3 "$RQ" gate "ConductionNL/$repo#$num" 2>&1); rc=$?; rv=$(tail -1 <<<"$rv")
+  [ $rc = 0 ] || { echo "skip $ref $rv" >> $log; return; }
+  if [ -n "$DRY" ]; then
+    why=$(NNR_READONLY=1 $NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
+    echo "WOULD-MERGE $ref (mergeable_state $mg; $rv; checks: ${why:-green})" >> $log; return; fi
   why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
   [ "$(grep -c ^MERGED $log)" -ge $max ] && return
   # Merges into one repo run one at a time: a parallel merge moves the base and GitHub refuses the next one.
