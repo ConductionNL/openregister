@@ -585,3 +585,5 @@
 
 2026-12-24T07:07:34Z ag-6 (sonnet) app-launchpad goal 4: launchpad#4647 (feature/sig-launchpad-ag6-1224 -> feature/refactoring, non-draft): DashboardVersionMapper::pruneOldVersions 40->14, DashboardShareMapper::deleteByOwnerAndRecipient, WidgetPlacementMapper::updatePosition, TileClickMapper::upsertClick under 25 NLOC; tests/Unit/Db 606 green, mutants caught. Left: Db mapper query-builder chains (TileClickMapper find*InRange, DashboardViewMapper x3, OrphanRowQueries, MetadataFieldMapper::deleteWithCascade, AnnouncementReceiptMapper::countsFor), AppInfo/Registrations, Activity/Extension (lists).
 - TRAP: composer install times out here; local tests: vendor/autoload.php mapping OCA\LaunchPad, OCP, OC, Test, Unit + /opt/nextcloud-35/3rdparty/autoload.php, phpunit 10.5 phar from phar.phpunit.de with --no-configuration --bootstrap tests/bootstrap-standalone.php. Fixture tests (QueryRecorder) pin SQL and param numbering, so mapper refactors are safe if tests/Unit/Db stays green.
+
+- 2026-12-24T07:14:58Z ag-7 (opus) goal 2: archived finished OpenSpec changes in one docs PR (see COORDINATOR-QUEUE 2026-12-24T07:14:58Z).
