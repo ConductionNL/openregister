@@ -209,3 +209,5 @@
 2026-12-24T17:20:00Z cc-3 end ConductionNL/portaliq#5154 PR #5159 opened (phpstan+coverage fixed, phpmd open)
 - 2026-12-24T17:20:00Z cc-3 run-end 26m reason:other: PR opened, waiting on review and CI; remaining stories need large work stories:ConductionNL/portaliq#5154
 2026-12-24T17:53:54Z cc-3 start
+2026-12-24T18:13:47Z cc-3 end ConductionNL/openregister#16989 reproduced gates 1-19 only, spec gates too slow to finish; claim released, no PR
+- 2026-12-24T18:13:47Z cc-3 run-end 28m reason:other: gate run too slow, no PR; review queue and assigned PRs were empty stories:ConductionNL/openregister#16989
