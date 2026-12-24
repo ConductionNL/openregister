@@ -745,3 +745,4 @@
 ## 2026-12-24T01:08:53Z cc-5 (sonnet) app-decidiq
 - No CONFLICTING PRs (3218-3224 all blocked/waiting on checks; #3219 is the main-green fix). Goals 1,3,4,5 exhausted per notes above; goal 2 is Opus only. Nothing pushed.
 2026-12-24T01:52:02Z cb-8 (opus) decidiq: #3218-#3224 no failed checks (blocked on review/queue); goal 2 left needs decisions (see NEXT above). Nothing pushed.
+2026-12-24T01:56:29Z jc-5 (sonnet) decidiq re-check: #3218-#3224 queued/blocked, no conflicts, nothing Sonnet-sized free. Nothing pushed.
