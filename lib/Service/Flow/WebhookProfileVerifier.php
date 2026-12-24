@@ -43,7 +43,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 class WebhookProfileVerifier {
 
 	/**
-	 * The app a flow's credential use is checked for.
+	 * The app a flow's credential use is checked for when the flow names no owning app.
 	 */
 	public const APP_ID = 'openregister';
 
@@ -65,18 +65,29 @@ class WebhookProfileVerifier {
 	 * @param array<string, mixed> $config The trigger node's config.
 	 * @param WebhookCall          $call   The call and the flow's credential identity.
 	 *
-	 * @return bool False for a malformed profile, no identity, and everything {@see verify()} refuses.
+	 * @return bool False for a malformed profile, no identity, and everything {@see verify()} refuses for every credential.
 	 *
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
+	 * @spec openspec/changes/webhook-verification-alternatives/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-may-verify-with-alternative-credentials
 	 */
 	public function admits(array $config, WebhookCall $call): bool {
 		try {
-			$profile = WebhookVerificationProfile::fromConfig(config: $config);
+			$profiles = WebhookVerificationProfile::allFromConfig(config: $config);
 		} catch (InvalidArgumentException) {
 			return false;
 		}
 
-		return trim($call->actingUserId) !== '' && $this->verify(profile: $profile, call: $call);
+		if (trim($call->actingUserId) === '') {
+			return false;
+		}
+
+		foreach ($profiles as $profile) {
+			if ($this->verify(profile: $profile, call: $call) === true) {
+				return true;
+			}
+		}
+
+		return false;
 	}//end admits()
 
 	/**
@@ -99,7 +110,30 @@ class WebhookProfileVerifier {
 		$signature = new HmacSignature(scheme: $profile->rule->scheme, message: $message, given: $given);
 
 		return $this->broker->verifyHmac(
-			check: new HmacCheck(credentialId: $profile->credentialRef, appId: self::APP_ID, actingUserId: $call->actingUserId, signature: $signature)
+			check: new HmacCheck(
+				credentialId: $profile->credentialRef,
+				appId: self::appOf(call: $call),
+				actingUserId: $call->actingUserId,
+				signature: $signature
+			)
 		);
 	}//end verify()
+
+	/**
+	 * The app the broker checks the credential's allowedApps against: the flow's owning app, else {@see APP_ID}.
+	 *
+	 * @param WebhookCall $call The call and the flow's credential identity.
+	 *
+	 * @return string The app id.
+	 *
+	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
+	 */
+	private static function appOf(WebhookCall $call): string {
+		$appId = trim($call->appId);
+		if ($appId === '') {
+			return self::APP_ID;
+		}
+
+		return $appId;
+	}//end appOf()
 }//end class

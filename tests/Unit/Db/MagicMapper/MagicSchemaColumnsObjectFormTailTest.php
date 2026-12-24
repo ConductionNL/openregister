@@ -20,11 +20,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(MagicSchemaColumns::class)]
+#[UsesClass(MagicObjectReferenceShape::class)]
 final class MagicSchemaColumnsObjectFormTailTest extends TestCase {
 
 	public function testACalendarRangeAndAnImageUrlAreNullableJsonColumns(): void {

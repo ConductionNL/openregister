@@ -148,7 +148,7 @@ class TextExtractionServiceGapTest extends TestCase {
 	public function testChunkDocumentShortTextSingleChunk(): void {
 		$shortText = 'This is a short piece of text that fits in one chunk easily.';
 
-		$result = $this->service->chunkDocument($shortText, [
+		$result = $this->service->chunker->chunkDocument($shortText, [
 			'chunk_size' => 1000,
 			'chunk_overlap' => 200,
 		]);
@@ -167,7 +167,7 @@ class TextExtractionServiceGapTest extends TestCase {
 	public function testChunkDocumentWithDefaultOptions(): void {
 		$text = 'A simple test text for default chunking options that is short enough.';
 
-		$result = $this->service->chunkDocument($text);
+		$result = $this->service->chunker->chunkDocument($text);
 
 		$this->assertGreaterThan(0, count($result));
 		$this->assertEquals($text, $result[0]['text']);
@@ -181,7 +181,7 @@ class TextExtractionServiceGapTest extends TestCase {
 	public function testChunkDocumentRemovesNullBytes(): void {
 		$dirtyText = "Hello\0World this is a test with null bytes\0 in it.";
 
-		$result = $this->service->chunkDocument($dirtyText, [
+		$result = $this->service->chunker->chunkDocument($dirtyText, [
 			'chunk_size' => 2000,
 		]);
 
@@ -197,7 +197,7 @@ class TextExtractionServiceGapTest extends TestCase {
 	public function testChunkDocumentNormalizesLineEndings(): void {
 		$text = "Line one\r\nLine two\rLine three\nLine four";
 
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 2000,
 		]);
 
@@ -213,7 +213,7 @@ class TextExtractionServiceGapTest extends TestCase {
 	public function testChunkDocumentUnknownStrategyFallback(): void {
 		$text = 'Short text for fallback strategy test.';
 
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 2000,
 			'strategy' => 'UNKNOWN_STRATEGY',
 		]);
@@ -230,7 +230,7 @@ class TextExtractionServiceGapTest extends TestCase {
 	public function testChunkDocumentReducesWhitespace(): void {
 		$text = "Word1     Word2\t\tWord3";
 
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 2000,
 		]);
 
@@ -247,7 +247,7 @@ class TextExtractionServiceGapTest extends TestCase {
 	public function testChunkDocumentRecursiveSmallParagraphs(): void {
 		$text = "First paragraph.\n\nSecond paragraph.";
 
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 2000,
 			'chunk_overlap' => 10,
 			'strategy' => 'RECURSIVE_CHARACTER',

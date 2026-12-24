@@ -13,7 +13,11 @@
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import pinia from './pinia.js'
-import { downloadJson, exportFilename, exportFlows } from './services/flowTransfer.js'
+import {
+	downloadJson,
+	exportFilename,
+	exportFlows,
+} from './services/flowTransfer.js'
 import { useNavigationStore } from './store/modules/navigation.js'
 
 /**
@@ -90,8 +94,22 @@ export async function exportSelectedFlows(scope) {
 		const document = await exportFlows(ids)
 		downloadJson(document, exportFilename(document.flows?.length ?? ids.length))
 	} catch (error) {
-		showError(error?.response?.data?.error || t('openregister', 'The flows could not be exported.'))
+		showError(exportFailureMessage(error))
 	}
+}
+
+/**
+ * The message shown when an export fails: the server's own error, or a generic one.
+ *
+ * @param {Error} error The failed request's error.
+ * @return {string} The message.
+ * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+ */
+function exportFailureMessage(error) {
+	return (
+		error?.response?.data?.error
+		|| t('openregister', 'The flows could not be exported.')
+	)
 }
 
 export default {

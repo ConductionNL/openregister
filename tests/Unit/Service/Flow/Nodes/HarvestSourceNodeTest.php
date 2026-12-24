@@ -177,6 +177,13 @@ class HarvestSourceNodeTest extends TestCase {
 		$this->assertSame([$summary], $node->execute(new FlowNodeCall(items: [['trigger' => 'schedule']], config: ['sourceId' => 'src-uuid'], context: $context)));
 	}
 
+	/**
+	 * A manual run emits the harvest summary with its counts as the node's output and stamps the source's last sync.
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#scenario-a-manual-run-records-its-summary-in-the-run-log
+	 *
+	 * @return void
+	 */
 	public function testARunHarvestsUnderTheLockAndEmitsTheSummary(): void {
 		$source  = $this->source();
 		$fetcher = $this->createMock(SourceFetcherInterface::class);

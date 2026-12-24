@@ -40,6 +40,8 @@ use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
@@ -213,7 +215,7 @@ final class FlowWiring {
 		FlowConsentSweepInterface::class => FlowConsentParking::class,
 		LifecycleTransitionInterface::class => TransitionEngine::class,
 		LifecycleOffEdgeMoveInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove::class,
-		\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
+		LifecycleOffEdgeMarksInterface::class => LifecycleOffEdgeMarks::class,
 		LifecycleTransientInputsInterface::class => LifecycleTransientInputs::class,
 		LifecycleActionsInterface::class => TransitionEngine::class,
 		ExpressionDefaultsInterface::class => ExpressionDefaults::class,

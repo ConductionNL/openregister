@@ -44,4 +44,15 @@ final class FlowWebhookCallReaders {
 		public readonly ?IncomingRequestParts $parts=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The call's parts, or an empty reader when none was supplied.
+	 *
+	 * @return IncomingRequestParts
+	 *
+	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 */
+	public function incoming(): IncomingRequestParts {
+		return ($this->parts ?? new IncomingRequestParts());
+	}//end incoming()
 }//end class

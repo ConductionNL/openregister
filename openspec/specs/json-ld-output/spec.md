@@ -43,11 +43,13 @@ data path.
 - WHEN the user requests it with `Accept: application/ld+json`
 - THEN the response status is 200 with `Content-Type: application/ld+json` and `Vary: Accept`
 - AND the body contains `@context`, `@id`, and `@type` alongside the object's data properties
+- @e2e exclude content negotiation with no screen of its own; asserted by phpunit:Controller\ObjectsControllerJsonLdTest::testShowEmitsJsonLdWhenNegotiatedAndEntitiesResolve
 
 #### Scenario: Default representation is unchanged
 - GIVEN the same object
 - WHEN it is requested without an `Accept` header or with `Accept: application/json`
 - THEN the response is byte-for-byte the existing plain-JSON representation (including the `@self` envelope)
+- @e2e exclude content negotiation with no screen of its own; asserted by phpunit:Controller\ObjectsControllerJsonLdTest::testThePlainJsonRepresentationIsUnchanged
 
 #### Scenario: Access control is representation-independent
 - GIVEN an object the user may NOT read under RBAC
@@ -145,6 +147,7 @@ resolvable against `@vocab`; invalid mappings rejected with 400).
 - WHEN the schema is saved via the schemas API
 - THEN the request fails with 400 and a structured validation error
 - AND the stored schema configuration is unchanged
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Controller\SchemasControllerJsonLdMappingTest::testUpdateRejectsInvalidMappingAndWritesNothing and phpunit:Controller\SchemasControllerJsonLdMappingTest::testCreateRejectsInvalidMapping
 
 ### Requirement: Registers MUST expose dereferenceable `@context` document endpoints
 

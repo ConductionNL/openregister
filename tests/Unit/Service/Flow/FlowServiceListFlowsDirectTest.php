@@ -51,6 +51,9 @@ use ReflectionProperty;
  * the last save's secrets once.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSave
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery

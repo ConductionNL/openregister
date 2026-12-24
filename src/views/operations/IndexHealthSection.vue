@@ -31,9 +31,9 @@
 		<table v-if="findings.length > 0" class="indexHealthTable">
 			<thead>
 				<tr>
-					<th>{{ t('openregister', 'Description') }}</th>
-					<th>{{ t('openregister', 'Count') }}</th>
-					<th>{{ t('openregister', 'Details') }}</th>
+					<th scope="col">{{ t('openregister', 'Description') }}</th>
+					<th scope="col">{{ t('openregister', 'Count') }}</th>
+					<th scope="col">{{ t('openregister', 'Details') }}</th>
 				</tr>
 			</thead>
 			<tbody>
