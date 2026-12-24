@@ -373,7 +373,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function stripWriteOnlyProperties(Schema $schema, array $object): array {
-		return $this->rules->writeOnly->strip(schema: $schema, object: $object);
+		return $this->rules->writeOnly(logger: $this->logger)->strip(schema: $schema, object: $object);
 	}//end stripWriteOnlyProperties()
 
 	/**
@@ -427,7 +427,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function collectOmittedWriteOnlyPaths(Schema $schema, array $incoming): array {
-		return $this->rules->writeOnly->omittedPaths(schema: $schema, incoming: $incoming);
+		return $this->rules->writeOnly(logger: $this->logger)->omittedPaths(schema: $schema, incoming: $incoming);
 	}//end collectOmittedWriteOnlyPaths()
 
 	/**
@@ -528,7 +528,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	#[\Override]
 	public function restoreWriteOnlyValues(array $prepared, OmittedWriteOnly $omitted): array {
 		// Nothing stored at a location: the value was never set, so normal PUT semantics apply there.
-		return $this->rules->writeOnly->restore(prepared: $prepared, omitted: $omitted);
+		return $this->rules->writeOnly(logger: $this->logger)->restore(prepared: $prepared, omitted: $omitted);
 	}//end restoreWriteOnlyValues()
 
 	/**

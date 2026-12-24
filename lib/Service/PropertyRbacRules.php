@@ -27,7 +27,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
 use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
 
 /**
  * The rule collaborators of PropertyRbacHandler, wired by DI autowiring.
@@ -43,26 +42,28 @@ final class PropertyRbacRules {
 	public readonly PropertyAuthorization $authorizations;
 
 	/**
-	 * The write-only half of the rules.
-	 *
-	 * @var PropertyWriteOnlyRules
-	 */
-	public readonly PropertyWriteOnlyRules $writeOnly;
-
-	/**
 	 * Bundle the services.
 	 *
 	 * @param ConditionMatcher          $conditionMatcher Condition matcher for match expressions.
 	 * @param FieldRulesSourceInterface $stateFieldRules  Resolver for the lifecycle state's field rules.
-	 * @param LoggerInterface|null      $logger           Logger for the write-only rules; absent, nothing is logged.
 	 */
 	public function __construct(
 		public readonly ConditionMatcher $conditionMatcher,
 		public readonly FieldRulesSourceInterface $stateFieldRules,
-		?LoggerInterface $logger = null,
 	) {
 		$this->authorizations = new PropertyAuthorization();
-		$sink = ($logger ?? new NullLogger());
-		$this->writeOnly = new PropertyWriteOnlyRules(paths: new WriteOnlyPathWalker(logger: $sink), logger: $sink);
 	}//end __construct()
+
+	/**
+	 * The write-only half of the rules, logging to the given logger.
+	 *
+	 * @param LoggerInterface $logger Logger for a stripped write-only property.
+	 *
+	 * @return PropertyWriteOnlyRules
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
+	 */
+	public function writeOnly(LoggerInterface $logger): PropertyWriteOnlyRules {
+		return new PropertyWriteOnlyRules(paths: new WriteOnlyPathWalker(logger: $logger), logger: $logger);
+	}//end writeOnly()
 }//end class
