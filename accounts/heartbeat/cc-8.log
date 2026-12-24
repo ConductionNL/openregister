@@ -224,3 +224,4 @@
 - 2026-12-24T02:57:37Z cc-8 run-end ~40m reason:context-full lanes:app-larpinq,app-learniq (released hub-keepiq-passwork-finish-1219: waits on Ruben's vault)
 2026-12-24T03:29:30Z cc-8 start
 2026-12-24T03:37:48Z cc-8 end mijn-conduction-build-r2-1222 READY portaliq#5049
+2026-12-24T03:41:37Z cc-8 end app-decidiq waits on run 51502481301
