@@ -80,7 +80,7 @@ class SubFlowNode extends LogicNodeBase implements
 	 *
 	 * @var string
 	 */
-	private const STACK_KEY = 'flowStack';
+	public const STACK_KEY = 'flowStack';
 
 	/**
 	 * Turns a flow id into a document.
