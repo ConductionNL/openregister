@@ -216,3 +216,5 @@
 2026-12-24T01:45:17Z cc-7 end app-dossiq green:covered build:or#16924+dossiq#10333(draft) scenarios:+6 linked (#10334) perf:0 sig:0
 - 2026-12-24T01:45:17Z cc-7 run-end 23m reason:context-full (two builds across OR+dossiq plus a coverage PR; notes in app-state/dossiq.md) lanes:app-dossiq
 2026-12-24T03:21:46Z cc-7 start
+2026-12-24T03:55:21Z cc-7 end app-shillinq green:covered build:shillinq#4205+portaliq#5030 scenarios:+4 linked (prepaid scenarios) perf:0 sig:4 units (#4206)
+- 2026-12-24T03:55:21Z cc-7 run-end 34m reason:other: shillinq buildable tasks done (3.1 needs the QUESTION answered, hours-to-humaniq needs live installs), 4 SIG units pushed; next free unit (InvoicePdfGenerator::renderHtml) too large for the time left lanes:app-shillinq
