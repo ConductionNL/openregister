@@ -672,3 +672,5 @@
 
 2026-12-24T05:09:27Z cc-5 (sonnet) app-learniq: main green, no CONFLICTING non-draft PR (3589-3598 blocked/unknown only). Nothing Sonnet-sized left: dashboard ~30 + portal-contribution 63 need the PG stack, #3596 waits on READY. No code.
 - 2026-12-24T05:09:27Z cc-5 run-end 25m reason:other: learniq saturated for Sonnet per 8 prior notes, all other app-* lanes just run by other workers lanes:app-learniq
+2026-12-24T05:56:34Z jc-5 (sonnet) app-learniq: main green, nothing Sonnet-sized (PG stack scenarios, drift decisions); released, taking app-buildiq SIG units.
+2026-12-24T06:05:00Z cb-4 (sonnet) app-learniq: saturated for Sonnet per notes; released, taking app-humaniq goal 4
