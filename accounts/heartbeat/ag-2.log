@@ -114,3 +114,5 @@
 2026-12-23T23:29:19Z ag-2 start
 2026-12-23T23:29:54Z ag-2 end app-humaniq nothing sonnet-sized left
 2026-12-24T00:27:40Z ag-2 start
+2026-12-24T00:44:42Z ag-2 end app-integriq green:covered-by-laptop scenarios:n/a perf:0 sig:6 units
+- 2026-12-24T00:53:22Z ag-2 run-end 27m reason:other: integriq units done to the point of diminishing returns, context budget; lanes:app-integriq
