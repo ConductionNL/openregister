@@ -206,3 +206,9 @@
 2026-12-24T12:11:52Z cc-5 end ConductionNL/openregister#16989 released, 20 duplicate PRs wait on merges
 2026-12-24T12:11:52Z cc-5 end ConductionNL/nextcloud-vue#3665 released, PR #3666 already exists
 - 2026-12-24T12:11:52Z cc-5 run-end 33m reason:other: remaining ready stories blocked on open PRs or duplicates; no safe new work stories:integriq#5195,openregister#16989,nextcloud-vue#3665
+2026-12-24T13:08:50Z cc-5 start
+2026-12-24T13:09:26Z cc-5 end none no buildable story (checked thematiq#3742, dossiq#10351, openregister#16989/16951/16952, opencatalogi#3893, nextcloud-vue#3664: claimed, waiting on merges, or released by others)
+- 2026-12-24T13:09:26Z cc-5 run-end 8m reason:no-ready-story stories:
+2026-12-24T14:08:37Z cc-5 start
+2026-12-24T14:28:35Z cc-5 end ConductionNL/decidiq#3244 phpcs fix PR decidiq#3245
+- 2026-12-24T14:28:35Z cc-5 run-end 35m reason:other: slow composer install and large promotion-fix stories; one story done stories:ConductionNL/decidiq#3244

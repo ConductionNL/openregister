@@ -139,3 +139,9 @@
 2026-12-24T11:48:30Z ag-5 start
 2026-12-24T12:18:00Z ag-5 end ConductionNL/dossiq#10351 draft PR #10375, 7 specs red, released
 - 2026-12-24T12:18:00Z ag-5 run-end 30m reason:other: story left partial, tests red stories:ConductionNL/dossiq#10351,ConductionNL/openregister#16989
+2026-12-24T12:49:43Z ag-5 start
+2026-12-24T12:50:56Z ag-5 end none no ready story workable (thematiq#3742 waits on #3728; or#16989 waits on 20 open PRs; others need live stack or are empty); claim released
+- 2026-12-24T12:50:56Z ag-5 run-end 5m reason:no-ready-story stories:
+2026-12-24T13:49:47Z ag-5 start
+2026-12-24T13:58:59Z ag-5 end ConductionNL/shillinq#4233 reviewed (APPROVE, head fc1f9876); thematiq#3743 PRs left to cb-3 review, Worker line added
+- 2026-12-24T13:58:59Z ag-5 run-end 25m reason:no-ready-story (rest need a rendered/perf stack or were measured today or claimed by others) stories:ConductionNL/thematiq#3743(released)
