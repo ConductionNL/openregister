@@ -93,3 +93,4 @@
 2026-12-24T03:31:30Z jc-8 end portal-boards-conduction-1220 pipelinq#5584 conflict already resolved by merge gate, no push
 2026-12-24T03:31:30Z jc-8 run-end ~45m
 2026-12-24T04:13:53Z jc-8 start
+2026-12-24T04:28:02Z jc-8 end app-dossiq green:covered scenarios:+1 linked perf:0 sig:0 (dossiq#10335)
