@@ -191,3 +191,6 @@
 - 2026-12-24T06:23:39Z cc-6 run-end 50m reason:other: or-schema-sources-l7 advanced, remaining check:strict and Playwright need a long run lanes:or-schema-sources-l7
 2026-12-24T08:15:54Z cc-6 start
 2026-12-24T08:17:55Z cc-6 end app-filinq filinq#3080 ChecksOwnPdf tests; run-end ~18m reason:context-full lanes:app-filinq
+2026-12-24T09:15:54Z cc-6 start
+2026-12-24T09:16:15Z cc-6 end none no workable story: workspace-demo#382 needs the laptop movie lane state; nextcloud-vue#3662 needs the live conduction demo sweep (axe at 4 modes), not available in this sandbox
+- 2026-12-24T09:16:15Z cc-6 run-end 5m reason:no-ready-story stories:none

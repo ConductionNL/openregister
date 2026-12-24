@@ -130,3 +130,6 @@
 2026-12-24T07:31:08Z ag-1 end app-learniq sig:5 units (learniq#3601); run used ~15m by the clock, earlier '34m' line in app-state was wrong; stopping: effort budget
 2026-12-24T08:21:51Z ag-1 start
 2026-12-24T08:26:56Z ag-1 end app-portaliq sig:3 units (portaliq#5076)
+2026-12-24T09:21:31Z ag-1 start
+2026-12-24T09:22:21Z ag-1 end ConductionNL/nextcloud-vue#3662 released: needs live demo sweep
+- 2026-12-24T09:22:21Z ag-1 run-end 5m reason:no-ready-story (burndown already measured today; env-sweep and demo film need live demo) stories:
