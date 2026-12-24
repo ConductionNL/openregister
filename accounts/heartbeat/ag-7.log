@@ -120,3 +120,7 @@
 2026-12-24T08:04:42Z ag-7 start
 2026-12-24T08:05:39Z ag-7 end coordinator 1 NOTE decided, health unchanged
 2026-12-24T08:05:55Z ag-7 start-lane app-openregister
+2026-12-24T08:43:35Z ag-7 end app-openregister green:FlowWiring phpmd fixed (#16948), EntityEventPublisher left scenarios:n/a perf:0 sig:1 unit
+- 2026-12-24T08:43:35Z ag-7 run-end 39m reason:goal-done-next-app-taken lanes:coordinator,app-openregister(#16948)
+- 2026-12-24T08:43:46Z ag-7 run-end correction: reason:other: #16948 pushed at ~39m; ~6m left is too short for another openregister item (composer stack + suite takes longer), so the run ends here lanes:coordinator,app-openregister(#16948)
+2026-12-24T09:02:57Z ag-7 start
