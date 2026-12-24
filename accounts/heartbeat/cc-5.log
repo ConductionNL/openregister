@@ -201,3 +201,8 @@
 2026-12-24T11:07:51Z cc-5 start
 2026-12-24T11:08:36Z cc-5 end ConductionNL/thematiq#3742 released: waits on thematiq#3728, needs rendered stack
 - 2026-12-24T11:08:36Z cc-5 run-end 8m reason:no-ready-story stories:none (thematiq#3742 released; or#16989 all gates have open PRs; .github#1185 already measured today)
+2026-12-24T12:07:58Z cc-5 start
+2026-12-24T12:11:52Z cc-5 end ConductionNL/integriq#5195 main already green, closed
+2026-12-24T12:11:52Z cc-5 end ConductionNL/openregister#16989 released, 20 duplicate PRs wait on merges
+2026-12-24T12:11:52Z cc-5 end ConductionNL/nextcloud-vue#3665 released, PR #3666 already exists
+- 2026-12-24T12:11:52Z cc-5 run-end 33m reason:other: remaining ready stories blocked on open PRs or duplicates; no safe new work stories:integriq#5195,openregister#16989,nextcloud-vue#3665

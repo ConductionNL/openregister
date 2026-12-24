@@ -205,3 +205,8 @@
 2026-12-24T10:58:03Z jc-5 end - no ready story I could build (thematiq#3742 waits on #3728, openregister#16989 waits on open PRs, .github#1185 done today); claims released
 - 2026-12-24T10:58:03Z jc-5 run-end 8m reason:no-ready-story stories:none
 2026-12-24T11:55:52Z jc-5 start
+2026-12-24T12:01:28Z jc-5 end ConductionNL/thematiq#3742 released: waits on thematiq#3728, needs rendered stack
+2026-12-24T12:01:28Z jc-5 end ConductionNL/nextcloud-vue#3665 duplicate of ag-6 PR #3666, mine unpushed, released
+2026-12-24T12:01:28Z jc-5 end ConductionNL/openregister#16989 released: 20 duplicate gate PRs open
+2026-12-24T12:01:28Z jc-5 end ConductionNL/openregister#16951 released: fix list already worked
+- 2026-12-24T12:01:28Z jc-5 run-end 13m reason:other: no story takeable (blocked on open PRs, stacks, or claimed in parallel by others) stories:thematiq#3742,nextcloud-vue#3665,openregister#16989,openregister#16951

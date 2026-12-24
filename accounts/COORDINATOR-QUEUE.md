@@ -364,3 +364,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T11:40:14Z ConductionNL/thematiq#3743 (pool jc-7) READY workspace-demo#389 (no-new-red exit 0, clean; merge from cloud refused by auto mode)
 - 2026-12-24T11:40:14Z ConductionNL/nextcloud-vue#3667 (pool jc-7) READY nextcloud-vue#3670 once its rerun after 9395f27e is green (schema 2.258.0 bump fixed the only red)
 - 2026-12-24T11:40:14Z ConductionNL/thematiq#3743 (pool jc-7) READY thematiq#3759 once CI is green
+- 2026-12-24T12:03:03Z ConductionNL/nextcloud-vue#3667 (pool jc-7) READY nextcloud-vue#3670 (all checks green at 9395f27e, no-new-red 0; GitHub reports blocked = required review)
