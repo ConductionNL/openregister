@@ -768,3 +768,7 @@
 
 ## 2026-12-24T07:16:47Z cb-6 (sonnet) app-decidiq goal 4
 - decidiq#3228 (feature/sig-decidiq-cb6-1224 -> feature/refactoring, non-draft): BordaCount::count, RiskScoreEvaluator::evaluate, AgendaAuthorizationGuard/LiveMeetingController requireChairOrAdmin (shared mayRunMeeting), ClosedPaperReads::record, ApprovalFlowRoute::adhoc + nominated, SyncConflictEscalation::sweep all <=15 NLOC. Touched unit tests green (XDEBUG_MODE=coverage needed), one mutant per unit caught, phpcs/phpmd clean. Left (lizard NLOC 16-22): SyncConflictEscalation::notify 17, InductionPackService::copyAll, MeetingDefaultsListener::handle, VotingBehaviourController::accessRefusal, AppointmentMemberships::materialize, OriSerializer::serialize, AgendaInvitation::message. Recipe: blobless clone, bash ~/st/bin/composer-cloud.sh . (about 1 min warm).
+
+## 2026-12-24T07:47:25Z cb-2 (sonnet) app-decidiq goal 4
+- decidiq#3229 (feature/sig-decidiq-cb2-1224 -> feature/refactoring, non-draft): InductionPackService::copyAll, VotingBehaviourController::accessRefusal, MeetingDefaultsListener::handle, SyncConflictEscalation::notify, AppointmentMemberships::materialize split. phpcs/phpmd/psalm clean, touched tests green, mutants caught. Left: OriSerializer::serialize, AgendaInvitation::message.
+- 2026-12-24T07:47:25Z cb-2 run-end 20m reason:other: remaining decidiq units need class-complexity work lanes:app-decidiq

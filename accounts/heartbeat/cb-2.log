@@ -177,3 +177,5 @@
 2026-12-24T06:46:00Z cb-2 start
 2026-12-24T06:46:40Z cb-2 end app-planninq saturated, nothing pushed
 - 2026-12-24T06:46:40Z cb-2 run-end 8m reason:other: all app lanes saturated or leased for Sonnet; main reds are release/Dependabot jobs only lanes:app-planninq
+2026-12-24T07:43:25Z cb-2 start
+2026-12-24T07:47:25Z cb-2 end app-decidiq sig:5 units
