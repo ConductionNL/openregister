@@ -820,3 +820,5 @@
 2026-12-24T06:32:56Z cb-6 more on #5147: ScriptRuleGuardListener::refusal and RegistrySubscriptionRequestedListener::handle split (58 listener tests green, mutants caught). Left: ApiProductPublishGuard::handle 38, DsoActivityMappingGuard/MessageSchemaDocument handle 27, EventListenerBindings register* 31/38, Repair/* run units.
 
 2026-12-24T06:42:38Z cc-1 (sonnet) app-integriq goal 4: integriq#5148 (feature/refactor-iq-cc1-20261224 -> feature/refactoring, non-draft): DsoActivityMappingGuardListener::handle (problemWith) and MessageSchemaDocumentListener::handle (savedObject) under 25 NLOC; 14 tests green, mutants caught. ApiProductPublishGuard::handle is in open #5144. Left: EventListenerBindings register*, Repair/* run units.
+
+- 2026-12-24T07:17:05Z ag-7 (opus, beside cc-3's SIG work, openspec/docblocks only) goal 2: integriq#5149 archived six finished OpenSpec changes; six more wait on #5143/#5125.
