@@ -37,21 +37,41 @@ use Throwable;
 class FlowRunMigrationRetargets {
 
 	/**
+	 * The task mapper, when there is one.
+	 *
+	 * @var TaskMapper|null
+	 */
+	private readonly ?TaskMapper $tasks;
+
+	/**
+	 * The stream mapper, when there is one.
+	 *
+	 * @var FlowStreamMapperInterface|null
+	 */
+	private readonly ?FlowStreamMapperInterface $streams;
+
+	/**
+	 * Maps a node onto its target.
+	 *
+	 * @var FlowRunMigrationMapping
+	 */
+	private readonly FlowRunMigrationMapping $mapping;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowRunMigrationMapping        $mapping Maps a node onto its target.
-	 * @param LoggerInterface                $logger  The logger.
-	 * @param TaskMapper|null                $tasks   The open tasks a run raised.
-	 * @param FlowStreamMapperInterface|null $streams The run's streams.
+	 * @param LoggerInterface          $logger The logger.
+	 * @param FlowRunMigrationStores   $stores The task and stream stores.
 	 *
 	 * @spec openspec/specs/flow-run-migration/spec.md
 	 */
 	public function __construct(
-		private readonly FlowRunMigrationMapping $mapping,
 		private readonly LoggerInterface $logger,
-		private readonly ?TaskMapper $tasks=null,
-		private readonly ?FlowStreamMapperInterface $streams=null,
+		FlowRunMigrationStores $stores,
 	) {
+		$this->tasks   = $stores->tasks;
+		$this->streams = $stores->streams;
+		$this->mapping = new FlowRunMigrationMapping();
 	}//end __construct()
 
 	/**
@@ -101,10 +121,7 @@ class FlowRunMigrationRetargets {
 			$this->streams->update($stream);
 			return 1;
 		} catch (Throwable $e) {
-			return $this->notMoved(
-				message: 'a stream of migrated run ' . $migration->runUuid . ' still stands on ' . $place,
-				error: $e
-			);
+			return $this->notMoved(message: 'a stream of migrated run '.$migration->runUuid.' still stands on '.$place, error: $e);
 		}
 	}//end moveStream()
 
@@ -175,10 +192,7 @@ class FlowRunMigrationRetargets {
 			$this->tasks->update($task);
 			return 1;
 		} catch (Throwable $e) {
-			return $this->notMoved(
-				message: 'task ' . (string)$task->getUuid() . ' of migrated run ' . $migration->runUuid . ' still names its old step',
-				error: $e
-			);
+			return $this->notMoved(message: 'task '.(string)$task->getUuid().' of migrated run '.$migration->runUuid.' still names its old step', error: $e);
 		}
 	}//end retargetTask()
 }//end class

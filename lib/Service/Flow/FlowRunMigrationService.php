@@ -83,26 +83,6 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 */
 	public const LOG_ENTRY = 'migrated';
 
-	/**
-	 * Pure subject-wide answers.
-	 *
-	 * @var FlowRunMigrationSubjects
-	 */
-	private readonly FlowRunMigrationSubjects $subjects;
-
-	/**
-	 * Pure place, step, stream and timer mapping.
-	 *
-	 * @var FlowRunMigrationMapping
-	 */
-	private readonly FlowRunMigrationMapping $mapping;
-
-	/**
-	 * Re-points tasks and streams.
-	 *
-	 * @var FlowRunMigrationRetargets
-	 */
-	private readonly FlowRunMigrationRetargets $retargets;
 
 	/**
 	 * Constructor.
@@ -122,10 +102,16 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		private readonly ?TaskMapper $tasks = null,
 		private readonly ?FlowStreamMapperInterface $streams = null,
 	) {
-		$this->subjects = new FlowRunMigrationSubjects();
-		$this->mapping  = new FlowRunMigrationMapping();
-		$this->retargets = new FlowRunMigrationRetargets(mapping: $this->mapping, logger: $logger, tasks: $tasks, streams: $streams);
 	}//end __construct()
+
+	/**
+	 * The re-pointer for tasks and streams.
+	 *
+	 * @return FlowRunMigrationRetargets
+	 */
+	private function retargets(): FlowRunMigrationRetargets {
+		return new FlowRunMigrationRetargets(logger: $this->logger, stores: new FlowRunMigrationStores(tasks: $this->tasks, streams: $this->streams));
+	}//end retargets()
 
 	/**
 	 * Whether this run's marking fits the target, and where it would land.
@@ -283,8 +269,8 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		// AFTER the run is written, deliberately. A timer superseded against a
 		// run that then failed to save would point at a node the run is not on.
 		$moved = $this->supersedeTimers(migration: $migration);
-		$retargeted = $this->retargets->retargetTasks(migration: $migration);
-		$retargeted += $this->retargets->moveStreams(migration: $migration);
+		$retargeted = $this->retargets()->retargetTasks(migration: $migration);
+		$retargeted += $this->retargets()->moveStreams(migration: $migration);
 
 		$this->logApplied(move: $move, timersSuperseded: $moved, retargeted: $retargeted);
 	}//end apply()
@@ -393,7 +379,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 */
 	public function migrateSubjectRuns(SubjectRunsMigration $request): array {
 		$live = $this->liveRunsOf(subjectUuid: $request->subjectUuid);
-		$refused = $this->subjects->subjectRefusal(live: $live, targetDefinitionRef: $request->targetDefinitionRef);
+		$refused = (new FlowRunMigrationSubjects())->subjectRefusal(live: $live, targetDefinitionRef: $request->targetDefinitionRef);
 		if ($refused !== null) {
 			return $refused;
 		}
@@ -403,7 +389,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			($live ?? [])
 		);
 
-		return $this->subjects->subjectOutcome(outcomes: $outcomes, targetDefinitionRef: $request->targetDefinitionRef);
+		return (new FlowRunMigrationSubjects())->subjectOutcome(outcomes: $outcomes, targetDefinitionRef: $request->targetDefinitionRef);
 	}//end migrateSubjectRuns()
 
 	/**
@@ -451,7 +437,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		return array_values(
 			array_filter(
 				$this->runs->findAllRuns(listing: $listing, viewer: $everyone),
-				fn (mixed $run): bool => $this->mapping->migratableOn(run: $run, version: $version)
+				fn (mixed $run): bool => (new FlowRunMigrationMapping())->migratableOn(run: $run, version: $version)
 			)
 		);
 	}//end runsOnVersion()
@@ -474,7 +460,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			$log = [];
 		}
 
-		$log[] = $this->mapping->logEntry(run: $run, migration: $migration);
+		$log[] = (new FlowRunMigrationMapping())->logEntry(run: $run, migration: $migration);
 
 		return $log;
 	}//end appendLog()
@@ -500,7 +486,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 
 		$moved = 0;
 		foreach ($this->timers->timers->findOpenByRun(runUuid: $migration->runUuid) as $timer) {
-			if ($this->mapping->nodeMoved(timer: $timer, mapping: $mapping) === true && $this->supersede(timer: $timer, migration: $migration) === true) {
+			if ((new FlowRunMigrationMapping())->nodeMoved(timer: $timer, mapping: $mapping) === true && $this->supersede(timer: $timer, migration: $migration) === true) {
 				$moved++;
 			}
 		}
@@ -531,12 +517,12 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 
 		$placeItems = $run->getPlaceItems();
 		if (is_array($placeItems) === true) {
-			$run->setPlaceItems($this->mapping->rekeyed(byPlace: $placeItems, mapping: $mapping));
+			$run->setPlaceItems((new FlowRunMigrationMapping())->rekeyed(byPlace: $placeItems, mapping: $mapping));
 		}
 
 		$context = $run->getContext();
 		if (is_array($context) === true && is_array($context['resumeState'] ?? null) === true) {
-			$context['resumeState'] = $this->mapping->rekeyed(byPlace: $context['resumeState'], mapping: $mapping);
+			$context['resumeState'] = (new FlowRunMigrationMapping())->rekeyed(byPlace: $context['resumeState'], mapping: $mapping);
 			$run->setContext($context);
 		}
 	}//end moveWaitingState()
