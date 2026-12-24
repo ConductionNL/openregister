@@ -125,3 +125,5 @@
 - 2026-12-24T04:26:51Z ag-1 run-end 6m reason:other: sandbox clock shows 6m; free lanes saturated for Sonnet (thematiq css: 8 open PRs, learniq: PG stack/decisions, keepiq: runner noise); hermiq#2584 pushed lanes:thematiq-css-consolidation,app-learniq,app-hermiq,app-keepiq
 2026-12-24T05:21:02Z ag-1 start
 2026-12-24T05:22:38Z ag-1 end app-opencatalogi saturated, released; keepiq#2432 main-green fix
+2026-12-24T07:21:47Z ag-1 start
+2026-12-24T07:28:50Z ag-1 end app-learniq green:n/a scenarios:0 perf:0 sig:3 units (learniq#3601)
