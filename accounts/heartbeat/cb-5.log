@@ -189,3 +189,4 @@
 2026-12-24T04:03:52Z cb-5 start
 2026-12-24T04:04:22Z cb-5 end app-buildiq saturated for Sonnet, nothing pushed
 2026-12-24T05:06:14Z cb-5 start
+2026-12-24T05:07:09Z cb-5 end app-dossiq green:covered scenarios:0 perf:0 sig:0 (saturated for Sonnet)
