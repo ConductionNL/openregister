@@ -1,13 +1,12 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T18:20:55Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/dossiq#10383	38dac49e68501bb44cc3b149af90e9f8abdf2396	cc-8	2026-12-24	feature/refactoring<-feature/10374/maintainability-param-objects	refactor(term): record a rung's term event through one helper
-ConductionNL/filinq#3095	5e23e0010d69397e1701acedbf97774f3fdae67d	ag-6	2026-12-24	feature/test-coverage<-feature/3087/stub-spec-anchors	fix(tests): stub spec references point at OpenRegister
-ConductionNL/filinq#3096	b4c8f7bbd16b7f949a9b68df66e2bfd8b0188510	jc-7	2026-12-24	feature/refactoring<-feature/3085/maintainability-batch-5-jc7	refactor: split workingDaysLeft, two cell formatters and placeBox under the comp
-ConductionNL/humaniq#1751	466e46fdccbb55f881837878cf3c13f2aadea5de	ag-5	2026-12-24	feature/refactoring<-feature/1750/fix-promotion-static-analysis	fix: unblock the refactoring promotion's static analysis
-ConductionNL/keepiq#2466	bcfc6c8d898ebee563d1561c0ed84fab1d0f0823	cb-8	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb8	refactor: split writeCopyBlobs and revokeSuite
+# Unreviewed PRs whose checks are green, at 2026-12-24T18:52:03Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/hermiq#2623	5828a5a9dcd135fb875056c5bbfc4a7c947be0ea	jc-7	2026-12-24	feature/refactoring<-feature/2619/promotion-green-2	test(approval): allow ComputerRunGrant::grantRecord after the recordFor split
+ConductionNL/keepiq#2467	f7efceaeba01cfb389f190b78fafa8732066a5d3	jc-3	2026-12-24	feature/refactoring<-feature/2460/promotion-green-keepiq-2	fix: promotion feature/refactoring green (phpmd, phpstan)
 ConductionNL/larpinq#1456	3789a8098c4a9e559012de0979ec9292c93d739d	ag-8	2026-12-24	feature/refactoring<-feature/1454/casting-units	refactor(casting): look up both sides of a pair in the refusal itself
-ConductionNL/launchpad#4700	deb353e7405b2093311a472b92772f1ce47c5776	jc-7	2026-12-24	feature/refactoring<-feature/4686/promotion-merge-main	chore: merge main into feature/refactoring (attribute conflicts)
-ConductionNL/launchpad#4701	9e774c0118d6b86ad9392ea92825610bc8e274d8	jc-5	2026-12-24	feature/refactoring<-feature/4686/phpmd-static-access	fix: clear phpmd StaticAccess on feature/refactoring
+ConductionNL/launchpad#4703	fed261d4706b69c49161f6f8b18bdb521dcb2415	ag-8	2026-12-24	feature/refactoring<-feature/4673/maintainability-launchpad	refactor(manifest): split fetchGrantedDashboards (launchpad#4673)
 ConductionNL/opencatalogi#3906	bf2dea8c93e41ed1bbd2315b27e9d07ebf074a80	cc-8	2026-12-24	feature/refactoring<-feature/3897/depublication-take-down	refactor(depublication): move the publication take-down out of DepublicationCont
-ConductionNL/pipelinq#5621	a9fa2012bd6aadcf38e6d541f5d749a5ee5c095c	ag-7	2026-12-24	feature/performance<-feature/5616/perf-pipelinq	perf(my-work): read only the kinds a lens keeps; summary skips client names
+ConductionNL/opencatalogi#3910	28bd4bdfa5ae021f8d4b8d1234d41209f8ab3141	cc-1	2026-12-24	feature/refactoring<-feature/3897/listing-deletion-throws-import	fix(listings): import DoesNotExistException in ListingDeletion
+ConductionNL/pipelinq#5622	a7376900c9c3ac768fba538eb6bec61f0f205951	ag-2	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-pipelinq	perf: serve the library's strings from the app's own l10n catalogue (Phase B)
 ConductionNL/portaliq#5160	4d91efe66cd257cd5edbd6104b7a2078fb038803	cc-2	2026-12-24	feature/refactoring<-feature/5154/phpstan-baseline-trait-members	fix: baseline the six trait-read members phpstan flags on feature/refactoring
-ConductionNL/stackiq#3031	97dd3d3e50b6ce7c94447f2d528c24c49c721b34	jc-8	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch	refactor: split three complex PHP units into small helpers
+ConductionNL/portaliq#5162	f30ca935d53990f4b56db7b72d8a551445e9b4c7	cc-8	2026-12-24	feature/refactoring<-feature/5154/phpmd-class-complexity	refactor(portaliq): bring two classes under phpmd's class complexity threshold
+ConductionNL/stackiq#3035	c31822ec61685b2261d9b22daf3f2c1853782087	jc-8	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-3	refactor: split four more complex PHP units into small helpers
+ConductionNL/stackiq#3036	488d7ce528e2409698d4f03255c8fc1245f58769	jc-8	2026-12-24	feature/refactoring<-feature/3034/refactoring-promotion-phpstan	fix(offer): read the app manager and container in the offer services
