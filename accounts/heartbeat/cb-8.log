@@ -168,3 +168,5 @@
 2026-12-24T01:25:55Z cb-8 start
 2026-12-24T01:50:52Z cb-8 end app-launchpad green:yes scenarios:150->146 perf:0 sig:0 (PR #4638 fix to main)
 2026-12-24T01:52:53Z cb-8 end app-planninq,app-decidiq,app-buildiq checks: no reds, buildiq preview finding noted
+2026-12-24T02:25:36Z cb-8 start
+2026-12-24T02:28:08Z cb-8 end conduction-boards-gap-1217 workspace-demo#377 draft, Image run 51491403603 running

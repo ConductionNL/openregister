@@ -1,1 +1,1 @@
-2026-12-24T01:54:54Z jc-7 live 16-app proof: run done at 512M (peak 414 MiB, 0 refusals, login copy ok); cron killer is versioniq AdvisoryRefreshJob, noted
+2026-12-24T02:32:48Z jc-7 round 3: answered from code; stuck path = 'skipped' recorded with fingerprint mid-upgrade; openregister#16928 READY; occ unblock steps in queue
