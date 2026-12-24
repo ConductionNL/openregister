@@ -41,20 +41,6 @@ use Throwable;
  */
 class ObjectActionFlowRun {
 	/**
-	 * Starts the flow and holds the write-only inputs.
-	 *
-	 * @var ObjectActionFlowStarter
-	 */
-	private readonly ObjectActionFlowStarter $starter;
-
-	/**
-	 * Answers the run and records its outcome.
-	 *
-	 * @var ObjectActionFlowAnswers
-	 */
-	private readonly ObjectActionFlowAnswers $answers;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectActionFlowEngines $engines  The steps store, the flow engine and the macro resolver.
@@ -68,9 +54,25 @@ class ObjectActionFlowRun {
 		private readonly ObjectActionRunRecorder $recorder,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->starter = new ObjectActionFlowStarter(engines: $engines);
-		$this->answers = new ObjectActionFlowAnswers(engines: $engines, recorder: $recorder);
 	}//end __construct()
+
+	/**
+	 * Starts the flow and holds the write-only inputs.
+	 *
+	 * @return ObjectActionFlowStarter
+	 */
+	private function starter(): ObjectActionFlowStarter {
+		return new ObjectActionFlowStarter(engines: $this->engines);
+	}//end starter()
+
+	/**
+	 * Answers the run and records its outcome.
+	 *
+	 * @return ObjectActionFlowAnswers
+	 */
+	private function answers(): ObjectActionFlowAnswers {
+		return new ObjectActionFlowAnswers(engines: $this->engines, recorder: $this->recorder);
+	}//end answers()
 
 	/**
 	 * Run a flow or steps body.
@@ -89,17 +91,17 @@ class ObjectActionFlowRun {
 		$definition          = $invocation->definition;
 		[$storable, $secret] = $this->inputs->split(inputs: $invocation->inputs, writeOnly: $definition->writeOnlyInputs());
 		$run = new FlowBodyRun(target: $target, definition: $definition, storable: $storable);
-		$ref = $this->starter->holdSecrets(secret: $secret);
+		$ref = $this->starter()->holdSecrets(secret: $secret);
 
 		try {
-			$start = $this->starter->start(run: $run, context: $this->starter->context(run: $run, ref: $ref));
+			$start = $this->starter()->start(run: $run, context: $this->starter()->context(run: $run, ref: $ref));
 		} catch (Throwable $e) {
 			return $this->failed(definition: $definition, error: $e);
 		} finally {
-			$this->starter->releaseSecrets(ref: $ref);
+			$this->starter()->releaseSecrets(ref: $ref);
 		}
 
-		return $this->answers->answerFor(run: $run, start: $start);
+		return $this->answers()->answerFor(run: $run, start: $start);
 	}//end run()
 
 	/**
@@ -116,6 +118,6 @@ class ObjectActionFlowRun {
 			['action' => $definition->key, 'error' => $error->getMessage(), 'exception' => $error]
 		);
 
-		return $this->answers->answer(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => $error->getMessage(), 'action' => $definition->key]);
+		return $this->answers()->answer(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => $error->getMessage(), 'action' => $definition->key]);
 	}//end failed()
 }//end class
