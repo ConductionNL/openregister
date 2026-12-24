@@ -49,11 +49,9 @@ use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
-use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
-use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
@@ -86,6 +84,27 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	public const LOG_ENTRY = 'migrated';
 
 	/**
+	 * Pure subject-wide answers.
+	 *
+	 * @var FlowRunMigrationSubjects
+	 */
+	private readonly FlowRunMigrationSubjects $subjects;
+
+	/**
+	 * Pure place, step, stream and timer mapping.
+	 *
+	 * @var FlowRunMigrationMapping
+	 */
+	private readonly FlowRunMigrationMapping $mapping;
+
+	/**
+	 * Re-points tasks and streams.
+	 *
+	 * @var FlowRunMigrationRetargets
+	 */
+	private readonly FlowRunMigrationRetargets $retargets;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowRunMapperInterface    $runs      The run store.
@@ -103,6 +122,9 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		private readonly ?TaskMapper $tasks = null,
 		private readonly ?FlowStreamMapperInterface $streams = null,
 	) {
+		$this->subjects = new FlowRunMigrationSubjects();
+		$this->mapping  = new FlowRunMigrationMapping();
+		$this->retargets = new FlowRunMigrationRetargets(mapping: $this->mapping, logger: $logger, tasks: $tasks, streams: $streams);
 	}//end __construct()
 
 	/**
@@ -261,8 +283,8 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		// AFTER the run is written, deliberately. A timer superseded against a
 		// run that then failed to save would point at a node the run is not on.
 		$moved = $this->supersedeTimers(migration: $migration);
-		$retargeted = $this->retargetTasks(migration: $migration);
-		$retargeted += $this->moveStreams(migration: $migration);
+		$retargeted = $this->retargets->retargetTasks(migration: $migration);
+		$retargeted += $this->retargets->moveStreams(migration: $migration);
 
 		$this->logApplied(move: $move, timersSuperseded: $moved, retargeted: $retargeted);
 	}//end apply()
@@ -371,7 +393,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 */
 	public function migrateSubjectRuns(SubjectRunsMigration $request): array {
 		$live = $this->liveRunsOf(subjectUuid: $request->subjectUuid);
-		$refused = self::subjectRefusal(live: $live, targetDefinitionRef: $request->targetDefinitionRef);
+		$refused = $this->subjects->subjectRefusal(live: $live, targetDefinitionRef: $request->targetDefinitionRef);
 		if ($refused !== null) {
 			return $refused;
 		}
@@ -381,88 +403,8 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			($live ?? [])
 		);
 
-		return self::subjectOutcome(outcomes: $outcomes, targetDefinitionRef: $request->targetDefinitionRef);
+		return $this->subjects->subjectOutcome(outcomes: $outcomes, targetDefinitionRef: $request->targetDefinitionRef);
 	}//end migrateSubjectRuns()
-
-	/**
-	 * The answer for a subject whose runs are not moved one by one, or null when they are.
-	 *
-	 * @param array<int, FlowRun>|null $live                The live runs, or null when unreadable.
-	 * @param string                   $targetDefinitionRef The target version, as a number, or a flow uuid.
-	 *
-	 * @return array{migrated: bool, reason: string, runs: array<int, array<string, mixed>>}|null The answer.
-	 */
-	private static function subjectRefusal(?array $live, string $targetDefinitionRef): ?array {
-		if ($live === null) {
-			// An unreadable run store is NOT "no runs". Saying so lets the
-			// caller stop rather than proceed on an answer nobody checked.
-			return ['migrated' => false, 'reason' => 'The flow runs of this object could not be read, so nothing was migrated.', 'runs' => []];
-		}
-
-		return self::liveRunsRefusal(live: $live, targetDefinitionRef: $targetDefinitionRef);
-	}//end subjectRefusal()
-
-	/**
-	 * Why the readable live runs of a subject are not migrated, or null when they are.
-	 *
-	 * @param array<int, FlowRun> $live                The subject's live runs.
-	 * @param string              $targetDefinitionRef The requested target.
-	 *
-	 * @return array<string, mixed>|null The answer, or null to proceed.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
-	 */
-	private static function liveRunsRefusal(array $live, string $targetDefinitionRef): ?array {
-		if ($live === []) {
-			return ['migrated' => true, 'reason' => 'This object has no flow run in progress, so there was nothing to migrate.', 'runs' => []];
-		}
-
-		// A version NUMBER is the only reference this change can act on.
-		// Anything else names another flow, and this does not move a run
-		// between flows.
-		if (ctype_digit($targetDefinitionRef) === false) {
-			return ['migrated' => false, 'reason' => self::otherFlowReason(count: count($live)), 'runs' => []];
-		}
-
-		return null;
-	}//end liveRunsRefusal()
-
-	/**
-	 * Why runs on a subject are not moved onto another flow.
-	 *
-	 * @param int $count How many runs are in progress.
-	 *
-	 * @return string The reason.
-	 */
-	private static function otherFlowReason(int $count): string {
-		$livePlural = 's';
-		if ($count === 1) {
-			$livePlural = '';
-		}
-
-		return 'This object has ' . $count . ' flow run'
-			. $livePlural . ' in progress on a different process. '
-			. 'A run is moved between VERSIONS of one flow, never between flows, because two flows '
-			. 'share no steps to map a token onto. Finish or stop the run first.';
-	}//end otherFlowReason()
-
-	/**
-	 * The subject's answer once each of its runs has been asked to move.
-	 *
-	 * @param array<int, array<string, mixed>> $outcomes            One outcome per run.
-	 * @param string                           $targetDefinitionRef The target version, as given.
-	 *
-	 * @return array{migrated: bool, reason: string, runs: array<int, array<string, mixed>>} The answer.
-	 */
-	private static function subjectOutcome(array $outcomes, string $targetDefinitionRef): array {
-		$allMoved = (in_array(false, array_column($outcomes, 'migrated'), true) === false);
-		$outcomeReason = ($outcomes[0]['reason'] ?? 'A run of this object could not be moved.');
-		if ($allMoved === true) {
-			$outcomeReason = 'Every run of this object moved to version ' . $targetDefinitionRef . '.';
-		}
-
-		return ['migrated' => $allMoved, 'reason' => $outcomeReason, 'runs' => $outcomes];
-	}//end subjectOutcome()
 
 	/**
 	 * The runs still in progress on one object, or null when they cannot be read.
@@ -509,24 +451,10 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		return array_values(
 			array_filter(
 				$this->runs->findAllRuns(listing: $listing, viewer: $everyone),
-				static fn (mixed $run): bool => self::migratableOn(run: $run, version: $version)
+				fn (mixed $run): bool => $this->mapping->migratableOn(run: $run, version: $version)
 			)
 		);
 	}//end runsOnVersion()
-
-	/**
-	 * Whether a listed row is a run on this version in a status a migration may move.
-	 *
-	 * @param mixed $run     A row of the listing.
-	 * @param int   $version The version the runs must be on.
-	 *
-	 * @return bool
-	 */
-	private static function migratableOn(mixed $run, int $version): bool {
-		return $run instanceof FlowRun
-			&& (int)$run->getFlowVersion() === $version
-			&& in_array((string)$run->getStatus(), FlowRunMigrationValidator::MIGRATABLE_STATUSES, true) === true;
-	}//end migratableOn()
 
 	/**
 	 * The run log with a `migrated` entry appended.
@@ -546,30 +474,10 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			$log = [];
 		}
 
-		$log[] = self::logEntry(run: $run, migration: $migration);
+		$log[] = $this->mapping->logEntry(run: $run, migration: $migration);
 
 		return $log;
 	}//end appendLog()
-
-	/**
-	 * The `migrated` log entry: both versions, the mapping, the reason, the actor and the moment.
-	 *
-	 * @param FlowRun          $run       The run, still on the version it leaves.
-	 * @param FlowRunMigration $migration The version it joins, mapping, reason and actor.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private static function logEntry(FlowRun $run, FlowRunMigration $migration): array {
-		return [
-			'type' => self::LOG_ENTRY,
-			'fromVersion' => $run->getFlowVersion(),
-			'toVersion' => $migration->targetVersion,
-			'mapping' => $migration->mapping(),
-			'reason' => $migration->reason,
-			'actor' => $migration->actor,
-			'at' => (new DateTime())->format('Y-m-d\TH:i:sP'),
-		];
-	}//end logEntry()
 
 	/**
 	 * Supersede the open timers whose node moved under the mapping (D-4).
@@ -592,7 +500,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 
 		$moved = 0;
 		foreach ($this->timers->timers->findOpenByRun(runUuid: $migration->runUuid) as $timer) {
-			if (self::nodeMoved(timer: $timer, mapping: $mapping) === true && $this->supersede(timer: $timer, migration: $migration) === true) {
+			if ($this->mapping->nodeMoved(timer: $timer, mapping: $mapping) === true && $this->supersede(timer: $timer, migration: $migration) === true) {
 				$moved++;
 			}
 		}
@@ -623,235 +531,15 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 
 		$placeItems = $run->getPlaceItems();
 		if (is_array($placeItems) === true) {
-			$run->setPlaceItems(self::rekeyed(byPlace: $placeItems, mapping: $mapping));
+			$run->setPlaceItems($this->mapping->rekeyed(byPlace: $placeItems, mapping: $mapping));
 		}
 
 		$context = $run->getContext();
 		if (is_array($context) === true && is_array($context['resumeState'] ?? null) === true) {
-			$context['resumeState'] = self::rekeyed(byPlace: $context['resumeState'], mapping: $mapping);
+			$context['resumeState'] = $this->mapping->rekeyed(byPlace: $context['resumeState'], mapping: $mapping);
 			$run->setContext($context);
 		}
 	}//end moveWaitingState()
-
-	/**
-	 * A by-place map with each mapped node's key renamed, a join place's edge suffix kept.
-	 *
-	 * @param array<string, mixed>  $byPlace Values keyed by place.
-	 * @param array<string, string> $mapping Old node id to new node id.
-	 *
-	 * @return array<string, mixed> The same values under their new places.
-	 */
-	private static function rekeyed(array $byPlace, array $mapping): array {
-		$moved = [];
-		foreach ($byPlace as $place => $value) {
-			[$nodeId, $suffix] = self::splitPlace(place: (string)$place);
-			$target = (string)($mapping[$nodeId] ?? $nodeId);
-			$moved[explode(FlowGraph::PLACE_JOIN, $target, 2)[0] . $suffix] = $value;
-		}
-
-		return $moved;
-	}//end rekeyed()
-
-	/**
-	 * A place split into its node id and a join place's edge suffix ('' when it is no join place).
-	 *
-	 * @param string $place The place.
-	 *
-	 * @return array{0: string, 1: string} [nodeId, suffix]
-	 */
-	private static function splitPlace(string $place): array {
-		$joinAt = strpos($place, FlowGraph::PLACE_JOIN);
-		if ($joinAt === false) {
-			return [$place, ''];
-		}
-
-		return [substr($place, 0, $joinAt), substr($place, $joinAt)];
-	}//end splitPlace()
-
-	/**
-	 * Move the run's live streams to the place their node moved to.
-	 *
-	 * A completed task finds the stream to wake by the place it stands on;
-	 * on a renamed node it found none and the run did not continue. Logged,
-	 * not fatal, for the same reason as the timers and tasks.
-	 *
-	 * @param FlowRunMigration $migration The run and the node mapping.
-	 *
-	 * @return int How many streams were moved.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
-	 */
-	private function moveStreams(FlowRunMigration $migration): int {
-		$mapping = $migration->mapping();
-		if ($mapping === [] || $this->streams === null) {
-			return 0;
-		}
-
-		$moved = 0;
-		foreach ($this->streams->findByRun(runUuid: $migration->runUuid) as $stream) {
-			$moved += $this->moveStream(migration: $migration, stream: $stream);
-		}
-
-		return $moved;
-	}//end moveStreams()
-
-	/**
-	 * Move one live stream to the place its node moved to; a terminal or unplaced stream stays.
-	 *
-	 * @param FlowRunMigration $migration The run and the node mapping.
-	 * @param FlowStream       $stream    One of the run's streams.
-	 *
-	 * @return int 1 when the stream was moved, else 0.
-	 */
-	private function moveStream(FlowRunMigration $migration, FlowStream $stream): int {
-		$place  = (string)$stream->getPlace();
-		$target = self::streamTarget(stream: $stream, mapping: $migration->mapping());
-		if ($this->streams === null || $target === null) {
-			return 0;
-		}
-
-		try {
-			$stream->setPlace($target);
-			$this->streams->update($stream);
-			return 1;
-		} catch (Throwable $e) {
-			return $this->notMoved(
-				message: 'a stream of migrated run ' . $migration->runUuid . ' still stands on ' . $place,
-				error: $e
-			);
-		}
-	}//end moveStream()
-
-	/**
-	 * Log a stream or task that could not follow its node, and count it as not moved.
-	 *
-	 * Logged, not fatal: the run has already moved.
-	 *
-	 * @param string    $message What stayed behind, and where.
-	 * @param Throwable $error   Why it could not be moved.
-	 *
-	 * @return int Always 0: nothing was moved.
-	 */
-	private function notMoved(string $message, Throwable $error): int {
-		$this->logger->error(
-			message: '[FlowRunMigrationService] ' . $message . ': ' . $error->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $error]
-		);
-		return 0;
-	}//end notMoved()
-
-	/**
-	 * The place a live stream moves to; null for a terminal or unplaced stream, or one the mapping leaves where it is.
-	 *
-	 * @param FlowStream            $stream  One of the run's streams.
-	 * @param array<string, string> $mapping Old node id to new node id.
-	 *
-	 * @return string|null The new place, or null when the stream stays.
-	 */
-	private static function streamTarget(FlowStream $stream, array $mapping): ?string {
-		$place = (string)$stream->getPlace();
-		if ($stream->isTerminal() === true || $place === '') {
-			return null;
-		}
-
-		$target = (string)array_key_first(self::rekeyed(byPlace: [$place => true], mapping: $mapping));
-		if ($target === $place) {
-			return null;
-		}
-
-		return $target;
-	}//end streamTarget()
-
-	/**
-	 * Point the run's open tasks at the node the mapping moved them to.
-	 *
-	 * A task names the step that raised it, and its form and its completion
-	 * are resolved against the run's graph by that name. Left on the old name,
-	 * a task whose step was renamed cannot be completed on the target version
-	 * ("Version 2 has no step ..."), so the run parks for good. Like the
-	 * timers, a task that cannot be re-pointed is logged, not fatal: the run
-	 * has already moved.
-	 *
-	 * @param FlowRunMigration $migration The run and the node mapping.
-	 *
-	 * @return int How many tasks were re-pointed.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
-	 */
-	private function retargetTasks(FlowRunMigration $migration): int {
-		$mapping = $migration->mapping();
-		if ($mapping === [] || $this->tasks === null) {
-			return 0;
-		}
-
-		$retargeted = 0;
-		foreach ($this->tasks->findOpenByRunUuid(runUuid: $migration->runUuid) as $task) {
-			$retargeted += $this->retargetTask(migration: $migration, task: $task);
-		}
-
-		return $retargeted;
-	}//end retargetTasks()
-
-	/**
-	 * Point one open task at the step the mapping moved its node to; a task on an unmoved node stays.
-	 *
-	 * @param FlowRunMigration $migration The run and the node mapping.
-	 * @param Task             $task      One of the run's open tasks.
-	 *
-	 * @return int 1 when the task was re-pointed, else 0.
-	 */
-	private function retargetTask(FlowRunMigration $migration, Task $task): int {
-		$target = self::mappedStep(nodeId: trim((string)$task->getNodeId()), mapping: $migration->mapping());
-		if ($this->tasks === null || $target === '') {
-			return 0;
-		}
-
-		try {
-			$task->setNodeId($target);
-			$this->tasks->update($task);
-			return 1;
-		} catch (Throwable $e) {
-			return $this->notMoved(
-				message: 'task ' . (string)$task->getUuid() . ' of migrated run ' . $migration->runUuid . ' still names its old step',
-				error: $e
-			);
-		}
-	}//end retargetTask()
-
-	/**
-	 * The step a mapping moves a node to, without a join place's edge suffix; '' when it does not move it.
-	 *
-	 * @param string                $nodeId  The task's step.
-	 * @param array<string, string> $mapping Old node id to new node id.
-	 *
-	 * @return string The new step, or '' when the mapping leaves the node where it is.
-	 */
-	private static function mappedStep(string $nodeId, array $mapping): string {
-		if ($nodeId === '' || array_key_exists($nodeId, $mapping) === false) {
-			return '';
-		}
-
-		$target = explode(FlowGraph::PLACE_JOIN, (string)$mapping[$nodeId], 2)[0];
-		if ($target === $nodeId) {
-			return '';
-		}
-
-		return $target;
-	}//end mappedStep()
-
-	/**
-	 * Whether a timer's node is one the mapping moves.
-	 *
-	 * @param FlowTimer             $timer   The open timer.
-	 * @param array<string, string> $mapping Old node id to new node id.
-	 *
-	 * @return boolean True when the timer's node is mapped.
-	 */
-	private static function nodeMoved(FlowTimer $timer, array $mapping): bool {
-		$nodeId = trim((string)$timer->getNodeId());
-
-		return $nodeId !== '' && array_key_exists($nodeId, $mapping) === true;
-	}//end nodeMoved()
 
 	/**
 	 * Supersede one timer, logging rather than failing when it cannot be.
