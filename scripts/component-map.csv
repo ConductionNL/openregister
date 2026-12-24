@@ -6639,3 +6639,7 @@ Controller/Support/ConsumerTokenGrants.php,,Controller,,,,,Integrations
 Controller/Support/QualityAuditActions.php,,Controller,,,,,Compliance
 Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Service/SchemaImport/JsonSchema/GithubTreeListing.php,221,Service,Service,Service/Service/SchemaImport/JsonSchema/GithubTreeListing.php,0,,Core
+Service/SchemaImport/JsonSchema/JsonSchemaImporter.php,434,Service,Service,Service/Service/SchemaImport/JsonSchema/JsonSchemaImporter.php,0,,Core
+Service/SchemaImport/JsonSchema/SchemaDocumentMapper.php,186,Service,Service,Service/Service/SchemaImport/JsonSchema/SchemaDocumentMapper.php,0,,Core
+Service/SchemaImport/OpenApi/OpenApiImporter.php,291,Service,Service,Service/Service/SchemaImport/OpenApi/OpenApiImporter.php,0,,Core
