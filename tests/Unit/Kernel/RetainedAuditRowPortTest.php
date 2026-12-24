@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\DbRegistrar;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelation\DecisionAuditNotifier;
 use OCA\OpenRegister\Db\FilesMapperRegistrar;
 use OCA\OpenRegister\Db\ServiceAliases;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
@@ -49,7 +49,7 @@ final class RetainedAuditRowPortTest extends TestCase {
 	}
 
 	public function testTheFileAuditAndTheRelationDecisionAuditTypeAgainstThePort(): void {
-		foreach ([FileAuditHandler::class, EntityRelationMapper::class] as $class) {
+		foreach ([FileAuditHandler::class, DecisionAuditNotifier::class] as $class) {
 			$type = (new ReflectionProperty($class, 'auditTrailMapper'))->getType();
 			$this->assertInstanceOf(ReflectionNamedType::class, $type);
 			$this->assertSame(RetainedAuditRowInterface::class, $type->getName(), $class . '::$auditTrailMapper');
