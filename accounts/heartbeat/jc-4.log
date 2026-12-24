@@ -341,3 +341,7 @@
 - 2026-12-24T12:47:15Z jc-4 start
 - 2026-12-24T12:55:58Z jc-4 end ConductionNL/dossiq#10351 menu counts+caption done on draft PR #10375, tests green, waits on #10352
 - 2026-12-24T12:55:58Z jc-4 run-end 25m reason:other: remaining stories need rendered stack or are stacked/waiting stories:ConductionNL/thematiq#3742,ConductionNL/dossiq#10351
+2026-12-24T13:46:07Z jc-4 start
+2026-12-24T13:48:31Z jc-4 end ConductionNL/.github#1191 PR #1192 opened, checks running
+- 2026-12-24T13:48:31Z jc-4 run-end 25m reason:other: one story done, remaining ready stories need rendered stack or are 8-point perf work; stories:ConductionNL/.github#1191
+2026-12-24T13:59:37Z jc-4 merged ConductionNL/.github#1192 (d0f0bd1)

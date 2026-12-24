@@ -1,1 +1,2 @@
 # Coordinator merge log: one line per pool-merge round (bin/pool-merge.sh). Earlier merges are in the archived coordinator queue (accounts/archive/, frozen 2026-12-24).
+2026-12-24T13:53:07Z pool-merge merged 0 skipped 403
