@@ -1431,3 +1431,5 @@
 2026-12-24T19:15:23Z jc-6 end ConductionNL/stackiq#3028 batch 4 PR #3037; reviewed+merged larpinq#1456
 - 2026-12-24T19:15:23Z jc-6 run-end 50m reason:tool-limit stories:ConductionNL/stackiq#3028,ConductionNL/larpinq#1454
 2026-12-24T19:59:02Z jc-6 start
+2026-12-24T20:07:28Z jc-6 end ConductionNL/stackiq#3028 batch 6 PR #3043; portaliq#5151 already in review (jc-2)
+- 2026-12-24T20:07:28Z jc-6 run-end 25m reason:other: remaining review queue PRs exceed 1500 lines, rest of stories blocked or needing review stories:ConductionNL/stackiq#3028
