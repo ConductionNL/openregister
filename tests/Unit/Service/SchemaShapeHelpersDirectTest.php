@@ -49,11 +49,11 @@ class SchemaShapeHelpersDirectTest extends TestCase {
 	}//end testASlugZeroOrMissingRefHasNoTargetSchema()
 
 	public function testTheSchemaArrayCarriesTheJsonLdAndSourceOverTheBase(): void {
-		$schema = new ImportedSchema(
-			new ImportedSchemaHeading('Zaak', 'Een zaak'),
-			new ImportedSchemaDefinition(['titel' => ['type' => 'string']], ['@context' => 'https://schema.org']),
-			['url' => 'https://example.org/zaak.json']
-		);
+		$schema = new ImportedSchema([
+			'heading' => new ImportedSchemaHeading('Zaak', 'Een zaak'),
+			'definition' => new ImportedSchemaDefinition(['titel' => ['type' => 'string']], ['@context' => 'https://schema.org']),
+			'importSource' => ['url' => 'https://example.org/zaak.json'],
+		]);
 
 		$this->assertSame(
 			[
@@ -67,7 +67,7 @@ class SchemaShapeHelpersDirectTest extends TestCase {
 	}//end testTheSchemaArrayCarriesTheJsonLdAndSourceOverTheBase()
 
 	public function testNoJsonLdLeavesItOut(): void {
-		$schema = new ImportedSchema(new ImportedSchemaHeading('T', ''), new ImportedSchemaDefinition([], []), []);
+		$schema = new ImportedSchema(['heading' => new ImportedSchemaHeading('T', ''), 'definition' => new ImportedSchemaDefinition([], []), 'importSource' => []]);
 
 		$this->assertSame(['importSource' => []], $schema->toSchemaArray()['configuration']);
 	}//end testNoJsonLdLeavesItOut()

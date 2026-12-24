@@ -274,7 +274,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/c1');
 
 		$result = $this->provider->search($user, $query);
@@ -454,7 +454,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/pipelinq/#/clients/u1');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn('icon-pipelinq');
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('Pipelinq');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Pipelinq'));
 
 		$result = $this->provider->search($user, $query);
 		$entries = $result->jsonSerialize()['entries'];
@@ -479,7 +479,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/procest/#/cases/u2');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn('icon-procest');
 		// No displayName set → service returns appId.
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('procest');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'procest', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'procest'));
 
 		$result = $this->provider->search($user, $query);
 		$entries = $result->jsonSerialize()['entries'];
@@ -503,7 +503,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/u3');
 
 		$result = $this->provider->search($user, $query);
@@ -529,7 +529,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->expects($this->once())
 			->method('linkToRoute')
 			->with('openregister.ui.objectDetail', $this->anything())
@@ -558,12 +558,12 @@ class ObjectsProviderTest extends TestCase {
 		$this->deepLinkRegistry->method('resolveIcon')->willReturnCallback(function (int $r, int $s) {
 			return $s === 5 ? null : 'icon-app';
 		});
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturnCallback(function (int $r, int $s) {
+		$this->deepLinkRegistry->method('resolve')->willReturnCallback(function (int $r, int $s) {
 			if ($s === 2) {
-				return 'Pipelinq';
+				return new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Pipelinq');
 			}
 			if ($s === 4) {
-				return 'procest';
+				return new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'procest', registerSlug: 'r', schemaSlug: 's', urlTemplate: '');
 			}
 			return null;
 		});
@@ -597,7 +597,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/e1');
 
 		$subline = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize()['subline'];
@@ -624,7 +624,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/e2');
 
 		$subline = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize()['subline'];
@@ -647,7 +647,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/e3');
 
 		$subline = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize()['subline'];
@@ -672,7 +672,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->objectService->method('searchObjectsPaginated')->willReturn(['results' => $results, 'total' => 60]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/p');
 
 		$serialised = $this->provider->search($user, $query)->jsonSerialize();
@@ -716,7 +716,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->objectService->method('searchObjectsPaginated')->willReturn(['results' => $results, 'total' => 1]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/s1');
 
 		$serialised = $this->provider->search($user, $query)->jsonSerialize();
@@ -740,7 +740,7 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/openregister/objects/uuid-456');
 
 		$result = $this->provider->search($user, $query);
@@ -761,7 +761,7 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/uuid-789');
 
 		$result = $this->provider->search($user, $query);
@@ -781,7 +781,7 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/uuid-fallback');
 
 		$result = $this->provider->search($user, $query);
@@ -982,7 +982,7 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/x');
 
 		return [$this->buildProvider($schemaMapper, $this->registerMapper, $objectService), $objectService];
@@ -1185,7 +1185,7 @@ class ObjectsProviderTest extends TestCase {
 		);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/x');
 
 		$preview = new ObjectPreviewFormatter(
@@ -1261,7 +1261,7 @@ class ObjectsProviderTest extends TestCase {
 		);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/x');
 
 		$preview = new ObjectPreviewFormatter(
@@ -1618,7 +1618,7 @@ class ObjectsProviderTest extends TestCase {
 			);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/m1');
 
 		$entries = $this->provider->search($user, $query)->jsonSerialize()['entries'];
@@ -1646,7 +1646,7 @@ class ObjectsProviderTest extends TestCase {
 		);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/opencatalogi/#/publications/p1');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn('icon-opencatalogi');
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('OpenCatalogi');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'opencatalogi', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'OpenCatalogi'));
 		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/p1');
 
 		$entry = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize();

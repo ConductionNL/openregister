@@ -166,6 +166,23 @@ final class FlowWalkHopEntriesTest extends TestCase {
 	}
 
 	/**
+	 * A failed hop says what it received: the count and the same capped sample a completed hop keeps.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
+	 *
+	 * @return void
+	 */
+	public function testFailedEntrySaysWhatItReceived(): void {
+		$in = [['n' => 1], ['n' => 2], ['n' => 3], ['n' => 4], ['n' => 5], ['n' => 6]];
+
+		$entry = $this->hop($this->pass(), $in)->failedEntry(new RuntimeException('SMTP weigert'));
+
+		$this->assertSame(6, $entry['itemsIn']);
+		$this->assertSame(['count' => 6, 'truncated' => true, 'items' => array_slice($in, 0, 5)], $entry['input']);
+		$this->assertArrayNotHasKey('output', $entry);
+	}
+
+	/**
 	 * A refusal with details keeps them on the failed entry, also when wrapped; a plain failure carries none.
 	 *
 	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer

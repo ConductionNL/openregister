@@ -38,6 +38,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape
  * @uses   \OCA\OpenRegister\Db\ObjectHandling
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes

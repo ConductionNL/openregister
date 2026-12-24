@@ -27,6 +27,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
