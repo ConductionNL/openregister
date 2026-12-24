@@ -173,3 +173,4 @@
 2026-12-24T01:53:25Z cc-3 start
 2026-12-24T02:02:06Z cc-3 end app-portaliq portaliq#5045 submit() split
 - 2026-12-24T02:02:06Z cc-3 run-end 35m reason:other: one refactor PR pushed (portaliq#5045), context kept small; other app lanes leased or recently checked lanes:app-portaliq
+- 2026-12-24T02:02:34Z cc-3 run-end 28m reason:other: correction of the line above; second lane (decidiq) had only open PRs and Opus-only goals, other app lanes leased or checked in the last 30 min, main green elsewhere lanes:app-portaliq,app-decidiq
