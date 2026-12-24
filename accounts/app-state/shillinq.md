@@ -660,3 +660,5 @@
 
 ## 2026-12-24T14:59:08Z cb-8 (iafc-eboekhouden-booking, PR follow-up)
 - shillinq#4170 approved by jc-8 (review 6497548295), all checks green. Before 8.3c3d (declaration switch): BookingConfiguration::ledgers() needs a limit or paging (TrialBalanceService::fetchAccounts has the same pattern); vatCodes() should report when it hits its 1000 cap; refuse an ARInvoice without invoiceDate on both paths instead of booking on today's date; give JournalPostingRows a typed AccountLedgers parameter.
+## 2026-12-24T14:41:22Z cc-7 (lane iafc-eboekhouden-booking)
+- shillinq#4190 APPROVED (jc-8, head 221afdc6, 44 checks green). For 8.6b: page BookingConfiguration::ledgers() first (unpaged findAll, flagged on #4170 too; a memorial can name any account), and add a negative-cents memorial test (placed flips the side).
