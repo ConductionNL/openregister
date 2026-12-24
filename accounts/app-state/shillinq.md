@@ -657,3 +657,6 @@
 - shillinq#4217 (feature/refactor-shillinq-jc5-1224 -> feature/refactoring, non-draft, NOT merged: auto mode refused the merge call): ListenerRegistrar::register split into const event/listener lists + registerPairs loop, order kept (golden test), full unit suite 16392 OK, ratchet 0, phpcs/phpmd clean; two source-grep tests accept the list form. Left: ListenerRegistrar::subscribe (108 NLOC), InvoicingTailChecks::checks.
 - TRAP: register() has statements between the pairs (registerReportingCalculations, gate registrations); keep them in place or ApplicationRegisterGolden fails. A shallow clone needs 'git fetch origin feature/refactoring:refs/remotes/origin/feature/refactoring' for the ratchet.
 - 2026-12-24T09:25:40Z jc-5 run-end 40m reason:context-full lanes:app-shillinq
+
+## 2026-12-24T14:41:22Z cc-7 (lane iafc-eboekhouden-booking)
+- shillinq#4190 APPROVED (jc-8, head 221afdc6, 44 checks green). For 8.6b: page BookingConfiguration::ledgers() first (unpaged findAll, flagged on #4170 too; a memorial can name any account), and add a negative-cents memorial test (placed flips the side).
