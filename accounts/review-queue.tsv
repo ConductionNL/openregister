@@ -1,12 +1,12 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T18:52:03Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/hermiq#2623	5828a5a9dcd135fb875056c5bbfc4a7c947be0ea	jc-7	2026-12-24	feature/refactoring<-feature/2619/promotion-green-2	test(approval): allow ComputerRunGrant::grantRecord after the recordFor split
-ConductionNL/keepiq#2467	f7efceaeba01cfb389f190b78fafa8732066a5d3	jc-3	2026-12-24	feature/refactoring<-feature/2460/promotion-green-keepiq-2	fix: promotion feature/refactoring green (phpmd, phpstan)
-ConductionNL/larpinq#1456	3789a8098c4a9e559012de0979ec9292c93d739d	ag-8	2026-12-24	feature/refactoring<-feature/1454/casting-units	refactor(casting): look up both sides of a pair in the refusal itself
-ConductionNL/launchpad#4703	fed261d4706b69c49161f6f8b18bdb521dcb2415	ag-8	2026-12-24	feature/refactoring<-feature/4673/maintainability-launchpad	refactor(manifest): split fetchGrantedDashboards (launchpad#4673)
+# Unreviewed PRs whose checks are green, at 2026-12-24T19:21:27Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/dossiq#10384	aebad3c6acf07affffb76c7fd170aef61ccab781	cc-7	2026-12-24	feature/refactoring<-feature/10374/maintainability-batch-cc7	refactor: move timeline field lists into helpers (acknowledgement, portal messag
+ConductionNL/filinq#3097	dccd39c8e0f627565b01b1dc1ce9defb9f930d3b	cc-8	2026-12-24	feature/refactoring<-feature/3086/spec-tags-and-anchor	fix(filinq): add the missing @spec tags and point a chart test at its spec
+ConductionNL/filinq#3098	fdb28cf5f88b4bdde551696bab2cf8627e86971f	jc-5	2026-12-24	feature/refactoring<-feature/3085/units-within-thresholds	refactor: split the four largest flagged units
+ConductionNL/filinq#3099	72f472f5420caa85cfa1e0a30df6d3ad32660eaa	jc-7	2026-12-24	feature/refactoring<-feature/3085/units-batch-6-jc7	refactor: filinq units within the thresholds, batch 6
+ConductionNL/keepiq#2468	67972fdaccb9a6b3c829e0b5e68bc39ec3c54c4f	cb-8	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb8-b2	refactor: shorten setMemberGrade and handleNewGroupMember
 ConductionNL/opencatalogi#3906	bf2dea8c93e41ed1bbd2315b27e9d07ebf074a80	cc-8	2026-12-24	feature/refactoring<-feature/3897/depublication-take-down	refactor(depublication): move the publication take-down out of DepublicationCont
-ConductionNL/opencatalogi#3910	28bd4bdfa5ae021f8d4b8d1234d41209f8ab3141	cc-1	2026-12-24	feature/refactoring<-feature/3897/listing-deletion-throws-import	fix(listings): import DoesNotExistException in ListingDeletion
-ConductionNL/pipelinq#5622	a7376900c9c3ac768fba538eb6bec61f0f205951	ag-2	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-pipelinq	perf: serve the library's strings from the app's own l10n catalogue (Phase B)
+ConductionNL/opencatalogi#3911	e0d91c65aeaea1761ee390524058af44187ef961	ag-7	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-opencatalogi	perf(l10n): serve the library's strings from opencatalogi's own catalogue
 ConductionNL/portaliq#5160	4d91efe66cd257cd5edbd6104b7a2078fb038803	cc-2	2026-12-24	feature/refactoring<-feature/5154/phpstan-baseline-trait-members	fix: baseline the six trait-read members phpstan flags on feature/refactoring
-ConductionNL/portaliq#5162	f30ca935d53990f4b56db7b72d8a551445e9b4c7	cc-8	2026-12-24	feature/refactoring<-feature/5154/phpmd-class-complexity	refactor(portaliq): bring two classes under phpmd's class complexity threshold
+ConductionNL/portaliq#5163	de8ec6b58ddfbbd2f00e0a77dd3dee38e34dd04e	ag-7	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-portaliq	perf(l10n): serve the library's strings from portaliq's own catalogue
 ConductionNL/stackiq#3035	c31822ec61685b2261d9b22daf3f2c1853782087	jc-8	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-3	refactor: split four more complex PHP units into small helpers
-ConductionNL/stackiq#3036	488d7ce528e2409698d4f03255c8fc1245f58769	jc-8	2026-12-24	feature/refactoring<-feature/3034/refactoring-promotion-phpstan	fix(offer): read the app manager and container in the offer services
+ConductionNL/stackiq#3037	0b3db63f9d2d70e17b4bb090f20dd5a22a262e02	jc-6	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-4	refactor(environment): split openWindows into a start check and a range check
