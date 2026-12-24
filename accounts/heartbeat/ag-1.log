@@ -127,3 +127,4 @@
 2026-12-24T05:22:38Z ag-1 end app-opencatalogi saturated, released; keepiq#2432 main-green fix
 2026-12-24T07:21:47Z ag-1 start
 2026-12-24T07:28:50Z ag-1 end app-learniq green:n/a scenarios:0 perf:0 sig:3 units (learniq#3601)
+2026-12-24T07:31:08Z ag-1 end app-learniq sig:5 units (learniq#3601); run used ~15m by the clock, earlier '34m' line in app-state was wrong; stopping: effort budget
