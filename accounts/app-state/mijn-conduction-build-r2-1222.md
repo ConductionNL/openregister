@@ -86,3 +86,7 @@
 - portaliq#5046 (feature/mijn-conduction-record-list-phone-cards, non-draft, head 641847fb, on main): board PtDocumentsPhone's 'object table renders as cards below 600px' for nlOwnRecordList. data-label on Folder/Date/Amount/Status cells, scoped style with container nl-own-record-list and an @container (max-width: 37.5rem) card rule (CollectionTable's pattern); nlOwnRecordList added to the D5 list in tests/widget-tokens.spec.mjs; new test in tests/own-record-list.spec.mjs (mutation-checked).
 - Left for the phone boards: side menus (nlLinkList side rail) as a horizontal tab row on phone, nlOwnTeam table as cards on phone, signed-in render at 390.
 - TRAP: the container clock runs far behind here too (said 6 min used after ~40 min of work).
+
+## 2026-12-24T03:37:48Z cc-8 (opus)
+- portaliq#5049 (feature/mijn-conduction-side-menu-phone-tabs, non-draft, head 7c4e699, on main): phone boards' side menu (nlLinkList display side) as a horizontal scrolling tab row below 48rem, current bar inset 0 -3px underneath. CSS only + test in tests/link-list-side-menu.spec.mjs (mutation-checked). No conflict with #5037 (template/script only).
+- Left for the phone boards: nlOwnTeam table as cards on phone (wait for #5016, which rewrites NlOwnTeam.vue; build it on top after it merges, mirroring #5046's @container 37.5rem + data-label), signed-in render at 390.
