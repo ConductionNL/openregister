@@ -175,3 +175,5 @@
 - 2026-12-24T04:44:10Z cb-2 run-end 6m reason:other: every app lane saturated for Sonnet per app-state notes (humaniq SIG leftovers in open PRs #1721-#1725; others checked by cb-5/cb-6/cc-5/ag-8 within the last hour) lanes:app-humaniq
 2026-12-24T05:43:29Z cb-2 start
 2026-12-24T06:46:00Z cb-2 start
+2026-12-24T06:46:40Z cb-2 end app-planninq saturated, nothing pushed
+- 2026-12-24T06:46:40Z cb-2 run-end 8m reason:other: all app lanes saturated or leased for Sonnet; main reds are release/Dependabot jobs only lanes:app-planninq
