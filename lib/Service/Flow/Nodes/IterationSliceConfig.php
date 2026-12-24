@@ -69,10 +69,7 @@ final class IterationSliceConfig {
 	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
 	 */
 	public function assert(array $config): void {
-		if (array_key_exists('collect', $config) === true && is_bool($config['collect']) === false) {
-			throw new UnexpectedValueException($this->l10n->t('The "collect" field must be true or false.'));
-		}
-
+		$this->assertCollect(config: $config);
 		if (array_intersect_key($config, array_flip(IterationSlice::SLICE_KEYS)) === []) {
 			return;
 		}
@@ -87,6 +84,21 @@ final class IterationSliceConfig {
 			);
 		}
 	}//end assert()
+
+	/**
+	 * `collect`, where set, is true or false.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When it is not.
+	 */
+	private function assertCollect(array $config): void {
+		if (array_key_exists('collect', $config) === true && is_bool($config['collect']) === false) {
+			throw new UnexpectedValueException($this->l10n->t('The "collect" field must be true or false.'));
+		}
+	}//end assertCollect()
 
 	/**
 	 * `passesPerRun` and `maxSecondsPerRun`, where set, are positive whole numbers.

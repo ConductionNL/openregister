@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\FlowRunControllerServices;
+use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -66,15 +67,9 @@ class FlowRunCancelController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function cancel(string $uuid): JSONResponse {
-		try {
-			$run = $this->services->runs->mapper->findByUuid($uuid);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['error' => 'No such run'], Http::STATUS_NOT_FOUND);
-		}
-
-		$refused = $this->services->access->guard->refusalUnlessRunnable(flowId: (string)$run->getFlowId());
-		if ($refused !== null) {
-			return $refused;
+		$run = $this->cancellableBy(uuid: $uuid);
+		if ($run instanceof JSONResponse) {
+			return $run;
 		}
 
 		$cancelled = $this->services->runs->runner->cancel(run: $run, cancelledBy: $this->callerUid());
@@ -87,6 +82,23 @@ class FlowRunCancelController extends Controller {
 
 		return new JSONResponse($cancelled->jsonSerialize());
 	}//end cancel()
+
+	/**
+	 * The run, when it exists and the caller may run its flow; otherwise the refusal.
+	 *
+	 * @param string $uuid The run.
+	 *
+	 * @return FlowRun|JSONResponse The run, a 404, or the flow's refusal.
+	 */
+	private function cancellableBy(string $uuid): FlowRun|JSONResponse {
+		try {
+			$run = $this->services->runs->mapper->findByUuid($uuid);
+		} catch (DoesNotExistException $e) {
+			return new JSONResponse(['error' => 'No such run'], Http::STATUS_NOT_FOUND);
+		}
+
+		return ($this->services->access->guard->refusalUnlessRunnable(flowId: (string)$run->getFlowId()) ?? $run);
+	}//end cancellableBy()
 
 	/**
 	 * Who is cancelling: the signed-in user, or `system` without one.

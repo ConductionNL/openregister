@@ -95,19 +95,30 @@ final class FlowStepCounts {
 	 */
 	public function ofItems(array $expressions, array $call): array {
 		$counts = [];
-		$items = (array)$call['items'];
-		$expression = new FlowExpression();
 		foreach ($expressions as $name => $logic) {
-			$counts[(string)$name] = 0;
-			foreach ($items as $index => $item) {
-				$data = $expression->documentFor(
-					item: (array)$item,
-					options: new FlowExpressionDataOptions(itemIndex: (int)$index, itemCount: count($items), context: (array)$call['context'])
-				);
-				$counts[(string)$name] += (int)$expression->evaluate(logic: $logic, data: $data);
-			}
+			$counts[(string)$name] = $this->summed(logic: $logic, call: $call);
 		}
 
 		return $counts;
 	}//end ofItems()
+
+	/**
+	 * One expression summed over the items.
+	 *
+	 * @param mixed $logic The JSONLogic expression.
+	 * @param array $call  The items (`items`) and the context (`context`).
+	 *
+	 * @return int The sum.
+	 */
+	private function summed(mixed $logic, array $call): int {
+		$items = (array)$call['items'];
+		$expression = new FlowExpression();
+		$sum = 0;
+		foreach ($items as $index => $item) {
+			$options = new FlowExpressionDataOptions(itemIndex: (int)$index, itemCount: count($items), context: (array)$call['context']);
+			$sum += (int)$expression->evaluate(logic: $logic, data: $expression->documentFor(item: (array)$item, options: $options));
+		}
+
+		return $sum;
+	}//end summed()
 }//end class

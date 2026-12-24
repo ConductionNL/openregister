@@ -280,14 +280,12 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		}
 
 		$context = ($run->getContext() ?? $this->storedContext(runId: (int)$run->getId()));
-		$progress = [];
-		foreach ((array)($context[FlowRun::RESUME_STATE_KEY] ?? []) as $stepId => $slot) {
-			if (is_array($slot) === true && is_array($slot[FlowRun::PROGRESS_KEY] ?? null) === true) {
-				$progress[(string)$stepId] = $slot[FlowRun::PROGRESS_KEY];
-			}
-		}
+		$slots = array_filter(
+			(array)($context[FlowRun::RESUME_STATE_KEY] ?? []),
+			static fn (mixed $slot): bool => is_array($slot[FlowRun::PROGRESS_KEY] ?? null)
+		);
 
-		return $progress;
+		return array_map(static fn (array $slot): array => $slot[FlowRun::PROGRESS_KEY], $slots);
 	}//end progressOf()
 
 	/**
