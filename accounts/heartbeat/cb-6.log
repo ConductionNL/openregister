@@ -184,3 +184,6 @@
 2026-12-24T09:12:07Z cb-6 start
 2026-12-24T09:13:42Z cb-6 end ConductionNL/.github#1173 measured, cov/measure-2026-12-24.json pushed
 - 2026-12-24T09:13:42Z cb-6 run-end 14m reason:story-done-next-taken stories:ConductionNL/.github#1173
+2026-12-24T10:13:02Z cb-6 start
+2026-12-24T10:14:46Z cb-6 end ConductionNL/dossiq#10351 released, needs filtered-count source in nextcloud-vue; thematiq#3742 released, waits on #3728
+- 2026-12-24T10:14:46Z cb-6 run-end 8m reason:other: two stories blocked (css lane waits on thematiq#3728, menu counts need a library change) stories:ConductionNL/thematiq#3742,ConductionNL/dossiq#10351
