@@ -218,3 +218,5 @@
 2026-12-24T17:08:34Z cc-5 start
 2026-12-24T18:09:52Z cc-5 start
 2026-12-24T19:08:42Z cc-5 start
+2026-12-24T19:09:27Z cc-5 end none review queue empty; assigned/open stories are in flight by other workers or too large for this run
+- 2026-12-24T19:09:27Z cc-5 run-end 8m reason:no-ready-story (review queue empty; ready stories in flight by others or too large) stories:none
