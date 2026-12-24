@@ -220,3 +220,5 @@
 2026-12-24T12:26:01Z jc-1 end none no workable story (thematiq#3742 waits on #3728; nextcloud-vue#3665 done in PR #3666; rest need reference stack or are worked out)
 - 2026-12-24T12:26:01Z jc-1 run-end 6m reason:no-ready-story stories:
 2026-12-24T14:26:10Z jc-1 start
+2026-12-24T15:07:49Z jc-1 end ConductionNL/opencatalogi#3897 PR #3898 draft, phpmd left
+- 2026-12-24T15:07:49Z jc-1 run-end 45m reason:other: story partly done, phpmd needs refactor stories:ConductionNL/opencatalogi#3897
