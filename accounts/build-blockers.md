@@ -164,7 +164,7 @@ filinq, larpinq, buildiq, versioniq and planninq have no open changes.
 - **client-portal-places-every-app-page**
   - NEEDS-LAPTOP · Live check on the Conduction demo: Fatima's menu reads Overzicht, Tickets, Documenten, Berichten, Omgeving, Team
 - **client-portal-provisioned-accounts**
-  - NEEDS-APP · 3: workspace-demo: demos/conduction/snapshot/seed.sh provisions clients with the command
+  - NEEDS-LAPTOP · 3: workspace-demo seed.sh provisions clients with `occ portaliq:account:provision --verified-email` since workspace-demo#320; left is the live sign-in check on mijn-conduction (cb-7, 24 Dec, from workspace-demo#383)
   - NEEDS-APP · 4: workspace-demo: archive after seed.sh task 3 lands
 - **client-support-contract**
   - NEEDS-APP · 0: pipelinq: priority target, paused clock, followers, mark-as-solved on clientRequests; shillinq contract facts + UBL check
@@ -376,7 +376,7 @@ filinq, larpinq, buildiq, versioniq and planninq have no open changes.
   - NEEDS-LAPTOP · 3.2: parent task; only 3.2c (browser proof) left open
   - NEEDS-LAPTOP · 3.2c: core-apps axe + screenshots for the ten sets whose dark file changed
 - **token-set-menu-defaults**
-  - NEEDS-APP · 2.1: workspace-demo: drop menu.* occ seed lines after a thematiq release carries set menu defaults
+  - NEEDS-APP · 2.1: workspace-demo: conduction seed lines dropped in workspace-demo#384 (open, waits on its merge); officeeu keeps them until its thematiq pin (1.3.0-beta.11) moves past the set defaults, and keeps menu.pinned for pipelinq (cb-7, 24 Dec, from workspace-demo#383)
 
 ## humaniq
 

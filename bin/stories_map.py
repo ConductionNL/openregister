@@ -1,6 +1,6 @@
 """Lane -> epic/story map for bin/stories-migrate.py (24 Dec 2026).
 
-Every open lane of accounts/LANES.tsv appears here once. A lane either
+Every open lane of accounts/archive/LANES-frozen-2026-12-24.tsv appears here once. A lane either
 becomes a story (`story`), is absorbed into another story (`absorb`, its
 prompt and notes are carried into that story), or becomes an epic
 (`app-*` lanes, handled in the script).

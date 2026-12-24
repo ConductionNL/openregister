@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Migrate the pool's lanes and open OpenSpec changes to epics and stories.
 
-Every open lane of accounts/LANES.tsv and every open OpenSpec change
+Every open lane of accounts/archive/LANES-frozen-2026-12-24.tsv and every open OpenSpec change
 (openspec/changes/<name>/ outside archive/, with an unchecked task in
 tasks.md) of every fleet app becomes a GitHub issue: an epic, or a story
 that is a sub-issue of its epic. bin/stories_map.py says where each lane
@@ -125,7 +125,7 @@ def tail(s, n):
 
 def open_lanes():
     rows = []
-    for line in read(os.path.join(STATE, "accounts/LANES.tsv")).splitlines():
+    for line in read(os.path.join(STATE, "accounts/archive/LANES-frozen-2026-12-24.tsv")).splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         f = line.split("\t")
