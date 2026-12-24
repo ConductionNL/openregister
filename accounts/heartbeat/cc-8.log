@@ -214,3 +214,5 @@
 2026-12-24T00:42:05Z cc-8 lease app-planninq
 2026-12-24T00:43:35Z cc-8 end app-planninq DONE (no open changes)
 2026-12-24T00:43:35Z cc-8 lease app-thematiq
+2026-12-24T00:47:55Z cc-8 end app-thematiq READY thematiq#3729
+2026-12-24T00:47:55Z cc-8 lease or-compat-ci-job-1223
