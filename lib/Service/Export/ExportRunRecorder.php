@@ -179,7 +179,7 @@ class ExportRunRecorder {
 	 *     and its file, or 404/410 with an error.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's scope, answered by
-	 *     ExportRightService, as in listFor().
+	 *     ExportRightService, as in listVisible().
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
@@ -190,29 +190,20 @@ class ExportRunRecorder {
 	/**
 	 * The runs one caller sees in the area.
 	 *
-	 * Kept for its caller in ExportRunsController; builds the viewer and the
-	 * page and delegates to listVisible().
-	 *
-	 * @param string|null $actor   The caller.
-	 * @param bool        $isAdmin Whether the caller is an instance administrator.
-	 * @param array       $filters Equality filters on register, schema, profile, source or status.
-	 * @param int         $limit   Page size.
-	 * @param int         $offset  Page offset.
+	 * @param string|null $actor        The caller.
+	 * @param bool        $seesEveryRun Whether the caller sees every run (from ExportRightService).
+	 * @param ListQuery   $query        Page and equality filters on register, schema, profile, source or status.
 	 *
 	 * @return array<int, array<string, mixed>> The runs, each saying whether it has expired.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `isAdmin` is the caller's role, not a mode
-	 *     switch: it decides whose runs are in scope, which is the one question this method
-	 *     answers. Two methods would give the scope rule two places to be wrong in.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's scope, answered by
+	 *     ExportRightService: it decides whose runs are in scope, not a mode switch.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function listFor(?string $actor, bool $isAdmin=false, array $filters=[], int $limit=50, int $offset=0): array {
-		return $this->listVisible(
-			viewer: new ExportRunViewer(actor: $actor, seesEveryRun: $isAdmin),
-			query: new ListQuery(limit: $limit, offset: $offset, filters: $filters)
-		);
-	}//end listFor()
+	public function listVisibleTo(?string $actor, bool $seesEveryRun, ListQuery $query): array {
+		return $this->listVisible(viewer: new ExportRunViewer(actor: $actor, seesEveryRun: $seesEveryRun), query: $query);
+	}//end listVisibleTo()
 
 	/**
 	 * The runs one viewer sees in the area.

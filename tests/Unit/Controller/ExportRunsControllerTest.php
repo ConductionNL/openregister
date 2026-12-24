@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\ExportRunsController;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Db\ExportRun;
@@ -80,14 +81,14 @@ class ExportRunsControllerTest extends TestCase {
 
 	/**
 	 * The scope comes from the authorization layer, not from a rule written
-	 * for this page: what ExportRightService answers is what listFor gets.
+	 * for this page: what ExportRightService answers is what listVisible gets.
 	 */
 	#[DataProvider('scopes')]
 	public function testTheScopeIsAnsweredByTheExportRight(bool $seesAll): void {
 		$this->rights->expects($this->once())->method('seesEveryExportRun')->with('alice')->willReturn($seesAll);
 		$this->runs->expects($this->once())
-			->method('listFor')
-			->with('alice', $seesAll, $this->anything(), 50, 0)
+			->method('listVisibleTo')
+			->with('alice', $seesAll, $this->callback(static fn (ListQuery $q): bool => $q->limit === 50 && $q->offset === 0))
 			->willReturn([]);
 
 		$this->assertSame(200, $this->controller([])->index()->getStatus());
@@ -106,12 +107,13 @@ class ExportRunsControllerTest extends TestCase {
 	public function testThePeriodAndTheActorAreFilters(): void {
 		$this->rights->method('seesEveryExportRun')->willReturn(true);
 		$this->runs->expects($this->once())
-			->method('listFor')
+			->method('listVisibleTo')
 			->with(
 				'alice',
 				true,
 				$this->callback(
-					function (array $filters): bool {
+					function (ListQuery $query): bool {
+						$filters = $query->filters;
 						$this->assertSame('bob', $filters['actor']);
 						$this->assertSame('5', $filters['register']);
 						$this->assertInstanceOf(DateTime::class, $filters['from']);
@@ -134,7 +136,7 @@ class ExportRunsControllerTest extends TestCase {
 	 * A date that does not parse is refused: dropping it would widen the list.
 	 */
 	public function testADateThatDoesNotParseIsRefused(): void {
-		$this->runs->expects($this->never())->method('listFor');
+		$this->runs->expects($this->never())->method('listVisibleTo');
 
 		$response = $this->controller(['from' => 'last tuesday-ish!!'])->index();
 
@@ -142,7 +144,7 @@ class ExportRunsControllerTest extends TestCase {
 	}//end testADateThatDoesNotParseIsRefused()
 
 	public function testAnAnonymousCallerIsRefused(): void {
-		$this->runs->expects($this->never())->method('listFor');
+		$this->runs->expects($this->never())->method('listVisibleTo');
 
 		$this->assertSame(401, $this->controller([], null)->index()->getStatus());
 	}//end testAnAnonymousCallerIsRefused()
@@ -153,11 +155,11 @@ class ExportRunsControllerTest extends TestCase {
 		$this->rights->method('seesEveryExportRun')->willReturn(false);
 		$seen = null;
 		$this->runs->expects($this->once())
-			->method('listFor')
-			->with('alice', false, $this->anything(), 200, 0)
+			->method('listVisibleTo')
+			->with('alice', false, $this->callback(static fn (ListQuery $q): bool => $q->limit === 200 && $q->offset === 0))
 			->willReturnCallback(
-				static function (string $actor, bool $isAdmin, array $filters) use (&$seen): array {
-					$seen = $filters;
+				static function (?string $actor, bool $seesEveryRun, ListQuery $query) use (&$seen): array {
+					$seen = $query->filters;
 					return [['id' => 1]];
 				}
 			);
@@ -181,10 +183,10 @@ class ExportRunsControllerTest extends TestCase {
 		$this->rights->method('seesEveryExportRun')->willReturn(false);
 		$seen = null;
 		$this->runs->expects($this->once())
-			->method('listFor')
+			->method('listVisibleTo')
 			->willReturnCallback(
-				static function (string $actor, bool $isAdmin, array $filters) use (&$seen): array {
-					$seen = $filters;
+				static function (?string $actor, bool $seesEveryRun, ListQuery $query) use (&$seen): array {
+					$seen = $query->filters;
 					return [];
 				}
 			);
@@ -198,7 +200,7 @@ class ExportRunsControllerTest extends TestCase {
 	 * Characterisation: the refusals answer exact bodies.
 	 */
 	public function testTheRefusalsAnswerExactBodies(): void {
-		$this->runs->expects($this->never())->method('listFor');
+		$this->runs->expects($this->never())->method('listVisibleTo');
 
 		$response = $this->controller(['from' => '2026-10-01', 'until' => 'soon'])->index();
 		$this->assertSame([400, ['error' => 'The until date "soon" is not a date.']], [$response->getStatus(), $response->getData()]);
@@ -214,7 +216,9 @@ class ExportRunsControllerTest extends TestCase {
 	 * Characterisation: the page size floor is 1.
 	 */
 	public function testThePageSizeHasAFloorOfOne(): void {
-		$this->runs->expects($this->once())->method('listFor')->with('alice', false, [], 1, 4)->willReturn([]);
+		$this->runs->expects($this->once())->method('listVisibleTo')
+			->with('alice', false, $this->callback(static fn (ListQuery $q): bool => $q->limit === 1 && $q->offset === 4 && $q->filters === []))
+			->willReturn([]);
 
 		$data = $this->controller(['limit' => '0', 'offset' => '4'])->index()->getData();
 

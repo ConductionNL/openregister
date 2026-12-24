@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\ExportRunMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
+use OCA\OpenRegister\Service\Export\ExportRunViewer;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\TestCase;
@@ -99,8 +100,8 @@ class ExportRunListingScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousOrEmptyCallerIsRefusedWithoutAQuery(): void {
-		$this->assertSame([], $this->recorder->listFor(actor: null, isAdmin: true));
-		$this->assertSame([], $this->recorder->listFor(actor: '', isAdmin: true));
+		$this->assertSame([], $this->recorder->listVisible(viewer: new ExportRunViewer(actor: null, seesEveryRun: true), query: new ListQuery()));
+		$this->assertSame([], $this->recorder->listVisible(viewer: new ExportRunViewer(actor: '', seesEveryRun: true), query: new ListQuery()));
 		$this->assertSame([], $this->calls, 'A caller without an identity reached the mapper.');
 	}//end testAnAnonymousOrEmptyCallerIsRefusedWithoutAQuery()
 
@@ -110,12 +111,9 @@ class ExportRunListingScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerIsScopedToTheirOwnRuns(): void {
-		$rows = $this->recorder->listFor(
-			actor: 'alice',
-			isAdmin: false,
-			filters: ['actor' => 'bob', 'status' => 'served'],
-			limit: 20,
-			offset: 40
+		$rows = $this->recorder->listVisible(
+			viewer: new ExportRunViewer(actor: 'alice', seesEveryRun: false),
+			query: new ListQuery(limit: 20, offset: 40, filters: ['actor' => 'bob', 'status' => 'served'])
 		);
 
 		$this->assertSame([['alice', ['actor' => 'bob', 'status' => 'served'], 20, 40]], $this->calls);
@@ -130,7 +128,7 @@ class ExportRunListingScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdministratorIsNotScoped(): void {
-		$this->recorder->listFor(actor: 'root', isAdmin: true);
+		$this->recorder->listVisible(viewer: new ExportRunViewer(actor: 'root', seesEveryRun: true), query: new ListQuery(limit: 50, offset: 0));
 
 		$this->assertSame([[null, [], 50, 0]], $this->calls);
 	}//end testAnAdministratorIsNotScoped()
