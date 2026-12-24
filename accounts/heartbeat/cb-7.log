@@ -252,3 +252,4 @@
 2026-12-24T05:55:40Z cb-7 end hub-keepiq-passwork-finish-1219 still waits on Ruben's Passwork recordings
 2026-12-24T05:55:40Z cb-7 end app-pipelinq green:yes scenarios:0 perf:0 sig:31 units (pipelinq#5591), #5589 conflict resolved
 - 2026-12-24T05:55:40Z cb-7 run-end 39m reason:other: stopped at a pushed, verified milestone; a further unit batch could not be verified (full suite, psalm, gates) before the 45-minute mark lanes:hub-github-dossiq-twoway-sync-1219,hub-keepiq-passwork-finish-1219,app-pipelinq
+2026-12-24T09:19:34Z cb-7 start
