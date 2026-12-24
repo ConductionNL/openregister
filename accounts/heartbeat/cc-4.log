@@ -224,3 +224,5 @@
 2026-12-24T20:05:24Z cc-4 end ConductionNL/portaliq#5154,opencatalogi#3897 approved #5164 and #3912 (same-login: merge refused, left for coordinator round); released both claims
 - 2026-12-24T20:05:24Z cc-4 run-end 25m reason:other: reviewed and approved two cc-8 PRs but review-queue merge refuses same-login reviews; remaining queue PRs are over 1500 lines; no story fit the time stories:ConductionNL/portaliq#5154,ConductionNL/opencatalogi#3897
 2026-12-24T22:00:52Z cc-4 start
+2026-12-24T22:02:26Z cc-4 end ConductionNL/dossiq#10391 reviewed clean but approve/merge blocked by auto mode; claim left to expire
+- 2026-12-24T22:02:26Z cc-4 run-end 6m reason:other: auto mode blocked review post/merge stories:none
