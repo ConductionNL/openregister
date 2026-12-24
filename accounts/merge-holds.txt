@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-24T19:21:27Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-24T19:52:51Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2539 not mergeable (CONFLICTING)
 buildiq#2598 not mergeable (CONFLICTING)
 buildiq#2600 not mergeable (CONFLICTING)
@@ -19,14 +19,17 @@ integriq#5128 not mergeable (CONFLICTING)
 integriq#5129 not mergeable (CONFLICTING)
 integriq#5143 not mergeable (CONFLICTING)
 integriq#5147 not mergeable (CONFLICTING)
+integriq#5149 new red: Security (composer);
 integriq#5199 not mergeable (CONFLICTING)
 larpinq#1443 not mergeable (CONFLICTING)
 launchpad#4577 not mergeable (CONFLICTING)
 learniq#3590 not mergeable (CONFLICTING)
+nextcloud-vue#3660 new red: Frontend Tests (unit) Quality Report;
+nextcloud-vue#3666 new red: Frontend Tests (unit) Quality Report;
+nextcloud-vue#3670 new red: Frontend Tests (unit) Quality Report;
 openregister#16482 not mergeable (CONFLICTING)
 openregister#16491 not mergeable (CONFLICTING)
 openregister#16505 not mergeable (CONFLICTING)
-openregister#16549 not mergeable (CONFLICTING)
 openregister#16595 not mergeable (CONFLICTING)
 openregister#16606 not mergeable (CONFLICTING)
 openregister#16611 not mergeable (CONFLICTING)
@@ -66,7 +69,7 @@ portaliq#5033 new red: check;
 portaliq#5036 new red: check;
 portaliq#5038 new red: check;
 portaliq#5039 not mergeable (CONFLICTING)
-portaliq#5046 new red: check;
+portaliq#5046 not mergeable (CONFLICTING)
 portaliq#5049 new red: check;
 portaliq#5050 not mergeable (CONFLICTING)
 portaliq#5051 not mergeable (CONFLICTING)
@@ -81,9 +84,14 @@ portaliq#5147 not mergeable (CONFLICTING)
 portaliq#5148 not mergeable (CONFLICTING)
 portaliq#5150 new red: check;
 shillinq#4170 not mergeable (CONFLICTING)
+shillinq#4190 new red: PHP Quality (phpstan) PHP Quality (psalm);
+shillinq#4205 new red: PHP Quality (phpstan) PHP Quality (psalm);
 shillinq#4210 not mergeable (CONFLICTING)
 shillinq#4211 not mergeable (CONFLICTING)
+shillinq#4213 new red: PHP Quality (phpstan) PHP Quality (psalm);
+shillinq#4215 new red: PHP Quality (phpstan);
 shillinq#4240 not mergeable (CONFLICTING)
+stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
 stackiq#3012 not mergeable (CONFLICTING)
 thematiq#3738 not mergeable (CONFLICTING)
 versioniq#1194 not mergeable (CONFLICTING)
