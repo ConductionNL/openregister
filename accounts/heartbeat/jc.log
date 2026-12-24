@@ -208,3 +208,4 @@
 2026-12-24T10:59:38Z jc-6 start
 2026-12-24T11:00:59Z jc-6 end ConductionNL/openregister#16976 no finished main run (ci queued 12h), released; dossiq#10351 released (blocked)
 - 2026-12-24T11:00:59Z jc-6 run-end 8m reason:no-ready-story (all ready stories blocked, saturated or waiting on CI) stories:ConductionNL/dossiq#10351,ConductionNL/openregister#16976
+2026-12-24T11:24:47Z jc-1 start
