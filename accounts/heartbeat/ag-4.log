@@ -150,3 +150,4 @@
 - 2026-12-24T21:46:18Z ag-4 end ConductionNL/workspace-demo#388 start condition unmet (workspace-demo#386, hydra#867 open); released
 - 2026-12-24T21:46:18Z ag-4 end ConductionNL/nextcloud-vue#3674 already has PR #3675 (ag-3), review claimed by cc-6; released
 - 2026-12-24T21:46:18Z ag-4 run-end 12m reason:other: no feasible story (perf stories need the reference stack, ratchet refactors too large for the remaining time) stories:ConductionNL/workspace-demo#388,ConductionNL/nextcloud-vue#3674
+2026-12-24T22:42:36Z ag-4 start
