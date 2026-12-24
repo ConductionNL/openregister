@@ -93,6 +93,11 @@ lane:mijn-conduction-build-r2-1222	hydra	864	7243253028	story	theme:mijn	1	2026-
 lane:iafc-eboekhouden-booking	hydra	865	7243261865	story	theme:hub	1	2026-12-24T10:20:29Z
 lane:contract-flow-1223	hydra	866	7243266285	story	theme:mijn	1	2026-12-24T10:20:43Z
 lane:demo-officeeu-match-1223	hydra	867	7243292705	story	theme:private-ops	1	2026-12-24T10:22:03Z
+lane:iafc-app-owner-check	hydra	868	7244578872	story	theme:hub	1	2026-12-24T11:24:24Z
+lane:iafc-retire-old-issue-sync-ui	hydra	869	7244583520	story	theme:hub	1	2026-12-24T11:24:38Z
+lane:iafc-config-import-on-a-real-server	hydra	870	7244588292	story	theme:hub	1	2026-12-24T11:24:51Z
+lane:iafc-standing-service-account-grants	hydra	871	7244592931	story	theme:hub	1	2026-12-24T11:25:05Z
+lane:iafc-sources-are-templates	hydra	872	7244597520	story	theme:hub	1	2026-12-24T11:25:19Z
 app:integriq	integriq	5155	7242290558	epic		-	2026-12-24T09:31:46Z
 lane:build-dep-integriq-idp	integriq	5158	7243073656	story	theme:build-deps	1	2026-12-24T10:11:02Z
 lane:cov-integriq-a-m	integriq	5159	7243191931	story	app:integriq	1	2026-12-24T10:16:53Z
