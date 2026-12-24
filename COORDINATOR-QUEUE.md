@@ -28602,3 +28602,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-24T05:24:18Z portal-boards-conduction-1220 (pool ag-7) READY portaliq#5061 60f58a33 (PtEnvironment lede from own environment, 'Vraag een app aan' head button, board fact words; portal-level texts + pageHeads PUT needed) portaliq#5067 (page head filledEyebrow, generic)
 - 2026-12-24T05:27:09Z ag-7 run-end 24m reason:other: lane released at 21m, then stackiq#3011 for the same lane; every other priority-1/2 lane leased or waiting, dossiq saturated (4 workers today); remaining PtEnvironment pieces wait on #5052/#5061/#5067 merges (lastrun) lanes:portal-boards-conduction-1220(READY portaliq#5061 #5067 stackiq#3011)
 - 2026-12-24T05:27:09Z portal-boards-conduction-1220 (pool ag-7) READY stackiq#3011 (example set: Zuiddrecht apps planned/trial as board PtEnvironment)
+- 2026-12-24T05:29:47Z app-dossiq (pool cb-8) WITHDRAWN dossiq#10251 superseded by 7bf706e25 (SubstitutionService::create already takes one fields array building SubstitutionRequest)
+- 2026-12-24T05:29:47Z app-dossiq (pool cb-8) WITHDRAWN dossiq#10253 superseded by dc8086c19 (TermService::recordEvent already takes one event array)
+- 2026-12-24T05:29:47Z app-dossiq (pool cb-8) WITHDRAWN dossiq#10260 superseded by e0fc6f872 + 17a03676d (same five test classes already on feature/refactoring)
