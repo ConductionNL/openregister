@@ -225,3 +225,6 @@
 2026-12-24T16:38:30Z cb-1 start
 2026-12-24T16:50:00Z cb-1 end ConductionNL/dossiq#10335 reviewed in full, no red findings; APPROVE post+merge blocked by auto mode classifier, not posted
 - 2026-12-24T16:50:00Z cb-1 run-end 12m reason:other: auto mode blocked posting the APPROVE review and merging dossiq#10335 stories:none
+2026-12-24T18:38:19Z cb-1 start
+2026-12-24T18:43:32Z cb-1 end ConductionNL/openregister#16976 PR #17068 pin bump opened
+- 2026-12-24T18:43:32Z cb-1 run-end 25m reason:other: no reviewable PR (queue only huge promotions, 5152 claimed by jc-2), one fix PR opened stories:ConductionNL/openregister#16976
