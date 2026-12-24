@@ -175,3 +175,5 @@
 2026-12-24T05:24:47Z jc-1 start
 2026-12-24T05:25:16Z jc-1 end conduction-boards-gap-1217 queued READY workspace-demo#377
 - 2026-12-24T05:25:16Z jc-1 run-end 8m reason:other: only one lane worked, budget fine but remaining lanes are multi-hour docker/app work; stopped early lanes:conduction-boards-gap-1217
+2026-12-24T05:45:46Z jc-4 start
+2026-12-24T05:59:46Z jc-4 end app-versioniq/integriq PR 5146 SIG 5 units
