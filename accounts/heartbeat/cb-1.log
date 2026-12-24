@@ -235,3 +235,4 @@
 2026-12-24T20:39:22Z cb-1 end ConductionNL/stackiq#3041 no work needed (Hydra Gates not red at head), released
 - 2026-12-24T20:39:22Z cb-1 run-end 2m reason:other: merge of openregister#16570 denied by auto mode; review queue held by other workers; stories:ConductionNL/stackiq#3041
 2026-12-24T21:37:34Z cb-1 start
+- 2026-12-24T21:39:04Z cb-1 run-end 5m reason:other: merge of openregister#16570 blocked by auto mode classifier; no story built stories:none
