@@ -212,3 +212,5 @@
 2026-12-24T00:30:07Z cc-8 lease mijn-conduction-build-r2-1222
 2026-12-24T00:42:05Z cc-8 end mijn-conduction-build-r2-1222 READY portaliq#5041 (PtContracts term/price/ends)
 2026-12-24T00:42:05Z cc-8 lease app-planninq
+2026-12-24T00:43:35Z cc-8 end app-planninq DONE (no open changes)
+2026-12-24T00:43:35Z cc-8 lease app-thematiq
