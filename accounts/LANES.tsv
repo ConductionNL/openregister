@@ -671,3 +671,4 @@ launchpad-group-admin-routes-1224	0	app-lanes/prompts/launchpad-group-admin-rout
 iafc-app-owner-check	1	app-lanes/prompts/iafc-app-owner-check.md	LANE=iafc-app-owner-check	opus
 iafc-retire-old-issue-sync-ui	1	app-lanes/prompts/iafc-retire-old-issue-sync-ui.md	LANE=iafc-retire-old-issue-sync-ui	opus
 iafc-config-import-on-a-real-server	1	app-lanes/prompts/iafc-config-import-on-a-real-server.md	LANE=iafc-config-import-on-a-real-server	opus
+iafc-signed-jwt-allowed	1	app-lanes/prompts/iafc-signed-jwt-allowed.md	LANE=iafc-signed-jwt-allowed	opus

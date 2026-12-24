@@ -109,3 +109,4 @@
 - 2026-12-24T09:38:59Z jc-8 run-end 23m reason:other: one tables issue built and live-checked, ~10 min left too short for the next issue (hydra#854 left to the gm coordinator routines; workspace-demo#382 and nextcloud-vue#3662 wait on laptop runs) stories:ConductionNL/.github#1174
 2026-12-24T09:48:10Z jc-8 end ConductionNL/.github#1174 tables#3421 dialogs, picker row form, image preview, Playwright spec passing (draft ConductionNL/tables#127 at 565bf4de), insight partial
 - 2026-12-24T09:48:10Z jc-8 run-end 32m reason:other: corrects the 09:38 line (clock misread); #3421 taken as far as a run allows, next issue (#3423) needs a fresh branch and stack that does not fit the ~10 min left stories:ConductionNL/.github#1174
+2026-12-24T10:14:12Z jc-8 start
