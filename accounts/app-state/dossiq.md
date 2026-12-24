@@ -1650,3 +1650,10 @@
 - Goal 4: dossiq#10338 (feature/sig-units-dossiq-jc7-1224 -> feature/refactoring, non-draft): AutoCloseOnSilenceJob::sweep, DisclosureCollection::report, ScoringSheet::forCase, ExampleSetLoader::install split; ratchet 16 units 0 findings; 708 tests green; mutants caught; new lot assertion in ScoringSheetTest.
 - Trap: phpmd ExcessiveClassComplexity counts every new helper's base 1. AdviceTaskStore sits at 50 (bound, fires at 51) and ScoringSheet now at 50: a split there must merge or move logic out, not only add methods. followAdviceRequest split was dropped for that reason.
 - Still long: ApiPathAliases::withVersionedPaths, AdviceTaskStore::followAdviceRequest (needs class complexity paid elsewhere), AdviceTaskStore::move (24).
+
+## 2026-12-24T06:05:27Z cb-8 (opus), app-dossiq
+- First: #10251, #10253, #10260 (dirty, into feature/refactoring) are superseded by work already on feature/refactoring; WITHDRAWN lines in the queue.
+- Goal 1 covered (as jc-7). Goal 2: nothing buildable beyond jc-7's notes.
+- Goal 4: dossiq#10339 (feature/sig-units-dossiq-cb8-1224 -> feature/refactoring, non-draft, fe4ac449): ApiPathAliases::withVersionedPaths and expanded split; route positions/keys moved to new RouteOrder (class complexity had gone to 56); AdviceTaskStore::followAdviceRequest delegates to new AdviceRequestTaskFollower (counterpart of ConsultationTaskFollower). Ratchet 0 findings, phpmd/phpcs/psalm clean on the touched dirs, mutants caught, no risky under Xdebug.
+- Trap: jscpd flags a constructor identical to a sibling class (same promoted-property list) as a duplicated fragment; vary the dependencies (here the follower takes the actor id, not IUserSession).
+- Still long: AdviceTaskStore::move (24 NLOC, McCabe 8), consultationTask (23), write (4 params), inRowState (3 params).

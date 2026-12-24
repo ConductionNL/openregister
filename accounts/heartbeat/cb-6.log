@@ -175,3 +175,4 @@
 2026-12-24T06:14:17Z cb-6 start
 2026-12-24T06:31:00Z cb-6 end app-integriq green:covered scenarios:n/a perf:0 sig:5 units
 - 2026-12-24T06:31:00Z cb-6 run-end 38m reason:context-full lanes:app-integriq
+- 2026-12-24T06:32:56Z cb-6 run-end 25m reason:context-full (corrects the 38m line above; real runtime about 25m) lanes:app-integriq
