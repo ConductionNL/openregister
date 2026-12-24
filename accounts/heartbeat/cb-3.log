@@ -198,3 +198,5 @@
 2026-12-24T06:51:53Z cb-3 start
 2026-12-24T06:56:07Z cb-3 end app-shillinq green:covered scenarios:n/a perf:0 sig:0 (trap noted)
 2026-12-24T08:51:33Z cb-3 start
+- 2026-12-24T09:06:01Z cb-3 end app-integriq green:covered scenarios:n/a perf:0 sig:4 units
+- 2026-12-24T09:06:01Z cb-3 run-end 45m reason:other: one integriq SIG PR (#5153); other app lanes saturated for Sonnet per notes lanes:app-integriq
