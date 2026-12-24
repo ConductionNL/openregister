@@ -10,3 +10,6 @@
 2026-12-24T15:22:33Z cc-7 start
 2026-12-24T15:51:19Z cc-7 end ConductionNL/hydra#868 merged main into integriq#5202 (conflict resolved, head 0d0d486f, tests green), reviewed dossiq#10342 + launchpad#4671 (APPROVE)
 - 2026-12-24T15:51:19Z cc-7 run-end 29m reason:other: review queue empty, every remaining ready story waits on merges, CI, a cloud proof or Ruben; too little time left to start a board build stories:ConductionNL/hydra#868
+2026-12-24T16:09:01Z cc-5 start
+2026-12-24T16:11:00Z cc-5 end review ConductionNL/dossiq#10382 prepared APPROVE but posting/merge was blocked by auto mode; nothing posted
+- 2026-12-24T16:11:00Z cc-5 run-end 9m reason:other: auto mode blocked review post and merge stories:
