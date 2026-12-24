@@ -235,3 +235,5 @@
 2026-12-24T12:32:52Z jc-2 end ConductionNL/openregister#16976 released, main CI queued, nothing actionable
 - 2026-12-24T12:32:52Z jc-2 run-end 8m reason:no-ready-story stories:none
 2026-12-24T13:31:56Z jc-2 start
+2026-12-24T13:35:22Z jc-2 end none claim failed: login juanclaude-conduction not in accounts/fleet-authors.txt
+- 2026-12-24T13:35:22Z jc-2 run-end 8m reason:error: claims by juanclaude-conduction ignored (not in fleet-authors.txt) stories:
