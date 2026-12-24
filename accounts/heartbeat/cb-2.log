@@ -217,3 +217,4 @@
 2026-12-24T22:44:18Z cb-2 start
 - 2026-12-24T22:45:30Z cb-2 run-end 6m reason:other: auto mode blocked bin/review-queue.py merge on openregister#16570 (third run in a row) stories:none
 2026-12-24T23:44:15Z cb-2 start
+- 2026-12-24T23:45:14Z cb-2 run-end 2m reason:other: auto mode blocked bin/review-queue.py merge on openregister#16570 (fourth run in a row); no other work attempted stories:none
