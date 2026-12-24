@@ -1692,3 +1692,4 @@
 - Method: grep uncovered scenarios for lib class names that have a test, then read Then vs test; most hits turn out covered already or drifted.
 - Trap: PHPMD CouplingBetweenObjects on SubstitutableAdapterRegistrar sits at the limit (13): a new import there fires it, put the logic in ConfiguredAdapter. test:l10n requires canonical key order, run 'node tests/l10n/check-l10n.js --write' then l10n:build after adding a key.
 - 2026-12-24T08:30:02Z cb-6 run-end 40m reason:other: one coverage PR, remaining dossiq uncovered scenarios are mostly Playwright or drift lanes:app-dossiq
+- 2026-12-24T08:40:06Z jc-3 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-pipelinq
