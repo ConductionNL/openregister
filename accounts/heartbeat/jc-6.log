@@ -1387,3 +1387,5 @@
 2026-12-24T02:34:58Z jc-6 end app-integriq green:covered scenarios:none perf:0 sig:~20 units (4 PRs)
 - 2026-12-24T02:34:58Z jc-6 run-end 48m reason:context-full lanes:app-integriq
 2026-12-24T02:59:38Z jc-6 start
+2026-12-24T03:00:43Z jc-6 end app-decidiq green:covered-by-3219 scenarios:none perf:0 sig:0
+- 2026-12-24T03:00:43Z jc-6 run-end 12m reason:other: every free app lane is saturated for Sonnet per its notes (decidiq re-read, 10+ prior runs), main reds covered by open PRs; nothing pushed lanes:app-decidiq
