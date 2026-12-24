@@ -53,28 +53,55 @@ final class NearDuplicateSearch {
 	 * @return JSONResponse `groups` and `notCompared`; 400 for a bad scope, 401 without a user, 503 without a scope service.
 	 */
 	public function groups(?float $threshold): JSONResponse {
-		if ($this->services->session->userSession->getUser() === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$scope = $this->services->nearDuplicates;
-		if ($scope === null) {
-			return new JSONResponse(['error' => 'Near-duplicate detection is not available'], Http::STATUS_SERVICE_UNAVAILABLE);
+		$refusal = $this->refusal();
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
-			$fileIds = $scope->readableFileIds(
-				objectIds: $this->listParam(key: 'objectIds', ints: false),
-				folderId: $this->folderIdParam(),
-				fileIds: $this->listParam(key: 'fileIds', ints: true)
-			);
-			$found   = $this->services->duplicates->findTextGroups(fileIds: $fileIds, threshold: $threshold);
+			$found = $this->found(threshold: $threshold);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(['groups' => $found['groups'], 'notCompared' => $found['notCompared']]);
 	}//end groups()
+
+	/**
+	 * Why the request is refused: no signed-in user (401), or no scope service (503).
+	 *
+	 * @return JSONResponse|null The refusal, or null when the request may proceed.
+	 */
+	private function refusal(): ?JSONResponse {
+		if ($this->services->session->userSession->getUser() === null) {
+			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->services->nearDuplicates === null) {
+			return new JSONResponse(['error' => 'Near-duplicate detection is not available'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return null;
+	}//end refusal()
+
+	/**
+	 * The text groups among the readable files the request names.
+	 *
+	 * @param float|null $threshold The score cut-off, or null for the configured one.
+	 *
+	 * @return array{groups: list<mixed>, notCompared: list<mixed>}
+	 *
+	 * @throws InvalidArgumentException When a parameter is malformed or the scope is refused.
+	 */
+	private function found(?float $threshold): array {
+		$fileIds = $this->services->nearDuplicates?->readableFileIds(
+			objectIds: $this->listParam(key: 'objectIds', ints: false),
+			folderId: $this->folderIdParam(),
+			fileIds: $this->listParam(key: 'fileIds', ints: true)
+		) ?? [];
+
+		return $this->services->duplicates->findTextGroups(fileIds: $fileIds, threshold: $threshold);
+	}//end found()
 
 	/**
 	 * A list request parameter, given as `key[]=a&key[]=b` or as `key=a,b`.
@@ -87,21 +114,15 @@ final class NearDuplicateSearch {
 	 * @throws InvalidArgumentException When a file id is not a positive integer.
 	 */
 	private function listParam(string $key, bool $ints): array {
-		$values = [];
-		foreach ($this->rawListParam(key: $key) as $value) {
-			if (is_scalar($value) === false || trim((string)$value) === '') {
-				continue;
-			}
-
-			$value = trim((string)$value);
-			if ($ints === true) {
-				$value = $this->fileIdValue(key: $key, value: $value);
-			}
-
-			$values[] = $value;
+		$values = array_map(
+			static fn (mixed $value): string => trim((string)$value),
+			array_filter($this->rawListParam(key: $key), static fn (mixed $value): bool => is_scalar($value) === true && trim((string)$value) !== '')
+		);
+		if ($ints === false) {
+			return array_values($values);
 		}
 
-		return $values;
+		return array_map(fn (string $value): int => $this->fileIdValue(key: $key, value: $value), array_values($values));
 	}//end listParam()
 
 	/**
@@ -157,10 +178,21 @@ final class NearDuplicateSearch {
 			return null;
 		}
 
-		if (is_scalar($raw) === false || ctype_digit(trim((string)$raw)) === false || (int)$raw <= 0) {
+		if ($this->isFileId(raw: $raw) === false) {
 			throw new InvalidArgumentException('folderId must be a folder id');
 		}
 
 		return (int)$raw;
 	}//end folderIdParam()
+
+	/**
+	 * Whether a raw parameter is a positive integer.
+	 *
+	 * @param mixed $raw The parameter as given.
+	 *
+	 * @return bool
+	 */
+	private function isFileId(mixed $raw): bool {
+		return is_scalar($raw) === true && ctype_digit(trim((string)$raw)) === true && (int)$raw > 0;
+	}//end isFileId()
 }//end class
