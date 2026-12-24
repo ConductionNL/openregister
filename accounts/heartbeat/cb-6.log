@@ -160,3 +160,5 @@
 2026-12-23T23:12:59Z cb-6 start
 2026-12-23T23:21:34Z cb-6 end contract-flow-1223 shillinq#4201 draft (billing plan)
 - 2026-12-23T23:21:34Z cb-6 run-end 24m reason:other: sonnet context/tooling slow (phpunit install), lane partly done, handed on lanes:contract-flow-1223
+2026-12-24T00:12:17Z cb-6 start
+2026-12-24T00:12:57Z cb-6 UTC end app-dossiq green:covered scenarios:none perf:0 sig:0

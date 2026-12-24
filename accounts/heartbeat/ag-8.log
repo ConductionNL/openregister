@@ -151,3 +151,8 @@
 2026-12-23T23:13:42Z ag-8 end coordinator decisions+health
 2026-12-23T23:15:02Z ag-8 end app-dossiq green:yes(covered) scenarios:- perf:0 sig:0 (QUESTION mandate escalation drift)
 - 2026-12-23T23:15:15Z ag-8 run-end ~40m reason:other: estimated (container clock unreliable); coordinator pass done, app-dossiq build goal blocked by a spec-drift QUESTION (no honest build left without the decision), too little of the hour left for another app setup (composer ~12 min) lanes:coordinator,app-dossiq
+2026-12-24T00:10:35Z ag-8 start
+2026-12-24T00:11:01Z ag-8 end hub-github-dossiq-twoway-sync-1219 recheck: waits on Ruben 5.2
+2026-12-24T00:11:29Z ag-8 end coordinator decisions+health
+2026-12-24T00:13:06Z ag-8 end app-humaniq/integriq survey: no buildable OpenSpec task (humaniq UPA/IPTO need third-party specs; integriq iafc program in its own lanes)
+2026-12-24T00:28:14Z ag-8 end app-keepiq keepiq#2426 READY (about-first fix + 2.3 e2e)
