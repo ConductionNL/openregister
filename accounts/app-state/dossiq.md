@@ -1694,3 +1694,4 @@
 - 2026-12-24T08:30:02Z cb-6 run-end 40m reason:other: one coverage PR, remaining dossiq uncovered scenarios are mostly Playwright or drift lanes:app-dossiq
 - 2026-12-24T08:40:06Z jc-3 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-pipelinq
 2026-12-24T08:41:07Z cc-1 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-hermiq
+2026-12-24T08:47Z cb-2 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-versioniq
