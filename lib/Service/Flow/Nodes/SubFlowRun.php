@@ -44,13 +44,6 @@ use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 final class SubFlowRun {
 
 	/**
-	 * The write outcomes of the waited-on children so far, rolled up into the step's report.
-	 *
-	 * @var array<string, int>
-	 */
-	private array $childOutcomes = [];
-
-	/**
 	 * Name the call.
 	 *
 	 * @param SubFlowTarget        $target  The resolved sub-flow, its id and the recursion stack.
@@ -127,6 +120,9 @@ final class SubFlowRun {
 	/**
 	 * Add a finished child's write outcomes to the step's report, so the parent's summary counts what its children wrote.
 	 *
+	 * The outcomes are added to what the step's report already holds, so the children of every
+	 * pass of a repeat step add up in that step's report.
+	 *
 	 * @param FlowRun $child The finished child run.
 	 *
 	 * @return void
@@ -140,8 +136,8 @@ final class SubFlowRun {
 		}
 
 		$summary = (new FlowRunOutcomeSummary())->summarize(log: (array)($child->getLog() ?? []));
-		$this->childOutcomes = (new FlowWriteOutcomes())->sum(left: $this->childOutcomes, right: $summary['outcomes']);
-		$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: $this->childOutcomes);
+		$reported = (array)($report->value(key: FlowWriteOutcomes::REPORT_KEY) ?? []);
+		$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: (new FlowWriteOutcomes())->sum(left: $reported, right: $summary['outcomes']));
 	}//end rollUp()
 
 	/**
