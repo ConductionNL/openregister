@@ -1,1 +1,1 @@
-2026-12-24T00:35:42Z ag-7 BUILT dossiq#10331 (nc-vue dev.16), nextcloud-vue#3658 (tab counts), nextcloud-vue#3659 (facts shares caseType read), all READY; next: bump to a dev build with #3658/#3659 and re-measure
+2026-12-24T08:31:50Z ag-8 BUILT dossiq#10343 (nc-vue dev.17) + nextcloud-vue#3661 (tab counts join the shared counts batch), both READY; next: dev build with #3661, bump, re-measure
