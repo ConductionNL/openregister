@@ -2316,3 +2316,5 @@
 2026-12-24T08:52:12Z cb-7 end app-opencatalogi conflicts: #3878 unblocked
 2026-12-24T08:52:37Z cb-7 run-end 35m
 2026-12-24T09:44:47Z cb-2 start
+2026-12-24T09:45:35Z cb-2 end ConductionNL/.github#1184 no code; progress comment, claim released
+- 2026-12-24T09:45:35Z cb-2 run-end 15m reason:other: only story with an unmeasurable fix without the demo; released stories:ConductionNL/.github#1184
