@@ -62,15 +62,16 @@ final class DerivedToolInvoker {
 	/**
 	 * Runs one verb for a resolved call, audited.
 	 *
-	 * @param string          $toolId The full tool id.
-	 * @param string          $verb   The verb: search, get, create, update or delete.
+	 * @param string          $toolId The full tool id; its last segment is the verb (search, get, create, update or delete).
 	 * @param DerivedToolCall $call   The target schema, its register and the tool arguments.
 	 *
 	 * @return array<string, mixed> The verb's result.
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
-	public function invoke(string $toolId, string $verb, DerivedToolCall $call): array {
+	public function invoke(string $toolId, DerivedToolCall $call): array {
+		$verb = substr(string: $toolId, offset: ((int) strrpos($toolId, '.') + 1));
+
 		return $this->audit->run(
 			target: new ToolAuditTarget(toolId: $toolId, register: $call->register?->getId(), schema: $call->schema->getId()),
 			invocation: new AuditedInvocation(

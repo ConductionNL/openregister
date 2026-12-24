@@ -348,7 +348,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 
 		$call = new DerivedToolCall(schema: $resolved['schema'], register: $resolved['register'], arguments: $arguments);
 
-		return $this->invoker->invoke(toolId: $toolId, verb: $resolved['verb'], call: $call);
+		return $this->invoker->invoke(toolId: $toolId, call: $call);
 	}//end invokeTool()
 
 	/**
