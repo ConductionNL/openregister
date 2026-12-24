@@ -1,1 +1,1 @@
-2026-12-23T22:31:25Z ag-8 OR#16909 +3787cb03 run job defers to fresh cron process (unit-proven); waits merge+release
+2026-12-24T01:54:54Z jc-7 live 16-app proof: run done at 512M (peak 414 MiB, 0 refusals, login copy ok); cron killer is versioniq AdvisoryRefreshJob, noted
