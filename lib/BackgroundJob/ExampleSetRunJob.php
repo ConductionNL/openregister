@@ -153,7 +153,7 @@ class ExampleSetRunJob extends QueuedJob {
 			return false;
 		}
 
-		return $used > (int) ($limit * self::DEFER_ABOVE_SHARE);
+		return $used > (int) ((float) $limit * self::DEFER_ABOVE_SHARE);
 	}//end shouldDefer()
 
 	/**
