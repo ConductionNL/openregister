@@ -109,7 +109,19 @@ final class WorkingCalendarClockFields {
 			throw new FlowTimerValidationException(message: sprintf("Working calendar '%s' declares a timezone that is not a string.", $this->slug));
 		}
 
-		$zone = trim($value);
+		return $this->knownZone(zone: trim($value));
+	}//end validTimezone()
+
+	/**
+	 * A zone name that PHP resolves.
+	 *
+	 * @param string $zone The trimmed zone name.
+	 *
+	 * @return string The same zone name.
+	 *
+	 * @throws FlowTimerValidationException On a zone that does not resolve.
+	 */
+	private function knownZone(string $zone): string {
 		if (in_array($zone, DateTimeZone::listIdentifiers(), true) === false) {
 			throw new FlowTimerValidationException(
 				message: sprintf("Working calendar '%s' declares timezone '%s', which is not an IANA zone name.", $this->slug, $zone)
@@ -117,7 +129,7 @@ final class WorkingCalendarClockFields {
 		}
 
 		return $zone;
-	}//end validTimezone()
+	}//end knownZone()
 
 	/**
 	 * The working weekdays a calendar declares, as ISO numbers.
