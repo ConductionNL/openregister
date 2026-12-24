@@ -1677,3 +1677,9 @@
 - NEXT for coverage: kvk 'The team lead sees two cases over time' needs the deadlineRule (P12M) cases resolved; quality-gates 'A case's number is read for a letter' is half covered by TermNotificationServiceTest::testALetterHandedTheCaseUuidNamesTheCaseNumber (gate-119 half is not a test).
 - 2026-12-24T07:39:53Z ag-8: dossiq#10340 merged 07:32Z at 61ce2916 (9 scenarios); the 4 later commits (8 scenarios) are in follow-up dossiq#10341 (same branch -> feature/test-coverage, non-draft).
 - 2026-12-24T07:46:27Z jc-4 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took next lane
+
+## 2026-12-24T08:05:31Z cb-8 (opus), app-dossiq
+- Goal 1/2: dossiq#10342 (feature/fix-main-green-dossiq-20261224-engine-absent -> main, non-draft): EngineTimerCalls logs an absent timer engine once, naming ENGINE_CLASS (quality-gates 'Degradation stays, and says so', now linked to EngineTimerCallsTest::testAnAbsentEngineIsLoggedOnceNamingIt). Mutant caught; phpcs/phpmd/psalm/phpstan clean.
+- Local PHPUnit: the 22 failures (CaseTypeRightsEnforcedAccessTest x13, CaseTypeRuleProjectorTest x3, CaseTeam*, StatusEntryRequirementsGuard, CaseHandleVerbListener, SensitiveCaseAnswersAccess x2) all come from tests/Support/SiblingOpenRegister.php: they need an openregister checkout with composer install BESIDE dossiq (~/openregister). Clone it before judging a red.
+- Not fixed, needs a decision: dashboard REQ-DASH-016 'StartCase widget exposes deep-link to the case-creation flow' says getUrl() links to /cases/new, but no /cases/new page exists in the manifest (a /cases/new URL would hit CaseDetail with id 'new'). StartCaseWidget.vue creates the case inline and opens /cases/{id}. Either add a create route or correct the scenario; do not just point getUrl at /cases/new.
+- Trap: composer as root aborts with 'Do not run Composer as root' unless COMPOSER_ALLOW_SUPERUSER=1 (and -q hides it).
