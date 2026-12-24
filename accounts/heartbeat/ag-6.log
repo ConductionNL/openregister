@@ -150,3 +150,5 @@
 - 2026-12-24T19:59:08Z ag-6 end ConductionNL/portaliq#5157 fixed stale note-widget test, PR #5165 open
 - 2026-12-24T19:59:08Z ag-6 run-end 25m reason:other: review-queue PRs too large to review in full (>1500 lines), one story done (PR #5165) stories:ConductionNL/portaliq#5157
 2026-12-24T20:56:32Z ag-6 start
+2026-12-24T20:58:35Z ag-6 end ConductionNL/openregister#16910 review prepared (APPROVE), post/merge blocked by auto mode classifier; claim left to lapse
+- 2026-12-24T20:58:35Z ag-6 run-end 12m reason:other: auto mode blocked review post and merge stories:ConductionNL/openregister#16910
