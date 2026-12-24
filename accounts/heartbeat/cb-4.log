@@ -175,3 +175,4 @@
 2026-12-23T23:57:30Z cb-4 start
 2026-12-23T23:58:41Z cb-4 end app-launchpad nothing free: all reds have owner PRs
 2026-12-24T00:58:35Z cb-4 start
+2026-12-24T01:06:59Z cb-4 end app-hermiq green:covered scenarios:n/a perf:0 sig:~17 units (hermiq#2579)
