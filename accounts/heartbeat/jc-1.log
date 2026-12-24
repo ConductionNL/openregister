@@ -228,3 +228,6 @@
 2026-12-24T16:25:01Z jc-1 start
 - 2026-12-24T16:36:06Z jc-1 run-end 17m reason:other: gate 122 refactor needs PHPUnit, left documented stories:ConductionNL/shillinq#4241
 2026-12-24T16:36:06Z jc-1 end ConductionNL/shillinq#4241 PRs #4243 #4244 open for review, gate 122 documented
+2026-12-24T17:25:01Z jc-1 start
+2026-12-24T17:31:03Z jc-1 end ConductionNL/filinq#3085 batch 3 PR #3093; accepted+merged dossiq#10382
+- 2026-12-24T17:31:03Z jc-1 run-end 15m reason:other: remaining stories blocked or no app-side work, one refactor batch done stories:ConductionNL/dossiq#10382,ConductionNL/filinq#3085
