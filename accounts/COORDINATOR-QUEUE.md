@@ -367,3 +367,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T11:40:14Z ConductionNL/thematiq#3743 (pool jc-7) READY thematiq#3759 once CI is green
 - 2026-12-24T12:03:03Z ConductionNL/nextcloud-vue#3667 (pool jc-7) READY nextcloud-vue#3670 (all checks green at 9395f27e, no-new-red 0; GitHub reports blocked = required review)
 - 2026-12-24T12:28:34Z ConductionNL/thematiq#3743 (pool jc-7) READY thematiq#3759 (all checks green at 73d19e22 incl. Hydra gates + PHPUnit, no-new-red 0; GitHub reports blocked = required review)
+- 2026-12-24T12:41:01Z app-thematiq (pool cc-8) thematiq#3729 RESCOPED (head 6389ca45): divider already on main (main's kept after merging main in); PR now only ticks login-hex-wave task 10 + tests/vitest/loginHexWaveKickerFont.spec.js (2 files). Ready to merge, but it carries label 'hold' from the withdrawal: removing it was refused to this session; coordinator please remove 'hold' if you agree.
