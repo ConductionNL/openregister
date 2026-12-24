@@ -58,22 +58,21 @@ final class ArchiveDownload {
 	/**
 	 * The archive of an object's files as a download, or the refusal or error answer.
 	 *
-	 * @param string                    $id            The identifier of the object.
 	 * @param ObjectOperationsInterface $objectService The object service, register and schema set.
-	 * @param ArchiveCaller             $caller        The requested file name and whether the caller has a user.
+	 * @param ArchiveRequest            $request       The object identifier and who asks.
 	 *
 	 * @return JSONResponse|DataDownloadResponse Download response or error.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function respond(string $id, ObjectOperationsInterface $objectService, ArchiveCaller $caller): JSONResponse|DataDownloadResponse {
+	public function respond(ObjectOperationsInterface $objectService, ArchiveRequest $request): JSONResponse|DataDownloadResponse {
 		try {
 			// DOELBINDING (#3976), before any file is read: the archive answers the
 			// object's content in bulk, so it needs the purpose the object GET needs.
 			return $this->purposeRefusal(objectService: $objectService)
-				?? $this->archiveDownload(id: $id, objectService: $objectService, caller: $caller);
+				?? $this->archiveDownload(objectService: $objectService, request: $request);
 		} catch (\Exception $exception) {
-			return self::failure(exception: $exception, id: $id);
+			return self::failure(exception: $exception, id: $request->id);
 		}//end try
 	}//end respond()
 
@@ -81,9 +80,8 @@ final class ArchiveDownload {
 	/**
 	 * Build the archive of the object's files, audit it, and answer it as a download.
 	 *
-	 * @param string                    $id            The identifier of the object.
 	 * @param ObjectOperationsInterface $objectService The object service, register and schema set.
-	 * @param ArchiveCaller             $caller        The requested file name and whether the caller has a user.
+	 * @param ArchiveRequest            $request       The object identifier and who asks.
 	 *
 	 * @return DataDownloadResponse The ZIP file.
 	 *
@@ -91,9 +89,9 @@ final class ArchiveDownload {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function archiveDownload(string $id, ObjectOperationsInterface $objectService, ArchiveCaller $caller): DataDownloadResponse {
+	private function archiveDownload(ObjectOperationsInterface $objectService, ArchiveRequest $request): DataDownloadResponse {
 		// Get the object to ensure it exists and we have access.
-		$object = (new WriteCause())->asLookup(fn () => $objectService->find(id: $id));
+		$object = (new WriteCause())->asLookup(fn () => $objectService->find(id: $request->id));
 
 		// Create the ZIP archive, with the same file set as GET .../files
 		// (FilesController: sharedFilesOnly for anonymous callers): published
@@ -101,7 +99,7 @@ final class ArchiveDownload {
 		// object read check above and may list and download each file one by
 		// one, so the ZIP holds them too. The optional custom filename comes
 		// from the query parameters.
-		$zipInfo = $this->zipper->build(object: $object, caller: $caller);
+		$zipInfo = $this->zipper->build(object: $object, caller: $request->caller);
 
 		$zipContent = $this->zipper->take(path: $zipInfo['path']);
 		$this->zipper->audit(object: $object, zipInfo: $zipInfo);

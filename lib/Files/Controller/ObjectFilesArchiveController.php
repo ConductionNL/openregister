@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Files\Controller;
 
 use OCA\OpenRegister\Files\Controller\Support\ArchiveCaller;
 use OCA\OpenRegister\Files\Controller\Support\ArchiveDownload;
+use OCA\OpenRegister\Files\Controller\Support\ArchiveRequest;
 use OCA\OpenRegister\Files\Controller\Support\ArchiveZipper;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
@@ -115,9 +116,11 @@ class ObjectFilesArchiveController extends Controller {
 		$objectService->setSchema(schema: $schema);
 
 		return $this->download->respond(
-			id: $id,
 			objectService: $objectService,
-			caller: new ArchiveCaller(zipName: $this->request->getParam(key: 'filename'), signedIn: $this->userSession->getUser() !== null)
+			request: new ArchiveRequest(
+				id: $id,
+				caller: new ArchiveCaller(zipName: $this->request->getParam(key: 'filename'), signedIn: $this->userSession->getUser() !== null)
+			)
 		);
 	}//end downloadFiles()
 }//end class
