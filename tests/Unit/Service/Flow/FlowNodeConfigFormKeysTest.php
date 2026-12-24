@@ -42,6 +42,7 @@ use ReflectionNamedType;
  *
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode

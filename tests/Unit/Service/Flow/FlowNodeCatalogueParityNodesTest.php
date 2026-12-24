@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
  * @uses   \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
