@@ -227,3 +227,4 @@
 - 2026-12-24T19:54:34Z cb-3 run-end 8m reason:other: review queue empty for cb, only story left waits on another account's review; PR 16570 merge refused (phpstan red, coordinator round) stories:ConductionNL/.github#1191
 2026-12-24T19:55:15Z cb-3 end ConductionNL/dossiq#10373 looked, no build (needs refstack + nextcloud-vue lever)
 - 2026-12-24T19:55:15Z cb-3 run-end 12m reason:other: review queue empty; assigned stories need the reference stack or another account's review stories:ConductionNL/.github#1191,ConductionNL/dossiq#10373
+2026-12-24T21:51:11Z cb-3 start
