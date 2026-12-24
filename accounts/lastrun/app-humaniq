@@ -1,1 +1,1 @@
-2026-12-24T01:13:34Z cb-6 (sonnet) humaniq saturated for Sonnet (main CI green; goal 2 drift/stack, goal 4 leftovers trivial); fleet main scan: only decidiq red = coverage floor, fix decidiq#3219 already open. Nothing pushed.
+2026-12-24T02:23:23Z ag-8 humaniq#1723 (feature/refactor-hq-controllers-ag8-1224 -> feature/refactoring, non-draft): nine controller units over 25 NLOC split, touched PHPUnit 256 OK
