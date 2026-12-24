@@ -31,27 +31,25 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Search\Service\Quality\DismissedPairStore;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
-use OCA\OpenRegister\Search\Service\Quality\ReviewedPair;
-use OCA\OpenRegister\Search\Service\Quality\PairDismissal;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
-use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
-use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\NearDuplicateSearch;
+use OCA\OpenRegister\Search\Controller\Support\PairReviews;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
-use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
+/**
+ * HTTP entry point of the duplicate-candidate surface.
+ *
+ * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+ */
 class DuplicateController extends Controller {
 	/**
 	 * Duplicate-candidate detection service.
@@ -61,32 +59,18 @@ class DuplicateController extends Controller {
 	private readonly DuplicateDetectionServiceInterface $duplicates;
 
 	/**
-	 * Pairs a person has already ruled out.
+	 * Recording and undoing the review of a pair.
 	 *
-	 * @var DismissedPairStore
+	 * @var PairReviews
 	 */
-	private readonly DismissedPairStore $dismissals;
+	private readonly PairReviews $reviews;
 
 	/**
-	 * Object read path, to fingerprint a pair being dismissed.
+	 * Near-identical text groups among a request's files.
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var NearDuplicateSearch
 	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Session, group manager and logger.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
-
-	/**
-	 * The readable files of a near-duplicate scope; null when not wired.
-	 *
-	 * @var NearDuplicateScope|null
-	 */
-	private readonly ?NearDuplicateScope $nearDuplicates;
+	private readonly NearDuplicateSearch $near;
 
 	/**
 	 * Constructor.
@@ -97,11 +81,9 @@ class DuplicateController extends Controller {
 	public function __construct(IRequest $request, DuplicateControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->duplicates    = $services->duplicates;
-		$this->dismissals    = $services->dismissals;
-		$this->objectService = $services->objectService;
-		$this->session       = $services->session;
-		$this->nearDuplicates = $services->nearDuplicates;
+		$this->duplicates     = $services->duplicates;
+		$this->reviews        = new PairReviews(request: $request, services: $services);
+		$this->near           = new NearDuplicateSearch(request: $request, services: $services);
 	}//end __construct()
 
 	/**
@@ -312,11 +294,8 @@ class DuplicateController extends Controller {
 	 * Record that two objects were reviewed and are NOT the same, so the
 	 * scorer stops offering the pair.
 	 *
-	 * Gated by the schema's declared `dismissGroups`. ADR-023: the permission
-	 * to say "these are different people" is a declaration on the schema, not
-	 * an `isAdmin()` in a controller, because who is competent to make that
-	 * judgement differs per register — a party registry and a permit register
-	 * do not have the same reviewers.
+	 * Gated by the schema's declared `dismissGroups` (ADR-023), checked in
+	 * {@see PairReviews}.
 	 *
 	 * @param string $register Register reference.
 	 * @param string $schema Schema reference.
@@ -328,99 +307,8 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 */
 	public function dismiss(string $register, string $schema): JSONResponse {
-		$reason = (string)$this->request->getParam('reason', '');
-
-		$pair    = $this->requestedPair(register: $register, schema: $schema);
-		$refusal = $this->dismissRefusal(pair: $pair);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->storeDismissal(pair: $pair, reason: $reason);
+		return $this->reviews->dismiss(register: $register, schema: $schema);
 	}//end dismiss()
-
-	/**
-	 * Why a dismissal is refused: the pair is not two different objects (400),
-	 * or the caller is in none of the schema's dismiss groups (403).
-	 *
-	 * @param ReviewedPair $pair The two uuids and the register and schema references.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the dismissal may proceed.
-	 */
-	private function dismissRefusal(ReviewedPair $pair): ?JSONResponse {
-		if ($this->isTwoDifferentObjects(pair: $pair) === false) {
-			return new JSONResponse(
-				['error' => 'A dismissal needs two different objects.'],
-				Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		if ($this->mayDismiss(register: $pair->registerSlug, schema: $pair->schemaSlug) === false) {
-			return $this->notInADismissGroup();
-		}
-
-		return null;
-	}//end dismissRefusal()
-
-	/**
-	 * Whether a pair names two objects, and not the same one twice.
-	 *
-	 * @param ReviewedPair $pair The two uuids.
-	 *
-	 * @return bool
-	 */
-	private function isTwoDifferentObjects(ReviewedPair $pair): bool {
-		return $pair->first !== '' && $pair->second !== '' && $pair->first !== $pair->second;
-	}//end isTwoDifferentObjects()
-
-	/**
-	 * The 403 for a caller in none of the groups the schema allows to dismiss pairs.
-	 *
-	 * @return JSONResponse
-	 */
-	private function notInADismissGroup(): JSONResponse {
-		return new JSONResponse(
-			['error' => 'You are not in a group this schema allows to dismiss duplicate pairs.'],
-			Http::STATUS_FORBIDDEN
-		);
-	}//end notInADismissGroup()
-
-	/**
-	 * Store the dismissal of an allowed pair, fingerprinted as the scorer will compare it.
-	 *
-	 * @param ReviewedPair $pair   The two uuids and the register and schema references.
-	 * @param string       $reason Why the reviewer judged them different.
-	 *
-	 * @return JSONResponse The stored dismissal, or 404 when either object cannot be read.
-	 */
-	private function storeDismissal(ReviewedPair $pair, string $reason): JSONResponse {
-		$fingerprint = $this->fingerprintOf(pair: $pair);
-		if ($fingerprint === null) {
-			return new JSONResponse(
-				['error' => 'One of the objects could not be read.'],
-				Http::STATUS_NOT_FOUND
-			);
-		}
-
-		$row = $this->dismissals->dismiss(pair: $pair, dismissal: $this->dismissalOf(fingerprint: $fingerprint, reason: $reason));
-		return new JSONResponse($row);
-	}//end storeDismissal()
-
-	/**
-	 * The dismissal record, made by the signed-in user.
-	 *
-	 * @param string $fingerprint The pair fingerprint.
-	 * @param string $reason      Why the reviewer judged them different.
-	 *
-	 * @return PairDismissal
-	 */
-	private function dismissalOf(string $fingerprint, string $reason): PairDismissal {
-		return new PairDismissal(
-			fingerprint: $fingerprint,
-			reason: $reason,
-			dismissedBy: ((string)($this->session->userSession->getUser()?->getUID() ?? ''))
-		);
-	}//end dismissalOf()
 
 	/**
 	 * Undo a dismissal, so the pair is offered again.
@@ -435,163 +323,8 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 */
 	public function undismiss(string $register, string $schema): JSONResponse {
-		$refusal = $this->undismissRefusal(register: $register, schema: $schema);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$row = $this->dismissals->undismiss(
-			pair: $this->requestedPair(register: $register, schema: $schema),
-			reversedBy: ((string)($this->session->userSession->getUser()?->getUID() ?? ''))
-		);
-
-		if ($row === null) {
-			return new JSONResponse(['error' => 'This pair has no dismissal to undo.'], Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse($row);
+		return $this->reviews->undismiss(register: $register, schema: $schema);
 	}//end undismiss()
-
-	/**
-	 * Why a reversal is refused: an object is missing from the request (400),
-	 * or the caller is in none of the schema's dismiss groups (403).
-	 *
-	 * @param string $register Register reference.
-	 * @param string $schema   Schema reference.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the reversal may proceed.
-	 */
-	private function undismissRefusal(string $register, string $schema): ?JSONResponse {
-		$objectA = (string)$this->request->getParam('objectA', '');
-		$objectB = (string)$this->request->getParam('objectB', '');
-		if ($objectA === '' || $objectB === '') {
-			return new JSONResponse(['error' => 'A reversal needs two objects.'], Http::STATUS_BAD_REQUEST);
-		}
-
-		if ($this->mayDismiss(register: $register, schema: $schema) === false) {
-			return $this->notInADismissGroup();
-		}
-
-		return null;
-	}//end undismissRefusal()
-
-	/**
-	 * The pair named by the request's `objectA` and `objectB`, in the register's and schema's dismissal scope.
-	 *
-	 * @param string $register Register reference.
-	 * @param string $schema   Schema reference.
-	 *
-	 * @return ReviewedPair The two uuids with the register and schema slugs.
-	 */
-	private function requestedPair(string $register, string $schema): ReviewedPair {
-		[$registerSlug, $schemaSlug] = $this->duplicates->dismissalScope(register: $register, schema: $schema);
-
-		return new ReviewedPair(
-			first: (string)$this->request->getParam('objectA', ''),
-			second: (string)$this->request->getParam('objectB', ''),
-			registerSlug: $registerSlug,
-			schemaSlug: $schemaSlug
-		);
-	}//end requestedPair()
-
-	/**
-	 * Whether the caller is in a group the schema allows to dismiss pairs.
-	 *
-	 * A schema that names none allows nobody, which is the same posture
-	 * `overrideGroups` takes on the create-time block: the absence of a
-	 * declaration is a declaration, and an implicit administrator bypass would
-	 * make it silently untrue.
-	 *
-	 * @param string $register Register reference.
-	 * @param string $schema Schema reference.
-	 *
-	 * @return bool True when the caller may dismiss.
-	 *
-	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
-	 */
-	private function mayDismiss(string $register, string $schema): bool {
-		$groups = $this->dismissGroups(register: $register, schema: $schema);
-		if ($groups === []) {
-			return false;
-		}
-
-		$user = $this->session->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return $this->isInAnyGroup(user: $user, groups: $groups);
-	}//end mayDismiss()
-
-	/**
-	 * The schema's declared `dismissGroups`, or an empty list when it declares none.
-	 *
-	 * @param string $register Register reference.
-	 * @param string $schema   Schema reference.
-	 *
-	 * @return array<mixed> The declared groups, unfiltered.
-	 */
-	private function dismissGroups(string $register, string $schema): array {
-		$annotation = $this->duplicates->dedupAnnotation(register: $register, schema: $schema);
-		$groups     = ($annotation['dismissGroups'] ?? null);
-		if (is_array($groups) === false) {
-			return [];
-		}
-
-		return $groups;
-	}//end dismissGroups()
-
-	/**
-	 * Whether the user is in one of the named groups; names that are not a non-empty string are skipped.
-	 *
-	 * @param IUser        $user   The signed-in user.
-	 * @param array<mixed> $groups The declared group names.
-	 *
-	 * @return bool True at the first group the user is in.
-	 */
-	private function isInAnyGroup(IUser $user, array $groups): bool {
-		foreach ($groups as $group) {
-			if (is_string($group) === false || $group === '') {
-				continue;
-			}
-
-			if ($this->session->groupManager->isInGroup($user->getUID(), $group) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isInAnyGroup()
-
-	/**
-	 * The fingerprint of the pair being dismissed, computed by the SAME
-	 * function the scorer will later compare against.
-	 *
-	 * @param ReviewedPair $pair The two uuids and the register and schema references.
-	 *
-	 * @return string|null The fingerprint, or null when either object cannot be read.
-	 *
-	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function fingerprintOf(ReviewedPair $pair): ?string {
-		try {
-			$a = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $pair->first));
-			$b = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $pair->second));
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($a === null || $b === null) {
-			return null;
-		}
-
-		return $this->duplicates->pairFingerprint(
-			payloads: [($a->getObject() ?? []), ($b->getObject() ?? [])],
-			rules: $this->duplicates->effectiveRules(register: $pair->registerSlug, schema: $pair->schemaSlug)
-		);
-	}//end fingerprintOf()
 
 	/**
 	 * Groups of near-identical files by their text, within one scope.
@@ -611,142 +344,6 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function nearDuplicates(): JSONResponse {
-		$refusal = $this->nearDuplicatesRefusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			$found = $this->textGroupsFromRequest();
-		} catch (InvalidArgumentException $e) {
-			return $this->errorResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
-		}
-
-		return new JSONResponse(['groups' => $found['groups'], 'notCompared' => $found['notCompared']]);
+		return $this->near->groups(threshold: $this->thresholdFromRequest(key: 'threshold'));
 	}//end nearDuplicates()
-
-	/**
-	 * Why a near-duplicate request is refused: no signed-in user (401), or no
-	 * near-duplicate scope in this installation (503).
-	 *
-	 * @return JSONResponse|null The refusal, or null when the request may proceed.
-	 */
-	private function nearDuplicatesRefusal(): ?JSONResponse {
-		if ($this->session->userSession->getUser() === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->nearDuplicates === null) {
-			return new JSONResponse(['error' => 'Near-duplicate detection is not available'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return null;
-	}//end nearDuplicatesRefusal()
-
-	/**
-	 * The near-identical text groups among the files the request names and the caller may read.
-	 *
-	 * Reached only after nearDuplicatesRefusal(), so the scope is present.
-	 *
-	 * @return array{groups: list<mixed>, notCompared: list<mixed>} The groups and the files not compared.
-	 *
-	 * @throws InvalidArgumentException When a parameter is malformed or the scope is refused.
-	 */
-	private function textGroupsFromRequest(): array {
-		$fileIds = $this->nearDuplicates?->readableFileIds(
-			objectIds: $this->listParam(key: 'objectIds', ints: false),
-			folderId: $this->folderIdParam(),
-			fileIds: $this->listParam(key: 'fileIds', ints: true)
-		) ?? [];
-
-		return $this->duplicates->findTextGroups(fileIds: $fileIds, threshold: $this->thresholdFromRequest(key: 'threshold'));
-	}//end textGroupsFromRequest()
-
-	/**
-	 * A list request parameter, given as `key[]=a&key[]=b` or as `key=a,b`.
-	 *
-	 * @param string $key  The parameter.
-	 * @param bool   $ints Whether the values are file ids: a value that is not a positive integer is refused.
-	 *
-	 * @return ($ints is true ? list<int> : list<string>) The values, without empties.
-	 *
-	 * @throws InvalidArgumentException When a file id is not a positive integer.
-	 */
-	private function listParam(string $key, bool $ints): array {
-		$values = [];
-		foreach ($this->rawListParam(key: $key) as $value) {
-			if (is_scalar($value) === false || trim((string)$value) === '') {
-				continue;
-			}
-
-			$value = trim((string)$value);
-			if ($ints === true) {
-				$value = $this->fileIdValue(key: $key, value: $value);
-			}
-
-			$values[] = $value;
-		}
-
-		return $values;
-	}//end listParam()
-
-	/**
-	 * A list request parameter as given: an array, or a comma-separated string split on its commas.
-	 *
-	 * @param string $key The parameter.
-	 *
-	 * @return array<mixed> The raw values.
-	 *
-	 * @throws InvalidArgumentException When the parameter is neither a list nor a string.
-	 */
-	private function rawListParam(string $key): array {
-		$raw = $this->request->getParam($key, []);
-		if (is_string($raw) === true) {
-			$raw = explode(',', $raw);
-		}
-
-		if (is_array($raw) === false) {
-			throw new InvalidArgumentException($key.' must be a list');
-		}
-
-		return $raw;
-	}//end rawListParam()
-
-	/**
-	 * One trimmed list value read as a file id.
-	 *
-	 * @param string $key   The parameter, for the error message.
-	 * @param string $value The trimmed, non-empty value.
-	 *
-	 * @return int The file id.
-	 *
-	 * @throws InvalidArgumentException When the value is not a positive integer.
-	 */
-	private function fileIdValue(string $key, string $value): int {
-		if (ctype_digit($value) === false || (int)$value <= 0) {
-			throw new InvalidArgumentException($key.' must hold file ids');
-		}
-
-		return (int)$value;
-	}//end fileIdValue()
-
-	/**
-	 * The `folderId` request parameter, or null when it is absent.
-	 *
-	 * @return int|null The folder id.
-	 *
-	 * @throws InvalidArgumentException When it is not a positive integer.
-	 */
-	private function folderIdParam(): ?int {
-		$raw = $this->request->getParam('folderId');
-		if ($raw === null || (is_string($raw) === true && trim($raw) === '')) {
-			return null;
-		}
-
-		if (is_scalar($raw) === false || ctype_digit(trim((string)$raw)) === false || (int)$raw <= 0) {
-			throw new InvalidArgumentException('folderId must be a folder id');
-		}
-
-		return (int)$raw;
-	}//end folderIdParam()
 }//end class
