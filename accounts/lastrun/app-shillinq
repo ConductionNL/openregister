@@ -1,1 +1,1 @@
-2026-12-24T03:55:21Z cc-7 build shillinq#4205 (prepaid pools: guard, remaining/low balance, drawdowns list fix, portal hours left) + portaliq#5030 hours-left follow-up; SIG shillinq#4206 (4 units); 3.1 writer needs a decision (QUESTION)
+2026-12-24T04:14:09Z cb-6 (sonnet) app-shillinq: main red = coverage floor, already covered by #4193/#4194; keepiq covered by #2425; nothing for Sonnet
