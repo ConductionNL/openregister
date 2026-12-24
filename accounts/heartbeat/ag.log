@@ -2147,3 +2147,21 @@
 2026-12-24T08:41:43Z ag-4 start
 2026-12-24T08:44:27Z ag-4 end app-decidiq green:covered scenarios:n/a perf:0 sig:2 units
 2026-12-24T08:50:28Z ag-8 end app-larpinq larpinq#1449
+2026-12-24T09:37:03Z ag-3 start
+2026-12-24T09:37:21Z ag-3 run-end 3m reason:no-ready-story (3 listed: burndown done today by jc-8; movie lane and env-sweep wait on laptop/demo access; migration RUNNING) stories:none
+2026-12-24T09:49:16Z ag-5 start
+- 2026-12-24T09:50:02Z ag-5 run-end 5m reason:no-ready-story stories:ConductionNL/.github#1185(released)
+2026-12-24T10:04:05Z ag-7 start
+2026-12-24T10:10:44Z ag-7 end ConductionNL/hydra#854 round A done (pool-merge blocked by auto mode; pruned 3, hydra#855 to FOR-RUBEN, green 16/20)
+2026-12-24T10:10:44Z ag-7 end ConductionNL/integriq#5156 draft PR integriq#5157 (phpcs/eslint/psalm/phpstan), phpmd open; opened decidiq#3236 shillinq#4221 for coverage-floor reds
+- 2026-12-24T10:10:44Z ag-7 run-end 35m reason:other: merges blocked by auto mode, red-main fixes handed off as ready stories stories:ConductionNL/hydra#854,ConductionNL/integriq#5156
+2026-12-24T10:23:39Z ag-1 start
+2026-12-24T10:24:15Z ag-1 end ConductionNL/thematiq#3742 released (needs rendered stack, waits on thematiq#3728); dossiq#10351 and shillinq#4221 blocked or covered by other PRs
+- 2026-12-24T10:24:15Z ag-1 run-end 8m reason:other: top ready stories blocked (library count source, rendered stack, PRs already open) stories:ConductionNL/thematiq#3742(released)
+2026-12-24T10:49:58Z ag-5 start
+2026-12-24T10:50:51Z ag-5 end ConductionNL/thematiq#3742 released: waits on #3728 and needs rendered stack
+- 2026-12-24T10:50:51Z ag-5 run-end 6m reason:other: remaining ready stories blocked (open duplicates, awaiting merges, need rendered stack/perf env) stories:ConductionNL/thematiq#3742
+2026-12-24T11:11:52Z ag-8 start
+2026-12-24T11:21:50Z ag-1 start
+2026-12-24T11:22:51Z ag-1 end ConductionNL/decidiq#3242 main already green, story closed
+- 2026-12-24T11:22:51Z ag-1 run-end 14m reason:no-ready-story (remaining ready stories are done pending merge, wait on open PRs, or need a rendered stack) stories:ConductionNL/decidiq#3242

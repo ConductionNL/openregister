@@ -652,3 +652,8 @@
 - 2026-12-24T08:01:08Z cc-1 run-end 40m reason:other: one SIG draft PR (shillinq#4216) after conduction-boards-gap waiting and dossiq saturated for Sonnet lanes:conduction-boards-gap-1217,app-shillinq
 - 2026-12-24T08:37:14Z ag-3 CLAIM app-shillinq goal 4: finish #4216 (apInvoiceRows)
 2026-12-24T08:39:25Z ag-3 (sonnet) app-shillinq goal 4: shillinq#4216 finished at 501dbdb8: apInvoiceRows loop + apCostLine moved into new Service/Ledger/PurchaseCostRows (+3 tests, mutant caught, phpcs/phpmd/psalm clean, 50 touched tests green). READY line written. Left: InvoicingTailChecks::checks, ListenerRegistrar::register/subscribe.
+
+## 2026-12-24T09:25:40Z jc-5 (sonnet) app-shillinq goal 4
+- shillinq#4217 (feature/refactor-shillinq-jc5-1224 -> feature/refactoring, non-draft, NOT merged: auto mode refused the merge call): ListenerRegistrar::register split into const event/listener lists + registerPairs loop, order kept (golden test), full unit suite 16392 OK, ratchet 0, phpcs/phpmd clean; two source-grep tests accept the list form. Left: ListenerRegistrar::subscribe (108 NLOC), InvoicingTailChecks::checks.
+- TRAP: register() has statements between the pairs (registerReportingCalculations, gate registrations); keep them in place or ApplicationRegisterGolden fails. A shallow clone needs 'git fetch origin feature/refactoring:refs/remotes/origin/feature/refactoring' for the ratchet.
+- 2026-12-24T09:25:40Z jc-5 run-end 40m reason:context-full lanes:app-shillinq

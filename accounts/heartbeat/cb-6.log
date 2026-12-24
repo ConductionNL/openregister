@@ -181,3 +181,12 @@
 - 2026-12-24T07:16:47Z cb-6 run-end 8m reason:context-full (sandbox clock ran slow vs. steps; pushing at milestone) lanes:app-opencatalogi,app-decidiq
 2026-12-24T08:14:47Z cb-6 start
 2026-12-24T08:30:02Z cb-6 end app-dossiq green:covered scenarios:1 perf:0 sig:0
+2026-12-24T09:12:07Z cb-6 start
+2026-12-24T09:13:42Z cb-6 end ConductionNL/.github#1173 measured, cov/measure-2026-12-24.json pushed
+- 2026-12-24T09:13:42Z cb-6 run-end 14m reason:story-done-next-taken stories:ConductionNL/.github#1173
+2026-12-24T10:13:02Z cb-6 start
+2026-12-24T10:14:46Z cb-6 end ConductionNL/dossiq#10351 released, needs filtered-count source in nextcloud-vue; thematiq#3742 released, waits on #3728
+- 2026-12-24T10:14:46Z cb-6 run-end 8m reason:other: two stories blocked (css lane waits on thematiq#3728, menu counts need a library change) stories:ConductionNL/thematiq#3742,ConductionNL/dossiq#10351
+2026-12-24T11:12:15Z cb-6 start
+2026-12-24T11:12:29Z cb-6 end none no takeable story: 3665 built by cc-7 awaiting merge, 16989/16951/1185 already bounced by other workers
+- 2026-12-24T11:12:29Z cb-6 run-end 6m reason:no-ready-story stories:

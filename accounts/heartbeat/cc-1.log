@@ -201,3 +201,13 @@
 - 2026-12-24T06:42:38Z cc-1 run-end ~3m reason:other: Sonnet; dossiq/larpinq saturated, one integriq PR pushed; Bash gate refused several calls once each, retried once lanes:app-dossiq,app-larpinq,app-integriq
 2026-12-24T08:40:26Z cc-1 start
 2026-12-24T08:46:21Z cc-1 end app-hermiq hermiq#2593 sig:9 units
+2026-12-24T09:39:56Z cc-1 start
+2026-12-24T09:40:04Z cc-1 end none no ready story takeable (burndown done today; vue#3662 and workspace-demo#382 need laptop/live demo)
+- 2026-12-24T09:40:04Z cc-1 run-end 8m reason:no-ready-story stories:
+2026-12-24T09:47:37Z cc-2 start
+2026-12-24T10:08:07Z cc-5 start
+2026-12-24T10:08:46Z cc-5 end ConductionNL/.github#1185 already measured today, released
+- 2026-12-24T10:08:46Z cc-5 run-end 8m reason:no-ready-story (ready stories were done lanes or waiting on others; sonnet does not refine) stories:ConductionNL/.github#1185
+2026-12-24T10:40:51Z cc-1 start
+2026-12-24T10:40:51Z cc-1 end none no actionable ready story (dossiq#10351 waits on #10350/nextcloud-vue#3666; openregister#16989 waits on merges; .github#1185 measured today; perf stories wait on boot-path changes or have no profiling headroom; rest wait on CI/merge)
+- 2026-12-24T10:40:51Z cc-1 run-end 10m reason:no-ready-story stories:none

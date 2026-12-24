@@ -668,3 +668,11 @@ perf-own-ncvue-registry-1223	2	app-lanes/prompts/perf-own-1223.md	LANE=perf-own-
 zuiddrecht-seed-upgrade-path-1223	0	app-lanes/prompts/zuiddrecht-seed-upgrade-path-1223.md	LANE=zuiddrecht-seed-upgrade-path-1223 REPO=openregister	opus
 versioniq-catalogue-oom-1224	0	app-lanes/prompts/versioniq-catalogue-oom-1224.md	LANE=versioniq-catalogue-oom-1224 REPO=versioniq	opus
 launchpad-group-admin-routes-1224	0	app-lanes/prompts/launchpad-group-admin-routes-1224.md	LANE=launchpad-group-admin-routes-1224 REPO=launchpad	opus
+iafc-app-owner-check	1	app-lanes/prompts/iafc-app-owner-check.md	LANE=iafc-app-owner-check	opus
+iafc-retire-old-issue-sync-ui	1	app-lanes/prompts/iafc-retire-old-issue-sync-ui.md	LANE=iafc-retire-old-issue-sync-ui	opus
+iafc-config-import-on-a-real-server	1	app-lanes/prompts/iafc-config-import-on-a-real-server.md	LANE=iafc-config-import-on-a-real-server	opus
+iafc-signed-jwt-allowed	1	app-lanes/prompts/iafc-signed-jwt-allowed.md	LANE=iafc-signed-jwt-allowed	opus
+iafc-standing-service-account-grants	1	app-lanes/prompts/iafc-standing-service-account-grants.md	LANE=iafc-standing-service-account-grants	opus
+iafc-sources-are-templates	10	app-lanes/prompts/iafc-sources-are-templates.md	LANE=iafc-sources-are-templates	opus
+iafc-package-fixes-from-cloud	1	app-lanes/prompts/iafc-package-fixes-from-cloud.md	LANE=iafc-package-fixes-from-cloud	opus
+iafc-slim-flow-items	1	app-lanes/prompts/iafc-slim-flow-items.md	LANE=iafc-slim-flow-items	opus
