@@ -206,3 +206,4 @@
 2026-12-24T06:27:53Z jc-1 end app-humaniq humaniq#1732 SIG units
 - 2026-12-24T06:27:53Z jc-1 run-end 45m reason:other: one humaniq SIG PR (#1732); remaining lanes saturated/leased, tool budget kept small lanes:app-humaniq
 2026-12-24T07:24:57Z jc-1 start
+2026-12-24T07:42:32Z jc-1 end app-openregister green:phpmd FlowStreamWalk fixed (#16947); FlowWiring CBO 33 + EntityEventPublisher left
