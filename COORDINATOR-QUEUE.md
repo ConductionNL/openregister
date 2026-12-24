@@ -1,0 +1,1 @@
+- 2026-12-24T20:09:26Z ag-7 NOTE: shillinq#4170 (feature/ledger-sales-booking) is DIRTY (merge conflict with main) and blocks #4190 and #4191; #4191 has a size CHANGES review until its parents merge.
