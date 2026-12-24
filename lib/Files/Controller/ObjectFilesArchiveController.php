@@ -115,12 +115,19 @@ class ObjectFilesArchiveController extends Controller {
 		$objectService->setRegister(register: $register);
 		$objectService->setSchema(schema: $schema);
 
-		return $this->download->respond(
-			objectService: $objectService,
-			request: new ArchiveRequest(
-				id: $id,
-				caller: new ArchiveCaller(zipName: $this->request->getParam(key: 'filename'), signedIn: $this->userSession->getUser() !== null)
-			)
-		);
+		return $this->download->respond(objectService: $objectService, request: $this->archiveRequest(id: $id));
 	}//end downloadFiles()
+
+	/**
+	 * The request: the object and who asks under which file name.
+	 *
+	 * @param string $id The identifier of the object.
+	 *
+	 * @return ArchiveRequest
+	 */
+	private function archiveRequest(string $id): ArchiveRequest {
+		$caller = new ArchiveCaller(zipName: $this->request->getParam(key: 'filename'), signedIn: $this->userSession->getUser() !== null);
+
+		return new ArchiveRequest(id: $id, caller: $caller);
+	}//end archiveRequest()
 }//end class
