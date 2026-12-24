@@ -237,3 +237,4 @@
 2026-12-24T12:38:17Z jc-3 start
 2026-12-24T12:40:53Z jc-3 end none looked at dossiq#10373, opencatalogi#3893, openregister#16976, #17035: all blocked on refstack/CI/review, released
 - 2026-12-24T12:40:53Z jc-3 run-end 8m reason:no-ready-story stories:dossiq#10373,opencatalogi#3893,openregister#16976,openregister#17035 (all released, nothing buildable)
+2026-12-24T13:38:51Z jc-3 start
