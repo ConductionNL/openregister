@@ -221,3 +221,31 @@
 2026-12-24T04:21:27Z cc-7 start
 2026-12-24T05:00:05Z cc-7 end app-thematiq green:yes scenarios:0 perf:0 sig:0 build: thematiq#3733 (token-set-inheritance 3.1 proof run, findings listed)
 2026-12-24T05:21:06Z cc-7 start
+2026-12-24T05:42:45Z cc-7 end app-hermiq hermiq#2586 20 SIG units
+- 2026-12-24T05:42:45Z cc-7 run-end 21m reason:context-full lanes:app-hermiq
+2026-12-24T06:21:58Z cc-7 start
+2026-12-24T06:55:08Z cc-7 end app-pipelinq green:yes scenarios:- perf:0 sig:~45 units (pipelinq#5592)
+- 2026-12-24T06:55:08Z cc-7 run-end 34m reason:context-full lanes:app-pipelinq
+2026-12-24T07:21:49Z cc-7 start
+2026-12-24T07:34:47Z cc-7 end perf-own-ncvue-dashboard-conditions-1223 re-measured on refstack (NC35): My work 1 wave/14 req, A/B dev.153 vs beta.1 noise; PERF-HANDOFF line ticked, new line for php-bound remainder
+2026-12-24T08:00:01Z cc-7 end or-schema-sources-l7 #16936 L7.3 e2e + layout fix + ratchet refactor (draft; check:strict pending)
+- 2026-12-24T08:00:01Z cc-7 run-end 39m reason:goal-done-next-app-taken(2nd lane at a push milestone, check:strict too long for the remaining minutes) lanes:perf-own-ncvue-dashboard-conditions-1223,or-schema-sources-l7
+2026-12-24T08:22:30Z cc-7 start
+2026-12-24T08:45:01Z cc-7 end portal-boards-conduction-1220 READY portaliq#5075 rendered; keepiq#2437 provider
+2026-12-24T08:52:55Z cc-7 end portal-boards-conduction-1220 READY portaliq#5078 + keepiq#2437 scopeClaim
+- 2026-12-24T08:52:55Z cc-7 run-end 32m reason:other: lane's next step needs #5078 + keepiq#2437 merged and released (seed admin contact + handover), started no second lane with ~13 min left to avoid a half-built stack lanes:portal-boards-conduction-1220
+2026-12-24T09:21:57Z cc-7 start
+2026-12-24T09:50:05Z cc-7 end ConductionNL/workspace-demo#383 PR workspace-demo#384 open, green, merge refused in sandbox (coordinator to merge)
+2026-12-24T09:50:05Z cc-7 end ConductionNL/hydra#855 QUESTION posted (stage schema vs hydra-cache), needs-ruben, released
+2026-12-24T09:50:05Z cc-7 end ConductionNL/.github#1176 #3426 done, #3427 two slices, #3428 backend+frontend+spec (tables#130), released
+- 2026-12-24T09:50:05Z cc-7 run-end 29m reason:other: context budget after three stories; story released with progress comment stories:ConductionNL/workspace-demo#383,ConductionNL/hydra#855,ConductionNL/.github#1176
+2026-12-24T10:23:46Z cc-7 start
+2026-12-24T10:30:16Z cc-7 end ConductionNL/dossiq#10351 finding corrected (filtered counts already supported), caption gap split to nextcloud-vue#3665, released
+2026-12-24T10:30:16Z cc-7 end ConductionNL/nextcloud-vue#3665 PR nextcloud-vue#3666 into development (READY, CI running)
+- 2026-12-24T10:30:16Z cc-7 run-end 38m reason:other: run budget nearly used after one build; P0 stories all waiting on Ruben or merges stories:ConductionNL/dossiq#10351,ConductionNL/nextcloud-vue#3665
+2026-12-24T11:22Z cc-7 start
+2026-12-24T11:40:25Z cc-7 end ConductionNL/launchpad#4655 proof 51536748775 read: budget green, first-paint 408>400 ms; QUESTION posted (status:needs-ruben), released
+2026-12-24T11:40:25Z cc-7 end ConductionNL/hydra#870 task 1 (zip import memory) in integriq#5200 draft dd8dddb; tasks 2-4 open, released
+2026-12-24T11:40:25Z cc-7 note nextcloud-vue#3666 no-new-red exit 0 but my REST merge was refused by the session's permission layer; left for the coordinator round
+- 2026-12-24T11:40:25Z cc-7 run-end 46m reason:other: run budget used; one QUESTION, one partial build stories:ConductionNL/launchpad#4655,ConductionNL/hydra#870,ConductionNL/nextcloud-vue#3665
+2026-12-24T12:21:39Z cc-7 start

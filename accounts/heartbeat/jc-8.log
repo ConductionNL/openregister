@@ -96,3 +96,27 @@
 2026-12-24T04:28:02Z jc-8 end app-dossiq green:covered scenarios:+1 linked perf:0 sig:0 (dossiq#10335)
 2026-12-24T05:15:05Z jc-8 start
 2026-12-24T05:21:33Z jc-8 end or-schema-sources-l7 draft openregister#16936 (L7.1/L7.2; parity + phpunit + L7.3 open)
+2026-12-24T06:14:08Z jc-8 start
+2026-12-24T06:37:18Z jc-8 end portal-boards-conduction-1220 READY portaliq#5070 (head button from row field, Open de omgeving)
+2026-12-24T06:39:10Z jc-8 end app-dossiq covered, nothing new
+- 2026-12-24T06:39:10Z jc-8 run-end 25m reason:other: one READY PR (portaliq#5070); app-dossiq saturated (goals covered by cb-8/jc-7/cc-8, main red owned by draft #10037); remaining ~15m too short for a new repo stack and unit lanes:portal-boards-conduction-1220,app-dossiq
+2026-12-24T07:14:17Z jc-8 start
+2026-12-24T07:18:56Z jc-8 end burndown-measure 13/20 green, e2e and unit coverage measured
+2026-12-24T07:51:04Z jc-8 end app-buildiq green:main red only on scheduled newman budget timings (not code) scenarios:117->111 perf:0 sig:0
+- 2026-12-24T07:51:04Z jc-8 run-end 37m reason:other: two lanes done (burndown-measure, app-buildiq batch pushed and noted); ~8 min left too short for another app setup lanes:burndown-measure,app-opencatalogi,app-buildiq
+2026-12-24T09:15:20Z jc-8 start
+2026-12-24T09:38:59Z jc-8 end ConductionNL/.github#1174 tables#3421 file column prototyped (draft ConductionNL/tables#127, insight partial), claim released
+- 2026-12-24T09:38:59Z jc-8 run-end 23m reason:other: one tables issue built and live-checked, ~10 min left too short for the next issue (hydra#854 left to the gm coordinator routines; workspace-demo#382 and nextcloud-vue#3662 wait on laptop runs) stories:ConductionNL/.github#1174
+2026-12-24T09:48:10Z jc-8 end ConductionNL/.github#1174 tables#3421 dialogs, picker row form, image preview, Playwright spec passing (draft ConductionNL/tables#127 at 565bf4de), insight partial
+- 2026-12-24T09:48:10Z jc-8 run-end 32m reason:other: corrects the 09:38 line (clock misread); #3421 taken as far as a run allows, next issue (#3423) needs a fresh branch and stack that does not fit the ~10 min left stories:ConductionNL/.github#1174
+2026-12-24T10:14:12Z jc-8 start
+2026-12-24T10:35:23Z jc-8 end ConductionNL/shillinq#4221 fix already in pool PRs #4193 (PHPUnit+coverage green 10:15Z) and #4194; linked on the story, claim released
+2026-12-24T10:35:23Z jc-8 end ConductionNL/dossiq#10350 page run locally with seed; header fixed (showTitle, header buttons, no checkboxes), vitest added, draft dossiq#10352 at 44a4bd97; library gaps -> nextcloud-vue#3667 (draft); claim released
+- 2026-12-24T10:35:23Z jc-8 run-end 27m reason:other: remaining ready stories wait on others (OR #16844/#16927/#16928, laptop measures, Ruben) or are lane-sized for the time left stories:ConductionNL/shillinq#4221,ConductionNL/dossiq#10350
+2026-12-24T11:14:04Z jc-8 start
+2026-12-24T11:53:33Z jc-8 end ConductionNL/launchpad#4657 launchpad#4650 green on current main (no-new-red 0), READY queued; worker merge refused by session permissions
+2026-12-24T11:53:33Z jc-8 end ConductionNL/hydra#868 integriq#5202 owner check (non-draft, READY); disconnect half left for the next worker
+- 2026-12-24T11:53:33Z jc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/launchpad#4657,ConductionNL/hydra#868
+2026-12-24T12:13:20Z jc-8 start
+2026-12-24T12:18:48Z jc-8 end ConductionNL/portaliq#5085 no-new-red on 10 PRs; keepiq#2437, pipelinq#5568 READY queued; nextcloud-vue#3666 READY queued; refined stackiq#3023 (QUESTION K2, needs-ruben) and learniq#3611 (blocked on stable release)
+- 2026-12-24T12:18:48Z jc-8 run-end 38m reason:no-ready-story stories:ConductionNL/portaliq#5085,ConductionNL/stackiq#3023,ConductionNL/learniq#3611

@@ -195,3 +195,11 @@
 2026-12-24T04:51:21Z cb-3 start
 2026-12-24T04:52:23Z cb-3 end app-planninq saturated
 - 2026-12-24T04:52:23Z cb-3 run-end 12m reason:other: planninq DONE, other free lanes saturated or Opus-only, or-n1 batches already merged lanes:app-planninq
+2026-12-24T06:51:53Z cb-3 start
+2026-12-24T06:56:07Z cb-3 end app-shillinq green:covered scenarios:n/a perf:0 sig:0 (trap noted)
+2026-12-24T08:51:33Z cb-3 start
+- 2026-12-24T09:06:01Z cb-3 end app-integriq green:covered scenarios:n/a perf:0 sig:4 units
+- 2026-12-24T09:06:01Z cb-3 run-end 45m reason:other: one integriq SIG PR (#5153); other app lanes saturated for Sonnet per notes lanes:app-integriq
+2026-12-24T11:49:51Z cb-3 start
+- 2026-12-24T11:54:00Z cb-3 end ConductionNL/nextcloud-vue#3665 duplicate of cc-7's green PR #3666 (awaits review); discarded my copy
+- 2026-12-24T11:54:00Z cb-3 run-end 25m reason:other: no buildable story for Sonnet in this run (thematiq#3742 waits on #3728, openregister#16989 saturated by duplicate PRs, dossiq#10373 needs a reference stack) stories:ConductionNL/thematiq#3742,ConductionNL/nextcloud-vue#3665,ConductionNL/openregister#16989,ConductionNL/dossiq#10373

@@ -219,3 +219,18 @@
 2026-12-24T05:38:03Z jc-3 start
 2026-12-24T05:38:40Z jc-3 end app-stackiq saturated for Sonnet, nothing pushed
 - 2026-12-24T05:38:40Z jc-3 run-end 10m reason:other: stackiq SIG/coverage tails covered by open PRs, larpinq/launchpad notes show only Opus build or stack-bound work; no free Sonnet-feasible goal found lanes:app-stackiq
+2026-12-24T06:38:54Z jc-3 start
+2026-12-24T06:42:43Z jc-3 end app-larpinq larpinq#1446 SIG syncParticipants split
+2026-12-24T07:39:49Z jc-3 start
+2026-12-24T07:41:08Z jc-3 end app-versioniq green:covered scenarios:- perf:0 sig:1 unit
+2026-12-24T08:39:20Z jc-3 start
+2026-12-24T09:25:09Z jc-3 end app-pipelinq green:covered scenarios:- perf:0 sig:14 units (#5599)
+2026-12-24T09:39:39Z jc-3 start
+2026-12-24T09:39:57Z jc-3 end none no ready story a Sonnet worker can take (.github#1185 already measured today; nextcloud-vue#3662 and workspace-demo#382 need the live demo/laptop)
+- 2026-12-24T09:39:57Z jc-3 run-end 3m reason:no-ready-story stories:
+2026-12-24T10:38:11Z jc-3 start
+- 2026-12-24T10:42:11Z jc-3 end ConductionNL/openregister#16951 released: nothing left to build (fix list done)
+- 2026-12-24T10:42:11Z jc-3 run-end 10m reason:no-ready-story stories:none (dossiq#10351, shillinq#4221, nextcloud-vue#3664 lost claim races; thematiq#3742, openregister#16989, .github#1185, openregister#16951 released with notes)
+2026-12-24T11:38:33Z jc-3 start
+2026-12-24T11:40:11Z jc-3 end - no takeable story: thematiq#3742 waits on PR #3728, openregister#16989 waits on ~20 open gate PRs; dossiq#10351/nextcloud-vue#3665 blocked on open PRs; others need rendered stack
+- 2026-12-24T11:40:11Z jc-3 run-end 12m reason:no-ready-story (all top ready stories blocked on unmerged PRs) stories:thematiq#3742,openregister#16989

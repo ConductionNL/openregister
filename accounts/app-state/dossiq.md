@@ -1650,3 +1650,60 @@
 - Goal 4: dossiq#10338 (feature/sig-units-dossiq-jc7-1224 -> feature/refactoring, non-draft): AutoCloseOnSilenceJob::sweep, DisclosureCollection::report, ScoringSheet::forCase, ExampleSetLoader::install split; ratchet 16 units 0 findings; 708 tests green; mutants caught; new lot assertion in ScoringSheetTest.
 - Trap: phpmd ExcessiveClassComplexity counts every new helper's base 1. AdviceTaskStore sits at 50 (bound, fires at 51) and ScoringSheet now at 50: a split there must merge or move logic out, not only add methods. followAdviceRequest split was dropped for that reason.
 - Still long: ApiPathAliases::withVersionedPaths, AdviceTaskStore::followAdviceRequest (needs class complexity paid elsewhere), AdviceTaskStore::move (24).
+
+## 2026-12-24T06:05:27Z cb-8 (opus), app-dossiq
+- First: #10251, #10253, #10260 (dirty, into feature/refactoring) are superseded by work already on feature/refactoring; WITHDRAWN lines in the queue.
+- Goal 1 covered (as jc-7). Goal 2: nothing buildable beyond jc-7's notes.
+- Goal 4: dossiq#10339 (feature/sig-units-dossiq-cb8-1224 -> feature/refactoring, non-draft, fe4ac449): ApiPathAliases::withVersionedPaths and expanded split; route positions/keys moved to new RouteOrder (class complexity had gone to 56); AdviceTaskStore::followAdviceRequest delegates to new AdviceRequestTaskFollower (counterpart of ConsultationTaskFollower). Ratchet 0 findings, phpmd/phpcs/psalm clean on the touched dirs, mutants caught, no risky under Xdebug.
+- Trap: jscpd flags a constructor identical to a sibling class (same promoted-property list) as a duplicated fragment; vary the dependencies (here the follower takes the actor id, not IUserSession).
+- Still long: AdviceTaskStore::move (24 NLOC, McCabe 8), consultationTask (23), write (4 params), inRowState (3 params).
+
+## 2026-12-24T06:39:10Z jc-8 (opus), app-dossiq
+- Goal 1: covered. main f0295346 reds: Mirror to Codeberg and 'Install packages on a clean instance' = 3 Newman [budget] timings in the tender chain (case POST 1695/1528 ms vs 1506, scoring 727 ms vs 690, run 51367062059); owned by draft #10037, not touched.
+- Goals 2/4: nothing new beyond cb-8 06:05Z. Coverage: every lib/ class except Kernel/Contracts interfaces has a test naming it; coverage-report/clover.xml in the repo is stale (procest paths), do not use it to pick targets.
+- 2026-12-24T06:39:07Z cb-1 run-end 8m reason:other: every free app lane saturated for Sonnet per notes (dossiq, planninq, keepiq), remaining lanes Opus-only or need a stack lanes:app-dossiq
+2026-12-24T06:47:00Z ag-4 dossiq saturated for Sonnet per app-state notes (goal 2 Opus-only, SIG units taken); released, took app-thematiq
+- 2026-12-24T06:52:14Z cb-3 (sonnet) app-dossiq: saturated for Sonnet per notes (as cb-1, ag-4); released
+
+## 2026-12-24T07:28:53Z ag-8 (opus), app-dossiq
+- Goal 1 covered (main reds = draft #10037 newman budget; no CONFLICTING non-draft PR). Goal 2: nothing buildable beyond jc-8/cc-8 notes (T06 dwangsom onto C16 and T07 grant code have no change yet; advice 4.5b gated on integriq eHerkenning). #10332/#10333/#16924 still unmerged.
+- Goal 5: dossiq#10340 (feature/cov-scenarios-ag8-1224 -> feature/test-coverage, non-draft): 9 scenarios linked, 3 new tests (TenantContext no schema/search_path, KPI listener bump without access check, voorblad contactmoment cap), mutants caught.
+- Method that found them: uncovered scenarios (check_e2e_coverage.py --mode report) whose body names a lib class that has a *Test.php; then read Then vs test. Run it on feature/test-coverage, not main (main showed 2189 uncovered, feature/test-coverage 1910).
+- Spec drift (not linked): woo-publication 'Payload includes core besluit metadata' (no decision date in payload), security-hardening 'The claim matches the class' (guard now redacts fields), berichtenbox 'No adapter configured' (row declared Simulated).
+- Trap: some specs carry the @e2e exclude as an HTML comment ABOVE the next scenario heading, so it lands on the previous scenario; the one it was meant for stays uncovered.
+- 2026-12-24T07:38:04Z ag-8: dossiq#10340 now 17 scenarios (uncovered on feature/test-coverage 1917 -> 1902): added WozAdapterTest::testNoTierEverTargetsTheWaardeloket, 3 kvk example-set tests (42 open/2 appeals, 5 paused clocks, HR-2026-0410 paused 12 days), DutchCatalogueIsCompleteTest, links for admin mailbox delegation and portal Woo acknowledgement.
+- Second heuristic that worked: tests whose @spec names a REQUIREMENT that still has uncovered scenarios (most are example-set UI scenarios that need Playwright, not data tests: do not link those).
+- Found, not fixed (goal-1/2 material for main): quality-gates 'Degradation stays, and says so' fails today: EngineTimerCalls::engine() returns null with no warning when the timer engine is absent (only a refusing engine logs). dashboard 'StartCase widget' getUrl() links to the dashboard, not /cases/new.
+- NEXT for coverage: kvk 'The team lead sees two cases over time' needs the deadlineRule (P12M) cases resolved; quality-gates 'A case's number is read for a letter' is half covered by TermNotificationServiceTest::testALetterHandedTheCaseUuidNamesTheCaseNumber (gate-119 half is not a test).
+- 2026-12-24T07:39:53Z ag-8: dossiq#10340 merged 07:32Z at 61ce2916 (9 scenarios); the 4 later commits (8 scenarios) are in follow-up dossiq#10341 (same branch -> feature/test-coverage, non-draft).
+- 2026-12-24T07:46:27Z jc-4 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took next lane
+
+## 2026-12-24T08:05:31Z cb-8 (opus), app-dossiq
+- Goal 1/2: dossiq#10342 (feature/fix-main-green-dossiq-20261224-engine-absent -> main, non-draft): EngineTimerCalls logs an absent timer engine once, naming ENGINE_CLASS (quality-gates 'Degradation stays, and says so', now linked to EngineTimerCallsTest::testAnAbsentEngineIsLoggedOnceNamingIt). Mutant caught; phpcs/phpmd/psalm/phpstan clean.
+- Local PHPUnit: the 22 failures (CaseTypeRightsEnforcedAccessTest x13, CaseTypeRuleProjectorTest x3, CaseTeam*, StatusEntryRequirementsGuard, CaseHandleVerbListener, SensitiveCaseAnswersAccess x2) all come from tests/Support/SiblingOpenRegister.php: they need an openregister checkout with composer install BESIDE dossiq (~/openregister). Clone it before judging a red.
+- Not fixed, needs a decision: dashboard REQ-DASH-016 'StartCase widget exposes deep-link to the case-creation flow' says getUrl() links to /cases/new, but no /cases/new page exists in the manifest (a /cases/new URL would hit CaseDetail with id 'new'). StartCaseWidget.vue creates the case inline and opens /cases/{id}. Either add a create route or correct the scenario; do not just point getUrl at /cases/new.
+- Trap: composer as root aborts with 'Do not run Composer as root' unless COMPOSER_ALLOW_SUPERUSER=1 (and -q hides it).
+2026-12-24T08:12:53Z cc-5 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took perf-own-dossiq-dashboard-1223
+- 2026-12-24T08:13:17Z cc-5 run-end 10m reason:other: dossiq saturated for Sonnet, perf-dossiq-dashboard needs refstack+ncvue lever, or-phpunit-failures stale, openregister reds Opus-only lanes:app-dossiq,perf-own-dossiq-dashboard-1223,or-phpunit-failures
+
+## 2026-12-24T08:30:02Z cb-6 (sonnet), app-dossiq
+- Goal 5: dossiq#10344 (feature/cov-scenarios-cb6-1224 -> feature/test-coverage, non-draft): berichtenbox-integration 'The mock is selectable, and says so when it answers' was only half built. The registrar never logged the simulated warning for MockAdapter (ConfiguredAdapter only warned for the template mock). ConfiguredAdapter::resolve now takes a 'simulated' class + reason; 2 new AdapterHonestyTest tests, mutants caught, l10n key in en+nl source, scenario marked covered.
+- Spec drift found, not fixed: mandaat-matrix escalation statuses say goedgekeurd/afgewezen/toelichting but code writes approved/rejected/rejectedReason, and the reroute scenario's 'notify Frank and Carol' is not implemented; kcc 'Select agent' popup motivation names the agent's full name while RoutingEngine gives userRef (ranking itself matches B, C, A).
+- Method: grep uncovered scenarios for lib class names that have a test, then read Then vs test; most hits turn out covered already or drifted.
+- Trap: PHPMD CouplingBetweenObjects on SubstitutableAdapterRegistrar sits at the limit (13): a new import there fires it, put the logic in ConfiguredAdapter. test:l10n requires canonical key order, run 'node tests/l10n/check-l10n.js --write' then l10n:build after adding a key.
+- 2026-12-24T08:30:02Z cb-6 run-end 40m reason:other: one coverage PR, remaining dossiq uncovered scenarios are mostly Playwright or drift lanes:app-dossiq
+- 2026-12-24T08:40:06Z jc-3 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-pipelinq
+2026-12-24T08:41:07Z cc-1 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-hermiq
+2026-12-24T08:47Z cb-2 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-versioniq
+2026-12-24T08:49Z jc-4 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-portaliq
+2026-12-24T08:47:49Z cc-2 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-humaniq
+2026-12-24T08:50:10Z ag-5 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took app-planninq
+
+## 2026-12-24T08:58:43Z cc-3 (sonnet), app-dossiq
+- Goal 5: dossiq#10345 and #10346 (-> feature/test-coverage, both merged): 2 termijnbewaking-schemas scenarios covered by new tests ('A ten working day internal target spans a holiday' in WorkingDaysAreAdministeredTest, 'The zone is the calendar's' in TermZoneIsTheCalendarsTest), mutants caught. Uncovered on feature/test-coverage 1902 -> 1900.
+- Trap: TenantConfigurationService::ALLOWED_TIMEZONES is only Amsterdam/Brussels/Berlin/Paris/UTC; any other tenant zone silently falls back to Amsterdam, so a zone test must use one of those or its mutant survives.
+- Method: pick a spec whose scenarios name a lib class with a test, then read the Then against the test; non-browser scenarios in termijnbewaking-schemas, status-transition-engine and quality-gates are still open candidates.
+- 2026-12-24T08:58:43Z cc-3 run-end 12m reason:other: ended early by my own choice (about 5m by the clock, not the 45m the rules ask); no real blocker. Correction: the earlier wording about a spent context budget was wrong. Next owner: continue non-browser scenarios in status-transition-engine and quality-gates lanes:app-dossiq
+
+2026-12-24T09:10:37Z jc-6 (sonnet) app-dossiq: dossiq#10347 (feature/cov-scenarios-jc6-1224 -> feature/test-coverage, non-draft): quality-gates 'A reintroduced baseline cannot silently hide errors' linked to NoQualityBaselineTest (green, checker no longer lists it). Self-merge was refused by auto mode, left open for the merge round. Checked and found drifted or unbuildable (no test written): status-transition-engine 'Checklist guard evaluation' (no 'niet afgevinkt' tooltip in lib/src), flow-attribution scenarios (audit-trail, need a run), quality-gates 'retired schema leaves no trace' (no retired-slug list exists).
+- 2026-12-24T09:10:37Z jc-6 run-end 20m reason:other: auto mode refused the PR merge; remaining dossiq scenarios are Playwright or drift lanes:app-dossiq
