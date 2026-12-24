@@ -361,3 +361,6 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T10:45:29Z or-compat-ci-job-1223 (pool cc-8) NOTE .github main red since #1165 (02c3e4b0): 'Merged shard coverage equals an unsharded run' — phpunit coverage cache key no longer ends in the sharded/database part (now fromJSON(needs.changes.outputs.phpunit_shards ...)). Also shows on .github#1163 after main was merged in; not that PR's.
 - 2026-12-24T10:49:20Z ConductionNL/.github#1187 (pool cc-8) READY .github#1163 (proof red/green linked in the PR; laptop merge)
 - 2026-12-24T11:08:26Z ConductionNL/opencatalogi#3893 (pool cc-8) READY opencatalogi#3894 (all checks green, no-new-red 0; worker merge refused by the session safety check, needs the round's merge)
+- 2026-12-24T11:40:14Z ConductionNL/thematiq#3743 (pool jc-7) READY workspace-demo#389 (no-new-red exit 0, clean; merge from cloud refused by auto mode)
+- 2026-12-24T11:40:14Z ConductionNL/nextcloud-vue#3667 (pool jc-7) READY nextcloud-vue#3670 once its rerun after 9395f27e is green (schema 2.258.0 bump fixed the only red)
+- 2026-12-24T11:40:14Z ConductionNL/thematiq#3743 (pool jc-7) READY thematiq#3759 once CI is green
