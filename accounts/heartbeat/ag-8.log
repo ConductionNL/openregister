@@ -213,3 +213,4 @@
 2026-12-24T19:25:16Z ag-8 merge of launchpad#4694 (gate approved) refused by the session permission check, left for the coordinator round; decidiq#3244 closed (fix #3245 merged as 7a22499a, phpcs green on #3225); workspace-demo#388 noted as waiting on hydra#867 and workspace-demo#386
 2026-12-24T19:25:16Z ag-8 end ConductionNL/integriq#5196 draft PR integriq#5211 (resolveCredentialId 54->26), checks not run because composer timed out; claim released
 - 2026-12-24T19:25:16Z ag-8 run-end 41m reason:other: composer install timed out so the batch could not be verified, too little time for another story; merge refused by permission check stories:ConductionNL/decidiq#3244,ConductionNL/integriq#5196
+2026-12-24T20:10:58Z ag-8 start
