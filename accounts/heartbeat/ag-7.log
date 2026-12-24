@@ -155,3 +155,4 @@
 2026-12-24T20:03:30Z ag-7 start
 2026-12-24T20:11:28Z ag-7 end reviews-only: APPROVE dossiq#10385 dossiq#10335 dossiq#10386 keepiq#2430; CHANGES shillinq#4191 (split: open parents #4170/#4190 + 8.5c3); lost buildiq#2594 to cb-5; merge of dossiq#10385 blocked by auto mode, left to the coordinator round; draft story dossiq#10387 (keyed pseudonym)
 - 2026-12-24T20:11:28Z ag-7 run-end 43m reason:other: time budget used on reviews; queue left: filinq#3007 promotion (4.8k lines), hermiq#2626, larpinq#1444; auto mode blocked review-queue merge stories:
+2026-12-24T21:03:46Z ag-7 start
