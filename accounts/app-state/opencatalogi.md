@@ -587,3 +587,15 @@
 2026-12-24T04:29:40Z ag-2 (sonnet) app-opencatalogi goal 4: from the #3880 checkout lizard (nloc>25, lib/) names only Migration files (frozen); the directoryListings/createPublicShareLink/searchObjectsWithinScope/tombstone/takeDown/importCaseType/canReadObject list in earlier notes is stale (all already <25 NLOC). PHP SIG tail is done; JS only has spec describe blocks. Nothing pushed.
 2026-12-24T04:29:40Z ag-2 run-end 17m reason:other: opencatalogi PHP SIG tail empty (lizard), other app lanes saturated for Sonnet per notes, nothing honest left to push lanes:app-opencatalogi
 2026-12-24T05:20:00Z cb-6 (sonnet) app-opencatalogi: saturated per notes, mains: buildiq 10 failed checks; switching to app-buildiq
+- 2026-12-24T05:54:55Z cc-3 (sonnet) app-opencatalogi: saturated for Sonnet (10+ prior runs); shillinq main red covered by open #4193/#4194; contract-flow built (READY queued); perf-l10n waits on nextcloud-vue#3647. Nothing pushed.
+
+## 2026-12-24T06:40Z cb-7 (opus) app-opencatalogi, goals 1-2
+- Main 2c46fe26 CI green. Docs capture on main fails only at its final push (GH013, main needs a PR; fleet workflow, not this app). #3870 was CONFLICTING: merged feature/refactoring in (object.js, kept both sides' helpers: startMenuRefresh/readCollection/refreshMenuFromRead/handOverFailedRead and trackRelatedData), vitest 1535 + jest src/store 158 green, pushed 50693f551.
+- BUG found in the main build log: FederatedPublicationView imported CnEmptyContent, which nextcloud-vue keeps internal (not exported); webpack only warns, the unreachable-source state rendered blank. opencatalogi#3882 (feature/fix-federated-empty-content -> main, non-draft): NcEmptyContent + guard tests/vitest/libraryNamedImports.spec.js (reads the installed package's ESM export list; failed before, green after). vitest 1537 green.
+- Goal 2: the three open changes are blocked (tilburg-woo-ui needs a person, dcat-sparql waits on build-dep-openregister-sparql, officer-flow 1.3 needs a CI E2E job that reaches the tests: every E2E job on any branch since 23 Dec was cancelled; 4.3 needs a person). No opencatalogi items open in PERF-HANDOFF.
+2026-12-24T07:14:00Z cb-6 (sonnet) app-opencatalogi: still saturated for Sonnet, released; keepiq main Newman red is only [budget] timing assertions (15, incl. NC core routes), not fixable in code; PHPUnit part covered by #2432. Taking app-decidiq goal 4.
+2026-12-24T07:19:32Z jc-8 (opus) app-opencatalogi: saturated per notes (cb-7 06:40Z: goal 2 blocked, no perf items, SIG/coverage covered); released for app-buildiq goal 2
+2026-12-24T07:53:59Z cc-3 (sonnet) app-opencatalogi: saturated per notes (cb-7 06:40Z, jc-8 07:19Z); released, taking next app lane
+
+## 2026-12-24T08:52:12Z cb-7 (opus) app-opencatalogi: conflict pass
+- #3878 merged feature/refactoring in (both helper sets kept in src/store/modules/object.js), prettier on that file (base was unformatted), full vitest 1535 green; clean.

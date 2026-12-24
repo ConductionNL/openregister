@@ -327,3 +327,24 @@
 2026-12-24T04:01:53Z jc-4 end app-integriq green:n/a scenarios:0 perf:0 sig:2 units
 2026-12-24T04:45:17Z jc-4 start
 2026-12-24T04:46:39Z jc-4 end app-buildiq green:yes(budget-timing flake only) scenarios:- perf:0 sig:0
+2026-12-24T06:46:00Z jc-4 start
+2026-12-24T07:22:17Z jc-4 end app-openregister green:phpmd 5 classes fixed in 5 PRs, FlowStreamWalk+FlowWiring left scenarios:0 perf:0 sig:0
+- 2026-12-24T07:22:17Z jc-4 run-end 37m reason:other: phpmd over lib/ ran 25 min without output; remaining reds (FlowStreamWalk, FlowWiring) need a design lanes:app-openregister
+2026-12-24T09:53:53Z jc-4 end ConductionNL/.github#1184 re-measured Shell 40/10, no code; findings + split recommendation commented; released
+- 2026-12-24T09:53:53Z jc-4 run-end 28m reason:other: no story takeable by sonnet (1184 needs page-level dossiq work, 1185 already measured today) stories:ConductionNL/.github#1184,ConductionNL/.github#1185
+2026-12-24T10:46:13Z jc-4 start
+2026-12-24T11:09:18Z jc-4 end ConductionNL/openregister#16978 PR 17034 merged RegisterInterface 18->13
+- 2026-12-24T11:09:18Z jc-4 run-end 55m reason:story-done-next-taken stories:ConductionNL/openregister#16978
+2026-12-24T11:45:24Z jc-4 start
+2026-12-24T11:47:42Z jc-4 end none no workable ready story (thematiq#3742 waits on #3728, dossiq#10351 blocked on #10350, dossiq#10373 needs measured stack, openregister#16989 waits on open PRs)
+- 2026-12-24T11:47:43Z jc-4 run-end 5m reason:no-ready-story stories:none
+- 2026-12-24T12:47:15Z jc-4 start
+- 2026-12-24T12:55:58Z jc-4 end ConductionNL/dossiq#10351 menu counts+caption done on draft PR #10375, tests green, waits on #10352
+- 2026-12-24T12:55:58Z jc-4 run-end 25m reason:other: remaining stories need rendered stack or are stacked/waiting stories:ConductionNL/thematiq#3742,ConductionNL/dossiq#10351
+2026-12-24T13:46:07Z jc-4 start
+2026-12-24T13:48:31Z jc-4 end ConductionNL/.github#1191 PR #1192 opened, checks running
+- 2026-12-24T13:48:31Z jc-4 run-end 25m reason:other: one story done, remaining ready stories need rendered stack or are 8-point perf work; stories:ConductionNL/.github#1191
+2026-12-24T13:59:37Z jc-4 merged ConductionNL/.github#1192 (d0f0bd1)
+2026-12-24T14:45:41Z jc-4 start
+2026-12-24T15:25:59Z jc-4 end review-only: approved portaliq#5033,#5067,#5061 stackiq#2987 dossiq#10344 integriq#5193 keepiq#2457 shillinq#4232,#4215 opencatalogi#3894 pipelinq#5587,#5586
+- 2026-12-24T15:25:59Z jc-4 run-end 40m reason:other: review queue stayed non-empty all run (12 PRs approved; claims lost on dossiq#10347, launchpad#4648, pipelinq#5585, portaliq#5072/#5073 to other reviewers), no story built; stories:none

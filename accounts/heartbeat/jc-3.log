@@ -216,3 +216,30 @@
 2026-12-24T04:38:02Z jc-3 start
 2026-12-24T04:54:52Z jc-3 end or-schema-sources-l4 PR 16933 opened
 - 2026-12-24T04:55:52Z jc-3 run-end 24m reason:other: L4 built and opened (openregister#16933); remaining lanes need a live stack, wait on L1b (#16860, l7), or are saturated for Sonnet (stackiq SIG PRs open; main-green of openregister covered by #16901/#16891) lanes:or-schema-sources-l4,app-stackiq(released unworked)
+2026-12-24T05:38:03Z jc-3 start
+2026-12-24T05:38:40Z jc-3 end app-stackiq saturated for Sonnet, nothing pushed
+- 2026-12-24T05:38:40Z jc-3 run-end 10m reason:other: stackiq SIG/coverage tails covered by open PRs, larpinq/launchpad notes show only Opus build or stack-bound work; no free Sonnet-feasible goal found lanes:app-stackiq
+2026-12-24T06:38:54Z jc-3 start
+2026-12-24T06:42:43Z jc-3 end app-larpinq larpinq#1446 SIG syncParticipants split
+2026-12-24T07:39:49Z jc-3 start
+2026-12-24T07:41:08Z jc-3 end app-versioniq green:covered scenarios:- perf:0 sig:1 unit
+2026-12-24T08:39:20Z jc-3 start
+2026-12-24T09:25:09Z jc-3 end app-pipelinq green:covered scenarios:- perf:0 sig:14 units (#5599)
+2026-12-24T09:39:39Z jc-3 start
+2026-12-24T09:39:57Z jc-3 end none no ready story a Sonnet worker can take (.github#1185 already measured today; nextcloud-vue#3662 and workspace-demo#382 need the live demo/laptop)
+- 2026-12-24T09:39:57Z jc-3 run-end 3m reason:no-ready-story stories:
+2026-12-24T10:38:11Z jc-3 start
+- 2026-12-24T10:42:11Z jc-3 end ConductionNL/openregister#16951 released: nothing left to build (fix list done)
+- 2026-12-24T10:42:11Z jc-3 run-end 10m reason:no-ready-story stories:none (dossiq#10351, shillinq#4221, nextcloud-vue#3664 lost claim races; thematiq#3742, openregister#16989, .github#1185, openregister#16951 released with notes)
+2026-12-24T11:38:33Z jc-3 start
+2026-12-24T11:40:11Z jc-3 end - no takeable story: thematiq#3742 waits on PR #3728, openregister#16989 waits on ~20 open gate PRs; dossiq#10351/nextcloud-vue#3665 blocked on open PRs; others need rendered stack
+- 2026-12-24T11:40:11Z jc-3 run-end 12m reason:no-ready-story (all top ready stories blocked on unmerged PRs) stories:thematiq#3742,openregister#16989
+2026-12-24T12:38:17Z jc-3 start
+2026-12-24T12:40:53Z jc-3 end none looked at dossiq#10373, opencatalogi#3893, openregister#16976, #17035: all blocked on refstack/CI/review, released
+- 2026-12-24T12:40:53Z jc-3 run-end 8m reason:no-ready-story stories:dossiq#10373,opencatalogi#3893,openregister#16976,openregister#17035 (all released, nothing buildable)
+2026-12-24T13:38:51Z jc-3 start
+2026-12-24T13:39:32Z jc-3 end none no workable ready story (contended or needs live demo/finished main CI)
+- 2026-12-24T13:39:32Z jc-3 run-end 6m reason:no-ready-story stories:
+2026-12-24T14:39:46Z jc-3 start
+2026-12-24T15:06:47Z jc-3 end reviews: pipelinq#5568 portaliq#5012 portaliq#5031 dossiq#10371 hermiq#2592 hermiq#2593 learniq#3612 opencatalogi#3892 (all APPROVE)
+- 2026-12-24T15:06:47Z jc-3 run-end 30m reason:other: review queue claimed by other workers, remaining ready stories need a full env or exceed the time left stories:none

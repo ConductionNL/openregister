@@ -186,3 +186,27 @@
 2026-12-24T03:36:11Z cc-6 end or-main-gates-spec-1223 no PR, full gate run too slow in foreground
 - 2026-12-24T03:36:11Z cc-6 run-end 27m reason:other: lanes needed a rendered stack or a >10min gate run; no new work produced lanes:thematiq-css-consolidation,or-main-gates-spec-1223
 2026-12-24T04:15:05Z cc-6 start
+2026-12-24T06:16:38Z cc-6 start
+2026-12-24T06:23:39Z cc-6 end or-schema-sources-l7 locale parity done, draft #16936 still needs check:strict + L7.3 Playwright
+- 2026-12-24T06:23:39Z cc-6 run-end 50m reason:other: or-schema-sources-l7 advanced, remaining check:strict and Playwright need a long run lanes:or-schema-sources-l7
+2026-12-24T08:15:54Z cc-6 start
+2026-12-24T08:17:55Z cc-6 end app-filinq filinq#3080 ChecksOwnPdf tests; run-end ~18m reason:context-full lanes:app-filinq
+2026-12-24T09:15:54Z cc-6 start
+2026-12-24T09:16:15Z cc-6 end none no workable story: workspace-demo#382 needs the laptop movie lane state; nextcloud-vue#3662 needs the live conduction demo sweep (axe at 4 modes), not available in this sandbox
+- 2026-12-24T09:16:15Z cc-6 run-end 5m reason:no-ready-story stories:none
+2026-12-24T10:14:28Z cc-6 start
+2026-12-24T10:50:44Z cc-6 end ConductionNL/decidiq#3236 PR #3239 merged (PHPUnit 13 test errors); coverage on main to confirm
+- 2026-12-24T10:50:44Z cc-6 run-end 50m reason:story-done-next-taken stories:ConductionNL/decidiq#3236
+2026-12-24T11:15:49Z cc-6 start
+2026-12-24T11:26:24Z cc-6 end ConductionNL/integriq#5195 draft PR #5199: psalm+phpstan fixed; eslint headers, phpcs, phpmd remain
+- 2026-12-24T11:26:24Z cc-6 run-end 40m reason:context-full stories:ConductionNL/integriq#5195
+2026-12-24T12:14:46Z cc-6 start
+2026-12-24T12:15:38Z cc-6 end ConductionNL/openregister#17035 not claimed; commented built+merged, needs measurement
+- 2026-12-24T12:15:38Z cc-6 run-end 8m reason:no-ready-story stories:none (top ready stories duplicated, built, or need a rendered stack/nextcloud-vue lever)
+2026-12-24T13:16:57Z cc-6 start
+2026-12-24T13:17:36Z cc-6 end none no workable ready story (thematiq#3742 needs rendered stack, dossiq#10351 claimed by jc-4 with draft PR, dossiq#10373 perf needs reference stack, openregister#16976 main CI still running, #16952 has no concrete defect list)
+- 2026-12-24T13:17:36Z cc-6 run-end 14m reason:no-ready-story stories:none
+2026-12-24T14:16:04Z cc-6 start
+2026-12-24T14:22:17Z cc-6 end ConductionNL/filinq#3087 PR filinq#3089 risky-test UsesClass fix
+- 2026-12-24T14:22:17Z cc-6 run-end 25m reason:other: one story built, context/time budget used stories:ConductionNL/filinq#3087
+2026-12-24T15:16:25Z cc-6 start

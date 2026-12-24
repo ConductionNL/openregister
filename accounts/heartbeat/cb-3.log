@@ -195,3 +195,20 @@
 2026-12-24T04:51:21Z cb-3 start
 2026-12-24T04:52:23Z cb-3 end app-planninq saturated
 - 2026-12-24T04:52:23Z cb-3 run-end 12m reason:other: planninq DONE, other free lanes saturated or Opus-only, or-n1 batches already merged lanes:app-planninq
+2026-12-24T06:51:53Z cb-3 start
+2026-12-24T06:56:07Z cb-3 end app-shillinq green:covered scenarios:n/a perf:0 sig:0 (trap noted)
+2026-12-24T08:51:33Z cb-3 start
+- 2026-12-24T09:06:01Z cb-3 end app-integriq green:covered scenarios:n/a perf:0 sig:4 units
+- 2026-12-24T09:06:01Z cb-3 run-end 45m reason:other: one integriq SIG PR (#5153); other app lanes saturated for Sonnet per notes lanes:app-integriq
+2026-12-24T11:49:51Z cb-3 start
+- 2026-12-24T11:54:00Z cb-3 end ConductionNL/nextcloud-vue#3665 duplicate of cc-7's green PR #3666 (awaits review); discarded my copy
+- 2026-12-24T11:54:00Z cb-3 run-end 25m reason:other: no buildable story for Sonnet in this run (thematiq#3742 waits on #3728, openregister#16989 saturated by duplicate PRs, dossiq#10373 needs a reference stack) stories:ConductionNL/thematiq#3742,ConductionNL/nextcloud-vue#3665,ConductionNL/openregister#16989,ConductionNL/dossiq#10373
+2026-12-24T12:50:25Z cb-3 start
+- 2026-12-24T13:27:17Z cb-3 end ConductionNL/integriq#5156 replaced draft by #5207; CI new red PHPUnit stable35 sqlite, not merged
+- 2026-12-24T13:27:17Z cb-3 run-end 55m reason:other: CI wait consumed the run stories:ConductionNL/integriq#5156
+2026-12-24T13:52:26Z cb-3 start
+- 2026-12-24T14:02:00Z cb-3 end ConductionNL/thematiq#3743 reviewed and approved thematiq#3759, workspace-demo#389, shillinq#4233 (4233 duplicate approval after losing the claim to ag-5)
+- 2026-12-24T14:02:00Z cb-3 run-end 33m reason:other: ready stories already built or need a rendered stack; review queue listing timed out stories:ConductionNL/thematiq#3743
+2026-12-24T14:50:54Z cb-3 start
+- 2026-12-24T15:13:31Z cb-3 end review: approved buildiq#2597, filinq#3089, nextcloud-vue#3666, nextcloud-vue#3670, portaliq#5041, portaliq#5046; integriq#5207 unclaimed (gate-123 sig-floor red on head, cause unknown)
+- 2026-12-24T15:13:31Z cb-3 run-end 27m reason:other: reviewed six PRs, remaining queue entries lost to other reviewers' claims; no story built stories:none

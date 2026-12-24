@@ -202,3 +202,24 @@
 - 2026-12-24T04:29:17Z jc-1 run-end 10m reason:other: both app lanes taken yielded one SIG PR each; remaining apps saturated/leased for Sonnet (build goal Opus-only), context kept short lanes:app-launchpad,app-keepiq
 2026-12-24T04:30:27Z jc-1 end app-portaliq sig:1 unit (portaliq#5053)
 - 2026-12-24T04:30:27Z jc-1 run-end 15m reason:other: three SIG PRs pushed (launchpad#4641, keepiq#2428, portaliq#5053); other lanes saturated/Opus-only, session tool budget kept small lanes:app-launchpad,app-keepiq,app-portaliq
+2026-12-24T06:24:36Z jc-1 start
+2026-12-24T06:27:53Z jc-1 end app-humaniq humaniq#1732 SIG units
+- 2026-12-24T06:27:53Z jc-1 run-end 45m reason:other: one humaniq SIG PR (#1732); remaining lanes saturated/leased, tool budget kept small lanes:app-humaniq
+2026-12-24T07:24:57Z jc-1 start
+2026-12-24T07:42:32Z jc-1 end app-openregister green:phpmd FlowStreamWalk fixed (#16947); FlowWiring CBO 33 + EntityEventPublisher left
+2026-12-24T08:25:22Z jc-1 start
+2026-12-24T08:26:09Z jc-1 end app-planninq saturated, no code
+- 2026-12-24T08:26:09Z jc-1 run-end 12m reason:other: every free lane DONE/leased/waiting or Opus-only; l3 waits on RdfGraphMapper lanes:app-planninq
+2026-12-24T09:24:33Z jc-1 start
+2026-12-24T09:25:13Z jc-1 end ConductionNL/.github#1185 released: burndown already measured today 07:18Z by jc-8
+- 2026-12-24T09:25:13Z jc-1 run-end 5m reason:no-ready-story stories:ConductionNL/.github#1185(released)
+2026-12-24T10:24:57Z jc-1 start
+2026-12-24T10:27:15Z jc-1 end ConductionNL/openregister#16989 released: 20 open spec-gate PRs wait on merges; thematiq#3742, nextcloud-vue#3664, shillinq#4221 also released (waiting on open PRs)
+- 2026-12-24T10:27:15Z jc-1 run-end 8m reason:no-ready-story stories:ConductionNL/thematiq#3742(released),ConductionNL/shillinq#4221(released),ConductionNL/nextcloud-vue#3664(released),ConductionNL/openregister#16989(released)
+2026-12-24T12:24:24Z jc-1 start
+2026-12-24T12:26:01Z jc-1 end none no workable story (thematiq#3742 waits on #3728; nextcloud-vue#3665 done in PR #3666; rest need reference stack or are worked out)
+- 2026-12-24T12:26:01Z jc-1 run-end 6m reason:no-ready-story stories:
+2026-12-24T14:26:10Z jc-1 start
+2026-12-24T15:07:49Z jc-1 end ConductionNL/opencatalogi#3897 PR #3898 draft, phpmd left
+- 2026-12-24T15:07:49Z jc-1 run-end 45m reason:other: story partly done, phpmd needs refactor stories:ConductionNL/opencatalogi#3897
+2026-12-24T15:25:24Z jc-1 start

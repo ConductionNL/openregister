@@ -191,3 +191,21 @@
 2026-12-24T04:03:05Z cc-4 end app-keepiq green:yes scenarios:warn 6->0
 2026-12-24T05:00:49Z cc-4 start
 2026-12-24T05:03:00Z cc-4 end app-keepiq green:yes scenarios:0 perf:0 sig:1
+2026-12-24T06:01:01Z cc-4 start
+2026-12-24T06:31:26Z cc-4 end app-learniq PR learniq#3599 11 PHP units refactored
+2026-12-24T07:02:07Z cc-4 start
+2026-12-24T08:01:05Z cc-4 start
+2026-12-24T08:04:31Z cc-4 end app-decidiq green:covered-by-#3219 scenarios:- perf:0 sig:2 units
+- 2026-12-24T08:04:31Z cc-4 run-end 25m reason:other: Sonnet run, one SIG PR pushed; remaining units need class-complexity checks lanes:app-decidiq
+2026-12-24T09:01:25Z cc-4 start
+- 2026-12-24T09:22:37Z cc-4 run-end 25m reason:context-full (very large instruction context; slow clock) lanes:app-versioniq
+2026-12-24T09:59:51Z cc-4 start
+- 2026-12-24T10:00:12Z cc-4 end none no workable ready story (.github#1184 and nextcloud-vue#3662 need live demo sweeps others released, .github#1185 already measured 07:18Z, workspace-demo#382 waits on movie lane)
+- 2026-12-24T10:00:12Z cc-4 run-end 5m reason:no-ready-story stories:
+2026-12-24T12:01:33Z cc-4 start
+2026-12-24T14:01:25Z cc-4 start
+2026-12-24T14:12:50Z cc-4 end ConductionNL/portaliq#5154 PR #5156 phpstan+phpunit fix; phpmd complexity remains
+- 2026-12-24T14:12:50Z cc-4 run-end 45m reason:other: context budget, one PR opened stories:ConductionNL/portaliq#5154
+2026-12-24T15:01:16Z cc-4 start
+2026-12-24T15:14:16Z cc-4 end review-only approved keepiq#2462 pipelinq#5584 portaliq#5078
+- 2026-12-24T15:14:16Z cc-4 run-end 45m reason:other: review queue was long, only reviews done stories:none
