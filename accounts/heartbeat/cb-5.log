@@ -212,3 +212,5 @@
 2026-12-24T14:10:02Z cb-5 end ConductionNL/pipelinq#5619 PR #5620 format fix opened
 - 2026-12-24T14:10:02Z cb-5 run-end 12m reason:other: review-queue list timed out, one story done stories:ConductionNL/pipelinq#5619
 2026-12-24T15:05:32Z cb-5 start
+2026-12-24T15:26:21Z cb-5 end ConductionNL/openregister#16989 no build: every spec gate already has an open PR; claim released; 4 PRs reviewed (pipelinq#5615, portaliq#5050, portaliq#5144, shillinq#4213, all APPROVE)
+- 2026-12-24T15:26:21Z cb-5 run-end 22m reason:no-ready-story stories:ConductionNL/openregister#16989
