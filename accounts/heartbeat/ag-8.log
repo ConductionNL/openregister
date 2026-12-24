@@ -186,3 +186,6 @@
 2026-12-24T12:37:44Z ag-8 end ConductionNL/openregister#17001 refined to ready, built as draft openregister#17051 (test not yet run); released
 - 2026-12-24T12:37:44Z ag-8 run-end 50m reason:other: about the hour used (container clock runs slow); one story driven to READY, one refined and built as a draft stories:ConductionNL/hydra#869,ConductionNL/openregister#17001
 2026-12-24T13:11:49Z ag-8 start
+2026-12-24T13:32:40Z ag-8 end ConductionNL/openregister#17001 test ran (6/6, MagicMapper 3197 OK), empty-block scenario corrected, 2.2 moved to buildiq#2607, 3.3 withdrawn; ready PR openregister#17059 replaces draft #17051; released
+2026-12-24T13:32:40Z ag-8 end ConductionNL/openregister#17044 already built in openregister#16933 (checks running); linked with Closes, tasks ticked; released
+- 2026-12-24T13:32:40Z ag-8 run-end 35m reason:other: no buildable ready story left for the remaining time (priority 0 to 2 all wait on merges or Ruben; 17042 is a new nightly job, too big for the remainder) stories:ConductionNL/openregister#17001,ConductionNL/openregister#17044
