@@ -156,24 +156,6 @@ final class ArchivalNominationDesk {
 	}//end nominationAuditContext()
 
 	/**
-	 * Store a reclassified record; a 500 when it could not be stored.
-	 *
-	 * @param ArchivalNominationSubject $subject The record and its schema.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function saveReclassified(ArchivalNominationSubject $subject): ?JSONResponse {
-		try {
-			$this->mappers->objectMapper->update($subject->object);
-		} catch (Throwable $e) {
-			$this->access->logError('[ArchivalController] Could not change the classification of ' . $subject->id . ': ' . $e->getMessage());
-			return self::error(error: 'The classification could not be changed', status: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return null;
-	}//end saveReclassified()
-
-	/**
 	 * Recompute and store a record's nomination; a 409 when the schema declares no archiving, a 500 on failure.
 	 *
 	 * @param ArchivalNominationSubject $subject The record and its schema.
