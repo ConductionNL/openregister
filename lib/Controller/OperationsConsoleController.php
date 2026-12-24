@@ -43,11 +43,8 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Exception\JobRunRefusedException;
 use OCA\OpenRegister\Service\OperationsConsoleServiceInterface;
-use OCA\OpenRegister\Service\Operations\JobAlertServiceInterface;
 use OCA\OpenRegister\Service\Operations\JobRunFilter;
 use OCA\OpenRegister\Service\Operations\JobScheduleChange;
-use OCA\OpenRegister\Service\Operations\OperationsJobsServiceInterface;
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\OperationsActingRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -73,32 +70,11 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 	private readonly OperationsActingRequest $acting;
 
 	/**
-	 * The session naming the acting administrator.
+	 * The controller's collaborators.
 	 *
-	 * @var ControllerSession
+	 * @var OperationsConsoleControllerServices
 	 */
-	private readonly ControllerSession $session;
-
-	/**
-	 * The read model.
-	 *
-	 * @var OperationsConsoleServiceInterface
-	 */
-	private readonly OperationsConsoleServiceInterface $console;
-
-	/**
-	 * The run history, run now and the schedule.
-	 *
-	 * @var OperationsJobsServiceInterface
-	 */
-	private readonly OperationsJobsServiceInterface $jobsService;
-
-	/**
-	 * The administered failure threshold.
-	 *
-	 * @var JobAlertServiceInterface
-	 */
-	private readonly JobAlertServiceInterface $alerts;
+	private readonly OperationsConsoleControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -111,11 +87,8 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 		OperationsConsoleControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->console = $services->console;
-		$this->jobsService = $services->jobsService;
-		$this->alerts = $services->alerts;
-		$this->session = $services->session;
-		$this->acting = new OperationsActingRequest(request: $request, userSession: $this->session->userSession);
+		$this->services = $services;
+		$this->acting = new OperationsActingRequest(request: $request, userSession: $this->services->session->userSession);
 	}//end __construct()
 
 	/**
@@ -128,7 +101,9 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
 		return new JSONResponse(
-			data: $this->console->panes(windowHours: $this->acting->intParam(name: 'hours', fallback: OperationsConsoleServiceInterface::DEFAULT_WINDOW_HOURS))
+			data: $this->services->console->panes(
+				windowHours: $this->acting->intParam(name: 'hours', fallback: OperationsConsoleServiceInterface::DEFAULT_WINDOW_HOURS)
+			)
 		);
 	}//end index()
 
@@ -153,7 +128,7 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 		}
 
 		return new JSONResponse(
-			data: $this->console->jobs(
+			data: $this->services->console->jobs(
 				state: $wanted,
 				limit: $this->acting->intParam(name: 'limit', fallback: 50)
 			)
@@ -170,7 +145,7 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 	#[NoCSRFRequired]
 	public function ruleRuns(): JSONResponse {
 		return new JSONResponse(
-			data: $this->console->ruleRuns(
+			data: $this->services->console->ruleRuns(
 				windowHours: $this->acting->intParam(name: 'hours', fallback: OperationsConsoleServiceInterface::DEFAULT_WINDOW_HOURS),
 				limit: $this->acting->intParam(name: 'limit', fallback: 50)
 			)
@@ -191,7 +166,7 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 		$windowHours = $this->acting->nullableIntParam(name: 'hours');
 
 		return new JSONResponse(
-			data: $this->jobsService->runs(
+			data: $this->services->jobsService->runs(
 				filter: new JobRunFilter(
 					jobClass: $this->acting->stringParam(name: 'job'),
 					outcome: $this->acting->stringParam(name: 'outcome'),
@@ -225,7 +200,7 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 
 		try {
 			return new JSONResponse(
-				data: $this->jobsService->runNow(jobClass: $job, actor: $this->acting->actor()),
+				data: $this->services->jobsService->runNow(jobClass: $job, actor: $this->acting->actor()),
 				statusCode: Http::STATUS_ACCEPTED
 			);
 		} catch (JobRunRefusedException $refusal) {
@@ -282,7 +257,7 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 		}
 
 		if ($this->request->getMethod() === 'GET') {
-			return new JSONResponse(data: $this->jobsService->schedule(jobClass: $job));
+			return new JSONResponse(data: $this->services->jobsService->schedule(jobClass: $job));
 		}
 
 		return new JSONResponse(data: $this->administerSchedule(jobClass: $job));
@@ -305,7 +280,7 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 			$wantedEnabled = $enabled;
 		}
 
-		return $this->jobsService->administerSchedule(
+		return $this->services->jobsService->administerSchedule(
 			jobClass: $jobClass,
 			change: new JobScheduleChange(
 				enabled: $wantedEnabled,
@@ -325,10 +300,10 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 	 */
 	#[NoCSRFRequired]
 	public function alerts(): JSONResponse {
-		$inventory = $this->console->jobs(limit: 1)['registered'];
+		$inventory = $this->services->console->jobs(limit: 1)['registered'];
 		$classes = array_map(static fn (array $job): string => (string)$job['class'], $inventory);
 
-		return new JSONResponse(data: $this->jobsService->alerts(jobClasses: $classes));
+		return new JSONResponse(data: $this->services->jobsService->alerts(jobClasses: $classes));
 	}//end alerts()
 
 	/**
@@ -344,7 +319,7 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 	 */
 	public function administerAlerts(): JSONResponse {
 		return new JSONResponse(
-			data: $this->alerts->administer(
+			data: $this->services->alerts->administer(
 				threshold: $this->acting->nullableIntParam(name: 'threshold'),
 				periodMinutes: $this->acting->nullableIntParam(name: 'periodMinutes')
 			)

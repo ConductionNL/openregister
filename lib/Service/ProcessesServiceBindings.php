@@ -102,9 +102,14 @@ use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCA\OpenRegister\Service\Flow\EventCatalogServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
+use OCA\OpenRegister\Service\Flow\FlowAuthoringInterface;
+use OCA\OpenRegister\Service\Flow\FlowCatalogueInterface;
+use OCA\OpenRegister\Service\Flow\FlowOrganisationLookup;
+use OCA\OpenRegister\Service\Flow\FlowOrganisationLookupInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPinInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowExecutionInterface;
 use OCA\OpenRegister\Service\Flow\FlowGraphMaintenance;
 use OCA\OpenRegister\Service\Flow\FlowDryRunService;
 use OCA\OpenRegister\Service\Flow\FlowDryRunServiceInterface;
@@ -142,6 +147,7 @@ use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowSemanticVersionInterface;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowSharingInterface;
 use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
 use OCA\OpenRegister\Service\Flow\FlowTaskBridgeInterface;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembership;
@@ -458,6 +464,11 @@ final class ProcessesServiceBindings {
 		FlowRunMigrationServiceInterface::class          => FlowRunMigrationService::class,
 		FlowScheduleServiceInterface::class              => FlowScheduleService::class,
 		FlowServiceInterface::class                      => FlowService::class,
+		FlowCatalogueInterface::class                    => FlowService::class,
+		FlowOrganisationLookupInterface::class           => FlowOrganisationLookup::class,
+		FlowAuthoringInterface::class                    => FlowService::class,
+		FlowSharingInterface::class                      => FlowService::class,
+		FlowExecutionInterface::class                    => FlowService::class,
 		FlowTimerControlInterface::class                 => FlowTimerService::class,
 		FlowTimerSweepInterface::class                   => FlowTimerSweep::class,
 		FlowTriggerValidatorInterface::class             => FlowTriggerValidator::class,

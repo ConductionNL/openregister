@@ -29,9 +29,11 @@ SPDX-License-Identifier: EUPL-1.2
 			<table class="pending-change__delta">
 				<thead>
 					<tr>
-						<th>{{ t('openregister', 'Field') }}</th>
-						<th>{{ t('openregister', 'Now') }}</th>
-						<th>{{ t('openregister', 'After approval') }}</th>
+						<th scope="col">{{ t('openregister', 'Field') }}</th>
+						<th scope="col">{{ t('openregister', 'Now') }}</th>
+						<th scope="col">
+							{{ t('openregister', 'After approval') }}
+						</th>
 					</tr>
 				</thead>
 				<tbody>
