@@ -64,6 +64,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLock::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes::class)]
