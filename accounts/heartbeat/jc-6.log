@@ -1397,3 +1397,6 @@
 2026-12-24T05:59:20Z jc-6 end app-stackiq saturated
 2026-12-24T06:01:18Z jc-6 end app-humaniq humaniq#1731
 2026-12-24T06:59:14Z jc-6 start
+2026-12-24T07:05:58Z jc-6 end app-pipelinq pipelinq#5593 (3 SIG units)
+- 2026-12-24T07:05:58Z jc-6 run-end 50m reason:other: dossiq/larpinq/ncvue-perf saturated for Sonnet, one pipelinq SIG PR pushed; budget fine lanes:app-dossiq,perf-own-ncvue-dashboard-conditions-1223,app-larpinq,app-pipelinq
+- 2026-12-24T07:06:07Z jc-6 correction: the run-end line above was premature (only 12m used); continuing on app-pipelinq
