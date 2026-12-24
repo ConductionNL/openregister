@@ -218,3 +218,5 @@
 2026-12-24T16:51:42Z cb-3 start
 2026-12-24T16:55:26Z cb-3 end none looked at dossiq#10373 (released, needs refstack), .github#1185 (daily done), thematiq#3744 (needs stack), portaliq#5151 (PR 5152 waiting on check)
 - 2026-12-24T16:55:26Z cb-3 run-end 14m reason:no-ready-story stories:none
+2026-12-24T17:54:57Z cb-3 end ConductionNL/dossiq#10373,.github#1185 looked, no build (need refstack / already measured today)
+- 2026-12-24T17:54:57Z cb-3 run-end 14m reason:other: no buildable story (perf needs refstack; burndown measured today; promotions are coordinator work) stories:dossiq#10373,.github#1185
