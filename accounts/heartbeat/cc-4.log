@@ -204,3 +204,5 @@
 - 2026-12-24T10:00:12Z cc-4 run-end 5m reason:no-ready-story stories:
 2026-12-24T12:01:33Z cc-4 start
 2026-12-24T14:01:25Z cc-4 start
+2026-12-24T14:12:50Z cc-4 end ConductionNL/portaliq#5154 PR #5156 phpstan+phpunit fix; phpmd complexity remains
+- 2026-12-24T14:12:50Z cc-4 run-end 45m reason:other: context budget, one PR opened stories:ConductionNL/portaliq#5154
