@@ -190,3 +190,6 @@
 2026-12-24T13:32:40Z ag-8 end ConductionNL/openregister#17044 already built in openregister#16933 (checks running); linked with Closes, tasks ticked; released
 - 2026-12-24T13:32:40Z ag-8 run-end 35m reason:other: no buildable ready story left for the remaining time (priority 0 to 2 all wait on merges or Ruben; 17042 is a new nightly job, too big for the remainder) stories:ConductionNL/openregister#17001,ConductionNL/openregister#17044
 2026-12-24T14:12:25Z ag-8 start
+2026-12-24T14:42:19Z ag-8 end ConductionNL/keepiq#2461 risky test (missing @uses ViewOnlyCopyException) fixed in ready PR keepiq#2463 into feature/test-coverage; claim kept for its CI
+2026-12-24T14:42:19Z ag-8 reviews: portaliq#4982 CHANGES (rule ::after adds horizontal overflow), portaliq#4994 APPROVE, integriq#5206 APPROVE
+- 2026-12-24T14:42:19Z ag-8 run-end 32m reason:other: review queue empty for me (rest claimed by cb-7 or conflicting promotions), remaining ready stories wait on merges or the laptop stories:ConductionNL/keepiq#2461
