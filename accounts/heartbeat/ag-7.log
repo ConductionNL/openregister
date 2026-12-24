@@ -138,3 +138,5 @@
 2026-12-24T14:03:56Z ag-7 start
 2026-12-24T14:22:21Z ag-7 end ConductionNL/launchpad#4674 ready as launchpad#4689 (replaces draft #4649, main merged in, 86dfe713); reviewed portaliq#4963 and #4990 (APPROVE)
 - 2026-12-24T14:22:21Z ag-7 run-end 18m reason:other: story PR made ready, two reviews posted; the remaining ready opus stories wait on Ruben, the laptop measurements or releases stories:ConductionNL/launchpad#4674
+2026-12-24T14:33:14Z ag-7 end reviews: portaliq#4987 APPROVE, portaliq#4986 CHANGES (default link ignores the current client; a second client can move an existing person)
+- 2026-12-24T14:33:14Z ag-7 run-end 29m reason:other: launchpad#4674 ready as #4689, four reviews posted; the remaining ready opus stories wait on Ruben, laptop measurements or releases, and only large promotion PRs are left in the review queue stories:ConductionNL/launchpad#4674
