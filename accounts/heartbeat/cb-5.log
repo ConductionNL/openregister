@@ -222,3 +222,4 @@
 2026-12-24T19:05:09Z cb-5 start
 - 2026-12-24T19:06:10Z cb-5 run-end 6m reason:other: merge of openregister#16570 denied by auto mode classifier, stopped stories:ConductionNL/openregister#16570
 2026-12-24T20:04:52Z cb-5 start
+- 2026-12-24T20:07:28Z cb-5 run-end 12m reason:other: posting review of buildiq#2594 (APPROVE) denied by auto mode classifier; stopped stories:none

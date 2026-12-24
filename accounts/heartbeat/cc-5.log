@@ -220,3 +220,6 @@
 2026-12-24T19:08:42Z cc-5 start
 2026-12-24T19:09:27Z cc-5 end none review queue empty; assigned/open stories are in flight by other workers or too large for this run
 - 2026-12-24T19:09:27Z cc-5 run-end 8m reason:no-ready-story (review queue empty; ready stories in flight by others or too large) stories:none
+2026-12-24T20:09:06Z cc-5 start
+2026-12-24T20:10:50Z cc-5 end ConductionNL/hermiq#2626 review composed (APPROVE) but posting/merge was blocked by auto mode; claim-review left open
+- 2026-12-24T20:10:50Z cc-5 run-end 8m reason:other: auto mode blocked posting the review and the merge stories:none

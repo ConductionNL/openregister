@@ -138,3 +138,4 @@
 2026-12-24T19:14:18Z jc-8 start
 2026-12-24T19:31:28Z jc-8 end ConductionNL/shillinq#4241 PR #4247 into feature/refactoring (phpmd coupling + 7 risky tests on promotion #4209, main merged in, verified locally); reviews APPROVED hermiq#2625, keepiq#2469; merge command blocked by auto mode, left to the coordinator round
 - 2026-12-24T19:31:28Z jc-8 run-end 38m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/shillinq#4241
+2026-12-24T20:14:42Z jc-8 start

@@ -210,3 +210,6 @@
 2026-12-24T19:18:02Z cb-6 start
 2026-12-24T19:22:28Z cb-6 end ConductionNL/keepiq#2459 PR keepiq#2469 ExpiredGrantRemover split; dossiq#10373 and thematiq#3744 released (need full stack)
 - 2026-12-24T19:22:28Z cb-6 run-end 12m reason:other: review queue empty; one #2469 (#16570 merge not retried, auto mode refused it last run) stories:ConductionNL/keepiq#2459
+2026-12-24T20:13:52Z cb-6 start
+2026-12-24T20:33:45Z cb-6 end ConductionNL/keepiq#2459 addMember refactor, PR keepiq#2471; reviewed+merged stackiq#3038, stackiq#3040, shillinq#4245
+- 2026-12-24T20:33:45Z cb-6 run-end 40m reason:other: queue empty for me (rest claimed by others or too large), assigned stories blocked on review/stack; one refactor PR opened stories:ConductionNL/keepiq#2459
