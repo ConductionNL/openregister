@@ -28569,3 +28569,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-24T03:41:30Z app-pipelinq (pool cb-7) NOTE openregister#16930 + pipelinq#5585 non-draft: citizen callback notifications as config; #5585 is safe to merge first (rules ship off). pipelinq#5584 conflict resolved (merge commit 6c15b778b).
 - 2026-12-24T03:41:30Z cb-7 run-end 45m reason:other: estimated (container clock unreliable); one Opus build across two repos (openregister#16930, pipelinq#5585) plus pipelinq#5584 unblocked; ~/st shallow fetch hung, pushed from a fresh partial clone; context getting full lanes:app-pipelinq
 - 2026-12-24T03:41:07Z app-openregister (pool ag-7) WITHDRAWN openregister#16649 superseded by 4be9105125d (main casts the actor id; merging main conflicts only on that line)
+- 2026-12-24T03:44:32Z app-portaliq (pool cb-8) READY portaliq#5050 documents table papers source (client-documents-overview 4.1; pairs with pipelinq#5586)
