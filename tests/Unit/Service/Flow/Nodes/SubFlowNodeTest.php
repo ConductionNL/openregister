@@ -152,6 +152,25 @@ class SubFlowNodeTest extends TestCase {
 		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['a' => 1])], config: ['flowId' => 'child', 'keepItems' => true], context: []));
 	}//end testKeepItemsStillRaisesOnAFailedChild()
 
+	/**
+	 * The node form offers keepItems as a switch, after the per-item switch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
+	 */
+	public function testTheFormOffersKeepItemsAsASwitch(): void {
+		$fields = $this->node->configForm();
+		$keys = array_column($fields, 'key');
+
+		$this->assertSame(['flowId', 'wait', 'fanOut', 'keepItems'], $keys);
+		$field = $fields[3];
+		$this->assertSame('boolean', $field['type']);
+		$this->assertSame('Keep this step\'s own items', $field['label']);
+		$this->assertStringContainsString('instead of the flow\'s result', $field['help']);
+		$this->assertContains('keepItems', $this->node->configKeys());
+	}//end testTheFormOffersKeepItemsAsASwitch()
+
 	public function testFireAndForgetQueuesAndPassesItemsThrough(): void {
 		$input = [FlowItems::item(json: ['in' => 1])];
 

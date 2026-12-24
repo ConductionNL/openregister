@@ -206,6 +206,13 @@ class SubFlowNode extends LogicNodeBase implements
 				'type' => 'boolean',
 				'help' => $this->l10n->t('Off by default: the flow runs once with every item.'),
 			],
+			[
+				'key' => 'keepItems',
+				'label' => $this->l10n->t('Keep this step\'s own items'),
+				'type' => 'boolean',
+				'help' => $this->l10n->t('Off by default. On, the flow still runs and a failed run still fails this '
+					. 'step, but the next steps get the items this step received instead of the flow\'s result.'),
+			],
 		];
 	}//end configForm()
 
