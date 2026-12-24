@@ -1,1 +1,1 @@
-2026-12-24T00:00:08Z cb-1 shillinq#4202 ReadsRegisterSlug trait, 41 copies
+2026-12-24T01:33:11Z ag-7 check only: #4166 behind main (merge clean, tests green, not pushed), FX asArray clone already on feature/refactoring (#4200); nothing pushed

@@ -187,3 +187,6 @@
 2026-12-24T00:39:29Z jc-1 end app-openregister green:SchemaFlowImportListener fixed in #16922 scenarios:- perf:0 sig:0
 2026-12-24T00:41:38Z jc-1 end app-decidiq green:covered by #3219 (queued) scenarios:- perf:0 sig:0
 2026-12-24T00:43:19Z jc-1 end app-openregister green:2 PRs (#16922 #16923) scenarios:- perf:0 sig:0
+2026-12-24T01:24:33Z jc-1 start
+2026-12-24T01:25:35Z jc-1 end app-larpinq check, no code
+- 2026-12-24T01:25:35Z jc-1 run-end 12m reason:other: sonnet, larpinq main green, open PRs only CI-queued opus builds; other reds (integriq covered by #5114, decidiq/openregister owned by opus lanes) not taken lanes:app-larpinq

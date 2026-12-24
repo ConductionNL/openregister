@@ -449,3 +449,6 @@
 - 2026-12-23T23:47:10Z cc-8: #1439 head 23f38fd, 6 commits: guarded world delete, active-world pickers (register 1.5.0 / app 0.4.0-dev.2), e2e follows the dialog (unrun), event-fee + paymentReference (Refs #1164), dead larpingapp configuration loader removed (Refs #736), unmounted ObjectDetail host deleted (Refs #302; leaves mount as type:integration widgets). vitest 1083 OK, PHPUnit 1658 OK, gates --scope-to-diff no FAIL.
 - Stale open issues (already built on main): #732, #733 (override-requirement header action), #734 (UniqueHolderService), #735 (registration-intake-and-capacity), #255 (CharacterStatsController + CharacterStatSheet). #736/#302/#1164 close after #1439 merges.
 2026-12-24T00:58:00Z ag-4 (sonnet) app-larpinq: main green, only dependabot + two opus build PRs (#1438/#1439) open; nothing for Sonnet, moving to launchpad.
+
+## 2026-12-24T01:25:35Z jc-1 (sonnet) app-larpinq check
+- Main 2e113db green; #1438/#1439 non-draft, mergeable, CI queued only. Fleet main scan: integriq composer red already covered by integriq#5114; decidiq PHPUnit red and openregister ratchet/Newman/coverage red not taken (owned by other lanes). No code.

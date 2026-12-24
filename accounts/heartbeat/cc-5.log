@@ -177,3 +177,6 @@
 2026-12-23T23:09:53Z cc-5 run-end 10m reason:other: all remaining app goals are taken, stack-only or Opus build; no honest Sonnet candidate lanes:app-versioniq
 2026-12-24T00:08:11Z cc-5 start
 2026-12-24T00:08:40Z cc-5 end app-dossiq saturated for Sonnet, nothing pushed
+2026-12-24T01:08:18Z cc-5 start
+2026-12-24T01:08:53Z cc-5 end app-decidiq saturated for Sonnet, nothing pushed
+- 2026-12-24T01:08:53Z cc-5 run-end 6m reason:other: decidiq open PRs all blocked on checks, no conflicts, remaining goals Opus-only or UI/drift; other app lanes saturated per lastrun lanes:app-decidiq
