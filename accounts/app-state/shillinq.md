@@ -606,3 +606,5 @@
 - Main checks green on the last push (only the supersession check queued). shillinq#4166 (contract billing invoices, non-draft) is red on lint-check / PHPUnit only because it is behind main: merging main in locally is clean and BackgroundJob+Listener+Billing+AppInfo 903 OK, phpcs clean; not pushed (lane rule: nothing more after READY; the merge gate merges main in).
 - shillinq#4201 (draft QuoteBillingPlan) duplicates merged ContractBillingPlan (#4163); NOTE in the queue to close it.
 - The cb-8 NEXT clone FxRevaluationService vs RealisedFxSettlementService (asArray/objectAsArray) is already removed on feature/refactoring by #4200 (ObjectRows); waits on the promotion. Nothing pushed.
+- 2026-12-24T01:41:34Z cb-1 (sonnet) shillinq#4199: merged feature/refactoring into its branch (conflict in DualGaapDerivationService: took the feature/refactoring version, which already uses SavesRegisterRows); php -l ok, no vendor so no tests run.
+- 2026-12-24T01:41:34Z cb-1 run-end 14m reason:other: all other app lanes saturated/leased for Sonnet per notes; resolved shillinq#4199 conflict lanes:app-shillinq
