@@ -355,7 +355,7 @@ class FlowStreamWalk {
 	 */
 	public function claim(string $id, Transition $transition): ?array {
 		$claimed = $this->parts->claims->claim(
-			firing: $this->limits->firingClaim(run: $this->run, streamId: $id, transition: $transition),
+			firing: $this->entries->claimFor(streamId: $id, transition: $transition),
 			pass: $this->limits->claimPass()
 		);
 		if ($claimed === null) {

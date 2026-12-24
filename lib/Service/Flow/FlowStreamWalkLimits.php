@@ -23,8 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
-use OCA\OpenRegister\Db\FlowRun;
-use Symfony\Component\Workflow\Transition;
 
 /**
  * The pass's claim token and the limits of one stream walk.
@@ -60,23 +58,6 @@ final class FlowStreamWalkLimits {
 	public function claimPass(): ClaimPass {
 		return new ClaimPass(owner: $this->owner, runCap: $this->runCap);
 	}//end claimPass()
-
-	/**
-	 * The claim a firing needs: every place its transition touches.
-	 *
-	 * @param FlowRun    $run        The run being walked.
-	 * @param string     $streamId   The stream that fires.
-	 * @param Transition $transition The firing transition; it touches its froms and tos.
-	 *
-	 * @return FiringClaim The run, the stream, the transition and the places.
-	 *
-	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
-	 */
-	public function firingClaim(FlowRun $run, string $streamId, Transition $transition): FiringClaim {
-		$places = array_map('strval', array_merge($transition->getFroms(), $transition->getTos()));
-
-		return new FiringClaim(runUuid: (string)$run->getUuid(), streamId: $streamId, transition: $transition->getName(), places: $places);
-	}//end firingClaim()
 
 	/**
 	 * A firing as this pass commits it.

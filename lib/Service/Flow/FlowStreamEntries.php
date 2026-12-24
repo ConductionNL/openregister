@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowStream;
+use Symfony\Component\Workflow\Transition;
 
 /**
  * The stream walk's picture entries: one array per live stream, keyed by
@@ -185,4 +186,20 @@ final class FlowStreamEntries {
 	private function queued(FlowStreamRef $ref): array {
 		return ['id' => $ref->streamId, 'path' => $ref->path, 'parent' => $ref->parent, 'place' => $ref->place, 'status' => FlowRun::STATUS_QUEUED];
 	}//end queued()
+
+	/**
+	 * The claim a firing needs: every place its transition touches.
+	 *
+	 * @param string     $streamId   The stream that fires.
+	 * @param Transition $transition The firing transition; it touches its froms and tos.
+	 *
+	 * @return FiringClaim The run, the stream, the transition and the places.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 */
+	public function claimFor(string $streamId, Transition $transition): FiringClaim {
+		$places = array_map('strval', array_merge($transition->getFroms(), $transition->getTos()));
+
+		return new FiringClaim(runUuid: $this->runUuid, streamId: $streamId, transition: $transition->getName(), places: $places);
+	}//end claimFor()
 }//end class
