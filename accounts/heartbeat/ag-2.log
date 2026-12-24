@@ -150,3 +150,6 @@
 - 2026-12-24T15:38:32Z ag-2 run-end 13m reason:other: queue emptied by 5 reviews; remaining ready stories are perf stories needing the reference stack (prior workers released them) stories:none
 2026-12-24T16:28:44Z ag-2 start
 2026-12-24T16:30:04Z ag-2 run-end 3m reason:other: auto mode blocked posting review and merge on filinq#3090 stories:none
+2026-12-24T17:28:33Z ag-2 start
+2026-12-24T17:30:20Z ag-2 end ConductionNL/openregister#16549 approved (review 6499282398); merge step blocked by auto mode, left to coordinator round
+- 2026-12-24T17:30:20Z ag-2 run-end 8m reason:other: auto mode blocked review-queue merge; approved #16549 only stories:none
