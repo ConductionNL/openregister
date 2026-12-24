@@ -4,3 +4,5 @@
 - 2026-12-24T18:33:34Z jc-7 run-end 32m reason:other: review approve/merge blocked by auto mode; built two stories stories:ConductionNL/filinq#3085,ConductionNL/hermiq#2619
 2026-12-24T21:07:39Z jc-7 start
 2026-12-24T21:14:16Z jc-8 start
+2026-12-24T21:43:51Z jc-8 end ConductionNL/dossiq#10372 measured after #10385: 35-39 -> 34 requests, caseType 2->1, no identical duplicate; PERF-HANDOFF line closed, remainder as one new line; reference-stack budget measure still open
+- 2026-12-24T21:43:51Z jc-8 run-end 32m reason:other: review queue empty (keepiq#2360 claimed by ag-8), assigned stories blocked or waiting on review, measured dossiq#10372 and handed on stories:ConductionNL/dossiq#10372
