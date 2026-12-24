@@ -4,7 +4,7 @@
 
 ### Requirement: The object read gate is one SQL filter on the read action
 
-Listing objects SHALL be filtered in SQL by `MagicRbacHandler::buildRbacConditionsSql()` with action `read`, and by no second filter after the rows are loaded. A schema's authorization block SHALL decide the read as follows: an empty block SHALL filter nothing; a `read` rule SHALL admit the callers it names, where `authenticated` admits every signed-in caller and no anonymous one; a non-empty block without a `read` key SHALL admit the owner of a row and administrators only. An app whose lists are empty for non-admins SHALL be fixed in its own register by declaring `read`, not by changing OpenRegister.
+Listing objects SHALL be filtered in SQL by `MagicRbacHandler::buildRbacConditionsSql()` with action `read`, and by no second filter after the rows are loaded. A schema's authorization block SHALL decide the read as follows: an empty block SHALL add no rule of its own, so only a row's own privacy (an object scoped private, or a draft) still narrows the list; a `read` rule SHALL admit the callers it names, where `authenticated` admits every signed-in caller and no anonymous one; a non-empty block without a `read` key SHALL admit the owner of a row and administrators only. An app whose lists are empty for non-admins SHALL be fixed in its own register by declaring `read`, not by changing OpenRegister.
 
 #### Scenario: A schema readable by every signed-in user
 @e2e exclude an authorisation rule (the authenticated read rule admits signed-in callers in the list filter) with no screen of its own; asserted by PHPUnit
@@ -21,10 +21,10 @@ Listing objects SHALL be filtered in SQL by `MagicRbacHandler::buildRbacConditio
 - **AND** an anonymous caller is admitted no row
 
 #### Scenario: An empty block is open
-@e2e exclude an authorisation rule (an empty authorization block bypasses the read filter) with no screen of its own; asserted by PHPUnit
+@e2e exclude an authorisation rule (an empty authorization block adds no read rule) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema with an empty authorization block
 - **WHEN** a signed-in caller lists its objects
-- **THEN** the read filter is bypassed
+- **THEN** the read filter is the one a read rule admitting the caller gives: the caller's own rows plus every row that is not itself private
 
 #### Scenario: There is one read gate
 @e2e exclude a code-structure rule (no post-load read filter exists beside the SQL gate) with no screen of its own; asserted by PHPUnit

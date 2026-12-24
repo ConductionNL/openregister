@@ -74,8 +74,12 @@ final class ObjectReadVisibilityGateTest extends TestCase {
 		$grants->method('isGranted')->willReturn(false);
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			static fn (string $id): object => $id === ObjectGrantResolver::class ? $grants : $permissionHandler
+		$container->method('get')->willReturnMap(
+			[
+				[ObjectGrantResolver::class, $grants],
+				[PermissionHandlerInterface::class, $permissionHandler],
+				[PermissionHandler::class, $permissionHandler],
+			]
 		);
 
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -111,8 +115,9 @@ final class ObjectReadVisibilityGateTest extends TestCase {
 	public function testAnAuthenticatedReadRuleAdmitsASignedInCallerToEveryRow(): void {
 		$result = self::readConditions($this->handler('jan'), ['read' => ['authenticated'], 'create' => ['admin']]);
 
+		$this->assertFalse($result['bypass']);
+		$this->assertNotSame([], $result['conditions'], 'an empty condition list denies every row');
 		$this->assertFalse($this->ownRowsOnly($result), 'a signed-in caller is not narrowed to their own rows');
-		$this->assertTrue($result['bypass'] === true || in_array('1=1', $result['conditions'], true) || $result['conditions'] !== []);
 	}//end testAnAuthenticatedReadRuleAdmitsASignedInCallerToEveryRow()
 
 	public function testAnAuthenticatedReadRuleAdmitsNoAnonymousRow(): void {
@@ -136,11 +141,14 @@ final class ObjectReadVisibilityGateTest extends TestCase {
 		$this->assertNotContains('1=1', $result['conditions']);
 	}//end testANonEmptyBlockWithoutReadAdmitsNoAnonymousRow()
 
-	public function testAnEmptyBlockBypassesTheReadFilter(): void {
-		$result = self::readConditions($this->handler('jan'), []);
+	public function testAnEmptyBlockAddsNoReadRule(): void {
+		$open          = self::readConditions($this->handler('jan'), []);
+		$authenticated = self::readConditions($this->handler('jan'), ['read' => ['authenticated'], 'create' => ['admin']]);
 
-		$this->assertTrue($result['bypass']);
-	}//end testAnEmptyBlockBypassesTheReadFilter()
+		$this->assertFalse($open['bypass'], 'a row that is itself private still narrows the list');
+		$this->assertSame($authenticated, $open, 'an empty block filters like a read rule that admits the caller');
+		$this->assertFalse($this->ownRowsOnly($open));
+	}//end testAnEmptyBlockAddsNoReadRule()
 
 	public function testThereIsNoPostLoadReadFilter(): void {
 		$this->assertFalse(method_exists(PermissionHandler::class, 'filterObjectsForPermissions'));
