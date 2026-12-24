@@ -95,7 +95,7 @@ class ExampleSetConfigTrigger {
 		private readonly ExampleSetAdminServiceInterface $service,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->abandoned = new ExampleSetAbandonedRun(appConfig: $appConfig, service: $service, logger: $logger);
+		$this->abandoned = new ExampleSetAbandonedRun(appConfig: $appConfig, service: $service);
 	}//end __construct()
 
 	/**
@@ -188,6 +188,10 @@ class ExampleSetConfigTrigger {
 	private function queueReclaiming(string $set, array $entry): string {
 		$outcome = $this->queue(set: $set, entry: $entry);
 		if ($outcome === 'busy' && $this->abandoned->reclaims(set: $set) === true) {
+			$this->logger->warning(
+				'[ExampleSetConfigTrigger] An abandoned example-set run was marked failed and is queued again',
+				['app' => AppIdentity::APP_ID, 'set' => $set]
+			);
 			$outcome = $this->queue(set: $set, entry: $entry);
 		}
 

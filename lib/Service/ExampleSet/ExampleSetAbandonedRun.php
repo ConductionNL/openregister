@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\IAppConfig;
-use Psr\Log\LoggerInterface;
 
 /**
  * A run active for longer than ExampleSetConfigTrigger::ABANDONED_AFTER counts as abandoned.
@@ -42,14 +41,12 @@ class ExampleSetAbandonedRun {
 	 *
 	 * @param IAppConfig                      $appConfig Holds the run record.
 	 * @param ExampleSetAdminServiceInterface $service   Reads the active run.
-	 * @param LoggerInterface                 $logger    Names an abandoned run.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ExampleSetAdminServiceInterface $service,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -86,15 +83,26 @@ class ExampleSetAbandonedRun {
 			return true;
 		}
 
+		$this->markFailed(set: $set, run: $run);
+		return false;
+	}//end stillActive()
+
+	/**
+	 * Store an abandoned run as failed, with an error that names the memory limit.
+	 *
+	 * The error in the stored run is the record of what happened; the trigger's
+	 * report and its job's log line name the retry.
+	 *
+	 * @param string               $set The set id.
+	 * @param array<string, mixed> $run The abandoned run, as activeRun() gave it.
+	 *
+	 * @return void
+	 */
+	private function markFailed(string $set, array $run): void {
 		unset($run['passwordsWaiting']);
 		$run['state'] = 'failed';
 		$run['error'] = 'Abandoned: the run did not finish within '.ExampleSetConfigTrigger::ABANDONED_AFTER.' seconds; its process probably died'
 			.' (memory_limit '.ini_get('memory_limit').', a restart or an upgrade).';
 		$this->appConfig->setValueString(AppIdentity::APP_ID, ExampleSetAdminService::RUN_KEY_PREFIX.$set, json_encode($run, JSON_THROW_ON_ERROR));
-		$this->logger->warning(
-			'[ExampleSetConfigTrigger] An abandoned example-set run was marked failed and is queued again',
-			['app' => AppIdentity::APP_ID, 'set' => $set, 'since' => $since]
-		);
-		return false;
-	}//end stillActive()
+	}//end markFailed()
 }//end class
