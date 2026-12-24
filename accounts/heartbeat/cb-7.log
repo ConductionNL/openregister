@@ -280,3 +280,4 @@
 - 2026-12-24T18:40:44Z cb-7 end ConductionNL/portaliq#5085 PR #5161 (singular 'met één app' in the environment lede, register 0.246.0), ready for review
 - 2026-12-24T18:40:44Z cb-7 end ConductionNL/dossiq#10383 reviewed in full, no blocking findings; posting the APPROVE was refused in this session, unclaim-review posted
 - 2026-12-24T18:40:44Z cb-7 run-end 29m reason:other: review verdicts and merges refused by the session's permission mode; next ready stories were handled within the hour stories:ConductionNL/portaliq#5085,ConductionNL/dossiq#10383
+2026-12-24T21:19:06Z cb-7 start
