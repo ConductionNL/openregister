@@ -445,6 +445,35 @@ none is a valid result, not an error.
 { "condition": { "==": [{ "var": "json.status" }, "open"] } }
 ```
 
+**`openregister.aggregate`** (Aggregate). Groups the items by one or more
+fields and reduces each group to one item. Keys: `groupBy` (optional, a list of
+field paths; empty means one group of all items) and `reducers` (required, an
+object of output field to `{"op": ..., "path": ...}`). `op` is `sum`, `min`,
+`max`, `count`, `collect` or `ranges`. `ranges` takes `dateField`, an optional
+`valueField` and `gapDays` (default 0), and merges days that lie at most
+`gapDays` apart into one range.
+
+```json
+{ "groupBy": ["author.accountId", "leaveType"],
+  "reducers": { "hours": { "op": "sum", "path": "hours" },
+                "periods": { "op": "ranges", "dateField": "day", "gapDays": 3 } } }
+```
+
+**`openregister.anti-join`** (Anti-join). Keeps the items of one side that have
+no match on the other side, such as records a source no longer has. Both sides
+arrive as one list, for example from a merge of two branches. Keys: `sideField`
+(optional, the field that names an item's side; empty means the branch it came
+from), `rightValue` (required, the side value of the right items; every other
+item is on the left), `leftKey` (required), `rightKey` (defaults to `leftKey`),
+`emit` (`unmatched`, the default, `matched` or `all`), `matchedField` (with
+`all`, the field set to true or false, default `matched`) and
+`refuseEmptyRight` (fail the step when no right item arrives, so an empty
+source read never marks every left item as missing).
+
+```json
+{ "sideField": "side", "rightValue": "source", "leftKey": "externalId", "refuseEmptyRight": true }
+```
+
 **`openregister.map`** (Map). Runs every item through a stored mapping. Keys:
 `mapping` (required, the mapping reference).
 
@@ -457,6 +486,23 @@ Keys: `mode` and `key`. `append` (default) keeps all, in order. `mergeByKey`
 merges items that share the `key` value; the later branch wins a collision.
 `unique` drops later items whose `key` value was already seen. Put
 `"join": true` on the merge node when it must wait for every branch.
+
+**`openregister.aggregate`** (Aggregate). Groups the items and reduces each
+group to one item. Keys: `groupBy` (a list of fields; empty makes one group of
+all items) and `reducers` (required, output field => `{"op", "path"}`). `op` is
+`sum`, `min`, `max`, `count`, `collect` or `ranges`; `ranges` takes `dateField`,
+an optional `valueField` and `gapDays`, and merges days at most `gapDays` apart.
+
+```json
+{ "groupBy": ["author.accountId"], "reducers": { "hours": { "op": "sum", "path": "timeSpent" } } }
+```
+
+**`openregister.anti-join`** (Anti-join). Compares two sides that arrive as one
+list, for a reconcile. Keys: `rightValue` (required: items whose `sideField`, or
+branch, holds it are the right side; every other item is left), `leftKey`
+(required), `rightKey` (default `leftKey`), `sideField`, `emit` (`unmatched`,
+the default, `matched` or `all`), `matchedField` (with `all`, default
+`matched`) and `refuseEmptyRight` (fail when the right side is empty).
 
 **`openregister.decision-table`** (Evaluate a decision table). Applies a table of
 rules to each item and writes the outcome onto it. Keys: `table` (inline) or
@@ -615,6 +661,16 @@ each item. Keys: `uuid`, `message`, `visibility`, `externalId`, `dedupe`,
 Each item leaves with `_note: {outcome, noteId}`; a note that cannot be written
 fails its item, not the run, unless `failFast` is set.
 
+**`openregister.object-follow`** (Follow an object). Makes a user follow the
+object of each item, so they hear about its changes. Keys: `uuid` (optional, the
+object; empty means the item's own object), `userId` (required, the account
+that follows; placeholders such as `{{ watcher }}` are allowed) and `notify`
+(optional, true or false; unset keeps the default or an existing follow's
+choice). The step needs the right to update the object, and the follower must
+be an enabled account that may read it. Each item leaves with
+`_follow.outcome`: `followed`, `present` (an existing follow is kept) or
+`refused` with a reason. A refused follower does not fail the run.
+
 **`openregister.transition`** (Lifecycle transition). Moves the object through a
 declared lifecycle transition, with the same guards and audit as a direct move.
 Keys: `action` (the transition), `data`, `object` (another object than the
@@ -692,6 +748,20 @@ A lead of 25000 gets the tag "Large deal" in red; a lead of 4000 gets nothing.
 the flow editor:
 
 ![The "Tag an object" step's form: action, tag, colour, object and the create switch](flow-tag-object-step-form.png)
+
+**`openregister.object-note`** (Add a note). Writes a note on the object of each
+item and needs the right to update it. Keys: `uuid` (empty means the item's object),
+`message`, `visibility`, `externalId`, `dedupe` (`externalId` or `message` skips a
+note already there) and `author` (file the note under another account; only when
+the run acts as an administrator). Each item leaves with `_note.outcome` `created`
+or `present`.
+
+**`openregister.object-follow`** (Follow an object). Makes a user follow the object
+of each item. Keys: `uuid` (empty means the item's object), `userId` (can use item
+fields such as `{{watcher}}`) and `notify`. The run needs the right to update the
+object, and the follower must be an enabled account that may read it; otherwise the
+item leaves with `_follow.outcome: refused` and the reason, not an error. An
+existing follow is kept (`present`).
 
 **`openregister.unlock-object`** (Unlock an object). Keys: `uuid`. Releases a
 lock this run holds. Optional: a run releases all its locks when it ends,

@@ -70,12 +70,19 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * the failure mode a trigger cannot afford, because nothing happening looks
 	 * exactly like nothing needing to happen.
 	 *
+	 * It is the Object group of the event catalog (EventCatalogService), the
+	 * list the node form offers, and every one of them is fired by
+	 * FlowTriggerListener; a test holds the two lists equal.
+	 *
 	 * @var array<int, string>
 	 */
 	public const EVENTS = [
 		'object.created',
 		'object.updated',
 		'object.deleted',
+		'object.locked',
+		'object.unlocked',
+		'object.reverted',
 		'object.transitioned',
 		'object.noteAdded',
 		'object.noteEdited',
@@ -174,8 +181,6 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 */
 	#[\Override]
 	public function configForm(): array {
-		// `scope` ({ property, value }) is a keyed structure the field vocabulary
-		// cannot describe; it stays in the JSON pane, and the help below says so.
 		$single = $this->l10n->t(
 			'There is no "any" choice on purpose: a trigger names exactly one event, register and '
 				. 'schema, so the flows an object change starts can be found without opening every flow.'
@@ -185,8 +190,53 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 			$this->eventField(single: $single),
 			$this->registerField(single: $single),
 			$this->schemaField(),
+			...$this->filterFields(),
 		];
 	}//end configForm()
+
+	/**
+	 * The optional filter fields: lists of names and keyed structures.
+	 *
+	 * Declared as `list` and `object` so the editor draws a chip list and a
+	 * JSON area for an UNSET key, not a text box whose string validateConfig()
+	 * refuses. None is required: leaving one out matches every value.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function filterFields(): array {
+		return [
+			[
+				'key' => 'scope',
+				'label' => $this->l10n->t('Scope'),
+				'type' => 'object',
+				'help' => $this->l10n->t('Which objects of the schema the flow is about, as {"property": "status", "value": "open"}. '
+					. 'It is recorded for the overview of rules and does not narrow what starts the flow.'),
+			],
+			[
+				'key' => 'changedFields',
+				'label' => $this->l10n->t('Changed fields'),
+				'type' => 'list',
+				'help' => $this->l10n->t('For "object updated": start only when one of these properties changed. '
+					. 'Leave empty for every update.'),
+			],
+			[
+				'key' => 'transition',
+				'label' => $this->l10n->t('Transition'),
+				'type' => 'object',
+				'help' => $this->l10n->t('For "object transitioned": lists of names, as {"actions": [..], "from": [..], "to": [..]}. '
+					. 'Leave empty for every transition.'),
+			],
+			[
+				'key' => 'ignoreWritesFrom',
+				'label' => $this->l10n->t('Ignore writes from'),
+				'type' => 'list',
+				'help' => $this->l10n->t('Flows whose own writes do not start this one, by slug or id, '
+					. 'so two flows cannot keep starting each other.'),
+			],
+		];
+	}//end filterFields()
 
 	/**
 	 * The `event` field of the form.
@@ -235,8 +285,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 			'key' => 'schema',
 			'label' => $this->l10n->t('Schema'),
 			'type' => 'select',
-			'help' => $this->l10n->t('Which objects of the register the flow is about. '
-				. 'To narrow further, set a scope (one property and one value) in the JSON pane.'),
+			'help' => $this->l10n->t('Which objects of the register the flow is about.'),
 			'required' => true,
 			'optionsFrom' => '/apps/openregister/api/v1/schemas',
 		];

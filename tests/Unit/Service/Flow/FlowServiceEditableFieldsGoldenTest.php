@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Service\Flow\FlowService;
+use OCA\OpenRegister\Service\Flow\FlowSaveTarget;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -47,8 +47,8 @@ class FlowServiceEditableFieldsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	private function apply(Flow $flow, array $data): void {
-		$service = (new ReflectionClass(FlowService::class))->newInstanceWithoutConstructor();
-		$method  = new ReflectionMethod(FlowService::class, 'applyEditableFields');
+		$service = (new ReflectionClass(FlowSaveTarget::class))->newInstanceWithoutConstructor();
+		$method  = new ReflectionMethod(FlowSaveTarget::class, 'applyEditableFields');
 		$method->invoke($service, $flow, $data);
 	}//end apply()
 
