@@ -86,7 +86,10 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 		LoggerInterface $logger,
 		?ContainerInterface $container = null,
 	) {
-		$this->importer = new DeclaredFlowImporter(flows: $flows, logger: $logger, container: $container);
+		$this->importer = new DeclaredFlowImporter(
+			flows: $flows,
+			parts: new DeclaredFlowParts(logger: $logger, container: $container)
+		);
 
 	}//end __construct()
 

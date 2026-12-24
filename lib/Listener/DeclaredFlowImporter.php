@@ -28,10 +28,6 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -41,33 +37,15 @@ use Throwable;
  */
 class DeclaredFlowImporter {
 	/**
-	 * Builds the flow entity.
-	 *
-	 * @var DeclaredFlowFactory
-	 */
-	private readonly DeclaredFlowFactory $factory;
-
-	/**
-	 * Publishes the flow versions.
-	 *
-	 * @var DeclaredFlowPublisher
-	 */
-	private readonly DeclaredFlowPublisher $publisher;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param FlowMapperInterface     $flows     The flow store.
-	 * @param LoggerInterface         $logger    Records what was imported, and what could not be.
-	 * @param ContainerInterface|null $container Resolves the organisation, version service and rights guard.
+	 * @param FlowMapperInterface $flows The flow store.
+	 * @param DeclaredFlowParts   $parts The factory, publisher, rights check and logger.
 	 */
 	public function __construct(
 		private readonly FlowMapperInterface $flows,
-		private readonly LoggerInterface $logger,
-		private readonly ?ContainerInterface $container = null,
+		private readonly DeclaredFlowParts $parts,
 	) {
-		$this->factory = new DeclaredFlowFactory(logger: $logger, container: $container);
-		$this->publisher = new DeclaredFlowPublisher(logger: $logger, container: $container);
 
 	}//end __construct()
 
@@ -102,7 +80,7 @@ class DeclaredFlowImporter {
 		try {
 			$this->upsert(declaration: $declaration, schemaSlug: $schemaSlug);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->parts->logger->warning(
 				message: '[SchemaFlowImport] Could not import a declared flow on schema "'
 					. $schemaSlug . '": ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -129,85 +107,40 @@ class DeclaredFlowImporter {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
-	private function upsert(array $declaration, string $schemaSlug): void {
-		$run = new DeclaredFlowRun();
-		$run->name = $this->factory->declaredName(declaration: $declaration);
-		$run->app = (string)($declaration['app'] ?? 'openregister');
-		$run->schemaSlug = $schemaSlug;
+private function upsert(array $declaration, string $schemaSlug): void {
+		$run = $this->runFor(declaration: $declaration, schemaSlug: $schemaSlug);
 		$existing = $this->findDeclared(run: $run);
-		$flow = ($existing ?? $this->factory->newFlow(run: $run));
-		$stored = null;
-		if ($existing !== null) {
-			$stored = self::documentOf(flow: $existing);
-		}
-
-		$this->factory->applyDeclaration(flow: $flow, declaration: $declaration);
-
-		// A schema's manage groups may save its configuration, so a declared
-		// graph is held to the same node rights as one saved through the flow
-		// editor. An unchanged graph re-imports as before; a refusal skips this
-		// declaration (importOne() logs it).
-		$document = self::documentOf(flow: $flow);
-		if ($stored === null || json_encode($stored) !== json_encode($document)) {
-			$this->assertMayAuthor(document: $document, stored: $stored);
-		}
-
+		$flow = ($existing ?? $this->parts->factory->newFlow(run: $run));
+		$stored = $this->parts->rights->documentOf(flow: $existing);
+		$this->parts->factory->applyDeclaration(flow: $flow, declaration: $declaration);
+		$this->parts->rights->assertMayAuthor(flow: $flow, stored: $stored);
 		if ($existing === null) {
 			$this->insertDeclared(flow: $flow, run: $run);
 			return;
 		}
 
 		$this->flows->update($flow);
-		$this->publisher->publishShippedUpdate(flow: $flow);
+		$this->parts->publisher->publishShippedUpdate(flow: $flow);
 
 	}//end upsert()
 
 	/**
-	 * A flow's graph as a document.
+	 * What a declaration is about: its app, flow name and declaring schema.
 	 *
-	 * @param Flow $flow The flow.
+	 * @param array<string, mixed> $declaration The declared flow.
+	 * @param string $schemaSlug The declaring schema's slug.
 	 *
-	 * @return array{nodes: array, edges: array}
+	 * @return DeclaredFlowRun
 	 */
-	private static function documentOf(Flow $flow): array {
-		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
-	}//end documentOf()
+	private function runFor(array $declaration, string $schemaSlug): DeclaredFlowRun {
+		$run = new DeclaredFlowRun();
+		$run->name = $this->parts->factory->declaredName(declaration: $declaration);
+		$run->app = (string)($declaration['app'] ?? 'openregister');
+		$run->schemaSlug = $schemaSlug;
 
-	/**
-	 * Refuse unless whoever saved the schema may author every step of the new and the stored graph.
-	 *
-	 * Install, `occ` and cron imports run without a user and count as the app
-	 * itself (see FlowNodeRightsGuard::assertCallerMayAuthor()). Without a guard
-	 * to ask, only that command-line work passes.
-	 *
-	 * @param array<string, mixed>      $document The declared graph.
-	 * @param array<string, mixed>|null $stored   The stored graph, or null on a first import.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the graph may not be stored.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
-	 */
-	private function assertMayAuthor(array $document, ?array $stored): void {
-		$guard = null;
-		if ($this->container !== null) {
-			try {
-				$guard = $this->container->get(FlowNodeRightsGuardInterface::class);
-			} catch (Throwable $e) {
-				$guard = null;
-			}
-		}
+		return $run;
+	}//end runFor()
 
-		if ($guard instanceof FlowNodeRightsGuardInterface) {
-			$guard->assertCallerMayAuthor(document: $document, stored: $stored);
-			return;
-		}
-
-		if (PHP_SAPI !== 'cli') {
-			throw new RuntimeException('the steps of this flow cannot be checked against the node rights');
-		}
-	}//end assertMayAuthor()
 
 	/**
 	 * The stored flow this declaration shipped last time: same app, name and trigger schema.
@@ -240,8 +173,8 @@ class DeclaredFlowImporter {
 	 */
 	private function insertDeclared(Flow $flow, DeclaredFlowRun $run): void {
 		$stored = $this->flows->insert($flow);
-		$this->publisher->publishVersionOne(flow: $stored);
-		$this->logger->info(
+		$this->parts->publisher->publishVersionOne(flow: $stored);
+		$this->parts->logger->info(
 			message: '[SchemaFlowImport] Imported declared flow "' . $run->name . '" for schema "' . $run->schemaSlug
 				. '" (disabled until adopted).'
 		);
