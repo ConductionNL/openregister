@@ -2346,3 +2346,5 @@
 - 2026-12-24T17:55:01Z cb-8 run-end 31m reason:other: queue empty, story PR open, too little time for another full story stories:ConductionNL/keepiq#2459
 2026-12-24T18:52:08Z cb-3 start
 2026-12-24T19:20:11Z cb-7 start
+2026-12-24T19:56:07Z cb-7 end ConductionNL/learniq#3608 PR #3617 narrows 20 of 49 transition handlers to register learniq; .github#1188 openregister#16549 merged main in, #16491 sent back to author; reviewed+merged portaliq#5160
+- 2026-12-24T19:56:07Z cb-7 run-end 36m reason:story-done-next-taken stories:ConductionNL/.github#1188,ConductionNL/learniq#3608,ConductionNL/portaliq#5160

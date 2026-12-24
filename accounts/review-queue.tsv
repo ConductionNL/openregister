@@ -1,12 +1,33 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T19:21:27Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/dossiq#10384	aebad3c6acf07affffb76c7fd170aef61ccab781	cc-7	2026-12-24	feature/refactoring<-feature/10374/maintainability-batch-cc7	refactor: move timeline field lists into helpers (acknowledgement, portal messag
+# Unreviewed PRs whose checks are green, at 2026-12-24T19:52:51Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/keepiq#2360	ded4b8e9ca4952b29d80a110ef17e15e140ce2ae	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/filinq#3007	cf9e8716f1b112598294dfcba6f0821acfc1afd4	coordinator	2026-12-22	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/openregister#16867	22dae1b284d4a6a101d5d94db64f04c6fb4a1c15	rubenvdlinde	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-20261223-ag1b	refactor: FlowRunMapper coupling 19 -> 14 (phpmd CouplingBetweenObjects, step 1)
+ConductionNL/openregister#16910	0ba651078db71ce3f1f97aac932238f319ca2cd7	ag-7	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-17-20261223-ag7	refactor(notes): split NoteService into reading, posting and editing roles
+ConductionNL/shillinq#4191	bd353764606febe44c5f188ba32dce4d5a66c165	rubenvdlinde	2026-12-23	main<-feature/ledger-bank-match-booking	feat(ledger): book a bank line as type 3 to 6 through the journal
+ConductionNL/buildiq#2594	95198bb82bda9e64cf369a3da0223c1018133ad0	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/decidiq#3246	9ccde4e69136c2c8b31d108b3dbb9b6cca16327b	ag-7	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-decidiq	perf(l10n): serve the library's strings from decidiq's own catalogue
+ConductionNL/dossiq#10335	ee5db78293306bfa7554f077cbf86c636779b3b9	jc-8	2026-12-24	main<-feature/employee-complaint-threshold-alert-jc8	feat(complaints): alert hr and department heads at the employee complaint thresh
+ConductionNL/dossiq#10385	0ff171e787bb1707a71f795429fd24c6d5c74cb9	jc-7	2026-12-24	feature/performance<-feature/10372/perf-dossiq-ncvue-dev19	perf(case-page): one shared count batch per open (nextcloud-vue 2.313.0-dev.19)
+ConductionNL/dossiq#10386	24cf62de8f13b32892d6276aac33c7f8808cad5d	cc-7	2026-12-24	feature/refactoring<-feature/10374/maintainability-batch2-cc7	refactor: six timeline writers within the unit-size threshold
 ConductionNL/filinq#3097	dccd39c8e0f627565b01b1dc1ce9defb9f930d3b	cc-8	2026-12-24	feature/refactoring<-feature/3086/spec-tags-and-anchor	fix(filinq): add the missing @spec tags and point a chart test at its spec
-ConductionNL/filinq#3098	fdb28cf5f88b4bdde551696bab2cf8627e86971f	jc-5	2026-12-24	feature/refactoring<-feature/3085/units-within-thresholds	refactor: split the four largest flagged units
-ConductionNL/filinq#3099	72f472f5420caa85cfa1e0a30df6d3ad32660eaa	jc-7	2026-12-24	feature/refactoring<-feature/3085/units-batch-6-jc7	refactor: filinq units within the thresholds, batch 6
-ConductionNL/keepiq#2468	67972fdaccb9a6b3c829e0b5e68bc39ec3c54c4f	cb-8	2026-12-24	feature/refactoring<-feature/2459/maintainability-keepiq-cb8-b2	refactor: shorten setMemberGrade and handleNewGroupMember
+ConductionNL/hermiq#2626	83e1874433e39f9e98ace0ced3c6a4bd5ec7c219	jc-7	2026-12-24	feature/test-coverage<-feature/2620/merge-main-into-test-coverage	fix: promotion feature/test-coverage green (merge main, phpstan on the legacy lo
+ConductionNL/humaniq#1752	010cab83bb7d81db07bad6b356a4d069af8d0e75	ag-3	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-humaniq	perf(l10n): serve the library's strings from humaniq's own catalogue
+ConductionNL/keepiq#2430	e93ed8dd5b671892ec73ada483a2929aeab07230	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/larpinq#1444	aa418ff984824cf9b66a1acc5a55ec68287082ce	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/launchpad#4695	918fa3c6e0826073ca58433326366a673718a6cf	ag-3	2026-12-24	main<-feature/4656/phpunit-13-other-tests	test: pass remaining test arguments positionally (PHPUnit 13, 4/5)
+ConductionNL/learniq#3598	59d2c4cacb1b21946cab8482d28e9846baabca8c	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/learniq#3616	f22861d315514823919a32cd764fbf7ce21c12e8	ag-3	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-learniq	perf(l10n): serve the library's strings from learniq's own catalogue
+ConductionNL/learniq#3617	e956a53c6f2259ab8fe8f579be73e7e881785022	cb-7	2026-12-24	feature/performance<-feature/3608/perf-learniq-d1	perf(listener): narrow the thirteen grading transition handlers to register lear
+ConductionNL/nextcloud-vue#3673	a446efb1dcc7cd34b30eb3a54655a0175ba35297	cc-1	2026-12-24	development<-feature/3672/widget-preview-samples-timeout	test(gallery): load only the two widget registrations the samples test needs
+ConductionNL/nextcloud-vue#3675	2a4d024a3860442c01e4552eff29dd7b684342a8	ag-3	2026-12-24	development<-feature/3674/gallery-sample-test-timeout	test: make the widget gallery sample test pass on a cold cache
 ConductionNL/opencatalogi#3906	bf2dea8c93e41ed1bbd2315b27e9d07ebf074a80	cc-8	2026-12-24	feature/refactoring<-feature/3897/depublication-take-down	refactor(depublication): move the publication take-down out of DepublicationCont
-ConductionNL/opencatalogi#3911	e0d91c65aeaea1761ee390524058af44187ef961	ag-7	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-opencatalogi	perf(l10n): serve the library's strings from opencatalogi's own catalogue
-ConductionNL/portaliq#5160	4d91efe66cd257cd5edbd6104b7a2078fb038803	cc-2	2026-12-24	feature/refactoring<-feature/5154/phpstan-baseline-trait-members	fix: baseline the six trait-read members phpstan flags on feature/refactoring
-ConductionNL/portaliq#5163	de8ec6b58ddfbbd2f00e0a77dd3dee38e34dd04e	ag-7	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-portaliq	perf(l10n): serve the library's strings from portaliq's own catalogue
+ConductionNL/openregister#16931	d59c7d5df03dcf6210b111c5c7ff98697a318504	rubenvdlinde	2026-12-24	main<-feature/sub-flow-keep-items-2	feat(flow): the sub-flow node form offers keepItems
+ConductionNL/pipelinq#5590	da6732181d6a28cc75ac08b5a085c1ab189e20bd	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/portaliq#5152	2f6c05bca4187dd080c37885076fd1d2227252a0	ag	2026-12-24	main<-feature/5151/support-hours-outage-line	feat(site): show support hours and outage line on signed-in pages
+ConductionNL/portaliq#5161	da52321cdae7fb8c393460bda43a32e71e53c946	cb-7	2026-12-24	main<-feature/5085/head-rows-size-singular	feat(site): a list of one item reads in the singular in a page head (PtEnvironme
+ConductionNL/portaliq#5164	1ba0b4807bc6c0c6cfd7d641e3cd3e3c68662afa	cc-8	2026-12-24	feature/refactoring<-feature/5154/merge-main-into-refactoring	chore: merge main into feature/refactoring
+ConductionNL/shillinq#4245	05bc3d0552a3ed143c95126e1e582b1edad3a091	ag-7	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-shillinq	perf(l10n): serve the library's strings from shillinq's own catalogue
+ConductionNL/shillinq#4247	4a97bdbc4e6aa22d07eab574acba5d3af4c867eb	jc-8	2026-12-24	feature/refactoring<-feature/4241/promotion-green-phpmd-risky	fix: make the refactoring promotion's phpmd and PHPUnit legs green
 ConductionNL/stackiq#3035	c31822ec61685b2261d9b22daf3f2c1853782087	jc-8	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-3	refactor: split four more complex PHP units into small helpers
-ConductionNL/stackiq#3037	0b3db63f9d2d70e17b4bb090f20dd5a22a262e02	jc-6	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-4	refactor(environment): split openWindows into a start check and a range check
+ConductionNL/stackiq#3038	3ba2e18c40273114b85904d825d19292d1e52b6f	jc-7	2026-12-24	feature/refactoring<-feature/3028/units-batch-5-jc7	refactor: stackiq frontend units within the thresholds (layerOf, filtersFromRows
+ConductionNL/stackiq#3040	e63c071e92019ba4a4aa3a9f23ac0bd744e1084f	ag-7	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-phase-b-stackiq	perf(l10n): serve the library's strings from stackiq's own catalogue
