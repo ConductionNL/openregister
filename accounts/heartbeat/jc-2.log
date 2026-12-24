@@ -226,3 +226,5 @@
 2026-12-24T08:30:41Z jc-2 start
 2026-12-24T08:57:35Z jc-2 end app-learniq green:covered scenarios:n/a perf:0 sig:2 units (#3604)
 2026-12-24T10:31:13Z jc-2 start
+2026-12-24T10:31:39Z jc-2 end none no actionable story: all ready stories claimed/waiting/measured today
+- 2026-12-24T10:31:39Z jc-2 run-end 5m reason:no-ready-story stories:
