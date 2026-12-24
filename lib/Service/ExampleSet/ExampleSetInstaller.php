@@ -770,7 +770,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return;
 		}
 
-		$this->rememberObject(run: $run, object: $object, id: $made['id']);
+		$this->rememberObject(run: $run, object: array_merge($object, ['id' => $made['id']]));
 		$this->recordCreated(run: $run, created: $created);
 	}//end createObject()
 
@@ -778,14 +778,13 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * Note a written object in the set's record, under its fragment's app and its key.
 	 *
 	 * @param ExampleSetInstallRun $run    The install; its record grows.
-	 * @param array<string, mixed> $object The declared object.
-	 * @param string               $id     The id it was written as.
+	 * @param array<string, mixed> $object The declared object with the `id` it was written as.
 	 *
 	 * @return void
 	 */
-	private function rememberObject(ExampleSetInstallRun $run, array $object, string $id): void {
+	private function rememberObject(ExampleSetInstallRun $run, array $object): void {
 		$name = $run->fragment['app'].'/'.$object['key'];
-		$run->record['objects'][$name] = ['register' => $object['register'], 'schema' => $object['schema'], 'id' => $id];
+		$run->record['objects'][$name] = ['register' => $object['register'], 'schema' => $object['schema'], 'id' => $object['id']];
 	}//end rememberObject()
 
 	/**
