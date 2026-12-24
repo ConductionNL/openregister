@@ -191,4 +191,3 @@
 - 2026-12-24T08:05:59Z cb-8 run-end 40m reason:other: both lanes shipped (launchpad#4650 + #4633 READY, dossiq#10342); remaining priority-1 lanes wait on open PRs or Ruben, and too little time is left for another app goal lanes:launchpad-group-admin-routes-1224,app-dossiq
 2026-12-24T08:27:22Z cb-8 start
 2026-12-24T08:39:08Z cb-8 end app-thematiq green:yes(main CI pending) scenarios:0 perf:0 sig:0 build:thematiq#3738
-- 2026-12-24T08:39:08Z cb-8 run-end 11m reason:other: one build fix shipped (thematiq#3738); Notes cause not found within the run and under 10 minutes left, too little for another stack task lanes:app-thematiq
