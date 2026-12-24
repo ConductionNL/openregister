@@ -112,3 +112,6 @@
 - 2026-12-23T23:31:27Z ag-1 run-end ~10m reason:context-full lanes:app-dossiq,app-stackiq
 2026-12-24T00:22:05Z ag-1 start
 2026-12-24T00:22:41Z ag-1 end app-learniq-check learniq saturated (6+ PRs open, rest needs PG stack or a decision); perf-own-ncvue needs refstack
+2026-12-24T01:21:34Z ag-1 start
+2026-12-24T01:23:12Z ag-1 end app-dossiq green:yes scenarios:- perf:0 sig:0
+- 2026-12-24T01:23:12Z ag-1 run-end 14m reason:other: every Sonnet-sized goal exhausted (dossiq/planninq/larpinq checked; perf-own lanes done or waiting; perf-K1b needs a stack) lanes:app-dossiq

@@ -601,3 +601,8 @@
 ## 2026-12-24T00:00:08Z cb-1 (sonnet) app-shillinq goal 4
 - shillinq#4202 (feature/refactor-shillinq-cb1-1223 -> feature/refactoring, non-draft): Support\ReadsRegisterSlug trait replaces 41 private getRegisterSlug() copies; full unit suite 16369 OK, phpcs clean. NEXT: other repeated one-liners (grep -c in lib), jscpd clones from cb-8/cc-2 notes.
 - 2026-12-24T00:00:08Z cb-1 run-end 55m reason:other: one SIG PR pushed, composer setup took ~15m lanes:app-shillinq
+
+## 2026-12-24T01:33:11Z ag-7 (opus) app-shillinq check
+- Main checks green on the last push (only the supersession check queued). shillinq#4166 (contract billing invoices, non-draft) is red on lint-check / PHPUnit only because it is behind main: merging main in locally is clean and BackgroundJob+Listener+Billing+AppInfo 903 OK, phpcs clean; not pushed (lane rule: nothing more after READY; the merge gate merges main in).
+- shillinq#4201 (draft QuoteBillingPlan) duplicates merged ContractBillingPlan (#4163); NOTE in the queue to close it.
+- The cb-8 NEXT clone FxRevaluationService vs RealisedFxSettlementService (asArray/objectAsArray) is already removed on feature/refactoring by #4200 (ObjectRows); waits on the promotion. Nothing pushed.

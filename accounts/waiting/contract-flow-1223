@@ -1,1 +1,1 @@
-2026-12-23T19:55:33Z PRs pipelinq#5569,#5537,#5541(draft) shillinq#4166,#4176 waiting on merge
+2026-12-24T01:29:48Z waits on merges: pipelinq#5541 (READY), shillinq#4166, portaliq#4987/#5030/#5041; then coordinator :8080 end-to-end run

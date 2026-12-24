@@ -2283,3 +2283,6 @@
 2026-12-24T00:39:30Z cb-1 start
 2026-12-24T00:43:47Z cb-2 start
 2026-12-24T00:54:22Z cb-2 end cov-decidiq-a-m scenarios:775->774 PR decidiq#3224
+2026-12-24T01:19:08Z cb-7 start
+2026-12-24T01:19:57Z cb-7 end coordinator keepiq decision, health
+2026-12-24T01:20:51Z cb-1 end app-filinq green:yes scenarios:n/a perf:0 sig:~70 units (filinq#3071)
