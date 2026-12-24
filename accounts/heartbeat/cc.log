@@ -1,3 +1,8 @@
 2026-12-24T21:44:17Z cc-7 end ConductionNL/dossiq#10360 PR #10393 archives dossiq-delivers-nothing (conditional tasks moved to draft #10392); dossiq#10362 PR #10394 repoints archive-path e2e citations; reviewed filinq#3102 #3103, dossiq#10389, keepiq#2473 #2430, integriq#5214, launchpad#4702 (APPROVE; merge refused by auto mode, coordinator merges)
 - 2026-12-24T21:44:17Z cc-7 run-end 22m reason:other: review queue empty, remaining ready stories wait on deploy, reference stack, a release or a question stories:ConductionNL/dossiq#10360,ConductionNL/dossiq#10362
 2026-12-24T22:21:38Z cc-7 start
+2026-12-24T22:50:43Z cc-7 end ConductionNL/opencatalogi#3897 closed: promotion #3857 passes no-new-red; #3912 closed as superseded
+2026-12-24T22:50:43Z cc-7 end ConductionNL/dossiq#10374 PR #10396 (13 units, ratchet 79->66) waits for review
+2026-12-24T22:50:43Z cc-7 end ConductionNL/hydra#868 PR integriq#5215 (disconnect service required) waits for review; cloud proof after deploy
+2026-12-24T22:50:43Z cc-7 end ConductionNL/openregister#17050 reran cancelled CI of #16883 (run 51597930484)
+- 2026-12-24T22:50:43Z cc-7 run-end 30m reason:other: auto mode refused posting an APPROVE and merging hermiq#2551 (promotion into main), so I left reviews alone; the other ready stories wait on reviews or a deploy stories:ConductionNL/opencatalogi#3897,ConductionNL/dossiq#10374,ConductionNL/hydra#868,ConductionNL/openregister#17050
