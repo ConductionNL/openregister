@@ -625,3 +625,4 @@
 - 2026-12-24T08:46:21Z cc-1 run-end 20m reason:context-full (very large instruction context; Bash gate refused git commands once each) lanes:app-dossiq,app-hermiq
 
 - 2026-12-24T08:52:37Z cb-7 (opus) looked at hermiq#2469 (fix-main-green phpmd splits, 124 files, from 18 Dec): merging main in conflicts in 45 files (controllers, Chat, Engine, Mcp). Not resolved. Next app-hermiq owner: check whether main's own phpmd is already clean (then WITHDRAWN as superseded) before resolving 45 files.
+- 2026-12-24T09:28:46Z ag-8 (opus) app-hermiq: main 88b17782 is phpmd-clean on both rulesets (phpmd.xml and hydra-gates phpmd-unusedparams.xml, 0 findings), so hermiq#2469 is superseded (already WITHDRAWN; can be closed). Every open change's remaining task is live/external (Windows machine, live OpenAI/Anthropic accounts, AppAPI+Docker instance, forge credential, egress deployment): nothing buildable.
