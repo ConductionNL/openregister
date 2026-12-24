@@ -178,3 +178,19 @@
 2026-12-23T19:41:30Z cc-1 start
 2026-12-23T19:43:15Z cc-1 end app-hermiq,app-launchpad green:yes scenarios:none perf:0 sig:0
 2026-12-23T20:39:14Z cc-1 start
+2026-12-23T21:40:13Z cc-1 start
+2026-12-23T22:02:56Z cc-1 end app-learniq green:yes scenarios:covered 0 (stale exclusions dropped: portaliq 27, thematiq 224, opencatalogi 5) perf:0 sig:0
+- 2026-12-23T22:03:40Z cc-1 run-end 33m reason:other: all reachable coverage work done (stack lanes blocked by spec/nav drift, stale-exclusion WARNs cleared on portaliq/thematiq/opencatalogi/shillinq; rest covered by open PRs); clock-limited lanes:app-learniq
+2026-12-23T22:40:49Z cc-1 start
+2026-12-23T22:44:49Z cc-1 end app-stackiq green:yes(main per notes) scenarios:n/a perf:0 sig:4 units
+2026-12-23T23:40:14Z cc-1 start
+2026-12-23T23:40:37Z cc-1 end app-planninq saturated, no code
+- 2026-12-23T23:40:37Z cc-1 run-end 8m reason:other: all Sonnet-eligible app lanes saturated per notes, rest leased or Opus-only build lanes:app-planninq
+2026-12-24T00:39:58Z cc-1 start
+2026-12-24T01:40:17Z cc-1 start
+2026-12-24T01:41:18Z cc-1 end thematiq-css-consolidation no change (unverifiable css)
+- 2026-12-24T01:41:51Z cc-1 run-end 20m reason:other: Sonnet-free work exhausted: thematiq css left needs a rendered stack/opus, decidiq/integriq/nextcloud-vue red mains already have open fix PRs (decidiq#3219,#3221), learniq rest needs PG stack with too little run left lanes:thematiq-css-consolidation
+2026-12-24T03:42:21Z cc-1 run-end app-opencatalogi opencatalogi#3880 7 SIG units
+2026-12-24T03:43:52Z cc-1 end app-opencatalogi #3880 9 SIG units
+2026-12-24T04:39:33Z cc-1 start
+2026-12-24T04:40:30Z cc-1 end app-stackiq green:yes scenarios:none perf:0 sig:0

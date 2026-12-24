@@ -1,1 +1,1 @@
-2026-12-23T19:39:24Z recheck ag-8: openregister#16844 open (blocked), zuiddrecht-prod tenant change, then workspace-demo#374
+2026-12-24T05:14:27Z jc-8: openregister#16844 still open (CI queued, ratchet/Newman/Frontend Coverage red as inherited), workspace-demo#374 draft; waits on merge + zuiddrecht-prod tenant change

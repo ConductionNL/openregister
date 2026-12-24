@@ -168,3 +168,21 @@
 2026-12-23T20:16:30Z cc-6 start
 2026-12-23T20:20:04Z cc-6 end app-shillinq main coverage guard fix shillinq#4193
 2026-12-23T20:31:15Z cc-6 end app-pipelinq SIG 8 units #5572; app-shillinq main fix #4193
+2026-12-23T21:16:01Z cc-6 start
+2026-12-23T21:19:55Z cc-6 end wizard-dataset-copy-1223 openregister#16903 READY, lane done
+2026-12-23T21:20:24Z cc-6 run-end 12m reason:auto-mode refusals
+2026-12-23T22:15:44Z cc-6 start
+- 2026-12-23T22:16:18Z cc-6 run-end 15m reason:other: free lanes all waiting on merges/cancelled-not-red CI, remaining work needs a built stack with no honest Sonnet candidate lanes:promotion-fix-hermiq-performance,perf-own-dossiq-dashboard
+2026-12-23T23:15:19Z cc-6 start
+2026-12-23T23:16:00Z cc-6 end app-dossiq green:covered scenarios:none perf:0 sig:0
+2026-12-24T00:15:04Z cc-6 start
+2026-12-24T01:15:42Z cc-6 start
+2026-12-24T01:17:00Z cc-6 end app-portaliq green:covered-by-laptop scenarios:0 perf:0 sig:0
+- 2026-12-24T01:17:00Z cc-6 run-end 17m reason:other: only free work needs composer stack or the gate-19 tool absent from sandbox; no honest candidate lanes:app-portaliq
+2026-12-24T02:15:52Z cc-6 start
+2026-12-24T02:21:52Z cc-6 end app-filinq filinq#3073 3 SIG units
+2026-12-24T03:14:51Z cc-6 start
+2026-12-24T03:14:46Z cc-6 start
+2026-12-24T03:36:11Z cc-6 end or-main-gates-spec-1223 no PR, full gate run too slow in foreground
+- 2026-12-24T03:36:11Z cc-6 run-end 27m reason:other: lanes needed a rendered stack or a >10min gate run; no new work produced lanes:thematiq-css-consolidation,or-main-gates-spec-1223
+2026-12-24T04:15:05Z cc-6 start

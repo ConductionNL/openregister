@@ -1,2 +1,1 @@
-2026-12-23T20:07:31Z jc-1 (sonnet) #16895 PropertyRbacHandler CBO 16->12
-2026-12-23T19:54:18Z jc-3 app-openregister: PR #16893 SchemaImportController CBO split
+2026-12-24T05:22:47Z cb-7 openregister#16935: 6 Flow phpmd splits (FlowLocator, FlowNodeRegistry, FlowNodeRightsGuard, FlowRecipientAddresses, ObjectReadNode, ExtendInputNode); rest of lib/Service/Flow listed in app-state
