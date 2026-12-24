@@ -175,3 +175,6 @@
 2026-12-24T08:11:14Z jc-7 end portal-boards-commonground-1220 recheck, still waiting on #4976 #5013 pipelinq#5545
 2026-12-24T08:19:02Z jc-7 end portal-boards-conduction-1220 DRAFT portaliq#5075 (PtCredentials head + notes, render pending)
 2026-12-24T10:06:12Z jc-7 start
+2026-12-24T10:14:09Z jc-7 end ConductionNL/.github#1184 split Shell into dossiq#10350 dossiq#10351 thematiq#3743 workspace-demo#385; set #1184 to draft (needs portal split)
+2026-12-24T10:14:09Z jc-7 end ConductionNL/dossiq#10350 DRAFT dossiq#10352 (MyCases manifest page + openspec change, demo check pending)
+- 2026-12-24T10:14:09Z jc-7 run-end 41m reason:other: time budget reached after refinement and first build stories:ConductionNL/.github#1184,ConductionNL/dossiq#10350
