@@ -66,8 +66,11 @@ class ExampleSetConfigTrigger {
 	 *
 	 * A run whose PHP process died (out of memory, a pod restart, an upgrade) keeps
 	 * state `running` for ever; without this the set never finishes or retries.
+	 * Thirty minutes is several times the longest run seen (a first Zuiddrecht
+	 * install takes minutes), so a dead run is retried within one demo session
+	 * instead of two hours later.
 	 */
-	public const ABANDONED_AFTER = 7200;
+	public const ABANDONED_AFTER = 1800;
 
 	/**
 	 * Constructor.
@@ -272,7 +275,8 @@ class ExampleSetConfigTrigger {
 
 		unset($run['passwordsWaiting']);
 		$run['state'] = 'failed';
-		$run['error'] = 'Abandoned: the run did not finish within '.self::ABANDONED_AFTER.' seconds.';
+		$run['error'] = 'Abandoned: the run did not finish within '.self::ABANDONED_AFTER.' seconds; its process probably died'
+			.' (memory_limit '.ini_get('memory_limit').', a restart or an upgrade).';
 		$this->appConfig->setValueString(AppIdentity::APP_ID, ExampleSetAdminService::RUN_KEY_PREFIX.$set, json_encode($run, JSON_THROW_ON_ERROR));
 		$this->logger->warning(
 			'[ExampleSetConfigTrigger] An abandoned example-set run was marked failed and is queued again',
