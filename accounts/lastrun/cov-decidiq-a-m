@@ -1,1 +1,1 @@
-2026-12-23T03:02:00Z cc-4 no code: a-m specs checked are spec drift, notes in app-state/decidiq.md
+2026-12-24T00:54:22Z cb-2 (sonnet) cov-decidiq-a-m: decidiq#3224 (feature/cov-decidiq-cb2-1224 -> feature/test-coverage, non-draft): gate-19 775 -> 774, delegate scenario linked to ApprovalRouteCommandOnFlowTest (13 OK). Rest of a-m probed: approval-routes return/skip/step scenarios are OR-flow state (no honest unit proof), conflict-of-interest are UI + spec drift ('Geef een reden' not in code); need Playwright stack or decision.

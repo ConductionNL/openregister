@@ -1,1 +1,1 @@
-2026-12-23T18:57:21Z jc-5 (sonnet) app-launchpad: launchpad#4634 (feature/cov-launchpad-jc5-1223 -> feature/test-coverage, non-draft) RunCarrierObjectsTest for SubtreeDeletion, FilesWidgetUploadTarget, ShippedTemplateUpdateRun (ran green, coverage mode). Main green, conflicts all already resolved; keepiq#2360, decidiq#3196 mergeable; opencatalogi#3166 is SudoThijn's, conflicting, left alone.
+2026-12-24T00:44:14Z ag-4 saturated check, nothing pushed

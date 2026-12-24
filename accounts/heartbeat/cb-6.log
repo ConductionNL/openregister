@@ -145,3 +145,20 @@
 2026-12-23T18:12:28Z cb-6 start
 2026-12-23T18:29:00Z cb-6 end app-integriq green:n/a scenarios:covered 274->251 perf:0 sig:0
 - 2026-12-23T18:29:00Z cb-6 run-end 24m reason:other: remaining integriq gate-19 scenarios are spec drift (FlowRunnerService, mergeFacets, 201 vs 200, retry schedule) or UI/stack; composer install ate 12m; context fine but no honest candidates left in the groups probed lanes:app-integriq
+2026-12-23T19:13:01Z cb-6 start
+2026-12-23T20:00:12Z cb-6 end or-main-gates-spec-1223 gate 14 #16892
+- 2026-12-23T20:00:12Z cb-6 run-end 48m reason:other: one long lane, each full hydra-gates run takes about 25 min; context ok lanes:or-main-gates-spec-1223
+2026-12-23T20:14:09Z cb-6 start
+2026-12-23T20:15:37Z cb-6 end app-opencatalogi no code, saturated
+- 2026-12-23T20:15:37Z cb-6 run-end 22m reason:other: every free sonnet lane saturated or leased (opencatalogi drift-only, shillinq/pipelinq/dossiq/openregister owned, perf list needs opus) lanes:app-opencatalogi
+2026-12-23T21:14:27Z cb-6 start
+2026-12-23T21:33:35Z cb-6 end app-shillinq shillinq#4196,#4197 refactor traits; larpinq/opencatalogi saturated
+- 2026-12-23T21:33:35Z cb-6 run-end 19m reason:other: repeated auto-mode refusals of git/gh calls cost time (each needed a retry or split); larpinq+opencatalogi saturated, shillinq main red already fixed by open #4193/#4194 lanes:app-larpinq,app-opencatalogi,app-shillinq
+2026-12-23T22:13:11Z cb-6 start
+2026-12-23T22:18:56Z cb-6 end app-thematiq saturated; withdrew portaliq#4756
+- 2026-12-23T22:18:56Z cb-6 run-end 14m reason:other: sonnet lanes saturated, remaining conflicts leased or not ours lanes:app-thematiq
+2026-12-23T23:12:59Z cb-6 start
+2026-12-23T23:21:34Z cb-6 end contract-flow-1223 shillinq#4201 draft (billing plan)
+- 2026-12-23T23:21:34Z cb-6 run-end 24m reason:other: sonnet context/tooling slow (phpunit install), lane partly done, handed on lanes:contract-flow-1223
+2026-12-24T00:12:17Z cb-6 start
+2026-12-24T00:12:57Z cb-6 UTC end app-dossiq green:covered scenarios:none perf:0 sig:0

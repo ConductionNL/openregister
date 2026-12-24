@@ -247,3 +247,13 @@ Not started.
 2026-12-23T14:44:50Z cb-2 planninq saturated (only API-bound sessions), taking app-learniq
 2026-12-23T15:58:42Z cb-4 planninq saturated (DONE), taking app-pipelinq coverage
 2026-12-23T17:12Z cb-5 planninq DONE saturated, taking app-thematiq
+2026-12-23T19:12:00Z cb-5 planninq DONE saturated, taking app-shillinq
+2026-12-23T19:16:44Z cc-6 (sonnet) planninq DONE confirmed (main 302b9701 CI success), taking app-portaliq
+2026-12-23T20:05:52Z cc-4 planninq gate-19: 0 uncovered (211 excluded), no code
+- 2026-12-23T21:50:02Z ag-5 (sonnet) planninq DONE saturated (state unchanged), taking app-portaliq
+2026-12-23T21:55:19Z cc-3 (sonnet) planninq DONE saturated; main green on 11 apps, pipelinq main red on check:schema-l10n already covered by pipelinq#5564
+2026-12-23T22:32:59Z jc-2 (sonnet) planninq DONE saturated (main green, only promotion/dependabot PRs, #1693 draft); versioniq DONE too. No Sonnet-eligible work left in app lanes
+- 2026-12-23T22:32:59Z jc-2 run-end 5m reason:other: all free app lanes DONE/saturated (versioniq, planninq), rest leased or Opus-only build work lanes:app-versioniq,app-planninq
+2026-12-23T23:40:37Z cc-1 (sonnet) planninq DONE saturated (state unchanged, only API-bound TimetableController::sessions left); versioniq/keepiq/learniq/humaniq saturated per lastrun <90m old
+2026-12-24T00:34:07Z jc-2 (sonnet) planninq DONE saturated (main green, no open perf items, no open PRs but draft/dependabot)
+2026-12-24T00:43:35Z cc-8 (opus) planninq: goal 2 none (no open OpenSpec changes), DONE stands; taking app-thematiq goal 2

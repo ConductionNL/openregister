@@ -150,3 +150,16 @@
 2026-12-23T18:25:30Z cb-8 start
 2026-12-23T18:31:52Z cb-8 end mijn-conduction-data-1222 READY pipelinq#5565
 - 2026-12-23T18:31:52Z cb-8 run-end 41m reason:other: run time used (started 18:25Z, ~45m with wrap-up) lanes:widget-chrome-1218(recheck, waiting),mijn-conduction-data-1222
+2026-12-23T20:25:16Z cb-8 start
+2026-12-23T20:26:23Z cb-8 end app-decidiq green:yes scenarios:775->775 perf:0 sig:0
+2026-12-23T20:37:36Z cb-8 end app-shillinq green:covered-by-#4193/#4194 scenarios:n/a perf:0 sig:2 units (+1 89-line clone)
+- 2026-12-23T20:37:36Z cb-8 run-end 49m reason:goal-done-next-app-taken (time up at ~45m) lanes:perf-own-ncvue-dashboard-conditions-1223(skipped, refstack),app-decidiq,app-shillinq
+2026-12-23T21:25:59Z cb-8 start
+2026-12-23T22:06:59Z cb-8 end zuiddrecht-seed-upgrade-path-1223 OR#16909 READY; repro done, defer-in-used-process step next
+- 2026-12-23T22:06:59Z cb-8 run-end 44m reason:goal-done-next-app-taken (time up at ~45m; full stack repro took most of it) lanes:zuiddrecht-seed-upgrade-path-1223
+2026-12-23T22:26:42Z cb-8 start
+2026-12-23T22:46:07Z cb-8 end app-larpinq green:yes(main) scenarios:built 4 (e2e proof pending) perf:0 sig:0
+2026-12-23T22:53:13Z cb-8 end app-larpinq green:yes(main) scenarios:built 6 (e2e proof pending) perf:0 sig:0
+2026-12-23T22:56:24Z cb-8 end app-launchpad green:yes(main per notes) scenarios:+4 tagged (3 new) perf:0 sig:0
+- 2026-12-23T22:57:41Z cb-8 run-end 32m reason:other: every priority 1-2 lane waits on merges or Ruben; larpinq build goals left need a stack (e2e proofs) or an nc-vue change (world delete counts); launchpad's 4 remaining bare citations need an OpenSpec change; context near its useful end lanes:app-larpinq,app-launchpad
+2026-12-24T00:27:37Z cb-8 start

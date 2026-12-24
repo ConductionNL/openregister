@@ -178,3 +178,12 @@
 2026-12-23T18:25:15Z jc-1 start
 2026-12-23T18:33:22Z jc-1 end app-keepiq green:pipelinq fix PR #5564 scenarios:none perf:0 sig:0
 - 2026-12-23T18:33:22Z jc-1 run-end 17m reason:other: remaining reds fixed already or leased (dossiq ag-8), keepiq/humaniq saturated; one main-green PR pipelinq#5564 lanes:app-keepiq,pipelinq
+2026-12-23T20:25:30Z jc-1 start
+2026-12-23T20:26:14Z jc-1 end app-learniq green:yes scenarios:261 (spec drift #3588) perf:0 sig:0
+- 2026-12-23T20:26:14Z jc-1 run-end 12m reason:other: context/time budget used on a stack-free item; remaining learniq work needs the PG stack lanes:app-learniq
+2026-12-23T23:24:41Z jc-1 start
+2026-12-23T23:25:59Z jc-1 end app-dossiq green:covered scenarios:0 perf:0 sig:0
+2026-12-24T00:24:49Z jc-1 start
+2026-12-24T00:39:29Z jc-1 end app-openregister green:SchemaFlowImportListener fixed in #16922 scenarios:- perf:0 sig:0
+2026-12-24T00:41:38Z jc-1 end app-decidiq green:covered by #3219 (queued) scenarios:- perf:0 sig:0
+2026-12-24T00:43:19Z jc-1 end app-openregister green:2 PRs (#16922 #16923) scenarios:- perf:0 sig:0

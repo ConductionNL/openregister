@@ -177,3 +177,14 @@
 2026-12-23T18:54:59Z jc-5 start
 2026-12-23T18:57:21Z jc-5 end app-launchpad green:yes scenarios:n/a perf:0 sig:0
 - 2026-12-23T18:57:21Z jc-5 run-end 19m reason:other: thematiq and launchpad saturated (green, no conflicts, no open perf items), one coverage PR pushed; stopped early on token economy lanes:app-thematiq,app-launchpad
+2026-12-23T19:56:16Z jc-5 start
+2026-12-23T20:46:58Z jc-5 end app-openregister green:no(component edges+PG test left) scenarios:n/a perf:0 sig:0
+- 2026-12-23T20:46:58Z jc-5 run-end 45m reason:other: one main-green fix PR pushed (#16899); remaining reds need component-edge work lanes:app-openregister
+2026-12-23T20:57:21Z jc-5 start
+- 2026-12-23T20:58:54Z jc-5 run-end 20m reason:other: remaining free app lanes recently worked or leased, coverage tail needs PG stack; one PR opened lanes:app-learniq
+2026-12-23T21:57:22Z jc-5 start
+2026-12-23T21:58:32Z jc-5 end app-openregister saturated for sonnet, no code
+2026-12-23T22:55:57Z jc-5 start
+2026-12-23T23:37:14Z jc-5 end app-filinq green:yes scenarios:- perf:0 sig:28 units (filinq#3068)
+2026-12-23T23:55:12Z jc-5 start
+2026-12-23T23:55:41Z jc-5 end app-dossiq nothing sonnet-sized; released

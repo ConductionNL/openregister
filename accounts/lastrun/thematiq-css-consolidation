@@ -1,1 +1,1 @@
-2026-12-23T17:48:40Z cc-7 thematiq#3725 (feature/css-upstream-pin-tab-hover, non-draft): shared pin-tab hover fill token; dead hover fills in kvk/rijkshuisstijl/zuidwaard now render
+2026-12-23T23:04:29Z ag-6 (sonnet) thematiq-css-consolidation: thematiq#3728 (feature/css-upstream-bar-band-inset -> main, non-draft): bar padding-block-start via --thematiq-bar-inset-top in header-workplace.css; frankendesk, kvk, zuidwaard token-only. Harness 6 sets computed padding main vs branch 0 diffs. Next: header padding for other sets, login intro title colour.

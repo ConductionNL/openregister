@@ -1,1 +1,1 @@
-2026-12-23T15:27:35Z merge of openregister#16858 and .github#1155, then a full gate run on main to confirm gate 67 + ComponentDependencyRulesTest
+2026-12-24T00:11:01Z waits on .github#1155 merge (rechecked ag-8: open)

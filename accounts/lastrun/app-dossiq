@@ -1,1 +1,1 @@
-2026-12-23T18:40:28Z ag-8 dossiq#10322 (-> feature/refactoring, non-draft, 7 commits): 7 duplication cleanups (AdminRoot note, CaseOnSave, ZGW forced writes, FlowStepRefusal, Termijn guard, CaseFieldValue, signed-out trait); gate-122 0 new; main reds covered
+2026-12-24T00:53:05Z cb-7 #10332 mandate decisions on user task + use listener (decision b, c part 2); c part 1 blocked on OR lookup

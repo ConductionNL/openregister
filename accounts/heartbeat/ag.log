@@ -2074,3 +2074,27 @@
 2026-12-23T18:49:38Z ag-5 start
 2026-12-23T18:58:08Z ag-5 end or-schema-sources-l9 design-system#1595 openregister#16883
 - 2026-12-23T18:58:08Z ag-5 run-end 60m reason:other: lane done; budget and remaining time spent on the large design-system build, no 45-minute follow-up lane taken lanes:or-schema-sources-l9
+2026-12-23T19:50:11Z ag-5 start
+2026-12-23T19:51:18Z ag-5 end app-portaliq green:main-ok scenarios:402->402 perf:0 sig:0
+2026-12-23T19:57:47Z ag-6 start
+2026-12-23T20:04:06Z ag-7 start
+2026-12-23T20:05:04Z ag-7 end iafc-eboekhouden-booking waiting (switches held on coordinator checks + stack merge)
+2026-12-23T20:15:28Z ag-7 end mijn-conduction-build-r2-1222 READY portaliq#5028 (account language cards)
+2026-12-23T20:15:28Z ag-7 run-end 45m reason:other: estimated, clock unreliable lanes:iafc-eboekhouden-booking,mijn-conduction-build-r2-1222
+2026-12-23T20:49:18Z ag-5 start
+2026-12-23T21:21:54Z ag-5 end app-openregister green:1 red left (MagicSearchDutch) scenarios:n/a perf:0 sig:0 (#16904)
+2026-12-23T21:21:54Z ag-5 sonnet run-end 41m reason:other: one fix pushed (openregister#16904), stack setup cost 25 min lanes:app-openregister
+2026-12-23T21:36:53Z ag-3 start
+2026-12-23T21:39:37Z ag-3 --- end app-openregister/app-planninq: nothing unclaimed for sonnet
+2026-12-23T22:02:53Z ag-7 start
+2026-12-23T22:35:13Z ag-7 end app-openregister green:no (phpmd reds left, see app-state) scenarios:- perf:0 sig:NoteService+FilesRegistrar (#16910)
+2026-12-23T22:35:13Z ag-7 run-end 32m
+2026-12-23T23:03:51Z ag-7 start
+2026-12-23T23:34:09Z ag-7 end portal-boards-conduction-1220 READY portaliq#5037 #5027, DRAFT #5040
+- 2026-12-23T23:34:09Z ag-7 run-end 46m reason:goal-done-next-app-taken (time limit reached after 2 READY + 1 draft) lanes:portal-boards-conduction-1220
+2026-12-23T23:42:52Z ag-4 start
+2026-12-23T23:44:39Z ag-4 end app-thematiq fixed #3725 conflict
+2026-12-24T00:02:46Z ag-7 start
+2026-12-24T00:03:41Z ag-7 end widget-subscriptions-1223 done (both PRs merged, laptop check left)
+2026-12-24T00:35:42Z ag-7 end perf-own-dossiq-case-page-1223 3 PRs READY (dossiq#10331, nextcloud-vue#3658, #3659)
+2026-12-24T00:36:00Z ag-7 run-end 36m

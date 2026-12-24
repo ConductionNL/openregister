@@ -1,1 +1,1 @@
-2026-12-23T17:49:18Z re-measure on refstack (not available to cloud workers) then tick line 913
+2026-12-24T00:33:34Z refstack re-measure needs NC34 tarball + apt stack + OR/pipelinq/nc-vue A/B builds, not feasible in a 45 min run; worker with a prepared stack takes it

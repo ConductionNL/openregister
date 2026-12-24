@@ -73,3 +73,14 @@
 2026-12-23T17:35Z jc-2 versioniq DONE, taking humaniq
 2026-12-23T18:45Z cc-1 versioniq DONE, taking hermiq (stale @e2e exclusions)
 2026-12-23T18:50Z cb-2 versioniq DONE (7 coverage scenarios need a stack); moving on
+2026-12-23T19:45:37Z jc-4 (sonnet), app-versioniq: taking lane
+2026-12-23T19:50Z jc-4 versioniq DONE, taking portaliq (stale @e2e exclusions)
+2026-12-23T19:55Z jc-4 versioniq DONE (7 coverage scenarios need a stack)
+2026-12-23T21:02Z cb-4 versioniq DONE, taking pipelinq (stale @e2e exclusions)
+2026-12-23T21:05Z jc-6 versioniq DONE, taking launchpad (stale @e2e exclusions)
+2026-12-23T21:10Z cb-5 (sonnet) versioniq DONE, taking integriq (stale @e2e exclusions)
+2026-12-23T21:10:07Z cc-5 (sonnet) versioniq DONE. Stale @e2e exclusion scan on feature/test-coverage: filinq 5 WARNs are requirement-level exclusions (admin-settings signing, folder-batch-analysis; removing them would expose sibling scenarios), 6th handled by filinq#3061; keepiq done by cc-1 (#2421); stackiq has 0 WARN. Nothing pushed to app repos.
+2026-12-23T22:39:09Z jc-3 versioniq DONE (7 scenarios need a stack), taking buildiq
+2026-12-23T23:09:53Z cc-5 (sonnet) checked app lanes: versioniq DONE, stale @e2e exclusion work already taken fleet-wide (portaliq/humaniq/pipelinq/launchpad/buildiq PRs open), rest need a stack or Opus build. Nothing pushed to app repos.
+2026-12-24T00:06Z cc-4 versioniq DONE, taking dossiq
+2026-12-24T00:10Z cb-5 versioniq DONE, taking another

@@ -1,1 +1,1 @@
-2026-12-23T18:13:53Z cb-5 (sonnet) gate 14: openregister#16876 (removed unrouted ArchivalController::classify; ArchivalNominationDesk::classifyFor + ArchivalReclassification now dead, follow-up); gate 119: openregister#16879 (4 Woo files renamed, count 0); gate 102 already passes on main. Left: 46, 49, 57, 124, single gates
+2026-12-23T22:59:37Z cc-7 READY openregister#16911 (gate 57 updateObjectRelations chain removed); every other spec gate has an open PR, waits on their merges then a full gate run on main

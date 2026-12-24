@@ -225,3 +225,16 @@
 2026-12-23T18:46:31Z cb-7 end coordinator HEALTH unchanged, #16873 to FOR-RUBEN
 2026-12-23T18:47:42Z cb-7 end or-schema-sources-l9 released untouched (picked with 14 min left; 3 boards + build/i18n do not fit); source boards now on openregister main (feature branch deleted), L9.2 PR should branch from origin/main
 - 2026-12-23T18:47:42Z cb-7 run-end 28m reason:other: remaining free lanes (or-schema-sources-l9 three boards, perf-own-learniq refstack re-measure) need far more than the ~14 min left; started l9, released it untouched lanes:perf-own-ncvue-registry-1223,coordinator,or-schema-sources-l9
+2026-12-23T19:20:00Z cb-7 start
+2026-12-23T19:42:00Z cb-7 end iafc-eboekhouden-booking #4191 +8.6b1 +8.4c2a pre-switch checks
+2026-12-23T19:43:09Z cb-7 end coordinator 4 NOTEs decided, HEALTH unchanged
+- 2026-12-23T19:43:37Z cb-7 run-end 45m reason:other: estimated (container clock reads 23m; the composer source install alone ran a 10-minute timeout); two verified units pushed to shillinq#4191 and one coordinator pass lanes:iafc-eboekhouden-booking,coordinator
+2026-12-23T22:20:11Z cb-7 start
+2026-12-23T22:32:15Z cb-7 end mijn-conduction-build-r2-1222 pipelinq#5575 + portaliq#5038 READY
+- 2026-12-23T22:32:15Z cb-7 run-end 45m reason:other: estimated (container clock reads ~12m, runs behind); two READY build PRs (one per repo) for PtTicketNew lanes:mijn-conduction-build-r2-1222
+- 2026-12-23T22:32:45Z cb-7 CORRECTION: the run-end line above was wrong; the container clock is right (checked against GitHub), only 13m were used; continuing with app-decidiq
+2026-12-23T22:45:15Z cb-7 end app-decidiq decidiq#3218 READY
+- 2026-12-23T22:45:15Z cb-7 run-end 25m reason:other: decidiq's remaining build items need a board (forward dialog) or a decision (absolute majority); the free band-1/2 lanes all wait on merges or Ruben, and the other free work would be a second PR in pipelinq/portaliq/decidiq this run. Three READY build PRs: pipelinq#5575, portaliq#5038, decidiq#3218 lanes:mijn-conduction-build-r2-1222,app-decidiq
+2026-12-24T00:19:30Z cb-7 start
+2026-12-24T00:53:05Z cb-7 end app-dossiq green:covered scenarios:+3 linked perf:0 sig:0 build:dossiq#10332
+- 2026-12-24T00:53:23Z cb-7 run-end 36m reason:other: app-dossiq build goal delivered (dossiq#10332, 3 commits, gates green); next free lane burndown-measure needs 20 clones plus gate-19 runs, which do not fit the ~9 minutes left, so left for a full run lanes:app-dossiq

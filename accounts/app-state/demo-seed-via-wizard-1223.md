@@ -68,3 +68,9 @@ Next: 1) after an nc-vue release with #3653: OR src/manifest.json example-set st
 - Cause 2 (likely prod): no abandoned-run recovery -> openregister#16865 (trigger marks run older than 2 h failed, re-queues).
 - Occ install path (openregister:example-set:install) does NOT run seed hooks; only the admin service/trigger path does.
 - Next: merges + releases, tenant YAML pin bumps (portaliq, openregister), prod check of example_set_run_zuiddrecht.
+
+## 2026-12-23T22:06:59Z cb-8 (zuiddrecht-seed-upgrade-path-1223 round 2)
+- Full 16-app reproduction on /opt/nextcloud-35 (tarballs from GitHub releases at the prod pins, custom_apps via apps_paths, occ as root with config owned by root). The run finishes at 512M in a fresh cron process and adds 264 MB on its own. Prod risk is the other leaking jobs in the same cron process. Cron's first lazy app-config load (versioniq appstore.payload.*, about 18 MB) is a second memory spike.
+- openregister#16909: 30 min abandon threshold, peakMemory/memoryLimit in the run record.
+- Next: ExampleSetRunJob defers itself when memory_get_usage() > memory_limit/4 (re-add job, return), with a test; then the versioniq payload perf item.
+- Trap: never keep a dev clone inside /opt/nextcloud-35 while measuring, because the integrity check writes a 19.5 MB result into app config.

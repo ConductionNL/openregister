@@ -1,1 +1,1 @@
-2026-12-23T16:53:40Z cc-3 checked: workspace-demo#372 merged, Image on main failed 09:36Z, shillinq#4176 still open; nothing to do until it merges
+2026-12-23T19:27:26Z jc-8 merged main into shillinq#4176 (92619e85) so its CI reruns past main's fixed risky tests; still waits on its merge

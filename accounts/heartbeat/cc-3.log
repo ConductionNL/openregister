@@ -152,3 +152,19 @@
 2026-12-23T18:53:20Z cc-3 start
 2026-12-23T18:55:23Z cc-3 end app-learniq green:yes scenarios:covered 263->260 perf:0 sig:0
 - 2026-12-23T18:55:23Z cc-3 run-end 22m reason:context-full lanes:app-learniq
+2026-12-23T19:55:08Z cc-3 start
+2026-12-23T19:55:33Z cc-3 end contract-flow-1223 built, waiting on merges
+2026-12-23T20:00:41Z cc-3 end thematiq-css-consolidation thematiq#3726
+2026-12-23T20:01:56Z cc-3 end app-dossiq no safe work (conflicts need Opus)
+2026-12-23T20:54:02Z cc-3 start
+2026-12-23T21:03:00Z cc-3 end app-dossiq green:main-only-known-reds scenarios:1958->1957 stale-excl:-67 perf:0 sig:0
+- 2026-12-23T21:03:00Z cc-3 run-end 8m reason:other: dossiq cheap coverage exhausted for sonnet, versioniq DONE, remaining app lanes need a stack or Opus lanes:app-dossiq,app-versioniq(released)
+2026-12-23T21:54:34Z cc-3 start
+2026-12-23T21:55:19Z cc-3 end app-planninq saturated, no code
+- 2026-12-23T21:55:19Z cc-3 run-end 10m reason:other: every free lane saturated or leased or held by others; pipelinq red covered by #5564 lanes:app-planninq
+2026-12-23T22:53:28Z cc-3 start
+2026-12-23T22:57:11Z cc-3 end cov-pipelinq-a-m pipelinq#5578 1 scenario linked
+- 2026-12-23T22:57:11Z cc-3 run-end 33m reason:other: keepiq/learniq saturated (needs portaliq stack), pipelinq cov a-m: 1 honest link, rest weak matches lanes:app-keepiq,app-learniq,cov-pipelinq-a-m
+2026-12-23T23:53:38Z cc-3 start
+2026-12-24T00:12:01Z cc-3 end app-openregister green:phpmd EmailsController fixed (#16913) scenarios:- perf:0 sig:1
+2026-12-24T00:53:48Z cc-3 start
