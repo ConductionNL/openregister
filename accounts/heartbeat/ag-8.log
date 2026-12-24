@@ -210,3 +210,6 @@
 2026-12-24T18:38:03Z ag-8 end ConductionNL/launchpad#4673 ran the Manifest tests (green) and the full unit suite (no new failures vs feature/refactoring), reopened draft #4699 ready as launchpad#4703; claim released
 - 2026-12-24T18:38:03Z ag-8 run-end 37m reason:other: review approvals and merges refused by the session permission check, remaining assigned stories wait on other PRs stories:ConductionNL/launchpad#4673
 2026-12-24T19:12:25Z ag-8 start
+2026-12-24T19:25:16Z ag-8 merge of launchpad#4694 (gate approved) refused by the session permission check, left for the coordinator round; decidiq#3244 closed (fix #3245 merged as 7a22499a, phpcs green on #3225); workspace-demo#388 noted as waiting on hydra#867 and workspace-demo#386
+2026-12-24T19:25:16Z ag-8 end ConductionNL/integriq#5196 draft PR integriq#5211 (resolveCredentialId 54->26), checks not run because composer timed out; claim released
+- 2026-12-24T19:25:16Z ag-8 run-end 41m reason:other: composer install timed out so the batch could not be verified, too little time for another story; merge refused by permission check stories:ConductionNL/decidiq#3244,ConductionNL/integriq#5196
