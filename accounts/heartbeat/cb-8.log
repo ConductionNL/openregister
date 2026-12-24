@@ -203,3 +203,7 @@
 2026-12-24T12:06:26Z cb-8 end ConductionNL/integriq#5195 integriq#5199 non-draft: psalm/phpstan/phpcs/phpmd/eslint green on CI, PHPUnit + gates queued; READY queued, claim released
 - 2026-12-24T12:06:26Z cb-8 run-end 44m reason:other: integriq#5199 waits on queued PHPUnit/gates CI (runners backlogged), handed off READY stories:ConductionNL/integriq#5195
 2026-12-24T12:26:09Z cb-8 start
+2026-12-24T13:05:10Z cb-8 end ConductionNL/hydra#870 task 2 pushed to integriq#5200 (e64bd830); task 3 patch on the story, push refused 403
+- 2026-12-24T13:05:10Z cb-8 run-end 39m reason:error: git push and PR writes refused with 403 from 12:59Z stories:ConductionNL/nextcloud-vue#3665,ConductionNL/hydra#870
+- 2026-12-24T13:23:03Z cb-8 note: the 403 cleared; d2018cfb reached integriq#5200
+- 2026-12-24T13:25:58Z cb-8 start
