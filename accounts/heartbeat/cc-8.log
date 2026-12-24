@@ -216,3 +216,4 @@
 2026-12-24T00:43:35Z cc-8 lease app-thematiq
 2026-12-24T00:47:55Z cc-8 end app-thematiq READY thematiq#3729
 2026-12-24T00:47:55Z cc-8 lease or-compat-ci-job-1223
+2026-12-24T01:00:26Z cc-8 end or-compat-ci-job-1223 DRAFT .github#1163 (script+job+sync; CI proof runs next)
