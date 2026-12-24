@@ -624,3 +624,5 @@ ag-4 keepiq saturated (main green, PRs mergeable-blocked); moving to learniq gat
 2026-12-24T03:57:29Z ag-6 (sonnet) app-keepiq: saturated (Newman budget noise on main, PRs blocked on checks); larpinq#1442 SIG unit pushed; larpinq has no more units over 16 NLOC.
 - 2026-12-24T03:57:29Z ag-6 run-end 17m reason:other: every app lane saturated for Sonnet (build goal is Opus-only, coverage tails browser/drift, keepiq red is runner-timing noise) lanes:app-keepiq,larpinq
 2026-12-24T04:00:00Z cb-4 keepiq saturated per notes, took pipelinq
+2026-12-24T04:03:05Z cc-4 (sonnet) app-keepiq saturated; learniq#3597 (feature/cov-learniq-cc4-1224 -> feature/test-coverage, non-draft): 4 stale exclusions + 1 anchorless citation dropped, gate-19 WARN 6 -> 0 (remaining: 245 uncovered, mostly browser/drift)
+- 2026-12-24T04:03:05Z cc-4 run-end 14m reason:other: keepiq saturated for Sonnet, one learniq PR pushed lanes:app-keepiq
