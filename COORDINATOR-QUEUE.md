@@ -1,0 +1,1 @@
+- 2026-12-24T14:26:40Z demo-seed-via-wizard-1223 (pool ag-7) NOTE follow-up for openregister#16844 (review jc-8): once a nextcloud-vue beta or stable containing #3653 (wizard runOptions) is published, move openregister's pin off 2.313.0-dev.15 to it, so main does not stay on a dev build.
