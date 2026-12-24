@@ -161,3 +161,4 @@
 2026-12-24T20:51:40Z ag-5 end none review queue and assigned PRs empty; remaining ready stories need reference stack/scanner or were released by other workers minutes ago
 - 2026-12-24T20:51:40Z ag-5 run-end 6m reason:no-ready-story stories:
 2026-12-24T21:49:15Z ag-5 start
+- 2026-12-24T21:50:50Z ag-5 run-end 6m reason:other: auto mode blocked review post/merge on humaniq#1753 stories:none
