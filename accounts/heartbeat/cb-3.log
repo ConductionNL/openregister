@@ -228,3 +228,5 @@
 2026-12-24T19:55:15Z cb-3 end ConductionNL/dossiq#10373 looked, no build (needs refstack + nextcloud-vue lever)
 - 2026-12-24T19:55:15Z cb-3 run-end 12m reason:other: review queue empty; assigned stories need the reference stack or another account's review stories:ConductionNL/.github#1191,ConductionNL/dossiq#10373
 2026-12-24T21:51:11Z cb-3 start
+2026-12-24T21:52:37Z cb-3 end none looked at hermiq#2624, nextcloud-vue#3672 (fix already in PR #3673 awaiting review); no build
+- 2026-12-24T21:52:37Z cb-3 run-end 6m reason:other: review queue empty; PR 16570 already refused once, not retried; assigned stories need the reference stack or another worker's review stories:none
