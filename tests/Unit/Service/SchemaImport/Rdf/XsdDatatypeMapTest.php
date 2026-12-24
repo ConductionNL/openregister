@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Rdf;
 
 use OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,10 +65,9 @@ class XsdDatatypeMapTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider table
-	 *
 	 * @param array<string, string> $expected
 	 */
+	#[DataProvider('table')]
 	public function testXsdDatatypesMapThroughTheTable(string $datatype, array $expected): void {
 		$this->assertSame($expected, (new XsdDatatypeMap())->map($datatype));
 		$this->assertTrue((new XsdDatatypeMap())->knows($datatype));

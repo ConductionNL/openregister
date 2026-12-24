@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Rdf;
 
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -150,9 +151,8 @@ class RdfDocumentParserTest extends TestCase {
 
 	/**
 	 * EasyRdf 1.19.0 counted a line feed it stepped back over twice; the error names the real line.
-	 *
-	 * @dataProvider commentLines
 	 */
+	#[DataProvider('commentLines')]
 	public function testTheErrorLineIsTheLineOfTheOffendingToken(int $comments): void {
 		$turtle = "@prefix ex: <https://example.org/> .\n".str_repeat("# note\n", $comments)."ex:a ex:b ex:c\nex:d ex:e ex:f .";
 		try {

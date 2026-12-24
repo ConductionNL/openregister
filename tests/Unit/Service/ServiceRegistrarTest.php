@@ -36,6 +36,8 @@ class ServiceRegistrarTest extends TestCase {
 			. ' the two keys already diverge (see the comment on the factory).',
 		'OCA\OpenRegister\Service\File\FolderManagementHandler::$fileService' => 'Resolved on first use through the container the factory passes:'
 			. ' FileService takes this handler, so constructor injection would be a cycle.',
+		'OCA\OpenRegister\Service\SchemaImport\SchemaImportService::$rdfImporter' => 'Supplied by ServiceRegistrar::buildSchemaImportService and'
+			. ' registered as dialect rdf in the importer registry (an array keyed by dialect), so no property holds it to check.',
 	];
 
 	/**
