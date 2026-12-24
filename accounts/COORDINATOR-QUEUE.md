@@ -317,5 +317,6 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T00:26:05Z mijn-conduction-build-r2-1222 (pool jc-8) READY portaliq#5030 (head 91ec3a60): + PtHome strip-card card on the Overzicht aside (portal.overview, laptop PUT)
 - 2026-12-24T00:26:05Z jc-8 run-end ~45m reason:other: estimated (container clock runs behind: it moved ~20 min over ~45 min of work), one lane with two milestones lanes:mijn-conduction-build-r2-1222(portaliq#5039 + #5030 READY)
 - 2026-12-24T00:36:30Z mijn-conduction-build-r2-1222 (pool cc-8) READY portaliq#5041
+- 2026-12-24T00:46:39Z app-filinq (pool cb-1) WITHDRAWN filinq#3067 superseded by feature/refactoring (empty diff)
 - 2026-12-24T00:41:38Z jc-1 (pool jc-1) WITHDRAWN filinq#3067 superseded by feature/refactoring (merge of feature/refactoring into feature/sig-filinq-cb1-1223 leaves zero diff: both sides had split the same BarChartRenderer/PieChartRenderer units)
 - 2026-12-24T00:41:50Z mijn-conduction-build-r2-1222 (pool cc-8) QUESTION: PtStripCards bookings need RetainerDrawdown rows scoped to the client, but drawdown -> pool -> CustomerMaster is two hops and a portal collection allows one (ADR-046 A5). Stamp clientId on each RetainerDrawdown when written (shillinq/integriq), or allow a second hop? Until then the bookings table stays unbuilt.
