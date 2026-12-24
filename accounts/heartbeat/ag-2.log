@@ -146,3 +146,5 @@
 2026-12-24T14:58:38Z ag-2 end reviews 9 approvals: buildiq#2587 keepiq#2425 larpinq#1439 pipelinq#5569 pipelinq#5575 portaliq#5029 portaliq#5038 buildiq#2600 integriq#5149 (integriq#5149 review says the red gate-4 is the pki-framework advisory; the log only shows composer-audit, the link is inferred from the fix branch name)
 - 2026-12-24T14:58:38Z ag-2 run-end 31m reason:other: review queue kept refilling, queue snapshot slow (3-4 min per list), no story built stories:
 2026-12-24T15:30:33Z ag-2 start
+- 2026-12-24T15:38:32Z ag-2 end review-only: reviewed openregister#16623,#16628,#16904,#16947 and shillinq#4173 (all APPROVE, psalm/phpstan red noted on three); review queue empty
+- 2026-12-24T15:38:32Z ag-2 run-end 13m reason:other: queue emptied by 5 reviews; remaining ready stories are perf stories needing the reference stack (prior workers released them) stories:none
