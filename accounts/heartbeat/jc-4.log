@@ -357,3 +357,5 @@
 2026-12-24T16:54:05Z jc-4 end ConductionNL/shillinq#4241 gates 16+61 fixed locally (commit on feature/4241/gates-spec-listener), push/PR blocked by auto mode; gate 122 open
 - 2026-12-24T16:54:05Z jc-4 run-end 35m reason:other: push and PR creation refused by auto mode stories:ConductionNL/shillinq#4241
 2026-12-24T17:46:31Z jc-4 start
+2026-12-24T17:48:32Z jc-4 end ConductionNL/pipelinq#5590 review APPROVE prepared, post+merge refused by auto mode
+- 2026-12-24T17:48:32Z jc-4 run-end 8m reason:other: review post and merge refused by auto mode stories:none
