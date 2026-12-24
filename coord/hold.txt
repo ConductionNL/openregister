@@ -65,3 +65,4 @@ filinq#2866 superseded by filinq#2857 (same new spec file, #2857 handles widget 
 .github#1083 merge-action workflow: only Ruben merges .github (lane merge-action, jc-7 16 Dec); remove this line if Ruben wants the pool to merge it
 filinq#2924 waits for lane filinq-2924-migration (Ruben 18 Dec: add the tested migration); lift the hold when that lane writes READY.
 openregister#16730 held: credential-provider scope change (github org sync rules), merge only after Ruben reviews (22 Dec)
+portaliq#4857 held: same as pipelinq#5600 (phpmd analyze) (24 Dec)

@@ -225,3 +225,6 @@
 2026-12-24T07:41:08Z jc-3 end app-versioniq green:covered scenarios:- perf:0 sig:1 unit
 2026-12-24T08:39:20Z jc-3 start
 2026-12-24T09:25:09Z jc-3 end app-pipelinq green:covered scenarios:- perf:0 sig:14 units (#5599)
+2026-12-24T09:39:39Z jc-3 start
+2026-12-24T09:39:57Z jc-3 end none no ready story a Sonnet worker can take (.github#1185 already measured today; nextcloud-vue#3662 and workspace-demo#382 need the live demo/laptop)
+- 2026-12-24T09:39:57Z jc-3 run-end 3m reason:no-ready-story stories:
