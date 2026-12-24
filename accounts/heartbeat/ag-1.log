@@ -159,3 +159,6 @@
 2026-12-24T21:33:33Z ag-1 end ConductionNL/hermiq#2628 PR #2630 (advisory LockRequest contract), unverified locally
 2026-12-24T21:33:33Z ag-1 end ConductionNL/planninq#1744 PR #1745 (composer scripts, risky golden test), unverified locally
 - 2026-12-24T21:33:33Z ag-1 run-end 15m reason:other: two promotion fixes pushed, CI not started yet; stories:ConductionNL/hermiq#2628,ConductionNL/planninq#1744
+2026-12-24T22:20:48Z ag-1 start
+2026-12-24T22:25:47Z ag-1 end ConductionNL/nextcloud-vue#3664 only openregister#17071 reviewed (APPROVE not posted: blocked); released
+- 2026-12-24T22:25:47Z ag-1 run-end 29969185m reason:other: review post+merge was blocked by auto mode stories:ConductionNL/nextcloud-vue#3664
