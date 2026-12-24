@@ -80,9 +80,9 @@ Acceptance: the two Playwright specs green; axe clean on the wizard and the dial
 
 ## L7. Admin section Schema providers
 
-- [ ] 7.1 `src/views/settings/sections/SchemaProviders.vue` under tab `integrations` (`SECTION_TABS['schema-providers'] = 'integrations'`), list with toggle, credential state, last probe, nightly-job summary per provider (last run, marked schemas) and the "Check nightly for updates" switch, actions; `src/modals/settings/EditSchemaProvider.vue` with kind select, per-kind fields (RDF: URL or repository, format, `shapesUrl`, `preferShapes`, `labelLanguages`), `slugPrefix`, licence fields, write-only credential with "Replace", `allowedHosts`, "Test connection" through `ConnectionTestIcon`. Initial state from `OpenRegisterAdmin.php`. @spec REQ-SIE-001, REQ-SIE-008, REQ-SIE-011
-- [ ] 7.2 Vitest: preset rows hide Remove and lock config fields, credential field empties after save and shows "Credential stored", test connection renders the probe result, `inputLabel` on every select.
-- [ ] 7.3 Playwright `tests/e2e/schema-import/admin-schema-providers.spec.ts`. @e2e of REQ-SIE-008
+- [x] 7.1 `src/views/settings/sections/SchemaProviders.vue` under tab `integrations` (`SECTION_TABS['schema-providers'] = 'integrations'`), list with toggle, credential state, last probe, nightly-job summary per provider (last run, marked schemas) and the "Check nightly for updates" switch, actions; `src/modals/settings/EditSchemaProvider.vue` with kind select, per-kind fields (RDF: URL or repository, format, `shapesUrl`, `preferShapes`, `labelLanguages`), `slugPrefix`, licence fields, write-only credential with "Replace", `allowedHosts`, "Test connection" through `ConnectionTestIcon`. Initial state from `OpenRegisterAdmin.php`. @spec REQ-SIE-001, REQ-SIE-008, REQ-SIE-011
+- [x] 7.2 Vitest: preset rows hide Remove and lock config fields, credential field empties after save and shows "Credential stored", test connection renders the probe result, `inputLabel` on every select.
+- [x] 7.3 Playwright `tests/e2e/schema-import/admin-schema-providers.spec.ts`. @e2e of REQ-SIE-008
 
 Acceptance: spec green; pixel diff against `OrAdminSchemaProviders` recorded.
 
