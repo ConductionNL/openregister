@@ -1,1 +1,1 @@
-2026-12-24T06:23:39Z cc-6 DRAFT openregister#16936: pushed 36 locale commits (48 keys x 36 locales, parity+test:l10n green, selfcheck pass except pre-existing rm informal forms), PHPUnit controller test + jest 15 + eslint/prettier green; NEXT: composer check:strict, L7.3 Playwright, then READY
+2026-12-24T08:00:01Z cc-7 #16936 draft: L7.3 e2e + grid-span fix + unit refactor pushed; next merge main, check:strict, READY
