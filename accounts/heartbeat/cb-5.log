@@ -184,3 +184,5 @@
 2026-12-24T02:24:25Z cb-5 run-end app-dossiq stackiq#2998 #2999 #3000
 2026-12-24T02:26:57Z cb-5 run-end app-dossiq stackiq#2998 #2999 #3000; 4th split unpushed
 2026-12-24T03:04:56Z cb-5 start
+2026-12-24T03:07:30Z cb-5 end app-stackiq green:covered scenarios:- perf:0 sig:1
+- 2026-12-24T03:07:30Z cb-5 run-end 15m reason:other: free app lanes saturated for Sonnet per notes, one stackiq SIG unit pushed; budget not checked beyond start lanes:app-stackiq
