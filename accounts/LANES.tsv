@@ -675,3 +675,4 @@ iafc-signed-jwt-allowed	1	app-lanes/prompts/iafc-signed-jwt-allowed.md	LANE=iafc
 iafc-standing-service-account-grants	1	app-lanes/prompts/iafc-standing-service-account-grants.md	LANE=iafc-standing-service-account-grants	opus
 iafc-sources-are-templates	10	app-lanes/prompts/iafc-sources-are-templates.md	LANE=iafc-sources-are-templates	opus
 iafc-package-fixes-from-cloud	1	app-lanes/prompts/iafc-package-fixes-from-cloud.md	LANE=iafc-package-fixes-from-cloud	opus
+iafc-slim-flow-items	1	app-lanes/prompts/iafc-slim-flow-items.md	LANE=iafc-slim-flow-items	opus
