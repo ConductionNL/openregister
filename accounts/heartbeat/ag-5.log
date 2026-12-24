@@ -137,3 +137,5 @@
 2026-12-24T08:49:46Z ag-5 start
 - 2026-12-24T08:50:19Z ag-5 run-end 8m reason:other: dossiq and planninq saturated for Sonnet per notes (SIG units taken, goal 2 Opus-only, coverage left is Playwright/drift), no code pushed to app repos lanes:app-dossiq,app-planninq
 2026-12-24T11:48:30Z ag-5 start
+2026-12-24T12:18:00Z ag-5 end ConductionNL/dossiq#10351 draft PR #10375, 7 specs red, released
+- 2026-12-24T12:18:00Z ag-5 run-end 30m reason:other: story left partial, tests red stories:ConductionNL/dossiq#10351,ConductionNL/openregister#16989
