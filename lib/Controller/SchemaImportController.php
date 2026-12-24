@@ -88,17 +88,8 @@ class SchemaImportController extends Controller {
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->importService = $services->importService;
-		$this->persister = new SchemaImportPersister(
-			schemaMapper: $services->schemaMapper,
-			registerMapper: $services->registerMapper,
-			schemaVersioning: $services->updates?->versioning,
-			logger: $logger
-		);
-		$this->source = new SchemaImportSource(
-			importService: $services->importService,
-			schemaMapper: $services->schemaMapper,
-			providerReimport: $services->updates?->providerReimport
-		);
+		$this->persister = new SchemaImportPersister(services: $services, logger: $logger);
+		$this->source = new SchemaImportSource(services: $services);
 
 	}//end __construct()
 
@@ -163,7 +154,7 @@ class SchemaImportController extends Controller {
 			return new JSONResponse(['error' => 'A "reference" (type IRI / bare name / objecttype id) is required.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$options = $this->source->importOptions(params: $this->request->getParams());
+		$options = $this->persister->importOptions(params: $this->request->getParams());
 
 		try {
 			$imported = $this->importService->import($dialect, $reference, $options);
@@ -221,11 +212,7 @@ class SchemaImportController extends Controller {
 			return $schema;
 		}
 
-		$diff = $this->source->providerOrSourceDiff(
-			schema: $schema,
-			params: $this->request->getParams(),
-			resolveConflicts: $this->request->getParam('resolveConflicts', [])
-		);
+		$diff = $this->source->providerOrSourceDiff(schema: $schema, params: $this->request->getParams());
 		if ($diff instanceof JSONResponse) {
 			return $diff;
 		}

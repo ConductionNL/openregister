@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\Check\ReimportAnswer;
 use OCA\OpenRegister\Service\SchemaImport\Check\ReimportRequest;
-use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
 use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -41,31 +40,36 @@ use OCP\AppFramework\Http\JSONResponse;
  */
 final class SchemaImportSource {
 	/**
-	 * Constructor.
+	 * Standards import orchestrator.
 	 *
-	 * @param SchemaImportServiceInterface $importService     Standards import orchestrator.
-	 * @param SchemaMapperInterface        $schemaMapper      Schema persistence.
-	 * @param ReimportAnswer|null          $providerReimport  Reimport through the schema provider a schema was imported from.
+	 * @var SchemaImportServiceInterface
 	 */
-	public function __construct(
-		private readonly SchemaImportServiceInterface $importService,
-		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly ?ReimportAnswer $providerReimport,
-	) {
-	}//end __construct()
+	private readonly SchemaImportServiceInterface $importService;
 
 	/**
-	 * The import options a request carries.
+	 * Schema persistence.
 	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return ImportOptions The options.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ImportOptions is a stateless helper over its arguments; there is nothing to inject.
+	 * @var SchemaMapperInterface
 	 */
-	public function importOptions(array $params): ImportOptions {
-		return ImportOptions::fromArray($params);
-	}//end importOptions()
+	private readonly SchemaMapperInterface $schemaMapper;
+
+	/**
+	 * Reimport through the schema provider a schema was imported from.
+	 *
+	 * @var ReimportAnswer|null
+	 */
+	private readonly ?ReimportAnswer $providerReimport;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SchemaImportControllerServices $services The schema import services (orchestrator, mapper, provider reimport).
+	 */
+	public function __construct(SchemaImportControllerServices $services) {
+		$this->importService = $services->importService;
+		$this->schemaMapper = $services->schemaMapper;
+		$this->providerReimport = $services->updates?->providerReimport;
+	}//end __construct()
 
 	/**
 	 * The schema, when it exists and was imported from a standard.
@@ -95,20 +99,19 @@ final class SchemaImportSource {
 	 * The provider reimport's answer for a provider-imported schema, else the dialect merge.
 	 *
 	 * @param Schema $schema The imported schema.
-	 * @param array<string, mixed> $params The request parameters.
-	 * @param mixed $resolveConflicts The conflicts the caller confirmed.
+	 * @param array<string, mixed> $params The request parameters (carrying the conflicts the caller confirmed).
 	 *
 	 * @return array<string, mixed>|JSONResponse The merge result, or the answer to return.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
 	 */
-	public function providerOrSourceDiff(Schema $schema, array $params, mixed $resolveConflicts): array|JSONResponse {
+	public function providerOrSourceDiff(Schema $schema, array $params): array|JSONResponse {
 		$viaProvider = $this->providerReimport?->forSchema(schema: $schema, params: $params);
 		if ($viaProvider !== null) {
 			return new JSONResponse($viaProvider['body'], $viaProvider['status']);
 		}
 
-		return $this->sourceDiff(schema: $schema, resolveConflicts: $resolveConflicts);
+		return $this->sourceDiff(schema: $schema, resolveConflicts: ($params['resolveConflicts'] ?? []));
 	}//end providerOrSourceDiff()
 
 	/**

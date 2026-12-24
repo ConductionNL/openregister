@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -31,6 +30,7 @@ use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaInterface;
+use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -40,20 +40,53 @@ use Psr\Log\LoggerInterface;
  */
 final class SchemaImportPersister {
 	/**
+	 * Schema persistence.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemaMapper;
+
+	/**
+	 * Register lookup/association.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registerMapper;
+
+	/**
+	 * Classifies, versions and logs a merged definition change (#4102).
+	 *
+	 * @var SchemaVersioningService|null
+	 */
+	private readonly ?SchemaVersioningService $schemaVersioning;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface    $schemaMapper     Schema persistence.
-	 * @param RegisterMapperInterface  $registerMapper   Register lookup/association.
-	 * @param ?SchemaVersioningService $schemaVersioning Classifies, versions and logs a merged definition change (#4102).
-	 * @param LoggerInterface          $logger           Logger.
+	 * @param SchemaImportControllerServices $services The schema import services (mappers, versioning of a merge).
+	 * @param LoggerInterface                $logger   Logger.
 	 */
 	public function __construct(
-		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly RegisterMapperInterface $registerMapper,
-		private readonly ?SchemaVersioningService $schemaVersioning,
+		SchemaImportControllerServices $services,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->schemaMapper = $services->schemaMapper;
+		$this->registerMapper = $services->registerMapper;
+		$this->schemaVersioning = $services->updates?->versioning;
 	}//end __construct()
+
+	/**
+	 * The import options a request carries.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return ImportOptions The options.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportOptions is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	public function importOptions(array $params): ImportOptions {
+		return ImportOptions::fromArray($params);
+	}//end importOptions()
 
 	/**
 	 * Persist a freshly-imported schema.
@@ -106,7 +139,11 @@ final class SchemaImportPersister {
 	 */
 	public function associateWithRegister(int $registerId, int $schemaId): void {
 		try {
-			$this->addSchemaTo(register: $this->registerMapper->find($registerId), schemaId: $schemaId);
+			$register = $this->registerMapper->find($registerId);
+			if (in_array($schemaId, $register->getSchemas(), false) === false) {
+				$register->setSchemas([...$register->getSchemas(), $schemaId]);
+				$this->registerMapper->update($register);
+			}
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'[SchemaImportController] Could not associate imported schema with register',
@@ -115,23 +152,6 @@ final class SchemaImportPersister {
 		}
 
 	}//end associateWithRegister()
-
-	/**
-	 * Add a schema to a register's schema list, when it is not on it yet.
-	 *
-	 * @param Register $register The register.
-	 * @param int $schemaId The schema id.
-	 *
-	 * @return void
-	 */
-	private function addSchemaTo(Register $register, int $schemaId): void {
-		$schemas = $register->getSchemas();
-		if (in_array($schemaId, $schemas, false) === false) {
-			$schemas[] = $schemaId;
-			$register->setSchemas($schemas);
-			$this->registerMapper->update($register);
-		}
-	}//end addSchemaTo()
 
 	/**
 	 * Record a persisted source merge in the schema changelog.
