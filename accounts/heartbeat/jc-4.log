@@ -354,3 +354,5 @@
 2026-12-24T15:56:45Z jc-4 end review shillinq#4190 APPROVE (queue still had PRs: dd-1 openregister#16553, shillinq#4170, promotions); correction to earlier run-end
 - 2026-12-24T15:56:45Z jc-4 run-end 45m reason:other: reviewed shillinq#4190, stopped after one review stories:none
 2026-12-24T16:46:45Z jc-4 start
+2026-12-24T16:54:05Z jc-4 end ConductionNL/shillinq#4241 gates 16+61 fixed locally (commit on feature/4241/gates-spec-listener), push/PR blocked by auto mode; gate 122 open
+- 2026-12-24T16:54:05Z jc-4 run-end 35m reason:other: push and PR creation refused by auto mode stories:ConductionNL/shillinq#4241
