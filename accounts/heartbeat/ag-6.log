@@ -118,3 +118,5 @@
 2026-12-24T07:07:34Z ag-6 end app-launchpad green:covered-by-laptop scenarios:0 perf:0 sig:4 units (launchpad#4647)
 - 2026-12-24T07:07:34Z ag-6 run-end 40m reason:other: lost versioniq lease race, launchpad composer install timed out, 4 SIG units pushed; clock-based minutes unreliable lanes:app-launchpad
 2026-12-24T07:55:53Z ag-6 start
+2026-12-24T07:57:25Z ag-6 end app-hermiq green:covered scenarios:0 perf:0 sig:2 units (hermiq#2591)
+- 2026-12-24T07:57:25Z ag-6 run-end ~15m reason:other: other app lanes saturated/leased for Sonnet or need Opus/stack; one SIG PR pushed lanes:app-hermiq
