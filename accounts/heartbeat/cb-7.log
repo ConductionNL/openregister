@@ -246,3 +246,5 @@
 2026-12-24T03:41:30Z cb-7 end app-pipelinq green:n 1 red left (fix #5564 open) scenarios:4 linked on #5585 perf:0 sig:0
 2026-12-24T04:20:40Z cb-7 start
 2026-12-24T05:18:37Z cb-7 start
+2026-12-24T05:22:47Z cb-7 end app-openregister green:n (Flow phpmd reds left, #16935 clears 6) scenarios:0 perf:0 sig:0
+- 2026-12-24T05:22:47Z cb-7 run-end 60m reason:other: time used (about an hour incl. 25 min composer setup) lanes:app-openregister
