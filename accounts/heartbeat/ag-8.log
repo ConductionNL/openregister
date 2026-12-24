@@ -154,3 +154,4 @@
 2026-12-24T00:10:35Z ag-8 start
 2026-12-24T00:11:01Z ag-8 end hub-github-dossiq-twoway-sync-1219 recheck: waits on Ruben 5.2
 2026-12-24T00:11:29Z ag-8 end coordinator decisions+health
+2026-12-24T00:13:06Z ag-8 end app-humaniq/integriq survey: no buildable OpenSpec task (humaniq UPA/IPTO need third-party specs; integriq iafc program in its own lanes)
