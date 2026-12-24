@@ -175,3 +175,14 @@
 - 2026-12-23T23:21:11Z cb-5 run-end 21m reason:other: composer install consumed 14m, remaining open integriq scenarios are UI/drift/partial and I would not link them dishonestly; no other app lane free (all leased) lanes:app-integriq
 2026-12-24T00:06:06Z cb-5 start
 2026-12-24T00:08:33Z cb-5 end app-stackiq stackiq#2992 #2993 SIG units
+2026-12-24T01:06:18Z cb-5 start
+2026-12-24T01:39:19Z cb-5 end or-main-gates-spec-1223 gate14 PR openregister#16925 draft
+- 2026-12-24T01:39:19Z cb-5 run-end 45m reason:tool-limit (composer install timed out, gate run took ~25m) lanes:or-main-gates-spec-1223
+2026-12-24T02:04:08Z cb-5 start
+2026-12-24T02:20:44Z cb-5 end app-dossiq stackiq#2998 SIG split pushed
+2026-12-24T02:22:55Z cb-5 run-end app-dossiq stackiq#2998 #2999
+2026-12-24T02:24:25Z cb-5 run-end app-dossiq stackiq#2998 #2999 #3000
+2026-12-24T02:26:57Z cb-5 run-end app-dossiq stackiq#2998 #2999 #3000; 4th split unpushed
+2026-12-24T03:04:56Z cb-5 start
+2026-12-24T03:07:30Z cb-5 end app-stackiq green:covered scenarios:- perf:0 sig:1
+- 2026-12-24T03:07:30Z cb-5 run-end 15m reason:other: free app lanes saturated for Sonnet per notes, one stackiq SIG unit pushed; budget not checked beyond start lanes:app-stackiq

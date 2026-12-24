@@ -181,3 +181,9 @@
 2026-12-23T21:01:55Z cc-4 end perf-own-portaliq-portals-1223 READY queued for portaliq#4943, waiting on merge
 2026-12-23T22:00:19Z cc-4 start
 - 2026-12-23T22:11:44Z cc-4 run-end 33m reason:other: opencatalogi/openregister saturated for Sonnet; pushed one pipelinq refactor PR (#5574, 3 units), rest of the app queue is long but run budget stopped lanes:app-opencatalogi,app-pipelinq
+2026-12-24T01:00:24Z cc-4 start
+2026-12-24T02:01:29Z cc-4 start
+2026-12-24T02:03:38Z cc-4 end app-stackiq green:covered scenarios:- perf:0 sig:3 units
+2026-12-24T03:01:15Z cc-4 start
+2026-12-24T03:02:04Z cc-4 end app-openregister saturated, taking app-integriq
+2026-12-24T03:14:30Z cc-4 end app-integriq integriq#5140 4 SIG units

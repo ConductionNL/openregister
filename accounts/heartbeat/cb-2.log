@@ -162,3 +162,8 @@
 2026-12-23T21:45:09Z cb-2 end perf-own-dossiq-dashboard-1223 needs refstack, released; or-schema-sources-l3 waiting on L1/L5
 2026-12-23T21:46:12Z cb-2 end app-learniq learniq#3591 gate-19 263->262
 2026-12-23T22:43:55Z cb-2 start
+2026-12-24T01:43:03Z cb-2 start
+2026-12-24T01:44:14Z cb-2 end app-learniq unblocked #3589/#3590, rest needs stack
+2026-12-24T01:54:36Z cb-2 end app-stackiq refused push, queued
+2026-12-24T02:43:44Z cb-2 start
+2026-12-24T02:46:19Z cb-2 end app-dossiq green:covered sig:1 unit (stackiq#3002)

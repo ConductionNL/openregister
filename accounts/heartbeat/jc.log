@@ -152,3 +152,16 @@
 2026-12-23T22:26:37Z jc-1 end app-launchpad launchpad#4637 bare @e2e cites 32->6
 2026-12-23T23:38:55Z jc-3 start
 2026-12-23T23:44:00Z jc-3 end app-filinq green:yes sig:5 units filinq#3070
+2026-12-24T00:57:37Z jc-5 start
+2026-12-24T00:58:50Z jc-5 end app-decidiq nothing Sonnet-buildable; reds covered by open PRs or infra
+2026-12-24T01:06:34Z jc-7 start
+2026-12-24T01:54:54Z jc-7 end zuiddrecht-seed-upgrade-path-1223 live 16-app proof ok; versioniq AdvisoryRefreshJob OOM noted
+- 2026-12-24T01:54:54Z jc-7 run-end 49m reason:goal-done-next-app-taken: zuiddrecht live proof finished and handed back at ~49 min, no time left for another verified unit lanes:zuiddrecht-seed-upgrade-path-1223
+2026-12-24T02:14:04Z jc-8 start
+2026-12-24T02:28:32Z jc-8 end zuiddrecht-seed-upgrade-path-1223 openregister#16927 READY + unblock commands
+2026-12-24T02:31:35Z jc-2 start
+2026-12-24T02:38:29Z jc-3 start
+2026-12-24T02:46:44Z jc-3 end app-humaniq 8 SIG units, humaniq#1725
+2026-12-24T02:45:11Z jc-2 end app-learniq learniq saturated for Sonnet; humaniq#1724 SIG units saveRunTotals/payslipPayload/benefitSlip
+2026-12-24T03:06:41Z jc-7 start
+2026-12-24T03:07:16Z jc-7 end integriq-jira-tempo-sync-1220 waiting cloud proofs

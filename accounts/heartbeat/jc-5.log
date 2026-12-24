@@ -188,3 +188,6 @@
 2026-12-23T23:37:14Z jc-5 end app-filinq green:yes scenarios:- perf:0 sig:28 units (filinq#3068)
 2026-12-23T23:55:12Z jc-5 start
 2026-12-23T23:55:41Z jc-5 end app-dossiq nothing sonnet-sized; released
+2026-12-24T01:56:06Z jc-5 start
+- 2026-12-24T01:56:29Z jc-5 run-end 6m reason:other: app lanes re-checked (versioniq, decidiq DONE or all PRs queued/blocked, goal 2 Opus-only, coverage tails need a stack); nothing pushed to app repos lanes:app-versioniq,app-decidiq
+2026-12-24T02:55:38Z jc-5 start

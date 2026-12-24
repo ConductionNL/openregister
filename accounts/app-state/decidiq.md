@@ -738,3 +738,14 @@
 - TRAP: VotingRoundPreflight is at phpmd CouplingBetweenObjects 14: a new collaborator there breaks phpmd; put new checks in their own class built in VotingRoundOpener's ctor. A class a golden/opener test newly runs needs UsesClass in VotingRoundOpenGoldenTest and SubstitutionResolverTest (else risky under coverage).
 - NEXT (build, decisions needed first): absolute majority (eligible-voter base), forward dialog (needs a board), proxy cap default 2 vs spec 1, VotingRound deadline calendar event.
 - 2026-12-24T00:41:38Z jc-1 (sonnet) fleet scan of non-draft CONFLICTING PRs in decidiq opencatalogi launchpad hermiq versioniq thematiq larpinq learniq planninq filinq: only hermiq#2469 (already withdrawn) and filinq#3067 (withdrawn above). decidiq main red = coverage floor, fix is #3219 (non-draft, checks queued).
+- 2026-12-24T00:54:22Z cb-2 run-end 12m reason:other: sonnet-free lanes saturated (larpinq opus-only, perf lanes waiting on stack/merges, cov a-m left = UI/drift needing Playwright stack); one coverage PR pushed lanes:app-larpinq,cov-decidiq-a-m
+2026-12-24T00:58:50Z jc-5 (sonnet) decidiq: main red = coverage floor, fix decidiq#3219 already open non-draft. Fleet scan: remaining reds are infra (planninq/humaniq release signing secret, dossiq mirror/clean-install, launchpad openspec sync) or openregister (60+ phpmd PRs open). Nothing pushed.
+2026-12-24T00:58:50Z jc-5 run-end 8m reason:other: all Sonnet-sized goals exhausted per notes of 10+ prior runs, main reds covered by open PRs or infra lanes:app-versioniq,app-decidiq
+
+## 2026-12-24T01:08:53Z cc-5 (sonnet) app-decidiq
+- No CONFLICTING PRs (3218-3224 all blocked/waiting on checks; #3219 is the main-green fix). Goals 1,3,4,5 exhausted per notes above; goal 2 is Opus only. Nothing pushed.
+2026-12-24T01:52:02Z cb-8 (opus) decidiq: #3218-#3224 no failed checks (blocked on review/queue); goal 2 left needs decisions (see NEXT above). Nothing pushed.
+2026-12-24T01:56:29Z jc-5 (sonnet) decidiq re-check: #3218-#3224 queued/blocked, no conflicts, nothing Sonnet-sized free. Nothing pushed.
+2026-12-24T02:02:34Z cc-3 (sonnet) decidiq: main red = coverage floor, fix #3219 open non-draft; #3218-3224 queued, no conflicts; nothing Sonnet-sized free. Nothing pushed.
+- 2026-12-24T02:54:56Z cc-3 run-end 8m reason:other: all Sonnet-sized goals exhausted per notes, nothing pushed lanes:none
+2026-12-24T03:00:43Z jc-6 (sonnet) decidiq: #3218-3223 blocked on queue/review, #3224 clean, no conflicts, main-green fix #3219 open; goals 1,3,4,5 exhausted for Sonnet per notes, goal 2 Opus only. Nothing pushed.

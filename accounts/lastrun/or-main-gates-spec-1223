@@ -1,1 +1,1 @@
-2026-12-23T22:59:37Z cc-7 READY openregister#16911 (gate 57 updateObjectRelations chain removed); every other spec gate has an open PR, waits on their merges then a full gate run on main
+2026-12-24T02:16:09Z cc-5 sonnet gate 46 fixed in openregister#16926 (non-draft, 119 anchors to 0, php -l + anchor checker only); gate 102 already green on main; gate 124 left: api-test-coverage.yml runs newman outside the shared workflow; still open: 49,57,119,1,10,12,26,32,34,39,40,43,44,51,54,58,60 and 14 (draft #16925)

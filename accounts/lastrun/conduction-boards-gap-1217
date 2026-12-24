@@ -1,1 +1,1 @@
-2026-12-23T19:27:26Z jc-8 merged main into shillinq#4176 (92619e85) so its CI reruns past main's fixed risky tests; still waits on its merge
+2026-12-24T02:28:08Z cb-8 SHILLINQ_REF bumped to shillinq#4176 merge in draft workspace-demo#377, Image run 51491403603 dispatched on the branch
