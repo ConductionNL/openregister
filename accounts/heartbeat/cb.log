@@ -2298,3 +2298,4 @@
 2026-12-24T05:12:24Z cb-6 start
 2026-12-24T05:16:25Z cb-6 end app-buildiq green:yes(timing flakes only) scenarios:n/a perf:0 sig:2 units (#2595)
 2026-12-24T06:20:25Z cb-7 start
+2026-12-24T06:38:37Z cb-7 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:0 (#3882 bugfix, #3870 unblocked)
