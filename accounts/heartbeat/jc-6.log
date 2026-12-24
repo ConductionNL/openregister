@@ -1403,3 +1403,4 @@
 2026-12-24T07:31:14Z jc-6 end app-pipelinq pipelinq#5593 (17 services, 49 units, ratchet 0)
 - 2026-12-24T07:31:14Z jc-6 run-end 37m reason:other: dossiq/larpinq/ncvue-perf saturated for Sonnet, one large pipelinq SIG PR (#5593) pushed; remaining units need class splits or 3+ params lanes:app-dossiq,perf-own-ncvue-dashboard-conditions-1223,app-larpinq,app-pipelinq
 2026-12-24T07:59:45Z jc-6 start
+2026-12-24T08:22:20Z jc-6 end app-integriq integriq#5151 (11 units)

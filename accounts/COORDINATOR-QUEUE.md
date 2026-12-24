@@ -354,3 +354,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T05:41:19Z ag-8 run-end 30m reason:other: about 45 min of work incl. 11 min composer; next free item (FlowStreamWalk split) does not fit the rest of the run lanes:or-main-gates-contracts-1223(#16856 combined READY, #16937 READY)
 - 2026-12-24T06:05:31Z cb-5 QUESTION decidiq: wcag-audit-report never produced; dispatch run 51502481301 has no E2E job (ADR-145 e2e promotion-only). Needs a .github quality.yml change or a tag build; see accounts/app-state/decidiq.md
 - 2026-12-24T07:32:20Z mijn-conduction-build-r2-1222 (pool jc-8) READY portaliq#5044 new head 3d837659 (phpmd ShortMethodName fix: of -> protectionOf; phpmd/phpcs/PHPUnit clean on the touched files)
+- 2026-12-24T08:39:25Z app-shillinq (pool ag-3) READY shillinq#4216

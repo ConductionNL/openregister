@@ -1685,3 +1685,10 @@
 - Trap: composer as root aborts with 'Do not run Composer as root' unless COMPOSER_ALLOW_SUPERUSER=1 (and -q hides it).
 2026-12-24T08:12:53Z cc-5 (sonnet) app-dossiq: saturated for Sonnet per notes; released, took perf-own-dossiq-dashboard-1223
 - 2026-12-24T08:13:17Z cc-5 run-end 10m reason:other: dossiq saturated for Sonnet, perf-dossiq-dashboard needs refstack+ncvue lever, or-phpunit-failures stale, openregister reds Opus-only lanes:app-dossiq,perf-own-dossiq-dashboard-1223,or-phpunit-failures
+
+## 2026-12-24T08:30:02Z cb-6 (sonnet), app-dossiq
+- Goal 5: dossiq#10344 (feature/cov-scenarios-cb6-1224 -> feature/test-coverage, non-draft): berichtenbox-integration 'The mock is selectable, and says so when it answers' was only half built. The registrar never logged the simulated warning for MockAdapter (ConfiguredAdapter only warned for the template mock). ConfiguredAdapter::resolve now takes a 'simulated' class + reason; 2 new AdapterHonestyTest tests, mutants caught, l10n key in en+nl source, scenario marked covered.
+- Spec drift found, not fixed: mandaat-matrix escalation statuses say goedgekeurd/afgewezen/toelichting but code writes approved/rejected/rejectedReason, and the reroute scenario's 'notify Frank and Carol' is not implemented; kcc 'Select agent' popup motivation names the agent's full name while RoutingEngine gives userRef (ranking itself matches B, C, A).
+- Method: grep uncovered scenarios for lib class names that have a test, then read Then vs test; most hits turn out covered already or drifted.
+- Trap: PHPMD CouplingBetweenObjects on SubstitutableAdapterRegistrar sits at the limit (13): a new import there fires it, put the logic in ConfiguredAdapter. test:l10n requires canonical key order, run 'node tests/l10n/check-l10n.js --write' then l10n:build after adding a key.
+- 2026-12-24T08:30:02Z cb-6 run-end 40m reason:other: one coverage PR, remaining dossiq uncovered scenarios are mostly Playwright or drift lanes:app-dossiq
