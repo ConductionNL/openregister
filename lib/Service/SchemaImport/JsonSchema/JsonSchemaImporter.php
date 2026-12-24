@@ -151,6 +151,8 @@ class JsonSchemaImporter implements SchemaDialectImporter
      *
      * @return ImportedSchema The mapped schema with warnings and references.
      *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface passes the options; a whole-document import has none to apply.
+     *
      * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-006
      */
     #[\Override]
