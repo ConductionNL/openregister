@@ -514,3 +514,27 @@
 2026-12-24T23:23:54Z launchpad feature/performance #4619 held: new red: PHP Quality (phpmd);
 2026-12-24T23:24:08Z planninq feature/performance #1732 held: new red: Hydra Gates;
 2026-12-24T23:24:12Z planninq feature/refactoring #1733 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
+2026-12-24T23:51:24Z shillinq feature/refactoring #4209 held: needs-review: needs a reviewer (author coordinator, head 0d054bdc)
+2026-12-24T23:51:33Z integriq feature/performance #5085 held: needs-review: needs a reviewer (author coordinator, head cc022675)
+2026-12-24T23:51:39Z learniq feature/performance #3559 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T23:51:46Z learniq feature/test-coverage #3598 held: changes: changes requested by ag-8 on head 59d2c4ca
+2026-12-24T23:51:50Z portaliq feature/refactoring #4846 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T23:51:53Z portaliq feature/test-coverage #4847 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite) validate;
+2026-12-24T23:52:01Z humaniq feature/refactoring #1726 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T23:52:06Z filinq feature/performance #3038 held: new red: Hydra Gates;
+2026-12-24T23:52:08Z filinq feature/performance #3038 red told on filinq#3081 (story #3104)
+2026-12-24T23:52:17Z filinq feature/test-coverage #3007 held: changes: changes requested by ag-8 on head cf9e8716
+2026-12-24T23:52:22Z decidiq feature/performance #3198 held: handed-back: fixed by ag-8, waits for coordinator to accept (head 487b00c0)
+2026-12-24T23:52:24Z decidiq feature/refactoring #3225 held: new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T23:52:34Z keepiq feature/refactoring #2360 held: needs-review: needs a reviewer (author coordinator, head ce2d8e68)
+2026-12-24T23:52:47Z opencatalogi feature/refactoring #3857 held: changes: changes requested by cb-8 on head d562f1a9
+2026-12-24T23:52:50Z buildiq feature/performance #2572 held: new red: Frontend Check (format);
+2026-12-24T23:53:01Z hermiq feature/performance #2551 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-24T23:53:04Z hermiq feature/refactoring #2521 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T23:53:11Z hermiq feature/test-coverage #2552 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-24T23:53:14Z stackiq feature/refactoring #3009 held: new red: Hydra Gates;
+2026-12-24T23:53:16Z stackiq feature/refactoring #3009 red told on stackiq#3016 (story #3041)
+2026-12-24T23:53:19Z launchpad feature/performance #4619 held: new red: PHP Quality (phpmd);
+2026-12-24T23:53:21Z launchpad feature/performance #4619 red told on launchpad#4654 (story #4710)
+2026-12-24T23:53:32Z planninq feature/performance #1732 held: new red: Hydra Gates;
+2026-12-24T23:53:35Z planninq feature/refactoring #1733 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
