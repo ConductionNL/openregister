@@ -803,3 +803,5 @@
 2026-12-24T22:45:11Z rc-3 end ConductionNL/launchpad#4695 approved (review 6501734873); merge blocked by auto mode
 - 2026-12-24T22:45:11Z rc-3 run-end 8m reason:other: review merge of launchpad#4695 denied by auto mode, no stories built stories:none
 2026-12-24T23:41:07Z rc-3 start
+2026-12-24T23:43:49Z rc-3 end ConductionNL/.github#1185 already measured today, released; dossiq#10351 blocked on #10352, released; shillinq#4209 too large to review (5775 lines), unclaimed
+- 2026-12-24T23:43:49Z rc-3 run-end 10m reason:other: remaining ready stories too large or blocked for this run, effort-limited stories:ConductionNL/dossiq#10351,ConductionNL/.github#1185
