@@ -200,3 +200,5 @@
 - 2026-12-24T12:18:14Z cb-4 end ConductionNL/dossiq#10351 specs fixed, pushed @6638592c, released
 - 2026-12-24T12:18:14Z cb-4 run-end 40m reason:other: remaining ready stories blocked or already worked stories:ConductionNL/dossiq#10351
 2026-12-24T14:58:16Z cb-4 start
+- 2026-12-24T15:08:22Z cb-4 end reviews ConductionNL/decidiq#3245 APPROVE, ConductionNL/openregister#17065 APPROVE; no buildable ready story (perf/promotion stories blocked, rest claimed or measured today)
+- 2026-12-24T15:08:22Z cb-4 run-end 30m reason:no-ready-story stories:none
