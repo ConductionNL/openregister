@@ -124,7 +124,7 @@ class ObjectReadForm {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-object-read-step-can-read-one-page-per-repeat-pass
 	 */
 	private function pagedField(): array {
 		return [

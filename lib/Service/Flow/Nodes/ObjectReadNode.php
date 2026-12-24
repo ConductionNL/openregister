@@ -244,7 +244,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @throws UnexpectedValueException When an option has the wrong shape.
 	 *
-	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-object-read-step-can-read-one-page-per-repeat-pass
 	 */
 	private function assertOptionShapes(array $config): void {
 		if (array_key_exists('filters', $config) === true && is_array($config['filters']) === false) {
@@ -409,7 +409,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return int The offset of the first object to read.
 	 *
-	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-object-read-step-can-read-one-page-per-repeat-pass
 	 */
 	private function pageOffset(array $config, array $json): int {
 		$pass = ($json['iteration']['index'] ?? 0);
