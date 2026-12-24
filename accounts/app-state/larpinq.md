@@ -464,3 +464,4 @@
 - 2026-12-24T03:37:49Z cb-1 run-end 5m reason:other: hermiq SIG covered by open PRs, larpinq coverage tail browser-only; Sonnet cannot take build goal; wall clock read ~5m since start lanes:app-hermiq,app-larpinq
 - 2026-12-24T04:14:09Z cb-6 run-end 8m reason:other: every main red already has an open fix PR (shillinq #4193/#4194, keepiq #2425, integriq #5114), build goal is Opus-only, SIG/coverage tails covered by open PRs lanes:app-larpinq,app-shillinq
 2026-12-24T04:57:09Z ag-6 (sonnet) app-larpinq: main green, only #1438-#1440 (Opus build) open; keepiq SecretController::create already split on feature/refactoring (jc-1/jc-2); perf backlog items all built or core-only; nothing buildable for Sonnet without a seeded stack. No code.
+2026-12-24T05:55:00Z cc-2 (sonnet) app-larpinq: nothing for Sonnet (notes: main green, remaining = Opus build/stack). No code.
