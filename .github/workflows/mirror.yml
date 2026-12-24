@@ -14,6 +14,6 @@ permissions:
 
 jobs:
   mirror:
-    uses: ConductionNL/.github/.github/workflows/mirror-to-codeberg.yml@a42bfe8a97eb91e34f21fc82307478528cbc4234
+    uses: ConductionNL/.github/.github/workflows/mirror-to-codeberg.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
     secrets:
       CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
