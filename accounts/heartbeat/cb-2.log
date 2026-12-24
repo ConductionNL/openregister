@@ -201,3 +201,4 @@
 2026-12-24T16:44:37Z cb-2 start
 2026-12-24T16:46:11Z cb-2 end ConductionNL/dossiq#10373 claimed, no build (needs refstack + nc-vue lever), released; review queue and assigned PRs empty
 - 2026-12-24T16:46:11Z cb-2 run-end 6m reason:other: review queue empty, remaining ready stories need refstack/live demo or were claimed by others stories:none
+2026-12-24T17:44:48Z cb-2 start
