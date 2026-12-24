@@ -214,3 +214,6 @@
 2026-12-24T15:15:45Z jc-8 start
 2026-12-24T15:44:40Z jc-8 end ConductionNL/opencatalogi#3897 opencatalogi#3899 fixes 5 of 6 promotion gates (phpmd left, released); reviewed shillinq#4191 APPROVE
 - 2026-12-24T15:44:40Z jc-8 run-end 30m reason:other: queue empty, rest of story needs class extractions larger than the time left stories:ConductionNL/opencatalogi#3897
+2026-12-24T15:56:43Z jc-5 start
+2026-12-24T15:59:11Z jc-5 end none no story buildable: dossiq#10351 waits on #10352, portaliq#5081 nothing to fix; released both
+- 2026-12-24T15:59:11Z jc-5 run-end 12m reason:other: assigned stories blocked or no-op, review queue empty stories:ConductionNL/dossiq#10351,ConductionNL/portaliq#5081
