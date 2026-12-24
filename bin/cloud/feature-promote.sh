@@ -1,7 +1,8 @@
 #!/bin/bash
 # feature-promote.sh (REST only, for the cloud coordinator). Daily promotion of the workstream branches into main.
 #   sync   merge main into feature/{performance,refactoring,test-coverage} and open their PR to main (non-draft)
-#   merge  merge a promotion PR (merge commit) when bin/no-new-red.sh passes and GitHub says it is mergeable
+#   merge  merge a promotion PR (merge commit) when bin/no-new-red.sh passes, GitHub says it is mergeable and another
+#          worker approved its current head (bin/review-queue.py gate; a promotion's author worker is "coordinator")
 # A red promotion stays open. Once per head SHA its red checks go as a comment on the app's epic (accounts/coord/
 # stories-ledger.tsv, key app:<repo>), and a kind:fix story "Promotion feature/<stream> into main is green" is opened
 # under that epic unless an open one exists (Ruben, 24 Dec 2026: issues, not the queue). Dedupe: promote-red-told.txt.
@@ -56,6 +57,10 @@ for r in $apps; do for s in performance refactoring test-coverage; do
       fi
     fi
     mg=$(gh api repos/$R/pulls/$pr --jq .mergeable 2>/dev/null)
+    # A promotion PR is reviewed like any other (24 Dec 2026): it merges only with another worker's approval of its head.
+    if [ $rc = 0 ] && [ "$mg" = true ]; then
+      rv=$(STATE_DIR=$st python3 "$st/bin/review-queue.py" gate "$R#$pr" 2>&1) || { echo "$(date -u +%FT%TZ) $r $b #$pr held: $(tail -1 <<<"$rv")" >> "$log"; rc=3; }
+    fi
     if [ $rc = 0 ] && [ "$mg" = true ]; then
       gh api -X PUT repos/$R/pulls/$pr/merge -f merge_method=merge >/dev/null 2>&1 && echo "$(date -u +%FT%TZ) $r $b PROMOTED #$pr" >> "$log"
       # Auto-delete of merged head branches must never take a workstream branch away: recreate it from main.
