@@ -132,3 +132,4 @@
 2026-12-24T06:49:46Z ag-5 start
 2026-12-24T06:54:07Z ag-5 end app-keepiq green:covered scenarios:n/a perf:0 sig:2 units
 2026-12-24T07:49:48Z ag-5 start
+2026-12-24T07:50:40Z ag-5 end app-openregister no sonnet-sized item left; taking app-versioniq

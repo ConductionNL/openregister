@@ -115,3 +115,4 @@
 - 2026-12-24T07:17:41Z cc-6 run-end 20m reason:other: Sonnet lanes saturated per notes, one SIG PR pushed lanes:app-opencatalogi(checked),app-versioniq
 2026-12-24T07:41:08Z jc-3 (sonnet) app-versioniq goal 4: versioniq#1198 (feature/sig-versioniq-jc3-1224 -> feature/refactoring, non-draft): AutoUpdatePlanJob::planApp split (listedEntries), 6 tests green, mutant caught. Left: ApiController::setPolicy, SelectedReleaseInstallerService x3, InstallerService::installFromSource.
 - 2026-12-24T07:41:08Z jc-3 run-end ~15m reason:other: one small SIG PR (versioniq#1198); remaining units larger or Opus-only lanes:app-dossiq(saturated),app-versioniq
+2026-12-24T07:50:40Z ag-5 CLAIM app-versioniq goal 4: SelectedReleaseInstallerService units
