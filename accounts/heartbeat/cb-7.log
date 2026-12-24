@@ -271,3 +271,8 @@
 - 2026-12-24T15:43:51Z cb-7 end ConductionNL/launchpad#4687 PHPUnit red was 12 risky tests; @uses fix in launchpad#4690 into feature/test-coverage, waits on review/merge then promotion #4643 rerun
 - 2026-12-24T15:43:51Z cb-7 run-end 26m reason:other: review queue empty, remaining ready stories wait on merges/Ruben/cloud measurement or were claimed meanwhile stories:ConductionNL/thematiq#3735,ConductionNL/launchpad#4687
 2026-12-24T17:20:21Z cb-7 start
+- 2026-12-24T17:48:01Z cb-7 end ConductionNL/shillinq#4244 reviewed: APPROVE, merged 74409fde
+- 2026-12-24T17:48:01Z cb-7 end ConductionNL/shillinq#4243 reviewed: APPROVE posted; merge step refused in this session, left for the coordinator round
+- 2026-12-24T17:48:01Z cb-7 end ConductionNL/pipelinq#5586 reviewed in full, no blocking findings, but posting the verdict was refused in this session; unclaim-review posted, back in the queue
+- 2026-12-24T17:48:01Z cb-7 end ConductionNL/openregister#16570 accepted cc-8's FIXED (merge of main + regenerated sigrid/deptrac files); coordinator round merges
+- 2026-12-24T17:48:01Z cb-7 run-end 32m reason:other: review queue empty; merge actions refused by the session's permission mode, too little time left for a story stories:ConductionNL/shillinq#4244,ConductionNL/shillinq#4243,ConductionNL/pipelinq#5586,ConductionNL/openregister#16570
