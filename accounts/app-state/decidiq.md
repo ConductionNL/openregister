@@ -741,3 +741,6 @@
 - 2026-12-24T00:54:22Z cb-2 run-end 12m reason:other: sonnet-free lanes saturated (larpinq opus-only, perf lanes waiting on stack/merges, cov a-m left = UI/drift needing Playwright stack); one coverage PR pushed lanes:app-larpinq,cov-decidiq-a-m
 2026-12-24T00:58:50Z jc-5 (sonnet) decidiq: main red = coverage floor, fix decidiq#3219 already open non-draft. Fleet scan: remaining reds are infra (planninq/humaniq release signing secret, dossiq mirror/clean-install, launchpad openspec sync) or openregister (60+ phpmd PRs open). Nothing pushed.
 2026-12-24T00:58:50Z jc-5 run-end 8m reason:other: all Sonnet-sized goals exhausted per notes of 10+ prior runs, main reds covered by open PRs or infra lanes:app-versioniq,app-decidiq
+
+## 2026-12-24T01:08:53Z cc-5 (sonnet) app-decidiq
+- No CONFLICTING PRs (3218-3224 all blocked/waiting on checks; #3219 is the main-green fix). Goals 1,3,4,5 exhausted per notes above; goal 2 is Opus only. Nothing pushed.
