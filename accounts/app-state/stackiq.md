@@ -641,3 +641,9 @@
 ## 2026-12-23T23:31:27Z ag-1 (sonnet) app-stackiq goal 4
 - stackiq#2989 (feature/sig-units-stackiq-ag1-1223 -> feature/refactoring, non-draft): ArchiMateExportService::addNodeDataToXmlElement 88 -> ~25 NLOC (addNodeAttributes, addNodeLabelAndStyle). 124 ArchiMateExport tests green, 2 mutants caught.
 - Left: addCleanDataToXmlNode 85, getObjectsFromDatabase 76, addPropertiesToXml 69, processNodesForInjection 66, addViewToFolder 56, registerOrganisationServices 56.
+
+## 2026-12-24T00:04:11Z jc-6 (sonnet) app-stackiq goal 4
+- stackiq#2990 (feature/sig-units-stackiq-jc6-1224 -> feature/refactoring, non-draft): ArchiMateExportService::getObjectsFromDatabase 76 NLOC split (getSchemaObjects, getRegisterObjects); 124 tests green, 2 mutants caught.
+- stackiq#2991 (feature/sig-units-stackiq-jc6b-1224): ContactPersonHandler::addUserToOrganizationEntity 79 NLOC split (addUsernameToOrganisation); 1070 tests green, mutant caught. composer install --no-scripts works in ~1 min.
+- Left (lizard nloc>40): addViewToFolder 56, addViewDataToXmlNode 60, generateXmlFromObjects 49, TogglesContactUser::setContactpersoonUserEnabled 51, CmdbWorkbookReader::readValues 52, OrganizationHandler (3), ServiceFactories register* (lists, leave).
+- 2026-12-24T00:04:11Z jc-6 run-end 28m reason:other: free app lanes saturated for Sonnet per notes; two stackiq SIG units pushed, state saved lanes:app-opencatalogi,app-stackiq
