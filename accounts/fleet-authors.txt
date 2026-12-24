@@ -1,1 +1,8 @@
 rubenvdlinde
+algorithm-conduction
+juanclaude-conduction
+reinecluade-conduction
+clydebarcode-conduction
+codyx-conduction
+ClaudiaCodeConduction
+DannyDeployConduction
