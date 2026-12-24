@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-24T20:53:06Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-24T21:22:05Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2539 not mergeable (CONFLICTING)
 buildiq#2598 not mergeable (CONFLICTING)
 buildiq#2600 not mergeable (CONFLICTING)
@@ -6,6 +6,7 @@ decidiq#3218 not mergeable (CONFLICTING)
 decidiq#3221 not mergeable (CONFLICTING)
 decidiq#3222 not mergeable (CONFLICTING)
 decidiq#3223 not mergeable (CONFLICTING)
+dossiq#10170 not mergeable (CONFLICTING)
 dossiq#10337 not mergeable (CONFLICTING)
 dossiq#10338 not mergeable (CONFLICTING)
 hermiq#2527 not mergeable (CONFLICTING)

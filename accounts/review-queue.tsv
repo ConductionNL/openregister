@@ -1,21 +1,22 @@
-# Unreviewed PRs whose checks are green, at 2026-12-24T20:53:06Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/keepiq#2360	84f9dee2d6d1dba0fc8888f46393901088355411	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/decidiq#3198	885cd890ac791d1f21e06a154e7d305ad1e5aca6	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
+# Unreviewed PRs whose checks are green, at 2026-12-24T21:22:05Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/opencatalogi#3857	d562f1a98098bf41256b226e4c38ee9a73ab9eaf	coordinator	2026-12-23	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/openregister#16910	0ba651078db71ce3f1f97aac932238f319ca2cd7	ag-7	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-17-20261223-ag7	refactor(notes): split NoteService into reading, posting and editing roles
 ConductionNL/buildiq#2594	95198bb82bda9e64cf369a3da0223c1018133ad0	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/buildiq#2610	7247e1d3ba7eb29607002921fb68f2783d155086	ag-8	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-buildiq	perf(l10n): serve the library's strings from buildiq's own catalogue
-ConductionNL/dossiq#10388	9bee1f225f1d0a2722f9f90b7ea5ec8b01cbc5bd	jc-7	2026-12-24	feature/refactoring<-feature/10376/promotion-quality-jc7	fix: clear phpcs, the psalm/phpstan shell error and four phpmd findings on the p
+ConductionNL/dossiq#10389	b0e33b35c3a1222ed3d74fe7c9429acbf4aacbaa	jc-8	2026-12-24	feature/refactoring<-feature/10376/risky-uses-jc8	test: list the classes the 136 risky tests use
+ConductionNL/dossiq#10390	bc7cc8d0455ba06604935f4f1894a5a2fc28cd5d	cc-8	2026-12-24	feature/refactoring<-feature/10374/maintainability-batch3-cc8	refactor(portal): portal timeline writers within the maintainability thresholds
 ConductionNL/filinq#3097	dccd39c8e0f627565b01b1dc1ce9defb9f930d3b	cc-8	2026-12-24	feature/refactoring<-feature/3086/spec-tags-and-anchor	fix(filinq): add the missing @spec tags and point a chart test at its spec
-ConductionNL/hermiq#2626	83e1874433e39f9e98ace0ced3c6a4bd5ec7c219	jc-7	2026-12-24	feature/test-coverage<-feature/2620/merge-main-into-test-coverage	fix: promotion feature/test-coverage green (merge main, phpstan on the legacy lo
+ConductionNL/filinq#3102	55bd3bbb46adeb23dc2abb178469fd962ab5125d	jc-2	2026-12-24	feature/refactoring<-feature/3085/units-batch-8-jc2	refactor(anonymization): split batchEntities within the maintainability threshol
+ConductionNL/filinq#3103	5641831cc2db69fd1d7bae619e96d8f3cfb9de35	jc-2	2026-12-24	feature/refactoring<-feature/3085/units-batch-9-jc2b	refactor(intake): split IntakeDefaultRuleService::match within the maintainabili
 ConductionNL/humaniq#1753	2d2869d4b2c04764704bca1a081fb8d1a47ad087	jc-7	2026-12-24	feature/refactoring<-feature/1750/promotion-phpunit-psalm-jc7	fix: clear the psalm and risky-test reds on the refactoring promotion
 ConductionNL/humaniq#1755	2f2a2adf844fc8994c25fc96aabd460bce39a18c	ag-4	2026-12-24	feature/performance<-feature/1754/eslint-header	fix(lint): use legal comment header in whenLibraryTranslated
+ConductionNL/integriq#5214	c413dc391884f58a8d8db617175002e5b26732ac	rc-7	2026-12-24	feature/performance<-feature/5213/l10n-check-without-library	fix(l10n): l10n check and copyright header green on feature/performance
+ConductionNL/keepiq#2430	df9b648150f0e29b96e2dca4b260503e28021c95	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/keepiq#2471	8c7ca4b17b471eea46b1d10c35e74ae3e710dbdb	cb-6	2026-12-24	feature/refactoring<-feature/2459/team-folder-add-member-units	refactor(team-folder): split TeamFolderService::addMember under the unit thresho
-ConductionNL/keepiq#2472	8774b88335cb17222f3b037a2182cc4440c871c9	jc-7	2026-12-24	feature/test-coverage<-feature/2461/spec-anchor-schema-steps-jc7	test: waive the missing spec anchor of the schema-steps test (gate 46)
+ConductionNL/keepiq#2473	635ef16147abd082a806301b35b2ac60894e657e	cb-6	2026-12-24	feature/refactoring<-feature/2459/group-share-revoke-unit	refactor(sharing): GroupShareService::revokeGroupShare within the thresholds
 ConductionNL/larpinq#1457	e8f74008021e4d8588d43bb077347744b749f0c5	ag-8	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-larpinq	perf(l10n): serve the library's strings from larpinq's own catalogue
 ConductionNL/launchpad#4695	918fa3c6e0826073ca58433326366a673718a6cf	ag-3	2026-12-24	main<-feature/4656/phpunit-13-other-tests	test: pass remaining test arguments positionally (PHPUnit 13, 4/5)
+ConductionNL/launchpad#4702	cbf61693f639b3a4a7e026fb36b098ed01975114	ag-7	2026-12-24	main<-feature/4674/first-paint-remeasure	test(perf): first-paint limit 400 ms on GitHub runners, re-measured once before 
 ConductionNL/nextcloud-vue#3675	2a4d024a3860442c01e4552eff29dd7b684342a8	ag-3	2026-12-24	development<-feature/3674/gallery-sample-test-timeout	test: make the widget gallery sample test pass on a cold cache
 ConductionNL/openregister#17069	f185d239d91d211d946ee076bac0bdd9348abdce	rubenvdlinde	2026-12-24	main<-hotfix/lifecycle-import-moves-with-the-case-type	fix(lifecycle): an import moves a state together with the case type it writes
-ConductionNL/portaliq#5164	1ba0b4807bc6c0c6cfd7d641e3cd3e3c68662afa	cc-8	2026-12-24	feature/refactoring<-feature/5154/merge-main-into-refactoring	chore: merge main into feature/refactoring
-ConductionNL/stackiq#3042	f1334d2b69fc942ff7044e121d2ab756530a18ca	cb-8	2026-12-24	feature/refactoring<-feature/3041/summary-service-phpmd-phpcs	fix(environment): EnvironmentSummaryService within phpmd's method limit and with
 ConductionNL/stackiq#3043	18984199c7575dea115b949fcf2ba1e83325cdb1	jc-6	2026-12-24	feature/refactoring<-feature/3028/maintainability-batch-6-jc6	refactor: LegacyCatalogueMatcher constructor and performUserSync within threshol
-ConductionNL/versioniq#1210	3f552f392de869f4fab63adfc77c2588cc8f3c24	cb-8	2026-12-24	feature/refactoring<-feature/1208/maintainability-versioniq-cb8	refactor(cli): split InstallVersion::execute into request and report helpers
