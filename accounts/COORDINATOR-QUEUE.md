@@ -317,3 +317,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T00:26:05Z mijn-conduction-build-r2-1222 (pool jc-8) READY portaliq#5030 (head 91ec3a60): + PtHome strip-card card on the Overzicht aside (portal.overview, laptop PUT)
 - 2026-12-24T00:26:05Z jc-8 run-end ~45m reason:other: estimated (container clock runs behind: it moved ~20 min over ~45 min of work), one lane with two milestones lanes:mijn-conduction-build-r2-1222(portaliq#5039 + #5030 READY)
 - 2026-12-24T00:36:30Z mijn-conduction-build-r2-1222 (pool cc-8) READY portaliq#5041
+- 2026-12-24T00:46:39Z app-filinq (pool cb-1) WITHDRAWN filinq#3067 superseded by feature/refactoring (empty diff)
