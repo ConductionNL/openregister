@@ -206,3 +206,4 @@
 2026-12-24T12:50:25Z cb-3 start
 - 2026-12-24T13:27:17Z cb-3 end ConductionNL/integriq#5156 replaced draft by #5207; CI new red PHPUnit stable35 sqlite, not merged
 - 2026-12-24T13:27:17Z cb-3 run-end 55m reason:other: CI wait consumed the run stories:ConductionNL/integriq#5156
+2026-12-24T13:52:26Z cb-3 start
