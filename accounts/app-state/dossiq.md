@@ -1663,3 +1663,4 @@
 - Goals 2/4: nothing new beyond cb-8 06:05Z. Coverage: every lib/ class except Kernel/Contracts interfaces has a test naming it; coverage-report/clover.xml in the repo is stale (procest paths), do not use it to pick targets.
 - 2026-12-24T06:39:07Z cb-1 run-end 8m reason:other: every free app lane saturated for Sonnet per notes (dossiq, planninq, keepiq), remaining lanes Opus-only or need a stack lanes:app-dossiq
 2026-12-24T06:47:00Z ag-4 dossiq saturated for Sonnet per app-state notes (goal 2 Opus-only, SIG units taken); released, took app-thematiq
+- 2026-12-24T06:52:14Z cb-3 (sonnet) app-dossiq: saturated for Sonnet per notes (as cb-1, ag-4); released
