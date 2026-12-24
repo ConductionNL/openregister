@@ -2341,3 +2341,6 @@
 2026-12-24T17:38:04Z cb-1 start
 2026-12-24T17:40:47Z cb-1 end ConductionNL/openregister#16910 reviewed in full, approve post+merge blocked by auto mode, not posted
 - 2026-12-24T17:40:47Z cb-1 run-end 15m reason:other: auto mode blocked review post/merge stories:none
+2026-12-24T17:52:48Z cb-3 start
+2026-12-24T17:55:01Z cb-8 end ConductionNL/keepiq#2459 writeCopyBlobs 40->23, revokeSuite 38->16, PR keepiq#2466 into feature/refactoring awaiting review
+- 2026-12-24T17:55:01Z cb-8 run-end 31m reason:other: queue empty, story PR open, too little time for another full story stories:ConductionNL/keepiq#2459
