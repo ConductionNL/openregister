@@ -221,3 +221,5 @@
 - 2026-12-24T05:38:40Z jc-3 run-end 10m reason:other: stackiq SIG/coverage tails covered by open PRs, larpinq/launchpad notes show only Opus build or stack-bound work; no free Sonnet-feasible goal found lanes:app-stackiq
 2026-12-24T06:38:54Z jc-3 start
 2026-12-24T06:42:43Z jc-3 end app-larpinq larpinq#1446 SIG syncParticipants split
+2026-12-24T07:39:49Z jc-3 start
+2026-12-24T07:41:08Z jc-3 end app-versioniq green:covered scenarios:- perf:0 sig:1 unit
