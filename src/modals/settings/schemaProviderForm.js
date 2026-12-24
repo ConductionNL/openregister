@@ -1,0 +1,210 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The add and edit form of a schema provider as data: which kinds an
+ * administrator may pick, which configuration fields each kind asks for, the
+ * form state built from a stored provider, and the request body built from the
+ * form. A preset only takes its enabled state and credential; its other fields
+ * are locked.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
+ */
+
+/** The kinds a custom provider may have, in menu order (SchemaProvider::CUSTOM_KINDS). */
+export const CUSTOM_KINDS = Object.freeze([
+	'json-schema-url',
+	'json-schema-tree',
+	'openapi-document',
+	'objecttypen-api',
+	'rdf-vocabulary',
+])
+
+/** The configuration fields per kind; `type` is text, list, select or switch. */
+export const KIND_FIELDS = Object.freeze({
+	'json-schema-url': [{ key: 'url', type: 'text' }],
+	'json-schema-tree': [
+		{ key: 'repository', type: 'text' },
+		{ key: 'ref', type: 'text' },
+		{ key: 'path', type: 'text' },
+		{ key: 'fetchBase', type: 'text' },
+	],
+	'openapi-document': [{ key: 'url', type: 'text' }],
+	'objecttypen-api': [{ key: 'url', type: 'text' }],
+	'rdf-vocabulary': [
+		{ key: 'url', type: 'text' },
+		{ key: 'repository', type: 'text' },
+		{ key: 'format', type: 'select', options: ['auto', 'turtle', 'jsonld'] },
+		{ key: 'shapesUrl', type: 'text' },
+		{ key: 'preferShapes', type: 'switch' },
+		{ key: 'labelLanguages', type: 'list' },
+	],
+	'ggm-release': [],
+	'rdf-upload': [],
+})
+
+/**
+ * The label of a configuration field.
+ *
+ * @param {string} key The field key
+ * @param {(app: string, text: string) => string} t The translate function
+ * @return {string} The label
+ */
+export function fieldLabel(key, t) {
+	const labels = {
+		url: t('openregister', 'URL'),
+		repository: t('openregister', 'Repository (owner/name)'),
+		ref: t('openregister', 'Branch or tag'),
+		path: t('openregister', 'Folder'),
+		fetchBase: t('openregister', 'Raw file base URL'),
+		format: t('openregister', 'Format'),
+		shapesUrl: t('openregister', 'SHACL shapes URL'),
+		preferShapes: t('openregister', 'Prefer shapes over classes'),
+		labelLanguages: t('openregister', 'Label languages, comma separated'),
+	}
+	return labels[key] || key
+}
+
+/** SPDX ids the licence select offers; anything else is "Other". */
+export const LICENCES = Object.freeze([
+	'EUPL-1.2',
+	'CC-BY-4.0',
+	'CC-BY-SA-3.0',
+	'CC0-1.0',
+	'MIT',
+	'Apache-2.0',
+])
+
+/**
+ * The kind as a reader sees it.
+ *
+ * @param {string} kind The kind
+ * @param {(app: string, text: string) => string} t The translate function
+ * @return {string} The label
+ */
+export function kindLabel(kind, t) {
+	const labels = {
+		'json-schema-url': t('openregister', 'JSON Schema URL'),
+		'json-schema-tree': t('openregister', 'JSON Schema, GitHub folder'),
+		'openapi-document': t('openregister', 'OpenAPI document'),
+		'objecttypen-api': t('openregister', 'Objecttypen API'),
+		'rdf-vocabulary': t('openregister', 'RDF vocabulary'),
+		'rdf-upload': t('openregister', 'RDF upload'),
+		'ggm-release': t('openregister', 'GGM release'),
+	}
+	return labels[kind] || kind
+}
+
+/**
+ * The form state for a stored provider, or an empty custom one.
+ *
+ * @param {object|null} provider The stored provider
+ * @return {object} The form
+ */
+export function formFromProvider(provider) {
+	const source = provider || {}
+	const config = { ...(source.config || {}) }
+	if (Array.isArray(config.labelLanguages)) {
+		config.labelLanguages = config.labelLanguages.join(', ')
+	}
+	return {
+		id: source.id || '',
+		title: source.title || '',
+		kind: source.kind || 'json-schema-url',
+		enabled: source.enabled !== false,
+		config,
+		license: {
+			spdx: '',
+			name: '',
+			url: '',
+			attribution: '',
+			...(source.license || {}),
+		},
+		slugPrefix: source.slugPrefix || '',
+		allowedHosts: (source.allowedHosts || []).join(', '),
+		secret: '',
+		replaceSecret: !source.hasSecret,
+	}
+}
+
+/**
+ * Whether a field of the form can be changed: a preset only takes its enabled state and credential.
+ *
+ * @param {object|null} provider The stored provider
+ * @param {string} field The field name
+ * @return {boolean} Whether it is editable
+ */
+export function fieldEditable(provider, field) {
+	if (!provider || !provider.preset) {
+		return field !== 'id' || !provider
+	}
+	return field === 'enabled' || field === 'secret'
+}
+
+/**
+ * Split a comma or newline separated list.
+ *
+ * @param {string} value The list
+ * @return {string[]} The trimmed, non-empty items
+ */
+function splitList(value) {
+	return String(value || '')
+		.split(/[,\n]/)
+		.map((item) => item.trim())
+		.filter((item) => item !== '')
+}
+
+/**
+ * The request body for the form. A preset sends only `enabled` and a new
+ * credential; the credential is only sent when the admin typed one.
+ *
+ * @param {object} form The form
+ * @param {object|null} provider The stored provider, null for a new one
+ * @return {object} The body
+ */
+export function bodyFromForm(form, provider) {
+	const body = { enabled: form.enabled }
+	if (form.replaceSecret && form.secret !== '') {
+		body.secret = form.secret
+	}
+	if (provider && provider.preset) {
+		return body
+	}
+	// An existing provider keeps configuration keys the form does not show (idRewrite, checkBudget).
+	const shown = new Set(
+		Object.values(KIND_FIELDS)
+			.flat()
+			.map((field) => field.key),
+	)
+	const config = {}
+	if (provider) {
+		for (const [key, value] of Object.entries(form.config)) {
+			if (!shown.has(key)) {
+				config[key] = value
+			}
+		}
+	}
+	for (const field of KIND_FIELDS[form.kind] || []) {
+		const value = form.config[field.key]
+		if (value === undefined || value === '' || value === null) {
+			continue
+		}
+		config[field.key] = field.type === 'list' ? splitList(value) : value
+	}
+	const license = {}
+	for (const [key, value] of Object.entries(form.license)) {
+		if (String(value || '').trim() !== '') {
+			license[key] = String(value).trim()
+		}
+	}
+	return {
+		...body,
+		id: form.id.trim(),
+		title: form.title.trim(),
+		kind: form.kind,
+		config,
+		license,
+		slugPrefix: form.slugPrefix.trim(),
+		allowedHosts: splitList(form.allowedHosts),
+	}
+}

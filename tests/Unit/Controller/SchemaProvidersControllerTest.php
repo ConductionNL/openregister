@@ -226,6 +226,31 @@ class SchemaProvidersControllerTest extends TestCase {
 	}//end testAdminsSeeTheNightlyCheckSummary()
 
 	/**
+	 * The admin switch writes the nightly check setting and answers the new state; a non-boolean is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function testNightlyCheckSwitchWritesTheSetting(): void {
+		$this->params = ['enabled' => false];
+		$off = $this->controller(admin: true)->nightlyCheck();
+		$this->assertSame(200, $off->getStatus());
+		$this->assertFalse($off->getData()['enabled']);
+		$this->assertSame('false', $this->values['schema_import_nightly_check']);
+
+		$this->params = ['enabled' => 'true'];
+		$this->assertTrue($this->controller(admin: true)->nightlyCheck()->getData()['enabled']);
+		$this->assertSame('true', $this->values['schema_import_nightly_check']);
+
+		$this->params = ['enabled' => 'maybe'];
+		$bad = $this->controller(admin: true)->nightlyCheck();
+		$this->assertSame(422, $bad->getStatus());
+		$this->assertSame('invalid_setting', $bad->getData()['error']);
+		$this->assertSame('true', $this->values['schema_import_nightly_check']);
+	}//end testNightlyCheckSwitchWritesTheSetting()
+
+	/**
 	 * Scenario "A preset cannot be deleted or re-pointed": 422 naming the field.
 	 *
 	 * @return void
