@@ -160,3 +160,7 @@
 - 2026-12-24T00:39:19Z ag-8 run-end 28m(clock; uptime suggests ~10m more) reason:other: push budget for keepiq#2426 used and the remaining 2.1 board items need a design read; every priority 1-2 lane rechecked as waiting on unmerged PRs lanes:hub-github-dossiq-twoway-sync-1219(recheck),coordinator,or-schema-sources-l3(recheck),app-keepiq
 2026-12-24T01:12:14Z ag-8 start
 2026-12-24T01:48:36Z ag-8 end portal-boards-conduction-1220 READY portaliq#5043
+2026-12-24T04:10:34Z ag-8 start
+2026-12-24T04:11:45Z ag-8 end coordinator decided shillinq 3.1 + OR aggregate refresh; health unchanged
+2026-12-24T04:24:19Z ag-8 end app-filinq green:promo #2988 fixed by #3074 (pending merge) scenarios:- perf:0 sig:6 classes split
+2026-12-24T04:24:29Z ag-8 run-end ~45m

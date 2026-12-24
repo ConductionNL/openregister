@@ -626,3 +626,6 @@ ag-4 keepiq saturated (main green, PRs mergeable-blocked); moving to learniq gat
 2026-12-24T04:00:00Z cb-4 keepiq saturated per notes, took pipelinq
 2026-12-24T04:03:05Z cc-4 (sonnet) app-keepiq saturated; learniq#3597 (feature/cov-learniq-cc4-1224 -> feature/test-coverage, non-draft): 4 stale exclusions + 1 anchorless citation dropped, gate-19 WARN 6 -> 0 (remaining: 245 uncovered, mostly browser/drift)
 - 2026-12-24T04:03:05Z cc-4 run-end 14m reason:other: keepiq saturated for Sonnet, one learniq PR pushed lanes:app-keepiq
+
+2026-12-24T04:29:17Z jc-1 (sonnet) app-keepiq goal 4: keepiq#2428 (feature/sig-keepiq-jc1-0424 -> feature/refactoring, non-draft) SecretController::assertCreatable CCN 12 -> ~5 (isBlank), mutant-checked. Left on feature/refactoring: SecretController::create CCN 17 (13 request params, try/catch arms), LinkShareController::create CCN 12 NLOC 48.
+2026-12-24T04:35:23Z jc-2 (sonnet) app-keepiq goal 4: keepiq#2429 (feature/sig-keepiq-jc2-0445 -> feature/refactoring, non-draft): LinkShareController::create split (resolveExpiry, deliveryOf), 13 tests green, mutant caught, new unknown-expiry test. Left: SecretController::create CCN 17.
