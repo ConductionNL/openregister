@@ -293,3 +293,6 @@ Note: the CustomerMaster schema default stays 30 (the merged earlier fragment se
 
 ## ConductionNL/hydra#855
 - 2026-12-24T10:10Z (coordinator round, pool ag-7) hermiq's SeedHydraTriageAgent expects register `hydra` with a `stage` schema, but hydra-register-data-plane built `hydra-cache` with only `change`, `cycle` and `finding`, and its acceptance criterion forbids `stage`. Choose: (a) change hermiq to `hydra-cache`, read `change, cycle, finding`, and take the label vocabulary from `change.stageLabel` (the worker recommends this, and the story then shrinks to two live-instance pieces: `hermiq.hydra.commandFlowId` and the hydra-console OpenBuild app); or (b) add a `stage` schema to hydra, which reverses its spec. This reverses a spec, so the coordinator did not decide it. The full question is on the issue.
+
+## ConductionNL/launchpad#4655
+REQ-FPS-007 first-paint check still fails on GitHub runners at 408 ms against the 400 ms limit (ADR-124 budget passes; runner spread is 338 to 408 ms for identical code). Options from the worker: (a) measure against the same-run floor page (floor first paint + 100 ms), or (b) re-baseline the limit. Needs a decision on which gate definition to use.
