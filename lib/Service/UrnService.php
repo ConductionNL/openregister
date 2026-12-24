@@ -28,14 +28,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Urn\UrnCatalogLookup;
 use OCA\OpenRegister\Service\Urn\UrnInstanceSlug;
 use OCA\OpenRegister\Service\Urn\UrnMoveTrail;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
@@ -79,6 +77,13 @@ class UrnService implements UrnServiceInterface {
 	private const URN_REGEX = '/^urn:([a-zA-Z0-9][a-zA-Z0-9-]{1,31}):(.+)$/i';
 
 	/**
+	 * Finds the register and schema a URN names.
+	 *
+	 * @var UrnCatalogLookup
+	 */
+	private readonly UrnCatalogLookup $lookup;
+
+	/**
 	 * Follows a record from the address its URN names to where it lives now.
 	 *
 	 * @var UrnMoveTrail
@@ -102,12 +107,13 @@ class UrnService implements UrnServiceInterface {
 	 * @param AuditHistoryInterface     $trail The objects' `moved` entries, which a URN follows after a move.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		SchemaCatalogInterface $catalog,
 		private readonly IURLGenerator $urlGenerator,
 		IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		AuditHistoryInterface $trail,
 	) {
+		$this->lookup   = new UrnCatalogLookup(catalog: $catalog, logger: $logger);
 		$this->moves    = new UrnMoveTrail(trail: $trail, logger: $logger);
 		$this->instance = new UrnInstanceSlug(appConfig: $appConfig, urlGenerator: $urlGenerator);
 	}//end __construct()
@@ -272,11 +278,12 @@ class UrnService implements UrnServiceInterface {
 	}//end resolveUrl()
 
 	/**
-	 * The register and schema a parsed URN of this instance names.
+	 * The register and schema a parsed URN of this instance names; none for an
+	 * unparsable or cross-instance URN or an unknown register or schema.
 	 *
 	 * @param array<string, string>|null $parts The parsed URN.
 	 *
-	 * @return array{0: Register, 1: Schema}|array{} Both, or none for an unparsable or cross-instance URN or an unknown register or schema.
+	 * @return array{0: \OCA\OpenRegister\Db\Register, 1: \OCA\OpenRegister\Db\Schema}|array{} Both, or none.
 	 */
 	private function localTarget(?array $parts): array {
 		// A cross-instance URN — resolution is out of scope for v1.
@@ -284,8 +291,8 @@ class UrnService implements UrnServiceInterface {
 			return [];
 		}
 
-		$register = $this->findRegister(ref: $parts['register']);
-		$schema = $this->findSchema(ref: $parts['schema']);
+		$register = $this->lookup->register(ref: $parts['register']);
+		$schema = $this->lookup->schema(ref: $parts['schema']);
 		if ($register === null || $schema === null) {
 			return [];
 		}
@@ -333,8 +340,8 @@ class UrnService implements UrnServiceInterface {
 	 * @return array{register: string, schema: string}|null Null when either does not resolve.
 	 */
 	private function resolvedSlugs(string $registerRef, string $schemaRef): ?array {
-		$register = $this->findRegister(ref: $registerRef);
-		$schema = $this->findSchema(ref: $schemaRef);
+		$register = $this->lookup->register(ref: $registerRef);
+		$schema = $this->lookup->schema(ref: $schemaRef);
 		if ($register === null || $schema === null) {
 			return null;
 		}
@@ -464,7 +471,7 @@ class UrnService implements UrnServiceInterface {
 			return null;
 		}
 
-		$register = $this->findRegister(ref: $registerRef);
+		$register = $this->lookup->register(ref: $registerRef);
 		return $register?->getSlug();
 	}//end resolveRegisterSlug()
 
@@ -480,56 +487,7 @@ class UrnService implements UrnServiceInterface {
 			return null;
 		}
 
-		$schema = $this->findSchema(ref: $schemaRef);
+		$schema = $this->lookup->schema(ref: $schemaRef);
 		return $schema?->getSlug();
 	}//end resolveSchemaSlug()
-
-	/**
-	 * Find a register by id, uuid, or slug. Returns null on miss.
-	 *
-	 * @param string $ref The register reference.
-	 *
-	 * @return Register|null The register entity, or null on miss.
-	 */
-	private function findRegister(string $ref): ?Register {
-		return $this->quietly(
-			failure: sprintf('register lookup failed for "%s"', $ref),
-			lookup: fn (): Register => $this->catalog->registers()->find($ref, _rbac: false, _multitenancy: false)
-		);
-	}//end findRegister()
-
-	/**
-	 * Find a schema by id, uuid, or slug. Returns null on miss.
-	 *
-	 * @param string $ref The schema reference.
-	 *
-	 * @return Schema|null The schema entity, or null on miss.
-	 */
-	private function findSchema(string $ref): ?Schema {
-		return $this->quietly(
-			failure: sprintf('schema lookup failed for "%s"', $ref),
-			lookup: fn (): Schema => $this->catalog->schemas()->find($ref, _rbac: false, _multitenancy: false)
-		);
-	}//end findSchema()
-
-	/**
-	 * Run a lookup, null on a miss; any other failure is logged at debug and also yields null.
-	 *
-	 * @param string $failure The debug message prefix for a failed lookup.
-	 * @param \Closure(): T $lookup The lookup.
-	 *
-	 * @template T of object
-	 *
-	 * @return T|null
-	 */
-	private function quietly(string $failure, \Closure $lookup): ?object {
-		try {
-			return $lookup();
-		} catch (DoesNotExistException $e) {
-			return null;
-		} catch (\Throwable $e) {
-			$this->logger->debug('[UrnService] ' . $failure . ': ' . $e->getMessage());
-			return null;
-		}
-	}//end quietly()
 }//end class
