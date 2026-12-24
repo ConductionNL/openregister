@@ -193,3 +193,6 @@
 2026-12-24T02:55:38Z jc-5 start
 2026-12-24T03:56:08Z jc-5 start
 2026-12-24T03:58:32Z jc-5 end app-stackiq green:covered scenarios:0 perf:0 sig:3 units
+2026-12-24T04:56:11Z jc-5 start
+2026-12-24T04:57:49Z jc-5 end app-filinq green:yes sig:1 unit
+- 2026-12-24T04:57:49Z jc-5 run-end 10m reason:other: filinq remaining SIG units need class splits, other app lanes leased or Sonnet-saturated per lastrun notes lanes:app-filinq

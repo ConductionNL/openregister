@@ -93,3 +93,5 @@
 - 2026-12-24T03:21:48Z ag-1 run-end 7m reason:other: every free lane is leased, waiting on a merge, Opus-only, or already covered by open PRs; versioniq DONE lanes:app-versioniq
 2026-12-24T04:08:57Z cc-5 (sonnet) versioniq DONE; fleet scan: shillinq main PHPUnit red covered by open fix-main-green PRs #4193/#4194, integriq/decidiq reds already owned; no Sonnet-sized work free. Nothing pushed to app repos.
 - 2026-12-24T04:08:57Z cc-5 run-end 12m reason:other: every free lane is leased, waiting on a merge, Opus-only or covered by open PRs; versioniq DONE lanes:app-versioniq
+2026-12-24T04:54:10Z cc-3 (sonnet) versioniq short check: main 4476bbbb 30 success, 4 failures (known [budget] latency flake), only #1191 (non-draft, in flight). DONE (coverage tail excepted)
+- 2026-12-24T04:54:10Z cc-3 run-end 8m reason:other: all free lanes leased, waiting on merges/refstack or Opus-only; versioniq DONE lanes:app-versioniq

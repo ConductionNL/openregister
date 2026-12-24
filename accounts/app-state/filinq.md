@@ -606,3 +606,5 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - TRAP: BatchAnonymizationControllerOutputFormatTest and AnonymizationOutputFormatResolutionTest read the batch output-format code by file/method name: they now point at Controller/Support/BatchRunChoices.
 - WITHDRAWN #3068 (FinalDocumentService 53) and #3071 (CaseSystemDeliveryService 58, DocumentVersionService 51): their helpers push classes over phpmd 50; move them into Support/ collaborators, then READY again. Conflicts: #3070 vs #3068, #3073 vs #3063, #3072 vs #3071.
 - Next: after #3074 merges, re-read #2988's checks (Quality Report, any E2E); then the class splits listed above (CorrespondenceService, IntakeService, AnonymizationService, CaseArchiveService need a Support/ collaborator before more helpers).
+
+2026-12-24T04:57:49Z jc-5 (sonnet) app-filinq goal 4: filinq#3075 (feature/sig-filinq-jc5b-1224 -> feature/refactoring, non-draft): ValidationRunner::validateObject under 25 NLOC. All open filinq PRs mergeable (no conflicts). Rest needs class splits.
