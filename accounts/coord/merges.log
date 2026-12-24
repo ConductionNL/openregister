@@ -7,3 +7,4 @@
 2026-12-24T16:26:31Z pool-merge merged 5 skipped 329: buildiq#2597@7bb23f1f hermiq#2622@c7581266 humaniq#1734@6051738d learniq#3596@0e1351d4 shillinq#4232@2c6e7604 
 2026-12-24T16:57:23Z pool-merge merged 9 skipped 331: dossiq#10342@ebaaa284 integriq#5207@7cc4d0ba pipelinq#5585@bc8b8a7c pipelinq#5615@0626033e portaliq#4986@89a11cf3 stackiq#2986@7e3560bc thematiq#3733@943de7d2 thematiq#3735@61d133a3 thematiq#3756@cc123e1f 
 2026-12-24T17:27:48Z pool-merge merged 11 skipped 320: keepiq#2432@bf779dce keepiq#2437@d8351d16 keepiq#2438@183f7d30 nextcloud-vue#3661@d8885571 nextcloud-vue#3657@0a96c169 openregister#16608@d0545189 portaliq#4990@5fcabfad portaliq#4995@970fd413 portaliq#4994@e801d09e shillinq#4173@4e73072b stackiq#3013@ab52e4f8 
+2026-12-24T17:57:07Z pool-merge merged 4 skipped 313: integriq#5208@349f1716 launchpad#4643@63d1b03e pipelinq#5586@a55ff2af portaliq#5158@b482acea 
