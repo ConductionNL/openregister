@@ -265,6 +265,52 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	}//end outcomeOf()
 
 	/**
+	 * How far a suspended run got, per step that keeps progress; null for any other run.
+	 *
+	 * @param FlowRun $run The run, read with or without its context.
+	 *
+	 * @return array<string, array>|null The progress by step id, or null.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	#[\Override]
+	public function progressOf(FlowRun $run): ?array {
+		if ((string)$run->getStatus() !== FlowRun::STATUS_SUSPENDED) {
+			return null;
+		}
+
+		$context = ($run->getContext() ?? $this->storedContext(runId: (int)$run->getId()));
+		$progress = [];
+		foreach ((array)($context[FlowRun::RESUME_STATE_KEY] ?? []) as $stepId => $slot) {
+			if (is_array($slot) === true && is_array($slot[FlowRun::PROGRESS_KEY] ?? null) === true) {
+				$progress[(string)$stepId] = $slot[FlowRun::PROGRESS_KEY];
+			}
+		}
+
+		return $progress;
+	}//end progressOf()
+
+	/**
+	 * A run's stored context, read on its own.
+	 *
+	 * @param int $runId The run's id.
+	 *
+	 * @return array The context.
+	 */
+	private function storedContext(int $runId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('context')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($runId, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$raw = $result->fetchOne();
+		$result->closeCursor();
+
+		return (array)json_decode((string)$raw, true);
+	}//end storedContext()
+
+	/**
 	 * The log column of one run as stored, an empty list when it holds none.
 	 *
 	 * @param int $runId The run.
