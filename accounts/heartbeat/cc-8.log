@@ -274,3 +274,6 @@
 2026-12-24T18:58:14Z cc-8 note review queue empty (cached); --live lists only promotions openregister#16482, portaliq#4846, buildiq#2539 (10k-28k lines, not reviewable in full in one run)
 - 2026-12-24T18:58:14Z cc-8 run-end 28m reason:other: three stories advanced, queue empty, remaining ready stories need a live stack or more than the time left stories:ConductionNL/portaliq#5154,ConductionNL/filinq#3086,ConductionNL/thematiq#3758
 2026-12-24T21:29:16Z cc-8 start
+2026-12-24T21:53:37Z cc-8 note review of stackiq#3043 read in full (no findings), but auto mode blocked posting the APPROVE and merging; posted unclaim-review, PR back in the queue
+2026-12-24T21:53:37Z cc-8 end ConductionNL/dossiq#10374 PR #10395 into feature/refactoring (4 units split: recordPlanned, recordStep, StatusMoveEntry::recordMove, FindingRecorder::record); claim released
+- 2026-12-24T21:53:37Z cc-8 run-end 25m reason:other: auto mode blocks review verdicts, one maintainability batch done, remaining assigned stories need a live stack or a deploy stories:ConductionNL/dossiq#10374
