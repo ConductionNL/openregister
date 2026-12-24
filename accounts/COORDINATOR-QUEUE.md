@@ -345,3 +345,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T04:27:22Z jc-1 launchpad#4641 SIG PageController::index split (feature/refactoring)
 - 2026-12-24T04:29:17Z jc-1 keepiq#2428 SIG assertCreatable (feature/refactoring)
 - 2026-12-24T04:30:27Z jc-1 portaliq#5053 SIG PortalRecordHeadLinks::link (feature/refactoring)
+2026-12-24T04:54:52Z or-schema-sources-l4 (pool jc-3) READY openregister#16933 68e14b55c (L4 Objecttypen adapter: importer, catalogue, mapping, detector, 13 new tests, 205 SchemaImport unit tests green; phpcs/phpmd/psalm clean on new code; phpstan and check:strict not run in sandbox)
