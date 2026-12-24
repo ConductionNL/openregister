@@ -2310,3 +2310,4 @@
 2026-12-24T07:54:16Z cb-3 end app-openregister saturated for Sonnet
 2026-12-24T08:19:47Z cb-7 start
 2026-12-24T08:44:08Z cb-2 start
+2026-12-24T08:45:02Z cb-7 end app-stackiq green:main red only on Newman budget timing (no code red) scenarios:+8 annotated (view-enrichment-api) perf:0 sig:2 PRs unblocked
