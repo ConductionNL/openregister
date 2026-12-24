@@ -835,3 +835,5 @@
 
 2026-12-24T04:53:29Z cb-1 (sonnet) app-portaliq goal 4: portaliq#5058 (feature/sig-portaliq-cb1-0440 -> feature/refactoring, non-draft): OwnSessions::liveRows, SubmissionReceiptPdf::ownReceipt, EventRsvpService::attempt, CollectionListKeys::rowsWhen under CCN 11 (predicates extracted), tests green, mutants caught. Left (CCN 11): CmsEditorController::editingContext (guards, needs a controller test run). Recipe: composer-local install needs 2 calls.
 - 2026-12-24T04:53:29Z cb-1 run-end 22m reason:other: stackiq saturated for Sonnet; one portaliq SIG PR (#5058), remaining unit is editingContext lanes:app-stackiq,app-portaliq
+2026-12-24T04:39:28Z ag-3 (sonnet) app-portaliq goal 4: portaliq#5055 (CollectionListKeys::rowsWhen isValueList, mutant caught) and the OwnSessions::liveRows isLive PR (feature/sig-portaliq-ag3-0451 -> feature/refactoring, non-draft). Left (CCN 11): SubmissionReceiptPdf::ownReceipt, EventRsvpService::attempt, CmsEditorController::editingContext.
+- 2026-12-24T04:40:17Z ag-3 run-end 20m reason:other: remaining app lanes saturated for Sonnet per notes, 3 portaliq SIG PRs pushed lanes:thematiq-css-consolidation,app-portaliq
