@@ -674,3 +674,6 @@
 - 2026-12-24T05:09:27Z cc-5 run-end 25m reason:other: learniq saturated for Sonnet per 8 prior notes, all other app-* lanes just run by other workers lanes:app-learniq
 2026-12-24T05:56:34Z jc-5 (sonnet) app-learniq: main green, nothing Sonnet-sized (PG stack scenarios, drift decisions); released, taking app-buildiq SIG units.
 2026-12-24T06:05:00Z cb-4 (sonnet) app-learniq: saturated for Sonnet per notes; released, taking app-humaniq goal 4
+
+2026-12-24T06:31:26Z cc-4 (sonnet) app-learniq goal 4: learniq#3599 (feature/refactoring-learniq-cc4-1224 -> feature/refactoring, non-draft): 11 PHP units split into helpers (full tests/Unit 9365 green, phpcs clean). More candidates: lizard over lib/ lists ~1268 PHP units over 15 NLOC with ccn<=8 (script: load lizard via check_sig_maintainability.load_lizard()). composer --prefer-source took ~15 min.
+- 2026-12-24T06:31:26Z cc-4 run-end 35m reason:other: one refactor PR pushed on learniq, lane released lanes:app-learniq

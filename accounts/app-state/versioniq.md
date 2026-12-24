@@ -96,3 +96,9 @@
 2026-12-24T04:54:10Z cc-3 (sonnet) versioniq short check: main 4476bbbb 30 success, 4 failures (known [budget] latency flake), only #1191 (non-draft, in flight). DONE (coverage tail excepted)
 - 2026-12-24T04:54:10Z cc-3 run-end 8m reason:other: all free lanes leased, waiting on merges/refstack or Opus-only; versioniq DONE lanes:app-versioniq
 2026-12-24T05:50Z jc-4 versioniq DONE (coverage tail needs forge fixture), checking fleet
+
+## 2026-12-24T06:26:35Z jc-7 (opus) app-versioniq goal 4
+- versioniq#1193 (feature/sig-versioniq-jc7-1224 -> feature/refactoring, non-draft): MinimumAgePlanner::plan + SecurityReportService::pairs split, new SecurityReportServiceTest case. Ratchet 0.
+- NOTE: versioniq is not DONE for SIG: lizard on feature/refactoring lists ~360 units over the bounds (NLOC>15 or CCN>5), the largest AdvisoryExposureTracker::track 45, InstallerService::getAppVersions 38, ApiController::pinApp 37 / auditLog 36, InstanceSettings::update 35, AdvisoryRefreshJob::run 35. versioniq has no phpmd in check:strict, so no class-size trap here.
+- Sandbox: unit-only suite runs (tests/phpunit-unit-only.xml); php-cs-fixer needs `composer install` in vendor-bin/cs-fixer; psalm (vendor-bin/psalm) crashes on autoload scanning here.
+- 2026-12-24T06:31:22Z jc-7: versioniq#1193 now 6 units (track, auditLog, update, pinApp added), head 65692ec3. Full unit-only suite: 2 failures, both installer goldens "root not writable" (sandbox runs as root; environmental). Next largest: InstallerService::getAppVersions 38, AdvisoryRefreshJob::run 35, then ~350 smaller.
