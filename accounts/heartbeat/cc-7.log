@@ -207,3 +207,5 @@
 2026-12-23T22:22:00Z cc-7 start
 2026-12-23T22:59:37Z cc-7 end or-main-gates-spec-1223 READY openregister#16911 (gate 57)
 - 2026-12-23T22:59:37Z cc-7 run-end 39m reason:other: all priority-1/2 lanes wait on merges or Ruben; or-main-gates-spec done for this run (only gate 57 was unclaimed, PR #16911), too little time left for another goal lanes:hub-keepiq-passwork-finish-1219(skipped, waiting),or-main-gates-spec-1223
+2026-12-24T00:22:09Z cc-7 start
+2026-12-24T00:22:52Z cc-7 end app-versioniq DONE, nothing for opus

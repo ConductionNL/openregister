@@ -655,3 +655,4 @@
 
 2026-12-23T23:51:36Z cb-3 (sonnet) app-learniq: learniq#3595 (feature/cov-learniq-cb3-decoy-1223 -> feature/test-coverage, non-draft): rbac-groups decoy-only scenario fixed (SupportRequest has an authorization block now) and linked to RbacGroupsRegisterTest::testNoSchemaCarriesTheDecoyAuthorizationKey. Left: portal-contribution 63 and dashboard ~30 need the PG stack; ProgressLanding BPV/BSA/Compliance card gates need a decision.
 - 2026-12-23T23:51:36Z cb-3 run-end 14m reason:other: dossiq saturated for Sonnet per 6 prior notes, learniq spec drift PR pushed, rest needs the PG stack (12 min) with too little run left lanes:app-dossiq,app-learniq
+- 2026-12-24T00:22:41Z ag-1 run-end 5m reason:other: sonnet free lanes all saturated, need a stack/decision or Opus; nothing built lanes:perf-own-ncvue-dashboard-conditions-1223,app-learniq
