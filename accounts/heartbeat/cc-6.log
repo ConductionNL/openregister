@@ -221,3 +221,4 @@
 2026-12-24T20:15:43Z cc-6 start
 - 2026-12-24T20:17:44Z cc-6 run-end 8m reason:other: auto mode blocked posting review/merge for nextcloud-vue#3675 (review read in full, APPROVE not posted; claim left to expire) stories:none
 2026-12-24T21:16:18Z cc-6 start
+- 2026-12-24T21:17:45Z cc-6 run-end 6m reason:other: auto mode blocked posting APPROVE and merge for nextcloud-vue#3675 again (review read in full; claim left to expire) stories:none
