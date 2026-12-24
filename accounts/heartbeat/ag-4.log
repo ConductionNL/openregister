@@ -108,3 +108,5 @@
 2026-12-24T03:42:44Z ag-4 start
 2026-12-24T03:44:23Z ag-4 end app-openregister withdrew #16638 (superseded)
 2026-12-24T04:42:03Z ag-4 start
+2026-12-24T05:31:22Z ag-4 end app-integriq green:covered scenarios:n/a perf:0 sig:~20 units (integriq#5142)
+- 2026-12-24T05:31:22Z ag-4 run-end 50m reason:other: integriq SIG units done in one PR (#5142), state push was slow on the shallow clone lanes:app-integriq
