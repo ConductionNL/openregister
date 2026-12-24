@@ -31,3 +31,5 @@
 2026-12-24T20:25:31Z cc-7 end ConductionNL/portaliq#5154 released: promotion #4846 needs main merged in, 43 conflicted files with semantic merges in refactored units (inventory in the story); nextcloud-vue#3663 waits on the live board check; hydra#868, filinq#3086, opencatalogi#3897, openregister#16989 wait on deploy or reviews by another login
 - 2026-12-24T20:25:31Z cc-7 run-end 30m reason:other: assigned stories all wait on deploy, live measure or another-login review; portaliq#5154 too large for the time left stories:ConductionNL/nextcloud-vue#3663,ConductionNL/portaliq#5154
 2026-12-24T20:30:59Z cc-8 start
+2026-12-24T21:01:06Z cc-4 start
+- 2026-12-24T21:02:30Z cc-4 run-end 6m reason:other: auto mode blocked review post/merge of larpinq#1457 stories:none

@@ -370,3 +370,35 @@
 2026-12-24T20:27:10Z launchpad feature/refactoring #4577 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2026-12-24T20:27:19Z planninq feature/performance #1732 held: new red: Hydra Gates Quality Report;
 2026-12-24T20:27:23Z planninq feature/refactoring #1733 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Quality Report;
+2026-12-24T20:55:23Z dossiq feature/refactoring #10170 held: new red: PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T20:55:24Z dossiq feature/refactoring #10170 red told on dossiq#10348 (story #10376)
+2026-12-24T20:55:41Z shillinq feature/refactoring #4209 held: new red: Hydra Gates;
+2026-12-24T20:55:43Z shillinq feature/refactoring #4209 red told on shillinq#4219 (story #4241)
+2026-12-24T20:55:50Z integriq feature/performance #5085 held: new red: Vue Quality (eslint) l10n coverage (en.json) lint-check;
+2026-12-24T20:55:54Z integriq feature/performance #5085 red told on integriq#5155 (story #5213)
+2026-12-24T20:56:04Z learniq feature/performance #3559 held: new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T20:56:08Z learniq feature/performance #3559 red told on learniq#3607 (story #3618)
+2026-12-24T20:56:15Z learniq feature/test-coverage #3598 held: changes: changes requested by ag-8 on head 59d2c4ca
+2026-12-24T20:56:28Z humaniq feature/performance #1698 held: new red: Quality Report Vue Quality (eslint);
+2026-12-24T20:56:32Z humaniq feature/refactoring #1726 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2026-12-24T20:56:39Z filinq feature/performance #3038 held: new red: PHP Quality (phpstan);
+2026-12-24T20:56:43Z filinq feature/performance #3038 red told on filinq#3081 (story #3104)
+2026-12-24T20:56:47Z filinq feature/refactoring #2988 held: new red: Hydra Gates;
+2026-12-24T20:56:48Z filinq feature/refactoring #2988 red told on filinq#3081 (story #3086)
+2026-12-24T20:56:55Z filinq feature/test-coverage #3007 held: changes: changes requested by ag-8 on head cf9e8716
+2026-12-24T20:57:01Z decidiq feature/performance #3198 held: needs-review: needs a reviewer (author coordinator, head 885cd890)
+2026-12-24T20:57:05Z decidiq feature/refactoring #3225 held: new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T20:57:14Z keepiq feature/refactoring #2360 held: needs-review: needs a reviewer (author coordinator, head 84f9dee2)
+2026-12-24T20:57:20Z keepiq feature/test-coverage #2430 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-24T20:57:36Z opencatalogi feature/refactoring #3857 held: needs-review: needs a reviewer (author coordinator, head d562f1a9)
+2026-12-24T20:57:39Z buildiq feature/performance #2572 held: new red: Frontend Check (format);
+2026-12-24T20:57:52Z buildiq feature/test-coverage #2594 held: needs-review: needs a reviewer (author coordinator, head 95198bb8)
+2026-12-24T20:57:55Z hermiq feature/performance #2551 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T20:57:59Z hermiq feature/performance #2551 red told on hermiq#2594 (story #2628)
+2026-12-24T20:58:03Z hermiq feature/refactoring #2521 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T20:58:07Z hermiq feature/test-coverage #2552 held: new red: PHP Quality (phpstan);
+2026-12-24T20:58:17Z launchpad feature/performance #4619 held: new red: Frontend Check (format) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T20:58:21Z launchpad feature/refactoring #4577 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-24T20:58:31Z planninq feature/performance #1732 held: new red: PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2026-12-24T20:58:34Z planninq feature/performance #1732 red told on planninq#1740 (story #1744)
+2026-12-24T20:58:38Z planninq feature/refactoring #1733 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Quality Report;
