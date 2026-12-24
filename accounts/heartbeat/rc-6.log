@@ -98,3 +98,4 @@
 2026-12-24T21:02:32Z rc-6 start
 2026-12-24T21:04:28Z rc-6 end none no story built: queue PRs too large to review in full (portaliq#5164 unclaimed), gh token identity is bobdebouwer-conduction not reinecluade-conduction
 - 2026-12-24T21:04:28Z rc-6 run-end 15m reason:other: gh identity mismatch + only oversized PRs in review queue + promotion stories need full NC stack/overlap with jc-5 stories:none
+2026-12-24T22:02:59Z rc-6 start
