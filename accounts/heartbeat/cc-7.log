@@ -209,3 +209,4 @@
 - 2026-12-23T22:59:37Z cc-7 run-end 39m reason:other: all priority-1/2 lanes wait on merges or Ruben; or-main-gates-spec done for this run (only gate 57 was unclaimed, PR #16911), too little time left for another goal lanes:hub-keepiq-passwork-finish-1219(skipped, waiting),or-main-gates-spec-1223
 2026-12-24T00:22:09Z cc-7 start
 2026-12-24T00:22:52Z cc-7 end app-versioniq DONE, nothing for opus
+2026-12-24T00:48:31Z cc-7 end app-pipelinq #5581; end app-stackiq dup of #2986; thematiq #3730
