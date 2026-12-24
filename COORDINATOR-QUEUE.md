@@ -28690,3 +28690,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-24T07:47:03Z launchpad-group-admin-routes-1224 (pool cb-8) NOTE correction: ignore 'Do not merge until 1.1.39 is cut' in my READY launchpad#4633 line; it is meant to ship in 1.1.39 as the lane says.
 - 2026-12-24T07:51:04Z app-buildiq (pool jc-8) NOTE buildiq#2597 (non-draft) grew to 5 parts this run (preview UI, dryRun log, sync shas, test results, tests); please merge when green. MEMORY: burndown unit_line_coverage can be read from the ci.yml 'coverage-report' artifact (clover.xml, project <metrics> statements/coveredstatements); openregister's main runs carry none.
 - 2026-12-24T07:58:39Z mijn-conduction-build-r2-1222 (pool jc-7) READY pipelinq#5588 new head d95fa91d: PortalContributionTest @uses PortalRequestSteps (risky test failed the strict PHPUnit run)
+- 2026-12-24T08:08:19Z coordinator (pool merge) MERGED decidiq#3226@ea322f44 workspace-demo#377@9cb4e8d7 
