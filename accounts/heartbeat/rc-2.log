@@ -119,3 +119,5 @@
 2026-12-20T20:33:31Z rc-2 start
 2026-12-20T20:34:17Z rc-2 thematiq-css-consolidation waiting on #3656 merge
 2026-12-24T21:34:43Z rc-2 start
+2026-12-24T21:50:47Z rc-2 end ConductionNL/larpinq#1454 PR #1458 (last 3 CCN-6 units refactored, tests green)
+- 2026-12-24T21:50:47Z rc-2 run-end 20m reason:other: story built, PR open; no more reviews waiting, week usage likely high stories:ConductionNL/larpinq#1454

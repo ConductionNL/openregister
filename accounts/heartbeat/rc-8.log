@@ -64,3 +64,5 @@
 2026-12-20T20:16:07Z rc-8 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
 - 2026-12-20T20:16:07Z rc-8 run-end 1m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none
 2026-12-24T21:17:10Z rc-8 start
+2026-12-24T21:55:09Z rc-8 end ConductionNL/learniq#3618 PR learniq#3619 fixes phpcs/phpmd/phpstan/PHPUnit reds of promotion #3559, awaiting review
+- 2026-12-24T21:55:09Z rc-8 run-end 38m reason:other: review queue empty, too little time left for another story stories:ConductionNL/learniq#3618
