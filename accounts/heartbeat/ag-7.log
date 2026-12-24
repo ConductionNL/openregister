@@ -117,3 +117,4 @@
 2026-12-24T06:33:27Z ag-7 end app-filinq green:yes scenarios:n/a perf:0 sig:13 units (#3077) cov:7 traits (#3078)
 - 2026-12-24T06:33:27Z ag-7 run-end 31m reason:context-full lanes:iafc-eboekhouden-booking,app-filinq
 - 2026-12-24T07:22:50Z ag-7 run-end ~30m reason:other: remaining archive candidates overlap open PRs; context large lanes:coordinator,app-shillinq,app-launchpad,app-humaniq,app-integriq,app-openregister,nextcloud-vue
+2026-12-24T08:04:42Z ag-7 start
