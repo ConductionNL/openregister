@@ -2287,3 +2287,5 @@
 2026-12-24T01:19:57Z cb-7 end coordinator keepiq decision, health
 2026-12-24T01:20:51Z cb-1 end app-filinq green:yes scenarios:n/a perf:0 sig:~70 units (filinq#3071)
 2026-12-24T01:45:43Z cb-7 end app-keepiq green:yes(main) scenarios:- perf:0 sig:0 build: keepiq#2426 +4 commits
+2026-12-24T01:46:12Z cb-7 end app-hermiq green:covered(open PRs) scenarios:- perf:0 sig:0 build: blocked on live credentials
+- 2026-12-24T01:46:12Z cb-7 run-end 29m reason:other: coordinator pass done (keepiq QUESTION decided), then built that decision plus two board gaps as 4 commits on keepiq#2426 (push budget for that PR used, one PR per repo per run); app-hermiq's open tasks all need live accounts or keys; the ~15 minutes left are too short for an openregister setup (composer ~12 min) to build the routed findOpenByKind item lanes:coordinator,app-keepiq(keepiq#2426),app-hermiq
