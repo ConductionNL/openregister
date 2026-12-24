@@ -172,3 +172,6 @@
 2026-12-24T03:16:04Z cb-6 continuing: previous run-end line retracted (clock showed ~4m used)
 2026-12-24T03:19:43Z cb-6 end app-buildiq green:unchecked scenarios:n/a perf:0 sig:1 (buildiq#2593)
 - 2026-12-24T03:19:43Z cb-6 run-end 7m reason:other: two PRs pushed (keepiq#2427, buildiq#2593); ended early under the 45-minute target, no blocker named, the session kept stalling lanes:app-keepiq,app-buildiq
+2026-12-24T06:14:17Z cb-6 start
+2026-12-24T06:31:00Z cb-6 end app-integriq green:covered scenarios:n/a perf:0 sig:5 units
+- 2026-12-24T06:31:00Z cb-6 run-end 38m reason:context-full lanes:app-integriq

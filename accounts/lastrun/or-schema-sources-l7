@@ -1,1 +1,1 @@
-2026-12-24T05:21:33Z jc-8 DRAFT openregister#16936 (branch feature/schema-import-external-sources-l7 @a66a244e): L7.1 section + dialog + nightly switch route, L7.2 jest 16 tests; NEXT: PHPUnit/check:strict, locale parity for 48 new en keys, L7.3 Playwright, then READY
+2026-12-24T06:23:39Z cc-6 DRAFT openregister#16936: pushed 36 locale commits (48 keys x 36 locales, parity+test:l10n green, selfcheck pass except pre-existing rm informal forms), PHPUnit controller test + jest 15 + eslint/prettier green; NEXT: composer check:strict, L7.3 Playwright, then READY
