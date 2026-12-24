@@ -139,3 +139,4 @@
 2026-12-24T17:46:28Z ag-4 end ConductionNL/opencatalogi#3906 review not posted (auto mode blocked post/accept)
 - 2026-12-24T17:46:28Z ag-4 run-end 8m reason:other: auto mode blocked accept/merge and review post stories:none
 2026-12-24T18:43:10Z ag-4 start
+- 2026-12-24T18:43:57Z ag-4 run-end 4m reason:other: auto mode blocked review-queue merge stories:none
