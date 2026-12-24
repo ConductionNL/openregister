@@ -296,3 +296,6 @@ Note: the CustomerMaster schema default stays 30 (the merged earlier fragment se
 
 ## ConductionNL/launchpad#4655
 REQ-FPS-007 first-paint check still fails on GitHub runners at 408 ms against the 400 ms limit (ADR-124 budget passes; runner spread is 338 to 408 ms for identical code). Options from the worker: (a) measure against the same-run floor page (floor first paint + 100 ms), or (b) re-baseline the limit. Needs a decision on which gate definition to use.
+
+## ConductionNL/stackiq#3023
+Stackiq retire-old-portal-routes is done except K2, the participant routes (GET /api/aangeboden-gebruik/afnemer, /deelnemers, PUT .../set-self, DELETE .../deny), already removed by stackiq#2604 before the 12 Dec keep decision. Option (a): confirm the participant direction is no longer a flow, tick task 3, archive the change, close the story (recommended: nothing calls them). Option (b): revert the K2 part of #2604. (coordinator 2026-12-24T12:19:30Z)
