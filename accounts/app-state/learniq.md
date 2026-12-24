@@ -657,3 +657,5 @@
 - 2026-12-23T23:51:36Z cb-3 run-end 14m reason:other: dossiq saturated for Sonnet per 6 prior notes, learniq spec drift PR pushed, rest needs the PG stack (12 min) with too little run left lanes:app-dossiq,app-learniq
 - 2026-12-24T00:22:41Z ag-1 run-end 5m reason:other: sonnet free lanes all saturated, need a stack/decision or Opus; nothing built lanes:perf-own-ncvue-dashboard-conditions-1223,app-learniq
 2026-12-24T00:49:13Z cc-7 (opus) goal 2: only open task is publish-and-sign-as-object-actions 5.2 (remove the two deprecated routes one release after the deprecation); learniq has only v0.4.0-dev pre-releases, so still blocked on a stable release. Nothing pushed.
+
+2026-12-24T01:44:14Z cb-2 (sonnet) app-learniq: main 66b71322 green. Unblocked learniq#3589 and learniq#3590 (both CONFLICTING on a one-blank-line merge in openspec/specs/action-authorization/spec.md; merged feature/test-coverage into each branch, pushed; 3589 clean). Rest unchanged: portal-contribution 63 + dashboard ~30 need the PG stack, ProgressLanding BPV/BSA/Compliance card gates need a decision.
