@@ -335,3 +335,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T02:59:45Z app-openregister (pool cb-4) WITHDRAWN openregister#16570 superseded by #16916 (TasksProvider), #16920 (ObjectActionFlowRun), #16922 (SchemaFlowImportListener)
 - 2026-12-24T02:59:45Z app-openregister (pool cb-4) WITHDRAWN openregister#16653 superseded by main (CredentialController not red on phpmd with baseline, ag-7 triage)
 - 2026-12-24T02:59:45Z cb-4 run-end 5m reason:other: every app lane saturated or Opus-only; only queue hygiene (4 superseded dirty openregister PRs WITHDRAWN) lanes:app-openregister
+- 2026-12-24T03:44:23Z ag-4 WITHDRAWN openregister#16638 superseded by main (merge of main into the branch yields a tree identical to main)
