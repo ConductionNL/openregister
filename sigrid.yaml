@@ -3525,6 +3525,7 @@ components:
       - ".*/lib/Notifications/Controller/Support/EmailsDomain[.]php"
       - ".*/lib/Notifications/Controller/Support/EmailsObjectAccess[.]php"
       - ".*/lib/Notifications/Controller/Support/EmailsPlatform[.]php"
+      - ".*/lib/Notifications/Controller/Support/ObjectEmailLinks[.]php"
       - ".*/lib/Notifications/Db/Message[.]php"
       - ".*/lib/Notifications/Db/MessageMapper[.]php"
       - ".*/lib/Notifications/Db/MessageMapperInterface[.]php"
