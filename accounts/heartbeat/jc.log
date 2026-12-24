@@ -173,3 +173,5 @@
 2026-12-24T05:23:20Z jc-7 end app-humaniq green:yes scenarios:- perf:0 sig:2 units humaniq#1728
 - 2026-12-24T05:23:20Z jc-7 run-end ~45m reason:other: estimated (GitHub Date header reads Thu, 24 Dec 2026 05:23:20 GMT, container clock unreliable; four lanes passed and context getting long) lanes:coordinator(health unchanged, no questions),app-dossiq(dossiq#10338 4 units),mijn-conduction-build-r2-1222(waiting on merges),app-humaniq(humaniq#1728 2 units)
 2026-12-24T05:24:47Z jc-1 start
+2026-12-24T05:25:16Z jc-1 end conduction-boards-gap-1217 queued READY workspace-demo#377
+- 2026-12-24T05:25:16Z jc-1 run-end 8m reason:other: only one lane worked, budget fine but remaining lanes are multi-hour docker/app work; stopped early lanes:conduction-boards-gap-1217
