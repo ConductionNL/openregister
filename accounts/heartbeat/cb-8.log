@@ -189,3 +189,4 @@
 2026-12-24T07:47:25Z cb-8 start-lane app-dossiq
 2026-12-24T08:05:31Z cb-8 end app-dossiq green:covered(laptop/draft #10037) scenarios:+1 perf:0 sig:0 (#10342)
 - 2026-12-24T08:05:59Z cb-8 run-end 40m reason:other: both lanes shipped (launchpad#4650 + #4633 READY, dossiq#10342); remaining priority-1 lanes wait on open PRs or Ruben, and too little time is left for another app goal lanes:launchpad-group-admin-routes-1224,app-dossiq
+2026-12-24T08:27:22Z cb-8 start
