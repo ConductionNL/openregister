@@ -1,1 +1,1 @@
-2026-12-24T02:28:32Z jc-8 round 3: #16927 READY (busy start reclaims an abandoned run under any applied record); exact prod state already restarts in code; hand-unblock occ commands in queue
+2026-12-24T02:32:48Z jc-7 round 3: answered from code; stuck path = 'skipped' recorded with fingerprint mid-upgrade; openregister#16928 READY; occ unblock steps in queue

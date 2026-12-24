@@ -1384,3 +1384,5 @@
 2026-12-24T00:59:46Z jc-6 end app-versioniq green:yes scenarios:7 left need stack perf:0 sig:0
 - 2026-12-24T00:59:46Z jc-6 run-end 6m reason:other: every app main green or red only on infra/open PRs, all app lanes DONE/saturated for Sonnet per notes lanes:app-versioniq
 2026-12-24T01:59:08Z jc-6 start
+2026-12-24T02:34:58Z jc-6 end app-integriq green:covered scenarios:none perf:0 sig:~20 units (4 PRs)
+- 2026-12-24T02:34:58Z jc-6 run-end 48m reason:context-full lanes:app-integriq
