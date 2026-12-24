@@ -38,6 +38,8 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowChecks
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetUndeclaredRows
  */
 class ExampleSetGrantsGoldenTest extends TestCase {
 	/**

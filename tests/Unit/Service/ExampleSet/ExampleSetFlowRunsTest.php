@@ -154,6 +154,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\Flow\FlowNewOwnership
  * @uses \OCA\OpenRegister\Db\Flow\FlowJson
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowChecks
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetUndeclaredRows
  */
 class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	/**

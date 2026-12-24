@@ -135,6 +135,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions
  * @uses \OCA\OpenRegister\Service\Flow\FlowNewOwnership
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowChecks
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetUndeclaredRows
  */
 class ExampleSetFlowsTest extends ExampleSetTestCase {
 	/**

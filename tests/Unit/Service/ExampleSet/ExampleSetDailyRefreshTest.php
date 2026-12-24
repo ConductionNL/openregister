@@ -135,6 +135,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Command\ExampleSetAdminBusy
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowChecks
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetUndeclaredRows
  */
 class ExampleSetDailyRefreshTest extends ExampleSetTestCase {
 	/** @var array<string, string> OpenRegister's own app config for the marks. */
