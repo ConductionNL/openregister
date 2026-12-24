@@ -342,3 +342,4 @@ WITHDRAWN dossiq#10251 superseded: merge of feature/refactoring leaves zero diff
 - 2026-12-24T04:00:48Z cb-3 WITHDRAWN launchpad#4639 launchpad#4640 (superseded by feature/refactoring)
 - 2026-12-24T04:16:17Z or-main-gates-spec-1223 (pool jc-8) NOTE openregister PHPUnit shard 4 on PRs: 1302 risky tests (failOnRisky) because they execute OCA\OpenRegister\AppInfo\ClassAliasMap without @uses, plus SignedInRateLimitSweepTest and ComponentDependencyRulesTest. Inherited main-green work (add ClassAliasMap to the shared @uses or coversNothing setup).
 - 2026-12-24T04:23:59Z app-thematiq (pool cc-7) WITHDRAWN thematiq#3730 superseded by #3729 (same create-menu-one-entry-per-kind task 2.1, both green; #3729 also ticks login-hex-wave 10; my #3730 would conflict after it merges)
+- 2026-12-24T04:27:22Z jc-1 launchpad#4641 SIG PageController::index split (feature/refactoring)
