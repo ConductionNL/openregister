@@ -2168,3 +2168,5 @@
 2026-12-24T11:22:51Z ag-1 end ConductionNL/decidiq#3242 main already green, story closed
 - 2026-12-24T11:22:51Z ag-1 run-end 14m reason:no-ready-story (remaining ready stories are done pending merge, wait on open PRs, or need a rendered stack) stories:ConductionNL/decidiq#3242
 2026-12-24T11:37:05Z ag-3 start
+- 2026-12-24T11:38:14Z ag-3 end none no takeable story (thematiq#3742 claimed by ag-2; openregister#16989, nextcloud-vue#3665, opencatalogi#3893, #16976, #17035 have PRs open or need measuring/CI)
+- 2026-12-24T11:38:14Z ag-3 run-end 12m reason:no-ready-story stories:none
