@@ -256,3 +256,5 @@
 2026-12-24T09:40:59Z cb-7 end ConductionNL/.github#1184 re-measured on fresh image 9cb4e8d7 (Shell 39/10, cg-PtStart 23/7); portal fixes did not move the numbers; progress comment posted, claim released
 - 2026-12-24T09:40:59Z cb-7 run-end 27m reason:other: one story measured and handed over; remaining ready stories are the gm coordinator round (hydra#854), claimed (workspace-demo#383) or tables prototypes needing a fresh instance, too long for the ~15 min left stories:ConductionNL/.github#1184
 - 2026-12-24T10:19:31Z cb-7 start
+- 2026-12-24T10:50:56Z cb-7 end ConductionNL/thematiq#3744 measured core-apps conduction-new on a sandbox NC35: 9 failing pages once firstrunwizard is off (19 with it); set-only findings listed in the story; no code; claim released
+- 2026-12-24T10:50:56Z cb-7 run-end 43m reason:other: one story measured and handed over with its findings; no time left in the 45-minute run for a fix PR stories:ConductionNL/thematiq#3744

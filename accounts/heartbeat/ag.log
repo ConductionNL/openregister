@@ -2158,3 +2158,6 @@
 2026-12-24T10:23:39Z ag-1 start
 2026-12-24T10:24:15Z ag-1 end ConductionNL/thematiq#3742 released (needs rendered stack, waits on thematiq#3728); dossiq#10351 and shillinq#4221 blocked or covered by other PRs
 - 2026-12-24T10:24:15Z ag-1 run-end 8m reason:other: top ready stories blocked (library count source, rendered stack, PRs already open) stories:ConductionNL/thematiq#3742(released)
+2026-12-24T10:49:58Z ag-5 start
+2026-12-24T10:50:51Z ag-5 end ConductionNL/thematiq#3742 released: waits on #3728 and needs rendered stack
+- 2026-12-24T10:50:51Z ag-5 run-end 6m reason:other: remaining ready stories blocked (open duplicates, awaiting merges, need rendered stack/perf env) stories:ConductionNL/thematiq#3742

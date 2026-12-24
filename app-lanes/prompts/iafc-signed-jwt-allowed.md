@@ -1,3 +1,5 @@
+> **STOPPED 24 Dec 2026: built locally by the coordinator (apps-extra-11) on Ruben's order ("This is blocking so lets build and fix it locally"). Do not lease.**
+
 # Lane iafc-signed-jwt-allowed: a source may call signedJwtExchangeToken (24 Dec 2026, priority 1, small and URGENT)
 
 First read `app-lanes/prompts/iafc/COMMON.md`, and follow it. App: integriq, branch `fix/signed-jwt-exchange-allowed` from `main`. ONE small PR to `main`.
