@@ -98,3 +98,5 @@
 2026-12-23T23:27:19Z ag-6 end app-integriq green:- scenarios:- perf:0 sig:8 units (#5116-#5120)
 2026-12-23T23:29:54Z ag-6 run-end 36m reason:context-full lanes:thematiq-css-consolidation,app-pipelinq,app-integriq,app-launchpad
 2026-12-23T23:55:38Z ag-6 start
+2026-12-24T00:24:34Z ag-6 end app-openregister green:phpmd 9 PRs (#16912 #16914-#16921) scenarios:- perf:0 sig:9 units
+2026-12-24T00:24:34Z ag-6 run-end 38m reason:other: SchemaFlowImportListener needs a multi-class split that did not fit the remaining minutes; 9 phpmd PRs pushed lanes:app-openregister
