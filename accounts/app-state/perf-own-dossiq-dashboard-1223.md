@@ -2,3 +2,4 @@
 
 ## 2026-12-23T18:29:01Z ag-2 (sonnet) looked, no build
 - Read nextcloud-vue CnChartWidget.readAggregateRefsBatched/resolveAggregateRefs: it checks store.objects only, not store.knownRow. The cc-8 note already measured knownRow parity + Dashboard prime at 968 vs 975 ms (no gain), so that lever is dead without a lighter prime (ids only, not 500 whole rows). Next owner: an ids-only prime or a single server-side join for the Dashboard case rows; needs the reference stack to measure. No stack here.
+2026-12-24T00:39:20Z jc-3 (sonnet) perf-own-dossiq-dashboard-1223: re-read PERF-HANDOFF line and prior notes (cb-5, ag-2, cc-8); remaining lever (ids-only prime or server-side join for Dashboard case rows) needs the nginx/MariaDB reference stack to measure and an nextcloud-vue change (nextcloud-vue#3656 still unmerged); not built. Nothing pushed to app repos.
