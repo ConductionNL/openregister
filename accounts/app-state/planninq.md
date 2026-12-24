@@ -259,3 +259,5 @@ Not started.
 2026-12-24T00:43:35Z cc-8 (opus) planninq: goal 2 none (no open OpenSpec changes), DONE stands; taking app-thematiq goal 2
 2026-12-24T00:57:14Z ag-6 (sonnet) planninq DONE saturated (state unchanged); perf-own-portaliq waits on merge of portaliq#4943; dossiq/openregister Sonnet goals exhausted per notes
 2026-12-24T01:51:25Z cb-8 (opus) planninq DONE confirmed (main 302b9701 CI success, no open changes)
+2026-12-24T02:45Z jc-3 planninq DONE saturated (unchanged), taking app-humaniq goal 4
+2026-12-24T02:50Z cc-2 (sonnet) planninq DONE saturated (state unchanged), taking app-pipelinq

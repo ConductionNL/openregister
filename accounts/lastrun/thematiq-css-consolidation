@@ -1,1 +1,1 @@
-2026-12-24T01:41:18Z cc-1 (sonnet) no PR: checked remaining duplicates (search height/border in officeeu, login title colour in 4 sets); both need a token + container flag and change hover/default colour, not verifiable without a rendered stack; left for an opus/stack run. #3732 still open.
+2026-12-24T02:45:00Z cc-1 (sonnet) no work: remaining duplicates need rendered stack (per 01:41Z note)

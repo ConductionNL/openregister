@@ -155,3 +155,6 @@
 2026-12-24T02:06:24Z jc-7 start
 2026-12-24T02:30:05Z jc-7 end versioniq-catalogue-oom-1224 versioniq#1191 ready (334->96 MiB)
 2026-12-24T02:30:24Z jc-7 lease zuiddrecht-seed-upgrade-path-1223
+2026-12-24T02:32:48Z jc-7 end zuiddrecht-seed-upgrade-path-1223 openregister#16928 ready (skipped-set retry), occ unblock steps queued
+2026-12-24T02:36:51Z jc-7 end app-versioniq versioniq#1191 follow-up pushed, CI queued
+- 2026-12-24T02:36:51Z jc-7 run-end 30m reason:other: three lanes done (versioniq-catalogue-oom-1224 DONE via versioniq#1191, zuiddrecht r3 answered via openregister#16928, app-versioniq follow-up); both PRs' CI still queued, the remaining free lanes need a full multi-app stack that does not fit the time left lanes:versioniq-catalogue-oom-1224,zuiddrecht-seed-upgrade-path-1223,app-versioniq

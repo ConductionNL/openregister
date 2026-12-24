@@ -1,1 +1,1 @@
-2026-12-24T02:28:32Z waits on merge + rollout of openregister#16927 and the prod record (coordinator/Ruben)
+2026-12-24T02:32:48Z waits on openregister#16928 merge + coordinator prod check with the occ steps
