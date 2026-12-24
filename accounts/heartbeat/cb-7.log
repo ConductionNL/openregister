@@ -248,3 +248,7 @@
 2026-12-24T05:18:37Z cb-7 start
 2026-12-24T05:22:47Z cb-7 end app-openregister green:n (Flow phpmd reds left, #16935 clears 6) scenarios:0 perf:0 sig:0
 - 2026-12-24T05:22:47Z cb-7 run-end 60m reason:other: time used (about an hour incl. 25 min composer setup) lanes:app-openregister
+2026-12-24T05:55:40Z cb-7 end hub-github-dossiq-twoway-sync-1219 still waits on Ruben (5.2)
+2026-12-24T05:55:40Z cb-7 end hub-keepiq-passwork-finish-1219 still waits on Ruben's Passwork recordings
+2026-12-24T05:55:40Z cb-7 end app-pipelinq green:yes scenarios:0 perf:0 sig:31 units (pipelinq#5591), #5589 conflict resolved
+- 2026-12-24T05:55:40Z cb-7 run-end 39m reason:other: stopped at a pushed, verified milestone; a further unit batch could not be verified (full suite, psalm, gates) before the 45-minute mark lanes:hub-github-dossiq-twoway-sync-1219,hub-keepiq-passwork-finish-1219,app-pipelinq

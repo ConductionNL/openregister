@@ -608,3 +608,5 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Next: after #3074 merges, re-read #2988's checks (Quality Report, any E2E); then the class splits listed above (CorrespondenceService, IntakeService, AnonymizationService, CaseArchiveService need a Support/ collaborator before more helpers).
 
 2026-12-24T04:57:49Z jc-5 (sonnet) app-filinq goal 4: filinq#3075 (feature/sig-filinq-jc5b-1224 -> feature/refactoring, non-draft): ValidationRunner::validateObject under 25 NLOC. All open filinq PRs mergeable (no conflicts). Rest needs class splits.
+
+2026-12-24T05:44:11Z ag-4 (sonnet) app-filinq goal 4: filinq#3076 (feature/sig-filinq-ag4-1224 -> feature/refactoring, non-draft): FilinqEventHandler::maybeRegenerateGrondslagenSummary, ConsolidateRegistersDecisions::shardTablesFor under 25 NLOC; 103 unit tests green, mutant caught. Left free of open PRs: SigningController::getAudit 27, class splits (CorrespondenceService x3, IntakeService, AnonymizationService x2, CaseArchiveService, TemplateService).
