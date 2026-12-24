@@ -198,3 +198,6 @@
 2026-12-24T08:13:17Z cc-5 end app-dossiq,perf-own-dossiq-dashboard-1223,or-phpunit-failures nothing buildable on Sonnet
 2026-12-24T09:07:27Z cc-5 start
 - 2026-12-24T09:07:44Z cc-5 run-end 6m reason:no-ready-story stories:none
+2026-12-24T11:07:51Z cc-5 start
+2026-12-24T11:08:36Z cc-5 end ConductionNL/thematiq#3742 released: waits on thematiq#3728, needs rendered stack
+- 2026-12-24T11:08:36Z cc-5 run-end 8m reason:no-ready-story stories:none (thematiq#3742 released; or#16989 all gates have open PRs; .github#1185 already measured today)

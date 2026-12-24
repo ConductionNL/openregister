@@ -1,0 +1,6 @@
+2026-12-24T10:47:44Z cc-2 start
+2026-12-24T10:49:17Z cc-2 end none no story takeable (thematiq#3742 needs rendered stack, dossiq#10351 blocked on #10350/vue#3666, openregister#16989 waits on 20 open PRs); all claims released
+- 2026-12-24T10:49:17Z cc-2 run-end 8m reason:no-ready-story stories:
+2026-12-24T11:01:23Z cc-4 start
+2026-12-24T11:01:35Z cc-4 end none no story takeable (thematiq#3742 waits on #3728 and needs a rendered stack; openregister#16951/16976/16989 and .github#1185 blocked or done today; perf stories need a stack)
+- 2026-12-24T11:01:35Z cc-4 run-end 3m reason:no-ready-story stories:

@@ -194,3 +194,6 @@
 2026-12-24T09:15:54Z cc-6 start
 2026-12-24T09:16:15Z cc-6 end none no workable story: workspace-demo#382 needs the laptop movie lane state; nextcloud-vue#3662 needs the live conduction demo sweep (axe at 4 modes), not available in this sandbox
 - 2026-12-24T09:16:15Z cc-6 run-end 5m reason:no-ready-story stories:none
+2026-12-24T10:14:28Z cc-6 start
+2026-12-24T10:50:44Z cc-6 end ConductionNL/decidiq#3236 PR #3239 merged (PHPUnit 13 test errors); coverage on main to confirm
+- 2026-12-24T10:50:44Z cc-6 run-end 50m reason:story-done-next-taken stories:ConductionNL/decidiq#3236
