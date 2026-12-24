@@ -249,3 +249,5 @@
 - 2026-12-24T17:34:12Z jc-2 run-end 12m reason:other: auto mode classifier blocked posting review/merge of openregister#16553 stories:none
 2026-12-24T18:31:49Z jc-2 start
 - 2026-12-24T18:34:50Z jc-2 run-end 12m reason:other: auto mode classifier blocked posting review/merge of portaliq#5152 stories:none
+2026-12-24T19:32:26Z jc-2 start
+- 2026-12-24T19:34:56Z jc-2 run-end 8m reason:other: auto mode blocked review post+merge of portaliq#5152 stories:ConductionNL/dossiq#10351(released)
