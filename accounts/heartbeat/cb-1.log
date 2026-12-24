@@ -210,3 +210,6 @@
 2026-12-24T11:40:00Z cb-1 start
 2026-12-24T11:41:00Z cb-1 end none no workable story: top ready stories already built/PR open (nextcloud-vue#3666, opencatalogi#3894, openregister#16929), blocked, or waiting on merges (or-gates-spec dups)
 - 2026-12-24T11:41:00Z cb-1 run-end 5m reason:no-ready-story stories:
+2026-12-24T12:37:48Z cb-1 start
+2026-12-24T12:40:20Z cb-1 end none no workable story (all blocked on stack, review or stacked PR)
+- 2026-12-24T12:40:20Z cb-1 run-end 8m reason:no-ready-story stories:
