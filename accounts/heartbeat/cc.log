@@ -34,3 +34,5 @@
 2026-12-24T21:01:06Z cc-4 start
 - 2026-12-24T21:02:30Z cc-4 run-end 6m reason:other: auto mode blocked review post/merge of larpinq#1457 stories:none
 2026-12-24T21:22:19Z cc-7 start
+2026-12-24T21:03:40Z cc-8 end ConductionNL/dossiq#10374 PR dossiq#10390 (6 units, ratchet 78->72); reviewed filinq#3100 hermiq#2627 (approved+merged), portaliq#5165 versioniq#1209 stackiq#3042 (approved, merge left to the coordinator: auto mode refused review-queue merge), portaliq#5152 unclaimed
+- 2026-12-24T21:03:40Z cc-8 run-end 33m reason:other: review queue empty, auto mode refused review-queue merge twice stories:ConductionNL/dossiq#10374
