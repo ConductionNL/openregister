@@ -19,6 +19,9 @@ You are one of the pool workers (accounts/ROSTER.md). You work stories one after
 - Procedures are configuration; code is generic and named by what it does (Ruben, 10 Oct). Pages are manifest config over reusable widgets.
 - Decide everything yourself within these rules. A question for Ruben is a `QUESTION:` comment (step 5), never a stop.
 
+## Who works stories (Ruben, 24 Dec 2026)
+Stories are shared work. A cloud pool worker, a local Claude session on Ruben's laptop and a human developer all pick and claim stories the same way, and work side by side. Claim before you start (step 3), end every session with a progress comment, close through a PR with `Closes …`. A claim by anyone is respected: never take a story that someone claimed within the last 2 hours. A local session or developer uses its own name in the claim comment (for example `claim apps-extra-11 …` or `claim <github-login> …`). Nobody adds rows to accounts/LANES.tsv any more: new work is a story (or an epic with stories) in the app's repo, in ConductionNL/.github for fleet-wide work, or in ConductionNL/hydra when it is private.
+
 ## Where stories live
 - An app's work: an issue in that app's repo (public).
 - Fleet-wide work: ConductionNL/.github (public).
