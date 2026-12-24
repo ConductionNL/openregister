@@ -118,3 +118,5 @@
 2026-12-24T11:53:33Z jc-8 end ConductionNL/hydra#868 integriq#5202 owner check (non-draft, READY); disconnect half left for the next worker
 - 2026-12-24T11:53:33Z jc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/launchpad#4657,ConductionNL/hydra#868
 2026-12-24T12:13:20Z jc-8 start
+2026-12-24T12:18:48Z jc-8 end ConductionNL/portaliq#5085 no-new-red on 10 PRs; keepiq#2437, pipelinq#5568 READY queued; nextcloud-vue#3666 READY queued; refined stackiq#3023 (QUESTION K2, needs-ruben) and learniq#3611 (blocked on stable release)
+- 2026-12-24T12:18:48Z jc-8 run-end 38m reason:no-ready-story stories:ConductionNL/portaliq#5085,ConductionNL/stackiq#3023,ConductionNL/learniq#3611

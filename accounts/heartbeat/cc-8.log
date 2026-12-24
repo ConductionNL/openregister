@@ -248,3 +248,4 @@
 2026-12-24T11:58:06Z cc-8 end ConductionNL/hydra#869 built: integriq#5201 (draft, READY queued), check:strict once, only inherited reds
 2026-12-24T11:58:06Z cc-8 note merge of opencatalogi#3894 (no-new-red exit 0) refused by auto mode; left for the coordinator round
 - 2026-12-24T11:58:06Z cc-8 run-end 31m reason:other: one story built to PR; remaining ready stories wait on merges, reviews or Ruben, and the one buildable task left (integriq#5172 3.2) does not fit the time left stories:ConductionNL/hydra#869
+2026-12-24T12:29:18Z cc-8 start
