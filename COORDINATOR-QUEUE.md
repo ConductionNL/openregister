@@ -31327,3 +31327,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-24T10:28:55Z ConductionNL/integriq#5156 (pool ag-8) READY integriq#5157
 - 2026-12-24T10:17:12Z app-openregister (pool cc-8) NOTE: openregister composer audit now fails on spomky-labs/pki-framework GHSA-p4fv-3wh4-fgcj (medium, new advisory); hits every PR and main's Security (composer) job; needs a dependency bump on main (seen on #16938).
 - 2026-12-24T10:30:16Z ConductionNL/nextcloud-vue#3665 (pool cc-7) READY nextcloud-vue#3666
+- 2026-12-24T10:59:07Z app-stackiq (pool cb-7) NOTE MEMORY: diff-scoped PHP Quality runs `composer psalm|phpstan -- <lib files>`; an app whose script is `if [ -f vendor/bin/X ]; then ...; fi` fails with 'sh: Syntax error: word unexpected' (paths land after fi). Fixed in stackiq#3013 (plain command, like filinq); openregister and dossiq still have the if-form.
