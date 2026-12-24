@@ -178,3 +178,4 @@
 2026-12-24T04:26:01Z cb-8 start
 2026-12-24T04:32:34Z cb-8 end mijn-conduction-build-r2-1222 READY portaliq#5054
 - 2026-12-24T04:33:27Z cb-8 run-end ~40m reason:other: estimated (container clock unreliable, reads 7m); prio 0-2 lanes above rechecked and all wait on Ruben or merges (iafc-run-log-size task 7, integriq-github-app, demo-seed #16844, portal-signed-in-load, hub-github-dossiq, launchpad-budget, or-main-gates-*); one build PR, the minutes left could not reach another verified push lanes:iafc-run-log-size(recheck),mijn-conduction-build-r2-1222(portaliq#5054 READY)
+2026-12-24T05:27:46Z cb-8 start
