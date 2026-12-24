@@ -261,3 +261,4 @@
 2026-12-24T11:19:24Z cb-7 start
 - 2026-12-24T11:44:23Z cb-7 end ConductionNL/shillinq#4234 main green again: #4236 (tests for ImportBookingEntries, LedgerAccountIndex, UsGaapRules, GeneratedReportFileStore; coverage floor 99.40 restored, no floor change) merged as a51c6512; main CI 51576361615 green; story closed
 - 2026-12-24T11:44:23Z cb-7 run-end 26m reason:other: red-main story done; the remaining ready stories wait on others' merges, Ruben or signed-in renders, nothing buildable in the time left stories:ConductionNL/shillinq#4234,ConductionNL/workspace-demo#383
+2026-12-24T12:19:33Z cb-7 start
