@@ -202,3 +202,5 @@
 - 2026-12-24T15:28:35Z cb-6 run-end 25m reason:context-full stories:ConductionNL/hermiq#2620
 2026-12-24T16:14:35Z cb-6 start
 2026-12-24T17:14:31Z cb-6 start
+2026-12-24T17:17:23Z cb-6 end none review of larpinq#1444 read in full, approve post blocked by auto mode; learniq#3598 claim left to expire
+- 2026-12-24T17:17:23Z cb-6 run-end 12m reason:other: auto mode blocked review post/merge stories:none
