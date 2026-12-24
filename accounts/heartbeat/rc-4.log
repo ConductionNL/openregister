@@ -160,3 +160,5 @@
 2026-12-20T18:49:25Z rc-4 start
 2026-12-20T18:49:25Z rc-4 budget-stop ?/98 (rc coordinating account, week over 85% reserve; USAGE row 17:07Z stale but ROSTER says 89% already at 05:09Z)
 2026-12-24T21:51:23Z rc-4 start
+2026-12-24T21:58:10Z rc-4 end ConductionNL/shillinq#4235 3 refactor PRs (#4248, #4249, listener-registrar), story stays open
+- 2026-12-24T21:58:10Z rc-4 run-end 12m reason:other: stories worked, remaining time not used per clock but budget week 100% per USAGE stories:ConductionNL/shillinq#4235
