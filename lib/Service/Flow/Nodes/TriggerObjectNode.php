@@ -206,56 +206,52 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
 	private function filterFields(): array {
-		return [
-			$this->filterField(
-				key: 'scope',
-				label: $this->l10n->t('Scope'),
-				type: 'object',
-				help: $this->l10n->t('Which objects of the schema the flow is about, as {"property": "status", "value": "open"}. '
-					. 'It is recorded for the overview of rules and does not narrow what starts the flow.')
-			),
-			$this->filterField(
-				key: 'changedFields',
-				label: $this->l10n->t('Changed fields'),
-				type: 'list',
-				help: $this->l10n->t('For "object updated": start only when one of these properties changed. '
-					. 'Leave empty for every update.')
-			),
-			$this->filterField(
-				key: 'transition',
-				label: $this->l10n->t('Transition'),
-				type: 'object',
-				help: $this->l10n->t('For "object transitioned": lists of names, as {"actions": [..], "from": [..], "to": [..]}. '
-					. 'Leave empty for every transition.')
-			),
-			$this->filterField(
-				key: 'ignoreWritesFrom',
-				label: $this->l10n->t('Ignore writes from'),
-				type: 'list',
-				help: $this->l10n->t('Flows whose own writes do not start this one, by slug or id, '
-					. 'so two flows cannot keep starting each other.')
-			),
-		];
+		$types  = ['scope' => 'object', 'changedFields' => 'list', 'transition' => 'object', 'ignoreWritesFrom' => 'list'];
+		$labels = $this->filterLabels();
+		$helps  = $this->filterHelps();
+		$fields = [];
+		foreach ($types as $key => $type) {
+			$fields[] = ['key' => $key, 'label' => $labels[$key], 'type' => $type, 'help' => $helps[$key]];
+		}
+
+		return $fields;
 	}//end filterFields()
 
 	/**
-	 * One optional filter field of the form.
+	 * The translated label of each optional filter field, by config key.
 	 *
-	 * @param string $key   The config key.
-	 * @param string $label The translated label.
-	 * @param string $type  The field type, `list` or `object`.
-	 * @param string $help  The translated help text.
+	 * @return array<string, string> The labels.
 	 *
-	 * @return array<string, string> The field description.
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
-	private function filterField(string $key, string $label, string $type, string $help): array {
+	private function filterLabels(): array {
 		return [
-			'key'   => $key,
-			'label' => $label,
-			'type'  => $type,
-			'help'  => $help,
+			'scope'            => $this->l10n->t('Scope'),
+			'changedFields'    => $this->l10n->t('Changed fields'),
+			'transition'       => $this->l10n->t('Transition'),
+			'ignoreWritesFrom' => $this->l10n->t('Ignore writes from'),
 		];
-	}//end filterField()
+	}//end filterLabels()
+
+	/**
+	 * The translated help text of each optional filter field, by config key.
+	 *
+	 * @return array<string, string> The help texts.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function filterHelps(): array {
+		return [
+			'scope'            => $this->l10n->t('Which objects of the schema the flow is about, as {"property": "status", "value": "open"}. '
+				. 'It is recorded for the overview of rules and does not narrow what starts the flow.'),
+			'changedFields'    => $this->l10n->t('For "object updated": start only when one of these properties changed. '
+				. 'Leave empty for every update.'),
+			'transition'       => $this->l10n->t('For "object transitioned": lists of names, as {"actions": [..], "from": [..], "to": [..]}. '
+				. 'Leave empty for every transition.'),
+			'ignoreWritesFrom' => $this->l10n->t('Flows whose own writes do not start this one, by slug or id, '
+				. 'so two flows cannot keep starting each other.'),
+		];
+	}//end filterHelps()
 
 	/**
 	 * The `event` field of the form.
