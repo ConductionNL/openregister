@@ -41,12 +41,14 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
-	 * @param ReportConditionCount|null     $conditions Counts a section's `condition`; without it a condition is refused.
+	 * @param ReportRowSections|null        $rowSections Answers conditions, classify and rows sections; without it they are refused.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportDateDifference $dates = null,
-		private readonly ?ReportConditionCount $conditions = null,
+		private readonly ?ReportRowSections $rowSections = null,
 	) {
 	}//end __construct()
 
@@ -72,16 +74,12 @@ class ReportSectionQuery {
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
-		if ($type === 'rows') {
-			return $this->rowsData(source: $source, section: $section, filter: $filter, today: ($today ?? new DateTimeImmutable('now')));
-		}
+		if (ReportRowSections::handles(section: $section) === true) {
+			if ($this->rowSections === null) {
+				throw new InvalidArgumentException('A '.$type.' section with conditions or rows is not available here');
+			}
 
-		if ($type === 'classify') {
-			return $this->classifyData(source: $source, section: $section, filter: $filter, today: ($today ?? new DateTimeImmutable('now')));
-		}
-
-		if (is_string($section['condition'] ?? null) === true && ($type === 'metric' || $type === 'grouped')) {
-			return $this->conditionData(source: $source, section: $section, filter: $filter, today: ($today ?? new DateTimeImmutable('now')));
+			return $this->rowSections->data(source: $source, section: $section, filter: $filter, today: ($today ?? $this->today()));
 		}
 
 		if ($type === 'metric') {
@@ -92,102 +90,19 @@ class ReportSectionQuery {
 	}//end data()
 
 	/**
-	 * A metric or grouped section that counts only the objects meeting its `condition`.
+	 * The render date `TODAY` reads: in the instance time zone when row sections are wired, else now in UTC.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param DateTimeImmutable    $today   The render date.
+	 * @return DateTimeImmutable
 	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws InvalidArgumentException When the condition is malformed or cannot be counted here.
-	 *
-	 * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function conditionData(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
-		if ($this->conditions === null) {
-			throw new InvalidArgumentException('A section condition is not available here');
+	public function today(): DateTimeImmutable {
+		if ($this->rowSections === null) {
+			return new DateTimeImmutable('now');
 		}
 
-		$condition = new ReportCondition(condition: (string)$section['condition']);
-		if ((string)$section['type'] === 'metric') {
-			$value = $this->conditions->count(source: $source, filter: $filter, condition: $condition, today: $today);
-			$metric = self::metricBlock(section: $section, value: $value, decimals: 0);
-
-			return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
-		}
-
-		$groupBy = (string)($section['groupBy'] ?? '');
-		$counts = $this->conditions->groupCounts(source: $source, filter: $filter, condition: $condition, groupBy: $groupBy, today: $today);
-		$groups = [];
-		foreach ($counts as $key => $count) {
-			$groups[] = ['key' => (string)$key, 'value' => $count];
-		}
-
-		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []))];
-	}//end conditionData()
-
-	/**
-	 * A `classify` section: the label counts, per group when it names a `groupBy`.
-	 *
-	 * The table carries a count and a percentage per label; `groups` carries the
-	 * label totals, for a chart.
-	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param DateTimeImmutable    $today   The render date.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws InvalidArgumentException When the rules are malformed or cannot be counted here.
-	 *
-	 * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
-	 */
-	private function classifyData(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
-		if ($this->conditions === null) {
-			throw new InvalidArgumentException('A classify section is not available here');
-		}
-
-		$classifier = new ReportClassifier(section: $section);
-		$groupBy = null;
-		if (is_string($section['groupBy'] ?? null) === true && $section['groupBy'] !== '') {
-			$groupBy = $section['groupBy'];
-		}
-
-		$counts = $this->conditions->labelCounts(source: $source, filter: $filter, classifier: $classifier, groupBy: $groupBy, today: $today);
-		$groups = [];
-		foreach ($classifier->labels() as $label) {
-			$groups[] = ['key' => $label, 'value' => array_sum(array_column($counts, $label))];
-		}
-
-		return ['groups' => $groups, 'table' => $classifier->table(counts: $counts, groupBy: $groupBy)];
-	}//end classifyData()
-
-	/**
-	 * A `rows` section: the objects as a table with the chosen columns.
-	 *
-	 * @param ReportSectionSource  $source  Where the section reads.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param DateTimeImmutable    $today   The render date.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws InvalidArgumentException When the columns are malformed or cannot be read here.
-	 *
-	 * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
-	 */
-	private function rowsData(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
-		if ($this->conditions === null) {
-			throw new InvalidArgumentException('A rows section is not available here');
-		}
-
-		$list = new ReportRowList(section: $section);
-
-		return ['table' => $this->conditions->rowTable(source: $source, filter: $filter, list: $list, today: $today)];
-	}//end rowsData()
+		return $this->rowSections->today();
+	}//end today()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
@@ -271,7 +186,7 @@ class ReportSectionQuery {
 	 *
 	 * @return array<string, mixed> The block.
 	 */
-	private static function metricBlock(array $section, int|float|null $value, int $decimals): array {
+	public static function metricBlock(array $section, int|float|null $value, int $decimals): array {
 		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		return [
 			'value' => $value,

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use InvalidArgumentException;
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
  *
- * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 final class ReportRowList {
 
@@ -81,6 +81,8 @@ final class ReportRowList {
 	 * @param array<string, mixed> $section The section.
 	 *
 	 * @throws InvalidArgumentException When a column, the sort or the limit is malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(array $section) {
 		$columns = ($section['columns'] ?? null);
@@ -157,6 +159,8 @@ final class ReportRowList {
 	 * The fields the list reads, for the read guard.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function fields(): array {
 		$fields = [];
@@ -183,6 +187,8 @@ final class ReportRowList {
 	 * @param DateTimeImmutable              $today The render date, for a classifier column.
 	 *
 	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function table(iterable $rows, DateTimeImmutable $today): array {
 		$objects = [];

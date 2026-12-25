@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use InvalidArgumentException;
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
  *
- * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 final class ReportClassifier {
 
@@ -61,6 +61,8 @@ final class ReportClassifier {
 	 * @param array<string, mixed> $section The section.
 	 *
 	 * @throws InvalidArgumentException When a rule has no label or no condition, or a label repeats.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(array $section) {
 		$rules = ($section['rules'] ?? null);
@@ -100,6 +102,8 @@ final class ReportClassifier {
 	 * Every label, the rules' in order and then `otherwise`.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function labels(): array {
 		return array_merge(array_column($this->rules, 'label'), [$this->otherwise]);
@@ -109,6 +113,8 @@ final class ReportClassifier {
 	 * The fields the rules read, for the read guard.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function fields(): array {
 		$fields = [];
@@ -126,6 +132,8 @@ final class ReportClassifier {
 	 * @param DateTimeImmutable    $today The render date.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function labelOf(array $row, DateTimeImmutable $today): string {
 		foreach ($this->rules as $rule) {
@@ -145,6 +153,8 @@ final class ReportClassifier {
 	 * @param string|null                       $groupBy The group field, or null for one total.
 	 *
 	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function table(array $counts, ?string $groupBy): array {
 		if ($groupBy === null) {
@@ -189,7 +199,7 @@ final class ReportClassifier {
 	 */
 	private static function withTotals(array $rows, array $counts): array {
 		$totals = array_values(array_map('array_sum', $counts));
-		foreach ($rows as $index => $row) {
+		foreach (array_keys($rows) as $index) {
 			$rows[$index][] = $totals[$index];
 		}
 

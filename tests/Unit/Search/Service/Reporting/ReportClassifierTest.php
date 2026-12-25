@@ -34,6 +34,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportClassifier;
 use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
@@ -120,7 +121,7 @@ class ReportClassifierTest extends TestCase {
 		return new ReportSectionQuery(
 			new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)),
 			null,
-			new ReportConditionCount($reader)
+			new ReportRowSections(new ReportConditionCount($reader))
 		);
 	}//end query()
 

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use DateTimeImmutable;
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
  *
- * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 class ReportConditionCount {
 
@@ -45,6 +45,8 @@ class ReportConditionCount {
 	 * Constructor.
 	 *
 	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
@@ -60,6 +62,8 @@ class ReportConditionCount {
 	 * @param DateTimeImmutable    $today     The render date.
 	 *
 	 * @return integer
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function count(ReportSectionSource $source, array $filter, ReportCondition $condition, DateTimeImmutable $today): int {
 		$groups = $this->groupCounts(source: $source, filter: $filter, condition: $condition, groupBy: null, today: $today);
@@ -77,6 +81,8 @@ class ReportConditionCount {
 	 * @param DateTimeImmutable    $today     The render date.
 	 *
 	 * @return array<string, int> Counts by group key, in the order the groups were met.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function groupCounts(
 		ReportSectionSource $source,
@@ -117,6 +123,8 @@ class ReportConditionCount {
 	 * @param DateTimeImmutable    $today      The render date.
 	 *
 	 * @return array<string, array<string, int>> Counts by group key, then by label.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function labelCounts(
 		ReportSectionSource $source,
@@ -154,6 +162,8 @@ class ReportConditionCount {
 	 * @param DateTimeImmutable    $today  The render date.
 	 *
 	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function rowTable(ReportSectionSource $source, array $filter, ReportRowList $list, DateTimeImmutable $today): array {
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);

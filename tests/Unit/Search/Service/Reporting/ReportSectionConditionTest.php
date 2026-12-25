@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
 use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\TestCase;
@@ -55,9 +56,24 @@ class ReportSectionConditionTest extends TestCase {
 		return new ReportSectionQuery(
 			new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)),
 			null,
-			$conditions
+			self::rowSections(conditions: $conditions)
 		);
 	}//end query()
+
+	/**
+	 * The row sections over a counter, or none.
+	 *
+	 * @param ReportConditionCount|null $conditions The counter.
+	 *
+	 * @return ReportRowSections|null
+	 */
+	private static function rowSections(?ReportConditionCount $conditions): ?ReportRowSections {
+		if ($conditions === null) {
+			return null;
+		}
+
+		return new ReportRowSections($conditions);
+	}//end rowSections()
 
 	/**
 	 * The section's data source.
