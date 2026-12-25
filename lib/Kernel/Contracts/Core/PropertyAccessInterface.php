@@ -35,6 +35,16 @@ use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 interface PropertyAccessInterface {
 
 	/**
+	 * What a stored audit entry keeps in place of a writeOnly value.
+	 */
+	public const WRITE_ONLY_MARKER = '[writeOnly changed]';
+
+	/**
+	 * The audit change-set key listing the declared nested writeOnly paths that changed.
+	 */
+	public const WRITE_ONLY_CHANGED_PATHS = '@writeOnlyChanged';
+
+	/**
 	 * Whether the current user can read a property of this object.
 	 *
 	 * @param SchemaProperty        $property The schema and the property name to check.

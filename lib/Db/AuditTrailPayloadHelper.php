@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 
 /**
  * Dependency-free helpers for audit-trail payload conversion and reversion.
@@ -174,8 +174,12 @@ class AuditTrailPayloadHelper {
 	 */
 	private static function writeOnlyRoots(array $changes): array {
 		$roots = [];
-		$paths = $changes[WriteOnlyChangeSets::CHANGED_PATHS] ?? [];
-		foreach ((is_array($paths) === true ? $paths : []) as $path) {
+		$paths = $changes[PropertyAccessInterface::WRITE_ONLY_CHANGED_PATHS] ?? [];
+		if (is_array($paths) === false) {
+			return $roots;
+		}
+
+		foreach ($paths as $path) {
 			$roots[] = explode('.', (string)$path)[0];
 		}
 
@@ -190,7 +194,7 @@ class AuditTrailPayloadHelper {
 	 * @return bool True when the old value is the marker.
 	 */
 	private static function isWriteOnlyMarker(mixed $change): bool {
-		return is_array($change) === true && ($change['old'] ?? null) === WriteOnlyChangeSets::MARKER;
+		return is_array($change) === true && ($change['old'] ?? null) === PropertyAccessInterface::WRITE_ONLY_MARKER;
 	}//end isWriteOnlyMarker()
 
 	/**

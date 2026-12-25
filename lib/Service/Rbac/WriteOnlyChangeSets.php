@@ -43,12 +43,12 @@ final class WriteOnlyChangeSets {
 	/**
 	 * What a stored entry keeps in place of a writeOnly value.
 	 */
-	public const MARKER = '[writeOnly changed]';
+	public const MARKER = PropertyAccessInterface::WRITE_ONLY_MARKER;
 
 	/**
 	 * The change-set key listing the declared nested writeOnly paths that changed.
 	 */
-	public const CHANGED_PATHS = '@writeOnlyChanged';
+	public const CHANGED_PATHS = PropertyAccessInterface::WRITE_ONLY_CHANGED_PATHS;
 
 	/**
 	 * Constructor.

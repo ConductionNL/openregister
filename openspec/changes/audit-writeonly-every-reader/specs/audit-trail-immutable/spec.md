@@ -31,3 +31,17 @@ nested paths listed under `@writeOnlyChanged`.
 - **WHEN** an object's `apiToken` is changed
 - **THEN** the stored entry's `changed.apiToken` is `{"old": "[writeOnly changed]", "new": "[writeOnly changed]"}`
 - **AND** the stored row holds neither value
+
+#### Scenario: entries stored before the change are redacted on upgrade
+
+- **GIVEN** stored entries of a schema with a `writeOnly` property `apiToken` that still hold its old and new values
+- **WHEN** the app is upgraded and its repair steps run
+- **THEN** those entries hold the marker in place of the values, an `audit.writeonly_redaction` entry records which entries were rewritten, and the hash chain verifies from the first rewritten entry on
+- **AND** running the repair step again rewrites nothing
+
+#### Scenario: a revert does not write a writeOnly marker back into the object
+
+- **GIVEN** an entry whose `changed.apiToken` holds the marker, and an entry recording the nested path `config.auth.key` under `@writeOnlyChanged`
+- **WHEN** an administrator reverts the object to the version before either entry
+- **THEN** the object's `apiToken` keeps its current value and is not set to the marker
+- **AND** the object's `config` keeps its current value, including `auth.key`
