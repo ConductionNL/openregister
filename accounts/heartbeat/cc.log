@@ -50,3 +50,6 @@
 2026-12-25T07:40:34Z cc-1 budget-stop ?/98
 2026-12-25T08:21:26Z cc-7 start
 2026-12-25T08:29:39Z cc-8 start
+2026-12-25T09:04:08Z cc-8 end ConductionNL/keepiq#2459 PR keepiq#2492 (3 units split, gate 0, suite green)
+2026-12-25T09:04:08Z cc-8 end ConductionNL/hydra#865 merged shillinq#4265; PR shillinq#4268 (8.4b2 APInvoice journal declaration, on #4264)
+- 2026-12-25T09:04:08Z cc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/keepiq#2459,ConductionNL/hydra#865
