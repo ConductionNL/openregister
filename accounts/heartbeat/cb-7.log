@@ -306,3 +306,6 @@
 - 2026-12-25T04:48:44Z cb-7 end ConductionNL/filinq#3113 PR #3142 into feature/refactoring: last 14 findings cleared, awaits review; new story filinq#3143
 - 2026-12-25T04:48:44Z cb-7 run-end 42m reason:other: one story batch done, not enough time left for another stories:ConductionNL/filinq#3113
 2026-12-25T05:19:30Z cb-7 start
+- 2026-12-25T05:37:30Z cb-7 note reviewed integriq#5223 and launchpad#4719 in full, both APPROVE; merge of integriq#5223 denied by auto mode, both left to the coordinator round; thematiq#3772 review claim lost to ag-7
+2026-12-25T05:37:30Z cb-7 end ConductionNL/filinq#3109 PR #3148 into feature/refactoring clears the 7 PortalSigningReceiverController findings (ratchet 42->35), awaits review
+- 2026-12-25T05:37:30Z cb-7 run-end 38m reason:other: two reviews posted, one story batch done, merge blocked by auto mode, too little time for another story stories:ConductionNL/filinq#3109
