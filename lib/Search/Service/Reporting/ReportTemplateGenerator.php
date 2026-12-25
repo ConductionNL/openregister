@@ -42,7 +42,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use InvalidArgumentException;
+use OCP\IConfig;
+use Throwable;
 
 /**
  * Turns a report template and a period into a rendered report.
@@ -67,10 +70,12 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
+	 * @param IConfig|null        $config        Names the instance time zone `TODAY` is read in; UTC without it.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
+		private readonly ?IConfig $config = null,
 	) {
 	}//end __construct()
 
@@ -92,7 +97,7 @@ class ReportTemplateGenerator {
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$sections = $this->sections(template: $template);
 		$resolved = [];
-		$today = new DateTimeImmutable('now');
+		$today = $this->today();
 		foreach ($sections as $section) {
 			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period, today: $today);
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
@@ -107,6 +112,26 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * The render date, in the instance time zone (`default_timezone`, else UTC).
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+	 */
+	private function today(): DateTimeImmutable {
+		$zone = 'UTC';
+		if ($this->config !== null) {
+			$zone = $this->config->getSystemValueString('default_timezone', 'UTC');
+		}
+
+		try {
+			return new DateTimeImmutable('now', new DateTimeZone($zone));
+		} catch (Throwable $e) {
+			return new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		}
+	}//end today()
 
 	/**
 	 * The template's sections, each checked before anything is read.
