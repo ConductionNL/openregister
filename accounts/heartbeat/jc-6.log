@@ -1443,3 +1443,4 @@
 - 2026-12-25T00:23:52Z jc-6 end ConductionNL/integriq#5196 PR #5217 (3 units)
 - 2026-12-25T00:23:52Z jc-6 run-end 45m reason:story-done-next-taken stories:ConductionNL/keepiq#2460,ConductionNL/integriq#5196 (reviewed+merged filinq#3123, launchpad#4712, learniq#3622)
 2026-12-25T00:59:29Z jc-6 start
+- 2026-12-25T01:01:03Z jc-6 run-end 8m reason:other: auto mode blocked posting review/merge of launchpad#4714 stories:none
