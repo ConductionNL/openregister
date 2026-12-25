@@ -272,3 +272,6 @@
 2026-12-25T14:50:34Z cb-3 start
 2026-12-25T14:54:13Z cb-3 end - reviewed portaliq#5070 (CHANGES: duplicate of main's hostField); shillinq#4274 already built in #4275; workspace-demo#388 waits on sibling stories
 - 2026-12-25T14:54:13Z cb-3 run-end 8m reason:other: week budget 97%, one review posted, remaining ready stories blocked or already built stories:none
+2026-12-25T15:51:03Z cb-3 start
+2026-12-25T15:51:03Z cb-3 budget-stop n/a/98
+- 2026-12-25T15:51:03Z cb-3 run-end 0m reason:other: budget-stop, week 98% stories:none
