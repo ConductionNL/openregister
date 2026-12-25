@@ -74,3 +74,4 @@
 2026-12-25T10:31:14Z jc-8 end ConductionNL/pipelinq#5603 PR #5638 into feature/test-coverage: 5 more A-M scenarios linked with mutation-checked tests
 - 2026-12-25T10:31:14Z jc-8 run-end 36m reason:other: review queue empty, assigned story batch done, too little time left for another story stories:ConductionNL/pipelinq#5603
 2026-12-25T11:47:50Z jc-4 start
+- 2026-12-25T11:51:41Z jc-4 run-end 8m reason:other: auto mode blocked posting an APPROVE review and merge on larpinq#1297; claim released, no story built stories:none

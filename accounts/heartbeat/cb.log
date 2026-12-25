@@ -2398,3 +2398,8 @@
 2026-12-25T10:52:43Z cb-8 end ConductionNL/openregister#16987 code side complete on main; #17089 ticks openspec 2.6/4.1; cloud proof and tenant change wait (not poolable). Reviews: CHANGES portaliq#5067 and #5070 (duplicates of main), FIXED design-system#27; merged main into openregister#17074 for a fresh run; merge/accept of own approved PRs blocked by auto mode
 - 2026-12-25T10:52:43Z cb-8 run-end 38m reason:other: no ready story left that a pool run can finish; own merges blocked stories:ConductionNL/openregister#16987,ConductionNL/dossiq#10350
 2026-12-25T11:18:36Z cb-7 start
+2026-12-25T11:50:38Z cb-7 end ConductionNL/pipelinq#5625 PR #5639 (phpmd: WorkSummary out of WorklistService) awaits review
+2026-12-25T11:50:38Z cb-7 end ConductionNL/hermiq#2648 PR #2651 (gates 16+122 on the performance promotion) awaits review
+2026-12-25T11:50:38Z cb-7 end ConductionNL/hermiq#2649 PR #2652 (gate 122 on the test-coverage promotion) awaits review
+2026-12-25T11:50:38Z cb-7 end ConductionNL/larpinq#1465 measured only, released (two classes at complexity 53)
+- 2026-12-25T11:50:38Z cb-7 run-end 38m reason:other: review approval stopped by auto mode; three stories built, next needs a fresh run stories:ConductionNL/pipelinq#5625,ConductionNL/hermiq#2648,ConductionNL/hermiq#2649,ConductionNL/larpinq#1465
