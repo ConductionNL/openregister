@@ -87,3 +87,4 @@
 - 2026-12-25T14:01:14Z rc-5 run-end 10m reason:other: review queue empty except stale dependabot conflicts; assigned stories waiting on CI/reviews stories:none
 2026-12-25T14:04:27Z rc-7 end reviews: 16 approved (shillinq#4138, decidiq#3198, portaliq#4999, openregister#16895, buildiq#2598, hermiq#2607-2611, learniq#3631, stackiq#3061, stackiq#3062, thematiq#3776, filinq#3164, hermiq#2651, dossiq#10419); thematiq#3785 handed back unreviewed, claims stalled on the shallow state clone
 - 2026-12-25T14:04:27Z rc-7 run-end 47m reason:other: review queue worked for the whole run, claims stalled at the end stories:
+2026-12-25T14:18:22Z rc-8 start
