@@ -151,8 +151,13 @@ class ReportTemplateGenerator {
 			);
 		}
 
-		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
+		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false && is_array($section['groupBy'] ?? null) === false) {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		}
+
+		if ($type === 'grouped') {
+			// Checked before anything is read, so a malformed pivot is a 400 rather than half a report.
+			$this->sectionQuery->assertGrouped(section: $section);
 		}
 
 		if ($type === 'metric') {

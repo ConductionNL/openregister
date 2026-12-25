@@ -252,6 +252,19 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
 
+	public function testAPivotWithThreeFieldsOrTwoMetricsIsRefusedBeforeAnythingIsRead(): void {
+		foreach ([['groupBy' => ['a', 'b', 'c']], ['groupBy' => ['a', 'b'], 'metrics' => [['metric' => 'count'], ['metric' => 'sum', 'field' => 'x']]]] as $section) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'x', 'type' => 'grouped'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+				$this->fail('The pivot was not refused.');
+			} catch (InvalidArgumentException $e) {
+				$this->assertNotSame('', $e->getMessage());
+			}
+		}
+	}//end testAPivotWithThreeFieldsOrTwoMetricsIsRefusedBeforeAnythingIsRead()
+
 	public function testASectionWithoutRegisterOrSchemaIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->generator()->generate(['name' => 'x', 'sections' => [['key' => 't', 'type' => 'total']]], new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
