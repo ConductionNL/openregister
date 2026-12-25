@@ -6,4 +6,4 @@
 - [x] 2.1 `RegisterMappingFunctionsEvent`: owner per function, reserved built-in names, first registration kept, clashes recorded
 - [x] 2.2 MappingService logs one warning per clash naming every owner
 - [x] 3.1 Unit tests: native list, object, nested; scalars staying text; int, float, bool, null under `structured()`; string templates, sandbox still applied, clash detection (MappingServiceNativeValueTest, RegisterMappingFunctionsEventTest)
-- [ ] 3.2 integriq drops the `|json_encode` plus `jsonToArray` workaround from its tests (integriq change `mapping-structured-results`)
+- [x] 3.2 integriq drops the `|json_encode` plus `jsonToArray` workaround from its tests (integriq change `mapping-structured-results`). Done in integriq main: its `mapping-structured-results` task 1.1 replaced the test in `MappingTransformRuntimeTest`; dropping it from the packages' own mappings is integriq's task 2.1, done when each package is next touched.

@@ -30,7 +30,7 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md#requirement-a-merge-records-which-branch-each-item-came-from
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md#requirement-a-merge-records-which-branch-each-item-came-from
  */
 class MergedBranchesTest extends TestCase {
 
