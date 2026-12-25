@@ -18,13 +18,13 @@ When shapes are present, the RDF importer MUST map each property shape's constra
 
 ### Requirement: What JSON Schema cannot express is kept as an attached shape (REQ-SIE-021)
 
-A constraint the importer cannot express, or expresses only partly (`sh:datatype` exactness, `sh:hasValue`, `sh:or` alternatives, `sh:and`, `sh:not`, `sh:xone`, `sh:qualifiedValueShape`, `sh:closed`, `sh:equals`, `sh:disjoint`, `sh:lessThan`, `sh:lessThanOrEquals`, `sh:uniqueLang`, `sh:languageIn`, `sh:sparql`, non-PCRE patterns, non-numeric bounds, a `sh:severity` other than Violation, `sh:message`, `sh:deactivated`), MUST be kept by attaching the shapes slice of the class to the imported schema with `source.kind = imported` and the source provenance. The preview MUST list per property which constraints became JSON Schema and which stay as a shape. Nothing in SHACL Core MUST be dropped without appearing in the preview.
+A constraint the importer cannot express, or expresses only partly (`sh:datatype` exactness, `sh:hasValue`, `sh:or` alternatives, `sh:and`, `sh:not`, `sh:xone`, `sh:qualifiedValueShape`, `sh:closed`, `sh:equals`, `sh:disjoint`, `sh:lessThan`, `sh:lessThanOrEquals`, `sh:uniqueLang`, `sh:languageIn`, `sh:sparql`, non-PCRE patterns, non-numeric bounds, a `sh:severity` other than Violation, `sh:message`, `sh:deactivated`), MUST be kept by attaching the shapes slice of the class to the imported schema's `configuration.shacl.shapes` with `source.kind = imported` and the source provenance, and the schema's mode MUST become `enforce` unless the person chose `warn` in the wizard. The preview MUST list per property which constraints became JSON Schema and which stay as a shape. Nothing in SHACL Core MUST be dropped without appearing in the preview.
 
 #### Scenario: sh:xone is kept, not dropped
 - GIVEN a class shape with `sh:xone ( [ sh:property [ sh:path ggm:bsn ; sh:minCount 1 ] ] [ sh:property [ sh:path ggm:kvk ; sh:minCount 1 ] ] )`
 - WHEN the class is previewed and imported
 - THEN the preview shows `sh:xone` tagged "shape", the imported schema has neither `bsn` nor `kvk` in `required`, and the attached slice contains the `sh:xone`
-- AND an object with both `bsn` and `kvk` fails validation in `warn` with one `sh:XoneConstraintComponent` result
+- AND an object with both `bsn` and `kvk` is refused in `enforce` with one `sh:XoneConstraintComponent` result
 - @e2e exclude {importer and validator together; asserted by phpunit:Service\SchemaImport\Rdf\RdfShapeMapperTest::testXoneIsKeptAsShape}
 
 #### Scenario: The datatype is kept beside the mapped type
@@ -35,12 +35,12 @@ A constraint the importer cannot express, or expresses only partly (`sh:datatype
 
 ### Requirement: The GGM preset attaches the release shapes (REQ-SIE-022)
 
-Importing a class from the `ggm` preset MUST fetch `Linked Data-shapes.ttl` of the chosen release once (cached per release through the fetcher's file path), slice it for the class and attach the slice with `source.kind = provider`, `version` the release tag and `license` EUPL-1.2, unless the person unticks "Attach shapes" in the wizard. The schema's `shacl.mode` MUST be set to the configured default (open question 1 of the design; `warn` unless decided otherwise).
+Importing a class from the `ggm` preset MUST fetch `Linked Data-shapes.ttl` of the chosen release once (cached per release through the fetcher's file path), slice it for the class and attach the slice with `source.kind = provider`, `version` the release tag and `license` EUPL-1.2, unless the person unticks "Attach shapes" in the wizard. The schema's `shacl.mode` MUST become `enforce`, with `warn` offered in the wizard. When the target schema already holds objects, the preview MUST show the dry-run count of REQ-SHV-018 before the import runs.
 
 #### Scenario: Import Nummeraanduiding from GGM v3.0.0
 - GIVEN the `ggm` preset at release v3.0.0
 - WHEN `Nummeraanduiding` is imported with "Attach shapes" ticked
-- THEN the schema has one attached slice whose `target_iris` contains `https://lod.gemeentelijkgegevensmodel.nl/def/Nummeraanduiding`, `source.version` is `v3.0.0`, and `shacl.mode` is `warn`
+- THEN `configuration.shacl.shapes` has one slice whose `targetIris` contains `https://lod.gemeentelijkgegevensmodel.nl/def/Nummeraanduiding`, `source.version` is `v3.0.0`, and `shacl.mode` is `enforce`
 - AND the Shapes tab shows it
 - @e2e tests/e2e/ci/shacl-ggm-import.spec.ts
 

@@ -6,12 +6,13 @@ No boards are drawn for this change. Every screen below extends an existing boar
 
 A new tab "Shapes" after "Rules" on `SchemaDetails.vue`.
 
-- Header row: the mode as a segmented control "Off · Warn · Enforce" with one line under it: "Off: shapes are kept but not checked. Warn: every write is checked and the result is shown on the object. Enforce: a violation refuses the write." Beside it the existing "Hard validation" switch moves into the same row so both validators sit together.
+- Header row: the mode as a segmented control "Off · Warn · Enforce" with one line under it: "Off: shapes are kept but not checked. Warn: every write is checked and the result is shown on the object. Enforce: a violation refuses the write." Switching to Enforce shows a confirm: "Existing objects are checked now and listed under Invalid. Nothing stored is changed. Writes that violate the shapes are refused from now on." Beside it the existing "Hard validation" switch moves into the same row so both validators sit together.
 - Options: "Related objects in the check" (0, 1, 2 with a cost note on 2), "SPARQL rules without an engine" (Report · Fail), "Closed shape in the export" (switch).
 - Table of attached shapes: title, source (Imported, Uploaded, Provider name, Generated), version, shapes count, fetched at, licence, actions "Download", "Refresh" (only with a URL), "Remove". Empty state: "No shapes attached. The generated shape of this schema is always served at /api/shapes/{register}/{schema}." with a button "Attach shapes".
 - Below the table a read-only preview "Generated shape" (Turtle, collapsed) with "Copy URL".
 - Last bulk run: "Checked 1,210 objects on 25 Dec 2026, 1,204 conform, 6 violations, 12 warnings" with "Run again" (administrators) and "Show invalid objects" linking to the Invalid view filtered on SHACL results.
-- State "Preparing shapes" with a spinner while the queued attach job runs on a large file.
+- State "Preparing shapes" with a spinner while the queued attach job runs on a large file, then "Checking existing objects" with progress while the bulk run started by the switch runs.
+- A schema imported from GGM before shapes existed shows a banner "Attach the GGM v3.0.0 shapes" with the preview-run count ("6 of the first 500 objects would violate") and the buttons "Attach in enforce" and "Attach in warn".
 
 ## Attach shapes dialog (`src/modals/schema/AttachShapes.vue`, extends the upload dialog frame of `openregister/OrSchemaImport`)
 
@@ -30,7 +31,8 @@ A "Validation" panel in the object sidebar, shown when the schema's mode is not 
 
 - Per property row, the constraint chips gain a tag "shape" for every constraint kept as an attached shape rather than mapped to JSON Schema (for example "sh:xone · shape", "sh:hasValue · shape").
 - A new summary line above the table: "12 constraints become schema rules, 5 stay as a shape and are checked by SHACL (mode: Warn)." with a link to the mode explanation.
-- The GGM preset shows "Shapes from Linked Data-shapes.ttl v3.0.0 will be attached" as a checked, uncheckable-off-by-default row that can be turned off.
+- The GGM preset shows "Shapes from Linked Data-shapes.ttl v3.0.0 will be attached, mode Enforce" as a checked row that can be turned off, with a mode choice Enforce (default) or Warn.
+- When the target schema already holds objects, the row shows the preview-run count: "6 of the first 500 existing objects would violate (postcode: sh:pattern 4, ligtAan: sh:class 2)" with a link to the list.
 
 ## Invalid view (existing)
 

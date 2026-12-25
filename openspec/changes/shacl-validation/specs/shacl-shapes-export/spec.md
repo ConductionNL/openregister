@@ -50,13 +50,13 @@ Every OpenRegister schema has a SHACL shape a linked-data consumer can fetch: ge
 
 ### Requirement: Attached slices can be downloaded and refreshed (REQ-SHX-003)
 
-`GET /api/schemas/{id}/shacl/shapes/{shape}` MUST return one attached slice as Turtle or JSON-LD. `POST .../refresh` MUST refetch the source URL through the safe fetcher, re-slice, replace the stored slice and report `changed` by comparing the source sha256; a slice without a URL MUST answer 422 `shapes_no_source_url`.
+`GET /api/schemas/{id}/shacl/shapes/{shape}` MUST return one attached slice as Turtle or JSON-LD. `POST .../refresh` MUST refetch the source URL through the safe fetcher, re-slice, replace the slice in `configuration.shacl.shapes` through the schema update path and report `changed` by comparing the source sha256; a slice without a URL MUST answer 422 `shapes_no_source_url`.
 
 #### Scenario: Refresh reports no change
 - GIVEN an attached slice from a URL whose document has not changed
 - WHEN refresh is called
 - THEN the response is `{changed: false, sha256: <same>}`
-- @e2e exclude {refresh rule; asserted by phpunit:Service\Shacl\ShapeStoreTest::testRefreshReportsNoChange}
+- @e2e exclude {refresh rule; asserted by phpunit:Service\Shacl\ShapeAttachmentTest::testRefreshReportsNoChange}
 
 ### Requirement: A generated shape round-trips through the importer (REQ-SHX-004)
 

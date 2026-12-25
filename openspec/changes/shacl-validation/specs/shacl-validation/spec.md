@@ -5,27 +5,27 @@ status: proposed
 # shacl-validation Specification
 
 ## Purpose
-Validate register objects against SHACL shapes inside OpenRegister, in PHP, without a sidecar. Shapes are attached to a schema with provenance, a per-schema mode decides whether a violation refuses a write, every run yields a W3C validation report mapped onto the existing error model, and the full SHACL Core is covered. SHACL-SPARQL is a separate requirement conditional on the in-process engine of `sparql-endpoint`.
+Validate register objects against SHACL shapes inside OpenRegister, in PHP, without a sidecar, as an adapter on the magic engine's write path: the engine does the data and RBAC handling, the adapter owns no table and reads related objects only through the engine. Shapes slices live in the schema's configuration with provenance, a per-schema mode (`enforce` once shapes are attached) decides whether a violation refuses a write, every switch into enforce checks the stored objects, every run yields a W3C validation report mapped onto the existing error model, and the full SHACL Core is covered. SHACL-SPARQL is a separate requirement conditional on the SPARQL engine adapter of `sparql-endpoint`.
 
 ## ADDED Requirements
 
 ### Requirement: A schema carries SHACL shapes with provenance (REQ-SHV-001)
 
-A schema MUST be able to carry zero or more attached shapes slices. A slice MUST be attachable from an uploaded or pasted Turtle or JSON-LD document, from a URL fetched through the safe fetcher, or from a schema provider reference. Only the shapes reachable from the shape that targets the schema's class MUST be stored, together with the source document's sha256, URL, version, licence, fetched time and the attaching user's id. A document in which no shape targets the schema's class MUST be refused with `shapes_no_target` naming the class IRI and the targets found. A document that cannot be parsed MUST be refused with `shapes_parse_failed` carrying line and column.
+A schema MUST be able to carry zero or more attached shapes slices in `configuration.shacl.shapes`, with no table of their own. A slice MUST be attachable from an uploaded or pasted Turtle or JSON-LD document, from a URL fetched through the safe fetcher, or from a schema provider reference, through the normal schema update path. Only the shapes reachable from the shape that targets the schema's class MUST be stored, together with the source document's sha256, URL, version, licence, fetched time and the attaching user's id. One slice MUST be at most 256 KiB, all slices of a schema at most 1 MiB and at most 20; beyond that `shapes_too_large`. Attaching to a schema whose mode is `off` MUST set the mode to `enforce`. A document in which no shape targets the schema's class MUST be refused with `shapes_no_target` naming the class IRI and the targets found. A document that cannot be parsed MUST be refused with `shapes_parse_failed` carrying line and column.
 
 #### Scenario: Attach the GGM shapes by URL
 - GIVEN a schema imported from GGM v3.0.0 class `Nummeraanduiding` with `configuration['x-rdf-class']` set
 - WHEN an editor attaches `https://raw.githubusercontent.com/Gemeente-Delft/Gemeentelijk-Gegevensmodel/v3.0.0/v3.0.0/linked%20data/Gemeentelijk%20Gegevensmodel%20Linked%20Data-shapes.ttl`
-- THEN one slice is stored whose `target_iris` contains the class IRI, whose `shape_count` is under 50, and whose `source` carries `kind: provider`, the URL, `version: v3.0.0`, the sha256 and `license.spdx: EUPL-1.2`
-- AND the Shapes tab lists it with title `Nummeraanduiding`
+- THEN `configuration.shacl.shapes` holds one slice whose `targetIris` contains the class IRI, whose `shapeCount` is under 50, whose body is under 64 KiB, and whose `source` carries `kind: provider`, the URL, `version: v3.0.0`, the sha256 and `license.spdx: EUPL-1.2`
+- AND the schema's mode is `enforce` and the Shapes tab lists the slice with title `Nummeraanduiding`
 - @e2e tests/e2e/ci/shacl-shapes-tab.spec.ts
 
 #### Scenario: A file that targets another class is refused
 - GIVEN a schema whose class IRI is `https://example.org/Person`
 - WHEN a Turtle document is uploaded whose only shape has `sh:targetClass <https://example.org/Organisation>`
 - THEN the response is 422 `shapes_no_target` with `detail.classIri` `https://example.org/Person` and `detail.targetsFound` `["https://example.org/Organisation"]`
-- AND nothing is stored
-- @e2e exclude {API refusal with no screen of its own; asserted by phpunit:Service\Shacl\ShapeStoreTest::testAFileTargetingAnotherClassIsRefused}
+- AND the schema's configuration is unchanged
+- @e2e exclude {API refusal with no screen of its own; asserted by phpunit:Service\Shacl\ShapeAttachmentTest::testAFileTargetingAnotherClassIsRefused}
 
 #### Scenario: A parse error names the position
 - GIVEN any schema
@@ -35,12 +35,12 @@ A schema MUST be able to carry zero or more attached shapes slices. A slice MUST
 
 ### Requirement: A schema has a SHACL mode (REQ-SHV-002)
 
-A schema's `configuration.shacl.mode` MUST be one of `off`, `warn` and `enforce`, default `off`. The block MUST survive a schema save (it is on the pass-through list), and an unknown key or value inside it MUST be refused on save with `shacl_config_invalid` naming the key. `mode` MUST be independent of `hardValidation`: SHACL runs whenever `mode` is not `off`.
+A schema's `configuration.shacl.mode` MUST be one of `off`, `warn` and `enforce`: `off` for a schema without shapes, `enforce` from the moment shapes are attached unless the person attaching chooses `warn`. The whole block, slices included, MUST survive a schema save (it is on the pass-through list) and MUST be validated on save: an unknown key or value is refused with `shacl_config_invalid` naming the key, a slice whose body does not parse in its declared format is refused with `shapes_parse_failed`, and the size caps of REQ-SHV-001 apply. `mode` MUST be independent of `hardValidation`: SHACL runs whenever `mode` is not `off`.
 
 #### Scenario: The block survives a save
-- GIVEN a schema with `configuration.shacl = {"mode": "warn", "neighbourDepth": 1}`
+- GIVEN a schema with `configuration.shacl = {"mode": "warn", "neighbourDepth": 1, "shapes": [<one valid slice>]}`
 - WHEN the schema is saved through `PUT /api/schemas/{id}`
-- THEN reading the schema back returns the same `shacl` block
+- THEN reading the schema back returns the same `shacl` block, slice body included
 - @e2e exclude {persistence rule with no screen; asserted by phpunit:Db\Schema\ConfigurationEntryRulesTest::testTheShaclBlockPassesThrough}
 
 #### Scenario: An unknown key is refused, not dropped
@@ -224,7 +224,7 @@ The validator MUST resolve `sh:targetClass` (with `rdfs:subClassOf` chains insid
 
 ### Requirement: SHACL-SPARQL constraints run through the in-process engine when it exists (REQ-SHV-014)
 
-Depends on `sparql-endpoint` (its `SparqlQueryServiceInterface`, `SparqlDataset::withOverlay()`, `SparqlPath::fromShacl()`, `SparqlPrefixes::fromShacl()`). When the engine is resolvable, `sh:sparql` constraints MUST run with `$this`, `$PATH` and `$value` bound over the stored dataset with the object under validation overlaid, each solution one result. When the engine is absent, each `sh:sparql` constraint MUST produce one result of severity `sh:Info` with the message "SPARQL constraint not evaluated: no SPARQL engine installed" when `shacl.sparqlConstraints` is `report`, or of severity `sh:Violation` when it is `fail`. A constraint query that trips the engine's caps MUST produce a `sh:Violation` with message "constraint query exceeded limits".
+Depends on the SPARQL engine adapter of `sparql-endpoint` (compiled onto magic queries; this change needs its query interface with pre-bound variables, an overlay of the unsaved object, a principal, prefixes and a property-path renderer, under whatever names that change lands). When the engine is resolvable, `sh:sparql` constraints MUST run with `$this`, `$PATH` and `$value` bound over the stored dataset with the object under validation overlaid, each solution one result. When the engine is absent, each `sh:sparql` constraint MUST produce one result of severity `sh:Info` with the message "SPARQL constraint not evaluated: no SPARQL engine installed" when `shacl.sparqlConstraints` is `report`, or of severity `sh:Violation` when it is `fail`. A constraint query that trips the engine's caps MUST produce a `sh:Violation` with message "constraint query exceeded limits".
 
 #### Scenario: Without the engine the constraint is reported, not skipped
 - GIVEN an attached slice with one `sh:sparql` constraint and no SPARQL engine installed, `sparqlConstraints: report`
@@ -250,7 +250,7 @@ The validator MUST bound value nodes per path (2,000), logical depth (32), path 
 
 ### Requirement: Related objects contribute their types, and more when asked (REQ-SHV-016)
 
-With `neighbourDepth` 0 the data graph MUST contain the object's own triples and the `rdf:type` triples of every related object that exists, read as system in one batched query. With `neighbourDepth` 1 or 2 the related objects' graphs MUST be included to that depth. A relation to a missing object MUST contribute nothing. Neighbour-derived results MUST expose the neighbour's IRI only, never its values.
+With `neighbourDepth` 0 the data graph MUST contain the object's own triples and the `rdf:type` triples of every related object that exists. With `neighbourDepth` 1 or 2 the related objects' graphs MUST be included to that depth. Every neighbour read MUST go through `ObjectServiceInterface::runAsSystem()` with one `findAll` per target schema; the adapter MUST NOT query a mapper or a table itself. A relation to an object the engine does not return MUST contribute nothing. Neighbour-derived results MUST expose the neighbour's IRI only, never its values.
 
 #### Scenario: sh:node across a relation needs depth 1
 - GIVEN a shape with `sh:path ggm:ligtAan ; sh:node shape:OpenbareRuimte` and a related object that violates `shape:OpenbareRuimte`
@@ -259,3 +259,44 @@ With `neighbourDepth` 0 the data graph MUST contain the object's own triples and
 - AND WHEN validated with `neighbourDepth 1`
 - THEN one `sh:NodeConstraintComponent` result with `sh:value` the neighbour's IRI and no neighbour property values in the report
 - @e2e exclude {data graph rule; asserted by phpunit:Service\Shacl\DataGraphBuilderTest::testNeighbourDepth}
+
+#### Scenario: Neighbours are read through the engine only
+- GIVEN a shape with `sh:class` on a relation and an object service double that records calls
+- WHEN the object is validated
+- THEN the only read is one `runAsSystem` call wrapping one `findAll` per related schema, and no mapper or database connection is touched by `lib/Service/Shacl/`
+- @e2e exclude {architecture rule; asserted by phpunit:Service\Shacl\NeighbourReaderTest::testReadsThroughTheEngineOnly and a static check that lib/Service/Shacl imports no OCA\OpenRegister\Db mapper}
+
+### Requirement: The validator is an adapter of the magic engine's write path (REQ-SHV-017)
+
+A kernel port `ObjectWriteValidatorInterface` with one method `validate(ObjectWriteContext): WriteValidationOutcome` MUST exist, the engine's write path MUST call every registered validator after JSON Schema has accepted and merge their outcomes (refuse on any `refuse`, write the returned metadata into `ObjectEntity::$validation`), and the SHACL validator MUST be one registered implementation that holds no table, no SQL and no RBAC logic of its own.
+
+#### Scenario: A second adapter rides the same port
+- GIVEN a test adapter registered beside the SHACL adapter that refuses objects whose `name` is `forbidden`
+- WHEN an object with `name: forbidden` that conforms to the shapes is created
+- THEN the response is 422 with the test adapter's entry, and the SHACL adapter's metadata is still written
+- @e2e exclude {port contract; asserted by phpunit:Service\Object\WriteValidatorPipelineTest::testOutcomesAreMerged}
+
+### Requirement: Switching into enforce checks the stored objects and changes none (REQ-SHV-018)
+
+Every transition into `enforce` (attaching shapes to a schema in `off`, a `PUT` of the mode, an import attaching shapes, the GGM preset) MUST start the bulk run of REQ-SHV-013 after commit, MUST alter or delete no stored object, and MUST leave every violating object stored and readable. In `enforce`, an update to a violating object MUST be refused with the full report unless the update leaves the object conforming or is a draft. Before an import attaches shapes to a schema that already holds objects, the wizard MUST show a dry-run count over the first 500 stored objects (`POST /api/schemas/{id}/shacl/preview-run`, administrators, no metadata written) and offer `warn` as the alternative to the default `enforce`.
+
+#### Scenario: Attaching GGM shapes to a register with history
+- GIVEN a `Nummeraanduiding` schema with 1,210 objects of which 6 violate the GGM shapes, in `off`
+- WHEN an administrator attaches the GGM shapes with the default mode
+- THEN the response is 200, the mode is `enforce`, all 1,210 objects are still stored, a bulk run starts and ends with `violations: 6`, and the Invalid view lists the 6
+- @e2e tests/e2e/ci/shacl-enforce-switch.spec.ts
+
+#### Scenario: Fixing a violating object
+- GIVEN one of those 6 objects, violating `sh:pattern` on `postcode`
+- WHEN it is updated with the same wrong `postcode` and a changed `huisnummer`
+- THEN the response is 422 `shacl_violation` naming `postcode`
+- AND WHEN it is updated with a correct `postcode`
+- THEN the response is 200 and its `validation.shacl.conforms` is true
+- @e2e exclude {write-path rule; asserted by phpunit:Service\ObjectServiceShaclTest::testAViolatingObjectMustBeFixedToBeUpdated}
+
+#### Scenario: The wizard previews the damage before attaching
+- GIVEN the same schema and the import wizard about to attach the GGM shapes
+- WHEN the preview step loads
+- THEN it shows "6 of the first 500 existing objects would violate" with the counts per constraint, `Enforce` selected and `Warn` offered
+- AND no object's `validation` block has changed
+- @e2e tests/e2e/ci/shacl-ggm-import.spec.ts
