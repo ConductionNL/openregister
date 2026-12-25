@@ -103,3 +103,4 @@
 2026-12-25T17:03:33Z jc-6 end ConductionNL/launchpad#4467,ConductionNL/portaliq#5070 reviewed (APPROVE, CHANGES: duplicate of main's hostField feature)
 - 2026-12-25T17:03:33Z jc-6 run-end 8m reason:other: review queue emptied; remaining stories need a PHP toolchain or were declined by earlier workers (openregister#16956 U04, thematiq#3758 claimed by jc-8) stories:ConductionNL/launchpad#4467,ConductionNL/portaliq#5070
 2026-12-25T17:13:50Z jc-8 start
+2026-12-25T17:38:28Z jc-3 start
