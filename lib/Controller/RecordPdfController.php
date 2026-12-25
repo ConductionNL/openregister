@@ -199,7 +199,7 @@ class RecordPdfController extends Controller {
 	 *
 	 * @return Response The PDF, or a 404.
 	 *
-	 * @throws \Exception When the record lookup fails; show() turns it into failureResponse().
+	 * @throws Throwable When the record lookup fails; show() turns it into failureResponse().
 	 */
 	private function pdfDownload(array $target, string $id): Response {
 		$object = $this->objectService->find(
