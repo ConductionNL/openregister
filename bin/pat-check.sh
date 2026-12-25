@@ -6,12 +6,15 @@
 short=${1:?usage: pat-check.sh <short>}
 st=$(cd "$(dirname "$0")/.." && pwd)
 expected=$(awk -v s="$short" '$1==s{print $2}' "$st/accounts/worker-logins.tsv")
-src=default; [ -n "${PAT:-}" ] && [ "${GH_TOKEN:-}" = "$PAT" ] && src=PAT
+src=default
+# PAT is used when gh is the setup's wrapper (scripts/cloud-env/setup.sh) or GH_TOKEN already holds it.
+if [ -n "${PAT:-}" ] && { [ "${GH_TOKEN:-}" = "$PAT" ] || grep -q 'GH_TOKEN="\$PAT"' "$(command -v gh)" 2>/dev/null; }; then src=PAT; fi
 hdr=$(gh api -i user 2>/dev/null)
 as=$(sed -n '/^{/,$p' <<<"$hdr" | jq -r '.login // empty' 2>/dev/null)
 exp=$(grep -i '^github-authentication-token-expiration:' <<<"$hdr" | cut -d' ' -f2- | tr -d '\r' | cut -c1-10)
 scopes=$(grep -i '^x-oauth-scopes:' <<<"$hdr" | cut -d' ' -f2- | tr -d '\r')
-case "${GH_TOKEN:-}" in github_pat_*) type=fine-grained;; ghp_*) type=classic;; ghs_*|ghu_*) type=app;; gho_*) type=oauth;; *) type='?';; esac
+tok=${GH_TOKEN:-}; [ "$src" = PAT ] && tok=$PAT
+case "$tok" in github_pat_*) type=fine-grained;; ghp_*) type=classic;; ghs_*|ghu_*) type=app;; gho_*) type=oauth;; *) type='?';; esac
 gq=$(gh api graphql -f query='{viewer{login}}' --jq .data.viewer.login 2>/dev/null)
 # An error body (for example "GitHub GraphQL is not available from Claude Code sessions") is not a login.
 [[ "$gq" =~ ^[A-Za-z0-9-]+$ ]] && graphql=ok || graphql=blocked
@@ -21,4 +24,5 @@ verdict=ok
 [ -n "$as" ] && [ "${as,,}" = "${expected,,}" ] || verdict=MISMATCH
 [ "$verdict" = ok ] && [ "$graphql" = ok ] || { [ "$verdict" = ok ] && verdict=NO-GRAPHQL; }
 [ "$verdict" = ok ] && case "$write" in WRITE|MAINTAIN|ADMIN) ;; *) verdict=NO-WRITE;; esac
+unset tok
 echo "pat-check $short as=${as:-none} expected=${expected:-none} pat=$([ -n "${PAT:-}" ] && echo present || echo absent) source=$src type=$type${scopes:+ scopes=${scopes// /}} graphql=$graphql write=${write:-?} expires=${exp:-none} verdict=$verdict"
