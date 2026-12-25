@@ -1,1 +1,2 @@
 - 2026-12-25T09:19:05Z release-template-published-1221 (pool cb-2) WITHDRAWN hermiq#2527 superseded by main's sync (dcc89bb); no diff left, closed
+- 2026-12-25T09:41:41Z portal-boards-conduction-1220 (pool cb-8) NOTE portaliq#4991 closed as superseded by #4994 (merged 24 Dec 17:26Z): all five of its commits (eyebrow, host button, l10n, gate 16, gate 122) verified on main. WITHDRAWN portaliq#4991. Laptop still owes the portal-level PUT of pageHeads[stackiq:clientEnvironments] (filledEyebrow, actions).
