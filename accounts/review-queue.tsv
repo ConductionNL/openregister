@@ -1,20 +1,29 @@
-# Unreviewed PRs whose checks are green, at 2026-12-25T07:22:16Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+# Unreviewed PRs whose checks are green, at 2026-12-25T07:53:15Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
 ConductionNL/openregister#16883	3b34ca8545918a06d0f3c036b2eb7548381b8363	cc-7	2026-12-23	main<-feature/schema-import-external-sources-l9	docs(schema-import): point screens.md at the design-system boards
-ConductionNL/decidiq#3225	52850bff75a6bf807efb337c3418edb996201246	coordinator	2026-12-24	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/openregister#17074	7a5428f508794bfb5ac28a501c4acf6c0cc96f45	cb-7	2026-12-24	main<-feature/3668/perf-nextcloud-vue	perf(integrations): keep Vue out of the every-page global script
 ConductionNL/buildiq#2615	13cc17ca0f1f16486fe9858819b474324e50094d	rc-7	2026-12-25	feature/refactoring<-feature/2606/rc7-map-rule-action	refactor: split AutomationCompilerService::mapActionToRuleAction per action type
+ConductionNL/buildiq#2616	d4aff8a287a2fbc8e99ad3d885f3d40f9a5df010	rc-7	2026-12-25	feature/refactoring<-feature/2606/rc7-install-from-template	refactor(templates): shorten installFromTemplateArray (gate 122)
 ConductionNL/decidiq#3250	bc46ecfcc6c0fd74543872d4daeea9d9168cfc3c	rc-7	2026-12-25	feature/refactoring<-feature/3243/rc7-request-decision-raise	refactor: split DecidiqRequestDecisionNode::raise into units within the threshol
+ConductionNL/decidiq#3252	23072822e4039cc54350375dc997a892096e74c8	rc-8	2026-12-25	feature/refactoring<-feature/3243/rc8-publication-complexity	refactor: drop redundant guards and split three migration units
+ConductionNL/decidiq#3253	85fe983b6f814c1a7a964de0ec83b6f8e43a3709	rc-7	2026-12-25	feature/refactoring<-feature/3243/rc7-apply-configurations	refactor(migration): shorten applyConfigurations (gate 122)
+ConductionNL/decidiq#3254	ba785da2dbce35f8523956564b6bfb142ba1dc35	rc-3	2026-12-25	feature/refactoring<-feature/3243/rc3-kascommissie-migrate-all	refactor(migration): split MigrateKascommissieToAuditStatement::migrateAll (gate
 ConductionNL/dossiq#10409	0a3ad10ffbf4f247c95b894d54c053c5e5dd2a8e	ag-1	2026-12-25	feature/refactoring<-feature/10374/maintainability-ag1	refactor(background-jobs): split run setup out of the sentiment and availability
-ConductionNL/dossiq#10411	62819ffa266ae9cff127d278f1144e28833499f1	ag-8	2026-12-25	feature/refactoring<-feature/10374/units-batch-ag8	refactor: bring three one-line-over units within gate 122
-ConductionNL/filinq#3151	85842a1765dd529d797db646f3d952f0813f5a02	jc-8	2026-12-25	feature/performance<-feature/3146/setup-status-payload-units	refactor(dashboard): split setupStatusPayload under the unit thresholds
-ConductionNL/filinq#3152	4fb4255716598fdf6dbd6e0ecbba36872c333b99	ag-8	2026-12-25	feature/refactoring<-feature/3108/gate-122-remaining	refactor: keep jobs, listeners, flow, repair and src units within gate 122
+ConductionNL/dossiq#10414	27a46ace9d3ac56b77819c33500023ce8a220d7c	ag-7	2026-12-25	feature/refactoring<-feature/10374/queue-source-units-ag7	refactor(queue): bring six queue, case and timeline units within gate 122
+ConductionNL/dossiq#10415	62830474f6b6c528929739ae5be572f861da1369	jc-8	2026-12-25	main<-feature/10355/advice-portal-completion	feat(advice): an advisory body answers its advice task in the portal, with its P
+ConductionNL/filinq#3154	e5284c3db998b646be8fe454127265f3c40e20c8	jc-7	2026-12-25	feature/refactoring<-feature/3117/units-a-o-jc7-markfinished	refactor(draft): markFinished within the gate 122 parameter bound
+ConductionNL/hermiq#2641	70cfd82a562c78ac74d61a2a5a12318759bef775	cb-8	2026-12-25	feature/refactoring<-feature/2632/uses-for-extracted-classes-cb8	test: list the extracted classes four risky tests use
+ConductionNL/hermiq#2642	267bdfd632a62bc1ee6f43a88d5ffd3afcfd6aab	rc-7	2026-12-25	feature/refactoring<-feature/2605/rc7-session-update	refactor(session): one failure response and saveUpdate shorten SessionController
+ConductionNL/hermiq#2643	5a900193cf28be97df88ec95229e1afb442eda77	rc-2	2026-12-25	feature/refactoring<-feature/2605/rc2-killswitch-units	refactor(flow): split OrganisationKillSwitchCheck units under the thresholds
 ConductionNL/humaniq#1768	d86a6466c9431a9a8c0cf548f6436cf8ecefcf67	jc-8	2026-12-25	feature/refactoring<-feature/1749/controller-units-jc8	refactor(controllers): split DeploymentController::orgUnit and EmployeeHistoryCo
-ConductionNL/integriq#5224	ee60f4e7db4893a70ca77d240b335f5dbe3f72b9	coordinator	2026-12-25	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/integriq#5226	b1ff0ad61fd92f7f2d46ae3e21738446589ed206	jc-8	2026-12-25	feature/refactoring<-feature/5196/rule-item-execute-jc8	refactor(flow): split RuleItemNode::execute
+ConductionNL/keepiq#2491	7f9a049d725589be5dbd95337e9c783da332ca91	cc-6	2026-12-25	feature/refactoring<-feature/2459/maintainability-keepiq-cc6	refactor(keepiq): split flagged units within gate 122
+ConductionNL/launchpad#4720	da6821134a96ed87a204a6fe7b817a2a79ad0c65	ag-3	2026-12-25	feature/test-coverage<-feature/4672/placed-widget-test	test(service): cover the PlacedWidget value object
 ConductionNL/learniq#3627	4c04a97ed63b6c3e5827fda801e6ce9013c7082c	cc-3	2026-12-25	feature/refactoring<-feature/3615/maintainability-learniq-cc3	refactor(flow): split StorePackageNode::reason and flatten FlowSubject::idOf
-ConductionNL/pipelinq#5627	f3418ec3bbbdc44ac37f05560f8ad7b05ff51b7b	jc-5	2026-12-25	feature/test-coverage<-feature/5603/cov-pipelinq-jc5-1225	test(cti): link the phone number normalisation scenarios
+ConductionNL/nextcloud-vue#3680	5a3360a63d0d67bb9f473bfc0c747ca4cc8b0d35	ag-8	2026-12-25	development<-feature/3679/app-api-reads-in-one-request	perf(reads): send an opted-in app's API reads of one task as one request
+ConductionNL/pipelinq#5628	74ce90d450c853d8ac270ae9132539ad7f755a4c	jc-7	2026-12-25	feature/refactoring<-feature/5617/units-batch-jc7	refactor(webchat): framingOrigins within the unit size threshold
 ConductionNL/planninq#1755	d282772e19ccc5ffd0450a9c24feda89489c9172	rc-2	2026-12-25	feature/refactoring<-feature/1742/rc2-remove-column	refactor(board): split removeColumn under the unit bounds
+ConductionNL/planninq#1756	a542dbeab4319452ff2b07a5fcd6958030e43fe2	rc-7	2026-12-25	feature/refactoring<-feature/1742/rc7-export-mapper	refactor(import): split BoardExportMapper's task and column mapping (gate 122)
+ConductionNL/portaliq#5186	68f61467634ef74489f9fedfda6bcac7598d87c9	ag-8	2026-12-25	feature/refactoring<-feature/5185/phpunit-uses-classes	test: declare two tests' helper classes; tag PortalDomainEntries with its spec
+ConductionNL/portaliq#5187	481c3c1cc89218b4994f5fa04f73f620b8605c5d	cb-7	2026-12-25	feature/refactoring<-feature/5143/cb7-attached-action-units	refactor(contribution): AttachedActionResolver units within the gate-122 bounds
 ConductionNL/shillinq#4264	d1594d506c7a669ad46d215ea57569d0dd1ecb84	cc-7	2026-12-25	main<-feature/865/link-seeded-purchase-vat-codes	feat(ledger): link the seeded purchase VAT codes to the input-VAT ledger
-ConductionNL/stackiq#3055	cae8ed370eb0731463fea81419a28b2f91ed2d04	ag-3	2026-12-25	feature/refactoring<-feature/3028/units-organization-handler-ag3	refactor: split OrganizationHandler units flagged by gate 122
-ConductionNL/stackiq#3056	519504d491944293c3c452b2869b186d89d01d25	ag-3	2026-12-25	feature/refactoring<-feature/3028/units-contactperson-ag3	refactor: split ContactPersonHandler and SettingsService units flagged by gate 1
-ConductionNL/versioniq#1214	6b46021dacbdf0f78939d3690cb881975c1415cc	cb-3	2026-12-25	feature/refactoring<-feature/1208/units-batch-cb3	refactor: split InstanceSettings::endpoints and AuditEntryMapper::pageConditions
+ConductionNL/shillinq#4265	9da6c838bda9c28a4517114f1545ab101f64781c	cc-8	2026-12-25	main<-feature/865/expense-claim-journal-declaration	feat(ledger): post a reimbursable expense claim through the booking journal

@@ -189,3 +189,5 @@
 2026-12-25T06:51:29Z rc-4 end none no ready story takeable: review queue empty, assigned stories blocked/measured/in others' hands
 - 2026-12-25T06:51:29Z rc-4 run-end 6m reason:no-ready-story stories:none
 2026-12-25T07:50:24Z rc-4 start
+2026-12-25T07:54:49Z rc-4 end ConductionNL/filinq#3155 reviewed, approved and merged (phpcs line-length fix for story filinq#3153)
+- 2026-12-25T07:54:49Z rc-4 run-end 20m reason:other: review queue empty after filinq#3155; remaining ready stories need the reference stack or were already tried and released by rc-2/rc-3/rc-8 stories:none-claimed
