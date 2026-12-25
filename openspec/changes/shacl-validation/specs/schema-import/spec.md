@@ -35,7 +35,7 @@ A constraint the importer cannot express, or expresses only partly (`sh:datatype
 
 ### Requirement: The GGM preset attaches the release shapes (REQ-SIE-022)
 
-Importing a class from the `ggm` preset MUST fetch `Linked Data-shapes.ttl` of the chosen release once (cached per release through the fetcher's file path), slice it for the class and attach the slice with `source.kind = provider`, `version` the release tag and `license` EUPL-1.2, unless the person unticks "Attach shapes" in the wizard. The schema's `shacl.mode` MUST become `enforce`, with `warn` offered in the wizard. When the target schema already holds objects, the preview MUST show the dry-run count of REQ-SHV-018 before the import runs.
+Importing a class from the `ggm` preset MUST fetch `Linked Data-shapes.ttl` of the chosen release once (cached per release through the fetcher's file path), slice it for the class and attach the slice with `source.kind = provider`, `version` the release tag and `license` EUPL-1.2, unless the person unticks "Attach shapes" in the wizard. The schema's `shacl.mode` MUST become `enforce`, with `warn` offered in the wizard. When the target schema already holds objects, the wizard MUST run the whole-table dry run of REQ-SHV-018 and offer "Continue and accept invalid objects" before the import runs.
 
 #### Scenario: Import Nummeraanduiding from GGM v3.0.0
 - GIVEN the `ggm` preset at release v3.0.0

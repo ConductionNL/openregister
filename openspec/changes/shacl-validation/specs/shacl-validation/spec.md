@@ -5,7 +5,7 @@ status: proposed
 # shacl-validation Specification
 
 ## Purpose
-Validate register objects against SHACL shapes inside OpenRegister, in PHP, without a sidecar, as an adapter on the magic engine's write path: the engine does the data and RBAC handling, the adapter owns no table and reads related objects only through the engine. Shapes slices live in the schema's configuration with provenance, a per-schema mode (`enforce` once shapes are attached) decides whether a violation refuses a write, every switch into enforce checks the stored objects, every run yields a W3C validation report mapped onto the existing error model, and the full SHACL Core is covered. SHACL-SPARQL is a separate requirement conditional on the SPARQL engine adapter of `sparql-endpoint`.
+Validate register objects against SHACL shapes inside OpenRegister, in PHP, without a sidecar, as an adapter on the magic engine's write path: the engine does the data and RBAC handling, the adapter owns no table and reads related objects only through the engine. Shapes slices live in the schema's configuration with provenance, a per-schema mode (`enforce` once shapes are attached) decides whether a violation refuses a write, every switch into enforce runs the schema's SHACL quality audit, invalid objects are found and fixed on the existing Data quality page (SHACL is a quality rule type), every run yields a W3C validation report mapped onto the existing error model, and the full SHACL Core is covered. SHACL-SPARQL is a separate requirement conditional on the SPARQL engine adapter of `sparql-endpoint`.
 
 ## ADDED Requirements
 
@@ -91,14 +91,14 @@ In `enforce`, a report with at least one result of severity `sh:Violation` MUST 
 
 ### Requirement: In warn mode the report is recorded (REQ-SHV-005)
 
-In `warn`, the write MUST go through and the report summary and result list MUST be written into the object's validation metadata, the block the bulk validate run writes today and the Invalid view reads. Only the last report is kept.
+In `warn`, the write MUST go through and the report summary and result list MUST be written into the object's validation metadata (`ObjectEntity::$validation`). Only the last report is kept. The object's quality score MUST reflect the report through the `shacl` rule of REQ-SHV-019 in the same save.
 
-#### Scenario: A warn-mode object shows in the Invalid view
-- GIVEN a schema in `warn` with a shape with `sh:maxLength 6` on `postcode`
+#### Scenario: A warn-mode object shows on the Data quality page
+- GIVEN a schema in `warn` with a shape with `sh:maxLength 6` on `postcode` and the `shacl` quality rule
 - WHEN an object with `postcode: "1234 ABC"` is created
 - THEN the response is 201
-- AND the object appears in the Invalid view with filter SHACL, severity violation, message naming `postcode`
-- @e2e tests/e2e/ci/shacl-warn-invalid-view.spec.ts
+- AND the object's `validation.shacl.conforms` is false, its `qualityStatus` is `poor`, and it appears in "Lowest-quality objects" on the Data quality page of that schema
+- @e2e tests/e2e/ci/shacl-warn-data-quality.spec.ts
 
 ### Requirement: Every run yields a W3C validation report (REQ-SHV-006)
 
@@ -208,12 +208,12 @@ The validator MUST resolve `sh:targetClass` (with `rdfs:subClassOf` chains insid
 
 ### Requirement: A schema can be validated in bulk (REQ-SHV-013)
 
-`POST /api/schemas/{id}/shacl/validate-all` (administrators) MUST start one bulk job per REQ-BAJ-001 and REQ-BAJ-003 over every object of the schema, in chunks, writing each object's report into its validation metadata and a summary (objects checked, conforming, with violations, with warnings, counts per shape and per constraint component) readable at `GET /api/schemas/{id}/shacl/report`. `occ openregister:shacl:validate --schema <id> [--register <id>] [--limit N --offset M] [--format json|table]` MUST run the same over the console and exit non-zero when any violation exists.
+The schema-wide SHACL run MUST be a quality audit (REQ-RCN-003, REQ-RCN-004) named "SHACL shapes of <schema>", population the schema, rules `[{"type": "shacl"}]`, tolerance 1.0, created on the first attach and reused. `POST /api/schemas/{id}/shacl/validate-all` (administrators) MUST run it, evaluating every object with the same adapter in chunks, writing each object's report into its validation metadata, recomputing its quality score, and keeping the run with its failures; `GET /api/schemas/{id}/shacl/report` MUST return the last run with a summary (objects checked, conforming, with violations, with warnings, counts per shape and per constraint component) and the link to its failures. `occ openregister:shacl:validate --schema <id> [--register <id>] [--limit N --offset M] [--format json|table]` MUST run the same over the console and exit non-zero when any violation exists.
 
 #### Scenario: The GGM register in bulk
 - GIVEN 1,210 `Nummeraanduiding` objects and the attached GGM slice in `warn`
 - WHEN an administrator runs validate-all
-- THEN the job reports progress, finishes with a summary `checked 1210`, and the Invalid view lists every object with a violation
+- THEN the run reports progress, finishes with a summary `checked 1210`, its failures list names every object with a violation and the `sh:` rules it failed, exportable as CSV, and the Data quality page shows those objects as Poor
 - @e2e tests/e2e/ci/shacl-bulk-run.spec.ts
 
 #### Scenario: The occ command exits non-zero on violations
@@ -224,7 +224,7 @@ The validator MUST resolve `sh:targetClass` (with `rdfs:subClassOf` chains insid
 
 ### Requirement: SHACL-SPARQL constraints run through the in-process engine when it exists (REQ-SHV-014)
 
-Depends on the SPARQL engine adapter of `sparql-endpoint` (compiled onto magic queries; this change needs its query interface with pre-bound variables, an overlay of the unsaved object, a principal, prefixes and a property-path renderer, under whatever names that change lands). When the engine is resolvable, `sh:sparql` constraints MUST run with `$this`, `$PATH` and `$value` bound over the stored dataset with the object under validation overlaid, each solution one result. When the engine is absent, each `sh:sparql` constraint MUST produce one result of severity `sh:Info` with the message "SPARQL constraint not evaluated: no SPARQL engine installed" when `shacl.sparqlConstraints` is `report`, or of severity `sh:Violation` when it is `fail`. A constraint query that trips the engine's caps MUST produce a `sh:Violation` with message "constraint query exceeded limits".
+Depends on `sparql-endpoint` spec `sparql-engine-embedding` (REQ-SEE-001 to 005): `SparqlQueryServiceInterface::select()` with `SparqlBindings`, `SparqlDataset::withCandidate(array $object, Schema, Register, string $thingIri)` for the unsaved object, `SparqlDataset::reachableFrom()`, `SparqlPrincipal::system()`, `SparqlPath::fromShacl()`, `SparqlPrefixes::fromShacl()`, `SparqlLimitException`. When the engine is resolvable, `sh:sparql` constraints MUST run with `$this` (and `$value` on property shapes) bound, `$PATH` rendered by `SparqlPath::fromShacl()`, over `reachableFrom($objectIri, 2)->withCandidate(...)` as `SparqlPrincipal::system()`, each solution one result. When the engine is absent, each `sh:sparql` constraint MUST produce one result of severity `sh:Info` with the message "SPARQL constraint not evaluated: no SPARQL engine installed" when `shacl.sparqlConstraints` is `report`, or of severity `sh:Violation` when it is `fail`. A `SparqlLimitException` MUST produce a `sh:Violation` with message "constraint query exceeded limits".
 
 #### Scenario: Without the engine the constraint is reported, not skipped
 - GIVEN an attached slice with one `sh:sparql` constraint and no SPARQL engine installed, `sparqlConstraints: report`
@@ -236,7 +236,7 @@ Depends on the SPARQL engine adapter of `sparql-endpoint` (compiled onto magic q
 - GIVEN the sparql-endpoint engine installed and a shape with `sh:sparql [ sh:select "SELECT $this WHERE { $this ggm:einddatum ?e . $this ggm:begindatum ?b . FILTER(?e < ?b) }" ]`
 - WHEN an object with `einddatum` before `begindatum` is created in `enforce`
 - THEN the response is 422 `shacl_violation` with one entry whose `keyword` is `sh:sparql`
-- @e2e exclude {depends on sparql-endpoint lane I; asserted by phpunit:Service\Shacl\Constraint\SparqlConstraintTest::testEngineRefuses once that lane is merged}
+- @e2e exclude {depends on sparql-endpoint's engine-embedding lane; asserted by phpunit:Service\Shacl\Constraint\SparqlConstraintTest::testEngineRefuses once that lane is merged}
 
 ### Requirement: Evaluation limits fail closed (REQ-SHV-015)
 
@@ -278,12 +278,12 @@ A kernel port `ObjectWriteValidatorInterface` with one method `validate(ObjectWr
 
 ### Requirement: Switching into enforce checks the stored objects and changes none (REQ-SHV-018)
 
-Every transition into `enforce` (attaching shapes to a schema in `off`, a `PUT` of the mode, an import attaching shapes, the GGM preset) MUST start the bulk run of REQ-SHV-013 after commit, MUST alter or delete no stored object, and MUST leave every violating object stored and readable. In `enforce`, an update to a violating object MUST be refused with the full report unless the update leaves the object conforming or is a draft. Before an import attaches shapes to a schema that already holds objects, the wizard MUST show a dry-run count over the first 500 stored objects (`POST /api/schemas/{id}/shacl/preview-run`, administrators, no metadata written) and offer `warn` as the alternative to the default `enforce`.
+Every transition into `enforce` (attaching shapes to a schema in `off`, a `PUT` of the mode, an import attaching shapes, the GGM preset) MUST run the schema's SHACL audit of REQ-SHV-013 after commit, MUST alter or delete no stored object, and MUST leave every violating object stored and readable with its report in `validation.shacl` and its quality status recomputed. In `enforce`, an update to a violating object MUST be refused with the full report unless the update leaves the object conforming or is a draft. Before an import attaches shapes to a schema that already holds objects, the wizard MUST start a dry run over **every** stored object as a queued job (`POST /api/schemas/{id}/shacl/dry-run`, administrators, no metadata and no score written), show its progress and result, and offer "Continue and accept invalid objects" (default, attaches in `enforce`), "Attach in warn" and "Do not attach", whatever the count.
 
 #### Scenario: Attaching GGM shapes to a register with history
 - GIVEN a `Nummeraanduiding` schema with 1,210 objects of which 6 violate the GGM shapes, in `off`
-- WHEN an administrator attaches the GGM shapes with the default mode
-- THEN the response is 200, the mode is `enforce`, all 1,210 objects are still stored, a bulk run starts and ends with `violations: 6`, and the Invalid view lists the 6
+- WHEN an administrator attaches the GGM shapes and chooses "Continue and accept invalid objects"
+- THEN the response is 200, the mode is `enforce`, all 1,210 objects are still stored, the SHACL audit runs and ends with `violations: 6`, and the Data quality page lists the 6 as Poor with the audit run's failures
 - @e2e tests/e2e/ci/shacl-enforce-switch.spec.ts
 
 #### Scenario: Fixing a violating object
@@ -291,12 +291,38 @@ Every transition into `enforce` (attaching shapes to a schema in `off`, a `PUT` 
 - WHEN it is updated with the same wrong `postcode` and a changed `huisnummer`
 - THEN the response is 422 `shacl_violation` naming `postcode`
 - AND WHEN it is updated with a correct `postcode`
-- THEN the response is 200 and its `validation.shacl.conforms` is true
+- THEN the response is 200, its `validation.shacl.conforms` is true and its `qualityStatus` is no longer `poor` for that rule
 - @e2e exclude {write-path rule; asserted by phpunit:Service\ObjectServiceShaclTest::testAViolatingObjectMustBeFixedToBeUpdated}
 
-#### Scenario: The wizard previews the damage before attaching
+#### Scenario: The wizard dry-runs the whole table and lets the person continue
 - GIVEN the same schema and the import wizard about to attach the GGM shapes
 - WHEN the preview step loads
-- THEN it shows "6 of the first 500 existing objects would violate" with the counts per constraint, `Enforce` selected and `Warn` offered
-- AND no object's `validation` block has changed
+- THEN a dry-run job over all 1,210 objects starts, the wizard shows its progress, then "1,204 of 1,210 objects conform. 6 would be invalid" with counts per constraint, and the choices "Continue and accept invalid objects" (default), "Attach in warn", "Do not attach"
+- AND no object's `validation` block or quality score has changed
 - @e2e tests/e2e/ci/shacl-ggm-import.spec.ts
+
+#### Scenario: The dry run writes nothing
+- GIVEN a schema with 50 objects and a candidate slice
+- WHEN the dry-run job runs to completion
+- THEN its result reports the counts and the violating ids, and every object's `validation`, `qualityScore` and `updated` are byte for byte what they were
+- @e2e exclude {job side-effect rule; asserted by phpunit:BackgroundJob\ShaclDryRunJobTest::testWritesNothing}
+
+### Requirement: SHACL is a data-quality rule type (REQ-SHV-019)
+
+`x-openregister-quality.rules` MUST accept `{"type": "shacl", "weight": n}`, scored by the same scorer as the other rule types: sub-score 1.0 when the object's last SHACL report has no `sh:Violation`, 0.0 otherwise; warnings and infos MUST NOT lower it. The scorer MUST read `validation.shacl` written by the adapter in the same save. Attaching shapes to a schema whose annotation has no `shacl` rule MUST add one with weight 1 (creating the annotation when absent); removing the last slice MUST remove the rule the attach added; a rule the schema declared itself MUST be left as declared. `QualityAuditEvaluator::RULE_TYPES` MUST include `shacl`.
+
+#### Scenario: The score follows the report
+- GIVEN a schema with rules `[{"type": "required", "field": "name"}, {"type": "shacl"}]` and an attached shape
+- WHEN an object with `name` set that violates the shape is saved in `warn`
+- THEN its `qualityScore` is 0.5 and its `qualityStatus` follows the thresholds
+- AND WHEN it is saved again conforming
+- THEN its `qualityScore` is 1.0
+- @e2e exclude {scorer rule; asserted by phpunit:Service\Quality\QualityScorerShaclTest::testTheScoreFollowsTheReport}
+
+#### Scenario: Attaching adds the rule once
+- GIVEN a schema without `x-openregister-quality`
+- WHEN shapes are attached, then a second slice is attached
+- THEN the annotation has exactly one `shacl` rule with weight 1
+- AND WHEN both slices are removed
+- THEN the `shacl` rule is gone
+- @e2e exclude {attach side effect; asserted by phpunit:Service\Shacl\ShapeAttachmentTest::testAttachingAddsTheQualityRuleOnce}

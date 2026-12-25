@@ -10,9 +10,9 @@ A new tab "Shapes" after "Rules" on `SchemaDetails.vue`.
 - Options: "Related objects in the check" (0, 1, 2 with a cost note on 2), "SPARQL rules without an engine" (Report · Fail), "Closed shape in the export" (switch).
 - Table of attached shapes: title, source (Imported, Uploaded, Provider name, Generated), version, shapes count, fetched at, licence, actions "Download", "Refresh" (only with a URL), "Remove". Empty state: "No shapes attached. The generated shape of this schema is always served at /api/shapes/{register}/{schema}." with a button "Attach shapes".
 - Below the table a read-only preview "Generated shape" (Turtle, collapsed) with "Copy URL".
-- Last bulk run: "Checked 1,210 objects on 25 Dec 2026, 1,204 conform, 6 violations, 12 warnings" with "Run again" (administrators) and "Show invalid objects" linking to the Invalid view filtered on SHACL results.
+- Last audit run: "Checked 1,210 objects on 25 Dec 2026, 1,204 conform, 6 violations, 12 warnings" with "Run again" (administrators) and "Open in Data quality" linking to the schema's Data quality page with the run's failures.
 - State "Preparing shapes" with a spinner while the queued attach job runs on a large file, then "Checking existing objects" with progress while the bulk run started by the switch runs.
-- A schema imported from GGM before shapes existed shows a banner "Attach the GGM v3.0.0 shapes" with the preview-run count ("6 of the first 500 objects would violate") and the buttons "Attach in enforce" and "Attach in warn".
+- A schema imported from GGM before shapes existed shows a banner "Attach the GGM v3.0.0 shapes" with a "Check first" button that starts the whole-table dry run and shows its progress and count, then the buttons "Continue and accept invalid objects" (enforce), "Attach in warn" and "Not now".
 
 ## Attach shapes dialog (`src/modals/schema/AttachShapes.vue`, extends the upload dialog frame of `openregister/OrSchemaImport`)
 
@@ -30,10 +30,11 @@ A "Validation" panel in the object sidebar, shown when the schema's mode is not 
 ## Import wizard preview (extends `openregister/OrSchemaImport`, step 3)
 
 - Per property row, the constraint chips gain a tag "shape" for every constraint kept as an attached shape rather than mapped to JSON Schema (for example "sh:xone · shape", "sh:hasValue · shape").
-- A new summary line above the table: "12 constraints become schema rules, 5 stay as a shape and are checked by SHACL (mode: Warn)." with a link to the mode explanation.
+- A new summary line above the table: "12 constraints become schema rules, 5 stay as a shape and are checked by SHACL (mode: Enforce)." with a link to the mode explanation.
 - The GGM preset shows "Shapes from Linked Data-shapes.ttl v3.0.0 will be attached, mode Enforce" as a checked row that can be turned off, with a mode choice Enforce (default) or Warn.
-- When the target schema already holds objects, the row shows the preview-run count: "6 of the first 500 existing objects would violate (postcode: sh:pattern 4, ligtAan: sh:class 2)" with a link to the list.
+- When the target schema already holds objects, the step starts the whole-table dry run as a job and shows a progress bar "Checking 1,210 existing objects…", then the result: "1,204 of 1,210 objects conform. 6 would be invalid (postcode: sh:pattern 4, ligtAan: sh:class 2)." with the first violating objects linked.
+- Below the result, three choices: **"Continue and accept invalid objects"** (default, primary; the invalid objects stay stored and are listed under Data quality), "Attach in warn", "Do not attach". The primary button's confirm text repeats the number.
 
-## Invalid view (existing)
+## Data quality page (existing, `/quality`)
 
-A filter chip "SHACL" next to the existing filters, and a severity column. No new screen.
+No new screen. The `shacl` rule feeds the existing KPI cards, the score histogram and the "Lowest-quality objects" list, so accepted invalid objects appear there with status Poor. The audit "SHACL shapes of <schema>" appears in the audits list with its runs; a run's failures list names each object and "sh:…" rules it failed, exportable as CSV, with "Open" landing on the object form with the report. The object sidebar's Validation panel is the per-object detail.

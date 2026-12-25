@@ -2,7 +2,7 @@
 
 Lanes are independently buildable PRs against `main`. No lane is above 8 points. Each lane runs the diff check while building and `composer check:strict` plus `npm run lint` once before push. Every changed method carries `@spec openspec/changes/shacl-validation/tasks.md#task-<lane>.<n>`. Dependencies are stated; lanes without one run in parallel. Hard rules for every lane: the validator is an adapter on the magic engine, reads only through `ObjectServiceInterface`, owns no table; no sidecar.
 
-Total: 72 points over 11 lanes.
+Total: 73 points over 11 lanes.
 
 ## L1. Configuration block, parsing, slicing, attach (7 points)
 
@@ -64,17 +64,17 @@ Depends on: L1, L3, L4.
 
 Acceptance: the write path refuses, records or passes per mode; the measured p95 is within budget or the PR names the gap and the cause.
 
-## L6. On-demand, bulk, the enforce switch, occ, Invalid view (7 points)
+## L6. On-demand, the SHACL quality audit, the dry run, the enforce switch, occ (8 points)
 
 Depends on: L5.
 
 - [ ] 6.1 `POST /api/objects/{register}/{schema}/{id}/shacl` (read right, 404 rule, property RBAC withholding) and `POST /api/objects/{register}/{schema}/shacl` (create right, writes nothing); routes, CORS, JSON-LD and Turtle negotiation. REQ-SHV-012. 2 pt
-- [ ] 6.2 `ShaclBulkValidationJob` as a bulk-action job (REQ-BAJ-001, 003): chunks of 200, shared compiled shapes, progress, cancel, summary per shape and component into the schema's last-run record; `POST /api/schemas/{id}/shacl/validate-all` (admin) and `GET /api/schemas/{id}/shacl/report`. REQ-SHV-013. 2 pt
-- [ ] 6.3 The enforce switch: every transition into `enforce` (attach from `off`, `PUT` mode, import, GGM preset) enqueues the bulk run after commit; `POST /api/schemas/{id}/shacl/preview-run` dry run over the first 500 objects without metadata writes. REQ-SHV-018. 1 pt
-- [ ] 6.4 `occ openregister:shacl:validate` with `--schema`, `--register`, `--limit`, `--offset`, `--format`; exit 1 on violations. REQ-SHV-013. 1 pt
-- [ ] 6.5 Invalid view: SHACL filter chip, severity column, "Open" landing on the form with the report. REQ-SHV-005, REQ-SHV-018. 1 pt
+- [ ] 6.2 Rule type `shacl` in the `QualityScorerInterface` implementation and `QualityAuditEvaluator::RULE_TYPES` (binary sub-score from `validation.shacl`, warnings ignored, not usable without shapes); attach adds the rule once, removing the last slice removes it. REQ-SHV-019, REQ-RCN-010. 2 pt
+- [ ] 6.3 The SHACL audit: `ShaclAudit::forSchema()` creates or finds "SHACL shapes of <schema>" (population the schema, rules `[{type: shacl}]`, tolerance 1.0); the evaluator runs the adapter per object in chunks of 200 with shared compiled shapes, writes `validation.shacl`, recomputes the score, keeps failures with `sh:` rules; `POST /api/schemas/{id}/shacl/validate-all` and `GET /api/schemas/{id}/shacl/report`; every transition into `enforce` runs it after commit. REQ-SHV-013, REQ-SHV-018. 2 pt
+- [ ] 6.4 `ShaclDryRunJob` (`QueuedJob`): the same iteration over the whole table against a candidate slice with every write switched off; `POST /api/schemas/{id}/shacl/dry-run` and `GET .../dry-run/{job}` (progress, counts per constraint, first 100 violating ids); `testWritesNothing`. REQ-SHV-018. 1 pt
+- [ ] 6.5 `occ openregister:shacl:validate` with `--schema`, `--register`, `--dry-run`, `--format`; exit 1 on violations. REQ-SHV-013. 1 pt
 
-Acceptance: attaching shapes to a seeded register of 1,210 objects with 6 violations ends with a summary `violations: 6` and the Invalid view lists them; `preview-run` returns the same 6 without writing anything.
+Acceptance: attaching shapes to a seeded register of 1,210 objects with 6 violations ends with an audit run `violations: 6` whose failures CSV names the 6 and whose objects read Poor on the Data quality page; the dry run returns the same 6 and changes no row.
 
 ## L7. Generation, dereferenceable shapes, round trip (7 points)
 
@@ -93,28 +93,28 @@ Depends on: L1. Builds on `feature/schema-import-external-sources-l5`'s `RdfShap
 
 - [ ] 8.1 `RdfShapeProperty`: cardinality to arrays with `minItems` and `maxItems`, `sh:nodeKind sh:IRI`, `sh:hasValue`, numeric bounds, `sh:flags`, `x-source-alternatives`, `sh:class` and `sh:node` through the reference plan. REQ-SIE-020. 3 pt
 - [ ] 8.2 `RdfShapeMapper`: every not-expressed or partly-expressed constraint recorded per property as `keptAsShape[]`; the class slice attached on import with `source.kind = imported`; mode `enforce` unless the request says `warn`. REQ-SIE-021. 2 pt
-- [ ] 8.3 GGM preset: fetch the release shapes file once per release via the fetcher's file path, slice and attach per imported class in `enforce`, "Attach shapes" and mode options in the import request; preview-run count when the target schema holds objects. REQ-SIE-022. 1 pt
+- [ ] 8.3 GGM preset: fetch the release shapes file once per release via the fetcher's file path, slice and attach per imported class in `enforce`, "Attach shapes" and mode options in the import request; the whole-table dry run when the target schema holds objects. REQ-SIE-022. 1 pt
 - [ ] 8.4 Unit tests over the GGM excerpt fixture and the `sh:xone` fixture; `testShapesFileFetchedOncePerRelease`. 1 pt
 
 Acceptance: importing `Nummeraanduiding` from v3.0.0 yields the mapped properties, one slice in `configuration.shacl.shapes` and `mode: enforce`; the preview payload carries `keptAsShape` per property.
 
-## L9. UI: Shapes tab, attach dialog, enforce confirm, sidebar report, wizard preview (7 points)
+## L9. UI: Shapes tab, attach dialog, enforce confirm, sidebar report, wizard dry run (7 points)
 
-Depends on: L1 (API), L6 (on-demand and preview-run routes). Styling first, heavy verification once at the end.
+Depends on: L1 (API), L6 (on-demand, dry-run and audit routes). Styling first, heavy verification once at the end.
 
-- [ ] 9.1 `SchemaShapesTab.vue`: mode control beside the hard-validation switch with the enforce confirm, options, slices table with download, refresh, remove, empty state, generated shape preview with "Copy URL", last run summary with "Run again" for administrators, "Preparing shapes" and "Checking existing objects" states, the "Attach the GGM shapes" banner for pre-existing GGM schemas. REQ-SHV-001, REQ-SHV-002, REQ-SHV-013, REQ-SHV-018. 3 pt
+- [ ] 9.1 `SchemaShapesTab.vue`: mode control beside the hard-validation switch with the enforce confirm, options, slices table with download, refresh, remove, empty state, generated shape preview with "Copy URL", last audit run with "Run again" (administrators) and "Open in Data quality", "Preparing shapes" and "Checking existing objects" states, the "Attach the GGM shapes" banner with "Check first". REQ-SHV-001, REQ-SHV-002, REQ-SHV-013, REQ-SHV-018. 3 pt
 - [ ] 9.2 `AttachShapes.vue` (own file under `src/modals/schema/`): upload, URL, provider tabs; mode choice; errors with line and column and the targets found. REQ-SHV-001. 1 pt
-- [ ] 9.3 `ValidationReport.vue` in the object sidebar: summary, grouped list by severity, withheld values, "Check now"; 422 entries with `severity` rendered as hints when not violation. REQ-SHV-004, REQ-SHV-012. 2 pt
-- [ ] 9.4 Import wizard preview: "shape" tag per kept constraint, summary line, GGM row with mode choice and the preview-run count. REQ-SIE-021, REQ-SIE-022, REQ-SHV-018. 1 pt
+- [ ] 9.3 `ValidationReport.vue` in the object sidebar: summary, grouped list by severity, withheld values, "Check now"; 422 entries with `severity` rendered as hints when not violation; "Open" from a Data quality failures row lands here. REQ-SHV-004, REQ-SHV-012. 2 pt
+- [ ] 9.4 Import wizard preview: "shape" tag per kept constraint, summary line, GGM row with mode choice; for a schema with objects the dry-run job with progress, the result with counts per constraint, and the three choices with "Continue and accept invalid objects" as the default. REQ-SIE-021, REQ-SIE-022, REQ-SHV-018. 1 pt
 
-Acceptance: e2e `shacl-shapes-tab`, `shacl-object-sidebar`, `shacl-warn-invalid-view`, `shacl-enforce-write`, `shacl-enforce-switch`, `shacl-ggm-import` green; `en.json` and `nl.json` complete.
+Acceptance: e2e `shacl-shapes-tab`, `shacl-object-sidebar`, `shacl-warn-data-quality`, `shacl-enforce-write`, `shacl-enforce-switch`, `shacl-ggm-import` green; `en.json` and `nl.json` complete; the Data quality page needs no change beyond the `sh:` rule labels.
 
 ## L10. SHACL-SPARQL through the SPARQL engine adapter (4 points)
 
-Depends on: L3, and the reworked `sparql-endpoint` change landing its engine adapter (query interface with pre-bound variables, overlay of the unsaved object, principal, prefixes, path renderer). Does not start before that is on `main`; adopts its names.
+Depends on: L3, and `sparql-endpoint` (#17093) landing spec `sparql-engine-embedding` (REQ-SEE-001 to 005) on `main`: `SparqlQueryServiceInterface`, `SparqlDataset::withCandidate()`, `::reachableFrom()`, `SparqlPrincipal::system()`, `SparqlPath::fromShacl()`, `SparqlPrefixes::fromShacl()`, `SparqlLimitException`.
 
-- [ ] 10.1 `SparqlConstraint`: optional engine resolution; absent engine per `sparqlConstraints` (`report` → `sh:Info`, `fail` → `sh:Violation`); never skipped silently. REQ-SHV-014. 1 pt
-- [ ] 10.2 With the engine: `sh:select` with `$this`, `$PATH`, `$value`, prefixes, the object overlaid on the stored data restricted to its neighbourhood, system principal, one result per solution, `sh:message` or `?message`; engine caps as `shacl_limits_exceeded`. REQ-SHV-014. 2 pt
+- [ ] 10.1 `SparqlConstraint`: optional resolution of `SparqlQueryServiceInterface`; absent engine per `sparqlConstraints` (`report` → `sh:Info`, `fail` → `sh:Violation`); never skipped silently. REQ-SHV-014. 1 pt
+- [ ] 10.2 With the engine: `select()` with `SparqlBindings` (`$this`, `$value`), `$PATH` via `SparqlPath::fromShacl()`, `SparqlPrefixes::fromShacl()`, dataset `reachableFrom($objectIri, 2)->withCandidate($object, $schema, $register, $objectIri)`, principal `SparqlPrincipal::system()`, one result per solution, `sh:message` or `?message`; `SparqlLimitException` as `shacl_limits_exceeded`. REQ-SHV-014. 2 pt
 - [ ] 10.3 W3C `sparql/*` manifests in the harness; tests for both engine states. 1 pt
 
 Acceptance: `testAbsentEngineReports` green on an instance without the engine; the `sparql/*` manifests green with it.
@@ -123,8 +123,8 @@ Acceptance: `testAbsentEngineReports` green on an instance without the engine; t
 
 Depends on: L6, L8.
 
-- [ ] 11.1 Seeded GGM scenario: 1,210 `Nummeraanduiding` objects with six known violations; attach in enforce; bulk run; Invalid view; fix one through the form; the e2e `shacl-bulk-run.spec.ts` and `shacl-enforce-switch.spec.ts`. REQ-SHV-013, REQ-SHV-018. 2 pt
+- [ ] 11.1 Seeded GGM scenario: 1,210 `Nummeraanduiding` objects with six known violations; dry run; "Continue and accept invalid objects"; audit run; the six on the Data quality page; fix one through the form; the e2e `shacl-bulk-run.spec.ts` and `shacl-enforce-switch.spec.ts`. REQ-SHV-013, REQ-SHV-018, REQ-SHV-019. 2 pt
 - [ ] 11.2 Conformance report page in `docs/` listing every W3C Core manifest with pass, fail or skip and the reason, generated by the harness. 1 pt
-- [ ] 11.3 Documentation: shapes on a schema, modes and what enforce does to existing data, the report, the shapes URL, the importer's kept-as-shape rule, the occ command; `writing` skill applied. 1 pt
+- [ ] 11.3 Documentation: shapes on a schema, modes and what enforce does to existing data, the dry run and accepting invalid objects, finding them on the Data quality page, the report, the shapes URL, the importer's kept-as-shape rule, the occ command; `writing` skill applied. 1 pt
 
 Acceptance: the docs page builds; the conformance report shows the skip list with reasons only.

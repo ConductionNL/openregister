@@ -17,7 +17,8 @@ Status: proposed. Designed 25 Dec 2026 under two hard rules from Ruben: OpenRegi
 | Schema `configuration` column: `Types::JSON`, nullable | `lib/Migration/Version1Date20250622212509.php` | MySQL and MariaDB store JSON as `LONGTEXT` (4 GB, bounded in practice by `max_allowed_packet`, 64 MB default); PostgreSQL `json` is unbounded. The size question is not the column but the entity: `Schema` is loaded on every write, so the block is capped (section 3.1) |
 | Write-path adapter precedent: `WriteConstraintValidatorInterface` (`validateReadOnlyConstraints`, `validateImmutableConstraints`) called by `ObjectService` around the save | `lib/Service/Object/WriteConstraintValidatorInterface.php`, `ObjectService` lines 4220 and 4250 | The SHACL adapter is the same kind of port, one step later in the same pipeline |
 | System reads through the engine: `ObjectServiceInterface::runAsSystem(callable)`; CLI and job contexts are trusted system context in `MagicOrganizationHandler::isSystemContext()` | `lib/Contract/ObjectServiceInterface.php`, `lib/Db/MagicMapper/MagicOrganizationHandler.php` | Neighbour lookups run as `runAsSystem(fn () => findAll(...))`: the engine applies tenancy and RBAC in system mode; the validator never queries a table |
-| Per-object validation metadata: `ObjectEntity::$validation` (array), written by `validateAndSaveTable()` and read by the Invalid view | `lib/Db/ObjectEntity.php` line 315 | The last SHACL report per object lives here, no new column |
+| Per-object validation metadata: `ObjectEntity::$validation` (array), written by `validateAndSaveTable()` | `lib/Db/ObjectEntity.php` line 315 | The last SHACL report per object lives here, no new column |
+| Data quality: `x-openregister-quality` rules scored on save (`QualityScorerInterface`, `QualityScoreOnSaveListener`, `qualityScore` and `qualityStatus` metadata columns), the Data quality page (`/quality`: KPI cards, score histogram, lowest-quality objects over `quality#index` and `quality#stats`), and quality audits with kept runs and workable failures (`QualityAudit`, `QualityAuditEvaluator::RULE_TYPES = required, format, freshness`, `POST /api/quality-audits/{id}/run`, `GET /api/quality-audit-runs/{id}/failures`, CSV export) | spec `data-quality-scoring` (REQ-RCN-003, REQ-RCN-004), `lib/Service/Quality/*`, `src/views/quality/QualityIndex.vue` | SHACL plugs in as a fourth rule type `shacl`; the SHACL bulk run **is** a quality audit run; invalid objects are found and worked from the Data quality page, not from a SHACL-only view |
 | Bulk validation: `POST /api/objects/validate` (admin, chunked by register and schema), `ObjectService::validateAndSaveTable()` writing per-object validation metadata read by the "Invalid" view | `ObjectsController::validate()` | The SHACL bulk run reuses the chunking and the metadata |
 | Bulk-action job model with preview, progress, cancel, retry | spec `bulk-action-jobs` (REQ-BAJ-001..003) | The schema-wide SHACL run is one such job |
 | Safe fetching of a URL with redirect checks, byte cap, ETag | `SchemaDocumentFetcher`, `SafeFetchUrl` | Fetching a shapes file from a provider or URL |
@@ -117,8 +118,14 @@ The column is `Types::JSON` (MySQL and MariaDB `LONGTEXT`, PostgreSQL `json`), s
 A report is not a table either. Three places hold it:
 
 - The 422 body on a refused write (section 6.4).
-- `ObjectEntity::$validation`, the block `validateAndSaveTable()` writes today and the Invalid view reads, gains `shacl: {conforms, violations, warnings, infos, checkedAt, shapesSha256, results[]}` with the compact result list. Last result only; the audit trail already records the write that produced it.
-- The bulk job's own summary (REQ-BAJ-003): objects checked, conforming, with violations, with warnings, per shape and per constraint component counts, so an administrator sees "1,204 of 1,210 Nummeraanduidingen conform; 6 fail `sh:pattern` on postcode".
+- `ObjectEntity::$validation`, the block `validateAndSaveTable()` writes today, gains `shacl: {conforms, violations, warnings, infos, checkedAt, shapesSha256, results[]}` with the compact result list. Last result only; the audit trail already records the write that produced it. The object sidebar reads it.
+- The quality audit run (REQ-RCN-004): the SHACL bulk run is one, so its failures (object, rules failed) are kept per run, listed, exported as CSV and shown on the Data quality page.
+
+### 3.5 Data quality: the `shacl` rule
+
+SHACL becomes a fourth quality rule type beside `required`, `format` and `freshness`: `{"type": "shacl", "weight": 1}` in `x-openregister-quality.rules`. Its sub-score is 1.0 when the object's last SHACL report conforms (no `sh:Violation`; warnings and infos do not count) and 0.0 otherwise. The scorer reads `validation.shacl` that the adapter wrote in the same save, so the object's `qualityScore` and `qualityStatus` reflect SHACL the moment it is stored, and the Data quality page's KPI cards, histogram and "Lowest-quality objects" list show the violating objects without a new screen. When shapes are attached to a schema whose `x-openregister-quality` has no `shacl` rule, the attach adds one with weight 1 (and creates the annotation when absent); removing the last slice removes the rule again. A schema that declares its own weight keeps it.
+
+The schema-wide SHACL run is a quality audit named "SHACL shapes of <schema>", population the schema, rules `[{"type": "shacl"}]`, tolerance 1.0, created on the first attach and reused afterwards. Running it (from the Shapes tab, on every switch into enforce, by schedule, or through `POST /api/quality-audits/{id}/run`) evaluates every object with the same adapter, writes each object's `validation.shacl`, recomputes its quality score, and keeps the run with its failures. "Find and fix" is therefore the existing audit-run failures list and CSV, and the lowest-quality listing, both on the Data quality page.
 
 ## 4. Architecture: an adapter on the magic engine
 
@@ -189,14 +196,15 @@ Property paths: predicate, `sh:inversePath`, `sh:alternativePath`, sequence (RDF
 | Route | Verb | Posture | Guard in the body |
 |---|---|---|---|
 | `/api/schemas/{id}/shacl` | GET | `NoAdminRequired` | read right on the schema; returns the `shacl` block and the attached shapes list without bodies |
-| `/api/schemas/{id}/shacl` | PUT | `NoAdminRequired` | the update right `SchemasController::update()` applies; body: the four scalar keys of section 3.1 (slices change through the shapes routes); a switch into `enforce` starts the bulk run of section 12b |
-| `/api/schemas/{id}/shacl/shapes` | POST | `NoAdminRequired` | same update right; body is Turtle or JSON-LD (`Content-Type`), or JSON `{url}` (fetched through `SchemaDocumentFetcher`), or `{provider, reference}`; 8 MiB cap on the fetched or posted document; parsed, sliced for the schema's class, appended to `configuration.shacl.shapes` through the normal schema update path (version bump, changelog); when `mode` is `off` it becomes `enforce` and the bulk run of section 12b starts |
+| `/api/schemas/{id}/shacl` | PUT | `NoAdminRequired` | the update right `SchemasController::update()` applies; body: the four scalar keys of section 3.1 (slices change through the shapes routes); a switch into `enforce` starts the audit run of section 12b |
+| `/api/schemas/{id}/shacl/shapes` | POST | `NoAdminRequired` | same update right; body is Turtle or JSON-LD (`Content-Type`), or JSON `{url}` (fetched through `SchemaDocumentFetcher`), or `{provider, reference}`; 8 MiB cap on the fetched or posted document; parsed, sliced for the schema's class, appended to `configuration.shacl.shapes` through the normal schema update path (version bump, changelog); when `mode` is `off` it becomes `enforce`, the `shacl` quality rule is added (section 3.5) and the audit run of section 12b starts |
 | `/api/schemas/{id}/shacl/shapes/{shape}` | GET | `NoAdminRequired` | read right on the schema; the slice as Turtle or JSON-LD |
 | `/api/schemas/{id}/shacl/shapes/{shape}` | DELETE | `NoAdminRequired` | update right on the schema; removes the slice from the block through the schema update path |
 | `/api/schemas/{id}/shacl/shapes/{shape}/refresh` | POST | `NoAdminRequired` | update right; refetch from `source.url`, re-slice, report `changed: true/false` by sha256 |
-| `/api/schemas/{id}/shacl/validate-all` | POST | admin (framework default), as `objects#validate` today | starts the bulk job (REQ-BAJ-001); returns the job id |
-| `/api/schemas/{id}/shacl/report` | GET | `NoAdminRequired` | read right on the schema; the last bulk summary, including the run that an attach or a mode switch started |
-| `/api/schemas/{id}/shacl/preview-run` | POST | admin, as validate-all | dry run over the first 500 stored objects without writing metadata; used by the wizard before an import attaches shapes to a schema that already holds data (section 12b) |
+| `/api/schemas/{id}/shacl/validate-all` | POST | admin (framework default), as `objects#validate` today | runs the schema's SHACL quality audit (section 3.5), creating it on first use; returns the audit and run ids; equivalent to `POST /api/quality-audits/{id}/run` |
+| `/api/schemas/{id}/shacl/report` | GET | `NoAdminRequired` | read right on the schema; the last audit run (summary, link to its failures), including the run that an attach or a mode switch started |
+| `/api/schemas/{id}/shacl/dry-run` | POST | admin, as validate-all | starts `ShaclDryRunJob` over every stored object against the candidate slice in the body (or the attached slices when absent); writes no metadata and no score; returns the job id (section 12b) |
+| `/api/schemas/{id}/shacl/dry-run/{job}` | GET | admin | progress and result: checked, conforming, violating, counts per constraint, first 100 violating ids |
 | `/api/objects/{register}/{schema}/shacl` | POST | `NoAdminRequired` | the create right on the schema in that register (validating a body you could not create is a probe of the shapes, not of data; the body is the caller's own); nothing is written; returns the report |
 | `/api/objects/{register}/{schema}/{id}/shacl` | POST | `NoAdminRequired` | read right on **that object** (fetched under RBAC first, `objects#show` rule: 404 when it is not readable); runs the validator; returns the report with property-level RBAC applied (section 8) |
 | `/api/shapes/{register}/{schema}` | GET | `PublicPage`, `NoCSRFRequired`, `AnonRateLimit(120/60)` for published schemas, as `contexts#schema` | anonymous: the schema is published, else 404; signed in: read right on the schema. Serves the generated shape unioned with the attached slices, Turtle by default, JSON-LD by `Accept` or `_format` |
@@ -269,7 +277,7 @@ Attach time: parsing the full 7.36 MB GGM file with EasyRdf is expected at 10 to
 
 Schema load: the slices add their bytes to every `Schema` hydration. At the 1 MiB cap that is one extra megabyte in the schema cache per schema; the GGM slices measured so far add under 50 KB. The compiled form, not the Turtle, is what the write path uses.
 
-Bulk: chunked as `objects#validate` today (`limit`, `offset`), 200 objects per chunk, the compiled shapes and neighbour types shared per chunk, progress per REQ-BAJ-003.
+Bulk and dry run: the audit evaluator iterates the population in chunks of 200, the compiled shapes and neighbour types shared per chunk, progress per REQ-RCN-004 and REQ-BAJ-003. The dry run is the same iteration with writes switched off.
 
 ## 8. Security
 
@@ -284,11 +292,13 @@ Bulk: chunked as `objects#validate` today (`limit`, `offset`), 200 objects per c
 
 ## 9. SHACL-SPARQL, conditional on `sparql-endpoint`
 
-A separate requirement (`REQ-SHV-014`) with its own lane (L9). The sibling `sparql-endpoint` change is being reworked to the same rule as this one: no quad table, SPARQL compiled onto magic queries through an engine adapter, with Update and `SERVICE` in its v1. SHACL needs neither Update nor `SERVICE`. What SHACL needs from it is unchanged in shape: a query interface (`ask`, `select`) that takes pre-bound variables (`$this`, `$PATH`, `$value`), an **overlay** of the object about to be saved so a constraint query sees "the store as it would be", a principal, prefixes from `sh:prefixes`, and a property-path renderer for `$PATH`. The names in the sibling's design section 8 are used here; lane L9 adopts whatever names that lane lands.
+A separate requirement (`REQ-SHV-014`) with its own lane (L10). The sibling `sparql-endpoint` change (#17093) compiles SPARQL onto magic queries through an engine adapter, no quad table; its spec `sparql-engine-embedding` (REQ-SEE-001 to 005) is the contract this change consumes. SHACL needs neither SPARQL Update nor `SERVICE`.
+
+Names, from that spec: `OCA\OpenRegister\Service\Sparql\SparqlQueryServiceInterface::ask()`, `::select()` and `::construct()`, each taking the query text, a `SparqlDataset`, a `SparqlPrincipal` and optional `SparqlBindings` (pre-bound `$this`, `$value`, `$currentShape`, `$shapesGraph` injected as `VALUES`); `SparqlDataset::withCandidate(array $object, Schema $schema, Register $register, string $thingIri)` makes the engine treat the object about to be saved as the row of that IRI for one query, replacing the stored row; `SparqlDataset::reachableFrom(string $iri, int $hops = 2)` restricts the scan to the focus node's neighbourhood; `SparqlPrincipal::system()` (`@internal`, for validation and statistics only); `SparqlPath::fromShacl(array $path)` renders `$PATH`; `SparqlPrefixes::fromShacl(array $prefixes)` renders `PREFIX` lines; a tripped cap throws `SparqlLimitException`.
 
 The engine is resolved through the container as an optional dependency. When absent, `sh:sparql` constraints behave per `sparqlConstraints` (decision 3): `report` produces an `sh:Info` result "SPARQL constraint not evaluated: no SPARQL engine installed" per constraint, `fail` produces a `sh:Violation`. Nothing is skipped in silence.
 
-With the engine: `sh:select` runs with `$this` bound to the focus node, `$PATH` substituted, `$value` per value node for `sh:sparql` on property shapes, prefixes from `sh:prefixes`, over the stored data restricted to the focus node's neighbourhood with the unsaved object overlaid. Each solution is one result; `sh:message` on the constraint, else `?message` from the solution. The principal is system (decision 4). Caps are the engine's; a tripped cap is `shacl_limits_exceeded`, never a pass.
+With the engine: for each `sh:sparql` constraint the adapter builds `SparqlDataset::reachableFrom($objectIri, 2)->withCandidate($object, $schema, $register, $objectIri)`, binds `$this` to the focus node (and `$value` per value node on a property shape), substitutes `$PATH` through `SparqlPath::fromShacl()`, prepends `SparqlPrefixes::fromShacl()`, and calls `select()` as `SparqlPrincipal::system()` (decision 4). Each solution is one result; `sh:message` on the constraint, else `?message` from the solution. A `SparqlLimitException` is `shacl_limits_exceeded`, never a pass.
 
 ## 10. Generation and round trip
 
@@ -334,7 +344,7 @@ Round trip: importing the served document through the RDF importer yields a sche
 | `sh:and`, `sh:not`, `sh:xone`, `sh:qualifiedValueShape`, `sh:closed`, `sh:equals`, `sh:disjoint`, `sh:lessThan`, `sh:lessThanOrEquals`, `sh:uniqueLang`, `sh:languageIn`, `sh:sparql`, `sh:severity` other than Violation, `sh:message`, `sh:deactivated` | nothing | always |
 | `sh:name`, `sh:description` | `title`, `description` | |
 
-The preview (`ImportSchemaWizard` step 3) lists per property the constraints that became JSON Schema and the ones kept as a shape, with the word "shape" as a tag. On import the slice is attached with `source.kind = imported` and the schema's `shacl.mode` becomes `enforce` (decision 1), after the preview-run of section 12b when the schema already holds objects. The GGM preset attaches the slice of `Linked Data-shapes.ttl` for the chosen class automatically; the file is fetched once per release through the fetcher's file path and cached, so a second class of the same release does not fetch it again.
+The preview (`ImportSchemaWizard` step 3) lists per property the constraints that became JSON Schema and the ones kept as a shape, with the word "shape" as a tag. On import the slice is attached with `source.kind = imported` and the schema's `shacl.mode` becomes `enforce` (decision 1), after the whole-table dry run of section 12b when the schema already holds objects. The GGM preset attaches the slice of `Linked Data-shapes.ttl` for the chosen class automatically; the file is fetched once per release through the fetcher's file path and cached, so a second class of the same release does not fetch it again.
 
 ## 12. Decisions (Ruben, 25 Dec 2026)
 
@@ -348,7 +358,7 @@ The twelve questions of the first draft, answered. Where the answer changed the 
 6. **The shapes slice is stored in `configuration.shacl`**, with the source sha256 and a refresh route. No own table. Size caps in section 3.2; the pass-through and value rules in section 3.3.
 7. **Own route `/api/shapes/{register}/{schema}` plus the `Link rel="sh:shapesGraph"` header.**
 8. **`sh:closed` on the generated shape is opt-in, off by default.**
-9. **A bulk run stores the last report per object** in `ObjectEntity::$validation`, shown in the Invalid view.
+9. **A bulk run stores the last report per object** in `ObjectEntity::$validation`, shown in the Data quality page.
 10. **The GGM preset attaches its shapes in `enforce`**, like the default.
 11. **Lenient datatypes for JSON `number`, strict otherwise.**
 12. **No SHACL run when JSON Schema already failed.**
@@ -357,31 +367,40 @@ New hard rule recorded with the answers: the validator is an adapter on the magi
 
 ## 12b. Enforce on a schema that already holds data
 
-`enforce` by default means an attach can refuse tomorrow what was accepted yesterday. The design makes that visible before it happens and keeps every stored object.
+`enforce` by default means an attach can refuse tomorrow what was accepted yesterday. The design makes that visible before it happens, keeps every stored object, and hands the clean-up to the Data quality page.
 
 **Nothing stored is touched.** Switching to `enforce`, or attaching shapes that switch it, deletes or alters no object. An object that violates the new shapes stays stored, readable and listable. Only **writes** are judged.
 
-**A bulk run starts on the switch.** Every transition into `enforce` (attach with `mode` `off`, `PUT` of `mode` to `enforce`, import attaching shapes, GGM preset) starts the bulk job of REQ-SHV-013 as part of the same request's after-commit queue. The job writes each object's report into its `validation` block and the summary into the schema's last-run record. The Shapes tab and the Invalid view show the outcome: "1,210 objects checked, 6 violate the shapes attached on 25 Dec". Until the job finishes, the tab shows "Checking existing objects" with progress.
+**A dry run over the whole table, as a job, before an import attaches shapes to a schema with data** (Ruben, 12c answer 2). The wizard calls `POST /api/schemas/{id}/shacl/dry-run` with the candidate slice; a queued job (`ShaclDryRunJob`, the audit evaluator in dry-run mode) validates every stored object against the candidate shapes, writes no metadata and no score, and reports progress at `GET /api/schemas/{id}/shacl/dry-run/{job}`: objects checked, conforming, violating, counts per constraint, and the first 100 violating object ids. The wizard shows the progress and then the count. A schema without objects skips the dry run.
 
-**An update to a violating object must leave it conforming.** In `enforce`, `PUT` of an object that violates is refused like any other write, with the full report, so the person fixing it sees every violation at once. The Invalid view's row action "Open" lands on the form with the report shown. There is no grace rule that lets an untouched violating value through on an update: it would make the state of the data depend on the order of edits, and the report already tells the person what to change. (Still open, section 12c, question 1.)
+**The wizard always offers to continue.** Whatever the count, the preview shows three choices: **"Continue and accept invalid objects"** (default; attaches in `enforce`, the violating objects stay as they are and are found later on the Data quality page), "Attach in warn" and "Do not attach". The confirm text names the number: "1,204 of 1,210 objects conform. 6 stay invalid until someone fixes them; they are listed under Data quality."
+
+**The audit run starts on the switch.** Every transition into `enforce` (attach from `off`, `PUT` of the mode, import, GGM preset) runs the schema's SHACL audit after commit (section 3.5). Each object gets its `validation.shacl` and its recomputed quality score; the run keeps the failures. The Shapes tab shows "Checking existing objects" with progress, then the summary with a link "Open in Data quality".
+
+**Accepted invalid objects carry their report.** They read, list and export as before; the object sidebar shows the violations; their `qualityStatus` is `poor` through the `shacl` rule, so they sit at the top of "Lowest-quality objects" and in the audit run's failures list. No SHACL-only list view is added.
+
+**An update to a violating object must leave it conforming** (Ruben, 12c answer 1). In `enforce`, `PUT` of an object that still violates is refused with the full report, so the person fixing it sees every violation at once. The Data quality page's row action "Open" lands on the form with the report shown. There is no grace rule for untouched violating values: the state of the data would otherwise depend on the order of edits, and the report already says what to change.
 
 **Drafts stay possible.** A draft write is judged as `warn` (section 4.3), so a half-fixed object can be parked.
 
-**An import into a schema that already holds data.** When the wizard imports shapes for a class whose schema exists and holds objects (update-from-source, re-import, or attaching the GGM shapes to a schema imported before this change), the preview step calls `POST /api/schemas/{id}/shacl/preview-run`: a dry run over the first 500 stored objects, no metadata written, returning "N of the first 500 objects would violate, by constraint". The preview shows that count next to the "Attach shapes" row, with the default `enforce` selected and `warn` offered as the alternative for that schema. Confirming attaches, sets the mode, and starts the full bulk run. A schema without objects skips the dry run.
+**Switching back.** `PUT mode = warn` or `off` takes effect immediately; the reports already stored stay until the next run or write replaces them, and the `shacl` quality rule stays until the last slice is removed.
 
-**Switching back.** `PUT mode = warn` or `off` takes effect immediately; the reports already stored stay until the next run or write replaces them.
+## 12c. Second round of answers (Ruben, 25 Dec 2026)
 
-## 12c. Still open
+1. **Updates to an already-violating object in enforce: refused unless the write leaves the object conforming.** Kept as designed (section 12b).
+2. **Dry run over the whole table as a queued job, not a sample; the wizard offers "continue and accept invalid objects"; invalid objects are found and fixed through the existing Data quality page.** Applied in sections 3.5 and 12b: the sample preview became the whole-table dry-run job, the SHACL-only list view is gone, the bulk run is a quality audit run, SHACL is a quality rule type.
+3. **Caps 256 KiB per slice, 1 MiB per schema, 20 slices: shipped; revisited when a real file is refused.**
+4. **SHACL-SPARQL names follow the SPARQL rework on #17093**, spec `sparql-engine-embedding` (REQ-SEE-001 to 005): `SparqlQueryServiceInterface::ask/select/construct(query, SparqlDataset, SparqlPrincipal, ?SparqlBindings)`, `SparqlDataset::withCandidate(array $object, Schema, Register, string $thingIri)`, `::ofThings()`, `::ofRegister()`, `::reachableFrom($iri, $hops = 2)`, `SparqlPrincipal::system()` (`@internal`, validation and statistics only), `SparqlPath::fromShacl()`, `SparqlPrefixes::fromShacl()`, `SparqlLimitException`. Section 9 and lane L10 use these names.
 
-1. **Updates to an already-violating object.** The design refuses every `enforce` write that leaves a violation, including an update that does not touch the violating value. Alternative: accept the update when every violation concerns values the request did not change, so a caseworker can correct one field without fixing six legacy ones first. Recommendation: refuse, as designed; a draft is the parking place, and the Invalid view is the work list. Needs Ruben's confirmation because it decides what the first enforce rollout feels like on a register with history.
-2. **The dry-run sample.** 500 objects in the wizard keeps the preview under a few seconds on the reference instance. Alternative: the whole table, as a queued job the wizard waits for. Recommendation: 500 now, whole table on demand from the Shapes tab ("Check existing objects").
-3. **Slice caps.** 256 KiB per slice, 1 MiB per schema, 20 slices are chosen from the GGM measurements with a margin of five. A shapes file from another model may be denser. Recommendation: ship these, log the largest attached slice, revisit when a real file is refused.
-4. **Sibling interface names.** Lane L9 depends on the reworked `sparql-endpoint` design landing its adapter interface; the names in section 9 are the first draft's and will follow the sibling.
+## 12d. Still open
+
+1. **Granularity of the `shacl` quality sub-score.** Binary as designed (1.0 conforms, 0.0 any violation) keeps "one rule cannot mean two things" (REQ-RCN-003) simple and makes every violating object `poor`. A graded score (1 minus the share of property shapes violated) would rank "one wrong postcode" above "six missing fields" in the lowest-quality list. Recommendation: binary now; a `graded: true` option on the rule when a steward asks for ranking.
+2. **One SHACL audit per schema, reused, or one per attach.** Designed as one per schema so the trend of runs stays readable (REQ-RCN-004 "the trend is readable"). Recommendation: one per schema.
 
 ## 13. Migration
 
 - No migration. No table, no column. `shacl` is added to the pass-through list; no schema has the block, so every schema is `off` after upgrade and nothing refuses a write that was accepted before.
-- Schemas imported from GGM **before** this change have no shapes. They are not changed on upgrade; the Shapes tab offers "Attach the GGM v3.0.0 shapes" with the preview-run count of section 12b, and the administrator decides.
+- Schemas imported from GGM **before** this change have no shapes. They are not changed on upgrade; the Shapes tab offers "Attach the GGM v3.0.0 shapes" with the whole-table dry run of section 12b, and the administrator decides.
 - The `json-ld-output` `@id` rule is used for focus node IRIs until `rdf-serialisation` lands; the IRI is identical by that change's own decision ("stable IRIs, no migration"), so reports stay comparable.
 - Federated config sharing and schema export carry the `shacl` block as part of `configuration`; a receiving instance with an older OpenRegister drops the unknown key on save exactly as today, which is the existing behaviour for every unknown block and is named in the release notes.
 
@@ -392,12 +411,12 @@ New hard rule recorded with the answers: the validator is an adapter on the magi
 - **EasyRdf memory on the GGM file.** Attach runs as a queued job above 1 MiB; measured in L1; the 8 MiB cap stands.
 - **Write latency.** 40 ms budget measured in L4; the compile cache removes the parse from the path; fail-closed caps bound the worst case.
 - **Two validators, two messages.** The error model keeps one entry shape; `keyword` and the new `severity` key tell them apart; the UI groups by severity.
-- **Enforce by default on live data.** Mitigated by the preview-run in the wizard, the bulk run on every switch, the Invalid view as the work list, drafts as the parking place, and `warn` one click away (section 12b).
+- **Enforce by default on live data.** Mitigated by the whole-table dry run in the wizard, the audit run on every switch, the Data quality page as the work list, drafts as the parking place, and `warn` one click away (section 12b).
 - **Schema entity growth.** Slices ride in `configuration`; the caps of section 3.2 bound it to 1 MiB per schema and L1 measures the GGM worst case.
 
 ## 15. Test plan
 
 - Unit: one test class per constraint component with the W3C manifests for that component; `PatternTranslatorTest`; `DataGraphBuilderTest` per JSON Schema type and format and for skolem IRIs; `TargetResolverTest`; `ShaclReportTest` for JSON-LD, Turtle and error entries; `ShapeSlicerTest` on the GGM fixture (a recorded 300 KB excerpt containing `Nummeraanduiding` and its reachable shapes); `ShapeGeneratorTest` with the round-trip golden.
-- Integration: write path in each mode; draft in `enforce`; 422 body shape; neighbour types; RBAC withholding on the on-demand route; bulk job progress and summary.
+- Integration: write path in each mode; draft in `enforce`; 422 body shape; neighbour types; RBAC withholding on the on-demand route; the SHACL audit run with kept failures; the `shacl` quality rule in the scorer; the dry-run job writing nothing.
 - Performance: L4 measures the 40 ms budget and reports p50, p95 and the cold compile in the PR body.
-- E2E: the Shapes tab (attach by upload, switch mode, see the report), the object sidebar report, the import wizard "kept as shape" rows.
+- E2E: the Shapes tab (attach by upload, switch mode, see the run), the object sidebar report, the import wizard dry run with "Continue and accept invalid objects", the Data quality page listing the accepted invalid objects.
