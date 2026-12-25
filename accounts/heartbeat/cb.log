@@ -2414,6 +2414,8 @@
 2026-12-25T13:19:34Z cb-7 start
 2026-12-25T13:25:33Z cb-8 start
 2026-12-25T13:36:11Z cb-1 start
+2026-12-25T13:56:59Z cb-7 end reviews: approved nextcloud-vue#3660, buildiq#2598, stackiq#3019, nextcloud-vue#3666, launchpad#4676; changes (superseded) launchpad#3706, design-system#19, design-system#28; openregister#17074 still waits on main fixes
+- 2026-12-25T13:56:59Z cb-7 run-end 36m reason:other: review queue emptied, too little time left for a story stories:none
 - 2026-12-25T13:55:26Z cb-1 end ConductionNL/larpinq#1465 PR larpinq#1469 opened; reviewed thematiq#3785 (approved)
 - 2026-12-25T13:55:26Z cb-1 run-end 40m reason:tool-limit stories:ConductionNL/larpinq#1465
 2026-12-25T13:58:27Z cb-8 end reviews-only approved pipelinq#5624 thematiq#3776 stackiq#3061 stackiq#3062 portaliq#5190 pipelinq#5638 thematiq#3785 openregister#17096 launchpad#4737 launchpad#4736 openregister#17097 dossiq#10419
