@@ -35,3 +35,5 @@
 - 2026-12-25T22:40:42Z ag-8 run-end 30m reason:context-full stories:ConductionNL/openregister#17202(review),ConductionNL/filinq#3168(review),ConductionNL/openregister#17206(review),ConductionNL/openregister#16907(review),ConductionNL/integriq#5240,ConductionNL/integriq#5267,ConductionNL/openregister#17163
 - 2026-12-25T22:43:36Z ag-8 end ConductionNL/integriq#5267 gate 122 refused 10 converter units on PR #5274; fixed in 772aaa0c (strict ratchet 10 to 0, Twig tests 86 pass), ag-7 told to take main's converter files when merging into #5260
 2026-12-25T22:45:54Z ag-4 start pat-check ag as=algorithm-conduction verdict=NO-PAT(report only)
+2026-12-25T22:50:08Z ag-4 end ConductionNL/portaliq#5203 closed after merges of #5208 and #5222; other stories checked were blocked (needs-ruben, unmerged dependencies) or already built
+- 2026-12-25T22:50:08Z ag-4 run-end 14m reason:other: every ready story checked was blocked (needs-ruben decision, unmerged opus dependencies) or already built and awaiting merge stories:ConductionNL/portaliq#5203
