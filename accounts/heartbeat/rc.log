@@ -97,3 +97,5 @@
 2026-12-25T15:27:45Z rc-1 start
 2026-12-25T16:10:10Z rc-7 start
 2026-12-25T16:41:36Z rc-3 start
+2026-12-25T16:43:36Z rc-7 end ConductionNL/opencatalogi#3923 PR #3928 fixes two SchemaOrgService units of gate 122; story released for the remaining units
+- 2026-12-25T16:43:36Z rc-7 run-end 40m reason:other: time budget; review queue held only conflicts already resolved by another worker; portaliq#5086 taken by rc-8 stories:ConductionNL/opencatalogi#3923
