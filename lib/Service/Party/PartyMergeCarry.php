@@ -60,6 +60,8 @@ final class PartyMergeCarry {
 	 * @param ObjectsMergedEvent $event The merge event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
 	 */
 	public function apply(ObjectsMergedEvent $event): void {
 		if ($event->isReversal() === true) {

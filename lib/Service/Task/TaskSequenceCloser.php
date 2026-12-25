@@ -70,6 +70,8 @@ final class TaskSequenceCloser {
 	 * @param Task $task The position that ended cancelled, terminated or disabled.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-rejection-terminates-the-sequence-and-every-task-it-still-owns
 	 */
 	public function closeTerminated(TaskSequence $sequence, Task $task): void {
 		$this->close(closure: new SequenceClosure(
@@ -91,6 +93,8 @@ final class TaskSequenceCloser {
 	 * @param Task $task The rejecting position.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-rejection-terminates-the-sequence-and-every-task-it-still-owns
 	 */
 	public function closeRejected(TaskSequence $sequence, Task $task): void {
 		$this->close(closure: new SequenceClosure(
@@ -116,6 +120,8 @@ final class TaskSequenceCloser {
 	 * @param Task $completed The final position.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
 	public function completeSequence(TaskSequence $sequence, Task $completed): void {
 		$statusOnApprove = $this->statusOnApprove(sequence: $sequence, position: (int)$completed->getSequencePosition());

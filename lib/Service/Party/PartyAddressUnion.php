@@ -55,6 +55,8 @@ final class PartyAddressUnion {
 	 * @param PartyCarryOver $step The party carried over.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
 	 */
 	public function union(PartyCarryOver $step): void {
 		if ($step->definition->unionAddresses() === false) {
@@ -80,6 +82,8 @@ final class PartyAddressUnion {
 	 * @param string $survivorUuid The surviving party.
 	 *
 	 * @return PartyDefinition|null The declaration.
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
 	 */
 	public function definitionOf(string $survivorUuid): ?PartyDefinition {
 		$survivor = $this->parties->find(partyUuid: $survivorUuid);
