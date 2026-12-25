@@ -253,3 +253,5 @@
 - 2026-12-25T03:25:51Z jc-1 run-end 8m reason:other: auto mode classifier blocked merge of shillinq#4240 and the APPROVE post on dossiq#10393 stories:none
 2026-12-25T04:24:26Z jc-1 start
 - 2026-12-25T04:26:56Z jc-1 run-end 12m reason:other: review post/merge denied by auto mode classifier; remaining queue PRs too large stories:none
+2026-12-25T05:24:16Z jc-1 start
+- 2026-12-25T05:27:15Z jc-1 run-end 8m reason:other: auto mode blocked posting review APPROVE + merge on hermiq#2637; review claim left open stories:none
