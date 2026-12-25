@@ -64,35 +64,16 @@ final class FlowRunSharedValues {
 	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
 	 */
 	public function packed(array $placeItems): array {
-		$first = [];
-		$store = [];
-		foreach ($placeItems as $place => $items) {
-			foreach ($this->records(items: $items) as $index => $json) {
-				foreach ($json as $field => $value) {
-					$key = $this->keyOf(value: $value);
-					if ($key === null) {
-						continue;
-					}
-
-					if (array_key_exists($key, $first) === false) {
-						$first[$key] = [$place, $index, $field, $value];
-						continue;
-					}
-
-					if ($first[$key][3] !== $value) {
-						continue;
-					}
-
-					[$firstPlace, $firstIndex, $firstField] = $first[$key];
-					$store[$key] = $value;
-					$placeItems[$firstPlace][$firstIndex]['json'][$firstField] = [self::MARKER => $key];
-					$placeItems[$place][$index]['json'][$field] = [self::MARKER => $key];
-				}
-			}
-		}
-
+		$store = $this->repeated(placeItems: $placeItems);
 		if ($store === []) {
 			return $placeItems;
+		}
+
+		foreach ($this->fields(placeItems: $placeItems) as [$place, $index, $field, $value]) {
+			$key = $this->keyOf(value: $value);
+			if ($this->isStored(store: $store, key: $key, value: $value) === true) {
+				$placeItems[$place][$index]['json'][$field] = [self::MARKER => $key];
+			}
 		}
 
 		return [self::STORE_KEY => $store] + $placeItems;
@@ -114,14 +95,10 @@ final class FlowRunSharedValues {
 		}
 
 		unset($placeItems[self::STORE_KEY]);
-		foreach ($placeItems as $place => $items) {
-			foreach ($this->records(items: $items) as $index => $json) {
-				foreach ($json as $field => $value) {
-					$key = $this->markerKey(value: $value);
-					if ($key !== null && array_key_exists($key, $store) === true) {
-						$placeItems[$place][$index]['json'][$field] = $store[$key];
-					}
-				}
+		foreach ($this->fields(placeItems: $placeItems) as [$place, $index, $field, $value]) {
+			$key = $this->markerKey(value: $value);
+			if ($key !== null && array_key_exists($key, $store) === true) {
+				$placeItems[$place][$index]['json'][$field] = $store[$key];
 			}
 		}
 
@@ -139,14 +116,74 @@ final class FlowRunSharedValues {
 	 */
 	public function shared(array $placeItems): array {
 		$seen = [];
-		foreach ($placeItems as $place => $items) {
-			foreach ($this->records(items: $items) as $index => $json) {
-				$placeItems[$place][$index]['json'] = $this->sharedFields(json: $json, seen: $seen);
+		foreach ($this->fields(placeItems: $placeItems) as [$place, $index, $field, $value]) {
+			$key = $this->keyOf(value: $value);
+			if ($this->isStored(store: $seen, key: $key, value: $value) === true) {
+				$placeItems[$place][$index]['json'][$field] = $seen[$key];
+				continue;
+			}
+
+			if ($key !== null) {
+				$seen[$key] ??= $value;
 			}
 		}
 
 		return $placeItems;
 	}//end shared()
+
+	/**
+	 * The large values that two or more record fields hold alike, by key.
+	 *
+	 * @param array<string, mixed> $placeItems The items per place.
+	 *
+	 * @return array<string, mixed> The values.
+	 */
+	private function repeated(array $placeItems): array {
+		$first = [];
+		$store = [];
+		foreach ($this->fields(placeItems: $placeItems) as [, , , $value]) {
+			$key = $this->keyOf(value: $value);
+			if ($key !== null && array_key_exists($key, $first) === true && $first[$key] === $value) {
+				$store[$key] = $value;
+			}
+
+			if ($key !== null) {
+				$first[$key] ??= $value;
+			}
+		}
+
+		return $store;
+	}//end repeated()
+
+	/**
+	 * Whether a value is the one kept under its key.
+	 *
+	 * @param array<string, mixed> $store The values by key.
+	 * @param string|null          $key   The value's key; null for a value not worth sharing.
+	 * @param mixed                $value The value.
+	 *
+	 * @return bool True when the store holds an equal value under the key.
+	 */
+	private function isStored(array $store, ?string $key, mixed $value): bool {
+		return $key !== null && array_key_exists($key, $store) === true && $store[$key] === $value;
+	}//end isStored()
+
+	/**
+	 * Every record field of every item, as [place, item index, field, value].
+	 *
+	 * @param array<string, mixed> $placeItems The items per place.
+	 *
+	 * @return \Generator<int, array{0: string|int, 1: string|int, 2: string|int, 3: mixed}>
+	 */
+	private function fields(array $placeItems): \Generator {
+		foreach ($placeItems as $place => $items) {
+			foreach ($this->records(items: $items) as $index => $json) {
+				foreach ($json as $field => $value) {
+					yield [$place, $index, $field, $value];
+				}
+			}
+		}
+	}//end fields()
 
 	/**
 	 * The records of a place's items, by item index.
@@ -184,32 +221,6 @@ final class FlowRunSharedValues {
 
 		return $value[self::MARKER];
 	}//end markerKey()
-
-	/**
-	 * One record with each large field value replaced by an equal value seen before.
-	 *
-	 * @param array                $json The record.
-	 * @param array<string, mixed> $seen The values seen so far, by hash; extended in place.
-	 *
-	 * @return array The record.
-	 */
-	private function sharedFields(array $json, array &$seen): array {
-		foreach ($json as $field => $value) {
-			$key = $this->keyOf(value: $value);
-			if ($key === null) {
-				continue;
-			}
-
-			if (array_key_exists($key, $seen) === true && $seen[$key] === $value) {
-				$json[$field] = $seen[$key];
-				continue;
-			}
-
-			$seen[$key] = $value;
-		}
-
-		return $json;
-	}//end sharedFields()
 
 	/**
 	 * A hash of a value worth sharing, or null for a small scalar.
