@@ -112,6 +112,27 @@ final class ObjectWriteItem
 	public string $writtenUuid = '';
 
 	/**
+	 * The account the step's `owner` resolved to for this item, or null.
+	 *
+	 * @var string|null
+	 */
+	public ?string $owner = null;
+
+	/**
+	 * Whether the write moved (or, in a dry run, would move) an existing object to that owner.
+	 *
+	 * @var boolean
+	 */
+	public bool $ownerChanged = false;
+
+	/**
+	 * The uid the step's `owner` named that is no account ('' when it resolved to nothing), or null.
+	 *
+	 * @var string|null
+	 */
+	public ?string $ownerUnresolved = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array $item  The flow item.

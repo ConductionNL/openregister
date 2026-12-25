@@ -80,7 +80,7 @@ final class OwnershipPreviousOwnerNotice {
 	}//end handoverSubject()
 
 	/**
-	 * Whether a previous owner exists, differs from the new one, and is still a user.
+	 * Whether a previous owner exists, differs from the new one and from the caller, and is still a user.
 	 *
 	 * @param string|null $previousOwner The previous owner.
 	 * @param string $newOwner The new owner.
@@ -89,6 +89,11 @@ final class OwnershipPreviousOwnerNotice {
 	 */
 	private function shouldNotify(?string $previousOwner, string $newOwner): bool {
 		if ($previousOwner === null || $previousOwner === '' || $previousOwner === $newOwner) {
+			return false;
+		}
+
+		// Somebody who hands over their own record needs no notice of it.
+		if ($previousOwner === $this->caller->uid()) {
 			return false;
 		}
 

@@ -109,6 +109,7 @@ final class ObjectWriteConfigValidator {
 		$this->validateOperationKeys(config: $config, operation: $operation);
 		$this->validateOptionKeys(config: $config);
 		(new ObjectWriteSyncValidator(l10n: $this->l10n))->validate(config: $config, operation: $operation);
+		$this->validateOwner(config: $config, operation: $operation);
 
 		if (array_key_exists('bulk', $config) === true) {
 			$this->validateBulkKeys(config: $config, operation: $operation);
@@ -350,6 +351,41 @@ final class ObjectWriteConfigValidator {
 
 		$this->validatePayloadSource(config: $config, operation: $operation);
 	}//end validateOperationKeys()
+
+	/**
+	 * Refuse an `owner` that is not a template or uid, or that names the owner of a delete or a bulk write.
+	 *
+	 * The bulk path saves a page in one call and has no per-object handover, so
+	 * it cannot move an existing object to a new owner with its own audit entry.
+	 *
+	 * @param array  $config    The step configuration.
+	 * @param string $operation The configured operation.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the owner cannot apply.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	private function validateOwner(array $config, string $operation): void {
+		if (ObjectWriteOwner::named(config: $config) === false) {
+			return;
+		}
+
+		$owner = $config[ObjectWriteOwner::CONFIG_KEY];
+		$this->refuseIf(
+			broken: is_string($owner) === false || trim($owner) === '',
+			message: $this->l10n->t('"owner" must be a uid or a template such as "{{case.behandelaar}}".')
+		);
+		$this->refuseIf(
+			broken: $operation === ObjectWriteNode::OP_DELETE,
+			message: $this->l10n->t('"owner" has no meaning for a delete step.')
+		);
+		$this->refuseIf(
+			broken: ($config['bulk'] ?? false) === true,
+			message: $this->l10n->t('"owner" cannot be combined with "bulk": a bulk write cannot hand an existing object over.')
+		);
+	}//end validateOwner()
 
 	/**
 	 * Require exactly one of `fields` and `payloadFrom`.

@@ -641,12 +641,25 @@ step rather than leaving the raw reference in place.
 deletes one object per item. Keys: `register`, `schema`, `operation`, `fields`,
 `payloadFrom`, `match`, `replace`, `bulk`, `skipWhen`, `output`,
 `confirmDelete`, `permanent`, `maxWrites`, `onConflict`, `onMissing`,
-`onNoMatch`, `subjectRole`. `operation` is `create`, `update`, `upsert` or
+`onNoMatch`, `subjectRole`, `owner`. `operation` is `create`, `update`, `upsert` or
 `delete`; the last three need a `match`. Updates patch: a field you do not map
 is left alone, unless you set `"replace": true`. A delete needs a `match` that
 finds exactly one object and `"confirmDelete": true`, and is a soft delete
 unless `"permanent": true`. `bulk: true` writes a whole page in one call
 (create and upsert only).
+
+`owner` names who owns the written object: a uid or a template such as
+`"{{ case.behandelaar }}"`. A new object is created with that owner, and an
+existing object moves to it, also when nothing else on it changed. The account
+may be disabled. A name that is no account leaves the owner as it is (on a new
+object, the run identity) and the item's `_write` reports `ownerUnresolved`; a
+resolved one reports `owner` and `ownerChanged`, in a dry run too. The run
+identity still writes the object; it may only name an owner where it may assign
+records: as an administrator, or where the schema's authorization grants it
+`assign`. Otherwise the step is refused before its first write. An owner change
+is an `ownership_handover` entry in the object's audit trail, and the previous
+owner is notified unless they made the change. `owner` cannot be combined with
+`delete` or `bulk`.
 
 ```json
 { "register": "zaken", "schema": "melding", "operation": "update",
@@ -881,6 +894,7 @@ its own, separate from the right to create or change flows:
 | `flow.node.send-notification` | `openregister.send-notification` |
 | `flow.node.send-talk-message` | `openregister.send-talk-message` |
 | `flow.node.object-delete` | `openregister.object-write` with `delete` |
+| `flow.node.object-owner` | `openregister.object-write` with `owner` |
 
 Administrators always hold every right. Anyone else needs the right through a
 group. Without it, the step is marked `locked` for them in the node catalogue

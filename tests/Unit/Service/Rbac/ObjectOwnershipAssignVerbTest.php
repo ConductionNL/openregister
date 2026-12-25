@@ -693,4 +693,71 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->assertSame(['uuid-1' => 'dirk'], $written);
 	}//end testAClaimOfAnUnownedRecordLooksUpNoFamily()
 
+	/**
+	 * mayAssign() answers as assign() decides: an administrator may, a holder of the declared verb may, anybody else may not.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 *
+	 * @return void
+	 */
+	public function testMayAssignAnswersAsAssignDecides(): void {
+		$record = new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record(uuid: 'uuid-1', owner: 'alice'));
+
+		$this->signIn(uid: 'root', groups: ['admin']);
+		$this->assertTrue(condition: $this->service->mayAssign(record: $record));
+	}//end testMayAssignAnswersAsAssignDecides()
+
+	/**
+	 * A holder of the declared `assign` verb may; it is asked, not assumed.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 *
+	 * @return void
+	 */
+	public function testMayAssignAdmitsAHolderOfTheDeclaredVerb(): void {
+		$this->signIn(uid: 'cora', groups: ['coordinators']);
+		$this->rules(verbs: ['assign' => true], authorization: ['assign' => ['coordinators']]);
+
+		$record = new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record(uuid: 'uuid-1', owner: 'cora'));
+
+		$this->assertTrue(condition: $this->service->mayAssign(record: $record));
+	}//end testMayAssignAdmitsAHolderOfTheDeclaredVerb()
+
+	/**
+	 * Without the declared verb a signed-in editor may not, and nothing is written.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 *
+	 * @return void
+	 */
+	public function testMayAssignRefusesAnEditorWithoutTheVerb(): void {
+		$this->signIn(uid: 'eddie', groups: ['redactie']);
+		$this->rules(verbs: ['update' => true, 'assign' => true], authorization: ['update' => ['redactie']]);
+		$this->ownerWriter->expects($this->never())->method('writeOwner');
+
+		$record = new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record(uuid: 'uuid-1', owner: 'eddie'));
+
+		$this->assertFalse(condition: $this->service->mayAssign(record: $record));
+	}//end testMayAssignRefusesAnEditorWithoutTheVerb()
+
+	/**
+	 * Somebody handing over their own record is not notified of it; the trail still records it.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 *
+	 * @return void
+	 */
+	public function testHandingOverYourOwnRecordSendsYouNoNotice(): void {
+		$this->signIn(uid: 'root', groups: ['admin']);
+		$this->notificationManager->expects($this->never())->method('notify');
+		$this->auditTrailMapper->expects($this->once())->method('recordChange');
+
+		$outcome = $this->service->assign(
+			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record(uuid: 'uuid-1', owner: 'root')),
+			handover: new OwnershipHandover(newOwner: 'carol', cascade: false)
+		);
+
+		$this->assertTrue(condition: $outcome['changed']);
+	}//end testHandingOverYourOwnRecordSendsYouNoNotice()
+
 }//end class
