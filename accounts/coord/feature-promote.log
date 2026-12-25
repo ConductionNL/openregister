@@ -632,3 +632,23 @@
 2026-12-25T01:57:46Z hermiq feature/test-coverage #2552 held: needs a bypass (ruleset blocks a normal merge)
 2026-12-25T01:58:04Z planninq feature/performance #1732 held: new red: Hydra Gates;
 2026-12-25T01:58:08Z planninq feature/refactoring #1733 held: new red: PHP Quality (phpstan) PHP Quality (psalm);
+2026-12-25T02:24:47Z integriq feature/performance #5085 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T02:24:53Z learniq feature/performance #3559 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T02:25:00Z learniq feature/test-coverage #3598 held: changes: changes requested by ag-8 on head 59d2c4ca
+2026-12-25T02:25:10Z portaliq feature/test-coverage #4847 held: changes: changes requested by ag-7 on head 4573b771
+2026-12-25T02:25:13Z humaniq feature/refactoring #1726 held: new red: PHP Quality (phpcs) PHP Quality (psalm) Quality Report;
+2026-12-25T02:25:15Z humaniq feature/refactoring #1726 red told on humaniq#1737 (story #1750)
+2026-12-25T02:25:20Z filinq feature/performance #3038 held: new red: Hydra Gates;
+2026-12-25T02:25:30Z filinq feature/test-coverage #3007 held: changes: changes requested by ag-8 on head cf9e8716
+2026-12-25T02:25:35Z decidiq feature/performance #3198 held: handed-back: fixed by ag-8, waits for coordinator to accept (head 487b00c0)
+2026-12-25T02:25:38Z decidiq feature/refactoring #3225 held: new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T02:26:00Z opencatalogi feature/refactoring #3857 held: changes: changes requested by cb-8 on head d562f1a9
+2026-12-25T02:26:14Z hermiq feature/performance #2551 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T02:26:17Z hermiq feature/refactoring #2521 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T02:26:23Z hermiq feature/test-coverage #2552 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T02:26:27Z stackiq feature/refactoring #3009 held: new red: Hydra Gates;
+2026-12-25T02:26:29Z stackiq feature/refactoring #3009 red told on stackiq#3016 (story #3041)
+2026-12-25T02:26:36Z launchpad feature/performance #4619 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T02:26:49Z planninq feature/performance #1732 held: new red: Hydra Gates;
+2026-12-25T02:26:51Z planninq feature/performance #1732 red told on planninq#1740 (story #1744)
+2026-12-25T02:26:53Z planninq feature/refactoring #1733 held: new red: PHP Quality (phpstan) PHP Quality (psalm);
