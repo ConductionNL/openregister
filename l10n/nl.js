@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Bewijsstuk",
     "Example" : "Voorbeeld",
     "Example data" : "Voorbeeldgegevens",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Voorbeeldgegevens vullen de lijsten, detailpagina’s en dashboards, zodat je de app meteen ziet werken. Elke kaart heeft een eigen knop Laden. Kies \"Geen\" op een productieomgeving.",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Voorbeeldgegevens vullen de lijsten, detailpagina’s en dashboards, zodat je de app meteen ziet werken. Vink de sets aan die je wilt en klik op Laden. De aangevinkte sets laden na elkaar, elk met de voortgang op de eigen kaart. Kies \"Geen\" op een productieomgeving.",
     "Example sets" : "Voorbeeldsets",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Voorbeeldsets zijn complete verhalen die over meerdere apps lopen. Controleer een set eerst om te zien wat hij zou schrijven. Laad ze niet op een productie-installatie.",
     "Example value" : "Voorbeeldwaarde",

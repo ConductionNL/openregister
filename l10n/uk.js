@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Доказ",
     "Example" : "Приклад",
     "Example data" : "Приклади даних",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Приклади даних заповнюють списки, сторінки деталей і панелі, тож ви одразу побачите застосунок у роботі. Кожна картка має власну кнопку \"Завантажити\". На робочій інсталяції оберіть \"Немає\".",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Приклади даних заповнюють списки, сторінки деталей і панелі, тож ви одразу побачите застосунок у роботі. Позначте потрібні набори й натисніть \"Завантажити\". Позначені набори завантажуються по черзі, а перебіг видно на їхній картці. На робочій інсталяції оберіть \"Немає\".",
     "Example sets" : "Приклади наборів",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Приклади наборів — це завершені історії, що охоплюють кілька застосунків. Спершу перевірте набір, щоб побачити, що він запише. Не завантажуйте їх у робочу інсталяцію.",
     "Example value" : "Приклад значення",

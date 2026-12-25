@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Kanıt öğesi",
     "Example" : "Örnek",
     "Example data" : "Örnek veriler",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Örnek veriler listeleri, ayrıntı sayfalarını ve panoları doldurur; böylece uygulamayı hemen çalışırken görürsünüz. Her kartın kendi \"Yükle\" düğmesi vardır. Üretim kurulumunda \"Hiçbiri\" seçin.",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Örnek veriler listeleri, ayrıntı sayfalarını ve panoları doldurur; böylece uygulamayı hemen çalışırken görürsünüz. İstediğiniz kümeleri işaretleyin ve \"Yükle\" düğmesine basın. İşaretlenen kümeler sırayla yüklenir, ilerleme kendi kartlarında görünür. Üretim kurulumunda \"Hiçbiri\" seçin.",
     "Example sets" : "Örnek setler",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Örnek setler, birkaç uygulamaya yayılan eksiksiz hikâyelerdir. Ne yazacağını görmek için önce bir seti kontrol edin. Üretim kurulumunda bunları yüklemeyin.",
     "Example value" : "Örnek değer",

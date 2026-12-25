@@ -371,7 +371,7 @@
         "Relink needed": "Je potřeba znovu propojit",
         "Server address": "Adresa serveru",
         "Load example data?": "Načíst ukázková data?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Ukázková data naplní seznamy, stránky s podrobnostmi a nástěnky, takže aplikaci uvidíte hned v provozu. Každá karta má vlastní tlačítko \"Načíst\". Na produkční instalaci zvolte \"Žádná\".",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Ukázková data naplní seznamy, stránky s podrobnostmi a nástěnky, takže aplikaci uvidíte hned v provozu. Zaškrtněte sady, které chcete, a klikněte na \"Načíst\". Zaškrtnuté sady se načítají postupně, průběh vidíte na jejich kartě. Na produkční instalaci zvolte \"Žádná\".",
         "None, I will set this up myself": "Žádná, nastavím si to sám",
         "Nothing is imported. You start with an empty app and add your own data.": "Nic se neimportuje. Začínáte s prázdnou aplikací a přidáte vlastní data.",
         "Example data": "Ukázková data",

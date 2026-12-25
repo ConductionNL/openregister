@@ -371,7 +371,7 @@
         "Relink needed": "Újbóli összekapcsolás szükséges",
         "Server address": "Kiszolgáló címe",
         "Load example data?": "Betöltsük a mintaadatokat?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "A mintaadatok feltöltik a listákat, a részletoldalakat és az irányítópultokat, így azonnal működés közben látja az alkalmazást. Minden kártyának saját \"Betöltés\" gombja van. Éles telepítésen válassza a \"Nincs\" lehetőséget.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "A mintaadatok feltöltik a listákat, a részletoldalakat és az irányítópultokat, így azonnal működés közben látja az alkalmazást. Jelölje be a kívánt készleteket, és kattintson a \"Betöltés\" gombra. A bejelölt készletek egymás után töltődnek be, az előrehaladás a saját kártyájukon látható. Éles telepítésen válassza a \"Nincs\" lehetőséget.",
         "None, I will set this up myself": "Nincs, magam állítom be",
         "Nothing is imported. You start with an empty app and add your own data.": "Semmi nem kerül importálásra. Üres alkalmazással kezd, és a saját adatait adja hozzá.",
         "Example data": "Mintaadatok",

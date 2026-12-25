@@ -371,7 +371,7 @@
         "Relink needed": "Este necesară o nouă legătură",
         "Server address": "Adresa serverului",
         "Load example data?": "Se încarcă datele de exemplu?",
-        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install.": "Datele de exemplu umplu listele, paginile de detaliu și tablourile de bord, ca să vedeți imediat aplicația funcționând. Fiecare card are propriul buton \"Încarcă\". Alegeți \"Niciunul\" pe o instalare de producție.",
+        "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install.": "Datele de exemplu umplu listele, paginile de detaliu și tablourile de bord, ca să vedeți imediat aplicația funcționând. Bifați seturile dorite și apăsați \"Încarcă\". Seturile bifate se încarcă unul după altul, cu progresul pe propriul card. Alegeți \"Niciunul\" pe o instalare de producție.",
         "None, I will set this up myself": "Niciunul, configurez singur",
         "Nothing is imported. You start with an empty app and add your own data.": "Nu se importă nimic. Începeți cu o aplicație goală și adăugați propriile date.",
         "Example data": "Date de exemplu",

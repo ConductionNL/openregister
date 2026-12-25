@@ -1579,7 +1579,7 @@ OC.L10N.register(
     "Evidence Item" : "Element de prova",
     "Example" : "Exemple",
     "Example data" : "Dades d’exemple",
-    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Les dades d’exemple omplen les llistes, les pàgines de detall i els taulers, perquè vegeu l’aplicació funcionant de seguida. Cada targeta té el seu propi botó \"Carrega\". Trieu \"Cap\" en una instal·lació de producció.",
+    "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install." : "Les dades d’exemple omplen les llistes, les pàgines de detall i els taulers, perquè vegeu l’aplicació funcionant de seguida. Marqueu els conjunts que vulgueu i premeu \"Carrega\". Els conjunts marcats es carreguen un darrere l’altre, amb el progrés a la seva targeta. Trieu \"Cap\" en una instal·lació de producció.",
     "Example sets" : "Conjunts d'exemple",
     "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Els conjunts d'exemple són històries completes que abasten diverses aplicacions. Comprova primer un conjunt per veure què escriuria. No els carreguis en una instal·lació de producció.",
     "Example value" : "Valor d'exemple",
