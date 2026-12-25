@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * Reads merge points, their firing rule and branch labels off a flow document.
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 final class FlowMergeNodes {
 
@@ -80,7 +80,7 @@ final class FlowMergeNodes {
 	 *
 	 * @return array<int, string> The node ids.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function waitingNodeIds(array $flow): array {
 		$ids = [];
@@ -102,7 +102,7 @@ final class FlowMergeNodes {
 	 *
 	 * @return bool True for a merge.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function isMerge(array $flow, string $nodeId): bool {
 		$node = ($this->nodes(flow: $flow)[$nodeId] ?? null);
@@ -122,7 +122,7 @@ final class FlowMergeNodes {
 	 *
 	 * @return array<string, string> Target node id => branch label.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function branchesInto(array $flow, string $fromNode): array {
 		$branches = [];
@@ -163,7 +163,7 @@ final class FlowMergeNodes {
 	 *
 	 * @return array<int, array> The edges.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function edgesLeaving(array $flow, string $nodeId): array {
 		$edges = [];
@@ -202,7 +202,7 @@ final class FlowMergeNodes {
 	 *
 	 * @return bool True for `merge: "each"`.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function firesPerArrival(array $node): bool {
 		return (string)($node[self::MERGE_KEY] ?? self::MERGE_ALL) === self::MERGE_EACH;
@@ -234,7 +234,7 @@ final class FlowMergeNodes {
 	 *
 	 * @return array<string, array> The nodes.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function nodes(array $flow): array {
 		$nodes = [];
