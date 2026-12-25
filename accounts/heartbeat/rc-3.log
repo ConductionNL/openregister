@@ -846,3 +846,4 @@
 2026-12-25T14:41:19Z rc-3 start
 2026-12-25T14:49:39Z rc-3 end ConductionNL/buildiq#2539 and portaliq#5070 reviewed (CHANGES: unresolvable conflict, duplicate of main); nextcloud-vue#3664, openregister#16989, thematiq#3741 checked and released with progress comments
 - 2026-12-25T14:49:39Z rc-3 run-end 9m reason:other: review queue left only PRs claimed by other workers; remaining stories wait on merges, a design decision or a reference stack stories:ConductionNL/nextcloud-vue#3664,ConductionNL/openregister#16989,ConductionNL/thematiq#3741
+2026-12-25T15:41:27Z rc-3 start
