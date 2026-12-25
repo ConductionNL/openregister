@@ -7,6 +7,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCA\OpenRegister\Controller\DeletedController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Service\Deletion\DeletionServiceBundle;
@@ -120,7 +121,11 @@ class DeletedControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 
 		$this->objectMapper->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
-			->with(5, 5, true, true, $this->isInstanceOf(\OCA\OpenRegister\Db\MagicMapper\DeletedFilter::class))
+			->with(
+				$this->callback(static fn (ListQuery $page): bool => $page->limit === 5 && $page->offset === 5),
+				['rbac' => true, 'multitenancy' => true],
+				$this->isInstanceOf(\OCA\OpenRegister\Db\MagicMapper\DeletedFilter::class)
+			)
 			->willReturn(['objects' => [], 'total' => 7]);
 		$this->objectMapper->expects($this->never())->method('findDeletedAcrossAllMagicTables');
 		$this->objectMapper->expects($this->never())->method('countDeletedAcrossAllMagicTables');

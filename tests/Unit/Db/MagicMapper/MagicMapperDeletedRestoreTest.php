@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\BuildsObjectSlugHandler;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
@@ -322,7 +323,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
-		$page = $mapper->findDeletedPageAcrossAllMagicTables(limit: 1, offset: 1, _rbac: false, _multitenancy: false);
+		$page = $mapper->findDeletedPageAcrossAllMagicTables(page: new ListQuery(limit: 1, offset: 1), access: ['rbac' => false, 'multitenancy' => false]);
 
 		$this->assertSame(3, $page['total']);
 		$this->assertCount(1, $page['objects']);
@@ -349,7 +350,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
-		$page = $mapper->findDeletedPageAcrossAllMagicTables(_rbac: false, _multitenancy: false);
+		$page = $mapper->findDeletedPageAcrossAllMagicTables(page: new ListQuery(limit: ListQuery::UNBOUNDED), access: ['rbac' => false, 'multitenancy' => false]);
 
 		$this->assertSame(2, $page['total']);
 		$this->assertSame(['newer', 'older'], array_map(static fn (ObjectEntity $o): string => (string) $o->getUuid(), $page['objects']));

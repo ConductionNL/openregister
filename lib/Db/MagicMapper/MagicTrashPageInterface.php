@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
  * One page of deleted objects, and the deletions since given moments.
@@ -38,23 +39,19 @@ interface MagicTrashPageInterface {
 	 * same arguments; the total is the number of objects that walk found before
 	 * it took the page, so it never counts a row the listing would not return.
 	 *
-	 * @param int|null           $limit         Maximum rows to return.
-	 * @param int|null           $offset        Rows to skip (pagination).
-	 * @param bool               $_rbac         Apply the schema's read rules for the caller (false only for an admin or system caller).
-	 * @param bool               $_multitenancy Apply the organisation boundary for the caller.
-	 * @param DeletedFilter|null $filter        Only this register, schema and deletion window; null reads the whole bin.
+	 * @param ListQuery                                 $page   The page: limit and offset (ListQuery::UNBOUNDED for every row).
+	 * @param array{rbac?: bool, multitenancy?: bool}   $access Apply the schema's read rules (`rbac`) and the organisation
+	 *                                                          boundary (`multitenancy`); both default to true, false only for
+	 *                                                          an admin or system caller.
+	 * @param DeletedFilter|null                        $filter Only this register, schema and deletion window; null reads the whole bin.
 	 *
 	 * @return array{objects: ObjectEntity[], total: int} The page and the number of deleted objects in all.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findDeletedPageAcrossAllMagicTables(
-		?int $limit = null,
-		?int $offset = null,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
+		ListQuery $page,
+		array $access = [],
 		?DeletedFilter $filter = null,
 	): array;
 
