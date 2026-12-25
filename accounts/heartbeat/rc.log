@@ -109,3 +109,4 @@
 2026-12-25T18:35:00Z rc-2 start
 2026-12-25T18:58:30Z rc-2 end ConductionNL/portaliq#5200 PR #5210 clears 6 of 7 units; the intake status constructor is one line over, follow-up named on the story. Reviews approved: learniq#3640, keepiq#2501, opencatalogi#3930, opencatalogi#3931.
 - 2026-12-25T18:58:30Z rc-2 run-end 24m reason:story-done-next-taken stories:ConductionNL/portaliq#5200,ConductionNL/learniq#3639,ConductionNL/keepiq#2500,ConductionNL/opencatalogi#3923
+2026-12-25T19:17:05Z rc-8 start
