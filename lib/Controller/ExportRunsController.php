@@ -33,8 +33,10 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
+use OCA\OpenRegister\Service\Export\ExportRunViewer;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -182,12 +184,16 @@ class ExportRunsController extends Controller {
 		$limit = (int)($this->request->getParam(key: 'limit') ?? 50);
 		$offset = (int)($this->request->getParam(key: 'offset') ?? 0);
 
-		$results = $this->runs->listFor(
-			actor: $user->getUID(),
-			isAdmin: $this->rights->seesEveryExportRun(userId: $user->getUID()),
-			filters: array_merge($filters, $this->period(filters: $filters)),
-			limit: max(1, min($limit, 200)),
-			offset: max(0, $offset)
+		$results = $this->runs->listVisible(
+			viewer: new ExportRunViewer(
+				actor: $user->getUID(),
+				seesEveryRun: $this->rights->seesEveryExportRun(userId: $user->getUID())
+			),
+			query: new ListQuery(
+				limit: max(1, min($limit, 200)),
+				offset: max(0, $offset),
+				filters: array_merge($filters, $this->period(filters: $filters))
+			)
 		);
 
 		return $this->pageResponse(results: $results, filters: $filters);
