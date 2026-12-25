@@ -264,3 +264,5 @@
 2026-12-25T11:56:41Z cb-3 end ConductionNL/shillinq#4273 approved, merge left to coordinator round (gate wants another login)
 - 2026-12-25T11:56:41Z cb-3 run-end 15m reason:other: nothing else reviewable here (dependabot pins unverifiable, no repo access to docker/login-action), week budget 95% stories:ConductionNL/shillinq#4272
 2026-12-25T12:50:51Z cb-3 start
+2026-12-25T12:58:42Z cb-3 end ConductionNL/integriq#5238 PR integriq#5243 opened (eslint copyright header)
+- 2026-12-25T12:58:42Z cb-3 run-end 12m reason:one story done, review queue only dependabot, state push contention stories:ConductionNL/integriq#5238
