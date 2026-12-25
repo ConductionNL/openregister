@@ -33,6 +33,23 @@ def logins():
     return out
 
 
+def heartbeat_since(short, since):
+    """True when one of the account's workers wrote a heartbeat after `since` (ISO UTC): an account is active even
+    before its own GitHub user shows activity (a new account, or one whose token was just switched)."""
+    d = os.path.join(os.path.dirname(pick.HERE), "accounts", "heartbeat")
+    try:
+        names = [n for n in os.listdir(d) if n == f"{short}.log" or n.startswith(f"{short}-")]
+    except OSError:
+        return False
+    for n in names:
+        for line in open(os.path.join(d, n), errors="replace"):
+            w = line.split()
+            t = w[1] if w[:1] == ["-"] and len(w) > 1 else (w[0] if w else "")
+            if t[:19] >= since[:19]:
+                return True
+    return False
+
+
 def opus(i):
     return any(l["name"] == "model:opus" for l in i["labels"])
 
@@ -75,7 +92,8 @@ def main():
     shorts = logins()
     for login in shorts:
         time.sleep(2.5)  # search allows 30 a minute
-        busy = gh(f"search/issues?q=org:{ORG}+is:issue+involves:{login}+updated:>={since}&per_page=1").get("total_count", 0)
+        busy = heartbeat_since(shorts[login], since) or \
+            gh(f"search/issues?q=org:{ORG}+is:issue+involves:{login}+updated:>={since}&per_page=1").get("total_count", 0)
         mine = ready(f"assignee:{login}", pages=1)
         keep = []
         for i in mine:
