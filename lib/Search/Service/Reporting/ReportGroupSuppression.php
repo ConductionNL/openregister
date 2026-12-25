@@ -27,6 +27,8 @@ use InvalidArgumentException;
  * Replaces the count of every group below `minGroupSize` with `< N`, and when
  * exactly one group is hidden hides the smallest other group too, so the
  * hidden count cannot be derived from a total by subtraction.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 final class ReportGroupSuppression {
 	/**
@@ -37,6 +39,8 @@ final class ReportGroupSuppression {
 	 * @return int The threshold.
 	 *
 	 * @throws InvalidArgumentException When the option is not a positive whole number, or the section is not a count.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public static function threshold(array $section): int {
 		if (array_key_exists('minGroupSize', $section) === false) {
@@ -63,6 +67,8 @@ final class ReportGroupSuppression {
 	 * @param int                              $min    The threshold; 0 changes nothing.
 	 *
 	 * @return array<int, array<string, mixed>> The groups, hidden ones with `suppressed` true and a `< N` value.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function apply(array $groups, int $min): array {
 		if ($min < 1) {

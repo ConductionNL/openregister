@@ -43,11 +43,11 @@ class ReportGroupSuppressionTest extends TestCase {
 
 		$result = (new ReportGroupSuppression())->apply(groups: $groups, min: 5);
 
-		$this->assertSame('< 5', $result[0]['value']);
-		$this->assertTrue($result[0]['suppressed']);
-		$this->assertSame('< 5', $result[2]['value']);
-		$this->assertSame(12, $result[1]['value']);
-		$this->assertArrayNotHasKey('suppressed', $result[1]);
+		$this->assertSame(expected: '< 5', actual: $result[0]['value']);
+		$this->assertTrue(condition: $result[0]['suppressed']);
+		$this->assertSame(expected: '< 5', actual: $result[2]['value']);
+		$this->assertSame(expected: 12, actual: $result[1]['value']);
+		$this->assertArrayNotHasKey(key: 'suppressed', array: $result[1]);
 	}//end testSmallGroupIsHiddenWithASecondOne()
 
 	/**
@@ -64,9 +64,9 @@ class ReportGroupSuppressionTest extends TestCase {
 
 		$result = (new ReportGroupSuppression())->apply(groups: $groups, min: 5);
 
-		$this->assertSame('< 5', $result[0]['value']);
-		$this->assertSame('< 5', $result[1]['value']);
-		$this->assertSame(9, $result[2]['value']);
+		$this->assertSame(expected: '< 5', actual: $result[0]['value']);
+		$this->assertSame(expected: '< 5', actual: $result[1]['value']);
+		$this->assertSame(expected: 9, actual: $result[2]['value']);
 	}//end testTwoSmallGroupsNeedNoSecondaryHiding()
 
 	/**
@@ -77,8 +77,8 @@ class ReportGroupSuppressionTest extends TestCase {
 	public function testNothingHiddenWithoutSmallGroups(): void {
 		$groups = [['key' => 'a', 'value' => 0], ['key' => 'b', 'value' => 8]];
 
-		$this->assertSame($groups, (new ReportGroupSuppression())->apply(groups: $groups, min: 0));
-		$this->assertSame($groups, (new ReportGroupSuppression())->apply(groups: $groups, min: 5));
+		$this->assertSame(expected: $groups, actual: (new ReportGroupSuppression())->apply(groups: $groups, min: 0));
+		$this->assertSame(expected: $groups, actual: (new ReportGroupSuppression())->apply(groups: $groups, min: 5));
 	}//end testNothingHiddenWithoutSmallGroups()
 
 	/**
@@ -89,8 +89,8 @@ class ReportGroupSuppressionTest extends TestCase {
 	public function testLoneSmallGroupIsHidden(): void {
 		$result = (new ReportGroupSuppression())->apply(groups: [['key' => 'a', 'value' => 2], ['key' => 'b', 'value' => 0]], min: 5);
 
-		$this->assertSame('< 5', $result[0]['value']);
-		$this->assertSame(0, $result[1]['value']);
+		$this->assertSame(expected: '< 5', actual: $result[0]['value']);
+		$this->assertSame(expected: 0, actual: $result[1]['value']);
 	}//end testLoneSmallGroupIsHidden()
 
 	/**
@@ -99,19 +99,19 @@ class ReportGroupSuppressionTest extends TestCase {
 	 * @return void
 	 */
 	public function testThresholdIsValidated(): void {
-		$this->assertSame(0, ReportGroupSuppression::threshold(section: ['type' => 'grouped']));
-		$this->assertSame(5, ReportGroupSuppression::threshold(section: ['type' => 'grouped', 'minGroupSize' => 5]));
+		$this->assertSame(expected: 0, actual: ReportGroupSuppression::threshold(section: ['type' => 'grouped']));
+		$this->assertSame(expected: 5, actual: ReportGroupSuppression::threshold(section: ['type' => 'grouped', 'minGroupSize' => 5]));
 
 		foreach ([0, '5', -1] as $bad) {
 			try {
 				ReportGroupSuppression::threshold(section: ['type' => 'grouped', 'minGroupSize' => $bad]);
-				$this->fail('Expected a refusal for ' . var_export($bad, true));
+				$this->fail(message: 'Expected a refusal for ' . var_export($bad, true));
 			} catch (InvalidArgumentException) {
-				$this->addToAssertionCount(1);
+				$this->addToAssertionCount(count: 1);
 			}
 		}
 
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(exception: InvalidArgumentException::class);
 		ReportGroupSuppression::threshold(section: ['type' => 'grouped', 'metric' => 'sum', 'minGroupSize' => 5]);
 	}//end testThresholdIsValidated()
 }//end class
