@@ -155,13 +155,7 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
-		$columnBy = ($section['columnBy'] ?? null);
-		$pivotable = ($type === 'grouped' && is_string($columnBy) === true && $columnBy !== '' && $columnBy !== $section['groupBy']);
-		if ($columnBy !== null && $pivotable === false) {
-			throw new InvalidArgumentException(
-				sprintf('Section %s: `columnBy` MUST name a second field, other than `groupBy`, on a grouped section', (string)$index)
-			);
-		}
+		$this->assertColumnBy(section: $section, type: $type, index: $index);
 
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
@@ -169,6 +163,27 @@ class ReportTemplateGenerator {
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
 	}//end assertSection()
+
+	/**
+	 * Refuse a `columnBy` that is not a second field on a grouped section.
+	 *
+	 * @param mixed      $section The section.
+	 * @param string     $type    Its type.
+	 * @param int|string $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `columnBy` is misplaced, empty or equal to `groupBy`.
+	 */
+	private function assertColumnBy(mixed $section, string $type, int|string $index): void {
+		$columnBy = ($section['columnBy'] ?? null);
+		$pivotable = ($type === 'grouped' && is_string($columnBy) === true && $columnBy !== '' && $columnBy !== $section['groupBy']);
+		if ($columnBy !== null && $pivotable === false) {
+			throw new InvalidArgumentException(
+				sprintf('Section %s: `columnBy` MUST name a second field, other than `groupBy`, on a grouped section', (string)$index)
+			);
+		}
+	}//end assertColumnBy()
 
 	/**
 	 * One section as a widget and its data over a period.
