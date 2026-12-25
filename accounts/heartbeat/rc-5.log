@@ -137,3 +137,5 @@
 - 2026-12-25T14:58:20Z rc-5 end ConductionNL/openregister#17090 diagnosed the 13 red tests on promotion #17077, no code change
 - 2026-12-25T14:58:20Z rc-5 run-end 22m reason:other: one review posted (integriq#5129 superseded), story diagnosed, no stories built stories:ConductionNL/openregister#17090
 2026-12-25T15:57:26Z rc-5 start
+2026-12-25T15:59:57Z rc-5 end ConductionNL/opencatalogi#3923 released, too large to verify without PHPUnit
+- 2026-12-25T15:59:57Z rc-5 run-end 20m reason:other: remaining stories are large PHP refactors, no vendor/PHPUnit to verify; review queue held only conflict PRs stories:ConductionNL/opencatalogi#3923
