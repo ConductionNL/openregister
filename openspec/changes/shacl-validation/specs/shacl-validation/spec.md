@@ -309,13 +309,15 @@ Every transition into `enforce` (attaching shapes to a schema in `off`, a `PUT` 
 
 ### Requirement: SHACL is a data-quality rule type (REQ-SHV-019)
 
-`x-openregister-quality.rules` MUST accept `{"type": "shacl", "weight": n}`, scored by the same scorer as the other rule types: sub-score 1.0 when the object's last SHACL report has no `sh:Violation`, 0.0 otherwise; warnings and infos MUST NOT lower it. The scorer MUST read `validation.shacl` written by the adapter in the same save. Attaching shapes to a schema whose annotation has no `shacl` rule MUST add one with weight 1 (creating the annotation when absent); removing the last slice MUST remove the rule the attach added; a rule the schema declared itself MUST be left as declared. `QualityAuditEvaluator::RULE_TYPES` MUST include `shacl`.
+`x-openregister-quality.rules` MUST accept `{"type": "shacl", "weight": n}`, scored by the same scorer as the other rule types with the graded sub-score `1 - shapesViolated / shapesEvaluated`: `shapesEvaluated` is the number of shapes applied to the object (property shapes reached through the targeting node shape, plus one per node-level constraint), `shapesViolated` the number of those with at least one `sh:Violation` result; a shape with several violations counts once; warnings and infos MUST NOT count; `shapesEvaluated` 0 MUST score 1.0. The adapter MUST write both counts into `validation.shacl` and the scorer MUST read them without re-running SHACL. The sub-score MUST enter the weight-normalised mean like every other rule type and `qualityStatus` MUST follow the schema's existing thresholds. Attaching shapes to a schema whose annotation has no `shacl` rule MUST add one with weight 1 (creating the annotation when absent); removing the last slice MUST remove the rule the attach added; a rule the schema declared itself MUST be left as declared. `QualityAuditEvaluator::RULE_TYPES` MUST include `shacl`.
 
-#### Scenario: The score follows the report
-- GIVEN a schema with rules `[{"type": "required", "field": "name"}, {"type": "shacl"}]` and an attached shape
-- WHEN an object with `name` set that violates the shape is saved in `warn`
-- THEN its `qualityScore` is 0.5 and its `qualityStatus` follows the thresholds
-- AND WHEN it is saved again conforming
+#### Scenario: The score follows the report, graded
+- GIVEN a schema with rules `[{"type": "shacl"}]` and an attached node shape with 20 property shapes
+- WHEN an object with one wrong `postcode` is saved in `warn`
+- THEN `validation.shacl` carries `shapesEvaluated` 20 and `shapesViolated` 1 and its `qualityScore` is 0.95
+- AND WHEN another object missing six required fields is saved
+- THEN its `qualityScore` is 0.70 and it ranks below the first in "Lowest-quality objects"
+- AND WHEN the first is saved again conforming
 - THEN its `qualityScore` is 1.0
 - @e2e exclude {scorer rule; asserted by phpunit:Service\Quality\QualityScorerShaclTest::testTheScoreFollowsTheReport}
 
