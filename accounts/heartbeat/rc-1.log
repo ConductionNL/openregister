@@ -156,3 +156,6 @@
 2026-12-25T06:28:36Z rc-1 start
 2026-12-25T06:29:25Z rc-1 end none no takeable story; reviews skipped (gh token is bobdebouwer-conduction, hydra#927); assigned stories need a stack or are being worked by rc-6/rc-8
 - 2026-12-25T06:29:25Z rc-1 run-end 6m reason:no-ready-story (reviews blocked by hydra#927 wrong gh login; remaining stories need Nextcloud stack or are claimed/in progress) stories:none
+2026-12-25T07:27:38Z rc-1 start
+2026-12-25T07:28:45Z rc-1 end none no takeable story: burndown measured today by rc-2, thematiq stories need a Talk/Tables stack; reviews skipped (hydra#927, gh token is bobdebouwer-conduction)
+- 2026-12-25T07:28:45Z rc-1 run-end 8m reason:no-ready-story (reviews blocked by hydra#927; remaining stories need a stack or are done today) stories:none
