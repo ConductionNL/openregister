@@ -13,11 +13,12 @@ exp=$(grep -i '^github-authentication-token-expiration:' <<<"$hdr" | cut -d' ' -
 scopes=$(grep -i '^x-oauth-scopes:' <<<"$hdr" | cut -d' ' -f2- | tr -d '\r')
 case "${GH_TOKEN:-}" in github_pat_*) type=fine-grained;; ghp_*) type=classic;; ghs_*|ghu_*) type=app;; gho_*) type=oauth;; *) type='?';; esac
 gq=$(gh api graphql -f query='{viewer{login}}' --jq .data.viewer.login 2>/dev/null)
-[ -n "$gq" ] && graphql=ok || graphql=fail
-write=$(gh api graphql -f query='{repository(owner:"ConductionNL",name:"openregister"){viewerPermission}}' --jq .data.repository.viewerPermission 2>/dev/null)
+# An error body (for example "GitHub GraphQL is not available from Claude Code sessions") is not a login.
+[[ "$gq" =~ ^[A-Za-z0-9-]+$ ]] && graphql=ok || graphql=blocked
+write=$(gh api repos/ConductionNL/openregister --jq '.permissions|if .admin then "ADMIN" elif .maintain then "MAINTAIN" elif .push then "WRITE" else "READ" end' 2>/dev/null)
 verdict=ok
 [ "$src" = PAT ] || verdict=NO-PAT
 [ -n "$as" ] && [ "${as,,}" = "${expected,,}" ] || verdict=MISMATCH
 [ "$verdict" = ok ] && [ "$graphql" = ok ] || { [ "$verdict" = ok ] && verdict=NO-GRAPHQL; }
 [ "$verdict" = ok ] && case "$write" in WRITE|MAINTAIN|ADMIN) ;; *) verdict=NO-WRITE;; esac
-echo "pat-check $short as=${as:-none} expected=${expected:-none} source=$src type=$type${scopes:+ scopes=${scopes// /}} graphql=$graphql write=${write:-?} expires=${exp:-none} verdict=$verdict"
+echo "pat-check $short as=${as:-none} expected=${expected:-none} pat=$([ -n "${PAT:-}" ] && echo present || echo absent) source=$src type=$type${scopes:+ scopes=${scopes// /}} graphql=$graphql write=${write:-?} expires=${exp:-none} verdict=$verdict"
