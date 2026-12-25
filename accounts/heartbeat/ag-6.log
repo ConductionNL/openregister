@@ -213,3 +213,4 @@
 - 2026-12-25T20:13:32Z ag-6 run-end 23m reason:other: no ready story left that is not already in a PR; review queue empty stories:ConductionNL/openregister#17141,ConductionNL/portaliq#5021,ConductionNL/hermiq#2649
 2026-12-25T20:57:23Z ag-6 start
 - 2026-12-25T20:59:42Z ag-6 run-end 12m reason:other: all assigned stories already had open PRs or progress; review queue empty; red PRs 16912/16914 need only gate stories 17141/17088 stories:none
+2026-12-25T22:57:09Z ag-6 start pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
