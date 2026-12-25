@@ -58,6 +58,13 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	private const ACTIVE = ['queued', 'running'];
 
 	/**
+	 * Marks a run done and shapes the view a caller sees.
+	 *
+	 * @var ExampleSetRunRecord
+	 */
+	private readonly ExampleSetRunRecord $runRecord;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSetCatalogueInterface $catalogue Lists the sets and gathers a plan.
@@ -83,6 +90,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		private readonly ?ExampleSetRegistration $signUp=null,
 		private readonly ?ExampleSetSeedHooks $seeds=null,
 	) {
+		$this->runRecord = new ExampleSetRunRecord();
 	}//end __construct()
 
 	/**
@@ -101,7 +109,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 				'id'     => $set,
 				'apps'   => $apps,
 				'loaded' => ($this->record->isEmpty(record: $this->record->read(set: $set)) === false),
-				'run'    => $this->publicRun(run: $this->readRun(set: $set)),
+				'run'    => $this->runRecord->forCaller(run: $this->readRun(set: $set)),
 			];
 		}
 
@@ -168,7 +176,11 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		if ($this->runtime->lock->hold(set: $set) === false) {
-			return ['outcome' => 'busy', 'message' => $this->runtime->lock->busy(set: $set), 'run' => $this->publicRun(run: $this->readRun(set: $set))];
+			return [
+				'outcome' => 'busy',
+				'message' => $this->runtime->lock->busy(set: $set),
+				'run'     => $this->runRecord->forCaller(run: $this->readRun(set: $set)),
+			];
 		}
 
 		try {
@@ -194,7 +206,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return [
 				'outcome' => 'busy',
 				'message' => 'A '.$held['action'].' of set "'.$set.'" is '.$held['state'].', so this one was not started.',
-				'run'     => $this->publicRun(run: $held),
+				'run'     => $this->runRecord->forCaller(run: $held),
 			];
 		}
 
@@ -215,7 +227,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		$this->writeRun(run: $run);
 		$this->runtime->jobs->add(ExampleSetRunJob::class, ['set' => $set]);
 
-		return ['outcome' => 'queued', 'message' => 'The '.$action.' of set "'.$set.'" is queued.', 'run' => $this->publicRun(run: $run)];
+		return ['outcome' => 'queued', 'message' => 'The '.$action.' of set "'.$set.'" is queued.', 'run' => $this->runRecord->forCaller(run: $run)];
 	}//end queue()
 
 	/**
@@ -234,7 +246,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return null;
 		}
 
-		$public = $this->publicRun(run: $run);
+		$public = $this->runRecord->forCaller(run: $run);
 		if (isset($run['passwords']) === true) {
 			$public['passwords'] = $this->decryptPasswords(sealed: (string) $run['passwords']);
 			unset($run['passwords']);
@@ -260,7 +272,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return null;
 		}
 
-		return $this->publicRun(run: $run);
+		return $this->runRecord->forCaller(run: $run);
 	}//end activeRun()
 
 	/**
@@ -314,50 +326,87 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return array<string, mixed> The finished record.
 	 */
 	private function perform(array $run, string $password=''): array {
-		$set = (string) $run['set'];
 		if ($run['action'] === 'remove') {
-			$result = $this->remover->remove(set: $set);
-			$this->hardening?->restore(set: $set);
-			$this->signUp?->revert(set: $set);
-			$this->seeds?->revert(set: $set);
-			return $this->finished(run: $run, result: $result, ok: ($result['failed'] === []));
+			return $this->performRemove(run: $run);
 		}
 
-		$plan  = $this->catalogue->gather(set: $set);
-		$adopt = (array) ($run['adopt'] ?? []);
+		$plan  = $this->catalogue->gather(set: (string) $run['set']);
 		$hooks = ($this->seeds?->refusals(plan: $plan) ?? []);
 		if ($run['action'] === 'check') {
-			$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+			$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: (array) ($run['adopt'] ?? [])));
 			$result['refusals'] = array_merge($result['refusals'], $hooks);
-			return $this->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
+			return $this->runRecord->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
 		}
 
 		if ($hooks !== []) {
-			return $this->finished(run: $run, result: ['refusals' => $hooks], ok: false);
+			return $this->runRecord->finished(run: $run, result: ['refusals' => $hooks], ok: false);
 		}
 
+		return $this->performInstall(run: $run, plan: $plan, password: $password);
+	}//end perform()
+
+	/**
+	 * Remove the set and undo its hardening, registration and seed hooks.
+	 *
+	 * @param array<string, mixed> $run The running record.
+	 *
+	 * @return array<string, mixed> The finished record.
+	 */
+	private function performRemove(array $run): array {
+		$set    = (string) $run['set'];
+		$result = $this->remover->remove(set: $set);
+		$this->hardening?->restore(set: $set);
+		$this->signUp?->revert(set: $set);
+		$this->seeds?->revert(set: $set);
+		return $this->runRecord->finished(run: $run, result: $result, ok: ($result['failed'] === []));
+	}//end performRemove()
+
+	/**
+	 * Install the set, run the hooks an unrefused install asks for and hand out the made passwords.
+	 *
+	 * @param array<string, mixed> $run      The running record.
+	 * @param array<string, mixed> $plan     The gathered set.
+	 * @param string               $password The run password, '' for one per new account.
+	 *
+	 * @return array<string, mixed> The finished record.
+	 */
+	private function performInstall(array $run, array $plan, string $password): array {
 		$this->hardening?->recordPlatformAdmins();
 		$plan['refresh'] = (($run['refresh'] ?? false) === true);
+		$adopt           = (array) ($run['adopt'] ?? []);
 		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
 		$passwords       = (array) ($result['passwords'] ?? []);
 		unset($result['passwords']);
-		$run = $this->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
+		$run = $this->runRecord->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
 		if ($result['refusals'] === []) {
 			$run = $this->afterInstall(run: $run, plan: $plan, password: $password);
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
 		if ($password !== '') {
-			$passwords = [];
+			return $run;
 		}
 
-		if ($passwords !== []) {
-			$run['passwords']    = $this->runtime->crypto->encrypt(json_encode($passwords, JSON_THROW_ON_ERROR));
-			$run['newAccounts'] = array_keys($passwords);
+		return $this->withNewAccounts(run: $run, passwords: $passwords);
+	}//end performInstall()
+
+	/**
+	 * The record with the made passwords sealed in it and the new account names listed.
+	 *
+	 * @param array<string, mixed> $run       The finished record.
+	 * @param array<mixed>         $passwords The made passwords by account name.
+	 *
+	 * @return array<string, mixed> The record, unchanged when no password was made.
+	 */
+	private function withNewAccounts(array $run, array $passwords): array {
+		if ($passwords === []) {
+			return $run;
 		}
 
+		$run['passwords']   = $this->runtime->crypto->encrypt(json_encode($passwords, JSON_THROW_ON_ERROR));
+		$run['newAccounts'] = array_keys($passwords);
 		return $run;
-	}//end perform()
+	}//end withNewAccounts()
 
 	/**
 	 * The daily mark, hardening, registration and seed hooks an install that was not refused asks for.
@@ -420,22 +469,6 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	}//end takePassword()
 
 	/**
-	 * A run record marked done.
-	 *
-	 * @param array<string, mixed> $run    The running record.
-	 * @param array<string, mixed> $result What the installer or remover reported.
-	 * @param bool                 $ok     Whether the run did everything it set out to.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function finished(array $run, array $result, bool $ok): array {
-		$run['state']  = 'done';
-		$run['ok']     = $ok;
-		$run['result'] = $result;
-		return $run;
-	}//end finished()
-
-	/**
 	 * Decrypt the sealed passwords; a password that cannot be read is reported as lost, never guessed.
 	 *
 	 * @param string $sealed The ICrypto ciphertext.
@@ -455,23 +488,6 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 
 		return array_map('strval', (array) $passwords);
 	}//end decryptPasswords()
-
-	/**
-	 * A run as a caller sees it: never the sealed passwords.
-	 *
-	 * @param array<string, mixed>|null $run The stored run.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function publicRun(?array $run): ?array {
-		if ($run === null) {
-			return null;
-		}
-
-		$run['passwordsWaiting'] = isset($run['passwords']);
-		unset($run['passwords'], $run['password']);
-		return $run;
-	}//end publicRun()
 
 	/**
 	 * The stored run of a set.
