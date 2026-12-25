@@ -232,3 +232,5 @@
 2026-12-25T05:00:39Z cb-2 end ConductionNL/filinq#3109 PR #3145 fixes batch controller units; Portal controller remains
 - 2026-12-25T05:00:39Z cb-2 run-end 33m reason:other: review queue holds only >1500-line promotion PRs; one story partly done, PR open stories:ConductionNL/filinq#3109
 2026-12-25T05:44:35Z cb-2 start
+2026-12-25T05:45:56Z cb-2 end none review queue only >1500-line promotion PRs; merge of openregister#16570 blocked by auto mode classifier
+- 2026-12-25T05:45:56Z cb-2 run-end 8m reason:other: auto mode denied review-queue merge; no story built stories:none
