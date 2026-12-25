@@ -157,13 +157,13 @@ class ExampleSetConfigTrigger {
 	 */
 	private function queueChanged(string $set, array $entry, array &$applied): ?string {
 		$fingerprint = self::fingerprint(entry: $entry);
-		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retries(set: $set, applied: $applied[$set]) === false) {
+		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retriesRefusal(set: $set, applied: $applied[$set]) === false) {
 			return null;
 		}
 
 		$outcome = $this->queueReclaiming(set: $set, entry: $entry);
 		if ($outcome !== 'busy') {
-			$applied[$set] = ['fingerprint' => $fingerprint, 'state' => $outcome, 'at' => time()];
+			$applied[$set] = ['fingerprint' => $fingerprint, 'state' => $outcome, 'at' => time(), 'apps' => $this->shippingApps(set: $set)];
 		}
 
 		return $outcome;
@@ -339,19 +339,12 @@ class ExampleSetConfigTrigger {
 	}//end settleRun()
 
 	/**
-	 * Whether an unchanged line should be queued again: a refusal or a skip the shipping apps have since resolved.
+	 * Whether a refused or skipped, uninstalled set should be queued again: the apps that ship it changed since.
 	 *
-	 * @param string               $set     The set id.
-	 * @param array<string, mixed> $applied Its applied record.
-	 *
-	 * @return bool
-	 */
-	private function retries(string $set, array $applied): bool {
-		return $this->retriesRefusal(set: $set, applied: $applied) === true || $this->retriesSkip(set: $set, applied: $applied) === true;
-	}//end retries()
-
-	/**
-	 * Whether a refused, uninstalled set should be queued again: the apps that ship it changed since.
+	 * A skip records the apps that shipped the set then. A skip in the middle of an upgrade, when the
+	 * shipping app is disabled or not migrated yet, records none, so the set is queued once the app is
+	 * back (zuiddrecht-prod, 24 Dec 2026). A skip because queueing threw or was refused, with the apps
+	 * unchanged, stays quiet until the config line changes.
 	 *
 	 * @param string               $set     The set id.
 	 * @param array<string, mixed> $applied Its applied record.
@@ -359,7 +352,7 @@ class ExampleSetConfigTrigger {
 	 * @return bool
 	 */
 	private function retriesRefusal(string $set, array $applied): bool {
-		if (($applied['state'] ?? '') !== 'refused' || is_array($applied['apps'] ?? null) === false) {
+		if (in_array(($applied['state'] ?? ''), ['refused', 'skipped'], true) === false || is_array($applied['apps'] ?? null) === false) {
 			return false;
 		}
 
@@ -370,31 +363,6 @@ class ExampleSetConfigTrigger {
 
 		return $this->sortedApps(apps: $current['apps']) !== $applied['apps'];
 	}//end retriesRefusal()
-
-	/**
-	 * Whether a skipped set should be queued again: an enabled app ships it now.
-	 *
-	 * A set is skipped when no enabled app shipped it at that tick, or queueing
-	 * it threw. That happens in the middle of an upgrade, when the shipping app
-	 * is disabled or not yet migrated. Recording the fingerprint then made the
-	 * skip permanent: the config line never changed again, so the set never
-	 * installed (zuiddrecht-prod, 24 Dec 2026).
-	 *
-	 * @param string               $set     The set id.
-	 * @param array<string, mixed> $applied Its applied record.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-an-abandoned-run-does-not-block-the-config-line
-	 */
-	private function retriesSkip(string $set, array $applied): bool {
-		if (($applied['state'] ?? '') !== 'skipped') {
-			return false;
-		}
-
-		$current = $this->shippingSet(set: $set);
-		return $current !== null && $current['loaded'] === false;
-	}//end retriesSkip()
 
 	/**
 	 * The sorted ids of the apps that ship one set now.

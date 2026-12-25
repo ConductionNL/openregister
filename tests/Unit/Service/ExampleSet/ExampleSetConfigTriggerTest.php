@@ -322,10 +322,11 @@ class ExampleSetConfigTriggerTest extends TestCase {
 		$this->assertSame(['nope' => 'skipped'], $this->trigger->tick());
 		$this->assertSame([], $this->trigger->tick(), 'still not shipped: nothing to retry');
 
-		$this->runs['nope']   = null;
-		$this->loaded['nope'] = false;
-		$this->started        = [];
-		$this->system         = ['nope' => []];
+		$this->runs['nope']     = null;
+		$this->loaded['nope']   = false;
+		$this->shipping['nope'] = ['dossiq'];
+		$this->started          = [];
+		$this->system           = ['nope' => []];
 		// The upgraded app now ships it; the stub still answers unknown-set for
 		// `nope`, so look at the attempt, not the outcome.
 		$this->trigger->tick();
@@ -341,6 +342,21 @@ class ExampleSetConfigTriggerTest extends TestCase {
 
 		$this->assertSame([], $this->trigger->tick());
 		$this->assertSame([], $this->started);
+	}
+
+	/**
+	 * A shipped set whose queueing throws is not queued again on every tick:
+	 * the apps that ship it did not change.
+	 */
+	public function testASkipWhileTheSetShipsWaitsForAChangeInItsApps(): void {
+		$this->runs['boom']     = null;
+		$this->loaded['boom']   = false;
+		$this->shipping['boom'] = ['dossiq'];
+		$this->system           = ['boom' => []];
+		$this->logger->expects($this->once())->method('error');
+
+		$this->assertSame(['boom' => 'skipped'], $this->trigger->tick());
+		$this->assertSame([], $this->trigger->tick());
 	}
 
 	public function testNoConfigQueuesNothing(): void {
