@@ -62,11 +62,18 @@ def main():
     ap.add_argument("--opus", type=int, default=2)
     ap.add_argument("--stale-hours", type=float, default=6)
     ap.add_argument("--active-hours", type=float, default=3)
+    ap.add_argument("--boost", default="", help="short=stories[:opus],... e.g. rc=16:6 gives account rc 16 stories, 6 of them Opus")
     a = ap.parse_args()
+    boost = {}
+    for part in filter(None, a.boost.split(",")):
+        short, _, spec = part.partition("=")
+        n, _, o = spec.partition(":")
+        boost[short.strip()] = (int(n), int(o) if o else a.opus)
     now = datetime.now(timezone.utc)
     since = (now - timedelta(hours=a.active_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
     held, active = {}, []
-    for login in logins():
+    shorts = logins()
+    for login in shorts:
         time.sleep(2.5)  # search allows 30 a minute
         busy = gh(f"search/issues?q=org:{ORG}+is:issue+involves:{login}+updated:>={since}&per_page=1").get("total_count", 0)
         mine = ready(f"assignee:{login}", pages=1)
@@ -89,10 +96,11 @@ def main():
         progress = False
         for login in active:
             have = held[login]
-            if len(have) >= a.per_account:
+            per, op = boost.get(shorts[login], (a.per_account, a.opus))
+            if len(have) >= per:
                 continue
-            room_opus = sum(opus(i) for i in have) < a.opus
-            room_any = sum(not opus(i) for i in have) < a.per_account - a.opus
+            room_opus = sum(opus(i) for i in have) < op
+            room_any = sum(not opus(i) for i in have) < per - op
             nxt = next((i for i in pool if (opus(i) and room_opus) or (not opus(i) and room_any)), None)
             if nxt is None:
                 continue
