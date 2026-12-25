@@ -149,3 +149,4 @@
 2026-12-25T09:34:14Z rc-2 start
 2026-12-25T09:35:26Z rc-2 end none review queue only conflict promotion PRs; shillinq#4241 CI running on #4209; remaining stories need stack
 - 2026-12-25T09:35:26Z rc-2 run-end 6m reason:other: no reviewable PR (only conflicting promotions), assigned stories wait on CI or need a stack stories:none
+2026-12-25T10:34:17Z rc-2 start
