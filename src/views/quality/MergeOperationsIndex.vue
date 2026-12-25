@@ -40,23 +40,18 @@
 				<table class="mergeOperationsTable">
 					<thead>
 						<tr>
-							<th scope="col">
-								{{ t('openregister', 'Survivor') }}
-							</th>
-							<th scope="col">
-								{{ t('openregister', 'Merged from') }}
-							</th>
-							<th scope="col">
-								{{ t('openregister', 'Reason') }}
-							</th>
-							<th scope="col">
-								{{ t('openregister', 'Merged at') }}
-							</th>
-							<th scope="col">
-								{{ t('openregister', 'Status') }}
-							</th>
-							<th scope="col">
-								{{ t('openregister', 'Actions') }}
+							<th
+								v-for="label in [
+									t('openregister', 'Survivor'),
+									t('openregister', 'Merged from'),
+									t('openregister', 'Reason'),
+									t('openregister', 'Merged at'),
+									t('openregister', 'Status'),
+									t('openregister', 'Actions'),
+								]"
+								:key="label"
+								scope="col">
+								{{ label }}
 							</th>
 						</tr>
 					</thead>

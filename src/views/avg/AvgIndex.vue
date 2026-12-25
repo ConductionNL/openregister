@@ -77,23 +77,18 @@
 					<table v-else class="avgTable">
 						<thead>
 							<tr>
-								<th scope="col">
-									{{ t('openregister', 'Name') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Code') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Legal basis') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Retention period') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Status') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Actions') }}
+								<th
+									v-for="label in [
+										t('openregister', 'Name'),
+										t('openregister', 'Code'),
+										t('openregister', 'Legal basis'),
+										t('openregister', 'Retention period'),
+										t('openregister', 'Status'),
+										t('openregister', 'Actions'),
+									]"
+									:key="label"
+									scope="col">
+									{{ label }}
 								</th>
 							</tr>
 						</thead>
@@ -181,29 +176,20 @@
 					<table v-else class="avgTable">
 						<thead>
 							<tr>
-								<th scope="col">
-									{{ t('openregister', 'Activity') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Legal basis') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Retention period') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Total events') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Create') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Update') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Delete') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Read') }}
+								<th
+									v-for="label in [
+										t('openregister', 'Activity'),
+										t('openregister', 'Legal basis'),
+										t('openregister', 'Retention period'),
+										t('openregister', 'Total events'),
+										t('openregister', 'Create'),
+										t('openregister', 'Update'),
+										t('openregister', 'Delete'),
+										t('openregister', 'Read'),
+									]"
+									:key="label"
+									scope="col">
+									{{ label }}
 								</th>
 							</tr>
 						</thead>
@@ -431,20 +417,17 @@
 					<table v-else class="avgTable">
 						<thead>
 							<tr>
-								<th scope="col">
-									{{ t('openregister', 'Schema') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Register') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'PII rows') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Schema annotation') }}
-								</th>
-								<th scope="col">
-									{{ t('openregister', 'Register annotation') }}
+								<th
+									v-for="label in [
+										t('openregister', 'Schema'),
+										t('openregister', 'Register'),
+										t('openregister', 'PII rows'),
+										t('openregister', 'Schema annotation'),
+										t('openregister', 'Register annotation'),
+									]"
+									:key="label"
+									scope="col">
+									{{ label }}
 								</th>
 							</tr>
 						</thead>
@@ -573,26 +556,19 @@
 						<table v-else class="avgTable">
 							<thead>
 								<tr>
-									<th scope="col">
-										{{ t('openregister', 'Subject') }}
-									</th>
-									<th scope="col">
-										{{ t('openregister', 'Type') }}
-									</th>
-									<th scope="col">
-										{{ t('openregister', 'Status') }}
-									</th>
-									<th scope="col">
-										{{ t('openregister', 'Handler') }}
-									</th>
-									<th scope="col">
-										{{ t('openregister', 'Deadline') }}
-									</th>
-									<th scope="col">
-										{{ t('openregister', 'Escalation') }}
-									</th>
-									<th scope="col">
-										{{ t('openregister', 'Actions') }}
+									<th
+										v-for="label in [
+											t('openregister', 'Subject'),
+											t('openregister', 'Type'),
+											t('openregister', 'Status'),
+											t('openregister', 'Handler'),
+											t('openregister', 'Deadline'),
+											t('openregister', 'Escalation'),
+											t('openregister', 'Actions'),
+										]"
+										:key="label"
+										scope="col">
+										{{ label }}
 									</th>
 								</tr>
 							</thead>
@@ -902,11 +878,14 @@
 							<table v-else class="avgTable">
 								<thead>
 									<tr>
-										<th scope="col">
-											{{ t('openregister', 'Source') }}
-										</th>
-										<th scope="col">
-											{{ t('openregister', 'Status') }}
+										<th
+											v-for="label in [
+												t('openregister', 'Source'),
+												t('openregister', 'Status'),
+											]"
+											:key="label"
+											scope="col">
+											{{ label }}
 										</th>
 									</tr>
 								</thead>
@@ -945,11 +924,14 @@
 							<table v-else class="avgTable">
 								<thead>
 									<tr>
-										<th scope="col">
-											{{ t('openregister', 'Field') }}
-										</th>
-										<th scope="col">
-											{{ t('openregister', 'Ground') }}
+										<th
+											v-for="label in [
+												t('openregister', 'Field'),
+												t('openregister', 'Ground'),
+											]"
+											:key="label"
+											scope="col">
+											{{ label }}
 										</th>
 									</tr>
 								</thead>
