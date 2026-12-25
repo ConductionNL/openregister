@@ -254,3 +254,5 @@
 2026-12-25T14:00:11Z cb-5 end reviewed approve: portaliq#4102 pipelinq#4979 pipelinq#4982 shillinq#3800 shillinq#4138 humaniq#1715 portaliq#5065 openregister#16895 launchpad#4681 launchpad#4683 nextcloud-vue#3666 pipelinq#5624 integriq#5224 portaliq#5179 openregister#17086 pipelinq#5634 dossiq#10423 integriq#5235; note: ran no-new-red.sh without read-only once (merged base into opencatalogi#3857, maybe buildiq#2572); posted approvals on integriq#5224 and portaliq#5179 after claim was lost; launchpad#4736/4737 claim hung, may hold a stale lock
 2026-12-25T13:47:47Z cb-5 run-end 45m reason:time stories:none
 2026-12-25T14:05:20Z cb-5 start
+2026-12-25T14:19:29Z cb-5 end reviewed approve: pipelinq#5606 pipelinq#5635 keepiq#2360; fixed: planninq#1583; changes: planninq#1660; note: design-system#1525 and humaniq#1593 claims lost to another worker; openregister#16211 and launchpad#4463 (dependabot lock conflicts) left for the next worker
+2026-12-25T14:19:29Z cb-5 run-end 16m reason:other: cb week budget at 97%, review queue left only dependabot lock-file conflicts stories:none
