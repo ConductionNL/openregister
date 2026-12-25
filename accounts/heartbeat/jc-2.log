@@ -302,3 +302,5 @@
 2026-12-25T13:31:47Z jc-2 start
 - 2026-12-25T13:55:44Z jc-2 run-end 30m reason:other: state-branch fetch hung on a 2.6M-object pack while claiming launchpad#4736; reviewed 3 PRs stories:none
 2026-12-25T14:31:18Z jc-2 start
+2026-12-25T14:54:11Z jc-2 end ConductionNL/opencatalogi#3919 PR #3920 fixes gates 16 and 49, gate 122 left
+- 2026-12-25T14:54:11Z jc-2 run-end 30m reason:other: gate 122 refactor too large for one run stories:ConductionNL/opencatalogi#3919
