@@ -1,27 +1,32 @@
-# Unreviewed PRs whose checks are green, at 2026-12-25T04:52:51Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/dossiq#10170	25db25854ef176b5890add1a9469cccea3f150f0	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+# Unreviewed PRs whose checks are green, at 2026-12-25T05:22:26Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/dossiq#10170	ab1e641b4746a5bf58bd505174d676e3116d7ae3	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/keepiq#2360	7edeb94cbf72096e9b3d53eb283e3aba26690bd3	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/launchpad#4577	2b9696d31f605f63fbc01eabdcbfc569acbf5c6a	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/portaliq#4846	e5fa1375c79f07579aaf63e24f60b452bb768b29	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/portaliq#4846	306ee2319eb804fe1d6b44b8fc9db56043ae3a53	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/learniq#3559	4ae3f211c6b3096e70e1a35605f4a37bc2f911c0	coordinator	2026-12-22	main<-feature/performance	feat: promote feature/performance
-ConductionNL/shillinq#4166	8ce3610bcc7d1ca7ede7dcc11cc010aa79edbab3	rubenvdlinde	2026-12-23	main<-feature/contract-billing-invoices	feat(billing): draft invoices of a signed contract
+ConductionNL/planninq#1732	8264183f4b5975e0ba92bbce28f31f31d7bd7a45	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
 ConductionNL/dossiq#10393	9b92732da05b7fbdf45532a0e11d6dc86f538cb0	cc-7	2026-12-24	main<-feature/10360/archive-dossiq-delivers-nothing	docs(openspec): archive dossiq-delivers-nothing and sync its specs
-ConductionNL/dossiq#10400	c546c618c938051822ec2dbfbe94fa83e0f357cc	jc-8	2026-12-25	main<-feature/10355/advice-portal-path	docs(openspec): specify the portal path for external advice (4.5b)
-ConductionNL/dossiq#10405	9fe5a3ac2c9a884e16b0bc7d908deab331b90ac3	cc-8	2026-12-25	main<-feature/10356/ask-person-onto-the-user-task-node	feat(flow): retire the dossiq.askPerson node onto openregister.user-task
+ConductionNL/decidiq#3247	59c515ce4cb7ce1ef65ad814cc91f6a644323de5	rc-4	2026-12-25	feature/refactoring<-feature/3243/rc4-publish-summary	refactor: split publishSummary into persist and route steps
+ConductionNL/dossiq#10405	6f0426ec67c3b741bdbedd600ecf7985b8061847	cc-8	2026-12-25	main<-feature/10356/ask-person-onto-the-user-task-node	feat(flow): retire the dossiq.askPerson node onto openregister.user-task
 ConductionNL/filinq#3141	e9662fd602e03707a4047a6d68d97e4ab4b497b3	cb-4	2026-12-25	feature/refactoring<-feature/3109/controller-units-cb4	refactor(scan-intake): takeBatch within the unit bounds
-ConductionNL/filinq#3142	fc1021bd495a5eaa00f57c9433de491c990626f7	cb-7	2026-12-25	feature/refactoring<-feature/3113/service-m-r-ratchet-3	refactor(service): last M to R units within the gate 122 bounds
-ConductionNL/hermiq#2635	8052b6cfc43bb9872c85ffb39954dc5d5474d50e	rc-1	2026-12-25	feature/refactoring<-feature/2605/rc1-engine-processmessage	refactor(engine): split processMessage under the NLOC threshold
-ConductionNL/hermiq#2636	d334fa6d7094c8977581ff42c7f28fac48399362	rc-8	2026-12-25	feature/refactoring<-feature/2605/rc8-context-searchcontext	refactor(engine): split ContextRetrievalHandler::searchContext under the NLOC th
-ConductionNL/humaniq#1763	427c47ee3d3d426bc2b6bd55aeb1bec309abf9f7	jc-7	2026-12-25	feature/refactoring<-feature/1750/units-batch-jc7	refactor: bring ten more gate 122 units under the unit bound
+ConductionNL/filinq#3144	d1d245ad40c7266c2d074f92e5be62b0a209192d	cb-8	2026-12-25	feature/refactoring<-feature/3117/units-a-o-cb8-batch5	refactor(service): twelve gate 122 units under the parameter limit
+ConductionNL/hermiq#2637	df744f3d290088efed4397c3e5799d0991548e3b	cb-5	2026-12-25	feature/refactoring<-feature/2632/uses-class-for-extracted-classes	test: declare the extracted classes the tests use
 ConductionNL/humaniq#1764	881a4f0f1cf1f85f39c3e06af02eb36cc62570e7	jc-8	2026-12-25	feature/refactoring<-feature/1749/payslip-heads-jc8	refactor: share the sample payslip head in EuUsPayrollChecks
+ConductionNL/humaniq#1765	77b7a36b8794ebf88db5bf55a0dec1929089704d	jc-6	2026-12-25	feature/refactoring<-feature/1750/phpcs-param-comments-2	fix(controller): put param comments on the param line for phpcs
 ConductionNL/integriq#5223	f3bcad7944672ea6ecec31863f0108a786d0bca1	jc-2	2026-12-25	feature/refactoring<-feature/5196/integriq-unit-size-jc2	refactor(directory): bring four units under 15 lines
-ConductionNL/keepiq#2489	43fda12ad9f5fc13aee455593c6c8758c07b97e5	cc-1	2026-12-25	feature/refactoring<-feature/2459/maintainability-keepiq-cc1	refactor(secret-version): table-drive the versioned-field comparison
+ConductionNL/keepiq#2490	4cb1280649b164e45a02cdba1f7f9a9a2f4e0109	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
+ConductionNL/larpinq#1460	25c0f2f5d6076d40b074bbc646a97e33aa813280	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
 ConductionNL/launchpad#4719	f0e06131a6068c94ae130a6bf97e2103edc70933	jc-7	2026-12-25	main<-feature/3663/archive-widget-menu-board-order	docs(spec): archive widget-menu-board-order with REQ-WDG-050 aligned to every ca
-ConductionNL/nextcloud-vue#3677	a274fe9aaccc0f8a5525d4e86a7105ec8d99f4c4	ag-8	2026-12-25	development<-feature/10373/chart-ref-known-rows	perf(refs): answer chart and batched reference reads from known rows
+ConductionNL/nextcloud-vue#3678	3081b4963afc6eef021ceec5a41b745508f8a87e	ag-7	2026-12-25	development<-feature/3676/condition-reads-reuse-endpoint-cache	perf(stat-grid): cell conditions on the grid's url read the grid's answer
+ConductionNL/opencatalogi#3913	1e7ca2485e6697bb6714d342efd9ba05ae89dd18	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
+ConductionNL/pipelinq#5623	f8bf08b6cc99befbedff2135429f742eebadd73d	jc-5	2026-12-25	feature/refactoring<-feature/5617/units-batch-jc5	refactor: split three flagged units below the maintainability thresholds
 ConductionNL/planninq#1753	240070b07c07fe2ce22808c55e9682be6d5744eb	jc-8	2026-12-25	feature/refactoring<-feature/1742/units-batch-jc8	refactor: split three planninq units under the unit size bound
 ConductionNL/shillinq#4260	26839a77f1aa3b5ce56ef83161a5d0e9cfd6ea54	rc-3	2026-12-25	feature/refactoring<-feature/4235/rc3-units	refactor(sales): split invoiceFromOrder under the NLOC threshold
-ConductionNL/stackiq#3049	0cb459401d4665107be0074c85f62d8c190709f0	ag-1	2026-12-25	feature/refactoring<-feature/3028/units-ag1-1225	refactor(units): split two units under the unit size limit
-ConductionNL/stackiq#3050	137d6098dc6791206c2d1f9c89106ab7f3deb406	ag-4	2026-12-25	feature/refactoring<-feature/3028/units-ag4-1225	refactor(environment): split EnvironmentReportService::accept
+ConductionNL/shillinq#4261	2a41b4d4958e5ca2026a45891bf07b2e7b0c6682	cc-7	2026-12-25	main<-feature/865/ar-invoice-journal-declaration	feat(ledger): book an issued ARInvoice through the booking journal
+ConductionNL/shillinq#4262	32d74b6428354299e16d6e005f98753ac8208714	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
+ConductionNL/stackiq#3051	cf1a1711f4f81ad4977ed36d165f42db45a98df5	ag-5	2026-12-25	feature/refactoring<-feature/3028/units-batch-ag5	refactor(environment): split EnvironmentProbeImport::wanted
+ConductionNL/stackiq#3052	311bb98f0fd48a6503b102746130ed4d0ce6c324	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
 ConductionNL/thematiq#3770	c726f0e87c13927b8ff885f9d2379eb6274a85c6	rc-7	2026-12-25	main<-feature/3744/core-apps-scroll-clip	fix(core-apps): measure a control in a scroll container against that container
 ConductionNL/thematiq#3771	16b71ef1c51c1ba4a8acc9dd8d35f2dbee4f8bc6	jc-7	2026-12-25	feature/refactoring<-feature/3758/custom-token-set-store-jc7	refactor(token-sets): build a new set's manifest entry in its own helper
 ConductionNL/thematiq#3772	104ecf19004ee12f04b4e872737a0103cdd71c07	jc-3	2026-12-25	feature/refactoring<-feature/3758/dark-css-render-jc3	refactor(dark-palette): render the dark CSS declaration lines in one helper
+ConductionNL/versioniq#1214	6b46021dacbdf0f78939d3690cb881975c1415cc	cb-3	2026-12-25	feature/refactoring<-feature/1208/units-batch-cb3	refactor: split InstanceSettings::endpoints and AuditEntryMapper::pageConditions
