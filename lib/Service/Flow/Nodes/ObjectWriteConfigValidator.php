@@ -366,6 +366,8 @@ final class ObjectWriteConfigValidator {
 	 * @throws UnexpectedValueException When the owner cannot apply.
 	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectWriteOwner::named() is a stateless reading of the configuration.
 	 */
 	private function validateOwner(array $config, string $operation): void {
 		if (ObjectWriteOwner::named(config: $config) === false) {
