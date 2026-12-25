@@ -1,54 +1,28 @@
-# PRs the pool merge held at 2026-12-25T14:09:45Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
-buildiq#2364 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-25T14:35:48Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2539 not mergeable (CONFLICTING)
-decidiq#3223 not mergeable (CONFLICTING)
-design-system#19 not mergeable (CONFLICTING)
-design-system#27 not mergeable (CONFLICTING)
-design-system#28 not mergeable (CONFLICTING)
+decidiq#3163 not mergeable (CONFLICTING)
+decidiq#3165 not mergeable (CONFLICTING)
 dossiq#10170 not mergeable (CONFLICTING)
 dossiq#7975 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit);
 dossiq#7976 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit);
 dossiq#7980 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit);
-hermiq#2551 new red: Hydra Gates;
-hermiq#2552 new red: Hydra Gates;
-integriq#5034 not mergeable (CONFLICTING)
-integriq#5035 not mergeable (CONFLICTING)
+humaniq#1776 not mergeable (CONFLICTING)
 integriq#5129 not mergeable (CONFLICTING)
 integriq#5194 not mergeable (CONFLICTING)
-launchpad#4463 not mergeable (CONFLICTING)
-launchpad#4467 not mergeable (CONFLICTING)
+larpinq#1469 not mergeable (CONFLICTING)
 launchpad#4577 not mergeable (CONFLICTING)
-nextcloud-vue#3670 not mergeable (CONFLICTING)
-nextcloud-vue#3673 not mergeable (CONFLICTING)
-openregister#16211 not mergeable (CONFLICTING)
 openregister#16492 not mergeable (CONFLICTING)
-openregister#16886 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
-openregister#16895 new red: Frontend Coverage Newman API Test Suite;
-openregister#16933 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
-openregister#17052 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
-openregister#17068 not mergeable (CONFLICTING)
+openregister#16886 new red: Hydra Gates Newman API Test Suite;
+openregister#16933 new red: Hydra Gates Newman API Test Suite;
+openregister#17052 new red: Hydra Gates Newman API Test Suite;
 openregister#17074 new red: Hydra Gates Newman API Test Suite;
-openregister#17081 new red: Frontend Coverage Newman API Test Suite;
-openregister#17091 new red: Frontend Coverage Newman API Test Suite;
-openregister#17096 new red: Frontend Coverage Newman API Test Suite;
-pipelinq#5286 not mergeable (CONFLICTING)
-pipelinq#5575 not mergeable (CONFLICTING)
-pipelinq#5581 not mergeable (CONFLICTING)
+openregister#17081 new red: Newman API Test Suite;
+openregister#17096 new red: Newman API Test Suite;
 pipelinq#5587 not mergeable (CONFLICTING)
 pipelinq#5589 not mergeable (CONFLICTING)
 pipelinq#5624 new red: Frontend Tests (unit);
-pipelinq#5639 not mergeable (CONFLICTING)
-planninq#1528 not mergeable (CONFLICTING)
-planninq#1583 not mergeable (CONFLICTING)
-planninq#1660 not mergeable (CONFLICTING)
-portaliq#4324 not mergeable (CONFLICTING)
+portaliq#5069 not mergeable (CONFLICTING)
 portaliq#5070 not mergeable (CONFLICTING)
-portaliq#5193 not mergeable (CONFLICTING)
+shillinq#3972 not mergeable (CONFLICTING)
 shillinq#4210 not mergeable (CONFLICTING)
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
-thematiq#3221 not mergeable (CONFLICTING)
-thematiq#3224 not mergeable (CONFLICTING)
-thematiq#3225 not mergeable (CONFLICTING)
-thematiq#3700 not mergeable (CONFLICTING)
-thematiq#3785 not mergeable (CONFLICTING)
-versioniq#1157 not mergeable (CONFLICTING)
