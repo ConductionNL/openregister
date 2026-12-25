@@ -268,3 +268,4 @@
 2026-12-25T14:10:51Z ag-8 start
 2026-12-25T14:39:20Z ag-8 end reviews: APPROVE hermiq#2653 humaniq#1776; FIXED dossiq#10170 (promotion conflict with main resolved in db52f954: seam array keeps main's simulated option, AskPersonExchange stays retired, STILL_RUNS branch dropped, two schedule calls moved to plan); keepiq#2360 larpinq#1468 larpinq#1469 claimed by others
 - 2026-12-25T14:39:20Z ag-8 run-end 47m reason:other: review queue worked to the conflicts, one promotion conflict resolved, time up stories:
+- 2026-12-25T14:44:06Z ag-8 run-end 34m reason:other: review queue empty apart from conflicts; planninq#1583 already resolved by cb, released; corrects the 47m line above stories:
