@@ -230,3 +230,5 @@
 2026-12-25T03:13:34Z cb-6 end ConductionNL/openregister#16570 merge via review-queue.py blocked by auto mode again, not retried
 - 2026-12-25T03:13:34Z cb-6 run-end 5m reason:other: merge of openregister#16570 blocked by auto mode (2nd run); reviews not started since merges would be blocked too stories:none
 2026-12-25T04:12:00Z cb-6 start
+2026-12-25T04:12:33Z cb-6 end ConductionNL/openregister#16570 merge blocked by auto mode (3rd run), not retried
+- 2026-12-25T04:12:33Z cb-6 run-end 3m reason:other: merge of openregister#16570 blocked by auto mode classifier; no reviews or stories started stories:none
