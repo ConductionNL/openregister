@@ -251,3 +251,5 @@
 - 2026-12-25T07:48:22Z ag-8 end ConductionNL/nextcloud-vue#3679 built PR nextcloud-vue#3680 (opt-in same-task batching of app API reads); reviewed+merged planninq#1754 and thematiq#3777; dossiq#10372 split (new nextcloud-vue#3679, dossiq#10413); dossiq#10413 QUESTION to Ruben (mandate middleware bypass in a batch endpoint), status:needs-ruben; portaliq#5185 PR portaliq#5186 (risky-test @uses + gate-16 @spec) into feature/refactoring
 - 2026-12-25T07:48:22Z ag-8 run-end 37m reason:story-done-next-taken stories:ConductionNL/dossiq#10372,ConductionNL/nextcloud-vue#3679,ConductionNL/dossiq#10413,ConductionNL/portaliq#5185
 2026-12-25T08:11:08Z ag-8 start
+2026-12-25T08:29:12Z ag-8 end ConductionNL/dossiq#10374 PR dossiq#10417 (4 units, ratchet 48->44) into feature/refactoring; reviewed hermiq#2643 APPROVE (merge step blocked by auto mode, left to the coordinator round)
+- 2026-12-25T08:29:12Z ag-8 run-end 38m reason:other: review queue empty, story batch done, too little time for another stories:ConductionNL/hermiq#2643,ConductionNL/dossiq#10374
