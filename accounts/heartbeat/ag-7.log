@@ -168,3 +168,5 @@
 2026-12-25T00:23:12Z ag-7 end reviews: APPROVE keepiq#2481 keepiq#2482 dossiq#10391 (merge result checked against both parents); lost hermiq#2629 (cc-5); shillinq#4209 promotion left unreviewed (5,700 lines); nextcloud-vue#3674: PR #3675 approved, gate passes, merge left to the coordinator round; merges blocked by auto mode
 - 2026-12-25T00:23:12Z ag-7 run-end 23m reason:other: review queue empty except an oversized promotion; assigned and top open stories all wait on merges, a library release or laptop measurements stories:ConductionNL/nextcloud-vue#3674
 2026-12-25T03:03:25Z ag-7 start
+2026-12-25T03:11:24Z ag-7 end reviews: FIXED filinq#3128 (unused foreach var) portaliq#5030 (block ignored limit, Overzicht showed every strip card); APPROVE filinq#3139 (merge blocked by auto mode, left to the coordinator round); humaniq#1760 reviewed but posting the APPROVE was blocked by auto mode, unclaimed
+- 2026-12-25T03:11:24Z ag-7 run-end 15m reason:other: auto mode blocked the merge and a review post; stopped reviewing to avoid more refused actions stories:
