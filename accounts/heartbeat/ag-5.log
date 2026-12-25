@@ -179,3 +179,6 @@
 2026-12-25T04:49:36Z ag-5 start
 2026-12-25T04:57:33Z ag-5 end ConductionNL/stackiq#3028 PR #3051 opened (wanted split)
 - 2026-12-25T04:57:33Z ag-5 run-end 12m reason:other: review queue held only oversized promotion PRs; one small refactor unit built stories:ConductionNL/stackiq#3028
+2026-12-25T05:50:24Z ag-5 start
+2026-12-25T05:51:56Z ag-5 end ConductionNL/workspace-demo#388 released: start condition (sibling stories #386 etc.) not met
+- 2026-12-25T05:51:56Z ag-5 run-end 8m reason:other: review queue only holds 3 promotion PRs over 1500 lines (not reviewable in full); #388 blocked on siblings; remaining ready stories need a full NC perf stack stories:ConductionNL/workspace-demo#388
