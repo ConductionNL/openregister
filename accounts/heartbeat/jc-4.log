@@ -414,3 +414,6 @@
 - 2026-12-25T15:12:06Z jc-4 run-end 40m reason:other: no further story fit the time left stories:ConductionNL/thematiq#3758,ConductionNL/openregister#16953
 2026-12-25T15:45:27Z jc-4 start
 - 2026-12-25T16:06:47Z jc-4 run-end 21m reason:other: state-branch fetch took ~18 min; conflict PR 16612 already resolved by its author, claim returned, nothing built stories:none
+2026-12-25T16:45:52Z jc-4 start
+2026-12-25T16:48:32Z jc-4 end none no ready story I could take: review queue empty for me (portaliq#4324 held by another worker), assigned stories are promotions or already have PRs
+- 2026-12-25T16:48:32Z jc-4 run-end 12m reason:no-ready-story stories:none
