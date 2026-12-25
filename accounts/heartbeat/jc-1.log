@@ -269,3 +269,5 @@
 2026-12-25T12:39:53Z jc-1 end ConductionNL/launchpad#4656 PR #4739 removes 11 redundant @uses lines; reviewed nextcloud-vue#3670, larpinq#1297, humaniq#1775
 - 2026-12-25T12:39:53Z jc-1 run-end 20m reason:other: review queue empty, remaining ready stories need a full composer/Nextcloud stack or wait on merges stories:ConductionNL/humaniq#1750,ConductionNL/launchpad#4656
 - 2026-12-25T13:24:06Z jc-1 start
+- 2026-12-25T13:55:50Z jc-1 end ConductionNL/openregister#17091 reviewed 8 PRs (all APPROVE); state-branch fetch stalled
+- 2026-12-25T13:55:50Z jc-1 run-end 37m reason:other: state-branch fetch hung on a huge pack after the 8th review; 8 reviews posted, no story built stories:none
