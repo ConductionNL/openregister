@@ -101,3 +101,5 @@
 2026-12-25T04:26:22Z rc-7 end ConductionNL/thematiq#3744 PR #3770 (core-apps clipped check measures scroll containers; 4 Files pages green), focus ring and app pages left
 - 2026-12-25T04:26:22Z rc-7 run-end 38m reason:other: time budget used; reviews skipped (gh token is bobdebouwer-conduction, hydra#927); dossiq#10350 and portaliq#5087 still wait, filinq#3086 and .github#1185 have nothing to do today stories:ConductionNL/thematiq#3744
 2026-12-25T05:09:38Z rc-7 start
+2026-12-25T05:29:01Z rc-7 end ConductionNL/buildiq#2606 PR #2614 (4 AppOverrideService units split); ConductionNL/hermiq#2605 PR #2638 (sendFeedback 62->44)
+- 2026-12-25T05:29:01Z rc-7 run-end 21m reason:other: assigned stories wait on reviews/Ruben/stack, reviews skipped (gh token is bobdebouwer-conduction, hydra#927); memory hydra#928 stories:ConductionNL/buildiq#2606,ConductionNL/hermiq#2605

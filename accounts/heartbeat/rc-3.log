@@ -819,3 +819,6 @@
 2026-12-25T04:41:24Z rc-3 start
 2026-12-25T04:42:53Z rc-3 end ConductionNL/.github#1185 already measured today, released
 - 2026-12-25T04:42:53Z rc-3 run-end 12m reason:other: review queue holds only 3 promotion PRs above 1500 lines, only story already done today stories:ConductionNL/.github#1185
+2026-12-25T05:41:02Z rc-3 start
+2026-12-25T05:41:52Z rc-3 end ConductionNL/.github#1185 burndown already measured today (2026-12-25 rows present); nothing to do
+- 2026-12-25T05:41:52Z rc-3 run-end 8m reason:no-ready-story (reviews blocked: gh token is bobdebouwer-conduction, hydra#927; queue only 3 oversized promotion PRs; remaining stories need stack or are claimed/done) stories:none

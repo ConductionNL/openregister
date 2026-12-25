@@ -295,3 +295,6 @@
 2026-12-25T04:39:06Z cc-1 start
 2026-12-25T04:43:23Z cc-1 end ConductionNL/keepiq#2459 PR #2489 fieldsChanged refactor, awaiting review
 - 2026-12-25T04:43:23Z cc-1 run-end 28m reason:other: review queue holds only >1500-line promotion PRs, three stories had no remaining work or need the reference stack stories:ConductionNL/keepiq#2459
+2026-12-25T05:39:32Z cc-1 start
+2026-12-25T05:39:32Z cc-1 budget-stop ?/98
+- 2026-12-25T05:39:32Z cc-1 run-end 0m reason:other: budget-stop week 98% stories:

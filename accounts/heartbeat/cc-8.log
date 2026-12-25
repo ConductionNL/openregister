@@ -287,3 +287,6 @@
 2026-12-25T03:28:09Z cc-8 start
 2026-12-25T03:54:39Z cc-8 end reviews: approved+merged integriq#5221, learniq#3623, thematiq#3766; approved decidiq#3223, decidiq#3222, decidiq#3218 (merge into main left to the coordinator round); integriq#5218 reviewed but posting was blocked in this sandbox, review claim released (unclaim-review)
 - 2026-12-25T03:54:39Z cc-8 run-end 27m reason:other: review queue left holds only promotions and PRs above the full-review size for the time left; no story started stories:
+2026-12-25T05:29:28Z cc-8 start
+2026-12-25T05:29:28Z cc-8 budget-stop ?/98
+- 2026-12-25T05:29:28Z cc-8 run-end 1m reason:other: budget-stop, account week at 98% (USAGE 05:07Z) stories:
