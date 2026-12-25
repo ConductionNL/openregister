@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Twig\TwigTest;
 /**
  * The mapping language's own tests, filter, function, operator and visitor.
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 final class MappingLanguageExtension extends AbstractExtension {
 
@@ -50,7 +50,7 @@ final class MappingLanguageExtension extends AbstractExtension {
 	 *
 	 * @return TwigFilter[] The filters.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getFilters(): array {
@@ -62,7 +62,7 @@ final class MappingLanguageExtension extends AbstractExtension {
 	 *
 	 * @return TwigFunction[] The functions.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getFunctions(): array {
@@ -74,7 +74,7 @@ final class MappingLanguageExtension extends AbstractExtension {
 	 *
 	 * @return TwigTest[] The tests.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getTests(): array {
@@ -90,7 +90,7 @@ final class MappingLanguageExtension extends AbstractExtension {
 	 *
 	 * @return array<int, MappingNullCoalesce> The expression parsers.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getExpressionParsers(): array {
@@ -102,7 +102,7 @@ final class MappingLanguageExtension extends AbstractExtension {
 	 *
 	 * @return array<int, MappingLoopKeyVisitor> The node visitors.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getNodeVisitors(): array {
@@ -122,7 +122,7 @@ final class MappingLanguageExtension extends AbstractExtension {
 	 *
 	 * @throws RuntimeError When a side is neither a list nor a map.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	public static function merge(mixed $left, mixed $right): array {
 		$left  = self::asArray(value: $left);
@@ -143,7 +143,7 @@ final class MappingLanguageExtension extends AbstractExtension {
 	 *
 	 * @throws MappingRejected Always.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	public static function fail(mixed $reason = ''): never {
 		$text = '';
