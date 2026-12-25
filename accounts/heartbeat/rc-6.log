@@ -118,3 +118,5 @@
 2026-12-25T06:13:09Z rc-6 end ConductionNL/decidiq#3248 phpstan reds not reproducible locally, trait false positive suspected; nothing pushed, released
 - 2026-12-25T06:13:09Z rc-6 run-end 20m reason:other: queue only promotions; the one story taken could not be fixed without the CI-only phpstan rule stories:ConductionNL/decidiq#3248
 2026-12-25T07:01:53Z rc-6 start
+2026-12-25T07:03:23Z rc-6 end ConductionNL/dossiq#10409 reviewed (no findings) but approve+merge was blocked by the session safety check; nothing posted
+- 2026-12-25T07:03:23Z rc-6 run-end 8m reason:other: review approve/merge denied by auto mode classifier stories:none
