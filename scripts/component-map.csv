@@ -6552,8 +6552,6 @@ Controller/Support/DestructionListReview.php,38,Controller,Compliance,Compliance
 Controller/Support/ObjectGrantCeilingCheck.php,16,Controller,Access,Access/Controller/Support/ObjectGrantCeilingCheck.php,0,,Core
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
-Files/Service/File/Pdf/PdfResidualCheck.php,,Files,,,,,Files
-Files/Service/File/Pdf/PdfStructureMeasure.php,,Files,,,,,Files
 Repair/PerArrivalMergePin.php,,Repair,,,,,Processes
 Repair/PinPerArrivalMerges.php,,Repair,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
