@@ -100,3 +100,5 @@
 2026-12-25T18:17:06Z rc-8 start
 2026-12-25T18:49:11Z rc-8 end ConductionNL/openregister#16989 merged main into nine stuck spec-gate PRs (#16905 #16911 #16879 #16907 #16926 #16894 #16896 #16897 #16902) whose checks were cancelled on 24 Dec; gate 102 passes on main; gate 46 and 14 covered by #16926 and #16905; claim released. Fixed phpcs on assigned red opencatalogi#3930 (7a21af22); its phpstan red is the trait case of .github#1199
 - 2026-12-25T18:49:11Z rc-8 run-end 38m reason:other: story waits on reviews of its nine refreshed PRs; assigned red PR fixed stories:ConductionNL/openregister#16989,ConductionNL/opencatalogi#3930
+2026-12-25T22:16:25Z rc-8 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-25T22:16:25Z rc-8 run-end 2m reason:other: pat-check MISMATCH, token is bobdebouwer-conduction (account bb), no GitHub writes allowed stories:none
