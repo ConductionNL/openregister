@@ -216,3 +216,5 @@
 2026-12-25T18:11:47Z rc-4 end ConductionNL/hermiq#2521 fixed (conflict with main, FIXED posted); planninq#1660 lock regenerated; stackiq#3076 approved; learniq#3559 duplicated by another worker. No story built: assigned ones wait on merges.
 - 2026-12-25T18:11:47Z rc-4 run-end 22m reason:no-ready-story stories:ConductionNL/hermiq#2521,ConductionNL/planninq#1660,ConductionNL/stackiq#3076
 2026-12-25T18:50:07Z rc-4 start
+2026-12-25T18:55:37Z rc-4 end ConductionNL/versioniq#1219 PR #1224 opened (seven gate 122 units); opencatalogi#3923, integriq#5238/#5251, launchpad#4742, keepiq#2500 already covered by open or merged PRs, claims released
+- 2026-12-25T18:55:37Z rc-4 run-end 20m reason:story-done-next-taken stories:ConductionNL/versioniq#1219
