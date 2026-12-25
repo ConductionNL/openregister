@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4c31e51089c88d2bb7378c2ad586380c",
+    "content-hash": "4dc2712e39d25d7cb8de61dcc6cb903c",
     "packages": [
         {
             "name": "adbario/php-dot-notation",
@@ -384,7 +384,7 @@
             "version": "dev-feat/chained-filter-text-replace",
             "source": {
                 "type": "git",
-                "url": "https://github.com/ConductionNL/sapp.git",
+                "url": "git@github.com:ConductionNL/sapp.git",
                 "reference": "305d78a1f5fa29e48d5ad568a420e8922f4387a9"
             },
             "dist": {
@@ -4091,12 +4091,12 @@
             "version": "1.10.12",
             "source": {
                 "type": "git",
-                "url": "https://github.com/LLPhant/LLPhant.git",
+                "url": "git@github.com:theodo-group/LLPhant.git",
                 "reference": "9f03e7de0cf1b3957d0a3d93954028884d3c11ab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/LLPhant/LLPhant/zipball/9f03e7de0cf1b3957d0a3d93954028884d3c11ab",
+                "url": "https://api.github.com/repos/theodo-group/LLPhant/zipball/9f03e7de0cf1b3957d0a3d93954028884d3c11ab",
                 "reference": "9f03e7de0cf1b3957d0a3d93954028884d3c11ab",
                 "shasum": ""
             },
@@ -14307,7 +14307,7 @@
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.4.28",
+        "php": "8.4.29",
         "ext-xsl": "1"
     },
     "plugin-api-version": "2.9.0"
