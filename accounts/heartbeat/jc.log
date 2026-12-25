@@ -50,3 +50,5 @@
 2026-12-25T07:56:18Z jc-5 start
 - 2026-12-25T07:58:02Z jc-5 run-end 10m reason:other: auto mode blocked review post+merge on keepiq#2491 stories:none
 2026-12-25T08:06:39Z jc-7 start
+2026-12-25T08:36:50Z jc-7 end ConductionNL/thematiq#3758 PR #3779 (5 units split, ConfigBundleService + LoginCopyService); hermiq#2643 review done but posting APPROVE was blocked by the session safety check, unclaimed
+- 2026-12-25T08:36:50Z jc-7 run-end 36m reason:other: review post blocked by auto mode, ended after one story batch stories:ConductionNL/thematiq#3758
