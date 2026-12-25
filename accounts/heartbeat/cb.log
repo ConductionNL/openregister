@@ -2494,3 +2494,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb-6 as=clydebarcode-conduction expected=none pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-25T23:11:30Z cb-6 budget-stop n/a/99
 - 2026-12-25T23:11:30Z cb-6 run-end 1m reason:other: budget-stop week 99% stories:none
+2026-12-25T23:19:33Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T23:19:33Z cb-7 budget-stop n/a/99
+- 2026-12-25T23:19:33Z cb-7 run-end 1m reason:other: budget-stop week 99% stories:
+2026-12-25T23:26:39Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T23:26:39Z cb-8 budget-stop n/a/99
+- 2026-12-25T23:26:39Z cb-8 run-end 2m reason:other: budget-stop week 99% stories:

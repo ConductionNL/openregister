@@ -1,1 +1,0 @@
-- 2026-12-25T23:09:21Z ag-7 NOTE openregister main: two new unit reds seen on #16910 @99c3d16: RouteTableSnapshotTest (woo-compliance route renamed without snapshot update, likely #16906) and SharedWorkflowPinningTest::testSharedWorkflowsArePinnedToACommit (issue-triage.yml calls a shared workflow at main).
