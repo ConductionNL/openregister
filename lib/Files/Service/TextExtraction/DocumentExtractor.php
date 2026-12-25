@@ -269,9 +269,6 @@ class DocumentExtractor {
 		);
 	}//end logFailure()
 
-
-
-
 	/**
 	 * The flat text WordExtractor returns for the file, or the structure as plain text when that gives nothing.
 	 *
@@ -347,7 +344,7 @@ class DocumentExtractor {
 	 * Log the parts the package refused (names only, which are structure, not content).
 	 *
 	 * @param list<string> $refused The names of the parts the package refused.
-	 * @param File $file The document.
+	 * @param File         $file    The document.
 	 *
 	 * @return void
 	 */
