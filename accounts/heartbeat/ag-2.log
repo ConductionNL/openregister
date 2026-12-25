@@ -209,3 +209,6 @@
 2026-12-25T15:43:10Z ag-2 end ConductionNL/integriq#5251 PR #5253 opened (phpmd unused param); portaliq#5070 reviewed CHANGES (duplicate of main); launchpad#4656 closed
 - 2026-12-25T15:43:10Z ag-2 run-end 15m reason:other: queue empty and remaining stories blocked or done by others stories:integriq#5251,launchpad#4656
 2026-12-25T16:27:46Z ag-2 start
+2026-12-25T16:38:55Z ag-2 end ConductionNL/.github#1199 not built: PR #1200 by another worker already covers it; claim released
+2026-12-25T16:38:55Z ag-2 end ConductionNL/portaliq#5070 unclaimed: conflicts with main are a duplicate implementation (hostField vs linkField), needs the author or Ruben
+- 2026-12-25T16:38:55Z ag-2 run-end 15m reason:other: nothing safely buildable (dossiq#10351 blocked behind draft #10352, .github#1199 already has PR #1200, portaliq#5070 needs a design decision) stories:ConductionNL/dossiq#10351,ConductionNL/.github#1199
