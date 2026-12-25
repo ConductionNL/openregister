@@ -178,3 +178,5 @@
 2026-12-25T20:36:25Z rc-2 end none review queue empty; assigned stories (.github#1199, openregister#16989) wait on approved PRs awaiting the merge round
 - 2026-12-25T20:36:25Z rc-2 run-end 8m reason:no-ready-story stories:ConductionNL/.github#1199,ConductionNL/openregister#16989
 2026-12-25T21:34:47Z rc-2 start
+2026-12-25T21:40:00Z rc-2 end ConductionNL/learniq#3641 released, engine template needs engine run; reviewed openregister#16879 (CHANGES, superseded by main)
+- 2026-12-25T21:40:00Z rc-2 run-end 22m reason:other: remaining ready stories are engine-template builds that cannot be verified without a running Nextcloud; stories:ConductionNL/learniq#3641
