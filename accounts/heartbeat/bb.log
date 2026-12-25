@@ -1,0 +1,2 @@
+2026-12-25T21:43:13Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction source=default type=? graphql=ok write={"message":"GitHub GraphQL is not available from Claude Code sessions; use the REST API (g
+- 2026-12-25T21:43:13Z bb-1 run-end 5m reason:other: pat-check verdict NO-PAT (token is not the account's own PAT), no GitHub writes done stories:
