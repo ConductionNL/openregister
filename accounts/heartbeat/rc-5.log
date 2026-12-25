@@ -150,3 +150,5 @@
 2026-12-25T20:26:03Z rc-5 end ConductionNL/portaliq#4996 reviewed: approve (also portaliq#5150, portaliq#5205 approved); fixed and handed back integriq#5261, portaliq#4985, portaliq#4998, portaliq#5039; changes requested portaliq#5021; story portaliq#5200 last unit pushed to #5210
 - 2026-12-25T20:26:03Z rc-5 run-end 33m reason:other: review queue empty, remaining ready stories need a full unit run, a rebuilt demo or are already covered by open PRs stories:ConductionNL/portaliq#5200,ConductionNL/opencatalogi#3923,ConductionNL/learniq#3639,ConductionNL/openregister#16965,ConductionNL/openregister#16989
 2026-12-25T20:55:25Z rc-5 start
+2026-12-25T20:59:36Z rc-5 end ConductionNL/hermiq#2551 conflict resolved and handed back (FIXED); stackiq#3041 released with findings (gate 122 too large)
+- 2026-12-25T20:59:36Z rc-5 run-end 25m reason:other: review queue empty, remaining assigned stories need a full unit run or are too large for the time left stories:ConductionNL/stackiq#3041
