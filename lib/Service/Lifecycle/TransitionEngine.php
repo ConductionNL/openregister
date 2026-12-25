@@ -219,19 +219,33 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$this->edgeVerdicts = $dispatch->edgeVerdicts;
 		$this->graphMoves = new GraphMoveCatalogue();
 		$this->labelText = new LifecycleLabelText();
-		$this->announcer = new TransitionAnnouncer(
-			eventDispatcher: $dispatch->eventDispatcher,
+		$this->announcer = $this->announcerFor(services: $services);
+	}//end __construct()
+
+	/**
+	 * The announcer that dispatches `ObjectTransitionedEvent` after a committed move.
+	 *
+	 * @param TransitionEngineServices $services The subjects, the dispatch and the platform.
+	 *
+	 * @return TransitionAnnouncer
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function announcerFor(TransitionEngineServices $services): TransitionAnnouncer {
+		$platform = $services->platform;
+		return new TransitionAnnouncer(
+			eventDispatcher: $services->dispatch->eventDispatcher,
 			userSession: $platform->userSession,
-			writeBoundary: $dispatch->writeBoundary,
+			writeBoundary: $services->dispatch->writeBoundary,
 			scope: new TransitionEventScope(
-				registerMapper: $subjects->catalog->registers(),
+				registerMapper: $services->subjects->catalog->registers(),
 				schemaMapper: $this->schemaMapper,
 				appConfig: $platform->appConfig,
 				logger: $platform->logger
 			),
 			logger: $platform->logger
 		);
-	}//end __construct()
+	}//end announcerFor()
 
 	/**
 	 * Dispatch `ObjectTransitionedEvent` without letting a listener undo the write.
