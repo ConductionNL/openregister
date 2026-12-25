@@ -38,7 +38,7 @@ interface AccessLinkManagementInterface {
 	 *
 	 * @return array<string, mixed> The link row plus the URL a holder opens.
 	 *
-	 * @throws InvalidArgumentException When the subject, the capabilities or the expiry are unusable.
+	 * @throws \InvalidArgumentException When the subject, the capabilities or the expiry are unusable.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */

@@ -16,6 +16,7 @@ use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialLock;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
+use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -138,7 +139,9 @@ class CredentialBrokerRewriteTest extends TestCase {
 			outbound: new CredentialOutbound(
 				clientService: $this->createMock(IClientService::class),
 				logger: new NullLogger(),
-				secretWriter: new InjectableSecretWriter(store: $store, lock: new CredentialLock($cacheFactory, new NullLogger()))
+				tokens: new CredentialTokenSources(
+					secretWriter: new InjectableSecretWriter(store: $store, lock: new CredentialLock($cacheFactory, new NullLogger()))
+				)
 			)
 		);
 	}

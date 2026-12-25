@@ -55,7 +55,7 @@ final class FlowDraftPins {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	public static function normalise(mixed $pins, array $nodes): ?array {
+	public function normalise(mixed $pins, array $nodes): ?array {
 		if (in_array($pins, [null, '', []], true) === true) {
 			return null;
 		}

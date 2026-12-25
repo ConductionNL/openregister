@@ -137,7 +137,9 @@
                 "schema",
                 "scope",
                 "transition",
-                "changedFields"
+                "changedFields",
+                "visibility",
+                "ignoreWritesFrom"
             ]
         },
         "configForm": {
@@ -162,32 +164,56 @@
                     "key": "schema",
                     "label": "Schema",
                     "type": "select",
-                    "help": "Which objects of the register the flow is about. To narrow further, set a scope (one property and one value) in the JSON pane.",
+                    "help": "Which objects of the register the flow is about.",
                     "required": true,
                     "optionsFrom": "/apps/openregister/api/v1/schemas"
+                },
+                {
+                    "key": "scope",
+                    "label": "Scope",
+                    "type": "object",
+                    "help": "Which objects of the schema the flow is about, as {\"property\": \"status\", \"value\": \"open\"}. It is recorded for the overview of rules and does not narrow what starts the flow."
+                },
+                {
+                    "key": "changedFields",
+                    "label": "Changed fields",
+                    "type": "list",
+                    "help": "For \"object updated\": start only when one of these properties changed. Leave empty for every update."
+                },
+                {
+                    "key": "transition",
+                    "label": "Transition",
+                    "type": "object",
+                    "help": "For \"object transitioned\": lists of names, as {\"actions\": [..], \"from\": [..], \"to\": [..]}. Leave empty for every transition."
+                },
+                {
+                    "key": "ignoreWritesFrom",
+                    "label": "Ignore writes from",
+                    "type": "list",
+                    "help": "Flows whose own writes do not start this one, by slug or id, so two flows cannot keep starting each other."
                 }
             ]
         },
         "validate": {
             "empty": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.locked, object.unlocked, object.reverted, object.transitioned, object.noteAdded, object.noteEdited, object.noteDeleted"
             },
             "next-null": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.locked, object.unlocked, object.reverted, object.transitioned, object.noteAdded, object.noteEdited, object.noteDeleted"
             },
             "next-good": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.locked, object.unlocked, object.reverted, object.transitioned, object.noteAdded, object.noteEdited, object.noteDeleted"
             },
             "next-bad": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.locked, object.unlocked, object.reverted, object.transitioned, object.noteAdded, object.noteEdited, object.noteDeleted"
             },
             "event-unknown": {
                 "threw": "InvalidArgumentException",
-                "message": "Unknown trigger event \"object.moved\". The engine fires: object.created, object.updated, object.deleted, object.transitioned."
+                "message": "Unknown trigger event \"object.moved\". The engine fires: object.created, object.updated, object.deleted, object.locked, object.unlocked, object.reverted, object.transitioned, object.noteAdded, object.noteEdited, object.noteDeleted."
             },
             "no-register": {
                 "threw": "InvalidArgumentException",
@@ -209,19 +235,19 @@
             },
             "cron-short": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.locked, object.unlocked, object.reverted, object.transitioned, object.noteAdded, object.noteEdited, object.noteDeleted"
             },
             "cron-no-runas": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.locked, object.unlocked, object.reverted, object.transitioned, object.noteAdded, object.noteEdited, object.noteDeleted"
             },
             "cron-unknown-user": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.locked, object.unlocked, object.reverted, object.transitioned, object.noteAdded, object.noteEdited, object.noteDeleted"
             },
             "cron-good": {
                 "threw": "InvalidArgumentException",
-                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.transitioned"
+                "message": "An object trigger must name an \"event\" — one of: object.created, object.updated, object.deleted, object.locked, object.unlocked, object.reverted, object.transitioned, object.noteAdded, object.noteEdited, object.noteDeleted"
             }
         },
         "execute": [
@@ -235,7 +261,13 @@
             "object.created",
             "object.updated",
             "object.deleted",
-            "object.transitioned"
+            "object.locked",
+            "object.unlocked",
+            "object.reverted",
+            "object.transitioned",
+            "object.noteAdded",
+            "object.noteEdited",
+            "object.noteDeleted"
         ]
     },
     {
@@ -247,7 +279,8 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowSideEffectFree",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowTriggerNode",
-            "OCA\\OpenRegister\\Service\\Flow\\Nodes\\TriggerScheduleNodeInterface"
+            "OCA\\OpenRegister\\Service\\Flow\\Nodes\\TriggerScheduleNodeInterface",
+            "OCA\\OpenRegister\\Service\\Flow\\Nodes\\TriggerWhileDisabledInterface"
         ],
         "id": "openregister.trigger-schedule",
         "name": "On a schedule",

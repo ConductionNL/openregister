@@ -81,9 +81,14 @@ final class ReferencedByServiceTest extends TestCase {
 	 *
 	 * @return ReferencedByService The service under test.
 	 */
-	private function service(array $tables, array $rowsBy, array &$capture, array $schemas, array $registers): ReferencedByService {
+	private function service(array $tables, array $rowsBy, array &$capture, array $schemas, array $registers, array|\Throwable|null $relating = null, array &$resolved = []): ReferencedByService {
 		$magicMapper = $this->createMock(MagicMapper::class);
 		$magicMapper->method('getExistingRegisterSchemaTables')->willReturn($tables);
+		if ($relating instanceof \Throwable) {
+			$magicMapper->method('tablesRelatingTo')->willThrowException($relating);
+		} else {
+			$magicMapper->method('tablesRelatingTo')->willReturn($relating);
+		}
 		$magicMapper->method('countObjectsInRegisterSchemaTable')->willReturnCallback(
 			static function (array $query, Register $register, Schema $schema) use ($rowsBy, &$capture): int {
 				$capture[] = $query;
@@ -105,7 +110,10 @@ final class ReferencedByServiceTest extends TestCase {
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
-			static fn ($id): Schema => $schemas[(int)$id]
+			static function ($id) use ($schemas, &$resolved): Schema {
+				$resolved[] = (int)$id;
+				return $schemas[(int)$id];
+			}
 		);
 
 		return new ReferencedByService(
@@ -257,5 +265,78 @@ final class ReferencedByServiceTest extends TestCase {
 		$result = $service->getReferencingGroups($this->object('uuid-address', 'Dorpsstraat 1'));
 
 		$this->assertSame(['Dorpsstraat 2'], array_column($result['groups'][0]['results'], 'title'));
+	}
+
+	/**
+	 * @return array{0: array<int, Register>, 1: array<int, Schema>, 2: array<int, array<int, ObjectEntity>>, 3: array<int, array<string, mixed>>}
+	 */
+	private function threeTables(): array {
+		return [
+			[1 => $this->register(1, 'zaken')],
+			[10 => $this->schema(10, 'melding'), 11 => $this->schema(11, 'inspectie'), 12 => $this->schema(12, 'vergunning')],
+			[
+				10 => [$this->object('uuid-melding', 'Melding 1')],
+				11 => [$this->object('uuid-inspectie', 'Inspectie 1')],
+				12 => [$this->object('uuid-vergunning', 'Vergunning 1')],
+			],
+			[
+				['registerId' => 1, 'schemaId' => 10, 'tableName' => 't10'],
+				['registerId' => 1, 'schemaId' => 11, 'tableName' => 't11'],
+				['registerId' => 1, 'schemaId' => 12, 'tableName' => 't12'],
+			],
+		];
+	}
+
+	/**
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function testOnlyTheTablesTheProbeFindsAreResolvedAndCounted(): void {
+		[$registers, $schemas, $rowsBy, $tables] = $this->threeTables();
+		$capture = [];
+		$resolved = [];
+		$relating = ['oc_openregister_table_1_11' => ['registerId' => 1, 'schemaId' => 11]];
+
+		$service = $this->service($tables, $rowsBy, $capture, $schemas, $registers, $relating, $resolved);
+		$result = $service->getReferencingGroups($this->object('uuid-address', 'Dorpsstraat 1'));
+
+		$this->assertSame(['inspectie'], array_map(static fn (array $group): string => $group['schema']['slug'], $result['groups']));
+		$this->assertSame(1, $result['total']);
+		$this->assertSame([11], $resolved);
+		// One count and one page read, both for the probed table only.
+		$this->assertCount(2, $capture);
+	}
+
+	/**
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function testAProbeThatFindsNoTableReadsNothing(): void {
+		[$registers, $schemas, $rowsBy, $tables] = $this->threeTables();
+		$capture = [];
+		$resolved = [];
+
+		$service = $this->service($tables, $rowsBy, $capture, $schemas, $registers, [], $resolved);
+		$result = $service->getReferencingGroups($this->object('uuid-address', 'Dorpsstraat 1'));
+
+		$this->assertSame([], $result['groups']);
+		$this->assertSame(0, $result['total']);
+		$this->assertSame([], $resolved);
+		$this->assertSame([], $capture);
+	}
+
+	/**
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function testWithoutAProbeAnswerEveryTableIsReadAsBefore(): void {
+		foreach ([null, new \RuntimeException('probe failed')] as $relating) {
+			[$registers, $schemas, $rowsBy, $tables] = $this->threeTables();
+			$capture = [];
+			$resolved = [];
+
+			$service = $this->service($tables, $rowsBy, $capture, $schemas, $registers, $relating, $resolved);
+			$result = $service->getReferencingGroups($this->object('uuid-address', 'Dorpsstraat 1'));
+
+			$this->assertSame(3, $result['total']);
+			$this->assertSame([10, 11, 12], $resolved);
+		}
 	}
 }

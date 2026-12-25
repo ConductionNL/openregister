@@ -41,6 +41,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -218,6 +219,35 @@ class FlowRunWorkerExpiryTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findQueued');
 
 		$this->pass();
+	}
+
+	/**
+	 * The failed expiry pass is logged, naming the error, and the queue is still claimed.
+	 *
+	 * @spec openspec/specs/flow-queue-fairness/spec.md#scenario-a-failing-expiry-pass-still-drains-the-queue
+	 */
+	public function testAFailingExpiryIsLoggedAndTheQueueIsStillClaimed(): void {
+		$this->config(['flow_run_retention_days' => '0', 'flow_run_stale_minutes' => '0']);
+		$this->mapper->method('expireQueuedBefore')
+			->willThrowException(new RuntimeException('database went away'));
+		$this->mapper->expects($this->once())->method('findQueued');
+
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			static function (string|\Stringable $message, array $context = []) use (&$logged): void {
+				$logged[] = [(string)$message, ($context['error'] ?? null)];
+			}
+		);
+		$this->worker = new FlowRunWorker(
+			$this->createMock(ITimeFactory::class),
+			new FlowRunWorkerServices($this->mapper, $this->advancer, $this->appConfig, $logger),
+			new FlowRunRecoveryServices()
+		);
+
+		$this->pass();
+
+		$this->assertContains(['[FlowRunWorker] Queued-run expiry pass failed', 'database went away'], $logged);
 	}
 
 	/**

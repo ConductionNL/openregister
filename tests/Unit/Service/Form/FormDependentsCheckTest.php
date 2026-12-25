@@ -217,6 +217,8 @@ class FormDependentsCheckTest extends TestCase {
 
 	/**
 	 * Spec scenario: a new required property unpublishes a form that lacks it, and its author is told.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-new-required-property-unpublishes-a-form-that-lacks-it
 	 */
 	public function testANewRequiredPropertyUnpublishesTheFormThatLacksIt(): void {
 		$assessment = $this->check->assess(schema: $this->ticketWithRequiredPriority());
@@ -233,6 +235,26 @@ class FormDependentsCheckTest extends TestCase {
 		$this->assertSame('form_unpublished', $this->sent[0]['subject']);
 		$this->assertSame('Contact opnemen', $this->sent[0]['parameters']['formTitle']);
 	}//end testANewRequiredPropertyUnpublishesTheFormThatLacksIt()
+
+	/**
+	 * Spec scenario: both owning apps' forms are judged against the proposed definition, and only the one without `priority` gets `required-unmapped`.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-the-owning-apps-forms-are-judged-against-the-proposed-definition
+	 */
+	public function testTheOwningAppsFormsAreJudgedAgainstTheProposedDefinition(): void {
+		$assessment = $this->check->assess(schema: $this->ticketWithRequiredPriority());
+
+		$this->assertSame(['form-a'], array_column($assessment['affected'], 'id'), 'only the form that maps no priority is broken');
+		$codes = array_column($assessment['affected'][0]['findings'], 'code');
+		$this->assertContains('required-unmapped', $codes);
+
+		// The form that maps priority is judged too: against a proposal whose enum drops one of its options it is reported, without required-unmapped.
+		$narrowed = $this->ticketWithRequiredPriority();
+		$narrowed->setProperties(['title' => ['type' => 'string'], 'priority' => ['type' => 'string', 'enum' => ['low']]]);
+		$byId = array_column($this->check->assess(schema: $narrowed)['affected'], 'findings', 'id');
+		$this->assertArrayHasKey('form-b', $byId, 'the form that maps priority was judged against the proposed definition');
+		$this->assertNotContains('required-unmapped', array_column($byId['form-b'], 'code'));
+	}//end testTheOwningAppsFormsAreJudgedAgainstTheProposedDefinition()
 
 	/**
 	 * A form its owning app registered without an unpublish closure is not reported unpublished, and its author is not told so.

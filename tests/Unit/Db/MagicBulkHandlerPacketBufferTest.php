@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicPacketSizing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -54,7 +54,7 @@ class MagicBulkHandlerPacketBufferTest extends TestCase {
 
 	#[DataProvider('packetSizes')]
 	public function testTheBufferFollowsThePacketSize(int $maxPacketSize, float $buffer): void {
-		$method = new ReflectionMethod(MagicBulkHandler::class, 'bufferFor');
+		$method = new ReflectionMethod(MagicPacketSizing::class, 'bufferFor');
 
 		self::assertSame($buffer, $method->invoke(null, $maxPacketSize));
 	}

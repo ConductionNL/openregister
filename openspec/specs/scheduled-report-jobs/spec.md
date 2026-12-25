@@ -122,6 +122,7 @@ On successful execution, the generated export SHALL be written into the report o
 - **GIVEN** a scheduled report whose stored `deliveryFolder` contains `../../etc`
 - **WHEN** the report runs
 - **THEN** the system rejects the delivery folder, does not write any file outside the owner's home, logs the rejection, and marks the run as failed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ScheduledReportServiceFilenameTest::testAPathTraversalInTheDeliveryFolderIsRejected
 
 ### Requirement: Row-cap failures and unexpected errors mark the report failed without retry-looping, isolated per report
 When `ExportService` throws `ExportTooLargeException` (or any other exception) during a scheduled run, `ScheduledReportService::runOne()` SHALL catch it, set `lastStatus = failed` with a human-readable `lastError`, and send the owner a failure notification — without re-throwing and without immediately re-attempting the run. `ScheduledReportJob` SHALL isolate each report's execution so that one report's failure does not prevent any other enabled, due report in the same pass from running.
@@ -132,6 +133,7 @@ When `ExportService` throws `ExportTooLargeException` (or any other exception) d
 - **THEN** `ExportTooLargeException` is caught, `lastStatus` is set to `failed` with a `lastError` mentioning the row count and limit
 - **AND** the owner receives a failure notification
 - **AND** the job does not immediately re-attempt the same report in the same pass
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ScheduledReportServiceRunOneTest::testExportTooLargeMarksFailedAndNotifiesWithoutThrowing
 
 #### Scenario: One report's failure does not block the others
 - **GIVEN** two enabled, due scheduled reports, A and B, where executing A raises an unexpected exception
@@ -190,6 +192,7 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **THEN** the export is written to the owner's configured Files folder
 - **AND** an email is sent to the resolved recipients with the export file attached
 - **AND** `lastStatus` is set to `success`
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testBothModeDeliversFilesAndEmail
 
 #### Scenario: Email-only mode never touches Files
 - **GIVEN** an enabled, due scheduled report with `deliveryMode: "email"`
@@ -197,6 +200,7 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **THEN** no Files write is attempted
 - **AND** the owner-resolved or configured recipients receive the export by email
 - **AND** `lastStatus` is set to `success`
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testEmailModeSendsEmailAndSkipsFiles and Service\ScheduledReportServiceEmailDeliveryTest::testDefaultRecipientIsOwnerEmailWhenNoneConfigured
 
 #### Scenario: Oversize export omits the attachment and falls back to Files with a link
 - **GIVEN** a scheduled report with `deliveryMode: "email"` whose rendered export exceeds the 10MB attachment cap
@@ -204,12 +208,14 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **THEN** the export is written to the owner's Files as a fallback (even though `deliveryMode` is `email` only)
 - **AND** the delivery email is sent without the export attached, its body noting the size and referencing the Files location
 - **AND** `lastStatus` is set to `success`
+- @e2e exclude a scheduled run with a 10MB export and a mail transport has no screen to observe; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testEmailModeOversizeFallsBackToFilesWithoutAttachment (written to Files once, sent without an attachment, the body names the limit and the Files location, lastStatus success)
 
 #### Scenario: Both-mode oversize export does not double-write Files
 - **GIVEN** a scheduled report with `deliveryMode: "both"` whose rendered export exceeds the 10MB attachment cap
 - **WHEN** the report runs
 - **THEN** the export is written to Files exactly once (by the Files leg; the email leg's fallback is skipped since it was already delivered)
 - **AND** the delivery email is sent without the export attached
+- @e2e exclude covered by tests/Unit/Service/ScheduledReportServiceEmailDeliveryTest.php::testBothModeOversizeDoesNotDoubleWriteFiles (phpunit)
 
 #### Scenario: Email leg failure under both mode is isolated from a successful Files leg
 - **GIVEN** a scheduled report with `deliveryMode: "both"` and `IMailer::send()` throwing (e.g. SMTP unreachable)
@@ -217,23 +223,27 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **THEN** the export is still written to the owner's Files
 - **AND** `lastStatus` is set to `email_failed` (not `failed`), with `lastError` describing the email failure
 - **AND** the owner is notified that the report was delivered, with a note that email delivery failed
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testEmailFailureIsIsolatedWhenFilesSucceeds
 
 #### Scenario: Email-only leg failure marks the report failed
 - **GIVEN** a scheduled report with `deliveryMode: "email"` and `IMailer::send()` throwing
 - **WHEN** the report runs
 - **THEN** nothing was delivered
 - **AND** `lastStatus` is set to `failed` with the email failure reason in `lastError`
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testEmailOnlyFailureMarksReportFailedWithoutTouchingFiles
 
 #### Scenario: Recipients default to the owner's own email address
 - **GIVEN** a scheduled report with `deliveryMode: "email"` and an empty `recipients` list, owned by a user with a Nextcloud email address on file
 - **WHEN** the report runs
 - **THEN** the delivery email is sent to the owner's own email address
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testDefaultRecipientIsOwnerEmailWhenNoneConfigured
 
 #### Scenario: Owner without an email address and no configured recipients fails the email leg
 - **GIVEN** a scheduled report with `deliveryMode: "email"`, an empty `recipients` list, and an owner with no email address on file
 - **WHEN** the report runs
 - **THEN** the email leg fails with a reason describing the missing recipient, without ever calling `IMailer::send()`
 - **AND**, if `deliveryMode` were `both` instead, the Files leg would still succeed and `lastStatus` would be `email_failed`
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testOwnerWithoutEmailAndNoRecipientsFailsEmailOnlyMode and Service\ScheduledReportServiceEmailDeliveryTest::testOwnerWithoutEmailStillDeliversFilesUnderBothMode
 
 ### Requirement: The delivered-notification wording MUST cover every delivery mode without a new notification subject
 `Notifier::prepareScheduledReportDelivered()` SHALL render mode-aware wording for the existing `scheduled_report_delivered` subject: Files-only wording for `deliveryMode: files` (unchanged from `scheduled-report-jobs`), email-only wording (no Files action link) for `deliveryMode: email`, and combined wording for `deliveryMode: both`. When the run's outcome carried an email failure reason (`lastStatus: email_failed`), the parsed message SHALL append a note describing the email failure. No new notification subject SHALL be introduced for any of these cases.
@@ -243,11 +253,13 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **WHEN** `Notifier::prepare()` renders it
 - **THEN** the parsed message references both the Files folder/filename and that the report was emailed
 - **AND** the notification includes the "Open Files" action
+- @e2e exclude a notification's wording, rendered with no screen of its own; asserted by phpunit:Notification\NotifierRenderGoldenTest::testEverySubjectRendersAsRecorded (golden case scheduled_report_delivered/full, mode both: the message names the folder and file and says it was emailed, with the Open files action)
 
 #### Scenario: Delivered notification with a failed email leg includes a note
 - **GIVEN** a `scheduled_report_delivered` notification with `mode: "both"` and a non-null `emailFailureReason`
 - **WHEN** `Notifier::prepare()` renders it
 - **THEN** the parsed message includes a note stating email delivery failed, alongside the successful Files delivery wording
+- @e2e exclude a notification's wording, rendered with no screen of its own; asserted by phpunit:Notification\NotifierRenderGoldenTest::testEverySubjectRendersAsRecorded (golden case scheduled_report_delivered/full, mode both with emailFailureReason: the message adds the email-failure note beside the Files wording)
 
 ### Requirement: A scheduled report can be a daily connection health report
 
@@ -264,6 +276,7 @@ A scheduled report SHALL carry a `kind`, `export` by default, which keeps today'
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `POST /api/scheduled-reports` with `kind` `connection-health`
 - **THEN** the response is 403 and no report is created
+- @e2e exclude {a controller refusal with no screen of its own; asserted by phpunit:Notifications\Controller\ScheduledReportsControllerRefusalsTest::testANonAdministratorMayNotCreateAConnectionReport (403 with the forbidden message, the service create is never called)}
 
 #### Scenario: no integriq, no false all clear
 
@@ -283,6 +296,7 @@ The connection report mail SHALL list first what needs attention: a connection w
 - **THEN** the administrators receive "Connection report {date}: 2 need attention"
 - **AND** the first part lists the failing synchronization with its message and the `llm` connection with its status message
 - **AND** the runs table shows 24 runs, 22 succeeded and 2 failed for that source, with the attached CSV holding the same rows
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Connection\ConnectionHealthReportBuilderTest::testAMorningWithOneFailingPull
 
 ### Requirement: A quiet day can stay quiet
 

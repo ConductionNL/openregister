@@ -24,6 +24,7 @@ the existing immutable hash-chained audit trail (`AuditTrailMapper`).
 #### Scenario: Every pack property is human-labelled
 - **WHEN** the `dsarPolicyPack` schema is imported
 - **THEN** every property (including nested items of the denial-grounds, escalation-tier, and retention-window collections) MUST carry a `title` and a `description`
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testEveryPolicyPackPropertyIsHumanLabelled (phpunit, the shipped register JSON)
 
 @e2e An administrator opens the policy-pack surface, views the default pack's deadline/escalation/denial/retention values, and each field shows its human-readable title.
 

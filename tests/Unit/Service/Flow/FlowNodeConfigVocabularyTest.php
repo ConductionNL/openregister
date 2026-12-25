@@ -69,6 +69,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\LoopNode;
 use OCA\OpenRegister\Service\Flow\Nodes\MergeNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSync;
 use OCA\OpenRegister\Service\Flow\Nodes\RouterNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode;
@@ -101,6 +102,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\RouterNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\WaitNode
  * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
@@ -118,6 +120,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
  */
 class FlowNodeConfigVocabularyTest extends TestCase {
 	use FiltersFlowLevelFindings;
@@ -387,6 +390,47 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	}//end testACorrectSubFlowStepPasses()
 
 	/**
+	 * An object-write step with transition inputs passes the publish preflight (REQ-FESR-019).
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWriteStepWithInputsPasses(): void {
+		$flow = $this->flowWith(
+			[
+				'id' => 'close-cases',
+				'type' => 'openregister.object-write',
+				'config' => [
+					'register' => 'cases',
+					'schema' => 'case',
+					'operation' => 'upsert',
+					'match' => [['property' => 'sourceId', 'value' => '{{key}}']],
+					'fields' => ['sourceId' => '{{key}}', 'status' => '{{status}}'],
+					'lifecycle' => 'import',
+					'inputs' => ['resultType' => '{{result}}'],
+				],
+			]
+		);
+
+		$report = $this->preflight()->inspect(flow: $flow);
+
+		$this->assertSame([], array_column($report['blocking'], 'reason'));
+		$this->preflight()->assertRunnable(flow: $flow);
+
+	}//end testAnObjectWriteStepWithInputsPasses()
+
+	/**
+	 * Every key the object-write sync options read is in the node's vocabulary, so none can be refused at publish.
+	 *
+	 * @return void
+	 */
+	public function testEveryObjectWriteSyncKeyIsInTheNodeVocabulary(): void {
+		$keys = $this->registry()->get('openregister.object-write')->configKeys();
+
+		$this->assertSame([], array_values(array_diff(ObjectWriteSync::CONFIG_KEYS, $keys)));
+
+	}//end testEveryObjectWriteSyncKeyIsInTheNodeVocabulary()
+
+	/**
 	 * A switch declaring config is refused — it reads none.
 	 *
 	 * An empty vocabulary is a real statement, not a missing one. An author who
@@ -434,6 +478,8 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	 * engine has never read them. Refusing them would refuse nearly every real
 	 * flow, which is a worse outcome than no check at all.
 	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#scenario-authoring-annotations-are-tolerated
+	 *
 	 * @return void
 	 */
 	public function testAnnotationKeysAreTolerated(): void {
@@ -453,6 +499,9 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 
 		$this->assertSame([], $report['blocking']);
 		$this->assertSame([], $this->nodeWarnings($report));
+		// The one-node fixture still draws whole-flow warnings (no trigger, no end);
+		// none of them may concern the annotated step.
+		$this->assertSame([], array_values(array_filter($report['warnings'], static fn (array $w): bool => $w['step'] === 'derive')));
 
 	}//end testAnnotationKeysAreTolerated()
 
@@ -468,6 +517,8 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	 * that is when it changes what the run does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#requirement-a-node-declares-the-config-keys-it-reads-and-stray-keys-are-refused-req-pf-004
 	 */
 	public function testABuriedNonDefaultOnErrorPolicyIsRefused(): void {
 		$flow = $this->flowWith(
@@ -509,6 +560,8 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	 * disagree about one document.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#requirement-a-node-declares-the-config-keys-it-reads-and-stray-keys-are-refused-req-pf-004
 	 */
 	public function testABuriedDefaultOnErrorPolicyOnlyWarns(): void {
 		$flow = $this->flowWith(
@@ -680,7 +733,7 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 		$byId = array_column($palette, null, 'id');
 
 		$this->assertArrayHasKey('openregister.end', $byId);
-		$this->assertSame(['error', 'message', 'next'], $byId['openregister.end']['configKeys']);
+		$this->assertSame(['error', 'message', 'next', 'scope'], $byId['openregister.end']['configKeys']);
 
 		// An empty declaration must survive as `[]`, not vanish — "reads no
 		// config" and "did not say" are different answers.

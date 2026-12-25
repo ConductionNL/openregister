@@ -249,8 +249,9 @@ class FlowRunCommit {
 	}//end firingStreamRef()
 
 	/**
-	 * The marking after a firing: one token off each consumed place, one on
-	 * each taken place.
+	 * The marking after a firing: off each consumed place, every token whose
+	 * stream the firing folded in (one when it folded none), and one on each
+	 * taken place.
 	 *
 	 * @param array<string, int> $marking The marking read inside the lock.
 	 * @param FlowFiring         $firing  The firing.
@@ -258,10 +259,11 @@ class FlowRunCommit {
 	 * @return array<string, int> The marking after.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	private static function markingAfter(array $marking, FlowFiring $firing): array {
 		foreach ($firing->froms as $from) {
-			$marking[$from] = (($marking[$from] ?? 0) - 1);
+			$marking[$from] = (($marking[$from] ?? 0) - $firing->tokensTakenFrom(place: $from));
 			if ($marking[$from] <= 0) {
 				unset($marking[$from]);
 			}
@@ -475,7 +477,7 @@ class FlowRunCommit {
 	private function applyDerivedStatus(FlowRun $run, FlowStreamRelease $release): array {
 		$streams = $this->rows->streams->findByRun(runUuid: (string)$run->getUuid());
 		$status = self::projectedStatus(streams: $streams, enabled: $release->enabled);
-		if ($this->holdsForeignClaim(run: $run, owner: $release->owner) === true) {
+		if ($this->holdsForeignClaim(run: $run, owner: $release->owner) === true || self::heldQueued(run: $run, status: $status) === true) {
 			$status = FlowRun::STATUS_RUNNING;
 		}
 
@@ -489,6 +491,23 @@ class FlowRunCommit {
 
 		return $streams;
 	}//end applyDerivedStatus()
+
+	/**
+	 * Whether a run its caller walks itself (a waited sub-flow) would show as queued between its steps.
+	 *
+	 * Shown as queued, the flow worker would take it up and walk it beside its caller, firing its
+	 * remaining steps twice; it stays running until its caller's walk ends.
+	 *
+	 * @param FlowRun $run    The run, locked.
+	 * @param string  $status The status the streams project.
+	 *
+	 * @return bool True when the run is held and would show as queued.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	private static function heldQueued(FlowRun $run, string $status): bool {
+		return $status === FlowRun::STATUS_QUEUED && ((($run->getContext() ?? [])[FlowRunQueueOptions::HELD_BY_CALLER] ?? false) === true);
+	}//end heldQueued()
 
 	/**
 	 * Whether another pass holds a live claim on this run.
@@ -588,9 +607,9 @@ class FlowRunCommit {
 
 		foreach ($placeItems as $place => $items) {
 			if (is_array($items) === true) {
-				$items = ObjectActionSecrets::redactItems(items: $items, ref: $ref);
+				$items = (new ObjectActionSecrets())->redactItems(items: $items, ref: $ref);
 				// A whole-string copy a later step made, e.g. `json.code`.
-				$placeItems[$place] = ObjectActionSecrets::redactCopies(data: $items, ref: $ref);
+				$placeItems[$place] = (new ObjectActionSecrets())->redactCopies(data: $items, ref: $ref);
 			}
 		}
 

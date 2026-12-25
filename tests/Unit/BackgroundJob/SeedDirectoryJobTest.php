@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\BackgroundJob\RecordedJobRuntime;
 use OCA\OpenRegister\BackgroundJob\RecordedTimedJob;
 use OCA\OpenRegister\BackgroundJob\SeedDirectoryJob;
@@ -71,7 +72,7 @@ class SeedDirectoryJobTest extends TestCase {
 	protected function tearDown(): void {
 		array_map('unlink', glob($this->dir . '/*'));
 		rmdir($this->dir);
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end tearDown()
 
 	private function job(): SeedDirectoryJob {
@@ -86,8 +87,9 @@ class SeedDirectoryJobTest extends TestCase {
 			}
 		);
 		$importer = $this->createMock(AppConfigurationImporterInterface::class);
-		$importer->method('importFromApp')->willReturnCallback(
-			function (string $appId): array {
+		$importer->method('importApp')->willReturnCallback(
+			function (AppImport $import): array {
+				$appId = $import->appId;
 				$this->imported[] = $appId;
 				return ['registers' => [], 'schemas' => [], 'objects' => ['o'], 'failed' => ['schemas' => [], 'objects' => []]];
 			}

@@ -330,6 +330,27 @@ class CasePlanServiceTest extends TestCase {
 	}//end testCreationRefusesBeforeWriting()
 
 	/**
+	 * A process task whose key binds no flow refuses the plan's creation,
+	 * naming the item, and nothing is written.
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-a-process-task-without-a-flow-is-refused
+	 */
+	public function testAProcessTaskWithoutAFlowIsRefusedAtCreation(): void {
+		$bad = CasePlanDefinitionTest::permitDefinition();
+		$bad['items'][] = ['key' => 'advies', 'type' => CaseItem::TYPE_PROCESS_TASK, 'name' => 'Advies'];
+		try {
+			$this->service()->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: $bad, actor: 'alice'));
+			$this->fail('a process task without a flow must be refused');
+		} catch (CaseValidationException $refusal) {
+			$this->assertStringContainsString("'advies' is a process task and names no flow", $refusal->getMessage());
+		}
+
+		$this->assertSame([], $this->items->rows, 'No plan item was created.');
+		$this->assertSame([], $this->audits->entries);
+	}//end testAProcessTaskWithoutAFlowIsRefusedAtCreation()
+
+	/**
 	 * Enable: a non-member is denied with the denial audited and nothing
 	 * else written; an unresolvable role denies; a member enables, the item
 	 * starts, and the enableable query reflects it.
@@ -479,6 +500,66 @@ class CasePlanServiceTest extends TestCase {
 		$this->expectException(DoesNotExistException::class);
 		$service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: 'no-plan', data: ['key' => 'x', 'type' => 'milestone'], actor: 'alice'));
 	}//end testAttachAdHocDerivesAuthorizationAndEntersAtOnce()
+
+	/**
+	 * Spec scenario: a plan whose items carry no run reference is read and transitioned like any other.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-a-case-plan-exists-without-any-flow-run
+	 */
+	public function testACasePlanWithoutAnyFlowRunIsReadAndTransitioned(): void {
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+
+		$plan = $service->getPlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice');
+		foreach ($this->items->findByObject(CaseFixtures::OBJECT) as $item) {
+			$this->assertNull($item->getFlowUuid(), 'the items carry no run reference');
+		}
+
+		$this->assertSame('available', self::states($plan)['application-complete']);
+
+		$done = $service->transition(transition: new CaseItemTransition(itemUuid: 'item-3', to: CaseItem::STATE_COMPLETED, actor: 'alice', reason: 'compleet'));
+
+		$this->assertSame(CaseItem::STATE_COMPLETED, $done->getState());
+		$this->assertSame('completed', self::states($service->getPlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice'))['application-complete'], 'the read after the transition is whole');
+		$trail = $this->audits->trail(3);
+		$this->assertSame('available->completed (user)', end($trail));
+	}//end testACasePlanWithoutAnyFlowRunIsReadAndTransitioned()
+
+	/**
+	 * Spec scenario: deleting the plan leaves the status it mirrored onto the object as it was.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-removing-the-plan-does-not-rewrite-history
+	 */
+	public function testRemovingThePlanDoesNotRewriteTheMirroredStatus(): void {
+		$writes = [];
+		$this->writer->method('mirrorStatus')->willReturnCallback(
+			static function (CaseItem $milestone) use (&$writes): bool {
+				$writes[] = 'status:' . $milestone->getItemKey();
+
+				return true;
+			}
+		);
+		$this->writer->method('mirrorResult')->willReturnCallback(
+			static function (CaseItem $row, string $result) use (&$writes): bool {
+				$writes[] = 'result:' . $result;
+
+				return true;
+			}
+		);
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+		$service->transition(transition: new CaseItemTransition(itemUuid: 'item-3', to: CaseItem::STATE_COMPLETED, actor: 'alice', reason: 'compleet'));
+		$this->assertSame(['status:application-complete'], $writes, 'the milestone mirrored its status onto the object');
+
+		$service->deletePlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice');
+
+		$this->assertSame(['status:application-complete'], $writes, 'deleting the plan writes nothing to the object');
+		$this->assertSame([], $this->items->findByObject(CaseFixtures::OBJECT), 'the plan items are gone');
+	}//end testRemovingThePlanDoesNotRewriteTheMirroredStatus()
 
 	/**
 	 * Two overlapping transitions on different items both succeed with their

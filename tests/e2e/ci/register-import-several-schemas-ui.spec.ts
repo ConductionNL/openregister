@@ -13,7 +13,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * saved nowhere; a file naming none of the register's schemas is refused with
  * "JSON import requires a specific schema".
  *
- * @e2e data-import-export::a-register-s-own-import-takes-an-export-of-several-of-its-schemas
+ * @e2e data-import-export::a-registers-own-import-takes-an-export-of-several-of-its-schemas
  *
  * HERMETIC. Slugs carry a run suffix; the register, schemas and records are
  * removed afterwards.

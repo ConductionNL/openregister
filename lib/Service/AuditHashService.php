@@ -321,7 +321,7 @@ class AuditHashService implements
 		// Sort keys for deterministic output.
 		ksort($data);
 
-		return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 	}//end getCanonicalJson()
 
 	/**
@@ -839,7 +839,7 @@ class AuditHashService implements
 	 */
 	private function sealedCoverage(int $sealed, int $total): float {
 		if ($total > 0) {
-			return round((($sealed / $total) * 100), 2);
+			return round((((float) $sealed / (float) $total) * 100.0), 2);
 		}
 
 		return 100.0;
@@ -1676,7 +1676,9 @@ class AuditHashService implements
 	 * @param int|null $from Start entry ID (inclusive), null for beginning.
 	 * @param int|null $to   End entry ID (inclusive), null for end.
 	 *
-	 * @return ChainWalk
+	 * @return array
+	 *
+	 * @phpstan-return ChainWalk
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
@@ -1694,10 +1696,14 @@ class AuditHashService implements
 	/**
 	 * Verify one window of the chain, stopping at the first break.
 	 *
-	 * @param ChainWalk $walk The walk so far.
+	 * @param array $walk The walk so far.
 	 * @param array<int, array<string, mixed>> $rows The window's rows, oldest first.
 	 *
-	 * @return ChainWalk
+	 * @phpstan-param ChainWalk $walk
+	 *
+	 * @return array
+	 *
+	 * @phpstan-return ChainWalk
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
@@ -1722,11 +1728,15 @@ class AuditHashService implements
 	 * forward and count it. Reporting this as a break would recreate the exact
 	 * ambiguity the tombstone exists to remove.
 	 *
-	 * @param ChainWalk $walk The walk so far.
+	 * @param array $walk The walk so far.
 	 * @param array<string, mixed> $row The row.
 	 * @param array<int, array{auditHash: string, reason: string}>|null $ledger The window's ledger entries, or null when tombstones are not proven.
 	 *
-	 * @return ChainWalk
+	 * @phpstan-param ChainWalk $walk
+	 *
+	 * @return array
+	 *
+	 * @phpstan-return ChainWalk
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
@@ -1751,11 +1761,15 @@ class AuditHashService implements
 	 * A tombstone whose ledger entry is missing or names another hash was not
 	 * written by a purge: it is a break at that row (#2328).
 	 *
-	 * @param ChainWalk $walk The walk so far.
+	 * @param array $walk The walk so far.
 	 * @param array<string, mixed> $row The tombstoned row, carrying a non-empty hash.
 	 * @param array<int, array{auditHash: string, reason: string}>|null $ledger The window's ledger entries, or null when tombstones are not proven.
 	 *
-	 * @return ChainWalk
+	 * @phpstan-param ChainWalk $walk
+	 *
+	 * @return array
+	 *
+	 * @phpstan-return ChainWalk
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
@@ -1838,10 +1852,14 @@ class AuditHashService implements
 	 * A post-cutover row is not a tamper break (nothing stored disagrees), so the
 	 * walk carries on and the report counts every such row.
 	 *
-	 * @param ChainWalk $walk The walk so far.
-	 * @param int       $id   The unsealed row's id.
+	 * @param array $walk The walk so far.
+	 * @param int   $id   The unsealed row's id.
 	 *
-	 * @return ChainWalk
+	 * @phpstan-param ChainWalk $walk
+	 *
+	 * @return array
+	 *
+	 * @phpstan-return ChainWalk
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-verification-shall-distinguish-legacy-unsealed-rows-from-unsealed-rows-written-after-the-cutover
 	 */
@@ -1881,10 +1899,14 @@ class AuditHashService implements
 	/**
 	 * Re-hash a sealed row over the walk's previous hash and compare.
 	 *
-	 * @param ChainWalk $walk The walk so far.
+	 * @param array $walk The walk so far.
 	 * @param array<string, mixed> $row The row, carrying a non-empty hash.
 	 *
-	 * @return ChainWalk
+	 * @phpstan-param ChainWalk $walk
+	 *
+	 * @return array
+	 *
+	 * @phpstan-return ChainWalk
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
@@ -1906,8 +1928,10 @@ class AuditHashService implements
 	/**
 	 * Whether a sealed row's stored hash is its content re-hashed over the walk's previous hash.
 	 *
-	 * @param ChainWalk            $walk The walk so far.
+	 * @param array                $walk The walk so far.
 	 * @param array<string, mixed> $row  The row, carrying a non-empty hash.
+	 *
+	 * @phpstan-param ChainWalk $walk
 	 *
 	 * @return bool True when the hashes match.
 	 */
@@ -1975,9 +1999,11 @@ class AuditHashService implements
 	 * apart — which for a tamper-evidence report would mean the "valid" and
 	 * "broken" answers disagreeing about what they counted.
 	 *
-	 * @param ChainWalk $walk The finished walk: where it broke (null when the range
+	 * @param array $walk The finished walk: where it broke (null when the range
 	 *                   is intact), the rows that re-hashed, carried no hash or
 	 *                   were lawfully purged, and the requested range.
+	 *
+	 * @phpstan-param ChainWalk $walk
 	 *
 	 * @return array{
 	 *     valid: bool,
@@ -2010,9 +2036,11 @@ class AuditHashService implements
 	/**
 	 * Whether a finished walk, the key boundary and the tombstone ledger together make an intact chain.
 	 *
-	 * @param ChainWalk                 $walk           The finished walk.
+	 * @param array                     $walk           The finished walk.
 	 * @param bool                      $boundaryIntact Whether the key boundary is intact.
 	 * @param array<string, mixed>|null $ledger         The tombstone ledger's verdict, or null without a ledger.
+	 *
+	 * @phpstan-param ChainWalk $walk
 	 *
 	 * @return bool True when the chain is valid.
 	 */
@@ -2025,7 +2053,9 @@ class AuditHashService implements
 	/**
 	 * The walk's counters as the report carries them, in report order.
 	 *
-	 * @param ChainWalk $walk The finished walk.
+	 * @param array $walk The finished walk.
+	 *
+	 * @phpstan-param ChainWalk $walk
 	 *
 	 * @return array<string, int|null> The counters.
 	 */
@@ -2041,9 +2071,11 @@ class AuditHashService implements
 	/**
 	 * The report's key-boundary, cutover and ledger fields, in report order.
 	 *
-	 * @param ChainWalk                 $walk           The finished walk.
+	 * @param array                     $walk           The finished walk.
 	 * @param bool                      $boundaryIntact Whether the key boundary is intact.
 	 * @param array<string, mixed>|null $ledger         The tombstone ledger's verdict, or null without a ledger.
+	 *
+	 * @phpstan-param ChainWalk $walk
 	 *
 	 * @return array<string, mixed> The fields.
 	 */

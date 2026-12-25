@@ -25,6 +25,7 @@ A flow document consists of `nodes[]` and `edges[]`. Each node MUST carry the `t
 - **WHEN** the run reaches the transition named `find-work`
 - **THEN** the dispatcher MUST execute `openregister.object-read` with that node's `config`
 - **AND** the edge MUST contribute only the target place
+- @e2e exclude engine-internal behaviour with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineTest::testAStepIsReadFromTheNodeAndTheEdgeOnlyNamesTheTarget
 
 ### Requirement: A pre-inversion document MUST be refused, never reinterpreted @e2e exclude engine-internal refusal — covered by FlowDefinitionBuilder unit tests
 
@@ -35,6 +36,7 @@ A document is pre-inversion if and only if any EDGE carries a non-empty `type`. 
 - **WHEN** the engine is asked to build it
 - **THEN** it MUST throw, naming that edge
 - **AND** it MUST NOT run the remaining nodes, because a flow that runs while skipping the step nobody claimed would report success having not done the work
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowDefinitionBuilderTest.php::testAnEdgeCarryingAStepIsRefusedAsPreInversionRatherThanReinterpreted (phpunit)
 
 ### Requirement: Converging edges MERGE by default; synchronising requires `join: true` @e2e exclude engine-internal lowering semantics — covered by FlowMergeTest
 
@@ -45,12 +47,14 @@ Where several edges converge on a node, the lowering MUST give that node ONE sha
 - **WHEN** exactly one branch is taken and its token reaches `done`
 - **THEN** `done` MUST fire on that single token
 - **AND** the run MUST NOT wait for the two branches that were never taken
+- @e2e exclude engine-internal graph and status logic with no screen of its own; asserted by phpunit:Service\Flow\FlowDefinitionBuilderTest::testConvergingEdgesAreAMergeSoTheNodeFiresAfterOnePredecessor
 
 #### Scenario: A declared join waits for all of its predecessors
 - **GIVEN** a node declaring `join: true` with two incoming edges
 - **WHEN** a token arrives on one edge only
 - **THEN** the node MUST NOT fire
 - **AND** it MUST fire once a token has arrived on both
+- @e2e exclude engine-internal graph and status logic with no screen of its own; asserted by phpunit:Service\Flow\FlowDefinitionBuilderTest::testADeclaredJoinWaitsForEveryIncomingEdge
 
 ### Requirement: A path MUST end deliberately, and a dead end MUST be reported @e2e exclude engine-internal connectivity check — covered by FlowDeadEndTest
 
@@ -63,16 +67,19 @@ A node with no outgoing edge is a dead end unless it ends the path deliberately.
 - **WHEN** the document is inspected
 - **THEN** the report MUST contain a `node-dead-end` warning naming `forgotten`
 - **AND** `blocking` MUST remain empty, because a dead end never blocks a save
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowDeadEndTest::testSinkNodeIsReported
 
 #### Scenario: A wired graph reports nothing
 - **GIVEN** the same document with `forgotten` connected onward to an end node
 - **WHEN** the document is inspected
 - **THEN** it MUST produce no `node-dead-end` warning
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowDeadEndTest::testWiredGraphIsSilent
 
 #### Scenario: `exit: true` ends a path whose type is not terminal
 - **GIVEN** a single node carrying `type: openregister.set-fields` and `exit: true`, with no edges
 - **WHEN** the document is inspected
 - **THEN** it MUST produce no `node-dead-end` warning
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowDeadEndTest::testExitFlagIsHonouredForAnOrdinaryType
 
 ### Requirement: Creating, editing and running a flow are named rights
 
@@ -187,6 +194,7 @@ The schedule sweep MUST catch the refusal PER FLOW, so one unrunnable flow does 
 - **WHEN** the sweep runs
 - **THEN** the first MUST be skipped with its refusal recorded on the flow
 - **AND** the second MUST still fire
+- @e2e exclude a background sweep with no screen of its own; asserted by phpunit:Service\Flow\FlowScheduleRefusalsGoldenTest::testADeadEndFlowIsSkippedAndReported (the dead-ended flow is skipped and reported, the flows after it fire) and Service\Flow\FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError (the refusal is stored on the flow as status error naming the nodes)
 
 ### Requirement: A flow MUST record its last run @e2e exclude persistence contract — covered by unit tests and Newman
 
@@ -198,12 +206,14 @@ A null `lastRunAt` MUST mean "has never run". The migration adding these columns
 - **GIVEN** a flow whose last run completed yesterday
 - **WHEN** a new run is queued and is still `queued`
 - **THEN** `lastRunAt` MUST still be yesterday's timestamp
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Flow\FlowRunServiceLastRunTest::testANonTerminalRunDoesNotOverwriteTheLastRun
 
 #### Scenario: A refused flow is distinguishable from one that never ran
 - **GIVEN** a flow refused for a dead end, which therefore has no `FlowRun` at all
 - **WHEN** the flow is read
 - **THEN** `status` MUST be `error` with a message naming the nodes
 - **AND** `lastRunAt` MUST be null, and the two MUST be distinguishable without reading run history
+- @e2e exclude engine-internal graph and status logic with no screen of its own; asserted by phpunit:Service\Flow\FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError
 
 ### Requirement: A node declares whether it triggers or ends a path
 
@@ -770,6 +780,7 @@ though it had been answered, when what happened is that nobody answered.
 - **GIVEN** a run suspended awaiting an answer
 - **WHEN** the resume endpoint is posted a decision
 - **THEN** the run MUST become due, and the awaiting node MUST receive the decision
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunServiceTest::testAnAnswerWakesTheRunAndTheAwaitingNodeReceivesTheDecision
 
 #### Scenario: A nudge is not an answer
 - **GIVEN** a run suspended awaiting an answer
@@ -979,6 +990,7 @@ attribution-requiring node will later reject one step at a time.
 - **WHEN** a run is queued
 - **THEN** the run carries a non-empty `runAs`
 - **AND** it carries a `triggeredBy` describing what caused it
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAttributionTest::testARunRecordsBothValuesOnEveryDispatchPath (manual, event, schedule)
 
 #### Scenario: Access decisions read runAs, not triggeredBy
 - **GIVEN** a run whose `runAs` and `triggeredBy` differ
@@ -1026,6 +1038,7 @@ MUST yield a run scoped to the flow's tenant rather than to none.
 - **GIVEN** a flow owned by user A
 - **WHEN** user B runs it manually
 - **THEN** the run's `runAs` is B
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAttributionTest::testAManualRunByAnotherUserIsNeverTheOwnersRun
 
 #### Scenario: A scheduled run acts as its trigger's declared identity
 - **GIVEN** a flow owned by user A whose schedule trigger declares `runAs` C
@@ -1063,11 +1076,13 @@ writing anything.
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the missing `runAs`
 - **AND** the flow MUST NOT be stored
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testADisabledFlowsScheduleTriggerSavesWithoutRunAsButCannotBeEnabled (the validator throws, so nothing is stored)
 
 #### Scenario: A schedule trigger naming a non-existent user is refused at save
 - **GIVEN** a schedule trigger whose `runAs` names a user that does not resolve
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the unresolvable user
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testAScheduleTriggerNamingAGhostIsRefusedNamingTheUser
 
 #### Scenario: A disabled flow's schedule trigger may wait for its runAs
 - **GIVEN** a flow saved with `enabled` false whose schedule trigger has a valid
@@ -1077,6 +1092,7 @@ writing anything.
 - **THEN** the save MUST succeed, and the flow MUST NOT fire while disabled
 - **AND** a malformed cron or timezone, or a `runAs` naming a user that does not
   resolve, MUST still be refused
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testADisabledFlowsScheduleTriggerSavesWithoutRunAsButCannotBeEnabled, testADisabledFlowsScheduleTriggerIsOtherwiseStillChecked
 - **AND** saving the same flow with `enabled` true MUST be refused, naming the
   missing `runAs`, until an administrator names the account
 
@@ -1133,12 +1149,14 @@ check names itself in the log entry's `checkId` and keeps `stopped`, as does a `
 - **GIVEN** a stored run with status `stopped` whose last log entry is an End step with status `stopped` and no `checkId`
 - **WHEN** it is read
 - **THEN** `outcome` is `completed` and `status` is `stopped`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunMapperLightListTest::testAStopAtAnEndStepReadsAsCompleted
 
 #### Scenario: A run an oversight check stopped
 
 - **GIVEN** a stored run with status `stopped` whose log entry has status `stopped` and a `checkId`
 - **WHEN** it is read
 - **THEN** `outcome` is `stopped`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunMapperLightListTest::testAStopByACheckStaysStopped
 
 ### Requirement: A flow can be tried against an object without effect
 
@@ -1199,12 +1217,14 @@ SHALL accept `scope[<property>]=<value>`, returning the rules with exactly that 
   object trigger node is scoped to `caseType` `b`
 - **WHEN** the inventory is asked with `scope[caseType]=a`
 - **THEN** it lists the calculation and the state field block, and not the flow
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleInventoryServiceTest::testAScopeFilterKeepsThatScopeAndTheSchemaWideRules
 
 #### Scenario: No filter
 
 - **GIVEN** the same schema
 - **WHEN** the inventory is asked without a scope
 - **THEN** it lists all three rules, each with its scope or `null`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleInventoryServiceTest::testWithoutAFilterEveryRuleIsListedWithItsScope
 
 ### Requirement: A trigger naming another user MUST be refused without a grant
 
@@ -1220,11 +1240,13 @@ to be present and resolvable; this adds that the author must be entitled to it.
 - **WHEN** they save a flow whose schedule trigger names that user
 - **THEN** the save is refused, naming both parties
 - **AND** the flow is not stored
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testAnUngrantedTriggerRefusalNamesBothPartiesAndStampsNothing
 
 #### Scenario: A trigger naming the author is unaffected
 
 - **WHEN** an author saves a schedule trigger naming themselves
 - **THEN** the save succeeds without consulting the grant store
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testNamingYourselfNeedsNoGrant, testNamingYourselfSavesEvenWhenTheGrantStoreIsDown
 
 ### Requirement: A run MUST be able to park awaiting consent
 
@@ -1244,6 +1266,7 @@ On resume the identity and the grant MUST both be re-resolved, per
   request can be raised
 - **THEN** the run enters `awaiting_consent`
 - **AND** it names the pending grant
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunServiceConsentParkingTest::testRunWithParkInstructionsIsParkedAwaitingConsent, FlowConsentParkingTest::testParkingRecordsWhoItWaitsOnAndSetsNoTimer
 
 #### Scenario: Granting consent resumes the parked run
 
@@ -1270,12 +1293,14 @@ switch SHALL be recorded in the audit trail with the actor.
 - **WHEN** the rule inventory for that schema is read
 - **THEN** four entries are returned in evaluation order
 - **AND** each names its source annotation and whether it is enabled
+- @e2e exclude rule inventory asserted in unit tests, no screen of its own; asserted by phpunit:Service\Rules\RuleInventoryServiceTest::testAnAdministratorReadsWhatWillRunInEvaluationOrder
 
 #### Scenario: a removed annotation leaves the inventory
 
 - **GIVEN** the same schema with the lifecycle condition removed and saved
 - **WHEN** the inventory is read again
 - **THEN** three entries are returned and the condition is absent
+- @e2e exclude covered by tests/Unit/Service/Rules/RuleInventoryServiceTest.php::testARemovedAnnotationLeavesTheInventory (phpunit)
 
 #### Scenario: switching a rule off is an audited act
 
@@ -1301,6 +1326,7 @@ last run and the last error after the detail rows are pruned.
 - **WHEN** the object is saved and the rule is evaluated
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleRunRecorderTest::testARefusalIsRecordedWithItsDecidingOperand
 
 #### Scenario: a calculation over an absent operand says which one
 
@@ -1342,6 +1368,7 @@ job with a preview and a per-object outcome, under the same ceiling.
 - **WHEN** the rule runs
 - **THEN** the run is refused, the refusal names the rule and 4,000
 - **AND** no object was modified
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleCeilingServiceTest::testASelectionAboveTheCeilingIsRefusedNamingBothNumbers (the refusal throws before any write, and says nothing was written)
 
 #### Scenario: a rule is tried before it is saved
 
@@ -1374,6 +1401,7 @@ undergoes that event.
 - **GIVEN** the same flow, saved but disabled
 - **WHEN** a user creates a `melding` record
 - **THEN** no run is queued for the flow
+- @e2e exclude trigger dispatch with no screen of its own (no run appears, so there is nothing to see); asserted by phpunit:Service\Flow\FlowLocatorTest::testADisabledFlowIsNotDispatchedByATrigger, with Service\Flow\FlowLocatorTest::testADispatchableFlowIsReturned as its positive control
 
 ### Requirement: The dispatcher establishes and unconditionally clears the run context around every step @e2e exclude engine-internal execution context; asserted by dispatcher unit tests including the leak-direction test
 
@@ -1386,21 +1414,25 @@ Nested dispatch SHALL restore the enclosing context rather than clearing it: a s
 #### Scenario: The context names the step being dispatched
 - **WHEN** the engine dispatches a node
 - **THEN** the ambient context names that run, that node id, and that step's sequence
+- @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineAttributionTest::testEachStepSeesItsOwnFrame
 
 #### Scenario: A throwing step still clears the context
 - **WHEN** a dispatched node throws
 - **THEN** the context is cleared before control leaves the dispatcher
 - **AND** a write performed afterwards outside any run is unattributed
+- @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineAttributionTest::testAThrowingStepStillClearsItsFrame
 
 #### Scenario: A suspended step clears the context
 - **WHEN** a node suspends the run to await a signal or a time
 - **THEN** the context is cleared
 - **AND** the run's later resumption establishes a fresh context for the step it resumes into
+- @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineAttributionTest::testASuspendedRunClearsItsFrame (a suspending step leaves no frame behind) and OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineAttributionTest::testStepNumbersContinueFromTheBase (a later pass of the run opens a fresh frame per step, numbered on from where the run stopped)
 
 #### Scenario: A sub-flow does not leak into its parent
 - **WHEN** a node dispatches a sub-flow run and that sub-flow completes
 - **THEN** writes during the sub-flow are attributed to the sub-flow's run and nodes
 - **AND** the parent run's subsequent steps are attributed to the parent run
+- @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunContextTest::testNestedPopRestoresTheParentFrame
 
 ### Requirement: A run's history names what each step touched
 
@@ -1414,6 +1446,7 @@ The objects a run touched SHALL be readable alongside the run's step history, so
 #### Scenario: The step history remains authoritative for execution
 - **WHEN** attribution for a step is absent because no write occurred
 - **THEN** the step is still present in the history with its own status and timing
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowStepHistoryTest.php::testAStepThatWroteNothingIsStillRecordedWithItsStatusAndTiming (phpunit)
 
 ### Requirement: A flow step can add or remove a tag on an object
 
@@ -1436,6 +1469,7 @@ pass through unchanged.
 - **GIVEN** a flow running as a user who can read but not update leads
 - **WHEN** its tag step reaches a lead
 - **THEN** the step fails naming the lead's uuid and the lead's tags are unchanged
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Nodes\TagObjectNodeTest::testAnIdentityThatMayReadButNotUpdateIsRefusedNamingTheObject
 
 ### Requirement: The tag step changes nothing that is already so
 
@@ -1449,12 +1483,14 @@ tag only when that tag has no colour.
 - **GIVEN** a flow triggered on `tag.assigned` for "Large deal" whose step adds "Large deal"
 - **WHEN** a user tags a lead "Large deal"
 - **THEN** the flow runs once and its step assigns nothing
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Nodes\TagObjectNodeTest::testAddingATagTheObjectAlreadyHasAssignsNothing
 
 #### Scenario: an administrator's colour is kept
 
 - **GIVEN** a tag "Large deal" an administrator coloured `2d7b3f`
 - **WHEN** a flow's step adds "Large deal" with colour `d94c3d`
 - **THEN** the tag keeps colour `2d7b3f`
+- @e2e exclude covered by tests/Unit/Files/Service/File/TaggingHandlerTest.php::testAnAdministratorsColourIsKept (phpunit)
 
 ### Requirement: An object trigger can start a flow on a state change
 
@@ -1523,6 +1559,7 @@ object-write step when it deletes, SHALL declare rights.
 - **GIVEN** an administrator on the action rights settings screen
 - **WHEN** they mark node type `openconnector.source-call` as requiring `flow.node.source-call` and grant it to group `integration-builders`
 - **THEN** `GET /api/flow/node-catalog` for a planner outside that group lists the source-call step with `locked: true` and `requiresRight: "flow.node.source-call"`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeRightsGuardTest.php::testThePaletteIsLockedForACallerWithoutTheRight and tests/Unit/Controller/FlowControllerNodeRightsTest.php::testTheNodeCatalogueLocksAStepTheCallerMayNotUse (phpunit)
 
 ### Requirement: A flow with a restricted step is saved only by someone who holds its right
 
@@ -1560,6 +1597,7 @@ right with its app, its description and the node types that require it.
 - **GIVEN** an instance where an administrator narrowed `flow.create` to group `flow-authors`
 - **WHEN** Open Register is upgraded to the release with node rights
 - **THEN** `GET /api/settings/action-rights` shows `flow.create` still granted to `flow-authors`, and `flow.node.send-email` granted to administrators
+- @e2e exclude covered by tests/Unit/Repair/InitializeFlowNodeRightsTest.php::testADeclaredRightIsAddedWithoutTouchingTheAdministratorsChoice (phpunit)
 
 #### Scenario: the catalogue shows a node right
 
@@ -1686,23 +1724,27 @@ stream then.
 - **WHEN** the wait on the empty dispatch branch fires with no items
 - **THEN** the run MUST NOT suspend
 - **AND** the collect branch MUST advance in the same pass
+- @e2e exclude engine-internal suspension with no screen of its own; asserted by phpunit:Service\Flow\Nodes\WaitNodeTest::testAnEmptyFiringDoesNotSuspendTheRun (the node returns no items and does not suspend) and Service\Flow\FlowEngineStreamWalkTest::testAWaitOnAnEmptyBranchDoesNotPauseTheRun (a real wait node on the branch the routing left empty parks nothing, and the collect branch runs to its end in the same pass)
 
 #### Scenario: A wait carrying work still suspends
 - **GIVEN** the same wait node and configuration
 - **WHEN** it fires with one or more items on its first pass
 - **THEN** it MUST suspend its own stream with the resolved `resumeAt`
 - **AND** a sibling stream with work MUST keep advancing
+- @e2e exclude engine-internal suspension with no screen of its own; asserted by phpunit:Service\Flow\Nodes\WaitNodeTest::testAWaitCarryingItemsStillSuspends (the node suspends when it carries items) and Service\Flow\FlowEngineStreamWalkTest::testAWaitCarryingWorkParksItsStreamWithItsResumeAtAndTheSiblingAdvances (a real wait node on one branch parks only its stream, with the resumeAt it resolved, while the sibling branch runs to its end)
 
 #### Scenario: A resumed wait passes its items through
 - **GIVEN** a run woken by the worker because `resumeAt` has passed
 - **WHEN** the wait node runs a second time with `resuming` set
 - **THEN** it MUST return its items unchanged rather than suspend again
+- @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\WaitNodeTest::testResumingPassesItemsThrough
 
 #### Scenario: A one-branch flow is unchanged
 - **GIVEN** a flow whose marking never holds more than one token
 - **WHEN** any node suspends
 - **THEN** the run MUST park exactly as it does today, with the same stored
   marking and the same `resumeAt`
+- @e2e exclude engine-internal suspension with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineStreamWalkTest::testAOneBranchFlowThatSuspendsParksAsTheLegacyWalk (the stream walk and the single-stream walk park the same run with the same marking and resumeAt)
 
 ### Requirement: The execution core is a Petri net (REQ-FE-002)
 
@@ -1851,6 +1893,7 @@ the last try SHALL reach the step's `onError` policy.
 - **WHEN** the called service fails twice and answers the third time
 - **THEN** the run completes normally
 - **AND** the run trace for the step shows three attempts, two failed and one succeeded
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineRetryTest::testAStepThatFailsTwiceThenAnswersCompletesTheRun
 
 #### Scenario: limits above the cap are refused
 
@@ -1873,6 +1916,7 @@ edge SHALL be refused, naming the node.
 - **WHEN** the flow runs on three items and the mapping fails for one
 - **THEN** two items continue on the normal edge and one reaches the notification node with `json.error.message` set
 - **AND** the run ends `completed`, and the trace marks the step `branched` with one item
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowEngineErrorBranchTest.php::testOneFailedItemTakesTheErrorEdgeAndTwoWalkOn (phpunit)
 
 #### Scenario: a branch to nowhere is refused
 
@@ -1905,6 +1949,7 @@ rules use each named condition.
 - **GIVEN** two named conditions that reference each other
 - **WHEN** the schema is saved
 - **THEN** the save fails naming both conditions
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Db\SchemaMapper\NamedConditionCheckTest::testACycleIsRefusedNamingBothConditions
 
 #### Scenario: an unresolvable reference refuses rather than passes
 
@@ -1919,6 +1964,7 @@ rules use each named condition.
 - **GIVEN** a named condition used by three rules
 - **WHEN** the inventory for the schema is read
 - **THEN** the three rules are listed against that condition
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleInventoryNamedConditionsTest::testTheInventorySaysWhoUsesIt
 
 ### Requirement: A condition may read the value before the write and the value after it (REQ-RCT-002)
 
@@ -1948,6 +1994,7 @@ operands decided the verdict.
 - **GIVEN** a rule declaring that it requires a prior value, attached to a create trigger
 - **WHEN** the schema is saved
 - **THEN** the save fails naming the rule
+- @e2e exclude covered by tests/Unit/Service/Rules/NamedConditionTest.php::testARuleNeedingABeforeValueCannotBeAttachedToACreate (phpunit)
 
 ### Requirement: A condition compares a date to now, in calendar or business units (REQ-RCT-003)
 
@@ -1978,6 +2025,7 @@ objects rather than evaluated per object.
 - **GIVEN** a rule in business units whose calendar cannot be resolved
 - **WHEN** the schema is saved
 - **THEN** the save fails naming the calendar
+- @e2e exclude engine behaviour with no screen of its own (a schema-save refusal); asserted by phpunit:Service\Rules\RelativeTimeConditionTest::testABusinessUnitWithNoCalendarIsRefusedAtSave
 
 #### Scenario: the sweep is a query, not a loop
 
@@ -2098,12 +2146,14 @@ when it cannot reach what it needs to decide.
 - **GIVEN** a signed-in user in the same organisation as a flow, who does not own it and is not invited to run it
 - **WHEN** they call any endpoint that runs it
 - **THEN** the run is refused and no run row is created
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAuthorizationTest::testAColleagueWhoNeitherOwnsItNorMayEditIsRefused (the resolver refuses before any run is queued)
 
 #### Scenario: the owner may run their own flow
 
 - **GIVEN** the flow's owner, holding only the seeded `flow.run` right
 - **WHEN** they run it
 - **THEN** it runs
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunAuthorizationTest.php::testTheOwnerMayRunTheirOwnFlow (phpunit)
 
 #### Scenario: the editing right alone does not run somebody else's flow
 
@@ -2117,6 +2167,7 @@ when it cannot reach what it needs to decide.
 - **GIVEN** an imported flow that nobody has adopted
 - **WHEN** an administrator runs it
 - **THEN** the run is refused, naming the missing owner
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunAuthorizationTest.php::testAnUnownedFlowIsRefusedToEveryone (phpunit)
 
 ### Requirement: A declaration says which store it governs (REQ-FRH-002)
 
@@ -2138,22 +2189,26 @@ An owner or an administrator SHALL be able to invite a user or a group to run on
 - **GIVEN** a flow owned by one colleague and a second colleague without `flow.update`
 - **WHEN** the owner invites the second colleague and the second colleague runs the flow
 - **THEN** the run SHALL start
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree (data set 'invited user': the run decision admits the invitee)
 
 #### Scenario: An invitation to a group admits its members
 - **GIVEN** a flow owned by one colleague and a group the second colleague is in
 - **WHEN** the owner invites the group and the second colleague runs the flow
 - **THEN** the run SHALL start
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree (data set 'invited group')
 
 #### Scenario: A withdrawn invitation refuses again
 - **GIVEN** the second colleague's invitation is taken back
 - **WHEN** the second colleague runs the flow
 - **THEN** the run SHALL be refused and no run row SHALL be created
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testWithdrawingAnInvitationRefusesTheNextRun (the run decision is refused, so nothing is queued)
 - **AND** a caller who can still see the flow (a `read` share) SHALL be told it is not shared with them to run; one who cannot see it SHALL get the same answer as for a flow that does not exist
 
 #### Scenario: Only the owner or an administrator invites
 - **GIVEN** a flow and a colleague who does not own it
 - **WHEN** that colleague tries to invite somebody to run it
 - **THEN** the invitation SHALL be refused and the share list SHALL be unchanged
+- @e2e exclude a share-list rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testARecipientCannotEditDeleteOrReshare (a non-owner's share update is refused and the list stays as it was)
 
 ### Requirement: A manual trigger declares where the person goes next
 
@@ -2327,6 +2382,7 @@ run anyway. Source: integriq#1969.
 - **THEN** the node runs on the 2 new items, the 2 others pass through
   unchanged, the step returns 4 items
 - **AND** the step's log entry reads "4 in, 4 out, 2 unactioned"
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:RegistryStepDispatcherStepConditionTest::testSkipRunsTheNodeOnMatchesAndPassesTheRestThroughUnchanged
 
 #### Scenario: Drop mode removes the other items inline
 
@@ -2334,6 +2390,7 @@ run anyway. Source: integriq#1969.
 - **WHEN** it receives the same 4 items
 - **THEN** the step returns the node's output for the 2 new items only
 - **AND** the step's log entry reads "4 in, 2 out, 2 dropped"
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:RegistryStepDispatcherStepConditionTest::testDropRemovesTheItemsTheConditionDoesNotHoldFor
 
 #### Scenario: A condition without a mode is refused at save
 
@@ -2341,7 +2398,7 @@ run anyway. Source: integriq#1969.
 - **WHEN** the flow is saved
 - **THEN** the preflight refuses it with reason `step-condition-invalid`
 
-@e2e exclude engine behaviour with no screen of its own; asserted by phpunit:RegistryStepDispatcherStepConditionTest and FlowNodePreflightStepConditionTest
+@e2e exclude engine behaviour with no screen of its own; asserted by phpunit:RegistryStepDispatcherStepConditionTest and FlowNodePreflightStepConditionTest::testAConditionWithoutAModeIsRefused
 
 ### Requirement: A code step runs authored JavaScript outside Nextcloud
 
@@ -2357,18 +2414,21 @@ only to the hosts listed in `egress`.
 - **WHEN** the administrator publishes a flow with an `openregister.code` step in `perItem` mode whose source upper-cases `json.naam`, and runs it on two items
 - **THEN** the step returns two items with `naam` upper-cased
 - **AND** the run trace for the step records the source, its hash, the items in and the items out
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/CodeNodeTest.php::testItSendsTheJsonOfEachItemWithTheLimitsAndPairsTheAnswers and tests/Unit/Service/Flow/Nodes/CodeNodeRunnerAndRightTest.php::testTheStepReportRecordsTheSourceItsHashAndTheRunnersLogs (phpunit)
 
 #### Scenario: code that runs too long is stopped
 
 - **GIVEN** the same flow with `timeoutMs: 1000` and a source that loops forever
 - **WHEN** the flow runs
 - **THEN** the step fails with a timeout after about one second and the edge's `onError` policy decides what happens next
+- @e2e exclude covered by exapps/flow-code-runner/test/run.test.js 'stops code that runs too long' and 'stops an awaited promise that never settles at the timeout' (node --test; the runner ends the isolate at timeoutMs and answers the step as failed)
 
 #### Scenario: code cannot reach an undeclared host
 
 - **GIVEN** a code step with an empty `egress` list whose source calls `fetch("https://example.org")`
 - **WHEN** the flow runs
 - **THEN** the step fails with a message that network access is not declared, and no request leaves the runner
+- @e2e exclude covered by exapps/flow-code-runner/test/run.test.js 'refuses a fetch to a host the step does not declare' (node --test) and exapps/flow-code-runner/test/egress.test.js 'refuses a host outside the egress, comparing in lower case' (node --test)
 
 ### Requirement: Without the runner the code step is hidden and refused
 

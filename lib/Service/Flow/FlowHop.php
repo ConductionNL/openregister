@@ -142,7 +142,8 @@ abstract class FlowHop {
 
 	/**
 	 * The log entry of a step that failed, with its own report: a step that
-	 * failed half-way records what it did before the throw.
+	 * failed half-way records what it did before the throw, and what it
+	 * received (count and the same capped sample a completed step keeps).
 	 *
 	 * @param Throwable $error The failure.
 	 *
@@ -153,6 +154,8 @@ abstract class FlowHop {
 	 */
 	public function failedEntry(Throwable $error): array {
 		$entry = $this->head(status: 'failed') + [
+			'itemsIn' => count($this->itemsIn),
+			'input' => $this->sample(items: $this->itemsIn),
 			'error' => $error->getMessage(),
 			'durationMs' => $this->elapsedMs(),
 		];
@@ -210,7 +213,8 @@ abstract class FlowHop {
 	}//end stoppedEntry()
 
 	/**
-	 * The log entry of a hop whose step asked to wait.
+	 * The log entry of a hop whose step asked to wait, with what the step reported before it did:
+	 * a repeat step that pauses between slices reports each slice's outcomes and pages there.
 	 *
 	 * @param FlowSuspension $suspension The suspension.
 	 *
@@ -219,12 +223,12 @@ abstract class FlowHop {
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
 	 */
 	public function suspendedEntry(FlowSuspension $suspension): array {
-		return [
+		return $this->withReport(entry: [
 			'transition' => $this->name(),
 			'startedAt' => $this->moment(),
 			'status' => 'suspended',
 			'reason' => $suspension->getMessage(),
-		];
+		]);
 	}//end suspendedEntry()
 
 	/**
@@ -249,7 +253,7 @@ abstract class FlowHop {
 	 * @return integer The duration.
 	 */
 	private function elapsedMs(): int {
-		return (int)round((microtime(true) - $this->startedAt) * 1000);
+		return (int)round((microtime(true) - $this->startedAt) * 1000.0);
 	}//end elapsedMs()
 
 	/**
@@ -269,20 +273,15 @@ abstract class FlowHop {
 
 	/**
 	 * A bounded sample of an item list. It always carries the true `count`,
-	 * and `truncated` says whether `items` is all of them.
+	 * and `truncated` says whether `items` is all of them. Each sampled item is
+	 * bounded in bytes too (FlowLogItemCap).
 	 *
 	 * @param array $items The item list.
 	 *
 	 * @return array{count: int, truncated: bool, items: array<int, mixed>} The sample.
 	 */
 	private function sample(array $items): array {
-		$total = count($items);
-
-		return [
-			'count' => $total,
-			'truncated' => ($total > FlowEngine::LOG_ITEM_SAMPLE),
-			'items' => array_slice($items, 0, FlowEngine::LOG_ITEM_SAMPLE),
-		];
+		return (new FlowLogItemCap())->sample(items: $items);
 	}//end sample()
 
 	/**

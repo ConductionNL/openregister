@@ -33,6 +33,7 @@ previous owner.
 - **THEN** the stored flow's `owner` MUST be that user's uid, and the
   adoption MUST be audited
   and `FlowAdoptionTest` (service)
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\FlowControllerTest::testAdoptSetsTheCallerAsOwner, Service\Flow\FlowAdoptionTest::testAdoptSetsTheCallerAsOwner and Service\Flow\FlowAdoptionTest::testTheAdoptionIsAudited
 
 #### Scenario: Adoption is not a takeover
 
@@ -40,6 +41,7 @@ previous owner.
 - **WHEN** a caller posts to its adopt action
 - **THEN** the request MUST be refused with reason `already-owned` and the
   owner MUST be unchanged
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowAdoptionTest.php::testAdoptionIsNotATakeover (phpunit)
 
 #### Scenario: An adopted and enabled flow dispatches
 
@@ -55,6 +57,7 @@ previous owner.
 - **WHEN** a caller with no session, or without the `flow.update` right,
   posts to a flow's adopt action
 - **THEN** the request MUST be refused (401 / 403) and no owner written
+- @e2e exclude an HTTP contract (401/403) with no screen of its own; asserted by phpunit:Controller\FlowControllerTest::testAdoptRequiresASession (no session: 401, adopt never called) and phpunit:Controller\FlowControllerTest::testAdoptIsRefusedWithoutTheRight (right not held: 403, adopt never called)
 
 ### Requirement: Every non-exit node continues somewhere (REQ-FS-010)
 
@@ -79,6 +82,7 @@ without an OpenRegister change.
 - **WHEN** the flow is saved
 - **THEN** the flow IS stored
 - **AND** the response carries a warning naming `review`
+- @e2e exclude the save's answer body with no screen of its own; asserted by phpunit:Controller\FlowControllerDeadEndSaveTest::testADeadEndIsStoredAndTheAnswerWarnsNamingTheNode (201, stored, warning names review) with the control testAnExitNodeSavesWithoutADeadEndWarning
 
 #### Scenario: A dead end refuses to run
 
@@ -123,6 +127,7 @@ is accepted. It SHALL NOT reuse the run lifecycle vocabulary
 - **WHEN** it is listed
 - **THEN** its `status` is `error` with a message
 - **AND** a client reading only run history cannot mistake it for healthy
+- @e2e exclude flow status with no screen of its own; asserted by phpunit:Service\Flow\FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError (status error with the refusal's message, stored) and testNoDeadEndsClearAStaleError
 
 ### Requirement: A flow carries its last run (REQ-FS-012)
 
@@ -143,6 +148,7 @@ correctly has no last run.
 
 - **WHEN** a run is created but has not reached a terminal state
 - **THEN** the flow's last-run fields still describe the previous run, if any
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunServiceLastRunTest::testANonTerminalRunDoesNotOverwriteTheLastRun
 
 #### Scenario: A flow that has never run reports no last run
 

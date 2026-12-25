@@ -112,7 +112,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['set', 'compute', 'rename', 'remove', 'keepOnlySet'];
+		return ['set', 'compute', 'rename', 'remove', 'keepOnlySet', 'count'];
 	}//end configKeys()
 
 	/**
@@ -167,6 +167,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 		$this->assertPathsAreNamed(bag: (array)($config['set'] ?? []), key: 'set');
 		$this->assertPathsAreNamed(bag: $compute, key: 'compute');
 		$this->assertExpressionsAreValid(compute: $compute);
+		$this->assertExpressionsAreValid(compute: (array)($config['count'] ?? []));
 
 	}//end validateConfig()
 
@@ -209,12 +210,10 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When an expression is not valid.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function assertExpressionsAreValid(array $compute): void {
 		foreach ($compute as $field => $logic) {
-			if (FlowExpression::isValid(logic: $logic) === false) {
+			if ((new FlowExpression())->isValid(logic: $logic) === false) {
 				throw new UnexpectedValueException(
 					$this->l10n->t('The expression for computed field "%s" is not valid.', [(string)$field])
 				);
@@ -241,8 +240,10 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 		$config = $call->config;
 		$context = $call->context;
 		$plan = new SetFieldsPlan(config: $config, context: $context, itemCount: count($items));
+		$out = $this->reshapeEach(plan: $plan, items: $items);
+		$plan->count(items: $out);
 
-		return $this->reshapeEach(plan: $plan, items: $items);
+		return $out;
 	}//end execute()
 
 	/**
@@ -422,9 +423,6 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When a path segment cannot be rendered.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
-	 * FlowFieldPath is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyCompute(array &$json, SetFieldsPlan $plan): void {
 		foreach ($plan->compute as $field => $logic) {
@@ -432,7 +430,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 				json: $json,
 				write: new FieldAssignment(
 					path: $this->renderPath(path: (string)$field, json: $json),
-					value: FlowExpression::evaluate(logic: $logic, data: $this->expressionData(json: $json, plan: $plan))
+					value: (new FlowExpression())->evaluate(logic: $logic, data: $this->expressionData(json: $json, plan: $plan))
 				)
 			);
 		}
@@ -448,11 +446,9 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @return array The expression data.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function expressionData(array $json, SetFieldsPlan $plan): array {
-		return FlowExpression::documentFor(
+		return (new FlowExpression())->documentFor(
 			item: [FlowItems::JSON => $json],
 			options: new FlowExpressionDataOptions(
 				itemIndex: $plan->itemIndex(),

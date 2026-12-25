@@ -158,6 +158,21 @@ const BODIES = {
 }
 
 /**
+ * The URL a kind of addition is posted to.
+ *
+ * @spec exclude Request plumbing of the connected-item actions.
+ * @param {string} kind One of ADD_KINDS.
+ * @param {object} route The connected item's register, schema and id.
+ * @return {string} The URL
+ */
+function addUrl(kind, route) {
+	return generateUrl(
+		`/apps/openregister/api/objects/{register}/{schema}/{id}/${ENDPOINTS[kind]}`,
+		route,
+	)
+}
+
+/**
  * The request that adds a note, a task or a card to a connected item.
  *
  * @param {string} kind One of ADD_KINDS.
@@ -172,16 +187,7 @@ export function addRequest(kind, { obj, form, mail }) {
 		return null
 	}
 	const body = BODIES[kind](form, mail)
-	if (!body) {
-		return null
-	}
-	return {
-		url: generateUrl(
-			`/apps/openregister/api/objects/{register}/{schema}/{id}/${ENDPOINTS[kind]}`,
-			route,
-		),
-		body,
-	}
+	return body ? { url: addUrl(kind, route), body } : null
 }
 
 /**

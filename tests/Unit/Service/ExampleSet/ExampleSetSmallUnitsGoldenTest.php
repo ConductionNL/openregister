@@ -59,6 +59,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetSmallUnitsGoldenTest extends TestCase {
 
 	/**

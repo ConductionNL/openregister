@@ -357,6 +357,49 @@ final class ArchiveHandlerTest extends TestCase {
 	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeFrozen()
 
 	/**
+	 * Undoing an archive of a row another organisation only reads as shipped configuration is refused, and the row stays archived.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#scenario-an-archive-or-freeze-stays-with-the-default-organisation
+	 */
+	public function testShippedConfigurationReadFromAnotherOrganisationCannotBeUnarchived(): void {
+		$object = $this->object();
+		$object->archive(userSession: $this->session, reason: 'afgehandeld');
+		$this->resolvesTo(object: $object);
+		$this->magic->method('readsOnlyAsShippedConfiguration')->willReturn(true);
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+		$this->audit->expects($this->never())->method('recordChange');
+
+		$this->expectException(NotAuthorizedException::class);
+
+		try {
+			$this->handler()->unarchiveWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
+		} finally {
+			$this->assertTrue($object->isArchived());
+		}
+	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeUnarchived()
+
+	/**
+	 * Unfreezing a row another organisation only reads as shipped configuration is refused, and the row stays frozen.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#scenario-an-archive-or-freeze-stays-with-the-default-organisation
+	 */
+	public function testShippedConfigurationReadFromAnotherOrganisationCannotBeUnfrozen(): void {
+		$object = $this->object();
+		$object->freeze(userSession: $this->session, reason: 'bezwaar');
+		$this->resolvesTo(object: $object);
+		$this->magic->method('readsOnlyAsShippedConfiguration')->willReturn(true);
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+
+		$this->expectException(NotAuthorizedException::class);
+
+		try {
+			$this->handler()->unfreezeWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
+		} finally {
+			$this->assertTrue($object->isFrozen());
+		}
+	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeUnfrozen()
+
+	/**
 	 * The gate asks for `update`, not `delete`.
 	 *
 	 * Archiving is not a step towards deletion, and a gate that asked for

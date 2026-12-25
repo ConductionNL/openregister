@@ -7,7 +7,7 @@
  */
 
 import axios from '@nextcloud/axios'
-import { showError } from '@nextcloud/dialogs'
+import { showConfirmation, showError } from '@nextcloud/dialogs'
 import ExportKeysConfiguration from './ExportKeysConfiguration.vue'
 
 jest.mock('@nextcloud/axios', () => ({
@@ -16,6 +16,7 @@ jest.mock('@nextcloud/axios', () => ({
 }))
 jest.mock('@nextcloud/dialogs', () => ({
 	__esModule: true,
+	showConfirmation: jest.fn(),
 	showError: jest.fn(),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/gen${url}` }))
@@ -169,11 +170,11 @@ describe('ExportKeysConfiguration', () => {
 		axios.get.mockResolvedValue({ data: { results: [] } })
 		const vm = section()
 
-		window.confirm = jest.fn(() => false)
+		showConfirmation.mockResolvedValueOnce(false)
 		await vm.remove({ id: 'k1' })
 		expect(axios.delete).not.toHaveBeenCalled()
 
-		window.confirm = jest.fn(() => true)
+		showConfirmation.mockResolvedValueOnce(true)
 		await vm.remove({ id: 'k1' })
 		expect(axios.delete).toHaveBeenCalledWith(`${LIST}/k1`)
 		expect(vm.keys).toEqual([])

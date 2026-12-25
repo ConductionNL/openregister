@@ -478,6 +478,57 @@ function confirmed(job) {
 }
 
 /**
+ * The sentence for a names cache that grew.
+ *
+ * @param {object} sizes `{ old, new }`.
+ * @return {string} The sentence.
+ * @spec exclude Client-side wording of the names cache warmup result.
+ */
+function cacheGrew(sizes) {
+	return n(
+		'openregister',
+		'Cache grew from {old} to {new} entry.',
+		'Cache grew from {old} to {new} entries.',
+		sizes.new,
+		sizes,
+	)
+}
+
+/**
+ * The sentence for a names cache that shrunk.
+ *
+ * @param {object} sizes `{ old, new }`.
+ * @return {string} The sentence.
+ * @spec exclude Client-side wording of the names cache warmup result.
+ */
+function cacheShrunk(sizes) {
+	return n(
+		'openregister',
+		'Cache shrunk from {old} to {new} entry.',
+		'Cache shrunk from {old} to {new} entries.',
+		sizes.new,
+		sizes,
+	)
+}
+
+/**
+ * The sentence for a names cache that kept its size.
+ *
+ * @param {number} size The size.
+ * @return {string} The sentence.
+ * @spec exclude Client-side wording of the names cache warmup result.
+ */
+function cacheUnchanged(size) {
+	return n(
+		'openregister',
+		'Cache stayed the same at {size} entry.',
+		'Cache stayed the same at {size} entries.',
+		size,
+		{ size },
+	)
+}
+
+/**
  * How the names cache size changed during a warmup.
  *
  * @param {number} oldSize The size before.
@@ -488,32 +539,9 @@ function confirmed(job) {
 function cacheSizeChange(oldSize, newSize) {
 	const sizes = { old: oldSize, new: newSize }
 	if (newSize > oldSize) {
-		return n(
-			'openregister',
-			'Cache grew from {old} to {new} entry.',
-			'Cache grew from {old} to {new} entries.',
-			newSize,
-			sizes,
-		)
+		return cacheGrew(sizes)
 	}
-	if (newSize < oldSize) {
-		return n(
-			'openregister',
-			'Cache shrunk from {old} to {new} entry.',
-			'Cache shrunk from {old} to {new} entries.',
-			newSize,
-			sizes,
-		)
-	}
-	return n(
-		'openregister',
-		'Cache stayed the same at {size} entry.',
-		'Cache stayed the same at {size} entries.',
-		newSize,
-		{
-			size: newSize,
-		},
-	)
+	return newSize < oldSize ? cacheShrunk(sizes) : cacheUnchanged(newSize)
 }
 
 /**

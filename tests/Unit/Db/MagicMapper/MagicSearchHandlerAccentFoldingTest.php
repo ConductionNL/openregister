@@ -299,6 +299,22 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 	}//end testTheRelevanceOrderScoresFoldedText()
 
 	/**
+	 * Without pg_trgm the `_relevance` sort is skipped silently: no expression, no error.
+	 *
+	 * @return void
+	 */
+	public function testTheRelevanceOrderIsSkippedWithoutPgTrgm(): void {
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'relevanceSortExpression');
+		$qb     = $this->createMock(IQueryBuilder::class);
+		$qb->expects($this->never())->method('createFunction');
+
+		$sort = new SortRequest(order: ['_relevance' => 'DESC'], schema: $this->schema());
+		$sort->searchTerm = 'overlast';
+
+		$this->assertNull($method->invoke($this->handler(isPostgres: false, available: false), $qb, $sort));
+	}//end testTheRelevanceOrderIsSkippedWithoutPgTrgm()
+
+	/**
 	 * The `_relevance` column of a fuzzy search scores folded text when the
 	 * search folds, and the plain trigram similarity when it does not, the
 	 * same expression the relevance order uses.

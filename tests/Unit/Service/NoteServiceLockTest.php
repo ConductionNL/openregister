@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use Exception;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -248,13 +250,43 @@ class NoteServiceLockTest extends TestCase {
 		$this->service->deleteNote(12);
 	}
 
+	/**
+	 * The documented gap: the service deletes an unlocked note of another author without asking who calls.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#scenario-note-deletion-authorization-gap-known-limitation
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor(): void {
+		$this->signIn('kees');
+		$this->note('sanne');
+		$this->comments->expects($this->once())->method('delete')->with('12');
+		$this->versions->expects($this->once())->method('forget')->with([12]);
+
+		$this->service->deleteNote(12);
+	}
+
+	/**
+	 * A locked note is refused with 423 for its author and a manager alike, and no version or body is written.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#scenario-a-locked-note-cannot-be-edited
+	 * @spec openspec/specs/object-interactions/spec.md#scenario-an-edit-on-a-locked-note-is-refused
+	 *
+	 * @return void
+	 */
 	public function testALockedNoteCannotBeEditedEvenByItsAuthor(): void {
 		$this->signIn('sanne');
 		$this->stored['verb'] = 'note-locked';
 		$this->note('sanne');
-
+		$this->versions->expects($this->never())->method('record');
+		$this->comments->expects($this->never())->method('save');
 		$this->expectException(NoteLockedException::class);
-		$this->service->editNote(12, new NoteEdit(message: 'Anders gezegd.', mayManage: true));
+		try {
+			$this->service->editNote(12, new NoteEdit(message: 'Anders gezegd.', mayManage: true));
+		} catch (NoteLockedException $refusal) {
+			$this->assertSame(423, $refusal->getHttpStatus());
+			throw $refusal;
+		}
 	}
 
 	public function testAnUnlockedNoteReportsNoLock(): void {
@@ -277,5 +309,38 @@ class NoteServiceLockTest extends TestCase {
 		$this->versions->expects($this->once())->method('auditLock')->with($this->isInstanceOf(ObjectEntity::class), $note)->willReturn(true);
 
 		$this->assertTrue($this->service->auditLock($object, $note));
+	}
+
+	/**
+	 * Deleting an object's notes removes every comment at that object through
+	 * the comments manager, and forgets the earlier texts of those notes first.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#scenario-object-delete-cascades-note-cleanup
+	 *
+	 * @return void
+	 */
+	public function testDeletingAnObjectsNotesRemovesEveryCommentAtIt(): void {
+		$one = $this->createMock(IComment::class);
+		$one->method('getId')->willReturn('11');
+		$two = $this->createMock(IComment::class);
+		$two->method('getId')->willReturn('12');
+		$this->comments->method('getForObject')->with('openregister', 'obj-1')->willReturn([$one, $two]);
+		$order = [];
+		$this->versions->expects($this->once())->method('forget')->willReturnCallback(
+			static function (array $noteIds) use (&$order): int {
+				$order[] = ['forget', $noteIds];
+				return count($noteIds);
+			}
+		);
+		$this->comments->expects($this->once())->method('deleteCommentsAtObject')->willReturnCallback(
+			static function (string $type, string $id) use (&$order): bool {
+				$order[] = ['delete', $type, $id];
+				return true;
+			}
+		);
+
+		$this->service->deleteNotesForObject(objectUuid: 'obj-1');
+
+		$this->assertSame([['forget', [11, 12]], ['delete', 'openregister', 'obj-1']], $order);
 	}
 }

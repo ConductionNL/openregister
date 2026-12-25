@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
 use ddn\sapp\PDFDoc;
+use ddn\sapp\pdfvalue\PDFValueObject;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass;
 use PHPUnit\Framework\TestCase;
 
@@ -42,8 +43,8 @@ class PdfStripPassTest extends TestCase {
 	public function testItAddsRemovalsPerKindAndListsKeptAttachmentsByNameAndRelationship(): void {
 		$pass = new PdfStripPass(doc: new PDFDoc(), associated: []);
 		$pass->count(kind: 'javascriptRemoved');
-		$pass->count(kind: 'javascriptRemoved', by: 3);
-		$pass->count(kind: 'embeddedFilesRemoved', by: 0);
+		$pass->count(kind: 'javascriptRemoved', amount: 3);
+		$pass->count(kind: 'embeddedFilesRemoved', amount: 0);
 		$pass->preserve(attachment: ['name' => 'factuur.xml', 'relationship' => 'Data', 'key' => 'k', 'reference' => '5 0 R']);
 
 		$counts = $pass->counts();
@@ -52,5 +53,15 @@ class PdfStripPassTest extends TestCase {
 		$this->assertSame(0, $counts['embeddedFilesRemoved']);
 		$this->assertSame([['name' => 'factuur.xml', 'relationship' => 'Data']], $counts['preservedAttachments']);
 		$this->assertSame('preservedAttachments', array_key_last($counts));
+	}
+
+	public function testItDropsAdditionalActionsAndCountsThemOnlyWhenPresent(): void {
+		$pass  = new PdfStripPass(doc: new PDFDoc(), associated: []);
+		$value = new PDFValueObject(['AA' => new PDFValueObject([]), 'Type' => '/Page']);
+
+		$this->assertTrue($pass->dropAdditionalActions(value: $value));
+		$this->assertFalse(isset($value['AA']));
+		$this->assertFalse($pass->dropAdditionalActions(value: $value));
+		$this->assertSame(1, $pass->counts()['additionalActionsRemoved']);
 	}
 }

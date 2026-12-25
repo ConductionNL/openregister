@@ -24,39 +24,27 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\ObjectTask;
+use OCA\OpenRegister\Controller\Support\TaskInboxAnswers;
 use OCA\OpenRegister\Controller\Support\TasksControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\TaskInboxAudience;
-use OCA\OpenRegister\Db\TaskInboxDueWindow;
-use OCA\OpenRegister\Db\TaskInboxFilter;
-use OCA\OpenRegister\Db\TaskInboxOrder;
-use OCA\OpenRegister\Db\TaskInboxSelection;
-use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
+use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskListAccessDeniedException;
-use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
-use OCA\OpenRegister\Service\Task\TaskInboxPage;
-use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
-use OCA\OpenRegister\Service\Task\TaskStateRules;
-use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Throwable;
 
 /**
  * TasksController handles task operations for objects in registers.
@@ -90,32 +78,18 @@ class TasksController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * The engine inbox the aggregate answers from;
-	 *
-	 * @var ?TaskInboxServiceInterface
-	 */
-	private readonly ?TaskInboxServiceInterface $inbox;
-
-	/**
-	 * Names the caller for the aggregate
+	 * Names the caller for the session-scoped task write.
 	 *
 	 * @var ?IUserSession
 	 */
 	private readonly ?IUserSession $userSession;
 
 	/**
-	 * The one overdue derivation's clock
+	 * Answers the user-wide task aggregate from the engine inbox.
 	 *
-	 * @var ?TaskTemporalProjection
+	 * @var TaskInboxAnswers
 	 */
-	private readonly ?TaskTemporalProjection $temporal;
-
-	/**
-	 * Resolves the caller's groups and admin
-	 *
-	 * @var ?IGroupManager
-	 */
-	private readonly ?IGroupManager $groupManager;
+	private readonly TaskInboxAnswers $inboxAnswers;
 
 	/**
 	 * Constructor.
@@ -130,10 +104,8 @@ class TasksController extends Controller {
 		TasksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->inbox = $services->domain->inbox;
 		$this->userSession = $services->platform->userSession;
-		$this->temporal = $services->domain->temporal;
-		$this->groupManager = $services->platform->groupManager;
+		$this->inboxAnswers = new TaskInboxAnswers(request: $request, services: $services);
 
 		$this->taskService = $services->domain->taskService;
 		$this->objectService = $services->domain->objectService;
@@ -169,189 +141,52 @@ class TasksController extends Controller {
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
 	 */
 	public function allUserTasks(): JSONResponse {
-		$uid = $this->sessionUid();
-		if ($uid === null) {
-			return new JSONResponse(data: ['error' => 'No session'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		$window = $this->pageWindow();
-		$scope = (string)($this->request->getParam('scope') ?? TaskInboxCriteria::SCOPE_ALL);
-
-		try {
-			$states = $this->requestedStates();
-		} catch (TaskValidationException $refused) {
-			return new JSONResponse(data: ['error' => $refused->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
-		}
-
-		return $this->inboxPage(uid: $uid, asked: $window + ['scope' => $scope, 'states' => $states]);
+		return $this->inboxAnswers->page();
 	}//end allUserTasks()
 
 	/**
-	 * The session user's uid when the aggregate can answer, else null.
+	 * Update one of the session user's own tasks, found by its VTODO uid.
 	 *
-	 * Null without an inbox, a session user or a non-blank uid: each is
-	 * answered with the same 401 before any parameter is read.
+	 * The write side of the user-wide task list: a dashboard row that ticks a
+	 * task off (status `completed`) or undoes it (status `needs-action`). The
+	 * nc-task virtual schema stays a read-only projection (ADR-103); this
+	 * writes on the user's own CalDAV store through TaskService, which looks
+	 * the uid up only in the session user's calendars.
 	 *
-	 * @return string|null The uid.
+	 * Authorization: session-scoped (ADR-005 Rule 3). No parameter names a
+	 * user; another user's uid answers 404, the same as an unknown one.
+	 *
+	 * @param string $uid The VTODO uid.
+	 *
+	 * @return JSONResponse The updated task; 401 without a session, 403 when a
+	 *   projected task's change is refused, 404 when the user has no such task,
+	 *   400 on any other failure.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Session-scoped write: TaskService::changeUserTask() only searches the
+	 *   IUserSession UID's own calendars; no request parameter names another user.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-session-user-updates-one-of-their-own-tasks-by-uid
 	 */
-	private function sessionUid(): ?string {
-		$uid = $this->userSession?->getUser()?->getUID();
-		if ($this->inbox === null || $uid === null || trim($uid) === '') {
-			return null;
+	public function updateUserTask(string $uid): JSONResponse {
+		if ($this->userSession?->getUser() === null) {
+			return new JSONResponse(data: ['error' => 'No session'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $uid;
-	}//end sessionUid()
-
-	/**
-	 * The requested page window: limit capped at 200, offset.
-	 *
-	 * @return array{limit: int, offset: int} The window.
-	 */
-	private function pageWindow(): array {
-		$limit = min((int)($this->request->getParam('_limit') ?? $this->request->getParam('limit') ?? 50), 200);
-		$offset = (int)($this->request->getParam('_offset') ?? $this->request->getParam('offset') ?? 0);
-
-		return ['limit' => $limit, 'offset' => $offset];
-	}//end pageWindow()
-
-	/**
-	 * Answer one inbox page for the caller.
-	 *
-	 * @param string                                                                     $uid   The caller.
-	 * @param array{limit: int, offset: int, scope: string, states: array<int, string>} $asked The page window, scope and states.
-	 *
-	 * @return JSONResponse The page, or 500 with the failure's message.
-	 */
-	private function inboxPage(string $uid, array $asked): JSONResponse {
-		$filter = [
-			'scope' => $asked['scope'],
-			'states' => $asked['states'],
-			'overdueAt' => $this->overdueAt(),
-			'sort' => (string)($this->request->getParam('sort') ?? TaskInboxCriteria::SORT_DUE),
-		];
-
-		try {
-			$criteria = $this->criteria(uid: $uid, filter: $filter);
-
-			return new JSONResponse(
-				data: $this->inbox->inbox(criteria: $criteria, page: new TaskInboxPage(limit: $asked['limit'], offset: $asked['offset']))
-			);
-		} catch (Throwable $failure) {
-			return new JSONResponse(
-				data: ['error' => $failure->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
-		}
-	}//end inboxPage()
-
-	/**
-	 * The inbox query for the caller, with the caller's groups and admin fact.
-	 *
-	 * The filter carries the requested scope and states, the overdue cutoff
-	 * (null when not filtered) and the sort key (`-` prefixed for descending).
-	 *
-	 * @param string                                                                                  $uid    The caller.
-	 * @param array{scope: string, states: array<int, string>, overdueAt: ?DateTime, sort: string} $filter The requested filter and sort.
-	 *
-	 * @return TaskInboxCriteria The criteria.
-	 */
-	private function criteria(string $uid, array $filter): TaskInboxCriteria {
-		$sort = $filter['sort'];
-
-		return new TaskInboxCriteria(
-			audience: new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(), isAdmin: $this->isAdmin(uid: $uid), scope: $filter['scope']),
-			selection: new TaskInboxSelection(
-				filter: new TaskInboxFilter(states: $filter['states'], isTerminal: $this->requestedTerminal()),
-				window: new TaskInboxDueWindow(overdueAt: $filter['overdueAt']),
-				order: new TaskInboxOrder(sort: ltrim($sort, '-'), sortDescending: str_starts_with($sort, '-'))
-			),
+		$changes = array_intersect_key(
+			$this->request->getParams(),
+			array_flip(['summary', 'description', 'priority', 'due', 'status'])
 		);
-	}//end criteria()
-
-	/**
-	 * The overdue cutoff when the request asks for overdue tasks only.
-	 *
-	 * @return DateTime|null The cutoff, or null for no overdue filter.
-	 */
-	private function overdueAt(): ?DateTime {
-		$overdue = $this->request->getParam('overdue');
-		if ($overdue !== null && filter_var($overdue, FILTER_VALIDATE_BOOLEAN) === true) {
-			return ($this->temporal ?? new TaskTemporalProjection())->now();
-		}
-
-		return null;
-	}//end overdueAt()
-
-	/**
-	 * The lifecycle states the request filters on, through the published mapping.
-	 *
-	 * @return array<int, string> Canonical CMMN states; empty means no state filter
-	 *
-	 * @throws TaskValidationException When a value is in no known vocabulary
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
-	 */
-	private function requestedStates(): array {
-		$raw = ($this->request->getParam('state') ?? $this->request->getParam('status'));
-		if (is_string($raw) === false || trim($raw) === '') {
-			return [];
-		}
-
-		$states = [];
-		foreach (array_filter(array_map('trim', explode(',', $raw))) as $value) {
-			$states[] = TaskStateRules::normalise(value: $value)['state'];
-		}
-
-		return array_values(array_unique($states));
-	}//end requestedStates()
-
-	/**
-	 * The terminality filter, when the request names one.
-	 *
-	 * @return bool|null True/false to restrict; null for both
-	 */
-	private function requestedTerminal(): ?bool {
-		$raw = $this->request->getParam('isTerminal');
-		if ($raw === null) {
-			return null;
-		}
-
-		return filter_var($raw, FILTER_VALIDATE_BOOLEAN);
-	}//end requestedTerminal()
-
-	/**
-	 * The caller's group ids, or none without a backend (which scopes).
-	 *
-	 * @return array<int, string> The group ids
-	 */
-	private function groupIds(): array {
-		$user = $this->userSession?->getUser();
-		if ($user === null) {
-			return [];
-		}
 
 		try {
-			return ($this->groupManager?->getUserGroupIds($user) ?? []);
-		} catch (Throwable) {
-			return [];
+			return new JSONResponse(data: $this->taskService->changeUserTask(uid: $uid, data: $changes));
+		} catch (TaskAccessDeniedException $refused) {
+			return $this->failure(e: $refused, status: Http::STATUS_FORBIDDEN);
+		} catch (Exception $e) {
+			return $this->writeFailure(e: $e);
 		}
-	}//end groupIds()
-
-	/**
-	 * Whether the caller is an administrator; false without a backend.
-	 *
-	 * @param string $uid The caller
-	 *
-	 * @return bool True only when the backend affirms it
-	 */
-	private function isAdmin(string $uid): bool {
-		try {
-			return ($this->groupManager?->isAdmin($uid) === true);
-		} catch (Throwable) {
-			return false;
-		}
-	}//end isAdmin()
+	}//end updateUserTask()
 
 	/**
 	 * List all tasks linked to a specific object.

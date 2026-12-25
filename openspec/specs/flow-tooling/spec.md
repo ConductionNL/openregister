@@ -17,12 +17,14 @@ SHALL return one run in full — its status, log, items, context and error — o
 - **GIVEN** stored runs
 - **WHEN** the list is requested
 - **THEN** it returns them with the paging window
+- @e2e exclude {a list query with no screen of its own; asserted by phpunit:Db\FlowRunMapperListGoldenTest::testOutcomesMatchGolden cases 'findAllRuns / defaults' (orderBy id DESC, 50 from 0) and 'findAllRuns / paging' (10 from 20)}
 
 #### Scenario: An unknown run is 404
 
 - **GIVEN** a uuid no run has
 - **WHEN** it is requested
 - **THEN** the response is 404
+- @e2e exclude covered by tests/Unit/Controller/FlowRunMigrationAccessGoldenTest.php::testAnUnknownRunIs404 (phpunit)
 
 ### Requirement: A finished run can be retried (REQ-FTOOL-002)
 
@@ -40,6 +42,7 @@ run SHALL be refused (409).
 - **WHEN** it is retried
 - **THEN** a new queued run against the same flow is returned
 - **AND** the original is still failed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunRetryTest::testRetryQueuesAFreshRunAgainstTheSameFlow
 
 #### Scenario: A non-terminal run cannot be retried
 
@@ -48,3 +51,4 @@ run SHALL be refused (409).
 - **THEN** the response is 409
 
 live list/show/retry check; the history UI is a separate change
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowRunRetryTest::testANonTerminalRunCannotBeRetried

@@ -96,6 +96,11 @@ class MagicRbacHandlerTest extends TestCase {
 		return $schema;
 	}
 
+	/**
+	 * An administrator passes a conditional (match) rule without the condition being evaluated.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-admin-bypasses-vertrouwelijkheidaanduiding-filtering
+	 */
 	public function testAdminBypassShortCircuitsBeforeConditionMatcher(): void {
 		$this->mockUser('admin1', ['admin']);
 		$schema = $this->createSchema([

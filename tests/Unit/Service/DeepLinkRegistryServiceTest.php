@@ -188,6 +188,30 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->assertSame('/apps/procest/#/cases/abc-123', $result);
 	}
 
+	/**
+	 * A history-mode route of a consuming app is filled as registered.
+	 *
+	 * @return void
+	 */
+	public function testResolveUrlFillsAHistoryModeRoute(): void {
+		$this->knowCasesAndCaseSchema();
+		$this->service->add(new DeepLinkRegistration('myapp', 'cases', 'case-schema', '/apps/myapp/objects/{uuid}'));
+
+		$this->assertSame('/apps/myapp/objects/abc-123', $this->service->resolveUrl(1, 10, ['uuid' => 'abc-123']));
+	}//end testResolveUrlFillsAHistoryModeRoute()
+
+	/**
+	 * A template carrying a query keeps it, so the app can pre-select a tab.
+	 *
+	 * @return void
+	 */
+	public function testResolveUrlKeepsTheQueryThatPreSelectsATab(): void {
+		$this->knowCasesAndCaseSchema();
+		$this->service->add(new DeepLinkRegistration('myapp', 'cases', 'case-schema', '/apps/myapp/#/cases/{uuid}?tab=documents'));
+
+		$this->assertSame('/apps/myapp/#/cases/abc-123?tab=documents', $this->service->resolveUrl(1, 10, ['uuid' => 'abc-123']));
+	}//end testResolveUrlKeepsTheQueryThatPreSelectsATab()
+
 	// --- resolveTaskUrl ---
 
 	/**
@@ -291,7 +315,7 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->assertSame('my-icon', $result);
 	}
 
-	// --- resolveDisplayName ---
+	// --- resolve()->label() ---
 
 	private function wireCasesRegistration(): void {
 		$register = new Register();
@@ -316,15 +340,18 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->service->add(new DeepLinkRegistration('pipelinq', 'cases', 'case-schema', '/url/{uuid}', '', 'Pipelinq'));
 		$this->wireCasesRegistration();
 
-		$this->assertSame('Pipelinq', $this->service->resolveDisplayName(1, 10));
+		$this->assertSame('Pipelinq', $this->service->resolve(1, 10)?->label());
 	}
 
+	/**
+	 * @spec openspec/specs/deep-link-registry/spec.md#scenario-registration-without-a-display-name-falls-back-to-the-app-id
+	 */
 	public function testResolveDisplayNameFallsBackToAppId(): void {
 		// No displayName provided → falls back to appId.
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/url/{uuid}'));
 		$this->wireCasesRegistration();
 
-		$this->assertSame('procest', $this->service->resolveDisplayName(1, 10));
+		$this->assertSame('procest', $this->service->resolve(1, 10)?->label());
 	}
 
 	public function testResolveDisplayNameReturnsNullForUnclaimedPair(): void {
@@ -332,7 +359,7 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([]));
 		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([]));
 
-		$this->assertNull($this->service->resolveDisplayName(999, 999));
+		$this->assertNull($this->service->resolve(999, 999)?->label());
 	}
 
 	public function testRegisterRemainsSourceCompatibleWithoutDisplayName(): void {
@@ -449,9 +476,9 @@ class DeepLinkRegistryServiceTest extends TestCase {
 
 		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap($schemas));
 
-		$this->assertSame('dossiq', $this->service->resolveAppId(3, 7));
-		$this->assertNull($this->service->resolveAppId(3, 8));
-		$this->assertNull($this->service->resolveAppId(99, 7));
+		$this->assertSame('dossiq', $this->service->resolve(3, 7)?->appId);
+		$this->assertNull($this->service->resolve(3, 8)?->appId);
+		$this->assertNull($this->service->resolve(99, 7)?->appId);
 	}
 
 	/**

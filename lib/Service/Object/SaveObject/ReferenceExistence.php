@@ -24,10 +24,8 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
-use OCA\OpenRegister\Exception\BrokenReference;
 use OCA\OpenRegister\Exception\CircularReferenceException;
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
-use OCA\OpenRegister\Exception\ReferenceCycle;
 use OCA\OpenRegister\Exception\ReferenceValidationException;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -149,38 +147,8 @@ final class ReferenceExistence {
 		$context = ['property' => $check->propertyName, 'uuid' => $check->uuid, 'targetSchema' => $check->schemaRef, 'cycleDepth' => count($cycle)];
 		$this->events->logger->warning(message: '[SaveObject] Circular reference detected during validation', context: $context);
 
-		throw self::circularReference(check: $check, cycle: $cycle);
+		throw (new ReferenceRefusals())->circular(check: $check, cycle: $cycle);
 	}//end refuseCycle()
-
-	/**
-	 * The refusal of a reference that closes a cycle of saves.
-	 *
-	 * @param ReferenceCheck $check The reference.
-	 * @param array          $cycle The save frames of the cycle.
-	 *
-	 * @return CircularReferenceException
-	 */
-	private static function circularReference(ReferenceCheck $check, array $cycle): CircularReferenceException {
-		return new CircularReferenceException(
-			referenceCycle: new ReferenceCycle(
-				referencedUuid: $check->uuid,
-				targetSchemaSlug: $check->schemaRef,
-				cycle: array_map(self::frameTrace(...), $cycle)
-			),
-			code: 422
-		);
-	}//end circularReference()
-
-	/**
-	 * One frame of a cycle, as the refusal reports it.
-	 *
-	 * @param SaveCallFrame $frame The frame.
-	 *
-	 * @return array{schema: string, uuid: string, register: string|null}
-	 */
-	private static function frameTrace(SaveCallFrame $frame): array {
-		return ['schema' => $frame->schemaSlug, 'uuid' => $frame->uuid, 'register' => $frame->register];
-	}//end frameTrace()
 
 	/**
 	 * Replay a verdict already reached for this (target schema, uuid) in this request.
@@ -203,27 +171,8 @@ final class ReferenceExistence {
 			return true;
 		}
 
-		throw self::brokenReference(check: $check);
+		throw (new ReferenceRefusals())->broken(check: $check);
 	}//end replay()
-
-	/**
-	 * The refusal of a reference to an object that does not exist.
-	 *
-	 * @param ReferenceCheck $check The reference.
-	 *
-	 * @return ReferenceValidationException
-	 */
-	private static function brokenReference(ReferenceCheck $check): ReferenceValidationException {
-		return new ReferenceValidationException(
-			reference: new BrokenReference(
-				propertyName: $check->propertyName,
-				referencedUuid: $check->uuid,
-				targetSchemaSlug: $check->schemaRef,
-				targetRegister: $check->register
-			),
-			code: 422
-		);
-	}//end brokenReference()
 
 	/**
 	 * Record the target schema of a reference and the slug its refusal names.
@@ -349,15 +298,6 @@ final class ReferenceExistence {
 		$this->verdicts[$check->cacheKey] = false;
 		$this->events->refused(check: $check);
 
-		throw new ReferenceValidationException(
-			reference: new BrokenReference(
-				propertyName: $check->propertyName,
-				referencedUuid: $check->uuid,
-				targetSchemaSlug: $check->targetSchemaSlug,
-				targetRegister: $check->register
-			),
-			code: 422,
-			previous: $cause
-		);
+		throw (new ReferenceRefusals())->missing(check: $check, cause: $cause);
 	}//end refuseMissing()
 }//end class

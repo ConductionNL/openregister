@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
@@ -77,15 +78,17 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 
 	private function handler(?FileAccountInterface $fileService, ?ContainerInterface $container = null, ?DocumentStore $documentStore = null): FolderManagementHandler {
 		return new FolderManagementHandler(
-			rootFolder: $this->rootFolder,
-			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-			registerMapper: $this->createMock(RegisterMapperInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->logger,
-			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
+			services: new FolderManagementHandlerServices(
+				rootFolder: $this->rootFolder,
+				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+				registerMapper: $this->createMock(RegisterMapperInterface::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: $this->logger,
+				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
+				mountCache: $this->createMock(IUserMountCache::class),
+				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			),
 			fileService: $fileService,
 			container: $container,
 			documentStore: $documentStore

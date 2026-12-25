@@ -46,6 +46,7 @@ the generic service.
 - **AND** both segments MUST be `rawurlencode`d
 
 ---
+- @e2e exclude the outbound store URL with no screen of its own; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testDescriptorDrivesTheRemoteUrl (openconnector/catalog_item reaches its own objects route), phpunit:AppHost\Service\GenericStoreServiceTest::testTheRemoteUrlIsTheObjectsRouteWithBothSegmentsEncoded (base + /index.php/apps/openregister/api/objects/<register>/<schema>, both rawurlencoded) and phpunit:AppHost\Service\GenericStoreServiceResolveEdgesTest::testABlankRegisterSettingFallsBackToTheDefaultRegister
 
 ### Requirement: An unconfigured store MUST make no network call
 
@@ -64,6 +65,7 @@ items instead of an error.
 - **AND** no HTTP client MUST be constructed
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testUnconfiguredStoreMakesNoNetworkCall
 
 ### Requirement: Every outbound registry URL MUST be SSRF-guarded and MUST NOT follow redirects
 
@@ -83,18 +85,21 @@ connect). Connect and request timeouts MUST both be 10 seconds.
 - **WHEN** `search()` is called
 - **THEN** the outcome MUST be `store_unreachable`
 - **AND** no HTTP client MUST be constructed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testPrivateAddressRegistryIsRejected
 
 #### Scenario: Non-http scheme is rejected fail-closed
 
 - **GIVEN** `registry_url` is `file:///etc/passwd`
 - **WHEN** `search()` is called
 - **THEN** the outcome MUST be `store_unreachable` and no request MUST be issued
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testNonHttpSchemeRegistryIsRejected
 
 #### Scenario: Unresolvable host is rejected fail-closed
 
 - **GIVEN** `registry_url` names a host that does not resolve
 - **WHEN** `search()` is called
 - **THEN** the outcome MUST be `store_unreachable` and no request MUST be issued
+- @e2e exclude covered by tests/Unit/AppHost/Service/GenericStoreServiceTest.php::testUnresolvableRegistryHostIsRejectedFailClosed (phpunit)
 
 #### Scenario: Redirects are refused
 
@@ -103,6 +108,7 @@ connect). Connect and request timeouts MUST both be 10 seconds.
 - **THEN** the request options MUST carry `allow_redirects => false`
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testRegistryFetchNeverFollowsRedirects
 
 ### Requirement: The registry token MUST travel only as a Bearer header
 
@@ -119,6 +125,7 @@ outcome, card or resolved payload.
 - **AND** neither the request URL nor the encoded query MUST contain the token
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testTokenIsSentOnlyAsABearerHeader
 
 ### Requirement: Upstream failures MUST map to generic outcomes, distinguishing unreachable from invalid
 
@@ -138,12 +145,14 @@ values as if they were records.
 - **WHEN** `search()` handles it
 - **THEN** the outcome MUST be `store_unreachable` with an empty card list
 - **AND** the upstream message MUST NOT appear in the returned value
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testUnreachableRegistryYieldsGenericOutcome
 
 #### Scenario: Non-2xx status is unreachable, not an empty success
 
 - **GIVEN** the registry answers HTTP 503
 - **WHEN** `search()` handles it
 - **THEN** the outcome MUST be `store_unreachable`
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testNon2xxStatusIsUnreachable
 
 #### Scenario: Unparseable body is distinguishable from an empty one
 
@@ -152,6 +161,7 @@ values as if they were records.
 - **THEN** the outcome MUST be `store_invalid_response`
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testUnparseableBodyYieldsInvalidOutcome
 
 ### Requirement: Search MUST return normalised cards that never carry the install payload
 
@@ -178,6 +188,7 @@ or a credential-shaped field — MUST NOT appear on the card.
 - **THEN** the card MUST NOT contain `manifest` and MUST NOT contain `token`
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testCardOmitsFieldsOutsideTheDescriptor
 
 ### Requirement: Resolve MUST verify the returned slug and return the full payload
 
@@ -193,6 +204,7 @@ app's install action needs the payload.
 - **GIVEN** the registry returns an object whose `slug` is not the requested one
 - **WHEN** `resolve()` inspects it
 - **THEN** the result MUST be `null`
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testResolveRejectsAMismatchedSlug
 
 #### Scenario: A matching slug returns the untrimmed object
 
@@ -200,6 +212,7 @@ app's install action needs the payload.
   `manifest` property
 - **WHEN** `resolve()` returns it
 - **THEN** the returned array MUST still contain `manifest`
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testResolveReturnsTheFullPayload
 
 ### Requirement: A leaf app MUST declare its store rather than implement one
 
@@ -227,6 +240,7 @@ reading as a broken endpoint.
 - **WHEN** `GET /api/store/items` is called by a signed-in user
 - **THEN** the response MUST be `200` with outcome `not_configured`
 - **AND** no network call MUST be made
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testSearchReportsNotConfiguredWhenTheAppDeclaresNoStore
 
 ### Requirement: An install MUST refuse every schema the manifest does not allow
 
@@ -247,12 +261,14 @@ deny an administrator the half they may have.
 - **WHEN** an item declares a component for schema `case`
 - **THEN** nothing MUST be written for it
 - **AND** the report MUST mark it `refused`
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Store\GenericStoreInstallerTest::testRefusesASchemaTheManifestDoesNotAllow
 
 #### Scenario: An empty allowlist refuses everything
 
 - **GIVEN** a manifest whose `store` block declares no `installable`
 - **WHEN** any component is installed
 - **THEN** every component MUST be refused
+- @e2e exclude covered by tests/Unit/AppHost/Store/GenericStoreInstallerTest.php::testAnEmptyAllowlistRefusesEverything (phpunit)
 
 ### Requirement: An install MUST create a new object, never replace one
 
@@ -270,6 +286,7 @@ legitimate component is the attack.
 - **GIVEN** a component whose object carries `id`, `uuid` and `@self`
 - **WHEN** it is installed
 - **THEN** the object handed to `saveObject()` MUST carry none of them
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Store\GenericStoreInstallerTest::testStripsEveryRemoteIdentitySoAnInstallCreates
 
 ### Requirement: A descriptor MUST opt in to publishing by naming its fields and its groups
 
@@ -292,6 +309,7 @@ it is a declaration the app forgot rather than a user being told no.
 - **WHEN** `publish()` is called with any payload
 - **THEN** the outcome MUST be `not_publishable`
 - **AND** no HTTP client MUST be constructed
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testPublishRefusesADescriptorThatAllowsNoFields
 
 #### Scenario: A descriptor that names fields but no group cannot publish
 
@@ -301,6 +319,7 @@ it is a declaration the app forgot rather than a user being told no.
 - **AND** no HTTP client MUST be constructed
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishRefusesADescriptorThatNamesNoGroup
 
 ### Requirement: An unconfigured store MUST make no publish request
 
@@ -318,6 +337,7 @@ consuming app say "no registry is connected" instead of reporting a failure.
 - **AND** no HTTP client MUST be constructed
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishToAnUnconfiguredStoreMakesNoRequest
 
 ### Requirement: A publish MUST send only allowed fields and never an identity key
 
@@ -341,6 +361,7 @@ MUST NOT issue a request.
 - **WHEN** `publish()` sends it
 - **THEN** the request body MUST contain `slug` and `title`
 - **AND** the request body MUST NOT contain `internalNote`
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishSendsOnlyAllowedFields
 
 #### Scenario: An identity key never travels
 
@@ -348,6 +369,7 @@ MUST NOT issue a request.
 - **AND** a payload carrying all four
 - **WHEN** `publish()` sends it
 - **THEN** the request body MUST NOT contain `id`, `uuid` or `@self`
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishNeverSendsAnIdentityKey
 
 #### Scenario: A payload without a valid slug is refused
 
@@ -358,6 +380,7 @@ MUST NOT issue a request.
 - **AND** no HTTP client MUST be constructed
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishRefusesAPayloadWithoutAValidSlug
 
 ### Requirement: A publish MUST travel under the plane's transport rules
 
@@ -381,6 +404,7 @@ A body larger than 20 MiB MUST return `too_large` and MUST NOT be sent.
 - **WHEN** `publish()` sends a payload
 - **THEN** the request MUST be a POST to a URL ending in
   `/index.php/apps/openregister/api/objects/learniq/shared-course-package`
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishPostsToTheDescriptorSchema
 
 #### Scenario: A private-address registry is rejected before the request
 
@@ -388,6 +412,7 @@ A body larger than 20 MiB MUST return `too_large` and MUST NOT be sent.
 - **WHEN** `publish()` is called with a publishing descriptor and a valid payload
 - **THEN** the outcome MUST be `store_unreachable`
 - **AND** no HTTP client MUST be constructed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testPrivateAddressRegistryIsRejected
 
 #### Scenario: Redirects are refused and the token stays in the header
 
@@ -396,6 +421,7 @@ A body larger than 20 MiB MUST return `too_large` and MUST NOT be sent.
 - **THEN** the request options MUST carry `allow_redirects => false`
 - **AND** the `Authorization` header MUST be `Bearer <token>`
 - **AND** neither the URL nor the request body MUST contain the token
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishNeverFollowsRedirectsAndSendsTheTokenOnlyAsBearer
 
 #### Scenario: An oversized body is not sent
 
@@ -405,6 +431,7 @@ A body larger than 20 MiB MUST return `too_large` and MUST NOT be sent.
 - **AND** no HTTP client MUST be constructed
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishRefusesAnOversizedBody
 
 ### Requirement: Publish failures MUST map to generic outcomes that name the remedy
 
@@ -422,6 +449,7 @@ MUST NOT reach the caller; every failure MUST return an empty slug.
 - **GIVEN** the registry answers HTTP 422
 - **WHEN** `publish()` handles it
 - **THEN** the outcome MUST be `store_rejected` and the slug MUST be empty
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishStatusMapsToTheRightOutcome (422)
 
 #### Scenario: The registry is down
 
@@ -429,6 +457,7 @@ MUST NOT reach the caller; every failure MUST return an empty slug.
 - **WHEN** `publish()` handles it
 - **THEN** the outcome MUST be `store_unreachable`
 - **AND** the upstream message MUST NOT appear in the returned value
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishStatusMapsToTheRightOutcome (503) and OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishTransportFailureIsUnreachable
 
 #### Scenario: The registry rate limits the publisher
 
@@ -437,6 +466,7 @@ MUST NOT reach the caller; every failure MUST return an empty slug.
 - **THEN** the outcome MUST be `rate_limited`
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishStatusMapsToTheRightOutcome (429)
 
 ### Requirement: A publish MUST verify the slug the registry stored
 
@@ -454,6 +484,7 @@ sent slug.
 - **GIVEN** the registry answers 201 with an object whose `slug` is the sent slug
 - **WHEN** `publish()` returns
 - **THEN** the outcome MUST be `ok` and the slug MUST be the sent slug
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishReturnsTheVerifiedSlug
 
 #### Scenario: The stored slug differs
 
@@ -462,6 +493,7 @@ sent slug.
 - **THEN** the outcome MUST be `store_invalid_response` and the slug MUST be empty
 
 ---
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Service\GenericStoreServiceTest::testPublishRejectsAMismatchedSlug
 
 ### Requirement: Only a user the app's named groups admit MAY publish
 
@@ -491,6 +523,7 @@ without having made the decision.
 - **AND** a user in `instructors`
 - **WHEN** `canPublish()` is asked
 - **THEN** it MUST answer true
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Store\StoreActionAuthorizerTest::testCanPublishPermitsAMemberOfANamedGroup
 
 #### Scenario: A user outside every named group is refused
 
@@ -498,6 +531,7 @@ without having made the decision.
 - **AND** a non-administrator who is not in `instructors`
 - **WHEN** `canPublish()` is asked
 - **THEN** it MUST answer false
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Store\StoreActionAuthorizerTest::testCanPublishRefusesANonMember
 
 #### Scenario: A descriptor that names no group refuses everybody, administrators included
 
@@ -505,12 +539,14 @@ without having made the decision.
 - **WHEN** `canPublish()` is asked for any user, an administrator included
 - **THEN** it MUST answer false
 - **AND** an ERROR MUST be logged naming the app
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testCanPublishRefusesWhenNoGroupIsNamed (phpunit)
 
 #### Scenario: A group that does not exist admits nobody
 
 - **GIVEN** a descriptor whose `publishGroups` names only a group this server does not have
 - **WHEN** `canPublish()` is asked for a non-administrator
 - **THEN** it MUST answer false and an ERROR MUST be logged naming the group
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Store\StoreActionAuthorizerTest::testCanPublishLogsAGroupThatDoesNotExist
 
 ### Requirement: A store can name this instance as its registry
 
@@ -522,12 +558,14 @@ A store whose `registry_url` is `local` SHALL be read from the configured regist
 - WHEN the marketplace page searches
 - THEN the nine items are returned as cards
 - AND no HTTP request is made
+- @e2e exclude covered by tests/Unit/AppHost/Service/GenericStoreServiceTest.php::testLocalRegistryReadsThisInstanceWithoutANetworkCall (phpunit)
 
 #### Scenario: the schema is missing
 
 - GIVEN `registry_url` is `local` and the register has no `commercial-template` schema
 - WHEN the marketplace page searches
 - THEN the outcome is `store_unreachable` and there are no cards
+- @e2e exclude covered by tests/Unit/AppHost/Service/GenericStoreServiceTest.php::testLocalRegistryWithoutTheSchemaIsUnreachable (phpunit)
 
 ### Requirement: A store page can publish through one route
 
@@ -540,12 +578,14 @@ A store whose `registry_url` is `local` SHALL be read from the configured regist
 - WHEN Pieter publishes `{slug: woo-intake, title: Woo-intake, kind: pipeline, version: 1.0.0}`
 - THEN the registry receives the slug and the declared fields only
 - AND the answer is `{outcome: ok, slug: woo-intake}`
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testPublishSendsTheItemWithTheDeclaredFields and tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testCanPublishPermitsAMemberOfANamedGroup (phpunit)
 
 #### Scenario: someone outside the group
 
 - GIVEN a user who is in no publish group and not an administrator
 - WHEN they publish
 - THEN the answer is 403 and the registry receives nothing
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testPublishRefusesAUserTheGroupsDoNotAdmit and tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testCanPublishRefusesANonMember (phpunit)
 
 ### Requirement: Publishing to a local registry writes in-process
 
@@ -576,24 +616,28 @@ admin.
 - **WHEN** a store declares `"installAuth": "action:catalog.instantiate"`
 - **AND** the declaring app's matrix permits the signed-in user
 - **THEN** the install proceeds
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testAnActionPostureInstallsWhenTheLeafMatrixAllowsIt
 
 #### Scenario: The leaf matrix declines
 
 - **WHEN** the declaring app's matrix declines
 - **THEN** the response is 403
 - **AND** no component is written
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testAnActionPostureRefusesWhenTheLeafMatrixDeclines
 
 #### Scenario: An administrator is still asked
 
 - **WHEN** the caller is an instance administrator
 - **AND** the declaring app's matrix declines
 - **THEN** the response is 403
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAnAdministratorStillGoesThroughTheActionMatrix (phpunit)
 
 #### Scenario: Anonymous never reaches the matrix
 
 - **WHEN** an anonymous caller posts an install against an action posture
 - **THEN** the response is 403
 - **AND** the matrix is not consulted
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testAnActionPostureRefusesAnonymousWithoutAsking
 
 ### Requirement: An unresolvable authorizer MUST refuse, never permit
 
@@ -610,6 +654,7 @@ is treated as "no", never as "no objection".
 - **WHEN** `OCA\<Studly>\Service\ActionAuthService` cannot be resolved
 - **THEN** the install is refused
 - **AND** an ERROR is logged naming the action
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testAnUnresolvableServiceRefuses and tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testARefusalIsLoggedWithItsReason (phpunit)
 
 #### Scenario: The service has no can() method
 
@@ -618,6 +663,7 @@ is treated as "no", never as "no objection".
 
 This is the shape a RENAME produces: the class still resolves and the method is
 gone, so a check that only tested existence would sail past it.
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testAServiceWithoutCanRefuses (phpunit)
 
 #### Scenario: The matrix throws
 
@@ -626,6 +672,7 @@ gone, so a check that only tested existence would sail past it.
 
 ADR-023's own `requireAction()` throws to DENY, so anything propagating out of
 the matrix must not be read as consent.
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testAThrowingMatrixRefuses (phpunit)
 
 ### Requirement: A store MUST declare its discovery source, defaulting to OpenRegister
 
@@ -643,12 +690,14 @@ silently point an app at a registry it never asked for.
 - **WHEN** a `store` block declares no `source`
 - **THEN** the manifest reports source `openregister`
 - **AND** discovery uses the registry URL configured for the app
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\StoreManifestSourceTest::testAbsentSourceDefaultsToOpenRegister
 
 #### Scenario: An unknown source disables the store
 
 - **WHEN** a `store` block declares `"source": "npm"`
 - **THEN** the manifest reports `enabled: false`
 - **AND** no marketplace entry may be rendered for that app
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\StoreManifestSourceTest::testUnknownSourceDisablesTheStore
 
 ### Requirement: A GitHub source MUST discover by topic against a compile-time host
 
@@ -670,11 +719,13 @@ registry URL. It is configured by its topics.
 - **THEN** each topic is searched
 - **AND** the results are merged into one card list, de-duplicated by
   `owner/repo`
+- @e2e exclude covered by tests/Unit/AppHost/Store/Source/GitHubStoreSourceTopicsGoldenTest.php::testCardsOfEveryTopicAreMergedOncePerRepository (phpunit)
 
 #### Scenario: A GitHub source with no topics is malformed
 
 - **WHEN** a store declares `"source": "github"` and an empty `topics` list
 - **THEN** the manifest reports `enabled: false`
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreManifestIsConfigurableTest.php::testAGithubSourceWithNoTopicsIsDisabled (phpunit)
 
 ### Requirement: Search MUST distinguish rate limiting from unreachability
 
@@ -697,11 +748,13 @@ error in the app that hosts the page.
 - **THEN** the outcome is `rate_limited`
 - **AND** the HTTP status is 200
 - **AND** the card list is empty
+- @e2e exclude a third-party failure mode with no screen of its own; asserted by phpunit:AppHost\Store\Source\GitHubStoreSourceTest::testRateLimitIsReportedAsItselfNotAsUnreachable (a 403 from GitHub is rate_limited with no cards) and AppHost\Controller\GenericStoreControllerTest::testARateLimitedGithubSearchAnswers200WithItsOutcomeAndNoCards (the search answers 200 with that outcome and an empty card list)
 
 #### Scenario: A network failure stays unreachable
 
 - **WHEN** the request to the source throws a connection error
 - **THEN** the outcome is `store_unreachable`
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testPublishTransportFailureIsUnreachable
 
 ### Requirement: Discovery MUST be cached per source
 
@@ -718,6 +771,7 @@ everybody on the instance.
 - **WHEN** the same query is searched twice inside the cache lifetime
 - **THEN** exactly one upstream request is made
 - **AND** both answers carry the same cards
+- @e2e exclude covered by tests/Unit/AppHost/Store/Source/GitHubStoreSourceTest.php::testTheSameQuerySearchedTwiceMakesOneRequestAndAnswersTheSameCards (phpunit)
 
 ### Requirement: A store MUST declare who may install, defaulting to admin
 
@@ -736,12 +790,14 @@ the store still works, for fewer people, for no stated reason.
 - **WHEN** a `store` block declares no `installAuth`
 - **AND** a signed-in non-administrator posts an install
 - **THEN** the response is 403
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\StoreManifestSourceTest::testAbsentInstallAuthDefaultsToAdmin
 
 #### Scenario: An authenticated store admits a non-administrator
 
 - **WHEN** a `store` block declares `"installAuth": "authenticated"`
 - **AND** a signed-in non-administrator posts an install
 - **THEN** the install proceeds
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAnAuthenticatedStoreAdmitsANonAdministrator (phpunit)
 
 #### Scenario: Anonymous is refused whatever the posture
 
@@ -749,6 +805,7 @@ the store still works, for fewer people, for no stated reason.
 - **AND** an anonymous caller posts an install
 - **THEN** the response is 403, on the same guard as a permitted-but-unauthorised
   user
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAnAuthenticatedStoreStillRefusesAnonymous (phpunit)
 
 `authenticated` is the weakest posture the vocabulary offers and it still means
 signed in. Anonymous and not-permitted share one guard deliberately, which is
@@ -758,6 +815,7 @@ the contract the endpoint already had.
 
 - **WHEN** a `store` block declares `"installAuth": "everyone"`
 - **THEN** the manifest reports `enabled: false`
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\StoreManifestSourceTest::testUnknownInstallAuthDisablesTheStore
 
 ### Requirement: A loosened install posture MUST NOT widen the allowlist
 
@@ -778,6 +836,7 @@ door does not enlarge the room.
   `case`
 - **THEN** that component is refused
 - **AND** the refusal is reported per component, as for an administrator
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Store\GenericStoreInstallerTest::testAnAuthenticatedStoreStillRefusesADisallowedSchema
 
 ### Requirement: A component MUST declare its install operation, defaulting to writing an object
 
@@ -795,6 +854,7 @@ administrator the components it does understand.
 - **WHEN** a component declares no `op`
 - **THEN** it is installed through the object write path
 - **AND** the `installable` allowlist applies to it
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Store\GenericStoreInstallerTest::testAComponentWithNoOpStillWritesAnObject
 
 #### Scenario: An unknown op is refused, and the rest still install
 
@@ -802,6 +862,7 @@ administrator the components it does understand.
   ordinary object component
 - **THEN** the unknown component is reported as refused
 - **AND** the object component is still installed
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Store\GenericStoreInstallerTest::testAnUnknownOpDoesNotAbortTheOtherComponents
 
 ### Requirement: A config write MUST be allowlisted by key and scoped to the declaring app
 
@@ -821,17 +882,20 @@ everything", exactly as it is for schemas.
 - **WHEN** a store declares `"configurable": ["enableSoapAdapter"]`
 - **AND** a component sets that key
 - **THEN** the value is written to the declaring app's config
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Store\GenericStoreInstallerTest::testAnAllowlistedConfigKeyIsWritten
 
 #### Scenario: A key outside the allowlist is refused
 
 - **WHEN** a component sets a key the `configurable` list omits
 - **THEN** the component is refused and reported
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Store\GenericStoreInstallerTest::testAConfigKeyOutsideTheAllowlistIsRefused
 
 #### Scenario: An absent configurable list refuses everything
 
 - **WHEN** a store declares no `configurable` list
 - **AND** a component declares `setAppConfig`
 - **THEN** the component is refused
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Store\GenericStoreInstallerTest::testAnAbsentConfigurableListRefusesEveryKey
 
 #### Scenario: A config write cannot address another app
 
@@ -851,6 +915,7 @@ produces a value the app will later read back as a string it never wrote.
 
 - **WHEN** a component sets a key to an object
 - **THEN** the component is refused and reported
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Store\GenericStoreInstallerTest::testAStructuredConfigValueIsRefused
 
 ### Requirement: An install can go into a target the app declares
 
@@ -875,18 +940,21 @@ install posture SHALL be checked first.
 - **GIVEN** a store declaring no `installTarget`
 - **WHEN** an administrator installs an item with a target
 - **THEN** the answer is 400 and nothing is resolved or installed
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAnUndeclaredTargetIsRefused (phpunit)
 
 #### Scenario: a target that is not an id is refused
 
 - **GIVEN** a store declaring an `installTarget`
 - **WHEN** an administrator installs with target `../other`
 - **THEN** the answer is 400 and nothing is installed
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testAMalformedTargetIsRefused
 
 #### Scenario: a caller who may not install learns nothing about targets
 
 - **GIVEN** a store whose install posture is admin
 - **WHEN** a non-administrator installs with any target
 - **THEN** the answer is 403
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testThePostureIsCheckedBeforeTheTarget (phpunit)
 
 ### Requirement: The store reports where each item is installed
 
@@ -901,20 +969,24 @@ SHALL read only its own record, and only ids SHALL be recorded.
 - **GIVEN** a store declaring an install target
 - **WHEN** an administrator installs `fantasy-skills` with target `world-1` and every component installs
 - **THEN** the next search answers `installed` with `fantasy-skills` and `world-1`
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAWholeInstallIsRecordedWithItsTarget and tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testSearchReportsWhereEachItemIsInstalled (phpunit)
 
 #### Scenario: an item installed into two worlds is reported in both
 
 - **GIVEN** `fantasy-skills` installed into `world-1`
 - **WHEN** it is installed again into `world-2`
 - **THEN** `installed` lists `world-1` and `world-2` for it, once each
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Store\StoreInstallLedgerTest::testAnItemInstalledIntoTwoTargetsIsReportedInBoth
 
 #### Scenario: a partial install is not reported
 
 - **WHEN** an install reports `success: false`
 - **THEN** nothing is recorded and no card can claim the item is installed
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAPartialInstallIsNotRecorded (phpunit)
 
 #### Scenario: one app does not see another's installs
 
 - **GIVEN** larpinq installed `a-set`
 - **WHEN** dossiq's store is searched
 - **THEN** its `installed` does not list `a-set`
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreInstallLedgerTest.php::testEachAppKeepsItsOwnLedger (phpunit)

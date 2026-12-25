@@ -41,7 +41,7 @@ final class IdentifierLookup {
 	public function __construct(
 		public readonly array $provider,
 		public readonly string $property,
-		public readonly bool $revealOnly=false,
+		public readonly bool $revealOnly,
 	) {
 	}//end __construct()
 

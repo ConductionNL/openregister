@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
+use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\SchemaOrgImporter;
@@ -37,9 +39,8 @@ class SchemaOrgImporterTest extends TestCase {
 	}
 
 	public function testImportPersonSubset(): void {
-		$result = $this->importer->import(
-			'Person',
-			new ImportOptions(propertySubset: ['givenName', 'familyName', 'email', 'birthDate'])
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Person'),
+			new ImportOptions(['propertySubset' => ['givenName', 'familyName', 'email', 'birthDate']])
 		);
 
 		$this->assertCount(4, $result->properties);
@@ -55,55 +56,57 @@ class SchemaOrgImporterTest extends TestCase {
 	}
 
 	public function testJsonLdBlockPreFilled(): void {
-		$result = $this->importer->import('Person', new ImportOptions(propertySubset: ['email']));
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Person'), new ImportOptions(['propertySubset' => ['email']]));
 
 		$this->assertSame('https://schema.org/', $result->jsonld['@vocab']);
 		$this->assertSame('https://schema.org/Person', $result->jsonld['type']);
 		$this->assertSame('https://schema.org/email', $result->jsonld['properties']['email']);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#requirement-schemaorg-types-must-be-importable-as-register-schemas
+	 */
 	public function testAncestorPropertiesAreOptIn(): void {
 		// Without ancestors: Thing-level name/description not present.
-		$direct = $this->importer->import('Person', new ImportOptions());
+		$direct = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Person'), new ImportOptions([]));
 		$this->assertArrayNotHasKey('name', $direct->properties);
 		$this->assertArrayNotHasKey('description', $direct->properties);
 
 		// With ancestors: Thing-level properties pulled in.
-		$withAncestors = $this->importer->import('Person', new ImportOptions(includeAncestors: true));
+		$withAncestors = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Person'), new ImportOptions(['includeAncestors' => true]));
 		$this->assertArrayHasKey('name', $withAncestors->properties);
 		$this->assertArrayHasKey('description', $withAncestors->properties);
 	}
 
 	public function testDatatypeMappingTable(): void {
 		// numberOfEmployees → integer; legalName → string.
-		$org = $this->importer->import('Organization', new ImportOptions());
+		$org = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Organization'), new ImportOptions([]));
 		$this->assertSame('integer', $org->properties['numberOfEmployees']['type']);
 		$this->assertSame('string', $org->properties['legalName']['type']);
 
 		// url → string/uri.
-		$thing = $this->importer->import('Thing', new ImportOptions(propertySubset: ['url']));
+		$thing = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Thing'), new ImportOptions(['propertySubset' => ['url']]));
 		$this->assertSame('string', $thing->properties['url']['type']);
 		$this->assertSame('uri', $thing->properties['url']['format']);
 	}
 
 	public function testObjectRangeBecomesUriReference(): void {
 		// founder ranges over Person (a class) → string/uri reference.
-		$org = $this->importer->import('Organization', new ImportOptions(propertySubset: ['founder']));
+		$org = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Organization'), new ImportOptions(['propertySubset' => ['founder']]));
 		$this->assertSame('string', $org->properties['founder']['type']);
 		$this->assertSame('uri', $org->properties['founder']['format']);
 	}
 
 	public function testMultiRangeCollapsesToMostPermissive(): void {
 		// identifier ranges over Text + URL → most permissive = plain string.
-		$thing = $this->importer->import('Thing', new ImportOptions(propertySubset: ['identifier']));
+		$thing = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Thing'), new ImportOptions(['propertySubset' => ['identifier']]));
 		$this->assertSame('string', $thing->properties['identifier']['type']);
 		$this->assertArrayNotHasKey('format', $thing->properties['identifier']);
 	}
 
 	public function testUnknownRequestedPropertiesReported(): void {
-		$result = $this->importer->import(
-			'Person',
-			new ImportOptions(propertySubset: ['givenName', 'doesNotExist'])
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Person'),
+			new ImportOptions(['propertySubset' => ['givenName', 'doesNotExist']])
 		);
 
 		$this->assertArrayHasKey('givenName', $result->properties);
@@ -113,15 +116,16 @@ class SchemaOrgImporterTest extends TestCase {
 	public function testUnknownTypeThrows404(): void {
 		$this->expectException(SchemaImportException::class);
 		try {
-			$this->importer->import('Persoon', new ImportOptions());
+			$this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Persoon'), new ImportOptions([]));
 		} catch (SchemaImportException $e) {
 			$this->assertSame(404, $e->getHttpStatus());
+			$this->assertStringContainsString('Persoon', $e->getMessage(), 'the failure names the unknown reference');
 			throw $e;
 		}
 	}
 
 	public function testBaselineRecordedInProvenance(): void {
-		$result = $this->importer->import('Person', new ImportOptions(propertySubset: ['email']));
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Person'), new ImportOptions(['propertySubset' => ['email']]));
 
 		$this->assertSame('schema.org', $result->importSource['dialect']);
 		$this->assertSame('https://schema.org/Person', $result->importSource['reference']);
@@ -139,13 +143,14 @@ class SchemaOrgImporterTest extends TestCase {
 			if ($candidate['label'] === 'Person') {
 				$this->assertSame('https://schema.org/Person', $candidate['id']);
 				$this->assertSame('Thing', $candidate['parent']);
+				$this->assertNotSame('', trim((string)$candidate['description']), 'Person comes with its description');
 				$this->assertSame('test-version', $candidate['snapshotVersion']);
 			}
 		}
 	}
 
 	public function testImportByIriReference(): void {
-		$result = $this->importer->import('https://schema.org/Person', new ImportOptions(propertySubset: ['email']));
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'https://schema.org/Person'), new ImportOptions(['propertySubset' => ['email']]));
 		$this->assertSame('Person', $result->title);
 	}
 

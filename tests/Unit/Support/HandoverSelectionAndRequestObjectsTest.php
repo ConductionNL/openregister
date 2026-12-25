@@ -107,8 +107,8 @@ final class HandoverSelectionAndRequestObjectsTest extends TestCase {
 		$user->method('getUID')->willReturn('anna');
 
 		$access = new AccessFlags(rbac: true, multitenancy: true);
-		$this->assertSame('anna', (new ObjectDeleteRequest(new ObjectDeletion(uuid: 'u-1', currentUser: $user), $access))->actingUserId());
-		$this->assertNull((new ObjectDeleteRequest(new ObjectDeletion(uuid: 'u-1'), $access))->actingUserId());
+		$this->assertSame('anna', (new ObjectDeleteRequest(new ObjectDeletion(uuid: 'u-1', currentUser: $user), $access, retentionSweep: false))->actingUserId());
+		$this->assertNull((new ObjectDeleteRequest(new ObjectDeletion(uuid: 'u-1'), $access, retentionSweep: false))->actingUserId());
 	}//end testObjectDeleteRequestActingUserId()
 
 	public function testObjectDeleteRequestReadsTheDeletionAndTheFlags(): void {
@@ -129,7 +129,7 @@ final class HandoverSelectionAndRequestObjectsTest extends TestCase {
 		$this->assertTrue($request->scoped);
 		$this->assertSame($reach, $request->reach);
 
-		$unscoped = new ObjectDeleteRequest(new ObjectDeletion(uuid: 'u-2', target: new ObjectFindTarget(register: 'r')), new AccessFlags(rbac: true, multitenancy: false));
+		$unscoped = new ObjectDeleteRequest(new ObjectDeletion(uuid: 'u-2', target: new ObjectFindTarget(register: 'r')), new AccessFlags(rbac: true, multitenancy: false), retentionSweep: false);
 		$this->assertFalse($unscoped->scoped);
 		$this->assertFalse($unscoped->retentionSweep);
 		$this->assertNull($unscoped->reach);

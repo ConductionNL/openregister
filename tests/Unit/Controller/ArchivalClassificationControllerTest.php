@@ -30,7 +30,10 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
+use OCA\OpenRegister\Service\Archival\RecordCategoryStores;
+use OCA\OpenRegister\Service\Archival\RecordWithSchemaReader;
 use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Service\RecordUpdate;
@@ -49,6 +52,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\ArchivalClassificationController
  * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryWrite
  * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryAnswer
+ * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryStores
+ * @covers \OCA\OpenRegister\Service\Archival\RecordWithSchemaReader
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses \OCA\OpenRegister\Db\AuditTrail
@@ -109,6 +114,13 @@ class ArchivalClassificationControllerTest extends TestCase {
 	private MagicMapperInterface $objects;
 
 	/**
+	 * Loads the record.
+	 *
+	 * @var ObjectReaderInterface&MockObject
+	 */
+	private ObjectReaderInterface $reader;
+
+	/**
 	 * Set up a record whose schema archives and lets a record set its category through `cat`.
 	 *
 	 * @return void
@@ -126,7 +138,8 @@ class ArchivalClassificationControllerTest extends TestCase {
 		$this->retention = $this->createMock(originalClassName: RecordRetentionStampsInterface::class);
 		$this->audit     = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
 		$this->objects   = $this->createMock(originalClassName: MagicMapperInterface::class);
-		$this->objects->method('find')->willReturn($this->object);
+		$this->reader    = $this->createMock(originalClassName: ObjectReaderInterface::class);
+		$this->reader->method('find')->willReturn($this->object);
 	}//end setUp()
 
 	/**
@@ -156,8 +169,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 		return new ArchivalClassificationController(
 			request: $request,
 			categories: new RecordCategoryWrite(
-				objectMapper: $this->objects,
-				schemaMapper: $schemas,
+				objects: new RecordCategoryStores(records: new RecordWithSchemaReader(reader: $this->reader, schemaMapper: $schemas), store: $this->objects),
 				retention: $this->retention,
 				auditMapper: $this->audit,
 			),
@@ -215,7 +227,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyoneElseIsRefused(): void {
-		$this->objects->expects($this->never())->method('find');
+		$this->reader->expects($this->never())->method('find');
 
 		$this->assertSame(expected: 403, actual: $this->controller(archivist: false)->update(id: 'rec-1')->getStatus());
 	}//end testAnyoneElseIsRefused()
@@ -238,8 +250,8 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRecordIs404(): void {
-		$this->objects = $this->createMock(originalClassName: MagicMapperInterface::class);
-		$this->objects->method('find')->willThrowException(new RuntimeException('none'));
+		$this->reader = $this->createMock(originalClassName: ObjectReaderInterface::class);
+		$this->reader->method('find')->willThrowException(new RuntimeException('none'));
 
 		$this->assertSame(expected: 404, actual: $this->controller()->update(id: 'nope')->getStatus());
 	}//end testAnUnknownRecordIs404()

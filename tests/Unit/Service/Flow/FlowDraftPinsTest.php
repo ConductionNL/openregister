@@ -33,7 +33,7 @@ class FlowDraftPinsTest extends TestCase {
 	private const NODES = [['id' => 'fetch', 'type' => 'http'], ['id' => 'tell', 'type' => 'mail']];
 
 	public function testARecordOrAListIsStoredAsTheEngineItemList(): void {
-		$stored = FlowDraftPins::normalise(pins: ['fetch' => ['status' => 200], 'tell' => [['json' => ['sent' => true]]]], nodes: self::NODES);
+		$stored = (new FlowDraftPins())->normalise(pins: ['fetch' => ['status' => 200], 'tell' => [['json' => ['sent' => true]]]], nodes: self::NODES);
 
 		self::assertSame(['status' => 200], $stored['fetch'][0]['json']);
 		self::assertSame(['sent' => true], $stored['tell'][0]['json']);
@@ -41,34 +41,34 @@ class FlowDraftPinsTest extends TestCase {
 	}
 
 	public function testAnEmptyMapOrNullClearsEveryPin(): void {
-		self::assertNull(FlowDraftPins::normalise(pins: [], nodes: self::NODES));
-		self::assertNull(FlowDraftPins::normalise(pins: null, nodes: self::NODES));
-		self::assertNull(FlowDraftPins::normalise(pins: '', nodes: self::NODES));
+		self::assertNull((new FlowDraftPins())->normalise(pins: [], nodes: self::NODES));
+		self::assertNull((new FlowDraftPins())->normalise(pins: null, nodes: self::NODES));
+		self::assertNull((new FlowDraftPins())->normalise(pins: '', nodes: self::NODES));
 	}
 
 	public function testAPinOnAStepTheFlowDoesNotHaveIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The flow has no step "ghost" to pin.');
 
-		FlowDraftPins::normalise(pins: ['fetch' => [], 'ghost' => []], nodes: self::NODES);
+		(new FlowDraftPins())->normalise(pins: ['fetch' => [], 'ghost' => []], nodes: self::NODES);
 	}
 
 	public function testAListInPlaceOfAMapIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		FlowDraftPins::normalise(pins: [['json' => []]], nodes: self::NODES);
+		(new FlowDraftPins())->normalise(pins: [['json' => []]], nodes: self::NODES);
 	}
 
 	public function testAScalarPinIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		FlowDraftPins::normalise(pins: ['fetch' => 'yes'], nodes: self::NODES);
+		(new FlowDraftPins())->normalise(pins: ['fetch' => 'yes'], nodes: self::NODES);
 	}
 
 	public function testAMapOverTheSizeLimitIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		FlowDraftPins::normalise(pins: ['fetch' => ['blob' => str_repeat('x', FlowDraftPins::MAX_BYTES)]], nodes: self::NODES);
+		(new FlowDraftPins())->normalise(pins: ['fetch' => ['blob' => str_repeat('x', FlowDraftPins::MAX_BYTES)]], nodes: self::NODES);
 	}
 
 	public function testTheDocumentALiveRunWalksCarriesNoPins(): void {

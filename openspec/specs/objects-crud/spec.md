@@ -208,6 +208,7 @@ and SQLite, whose JSON columns keep the submitted text.
 - **WHEN** an object with an object-keyed property is saved unchanged
 - **THEN** the stored and returned key order is identical to the submitted
   order, with no alphabetisation or canonicalisation applied.
+- @e2e exclude {no screen saves object keys, and the e2e stack runs PostgreSQL where jsonb does not keep key order (see the limit above); asserted by SaveObjectKeyOrderPreserveTest::testUnchangedSaveDoesNotReorder (an unchanged save keeps z, m, a) and ObjectKeyOrderRoundTripTest::testSubmittedKeyOrderSurvivesSaveAndRead (stored and read back through MagicMapper in the submitted order, nested keys too)}
 
 ### Requirement: REQ-ATOMIC-001 An atomic batch is written whole or not at all
 
@@ -218,6 +219,7 @@ A bulk save with `atomic: true` SHALL write every row or none. A refused row SHA
 - **GIVEN** an atomic batch of three rows whose third fails validation
 - **WHEN** a client posts it to the bulk endpoint
 - **THEN** no row is stored, the answer names row index 2, and no webhook fires
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\BulkAtomicSaveTest::testOneBadRowStopsAnAtomicBatch
 
 ### Requirement: REQ-RFCE-001 The record form gives each declared field its own editor
 
@@ -266,6 +268,7 @@ applied by that single render pass on the response path — never zero times, ne
 - **THEN** the controller obtains the raw entity without a render pass (`find(_render: false)`)
 - **AND** renders it exactly once with the request's extend/filter/fields/unset parameters
 - **AND** writeOnly properties are absent from the response body
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ObjectsControllerCoverageTest::testShowFindsWithoutRenderAndRendersExactlyOnce
 
 #### Scenario: Internal callers keep rendered reads
 
@@ -326,6 +329,7 @@ checks run on every call.
 - **WHEN** the same uuid is read again under the same stale register/schema scope
 - **THEN** exactly one scoped lookup runs, targeting the object's true register and schema
 - **AND** no cross-table search is executed
+- @e2e exclude covered by tests/Unit/Service/ObjectServiceTest.php::testFindUsesUuidScopeCacheOnRepeatedStaleScopeLookups (phpunit; the second read under the stale scope makes exactly one lookup, scoped to the true register and schema)
 
 #### Scenario: Stale cache entry falls back safely
 
@@ -356,6 +360,7 @@ since the caller read it.
 - **GIVEN** a caller whose write touches only `summary` and a concurrent write that changed `status`
 - **WHEN** the caller's write is refused for the version mismatch
 - **THEN** `status` is not listed as a conflicting property of that write
+- @e2e exclude covered by tests/Unit/Service/Object/ConflictReportTest.php::testAnUntouchedPropertyIsNotAConflict (phpunit)
 
 #### Scenario: the refusal names who changed it
 
@@ -376,6 +381,7 @@ conflicting with no values attached.
 - **WHEN** the caller's write is refused
 - **THEN** the property is named as conflicting
 - **AND** no sent, read or stored value is present for it
+- @e2e exclude covered by tests/Unit/Service/Object/ConflictReportTest.php::testARestrictedPropertyConflictsWithoutShowingItself (phpunit)
 
 ### Requirement: Every write path asserts the expected version (REQ-CSO-003)
 
@@ -419,6 +425,7 @@ conflicted.
 - **THEN** the response is 201 with the new record
 - **AND WHEN** it posts the same key with `"omschrijving": "Kapvergunning Dorpsstraat"`
 - **THEN** the response is 200, the same uuid is returned, and the record carries the new `omschrijving`
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAKeyNobodyHoldsCreatesWith201 and Controller\ObjectsControllerUpsertOnKeyTest::testAHeldKeyUpdatesThatRecordWith200
 
 #### Scenario: a key that matches two records writes nothing
 
@@ -426,6 +433,7 @@ conflicted.
 - **WHEN** a signed-in integration posts that key to `POST /api/objects/zaken/zaak?_upsertOn=zaaksleutel`
 - **THEN** the response is 409 listing both uuids
 - **AND** neither record changes
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testADuplicatedKeyIs409WithItsMatches
 
 ### Requirement: Only a declared refuse constraint can be the key
 
@@ -437,12 +445,14 @@ Open Register SHALL answer 400 when `_upsertOn` names no declared constraint, na
 - **WHEN** a signed-in integration calls `POST /api/objects/zaken/zaak?_upsertOn=status`
 - **THEN** the response is 400 with `refuseConstraints` `["zaaksleutel"]`
 - **AND** no record is created or changed
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAnUnknownKeyIs400ListingTheKeys
 
 #### Scenario: a missing key value is named
 
 - **GIVEN** the same schema
 - **WHEN** a signed-in integration posts a body without `zaaknummer` to `POST /api/objects/zaken/zaak?_upsertOn=zaaksleutel`
 - **THEN** the response is 400 naming `zaaknummer`
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Service\Object\UpsertOnKeyHandlerTest::testAMissingKeyValueIsRefusedNamingTheProperty
 
 ### Requirement: An upsert never reveals or changes a record the caller cannot see
 
@@ -453,6 +463,7 @@ Open Register SHALL answer 401 to `_upsertOn` on an anonymous request. When the 
 - **GIVEN** a public form that posts anonymously to `POST /api/objects/zaken/zaak`
 - **WHEN** the request adds `?_upsertOn=zaaksleutel`
 - **THEN** the response is 401 and no record is created or changed
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAnAnonymousUpsertIs401
 
 #### Scenario: a key held in another organisation is not named
 
@@ -460,6 +471,7 @@ Open Register SHALL answer 401 to `_upsertOn` on an anonymous request. When the 
 - **WHEN** a signed-in integration of another organisation posts that key with `_upsertOn=zaaksleutel`
 - **THEN** the response is 409 naming the constraint `zaaksleutel`
 - **AND** the body carries no uuid
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAnUnseenHolderIs409WithoutItsUuid
 
 ### Requirement: Concurrent upserts on one key produce one record
 
@@ -478,6 +490,7 @@ Open Register SHALL serialise upserts that carry the same register, schema, cons
 - **WHEN** a signed-in worker posts that key with `_upsertOn=zaaksleutel`
 - **THEN** the response is 503 with a `Retry-After` header
 - **AND** nothing is written
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAKeyAnotherCallHoldsIs503WithRetryAfter
 
 ### Requirement: A multi-schema search orders the same on every path
 
@@ -501,6 +514,7 @@ given, and SHALL always end with the uuid ascending as the tiebreaker.
 - **WHEN** it runs
 - **THEN** that field is left out, as on a search of one schema, and the search answers
 - **AND** a property only some batches project orders those batches, and is null in the others
+- @e2e exclude {a query rule with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperUnionOrderKeysTest::testAnUnknownFieldIsLeftOut and testAPropertyCountsUnderItsExactNameOnly (_foo and another spelling of a property are left out of a multi-schema order) and phpunit:Db\MagicMapper\MagicMapperUnionBatchingTest::testMergeToleratesRowsMissingTheOrderedColumn (a property only some batches project orders those rows, and the rows without it sort as null)}
 
 #### Scenario: no order asked
 
@@ -530,6 +544,7 @@ with a message that names the property.
 - **GIVEN** a schema property `email` of type string with format `email`
 - **WHEN** a record editor saves `email` as `jan-at-example`
 - **THEN** the save is refused and the message names `email`
+- @e2e exclude the save path's refusal, asserted on the validator the form and the API share; asserted by phpunit:Service\Object\ValidateObjectFormatRefusalTest::testAValueNotMatchingItsFormatIsRefusedByName
 
 ### Requirement: An object can move between registers and schemas without changing identity
 
@@ -551,12 +566,14 @@ errors. The move SHALL write one `moved` audit entry naming both addresses.
 - **GIVEN** a target schema requiring a property the object lacks
 - **WHEN** the move is requested
 - **THEN** the response is 422 with the missing property and the object is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\MoveObjectTest::testATargetThatDoesNotFitRefusesAndWritesNothing
 
 #### Scenario: a locked, frozen or archived object is not moved
 
 - **GIVEN** an object that is locked (by anyone, the caller included, or by a run), frozen or archived
 - **WHEN** it is moved, or a migration takes it
 - **THEN** it is refused, names why, and the object stays where it is, unchanged
+- @e2e exclude covered by tests/Unit/Service/Object/MoveObjectTest.php::testAKeptObjectStaysWhereItIs and tests/Unit/Service/Object/MoveObjectTest.php::testAMigrationKeepsAKeptObject (phpunit)
 
 ### Requirement: The old address keeps answering
 
@@ -637,12 +654,14 @@ link with `copied` or `skipped` and a reason.
 - **WHEN** the copy runs
 - **THEN** the copy is created and its relation rows are copied
 - **AND** the `incoming` entry for "Basis" is `skipped` with the reason that the editor may not update it
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\CopyObjectTest::testRelationRowsAreRecreatedOnTheCopy and Service\Object\CopyObjectTest::testAReferrerTheCallerMayNotUpdateIsSkipped
 
 #### Scenario: a failed create leaves nothing behind
 
 - **GIVEN** a copy whose `overrides` violate the schema
 - **WHEN** the copy runs
 - **THEN** the copy is refused exactly as the create path refuses the same body (400 with the validation errors, as every object create answers a schema validation), and no object, relation row or reference was written
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:Controller\ObjectsControllerCopyTest::testOverridesTheSchemaRefusesAnswer400AndWriteNothing (the create path's validation answer, 400 with the errors, is returned, the transaction rolls back, and no link or file is copied)
 
 ### Requirement: A record can be validated without saving it
 
@@ -684,6 +703,7 @@ When an object create or update fails validation against its schema, the system 
 - **GIVEN** a schema with an object property `adres` whose `postcode` has `pattern: ^[1-9][0-9]{3}[A-Z]{2}$`
 - **WHEN** a client saves `adres.postcode` as `12AB`
 - **THEN** the message names `adres.postcode` and the pattern rule
+- @e2e exclude a validation message with no screen of its own; asserted by phpunit:Service\Object\ValidateObjectStatedRequirementsTest::testARefusedSaveNamesTheFieldAndTheRule (case 'nested pattern')
 
 ### Requirement: An object-typed property is validated against its own JSON Schema (REQ-MSR-002)
 
@@ -693,11 +713,13 @@ A property of type `object` or an array of objects MAY carry its own JSON Schema
 - **GIVEN** a schema with a property `contactgegevens` of type `object` that requires `email`
 - **WHEN** a client saves `contactgegevens` as `{"telefoon": "0612345678"}`
 - **THEN** the save is refused and the message names `contactgegevens.email`
+- @e2e exclude a validation message with no screen of its own; asserted by phpunit:Service\Object\ValidateObjectStatedRequirementsTest::testANestedRequiredKeyIsNamedByItsPath
 
 #### Scenario: A free JSON field
 - **GIVEN** a property of type `object` with no nested schema
 - **WHEN** a client saves any JSON object in it
 - **THEN** the save succeeds
+- @e2e exclude a validation result with no screen of its own; asserted by phpunit:Service\Object\ValidateObjectStatedRequirementsTest::testAFreeObjectPropertyAcceptsAnyObject
 
 ### Requirement: A write a hook stops answers the client-error status the hook names
 
@@ -727,11 +749,13 @@ For every schema in a register, the system SHALL serve `/api/objects/{register}/
 - **WHEN** a client posts `{"soort": "eik"}` to `/api/objects/groen/boom`
 - **THEN** the response is 201 with the stored object and its uuid
 - **AND** `GET /api/objects/groen/boom/{uuid}` returns it
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-crud (tests/integration/openregister-crud.postman_collection.json, the first default run-all.sh domain; Newman API Test Suite green on main 51701139), requests '2. Create Schema' (201), '5. Create Object 1' (201 with a uuid, posted to the new schema at once) and '5. Read Object 1' (200 with the stored data)}
 
 #### Scenario: A patch changes only the named field
 - **GIVEN** an object with `soort: eik` and `hoogte: 12`
 - **WHEN** a client sends `PATCH` with `{"hoogte": 14}`
 - **THEN** `hoogte` is 14 and `soort` is still `eik`
+- @e2e exclude a PATCH merge with no screen of its own; asserted by phpunit:Service\ObjectServicePatchObjectTest::testAnOmittedKeyIsPreserved and Service\ObjectServicePatchObjectTest::testTheMergedResultIsWhatTravelsOnToTheSave
 
 #### Scenario: A caller without rights is refused
 - **GIVEN** a schema with `delete: ["beheer"]` and a caller outside `beheer`
@@ -759,6 +783,7 @@ reads it carries.
 #### Scenario: a malformed batch runs nothing
 - **WHEN** a caller posts 51 reads, or a read without a schema
 - **THEN** the reply SHALL be 400 and no read SHALL run
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\Support\ObjectReadBatchTest::testAMalformedBatchRunsNothing
 
 ### Requirement: A batched read answers what its GET answers
 
@@ -776,6 +801,7 @@ throws unanswered SHALL answer 500 without the exception's message.
 #### Scenario: a read of an unknown schema
 - **WHEN** a batch carries a read of `crm/nosuchschema` next to a read of `crm/lead`
 - **THEN** the first result SHALL be the 404 problem document its GET returns, and the second the list
+- @e2e exclude {an API batch with no screen of its own; asserted by phpunit:Controller\Support\ObjectReadBatchTest::testAReadOfAnUnknownSchemaIsItsGetsNotFoundBesideAList (the batch hands the GET's 404 problem through as the first result and the list as the second) and Controller\ObjectsControllerTest::testIndexReturns404WhenSchemaNotFound (the GET of an unknown schema answers 404)}
 
 ### Requirement: A read the batch cannot answer like its GET is sent as its GET
 
@@ -794,10 +820,12 @@ read's own values.
 #### Scenario: a translated list
 - **WHEN** a batch carries a read with `_translations=all`
 - **THEN** that result SHALL be 422 with `batchable: false` and the other reads SHALL still answer
+- @e2e exclude covered by tests/Unit/Controller/Support/ObjectReadBatchTest.php::testAReadWithARequestReadParameterIsSentAsItsGet (phpunit)
 
 #### Scenario: a list in the page's language
 - **WHEN** a batch is posted to `/api/objects/reads?_lang=nl` with one read carrying `_lang=nl`, one carrying `_lang=en` and one carrying no `_lang`
 - **THEN** the first SHALL be answered like its GET and the other two SHALL be 422 with `batchable: false`
+- @e2e exclude covered by tests/Unit/Controller/Support/ObjectReadBatchTest.php::testARequestReadParameterTheBatchCarriesWithTheSameValueIsBatched (phpunit)
 
 ### Requirement: A client can tell whether the batch is served
 
@@ -807,6 +835,7 @@ only posts the batch to an OpenRegister that serves it.
 #### Scenario: the capability names the batch
 - **WHEN** a client reads the capabilities
 - **THEN** the OpenRegister platform block SHALL carry `objectReadBatch: true`
+- @e2e exclude capabilities payload, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Capabilities\PlatformCapabilityTest::testTheObjectReadBatchIsAdvertised
 
 <!-- Added by change modelling-composite-identity (archived 2026-12-05). -->
 
@@ -827,6 +856,7 @@ schema save an identity on a `report` constraint or a second identity.
 - **GIVEN** a schema with a constraint whose action is `report`
 - **WHEN** an administrator sets `identity: true` on it and saves
 - **THEN** the response is 400 and names the constraint
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerTest.php::testAReportConstraintSetAsIdentityIsAnswered400NamingIt and tests/Unit/Db/SchemaMapper/IdentityDeclarationCheckTest.php::testAnIdentityOnAReportConstraintIsRefused (phpunit)
 
 ### Requirement: An object can be addressed by its key
 
@@ -856,6 +886,7 @@ the matching uuids when more than one does. RBAC and multitenancy MUST apply as 
 - **WHEN** a client sends `PATCH` to the by-key URL
 - **THEN** the response is 409 and lists both uuids
 - **AND** neither object is changed
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Object\UpsertOnKeyHandlerTest::testTwoMatchesAreRefusedWithTheMatches
 
 ### Requirement: Identity values do not change after creation
 
@@ -881,6 +912,7 @@ missing object.
 - **GIVEN** an object of schema `kvkCompany` in register `dossiq`
 - **WHEN** `GET /api/objects/dossiq/brpPerson/{its uuid}` is requested
 - **THEN** the answer is 404 `{"error": "Not Found"}`
+- @e2e exclude {API address, no screen; asserted by phpunit:Controller\ObjectsControllerTest::testShowAnswers404ForAnObjectOfAnotherSchema}
 
 #### Scenario: the object's own address still answers
 

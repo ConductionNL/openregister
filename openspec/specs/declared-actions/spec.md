@@ -26,6 +26,7 @@ refer to.
 - **WHEN** a schema's authorization block names an action that is neither canonical nor declared
 - **THEN** the import fails, naming the offending action and the allowed set
 - **AND** the schema is not written
+- @e2e exclude {no screen: a schema's authorization block is checked when the schema is imported or saved through the API or occ, and no page drives that check or shows its verdict; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaAuthorizationRolesTest::testAnUndeclaredActionFailsTheImportNamingItAndTheAllowedSet and OCA\OpenRegister\Tests\Unit\Db\SchemaMapperConfigurationCheckTest::testAnUndeclaredAuthorizationActionRefusesTheInsertBeforeAnyQuery}
 
 #### Scenario: A typo is rejected rather than silently ineffective
 - **WHEN** an authorization block names `raed`
@@ -38,11 +39,13 @@ refer to.
 - **AND** its authorization block is `{"read": ["admin"], "query": ["brp-beheer"]}`
 - **WHEN** a member of `brp-beheer` who is not an admin asks for `query`, and then for `read`
 - **THEN** `query` is granted and `read` is refused, so "may query this connector" no longer has to widen "may read the row that holds its keys"
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\PermissionHandlerCustomScopeTest::testSchemaDeclaredVerbIsAnsweredByItsOwnGroupList
 
 #### Scenario: A declared verb on one object's block is answered per object (#4034)
 - **GIVEN** a schema declares `query` and two objects carry `{"query": ["brp-beheer"]}` and `{"query": ["other"]}` in their own authorization blocks
 - **WHEN** a member of `brp-beheer` asks for `query` about each object in process (`PermissionHandler::hasPermission()` with the object, read by the calling service in system context)
 - **THEN** the first object admits the caller and the second refuses it, and the caller never receives the object's stored values to get that answer
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerCustomScopeTest::testSchemaDeclaredVerbOnAnObjectBlockIsAnsweredPerObject
 
 ### Requirement: Actions raise events
 
@@ -88,6 +91,7 @@ as "no rule" would make it default-open.
 - **AND** an agent holds no grant for that tool
 - **WHEN** the agent calls it
 - **THEN** it is refused exactly as an ungranted tool is
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerMcpScopeTest.php::testAnOfferAdmitsNobodyOnItsOwn (phpunit; read offered to mcp grants nobody on its own) and tests/Unit/Service/Mcp/McpAgentScopeGoldenTest.php::testAToolOutsideTheGrantIsAuditedAsNotGranted (phpunit; an agent without a grant for the tool is refused as not-granted)
 
 #### Scenario: A real group named `mcp` is not the scope
 - **GIVEN** an administrator has created a Nextcloud group named `mcp`
@@ -178,10 +182,12 @@ CRUD and share bits, so a share holder, the owner and a member of the granted gr
 - **GIVEN** a schema that declares `claim` with `"selfAssign": {"field": "assignee"}` and grants `read` and `claim` to `team`
 - **WHEN** a member of `team` runs `claim` on an object whose `assignee` is empty
 - **THEN** `assignee` is the member's uid and no other property changed
+- @e2e exclude no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionSelfAssignTest::testAReadOnlyMemberTakesAnUnassignedCase
 
 #### Scenario: An assigned object is not taken
 - **WHEN** the same member runs `claim` on an object whose `assignee` is set
 - **THEN** the run is refused with 409 and the object is unchanged
+- @e2e exclude no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionSelfAssignTest::testAnAssignedCaseIsRefused
 
 #### Scenario: A uid in the request is refused
 - **WHEN** the member runs `claim` with `{"inputs": {"assignee": "someone-else"}}`
@@ -253,12 +259,14 @@ listed as runnable.
 - **GIVEN** a schema declaring action `publish` with both `transition` and `steps`
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming `publish` and saying an action has one body
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ObjectAction\ObjectActionDefinitionTest::testTwoBodiesAreRefusedNamingTheAction
 
 #### Scenario: an existing macro declaration keeps working
 
 - **GIVEN** a schema declaring `close-and-notify` with `macro: true` and `flow`
 - **WHEN** the schema is saved and the action is invoked
 - **THEN** the save succeeds and the action runs the flow exactly as before
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionDefinitionTest::testAnExistingMacroDeclarationReadsAsAFlowAction
 
 #### Scenario: a bodiless action is grantable but not runnable
 
@@ -266,6 +274,7 @@ listed as runnable.
 - **WHEN** a user granted `sendMail` lists the actions on an object
 - **THEN** `sendMail` is not in the list
 - **AND** its authorization grant still imports
+- @e2e exclude no screen: OpenRegister renders no page that lists or runs a declared action; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionListTest::testABodilessActionIsNeverListed and OCA\OpenRegister\Tests\Unit\Db\SchemaAuthorizationRolesTest::testAGrantForABodilessDeclaredActionStillImports
 
 ### Requirement: A register may declare actions its schemas inherit
 
@@ -279,12 +288,14 @@ under that schema's own authorization rules.
 - **GIVEN** a register declaring `publish` and two schemas that declare no actions
 - **WHEN** the actions of an object in either schema are listed by a user that schema authorises for `publish`
 - **THEN** `publish` is listed on both
+- @e2e exclude no screen: OpenRegister renders no page that lists or runs a declared action; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionListInheritedTest::testARegisterWidePublishIsListedOnBothSchemas and OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionListInheritedTest::testTheInheritedPublishFollowsEachSchemasOwnRule
 
 #### Scenario: a schema overrides an inherited action
 
 - **GIVEN** a register declaring `publish` with one step and a schema declaring `publish` with two
 - **WHEN** `publish` runs on that schema's object
 - **THEN** the schema's two steps run and the register's step does not
+- @e2e exclude no screen: OpenRegister renders no page that runs a declared action; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionDefinitionsTest::testASchemaEntryReplacesTheInheritedOneWhole
 
 ### Requirement: Elevation is declared, scoped and attributed
 
@@ -304,17 +315,20 @@ with the action, the person as `triggeredBy` and `runAs: system`.
 - **WHEN** the handler runs `publish` on their case
 - **THEN** the publication is created
 - **AND** its audit entry names `publish`, the handler as `triggeredBy` and `runAs: system`
+- @e2e exclude no screen: OpenRegister renders no page that runs a declared action; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionElevationTest::testAHandlerPublishesIntoARegisterTheyCannotWrite and phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionElevationTest::testAnElevatedWriteIsAttributedAndAnOrdinaryOneIsNot
 
 #### Scenario: an unlisted write is not elevated
 
 - **GIVEN** the same action, and a step that also updates an object in a schema not listed in `elevate`
 - **WHEN** the handler lacks the right for that update
 - **THEN** the step fails with the permission refusal and nothing is written there
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ObjectAction\ObjectActionElevationTest::testAnUnlistedWriteIsNotElevated
 
 #### Scenario: a wildcard elevation is refused at save
 
 - **WHEN** an administrator saves an action with `elevate: [{"register": "*", "schema": "*", "verbs": ["create"]}]`
 - **THEN** the save fails with HTTP 422 naming the action
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionDefinitionTest.php::testAWildcardElevationIsRefused (phpunit, the schema-save refusal)
 
 ### Requirement: A declared action may run a manual flow as a macro
 

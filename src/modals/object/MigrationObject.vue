@@ -440,6 +440,22 @@ import selectedObjectsDialog, {
 import { failedTransfer } from './transferResult.js'
 
 /**
+ * The fetch options of a migration request.
+ *
+ * @param {object} request The migration request body
+ * @return {object} The fetch options
+ */
+function migrationInit(request) {
+	return {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify(request),
+	}
+}
+
+/**
  * Post a migration and read its result.
  *
  * @param {object} request The migration request body
@@ -449,13 +465,7 @@ import { failedTransfer } from './transferResult.js'
 async function postMigration(request) {
 	const response = await fetch(
 		'/index.php/apps/openregister/api/v1/migrate',
-		withRequestToken({
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(request),
-		}),
+		withRequestToken(migrationInit(request)),
 	)
 
 	const result = await response.json().catch(() => ({}))

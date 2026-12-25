@@ -258,7 +258,7 @@ class ActingHumanGuardTest extends TestCase {
 		$this->uid   = null;
 		$guard       = $this->guard();
 
-		SystemOperationContext::run(fn () => $guard->assertMayWrite(schema: $this->schema()));
+		(new SystemOperationContext())->run(fn () => $guard->assertMayWrite(schema: $this->schema()));
 
 		self::assertSame(0, $this->storeAsked);
 	}//end testASystemOperationIsNotJudged()

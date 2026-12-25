@@ -46,6 +46,10 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Search\Controller\ViewsController
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewEdits
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPaging
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewResponses
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
@@ -86,6 +90,12 @@ class ViewsControllerRouteIdTest extends TestCase {
 		];
 	}//end actions()
 
+	/**
+	 * A view written back with its own integer id in the body is saved: 200, the routed view read and written.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-owner-writes-back-the-read-unchanged
+	 * @e2e saved-search-views::the-owner-writes-back-the-read-unchanged
+	 */
 	#[DataProvider('actions')]
 	public function testABodyIdOfTheStoredIntegerStillWritesTheRoutedView(string $action): void {
 		$controller = $this->controller(urlParams: ['id' => '7'], body: ['id' => 7, 'name' => 'N', 'query' => ['registers' => [5]]]);
@@ -97,6 +107,12 @@ class ViewsControllerRouteIdTest extends TestCase {
 		$this->assertSame(['7'], $this->saved);
 	}//end testABodyIdOfTheStoredIntegerStillWritesTheRoutedView()
 
+	/**
+	 * A body naming view 9 on PUT or PATCH of view 7: only view 7 is read and written.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-body-naming-another-view-does-not-move-the-write
+	 * @e2e saved-search-views::a-body-naming-another-view-does-not-move-the-write
+	 */
 	#[DataProvider('actions')]
 	public function testABodyNamingAnotherViewStillWritesTheRoutedView(string $action): void {
 		$controller = $this->controller(urlParams: ['id' => '7'], body: ['id' => '9', 'name' => 'N', 'query' => ['registers' => [5]]]);

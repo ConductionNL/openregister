@@ -41,6 +41,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\DeclaredPair;
 use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
@@ -49,6 +50,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\SystemOperationContext;
 
 /**
  * Organization filtering handler for MagicMapper dynamic tables
@@ -294,15 +296,13 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array{mode: string, uuids: array<int, string>} `mode` is one of the SCOPE_* constants.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
-	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function scopeOf(bool $adminBypassEnabled, OrganisationScopeTable $table): array {
 		// Code acting for an organisation reads that organisation (and its
 		// parents and shared master data holders), never more: the session
 		// user, the admin bypass and the system context do not widen it.
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return $this->contextOrganizationScope(table: $table);
 		}
 
@@ -556,9 +556,6 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return bool True when the org filter should be bypassed.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is an ambient-context
-	 *   marker; a static read is the whole point of it (WOO-578).
-	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function isSystemContext(?\OCP\IUser $user): bool {
@@ -587,7 +584,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 
 		// A forced-anonymous evaluation (WOO-578) has no user on purpose; it is
 		// the one CLI case that is a caller, not the system.
-		return \OCA\OpenRegister\Service\AnonymousEvaluationContext::isActive() === false;
+		return (new AnonymousEvaluationContext())->isActive() === false;
 	}//end isSystemCaller()
 
 	/**
@@ -597,7 +594,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 */
 	private function runsAsSystem(): bool {
 		return $this->isCommandLine() === true
-			|| \OCA\OpenRegister\Service\SystemOperationContext::isActive() === true;
+			|| (new SystemOperationContext())->isActive() === true;
 	}//end runsAsSystem()
 
 	/**

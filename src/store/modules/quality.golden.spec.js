@@ -46,7 +46,13 @@ const ACTIONS = [
 	],
 	['fetchLowQualityObjects', [{ register: 'r', schema: 's' }]],
 	['fetchLowQualityObjects', [{ register: 'r', schema: '' }]],
-	['fetchDuplicates', [{ register: 'r 1', schema: 's/2' }, { limit: 3, offset: 0, threshold: 0.8 }]],
+	[
+		'fetchDuplicates',
+		[
+			{ register: 'r 1', schema: 's/2' },
+			{ limit: 3, offset: 0, threshold: 0.8 },
+		],
+	],
 	['fetchDuplicates', [{ register: 'r', schema: 's' }]],
 	['fetchDuplicates', [{ register: '', schema: 's' }]],
 	['fetchMasterEntities', [{ register: 'r', schema: 's' }, { limit: 2 }]],
@@ -60,7 +66,10 @@ const ACTIONS = [
 	['fetchMergeOperations', [{ limit: 2 }]],
 	['fetchMergeOperations', []],
 	['reverseMerge', ['i']],
-	['setAttributeOverride', ['i', { attribute: 'attr', value: 'v', rationale: 'why' }]],
+	[
+		'setAttributeOverride',
+		['i', { attribute: 'attr', value: 'v', rationale: 'why' }],
+	],
 	['clearAttributeOverride', ['i', 'attr']],
 	[
 		'persistTrustRule',

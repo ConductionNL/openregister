@@ -243,35 +243,17 @@ export default {
 		 */
 		headerColumns() {
 			return [
-				{
-					key: 'filename',
-					label: t('openregister', 'File name'),
-					sort: 'fileName',
-				},
-				{ key: 'mimetype', label: t('openregister', 'Type') },
-				{ key: 'size', label: t('openregister', 'Size'), sort: 'fileSize' },
-				{
-					key: 'chunks',
-					label: t('openregister', 'Chunks'),
-					sort: 'chunkCount',
-				},
-				{
-					key: 'entities',
-					label: t('openregister', 'Entities'),
-					sort: 'entityCount',
-				},
-				{
-					key: 'risk',
-					label: t('openregister', 'Risk level'),
-					sort: 'riskLevel',
-				},
-				{
-					key: 'extracted',
-					label: t('openregister', 'Extracted at'),
-					sort: 'extractedAt',
-				},
-				{ key: 'actions', label: t('openregister', 'Actions') },
-			]
+				['filename', t('openregister', 'File name'), 'fileName'],
+				['mimetype', t('openregister', 'Type')],
+				['size', t('openregister', 'Size'), 'fileSize'],
+				['chunks', t('openregister', 'Chunks'), 'chunkCount'],
+				['entities', t('openregister', 'Entities'), 'entityCount'],
+				['risk', t('openregister', 'Risk level'), 'riskLevel'],
+				['extracted', t('openregister', 'Extracted at'), 'extractedAt'],
+				['actions', t('openregister', 'Actions')],
+			].map(([key, label, sort]) =>
+				sort ? { key, label, sort } : { key, label },
+			)
 		},
 	},
 

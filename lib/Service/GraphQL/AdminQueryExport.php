@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\GraphQL;
 
+use DateTime;
 use OCA\OpenRegister\Exception\NoTabularResultException;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 
@@ -124,6 +125,19 @@ class AdminQueryExport {
 	public function toJson(array $table): string {
 		return (string) json_encode($table['rows'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 	}//end toJson()
+
+	/**
+	 * The timestamped file name of a download.
+	 *
+	 * @param string $format `csv` or `json`.
+	 *
+	 * @return string The file name, `query-<Ymd-Hi>.<format>`.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md
+	 */
+	public function fileName(string $format): string {
+		return 'query-' . (new DateTime())->format('Ymd-Hi') . '.' . $format;
+	}//end fileName()
 
 	/**
 	 * The first list in the result's data: the `edges[].node` of a connection,

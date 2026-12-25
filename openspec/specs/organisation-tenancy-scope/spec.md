@@ -84,28 +84,34 @@ widening: updates, bulk saves, deletes, reverts, locks, archives and freezes dec
 - **AND** code acting for organisation `zuiddrecht` that finds it with `_multitenancy: true`
 - **WHEN** the find runs
 - **THEN** the case type MUST be returned
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicOrganizationHandlerShippedConfigurationTest.php::testCodeActingForAnOrganisationReadsTheDefaultOrganisationsRows (phpunit)
 
 #### Scenario: Another organisation's row stays hidden
 - **GIVEN** an object owned by an organisation that is neither the Default Organisation nor in the caller's scope
 - **WHEN** the caller searches its schema
 - **THEN** the object MUST NOT be returned
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicOrganizationHandlerShippedConfigurationTest.php::testACallerOfAnotherOrganisationReadsTheDefaultOrganisationsRows (phpunit)
 
 #### Scenario: A delete stays with the Default Organisation
 - **GIVEN** a caller of organisation `zuiddrecht` with delete rights on the schema
 - **WHEN** it deletes a row owned by the Default Organisation
 - **THEN** the delete MUST be refused
+- @e2e exclude needs a second organisation reading the Default Organisation's shipped configuration, which the test stack does not seed; asserted by phpunit:Service\ObjectServiceDeleteHonoursScopeFlagsTest::testAShippedConfigurationRowReadFromAnotherOrganisationIsNotDeleted (refused, nothing deleted)
 
 #### Scenario: A revert or lock stays with the Default Organisation
 - **GIVEN** a caller of organisation `zuiddrecht` with update rights on the schema
 - **WHEN** it reverts or locks a row owned by the Default Organisation
 - **THEN** the revert or lock MUST be refused and the row MUST be unchanged
+- @e2e exclude needs a second organisation reading the Default Organisation's shipped configuration, which the test stack does not seed; asserted by phpunit:Service\Object\RevertHandlerWriteGuardsTest::testShippedConfigurationOfAnotherOrganisationIsNotReverted (no update, audit or event) and phpunit:Service\Object\LockHandlerUpdatePermissionTest::testShippedConfigurationOfAnotherOrganisationIsNotLocked (no lock written)
 
 #### Scenario: An archive or freeze stays with the Default Organisation
 - **GIVEN** a caller of organisation `zuiddrecht` with update rights on the schema
 - **WHEN** it archives, unarchives, freezes or unfreezes a row owned by the Default Organisation
 - **THEN** the call MUST be refused and the row MUST be unchanged
+- @e2e exclude needs a second organisation reading the Default Organisation's shipped configuration, which the test stack does not seed; asserted by phpunit:Service\Object\ArchiveHandlerTest::testShippedConfigurationReadFromAnotherOrganisationCannotBeArchived, ::testShippedConfigurationReadFromAnotherOrganisationCannotBeUnarchived, ::testShippedConfigurationReadFromAnotherOrganisationCannotBeFrozen and ::testShippedConfigurationReadFromAnotherOrganisationCannotBeUnfrozen (refused, nothing written, the marker unchanged)
 
 #### Scenario: No Default Organisation configured
 - **GIVEN** no Default Organisation in the app configuration, or a configuration that cannot be read
 - **WHEN** any read runs
 - **THEN** the organisation scope MUST be what it was without this rule
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicOrganizationHandlerShippedConfigurationTest.php::testWithoutADefaultOrganisationNothingExtraIsAdmitted (phpunit)

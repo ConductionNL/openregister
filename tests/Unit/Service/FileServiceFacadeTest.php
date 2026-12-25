@@ -63,6 +63,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Service\File\ShareLinkRequest;
@@ -449,15 +450,17 @@ final class FileServiceFacadeTest extends TestCase {
 		$this->setProperty(
 			name: 'folderManagementHandler',
 			value: new FolderManagementHandler(
-				rootFolder: $this->createMock(IRootFolder::class),
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->createMock(LoggerInterface::class),
-				eventDispatcher: $this->createMock(IEventDispatcher::class),
-				mountCache: $mountCache,
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				services: new FolderManagementHandlerServices(
+					rootFolder: $this->createMock(IRootFolder::class),
+					objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+					registerMapper: $this->createMock(RegisterMapperInterface::class),
+					userSession: $this->createMock(IUserSession::class),
+					groupManager: $this->createMock(IGroupManager::class),
+					logger: $this->createMock(LoggerInterface::class),
+					eventDispatcher: $this->createMock(IEventDispatcher::class),
+					mountCache: $mountCache,
+					folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				)
 			)
 		);
 	}//end useRealFolderHandler()
@@ -974,8 +977,8 @@ final class FileServiceFacadeTest extends TestCase {
 		$this->double('readFileHandler')->expects($this->once())->method('getFile')->with($object, 'x.txt')->willReturn($file);
 		$this->double('filePublishingHandler')->expects($this->once())->method('publishFile')->with($object, 3)->willReturn($file);
 		$this->double('filePublishingHandler')->expects($this->once())->method('unpublishFile')->with($object, 'x.txt')->willReturn($file);
-		$this->double('filePublishingHandler')->expects($this->once())->method('createObjectFilesZip')
-			->with($object, 'all.zip', false)->willReturn(['path' => '/tmp/z', 'filename' => 'all.zip', 'size' => 1, 'mimeType' => 'application/zip']);
+		$this->double('filePublishingHandler')->expects($this->once())->method('createObjectAllFilesZip')
+			->with($object, 'all.zip')->willReturn(['path' => '/tmp/z', 'filename' => 'all.zip', 'size' => 1, 'mimeType' => 'application/zip']);
 
 		$this->assertSame(['id' => 3], $this->service->formatFile($file));
 		$this->assertSame(['results' => []], $this->service->formatFiles([$file], ['limit' => 2]));
@@ -987,7 +990,7 @@ final class FileServiceFacadeTest extends TestCase {
 		$this->assertSame($file, $this->service->getFile($object, 'x.txt'));
 		$this->assertSame($file, $this->service->publishFile($object, 3));
 		$this->assertSame($file, $this->service->unpublishFile($object, 'x.txt'));
-		$this->assertSame('all.zip', $this->service->createObjectFilesZip($object, 'all.zip', false)['filename']);
+		$this->assertSame('all.zip', $this->service->createObjectAllFilesZip($object, 'all.zip')['filename']);
 	}//end testFileDelegations()
 	// ------------------------------------------------------------ copy name
 

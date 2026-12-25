@@ -95,6 +95,40 @@ class OrganisationTest extends TestCase {
 	}
 
 	/**
+	 * A tenant-only organisation carries no statutory identifiers, and every identity field reads back as null.
+	 *
+	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-the-identity-facet-is-optional
+	 */
+	public function testATenantOnlyOrganisationReadsEveryIdentityFieldAsNull(): void {
+		$organisation = Organisation::fromRow(['id' => 3, 'uuid' => '550e8400-e29b-41d4-a716-446655440003', 'name' => 'Tenant only']);
+		$json         = $organisation->jsonSerialize();
+
+		foreach (['oin', 'tooi', 'rsin', 'kvk', 'image'] as $field) {
+			$this->assertArrayHasKey($field, $json, $field);
+			$this->assertNull($json[$field], $field);
+		}
+	}//end testATenantOnlyOrganisationReadsEveryIdentityFieldAsNull()
+
+	/**
+	 * A municipality's publisher identifiers are fields of the organisation row itself, under the same UUID.
+	 *
+	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-a-publisher-record-needs-no-separate-store
+	 */
+	public function testPublisherIdentifiersAreColumnsOfTheOrganisationRow(): void {
+		$organisation = Organisation::fromRow(['id' => 4, 'uuid' => '550e8400-e29b-41d4-a716-446655440004', 'name' => 'Gemeente Zuiddrecht']);
+		$organisation->setOin('00000001002220647000');
+		$organisation->setTooi('gm9999');
+		$organisation->setRsin('002220647');
+		$organisation->setKvk('50000000');
+		$organisation->setImage('https://zuiddrecht.example/logo.svg');
+
+		$this->assertSame(['oin', 'tooi', 'rsin', 'kvk', 'image'], array_keys(array_intersect_key($organisation->getUpdatedFields(), array_flip(['oin', 'tooi', 'rsin', 'kvk', 'image']))));
+		$json = $organisation->jsonSerialize();
+		$this->assertSame('550e8400-e29b-41d4-a716-446655440004', $json['uuid']);
+		$this->assertSame(['00000001002220647000', 'gm9999', '002220647', '50000000', 'https://zuiddrecht.example/logo.svg'], [$json['oin'], $json['tooi'], $json['rsin'], $json['kvk'], $json['image']]);
+	}//end testPublisherIdentifiersAreColumnsOfTheOrganisationRow()
+
+	/**
 	 * The retention start is serialised as ISO 8601, and as null when unset.
 	 */
 	public function testRetainedAtIsSerialised(): void {
@@ -562,6 +596,11 @@ class OrganisationTest extends TestCase {
 		$this->assertSame('case', $quota['objectsSchema']);
 	}
 
+	/**
+	 * Outside the single read nothing is measured: storage, bandwidth and requests serialise as null.
+	 *
+	 * @spec openspec/specs/organisation-usage-measured/spec.md#scenario-lists-do-not-claim-usage
+	 */
 	public function testJsonSerializeUsageStructure(): void {
 		$this->organisation->addUser('user1');
 		$this->organisation->addUser('user2');

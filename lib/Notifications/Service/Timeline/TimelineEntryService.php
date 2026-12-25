@@ -124,7 +124,7 @@ class TimelineEntryService {
 		$kind = $this->stringOrNull(data: $data, key: 'kind');
 		$accepted = $this->records->kinds->validateFields(kindSlug: $kind, fields: $this->arrayOrEmpty(data: $data, key: 'fields'));
 
-		$entry = $this->newEntry(object: $object, data: $data);
+		$entry = $this->newEntry(objectUuid: (string)$object->getUuid(), data: $data);
 		$entry->setKind($kind);
 		$entry->setFields($accepted);
 		$this->writeText(entry: $entry, data: $data);
@@ -137,6 +137,34 @@ class TimelineEntryService {
 
 		return $this->records->entryMapper->insert($entry);
 	}//end record()
+
+	/**
+	 * Write the record of a stored note under the note's own author and time, or bring its record in line.
+	 *
+	 * The trusted path for a note a flow wrote: the author and time come from the stored note,
+	 * never from a caller's payload, so record() keeps crediting the caller.
+	 *
+	 * @param NoteByline $byline The stored note and the object it is on.
+	 *
+	 * @return TimelineEntry The stored record.
+	 *
+	 * The note itself was refused on an object closed to new entries, so no closure is checked again.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-synced-note-is-on-the-timeline-under-its-sources-author-and-time-req-syn-014
+	 */
+	public function recordByline(NoteByline $byline): TimelineEntry {
+		$entry = $this->records->entryMapper->findByComment(commentId: $byline->commentId());
+		if ($entry !== null) {
+			$this->writeText(entry: $entry, data: $byline->data());
+			return $this->records->entryMapper->update($byline->stamp(entry: $entry));
+		}
+
+		$entry = $byline->stamp(entry: $this->newEntry(objectUuid: $byline->objectUuid, data: $byline->data()));
+		$this->writeText(entry: $entry, data: $byline->data());
+		$this->audience->writeRequested(entry: $entry, data: $byline->data());
+
+		return $this->records->entryMapper->insert($entry);
+	}//end recordByline()
 
 	/**
 	 * Refuse when the object is closed to new entries; without a closure check every object accepts them.
@@ -156,17 +184,17 @@ class TimelineEntryService {
 	/**
 	 * A record with its identity, place and author, not yet stored.
 	 *
-	 * @param ObjectEntity        $object The object the entry hangs on.
-	 * @param array<string,mixed> $data   The payload.
+	 * @param string              $objectUuid The object the entry hangs on.
+	 * @param array<string,mixed> $data       The payload.
 	 *
 	 * @return TimelineEntry The new record.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is the standard utility pattern in this app
 	 */
-	private function newEntry(ObjectEntity $object, array $data): TimelineEntry {
+	private function newEntry(string $objectUuid, array $data): TimelineEntry {
 		$entry = new TimelineEntry();
 		$entry->setUuid((string)Uuid::v4());
-		$entry->setObjectUuid((string)$object->getUuid());
+		$entry->setObjectUuid($objectUuid);
 		$entry->setRegister($this->stringOrNull(data: $data, key: 'register'));
 		$entry->setSchema($this->stringOrNull(data: $data, key: 'schema'));
 		$entry->setCommentId($this->readInt(data: $data, key: 'commentId'));

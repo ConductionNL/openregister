@@ -65,11 +65,13 @@ export default {
 				return
 			}
 			this.loading = true
-			settleConfirmRequest(
-				this,
-				registerStore.deleteRegister({ ...registerStore.registerItem }),
-				'Er is een fout opgetreden bij het verwijderen van het register',
-			)
+			settleConfirmRequest(this, {
+				request: registerStore.deleteRegister({
+					...registerStore.registerItem,
+				}),
+				failure:
+					'Er is een fout opgetreden bij het verwijderen van het register',
+			})
 		},
 	},
 }

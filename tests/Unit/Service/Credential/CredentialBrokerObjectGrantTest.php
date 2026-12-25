@@ -138,7 +138,7 @@ final class CredentialBrokerObjectGrantTest extends TestCase {
 		return new CredentialBrokerService(
 			sources: new CredentialSources(objectService: $objects, credentialStore: $store, catalogue: $catalogue),
 			principals: new CredentialPrincipals(userSession: $session, organisationService: $organisations, groupManager: null, userManager: null),
-			outbound: new CredentialOutbound(clientService: $clients, logger: ($logger ?? $this->createMock(LoggerInterface::class)), oauth2Refresh: null),
+			outbound: new CredentialOutbound(clientService: $clients, logger: ($logger ?? $this->createMock(LoggerInterface::class))),
 			objectGrants: $grants
 		);
 	}//end broker()

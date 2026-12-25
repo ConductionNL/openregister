@@ -24,15 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Service\Flow\CodeRun;
-use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use OCA\OpenRegister\Service\Flow\CodeRunnerClientInterface;
-use OCA\OpenRegister\Service\Flow\FlowItemOptions;
-use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
-use OCA\OpenRegister\Service\Flow\CodeRunFailedException;
-use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCA\OpenRegister\Service\Flow\IFlowNodeRuntime;
@@ -273,124 +267,11 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return array The output items.
 	 *
-	 * @throws \OCA\OpenRegister\Service\Flow\CodeRunFailedException When the runner is absent or the code fails.
-	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function execute(FlowNodeCall $call): array {
-		$config = $call->config;
-		$mode = (string)($config['mode'] ?? 'perItem');
-		$inputs = [];
-		foreach (array_values($call->items) as $item) {
-			$inputs[] = ['json' => (array)($item[FlowItems::JSON] ?? [])];
-		}
-
-		$source = (string)($config['source'] ?? '');
-		$report = self::reportOf(context: $call->context);
-		$report?->put(key: 'code', value: ['language' => self::LANGUAGE, 'mode' => $mode, 'sourceHash' => hash('sha256', $source), 'source' => $source]);
-
-		$answer = $this->run(
-			run: new CodeRun(
-				source: $source,
-				mode: $mode,
-				items: $inputs,
-				timeoutMs: (int)($config['timeoutMs'] ?? self::DEFAULT_TIMEOUT_MS),
-				memoryMb: (int)($config['memoryMb'] ?? self::DEFAULT_MEMORY_MB),
-				egress: $this->hosts(config: $config)
-			),
-			report: $report
-		);
-
-		self::reportLogs(report: $report, logs: $answer->logs);
-		$report?->put(key: 'runner', value: ['durationMs' => $answer->durationMs, 'itemsIn' => count($inputs), 'itemsOut' => count($answer->items)]);
-
-		// Per item with one answer per input, each output keeps its input's
-		// index, so provenance survives the step as it does through a filter.
-		$paired = ($mode === 'perItem' && count($answer->items) === count($inputs));
-		$outputs = [];
-		foreach ($answer->items as $index => $item) {
-			$outputs[] = self::outputItem(item: $item, index: $index, paired: $paired);
-		}
-
-		return $outputs;
-
+		return (new CodeStepRun(runner: $this->runner, egress: $this->hosts(config: $call->config)))->execute(call: $call);
 	}//end execute()
-
-	/**
-	 * The step report the engine handed in the run context, if any.
-	 *
-	 * @param array<string, mixed> $context The run context.
-	 *
-	 * @return FlowStepReport|null The report.
-	 */
-	private static function reportOf(array $context): ?FlowStepReport {
-		$report = ($context[FlowStepReport::CONTEXT_KEY] ?? null);
-		if (($report instanceof FlowStepReport) === false) {
-			return null;
-		}
-
-		return $report;
-	}//end reportOf()
-
-	/**
-	 * Hand a run to the runner; on failure, report its logs and the failure, then rethrow.
-	 *
-	 * @param CodeRun             $run    The run.
-	 * @param FlowStepReport|null $report The step report, when the engine handed one.
-	 *
-	 * @return CodeRunAnswer The runner's answer.
-	 *
-	 * @throws CodeRunFailedException When the runner is absent or the code fails.
-	 */
-	private function run(CodeRun $run, ?FlowStepReport $report): CodeRunAnswer {
-		try {
-			return $this->runner->run($run);
-		} catch (CodeRunFailedException $failed) {
-			// A failed run keeps what the runner logged before it stopped, beside the source that failed.
-			self::reportLogs(report: $report, logs: $failed->getLogs());
-			$report?->line(level: 'error', message: $failed->getMessage());
-			throw $failed;
-		}
-	}//end run()
-
-	/**
-	 * One output item from one runner answer: its `json` when it has one, else the answer itself.
-	 *
-	 * @param mixed      $item   The answer item.
-	 * @param int|string $index  Its key in the answer.
-	 * @param bool       $paired Whether answers pair one to one with inputs, so the key is the input's index.
-	 *
-	 * @return array The flow item.
-	 */
-	private static function outputItem(mixed $item, int|string $index, bool $paired): array {
-		$json = $item;
-		if (is_array($item[FlowItems::JSON] ?? null) === true) {
-			$json = $item[FlowItems::JSON];
-		}
-
-		$options = new FlowItemOptions();
-		if ($paired === true) {
-			$options = new FlowItemOptions(fromItemIndex: $index);
-		}
-
-		return FlowItems::item(json: $json, options: $options);
-	}//end outputItem()
-
-	/**
-	 * Copy the runner's log lines into the step report, as info lines.
-	 *
-	 * @param FlowStepReport|null $report The step report, when the engine handed one.
-	 * @param array<int, mixed>   $logs   The runner's log lines.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
-	 */
-	private static function reportLogs(?FlowStepReport $report, array $logs): void {
-		foreach ($logs as $line) {
-			$report?->line(level: 'info', message: (string) $line);
-		}
-	}//end reportLogs()
 
 	/**
 	 * Why a code step cannot run here now: the runner does not answer its health check.

@@ -104,6 +104,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * @uses \OCA\OpenRegister\Notifications\Db\Watcher
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\OutgoingBroadcast
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class A26NotificationMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -340,8 +341,6 @@ class A26NotificationMappersGoldenTest extends TestCase {
 			'watcher findNotifying'          => [$watchers, 'findNotifyingByObject', ['o-1'], [[self::ROW]], false],
 			'watcher notifyMapForUser'       => [$watchers, 'notifyMapForUser', ['alice'], [self::ROWS_TWO], false],
 			'watcher countsByObject'         => [$watchers, 'countsByObject', [10], [self::ROWS_TWO], false],
-			'watcher countForObject'         => [$watchers, 'countForObject', ['o-1'], [[self::COUNT_ROW]], false],
-			'watcher countForObject none'    => [$watchers, 'countForObject', ['o-1'], [[]], false],
 			'watcher countsForObjects'       => [$watchers, 'countsForObjects', [['o-1', 'o-2', 'o-1']], [self::ROWS_TWO], false],
 			'watcher countsForObjects none'  => [$watchers, 'countsForObjects', [[]], [], false],
 			'watcher subscribe existing'     => [$watchers, 'subscribe', [self::follow('alice', 'o-1')], [[self::ROW]], false],

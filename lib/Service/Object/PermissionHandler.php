@@ -483,30 +483,33 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	}//end objectGrants()
 
 	/**
-	 * Who occupies a party role on an object, for a grant to a slot.
+	 * The party roles a user occupies on an object, for a grant to a slot.
 	 *
-	 * Resolved from the container when the bundle carries none, like the grant
-	 * resolver above. Unavailable means null, and a slot then grants nothing.
+	 * The resolver is resolved from the container when the bundle carries none,
+	 * like the grant resolver above. Fails CLOSED: when it is unavailable the
+	 * user occupies no role, so a slot grants nothing.
 	 *
-	 * @return PartyRoleSlotResolver|null The resolver, or null when unavailable.
+	 * @param string|null $userId     The caller.
+	 * @param string      $objectUuid The object.
+	 *
+	 * @return array<int, string> The roles held; none when the resolver is unavailable.
 	 */
-	private function partyRoleSlots(): ?PartyRoleSlotResolver {
-		if ($this->rules->parties->partyRoleSlots !== null) {
-			return $this->rules->parties->partyRoleSlots;
-		}
-
-		try {
-			$resolved = $this->data->container->get(PartyRoleSlotResolver::class);
-			if (($resolved instanceof PartyRoleSlotResolver) === true) {
-				return $resolved;
+	private function partyRolesHeldBy(?string $userId, string $objectUuid): array {
+		$resolver = $this->rules->parties->partyRoleSlots;
+		if ($resolver === null) {
+			try {
+				$resolver = $this->data->container->get(PartyRoleSlotResolver::class);
+			} catch (\Throwable $e) {
+				return [];
 			}
-
-			return null;
-		} catch (\Throwable $e) {
-			// Fail CLOSED: nobody occupies a slot that cannot be read.
-			return null;
 		}
-	}//end partyRoleSlots()
+
+		if (($resolver instanceof PartyRoleSlotResolver) === false) {
+			return [];
+		}
+
+		return $resolver->rolesHeldBy(userId: $userId, objectUuid: $objectUuid);
+	}//end partyRolesHeldBy()
 
 	/**
 	 * Check if current user has permission to perform action on schema
@@ -602,12 +605,9 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool True when permitted
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	private function permits(PermissionAsk $ask, bool $_rbac): bool {
-		if ($_rbac === false || SystemOperationContext::isActive() === true) {
+		if ($_rbac === false || (new SystemOperationContext())->isActive() === true) {
 			return true;
 		}
 
@@ -1521,7 +1521,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 					'line' => __LINE__,
 					'schemaId' => $check->schema->getId(),
 					'principal' => $principal,
-					'organisation' => OrganisationContext::current(),
+					'organisation' => (new OrganisationContext())->current(),
 				]
 			);
 		}
@@ -2113,7 +2113,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return [];
 		}
 
-		return ($this->partyRoleSlots()?->rolesHeldBy(userId: $userId, objectUuid: $object->getUuid()) ?? []);
+		return $this->partyRolesHeldBy(userId: $userId, objectUuid: $object->getUuid());
 	}//end slotsHeldBy()
 
 	/**
@@ -3321,14 +3321,13 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool True when objects of other organisations are dropped.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the caller's posture, passed through.
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function organisationCheckApplies(bool $multitenancy, ?string $activeOrganisation): bool {
-		if (OrganisationContext::multitenancy(requested: $multitenancy) === false) {
+		if ((new OrganisationContext())->multitenancy(requested: $multitenancy) === false) {
 			return false;
 		}
 
-		return $activeOrganisation !== null || OrganisationContext::isActive() === true;
+		return $activeOrganisation !== null || (new OrganisationContext())->isActive() === true;
 	}//end organisationCheckApplies()
 
 	/**
@@ -3730,7 +3729,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @param array|null $authorization The schema's authorization array
 	 * @param string $action The CRUD action to check
 	 *
-	 * @return array Array of group IDs that have permission, or empty array if all groups have permission
+	 * @return array<int, mixed> Array of group IDs that have permission, or empty array if all groups have permission
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
@@ -3773,7 +3772,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @param ObjectEntity $object The object whose authorised readers are requested.
 	 *
-	 * @return array<string> Deduplicated list of user IDs, or empty array when the
+	 * @return array<int, string> Deduplicated list of user IDs, or empty array when the
 	 *                       object is publicly readable (no restriction) or the schema
 	 *                       cannot be resolved.
 	 *
@@ -4111,7 +4110,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *                                  column (when non-empty) overrides
 	 *                                  schema/register rules action-by-action.
 	 *
-	 * @return array|null The effective authorization array, or null if none configured.
+	 * @return array<string, mixed>|null The effective authorization array, or null if none configured.
 	 *
 	 * Returns null when NO authorization is configured anywhere in the cascade
 	 * (callers treat that as open). It THROWS when the cascade could not be

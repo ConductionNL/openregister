@@ -30,24 +30,28 @@ reference), or `provenance` (engine-filled source pointer), an optional
 
 - **WHEN** a schema is saved with a handoff entry declaring `targetSemanticType: "https://openregister.app/ns#Case"`, a mapping using only the five expression kinds, and `onSuccess.set: { "status": "handed-off" }`
 - **THEN** schema-save validation SHALL accept the schema and the handoff becomes available on that schema's objects
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testValidDeclarationIsAccepted
 
 #### Scenario: Unknown mapping expression kind is rejected
 
 
 - **WHEN** a schema is saved with a mapping value using an expression kind outside `[from, const, template, semanticRef, provenance]`
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-mapping-expression` error naming the offending field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testUnknownExpressionKindIsRejected
 
 #### Scenario: Target kind URI is malformed
 
 
 - **WHEN** a handoff entry declares a `targetSemanticType` that is not an absolute URI
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-target-type` error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testMalformedTargetTypeIsRejected
 
 #### Scenario: `onSuccess.set` names a property missing from the source schema
 
 
 - **WHEN** a handoff entry declares `onSuccess.set` for a property the source schema does not define
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-success-update` error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testOnSuccessUnknownPropertyIsRejected
 
 ### Requirement: Kind contract binding on the implementing schema
 
@@ -63,12 +67,14 @@ emitting schema never names a concrete target property.
 
 - **WHEN** a schema declaring `implements: ["https://openregister.app/ns#Case"]` is saved with a `handoffContract` binding covering every mandatory `ns#Case` contract field
 - **THEN** schema-save validation SHALL accept it and the schema becomes a resolvable handoff provider for `ns#Case`
+- @e2e exclude schema-save validation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaMapper\HandoffDeclarationRefusalsTest::testACompleteContractBindingIsAccepted and phpunit:OCA\OpenRegister\Tests\Unit\Service\Handoff\HandoffServiceTest::testListAvailabilityReportsAvailableProvider
 
 #### Scenario: Implementer omits a mandatory contract field
 
 
 - **WHEN** a schema declares `implements` for a kind but its `handoffContract` binding omits a mandatory field of that kind's contract
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-contract-incomplete` error listing the missing fields
+- @e2e exclude schema-save refusal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaMapper\HandoffDeclarationRefusalsTest::testTheIncompleteRefusalListsTheMissingFields
 
 #### Scenario: A case handoff can name the case type
 
@@ -107,11 +113,13 @@ atomic: a handoff either fully happens or leaves no partial state.
 
 - **WHEN** a user triggers a handoff but OR RBAC denies create on the resolved implementing schema
 - **THEN** the engine SHALL refuse with a permission error and SHALL NOT escalate privileges to complete the conversion
+- @e2e exclude engine refusal before any write; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Handoff\HandoffServiceTest::testCreateRefusalHappensBeforeAnyWrite and phpunit:OCA\OpenRegister\Tests\Unit\Service\Handoff\HandoffServiceTest::testPermissionChecksRunInOrderBeforeTheFirstWrite
 
 #### Scenario: Semantic references are carried, not copied
 
 - **WHEN** a mapping entry declares `semanticRef` for a source property holding an ADR-048 semantic reference (e.g. `request.client`)
 - **THEN** the target object's contract field holds a semantic reference to the same referenced object's UUID, and no referenced-object data is duplicated into the target
+- @e2e exclude a mapping rule with no screen of its own; asserted by phpunit:Service\Handoff\HandoffMappingEvaluatorTest::testSemanticRefCarriesUuidOnly
 
 ### Requirement: Graceful degradation when no provider implements the kind
 
@@ -131,11 +139,13 @@ source object SHALL remain fully functional standalone in both modes.
 
 - **WHEN** a handoff with `whenUnavailable: queue` is triggered while no provider is installed, and a provider app is installed later
 - **THEN** the parked handoff SHALL be executed against the newly resolved provider, with the audit entry recording the deferred execution
+- @e2e exclude a background drain with no screen of its own; asserted by phpunit:Service\Handoff\HandoffServiceTest::testQueueModeParks, ::testDrainSuccessIsDeferredExecution and phpunit:Service\Handoff\HandoffServiceHelpersGoldenTest::testADeferredRunStampsTheDrainMomentOnBothAuditRows
 
 #### Scenario: Provider app installed but disabled
 
 - **WHEN** the only schema implementing the target kind belongs to a disabled app
 - **THEN** the resolver treats it as no provider (per shipped `SemanticTypeResolver` behaviour) and the degradation scenarios above apply
+- @e2e exclude resolver behaviour with no screen of its own; asserted by phpunit:Service\SemanticTypeResolverTest::testDisabledProviderAppDegradesToNull and ::testDisabledAppDeterminedFromRegisterWhenSchemaHasNoApp
 
 ### Requirement: An unattended handoff runs as the app that declared it
 
@@ -221,5 +231,6 @@ posture and per-object authorization (ADR-005, ADR-016, ADR-029).
 
 - **WHEN** the execute endpoint is called with a handoff id on an object whose schema declares no `x-openregister-handoff` entries
 - **THEN** the endpoint returns a `handoff-not-declared` client error and performs no writes
+- @e2e exclude an API refusal with no screen of its own (the action is only offered when a handoff is declared); asserted by phpunit:Service\Handoff\HandoffServiceTest::testExecuteOnASchemaWithoutHandoffsIsNotDeclaredAndWritesNothing (no transaction, no save) and phpunit:Controller\HandoffControllerTest (handoff-not-declared answers 400)
 
 @e2e A user opens a source object whose schema declares a handoff, sees the handoff action offered when a provider schema is installed, executes it, and finds the created target object linked via the "handed off to / originated from" provenance relation on both sides with the source status updated; with the provider app disabled, the same action shows the explained provider-not-installed state and direct API execution returns the machine-readable unavailable response instead of a 5xx.

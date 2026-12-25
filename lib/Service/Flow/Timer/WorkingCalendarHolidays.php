@@ -135,7 +135,7 @@ final class WorkingCalendarHolidays {
 	}//end ruleDate()
 
 	/**
-	 * Apply a relative modifier, refusing PHP's silent `false`.
+	 * Apply a relative modifier; an unparseable one is refused.
 	 *
 	 * @param DateTimeImmutable $moment The instant.
 	 * @param string $modifier A relative modifier such as `+39 days`.
@@ -145,11 +145,6 @@ final class WorkingCalendarHolidays {
 	 * @throws FlowTimerValidationException When the modifier is unparseable.
 	 */
 	private static function shift(DateTimeImmutable $moment, string $modifier): DateTimeImmutable {
-		$shifted = $moment->modify($modifier);
-		if ($shifted === false) {
-			throw new FlowTimerValidationException(message: sprintf("Date modifier '%s' is not parseable.", $modifier));
-		}
-
-		return $shifted;
+		return MomentShift::by(moment: $moment, modifier: $modifier);
 	}//end shift()
 }//end class

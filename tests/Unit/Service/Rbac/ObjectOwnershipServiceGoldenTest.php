@@ -117,6 +117,7 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectOwnershipServiceGoldenTest extends TestCase {
 
 	private IUserSession $userSession;
@@ -378,7 +379,7 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 
 		// No session: a system operation, the actor falls back to the new owner.
 		$this->userSession->method('getUser')->willReturn(null);
-		$outcome = SystemOperationContext::run(
+		$outcome = (new SystemOperationContext())->run(
 			fn () => $service->reassign(['unowned', 'empty-owner', 'departed', 'untitled'], new OwnershipReassignment('carol', true))
 		);
 

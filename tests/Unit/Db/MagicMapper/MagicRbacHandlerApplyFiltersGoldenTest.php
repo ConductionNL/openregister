@@ -78,6 +78,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
@@ -267,7 +268,7 @@ class MagicRbacHandlerApplyFiltersGoldenTest extends TestCase {
 		try {
 			$apply = fn () => $handler->applyRbacFilters((new RbacFilterCall(qb: $this->recordingBuilder(), schema: $schema))->forAction($call[0])->onTable($call[1]));
 			if ($uid === '@anonymous') {
-				\OCA\OpenRegister\Service\AnonymousEvaluationContext::run($apply);
+				(new \OCA\OpenRegister\Service\AnonymousEvaluationContext())->run($apply);
 			} else {
 				$apply();
 			}

@@ -149,6 +149,8 @@ class AppImportJobRecorderTest extends TestCase {
 	/**
 	 * Without an outer import, end() clears the stamp.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-failing-import-does-not-leak-its-stamp
+	 *
 	 * @return void
 	 */
 	public function testEndClearsTheStampWhenNoImportWasOuter(): void {
@@ -162,6 +164,8 @@ class AppImportJobRecorderTest extends TestCase {
 
 	/**
 	 * A job that created objects is recorded under its app id.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-first-demo-import-is-recorded
 	 *
 	 * @return void
 	 */
@@ -181,6 +185,8 @@ class AppImportJobRecorderTest extends TestCase {
 	/**
 	 * A job that created nothing is not recorded, so re-imports do not grow the list.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-re-import-that-only-updates-is-not-recorded
+	 *
 	 * @return void
 	 */
 	public function testRecordSkipsAJobThatCreatedNothing(): void {
@@ -193,6 +199,8 @@ class AppImportJobRecorderTest extends TestCase {
 
 	/**
 	 * Objects written but nothing traced means the audit trail is off, and it is said.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-an-untraceable-import-says-so
 	 *
 	 * @return void
 	 */

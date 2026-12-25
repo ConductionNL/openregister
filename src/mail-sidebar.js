@@ -26,15 +26,43 @@ import './services/axiosDefaults.js'
  * @spec openspec/specs/mail-sidebar/spec.md#requirement-webpack-entry-point-for-mail-sidebar-bundle
  */
 async function loadSidebarApp() {
+	const [{ createApp }, l10n] = await loadRuntime()
 	const [
-		{ createApp },
-		l10n,
 		{ default: MailSidebar },
 		{ ensureIntegrationRegistry },
 		{ registerLibraryTranslations },
-	] = await Promise.all([
+	] = await loadAppModules()
+	// The library's labels follow the reader's language, and any sub-component
+	// that uses useIntegrationRegistry() sees the populated singleton even when
+	// the user lands directly on the Mail app. Both are idempotent (ADR-019).
+	const libraryTranslationsReady = registerLibraryTranslations()
+	ensureIntegrationRegistry()
+	// Mount after the library's strings arrive: t() is not reactive.
+	await Promise.resolve(libraryTranslationsReady).catch(() => {})
+	return { MailSidebar, createApp, t: l10n.translate, n: l10n.translatePlural }
+}
+
+/**
+ * Load Vue and the translation functions.
+ *
+ * @return {Promise<Array<object>>} The `vue` and `@nextcloud/l10n` modules.
+ * @spec exclude helper of loadSidebarApp
+ */
+function loadRuntime() {
+	return Promise.all([
 		import(/* webpackChunkName: "mail-sidebar-app" */ 'vue'),
 		import(/* webpackChunkName: "mail-sidebar-app" */ '@nextcloud/l10n'),
+	])
+}
+
+/**
+ * Load the sidebar component, the integration bootstrap and the library translations.
+ *
+ * @return {Promise<Array<object>>} The three modules.
+ * @spec exclude helper of loadSidebarApp
+ */
+function loadAppModules() {
+	return Promise.all([
 		import(
 			/* webpackChunkName: "mail-sidebar-app" */ './mail-sidebar/MailSidebar.vue'
 		),
@@ -45,12 +73,6 @@ async function loadSidebarApp() {
 			/* webpackChunkName: "mail-sidebar-app" */ './services/libraryTranslations.js'
 		),
 	])
-	// The library's labels follow the reader's language, and any sub-component
-	// that uses useIntegrationRegistry() sees the populated singleton even when
-	// the user lands directly on the Mail app. Both are idempotent (ADR-019).
-	registerLibraryTranslations()
-	ensureIntegrationRegistry()
-	return { MailSidebar, createApp, t: l10n.translate, n: l10n.translatePlural }
 }
 
 // How often the entry looks for an open message: Mail navigates with
@@ -121,22 +143,47 @@ function mountSidebar() {
 	const tryMount = () => {
 		if (!isMailAppPage()) {
 			retries++
-			if (retries < MOUNT_MAX_RETRIES) {
-				setTimeout(tryMount, MOUNT_RETRY_INTERVAL)
-				return
-			}
+			retryOrGiveUp(retries, tryMount)
 			return
 		}
 
-		// Check if already mounted (works for both expanded and collapsed sidebar).
-		if (document.getElementById(SIDEBAR_ROOT_ID)) {
-			return
-		}
-
-		whenMessageOpens(mountSidebarApp)
+		mountUnlessPresent()
 	}
 
 	tryMount()
+}
+
+/**
+ * Schedule another mount attempt, or give up once the retries are spent.
+ *
+ * @param {number} retries The attempts made so far.
+ * @param {() => void} tryMount The attempt to schedule.
+ *
+ * @spec openspec/specs/mail-sidebar/spec.md
+ */
+function retryOrGiveUp(retries, tryMount) {
+	if (retries < MOUNT_MAX_RETRIES) {
+		setTimeout(tryMount, MOUNT_RETRY_INTERVAL)
+		return
+	}
+	// eslint-disable-next-line no-console
+	console.debug('[OpenRegister] Not a Mail page, skipping sidebar injection')
+}
+
+/**
+ * Mount the sidebar when the next message opens, unless it is already there.
+ *
+ * @spec openspec/specs/mail-sidebar/spec.md
+ */
+function mountUnlessPresent() {
+	// Check if already mounted (works for both expanded and collapsed sidebar).
+	if (document.getElementById(SIDEBAR_ROOT_ID)) {
+		// eslint-disable-next-line no-console
+		console.debug('[OpenRegister] Sidebar already mounted')
+		return
+	}
+
+	whenMessageOpens(mountSidebarApp)
 }
 
 /**
@@ -151,23 +198,36 @@ async function mountSidebarApp() {
 	host.id = SIDEBAR_ROOT_ID
 	document.body.appendChild(host)
 	try {
-		const { MailSidebar, createApp, t, n } = await loadSidebarApp()
-		// Vue 2 allowed `$mount()` with no argument — it rendered off-DOM
-		// and exposed the result as `app.$el`, which the caller then
-		// appended. Vue 3's `mount()` REQUIRES a host element and returns
-		// the root component instance, not the element, so create the host
-		// ourselves, give it the id, attach it, and mount into it.
-		const app = createApp(MailSidebar)
-		// ⚠️ Vue 2's `Vue.mixin()` was GLOBAL, so main.js's single call
-		// reached every instance on the page. Vue 3's `app.mixin()` is
-		// per-app — each entry bundle must install `t`/`n` itself.
-		app.mixin({ methods: { t, n } })
-		app.mount(host)
+		const app = mountInto(host, await loadSidebarApp())
+		// eslint-disable-next-line no-console
+		console.info('[OpenRegister] Mail sidebar mounted successfully')
 		return app
 	} catch (err) {
 		host.remove()
 		console.error('[OpenRegister] Mail sidebar mount failed:', err)
 	}
+}
+
+/**
+ * Create the sidebar app and mount it into its host.
+ *
+ * @param {HTMLElement} host The element the app mounts into.
+ * @param {object} loaded The lazily loaded sidebar component, createApp and the l10n helpers.
+ * @return {object} The mounted app.
+ */
+function mountInto(host, loaded) {
+	// Vue 2 allowed `$mount()` with no argument — it rendered off-DOM
+	// and exposed the result as `app.$el`, which the caller then
+	// appended. Vue 3's `mount()` REQUIRES a host element and returns
+	// the root component instance, not the element, so create the host
+	// ourselves, give it the id, attach it, and mount into it.
+	const app = loaded.createApp(loaded.MailSidebar)
+	// ⚠️ Vue 2's `Vue.mixin()` was GLOBAL, so main.js's single call
+	// reached every instance on the page. Vue 3's `app.mixin()` is
+	// per-app — each entry bundle must install `t`/`n` itself.
+	app.mixin({ methods: { t: loaded.t, n: loaded.n } })
+	app.mount(host)
+	return app
 }
 
 // Wait for DOM to be ready.

@@ -31,14 +31,14 @@ final class FacetResults {
 	/**
 	 * The facets computed so far, keyed by field ('@self' holds the metadata facets).
 	 *
-	 * @var array<string, mixed>
+	 * @var array<array-key, mixed>
 	 */
 	public array $facets = [];
 
 	/**
 	 * The time each facet took in milliseconds, keyed by field ('@self.<field>' for metadata).
 	 *
-	 * @var array<string, float>
+	 * @var array<array-key, float>
 	 */
 	public array $times = [];
 
@@ -146,6 +146,6 @@ final class FacetResults {
 	 * @return float The elapsed milliseconds.
 	 */
 	private static function elapsedMs(float $since): float {
-		return round((microtime(true) - $since) * 1000, 2);
+		return round((microtime(true) - $since) * 1000.0, 2);
 	}//end elapsedMs()
 }//end class

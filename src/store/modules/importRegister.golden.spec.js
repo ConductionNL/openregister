@@ -59,7 +59,10 @@ async function runCase(c) {
 	console.error.mockClear()
 	const record = {}
 	try {
-		const result = await store.importRegister(c.file, { onHeartbeat: c.callback, options: c.options })
+		const result = await store.importRegister(c.file, {
+			onHeartbeat: c.callback,
+			options: c.options,
+		})
 		record.result = {
 			keys: Object.keys(result),
 			responseStatus: result.response.status,

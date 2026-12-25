@@ -61,10 +61,10 @@ final class FilesServiceBindings {
 	 * @param IRegistrationContext $context The registration context
 	 *
 	 * @return void
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public static function register(IRegistrationContext $context): void {
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+	public function register(IRegistrationContext $context): void {
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 	}//end register()
 }//end class

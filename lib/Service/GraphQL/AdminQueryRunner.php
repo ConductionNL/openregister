@@ -95,7 +95,7 @@ class AdminQueryRunner implements AdminQueryRunnerInterface {
 			variables: $variables,
 			operationName: $operationName,
 			rowCap: self::ROW_CAP,
-			deadline: (microtime(true) + self::DEADLINE_SECONDS)
+			deadline: (microtime(true) + (float)self::DEADLINE_SECONDS)
 		);
 	}//end run()
 

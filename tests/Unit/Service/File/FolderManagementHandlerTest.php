@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
@@ -110,15 +111,17 @@ class FolderManagementHandlerTest extends TestCase {
 			->willReturn($this->mockUserFolder);
 
 		$this->handler = new FolderManagementHandler(
-			$this->rootFolder,
-			$this->objectEntityMapper,
-			$this->registerMapper,
-			$this->userSession,
-			$this->groupManager,
-			$this->logger,
-			new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
-			$this->mountCache,
-			$this->folderRecorder
+			new FolderManagementHandlerServices(
+				$this->rootFolder,
+				$this->objectEntityMapper,
+				$this->registerMapper,
+				$this->userSession,
+				$this->groupManager,
+				$this->logger,
+				new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
+				$this->mountCache,
+				$this->folderRecorder
+			)
 		);
 
 		// The openregister account holds every managed folder. It comes from
@@ -152,15 +155,17 @@ class FolderManagementHandlerTest extends TestCase {
 		$systemHome->method('newFolder')->willReturn($made);
 
 		$handler = new FolderManagementHandler(
-			$root,
-			$this->objectEntityMapper,
-			$this->registerMapper,
-			$session,
-			$this->groupManager,
-			$this->logger,
-			new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
-			$this->mountCache,
-			$this->folderRecorder
+			new FolderManagementHandlerServices(
+				$root,
+				$this->objectEntityMapper,
+				$this->registerMapper,
+				$session,
+				$this->groupManager,
+				$this->logger,
+				new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
+				$this->mountCache,
+				$this->folderRecorder
+			)
 		);
 		$fileService = $this->createMock(FileService::class);
 		$fileService->method('getUser')->willReturn($this->mockUser);
@@ -287,15 +292,17 @@ class FolderManagementHandlerTest extends TestCase {
 		$userSession->method('getUser')->willReturn(null);
 
 		$handler = new FolderManagementHandler(
-			$this->rootFolder,
-			$this->objectEntityMapper,
-			$this->registerMapper,
-			$userSession,
-			$this->groupManager,
-			$this->logger,
-			new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
-			$this->mountCache,
-			$this->folderRecorder
+			new FolderManagementHandlerServices(
+				$this->rootFolder,
+				$this->objectEntityMapper,
+				$this->registerMapper,
+				$userSession,
+				$this->groupManager,
+				$this->logger,
+				new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
+				$this->mountCache,
+				$this->folderRecorder
+			)
 		);
 
 		$this->expectException(Exception::class);

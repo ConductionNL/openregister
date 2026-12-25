@@ -143,6 +143,39 @@ class ArchivalControllerReviewTest extends TestCase {
 	}
 
 	/**
+	 * A reviewer that is not a user id is refused before anything is assigned.
+	 *
+	 * @return void
+	 */
+	public function testAReviewerThatIsNotAUserIdIsRefusedAndNothingIsSaved(): void {
+		$this->signIn('archivaris');
+		$this->lists->method('find')->willReturn($this->listObject());
+		$this->lists->expects($this->never())->method('save');
+		$this->withParams(['reviewer' => ['joris']]);
+
+		$response = $this->controller->assignReviewer('dl-1', 'obj-2');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('A reviewer is a user id, or null to unassign', $response->getData()['error']);
+	}
+
+	/**
+	 * Assigning on a list that does not exist is a 404, and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testAssigningOnAListThatDoesNotExistIsNotFound(): void {
+		$this->signIn('archivaris');
+		$this->lists->method('find')->willReturn(null);
+		$this->lists->expects($this->never())->method('save');
+		$this->withParams(['reviewer' => 'joris']);
+
+		$response = $this->controller->assignReviewer('dl-9', 'obj-2');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}
+
+	/**
 	 * Answer the request params one review decision needs.
 	 *
 	 * @param array<string, mixed> $params The params.

@@ -583,6 +583,8 @@ class RetentionServiceTest extends TestCase {
 
 	/**
 	 * Test releasing a legal hold preserves history.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#scenario-release-legal-hold
 	 */
 	public function testReleaseLegalHold(): void {
 		$object = new ObjectEntity();
@@ -648,6 +650,24 @@ class RetentionServiceTest extends TestCase {
 
 		$this->assertEquals('2027-01-01', $retention['archiefactiedatum']);
 	}//end testExtendArchiefactiedatum()
+
+	/**
+	 * Thirty records extended by two years each keep the date they had as the original.
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md#requirement-the-system-must-support-bulk-archival-operations
+	 */
+	public function testThirtyRecordsExtendedByTwoYearsEachKeepTheirOriginalDate(): void {
+		for ($i = 1; $i <= 30; $i++) {
+			$object = new ObjectEntity();
+			$object->setRetention(['archiefactiedatum' => sprintf('2026-%02d-15', (($i % 12) + 1))]);
+			$before = $object->getRetention()['archiefactiedatum'];
+
+			$retention = $this->service->extendArchiveActionDate($object, 'P2Y')->getRetention();
+
+			$this->assertSame(sprintf('%04d%s', ((int) substr($before, 0, 4) + 2), substr($before, 4)), $retention['archiefactiedatum']);
+			$this->assertSame($before, $retention['originalArchiefactiedatum']);
+		}
+	}//end testThirtyRecordsExtendedByTwoYearsEachKeepTheirOriginalDate()
 
 	/**
 	 * Test destruction certificate generation.

@@ -6618,8 +6618,8 @@
         }
     },
     "no schema": {
-        "threw": "TypeError",
-        "message": "CascadingHandler::handlePreValidationCascading(): Argument #2 ($schema) must be of type OCA\\OpenRegister\\Db\\Schema, null given",
+        "threw": "OCA\\OpenRegister\\Exception\\ValidationException",
+        "message": "Schema could not be resolved for this object; provide a valid register/schema.",
         "calls": [
             [
                 "logger.debug",
@@ -6650,8 +6650,8 @@
         }
     },
     "no schema with uuid": {
-        "threw": "TypeError",
-        "message": "CascadingHandler::handlePreValidationCascading(): Argument #2 ($schema) must be of type OCA\\OpenRegister\\Db\\Schema, null given",
+        "threw": "OCA\\OpenRegister\\Exception\\ValidationException",
+        "message": "Schema could not be resolved for this object; provide a valid register/schema.",
         "calls": [
             [
                 "logger.debug",

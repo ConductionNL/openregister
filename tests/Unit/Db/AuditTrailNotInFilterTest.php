@@ -151,6 +151,24 @@ class AuditTrailNotInFilterTest extends TestCase {
 	}//end testTheExclusionsApplyBeforeTheLimit()
 
 	/**
+	 * The total counts only the rows the exclusions leave, on the same filters as the page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-busy-objects-history-without-reads-and-system
+	 */
+	public function testTheTotalCountsOnlyTheRowsThatAreLeft(): void {
+		$filters = [
+			'object_uuid' => self::OBJECT,
+			'action' => ['notIn' => 'read'],
+			'user' => ['notIn' => 'System'],
+		];
+
+		$this->assertSame(count($this->ids(filters: $filters)), $this->mapper->countTrail($filters));
+		$this->assertLessThan(count($this->ids(filters: ['object_uuid' => self::OBJECT])), $this->mapper->countTrail($filters));
+	}//end testTheTotalCountsOnlyTheRowsThatAreLeft()
+
+	/**
 	 * A comma-separated value names several values, as the equality filter does.
 	 *
 	 * @return void
@@ -172,6 +190,8 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * An operator the mapper does not know is refused, not read as no filter.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-unknown-operator
 	 */
 	public function testAnUnknownOperatorIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);

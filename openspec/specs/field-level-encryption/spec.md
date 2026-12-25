@@ -54,6 +54,7 @@ during rollout) SHALL be returned unchanged.
   `openregister:enc:v1:` envelope
 - **THEN** the response contains the decrypted plaintext value for `bsn`,
   never the envelope string
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\RenderObjectFieldEncryptionTest::testAuthorizedReadDecryptsFlaggedProperty
 
 #### Scenario: Unauthorized caller never receives ciphertext
 - **WHEN** a caller without read authorization for property `bsn` (denied by
@@ -61,6 +62,7 @@ during rollout) SHALL be returned unchanged.
   `bsn` property holds an `openregister:enc:v1:` envelope
 - **THEN** `bsn` is absent from the response — never the envelope ciphertext,
   never the decrypted plaintext
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\RenderObjectFieldEncryptionTest::testUnauthorizedReadNeverSeesCiphertextOrPlaintext
 
 #### Scenario: Mixed rollout — unmigrated plaintext is returned unchanged
 - **WHEN** an authorized caller reads an object whose flagged property still
@@ -122,17 +124,20 @@ nothing to the caller.
 - **THEN** the response is HTTP 400 with a structured body identifying `bsn`
   as not filterable because it is encrypted — never HTTP 200 with an empty
   result set
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerEncryptedFilterTest::testFilteringOnEncryptedPropertyThrows (a filter on an encrypted bsn throws and adds no clause, never an empty result) and phpunit:Middleware\EncryptedFieldFilterMiddlewareTest::testARefusedFilterIsABadRequest (400 naming bsn as encrypted-field-not-filterable)}
 
 #### Scenario: Sorting on an encrypted property is rejected
 - **WHEN** a caller issues a list/search request ordered on property `bsn`,
   which is flagged `x-openregister-encrypted: true`, in any form of `_order`
 - **THEN** the response is HTTP 400 with a structured body identifying `bsn`
   as not sortable because it is encrypted, and no query runs
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\EncryptedOrderRefusalTest::testEveryFormOfOrderIsRefused
 
 #### Scenario: A search across schemas refuses a sort encrypted in one of them
 - **WHEN** a caller searches two schemas ordered on `bsn`, and only one of them
   flags `bsn` as `x-openregister-encrypted: true`
 - **THEN** the response is HTTP 400 identifying `bsn`, and no rows are returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\EncryptedOrderRefusalTest::testASecondSchemaIsChecked
 
 #### Scenario: GraphQL refuses a sort on an encrypted property
 - **WHEN** a GraphQL list query sorts on an encrypted property
@@ -207,12 +212,15 @@ field encryption, key rotation only.
 - **GIVEN** objects whose `bsn` is a v1 envelope under the instance secret
 - **WHEN** an operator runs `occ openregister:encryption:rotate-key --new-key`
 - **THEN** every `bsn` value is a v2 envelope naming the new key and decrypts to the same plaintext
+- @e2e exclude {an occ command with no screen of its own; asserted by phpunit:Command\RotateFieldEncryptionKeyCommandTest::testANewKeyReWrapsEveryValue (--new-key re-wraps every bsn under the new active key id and each decrypts to its plaintext)}
 
 #### Scenario: A value not yet re-wrapped still opens
 - **GIVEN** a rotated key ring and a value still under the previous key
 - **WHEN** an authorised reader reads it
 - **THEN** it decrypts with the key its envelope names
+- @e2e exclude {a read path with no screen of its own; asserted by phpunit:Service\FieldEncryptionKeyRotationTest::testAValueUnderThePreviousKeyStillOpensAndRewraps (a value under the previous key decrypts with the key its envelope names)}
 
 #### Scenario: Running the rotation again changes nothing
 - **WHEN** the rotation runs again without `--new-key` after a complete run
 - **THEN** it reports zero re-wrapped values
+- @e2e exclude covered by tests/Unit/Command/RotateFieldEncryptionKeyCommandTest.php::testRunningAgainChangesNothing (phpunit)

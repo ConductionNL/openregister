@@ -1474,6 +1474,7 @@ class ObjectsController extends Controller implements
 	 * ListingSyncParams is a stateless helper over its arguments; there is nothing to inject. WritePhase is a stateless helper over its
 	 * arguments; there is nothing to inject.
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(
 		string $register,
 		string $schema,
@@ -3127,6 +3128,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function objects(ObjectOperationsInterface $objectService): JSONResponse {
 		$scope = new ObjectsRouteScope(params: $this->request->getParams());
 		if ($scope->spansTables() === true) {
@@ -3388,7 +3390,7 @@ class ObjectsController extends Controller implements
 	 * would split it.
 	 */
 	private function storedForOptions(ReferenceOptionsAsk $ask): ?ObjectEntity {
-		return WriteCause::asLookup(fn () => $this->objectService->find(
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $ask->id,
 			options: new ObjectFindOptions(register: $ask->register, schema: $ask->schema, render: false)
 		));
@@ -3451,6 +3453,7 @@ class ObjectsController extends Controller implements
 	 * @SuppressWarnings(PHPMD.StaticAccess) FormerSlugSignal is a stateless helper over its arguments; there is nothing to inject.
 	 * WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $id, string $register, string $schema, ObjectHandlerAccessInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.show.in');
 
@@ -3497,6 +3500,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function showByKey(string $register, string $schema, ObjectHandlerAccessInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
 		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
 		if ($id instanceof JSONResponse) {
@@ -4256,9 +4260,15 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function renderedEntity(ObjectEntity $entity, ObjectReadOptions $read): array {
+		// The reader's own follow state rides every single-object read
+		// (`merge-follow-and-favourites`: reads carry `@self.watching` and its
+		// deprecated alias `@self.favourite`). Lists ask for it with `_extend`,
+		// because there it costs a lookup per row; here it is one.
+		$extend = array_values(array_unique(array_merge(($read->extend ?? []), ['@self.watching'])));
+
 		return $this->objectService->renderEntity(
 			entity: $entity,
-			selection: new RenderSelection(extend: $read->extend, filter: $read->filter, fields: $read->fields, unset: $read->unset),
+			selection: new RenderSelection(extend: $extend, filter: $read->filter, fields: $read->fields, unset: $read->unset),
 			_rbac: $read->scoped,
 			_multitenancy: $read->scoped
 		);
@@ -5894,7 +5904,7 @@ class ObjectsController extends Controller implements
 		// object the caller may not read is a 404, not an analysis of what
 		// refers to it.
 		$scoped = ($this->isCurrentUserAdmin() === false);
-		$objectEntity = WriteCause::asLookup(fn () => $objectService->find(
+		$objectEntity = (new WriteCause())->asLookup(fn () => $objectService->find(
 			id: $route->id,
 			options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
 			_rbac: $scoped,
@@ -6970,7 +6980,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function noteClientSuppliedCause(ObjectEntity $object): void {
 		if ($this->requestNamesItsCause() === true) {
-			\OCA\OpenRegister\Service\WriteCause::noteClientAttempt(objectUuid: (string)$object->getUuid());
+			(new WriteCause())->noteClientAttempt(objectUuid: (string)$object->getUuid());
 		}
 	}//end noteClientSuppliedCause()
 
@@ -7238,7 +7248,7 @@ class ObjectsController extends Controller implements
 		try {
 			$this->objectService->setRegister(register: $ref->register);
 			$this->objectService->setSchema(schema: $ref->schema);
-			$found = WriteCause::asLookup(fn () => $this->objectService->find($ref->id));
+			$found = (new WriteCause())->asLookup(fn () => $this->objectService->find($ref->id));
 		} catch (MultipleObjectsReturnedException $e) {
 			// Not "cannot be read": the caller can act on it, by asking with the uuid.
 			throw $e;
@@ -8250,7 +8260,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function readableObject(ObjectRef $ref, ObjectOperationsInterface $objectService, bool $rbac): ObjectEntity|JSONResponse {
 		try {
-			$objectEntity = WriteCause::asLookup(fn () => $objectService->find(
+			$objectEntity = (new WriteCause())->asLookup(fn () => $objectService->find(
 				id: $ref->id,
 				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false),
 				_rbac: $rbac,

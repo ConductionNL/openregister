@@ -52,7 +52,7 @@ test.describe('the scoped app password section of the account page', () => {
 				.locator('.tokens-section__granted, .tokens-section--scoped p')
 				.first(),
 		).toBeVisible({ timeout: 15_000 })
-		await page.waitForLoadState('networkidle').catch(() => undefined)
+		await page.waitForLoadState('domcontentloaded').catch(() => undefined)
 
 		// The app shell loads the register and schema lists for every page; those
 		// are not the section's own reads. Anything else is.

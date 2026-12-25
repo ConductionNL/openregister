@@ -34,6 +34,7 @@ action SHALL NOT overwrite a dataset that was picked or loaded.
 - GIVEN `src/manifest.json`
 - THEN `setup.dismissAction` is `dismiss-setup`
 - AND `SetupController::runAction` handles `dismiss-setup`
+- @e2e exclude configuration with no screen of its own; asserted by phpunit:Architecture\AppManifestShellTest::testTheManifestNamesTheDismissSetupAction (setup.dismissAction is dismiss-setup) and Controller\SetupControllerA24GoldenTest::testDismissAndSkipAndUnknown (SetupController::runAction handles dismiss-setup)
 
 ### Requirement: Each example data card loads itself
 
@@ -53,12 +54,14 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN it is posted to `/api/setup/action/load-demo-data`
 - THEN the server answers 400 with `success: false`
 - AND nothing is loaded or stored
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\SetupControllerTest::testAnUnknownPostedDatasetIsRefusedAndNothingLoads
 
 #### Scenario: A call without a body keeps working
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
+- @e2e exclude {a REST compatibility rule with no screen of its own; asserted by phpunit:Controller\SetupControllerA24GoldenTest::testLoadSucceedsForLegacyStoredAndPosted (load-demo-data without a body loads the stored dataset demo and records it installed; a posted dataset wins over the stored one)}
 
 #### Scenario: A failed load leaves the step open
 
@@ -66,6 +69,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN the server answers
 - THEN the answer carries `success: false`
 - AND no pick or decision is stored
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\SetupControllerTest::testAFailedLoadIsReportedAndLeavesTheStepUNDECIDED
 
 ### Requirement: Setup status reports every manifest step
 

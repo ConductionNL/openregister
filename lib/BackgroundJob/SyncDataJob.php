@@ -29,12 +29,8 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapperInterface;
-use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
-use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
-use OCA\OpenRegister\Service\Sync\SyncScheduleInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -53,49 +49,17 @@ use OCA\OpenRegister\BackgroundJob\Support\SyncDataServices;
  */
 class SyncDataJob extends TimedJob {
 	/**
-	 * Source persistence
-	 *
-	 * @var SourceMapperInterface<Source>
-	 */
-	private readonly SourceMapperInterface $sourceMapper;
-
-	/**
-	 * Due-source selection
-	 *
-	 * @var SyncScheduleInterface
-	 */
-	private readonly SyncScheduleInterface $scheduleService;
-
-	/**
-	 * Resolves transport per source type
-	 *
-	 * @var SourceFetcherLookupInterface
-	 */
-	private readonly SourceFetcherLookupInterface $fetcherRegistry;
-
-	/**
-	 * Pipeline orchestrator
-	 *
-	 * @var HarvestPipelineServiceInterface
-	 */
-	private readonly HarvestPipelineServiceInterface $pipeline;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory                    $time            Time factory for scheduling
+	 * @param ITimeFactory     $time     Time factory for scheduling
 	 * @param SyncDataServices $services Sources, schedule, fetchers and harvest pipeline.
-	 * @param LoggerInterface                 $logger          Logger
+	 * @param LoggerInterface  $logger   Logger
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		SyncDataServices $services,
+		private readonly SyncDataServices $services,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->sourceMapper = $services->sourceMapper;
-		$this->scheduleService = $services->scheduleService;
-		$this->fetcherRegistry = $services->fetcherRegistry;
-		$this->pipeline = $services->pipeline;
 		parent::__construct(time: $time);
 
 		// Run every hour; each source is gated by its own interval.
@@ -118,9 +82,9 @@ class SyncDataJob extends TimedJob {
 		$this->logger->info(message: '[SyncDataJob] Starting data sync job');
 
 		try {
-			$sources = $this->jobSources(sources: $this->sourceMapper->findBySyncEnabled());
+			$sources = $this->jobSources(sources: $this->services->sources->enabled->findBySyncEnabled());
 			$now = new DateTime();
-			$due = $this->scheduleService->selectDueSources(sources: $sources, now: $now);
+			$due = $this->services->scheduleService->selectDueSources(sources: $sources, now: $now);
 
 			$this->logger->info(
 				message: sprintf('[SyncDataJob] %d source(s) enabled, %d due', count($sources), count($due))
@@ -186,7 +150,7 @@ class SyncDataJob extends TimedJob {
 
 		// Overlap protection marker.
 		$source->setLastSyncStatus('running');
-		$this->sourceMapper->update($source);
+		$this->services->sources->store->update($source);
 
 		try {
 			$summary = $this->harvest(source: $source, fetcher: $fetcher);
@@ -205,7 +169,7 @@ class SyncDataJob extends TimedJob {
 	 */
 	private function fetcherFor(Source $source): ?SourceFetcherInterface {
 		$type    = (string)$source->getType();
-		$fetcher = $this->fetcherRegistry->get($type);
+		$fetcher = $this->services->fetcherRegistry->get($type);
 		if ($fetcher === null) {
 			$this->logger->warning(
 				message: sprintf('[SyncDataJob] No fetcher for source type "%s" (source %s)', $type, $source->getUuid())
@@ -228,7 +192,7 @@ class SyncDataJob extends TimedJob {
 	private function harvest(Source $source, SourceFetcherInterface $fetcher): array {
 		$executionId = (string)Uuid::v4();
 
-		return $this->pipeline->run(
+		return $this->services->pipeline->run(
 			new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId, since: self::syncSince(source: $source))
 		);
 	}//end harvest()
@@ -262,7 +226,7 @@ class SyncDataJob extends TimedJob {
 	private function recordSynced(Source $source, string $status): void {
 		$source->setLastSyncStatus($status);
 		$source->setLastSyncDate(new DateTime());
-		$this->sourceMapper->update($source);
+		$this->services->sources->store->update($source);
 
 		$this->logger->info(
 			message: sprintf('[SyncDataJob] Synced source %s: %s', $source->getUuid(), $status)
@@ -280,7 +244,7 @@ class SyncDataJob extends TimedJob {
 	private function recordFailed(Source $source, Throwable $error): void {
 		$source->setLastSyncStatus('failed');
 		$source->setLastSyncDate(new DateTime());
-		$this->sourceMapper->update($source);
+		$this->services->sources->store->update($source);
 		$this->logger->error(
 			message: sprintf('[SyncDataJob] Source %s sync failed: %s', $source->getUuid(), $error->getMessage())
 		);

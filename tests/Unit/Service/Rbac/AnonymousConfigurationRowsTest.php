@@ -24,8 +24,6 @@ use OCA\OpenRegister\Controller\RegistersController;
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
@@ -36,8 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\AnonymousEnvelope
  * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymousConfigurationRowsTest extends TestCase {
@@ -183,13 +180,11 @@ class AnonymousConfigurationRowsTest extends TestCase {
 	}//end testAnotherControllersAnswerKeepsItsBodyOwner()
 
 	/**
-	 * Core's viewer-reach port as the container binds it, redacting through the real envelope.
+	 * Core's anonymous-redaction port as the container binds it: the real envelope.
 	 *
-	 * @return ViewerReachResolver
+	 * @return AnonymousEnvelope
 	 */
-	private function anonymousReach(): ViewerReachResolver {
-		$caller = new CallerContext($this->createMock(\OCP\IUserSession::class), $this->createMock(\OCP\IGroupManager::class));
-
-		return new ViewerReachResolver(caller: $caller, logger: new \Psr\Log\NullLogger(), userManager: null, envelope: new AnonymousEnvelope());
+	private function anonymousReach(): AnonymousEnvelope {
+		return new AnonymousEnvelope();
 	}//end anonymousReach()
 }//end class

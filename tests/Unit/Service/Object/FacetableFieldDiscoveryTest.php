@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
@@ -87,13 +89,44 @@ final class FacetableFieldDiscoveryTest extends TestCase {
 	 */
 	public function testTheSearchProfileGivesTheSameAnswerAsBefore(): void {
 		$profile = new PropertySearchProfile();
-		$fields  = (new FacetableFieldDiscovery(logger: new NullLogger(), searchProfile: $profile, propertyRbac: null))->fieldsOf(schemas: [self::schema()]);
+		$fields  = (new FacetableFieldDiscovery(logger: new NullLogger(), searchProfile: $profile, propertyRbac: null))
+			->fieldsOf(schemas: [self::schema()]);
 
 		$this->assertSame(
 			$profile->declaredBy(property: ['type' => 'string', 'facetable' => true]) + ['title' => null],
 			$fields['searchable_fields']['status']
 		);
 	}//end testTheSearchProfileGivesTheSameAnswerAsBefore()
+
+	/**
+	 * One schema's facetable fields: a term facet, a monthly date histogram, and nothing for a plain property.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#scenario-discover-facetable-fields-for-a-single-schema
+	 */
+	public function testDiscoverFacetableFieldsForASingleSchema(): void {
+		$meldingen = new Schema();
+		$meldingen->setId(1);
+		$meldingen->setProperties(
+			[
+				'status' => ['type' => 'string', 'facetable' => true],
+				'aanmaakdatum' => ['type' => 'string', 'format' => 'date', 'facetable' => true],
+				'description' => ['type' => 'string'],
+			]
+		);
+
+		$discovery = new FacetableFieldDiscovery(logger: new NullLogger(), searchProfile: new PropertySearchProfile(), propertyRbac: null);
+		$fields    = $discovery->fieldsOf(schemas: [$meldingen]);
+
+		$this->assertSame(['status', 'aanmaakdatum'], array_keys($fields['object_fields']));
+		$this->assertSame('terms', $fields['object_fields']['status']['type']);
+		$this->assertArrayNotHasKey('default_interval', $fields['object_fields']['status']);
+		$this->assertSame('date_histogram', $fields['object_fields']['aanmaakdatum']['type']);
+		$this->assertSame('month', $fields['object_fields']['aanmaakdatum']['default_interval']);
+		$this->assertArrayNotHasKey('description', $fields['object_fields']);
+		$this->assertSame([], $fields['non_aggregated_fields']);
+	}//end testDiscoverFacetableFieldsForASingleSchema()
 
 	/**
 	 * A schema that cannot be read is logged under its own id, not 'unknown'.

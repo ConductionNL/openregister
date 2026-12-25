@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Federation\ShareCrosses
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FederationControllerCreatorPropertiesTest extends TestCase {
 
 	private FederatedShareMapper&MockObject $shareMapper;

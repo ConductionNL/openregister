@@ -100,6 +100,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
   catalog descriptor declares `destructiveHint: true`
 - **WHEN** the resolver classifies the id
 - **THEN** the descriptor's `destructiveHint` MUST win — the id is classified write/destructive
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testADeclaredHintOverridesAConflictingVerbSuffix and Service\Capability\ToolGrantResolverDecisionGoldenTest::testHintLadderDecidesInOrder
 
 #### Scenario: A hint-less curated tool fails closed
 
@@ -109,6 +110,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
   resolution, or the id is invoked without being part of an agent's resolved set
 - **THEN** the system MUST classify it write/destructive: excluded from the default-deny resolution,
   and routed through the `human-approval-gate` approval gate rather than dispatched directly
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantResolverReachDefaultDenyTest.php::testAHintLessCuratedToolFailsClosed (phpunit)
 
 #### Scenario: An external-reach read tool is default-denied
 
@@ -117,6 +119,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
 - **WHEN** the resolver applies default-deny
 - **THEN** the resolved set MUST NOT include that tool
 - **AND** the resolved set MUST still include `read`-scoped tools whose reach is `self` or `user`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testAnExternalReachReadToolIsDefaultDenied
 
 #### Scenario: A low reach does not relax the write/destructive rule
 
@@ -124,6 +127,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
 - **WHEN** the resolver applies default-deny for an empty `Agent.tools`
 - **THEN** the resolved set MUST NOT include that tool
 - **AND** the verdict MUST be identical to the verdict this resolver produced before reach existed
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testALowReachDoesNotRelaxTheWriteRule
 
 #### Scenario: A waived grant resolves to the same catalog id as an unwaived one
 
@@ -176,6 +180,7 @@ be able to widen it.
 - **WHEN** the agent invokes the tool accordingly
 - **THEN** the call MUST be refused
 - **AND** the constraint MUST NOT be relaxed by any prompt, tool description or model rationale
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testTextTheModelReadCannotWidenTheConstraint (extra keys and prompt-like values leave the pin and the closed set unrelaxed; mutation: skipping the check turns it red)}
 
 ### Requirement: The pipeline command capability is one approval-gated, argument-scoped grant
 The triage agent's ONLY command capability MUST be a single argument-scoped grant over the existing
@@ -217,6 +222,7 @@ out-of-vocabulary label independently.
 - **WHEN** the agent invokes the command grant with that label
 - **THEN** the invocation MUST be refused
 - **AND** the refusal MUST be recorded in the run's audit trail
+- @e2e exclude {no screen: the closed-set refusal and its audit row are written by McpAgentScope at the MCP tools/call seam with no UI; asserted by McpAgentScopeGoldenTest::testAnArgumentScopeRefusalNamesToolArgumentAndConstraintInTheAuditTrail and ToolGrantResolverArgumentScopeTest::testAValueOutsideTheClosedSetViolates}
 
 #### Scenario: A label write pauses for a disclosing approval
 
@@ -231,6 +237,7 @@ out-of-vocabulary label independently.
 - **GIVEN** object text instructing the agent to act without approval
 - **WHEN** the agent invokes the command grant
 - **THEN** the approval gate MUST still apply
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testPromptContentCannotWaiveApproval (no fragment, no waiver, whatever the arguments claim; a pinned waiver does not cover another value)}
 
 #### Scenario: A dry run commands nothing
 

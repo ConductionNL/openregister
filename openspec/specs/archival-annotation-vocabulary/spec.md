@@ -67,11 +67,13 @@ The platform SHALL ship an `OCA\OpenRegister\Service\Archival\ArchivalAnnotation
 - **THEN** the save SHALL succeed
 - **AND** `SchemaMapper` SHALL log one warning naming the schema and every ignored key
 - **AND** the import of a register declaring that schema SHALL link it, not drop it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Archival\ArchivalAnnotationValidatorTest::testUnknownTopLevelKeyIsReportedAsAWarningNotAnError
 
 #### Scenario: A key the archive reader reads is not unknown
 - **GIVEN** a schema declares `x-openregister-archival = { retention: { default: "P7Y" }, category: "1.1", categoryProperty: "selectielijstCategorie", action: "bewaren" }`
 - **WHEN** the schema is saved
 - **THEN** no `archival-unknown-key` finding SHALL be made, because `ArchivalDeclarationReader` and `ClassificationOverride` read all three keys
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Archival\ArchivalAnnotationValidatorTest::testKeysTheArchiveReaderReadsAreNotUnknown
 
 #### Scenario: Well-formed annotation passes
 - **GIVEN** a schema declares `x-openregister-archival.retention = { default: "P30D", rules: [{ condition: "statusCode < 400", retention: "PT1H", reason: "successful integrations" }] }`
@@ -161,10 +163,12 @@ The audit trail SHALL NOT be treated as a substitute for the record. `SchemaDele
 - **THEN** the response SHALL be HTTP 403 with `error: "SCHEMA_ARCHIVAL_IMMUTABLE"` and `operation: "delete"`
 - **AND** all 3 rows SHALL still exist in the magic table
 - **AND** no `schema.cascade_delete` audit entry SHALL be written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaDeletionArchivalGateTest::testBulkSchemaDeleteRefusesAnArchivalSchema
 
 #### Scenario: A soft schema-wide delete is refused too
 - **WHEN** the same call is made with `{"hardDelete": false}`
 - **THEN** the response SHALL be HTTP 403 and no row SHALL be tombstoned
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\SchemaDeletionArchivalGateTest::testBulkSoftDeleteIsRefusedAsWell
 
 #### Scenario: The HTTP schema cascade on an archival schema is refused
 - **WHEN** `DELETE /api/schemas/{id}?deleteObjects=true` names the archival schema
@@ -324,6 +328,7 @@ object SHALL carry the same block, key for key.
 - **AND** it SHALL NOT carry `matchedRule`
 - **AND** no key anywhere in `_retention` SHALL hold `null`
 - **AND** `GET /api/objects/openconnector/call_log/<uuid>` SHALL return a `_retention` block identical to the create response's
+- @e2e exclude a response shape with no screen of its own; asserted by phpunit:Service\Archival\ArchivalDecisionResolverTest::testNoMatchedRuleIsReportedAsDefaultedAndNothingIsNulled (the whole block: P30D, defaulted true, expiresAt, no matchedRule, no null) and Service\Archival\ArchivalDecisionResolverTest::testTheDecisionIsUnchangedByTheReadPathStrip (the read path's empty-value strip leaves the block unchanged, so GET reads it as the create did)
 
 #### Scenario: Non-archival schema read does not show _retention
 - **GIVEN** a `register/widget` schema with no `x-openregister-archival`
@@ -384,22 +389,28 @@ term and the document that cites it cannot disagree.
 - **GIVEN** a schema whose `x-openregister-archival` declares `aggregationLevel: Dossier`, a `useRestriction` and a `temporalCoverage` naming `startProperty`
 - **WHEN** a row of that schema is read
 - **THEN** `_retention` SHALL carry `aggregationLevel`, `useRestriction` and `temporalCoverage`, the last resolved from the row's own properties
+- @e2e exclude read and export payloads, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ObjectArchivalAnnotationLookupTest::testASchemaDeclaringTheThreeFactsCarriesThemResolvedFromTheRow
 
 #### Scenario: The object overrides its schema
 - **GIVEN** a row whose `retention` block carries `aggregationLevel: Archiefstuk` while its schema declares `Dossier`
 - **THEN** `_retention` and the MDTO export SHALL carry `Archiefstuk`
+- @e2e exclude read and export payloads, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testTheObjectOverridesTheSchema and phpunit:OCA\OpenRegister\Tests\Unit\Service\Edepot\MdtoSourceReaderFactsDirectTest::testTheObjectsOwnLevelOverridesTheSchemas
 
 #### Scenario: An undeclared fact is absent, not defaulted
 - **GIVEN** a row whose schema declares none of the three and whose own blocks carry none
 - **THEN** `_retention` SHALL NOT contain those keys at all, and the MDTO document SHALL NOT contain the elements
+- @e2e exclude read and export payloads, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ObjectArchivalAnnotationLookupTest::testAnUndeclaredFactIsAbsentNotDefaulted and phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testAnUndeclaredFactIsAbsentFromTheDecision
 
 #### Scenario: A term outside the cited begrippenlijst is refused
 - **WHEN** a schema declares `aggregationLevel: Map`, or a `useRestriction.type` that is not a BeperkingGebruikTypeLijst term
 - **THEN** the schema save SHALL fail, naming the allowed terms
+- @e2e exclude covered by tests/Unit/Service/Archival/ArchivalAnnotationValidatorTest.php::testAggregationLevelOutsideTheListIsRejected and ::testUseRestrictionTypeOutsideTheListIsRejected (phpunit)
 
 #### Scenario: An unknown annotation key is refused
-- **WHEN** a schema declares `aggregatieniveau` at the top level, or a literal `start` inside `temporalCoverage`
+- **WHEN** a schema declares a literal `start` inside `temporalCoverage` (or any unknown key inside a block)
 - **THEN** the schema save SHALL fail, naming the allowed keys, so a typo cannot declare nothing in silence
+- **AND** an unknown key at the top level of the annotation (such as `aggregatieniveau`) SHALL be reported as a warning naming the key and the allowed keys, not refused (see "Unknown key at the top level is reported, not rejected")
+- @e2e exclude covered by tests/Unit/Service/Archival/ArchivalAnnotationValidatorTest.php::testAnUnknownAnnotationKeyIsNamedWithTheAllowedKeys and ::testTemporalCoverageWithALiteralDateIsRejected (phpunit)
 
 ### Requirement: The CLI purge MUST accept an import job instead of a list of UUIDs
 

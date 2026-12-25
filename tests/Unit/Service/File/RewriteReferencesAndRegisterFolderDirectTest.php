@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCA\OpenRegister\Service\File\DocumentReferenceMap;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
@@ -158,15 +159,17 @@ class RewriteReferencesAndRegisterFolderDirectTest extends TestCase {
 
 	private function handler(): FolderManagementHandler {
 		return new FolderManagementHandler(
-			rootFolder: $this->rootFolder,
-			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-			registerMapper: $this->createMock(RegisterMapperInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->logger,
-			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->recorder,
+			services: new FolderManagementHandlerServices(
+				rootFolder: $this->rootFolder,
+				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+				registerMapper: $this->createMock(RegisterMapperInterface::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: $this->logger,
+				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
+				mountCache: $this->createMock(IUserMountCache::class),
+				folderRecorder: $this->recorder
+			)
 		);
 	}//end handler()
 

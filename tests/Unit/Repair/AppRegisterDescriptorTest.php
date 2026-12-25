@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\AppRegisterDescriptor;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCP\App\IAppManager;
@@ -73,7 +74,7 @@ final class AppRegisterDescriptorTest extends TestCase {
 
 	public function testImportHandsTheDataToTheAppImporterWithoutForce(): void {
 		$importer = $this->createMock(AppConfigurationImporterInterface::class);
-		$importer->expects($this->once())->method('importFromApp')->with('openregister', ['x' => 1], '1.2.3', false)->willReturn([]);
+		$importer->expects($this->once())->method('importApp')->with(AppImportArgs::matching('openregister', ['x' => 1], '1.2.3', false))->willReturn([]);
 		$this->descriptor($importer)->import(['x' => 1], '1.2.3');
 	}//end testImportHandsTheDataToTheAppImporterWithoutForce()
 }//end class

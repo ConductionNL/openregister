@@ -157,14 +157,21 @@ final class FlowStreamPass {
 	 * The pass's last word, under the lock, from the marking there.
 	 *
 	 * "Work remains" excludes the transitions parked streams keep enabled: a
-	 * wait is not work, and counting it would re-queue every parked run.
+	 * wait is not work, and counting it would re-queue every parked run. A join
+	 * step waiting on a token upstream is a wait as well.
 	 *
 	 * @return array The run result.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function finish(): array {
-		$enabled = $this->streams->workRemains(transitions: $this->workflow->getEnabledTransitions(subject: $this->subject));
+		$transitions = (new FlowInclusiveJoin())->ready(
+			enabled: $this->workflow->getEnabledTransitions(subject: $this->subject),
+			flow: $this->flow,
+			workflow: $this->workflow,
+			subject: $this->subject
+		);
+		$enabled = $this->streams->workRemains(transitions: $transitions);
 		$status = $this->streams->finalize(enabled: $enabled);
 
 		$result = $this->result(status: $status);

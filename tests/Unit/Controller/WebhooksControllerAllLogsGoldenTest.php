@@ -19,10 +19,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\WebhooksController;
+use OCA\OpenRegister\Tests\Unit\Controller\Support\WebhooksControllerFactory;
+use OCA\OpenRegister\Db\WebhookMapper;
+use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapper;
-use OCP\AppFramework\Controller;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -116,16 +118,15 @@ class WebhooksControllerAllLogsGoldenTest extends TestCase {
 			}
 		);
 
-		$controller = (new \ReflectionClass(WebhooksController::class))->newInstanceWithoutConstructor();
-		$set = function (string $name, $value) use ($controller): void {
-			\Closure::bind(fn () => $this->$name = $value, $controller, WebhooksController::class)();
-		};
-		\Closure::bind(fn () => $this->request = $request, $controller, Controller::class)();
-		$set('webhookLogMapper', $this->mapper(case: $case));
-		$set('logger', $logger);
-		$set('userSession', $this->session(case: $case));
-		$set('groupManager', $this->groupManager(case: $case));
-		return $controller;
+		return WebhooksControllerFactory::create(
+			$request,
+			$this->createMock(WebhookMapper::class),
+			$this->mapper(case: $case),
+			$this->createMock(WebhookService::class),
+			$logger,
+			$this->session(case: $case),
+			$this->groupManager(case: $case)
+		);
 	}
 
 	/**

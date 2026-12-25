@@ -180,7 +180,7 @@ final class SearchReferenceResolverGoldenTest extends TestCase {
 		} catch (RegisterNotFoundException $e) {
 			$this->assertStringContainsString(
 				'A search was scoped to this register. Pass a register id, uuid or slug that exists; an unknown reference is refused rather than answered with an empty page.',
-				var_export($e, true)
+				$e->getMessage()
 			);
 		}
 	}//end testARefusedRegisterCarriesItsRemedy()

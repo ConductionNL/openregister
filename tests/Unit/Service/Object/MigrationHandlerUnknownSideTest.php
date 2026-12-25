@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 class MigrationHandlerUnknownSideTest extends TestCase {
 
 	use BuildsMigrationHandler;

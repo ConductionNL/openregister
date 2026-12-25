@@ -121,7 +121,7 @@ async function openRegisters(page: Page): Promise<string[]> {
 	await expect(
 		page.locator('#initial-state-openregister-walkthrough_preferences'),
 	).toHaveCount(1)
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 	return requests
 }
 

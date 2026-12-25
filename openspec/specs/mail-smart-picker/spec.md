@@ -23,6 +23,7 @@ The app MUST register a PHP class extending `ADiscoverableReferenceProvider` and
 - **THEN** an entry titled `t('openregister', 'Register Objects')` SHALL appear in the provider list
 - **AND** the entry SHALL display the OpenRegister app icon via `IURLGenerator::imagePath('openregister', 'app-dark.svg')`
 - **AND** the provider's `getOrder()` SHALL return `10` to place it in a reasonable position
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testTheProviderOffersItselfToTheSmartPicker (phpunit)
 
 #### Scenario: Provider declares supported search provider IDs
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -94,6 +95,7 @@ The `resolveReference()` method SHALL load the OpenRegister object by parsing th
   - `icon_url` (string): resolved icon from DeepLinkRegistryService or OpenRegister app icon
   - `updated` (string): ISO 8601 timestamp of last update
   - `properties` (array): up to 4 key-value pairs from the object's top-level string/number properties for preview
+- @e2e exclude the rich object's shape below the widget; asserted by phpunit:Reference\ObjectReferenceProviderTest::testResolveReferenceSuccess (keys id, title, description, schema {id,title}, register {id,title}, url, icon_url, updated as ISO 8601, and the object's top-level properties as label/value pairs)
 
 #### Scenario: Object not found returns null
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -123,6 +125,7 @@ A Vue component SHALL be registered as a widget to render `openregister-object` 
   - Up to 4 key properties displayed as label-value pairs
   - The last-updated timestamp
   - The entire card SHALL be clickable, navigating to the object URL
+- @e2e exclude {a component contract below the screen; asserted by jest:src/reference/ObjectReferenceWidget.card.spec.js 'renders icon, heading, subtitle, properties and the updated stamp as one link' (icon, heading, subtitle Schema|Register, property rows, updated line, whole card one link to the object URL; the 4-property cap is applied by the PHP provider, not the card; with the Register label removed the test fails)}
 
 #### Scenario: Widget renders in Nextcloud Text
 - **GIVEN** a user has pasted an OpenRegister object URL in a Text document
@@ -182,6 +185,7 @@ For objects in schemas/registers that allow public (unauthenticated) access, the
 - **WHEN** an unauthenticated viewer encounters the reference
 - **THEN** `resolveReference()` SHALL return `null`
 - **AND** the URL SHALL render as a plain link
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testAPrivateObjectShowsAnAnonymousViewerNoPreview (phpunit)
 
 ### Requirement: The reference provider MUST integrate with the Deep Link Registry for URL resolution
 
@@ -199,6 +203,7 @@ When resolving references, the provider MUST use `DeepLinkRegistryService::resol
 - **WHEN** an object from schema 20 is resolved as a reference
 - **THEN** the `url` SHALL point to `openregister.objects.show` route
 - **AND** the `icon_url` SHALL use `imagePath('openregister', 'app-dark.svg')`
+- @e2e exclude covered by tests/Unit/Service/Reference/ObjectPreviewFormatterBehaviourTest.php::testWithoutADeepLinkTheDefaultRouteAndAppIconAreUsed (phpunit)
 
 ### Requirement: i18n MUST be applied to all user-visible strings
 
@@ -208,12 +213,14 @@ All user-visible strings in both the PHP reference provider and the Vue widget M
 - **GIVEN** a user with Nextcloud locale set to `nl`
 - **WHEN** the Smart Picker displays the OpenRegister provider
 - **THEN** the title SHALL be the Dutch translation of `'Register Objects'` (e.g., `'Register Objecten'`)
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testTheTitleIsDutchForADutchReader (phpunit)
 
 #### Scenario: Widget labels are translated
 - **GIVEN** the reference widget rendering an object card
 - **WHEN** labels like "Schema", "Register", "Updated" are displayed
 - **THEN** they SHALL use `t('openregister', 'Schema')`, `t('openregister', 'Register')`, `t('openregister', 'Updated')` respectively
 - **AND** Dutch translations SHALL be present in `l10n/nl.json`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/reference/ObjectReferenceWidget.card.spec.js 'takes every visible label from the translation function' (Schema, Register and Updated are each looked up through translate; the Dutch values live in l10n/nl.js)}
 
 ## Current Implementation Status
 

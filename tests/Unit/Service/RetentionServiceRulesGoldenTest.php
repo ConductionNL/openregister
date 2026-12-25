@@ -47,6 +47,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Service\HoldOrder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -402,7 +403,7 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 
 		$given = $this->object(['archiefactiedatum' => '2030-01-15']);
 		$this->assertSame(
-			['archiefactiedatum' => '2032-01-15', 'originalArchiefactiedatum' => '2032-01-15'],
+			['archiefactiedatum' => '2032-01-15', 'originalArchiefactiedatum' => '2030-01-15'],
 			$this->service->extendArchiveActionDate($given, 'P2Y')->getRetention()
 		);
 
@@ -463,6 +464,28 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	public function testDestructionRefusal(?array $retention, string $uuid, array $excluded, ?string $expected): void {
 		$this->assertSame($expected, $this->service->destructionRefusalIn($this->object($retention, [], $uuid), new DisposalSweep('2030-06-01', $excluded)));
 	}//end testDestructionRefusal()
+
+	/**
+	 * Releasing a hold on a record past its action date puts it back in the sweep.
+	 *
+	 * The hold is what kept it: before the release the rule answers legal_hold,
+	 * after it the same record on the same day has no refusal left, and the
+	 * released hold is kept in the history rather than erased.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md#scenario-release-legal-hold
+	 */
+	public function testAReleasedHoldMakesADueRecordEligibleAgain(): void {
+		$held  = $this->object(['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => '2030-06-01', 'legalHold' => ['active' => true, 'reason' => 'WOO-verzoek', 'history' => []]]);
+		$sweep = new DisposalSweep('2030-06-01', []);
+		$this->assertSame('legal_hold', $this->service->destructionRefusalIn($held, $sweep), 'the control: the hold keeps it');
+
+		$released = $this->service->releaseHold($held, new HoldOrder('WOO-verzoek afgehandeld'));
+
+		$this->assertNull($this->service->destructionRefusalIn($released, $sweep), 'with the hold released and the date passed, nothing refuses');
+		$this->assertNotSame([], ($released->getRetention()['legalHold']['history'] ?? []), 'the released hold stays on record');
+	}//end testAReleasedHoldMakesADueRecordEligibleAgain()
 
 	/**
 	 * Anonymisation cases: retention, uuid, excluded uuids, expected refusal.

@@ -112,7 +112,7 @@ use Throwable;
  *      interpreters apply the byte-identical transform. Injecting it would let this one be constructed without it and
  *      silently diverge from the PHP-layer evaluator on which entries are inert — the exact drift ADR-011 warns about.
  */
-class MagicRbacHandler implements RelatedRowRbacInterface {
+class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterface {
 
 	/**
 	 * Raw-SQL impossible predicate used to fail closed on the SQL-string RBAC path.
@@ -465,6 +465,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when the caller has at least one granted object.
 	 */
+	#[\Override]
 	public function currentCallerHoldsObjectGrants(): bool {
 		return $this->objectGrants()?->hasAnyGrant(userId: $this->getCurrentUserId()) === true;
 	}//end currentCallerHoldsObjectGrants()
@@ -843,6 +844,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function applyRbacFilters(RbacFilterCall $call): void {
 		$user = $this->identifyCaller(call: $call);
 		$this->applyTokenCeiling(call: $call);
@@ -1226,7 +1228,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	private function secondFactorClampsSql(RbacAccessCall $call): bool {
 		$user = $this->identifyCaller(call: $call);
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		if ($this->isTrustedSystemCaller(user: $user) === true && SystemOperationContext::isActive() === true) {
+		if ($this->isTrustedSystemCaller(user: $user) === true && (new SystemOperationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -1577,8 +1579,9 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function publicReadLiftsOrganisationFilter(Schema $schema): bool {
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -1595,8 +1598,9 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function hasCrossOrganisationBranch(Schema $schema): bool {
-		if (OrganisationContext::isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
+		if ((new OrganisationContext())->isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
 			return false;
 		}
 
@@ -1615,6 +1619,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function getCrossOrganisationBranch(IQueryBuilder $qb, Schema $schema): mixed {
 		$compiler = $this->queryMatch(qb: $qb);
 		$columns = new RuleColumns(schema: $schema);
@@ -1640,6 +1645,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function getCrossOrganisationBranchSql(Schema $schema): ?string {
 		$columns = new RuleColumns(schema: $schema);
 		$branches = [];
@@ -2494,35 +2500,6 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	}//end anyCondition()
 
 	/**
-	 * The access predicate for a raw query over one magic table, unaliased.
-	 *
-	 * The single-table sibling of {@see buildRbacPredicateForAlias()}, for a
-	 * caller that writes its own `SELECT ... FROM <magic table> WHERE ...`
-	 * (the aggregation fast path) and must count exactly the rows a list read
-	 * returns. Delegates to {@see buildRbacConditionsSql()} like its sibling,
-	 * so there is one evaluator of the rule grammar, not two.
-	 *
-	 * @param RbacAccessCall $call The schema of the table being read, the action the rows are filtered for and
-	 *                             the bare magic table being read (a `_status` column it lacks is left out of
-	 *                             the draft predicate).
-	 *
-	 * @return string|null Null when no row restriction applies (an admin); otherwise
-	 *                     a non-empty predicate safe to AND into a WHERE, `1 = 0`
-	 *                     for deny-all (never an empty string, which would admit
-	 *                     everything).
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	public function buildRbacRowPredicateSql(RbacAccessCall $call): ?string {
-		$result = $this->buildRbacConditionsSql(call: $call);
-		if (($result['bypass'] ?? false) === true) {
-			return null;
-		}
-
-		return $this->anyCondition(conditions: ($result['conditions'] ?? []), none: '1 = 0');
-	}//end buildRbacRowPredicateSql()
-
-	/**
 	 * Build RBAC conditions as raw SQL for use in UNION queries.
 	 *
 	 * This is the raw SQL equivalent of applyRbacFilters() for use in UNION-based
@@ -2541,6 +2518,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity) Mirrors applyRbacFilters dispatch; carries the system-owner carve-out (openregister#1617).
 	 */
+	#[\Override]
 	public function buildRbacConditionsSql(RbacAccessCall $call): array {
 		return $this->accessConditions(call: $call);
 	}//end buildRbacConditionsSql()
@@ -2753,6 +2731,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
+	#[\Override]
 	public function applyAdministratorClassification(RbacFilterCall $call): void {
 		$user = $this->identifyCaller(call: $call);
 
@@ -2770,6 +2749,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
+	#[\Override]
 	public function administratorClassificationSql(RbacAccessCall $call): ?string {
 		$user    = $this->identifyCaller(call: $call);
 		$ceiling = $this->tokenCeilingSqlFor(call: $call);
@@ -2834,7 +2814,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	private function classificationBindsAdministrator(RbacAccessCall $call, ?IUser $user): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		if ($user === null || $call->callerIsAdmin() === false || SystemOperationContext::isActive() === true) {
+		if ($user === null || $call->callerIsAdmin() === false || (new SystemOperationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -2856,7 +2836,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		$user = $this->identifyCaller(call: $call);
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return $call->callerIsAdmin() === true
-			|| ($this->isTrustedSystemCaller(user: $user) === true && SystemOperationContext::isActive() === true);
+			|| ($this->isTrustedSystemCaller(user: $user) === true && (new SystemOperationContext())->isActive() === true);
 	}//end sqlFilterBypassed()
 
 	/**
@@ -3104,17 +3084,15 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when the caller is the system.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Both contexts are ambient static markers by design.
-	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function isTrustedSystemCaller(?IUser $user): bool {
-		if ($user !== null || AnonymousEvaluationContext::isActive() === true) {
+		if ($user !== null || (new AnonymousEvaluationContext())->isActive() === true) {
 			return false;
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $this->isCommandLine() === true || SystemOperationContext::isActive() === true;
+		return $this->isCommandLine() === true || (new SystemOperationContext())->isActive() === true;
 	}//end isTrustedSystemCaller()
 
 	/**
@@ -3149,7 +3127,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	public function quotedCallerGroups(): array {
+	private function quotedCallerGroups(): array {
 		$quoted = [];
 		foreach ($this->getCurrentUserGroups() as $groupId) {
 			if (is_string($groupId) === false || $groupId === '') {
@@ -3288,9 +3266,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function hasConditionalRulesBypassingMultitenancy(Schema $schema, string $action = 'read'): bool {
 		// Code acting for an organisation stays inside it: no rule lifts the filter.
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -3327,6 +3306,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-register-level-authorization-cascade
 	 */
+	#[\Override]
 	public function admitsOrganisationlessRowsThroughCascade(Schema $schema, string $action = 'read'): bool {
 		$ownAuthorization = (new UndecidablePosture())->rulesOf(
 			authorization: RbacCollaborators::withoutMcpScope(authorization: $schema->getAuthorization())

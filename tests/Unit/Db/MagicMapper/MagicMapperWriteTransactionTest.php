@@ -132,11 +132,11 @@ final class MagicMapperWriteTransactionTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		AfterCommitQueue::reset();
+		(new AfterCommitQueue())->reset();
 	}
 
 	protected function tearDown(): void {
-		AfterCommitQueue::reset();
+		(new AfterCommitQueue())->reset();
 		parent::tearDown();
 	}
 
@@ -237,11 +237,11 @@ final class MagicMapperWriteTransactionTest extends TestCase {
 
 	public function testInsideAWriteTransactionTheDeferredJobWaitsForTheCommit(): void {
 		$mapper = $this->deferringMapper();
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->insert($mapper);
 		$this->assertSame(['insert'], $this->log);
 
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 
 		$this->assertSame(['insert', 'job'], $this->log);
 		$this->assertSame([], $this->createdEvents());
@@ -249,9 +249,9 @@ final class MagicMapperWriteTransactionTest extends TestCase {
 
 	public function testARolledBackWriteQueuesNoJobAndAnnouncesNothing(): void {
 		$mapper = $this->deferringMapper();
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->insert($mapper);
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->rollBack();
 
 		$this->assertSame(['insert'], $this->log);
 		$this->assertSame([], $this->jobs);

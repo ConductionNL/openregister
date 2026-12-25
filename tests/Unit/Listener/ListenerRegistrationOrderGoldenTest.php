@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 296;
+	private const LISTENER_COUNT = 299;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -83,8 +83,14 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Kernel\Contracts\Integrations instead of their concrete classes, in the same slots; the
 	 * AppEventWebhookListenerInterface alias moved to IntegrationRegistrar with the other bindings
 	 * (count unchanged).
+	 * Then FlowTriggerListener on ObjectNoteAddedEvent, right after its ObjectTransitionedEvent
+	 * registration (flow-engine-sync-readiness: the `object.noteAdded` trigger; 296 -> 297).
+	 * Then FlowTriggerListener on ObjectNoteChangedEvent, right after its ObjectNoteAddedEvent
+	 * registration (synced-notes: the `object.noteEdited` and `object.noteDeleted` triggers; 297 -> 298).
+	 * Then one CredentialSecretPurgeListenerInterface registration on ObjectDeletedEvent, right after
+	 * webhook delivery (credential-delete-purges-secret, 298 -> 299).
 	 */
-	private const SEQUENCE_SHA256 = '03bd3b125b04cfda80c63b765b1ba927d4c61f04684a44ec47776ef5a7d6b790';
+	private const SEQUENCE_SHA256 = 'c5c891fdf7c2162523e85629db194517bf5e69af113f2fe6c8e6d2ae6989fba8';
 
 	/**
 	 * The registration calls, in call order, with every argument.

@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -1135,9 +1136,7 @@ class MagicMapperTest extends TestCase {
 	 */
 	public function testClearCache(): void {
 		// Set some static cache values using reflection.
-		$reflection = new \ReflectionClass($this->magicMapper);
-
-		$tableExistsCache = $reflection->getProperty('tableExistsCache');
+		$tableExistsCache = new \ReflectionProperty(MagicTableCache::class, 'existsAt');
 		$tableExistsCache->setAccessible(true);
 		$tableExistsCache->setValue(null, ['test_table' => time()]);
 

@@ -146,6 +146,10 @@ describe('MailSidebar', () => {
 		axios.get.mockRejectedValue(new Error('down'))
 		const wrapper = await mountSidebar()
 		expect(wrapper.find('.or-mail-panel__subject').exists()).toBe(false)
+		expect(wrapper.find('.or-mail-panel__caption').text()).toBe('Connections')
+		expect(wrapper.findComponent({ name: 'ActionsTab' }).exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'ObjectsTab' }).exists()).toBe(true)
+		expect(wrapper.find('.or-mail-panel__found-toggle').exists()).toBe(true)
 	})
 
 	it('asks for no subject while no email is open', async () => {

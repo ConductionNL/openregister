@@ -159,6 +159,17 @@ export function narrowedEntryLabel(entry) {
 			{ group, schemas, register },
 		)
 	}
+	return singleScopeLabel({ group, register, schemas })
+}
+
+/**
+ * A narrowed entry limited to a register or to schemas, or to neither.
+ *
+ * @param {{group: string, register: string|null, schemas: string|null}} parts The entry's parts
+ * @return {string} The line
+ * @spec exclude helper of narrowedEntryLabel
+ */
+function singleScopeLabel({ group, register, schemas }) {
 	if (register !== null) {
 		return t('openregister', '{group}, only in register {register}', {
 			group,

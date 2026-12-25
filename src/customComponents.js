@@ -10,8 +10,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  */
 
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import pinia from './pinia.js'
+import {
+	downloadJson,
+	exportFilename,
+	exportFlows,
+} from './services/flowTransfer.js'
 import { useNavigationStore } from './store/modules/navigation.js'
 
 /**
@@ -55,7 +61,60 @@ export function openConnectionReportDialog() {
 	useNavigationStore(pinia).setDialog(CONNECTION_REPORT_DIALOG)
 }
 
+/**
+ * The modal the Flows page's Import flows action opens.
+ */
+export const IMPORT_FLOWS_MODAL = 'importFlows'
+
+/**
+ * The Flows page's Import flows header action: opens ImportFlows.
+ *
+ * @return {void}
+ * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+ */
+export function openFlowImport() {
+	useNavigationStore(pinia).setModal(IMPORT_FLOWS_MODAL)
+}
+
+/**
+ * The Flows page's Export bulk action: downloads the selected flows as one file.
+ *
+ * @param {{selectedIds: Array<string>}} scope The selection.
+ * @return {Promise<void>}
+ * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+ */
+export async function exportSelectedFlows(scope) {
+	const ids = scope?.selectedIds ?? []
+	if (ids.length === 0) {
+		return
+	}
+
+	const { showError } = await import('@nextcloud/dialogs')
+	try {
+		const document = await exportFlows(ids)
+		downloadJson(document, exportFilename(document.flows?.length ?? ids.length))
+	} catch (error) {
+		showError(exportFailureMessage(error))
+	}
+}
+
+/**
+ * The message shown when an export fails: the server's own error, or a generic one.
+ *
+ * @param {Error} error The failed request's error.
+ * @return {string} The message.
+ * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+ */
+function exportFailureMessage(error) {
+	return (
+		error?.response?.data?.error
+		|| t('openregister', 'The flows could not be exported.')
+	)
+}
+
 export default {
 	openIntegriqConnections,
 	openConnectionReportDialog,
+	openFlowImport,
+	exportSelectedFlows,
 }

@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
@@ -36,7 +35,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
-use Symfony\Component\Uid\Uuid;
+use Psr\Log\LoggerInterface;
 
 /**
  * The FederatedShareMapper class.
@@ -45,6 +44,13 @@ use Symfony\Component\Uid\Uuid;
  */
 class FederatedShareMapper extends QBMapper implements FederatedShareMapperInterface {
 	use MultiTenancyTrait;
+
+	/**
+	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	protected ?LoggerInterface $logger = null;
 
 	/**
 	 * Organisation mapper (required by MultiTenancyTrait).
@@ -225,18 +231,11 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 * @param FederatedShare $entity The share to insert.
 	 *
 	 * @return FederatedShare The inserted share.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
 	 */
 	#[\Override]
 	public function insert(Entity $entity): FederatedShare {
 		if ($entity instanceof FederatedShare) {
-			if (empty($entity->getUuid()) === true) {
-				$entity->setUuid((string)Uuid::v4());
-			}
-
-			$entity->setCreated(new DateTime());
-			$entity->setUpdated(new DateTime());
+			$entity->stampCreated();
 		}
 
 		$this->setOrganisationOnCreate(entity: $entity);
@@ -254,7 +253,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	#[\Override]
 	public function update(Entity $entity): FederatedShare {
 		if ($entity instanceof FederatedShare) {
-			$entity->setUpdated(new DateTime());
+			$entity->stampUpdated();
 		}
 
 		return parent::update(entity: $entity);

@@ -177,6 +177,7 @@ Provider `list()` methods MAY return either a flat row array or a partial envelo
 - **THEN** `items` MUST equal `[row]`
 - **AND** `total` MUST equal `42`
 - **AND** `nextCursor` MUST equal `'50'`
+- @e2e exclude covered by tests/Unit/Service/Integration/PaginatedResultTest.php::testAResultsAliasKeepsItsExplicitTotalAndCursor (phpunit)
 
 #### Scenario: Absent total falls back to the item count
 
@@ -184,12 +185,14 @@ Provider `list()` methods MAY return either a flat row array or a partial envelo
 - **WHEN** the value is normalised
 - **THEN** `total` MUST equal `2`
 - **AND** `nextCursor` MUST be `null`
+- @e2e exclude covered by tests/Unit/Service/Integration/PaginatedResultTest.php::testEnvelopeWithoutTotalFallsBackToItemCount (phpunit)
 
 #### Scenario: Non-array value yields an empty envelope
 
 - **GIVEN** a provider returns `null` (or a scalar)
 - **WHEN** the value is normalised
 - **THEN** the result MUST be `{items: [], total: 0, nextCursor: null}`
+- @e2e exclude covered by tests/Unit/Service/Integration/PaginatedResultTest.php::testNonArrayYieldsEmptyEnvelope (phpunit)
 
 #### Scenario: Serialised envelope mirrors items under results
 @e2e exclude a pure data rule (PaginatedResult::toArray() mirrors items under results with total and nextCursor) with no screen of its own; asserted by PHPUnit
@@ -314,6 +317,7 @@ all authenticated users.
 - **WHEN** the link verb is called without the required reference id in the body
 - **THEN** the response MUST be HTTP 400 with an `{error}` body
 - **AND** a valid link request MUST return HTTP 201 with the link's JSON serialization
+- @e2e exclude a leaf controller contract with no screen of its own; asserted by phpunit:Controller\FormLinksLinkCharacterisationTest::testALinkWithoutAPositiveFormIdIs400 (400 with {error: 'formId is required'} for a missing, zero or negative id) and testALinkWithASubmissionLinksTheSubmission / testALinkWithoutASubmissionLinksTheFormWithoutASchemaForSchemaZero (201 with the link)
 
 #### Scenario: Graceful degradation when the backing app is absent
 - **GIVEN** the backing Nextcloud app (e.g. Bookmarks, Cospend, Deck) is not installed
@@ -373,6 +377,7 @@ Each service MUST expose a consistent orchestration surface:
 - **WHEN** the service's link operation runs
 - **THEN** a link row MUST be persisted with the peer entity's display metadata cached on it
 - **AND** a second link of the same object-to-entity pair MUST raise a 409
+- @e2e exclude a link service with no screen of its own; asserted by phpunit:Service\AnalyticsLinkServiceTest::testLinkReportStampsTheObjectAndCachesTheReport (the row handed to the mapper's insert carries the object, linker and the report's cached name, type and subheader) and testLinkReportThrowsOnDuplicate (a second link of the same pair raises 409)
 
 #### Scenario: Unlink removes the link only
 - **GIVEN** an object linked to a peer entity
@@ -380,6 +385,7 @@ Each service MUST expose a consistent orchestration surface:
 - **THEN** the link row MUST be deleted
 - **AND** the peer entity MUST remain in the peer app
 - **AND** unlinking a non-existent link MUST raise a 404
+- @e2e exclude a link service with no screen of its own; asserted by phpunit:Service\AnalyticsLinkServiceTest::testUnlinkReportSucceeds (only the link mapper's deleteByObjectAndReport runs; the service has no call into the peer app on unlink) and testUnlinkReportThrowsWhenLinkMissing (nothing deleted raises 404)
 
 #### Scenario: Graceful degradation when the peer app is uninstalled
 - **GIVEN** the peer app is not installed
@@ -468,6 +474,7 @@ OpenRegister SHALL ship a small webpack entry
 - **WHEN** both copies execute
 - **THEN** only one shared registry instance MUST exist on `window`
 - **AND** builtin descriptors MUST NOT be registered twice
+- @e2e exclude {a component contract below the screen; asserted by jest:src/integrations/bootstrap.spec.js 'fills the window registry in order, and only the first time' (two calls resolve the shared window registry once and register builtins, leaves, bookmarks and external-register once each; without the guard the calls double)}
 
 ### Requirement: Shared Registry via nc-vue Primitives
 
@@ -584,6 +591,7 @@ A uniform contract is the entire point of a registry. Each integration ships a v
 - **GIVEN** a provider returning `'external'` from `getStorageStrategy()` and `null` from `getOpenConnectorSource()`
 - **WHEN** the registry resolves it
 - **THEN** the registry MUST reject the provider with a clear error and exclude it from `getEnabled()`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Integration\IntegrationRegistryTest::testExternalProviderWithoutSourceIsRejected and Service\Integration\IntegrationRegistryTest::testARefusedExternalProviderIsNamedAndNotEnabled
 
 ---
 
@@ -1016,6 +1024,7 @@ A raised `ProviderUnavailableException` MUST classify the failure with one of a 
   - `CAUSE_UPSTREAM_SERVICE_DOWN` = `"upstream-service-down"`
   - `CAUSE_PROVIDER_AUTH` = `"provider-auth"`
   - `CAUSE_CONNECTOR_CANNOT_WITHHOLD_BODIES` = `"connector-cannot-withhold-bodies"`
+- @e2e exclude covered by tests/Unit/Exception/ProviderUnavailableExceptionTest.php::testTheCauseVocabularyIsExactlyTheFivePermittedCauses (phpunit)
 
 #### Scenario: getCause returns the constructor cause
 
@@ -1023,6 +1032,7 @@ A raised `ProviderUnavailableException` MUST classify the failure with one of a 
   `cause = ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN`
 - WHEN `getCause()` is called
 - THEN it MUST return `"openconnector-down"` unchanged
+- @e2e exclude covered by tests/Unit/Exception/ProviderUnavailableExceptionTest.php::testGetCauseReturnsTheConstructorCause (phpunit)
 
 #### Scenario: getDetails returns the cause payload
 
@@ -1032,3 +1042,4 @@ A raised `ProviderUnavailableException` MUST classify the failure with one of a 
 - THEN it MUST return `{"cause": "upstream-service-down"}`
 - AND this payload MUST be the `details.cause` shape the UI renders for the
   actionable error
+- @e2e exclude covered by tests/Unit/Exception/ProviderUnavailableExceptionTest.php::testGetDetailsReturnsTheCausePayload (phpunit)

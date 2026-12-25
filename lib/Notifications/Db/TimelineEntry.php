@@ -122,6 +122,13 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	public const FOLLOW_UP_DONE = 'done';
 
 	/**
+	 * The author prefix of an entry written by someone without an account (a colon never occurs in a user id).
+	 *
+	 * @var string
+	 */
+	public const EXTERNAL_AUTHOR_PREFIX = 'external:';
+
+	/**
 	 * The stable id of the entry, which is what a link points at.
 	 *
 	 * @var string|null
@@ -364,7 +371,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
-		return array_merge($this->identityJson(), $this->contentJson(), $this->closedAndPinnedJson(), $this->stateJson());
+		return array_merge($this->identityJson(), $this->contentJson(), $this->externalAuthorJson(), $this->closedAndPinnedJson(), $this->stateJson());
 
 	}//end jsonSerialize()
 
@@ -405,6 +412,22 @@ class TimelineEntry extends Entity implements JsonSerializable {
 		];
 
 	}//end contentJson()
+
+	/**
+	 * For an author without an account, the flag and the name a reader shows instead of an account lookup.
+	 *
+	 * @return array<string, mixed> `authorExternal` and `authorDisplayName`, or nothing for any other author.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-synced-note-is-on-the-timeline-under-its-sources-author-and-time-req-syn-014
+	 */
+	private function externalAuthorJson(): array {
+		if ($this->author === null || str_starts_with($this->author, self::EXTERNAL_AUTHOR_PREFIX) === false) {
+			return [];
+		}
+
+		return ['authorExternal' => true, 'authorDisplayName' => substr($this->author, strlen(self::EXTERNAL_AUTHOR_PREFIX))];
+
+	}//end externalAuthorJson()
 
 	/**
 	 * Who closed and who pinned the entry, and when.

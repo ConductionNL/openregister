@@ -30,8 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\SeedRelatedItems;
+use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter;
-use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\FileService;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -57,7 +57,7 @@ final class ConfigurationFileCallersPortsTest extends TestCase {
 			'import file writer' => [ImportHandler::class, 'setFileService', StoredFileWriterInterface::class, FileService::class],
 			'import folder provisioner' => [ImportHandler::class, 'setRegisterFolderProvisioner', RegisterFolderProvisioningInterface::class, RegisterFolderProvisionerInterface::class],
 			'seed file writer' => [SeedRelatedItems::class, 'useFileService', StoredFileWriterInterface::class, FileService::class],
-			'export office conversion' => [ExportService::class, '__construct', OfficeDocumentConversionInterface::class, NcOfficeConverterInterface::class],
+			'export office conversion' => [ExportServiceOutput::class, '__construct', OfficeDocumentConversionInterface::class, NcOfficeConverterInterface::class],
 			'html to pdf office conversion' => [OfficeHtmlPdfConverter::class, '__construct', OfficeDocumentConversionInterface::class, NcOfficeConverterInterface::class],
 		];
 	}
@@ -88,6 +88,7 @@ final class ConfigurationFileCallersPortsTest extends TestCase {
 			'lib/Service/Configuration/ConfigurationServiceFactories.php' => ['Service\\FileService', 'RegisterFolderProvisionerInterface'],
 			'lib/Service/ExampleSet/ExampleSetFiles.php' => ['Service\\FileService', 'FileService::class'],
 			'lib/Service/ExportService.php' => ['NcOfficeConverterInterface'],
+			'lib/Service/Export/ExportServiceOutput.php' => ['NcOfficeConverterInterface'],
 			'lib/Service/Export/Odt/OfficeHtmlPdfConverter.php' => ['NcOfficeConverterInterface'],
 			'lib/Repair/CreateMissingRegisterFolders.php' => ['RegisterFolderProvisionerInterface'],
 		];

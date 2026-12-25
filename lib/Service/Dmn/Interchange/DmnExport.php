@@ -203,30 +203,4 @@ final class DmnExport {
 
 	}//end listOf()
 
-	/**
-	 * A value as a FEEL literal: a string quoted, a number bare, true/false/null as words.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return string The literal.
-	 *
-	 * @throws JsonException When a list or object cannot be encoded.
-	 *
-	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-a-stored-decision-table-exports-to-dmn-13-xml-req-dmnx-001
-	 */
-	public static function literal(mixed $value): string {
-		if (is_string($value) === true) {
-			return '"' . str_replace(['\\', '"'], ['\\\\', '\\"'], $value) . '"';
-		}
-
-		if (is_int($value) === true || is_float($value) === true) {
-			return (string)$value;
-		}
-
-		// JSON spells null, true and false exactly as FEEL does. A list or object has no
-		// plain FEEL literal here; the round-trip copy keeps it exact.
-		return json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-
-	}//end literal()
-
 }//end class

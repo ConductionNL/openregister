@@ -36,6 +36,14 @@ namespace OCA\OpenRegister\Service\Flow;
  */
 interface FlowStepDispatcher {
 	/**
+	 * The context key under which a flow dry-run hands its own dispatcher to a
+	 * step that runs other steps ({@see IFlowStepContainer}).
+	 *
+	 * @var string
+	 */
+	public const HANDED_CONTEXT_KEY = '_stepDispatcher';
+
+	/**
 	 * Perform one step: items in, items out.
 	 *
 	 * The data channel is a LIST of items ({@see FlowItems}), not a single

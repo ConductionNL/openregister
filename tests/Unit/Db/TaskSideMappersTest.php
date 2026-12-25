@@ -176,4 +176,31 @@ class TaskSideMappersTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$mapper->update(entity: new Task());
 	}//end testFlowRunMapperAnnouncesTerminalityFromTheOneChokePoint()
+
+	/**
+	 * A completed run whose write step failed items announces how many failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-run-failed-writes/specs/flow-runs/spec.md#requirement-a-run-end-names-its-failed-writes
+	 */
+	public function testFlowRunMapperAnnouncesTheFailedWritesOfACompletedRun(): void {
+		$announced = [];
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (FlowRunTerminalEvent $event) use (&$announced): void {
+				$announced[] = $event->getStatus() . ':' . $event->getFailedWrites();
+			}
+		);
+		$mapper = new FlowRunMapper(db: $this->connectionWith(), entityEvents: new EntityEventPublisher(dispatcher: $dispatcher));
+
+		$run = new FlowRun();
+		$run->setId(3);
+		$run->setUuid('run-11');
+		$run->setStatus(FlowRun::STATUS_COMPLETED);
+		$run->setLog([['transition' => 'write', 'report' => ['outcomes' => ['created' => 1, 'failed' => 1]]]]);
+		$mapper->update(entity: $run);
+
+		$this->assertSame(['completed:1'], $announced);
+	}//end testFlowRunMapperAnnouncesTheFailedWritesOfACompletedRun()
 }//end class

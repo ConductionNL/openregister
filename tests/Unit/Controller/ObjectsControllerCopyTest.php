@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -33,6 +34,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -262,6 +264,31 @@ class ObjectsControllerCopyTest extends TestCase {
 	}//end testARefusedCreateIsNotACopy()
 
 	/**
+	 * Overrides the schema refuses are answered as the create path answers them,
+	 * 400 with the validation errors, and the copy writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	public function testOverridesTheSchemaRefusesAnswer400AndWriteNothing(): void {
+		$refusal    = new ValidationException(message: 'naam must be a string');
+		$params     = ['overrides' => ['naam' => 42], 'include' => ['relationRows', 'incoming', 'files']];
+		$controller = $this->controller(params: $params, rights: ['create'], saveFails: $refusal);
+		$this->objectService->expects($this->once())->method('handleValidationException')->with($refusal)
+			->willReturn(new JSONResponse(data: ['status' => 'error', 'errors' => [['property' => 'naam']]], statusCode: 400));
+		$this->copyObject->expects($this->never())->method('links');
+		$this->copyFiles->expects($this->never())->method('copy');
+
+		$response = $controller->copy('1', '10', 'u-1', $this->objectService);
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['status' => 'error', 'errors' => [['property' => 'naam']]], $response->getData());
+		$this->assertSame(['begin', 'rollBack'], $this->transaction);
+		$this->assertSame([], $this->saved);
+	}//end testOverridesTheSchemaRefusesAnswer400AndWriteNothing()
+
+	/**
 	 * Without a session the copy answers 401.
 	 *
 	 * @return void
@@ -329,13 +356,13 @@ class ObjectsControllerCopyTest extends TestCase {
 	 * @param array<string, mixed> $params    The request parameters.
 	 * @param list<string>         $rights    The actions the caller holds on the schema.
 	 * @param bool                 $readable  Whether the caller can read the source.
-	 * @param bool                 $saveFails Whether the save refuses.
+	 * @param bool|\Exception      $saveFails Whether the save refuses; an exception is the refusal it throws.
 	 * @param bool                 $signedIn  Whether a user is signed in.
 	 * @param array<string, mixed> $links     What the link copier answers.
 	 *
 	 * @return ObjectsController
 	 */
-	private function controller(array $params, array $rights, bool $readable = true, bool $saveFails = false, bool $signedIn = true, array $links = ['relationRows' => [], 'incoming' => []], bool $readBack = true): ObjectsController {
+	private function controller(array $params, array $rights, bool $readable = true, bool|\Exception $saveFails = false, bool $signedIn = true, array $links = ['relationRows' => [], 'incoming' => []], bool $readBack = true): ObjectsController {
 		$source = new ObjectEntity();
 		$source->setUuid('u-1');
 		$source->setOwner('anna');
@@ -374,6 +401,10 @@ class ObjectsControllerCopyTest extends TestCase {
 		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schema);
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (array $object) use ($saveFails): ObjectEntity {
+				if ($saveFails instanceof \Exception) {
+					throw $saveFails;
+				}
+
 				if ($saveFails === true) {
 					throw new RuntimeException('refused');
 				}

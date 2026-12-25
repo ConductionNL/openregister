@@ -143,6 +143,10 @@ class TmloServiceTest extends TestCase {
 		$tmlo = $result->getTmlo();
 
 		$this->assertEquals('actief', $tmlo['archiefstatus']);
+		// Without schema defaults every other TMLO field is present and empty.
+		$others = array_diff_key($tmlo, ['archiefstatus' => true]);
+		$this->assertNotSame([], $others, 'the other TMLO fields are present');
+		$this->assertSame([], array_filter($others, static fn (mixed $value): bool => $value !== null), 'and every one of them is null');
 	}//end testPopulateDefaultsSetsArchiefstatusActief()
 
 	/**

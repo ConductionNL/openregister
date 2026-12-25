@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateTime;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use Exception;
 use GuzzleHttp\Client;
 use OCA\OpenRegister\BackgroundJob\SyncConfigurationsJob;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
+use OCA\OpenRegister\Service\Config\ConfigurationGitSources;
+use OCA\OpenRegister\Service\Config\ConfigurationSourceFetcher;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
@@ -36,6 +39,7 @@ class SyncConfigurationsJobTest extends TestCase {
 		parent::setUp();
 
 		$timeFactory = $this->createMock(ITimeFactory::class);
+		$timeFactory->method('getDateTime')->willReturnCallback(static fn (): \DateTime => new \DateTime());
 		$this->configurationMapper = $this->createMock(ConfigurationMapper::class);
 		$this->configurationService = $this->createMock(ConfigurationService::class);
 		$this->githubService = $this->createMock(GitHubHandler::class);
@@ -46,9 +50,7 @@ class SyncConfigurationsJobTest extends TestCase {
 		$this->job = new SyncConfigurationsJob(
 			$timeFactory,
 			new ConfigurationRecords($this->configurationMapper, $this->configurationService),
-			$this->githubService,
-			$this->gitlabService,
-			$this->httpClient,
+			new ConfigurationSourceFetcher(new ConfigurationGitSources($this->githubService, $this->gitlabService), $this->httpClient),
 			$this->logger,
 		);
 	}
@@ -101,7 +103,7 @@ class SyncConfigurationsJobTest extends TestCase {
 			->method('findBySyncEnabled')
 			->willReturn([]);
 
-		$this->configurationService->expects($this->never())->method('importFromApp');
+		$this->configurationService->expects($this->never())->method('importApp');
 
 		$this->runJob(null);
 	}
@@ -126,8 +128,8 @@ class SyncConfigurationsJobTest extends TestCase {
 			->willReturn($configData);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with('myapp', $configData, '1.2.0', true);
+			->method('importApp')
+			->with(AppImportArgs::matching('myapp', $configData, '1.2.0', true));
 
 		$this->configurationMapper->expects($this->once())
 			->method('updateSyncStatus');
@@ -147,7 +149,7 @@ class SyncConfigurationsJobTest extends TestCase {
 			],
 		]);
 
-		$this->configurationService->expects($this->never())->method('importFromApp');
+		$this->configurationService->expects($this->never())->method('importApp');
 
 		$this->runJob(null);
 	}
@@ -168,7 +170,7 @@ class SyncConfigurationsJobTest extends TestCase {
 			],
 		]);
 
-		$this->configurationService->expects($this->never())->method('importFromApp');
+		$this->configurationService->expects($this->never())->method('importApp');
 
 		$this->runJob(null);
 	}
@@ -185,7 +187,7 @@ class SyncConfigurationsJobTest extends TestCase {
 			],
 		]);
 
-		$this->configurationService->expects($this->never())->method('importFromApp');
+		$this->configurationService->expects($this->never())->method('importApp');
 
 		$this->runJob(null);
 	}
@@ -204,7 +206,7 @@ class SyncConfigurationsJobTest extends TestCase {
 			'components' => ['schemas' => ['case' => ['configuration' => ['x-openregister-action' => ['close' => ['label' => 'Close']]]]]],
 		]);
 
-		$this->configurationService->expects($this->once())->method('importFromApp');
+		$this->configurationService->expects($this->once())->method('importApp');
 
 		$this->runJob(null);
 	}
@@ -238,7 +240,7 @@ class SyncConfigurationsJobTest extends TestCase {
 		$this->configurationMapper->method('findBySyncEnabled')->willReturn([$config]);
 		$this->githubService->method('getFileContent')->willReturn($document);
 
-		$this->configurationService->expects($this->once())->method('importFromApp');
+		$this->configurationService->expects($this->once())->method('importApp');
 
 		$this->runJob(null);
 	}
@@ -252,7 +254,7 @@ class SyncConfigurationsJobTest extends TestCase {
 		$this->configurationMapper->method('findBySyncEnabled')->willReturn([$config]);
 
 		$this->githubService->expects($this->never())->method('getFileContent');
-		$this->configurationService->expects($this->never())->method('importFromApp');
+		$this->configurationService->expects($this->never())->method('importApp');
 
 		$this->runJob(null);
 	}
@@ -273,7 +275,7 @@ class SyncConfigurationsJobTest extends TestCase {
 			->method('getFileContent')
 			->willReturn(['x-openregister' => ['app' => 'myapp'], 'info' => ['version' => '1.0.0']]);
 
-		$this->configurationService->expects($this->once())->method('importFromApp');
+		$this->configurationService->expects($this->once())->method('importApp');
 
 		$this->runJob(null);
 	}
@@ -301,8 +303,8 @@ class SyncConfigurationsJobTest extends TestCase {
 			->willReturn($configData);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with('glapp', $configData, '3.0.0', true);
+			->method('importApp')
+			->with(AppImportArgs::matching('glapp', $configData, '3.0.0', true));
 
 		$this->runJob(null);
 	}
@@ -364,8 +366,8 @@ class SyncConfigurationsJobTest extends TestCase {
 			->willReturn($response);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with('urlapp', $this->isType('array'), '2.0.0', true);
+			->method('importApp')
+			->with(AppImportArgs::matching('urlapp', $this->isType('array'), '2.0.0', true));
 
 		$this->runJob(null);
 	}
@@ -513,7 +515,7 @@ class SyncConfigurationsJobTest extends TestCase {
 			->with(new GitHubFileLocation(owner: 'owner', repo: 'repo', path: 'config.json', branch: 'main'))
 			->willReturn(['info' => ['version' => '1.0.0']]);
 
-		$this->configurationService->expects($this->once())->method('importFromApp');
+		$this->configurationService->expects($this->once())->method('importApp');
 
 		$this->runJob(null);
 	}
@@ -531,8 +533,8 @@ class SyncConfigurationsJobTest extends TestCase {
 			->willReturn(['info' => ['version' => '1.0.0']]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with('fallbackapp', $this->anything(), '1.0.0', true);
+			->method('importApp')
+			->with(AppImportArgs::matching('fallbackapp', $this->anything(), '1.0.0', true));
 
 		$this->runJob(null);
 	}
@@ -549,8 +551,8 @@ class SyncConfigurationsJobTest extends TestCase {
 			->willReturn(['x-openregister' => ['app' => 'a', 'version' => '9.9.9']]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with('a', $this->anything(), '9.9.9', true);
+			->method('importApp')
+			->with(AppImportArgs::matching('a', $this->anything(), '9.9.9', true));
 
 		$this->runJob(null);
 	}
@@ -568,8 +570,8 @@ class SyncConfigurationsJobTest extends TestCase {
 			->willReturn([]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with('unknown', $this->anything(), '1.0.0', true);
+			->method('importApp')
+			->with(AppImportArgs::matching('unknown', $this->anything(), '1.0.0', true));
 
 		$this->runJob(null);
 	}
@@ -645,7 +647,7 @@ class SyncConfigurationsJobTest extends TestCase {
 		$this->githubService->method('getFileContent')
 			->willReturn(['info' => ['version' => '1.0.0']]);
 
-		$this->configurationService->expects($this->once())->method('importFromApp');
+		$this->configurationService->expects($this->once())->method('importApp');
 		$this->configurationService->expects($this->once())->method('importFromFilePath');
 
 		$this->runJob(null);

@@ -193,7 +193,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		$this->properties(config: $config);
+		$this->requireFields(properties: $this->namedProperties(config: $config));
 	}//end validateConfig()
 
 	/**
@@ -253,7 +253,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 */
 	private function extendJson(array $json, ExtendReferenceScope $scope): array {
 		foreach ($scope->properties as $property) {
-			$value = self::valueAt(json: $json, path: $property);
+			$value = FlowFieldPath::read(json: $json, path: $property);
 			if (self::holdsReferences(value: $value) === false) {
 				continue;
 			}
@@ -289,6 +289,22 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 * @throws UnexpectedValueException When no field, or a field that is not text, is named.
 	 */
 	private function properties(array $config): array {
+		$properties = $this->namedProperties(config: $config);
+		$this->requireFields(properties: $properties);
+
+		return $properties;
+	}//end properties()
+
+	/**
+	 * The field paths the configuration names, trimmed and without duplicates; none when it names none.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return array<int, string> The field paths.
+	 *
+	 * @throws UnexpectedValueException When a field that is not text is named.
+	 */
+	private function namedProperties(array $config): array {
 		$properties = [];
 		foreach ($this->rawProperties(config: $config) as $property) {
 			$property = $this->trimmedProperty(property: $property);
@@ -297,12 +313,23 @@ class ExtendInputNode extends ObjectNodeBase implements
 			}
 		}
 
+		return array_values(array_unique($properties));
+	}//end namedProperties()
+
+	/**
+	 * Refuse a configuration that names no field.
+	 *
+	 * @param array<int, string> $properties The field paths named.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When no field is named.
+	 */
+	private function requireFields(array $properties): void {
 		if ($properties === []) {
 			throw new UnexpectedValueException($this->presentation->l10n->t('An extend-references step needs the fields to extend.'));
 		}
-
-		return array_values(array_unique($properties));
-	}//end properties()
+	}//end requireFields()
 
 	/**
 	 * The configured fields as given: a list, or a comma-separated text split into one.
@@ -342,27 +369,6 @@ class ExtendInputNode extends ObjectNodeBase implements
 
 		return trim($property);
 	}//end trimmedProperty()
-
-	/**
-	 * The value at a dotted path, or null when any segment is missing.
-	 *
-	 * @param array  $json The item's record.
-	 * @param string $path The dotted path.
-	 *
-	 * @return mixed The value.
-	 */
-	private static function valueAt(array $json, string $path): mixed {
-		$cursor = $json;
-		foreach (explode('.', $path) as $segment) {
-			if (is_array($cursor) === false || array_key_exists($segment, $cursor) === false) {
-				return null;
-			}
-
-			$cursor = $cursor[$segment];
-		}
-
-		return $cursor;
-	}//end valueAt()
 
 	/**
 	 * Whether a value is a reference or a list of references to resolve.

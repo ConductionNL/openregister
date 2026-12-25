@@ -57,8 +57,6 @@ use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -79,8 +77,7 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Controller\Support\ObjectReadOptions
  * @uses \OCA\OpenRegister\Controller\Support\ObjectShow
  * @uses \OCA\OpenRegister\Controller\Support\ShowServices
@@ -167,6 +164,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymousEnvelopeReadPathsTest extends TestCase {
 
 	/**
@@ -607,13 +605,11 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	}//end signedInOnlyRoutes()
 
 	/**
-	 * Core's viewer-reach port as the container binds it, redacting through the real envelope.
+	 * Core's anonymous-redaction port as the container binds it: the real envelope.
 	 *
-	 * @return ViewerReachResolver
+	 * @return AnonymousEnvelope
 	 */
-	private function anonymousReach(): ViewerReachResolver {
-		$caller = new CallerContext($this->createMock(\OCP\IUserSession::class), $this->createMock(\OCP\IGroupManager::class));
-
-		return new ViewerReachResolver(caller: $caller, logger: new \Psr\Log\NullLogger(), userManager: null, envelope: new AnonymousEnvelope());
+	private function anonymousReach(): AnonymousEnvelope {
+		return new AnonymousEnvelope();
 	}//end anonymousReach()
 }//end class

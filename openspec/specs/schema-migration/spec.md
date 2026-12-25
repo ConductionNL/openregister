@@ -209,6 +209,7 @@ rollback report as conflicts. A rolled-back run enters state
 - GIVEN a run in state `rolled-back`
 - WHEN rollback is requested again
 - THEN the request is refused with HTTP 409
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Schema\SchemaMigrationServiceTest::testDoubleRollbackRefused
 
 ### Requirement: Breaking schema changes MUST require explicit acknowledgement
 
@@ -291,6 +292,7 @@ naming the current path. A current slug MUST win over a former one.
 - **GIVEN** a schema shipped by an app as `melding` and renamed to `signaal` by the administrator
 - **WHEN** the app's register descriptor is imported again with the slug `melding`
 - **THEN** the import updates `signaal` and creates no schema named `melding`
+- @e2e exclude covered by tests/Unit/Service/Schema/FormerSlugResolutionTest.php::testAReImportWithTheOldSlugFindsTheRenamedSchemaInTheRegister (phpunit)
 
 ### Requirement: The breaking-change gate shows who will be affected
 
@@ -305,6 +307,7 @@ instead of reporting zero.
 - **GIVEN** a schema "Melding" whose objects two supplier accounts called last month
 - **WHEN** a functional administrator sends a `PUT /api/schemas/{id}` that removes a required property, without `acknowledgeBreaking`
 - **THEN** the response is 409 and `affectedCallers.count` is 2, with both accounts in `affectedCallers.top`
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerWriteGoldenTest.php::testWriteMatchesGolden (phpunit; case 'update breaking refused': 409 with affectedCallers.count 2 and both leveranciers in top) and tests/Unit/Service/Schema/SchemaChangeNoticeServiceTest.php::testTheGateShowsTwoSuppliersAndTheFollowers (phpunit; the reach counts callers of the schema's object routes over 90 days)
 
 ### Requirement: An acknowledged breaking change tells the people who build on the schema
 
@@ -321,6 +324,7 @@ when one was given. The changelog entry SHALL record how many were told.
 - **WHEN** the notice job has run
 - **THEN** each supplier account has a Nextcloud notification naming "Melding", the new major version and the note, linking to the schema changelog
 - **AND** `GET /api/schemas/{id}/changelog` shows the entry with `noticeSentTo` 2
+- @e2e exclude {a background notice with no screen of its own; asserted by phpunit:Service\Schema\SchemaChangeNoticeServiceTest::testASupplierIsToldAndTheCountIsRecorded (both suppliers get schema_breaking_change naming Melding, 2.0.0 and the note; recordNotice stores 2) and phpunit:Notification\SchemaChangeSubjectRendererTest::testASupplierReadsTheSchemaVersionNoteAndChangelogLink (the rendered notification names schema, version and note and links to the schema changelog)}
 
 ### Requirement: A reader may follow a schema's breaking changes
 
@@ -333,6 +337,7 @@ schema SHALL receive 404.
 - **GIVEN** a signed-in data user who can read the "Melding" schema
 - **WHEN** they call `POST /api/schemas/{id}/change-followers`
 - **THEN** the response is 201, and the next acknowledged breaking change to "Melding" notifies them
+- @e2e exclude covered by tests/Unit/Controller/SchemaChangeFollowersControllerTest.php::testAReaderFollowsAndIsAnswered201 (phpunit; 201) and tests/Unit/Service/Schema/SchemaChangeNoticeServiceTest.php::testRecipientsAreToldOnceAndOnlyWhenTheyExistAndMayRead (phpunit; a follower who may read is a recipient of the next notice)
 
 ### Requirement: Clients see a breaking change on the schema's responses
 
@@ -345,3 +350,4 @@ change, and a `Link` to the schema changelog.
 - **GIVEN** a breaking change to "Melding" applied yesterday
 - **WHEN** any client calls `GET /api/objects/{register}/melding`
 - **THEN** the response carries `OpenRegister-Schema-Changed` with the new version and a `Link` to `/api/schemas/{id}/changelog`
+- @e2e exclude covered by tests/Unit/Middleware/SchemaChangeHeaderMiddlewareTest.php::testAListOfManyObjectsDoesOneLookupAndCarriesTheHeaders (phpunit; OpenRegister-Schema-Changed names version 2.0.0 and the moment, Link points at /api/schemas/12/changelog)

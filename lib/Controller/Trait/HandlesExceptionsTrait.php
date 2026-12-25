@@ -203,7 +203,7 @@ trait HandlesExceptionsTrait {
 	private function logTranslatedException(Throwable $e, string $context): void {
 		$status = $this->exceptionStatus(e: $e);
 		$this->exceptionLogger()?->warning(
-			message: $this->exceptionLogLine(e: $e, context: $context) . ' (translated to HTTP ' . $status . ')',
+			message: $this->exceptionLogLine(e: $e, context: $context) . ' (translated to HTTP ' . (string) $status . ')',
 			context: [
 				'exception' => $e,
 				'status' => $status,

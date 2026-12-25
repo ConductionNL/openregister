@@ -35,6 +35,7 @@ to support the roadmap convention of "issues labelled `enhancement` OR `feature`
   `user.avatar_url`, `reactions.total_count`, `reactions.+1`, `created_at`, `updated_at`, and
   `labels[].{name,color}`
 - **AND** items SHALL be sorted by `reactions-+1` descending
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueReadScenarioTest::testSuccessfulFetchOfOpenIssuesWithoutALabelFilter
 
 #### Scenario: Label filter returns OR-matched issues
 
@@ -45,23 +46,27 @@ to support the roadmap convention of "issues labelled `enhancement` OR `feature`
 - **AND** SHALL return only items carrying at least one of the two labels
 - **AND** the merged result SHALL be sorted by `reactions-+1` descending before being
   truncated to `per_page` items
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueReadScenarioTest::testLabelFilterReturnsOrMatchedIssues
 
 #### Scenario: Single-label filter
 
 - **WHEN** a user requests `GET /api/github/issues?repo=ConductionNL/openregister&labels=enhancement`
 - **THEN** the endpoint SHALL make a single GitHub request with `labels=enhancement`
 - **AND** SHALL return only issues carrying that label
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueReadScenarioTest::testSingleLabelFilter
 
 #### Scenario: Invalid labels parameter
 
 - **WHEN** a user requests `GET /api/github/issues?repo=ConductionNL/openregister&labels=foo;DROP%20TABLE`
 - **THEN** the endpoint SHALL return HTTP 400 with structured error code `labels_invalid_format`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubRequestValidatorTest::testLabelsWithSqlInjectionShapeReturns400
 
 #### Scenario: Too many labels
 
 - **WHEN** a user requests `labels` with more than 8 comma-separated entries
 - **THEN** the endpoint SHALL return HTTP 400 with structured error code `labels_too_many`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Configuration\GitHubRequestValidatorTest::testLabelsTooManyReturns400
 
 #### Scenario: Missing repo parameter
 
@@ -91,18 +96,21 @@ yield HTTP 400 with a structured error code and SHALL NOT issue an outbound GitH
 - **WHEN** an authenticated user POSTs to `/api/github/issues` without a CSRF token
 - **THEN** Nextcloud's middleware SHALL return HTTP 412 (or the configured CSRF error
   status) before the controller runs
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerTest::testPostMethodDoesNotCarryNoCSRFRequired (Nextcloud's middleware answers it)
 
 #### Scenario: Title too short
 
 - **WHEN** a user POSTs `{repo: "ConductionNL/openregister", title: "Hi", body: "A valid body at least ten chars."}`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `title_invalid_length`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubRequestValidatorTest::testTitleTooShortReturns400 and OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerTest::testCreateRejectsShortTitleWithoutHittingGithub
 
 #### Scenario: Body too short
 
 - **WHEN** a user POSTs `{repo: "ConductionNL/openregister", title: "A valid title", body: "short"}`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `body_invalid_length`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Configuration\GitHubRequestValidatorTest::testBodyTooShortReturns400
 
 ### Requirement: Authorship fallback
 
@@ -129,6 +137,7 @@ and the issue SHALL be authored as the user's own GitHub identity.
 - **THEN** the outbound POST SHALL carry that token
 - **AND** the issue body sent to GitHub SHALL be the user's body verbatim, with no
   attribution prefix
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueSubmissionScenarioTest::testUserPatPresent
 
 #### Scenario: User PAT absent, server PAT present
 
@@ -138,6 +147,7 @@ and the issue SHALL be authored as the user's own GitHub identity.
 - **AND** the issue body sent to GitHub SHALL begin with
   `> Submitted by **<display_name>** via <instance_url>\n\n---\n\n` followed by the user's
   body verbatim
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueSubmissionScenarioTest::testUserPatAbsentServerPatPresent
 
 #### Scenario: Both PATs absent
 
@@ -145,6 +155,7 @@ and the issue SHALL be authored as the user's own GitHub identity.
 - **THEN** the endpoint SHALL return HTTP 503 with error code
   `github_pat_not_configured`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueSubmissionScenarioTest::testBothPatsAbsent
 
 ### Requirement: specRef handling on submission
 
@@ -159,6 +170,7 @@ the label does not yet exist on the target repository (GitHub creates it on-dema
 - **THEN** the body sent to GitHub SHALL end with
   `\n\n---\nRelated capability: `catalog-management`\n`
 - **AND** the created issue SHALL carry a label named `specRef:catalog-management`
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueSubmissionScenarioTest::testSpecRefProvided
 
 #### Scenario: specRef omitted
 
@@ -166,6 +178,7 @@ the label does not yet exist on the target repository (GitHub creates it on-dema
 - **THEN** the body sent to GitHub SHALL equal the user's body (with any applicable
   attribution prefix) and no `---\nRelated capability:` suffix
 - **AND** no `specRef:*` label SHALL be applied
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueSubmissionScenarioTest::testSpecRefOmitted
 
 ### Requirement: Submission rate limit
 
@@ -183,6 +196,7 @@ be issued while the user is rate-limited.
 - **THEN** the second response SHALL be HTTP 429
 - **AND** the body SHALL contain `error: "rate_limited"` and a positive integer
   `retry_after` not greater than 60
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerTest::testASecondSubmissionWithinTheWindowIsRateLimited
 
 ### Requirement: Authentication required for submission
 
@@ -194,6 +208,7 @@ logged-in user can submit.
 
 - **WHEN** an anonymous request POSTs `/api/github/issues`
 - **THEN** Nextcloud's middleware SHALL return HTTP 401 before the controller runs
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerTest::testCreateUnauthenticatedReturns401
 
 ### Requirement: Successful submission response
 
@@ -208,6 +223,7 @@ include `"specRef": <value>`.
 - **AND** the original request carried `specRef: "catalog-management"`
 - **THEN** the controller SHALL respond HTTP 201 with
   `{"number": 42, "html_url": "https://github.com/.../issues/42", "state": "open", "specRef": "catalog-management"}`
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueSubmissionScenarioTest::testSuccessPayloadShape
 
 ### Requirement: Parameter validation for list endpoint
 
@@ -221,11 +237,13 @@ and SHALL NOT be forwarded to GitHub.
 - **WHEN** a user requests `GET /api/github/issues?repo=not-a-slug`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `repo_invalid_format`
 - **AND** no request SHALL be made to GitHub
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Configuration\GitHubRequestValidatorTest::testInvalidRepoFormatReturns400
 
 #### Scenario: per_page out of range
 
 - **WHEN** a user requests `GET /api/github/issues?repo=ConductionNL/openregister&per_page=500`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `per_page_out_of_range`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Configuration\GitHubRequestValidatorTest::testPerPageOutOfRangeReturns400
 
 ### Requirement: Delegation to GitHubHandler
 
@@ -241,6 +259,7 @@ directly.
 - **WHEN** the controller receives a valid GET request
 - **THEN** it SHALL call `GitHubHandler::listIssues` with the parsed arguments
 - **AND** it SHALL NOT instantiate a separate HTTP client
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerCharacterisationTest::testAMissAsksGitHubWithTheParsedLabelsAndCachesTheAnswer (the handler's listIssues gets the parsed selection)
 
 ### Requirement: App-level PAT usage for reads
 
@@ -256,6 +275,7 @@ statement, any exception message, or any cached payload.
 - **AND** an authenticated user requests open issues for a public repo
 - **THEN** the outbound GitHub request SHALL carry the `Authorization: Bearer <TOKEN>` header
 - **AND** the response returned to the client SHALL NOT contain the PAT value in any field
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueReadScenarioTest::testPatPresentForRead
 
 ### Requirement: Graceful missing-PAT degradation for reads
 
@@ -270,6 +290,7 @@ When no app-level PAT is configured, the list endpoint SHALL return HTTP 200 wit
 - **THEN** the endpoint SHALL return HTTP 200
 - **AND** the response body SHALL be `{"items": [], "hint": "github_pat_not_configured"}`
 - **AND** no outbound HTTP call SHALL be made to api.github.com
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerCharacterisationTest::testAReadWithoutAPatIsAnEmptyListWithAHint
 
 ### Requirement: In-memory response cache for reads
 
@@ -286,12 +307,14 @@ across users) and not partitioned per user. The cache SHALL NOT apply to the POS
 - **THEN** the second request SHALL be answered from cache
 - **AND** the response SHALL include `X-OpenRegister-GitHub-Cache: HIT`
 - **AND** only one outbound GitHub request SHALL have been made
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerCharacterisationTest::testACacheHitIsAnsweredWithoutGitHubUnderASortedLabelKey
 
 #### Scenario: Cache expires after 15 minutes
 
 - **WHEN** a cached response is older than 15 minutes and a new request arrives
 - **THEN** the endpoint SHALL refetch from GitHub
 - **AND** the response SHALL include `X-OpenRegister-GitHub-Cache: MISS`
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerCharacterisationTest::testAMissAsksGitHubWithTheParsedLabelsAndCachesTheAnswer (a miss refetches, answers MISS and caches for 900 s)
 
 ### Requirement: Rate-limit handling for reads
 
@@ -308,6 +331,7 @@ retry automatically within the same request.
 - **THEN** the proxy SHALL return HTTP 429 to the client
 - **AND** the body SHALL contain `error: github_rate_limited` and a `reset_at` ISO-8601
   timestamp derived from `X-RateLimit-Reset`
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerCharacterisationTest::testAn403WithNoQuotaLeftIsA429WithTheResetMoment
 
 ### Requirement: PAT never leaks
 
@@ -324,6 +348,7 @@ rate-limit paths with that placeholder in place of a real token.
   path using placeholder token `YOUR_API_KEY_HERE`
 - **THEN** the placeholder value SHALL NOT appear in any intercepted log line
 - **AND** the placeholder value SHALL NOT appear in any response body or response header
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerTest::testPlaceholderPatNeverLeaksInResponses
 
 ### Requirement: Authentication and authorization
 
@@ -427,6 +452,7 @@ admin-configured value.
 - **AND** `openregister::github_repo` is set to `ConductionNL/openregister`
 - **THEN** the endpoint SHALL return HTTP 403 with error code `repo_not_allowed`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerTest::testCreateRejectsCrossRepoWhenAllowlistSet
 
 #### Scenario: GET for a non-configured repo is rejected
 
@@ -434,6 +460,7 @@ admin-configured value.
 - **AND** `openregister::github_repo` is set to `ConductionNL/openregister`
 - **THEN** the endpoint SHALL return HTTP 403 with error code `repo_not_allowed`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesReadGuardsGoldenTest::testARepositoryOffTheAllowlistIsRefusedBeforeGitHubIsAsked
 
 #### Scenario: GitHub repo not configured
 
@@ -441,6 +468,7 @@ admin-configured value.
 - **AND** an authenticated user POSTs `/api/github/issues` with any `repo` value
 - **THEN** the endpoint SHALL return HTTP 503 with body `{error: "github_repo_not_configured"}`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude covered by tests/Unit/Service/Configuration/GitHubGuardsTest.php::testRepoAllowlistUnsetReturns503OnPost (phpunit)
 
 ### Requirement: Display-name sanitization in attribution prefix
 
@@ -473,12 +501,14 @@ without embedding the URL at all.
   `\`, and newline characters stripped, replaced with spaces)
 - **AND** the `\n\n---\n\n` separator SHALL appear exactly once and only after the
   sanitized prefix
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\AttributionFormatterTest::testMarkdownInjectionInDisplayNameIsStripped
 
 #### Scenario: Excessively long display name
 
 - **WHEN** the user's display name is 200 characters long
 - **THEN** the attribution prefix SHALL embed only the first 80 characters of the
   sanitized name
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\AttributionFormatterTest::testOversizedDisplayNameTruncatedToEighty
 
 ### Requirement: specRef server-side validation
 
@@ -494,16 +524,19 @@ and SHALL skip the body suffix and label-application logic per the existing requ
 - **WHEN** a user POSTs `{repo: "ConductionNL/openregister", title: "Valid title", body: "Valid body 10+ chars.", specRef: "Bad Slug!"}`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `specref_invalid_format`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubRequestValidatorTest::testSpecRefWithInvalidCharsReturns400 and OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerTest::testCreateRejectsInvalidSpecRefWithoutHittingGithub
 
 #### Scenario: specRef with newline injection
 
 - **WHEN** a user POSTs `{... specRef: "slug\nnewline-content"}`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `specref_invalid_format`
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubRequestValidatorTest::testSpecRefWithNewlineReturns400
 
 #### Scenario: specRef exceeds length cap
 
 - **WHEN** a user POSTs `{... specRef: "<81-character valid slug>"}`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `specref_invalid_format`
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubRequestValidatorTest::testSpecRefTooLongReturns400
 
 ### Requirement: Audit logging for server-PAT submissions
 
@@ -531,12 +564,14 @@ PAT value.
 - **THEN** Nextcloud's `app.log` SHALL contain exactly one INFO entry from the
   `openregister` app with fields `{user_id, repo: "ConductionNL/openregister", issue_number: 42, specref: "", timestamp}`
 - **AND** the entry SHALL NOT contain the PAT value or the issue body
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueSubmissionScenarioTest::testOnlyAServerPatSubmissionIsAudited
 
 #### Scenario: User-PAT submission does not emit server-side audit entry
 
 - **WHEN** the same user submits using their own PAT (not the fallback)
 - **THEN** no `openregister` audit entry SHALL be emitted (GitHub audit covers it under
   the user's identity)
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubIssueSubmissionScenarioTest::testOnlyAServerPatSubmissionIsAudited
 
 ### Requirement: APCu fallback for submission rate limit
 
@@ -561,6 +596,7 @@ GitHub request.
 - **WHEN** no rate-limit-capable cache backend is available
 - **THEN** the POST endpoint SHALL fail closed with HTTP 503 and error code `rate_limiter_unavailable`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerGuardGapsTest::testACachelessInstanceIsRefused
 
 ### Requirement: Per-user GET rate limit
 
@@ -582,9 +618,11 @@ with HTTP 400 `sort_invalid_value`) so the cache-key space is naturally bounded.
 - **THEN** the 11th response SHALL be HTTP 429 with body
   `{error: "user_rate_limited", retry_after: <positive integer ≤ 300>}`
 - **AND** no outbound GitHub request SHALL be issued for the 11th call
+- @e2e exclude covered by tests/Unit/Service/Configuration/GitHubGuardsTest.php::testGetRateLimitEleventhMissReturns429 and tests/Unit/Service/Configuration/GitHubGuardsBehaviourTest.php::testAnExhaustedBudgetIsA429WithRetryAfterForThatUser (phpunit)
 
 #### Scenario: Invalid sort value
 
 - **WHEN** a user requests `GET /api/github/issues?repo=ConductionNL/openregister&sort=stars`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `sort_invalid_value`
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubRequestValidatorTest::testInvalidSortReturns400
 

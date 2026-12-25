@@ -46,6 +46,7 @@ The system MUST classify every tool in an agent's catalogue on a `reach` axis wh
   invoking agent can recall
 - **WHEN** the system classifies it
 - **THEN** its `reach` MUST be `self`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolReachResolverTest::testADeclaredReachWins
 
 #### Scenario: Reading data belonging to other users is not by itself instance reach
 
@@ -53,6 +54,7 @@ The system MUST classify every tool in an agent's catalogue on a `reach` axis wh
   were created by other users
 - **WHEN** the system classifies it
 - **THEN** its `reach` MUST be `user`, because no other principal observes an effect
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolReachResolverTest::testADerivedReadVerbInfersUser
 
 #### Scenario: The reach of every catalogue entry is readable through the tool-catalogue API
 
@@ -72,6 +74,7 @@ The system MUST treat a tool that declares no `reach`, or that declares a value 
 - **WHEN** the system resolves its reach
 - **THEN** the resolved reach MUST be `external`
 - **AND** the tool MUST be treated as at least as restricted as an explicitly `external` tool
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolReachResolverTest::testUnknownShapesFailClosedToExternal
 
 #### Scenario: An unrecognised reach value is not trusted
 
@@ -88,6 +91,7 @@ The system MUST treat a tool that declares no `reach`, or that declares a value 
 - **THEN** the inferred reach MUST be `user`
 - **AND** when the verb is `create`, `update` or `delete` the inferred reach MUST be `instance`
 - **AND** when the verb is outside that closed vocabulary the resolved reach MUST be `external`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolReachResolverTest::testADerivedReadVerbInfersUser and phpunit:Service\Capability\ToolReachResolverTest::testADerivedWriteVerbInfersInstance and phpunit:Service\Capability\ToolReachResolverTest::testUnknownShapesFailClosedToExternal
 
 ### Requirement: Default-deny and the approval gate key off reach in union with the existing rule
 
@@ -109,6 +113,7 @@ The system MUST treat a tool as requiring an explicit grant, and MUST route an u
 - **WHEN** the system decides whether it needs an explicit grant
 - **THEN** the tool MUST still require an explicit grant
 - **AND** an un-granted invocation of it MUST still route through the approval gate
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantResolverReachDefaultDenyTest.php::testALowReachDoesNotRelaxTheWriteRule (phpunit)
 
 #### Scenario: A declared destructive hint is honoured on the gating path
 
@@ -126,6 +131,8 @@ The system MUST treat a tool as requiring an explicit grant, and MUST route an u
 - **WHEN** the agent's run invokes that tool
 - **THEN** the system MUST NOT require a new approval solely because the tool's reach is `external`
 - **AND** OpenRegister RBAC MUST still authorize the invocation at invoke time
+
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testAnExplicitlyGrantedExternalToolIsResolved
 
 ### Requirement: A delegation cannot launder reach
 
@@ -173,6 +180,7 @@ The system MUST accept an optional `#noapproval` fragment at the end of a grant 
 - **WHEN** the resolver parses it after this change
 - **THEN** the resolved set and the parsed argument constraints MUST be identical to those produced
   before this change
+- @e2e exclude {a grant parse with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testAnExistingGrantListParsesUnchanged (ids, constraints and an empty waiver map for a fragment-free list)}
 
 #### Scenario: A waiver survives a persist and read-back
 
@@ -191,6 +199,7 @@ The system MUST treat `#noapproval` as suppressing the human-approval gate for t
 - **WHEN** the agent's run attempts to invoke a different tool `{toolB}`
 - **THEN** the system MUST refuse the invocation exactly as it would with no waiver present
 - **AND** the waiver MUST NOT place `{toolB}` in the resolved set
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverBoundsTest::testAWaiverDoesNotMakeAnUngrantedToolRunnable
 
 #### Scenario: A waiver does not relax an argument constraint
 
@@ -199,6 +208,7 @@ The system MUST treat `#noapproval` as suppressing the human-approval gate for t
 - **THEN** the system MUST refuse the invocation before dispatch with the existing
   `grant_constraint_violated` outcome
 - **AND** the waiver MUST NOT cause the constraint check to be skipped
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverBoundsTest::testAWaiverDoesNotRelaxAnArgumentConstraint (a value outside the in: set is a violation and the #noapproval waiver does not waive it)}
 
 #### Scenario: A waiver does not bypass OpenRegister RBAC
 
@@ -212,3 +222,4 @@ The system MUST treat `#noapproval` as suppressing the human-approval gate for t
 - **GIVEN** an agent holding a granted, argument-conforming, waived grant for a gated tool
 - **WHEN** the agent invokes that tool within the grant's constraints
 - **THEN** the system MUST dispatch the invocation without creating a pending approval
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testAWaivedGrantedConformingInvocationIsCoveredByTheWaiver (a conforming argument is waived, an out-of-set one is not)}

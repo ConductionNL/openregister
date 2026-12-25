@@ -227,6 +227,47 @@ describe('useMailObserver', () => {
 		expect(onChange).toHaveBeenCalledTimes(1)
 	})
 
+	it.each([
+		['#/accounts/1/folders/INBOX/messages/42', 1, 42],
+		['#/accounts/2/folders/Archief/messages/108', 2, 108],
+	])(
+		'reads %s as account %s, message %s and calls back once, 300 ms after the last change',
+		async (hash, accountId, messageId) => {
+			const onChange = jest.fn()
+			observe({ onChange })
+			await flushPromises()
+			window.history.pushState(null, '', '/apps/mail/' + hash)
+			window.dispatchEvent(new HashChangeEvent('hashchange'))
+			jest.advanceTimersByTime(299)
+			await flushPromises()
+			expect(onChange).not.toHaveBeenCalled()
+			jest.advanceTimersByTime(1)
+			await flushPromises()
+			expect(onChange).toHaveBeenCalledTimes(1)
+			expect(onChange.mock.calls[0][0]).toMatchObject({ accountId, messageId })
+		},
+	)
+
+	it('sees a pushState change on the 500 ms poll and calls back once after the default 300 ms', async () => {
+		const onChange = jest.fn()
+		const { state } = observe({ onChange })
+		await flushPromises()
+		window.history.pushState(null, '', '/apps/mail/box/7/thread/6')
+		jest.advanceTimersByTime(499)
+		await flushPromises()
+		jest.advanceTimersByTime(300)
+		await flushPromises()
+		expect(onChange).not.toHaveBeenCalled()
+		jest.advanceTimersByTime(1)
+		await flushPromises()
+		expect(onChange).toHaveBeenCalledTimes(1)
+		expect(state.messageId.value).toBe(6)
+		expect(state.accountId.value).toBe(1)
+		jest.advanceTimersByTime(5000)
+		await flushPromises()
+		expect(onChange).toHaveBeenCalledTimes(1)
+	})
+
 	it('picks up a pushState navigation on the next poll, debounced', async () => {
 		const onChange = jest.fn()
 		const { state } = observe({ onChange, debounceMs: 100 })

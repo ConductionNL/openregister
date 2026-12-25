@@ -201,18 +201,16 @@ final class DocumentShareCarrier {
 	 * @param IShare $share The old share.
 	 * @param Node   $node  The copy.
 	 *
-	 * @return IShare The new share.
+	 * @return void
 	 *
 	 * @throws RuntimeException When a link share cannot keep its token.
 	 */
-	private function recreateShare(IShare $share, Node $node): IShare {
+	private function recreateShare(IShare $share, Node $node): void {
 		$created = $this->platform->shares->createShare($this->shareLike(share: $share, node: $node));
 		$this->platform->shares->deleteShare($share);
-		if ((int)$share->getShareType() !== IShare::TYPE_LINK) {
-			return $created;
+		if ((int)$share->getShareType() === IShare::TYPE_LINK) {
+			$this->keepToken(share: $share, created: $created);
 		}
-
-		return $this->keepToken(share: $share, created: $created);
 	}//end recreateShare()
 
 	/**
@@ -247,11 +245,11 @@ final class DocumentShareCarrier {
 	 * @param IShare $share   The old link share.
 	 * @param IShare $created The recreated link share.
 	 *
-	 * @return IShare
+	 * @return void
 	 *
 	 * @throws RuntimeException When the link cannot keep its token.
 	 */
-	private function keepToken(IShare $share, IShare $created): IShare {
+	private function keepToken(IShare $share, IShare $created): void {
 		$token = (string)$share->getToken();
 		if ((string)$created->getToken() !== $token) {
 			$created->setToken($token);
@@ -261,8 +259,6 @@ final class DocumentShareCarrier {
 		if ((string)$created->getToken() !== $token) {
 			throw new RuntimeException(sprintf('the link could not keep its token; it is now %s', (string)$created->getToken()));
 		}
-
-		return $created;
 	}//end keepToken()
 
 	/**

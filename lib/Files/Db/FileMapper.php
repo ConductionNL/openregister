@@ -1034,7 +1034,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 			'token' => $share['token'],
 			'accessUrl' => $this->generateShareUrl(token: $share['token']),
 			'downloadUrl' => $this->generateShareUrl(token: $share['token']) . '/download',
-			'published' => (new DateTime())->setTimestamp($share['stime'])->format('c'),
+			'published' => (new DateTime())->setTimestamp((int) $share['stime'])->format('c'),
 		];
 	}//end shareInfo()
 

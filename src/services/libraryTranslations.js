@@ -29,19 +29,43 @@ import { getLanguage, register } from '@nextcloud/l10n'
  * Never throws. A failed registration leaves the library's labels in their
  * English source, which is a worse page but not a broken one.
  *
+ * With openregister's app id, a library that reads its strings from
+ * openregister's own `l10n/<lang>.js`, or fetches only the reader's catalogue,
+ * can do so (nextcloud-vue#3647). It then returns a promise while that
+ * catalogue is on its way: mount after it, because `t()` is not reactive.
+ *
  * @spec exclude UI plumbing: registers a third-party string catalogue; no OpenSpec requirement covers UI string catalogues.
- * @return {void}
+ * @return {Promise<void>|null} What the library returned: a promise while the strings load, else null.
  */
 export function registerLibraryTranslations() {
 	try {
-		registerTranslations()
+		return registerTranslations({ appId: 'openregister' }) ?? null
 	} catch (e) {
 		// eslint-disable-next-line no-console
 		console.warn(
 			'[openregister] registerTranslations failed; library labels stay English',
 			e,
 		)
+		return null
 	}
+}
+
+/**
+ * Run `mount` once the library's strings are registered: after a promise
+ * settles (also when it rejects, the labels then read English), at once
+ * otherwise.
+ *
+ * @spec exclude UI plumbing: orders an app mount after a third-party string catalogue; no OpenSpec requirement covers UI string catalogues.
+ * @param {Promise|null|undefined} ready What registerLibraryTranslations() returned.
+ * @param {() => void} mount Mounts the app.
+ * @return {void}
+ */
+export function whenLibraryTranslated(ready, mount) {
+	if (ready && typeof ready.then === 'function') {
+		ready.then(mount, mount)
+		return
+	}
+	mount()
 }
 
 /**

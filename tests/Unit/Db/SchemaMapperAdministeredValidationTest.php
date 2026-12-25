@@ -84,6 +84,10 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Listener\HandoffDeclarationChecksListener
  * @uses   \OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener
  * @uses   \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses   \OCA\OpenRegister\Listener\PartyAnnotationRule
+ * @uses   \OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck
+ * @uses   \OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks
+ * @uses   \OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks
  * @uses   \OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener
  * @uses   \OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener
  * @uses   \OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener
@@ -131,6 +135,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schemas\ProcessReviewValidators::class)]
 class SchemaMapperAdministeredValidationTest extends TestCase {
 
 	private function save(array $validations): void {

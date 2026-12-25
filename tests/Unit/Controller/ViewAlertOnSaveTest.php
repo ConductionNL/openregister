@@ -44,12 +44,17 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Search\Controller\ViewsController
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewEdits
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPaging
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewResponses
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
  * @covers \OCA\OpenRegister\Search\Service\ViewService
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
  * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
@@ -169,6 +174,8 @@ class ViewAlertOnSaveTest extends TestCase {
 
 	/**
 	 * The spec's scenario: a malformed alert is refused with 422 naming `operator`, and nothing is written.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-malformed-alert-is-refused
 	 */
 	public function testAMalformedAlertIsRefusedNamingTheField(): void {
 		$this->stored();

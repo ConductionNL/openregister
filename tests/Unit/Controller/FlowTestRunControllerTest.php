@@ -149,6 +149,9 @@ class FlowTestRunControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $res->getStatus());
 	}//end testTestWithoutAFlowIdIsABadRequest()
 
+	/**
+	 * @spec openspec/specs/flow-test-run/spec.md#scenario-an-unknown-flow-is-rejected
+	 */
 	public function testTestWithAnUnknownFlowIsNotFound(): void {
 		$this->params(['flowId' => 'ghost']);
 		$this->resolvers->method('resolveFlow')->willReturn(null);
@@ -197,7 +200,7 @@ class FlowTestRunControllerTest extends TestCase {
 
 		// queueRun() must receive the pins on the context so the engine can read them.
 		$this->runner->expects($this->once())->method('queueRun')
-			->with('f1', $this->callback(fn (FlowRunQueueOptions $o): bool => $o->trigger == 'test' && $o->context == ['pins' => $pins]))
+			->with('f1', $this->callback(fn (FlowRunQueueOptions $o): bool => $o->trigger == 'test' && $o->context == ['pins' => $pins, FlowRunQueueOptions::HELD_BY_CALLER => true]))
 			->willReturn(new FlowRun());
 		$done = new FlowRun();
 		$done->setStatus(FlowRun::STATUS_COMPLETED);
@@ -205,6 +208,21 @@ class FlowTestRunControllerTest extends TestCase {
 
 		$this->controller->test();
 	}//end testTestPassesPinsOnTheRunContext()
+
+	/**
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-is-a-stored-inspectable-run-req-fesr-003
+	 */
+	public function testADryRunIsQueuedWithItsModeOnTheRunContext(): void {
+		$this->params(['flowId' => 'f1', 'dryRun' => 'true']);
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'f1']);
+
+		$this->runner->expects($this->once())->method('queueRun')
+			->with('f1', $this->callback(fn (FlowRunQueueOptions $o): bool => $o->context == ['pins' => [], FlowRunQueueOptions::HELD_BY_CALLER => true, 'mode' => 'dry-run']))
+			->willReturn(new FlowRun());
+		$this->runner->method('executePass')->willReturn(new FlowRun());
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->test()->getStatus());
+	}//end testADryRunIsQueuedWithItsModeOnTheRunContext()
 
 	public function testSeedItemsAreNormalisedAndPassedWithoutAStartNode(): void {
 		$this->params(['flowId' => 'f1', 'seedItems' => '[{"a":1}]', 'startAt' => '  ']);

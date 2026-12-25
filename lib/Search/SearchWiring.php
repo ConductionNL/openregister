@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
-use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationCacheInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidatorInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Search\Service\Geo\GeoFilterParserInterface;
 use OCA\OpenRegister\Search\Service\Geo\SpatialFilter;
 use OCA\OpenRegister\Kernel\Contracts\Core\SpatialFilterInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Kernel\Contracts\TimeseriesRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TimeseriesRequestValidatorInterface;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
 use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicy;
@@ -154,9 +154,7 @@ final class SearchWiring {
 	public static function register(IRegistrationContext $context): void {
 		$context->registerService(VectorizationService::class, self::buildVectorizationService(...));
 
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
 		// The aggregations declaration check runs inside the schema save, in the
 		// AGGREGATIONS slot of SchemaDeclarationOrder the mapper keeps for it.

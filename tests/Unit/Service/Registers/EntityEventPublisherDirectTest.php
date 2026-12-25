@@ -25,6 +25,7 @@ use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -115,17 +116,18 @@ final class EntityEventPublisherDirectTest extends TestCase {
 	}
 
 	/**
-	 * A terminal flow run dispatches its uuid and status.
+	 * A terminal flow run dispatches its uuid, status and failed-write count.
 	 *
 	 * @return void
 	 */
-	public function testAFlowRunTerminalDispatchesItsUuidAndStatus(): void {
-		$this->publisher()->flowRunTerminal('run-1', 'failed');
+	public function testAFlowRunTerminalDispatchesItsUuidStatusAndFailedWrites(): void {
+		$this->publisher()->flowRunTerminal((new FlowRunEnding(runUuid: 'run-1', status: 'completed'))->withFailedWrites(count: 2));
 
 		$this->assertCount(1, $this->dispatched);
 		$this->assertInstanceOf(FlowRunTerminalEvent::class, $this->dispatched[0]);
 		$this->assertSame('run-1', $this->dispatched[0]->getRunUuid());
-		$this->assertSame('failed', $this->dispatched[0]->getStatus());
+		$this->assertSame('completed', $this->dispatched[0]->getStatus());
+		$this->assertSame(2, $this->dispatched[0]->getFailedWrites());
 	}
 
 	/**

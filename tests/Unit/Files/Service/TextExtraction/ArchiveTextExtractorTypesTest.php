@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
@@ -29,6 +30,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
 use OCA\OpenRegister\Service\File\ArchiveMemberEnumerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * Pins ArchiveTextExtractor::opens and ::handles against the static type checks they answer for.
  */
 #[CoversClass(ArchiveTextExtractor::class)]
+#[UsesClass(ArchiveMemberReader::class)]
 final class ArchiveTextExtractorTypesTest extends TestCase {
 
 	/**
@@ -68,9 +71,11 @@ final class ArchiveTextExtractorTypesTest extends TestCase {
 	public function testAnswersPerType(string $mimeType, bool $opens, bool $handles): void {
 		$extractor = new ArchiveTextExtractor(
 			$this->createMock(ArchiveMemberEnumerator::class),
-			$this->createMock(PdfExtractor::class),
-			$this->createMock(SpreadsheetExtractor::class),
-			$this->createMock(EmlParser::class),
+			new ArchiveMemberReader(
+				$this->createMock(PdfExtractor::class),
+				$this->createMock(SpreadsheetExtractor::class),
+				$this->createMock(EmlParser::class)
+			),
 			$this->createMock(LoggerInterface::class),
 		);
 

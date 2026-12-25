@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Agent;
 
+use OCA\OpenRegister\Kernel\Contracts\AgentInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**

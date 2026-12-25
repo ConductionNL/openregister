@@ -356,6 +356,7 @@ Anonymisations performed without sanitisation (legacy rows OR non-Office formats
 - **GIVEN** a PDF file is anonymised
 - **WHEN** the operation completes
 - **THEN** the `sanitization` column on the resulting log row is `null` (sanitisation does not apply to PDF in this change)
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Integration\OfficeDocumentSanitizationIntegrationTest::testPdfRunLeavesSanitizationColumnNull
 
 ### Requirement: Sanitiser logs MUST NOT contain PII (ADR-005)
 

@@ -56,16 +56,26 @@ interface MagicUuidReaderInterface {
 	/**
 	 * Find objects by uuid across all magic tables, each with every stored column.
 	 *
-	 * @param array $uuids          The uuids to search for.
-	 * @param bool  $includeDeleted Whether to include soft-deleted objects.
+	 * Soft-deleted objects are left out.
+	 *
+	 * @param array $uuids The uuids to search for.
 	 *
 	 * @return ObjectEntity[] The found objects (may be fewer than requested).
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
-	public function findStoredAcrossAllMagicTables(array $uuids, bool $includeDeleted = false): array;
+	public function findStoredAcrossAllMagicTables(array $uuids): array;
+
+	/**
+	 * Find objects by uuid across all magic tables, each with every stored column, soft-deleted ones included.
+	 *
+	 * @param array $uuids The uuids to search for.
+	 *
+	 * @return ObjectEntity[] The found objects (may be fewer than requested).
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function findStoredAcrossAllMagicTablesIncludingDeleted(array $uuids): array;
 
 	/**
 	 * Find all objects across ALL magic tables that have the given UUID in their relations.
@@ -81,4 +91,18 @@ interface MagicUuidReaderInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findByRelationAcrossAllMagicTables(string $uuid, bool $includeDeleted = false): array;
+
+	/**
+	 * The magic tables with a live row whose relations mention the uuid anywhere, in one query.
+	 *
+	 * A superset of the rows any relation filter on the uuid matches (exact or
+	 * as the end of a URL), for a caller that then reads only these tables.
+	 *
+	 * @param string $uuid The referenced uuid.
+	 *
+	 * @return array<string, array{registerId: int, schemaId: int}>|null By full table name; null when the probe failed.
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function tablesRelatingTo(string $uuid): ?array;
 }//end interface

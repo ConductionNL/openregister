@@ -32,18 +32,21 @@ Any other value SHALL be refused by the declaration validator.
 - **GIVEN** the same block, an object labelled `team`, and an administrator who is not in `team-a`
 - **WHEN** they `GET /api/objects/{register}/{schema}/{uuid}` and `GET /api/objects/{register}/{schema}`, reads that skip the schema's rules for an administrator
 - **THEN** the single read answers 404 and the list does not return the object, while an administrator in `team-a` reads both
+- @e2e exclude needs a binding-scale schema and two administrators, which the test stack does not seed; asserted by phpunit:Db\MagicMapper\MagicRbacClassificationTest::testAnUnscopedReadOfABoundAdministratorIsNarrowed (a read that skips the schema's rules is still narrowed, so the single read misses) and ::testABindingScaleNarrowsAnAdministrator (the list is narrowed, an administrator cleared by group is not)
 
 #### Scenario: an administrator in the team reads on a binding scale
 
 - **GIVEN** the same block and an administrator in `team-a`
 - **WHEN** they read the object labelled `team`
 - **THEN** the read is not refused on classification
+- @e2e exclude needs a binding-scale schema, which the test stack does not seed; asserted by phpunit:Service\Rbac\ClassificationReadGateTest::testABindingScaleClearsAnAdministratorFromTheirGroups (an administrator in the clearing group is not refused)
 
 #### Scenario: a scale without the key keeps the administrator at the top
 
 - **GIVEN** a block without `administratorClearance`
 - **WHEN** an administrator in no mapped group reads an object labelled with the highest level
 - **THEN** the read is not refused on classification
+- @e2e exclude covered by tests/Unit/Service/Rbac/ClassificationReadGateTest.php::testDefaultAdministratorAndUnknownLabel (phpunit; on a block without administratorClearance, an administrator in no mapped group reads a 'geheim' object without a classification refusal)
 
 #### Scenario: an unknown value is refused at declaration
 
@@ -70,6 +73,7 @@ or a `property` the schema does not declare.
 - **GIVEN** a schema declaring `property: vertrouwelijkheidaanduiding` and the eight ZGW levels in order
 - **WHEN** an object carries `zaakvertrouwelijk`
 - **THEN** it ranks above `intern` and below `geheim`
+- @e2e exclude covered by tests/Unit/Service/Rbac/ClassificationScaleZgwTest.php::testEightZgwLevelsOrderAsDeclared (phpunit)
 
 #### Scenario: a duplicate level is refused at schema save
 
@@ -99,6 +103,7 @@ the highest declared level.
 - **GIVEN** a block declaring `default: intern` and a user in no mapped group
 - **WHEN** their clearance is resolved
 - **THEN** it is `intern`
+- @e2e exclude covered by tests/Unit/Service/Rbac/ClearanceResolverTest.php::testAnUnmappedUserTakesTheDeclaredDefaultAndIsLogged (phpunit)
 
 ### Requirement: Read above a caller's clearance is refused on both layers
 
@@ -113,12 +118,14 @@ page size, the total and any count reflect only what the caller may see.
 - **GIVEN** a register of forty objects of which twelve rank above the caller's clearance
 - **WHEN** the caller lists with a page size of twenty
 - **THEN** the page holds twenty objects and the total is twenty-eight
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicRbacClassificationTest.php::testAPageIsFullAndTheTotalCountsOnlyAdmittedRows (phpunit)
 
 #### Scenario: find and list agree on one object
 
 - **GIVEN** an object ranking above the caller's clearance
 - **WHEN** the caller finds it by uuid and then searches for it
 - **THEN** the find is refused and the search does not return it
+- @e2e exclude no seeded classified object above a test user's clearance; asserted by phpunit:Service\Object\PermissionHandlerClassificationTest::testAFindAboveTheClearanceIsRefusedDespiteTheSchemaGrant (the find) and phpunit:Db\MagicMapper\MagicRbacClassificationTest::testAnOpenSchemaIsNarrowedToTheCallersLabels (the list carries the same clearance term)
 
 ### Requirement: An unknown label is most restrictive and an unresolvable clearance is the default
 
@@ -135,6 +142,7 @@ value that could not be placed.
 - **GIVEN** an object whose classification property is empty
 - **WHEN** a caller cleared to the second-highest level lists
 - **THEN** the object is absent and a warning names it
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Rbac\ObjectClassificationTest::testAnUnlabelledObjectIsHiddenBelowTheTopAndNamed
 
 ### Requirement: A ceiling refuses a scope outright
 
@@ -158,6 +166,7 @@ otherwise permit. A ceiling refuses; it does not narrow.
 - **GIVEN** the same object and an explicit per-object read grant to `public`
 - **WHEN** an anonymous caller reads it
 - **THEN** the read is refused and the refusal names the ceiling
+- @e2e exclude no seeded object above the public ceiling; asserted by phpunit:Service\Object\PermissionHandlerClassificationTest::testACeilingBeatsEveryGrantToItsScope (a per-object public grant is refused above the ceiling) and phpunit:Service\Rbac\ClassificationReadGateTest::testACeilingRefusesTheAnonymousScope (the refusal names the ceiling)
 
 ### Requirement: A write may raise a classification and not lower it below its floor
 
@@ -173,9 +182,11 @@ requested level and the floor. A save that raises the label SHALL be allowed.
 - **GIVEN** an object whose type declares a floor of `zaakvertrouwelijk`
 - **WHEN** a caller saves it with `openbaar`
 - **THEN** the save is refused naming both levels
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Object\SaveObject\ClassificationFloorGuardTest::testLoweringBelowTheTypeDefaultIsRefusedNamingBothLevels
 
 #### Scenario: raising above the floor is allowed
 
 - **GIVEN** the same object
 - **WHEN** a caller saves it with `geheim`
 - **THEN** the save succeeds
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Object\SaveObject\ClassificationFloorGuardTest::testRaisingAboveOrMatchingTheFloorIsAllowed

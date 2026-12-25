@@ -212,15 +212,13 @@ final class FilesRegistrar
     {
         $context->registerService(NoteService::class, self::buildNoteService(...));
 
-        foreach (self::BINDINGS as $contract => $service) {
-            DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-        }
+        (new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
         // FileService's contracts have their own map next to the service.
-        FilesServiceBindings::register(context: $context);
+        (new FilesServiceBindings())->register(context: $context);
 
         // The Files mappers (the entity relation mapper and its contract), so Application names only this registrar.
-        FilesMapperRegistrar::register(context: $context);
+        (new FilesMapperRegistrar())->register(context: $context);
 
         // Priority 0, like files_versions' FileEventsListener that stores the version: apps register in
         // alphabetical order, so this runs after it and before files_versions' author listener (-1),

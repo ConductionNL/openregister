@@ -36,7 +36,7 @@ interface RegisterServiceWriterInterface {
 	 *
 	 * @return Register The created register
 	 *
-	 * @throws Exception If register creation fails
+	 * @throws \Exception If register creation fails
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#object-and-register-folder-provisioning
 	 *   (after mapper create, assigns the active/default organisation for multi-tenancy
@@ -52,7 +52,7 @@ interface RegisterServiceWriterInterface {
 	 *
 	 * @return Register The updated register
 	 *
-	 * @throws Exception If register update fails
+	 * @throws \Exception If register update fails
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#object-and-register-folder-provisioning
 	 *   (after mapper update, ensures the register's backing folder exists,
@@ -72,7 +72,7 @@ interface RegisterServiceWriterInterface {
 	 *
 	 * @return Register The deleted register
 	 *
-	 * @throws Exception If register has attached objects or deletion fails
+	 * @throws \Exception If register has attached objects or deletion fails
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *

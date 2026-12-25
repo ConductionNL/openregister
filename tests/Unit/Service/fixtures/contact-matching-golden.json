@@ -97,7 +97,11 @@
             [
                 "search",
                 {
-                    "_search": "jan@example.nl"
+                    "_search": "jan@example.nl",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
@@ -149,7 +153,11 @@
             [
                 "search",
                 {
-                    "_search": "Jan de Vries"
+                    "_search": "Jan de Vries",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
@@ -232,7 +240,11 @@
             [
                 "search",
                 {
-                    "_search": "Acme"
+                    "_search": "Acme",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
@@ -305,7 +317,11 @@
             [
                 "search",
                 {
-                    "_search": "jan@example.nl"
+                    "_search": "jan@example.nl",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ]
         ]
@@ -357,7 +373,11 @@
             [
                 "search",
                 {
-                    "_search": "Jan Pietersen"
+                    "_search": "Jan Pietersen",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ]
         ]
@@ -368,13 +388,21 @@
             [
                 "search",
                 {
-                    "_search": "x@y.z"
+                    "_search": "x@y.z",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
                 "search",
                 {
-                    "_search": "Vries"
+                    "_search": "Vries",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ]
         ]
@@ -425,7 +453,11 @@
             [
                 "search",
                 {
-                    "_search": "jan@example.nl"
+                    "_search": "jan@example.nl",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
@@ -501,7 +533,11 @@
             [
                 "search",
                 {
-                    "_search": "jan@example.nl"
+                    "_search": "jan@example.nl",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
@@ -522,7 +558,11 @@
             [
                 "search",
                 {
-                    "_search": "jan@example.nl"
+                    "_search": "jan@example.nl",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
@@ -596,7 +636,11 @@
             [
                 "search",
                 {
-                    "_search": "J x Vries"
+                    "_search": "J x Vries",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
@@ -647,7 +691,11 @@
             [
                 "search",
                 {
-                    "_search": "Jan"
+                    "_search": "Jan",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ]
         ]
@@ -697,7 +745,11 @@
             [
                 "search",
                 {
-                    "_search": "Acme BV Amsterdam"
+                    "_search": "Acme BV Amsterdam",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ]
         ]
@@ -732,7 +784,11 @@
             [
                 "search",
                 {
-                    "_search": "acme"
+                    "_search": "acme",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
@@ -773,7 +829,11 @@
             [
                 "search",
                 {
-                    "_search": "Acme"
+                    "_search": "Acme",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [
@@ -794,7 +854,11 @@
             [
                 "search",
                 {
-                    "_search": "Acme"
+                    "_search": "Acme",
+                    "@self": {
+                        "register": 1,
+                        "schema": 2
+                    }
                 }
             ],
             [

@@ -46,6 +46,9 @@ use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Service\ObjectService
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectReadAudit
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectSourceReads
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectTableListing
  * @covers \OCA\OpenRegister\Service\Object\GetObject
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
@@ -60,8 +63,8 @@ use ReflectionClass;
 class ReadRegistrationWiringTest extends TestCase {
 
 	/**
-	 * GetObject::find() registers the read through ReadHistoryService and
-	 * passes the per-call `_audit` flag on.
+	 * GetObject::find() registers the read through ReadHistoryService, and
+	 * skips it for a call with the per-call `_audit` opt-out.
 	 *
 	 * @return void
 	 */
@@ -73,19 +76,22 @@ class ReadRegistrationWiringTest extends TestCase {
 		$mapper->method('find')->willReturn($object);
 
 		$history = $this->createMock(ReadHistoryInterface::class);
-		$history->expects($this->exactly(2))
+		// Only the audited find registers a read; the `_audit: false` one does not call the port.
+		$history->expects($this->once())
 			->method('registerAuditRead')
 			->willReturnCallback(
-				function (ObjectEntity $read, bool $audit) use ($object): ?AuditTrail {
+				function (ObjectEntity $read) use ($object): ?AuditTrail {
 					$this->assertSame($object, $read);
-					return $audit === true ? new AuditTrail() : null;
+					return new AuditTrail();
 				}
 			);
 
 		$getObject = new GetObject(
 			$mapper,
-			$this->createMock(AuditTrailMapper::class),
-			$history,
+			new \OCA\OpenRegister\Service\Object\GetObjectReadAudit(
+				$this->createMock(AuditTrailMapper::class),
+				$history
+			),
 			new \OCA\OpenRegister\Service\Object\GetObjectSources(
 				$this->createMock(ObjectSourceRegistry::class),
 				$this->createMock(LoggerInterface::class)

@@ -46,7 +46,7 @@ final class EncryptedOrderRefusal {
 	/**
 	 * Refuse the order when a schema encrypts a field it names.
 	 *
-	 * @param array<int, Schema> $schemas The schemas searched.
+	 * @param array<int, Schema|null> $schemas The schemas searched; a pair without a schema is skipped.
 	 *
 	 * @return void
 	 *
@@ -57,6 +57,10 @@ final class EncryptedOrderRefusal {
 	public function check(array $schemas): void {
 		$fields = array_map('strval', array_keys((new OrderParameter(order: $this->order))->fields()));
 		foreach ($schemas as $schema) {
+			if ($schema instanceof Schema === false) {
+				continue;
+			}
+
 			$refused = array_intersect($fields, $schema->getEncryptedProperties());
 			if ($refused !== []) {
 				throw new EncryptedFieldSortException(property: reset($refused));

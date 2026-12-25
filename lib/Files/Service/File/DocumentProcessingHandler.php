@@ -41,8 +41,6 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCP\Files\File;
-use OCP\Files\Folder;
-use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\IL10N;
 use OCP\IUserSession;
@@ -175,6 +173,13 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	private ?array $runProfile = null;
 
 	/**
+	 * Resolves a run's dossier folder and the file ids under it.
+	 *
+	 * @var DossierFiles
+	 */
+	private readonly DossierFiles $dossierFiles;
+
+	/**
 	 * Constructor for DocumentProcessingHandler.
 	 *
 	 * @param DocumentProcessingPlatform $platform  Root folder, user session and the optional acting-user localisation.
@@ -186,6 +191,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		private readonly DocumentRedactionServices $redaction,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->dossierFiles = new DossierFiles(rootFolder: $platform->rootFolder);
 	}//end __construct()
 
 	/**
@@ -780,7 +786,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return $this->recomputeFileTranslator(node: $request->node, fileKey: $request->options->fileKey);
 		}
 
-		return PlaceholderIdTranslator::perDocument();
+		return new PlaceholderIdTranslator();
 	}//end translatorFor()
 
 	/**
@@ -1422,14 +1428,14 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderIdTranslator is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function recomputeFileTranslator(Node $node, ?string $fileKey): PlaceholderIdTranslator {
-		$folder = $this->resolveFileFolder(node: $node, fileKey: $fileKey);
+		$folder = $this->dossierFiles->folderFor(node: $node, fileKey: $fileKey);
 		if ($folder === null) {
-			return PlaceholderIdTranslator::perDocument();
+			return new PlaceholderIdTranslator();
 		}
 
-		$fileIds = $this->collectDescendantFileIds(folder: $folder);
+		$fileIds = $this->dossierFiles->fileIdsIn(folder: $folder);
 		if ($fileIds === []) {
-			return PlaceholderIdTranslator::perDocument();
+			return new PlaceholderIdTranslator();
 		}
 
 		return $this->dossierTranslator(
@@ -1474,146 +1480,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $counts)
 		);
 	}//end logDossierNumbering()
-
-	/**
-	 * Resolve the dossier folder for per-dossier numbering: prefer the
-	 * explicit $fileKey (a stable folder id), else fall back to the file's
-	 * parent folder (Decision 2). Returns null when neither resolves to a
-	 * usable folder (caller then degrades to per-document).
-	 *
-	 * @param Node $node The file being anonymised.
-	 * @param string|null $fileKey Stable folder id, or null for the parent-folder fallback.
-	 *
-	 * @return Folder|null The dossier folder, or null when unresolved.
-	 */
-	private function resolveFileFolder(Node $node, ?string $fileKey): ?Folder {
-		// Explicit, authoritative signal: the folder id; else the forgiving
-		// fallback: the file's parent folder IS the dossier.
-		return $this->folderByKey(fileKey: $fileKey) ?? $this->parentFolderOf(node: $node);
-	}//end resolveFileFolder()
-
-	/**
-	 * The folder an all-digit $fileKey names, or null when the key is not a
-	 * folder id, the lookup fails or no folder carries that id.
-	 *
-	 * @param string|null $fileKey Stable folder id, or null.
-	 *
-	 * @return Folder|null The folder, or null.
-	 */
-	private function folderByKey(?string $fileKey): ?Folder {
-		$folderId = $this->folderIdOf(fileKey: $fileKey);
-		if ($folderId === null) {
-			return null;
-		}
-
-		try {
-			return $this->firstFolder(nodes: $this->platform->rootFolder->getById($folderId));
-		} catch (Throwable $e) {
-			// The caller falls back to the parent folder.
-			unset($e);
-		}
-
-		return null;
-	}//end folderByKey()
-
-	/**
-	 * The folder id a $fileKey names: its trimmed digits, or null when it holds
-	 * anything else.
-	 *
-	 * @param string|null $fileKey Stable folder id, or null.
-	 *
-	 * @return int|null The folder id, or null.
-	 */
-	private function folderIdOf(?string $fileKey): ?int {
-		$key = trim((string)$fileKey);
-		if ($key === '' || ctype_digit($key) === false) {
-			return null;
-		}
-
-		return (int)$key;
-	}//end folderIdOf()
-
-	/**
-	 * The first folder among nodes.
-	 *
-	 * @param array<int, Node> $nodes The nodes a lookup returned.
-	 *
-	 * @return Folder|null The first folder, or null.
-	 */
-	private function firstFolder(array $nodes): ?Folder {
-		foreach ($nodes as $candidate) {
-			if ($candidate instanceof Folder) {
-				return $candidate;
-			}
-		}
-
-		return null;
-	}//end firstFolder()
-
-	/**
-	 * The parent folder of a node, or null when it has none or cannot be read.
-	 *
-	 * @param Node $node The file being anonymised.
-	 *
-	 * @return Folder|null The parent folder, or null.
-	 */
-	private function parentFolderOf(Node $node): ?Folder {
-		try {
-			$parent = $node->getParent();
-			if ($parent instanceof Folder) {
-				return $parent;
-			}
-		} catch (Throwable $e) {
-			unset($e);
-		}
-
-		return null;
-	}//end parentFolderOf()
-
-	/**
-	 * Enumerate the descendant file ids of a dossier folder (recursive),
-	 * via the Nextcloud Node API. Sub-folders are walked; only file nodes
-	 * contribute ids.
-	 *
-	 * @param Folder $folder The dossier folder.
-	 *
-	 * @return array<int, int> Distinct descendant file ids.
-	 */
-	private function collectDescendantFileIds(Folder $folder): array {
-		$fileIds = [];
-		try {
-			foreach ($folder->getDirectoryListing() as $child) {
-				$fileIds = array_merge($fileIds, $this->fileIdsUnder(node: $child));
-			}
-		} catch (Throwable $e) {
-			// Best-effort enumeration; partial/empty list degrades numbering
-			// gracefully rather than failing the anonymise run.
-			unset($e);
-		}
-
-		return array_values(array_unique($fileIds));
-	}//end collectDescendantFileIds()
-
-	/**
-	 * The file ids a listing entry contributes: a sub-folder's descendants, a
-	 * file's own positive id, or nothing.
-	 *
-	 * @param Node $node The listing entry.
-	 *
-	 * @return array<int, int> The file ids.
-	 */
-	private function fileIdsUnder(Node $node): array {
-		if ($node instanceof Folder) {
-			return $this->collectDescendantFileIds(folder: $node);
-		}
-
-		$childId = $node->getId();
-		if (is_int($childId) === true && $childId > 0) {
-			return [$childId];
-		}
-
-		return [];
-	}//end fileIdsUnder()
 
 	/**
 	 * The mask forms of this run: the instance's own, with a profile's over them.

@@ -178,6 +178,39 @@ class Conversation extends Entity implements JsonSerializable, ConversationInter
 	}//end restore()
 
 	/**
+	 * Give a new conversation what an insert needs: a uuid when it has none, and its created and updated times when unset.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	public function stampNew(): void {
+		$uuid = $this->getUuid();
+		if ($uuid === null || trim($uuid) === '') {
+			$this->setUuid(Uuid::v4()->toRfc4122());
+		}
+
+		if ($this->getCreated() === null) {
+			$this->setCreated(new DateTime());
+		}
+
+		if ($this->getUpdated() === null) {
+			$this->setUpdated(new DateTime());
+		}
+	}//end stampNew()
+
+	/**
+	 * Mark the conversation as changed now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	public function stampUpdated(): void {
+		$this->setUpdated(new DateTime());
+	}//end stampUpdated()
+
+	/**
 	 * Serialize the conversation to JSON
 	 *
 	 * @return (array|int|null|string)[] Serialized conversation

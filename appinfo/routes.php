@@ -995,6 +995,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'flowWebhook#receive', 'url' => '/api/flows/hooks/{token}', 'verb' => 'POST', 'requirements' => ['token' => '[0-9a-f]{32}']],
         // The same address with a path after the token, bound as `request.path` / `request.segments` (flow-parity-mapping-and-webhooks).
         ['name' => 'flowWebhook#receive', 'url' => '/api/flows/hooks/{token}/{path}', 'verb' => 'POST', 'requirements' => ['token' => '[0-9a-f]{32}', 'path' => '.+'], 'postfix' => 'path'],
+        // A GET on the same addresses answers the trigger's declared challenge and starts no run (credential-broker-webhook-verification).
+        ['name' => 'flowWebhook#challenge', 'url' => '/api/flows/hooks/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[0-9a-f]{32}']],
+        ['name' => 'flowWebhook#challenge', 'url' => '/api/flows/hooks/{token}/{path}', 'verb' => 'GET', 'requirements' => ['token' => '[0-9a-f]{32}', 'path' => '.+'], 'postfix' => 'path'],
         ['name' => 'flow#run',     'url' => '/api/flows/{id}/run', 'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         // Try a flow against an object without effect (flow-dry-run): the `flow.update` right.
         ['name' => 'flowDryRun#dryRun', 'url' => '/api/flows/{id}/dry-run', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
@@ -1006,6 +1009,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // both are called by a browser that has a token to send.
         ['name' => 'flow#exportBpmn', 'url' => '/api/flows/{id}/bpmn',  'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
         ['name' => 'flow#importBpmn', 'url' => '/api/flows/import/bpmn', 'verb' => 'POST'],
+        // Portable flows (portable-flows): export as a document, preview an import, import. Administrator
+        // only (no NoAdminRequired on FlowTransferController). The literal paths sit above `/api/flows/{id}`
+        // so `export` and `import` are never read as a flow id.
+        ['name' => 'flowTransfer#export',  'url' => '/api/flows/export',         'verb' => 'GET'],
+        ['name' => 'flowTransfer#preview', 'url' => '/api/flows/import/preview', 'verb' => 'POST'],
+        ['name' => 'flowTransfer#import',  'url' => '/api/flows/import',         'verb' => 'POST'],
         // DMN 1.3 interchange of stored decision tables (decision-table-dmn-interchange). Export reads and
         // import writes with the caller's RBAC on the decision-tables register; no CSRF exemption.
         ['name' => 'decisionTableInterchange#exportDmn', 'url' => '/api/decision-tables/{id}/dmn', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
@@ -1818,6 +1827,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 
         // Tasks: user-scoped listing (all CalDAV VTODOs for current user).
         ['name' => 'tasks#allUserTasks', 'url' => '/api/tasks', 'verb' => 'GET'],
+        ['name' => 'tasks#updateUserTask', 'url' => '/api/tasks/{uid}', 'verb' => 'PATCH', 'requirements' => ['uid' => '[^/]+']],
 
         // Tasks operations under objects (CalDAV VTODO wrapper).
         ['name' => 'tasks#index', 'url' => '/api/objects/{register}/{schema}/{id}/tasks', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
@@ -2022,11 +2032,21 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // @spec openspec/specs/runtime-schema-api/spec.md
         ['name' => 'schemaMigration#conversions', 'url' => '/api/schemas/property-conversions', 'verb' => 'GET'],
         ['name' => 'schemaMigration#previewConversion', 'url' => '/api/schemas/{id}/conversions/preview', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+        // Schema providers (schema-import-external-sources, REQ-SIE-001): list open to users, writes admin-only.
+        ['name' => 'schemaProviders#index', 'url' => '/api/schema-providers', 'verb' => 'GET'],
+        ['name' => 'schemaProviders#create', 'url' => '/api/schema-providers', 'verb' => 'POST'],
+        ['name' => 'schemaProviders#update', 'url' => '/api/schema-providers/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#destroy', 'url' => '/api/schema-providers/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#probe', 'url' => '/api/schema-providers/{id}/probe', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#browse', 'url' => '/api/schema-providers/{id}/browse', 'verb' => 'GET', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#preview', 'url' => '/api/schema-providers/{id}/preview', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#import', 'url' => '/api/schema-providers/{id}/import', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
         // Schema import from external standards (schema-import-standards). Admin-gated by NC framework default.
         ['name' => 'schemaImport#types', 'url' => '/api/schema-import/{dialect}/types', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#snapshot', 'url' => '/api/schema-import/{dialect}/snapshot', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#import', 'url' => '/api/schema-import/{dialect}', 'verb' => 'POST', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#reimport', 'url' => '/api/schemas/{id}/reimport', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+        ['name' => 'schemaSourceUpdate#show', 'url' => '/api/schemas/{id}/source-update', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
         // Registers
         ['name' => 'registers#export', 'url' => '/api/registers/{id}/export', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'registers#import', 'url' => '/api/registers/{id}/import', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
@@ -2536,6 +2556,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		['name' => 'flowRun#objects', 'url' => '/api/flow-runs/{uuid}/objects', 'verb' => 'GET', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'flowRun#retry', 'url' => '/api/flow-runs/{uuid}/retry', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'flowRun#resume', 'url' => '/api/flow-runs/{uuid}/resume', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
+		// Cancel a queued or suspended run, a backfill paused between its slices among them (flow-iteration-slices).
+		['name' => 'flowRunCancel#cancel', 'url' => '/api/flow-runs/{uuid}/cancel', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
 			// Moving a run in flight onto another version of its flow
 			// (migrate-run-between-versions). Never automatic: publishing a
 			// version still moves nothing, and this needs a reason, a named

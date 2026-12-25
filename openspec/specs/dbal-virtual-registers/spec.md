@@ -28,6 +28,7 @@ The system SHALL allow an administrator to configure a `Source` of type `databas
 #### Scenario: Missing or undecryptable credential fails closed
 - **WHEN** the password cannot be resolved from the vault for a database source
 - **THEN** the connection factory throws a typed connection exception and never opens an unauthenticated connection
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Dbal\DbalConnectionFactoryTest::testUnresolvableCredentialFailsClosed
 
 ### Requirement: Introspect SQL structure into JSON Schema
 The system SHALL introspect a connected database via the DBAL schema manager and produce a `Register` (whose `source` is the source id) plus one `Schema` per table and per view. Each produced schema SHALL carry an `x-openregister-object-source` annotation of the form `{provider: 'dbal-source', config: {sourceId, table, idColumn}}`. Column types SHALL map to JSON-Schema `type`/`format` per the change's type-mapping table; `NOT NULL` columns that are neither the primary key nor database-defaulted SHALL become `required`; column length SHALL map to `maxLength`. Re-introspection SHALL update existing schemas matched by table name rather than duplicating them.
@@ -35,6 +36,7 @@ The system SHALL introspect a connected database via the DBAL schema manager and
 #### Scenario: Introspecting a table produces a schema with typed properties
 - **WHEN** an administrator introspects a database source containing an `applicants(id PK, full_name TEXT NOT NULL, email VARCHAR(255) NOT NULL, kvk_number VARCHAR NULL)` table
 - **THEN** a schema `applicants` is created with `full_name` and `email` in `required`, `kvk_number` optional, `email` typed `string` with `maxLength` 255, `idColumn` set to `id`, and the `x-openregister-object-source` annotation naming provider `dbal-source`
+- @e2e exclude {an introspection result with no screen of its own; asserted by phpunit:Service\Dbal\DatabaseIntrospectionServiceTest::testApplicantsSchemaShape (applicants: required exactly full_name and email, kvk_number optional, email a string with maxLength 255, idColumn id, x-openregister-object-source provider dbal-source on table applicants)}
 
 #### Scenario: Views are exposed as schemas
 - **WHEN** the source contains a view `active_permits`
@@ -57,6 +59,7 @@ The system SHALL run a background job on a configurable interval that re-introsp
 #### Scenario: One failing source does not block the rest
 - **WHEN** the job runs while one of several database sources is unreachable
 - **THEN** the unreachable source is logged as failed and the remaining sources are still re-introspected
+- @e2e exclude covered by tests/Unit/BackgroundJob/DbalIntrospectionJobTest.php::testOneFailingSourceDoesNotBlockTheRest (phpunit)
 
 ### Requirement: Map foreign keys to canonical relations
 The system SHALL map each single-column foreign key to a relation property on the owning schema using the canonical relation dialect: `type: string`, a `$ref` to the related virtual schema, and `objectConfiguration.handling: 'related-object'`. A `format` SHALL be emitted only when the underlying column's type mapping yields one (external primary keys are commonly plain integers/strings with no JSON-Schema format; relation resolution keys on `$ref` + `handling`, not `format`). The inverse side SHALL be added on the target schema with `inversedBy`, named `<table>_via_<column>` and flagged `x-openregister-inverse: true`, so a detail page's Data card and the form leave it out while the Related widget and list columns still see it (openregister#2181; not `visible: false`, which hides it everywhere). Multi-column foreign keys SHALL NOT be mapped to `$ref` in v1.
@@ -97,6 +100,7 @@ The system SHALL serve objects of a `dbal-source` schema live through the existi
 #### Scenario: Disabling the writable flag re-locks writes immediately
 - **WHEN** an administrator turns `writable` off on a database source and a client immediately attempts an update on one of its schemas
 - **THEN** the write is rejected without contacting the external database, even though the schema annotations still carry `readOnly: false` until the next introspection
+- @e2e exclude no external database exists in the Playwright e2e stack; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\DbalWritableRelockTest::testAnUpdateAfterTheFlagIsTurnedOffIsRefusedWithoutConnecting and OCA\OpenRegister\Tests\Unit\Service\ObjectSource\DbalWritableRelockTest::testTheSameUpdateOnAWritableSourceAsksForAConnection
 
 ### Requirement: Create external rows through the standard objects API
 On a writable `dbal-source` schema, `POST /api/objects/{register}/{schema}` SHALL validate the payload against the introspected JSON Schema, reject properties that are not introspected scalar columns with a 400, and execute a parameterized INSERT containing only the supplied allowlisted columns (absent columns take external defaults). A generated single-column primary key SHALL be returned (PostgreSQL `RETURNING`, `lastInsertId` elsewhere) and the response SHALL reflect the row as re-read from the external database. Tables without a primary key SHALL accept inserts (append-only).
@@ -109,6 +113,7 @@ On a writable `dbal-source` schema, `POST /api/objects/{register}/{schema}` SHAL
 #### Scenario: Unknown property is rejected
 - **WHEN** a client POSTs a payload containing a property that is not an introspected column of the table
 - **THEN** the request fails with a 400 naming the offending property and no statement reaches the external database
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectSource\DbalObjectSourceProviderTest::testUnknownPropertyRejected
 
 ### Requirement: Update and delete external rows through the standard objects API
 On a writable `dbal-source` schema, `PUT/PATCH` and `DELETE` on `/api/objects/{register}/{schema}/{id}` SHALL execute a parameterized UPDATE/DELETE whose predicate is the single-column primary key, or the composite primary key reconstructed from the joined object id (part-count mismatch → 400). Zero affected rows SHALL surface as the same 404 an absent native object produces. Tables without a primary key SHALL reject update and delete. Deletes of external rows are hard deletes (the external system has no OpenRegister soft-delete).
@@ -121,6 +126,7 @@ On a writable `dbal-source` schema, `PUT/PATCH` and `DELETE` on `/api/objects/{r
 #### Scenario: Delete an absent external row yields 404
 - **WHEN** a client deletes id `9999` on a writable `dbal-source` schema
 - **THEN** the response is the same 404 an absent native object produces and no row is removed
+- @e2e exclude {a not-found answer with no screen of its own; asserted by phpunit:Service\Object\DeleteObjectSourceDelegateGoldenTest::testAMissingRowIsNotFound (an absent external row throws the same DoesNotExistException as phpunit:Service\ObjectServiceDeleteOnObjectSourceTest::testAnAbsentNativeObjectIsStillNotFound, which the objects controller answers 404, and no audit row is written)}
 
 ### Requirement: External constraint violations map to sanitized 4xx responses
 Constraint violations raised by the external database during a write SHALL map to: unique (23505) and foreign-key (23503) violations → 409; not-null (23502), check (23514) and data/type errors (22xxx) → 422. Connection failures SHALL keep the v1 semantics (503 unreachable / 502 upstream). Client-visible messages SHALL name only the constraint class and never contain SQL fragments, DSNs, or credentials; the underlying database exception SHALL be logged server-side.
@@ -148,6 +154,7 @@ The object-source pagination dispatch SHALL pass the query's limit and offset th
 #### Scenario: Provider without count support falls back
 - **WHEN** a schema is served by a provider whose `count()` cannot report a real total
 - **THEN** pagination metadata falls back to the pre-existing in-memory behaviour without an error
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ObjectSource\PaginateObjectSourceTest::testInconsistentCountFallsBack
 
 ### Requirement: Read access parity and no enumeration oracle
 The provider SHALL apply the same read authorization as native schemas for the acting user. When an object is absent or access is denied, `find` SHALL return null indistinguishably, and `findAll` SHALL omit denied objects, so no enumeration oracle is exposed.
@@ -155,6 +162,7 @@ The provider SHALL apply the same read authorization as native schemas for the a
 #### Scenario: Denied and absent are indistinguishable
 - **WHEN** a user without read access requests an existing `dbal-source` object and, separately, requests a non-existent id
 - **THEN** both requests return null with no difference that reveals the object's existence
+- @e2e exclude covered by tests/Unit/Service/Object/GetObjectSourcedReadParityTest.php::testDeniedAndAbsentAreIndistinguishable (phpunit)
 
 ### Requirement: Resilient failure semantics
 When the external database is unreachable or returns an error during a read, the system SHALL surface 503 (unreachable) or 502 (upstream error) semantics and SHALL NOT return a bare 500. When the required DBAL driver extension is absent, the provider's `isEnabled()` SHALL return false and a bound schema SHALL degrade to an empty result with a logged warning.
@@ -166,6 +174,7 @@ When the external database is unreachable or returns an error during a read, the
 #### Scenario: Driver extension missing degrades gracefully
 - **WHEN** the `pdo_pgsql` extension is not installed and a schema bound to a pgsql source is read
 - **THEN** the provider reports itself disabled and the read returns an empty list with a logged warning
+- @e2e exclude a missing PHP extension cannot be staged in the Playwright e2e stack; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\DbalObjectSourceProviderEdgeTest::testAMissingDriverDisablesTheProviderAndAReadListsNothingWithAWarning
 
 ### Requirement: Composite and missing primary keys
 The system SHALL handle tables without a single-column primary key. For a composite primary key, the object id SHALL be a deterministic ordered join of the key columns and the schema's object-source config SHALL record `idColumns`. For a table with no primary key, the schema SHALL be read-list-only with `idColumn` null: `findAll`/`count` work but `find(id)` returns null.
@@ -194,12 +203,14 @@ timeout and the provider's row cap.
 - **GIVEN** an administrator with a DBAL source on the municipality's permit database
 - **WHEN** a `dbal-source` schema is saved with `query: "SELECT p.id, p.status, a.naam FROM permit p JOIN applicant a ON a.id = p.applicant_id"`
 - **THEN** the schema is saved, and its objects list through `GET /api/objects/{register}/{schema}` with paging
+- @e2e exclude {a database source with no screen of its own; asserted by phpunit:Db\Schema\ObjectSourceQueryGuardOnSaveTest::testTheMakersJoinIsSaved (the join is saved as the schema's source) and Service\ObjectSource\DbalObjectSourceProviderQueryBackedTest::testTheMakersJoinListsItsRowsWithPaging (on a real sqlite database the join lists 5 rows two at a time, with the joined column)}
 
 #### Scenario: a statement that writes is refused
 
 - **GIVEN** the same administrator
 - **WHEN** a schema is saved with `query: "WITH x AS (UPDATE permit SET status = 'x' RETURNING *) SELECT * FROM x"`
 - **THEN** the save is refused with a message naming `UPDATE`
+- @e2e exclude no external database exists in the Playwright e2e stack, and the refusal is the schema save's configuration check; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\Schema\ObjectSourceQueryGuardOnSaveTest::testAnUpdateInsideACteRefusesTheSaveNamingUpdate
 
 ### Requirement: An administrator can preview a query before saving it
 
@@ -214,3 +225,4 @@ non-administrator and 404 for a source of another organisation.
 - **GIVEN** the administrator from the first scenario
 - **WHEN** buildiq calls `POST /index.php/apps/openregister/api/sources/{id}/query-preview` with the join
 - **THEN** the answer lists the columns `id`, `status` and `naam` with their types and at most 50 rows
+- @e2e exclude covered by tests/Unit/Service/Dbal/QueryPreviewServiceTest.php::testAJoinPreviewsFiftyRowsWithTypedColumns (phpunit; a join preview answers its columns with types and at most 50 rows)

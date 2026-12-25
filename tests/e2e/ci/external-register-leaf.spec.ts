@@ -20,6 +20,7 @@
  * by its jest specs.
  *
  * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @e2e openspec/specs/object-source-providers/spec.md#scenario-a-case-shows-its-bag-address
  */
 
 import type { APIRequestContext } from '@playwright/test'

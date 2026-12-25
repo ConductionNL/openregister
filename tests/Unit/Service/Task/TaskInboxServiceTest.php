@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
+use OCA\OpenRegister\Db\TaskInboxFilter;
+use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
@@ -156,6 +158,47 @@ class TaskInboxServiceTest extends TestCase {
 	}//end testPaginationReportsTheDatastoreTotalOverTheSameCriteria()
 
 	/**
+	 * A FILTER NARROWS THE QUERY, NOT THE PAGE: a state filter on page two
+	 * reaches both the page read and the count, so the reported total is the
+	 * number of tasks matching the filter across every page, not the rows
+	 * that happen to sit on this page.
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-filter-narrows-the-query-not-the-page
+	 */
+	public function testAStateFilterNarrowsTheQueryAndTheTotalNotThePage(): void {
+		$criteria = new TaskInboxCriteria(
+			audience: new TaskInboxAudience(uid: 'alice'),
+			selection: new TaskInboxSelection(filter: new TaskInboxFilter(states: [Task::STATE_ACTIVE]))
+		);
+		$statesSeenByFind = null;
+		$statesSeenByCount = null;
+
+		$this->tasks->expects($this->once())->method('findInbox')->willReturnCallback(
+			function (TaskInboxCriteria $c, ListQuery $page) use (&$statesSeenByFind): array {
+				$statesSeenByFind = $c->states;
+				$this->assertSame(10, $page->offset);
+
+				return $this->tasksPage(count: 3);
+			}
+		);
+		$this->tasks->expects($this->once())->method('countInbox')->willReturnCallback(
+			static function (TaskInboxCriteria $c) use (&$statesSeenByCount): int {
+				$statesSeenByCount = $c->states;
+
+				return 13;
+			}
+		);
+
+		$result = $this->inbox->inbox(criteria: $criteria, page: new TaskInboxPage(limit: 10, offset: 10));
+
+		$this->assertSame([Task::STATE_ACTIVE], $statesSeenByFind, 'The filter must reach the page query.');
+		$this->assertSame([Task::STATE_ACTIVE], $statesSeenByCount, 'The filter must reach the count query.');
+		$this->assertCount(3, $result['results']);
+		$this->assertSame(13, $result['total'], 'The total counts every matching task, not this page.');
+	}//end testAStateFilterNarrowsTheQueryAndTheTotalNotThePage()
+
+	/**
 	 * No identity, no inbox: an empty uid returns nothing and asks the
 	 * datastore nothing.
 	 *
@@ -212,6 +255,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * is still null, because a stored synthesized title goes stale.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-titleless-task-still-displays
 	 */
 	public function testATitlelessTaskGetsADisplayTitleAndStaysTitleless(): void {
 		$task = new Task();
@@ -279,6 +323,97 @@ class TaskInboxServiceTest extends TestCase {
 		$this->assertSame('Bezwaar parkeerboete Havenstraat', $result['results'][0]['subject']['title']);
 		$this->assertNull($result['results'][1]['subject']['identifier']);
 	}//end testSubjectContextCarriesTheSubjectsIdentifier()
+
+	/**
+	 * A task page: the single read (enrich, what GET /api/flow-tasks/{uuid}
+	 * answers) carries the same subject context as the inbox row, so a task
+	 * on case 2026-0074 names that case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-task-page
+	 */
+	public function testATaskPageReadsItsCasesIdentifier(): void {
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->expects($this->once())->method('findMultiple')->willReturnCallback(
+			function (array $ids): array {
+				$this->assertSame(['case-74'], array_values($ids));
+				$case = new ObjectEntity();
+				$case->setUuid('case-74');
+				$case->setName('Bezwaar parkeerboete Havenstraat');
+				$case->setRegister('dossiq');
+				$case->setSchema('case');
+				$case->setObject(['identifier' => '2026-0074']);
+
+				return [$case];
+			}
+		);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), subjects: new TaskInboxSubjectSources(objects: $objects));
+
+		$task = new Task();
+		$task->setUuid('t-74');
+		$task->setObjectUuid('case-74');
+
+		$row = $inbox->enrich(task: $task);
+
+		$this->assertSame('2026-0074', $row['subject']['identifier']);
+		$this->assertSame('case-74', $row['subject']['uuid']);
+	}//end testATaskPageReadsItsCasesIdentifier()
+
+	/**
+	 * One request lists my work with case context: four tasks on four
+	 * different objects come back as four rows from ONE inbox read and ONE
+	 * subject lookup, each row naming its own subject's register, schema,
+	 * uuid and display title.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-one-request-lists-my-work-with-case-context
+	 */
+	public function testOneRequestListsFourTasksEachWithItsOwnSubject(): void {
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->expects($this->once())->method('findMultiple')->willReturnCallback(
+			function (array $ids): array {
+				$this->assertEqualsCanonicalizing(['o-1', 'o-2', 'o-3', 'o-4'], array_values($ids));
+				$found = [];
+				foreach ([1, 2, 3, 4] as $n) {
+					$object = new ObjectEntity();
+					$object->setUuid('o-' . $n);
+					$object->setName('Zaak ' . $n);
+					$object->setRegister('register-' . $n);
+					$object->setSchema('schema-' . $n);
+					$object->setObject([]);
+					$found[] = $object;
+				}
+
+				return array_reverse($found);
+			}
+		);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), subjects: new TaskInboxSubjectSources(objects: $objects));
+
+		$tasks = [];
+		foreach ([1, 2, 3, 4] as $n) {
+			$task = new Task();
+			$task->setUuid('t-' . $n);
+			$task->setAssignee('alice');
+			$task->setObjectUuid('o-' . $n);
+			$tasks[] = $task;
+		}
+
+		$this->tasks->expects($this->once())->method('findInbox')->willReturn($tasks);
+		$this->tasks->method('countInbox')->willReturn(4);
+
+		$result = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'alice')));
+
+		$this->assertCount(4, $result['results']);
+		foreach ([1, 2, 3, 4] as $i => $n) {
+			$subject = $result['results'][$i]['subject'];
+			$this->assertSame('o-' . $n, $subject['uuid']);
+			$this->assertSame('register-' . $n, (string)$subject['register']);
+			$this->assertSame('schema-' . $n, (string)$subject['schema']);
+			$this->assertSame('Zaak ' . $n, $subject['title']);
+		}
+	}//end testOneRequestListsFourTasksEachWithItsOwnSubject()
 
 	/**
 	 * Subject context is resolved in ONE batch for the page and attached to

@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
 use OCA\OpenRegister\Service\Task\ObjectTaskAssignment;
 use OCA\OpenRegister\Service\Task\VtodoReader;
 use Sabre\VObject\Document;
-use Sabre\VObject\Reader;
+use Sabre\VObject\Parser\MimeDir;
 
 /**
  * Composes and edits VTODO documents; it reads no calendar and decides no access.
@@ -73,11 +73,9 @@ final class TaskVtodoDocument {
 	 * @param TaskLocation $at           The calendar and URI of the calendar object
 	 *
 	 * @return array|null Task array or null if not a VTODO
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Reader::read is Sabre's parser entry point
 	 */
 	public function taskOf(string $calendarData, TaskLocation $at): ?array {
-		$vtodo = $this->firstVtodo(document: Reader::read($calendarData));
+		$vtodo = $this->firstVtodo(document: (new MimeDir())->parse($calendarData));
 		if ($vtodo === null) {
 			return null;
 		}
@@ -121,7 +119,7 @@ final class TaskVtodoDocument {
 	 * @throws Exception When the document holds no VTODO or a due date cannot be parsed.
 	 */
 	public function withChanges(mixed $existing, array $data): string {
-		$vcalendar = Reader::read($existing);
+		$vcalendar = (new MimeDir())->parse($existing);
 		$vtodo = $this->firstVtodo(document: $vcalendar);
 		if ($vtodo === null) {
 			throw new Exception('Calendar object is not a VTODO');
@@ -175,7 +173,7 @@ final class TaskVtodoDocument {
 	 * @throws Exception When the document holds no VTODO.
 	 */
 	public function withStatus(string $existing, string $status): string {
-		$vcalendar = Reader::read($existing);
+		$vcalendar = (new MimeDir())->parse($existing);
 		$vtodo = ($vcalendar->select('VTODO')[0] ?? null);
 		if ($vtodo === null) {
 			throw new Exception('Calendar object is not a VTODO');
@@ -282,7 +280,11 @@ final class TaskVtodoDocument {
 		$vtodo->STATUS = strtoupper($data['status']);
 		if (strtoupper($data['status']) === 'COMPLETED') {
 			$vtodo->COMPLETED = gmdate(self::UTC);
+			return;
 		}
+
+		// A reopened task (an undo) is no longer completed, as the Tasks app writes it.
+		unset($vtodo->COMPLETED);
 	}//end applyStatus()
 
 	/**

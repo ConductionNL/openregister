@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
+use OCA\OpenRegister\Tests\Unit\Service\Relation\Support\ObjectRelationServices;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectRelation;
@@ -86,7 +87,7 @@ class ObjectRelationServiceTest extends TestCase {
 			}
 		);
 
-		$this->service = new ObjectRelationService(
+		$this->service = ObjectRelationServices::make(
 			stores: new ObjectRelationStores(
 				mapper: $this->mapper,
 				schemaMapper: $this->createMock(SchemaMapper::class),
@@ -217,6 +218,8 @@ class ObjectRelationServiceTest extends TestCase {
 	 * would pass on a child that never inherited anything.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-a-split-keeps-its-provenance-and-a-relation-may-declare-inheritance-req-rti-003
 	 */
 	public function testReclassifyingTheParentDoesNotReclassifyTheChild(): void {
 		$parent = $this->object('uuid-parent', ['classificatie' => 'intern']);

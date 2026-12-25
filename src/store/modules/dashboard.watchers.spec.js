@@ -144,6 +144,29 @@ describe('dashboard store — getters, date range and watchers', () => {
 		})
 	})
 
+	it('setDateRange while the chart is still loading reads it again with the range afterwards', async () => {
+		axios.get.mockResolvedValue({ data: { series: [2] } })
+		store.chartLoading.auditTrailActions = true
+		store.setDateRange('2026-03-01', '2026-03-31')
+		await settle()
+		expect(axios.get).not.toHaveBeenCalled()
+
+		store.chartLoading.auditTrailActions = false
+		await settle()
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(axios.get.mock.calls[0][1].params).toMatchObject({
+			from: '2026-03-01',
+			till: '2026-03-31',
+		})
+		expect(store.chartData.auditTrailActions).toEqual({ series: [2] })
+	})
+
+	it('a plain chart refresh while it is loading is skipped', async () => {
+		store.chartLoading.auditTrailActions = true
+		await store.fetchAuditTrailActionChart()
+		expect(axios.get).not.toHaveBeenCalled()
+	})
+
 	it('setDateRange without arguments resets the range to nulls', () => {
 		axios.get.mockResolvedValue({ data: {} })
 		store.dateRange = { from: 'x', till: 'y' }
@@ -187,6 +210,41 @@ describe('dashboard store — getters, date range and watchers', () => {
 			params: { registerId: 5, _schemas: 'stats' },
 		})
 		expect(store.registers).toEqual([{ title: 'R' }])
+	})
+
+	it('reads the full answer and holds it as before when a register lists a schema the schema list does not hold', async () => {
+		const full = [{ id: 5, title: 'R', schemas: [{ id: 99, title: 'Orphan' }] }]
+		axios.get.mockImplementation(async (url, config) => {
+			if (url.endsWith('/dashboard/panels')) {
+				return {
+					data: Object.fromEntries(
+						PANEL_KEYS.map((key) => [
+							key,
+							{ status: 200, data: { key } },
+						]),
+					),
+				}
+			}
+			return config?.params?._schemas === 'stats'
+				? {
+						data: {
+							registers: [{ id: 5, schemas: [{ id: 99, stats: {} }] }],
+						},
+					}
+				: { data: { registers: full } }
+		})
+		scope.run(() => store.init())
+		useRegisterStore().registerItem = { id: 5 }
+		await settle()
+
+		const registerReads = axios.get.mock.calls.filter(
+			([u]) => u === 'url:/apps/openregister/api/v1/dashboard',
+		)
+		expect(registerReads.map(([, c]) => c.params)).toEqual([
+			{ registerId: 5, _schemas: 'stats' },
+			{ registerId: 5 },
+		])
+		expect(store.registers).toEqual(full)
 	})
 
 	it('init also reacts to a schema change and scopes the register list to both ids', async () => {

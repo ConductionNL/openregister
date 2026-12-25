@@ -116,7 +116,7 @@ describe('user-dashboard entry', () => {
 		expect(l10n.registerLibraryTranslations).toHaveBeenCalledTimes(1)
 		expect(boot.ensureIntegrationRegistry).toHaveBeenCalledTimes(1)
 		const tile = document.getElementById('openregister-integrations')
-		expect(tile.dataset.openregisterMounted).toBe('1')
+		expect(tile.matches('[data-openregister-mounted="1"]')).toBe(true)
 		const grid = tile.querySelector('.grid')
 		expect(grid.dataset.surface).toBe('user-dashboard')
 		expect(grid.textContent).toBe('t:Integrations')
@@ -191,9 +191,10 @@ describe('user-dashboard entry', () => {
 		load()
 		await flush()
 		expect(
-			document.getElementById('openregister-integrations').dataset
-				.openregisterMounted,
-		).toBe('')
+			document
+				.getElementById('openregister-integrations')
+				.matches('[data-openregister-mounted=""]'),
+		).toBe(true)
 		expect(error).toHaveBeenCalledTimes(1)
 		error.mockRestore()
 		jest.dontMock('./user-dashboard/umbrella.js')

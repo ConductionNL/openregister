@@ -37,12 +37,9 @@ use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\DeckPlacement;
 use OCA\OpenRegister\Service\DeckLinkServiceInterface;
-use OCA\OpenRegister\Service\CardDraft;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -71,11 +68,11 @@ class DeckLinksController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * Settings service for sticky default.
+	 * The controller's collaborators; read and remember the sticky Deck placement.
 	 *
-	 * @var AppSettingsInterface
+	 * @var DeckLinksControllerServices
 	 */
-	private readonly AppSettingsInterface $settingsService;
+	private readonly DeckLinksControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -90,7 +87,7 @@ class DeckLinksController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->deckLinkService = $services->deckLinkService;
 		$this->objectService = $services->objectService;
-		$this->settingsService = $services->settingsService;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -244,7 +241,7 @@ class DeckLinksController extends Controller {
 	 * @return JSONResponse 201 with the link, or 400 when a required field is missing.
 	 */
 	private function createCardFor(ObjectRef $ref, ObjectEntity $object): JSONResponse {
-		$placement = $this->placementFromBody();
+		$placement = $this->services->placementFrom(request: $this->request);
 		$title = (string)$this->request->getParam('title', '');
 		if ($placement->boardId === 0 || $placement->stackId === 0 || $title === '') {
 			return new JSONResponse(['error' => 'boardId, stackId and title are required'], 400);
@@ -252,75 +249,16 @@ class DeckLinksController extends Controller {
 
 		$link = $this->deckLinkService->createAndLinkCard(
 			target: $this->linkTargetOf(object: $object),
-			card: $this->cardDraftOf(title: $title, placement: $placement)
+			card: $this->services->cardDraftFrom(request: $this->request, placement: $placement)
 		);
-		$this->rememberPlacement(schemaKeys: $this->schemaKeysOf(ref: $ref, object: $object), placement: $placement);
+		$this->services->rememberPlacement(schemaKeys: $this->schemaKeysOf(ref: $ref, object: $object), placement: $placement);
 
 		return new JSONResponse($link->jsonSerialize(), 201);
 	}//end createCardFor()
 
-	/**
-	 * The board and stack the body names; 0 for one it leaves out.
-	 *
-	 * @return DeckPlacement The placement.
-	 */
-	private function placementFromBody(): DeckPlacement {
-		return new DeckPlacement(
-			boardId: (int)$this->request->getParam('boardId', 0),
-			stackId: (int)$this->request->getParam('stackId', 0)
-		);
-	}//end placementFromBody()
 
-	/**
-	 * The card to create: title and place, with the body's optional description and due date.
-	 *
-	 * @param string        $title     The card title.
-	 * @param DeckPlacement $placement The board and stack.
-	 *
-	 * @return CardDraft The draft.
-	 */
-	private function cardDraftOf(string $title, DeckPlacement $placement): CardDraft {
-		return (new CardDraft(title: $title, stackId: $placement->stackId))
-			->onBoard(boardId: $placement->boardId)
-			->withDetails(
-				description: $this->optionalParam(name: 'description'),
-				duedate: $this->optionalParam(name: 'duedate')
-			);
-	}//end cardDraftOf()
 
-	/**
-	 * A body parameter as a string, or null when it is absent.
-	 *
-	 * @param string $name The parameter.
-	 *
-	 * @return string|null The value.
-	 */
-	private function optionalParam(string $name): ?string {
-		$value = $this->request->getParam($name);
-		if ($value === null) {
-			return null;
-		}
 
-		return (string)$value;
-	}//end optionalParam()
-
-	/**
-	 * AD-1: persist the sticky schema-level default after each successful create,
-	 * under every name this schema is read by: the route's spelling (slug or id)
-	 * and the object's schema id, which the app's own pages use. Keyed on the
-	 * route alone, a card created over /objects/{reg}/{slug}/... never
-	 * pre-selected anything on a page that reads /default/{id}.
-	 *
-	 * @param list<string>  $schemaKeys The names the schema is read by ({@see schemaKeysOf()}).
-	 * @param DeckPlacement $placement  The board and stack the card went to.
-	 *
-	 * @return void
-	 */
-	private function rememberPlacement(array $schemaKeys, DeckPlacement $placement): void {
-		foreach ($schemaKeys as $schemaKey) {
-			$this->settingsService->setDeckDefault(schemaSlug: $schemaKey, placement: $placement);
-		}
-	}//end rememberPlacement()
 
 	/**
 	 * Unlink a card.
@@ -429,7 +367,7 @@ class DeckLinksController extends Controller {
 	 * @spec openspec/changes/nextcloud-entity-relations/tasks.md#deck-card-relations
 	 */
 	public function getDefault(string $schema): JSONResponse {
-		$default = $this->settingsService->getDeckDefault(schemaSlug: $schema);
+		$default = $this->services->settingsService->getDeckDefault(schemaSlug: $schema);
 		if ($default === null) {
 			return new JSONResponse(['boardId' => null, 'stackId' => null]);
 		}
@@ -456,19 +394,15 @@ class DeckLinksController extends Controller {
 	 * @spec openspec/changes/nextcloud-entity-relations/tasks.md#deck-card-relations
 	 */
 	public function setDefault(string $schema): JSONResponse {
-		$boardId = (int)$this->request->getParam('boardId', 0);
-		$stackId = (int)$this->request->getParam('stackId', 0);
+		$placement = $this->services->placementFrom(request: $this->request);
 
-		if ($boardId === 0 || $stackId === 0) {
+		if ($placement->boardId === 0 || $placement->stackId === 0) {
 			return new JSONResponse(['error' => 'boardId and stackId are required'], 400);
 		}
 
-		$this->settingsService->setDeckDefault(
-			schemaSlug: $schema,
-			placement: new DeckPlacement(boardId: $boardId, stackId: $stackId),
-		);
+		$this->services->rememberPlacement(schemaKeys: [$schema], placement: $placement);
 
-		return new JSONResponse(['boardId' => $boardId, 'stackId' => $stackId]);
+		return new JSONResponse(['boardId' => $placement->boardId, 'stackId' => $placement->stackId]);
 	}//end setDefault()
 
 	/**

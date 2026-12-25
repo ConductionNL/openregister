@@ -52,6 +52,32 @@ interface MagicEntityWriterInterface {
 	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false): Entity;
 
 	/**
+	 * Hold back the created/updated event of the next insert until announceDeferredInsert() is called.
+	 *
+	 * One-shot: it applies to the next insert only, not to inserts that insert makes on its way
+	 * (cascaded sub-objects). The caller writes its audit row first, so a listener that saves this
+	 * same object cannot put its row in the trail ahead of the create row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function deferNextInsertAnnouncement(): void;
+
+	/**
+	 * Announce an insert held back by deferNextInsertAnnouncement(), once the caller is done with the row.
+	 *
+	 * Silent for an object that was not deferred, so the caller can call it from a `finally`.
+	 *
+	 * @param ObjectEntity $inserted The object the deferred insert returned.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function announceDeferredInsert(ObjectEntity $inserted): void;
+
+	/**
 	 * Update an existing object entity with event dispatching.
 	 *
 	 * @param Entity $entity Entity to update.

@@ -248,7 +248,7 @@ class ObjectOwnershipWarningsTest extends TestCase {
 		$this->assertCount(1, $contexts);
 		$this->assertSame('uuid-child', $contexts[0]['uuid']);
 		$this->assertSame('register 1 does not exist', $contexts[0]['error']);
-		$this->assertStringEndsWith('ObjectOwnershipService.php', $contexts[0]['file']);
+		$this->assertStringEndsWith('OwnershipCascader.php', $contexts[0]['file']);
 		$this->assertIsInt($contexts[0]['line']);
 	}//end testAChildThatCannotBeCarriedIsLoggedAndSkipped()
 
@@ -275,6 +275,6 @@ class ObjectOwnershipWarningsTest extends TestCase {
 		$contexts = $this->contextsOf('[ObjectOwnershipService] Could not decide whether the caller may assign; refusing');
 		$this->assertCount(1, $contexts);
 		$this->assertSame('the schema could not be resolved', $contexts[0]['error']);
-		$this->assertStringEndsWith('ObjectOwnershipService.php', $contexts[0]['file']);
+		$this->assertStringEndsWith('OwnershipVerdicts.php', $contexts[0]['file']);
 	}//end testAnUnreachableAssignVerdictFailsClosedAndIsLogged()
 }//end class

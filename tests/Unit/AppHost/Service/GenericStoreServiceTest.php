@@ -457,6 +457,10 @@ class GenericStoreServiceTest extends TestCase {
 	 * SSRF negative control: a private-address registry is rejected before any
 	 * request is issued.
 	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-private-address-registry-is-rejected-before-the-request
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-a-private-address-registry-is-rejected-before-the-request
+	 *
 	 * @return void
 	 */
 	public function testPrivateAddressRegistryIsRejected(): void {
@@ -494,6 +498,8 @@ class GenericStoreServiceTest extends TestCase {
 	 * pass for the wrong reason (proving only that everything is rejected).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-every-outbound-registry-url-must-be-ssrf-guarded-and-must-not-follow-redirects
 	 */
 	public function testUnresolvableRegistryHostIsRejectedFailClosed(): void {
 		$this->configure(url: 'https://registry.invalid/');
@@ -609,6 +615,30 @@ class GenericStoreServiceTest extends TestCase {
 		self::assertStringContainsString('/apps/openregister/api/objects/openconnector/catalog_item', (string)$url);
 
 	}//end testDescriptorDrivesTheRemoteUrl()
+
+	/**
+	 * The outbound URL is the configured base plus the objects route, with the
+	 * configured register and the descriptor's schema each rawurlencoded.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-two-apps-reach-two-different-remote-schemas
+	 *
+	 * @return void
+	 */
+	public function testTheRemoteUrlIsTheObjectsRouteWithBothSegmentsEncoded(): void {
+		$this->configure(url: 'https://93.184.216.34/', register: 'zaak register');
+		$url = null;
+		$this->stubResponse(body: json_encode(['results' => []]), url: $url);
+
+		$this->service()->search(
+			descriptor: $this->descriptor(appId: 'openconnector', schema: 'catalog item/x')
+		);
+
+		self::assertStringStartsWith(
+			'https://93.184.216.34/index.php/apps/openregister/api/objects/zaak%20register/catalog%20item%2Fx',
+			(string)$url
+		);
+
+	}//end testTheRemoteUrlIsTheObjectsRouteWithBothSegmentsEncoded()
 
 	/**
 	 * resolve() trusts the returned slug, not the filter — a registry that

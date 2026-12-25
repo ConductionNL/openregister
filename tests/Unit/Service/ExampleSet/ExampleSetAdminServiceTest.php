@@ -10,9 +10,14 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminRuntime;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetHardening;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegistration;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedHooks;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetLock;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -36,6 +41,10 @@ class ExampleSetAdminServiceTest extends TestCase {
 	private IJobList&MockObject $jobs;
 	private ExampleSetLock&MockObject $lock;
 	private LoggerInterface&MockObject $logger;
+	private ExampleSetDailyMarksInterface&MockObject $daily;
+	private ExampleSetHardening&MockObject $hardening;
+	private ExampleSetRegistration&MockObject $signUp;
+	private ExampleSetSeedHooks&MockObject $seeds;
 	private ExampleSetAdminService $service;
 
 	protected function setUp(): void {
@@ -50,6 +59,10 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->lock      = $this->createMock(ExampleSetLock::class);
 		$this->lock->method('busy')->willReturn('busy');
 		$this->logger    = $this->createMock(LoggerInterface::class);
+		$this->daily     = $this->createMock(ExampleSetDailyMarksInterface::class);
+		$this->hardening = $this->createMock(ExampleSetHardening::class);
+		$this->signUp    = $this->createMock(ExampleSetRegistration::class);
+		$this->seeds     = $this->createMock(ExampleSetSeedHooks::class);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default=''): string => ($this->config[$key] ?? $default));
@@ -71,6 +84,10 @@ class ExampleSetAdminServiceTest extends TestCase {
 			installer: $this->installer,
 			remover: $this->remover,
 			runtime: new ExampleSetAdminRuntime(appConfig: $appConfig, jobs: $this->jobs, lock: $this->lock, crypto: $crypto, time: $time, logger: $this->logger),
+			daily: $this->daily,
+			hardening: $this->hardening,
+			signUp: $this->signUp,
+			seeds: $this->seeds,
 		);
 	}
 
@@ -92,7 +109,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->lock->expects($this->once())->method('release')->with('zuiddrecht');
 		$this->jobs->expects($this->once())->method('add')->with(ExampleSetRunJob::class, ['set' => 'zuiddrecht']);
 
-		$outcome = $this->service->start(action: 'install', set: 'zuiddrecht', adopt: ['admin', ''], refresh: true);
+		$outcome = $this->service->startRefreshingInstall(set: 'zuiddrecht', adopt: ['admin', '']);
 
 		$this->assertSame('queued', $outcome['outcome']);
 		$this->assertSame('queued', $outcome['run']['state']);
@@ -104,8 +121,8 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->lock->method('hold')->willReturn(true);
 		$this->jobs->expects($this->once())->method('add');
 
-		$this->service->start(action: 'install', set: 'conduction');
-		$second = $this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'install', set: 'conduction', adopt: []);
+		$second = $this->service->start(action: 'remove', set: 'conduction', adopt: []);
 
 		$this->assertSame('busy', $second['outcome']);
 		$this->assertSame('install', $second['run']['action']);
@@ -116,14 +133,14 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->lock->expects($this->never())->method('release');
 		$this->jobs->expects($this->never())->method('add');
 
-		$this->assertSame('busy', $this->service->start(action: 'check', set: 'conduction')['outcome']);
+		$this->assertSame('busy', $this->service->start(action: 'check', set: 'conduction', adopt: [])['outcome']);
 	}
 
 	public function testStartRefusesAnUnknownSetOrAction(): void {
 		$this->jobs->expects($this->never())->method('add');
 
-		$this->assertSame('unknown-set', $this->service->start(action: 'install', set: 'nope')['outcome']);
-		$this->assertSame('unknown-action', $this->service->start(action: 'drop', set: 'conduction')['outcome']);
+		$this->assertSame('unknown-set', $this->service->start(action: 'install', set: 'nope', adopt: [])['outcome']);
+		$this->assertSame('unknown-action', $this->service->start(action: 'drop', set: 'conduction', adopt: [])['outcome']);
 	}
 
 	public function testStatusIsNullForASetThatNeverRan(): void {
@@ -154,7 +171,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 	public function testRunQueuedCheckReportsRefusalsAsNotOk(): void {
 		$this->lock->method('hold')->willReturn(true);
-		$this->service->start(action: 'check', set: 'conduction');
+		$this->service->start(action: 'check', set: 'conduction', adopt: []);
 		$this->installer->expects($this->once())->method('check')->willReturn(['refusals' => ['bad value'], 'registers' => [], 'checked' => [], 'checkedChanges' => []]);
 		$this->installer->expects($this->never())->method('install');
 
@@ -168,7 +185,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 	public function testRunQueuedRemove(): void {
 		$this->lock->method('hold')->willReturn(true);
-		$this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
 		$this->remover->expects($this->once())->method('remove')->with('conduction')
 			->willReturn(['installed' => true, 'removed' => ['objects' => 3], 'left' => [], 'failed' => []]);
 
@@ -179,7 +196,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 	public function testRunQueuedRecordsAFailure(): void {
 		$this->lock->method('hold')->willReturn(true);
-		$this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
 		$this->remover->method('remove')->willThrowException(new RuntimeException('database gone'));
 		$this->logger->expects($this->once())->method('error');
 
@@ -189,6 +206,20 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->assertSame('failed', $run['state']);
 		$this->assertSame('database gone', $run['message']);
 		$this->assertSame(1000, $run['finishedAt']);
+	}
+
+	public function testRunQueuedRecordsThePeakMemoryAndTheLimit(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
+		$this->remover->method('remove')
+			->willReturn(['installed' => true, 'removed' => ['objects' => 3], 'left' => [], 'failed' => []]);
+
+		$this->service->runQueued(set: 'conduction');
+
+		$run = $this->service->status(set: 'conduction');
+		$this->assertIsInt($run['peakMemory']);
+		$this->assertGreaterThan(0, $run['peakMemory']);
+		$this->assertSame((string) ini_get('memory_limit'), $run['memoryLimit']);
 	}
 
 	public function testRunQueuedIgnoresASetThatIsNotQueued(): void {
@@ -203,10 +234,10 @@ class ExampleSetAdminServiceTest extends TestCase {
 	public function testAFinishedRunMayBeFollowedByANewOne(): void {
 		$this->lock->method('hold')->willReturn(true);
 		$this->remover->method('remove')->willReturn(['installed' => false, 'removed' => [], 'left' => [], 'failed' => []]);
-		$this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
 		$this->service->runQueued(set: 'conduction');
 
-		$this->assertSame('queued', $this->service->start(action: 'install', set: 'conduction')['outcome']);
+		$this->assertSame('queued', $this->service->start(action: 'install', set: 'conduction', adopt: [])['outcome']);
 	}
 
 	public function testActiveRunIsNullForASetThatNeverRan(): void {
@@ -216,7 +247,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	public function testActiveRunShowsAQueuedRunAndIsNullOnceItFinished(): void {
 		$this->lock->method('hold')->willReturn(true);
 		$this->remover->method('remove')->willReturn(['installed' => false, 'removed' => [], 'left' => [], 'failed' => []]);
-		$this->service->start(action: 'remove', set: 'conduction');
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
 
 		$active = $this->service->activeRun(set: 'conduction');
 		$this->assertSame('remove', $active['action']);
@@ -225,5 +256,163 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 		$this->service->runQueued(set: 'conduction');
 		$this->assertNull($this->service->activeRun(set: 'conduction'));
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 */
+	public function testARunPasswordIsSealedWhileQueuedAndReachesTheInstallerOnly(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$queued = $this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(password: 'Demo-2026!'));
+
+		$this->assertArrayNotHasKey('password', $queued['run']);
+		$this->assertStringNotContainsString('Demo-2026!', $this->config['example_set_run_zuiddrecht']);
+		$this->assertArrayNotHasKey('password', $this->service->activeRun(set: 'zuiddrecht'));
+
+		$this->installer->expects($this->once())->method('install')
+			->with($this->callback(static fn (ExampleSetInstallInput $input): bool => $input->password === 'Demo-2026!'))
+			->willReturn(['refusals' => [], 'ok' => true, 'passwords' => ['pieter' => 'Demo-2026!']]);
+		$this->service->runQueued(set: 'zuiddrecht');
+
+		$stored = json_decode($this->config['example_set_run_zuiddrecht'], true);
+		$this->assertArrayNotHasKey('password', $stored);
+		$this->assertArrayNotHasKey('passwords', $stored);
+		$this->assertStringNotContainsString('Demo-2026!', $this->config['example_set_run_zuiddrecht']);
+		$this->assertArrayNotHasKey('passwords', $this->service->status(set: 'zuiddrecht'));
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 */
+	public function testADailyRunMarksTheSetAfterAnInstallThatWasNotRefused(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
+		$this->daily->expects($this->once())->method('mark')->with('zuiddrecht', true);
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(daily: true));
+		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	public function testARefusedDailyRunMarksNothing(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->installer->method('install')->willReturn(['refusals' => ['bad'], 'ok' => false]);
+		$this->daily->expects($this->never())->method('mark');
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(daily: true));
+		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	public function testRunOptionsAreReadFromAConfigEntry(): void {
+		$options = ExampleSetRunOptions::fromConfigEntry(entry: ['daily' => true, 'password' => 'x']);
+		$this->assertSame('x', $options->password);
+		$this->assertTrue($options->daily);
+
+		$loose = ExampleSetRunOptions::fromConfigEntry(entry: ['daily' => 'yes', 'password' => 5]);
+		$this->assertSame('', $loose->password);
+		$this->assertFalse($loose->daily);
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 */
+	public function testAHardeningInstallRecordsTheAdminsFirstAndHardensAfter(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$order = [];
+		$this->hardening->expects($this->once())->method('recordPlatformAdmins')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'record';
+			return ['platform'];
+		});
+		$this->installer->method('install')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'install';
+			return ['refusals' => [], 'ok' => true];
+		});
+		$this->hardening->expects($this->once())->method('harden')->with('zuiddrecht')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'harden';
+			return [];
+		});
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(hardening: true));
+		$this->service->runQueued(set: 'zuiddrecht');
+
+		$this->assertSame(['record', 'install', 'harden'], $order);
+	}
+
+	public function testAnInstallWithoutHardeningOnlyRecordsAndARemoveRestores(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
+		$this->remover->method('remove')->willReturn(['installed' => true, 'removed' => [], 'left' => [], 'failed' => []]);
+		$this->hardening->expects($this->once())->method('recordPlatformAdmins');
+		$this->hardening->expects($this->never())->method('harden');
+		$this->hardening->expects($this->once())->method('restore')->with('zuiddrecht');
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+		$this->service->start(action: 'remove', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 */
+	public function testAnInstallAppliesTheRegistrationBlockAndARemoveRevertsIt(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
+		$this->remover->method('remove')->willReturn(['installed' => true, 'removed' => [], 'left' => [], 'failed' => []]);
+		$this->signUp->method('declared')->willReturn(['group' => 'demo-bezoekers']);
+		$this->signUp->expects($this->once())->method('apply')->with('zuiddrecht', ['group' => 'demo-bezoekers'])->willReturn('skipped');
+		$this->signUp->expects($this->once())->method('revert')->with('zuiddrecht');
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+		$this->assertSame('skipped', $this->service->status(set: 'zuiddrecht')['result']['registration']);
+
+		$this->service->start(action: 'remove', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 */
+	public function testSeedHooksRunWithTheRunPasswordBeforeHardeningAndARemoveRevertsThem(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$order = [];
+		$this->installer->method('install')->willReturn(['refusals' => [], 'ok' => true]);
+		$this->remover->method('remove')->willReturn(['installed' => true, 'removed' => [], 'left' => [], 'failed' => []]);
+		$this->seeds->expects($this->once())->method('apply')->with('zuiddrecht', $this->anything(), 'demo-pass')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'seeds';
+			return ['launchpad' => 'applied'];
+		});
+		$this->hardening->method('harden')->willReturnCallback(static function () use (&$order): array {
+			$order[] = 'harden';
+			return [];
+		});
+		$this->seeds->expects($this->once())->method('revert')->with('zuiddrecht');
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: [], options: new ExampleSetRunOptions(password: 'demo-pass', hardening: true));
+		$this->service->runQueued(set: 'zuiddrecht');
+		$this->assertSame(['seeds', 'harden'], $order);
+		$this->assertSame(['launchpad' => 'applied'], $this->service->status(set: 'zuiddrecht')['result']['seeds']);
+
+		$this->service->start(action: 'remove', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 */
+	public function testAnUnusableSeedHookRefusesTheCheckAndTheInstallBeforeAnythingIsWritten(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->seeds->method('refusals')->willReturn(['launchpad: seed hook X cannot be used']);
+		$this->installer->method('check')->willReturn(['refusals' => []]);
+		$this->installer->expects($this->never())->method('install');
+		$this->hardening->expects($this->never())->method('recordPlatformAdmins');
+
+		$this->service->start(action: 'check', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+		$this->assertSame(['launchpad: seed hook X cannot be used'], $this->service->status(set: 'zuiddrecht')['result']['refusals']);
+
+		$this->service->start(action: 'install', set: 'zuiddrecht', adopt: []);
+		$this->service->runQueued(set: 'zuiddrecht');
+		$this->assertFalse($this->service->status(set: 'zuiddrecht')['ok']);
 	}
 }

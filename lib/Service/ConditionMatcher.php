@@ -34,7 +34,6 @@ use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RecordMetadataConditions;
 use OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions;
 use OCP\IGroupManager;
-use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -183,7 +182,7 @@ class ConditionMatcher {
 			$objectValue = $this->getObjectValue(object: $object, property: (string)$property);
 			// A nested path reads the stored JSON as the list query does, never an unwrapped relation.
 			if (NestedMatchPath::isNested(key: (string)$property) === false) {
-				$objectValue = $this->unwrapResolvedRelation(value: $objectValue);
+				$objectValue = NestedMatchPath::unwrapRelation(value: $objectValue);
 			}
 
 			if (NestedMatchPath::isNested(key: (string)$property) === true) {
@@ -285,7 +284,7 @@ class ConditionMatcher {
 	 * @return bool True if the value satisfies the match value
 	 */
 	private function valueSatisfies(mixed $objectValue, mixed $resolvedValue): bool {
-		if ($this->isScalarMatch(value: $resolvedValue) === true) {
+		if (NestedMatchPath::isScalar(value: $resolvedValue) === true) {
 			return $objectValue === $resolvedValue;
 		}
 
@@ -295,45 +294,6 @@ class ConditionMatcher {
 
 		return ($resolvedValue === null && $objectValue !== null) === false;
 	}//end valueSatisfies()
-
-	/**
-	 * Whether a match value is compared by strict equality: a string, number or bool
-	 *
-	 * @param mixed $value The resolved match value
-	 *
-	 * @return bool
-	 */
-	private function isScalarMatch(mixed $value): bool {
-		return is_string($value) === true
-			|| is_numeric($value) === true
-			|| is_bool($value) === true;
-	}//end isScalarMatch()
-
-	/**
-	 * Unwrap resolved relations to their scalar id.
-	 *
-	 * When a property has been expanded into its full related object (array with
-	 * an 'id' key), RBAC conditions still compare against the scalar id. Mirrors
-	 * the behaviour of the pre-unification PermissionHandlerInterface::evaluateMatchConditions
-	 * — without this, a rule like {"match": {"parent": "uuid-123"}} would flip from
-	 * allow to deny for any schema where "parent" is a resolved relation
-	 * (list-vs-find drift). Arrays without an 'id' key are not resolved relations
-	 * and pass through unchanged.
-	 *
-	 * @param mixed $value Raw value from the object (may be a scalar, null, or
-	 *                     an array representing a resolved relation or a plain
-	 *                     array-valued property).
-	 *
-	 * @return mixed The unwrapped scalar id, or the original value if not a
-	 *               resolved relation.
-	 */
-	private function unwrapResolvedRelation(mixed $value): mixed {
-		if (is_array($value) === true && isset($value['id']) === true) {
-			return $value['id'];
-		}
-
-		return $value;
-	}//end unwrapResolvedRelation()
 
 	/**
 	 * Get a value from the object: `@self` for an underscore-prefixed property, a nested
@@ -388,7 +348,7 @@ class ConditionMatcher {
 	 * single-object path and compared against the literal `'$user.groups'` on the
 	 * list path, granting on one and denying on the other. That is the same
 	 * list-vs-find divergence class that already forced the `$now` format
-	 * alignment and `unwrapResolvedRelation()`, and what ADR-011 exists to
+	 * alignment and `NestedMatchPath::unwrapRelation()`, and what ADR-011 exists to
 	 * prevent. Callers MUST treat a null result as deny; the SQL emitter emits an
 	 * impossible predicate rather than dropping the condition.
 	 *
@@ -502,33 +462,9 @@ class ConditionMatcher {
 			return null;
 		}
 
-		$user = $this->users->userSession->getUser();
-		if ($user === null) {
-			// Anonymous principal: no $user.* property is resolvable.
-			return null;
-		}
-
-		return $this->userProperty(user: $user, property: $property);
+		return $this->users->userProperty(property: $property, logger: $this->logger);
 	}//end resolveUserDotProperty()
 
-	/**
-	 * One supported property of the current user.
-	 *
-	 * @param IUser                               $user     The current user.
-	 * @param 'uid'|'email'|'displayName'|'groups' $property A property in SUPPORTED_USER_DOT_PROPERTIES.
-	 *
-	 * @return mixed
-	 */
-	private function userProperty(IUser $user, string $property): mixed {
-		// `default` arm omitted on purpose: SUPPORTED_USER_DOT_PROPERTIES
-		// gates entry; anything else returned earlier via the in_array check.
-		return match ($property) {
-			'uid' => $user->getUID(),
-			'email' => $user->getEMailAddress(),
-			'displayName' => $user->getDisplayName(),
-			'groups' => $this->resolveUserGroups(user: $user),
-		};
-	}//end userProperty()
 
 	/**
 	 * Warn about a `$user.<property>` token outside the supported set; it resolves to null (deny).
@@ -549,46 +485,7 @@ class ConditionMatcher {
 		);
 	}//end logUnknownUserToken()
 
-	/**
-	 * Resolve the current user's group IDs for `$user.groups`.
-	 *
-	 * Falls back to an empty array when no GroupManager was injected (e.g.
-	 * tests that constructed the matcher with the legacy 4-arg signature).
-	 *
-	 * @param IUser $user The user whose groups to resolve.
-	 *
-	 * @return array<int, string> The group IDs.
-	 */
-	private function resolveUserGroups(IUser $user): array {
-		if ($this->users->groupManager === null) {
-			$this->logger->warning(
-				message: '[ConditionMatcher] $user.groups requested but no IGroupManager available — returning empty array',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return [];
-		}
 
-		try {
-			return $this->users->groupManager->getUserGroupIds($user);
-		} catch (\Throwable $e) {
-			$this->logGroupLookupFailure(error: $e);
-			return [];
-		}
-	}//end resolveUserGroups()
-
-	/**
-	 * Warn that the current user's groups could not be read; they resolve to none.
-	 *
-	 * @param \Throwable $error Why they could not be read.
-	 *
-	 * @return void
-	 */
-	private function logGroupLookupFailure(\Throwable $error): void {
-		$this->logger->warning(
-			message: '[ConditionMatcher] Failed to resolve $user.groups',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
-		);
-	}//end logGroupLookupFailure()
 
 	/**
 	 * Resolve a dotted `$organisation.<property>` token.
@@ -640,7 +537,6 @@ class ConditionMatcher {
 	 * @return string|null The active organisation UUID or null
 	 *
 	 * @spec openspec/specs/actions/spec.md
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function getActiveOrganisationUuid(): ?string {
 		// Keyed by the subject, because the subject can change within a request:
@@ -650,7 +546,7 @@ class ConditionMatcher {
 		// admitting their tenant's rows to a public read. An organisation
 		// context is a subject of its own for the same reason.
 		$subject = ($this->users->userSession->getUser()?->getUID() ?? '_anon');
-		$contextUuid = OrganisationContext::current();
+		$contextUuid = (new OrganisationContext())->current();
 		if ($contextUuid !== null) {
 			$subject = 'organisation-context:' . $contextUuid;
 		}

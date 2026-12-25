@@ -657,7 +657,9 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
-	 * delete() sets deletedBy to "system" when no user is logged in.
+	 * delete() sets deletedBy to "system" when no user is logged in, and no organisation.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-deletions-must-use-soft-delete-by-default-marking-objects-as-deleted-without-physical-removal
 	 */
 	public function testDeleteSetsDeletedBySystemWhenNoUser(): void {
 		$object = $this->createObjectEntity('uuid-5');
@@ -680,6 +682,9 @@ class DeleteObjectTest extends TestCase {
 
 		$deleted = $capturedEntity->getDeleted();
 		$this->assertSame('system', $deleted['deletedBy']);
+		// No session, so no active organisation can be resolved.
+		$this->assertArrayHasKey('organisation', $deleted);
+		$this->assertNull($deleted['organisation']);
 	}
 
 	/**
@@ -701,6 +706,28 @@ class DeleteObjectTest extends TestCase {
 			->with(AuditChangeCalls::matching([$object, null, 'delete']));
 
 		$this->handler->delete($object);
+	}
+
+	/**
+	 * A soft delete attaches the audit row it wrote to the deleted entity (deletion-audit-trail).
+	 */
+	public function testSoftDeleteAttachesTheAuditRowToTheEntity(): void {
+		$object = $this->createObjectEntity('uuid-6a');
+		$context = $this->makeContext($object);
+		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$log = new \OCA\OpenRegister\Db\AuditTrail();
+		$log->setAction('delete');
+		$log->setObjectUuid('uuid-6a');
+		$this->auditTrailMapper->method('recordChange')->willReturn($log);
+
+		$this->handler->delete($object);
+
+		$this->assertSame('delete', $object->getLastLog()['action'] ?? null);
+		$this->assertSame('uuid-6a', $object->getLastLog()['objectUuid'] ?? null);
 	}
 
 	/**
@@ -758,14 +785,21 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
-	 * delete() does not create an audit trail when audit trails are disabled.
+	 * delete() does not create an audit trail when audit trails are disabled, and still deletes.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-full-object-snapshot-must-be-preserved-in-the-audit-trail-before-deletion
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-delete-response-without-audit-disabled
+	 * @e2e deletion-audit-trail::delete-response-without-audit-disabled
 	 */
 	public function testDeleteSkipsAuditTrailWhenDisabled(): void {
 		$object = $this->createObjectEntity('uuid-7');
 		$context = $this->makeContext($object);
 
 		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
-		$this->objectMapper->method('update')->willReturn($object);
+		// The audit trail is no prerequisite: the soft delete is still written.
+		$this->objectMapper->expects($this->once())->method('update')
+			->with($this->callback(static fn ($entity): bool => is_array($entity->getDeleted()) === true))
+			->willReturn($object);
 
 		$this->withNoUser();
 		$this->withAuditTrailsEnabled(false);
@@ -774,7 +808,8 @@ class DeleteObjectTest extends TestCase {
 			->expects($this->never())
 			->method('recordChange');
 
-		$this->handler->delete($object);
+		$this->assertTrue($this->handler->delete($object), 'the delete still confirms success');
+		$this->assertNull($object->getLastLog(), 'no audit reference is attached to the deleted object');
 	}
 
 	/**
@@ -1082,6 +1117,31 @@ class DeleteObjectTest extends TestCase {
 
 		$this->assertSame([$kept], $this->handler->getLastRetainedCascadeTargets());
 		$this->assertSame(2, $this->handler->getLastCascadeCount(), 'one cascade casualty and one nullified referrer');
+	}
+
+	/**
+	 * A delete that cascades to five dependents reports five as its cascade count.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-cascade-delete-response-includes-affected-count
+	 * @e2e deletion-audit-trail::cascade-delete-response-includes-affected-count
+	 */
+	public function testFiveCascadedDependentsAreCountedAsFive(): void {
+		$object = $this->createObjectEntity('uuid-do-6', '1', '10');
+		$this->objectMapper->method('findAcrossAllSources')
+			->willReturn($this->makeContext($object, $this->createRegister(1), $this->createSchema(10, [], 'person')));
+		$this->objectMapper->method('update')->willReturn($object);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(true);
+		$orders = array_map(static fn (int $n): array => ['objectUuid' => 'order-'.$n, 'schema' => 'order'], range(1, 5));
+		$this->integrityService->method('canDelete')->willReturn(
+			new DeletionAnalysis(deletable: true, effects: new DeletionEffects(cascadeTargets: $orders))
+		);
+		$this->integrityService->expects($this->once())->method('applyDeletionActions')->willReturn(['retained' => []]);
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(false);
+
+		$this->assertTrue($this->handler->deleteObject(new DeletionRequest(register: 1, schema: 10, uuid: 'uuid-do-6')));
+
+		$this->assertSame(5, $this->handler->getLastCascadeCount());
 	}
 
 	/**

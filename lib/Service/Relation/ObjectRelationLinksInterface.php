@@ -40,7 +40,7 @@ interface ObjectRelationLinksInterface {
 	 *
 	 * @return ObjectRelation The row.
 	 *
-	 * @throws InvalidArgumentException When the address is not one.
+	 * @throws \InvalidArgumentException When the address is not one.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */

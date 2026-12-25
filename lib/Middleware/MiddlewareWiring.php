@@ -45,7 +45,9 @@ final class MiddlewareWiring {
 		self::registerRequestGuards(context: $context);
 		self::registerResponseMiddlewares(context: $context);
 		self::registerErrorMappers(context: $context);
+		self::registerRefusalMappers(context: $context);
 		self::registerApiSurface(context: $context);
+		self::registerResponseShaping(context: $context);
 	}//end register()
 
 	/**
@@ -93,7 +95,7 @@ final class MiddlewareWiring {
 	}//end registerRequestGuards()
 
 	/**
-	 * Register the rate limiter, CORS and chat compatibility, and the middlewares that turn a thrown refusal into its HTTP answer.
+	 * Register the parameter range check, the rate limiter, CORS, chat compatibility and load shedding.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -133,7 +135,19 @@ final class MiddlewareWiring {
 		// so an open source breaker's refusal is not rewritten into a plain
 		// source error.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\LoadSheddingMiddleware::class);
+	}//end registerErrorMappers()
 
+	/**
+	 * Register the middlewares that turn a thrown refusal into its HTTP answer: source errors,
+	 * encrypted fields, portal properties, condition groups, metadata fields and related rows.
+	 *
+	 * Registered right after registerErrorMappers(), so the registration order is unchanged.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private static function registerRefusalMappers(IRegistrationContext $context): void {
 		// Register the ObjectSourceErrorMiddleware (dbal-virtual-registers D8):
 		// maps DbalObjectSourceException thrown during reads against an
 		// external-database-backed schema onto its declared 502/503 status —
@@ -168,10 +182,10 @@ final class MiddlewareWiring {
 		// filter on a multi-schema facet route that cannot honour it — onto an
 		// HTTP 400 with the exception's message, not an uncaught 500.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\RelatedRowFilterMiddleware::class);
-	}//end registerErrorMappers()
+	}//end registerRefusalMappers()
 
 	/**
-	 * Register the maintenance gate, the API version and caller middlewares and the last app-scoped and global middlewares, in that order.
+	 * Register the maintenance gate and the API version and caller middlewares, in that order.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -214,7 +228,19 @@ final class MiddlewareWiring {
 		// only refuses a caller an administrator actually bound, and the record
 		// swallows its own failures.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ApiCallerMiddleware::class);
+	}//end registerApiSurface()
 
+	/**
+	 * Register the last app-scoped and global middlewares: schema-change header, personal token
+	 * grant, save warnings, request metrics and the anonymous envelope.
+	 *
+	 * Registered right after registerApiSurface(), so the registration order is unchanged.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private static function registerResponseShaping(IRegistrationContext $context): void {
 		// Names a breaking change of the last 30 days on that schema's object
 		// read and list responses (schema-breaking-change-notice).
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware::class);
@@ -240,7 +266,7 @@ final class MiddlewareWiring {
 		// An anonymous caller gets no user ids in a record's `@self`. Global, because
 		// other apps answer public requests with OpenRegister's records too.
 		$context->registerMiddleware(AnonymousEnvelopeMiddleware::class, global: true);
-	}//end registerApiSurface()
+	}//end registerResponseShaping()
 
 	/**
 	 * Register the middlewares that act on what the request collected.

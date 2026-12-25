@@ -1036,6 +1036,22 @@ import {
 } from './schemaPropertyForm.js'
 
 /**
+ * The numeric JSON Schema keywords the form edits as text.
+ *
+ * @type {Array<string>}
+ */
+const NUMBER_KEYWORDS = [
+	'order',
+	'minLength',
+	'maxLength',
+	'minimum',
+	'maximum',
+	'multipleOf',
+	'minItems',
+	'maxItems',
+]
+
+/**
  * The form's title, coded-value and semantic-role fields, with their options.
  *
  * @return {object} Fresh state
@@ -2333,47 +2349,93 @@ export default {
 			this.applyTitleRows()
 			this.applyMessageRows()
 			this.loading = true
+			this.removeEditedKey()
+			const newSchemaItem = this.schemaItemWithProperty()
+			if (!newSchemaItem?.id) {
+				this.refuseWithoutSchemaId()
+				return
+			}
+			this.saveSchemaItem(newSchemaItem)
+		},
 
-			// delete the key when its an edit modal (the item will be re-created later, so don't worry about it)
-			// this is done incase you are also editing the title which acts as a key
+		/**
+		 * The schema with the form's property under its title, and its required list updated.
+		 *
+		 * @return {object} The schema to save
+		 */
+		schemaItemWithProperty() {
+			const newSchemaItem = {
+				...schemaStore.schemaItem,
+				properties: {
+					...schemaStore.schemaItem.properties,
+					// create the new property with title as key
+					[this.propertyTitle]: this.buildSavedProperty(),
+				},
+			}
+			if (this.properties.required === false) {
+				this.dropFromRequired(newSchemaItem)
+			}
+			return newSchemaItem
+		},
+
+		/**
+		 * Delete the edited property's old key from the schema.
+		 *
+		 * The item is re-created under its (possibly changed) title, which acts as the key.
+		 *
+		 * @return {void}
+		 */
+		removeEditedKey() {
 			if (schemaStore.schemaPropertyKey) {
 				delete schemaStore.schemaItem.properties[
 					schemaStore.schemaPropertyKey
 				]
 			}
+		},
 
-			const newSchemaItem = {
-				...schemaStore.schemaItem,
-				properties: {
-					...schemaStore.schemaItem.properties,
-					[this.propertyTitle]: {
-						// create the new property with title as key
-						...this.properties,
-						...this.codeListAnnotations(),
-						facetable: this.facetableValue(),
-						calculation: this.buildCalculationValue(),
-						// due to bad (no) support for number fields inside nextcloud/vue, parse the text to a number
-						order: parseFloat(this.properties.order) || null,
-						minLength: parseFloat(this.properties.minLength) || null,
-						maxLength: parseFloat(this.properties.maxLength) || null,
-						minimum: parseFloat(this.properties.minimum) || null,
-						maximum: parseFloat(this.properties.maximum) || null,
-						multipleOf: parseFloat(this.properties.multipleOf) || null,
-						minItems: parseFloat(this.properties.minItems) || null,
-						maxItems: parseFloat(this.properties.maxItems) || null,
-					},
-				},
+		/**
+		 * Report that a schema without an id cannot take a property.
+		 *
+		 * @return {void}
+		 */
+		refuseWithoutSchemaId() {
+			this.success = false
+			this.error = t(
+				'openregister',
+				'The property could not be created because the schema has no id',
+			)
+			this.loading = false
+		},
+
+		/**
+		 * The property as it is saved: the form values with numbers parsed and unset keywords left out.
+		 *
+		 * @return {object} The property definition
+		 */
+		buildSavedProperty() {
+			const property = {
+				...this.properties,
+				...this.codeListAnnotations(),
+				facetable: this.facetableValue(),
+				calculation: this.buildCalculationValue(),
+				...this.parsedNumberFields(),
 			}
+			this.dropUnusedKeywords(property)
+			return property
+		},
 
-			if (
-				!newSchemaItem.properties[this.propertyTitle].items.$ref
-				&& !newSchemaItem.properties[this.propertyTitle].items.type
-			) {
-				delete newSchemaItem.properties[this.propertyTitle].items
+		/**
+		 * Leave out the keywords a saved property does not use: empty items, unset numbers,
+		 * and the translatable flag outside a switched-on string property.
+		 *
+		 * @param {object} property The property about to be saved; changed in place
+		 * @return {void}
+		 */
+		dropUnusedKeywords(property) {
+			if (!property.items.$ref && !property.items.type) {
+				delete property.items
 			}
-
-			this.dropUnsetNumbers(newSchemaItem.properties[this.propertyTitle])
-
+			this.dropUnsetNumbers(property)
 			// Only a string property is translatable, and only when switched on:
 			// an untouched property keeps its stored shape.
 			// @spec openspec/specs/register-i18n/spec.md#scenario-translatable-flag-in-schema-ui-editor
@@ -2381,23 +2443,33 @@ export default {
 				this.properties.type !== 'string'
 				|| this.properties.translatable !== true
 			) {
-				delete newSchemaItem.properties[this.propertyTitle].translatable
+				delete property.translatable
 			}
+		},
 
-			if (this.properties.required === false) {
-				this.dropFromRequired(newSchemaItem)
-			}
+		/**
+		 * The numeric fields parsed from their text inputs, null when empty or zero.
+		 *
+		 * Due to bad (no) support for number fields inside nextcloud/vue, the form holds text.
+		 *
+		 * @return {object} The numeric keywords
+		 */
+		parsedNumberFields() {
+			return Object.fromEntries(
+				NUMBER_KEYWORDS.map((key) => [
+					key,
+					parseFloat(this.properties[key]) || null,
+				]),
+			)
+		},
 
-			if (!newSchemaItem?.id) {
-				this.success = false
-				this.error = t(
-					'openregister',
-					'The property could not be created because the schema has no id',
-				)
-				this.loading = false
-				return
-			}
-
+		/**
+		 * Save the schema through the schema store and close the modal shortly after success.
+		 *
+		 * @param {object} newSchemaItem The schema to save
+		 * @return {void}
+		 */
+		saveSchemaItem(newSchemaItem) {
 			schemaStore
 				.saveSchema(newSchemaItem)
 				.then(({ response }) => {
@@ -2429,17 +2501,7 @@ export default {
 		 * @return {void}
 		 */
 		dropUnsetNumbers(property) {
-			const keywords = [
-				'order',
-				'minLength',
-				'maxLength',
-				'minimum',
-				'maximum',
-				'multipleOf',
-				'minItems',
-				'maxItems',
-			]
-			for (const keyword of keywords) {
+			for (const keyword of NUMBER_KEYWORDS) {
 				if (property[keyword] === null || property[keyword] === undefined) {
 					delete property[keyword]
 				}

@@ -209,4 +209,36 @@ final class IterateNodeRepeatTest extends TestCase {
 		$this->assertSame(['first', 'second', 'third'], $order);
 	}
 
+	/**
+	 * A dispatcher the dry-run hands over runs the source and the body; the container's is not asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-dry-run-runs-a-loops-body-without-effect
+	 */
+	public function testAHandedDispatcherRunsTheLoop(): void {
+		$node = $this->nodeWith(function (): array {
+			throw new RuntimeException('the container dispatcher must not run in a dry run');
+		});
+		$handed = $this->createMock(FlowStepDispatcher::class);
+		$calls  = [];
+		$handed->method('dispatch')->willReturnCallback(
+			static function (array $step, array $items, array $context) use (&$calls): array {
+				$calls[] = $step['id'];
+				return count($calls) === 1 ? [FlowItems::item(json: ['page' => 1])] : ($step['id'] === 'source' ? [] : $items);
+			}
+		);
+
+		$out = $node->execute(new FlowNodeCall(
+			items: [],
+			config: [
+				'source' => ['id' => 'source', 'type' => 'openconnector.source-call'],
+				'body' => [['id' => 'body', 'type' => 'openregister.object-write']],
+			],
+			context: [FlowStepDispatcher::HANDED_CONTEXT_KEY => $handed]
+		));
+
+		$this->assertSame(['source', 'body', 'source'], $calls);
+		$this->assertCount(1, $out);
+	}
 }//end class

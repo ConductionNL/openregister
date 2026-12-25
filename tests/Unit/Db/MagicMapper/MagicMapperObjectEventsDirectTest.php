@@ -114,7 +114,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		AfterCommitQueue::reset();
+		(new AfterCommitQueue())->reset();
 	}//end setUp()
 
 	/**
@@ -123,7 +123,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		AfterCommitQueue::reset();
+		(new AfterCommitQueue())->reset();
 		parent::tearDown();
 	}//end tearDown()
 
@@ -372,15 +372,15 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	public function testTheJobWaitsForTheCommit(): void {
 		$mapper = $this->mapper();
 
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->assertTrue($this->call($mapper, 'dispatchCreatedDeferred', entity: $this->object(), table: $this->table()));
 		$this->assertSame([], $this->queued);
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->rollBack();
 		$this->assertSame([], $this->queued);
 
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->call($mapper, 'dispatchCreatedDeferred', entity: $this->object(uuid: 'u-2'), table: $this->table());
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 		$this->assertCount(1, $this->queued);
 		$this->assertSame('u-2', $this->queued[0][1]['uuid']);
 	}//end testTheJobWaitsForTheCommit()
@@ -428,10 +428,10 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$object->setRegister('3');
 		$object->setSchema('8');
 
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->call($mapper, 'announceInsert', inserted: $object, target: $this->table());
 		$this->assertSame([], $this->facetBumps);
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 
 		$this->assertSame([['3', '8']], $this->facetBumps);
 		$this->assertSame([], $this->dispatched);
@@ -446,9 +446,9 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	public function testARolledBackDeferredCreateMovesNoFacetCounter(): void {
 		$mapper = $this->mapper();
 
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table());
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->rollBack();
 
 		$this->assertSame([], $this->facetBumps);
 	}//end testARolledBackDeferredCreateMovesNoFacetCounter()
@@ -523,7 +523,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$mapper = $this->mapper();
 		(new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->setValue($mapper, $this->object());
 
-		SystemOperationContext::run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
+		(new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
 
 		$this->assertSame([], $this->dispatched);
 		$this->assertSame([], $this->queued);
@@ -544,10 +544,10 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$object->setRegister('3');
 		$object->setSchema('8');
 
-		AfterCommitQueue::open();
-		SystemOperationContext::run(fn () => $this->call($mapper, 'announceInsert', inserted: $object, target: $this->table()));
+		(new AfterCommitQueue())->open();
+		(new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceInsert', inserted: $object, target: $this->table()));
 		$this->assertSame([], $this->facetBumps);
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 
 		$this->assertSame([['3', '8']], $this->facetBumps);
 		$this->assertSame([], $this->dispatched);
@@ -561,9 +561,9 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	public function testARolledBackCreateDuringASystemOperationMovesNoFacetCounter(): void {
 		$mapper = $this->mapper();
 
-		AfterCommitQueue::open();
-		SystemOperationContext::run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->open();
+		(new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
+		(new AfterCommitQueue())->rollBack();
 
 		$this->assertSame([], $this->facetBumps);
 	}//end testARolledBackCreateDuringASystemOperationMovesNoFacetCounter()
@@ -603,7 +603,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$written = $this->object();
 		$mapper->method('updateObjectEntity')->willReturn($written);
 
-		$result = SystemOperationContext::run(
+		$result = (new SystemOperationContext())->run(
 			fn () => $mapper->updateChange(new MagicObjectChange(entity: $this->object(), oldEntity: $this->object()), $this->table())
 		);
 
@@ -624,7 +624,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$written->setSchema('9');
 		$mapper->method('updateObjectEntity')->willReturn($written);
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn () => $mapper->updateChange(new MagicObjectChange(entity: $this->object(), oldEntity: $this->object()), $this->table())
 		);
 
@@ -664,7 +664,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$second->setSchema('9');
 		$completed = [['entity' => $first, 'old' => $this->object()], ['entity' => $second, 'old' => $this->object()]];
 
-		$result = SystemOperationContext::run(fn () => $this->call($mapper, 'announceSoftDeleted', completed: $completed));
+		$result = (new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceSoftDeleted', completed: $completed));
 
 		$this->assertSame([$first, $second], $result);
 		$this->assertSame([['3', '8'], ['3', '9']], $this->facetBumps);

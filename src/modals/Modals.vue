@@ -65,6 +65,7 @@ import { navigationStore } from '../store/store.js'
 	<ViewWebhookLog v-if="navigationStore.modal === 'viewWebhookLog'" />
 	<EditEndpoint v-if="navigationStore.modal === 'editEndpoint'" />
 	<DeleteEndpoint v-if="navigationStore.dialog === 'deleteEndpoint'" />
+	<ImportFlows v-if="navigationStore.modal === 'importFlows'" />
 </template>
 
 <script>
@@ -78,6 +79,7 @@ import { defineAsyncComponent } from 'vue'
 const ExportRegister = defineAsyncComponent(
 	() => import('./register/ExportRegister.vue'),
 )
+const ImportFlows = defineAsyncComponent(() => import('./flow/ImportFlows.vue'))
 const PublishRegister = defineAsyncComponent(
 	() => import('./register/PublishRegister.vue'),
 )
@@ -200,6 +202,7 @@ export default {
 	components: {
 		ImportRegister,
 		ExportRegister,
+		ImportFlows,
 		PublishRegister,
 		DeleteRegister,
 		EditConfiguration,

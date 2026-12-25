@@ -248,16 +248,10 @@ const objectActions = {
 		const { registerId, schemaId } = scope
 		const type = `${registerId}-${schemaId}`
 		const slugs = knownTypeSlugs(pinia, scope)
-		ensureTypeWithSlugs(this, {
-			type,
-			register: registerId,
-			schema: schemaId,
-			slugs,
-		})
-		const results = await this.fetchCollection(
-			type,
-			listParams(this.filters, options),
-		)
+		const entry = { type, register: registerId, schema: schemaId, slugs }
+		ensureTypeWithSlugs(this, entry)
+		const params = listParams(this.filters, options)
+		const results = await this.fetchCollection(type, params)
 		return listAnswer(results, this.getPagination(type))
 	},
 

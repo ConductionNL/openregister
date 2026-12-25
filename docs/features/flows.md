@@ -344,6 +344,9 @@ These are the events the engine fires into flows, from
 | `object.unlocked` | An object is unlocked | Object |
 | `object.reverted` | An object is reverted | Object |
 | `object.transitioned` | An object changes lifecycle state | Object |
+| `object.noteAdded` | A note is added to an object | Object |
+| `object.noteEdited` | A note on an object is edited | Object |
+| `object.noteDeleted` | A note on an object is deleted | Object |
 | `file.created` | A file is created | File |
 | `file.updated` | A file is written | File |
 | `file.deleted` | A file is deleted | File |
@@ -358,8 +361,8 @@ These are the events the engine fires into flows, from
 | `case.item.disabled` | A case plan item is disabled | Case |
 <!-- flow-event-catalogue:end -->
 
-`object.created`, `object.updated`, `object.deleted` and `object.transitioned`
-can be expressed as an `openregister.trigger-object` node.
+`object.created`, `object.updated`, `object.deleted`, `object.transitioned` and the three
+note events can be expressed as an `openregister.trigger-object` node.
 The others are reached through the flow's trigger fields (`trigger`,
 `triggerRegister`, `triggerSchema`), as described in
 [the cutover](#the-trigger-cutover-honestly).
@@ -398,10 +401,40 @@ an action.
 
 **`openregister.explode`** (Explode). Turns a list on the item into one item per
 entry. Keys: `path` (required), `as` (default `item`), `keepRecord` (default
-true, keeps the rest of the record on each new item).
+true, keeps the rest of the record on each new item, without the exploded list
+itself) and `keep` (optional, a list of field paths such as `facts.caseUuid`:
+only those fields come along).
 
 ```json
 { "path": "findings", "as": "finding" }
+```
+
+**`openregister.collect`** (Collect). Gathers the items into one item that holds
+them as a list. Keys: `into` (default `items`), `groupBy` (optional: one item
+per value of this field, the value under `key`; items without a value are left
+out), `cap` (optional, the most records one list may hold), `onCap` (`fail`,
+the default, or `truncate`) and `emitEmpty` (also send an item with an empty
+list when nothing arrives).
+
+```json
+{ "into": "issues", "groupBy": "project.key", "cap": 500, "onCap": "fail" }
+```
+
+**`openregister.join`** (Join). Waits for the branches before it and passes
+their items on once. A branch a route did not take is not waited for, so the
+step after the join runs once. Keys: `key` (optional): records that arrive over
+several branches with the same value here become one record, and the later
+branch wins a field both set.
+
+**`openregister.entity-read`** (Read entity). Reads the state of an entity that
+another app owns, such as an `integriq.source`, onto every item. Apps register
+a reader per entity type; a reader never returns secrets. Keys: `entity`
+(required, the entity type), `reference` (required, slug or id, placeholders
+allowed), `output` (default `entity`) and `onMissing` (`null`, the default,
+`fail` or `skip`).
+
+```json
+{ "entity": "integriq.source", "reference": "{{ source }}", "output": "source" }
 ```
 
 **`openregister.filter`** (Filter). Keeps the items whose `condition` holds.
@@ -410,6 +443,35 @@ none is a valid result, not an error.
 
 ```json
 { "condition": { "==": [{ "var": "json.status" }, "open"] } }
+```
+
+**`openregister.aggregate`** (Aggregate). Groups the items by one or more
+fields and reduces each group to one item. Keys: `groupBy` (optional, a list of
+field paths; empty means one group of all items) and `reducers` (required, an
+object of output field to `{"op": ..., "path": ...}`). `op` is `sum`, `min`,
+`max`, `count`, `collect` or `ranges`. `ranges` takes `dateField`, an optional
+`valueField` and `gapDays` (default 0), and merges days that lie at most
+`gapDays` apart into one range.
+
+```json
+{ "groupBy": ["author.accountId", "leaveType"],
+  "reducers": { "hours": { "op": "sum", "path": "hours" },
+                "periods": { "op": "ranges", "dateField": "day", "gapDays": 3 } } }
+```
+
+**`openregister.anti-join`** (Anti-join). Keeps the items of one side that have
+no match on the other side, such as records a source no longer has. Both sides
+arrive as one list, for example from a merge of two branches. Keys: `sideField`
+(optional, the field that names an item's side; empty means the branch it came
+from), `rightValue` (required, the side value of the right items; every other
+item is on the left), `leftKey` (required), `rightKey` (defaults to `leftKey`),
+`emit` (`unmatched`, the default, `matched` or `all`), `matchedField` (with
+`all`, the field set to true or false, default `matched`) and
+`refuseEmptyRight` (fail the step when no right item arrives, so an empty
+source read never marks every left item as missing).
+
+```json
+{ "sideField": "side", "rightValue": "source", "leftKey": "externalId", "refuseEmptyRight": true }
 ```
 
 **`openregister.map`** (Map). Runs every item through a stored mapping. Keys:
@@ -424,6 +486,23 @@ Keys: `mode` and `key`. `append` (default) keeps all, in order. `mergeByKey`
 merges items that share the `key` value; the later branch wins a collision.
 `unique` drops later items whose `key` value was already seen. Put
 `"join": true` on the merge node when it must wait for every branch.
+
+**`openregister.aggregate`** (Aggregate). Groups the items and reduces each
+group to one item. Keys: `groupBy` (a list of fields; empty makes one group of
+all items) and `reducers` (required, output field => `{"op", "path"}`). `op` is
+`sum`, `min`, `max`, `count`, `collect` or `ranges`; `ranges` takes `dateField`,
+an optional `valueField` and `gapDays`, and merges days at most `gapDays` apart.
+
+```json
+{ "groupBy": ["author.accountId"], "reducers": { "hours": { "op": "sum", "path": "timeSpent" } } }
+```
+
+**`openregister.anti-join`** (Anti-join). Compares two sides that arrive as one
+list, for a reconcile. Keys: `rightValue` (required: items whose `sideField`, or
+branch, holds it are the right side; every other item is left), `leftKey`
+(required), `rightKey` (default `leftKey`), `sideField`, `emit` (`unmatched`,
+the default, `matched` or `all`), `matchedField` (with `all`, default
+`matched`) and `refuseEmptyRight` (fail when the right side is empty).
 
 **`openregister.decision-table`** (Evaluate a decision table). Applies a table of
 rules to each item and writes the outcome onto it. Keys: `table` (inline) or
@@ -574,6 +653,24 @@ unless `"permanent": true`. `bulk: true` writes a whole page in one call
   "match": { "uuid": "{{ uuid }}" }, "fields": { "status": "afgehandeld" } }
 ```
 
+**`openregister.object-note`** (Add a note). Writes a note on the object of
+each item. Keys: `uuid`, `message`, `visibility`, `externalId`, `dedupe`,
+`author`, plus the sync keys `sourceSystem`, `sourceUrl`, `sourceVersion`,
+`metadata`, `createdAt`, `authorName`, `unknownAuthor`, `sourceVisibility`,
+`visibilityMap`, `adopt`, `adoptAuthor`, `sync`, `deleted` and `failFast` ([Synced notes](synced-notes.md)).
+Each item leaves with `_note: {outcome, noteId}`; a note that cannot be written
+fails its item, not the run, unless `failFast` is set.
+
+**`openregister.object-follow`** (Follow an object). Makes a user follow the
+object of each item, so they hear about its changes. Keys: `uuid` (optional, the
+object; empty means the item's own object), `userId` (required, the account
+that follows; placeholders such as `{{ watcher }}` are allowed) and `notify`
+(optional, true or false; unset keeps the default or an existing follow's
+choice). The step needs the right to update the object, and the follower must
+be an enabled account that may read it. Each item leaves with
+`_follow.outcome`: `followed`, `present` (an existing follow is kept) or
+`refused` with a reason. A refused follower does not fail the run.
+
 **`openregister.transition`** (Lifecycle transition). Moves the object through a
 declared lifecycle transition, with the same guards and audit as a direct move.
 Keys: `action` (the transition), `data`, `object` (another object than the
@@ -651,6 +748,20 @@ A lead of 25000 gets the tag "Large deal" in red; a lead of 4000 gets nothing.
 the flow editor:
 
 ![The "Tag an object" step's form: action, tag, colour, object and the create switch](flow-tag-object-step-form.png)
+
+**`openregister.object-note`** (Add a note). Writes a note on the object of each
+item and needs the right to update it. Keys: `uuid` (empty means the item's object),
+`message`, `visibility`, `externalId`, `dedupe` (`externalId` or `message` skips a
+note already there) and `author` (file the note under another account; only when
+the run acts as an administrator). Each item leaves with `_note.outcome` `created`
+or `present`.
+
+**`openregister.object-follow`** (Follow an object). Makes a user follow the object
+of each item. Keys: `uuid` (empty means the item's object), `userId` (can use item
+fields such as `{{watcher}}`) and `notify`. The run needs the right to update the
+object, and the follower must be an enabled account that may read it; otherwise the
+item leaves with `_follow.outcome: refused` and the reason, not an error. An
+existing follow is kept (`present`).
 
 **`openregister.unlock-object`** (Unlock an object). Keys: `uuid`. Releases a
 lock this run holds. Optional: a run releases all its locks when it ends,

@@ -14,12 +14,14 @@ For every PERSON detection, OpenRegister SHALL compute `capacity` (`public-offic
 - **GIVEN** an officials register listing "P. de Vries" as wethouder (`public-office`)
 - **WHEN** a decision letter signed "P. de Vries, wethouder" is detected
 - **THEN** the PERSON occurrence shows the suggestion release, capacity `public-office`, source `officials-register`
+- @e2e exclude covered by tests/Unit/Service/Anonymisation/CapacitySuggesterTest.php::testAnAldermanFromTheRegisterIsPublicOffice (phpunit)
 
 #### Scenario: a case handler is suggested for withholding with a ground
 
 - **GIVEN** "behandeld door: J. Bakker" with J. Bakker in the officials register as `professional`
 - **WHEN** detection runs
 - **THEN** the suggestion is withhold with ground `5.1.2e`
+- @e2e exclude covered by tests/Unit/Service/Anonymisation/CapacitySuggesterTest.php::testAProfessionalIsSuggestedWithheldUnder512e (phpunit)
 
 ### Requirement: A suggestion is confirmed by a person and the applied capacity is recorded (REQ-DKP-002)
 
@@ -57,3 +59,4 @@ When `anonymisation.personRegister` names a source (an OpenRegister schema with 
 - **GIVEN** no `anonymisation.personRegister`
 - **WHEN** detection runs
 - **THEN** confidences are unchanged and the run records `personRegister: not-configured`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TextExtraction\EntityRecognitionCapacityTest::testWithoutARegisterTheRunRecordsNotConfigured

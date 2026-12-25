@@ -234,6 +234,27 @@ class ObjectsControllerTest extends TestCase {
 		$this->assertSame(404, $result->getStatus());
 	}
 
+	/**
+	 * A caller who may read but not update the object is answered 403, naming the refusal.
+	 *
+	 * @spec openspec/specs/lock-needs-update-permission/spec.md#scenario-a-reader-cannot-freeze-a-record
+	 *
+	 * @return void
+	 */
+	public function testALockRefusedForWantOfUpdateIsAnswered403(): void {
+		$this->request->method('getParams')->willReturn([]);
+
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('lockObject')
+			->willThrowException(new \OCA\OpenRegister\Exception\NotAuthorizedException(message: 'No update permission'));
+
+		$result = $this->controller->lock('reg1', 'schema1', 'uuid-123');
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(['error' => 'No update permission'], $result->getData());
+	}
+
 	public function testLockReturns500OnError(): void {
 		$this->request->method('getParams')->willReturn([]);
 
@@ -1397,6 +1418,11 @@ class ObjectsControllerTest extends TestCase {
 		$this->assertSame('title', $result->getData()['errors'][0]['property']);
 	}
 
+	/**
+	 * A hook's field-level errors come back as a 422 whose `errors` is the exception's own array.
+	 *
+	 * @spec openspec/specs/schema-hooks/spec.md#scenario-controller-handles-hookstoppedexception
+	 */
 	public function testCreateReturns422OnHookStoppedException(): void {
 		$this->setupAdminUser();
 
@@ -1407,18 +1433,20 @@ class ObjectsControllerTest extends TestCase {
 		$this->objectService->method('getRegister')->willReturn(1);
 		$this->objectService->method('getSchema')->willReturn(2);
 		// clearCreatedSubObjects is void — no willReturn needed
+		$errors = [['field' => 'bsn', 'message' => 'Invalid BSN', 'code' => 'INVALID_BSN']];
 		$this->objectService->method('saveObject')
 			->willThrowException(new \OCA\OpenRegister\Exception\HookStoppedException(
 				'Hook blocked',
-				['field' => 'error']
+				$errors
 			));
 
 		$result = $this->controller->create('1', '2', $this->objectService);
 
 		$this->assertSame(422, $result->getStatus());
 		$data = $result->getData();
-		$this->assertArrayHasKey('error', $data);
-		$this->assertArrayHasKey('errors', $data);
+		$this->assertSame('Hook blocked', $data['error']);
+		$this->assertSame($errors, $data['errors']);
+		$this->assertSame('bsn', $data['errors'][0]['field']);
 	}
 
 	public function testCreateReturns403OnGenericException(): void {

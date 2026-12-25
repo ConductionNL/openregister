@@ -249,6 +249,29 @@ class TaskControllerTest extends TestCase {
 	}//end testIndexReturnsTheInboxPageForTheSession()
 
 	/**
+	 * `kind=reminder` reaches the inbox criteria as the one kind asked for; without it no kind narrows the inbox.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-inbox-answers-one-kind
+	 */
+	public function testIndexPassesTheKindFilterIntoTheCriteria(): void {
+		$seen = [];
+		$this->inbox->expects($this->exactly(2))->method('inbox')->willReturnCallback(
+			function (TaskInboxCriteria $criteria, TaskInboxPage $page) use (&$seen): array {
+				$seen[] = $criteria->kind;
+
+				return ['results' => [], 'total' => 0, 'limit' => $page->limit, 'offset' => $page->offset];
+			}
+		);
+
+		$this->listInbox(params: ['kind' => ' reminder ']);
+		$this->listInbox(params: []);
+
+		$this->assertSame(['reminder', null], $seen);
+	}//end testIndexPassesTheKindFilterIntoTheCriteria()
+
+	/**
 	 * `openFirst=true` asks for the open tasks before the finished ones; it is
 	 * off unless asked, so an existing caller's order does not change.
 	 *

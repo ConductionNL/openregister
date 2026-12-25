@@ -82,6 +82,12 @@ class FlowRunService implements FlowRunServiceInterface {
 	private const DEFAULT_MAX_RUNTIME_MINUTES = 60;
 
 	/**
+	 * Minutes a running run must go untouched before cancel treats its process as gone;
+	 * the worker's stale reaper reads the same setting.
+	 */
+	private const DEFAULT_STALE_MINUTES = 15;
+
+	/**
 	 * The notification a flow's owner gets when its schedule is switched off;
 	 * equal to FlowSubjectRenderer::SUBJECT_SCHEDULE_DISABLED (pinned by a test).
 	 *
@@ -175,8 +181,6 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return FlowStreamWalk|null The collaborator.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowPlaceClaims::newOwner() mints a pass token; no instance state.
-	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function streamWalkFor(FlowRunPass $pass, ?FlowStreamAdvance $advance): ?FlowStreamWalk {
@@ -203,7 +207,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 */
 	private function streamLimits(FlowRunPass $pass, ?FlowStreamAdvance $advance): FlowStreamWalkLimits {
 		return new FlowStreamWalkLimits(
-			owner: FlowPlaceClaims::newOwner(),
+			owner: (new FlowPassOwnerToken())->mint(),
 			runCap: $this->streamCap(flow: $pass->flow),
 			onlyStream: $advance?->streamId,
 			budget: $advance?->firings()
@@ -405,17 +409,26 @@ class FlowRunService implements FlowRunServiceInterface {
 	/**
 	 * The engine's starting point for a pass, dispatching through the run's guard.
 	 *
+	 * A run queued in dry-run mode dispatches through {@see PreviewStepDispatcher},
+	 * which performs the reading steps through the same guarded dispatcher and
+	 * simulates the writers.
+	 *
 	 * @param FlowRunPass  $pass  The run, its pinned flow document and subject.
 	 * @param FlowRunGuard $guard The run's liveness handle.
 	 *
 	 * @return FlowRunStart The start, before its context and streams are attached.
 	 */
 	private function startFor(FlowRunPass $pass, FlowRunGuard $guard): FlowRunStart {
+		$dispatcher = new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope());
+		if ((new FlowRunMode())->of(context: $pass->run->getContext()) === FlowRunMode::DRY_RUN) {
+			$dispatcher = new PreviewStepDispatcher(registry: $this->walk->registry, performer: $dispatcher);
+		}
+
 		return new FlowRunStart(
 			flow: $pass->flow,
 			store: new FlowRunMarkingStore(run: $pass->run),
 			subject: $pass->subject,
-			dispatcher: new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope())
+			dispatcher: $dispatcher
 		);
 	}//end startFor()
 
@@ -752,7 +765,8 @@ class FlowRunService implements FlowRunServiceInterface {
 			logger: $this->logger,
 			clock: new FlowRunGuardClock(
 				runUuid: (string)$run->getUuid(),
-				startedAt: microtime(true),
+				// Monotonic seconds, as FlowRunGuardClock::now() reads them.
+				startedAt: ((float) hrtime(true) / 1.0e9),
 				budget: $this->runtimeBudgetSeconds(flow: $flow)
 			)
 		);
@@ -845,9 +859,10 @@ class FlowRunService implements FlowRunServiceInterface {
 			run: new DelegatedRun(flowId: $flowId, trigger: $trigger, declaredBy: $attribution['declaredBy'], runAs: $attribution['user'])
 		);
 
-		$identity = FlowCredentialIdentity::resolve(flow: $this->flowFor(flowId: $flowId), runAs: $attribution['user']);
+		$flow     = $this->flowFor(flowId: $flowId);
+		$identity = FlowCredentialIdentity::resolve(flow: $flow, runAs: $attribution['user']);
 		$row = new FlowRunRow(attribution: $attribution, version: $version?->getVersion(), credentialIdentity: $identity);
-		$run = $row->build(flowId: $flowId, options: $options);
+		$run = $row->build(flowId: $flowId, options: (new FlowRunDebugItems())->options(options: $options, flow: $flow));
 
 		return $this->parkIfAwaiting(run: $this->stores->mapper->insert($run), park: $park);
 	}//end queueRun()
@@ -1002,6 +1017,28 @@ class FlowRunService implements FlowRunServiceInterface {
 		return $this->stores->mapper->hasActiveRun(flowId: $flowId);
 	}//end hasActiveRun()
 
+
+	/**
+	 * Cancel a queued or suspended run, or a running run whose process is gone.
+	 *
+	 * Gone means untouched for the instance's `flow_run_stale_minutes` (15 by default).
+	 *
+	 * @param FlowRun $run         The run.
+	 * @param string  $cancelledBy Who cancels it.
+	 *
+	 * @return FlowRun|null The stopped run, or null when it is still running or finished.
+	 *
+	 * @spec openspec/changes/flow-run-list-and-gone-runs/specs/flow-stale-runs/spec.md
+	 */
+	#[\Override]
+	public function cancel(FlowRun $run, string $cancelledBy): ?FlowRun {
+		$goneMinutes = self::DEFAULT_STALE_MINUTES;
+		if ($this->walk->appConfig !== null) {
+			$goneMinutes = (int)$this->walk->appConfig->getValueString('openregister', 'flow_run_stale_minutes', (string)self::DEFAULT_STALE_MINUTES);
+		}
+
+		return (new FlowRunCancellation(mapper: $this->stores->mapper, goneMinutes: $goneMinutes))->cancel(run: $run, actor: $cancelledBy);
+	}//end cancel()
 
 	/**
 	 * Queue a fresh run that repeats a finished one.
@@ -1891,7 +1928,7 @@ class FlowRunService implements FlowRunServiceInterface {
 			// written back as it was loaded.
 			foreach ($handle->writtenKeys() as $key) {
 				$value    = $handle->get(key: $key);
-				$redacted = ObjectActionSecrets::redactCopies(data: $value, ref: $secretRef);
+				$redacted = (new ObjectActionSecrets())->redactCopies(data: $value, ref: $secretRef);
 				if ($redacted !== $value) {
 					$handle->set(key: $key, value: $redacted);
 				}
@@ -1918,13 +1955,13 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionSecrets is the request-scoped holder of writeOnly inputs.
 	 */
 	private function withoutSecrets(array $result, mixed $secretRef): array {
-		$result['log'] = ObjectActionSecrets::redactLog(log: (array)($result['log'] ?? []), ref: $secretRef);
-		$result['items'] = ObjectActionSecrets::redactItems(items: (array)($result['items'] ?? []), ref: $secretRef);
+		$result['log'] = (new ObjectActionSecrets())->redactLog(log: (array)($result['log'] ?? []), ref: $secretRef);
+		$result['items'] = (new ObjectActionSecrets())->redactItems(items: (array)($result['items'] ?? []), ref: $secretRef);
 		// Copies a later step made (`json.code` from `{{inputs.pin}}`): whole strings only.
-		$result['log']   = (array)ObjectActionSecrets::redactCopies(data: $result['log'], ref: $secretRef);
-		$result['items'] = (array)ObjectActionSecrets::redactCopies(data: $result['items'], ref: $secretRef);
+		$result['log']   = (array)(new ObjectActionSecrets())->redactCopies(data: $result['log'], ref: $secretRef);
+		$result['items'] = (array)(new ObjectActionSecrets())->redactCopies(data: $result['items'], ref: $secretRef);
 		if (is_string($result['error'] ?? null) === true) {
-			$result['error'] = ObjectActionSecrets::redactText(text: $result['error'], ref: $secretRef);
+			$result['error'] = (new ObjectActionSecrets())->redactText(text: $result['error'], ref: $secretRef);
 		}
 
 		return $result;
@@ -2011,7 +2048,11 @@ class FlowRunService implements FlowRunServiceInterface {
 		// merely READS its state should not touch the row on every tick, and a
 		// five-minute schedule makes that difference thousands of writes a week.
 		$this->redactStateWrites(context: $context, secretRef: $secretRef);
-		$this->flowState()->persist(run: $run, context: $context);
+		// A dry run leaves the flow's state as it found it, so the real run after it starts where this one did.
+		if ((new FlowRunMode())->of(context: $context) !== FlowRunMode::DRY_RUN) {
+			$this->flowState()->persist(run: $run, context: $context);
+		}
+
 		$context = $this->withoutLiveEntries(context: $context);
 
 		$this->keepResumeSlots(context: $context, status: (string)($result['status'] ?? FlowRun::STATUS_FAILED));
@@ -2023,7 +2064,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		// second one the moment the first was granted.
 		unset($context[self::SIGNAL_CONTEXT_KEY]);
 
-		return (array)ObjectActionSecrets::redactCopies(data: $context, ref: $secretRef);
+		return (array)(new ObjectActionSecrets())->redactCopies(data: $context, ref: $secretRef);
 	}//end storedContext()
 
 	/**
@@ -2060,7 +2101,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function applyCorrelationKey(FlowRun $run, mixed $secretRef): void {
 		$suspended = ($run->getStatus() === FlowRun::STATUS_SUSPENDED);
 		$correlationKey = $this->correlationKeyFrom(context: (array)$run->getContext(), suspended: $suspended);
-		$run->setCorrelationKey(ObjectActionSecrets::redactCopies(data: $correlationKey, ref: $secretRef));
+		$run->setCorrelationKey((new ObjectActionSecrets())->redactCopies(data: $correlationKey, ref: $secretRef));
 	}//end applyCorrelationKey()
 
 	/**

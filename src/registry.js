@@ -90,7 +90,6 @@ export default {
 	SearchTrailIndex: page(() => import('./views/logs/SearchTrailIndex.vue')),
 	WebhooksIndex: page(() => import('./views/webhooks/WebhooksIndex.vue')),
 	ConsumersIndex: page(() => import('./views/consumers/ConsumersIndex.vue')),
-	FlowDetailSidebar: page(() => import('./views/flows/FlowDetailSidebar.vue')),
 	WebhookLogsIndex: page(() => import('./views/webhooks/WebhookLogsIndex.vue')),
 	AgentsIndex: page(() => import('./views/agents/AgentsIndex.vue')),
 	EndpointsIndex: page(() => import('./views/Endpoint/EndpointsIndex.vue')),

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\HeldGrantAnswer;
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
+use OCA\OpenRegister\Controller\Support\RegisterLanguageCodes;
 use OCA\OpenRegister\Controller\Support\RegisterDownloads;
 use OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher;
 use OCA\OpenRegister\Controller\Support\RegistersControllerServices;
@@ -73,6 +74,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -330,6 +332,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-1
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(): JSONResponse {
 		// Get request parameters for filtering and searching.
 		$params = $this->request->getParams();
@@ -410,17 +413,32 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, string>|null The references.
 	 */
 	private static function wantedSchemas(array $params): ?array {
-		$wanted = ($params['schema'] ?? null);
-		if (is_string($wanted) === true || is_int($wanted) === true) {
-			$wanted = [$wanted];
-		}
-
-		if (is_array($wanted) === false || $wanted === []) {
+		$wanted = self::asList(value: ($params['schema'] ?? null));
+		if ($wanted === []) {
 			return null;
 		}
 
 		return array_map('strval', array_filter($wanted, 'is_scalar'));
 	}//end wantedSchemas()
+
+	/**
+	 * A request parameter as a list: one string or int becomes a list of one, anything else but an array is empty.
+	 *
+	 * @param mixed $value The parameter.
+	 *
+	 * @return array<mixed> The list.
+	 */
+	private static function asList(mixed $value): array {
+		if (is_string($value) === true || is_int($value) === true) {
+			return [$value];
+		}
+
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [];
+	}//end asList()
 
 	/**
 	 * The page of registers a list request asks for.
@@ -482,7 +500,8 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, array<string, mixed>> The serialized registers.
 	 */
 	private function serializedList(array $registers, mixed $extend): array {
-		[$statsByRegisterId, $schemasById] = $this->listStats(registers: $registers, extend: $extend);
+		$listStats = $this->listStats(registers: $registers, extend: $extend);
+		[$statsByRegisterId, $schemasById] = $listStats;
 		$serialized = $this->services->registers->registerSerializer->serializePage(
 			$registers,
 			new RegisterListExtension(extend: $extend, statsByRegister: $statsByRegisterId, schemasById: $schemasById)
@@ -493,7 +512,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		$serialized = $this->withRegisterStats(registers: $serialized, statsByRegisterId: $statsByRegisterId);
 		if (self::wantsSchemaTotals(extend: $extend) === true) {
-			return $this->withSchemaTotals(registers: $serialized, schemasById: $schemasById, statsByRegisterId: $statsByRegisterId);
+			return $this->withSchemaTotals(registers: $serialized, listStats: $listStats);
 		}
 
 		return $serialized;
@@ -508,19 +527,39 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array{0: array<int, array>|null, 1: array<int, mixed>} The counts (null when not asked) and the schemas by id.
 	 */
 	private function listStats(array $registers, mixed $extend): array {
-		$wantsStats = in_array('@self.stats', $extend, true);
-		if ($wantsStats === true && in_array('schemas', $extend, true) === true) {
-			// One batched schema read for the counts and the expansion alike.
-			$schemasById = $this->statistics->schemasOf(registers: $registers);
-		} else if ($wantsStats === true && in_array('@self.schemaStats', $extend, true) === true) {
-			// Totals without the expansion: the counts need only the ids of the schemas that exist.
-			$schemasById = $this->statistics->schemaIdsOf(registers: $registers);
-		} else {
+		$schemasById = $this->statsSchemas(registers: $registers, extend: $extend);
+		if ($schemasById === null) {
 			return [null, []];
 		}
 
 		return [$this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById), $schemasById];
 	}//end listStats()
+
+	/**
+	 * The schemas a list's counts are taken from, as far as `_extend` asks, or null when it asks for no counts.
+	 *
+	 * @param array<int, Register> $registers The page's registers.
+	 * @param mixed                $extend    The `_extend` list.
+	 *
+	 * @return array<int, mixed>|null The schemas (or schema ids) by id.
+	 */
+	private function statsSchemas(array $registers, mixed $extend): ?array {
+		if (in_array('@self.stats', $extend, true) === false) {
+			return null;
+		}
+
+		if (in_array('schemas', $extend, true) === true) {
+			// One batched schema read for the counts and the expansion alike.
+			return $this->statistics->schemasOf(registers: $registers);
+		}
+
+		if (in_array('@self.schemaStats', $extend, true) === true) {
+			// Totals without the expansion: the counts need only the ids of the schemas that exist.
+			return $this->statistics->schemaIdsOf(registers: $registers);
+		}
+
+		return null;
+	}//end statsSchemas()
 
 	/**
 	 * Whether `_extend` asks for per-schema totals next to the schema ids rather than the expanded schemas.
@@ -545,24 +584,22 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * per schema the expansion added (`stats.objects.total`), so the client joins the two lists.
 	 * A schema id the batched read did not resolve (an orphan, a uuid or slug) gets no entry.
 	 *
-	 * @param array<int, array<string, mixed>> $registers         The serialized registers.
-	 * @param array<int, mixed>                $schemasById       The page's existing schema ids (or schemas), by id.
-	 * @param array<int, array>|null           $statsByRegisterId The schema counts per register id.
+	 * @param array<int, array<string, mixed>>                      $registers The serialized registers.
+	 * @param array{0: array<int, array>|null, 1: array<int, mixed>} $listStats What listStats() returns: the schema
+	 *                                                                          counts per register id and the page's
+	 *                                                                          existing schema ids (or schemas) by id.
 	 *
 	 * @return array<int, array<string, mixed>> The registers with a `schemaStats` map.
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md#requirement-the-registers-boot-read-carries-schema-ids-with-their-object-totals
 	 */
-	private function withSchemaTotals(array $registers, array $schemasById, ?array $statsByRegisterId): array {
+	private function withSchemaTotals(array $registers, array $listStats): array {
+		[$statsByRegisterId, $schemasById] = $listStats;
 		foreach ($registers as &$register) {
 			$counts = new SchemaObjectCounts(totals: ($statsByRegisterId[(int) $register['id']] ?? null));
 			$totals = [];
-			foreach (($register['schemas'] ?? []) as $schemaId) {
-				if (is_numeric($schemaId) === false || isset($schemasById[(int) $schemaId]) === false) {
-					continue;
-				}
-
-				$totals[(string) (int) $schemaId] = ['objects' => ['total' => $counts->totalFor(schemaId: (int) $schemaId)]];
+			foreach (self::knownSchemaIds(schemaIds: ($register['schemas'] ?? []), schemasById: $schemasById) as $schemaId) {
+				$totals[(string) $schemaId] = ['objects' => ['total' => $counts->totalFor(schemaId: $schemaId)]];
 			}
 
 			$register['schemaStats'] = (object) $totals;
@@ -571,6 +608,23 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		unset($register);
 		return $registers;
 	}//end withSchemaTotals()
+
+	/**
+	 * The numeric schema ids of a register that the page's batched schema read resolved, as ints, in order.
+	 *
+	 * @param array<int, mixed> $schemaIds   The register's schema references.
+	 * @param array<int, mixed> $schemasById The page's existing schema ids (or schemas), by id.
+	 *
+	 * @return array<int, int> The resolved schema ids.
+	 */
+	private static function knownSchemaIds(array $schemaIds, array $schemasById): array {
+		$known = array_filter(
+			$schemaIds,
+			static fn ($schemaId): bool => is_numeric($schemaId) === true && isset($schemasById[(int) $schemaId]) === true
+		);
+
+		return array_map('intval', array_values($known));
+	}//end knownSchemaIds()
 
 	/**
 	 * The limit and offset a list request asks for; a page with a limit sets the offset.
@@ -631,6 +685,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-2
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show($id): JSONResponse {
 		try {
 			return $this->shownRegister(id: $id);
@@ -725,7 +780,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return JSONResponse JSON response with created register or error
 	 *
 	 * @psalm-return JSONResponse<201, Register,
-	 *     array{}>|JSONResponse<403|409|500, array{error: string},
+	 *     array{}>|JSONResponse<400|403|409|500, array{error: string},
 	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
@@ -739,6 +794,14 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		}
 
 		$data = $this->createFields();
+
+		$invalid = (new RegisterLanguageCodes())->invalidCodes(languages: ($data['languages'] ?? null));
+		if ($invalid !== []) {
+			return new JSONResponse(
+				data: ['error' => 'Invalid language code: '.implode(', ', $invalid)],
+				statusCode: 400
+			);
+		}
 
 		try {
 			return new JSONResponse(data: $this->createRegister(data: $data), statusCode: 201);
@@ -869,6 +932,14 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	private function updateRefusal(Register $existing, array $document): ?JSONResponse {
 		if ($this->checkRegisterManagePermission(register: $existing) === false) {
 			return new JSONResponse(data: ['error' => 'User does not have permission to manage this register'], statusCode: 403);
+		}
+
+		$invalid = (new RegisterLanguageCodes())->invalidCodes(languages: ($document['languages'] ?? null));
+		if ($invalid !== []) {
+			return new JSONResponse(
+				data: ['error' => 'Invalid language code: '.implode(', ', $invalid)],
+				statusCode: 400
+			);
 		}
 
 		return $this->grantCeilingRefusal(existing: $existing, document: $document)

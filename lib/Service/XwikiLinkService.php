@@ -603,7 +603,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 * @return array<string,mixed>
 	 */
 	private function searchFilters(ListQuery $page): array {
-		$filters = ['_limit' => $page->limit, '_page' => (int)(floor($page->offset / $page->limit) + 1)];
+		$filters = ['_limit' => $page->limit, '_page' => ((int) floor($page->offset / $page->limit) + 1)];
 		if ($page->search !== null && trim($page->search) !== '') {
 			$filters['_search'] = trim($page->search);
 		}

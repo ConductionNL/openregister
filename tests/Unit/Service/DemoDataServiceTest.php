@@ -172,6 +172,10 @@ class DemoDataServiceTest extends TestCase {
 		$importer = new class {
 			public array $seen = [];
 
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp(appId: $import->appId, data: $import->data, version: $import->version, force: $import->force);
+			}
+
 			public function importFromApp(string $appId, array $data, string $version, bool $force): array {
 				$this->seen = ['appId' => $appId, 'version' => $version, 'force' => $force];
 

@@ -50,6 +50,7 @@ be deterministic and unit-testable without a database or Nextcloud runtime.
 - **WHEN** the deadline is extended
 - **THEN** the extended deadline MUST be exactly two months after the base due date
 - **AND** a second extension attempt MUST be rejected (the deadline may be extended only once)
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectDeadlineTest::testExtendAddsTwoMonthsToBaseDueDate and phpunit:Service\Gdpr\DataSubjectDeadlineTest::testASecondExtensionIsRefused
 
 #### Scenario: A handler extends a case's deadline once
 - **GIVEN** a data-subject-request case with a `dueAt` and no `extendedUntil`, and a handler who may act on it
@@ -63,6 +64,7 @@ be deterministic and unit-testable without a database or Nextcloud runtime.
 - **WHEN** overdue status is evaluated
 - **THEN** it MUST report overdue
 - **AND** a request whose due date is in the future MUST report not-overdue
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectDeadlineTest::testIsOverdueWhenReferenceIsPastDeadline and phpunit:Service\Gdpr\DataSubjectDeadlineTest::testIsNotOverdueWhenDeadlineInFuture
 
 ### Requirement: Consumable RBAC + tenant scoped data-subject-request service
 OpenRegister SHALL expose a `DataSubjectRequestService` that any app can resolve
@@ -143,12 +145,14 @@ hold cannot be resolved SHALL be counted as protected and named.
 - **GIVEN** a data subject present on twelve objects, four of them under retention
 - **WHEN** the erasure is previewed
 - **THEN** eight are reported as erasable, four as protected, and nothing is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Erasure\ErasurePreviewServiceTest::testTheGemeenteCanAnswerTheSubjectHonestly
 
 #### Scenario: an unresolvable hold is protected, not erased
 
 - **GIVEN** an object whose retention cannot be resolved
 - **WHEN** the preview runs
 - **THEN** it is counted as protected and named
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Erasure/ErasurePreviewServiceTest.php::testAnUnresolvableHoldIsProtectedNotErased (phpunit)
 
 ### Requirement: An erasure runs from an approved preview through the recorded destruction (REQ-DSR-002)
 
@@ -162,12 +166,14 @@ The audit of the erasure SHALL survive the erasure.
 - **GIVEN** an approved erasure preview
 - **WHEN** it runs
 - **THEN** each destroyed item has a destruction record naming the request
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Erasure/ErasureRunnerTest.php::testOneDestructionPathOneRecord (phpunit)
 
 #### Scenario: an unapproved erasure does not run
 
 - **GIVEN** a preview that has not been approved
 - **WHEN** the erasure is started
 - **THEN** it is refused and nothing is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Erasure\ErasurePreviewStoreTest::testAnUnapprovedErasureDoesNotRun
 
 ### Requirement: A data subject takes their own machine readable export (REQ-DSR-003)
 
@@ -239,6 +245,7 @@ audit entry SHALL be altered.
 - **GIVEN** the same record with audit entries about other properties
 - **WHEN** it is anonymised
 - **THEN** those entries are unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Archival\AuditTrailAnonymisationTargetTest::testUnrelatedEntriesAreUnchanged
 
 ### Requirement: Discovery also finds records through schema-declared subject id fields
 
@@ -257,6 +264,7 @@ audit entry SHALL be altered.
 - **GIVEN** an enrolment whose `learnerId` is `5b1c-aaaa`
 - **WHEN** discovery runs for `5b1c` in `ilike` mode
 - **THEN** that enrolment is not returned through its declared field
+- @e2e exclude covered by tests/Unit/Service/Gdpr/DataSubjectRequestServiceDeclaredFieldsTest.php::testNoFuzzyMatchOnAnId (phpunit)
 
 ### Requirement: Each discovered object records what included it
 
@@ -268,6 +276,7 @@ Results from the entity index and from the declared subject id fields SHALL be m
 - **WHEN** the subject's data is discovered
 - **THEN** the enrolment is listed once
 - **AND** it carries both `gdprEntities` and `subjectFields`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectRequestServiceDeclaredFieldsTest::testAnObjectFoundByBothSourcesCarriesBothReasons
 
 ### Requirement: Declared-field results are scoped and held like entity-index results
 
@@ -279,12 +288,14 @@ RBAC, tenant scoping and legal holds SHALL apply to objects found through a decl
 - **WHEN** `erase()` runs for the subject in pseudonymise mode
 - **THEN** the two enrolments without a hold are pseudonymised through the audited write path
 - **AND** the held one is reported as held and left unchanged
+- @e2e exclude covered by tests/Unit/Service/Gdpr/DataSubjectRequestServiceDeclaredFieldsTest.php::testAnErasureReachesRecordsKeyedOnTheId (phpunit)
 
 #### Scenario: a record the handler may not read stays out
 
 - **GIVEN** an enrolment keyed on the subject in an organisation the handler does not belong to
 - **WHEN** the handler requests the subject's data
 - **THEN** that enrolment is not returned
+- @e2e exclude covered by tests/Unit/Service/Gdpr/DataSubjectRequestServiceDeclaredFieldsTest.php::testARecordTheHandlerMayNotReadStaysOut (phpunit)
 
 ### Requirement: Discovery also finds drafts that carry the subject id
 
@@ -295,6 +306,7 @@ A draft holds half-filled form input, and its creation listeners are held until 
 - **GIVEN** a schema that declares `learnerId` as a subject id field, and a draft enrolment whose `learnerId` is the subject
 - **WHEN** the handler requests the subject's data
 - **THEN** the declared-field search asks for drafts too and the draft enrolment is among the hits
+- @e2e exclude discovery runs in PHP and over the API, no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectRequestServiceDeclaredFieldsTest::testADraftEnrolmentKeyedOnTheSubjectIsFound
 
 ### Requirement: A data-subject request also finds the subject in drafts
 
@@ -305,12 +317,14 @@ The entity index is filled by the detector when an object is created or updated,
 - **GIVEN** a draft whose `note` reads `Bel jan@example.nl terug`, and no index entry for it
 - **WHEN** the handler requests the data of `jan@example.nl`
 - **THEN** the draft is among the hits with that note as a matched value of category `draft`
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Subject/SubjectDraftTextIndexTest.php::testEveryTablesDraftsAreReadScopedAndTheHoldingValuesReturned (phpunit)
 
 #### Scenario: an exact request does not match part of a word
 
 - **GIVEN** drafts named `Janssen` and `Jan de Vries`
 - **WHEN** the handler requests `jan` in `exact` mode
 - **THEN** only `Jan de Vries` is returned; in `ilike` mode both are
+- @e2e exclude discovery runs in PHP and over the API, no screen of its own; asserted by phpunit:Service\Gdpr\Subject\SubjectDraftTextIndexTest::testExactIsAWholeWordAndIlikeASubstring
 
 #### Scenario: a published record that mentions the subject is not a draft hit
 

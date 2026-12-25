@@ -207,9 +207,9 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	 */
 	private function handlerWithDb(): MagicSearchHandler {
 		$queryBuilder = $this->createMock(IQueryBuilder::class);
-		$queryBuilder->method('getConnection')->willReturn(
-			$this->createMock(IDBConnection::class)
-		);
+		$connection = $this->createMock(IDBConnection::class);
+		$connection->method('quote')->willReturnCallback(static fn (string $value): string => "'".$value."'");
+		$queryBuilder->method('getConnection')->willReturn($connection);
 
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
@@ -260,6 +260,18 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 
 		$this->assertContains('_archived IS NULL', $conditions);
 	}//end testTheUnionPathExcludesArchivedByDefault()
+
+	/**
+	 * A free-text search is a working-list read too: the word never reaches
+	 * an archived row.
+	 *
+	 * @return void
+	 */
+	public function testASearchForAWordExcludesArchivedRows(): void {
+		$conditions = $this->handlerWithDb()->buildWhereClause(request: new WhereClauseRequest(query: ['_search' => 'Bouwvergunning'], table: new MagicReadTable(schema: new Schema())));
+
+		$this->assertContains('_archived IS NULL', $conditions);
+	}//end testASearchForAWordExcludesArchivedRows()
 
 	/**
 	 * `_archived=true` flips the same path to the archived lens.

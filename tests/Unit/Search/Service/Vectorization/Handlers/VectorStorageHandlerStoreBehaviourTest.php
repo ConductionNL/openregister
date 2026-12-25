@@ -135,6 +135,20 @@ class VectorStorageHandlerStoreBehaviourTest extends TestCase
         $this->assertStringEndsWith("='nomic'", $this->params['embedding_model']);
     }//end testChunkTextIsStrippedOfControlCharsInvalidBytesAndExtraWhitespace()
 
+    /**
+     * The spec's own input: the NUL byte goes, the tab+newline run collapses to one space.
+     *
+     * @spec openspec/specs/vector-embeddings/spec.md#scenario-sanitizetext-strips-control-chars-and-normalises-whitespace
+     *
+     * @return void
+     */
+    public function testSanitizeTextOnTheSpecInput(): void
+    {
+        $this->handler(dimension: null)->storeVector($this->vector("hello\x00world\t\t\nfoo", []));
+
+        $this->assertStringEndsWith("='helloworld foo'", $this->params['chunk_text']);
+    }//end testSanitizeTextOnTheSpecInput()
+
     public function testMissingTextAndEmptyMetadataAreStoredAsNull(): void
     {
         $this->handler(dimension: null)->storeVector($this->vector(null, []));

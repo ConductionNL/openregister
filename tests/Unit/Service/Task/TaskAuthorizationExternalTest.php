@@ -94,6 +94,7 @@ class TaskAuthorizationExternalTest extends TestCase {
 	 * @param string $uid The caller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-claim-and-delegate-are-refused-on-an-external-task
 	 */
 	#[DataProvider('refusedVerbsAndCallers')]
 	public function testPoolingAndMandateVerbsAreRefusedForEveryoneNamingTheType(string $verb, string $uid): void {
@@ -153,6 +154,25 @@ class TaskAuthorizationExternalTest extends TestCase {
 			}
 		}
 	}//end testAnUndeterminableComparisonDenies()
+
+	/**
+	 * A completion whose acting subject cannot be resolved to a party is denied, and the denial carries a reason.
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-an-unresolvable-subject-is-denied
+	 */
+	public function testAnUnresolvableSubjectIsDeniedWithAReason(): void {
+		$task = $this->externalTask();
+		$task->setAssignee('party:bsn-1');
+
+		try {
+			(new TaskAuthorizationService())->assertMay(act: new TaskAct(verb: 'complete', actor: 'party:'), task: $task);
+			$this->fail('An unresolvable subject was admitted.');
+		} catch (TaskAccessDeniedException $denied) {
+			$this->assertNotSame('', trim($denied->getMessage()));
+			$this->assertStringContainsString('complete', $denied->getMessage());
+		}
+	}//end testAnUnresolvableSubjectIsDeniedWithAReason()
 
 	/**
 	 * Cancel stays the requester's (and the administrator's); the party and a

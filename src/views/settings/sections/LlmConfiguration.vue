@@ -444,6 +444,9 @@ import ObjectVectorizationModal from '../../../modals/settings/ObjectVectorizati
 import { freshState } from '../../../services/initialState.js'
 import { useSettingsStore } from '../../../store/settings.js'
 
+/** The endpoint that forces the database information to be read again. */
+const DATABASE_REFRESH_URL = '/apps/openregister/api/v1/settings/database/refresh'
+
 /**
  * Where each provider keeps its embedding model: [config key, model key].
  */
@@ -857,11 +860,7 @@ export default {
 		async refreshDatabaseInfo() {
 			this.refreshingDatabase = true
 			try {
-				await axios.post(
-					generateUrl(
-						'/apps/openregister/api/v1/settings/database/refresh',
-					),
-				)
+				await axios.post(generateUrl(DATABASE_REFRESH_URL))
 				await this.loadDatabaseInfo()
 				showSuccess(this.t('openregister', 'Database information refreshed'))
 			} catch (error) {

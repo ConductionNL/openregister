@@ -84,21 +84,14 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @var int
 	 */
-	private const DEFAULT_CHUNK_SIZE = 1000;
+	private const DEFAULT_CHUNK_SIZE = DocumentChunker::DEFAULT_CHUNK_SIZE;
 
 	/**
 	 * Default overlap size in characters
 	 *
 	 * @var int
 	 */
-	private const DEFAULT_CHUNK_OVERLAP = 200;
-
-	/**
-	 * Maximum chunks per file (safety limit)
-	 *
-	 * @var int
-	 */
-	private const MAX_CHUNKS_PER_FILE = 1000;
+	private const DEFAULT_CHUNK_OVERLAP = DocumentChunker::DEFAULT_CHUNK_OVERLAP;
 
 	/**
 	 * Maximum number of findUntrackedFiles() windows a single extractPendingFiles()
@@ -108,13 +101,6 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @var int
 	 */
 	private const MAX_PENDING_WINDOWS = 10;
-
-	/**
-	 * Minimum chunk size in characters
-	 *
-	 * @var int
-	 */
-	private const MIN_CHUNK_SIZE = TextSplitPass::MIN_CHUNK_SIZE;
 
 	/**
 	 * Shortest shared run read as chunk overlap when text is stitched back.
@@ -128,7 +114,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @var string
 	 */
-	private const RECURSIVE_CHARACTER = 'RECURSIVE_CHARACTER';
+	private const RECURSIVE_CHARACTER = DocumentChunker::RECURSIVE_CHARACTER;
 
 	/**
 	 * How each archive member is chunked: as a single file is.
@@ -138,13 +124,6 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	private const ARCHIVE_CHUNKING = [
 		'chunk_size' => self::DEFAULT_CHUNK_SIZE, 'chunk_overlap' => self::DEFAULT_CHUNK_OVERLAP, 'strategy' => self::RECURSIVE_CHARACTER,
 	];
-
-	/**
-	 * Fixed size splitting strategy
-	 *
-	 * @var string
-	 */
-	private const FIXED_SIZE = 'FIXED_SIZE';
 
 	/**
 	 * Chunk metadata summary keys and the payload key each one is read from.
@@ -167,12 +146,11 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	];
 
 	/**
-	 * The separators recursive chunking tries, in order of preference:
-	 * paragraphs, lines, sentences, clauses, words.
+	 * Splits extracted text into chunks.
 	 *
-	 * @var string[]
+	 * @var DocumentChunker
 	 */
-	private const CHUNK_SEPARATORS = ["\n\n", "\n", '. ', '! ', '? ', '; ', ', ', ' '];
+	public readonly DocumentChunker $chunker;
 
 	/**
 	 * Constructor
@@ -188,6 +166,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		private readonly TextExtractionAnalysis $analysis,
 		private readonly TextExtractionReaders $readers,
 	) {
+		$this->chunker = new DocumentChunker(logger: $analysis->logger);
 	}//end __construct()
 
 	/**
@@ -1292,18 +1271,11 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * }>
 	 */
 	private function textToChunks(array $payload, array $options = []): array {
-		$chunkSize = (int)($options['chunk_size'] ?? self::DEFAULT_CHUNK_SIZE);
-		$chunkOverlap = (int)($options['chunk_overlap'] ?? self::DEFAULT_CHUNK_OVERLAP);
-		$strategy = (string)($options['strategy'] ?? self::RECURSIVE_CHARACTER);
-
-		// Generate the low-level chunks.
-		$rawChunks = $this->chunkDocument(
-			text: $payload['text'],
-			options: ['chunk_size' => $chunkSize, 'chunk_overlap' => $chunkOverlap, 'strategy' => $strategy]
-		);
+		$chunkOptions = $this->chunkingOptions(options: $options);
+		$rawChunks = $this->chunker->chunkDocument(text: $payload['text'], options: $chunkOptions);
 
 		$mappedChunks = [];
-		$recordPayload = array_merge($payload, ['overlap_size' => $chunkOverlap]);
+		$recordPayload = array_merge($payload, ['overlap_size' => $chunkOptions['chunk_overlap']]);
 
 		foreach (array_values($rawChunks) as $index => $chunk) {
 			$mappedChunks[] = ['chunk_index' => $index] + $this->chunkRecord(chunk: $chunk, payload: $recordPayload);
@@ -1311,6 +1283,21 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		return $mappedChunks;
 	}//end textToChunks()
+
+	/**
+	 * The chunking options with their defaults filled in.
+	 *
+	 * @param array<string, mixed> $options The caller's chunking options.
+	 *
+	 * @return array{chunk_size: int, chunk_overlap: int, strategy: string} The options chunkDocument() reads.
+	 */
+	private function chunkingOptions(array $options): array {
+		return [
+			'chunk_size' => (int)($options['chunk_size'] ?? self::DEFAULT_CHUNK_SIZE),
+			'chunk_overlap' => (int)($options['chunk_overlap'] ?? self::DEFAULT_CHUNK_OVERLAP),
+			'strategy' => (string)($options['strategy'] ?? self::RECURSIVE_CHARACTER),
+		];
+	}//end chunkingOptions()
 
 	/**
 	 * Translate one chunk's metadata to a persistence-friendly structure (without its index).
@@ -2409,337 +2396,6 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	}//end parseEmlStructured()
 
 	/**
-	 * Chunk a document into smaller pieces for processing
-	 *
-	 * This method splits text into manageable chunks with optional overlap.
-	 * Supports multiple chunking strategies.
-	 *
-	 * @param string $text The text to chunk
-	 * @param array $options Chunking options (chunk_size, chunk_overlap, strategy)
-	 *
-	 * @return (int|mixed|string)[][] Array of text chunks
-	 *
-	 * @psalm-return array<int<0, max>, array{text: mixed|string, start_offset: int|mixed, end_offset: int|mixed}>
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public function chunkDocument(string $text, array $options = []): array {
-		$chunkSize    = $options['chunk_size'] ?? self::DEFAULT_CHUNK_SIZE;
-		$chunkOverlap = $options['chunk_overlap'] ?? self::DEFAULT_CHUNK_OVERLAP;
-		$strategy     = $options['strategy'] ?? self::RECURSIVE_CHARACTER;
-
-		$this->logChunking(textLength: strlen($text), settings: ['chunk_size' => $chunkSize, 'chunk_overlap' => $chunkOverlap, 'strategy' => $strategy]);
-
-		$startTime = microtime(true);
-
-		// Clean the text first, then split it with the chosen strategy and respect the max chunks limit.
-		$chunks = $this->splitText(
-			text: $this->cleanText(text: $text),
-			plan: new ChunkingPlan(strategy: $strategy, sizing: new ChunkSizing(size: $chunkSize, overlap: $chunkOverlap))
-		);
-		$chunks = $this->capChunks(chunks: $chunks);
-
-		$this->logChunked(chunks: $chunks, startTime: $startTime);
-		return $chunks;
-	}//end chunkDocument()
-
-	/**
-	 * Log the start of a chunking run.
-	 *
-	 * @param int   $textLength The length of the text to chunk.
-	 * @param array $settings   chunk_size, chunk_overlap and strategy, as chunkDocument() resolved them.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function logChunking(int $textLength, array $settings): void {
-		$this->analysis->logger->debug(
-			message: '[TextExtractionService] Chunking document',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'text_length' => $textLength] + $settings
-		);
-	}//end logChunking()
-
-	/**
-	 * Split cleaned text with a chunking strategy; any strategy but FIXED_SIZE splits recursively.
-	 *
-	 * Empty text has no chunks.
-	 *
-	 * @param string       $text The cleaned text.
-	 * @param ChunkingPlan $plan The chunking strategy and the target chunk sizing.
-	 *
-	 * @return array The chunks.
-	 */
-	private function splitText(string $text, ChunkingPlan $plan): array {
-		if ($text === '') {
-			return [];
-		}
-
-		if ($plan->strategy === self::FIXED_SIZE) {
-			return $this->chunkFixedSize(text: $text, sizing: $plan->sizing);
-		}
-
-		return $this->chunkRecursive(text: $text, sizing: $plan->sizing);
-	}//end splitText()
-
-	/**
-	 * Keep at most MAX_CHUNKS_PER_FILE chunks, warning when a file has more.
-	 *
-	 * @param array $chunks The chunks.
-	 *
-	 * @return array The chunks, truncated to the limit.
-	 */
-	private function capChunks(array $chunks): array {
-		if (count($chunks) <= self::MAX_CHUNKS_PER_FILE) {
-			return $chunks;
-		}
-
-		$this->analysis->logger->warning(
-			message: '[TextExtractionService] File exceeds max chunks, truncating',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'chunks' => count($chunks), 'max' => self::MAX_CHUNKS_PER_FILE]
-		);
-		return array_slice($chunks, 0, self::MAX_CHUNKS_PER_FILE);
-	}//end capChunks()
-
-	/**
-	 * Log how many chunks a document gave and how long chunking took.
-	 *
-	 * @param array $chunks    The chunks.
-	 * @param float $startTime When chunking started (microtime).
-	 *
-	 * @return void
-	 */
-	private function logChunked(array $chunks, float $startTime): void {
-		$chunkingTime = round((microtime(true) - $startTime) * 1000, 2);
-
-		$this->analysis->logger->debug(
-			message: '[TextExtractionService] Document chunked successfully',
-			context: [
-				'file' => __FILE__, 'line' => __LINE__, 'chunk_count' => count($chunks), 'chunking_time_ms' => $chunkingTime,
-				'avg_chunk_size' => $this->calculateAvgChunkSize(chunks: $chunks),
-			]
-		);
-	}//end logChunked()
-
-	/**
-	 * Clean text by removing excessive whitespace and normalizing
-	 *
-	 * @param string $text Text to clean
-	 *
-	 * @return string Cleaned text
-	 */
-	private function cleanText(string $text): string {
-		// Remove null bytes.
-		$text = str_replace("\0", '', $text);
-
-		// Normalize line endings.
-		$text = str_replace(["\r\n", "\r"], "\n", $text);
-
-		// Remove excessive whitespace but preserve paragraph breaks.
-		$text = preg_replace('/[ \t]+/', ' ', $text);
-		$text = preg_replace('/\n{3,}/', "\n\n", $text);
-
-		return trim($text);
-	}//end cleanText()
-
-	/**
-	 * Chunk text using fixed size with overlap
-	 *
-	 * @param string      $text   Text to chunk
-	 * @param ChunkSizing $sizing Target chunk size and overlap size
-	 *
-	 * @return (int|string)[][] Array of chunk objects with text, start_offset, end_offset
-	 *
-	 * @psalm-return array<int<0, max>, array{text: string, start_offset: int<0, max>, end_offset: int<0, max>}>
-	 */
-	private function chunkFixedSize(string $text, ChunkSizing $sizing): array {
-		if (strlen($text) <= $sizing->size) {
-			return $this->wholeTextChunk(text: $text);
-		}
-
-		return $this->fixedWindows(text: $text, sizing: $sizing);
-	}//end chunkFixedSize()
-
-	/**
-	 * The overlapping fixed-size windows of a text longer than one chunk.
-	 *
-	 * @param string      $text   Text to chunk, longer than the chunk size.
-	 * @param ChunkSizing $sizing Target chunk size and overlap size
-	 *
-	 * @return array<int, array{text: string, start_offset: int, end_offset: int}>
-	 */
-	private function fixedWindows(string $text, ChunkSizing $sizing): array {
-		$chunks = [];
-		$offset = 0;
-		while ($offset < strlen($text)) {
-			$chunk = $this->fixedWindow(text: substr($text, $offset, ($sizing->size + 1)), chunkSize: $sizing->size);
-			array_push($chunks, ...$this->keptWindow(chunk: $chunk, offset: $offset));
-
-			// If chunk cannot advance past overlap (e.g. final sliver of text),
-			// stop: the remainder is already captured above or too small to emit.
-			// Prevents an infinite loop on a tail no longer than the overlap.
-			$advance = (strlen($chunk) - $sizing->overlap);
-			if ($advance < 1) {
-				break;
-			}
-
-			$offset += $advance;
-		}//end while
-
-		return $chunks;
-	}//end fixedWindows()
-
-	/**
-	 * A window as a trimmed chunk, or nothing when it is too small to emit.
-	 *
-	 * @param string $chunk  The window's text.
-	 * @param int    $offset Where the window starts in the text.
-	 *
-	 * @return array<int, array{text: string, start_offset: int, end_offset: int}> Zero or one chunk.
-	 */
-	private function keptWindow(string $chunk, int $offset): array {
-		if (strlen(trim($chunk)) < self::MIN_CHUNK_SIZE) {
-			return [];
-		}
-
-		return [$this->trimmedChunk(chunk: $chunk, offset: $offset)];
-	}//end keptWindow()
-
-	/**
-	 * The one chunk of a text that fits a chunk.
-	 *
-	 * @param string $text The text.
-	 *
-	 * @return list<array{text: string, start_offset: int, end_offset: int}> The chunk.
-	 */
-	private function wholeTextChunk(string $text): array {
-		return [['text' => $text, 'start_offset' => 0, 'end_offset' => strlen($text)]];
-	}//end wholeTextChunk()
-
-	/**
-	 * The next fixed-size window, broken at a word boundary when one sits near its end.
-	 *
-	 * @param string $text      The text from the window's start, one character past the window when more follows.
-	 * @param int    $chunkSize Target chunk size.
-	 *
-	 * @return string The window.
-	 */
-	private function fixedWindow(string $text, int $chunkSize): string {
-		if (strlen($text) <= $chunkSize) {
-			return $text;
-		}
-
-		$chunk = substr($text, 0, $chunkSize);
-		$lastSpace = strrpos($chunk, ' ');
-		if ($lastSpace !== false && $lastSpace > $chunkSize * 0.8) {
-			return substr($chunk, 0, $lastSpace);
-		}
-
-		return $chunk;
-	}//end fixedWindow()
-
-	/**
-	 * A chunk with its offsets aligned to the trimmed text that is stored.
-	 *
-	 * Trimming drops leading whitespace, so the first character of `text_content`
-	 * sits that many bytes after the window start. Persisting the raw offset would
-	 * make every regex offset computed against `text_content` (and added to
-	 * start_offset by ChunkTextMatcher) wrong by that amount, and two overlapping
-	 * chunks would derive DIFFERENT absolute positions for the same occurrence,
-	 * defeating absolute-position dedup (design D2).
-	 *
-	 * @param string $chunk  The window.
-	 * @param int    $offset Its absolute start.
-	 *
-	 * @return array{text: string, start_offset: int, end_offset: int} The chunk.
-	 */
-	private function trimmedChunk(string $chunk, int $offset): array {
-		$trimmed = trim($chunk);
-		$start = ($offset + strlen($chunk) - strlen(ltrim($chunk)));
-
-		return ['text' => $trimmed, 'start_offset' => $start, 'end_offset' => ($start + strlen($trimmed))];
-	}//end trimmedChunk()
-
-	/**
-	 * Chunk text recursively by trying different separators
-	 *
-	 * This method tries to split by:
-	 * 1. Double newlines (paragraphs)
-	 * 2. Single newlines (lines)
-	 * 3. Sentence endings (. ! ?)
-	 * 4. Clauses (; ,)
-	 * 5. Words (spaces)
-	 *
-	 * @param string      $text   Text to chunk
-	 * @param ChunkSizing $sizing Target chunk size and overlap size
-	 *
-	 * @return (int|mixed|string)[][] Array of chunk objects with text, start_offset, end_offset
-	 *
-	 * @psalm-return array<int<0, max>, array{text: mixed|string, start_offset: int|mixed, end_offset: int|mixed}>
-	 */
-	private function chunkRecursive(string $text, ChunkSizing $sizing): array {
-		// If text is already small enough, return it.
-		if (strlen($text) <= $sizing->size) {
-			return $this->wholeTextChunk(text: $text);
-		}
-
-		return $this->recursiveSplit(text: $text, level: new SplitLevel(separators: self::CHUNK_SEPARATORS, sizing: $sizing));
-	}//end chunkRecursive()
-
-	/**
-	 * Recursively split text using different separators
-	 *
-	 * @param string     $text  Text to split
-	 * @param SplitLevel $level The separators still to try and the target chunk sizing
-	 *
-	 * @return (int|mixed|string)[][] Array of chunk objects with text, start_offset, end_offset
-	 *
-	 * @psalm-return array<int<0, max>, array{text: mixed|string, start_offset: int|mixed, end_offset: int|mixed}>
-	 *
-	 */
-	private function recursiveSplit(string $text, SplitLevel $level): array {
-		if (strlen($text) <= $level->sizing->size) {
-			return $this->wholeTextChunk(text: $text);
-		}
-
-		if ($level->separators === []) {
-			return $this->chunkFixedSize(text: $text, sizing: $level->sizing);
-		}
-
-		$separator = $level->separators[0];
-		$pass = new TextSplitPass(separator: $separator, chunkSize: $level->sizing->size, chunkOverlap: $level->sizing->overlap);
-		foreach (explode($separator, $text) as $piece) {
-			if ($this->placePiece(pass: $pass, piece: $piece) === false) {
-				// A single piece larger than a chunk is split on the next separator.
-				$pass->addSplitPiece(piece: $piece, subChunks: $this->recursiveSplit(text: $piece, level: $level->deeper()));
-			}
-		}
-
-		return $pass->chunks();
-	}//end recursiveSplit()
-
-	/**
-	 * Place one piece in a split pass: appended, or closing the current chunk.
-	 *
-	 * @param TextSplitPass $pass  The pass over one separator.
-	 * @param string        $piece The piece.
-	 *
-	 * @return bool False when the piece is larger than a chunk and must be split on the next separator.
-	 */
-	private function placePiece(TextSplitPass $pass, string $piece): bool {
-		if ($pass->append(piece: $piece) === true) {
-			return true;
-		}
-
-		if ($pass->hasCurrent() === true) {
-			$pass->closeWith(piece: $piece);
-			return true;
-		}
-
-		return false;
-	}//end placePiece()
-
-	/**
 	 * Check if MIME type is a Word document
 	 *
 	 * @param string $mimeType MIME type to check
@@ -2785,44 +2441,4 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		return 'heuristic';
 	}//end getDetectionMethod()
-
-	/**
-	 * Calculate average chunk size from chunks array
-	 *
-	 * @param array $chunks Array of chunk arrays with 'text' key
-	 *
-	 * @return float Average chunk size in characters
-	 *
-	 */
-	private function calculateAvgChunkSize(array $chunks): float {
-		if ($chunks === []) {
-			return 0.0;
-		}
-
-		$totalSize = 0;
-		foreach ($chunks as $chunk) {
-			$totalSize += strlen($this->chunkText(chunk: $chunk));
-		}
-
-		return round($totalSize / count($chunks), 2);
-	}//end calculateAvgChunkSize()
-
-	/**
-	 * The text of a chunk, which is a row with a `text` key or a plain string.
-	 *
-	 * @param mixed $chunk The chunk.
-	 *
-	 * @return string The text; empty for anything else.
-	 */
-	private function chunkText(mixed $chunk): string {
-		if (is_string($chunk) === true) {
-			return $chunk;
-		}
-
-		if (is_array($chunk) === true) {
-			return ($chunk['text'] ?? '');
-		}
-
-		return '';
-	}//end chunkText()
 }//end class

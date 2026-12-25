@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
@@ -308,7 +309,7 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 			$this->assertSame(['cause' => 'import', 'run' => 'example-set:demo'], $cause);
 		}
 
-		$this->assertSame('person', \OCA\OpenRegister\Service\WriteCause::current()['cause'], 'the cause ends with the run');
+		$this->assertSame('person', (new \OCA\OpenRegister\Service\WriteCause())->current()['cause'], 'the cause ends with the run');
 	}//end testEveryWriteOfAnInstallAndARefreshIsCausedByTheSet()
 
 	public function testARefreshRewritesTheDeclaredObjectsToTodaysValues(): void {
@@ -514,6 +515,68 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$rows = $this->store->rowsMatching(table: new RegisterSchemaRef(register: 'cases', schema: 'case'), where: ['title' => 'Warmtenet Oost']);
 		$this->assertCount(1, $rows);
 		$this->assertSame('form-7', $rows[0]['formBinding']);
+	}
+
+	/**
+	 * An object reference does not cross fragments: the `cases` fragment
+	 * declares case-1, and the `portal` fragment's object names
+	 * `{{object:case-1.id}}`. The check refuses the placeholder (the portal
+	 * fragment must look the case up on a business key instead), and a refused
+	 * set writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-object-reference-does-not-cross-fragments
+	 */
+	public function testAnObjectReferenceToAnotherFragmentIsRefused(): void {
+		$this->app(app: 'portal', fragment: ['objects' => [['key' => 'p-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['case' => '{{object:case-1.id}}']]]]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+
+		$this->assertCount(1, $check['refusals']);
+		$this->assertStringContainsString('{{object:case-1.id}}', $check['refusals'][0]);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertNotSame([], $report['refusals']);
+		$this->assertSame(0, $this->store->creates, 'a refused set writes nothing');
+	}
+
+	/**
+	 * A change does not raise the object count: a fragment with ten
+	 * `cases case` objects and two changes on `cases case` is checked as its
+	 * objects plus 2 change(s), and installed as its objects declared; the two
+	 * changes are counted apart and never as objects. (The base fixture's
+	 * `cases` fragment declares two `cases case` objects of its own, so the
+	 * objects count is 10 + 2.)
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-change-does-not-raise-the-object-count
+	 */
+	public function testAChangeDoesNotRaiseTheObjectCount(): void {
+		$objects = [];
+		foreach (range(1, 10) as $n) {
+			$objects[] = ['key' => 'dossier-' . $n, 'register' => 'cases', 'schema' => 'case', 'data' => ['title' => 'Dossier ' . $n]];
+		}
+
+		$this->app(app: 'dossiq', fragment: [
+			'objects' => $objects,
+			'changes' => [
+				['key' => 'close-1', 'register' => 'cases', 'schema' => 'case', 'object' => 'dossier-1', 'set' => ['status' => 'closed']],
+				['key' => 'close-2', 'register' => 'cases', 'schema' => 'case', 'object' => 'dossier-2', 'set' => ['status' => 'closed']],
+			],
+		]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertSame(12, $check['checked']['cases case']);
+		$this->assertSame(2, $check['checkedChanges']['cases case']);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string)json_encode($report));
+		$this->assertSame(12, $report['types']['cases case']['declared']);
 	}
 
 	public function testAChangeOnAnObjectNoFragmentDeclaresStillRefusesTheCheck(): void {

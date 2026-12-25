@@ -39,6 +39,7 @@ carried, not interpreted.
 - **THEN** both MUST succeed with the same lifecycle states and the same
   audit entries
 - **AND** neither MUST require a flow definition to exist
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskServiceTest::testARunlessTaskCompletesIdenticallyToARunfulOne
 
 #### Scenario: A titleless task still displays
 
@@ -47,6 +48,7 @@ carried, not interpreted.
 - **THEN** the response MUST carry a non-empty display title derived from
   the task action and the subject
 - **AND** the stored `title` MUST still be null
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testATitlelessTaskGetsADisplayTitleAndStaysTitleless
 
 ### Requirement: One lifecycle, with every legacy value mapped onto it
 
@@ -84,6 +86,7 @@ value. It SHALL NOT be silently coerced to a default state.
 - **WHEN** both are read back
 - **THEN** both MUST report state `completed` with `is_terminal` true
 - **AND** their `outcome` values MUST still differ
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskStateTest::testDoneAndApprovedCollapseButOutcomesDiffer
 
 #### Scenario: An unmapped status is refused, not defaulted
 
@@ -94,6 +97,7 @@ value. It SHALL NOT be silently coerced to a default state.
 - **WHEN** the task is written
 - **THEN** the write MUST fail with an error naming the unmapped value
 - **AND** no task record MUST be created
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskStateTest::testOpenAgainstAVocabularyWithoutItIsRefused and Service\Task\TaskStateTest::testUnknownValueIsRefusedByName
 
 ### Requirement: Overdue is derived and MUST NOT be stored
 
@@ -156,6 +160,7 @@ task on `due_at`.
 - **GIVEN** a task write with `expires_at` earlier than `due_at`
 - **WHEN** it is submitted
 - **THEN** it MUST be rejected with an error naming both values
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testExpiryBeforeDueIsRefusedNamingBothValues
 
 ### Requirement: The performer model spans people, groups, agents and workers
 
@@ -196,6 +201,7 @@ lifecycle rights whatsoever.
 - **WHEN** it is created
 - **THEN** its assignee MUST be empty
 - **AND** it MUST appear in the unclaimed inbox of every group member
+- @e2e exclude create and inbox query logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAGroupTaskIsCreatedWithoutAnAssignee and phpunit:Db\TaskMapperQueriesTest::testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup
 
 #### Scenario: An agent completes a task exactly as a person does
 
@@ -205,6 +211,7 @@ lifecycle rights whatsoever.
 - **THEN** the completion MUST pass the same authorization checks as a user
   completion
 - **AND** the audit entry MUST record performer type `agent`
+- @e2e exclude authorization and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAnAgentCompletesThroughTheSameCheckAndIsAuditedAsAnAgent and phpunit:Service\Task\TaskAuthorizationServiceTest::testTheAssigneeMayCompleteWhateverThePerformerType
 
 #### Scenario: A delegate's action names both identities
 
@@ -214,6 +221,7 @@ lifecycle rights whatsoever.
 - **THEN** the audit MUST record the delegate as actor and the original
   performer as on-behalf-of
 - **AND** the mandate MUST be recorded on the audit entry
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testADelegatedCompletionNamesBothIdentities
 
 #### Scenario: A routing strategy that finds nobody assigns nobody
 
@@ -222,6 +230,7 @@ lifecycle rights whatsoever.
 - **WHEN** assignment runs
 - **THEN** the task MUST remain unassigned in the pool
 - **AND** no implicit assignment to requester or system identity MUST occur
+- @e2e exclude covered by tests/Unit/Service/Task/TaskPerformerResolverTest.php::testAStrategyThatFindsNobodyAssignsNobody (phpunit)
 
 ### Requirement: Every lifecycle verb is authorized fail-closed
 
@@ -280,6 +289,7 @@ in their own app code.
   role
 - **AND** the failure MUST NOT be reported as success or as "no check
   applicable"
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskAuthorizationServiceTest::testAnUnresolvableRoleDeniesNamingTheRole
 
 #### Scenario: A rejection without a comment is refused
 
@@ -288,6 +298,7 @@ in their own app code.
 - **WHEN** complete is called
 - **THEN** it MUST be refused
 - **AND** the task MUST remain in its pre-call state
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testARejectionWithoutACommentMovesNothing
 
 ### Requirement: A task that has become moot is terminated, not orphaned
 
@@ -313,12 +324,14 @@ about it is derived from a run.
 - **THEN** all three tasks MUST become `terminated` with a reason naming the
   run
 - **AND** neither assignee's inbox MUST list them as actionable
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (terminated and terminal, so no inbox lists them as actionable); asserted by phpunit:Service\Task\TaskServiceTest::testTerminateForRunTerminatesOpenTasksWithTheReason
 
 #### Scenario: A standalone task survives everything
 
 - **GIVEN** a task with `run_uuid` null
 - **WHEN** unrelated runs terminate
 - **THEN** the task MUST remain in its current state
+- @e2e exclude covered by tests/Unit/Service/Task/TaskServiceTest.php::testABlankRunUuidTerminatesNothingSoAStandaloneTaskSurvives and tests/Unit/Db/TaskMapperQueriesTest.php::testFindOpenByRunUuidSelectsByRunAndOpenness (phpunit)
 
 ### Requirement: The inbox answers "what is waiting for me?" in one query
 
@@ -353,6 +366,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **GIVEN** tasks titled "Check bouwtekeningen", "Check constructie" and "Check situatie" in the caller's inbox
 - **WHEN** they request their inbox with `_search=bouwtekeningen`
 - **THEN** only the task whose title or description holds "bouwtekeningen" SHALL be listed, filtered in the datastore, with the total counting only that task
+- @e2e exclude {an inbox query contract with no screen of its own; asserted along the chain by phpunit:Controller\TaskControllerTest::testIndexPassesTheSearchTermIntoTheCriteria (_search reaches the criteria trimmed), Service\Task\TaskInboxServiceTest::testPaginationReportsTheDatastoreTotalOverTheSameCriteria (page and total read the same criteria) and Db\TaskMapperFilterPredicatesTest::testATermMatchesEveryWordInTitleOrDescription (title-or-description ILIKE per word in SQL; countInbox runs the same applyInboxPredicates)}
 
 #### Scenario: One request lists my work with case context
 
@@ -361,6 +375,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the response MUST contain four rows
 - **AND** each row MUST carry its subject object's register, schema, uuid
   and display title
+- @e2e exclude inbox read logic with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testOneRequestListsFourTasksEachWithItsOwnSubject
 
 #### Scenario: A pooled task is visible to the pool and to nobody else
 
@@ -369,6 +384,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the member's response MUST include it
 - **AND** the non-member's response MUST NOT include it, and MUST NOT
   reveal its existence through the total
+- @e2e exclude inbox query logic with no screen of its own; asserted by phpunit:Db\TaskMapperQueriesTest::testAPooledTaskIsVisibleToThePoolAndToNobodyElse
 
 #### Scenario: Filtering happens in the datastore
 
@@ -432,6 +448,7 @@ unqueryable and its item state unaddressable.
 - **WHEN** one item is checked by its id
 - **THEN** only that item's `checked` MUST change
 - **AND** the change MUST appear in the task audit
+- @e2e exclude a task service rule with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAChecklistItemIsAddressableById (one item flips, the other stands, one audit row)
 
 ### Requirement: The task audit is append-only and names the performer type
 
@@ -454,6 +471,7 @@ state.
 - **WHEN** the transaction resolves
 - **THEN** the task MUST NOT be recorded as completed
   failure
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAnAuditFailureLeavesTheTaskNotCompleted
 
 #### Scenario: A denial is auditable
 
@@ -461,6 +479,7 @@ state.
 - **WHEN** it is denied
 - **THEN** an audit entry MUST record the attempt, the acting identity and
   the denial reason
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testADenialIsAuditedAndStillDenies
 
 ### Requirement: Priority is normalised to one scale on the way in
 
@@ -483,12 +502,14 @@ long as it existed.
 - **GIVEN** a task written with priority `1` from the VTODO wire format
 - **WHEN** it is read back
 - **THEN** its priority MUST be `urgent`
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskPriorityTest::testAccepted
 
 #### Scenario: An off-scale value is refused
 
 - **GIVEN** a task written with priority `"normaal"`
 - **WHEN** the write is submitted
 - **THEN** it MUST be rejected with an error naming the value
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskPriorityTest::testRefusedByName
 
 ### Requirement: A task may only be created on an object its creator may read
 
@@ -532,6 +553,7 @@ A task that names no object SHALL be created exactly as before.
 - **GIVEN** an account that may read the case object
 - **WHEN** it posts a task naming that case as `objectUuid`
 - **THEN** the task SHALL be created as before, anchored to that object
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskSubjectAccessGuardTest::testAnAccountThatCanReadTheObjectStillCreatesItsTask
 
 #### Scenario: A relation is checked like the anchor
 
@@ -578,6 +600,7 @@ which this capability already declares carried and never interpreted.
   the caller
 - **WHEN** the caller asks the inbox for `kind=reminder`
 - **THEN** only the reminder SHALL be in the results
+- @e2e exclude inbox query contract with no screen of its own; asserted by tests/Unit/Controller/TaskControllerTest.php::testIndexPassesTheKindFilterIntoTheCriteria (the request's kind reaches the criteria) and tests/Unit/Db/TaskMapperFilterPredicatesTest.php::testEachFilterAloneAddsItsPredicate (the kind filter is a SQL equality predicate) (phpunit)
 
 #### Scenario: A kind changes nothing about the lifecycle
 
@@ -585,6 +608,7 @@ which this capability already declares carried and never interpreted.
 - **WHEN** it is claimed and completed
 - **THEN** it SHALL reach the same states, write the same audit entries and
   refuse the same callers as the identical task without one
+- @e2e exclude lifecycle and authorization logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAKindChangesNothingAboutTheLifecycle and phpunit:Service\Task\TaskAuthorizationServiceTest::testAKindRefusesTheSameCallers
 
 ### Requirement: A task's own fields can be edited by the people working it
 
@@ -600,6 +624,7 @@ in the same transaction.
 - **GIVEN** a task assigned to alice
 - **WHEN** alice sends `{ "dueAt": "2026-10-28", "priority": "high" }`
 - **THEN** the task has that due date and priority, and its trail has an `edit` entry naming both fields
+- @e2e exclude a task service rule with no screen of its own; asserted by phpunit:Service\Task\TaskEditTest::testAnEditIsWrittenAndAudited (due date and priority written, one edit entry naming both)
 
 #### Scenario: A stranger is refused
 
@@ -617,6 +642,7 @@ in the same transaction.
 - **GIVEN** a task with key `dossiq:once:rule:t:r:case-1`
 - **WHEN** the caller asks for that key
 - **THEN** it gets that task, and for a blank key it gets none
+- @e2e exclude covered by tests/Unit/Service/Task/TaskServiceTest.php::testATaskAddedOncePerCaseIsFoundByItsKey (phpunit)
 
 ### Requirement: A task key is unique
 
@@ -643,6 +669,7 @@ SHALL warn with their count and leave the table unchanged. Because a migration r
 - **GIVEN** an instance whose upgrade left the index out because keys were shared, and those keys are now distinct
 - **WHEN** the next upgrade or `occ maintenance:repair` runs
 - **THEN** the unique index is added, and later runs do not inspect the table again
+- @e2e exclude repair step with no screen of its own; asserted by phpunit:Repair\EnsureTaskKeyUniqueIndexTest::testTheIndexIsAddedOnceTheKeysAreDistinct and phpunit:Repair\EnsureTaskKeyUniqueIndexTest::testADoneInstanceIsNotIntrospected
 
 ### Requirement: A task may wait on another task, and waits out of sight
 
@@ -679,12 +706,14 @@ return to the inbox.
 - **WHEN** Anna opens her inbox
 - **THEN** the blocked task SHALL NOT be listed
 - **AND** the total SHALL NOT count it
+- @e2e exclude task read and write guards asserted in unit tests, no screen of its own; asserted by phpunit:Db\TaskBlockedByTest::testTheInboxLeavesBlockedTasksOut and Db\TaskBlockedByTest::testTheTotalLeavesBlockedTasksOut
 
 #### Scenario: The case shows what waits and on what
 
 - **GIVEN** the same pair, both anchored to one case
 - **WHEN** the case's tasks are read
 - **THEN** the blocked task SHALL be listed with `blocked` true and `blockedBy` naming the blocker
+- @e2e exclude task read and write guards asserted in unit tests, no screen of its own; asserted by phpunit:Db\TaskBlockedByTest::testAnObjectAnchoredReadKeepsBlockedTasks and Db\TaskBlockedByTest::testEveryRowCarriesTheDerivedFlagFromOneLookup
 
 #### Scenario: Closing the blocker releases the task
 @e2e exclude unit; TaskBlockerReleaseListenerTest covers the release, TaskBlockedByTest the flag
@@ -700,12 +729,14 @@ return to the inbox.
 - **GIVEN** a task with no blocker
 - **WHEN** a create sets `blocked` to true, or its state to `blocked`
 - **THEN** the create SHALL be refused
+- @e2e exclude task read and write guards asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskBlockerGuardDirectTest::testTheBlockedStateCannotBeHandWritten and Service\Task\TaskBlockedByCreateTest::testTheStateBlockedIsRefusedOnCreate
 
 #### Scenario: A task cannot wait on itself or on a loop
 
 - **GIVEN** task A blocked by task B
 - **WHEN** a task is created blocked by itself, by a uuid no task has, or as B's blocker with A's chain leading back to it
 - **THEN** the create SHALL be refused
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskBlockedByCreateTest::testATaskCannotWaitOnItself and Service\Task\TaskBlockedByCreateTest::testAnUnknownBlockerIsRefused and Service\Task\TaskBlockedByCreateTest::testALoopOfBlockersIsRefused
 
 #### Scenario: A blocked portal task waits out of sight in the portal too
 @e2e exclude unit; TaskMapperExternalTest covers the predicate, PortalTaskServiceTest the read and the completion
@@ -720,6 +751,7 @@ return to the inbox.
 - **GIVEN** a task of another organisation that the caller may not read
 - **WHEN** the caller creates a task blocked by it
 - **THEN** the create SHALL be refused with the same message as for a uuid no task has
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskBlockedByCreateTest::testABlockerTheCallerMayNotReadAnswersLikeOneThatDoesNotExist
 
 ### Requirement: A consuming app reads the tasks on its object
 
@@ -771,6 +803,7 @@ non-empty string or number, and null otherwise. It SHALL be read in the same bat
 - **GIVEN** a task on a case whose `identifier` is "2026-0074"
 - **WHEN** the inbox lists the task
 - **THEN** its `subject.identifier` is "2026-0074"
+- @e2e exclude covered by tests/Unit/Service/Task/TaskInboxServiceTest.php::testSubjectContextCarriesTheSubjectsIdentifier (phpunit)
 
 ### Requirement: A single task read carries its subject context
 
@@ -782,6 +815,7 @@ inbox row.
 - **GIVEN** a task on case 2026-0074
 - **WHEN** the task page reads `GET /api/flow-tasks/{uuid}`
 - **THEN** the response's `subject.identifier` is "2026-0074"
+- @e2e exclude API read with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testATaskPageReadsItsCasesIdentifier and phpunit:Controller\TaskControllerTest::testShowCarriesTheSubjectContext
 
 ### Requirement: The inbox can list open tasks before finished ones
 
@@ -793,6 +827,7 @@ order `sort` asks. Without `openFirst` the order SHALL be as before.
 - **GIVEN** a finished task due 6 October and an open task due 7 October
 - **WHEN** the inbox is read with `sort=dueAt&openFirst=true`
 - **THEN** the open task comes first
+- @e2e exclude datastore ordering with no screen of its own; asserted by phpunit:Db\TaskMapperQueriesTest::testAMonthsTasksByDeadlineListTheOpenTaskFirst
 
 ### Requirement: The external performer type is portal-scoped and never pooled
 
@@ -834,6 +869,7 @@ records the other performer types.
 - **GIVEN** an external task
 - **WHEN** claim or delegate is called by any caller
 - **THEN** the verb MUST be refused with an error naming the performer type
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskAuthorizationExternalTest::testPoolingAndMandateVerbsAreRefusedForEveryoneNamingTheType
 
 #### Scenario: The caseworker still sees the ask on the case
 
@@ -849,6 +885,7 @@ records the other performer types.
 - **WHEN** the audit is read
 - **THEN** the completion entry MUST record performer type `external` and
   the acting subject reference
+- @e2e exclude audit-trail contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskServicePortalWindowsTest.php::testTheCompletionAuditNamesTheExternalPerformerAndTheActingSubject (phpunit)
 
 ### Requirement: A task may name the mandate its performer needs
 
@@ -862,6 +899,7 @@ the verb named.
 - **GIVEN** a caseworker who may create tasks on a case
 - **WHEN** they call `POST /api/flow-tasks` with `requiredMandate: "decidee"`
 - **THEN** the response is 400 and its message names `decidee`
+- @e2e exclude an API refusal with no screen of its own; asserted by phpunit:Service\Task\TaskBuilderTest::testAnUnknownVerbIsRefusedNamingIt (the builder refuses naming the verb) and Controller\TaskControllerTest::testValidationIs400 (the refusal is a 400 carrying its message)
 
 ### Requirement: A delegate must hold the task's mandate
 
@@ -880,6 +918,7 @@ audit entry, the verb and the rule that granted it.
 - **WHEN** Anna calls `POST /api/flow-tasks/{uuid}/delegate` with `delegate: "bram"` and a mandate sentence
 - **THEN** the response is 422 and its message names `decide` and `bram`
 - **AND** the task is still assigned to Anna and its audit has no `delegate` entry
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (TaskController maps the refusal to 422); asserted by phpunit:Service\Task\TaskServiceDelegationMandateTest::testARefusedDelegationChangesNothing
 
 #### Scenario: delegation to a mandated colleague records the evidence
 
@@ -887,6 +926,7 @@ audit entry, the verb and the rule that granted it.
 - **WHEN** Anna delegates the task to Chris
 - **THEN** the response is 200, the task's assignee is `chris` and `onBehalfOf` is `anna`
 - **AND** `GET /api/flow-tasks/{uuid}/audit` shows a `delegate` entry whose `mandateEvidence` names `decide`, the schema rule and `until` 2026-12-31
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskServiceDelegationMandateTest::testAMandatedDelegationRecordsTheEvidence
 
 ### Requirement: A task goes to the stand-in of an absent assignee
 
@@ -904,6 +944,7 @@ member is available.
 - **WHEN** a flow creates a task assigned to Anna
 - **THEN** the task's assignee is `chris` and `onBehalfOf` is `anna`
 - **AND** the task's audit has a `substitute` entry with actor `absence:<id>` naming 2026-10-05 to 2026-10-16
+- @e2e exclude covered by tests/Unit/Service/Task/TaskServiceSubstitutionTest.php::testANewTaskReachesTheStandIn (phpunit)
 
 #### Scenario: a stand-in without the mandate is not used
 
@@ -911,6 +952,7 @@ member is available.
 - **WHEN** the task is assigned to Anna
 - **THEN** the task stays assigned to Anna and its audit has a `substitute-refused` entry naming `decide`
 - **AND** the task row in `GET /api/flow-tasks` carries `assigneeAbsent: true` and `absentUntil` 2026-10-16
+- @e2e exclude routing and list fields with no screen of their own; asserted by phpunit:Service\Task\TaskSubstitutionTest::testAStandInWithoutTheMandateIsNotUsed (stays with Anna, the substitute-refused act names the decide mandate and Chris) and phpunit:Service\Task\TaskInboxAbsenceTest::testARowSaysWhenItsAssigneeIsAway (assigneeAbsent true, absentUntil 2026-10-16)
 
 ### Requirement: Untouched tasks return when the absence ends
 
@@ -923,6 +965,7 @@ entry. A task the stand-in has acted on SHALL stay with the stand-in.
 - **GIVEN** two tasks substituted from Anna to Chris for one absence, and Chris has added a checklist tick on the first
 - **WHEN** the absence ends and the substitution job runs
 - **THEN** the first task stays with Chris and the second is assigned to Anna again with a `substitute-return` audit entry
+- @e2e exclude substitution return logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskServiceSubstitutionTest::testAnUntouchedTaskReturns and Service\Task\TaskServiceSubstitutionTest::testATouchedTaskStays
 
 ### Requirement: A record's page lists and creates the flow tasks anchored on it
 
@@ -946,6 +989,7 @@ OpenRegister's record page SHALL have a Tasks tab that lists the flow tasks whos
 - **GIVEN** a task assigned to another user, which the current user may see but not complete
 - **WHEN** the current user opens the Tasks tab
 - **THEN** the row offers no Complete action
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskVerbListTest::testADeniedVerbIsLeftOutAndTheCallerIsTheActor
 
 ### Requirement: The Tasks tab creates a task with the task entity's own keys
 
@@ -967,12 +1011,14 @@ Every row that `GET /api/flow-tasks` returns SHALL carry `can`, a list of the li
 - **GIVEN** an open task assigned to `jan`, requested by `annemarie`
 - **WHEN** `jan` lists `/api/flow-tasks?objectUuid=<record>`
 - **THEN** the row's `can` contains `complete`, `unclaim` and `delegate` and does not contain `cancel` or `reassign`
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testTheAssigneeMayWorkTheTaskButNotRouteIt
 
 #### Scenario: the requester may cancel and reassign
 
 - **GIVEN** the same task
 - **WHEN** `annemarie` lists it
 - **THEN** the row's `can` contains `cancel`, `reassign` and `assign` and does not contain `complete`
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testTheRequesterMayRouteAndCancelButNotWorkIt
 
 ### Requirement: A verb is listed only when the caller and the task's state admit it
 
@@ -983,12 +1029,14 @@ A verb SHALL be listed in a row's `can` only when `TaskAuthorizationService::ass
 - **GIVEN** an open task with `candidateGroups: ["backoffice"]` and no assignee
 - **WHEN** a member of `backoffice` lists it
 - **THEN** the row's `can` is `["claim"]`
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testAPoolMemberMayClaimAnOpenTask
 
 #### Scenario: a finished task offers nothing
 
 - **GIVEN** a completed task
 - **WHEN** its requester or an administrator lists it
 - **THEN** the row's `can` is `[]`
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskVerbListTest::testATerminalTaskOffersNothing and Service\Task\TaskInboxServiceCanTest::testATerminalTaskListsNothing
 
 ### Requirement: Who may answer a task is decided by resolving its performers
 
@@ -1015,6 +1063,7 @@ change narrows nothing and widens nothing about unassigned tasks.
 - **AND** alice is a member of that group
 - **WHEN** alice completes the task
 - **THEN** the completion MUST be accepted
+- @e2e exclude an answer guard with no screen of its own; asserted by phpunit:Service\Flow\UserTaskResolutionEvidenceTest::testAMemberMayAnswerAndAnOutsiderMayNot
 
 #### Scenario: A caller outside every resolution may not answer
 
@@ -1022,6 +1071,7 @@ change narrows nothing and widens nothing about unassigned tasks.
 - **AND** bob is in no group and is not the requester or a watcher
 - **WHEN** bob attempts to complete it
 - **THEN** the attempt MUST be refused
+- @e2e exclude an answer guard with no screen of its own; asserted by phpunit:Service\Flow\UserTaskResolutionEvidenceTest::testAMemberMayAnswerAndAnOutsiderMayNot
 
 ### Requirement: A task records both the reference and the resolution that created it
 
@@ -1045,3 +1095,4 @@ SHALL NOT be consulted by the answer guard.
 - **THEN** the attempt MUST be refused
 - **AND** the recorded resolution MUST still show alice, as evidence of who
   was asked
+- @e2e exclude an answer guard with no screen of its own; asserted by phpunit:Service\Flow\UserTaskResolutionEvidenceTest::testAFormerMemberIsRefusedWhileStillInTheRecord

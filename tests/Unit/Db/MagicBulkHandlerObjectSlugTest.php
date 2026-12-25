@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
 use OCA\OpenRegister\Db\Schema;
@@ -46,8 +47,8 @@ class MagicBulkHandlerObjectSlugTest extends TestCase {
 	 * @return array The prepared row.
 	 */
 	private function displayColumns(array $selfData, array $object, bool $managed): array {
-		$handler = (new ReflectionClass(MagicBulkHandler::class))->newInstanceWithoutConstructor();
-		$method = new ReflectionMethod(MagicBulkHandler::class, 'displayColumns');
+		$handler = (new ReflectionClass(MagicBulkRowPreparer::class))->newInstanceWithoutConstructor();
+		$method = new ReflectionMethod(MagicBulkRowPreparer::class, 'displayColumns');
 		return $method->invoke($handler, ['@self' => $selfData] + $object, $managed);
 	}
 

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Db\Schema;
@@ -220,7 +221,7 @@ class MagicRbacConfidentialityTest extends TestCase {
 	 * @return string|null
 	 */
 	private function predicate(?string $userId, array $groups = [], ?Schema $schema = null): ?string {
-		return $this->handlerFor($userId, $groups)->buildRbacRowPredicateSql(new RbacAccessCall(schema: ($schema ?? self::schema())));
+		return (new RbacRowPredicate($this->handlerFor($userId, $groups)))->forCall(new RbacAccessCall(schema: ($schema ?? self::schema())));
 	}//end predicate()
 
 	/**
@@ -258,6 +259,8 @@ class MagicRbacConfidentialityTest extends TestCase {
 
 	/**
 	 * On a schema that declares no authorization, an anonymous caller sees nothing (rbac-default-authenticated).
+	 *
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#scenario-an-anonymous-caller-reads-nothing-from-an-unmarked-schema
 	 *
 	 * @return void
 	 */
@@ -320,7 +323,7 @@ class MagicRbacConfidentialityTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherActionsAreNotNarrowed(): void {
-		$predicate = $this->handlerFor('pieter', ['staff'])->buildRbacRowPredicateSql((new RbacAccessCall(schema: self::schema()))->forAction('update'));
+		$predicate = (new RbacRowPredicate($this->handlerFor('pieter', ['staff'])))->forCall((new RbacAccessCall(schema: self::schema()))->forAction('update'));
 
 		$this->assertStringNotContainsString('releaseat', (string)$predicate);
 	}//end testOtherActionsAreNotNarrowed()

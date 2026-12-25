@@ -58,12 +58,12 @@ final class ObjectServiceUnscopedGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunAsSystemScopesTheOperation(): void {
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 
-		$result = $this->service()->runAsSystem(static fn (): array => ['active' => SystemOperationContext::isActive()]);
+		$result = $this->service()->runAsSystem(static fn (): array => ['active' => (new SystemOperationContext())->isActive()]);
 
 		$this->assertSame(['active' => true], $result);
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testRunAsSystemScopesTheOperation()
 
 	/**

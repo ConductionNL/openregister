@@ -118,6 +118,13 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	private readonly ?ICache $cache;
 
 	/**
+	 * Formats a raw search hit as a contact match.
+	 *
+	 * @var ContactMatchFormatter
+	 */
+	private readonly ContactMatchFormatter $formatter;
+
+	/**
 	 * Constructor for ContactMatchingService.
 	 *
 	 * @param ObjectOperationsInterface $objectService The object service
@@ -133,6 +140,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 		ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->formatter = new ContactMatchFormatter(mappers: $this->mappers);
 		$this->cache = $this->openCache(cacheFactory: $cacheFactory);
 	}//end __construct()
 
@@ -273,8 +281,8 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	/**
 	 * Whether a match call answers empty without searching.
 	 *
-	 * An empty value never matches. Fast path: skip if no schema declares
-	 * linkedTypes:["contact"]. Without this, the ContactsMenuProvider's call to
+	 * An empty value never matches. Fast path: skip if no register holds a schema that declares
+	 * linkedTypes:["contacts"]. Without this, the ContactsMenuProvider's call to
 	 * matchByEmail on every contacts-menu render does a full-text search across
 	 * every schema in every register, which wedges Apache workers when there are
 	 * many schemas and no contact-linked ones.
@@ -284,7 +292,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 * @return bool True when the match is empty without a search.
 	 */
 	private function skipsMatching(?string $value): bool {
-		return empty($value) === true || $this->hasContactLinkedSchemas() === false;
+		return empty($value) === true || $this->mappers->contactPairs() === [];
 	}//end skipsMatching()
 
 	/**
@@ -505,44 +513,8 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 		return false;
 	}//end isEmailProperty()
 
-	/**
-	 * Per-request cache for the contact-linked-schemas check.
-	 *
-	 * @var boolean|null
-	 */
-	private ?bool $hasContactLinkedSchemasCache = null;
 
-	/**
-	 * Returns true when at least one schema declares `linkedTypes: ["contacts"]` in its configuration.
-	 *
-	 * `contacts` is the id a schema can store (the ContactsProvider id and the
-	 * linked-entity-types vocabulary); the singular never survives a save.
-	 *
-	 * Used as a fast-path skip in matchByEmail/Name/Organization so the
-	 * ContactsMenuProvider doesn't run an expensive cross-schema search
-	 * on deployments that don't opt any schema into contact-linking.
-	 *
-	 * @return bool True if any schema opts into contact linking.
-	 */
-	private function hasContactLinkedSchemas(): bool {
-		if ($this->hasContactLinkedSchemasCache !== null) {
-			return $this->hasContactLinkedSchemasCache;
-		}
 
-		try {
-			$schemas = $this->mappers->schemaMapper->findAll(_multitenancy: false);
-			foreach ($schemas as $schema) {
-				$linkedTypes = $schema->getLinkedTypes();
-				if (in_array('contacts', $linkedTypes, true) === true) {
-					return $this->hasContactLinkedSchemasCache = true;
-				}
-			}
-		} catch (\Throwable $e) {
-			// Fail closed — if we can't tell, skip the search.
-		}
-
-		return $this->hasContactLinkedSchemasCache = false;
-	}//end hasContactLinkedSchemas()
 
 	/**
 	 * Merge matches into a uuid-keyed set, keeping the higher confidence per uuid.
@@ -615,7 +587,10 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	}//end cacheMatches()
 
 	/**
-	 * Full-text search results for a term; empty when the search fails, the failure logged.
+	 * Full-text search results for a term across every contact-linked register/schema pair.
+	 *
+	 * Objects live in one table per register and schema, so a search without both finds nothing:
+	 * each pair is searched on its own. A failing pair is logged and skipped.
 	 *
 	 * @param string $searchTerm     The term to search for.
 	 * @param string $failureMessage The log message on failure, with an {error} placeholder.
@@ -623,23 +598,27 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 * @return array The search results.
 	 */
 	private function searchResults(string $searchTerm, string $failureMessage): array {
-		try {
-			$searchResults = $this->objectService->searchObjects(
-				query: ['_search' => $searchTerm],
-				_rbac: true,
-				_multitenancy: true
-			);
-		} catch (\Exception $e) {
-			$this->logger->warning($failureMessage, ['error' => $e->getMessage()]);
-			return [];
+		$results = [];
+		foreach ($this->mappers->contactPairs() as $pair) {
+			try {
+				$found = $this->objectService->searchObjects(
+					query: ['_search' => $searchTerm, '@self' => $pair],
+					_rbac: true,
+					_multitenancy: true
+				);
+			} catch (\Exception $e) {
+				$this->logger->warning($failureMessage, ['error' => $e->getMessage()]);
+				continue;
+			}
+
+			if (is_array($found) === true) {
+				$results = array_merge($results, array_values($found));
+			}
 		}
 
-		if (is_array($searchResults) === false) {
-			return [];
-		}
-
-		return $searchResults;
+		return $results;
 	}//end searchResults()
+
 
 	/**
 	 * Search objects and keep those in an accepted schema with a matching property.
@@ -654,7 +633,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 			if (is_array($result) === true && $query->acceptsSchema(result: $result) === true
 				&& $query->matchesProperty(result: $result) === true
 			) {
-				$matches[] = $this->formatMatch(result: $result, query: $query);
+				$matches[] = $this->formatter->formatMatch(result: $result, query: $query);
 			}
 		}
 
@@ -689,7 +668,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 
 			$query = (new ContactMatchQuery(searchTerm: $searchTerm, matchType: 'name'))
 				->withScoring(confidence: $confidence, exactMatch: false);
-			$matches[] = $this->formatMatch(result: $result, query: $query);
+			$matches[] = $this->formatter->formatMatch(result: $result, query: $query);
 		}//end foreach
 
 		return $matches;
@@ -757,104 +736,4 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 
 		return false;
 	}//end isNameProperty()
-
-	/**
-	 * Format a search result into a match array.
-	 *
-	 * @param array             $result The search result object
-	 * @param ContactMatchQuery $query  The search, for the match type and confidence
-	 *
-	 * @return array The formatted match
-	 */
-	private function formatMatch(array $result, ContactMatchQuery $query): array {
-		// Extract schema info.
-		$schemaInfo = $this->schemaInfo(result: $result);
-
-		// Extract register info.
-		$registerInfo = $this->registerInfo(result: $result);
-
-		// Determine a title for the matched object.
-		$title = $result['title'] ?? $result['naam'] ?? $result['name'] ?? $result['@self']['uuid'] ?? 'Unknown';
-
-		return [
-			'uuid' => $result['@self']['uuid'] ?? $result['uuid'] ?? '',
-			'register' => $registerInfo,
-			'schema' => $schemaInfo,
-			'title' => $title,
-			'matchType' => $query->matchType,
-			'confidence' => $query->confidence(),
-			'properties' => $this->scalarProperties(result: $result),
-			'cached' => false,
-		];
-	}//end formatMatch()
-
-	/**
-	 * The id and title of the result's schema; none when it has no schema.
-	 *
-	 * @param array<string,mixed> $result The search result.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function schemaInfo(array $result): array {
-		if (isset($result['@self']['schema']) === false) {
-			return [];
-		}
-
-		$schemaId = (int)$result['@self']['schema'];
-		try {
-			$schema = $this->mappers->schemaMapper->find($schemaId);
-			return [
-				'id' => $schemaId,
-				'title' => $schema->getTitle() ?? 'Unknown',
-			];
-		} catch (\Exception $e) {
-			return ['id' => $schemaId, 'title' => 'Unknown'];
-		}
-	}//end schemaInfo()
-
-	/**
-	 * The id and title of the result's register; none when it has no register.
-	 *
-	 * @param array<string,mixed> $result The search result.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function registerInfo(array $result): array {
-		if (isset($result['@self']['register']) === false) {
-			return [];
-		}
-
-		$registerId = (int)$result['@self']['register'];
-		try {
-			$register = $this->mappers->registerMapper->find($registerId);
-			return [
-				'id' => $registerId,
-				'title' => $register->getTitle() ?? 'Unknown',
-			];
-		} catch (\Exception $e) {
-			return ['id' => $registerId, 'title' => 'Unknown'];
-		}
-	}//end registerInfo()
-
-	/**
-	 * The scalar properties of a result, without metadata (`@`/`_` prefixed) keys.
-	 *
-	 * @param array<string,mixed> $result The search result.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function scalarProperties(array $result): array {
-		$properties = [];
-		foreach ($result as $key => $value) {
-			if (str_starts_with($key, '@') === true || str_starts_with($key, '_') === true) {
-				continue;
-			}
-
-			if (is_scalar($value) === true) {
-				$properties[$key] = $value;
-			}
-		}
-
-		return $properties;
-	}//end scalarProperties()
 }//end class

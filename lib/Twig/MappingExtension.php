@@ -81,6 +81,7 @@ class MappingExtension extends AbstractExtension {
 			new TwigFunction(name: 'createSlug', callable: [MappingRuntime::class, 'createSlug']),
 			new TwigFunction(name: 'b64enc', callable: [MappingRuntime::class, 'b64enc']),
 			new TwigFunction(name: 'b64dec', callable: [MappingRuntime::class, 'b64dec']),
+			new TwigFunction(name: 'structured', callable: [MappingRuntime::class, 'structured']),
 		];
 	}//end getFunctions()
 }//end class

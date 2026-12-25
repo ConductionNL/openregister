@@ -157,6 +157,9 @@ class McpClientNodeTest extends TestCase {
 		$this->assertSame([], $this->node->execute(new FlowNodeCall(items: [], config: self::CONFIG)));
 	}//end testNoItemsCallsNothing()
 
+	/**
+	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
+	 */
 	public function testEachItemCallsTheToolWithItsOwnArgumentsAndCarriesTheAnswer(): void {
 		$calls = [];
 		$this->caller->method('callTool')->willReturnCallback(

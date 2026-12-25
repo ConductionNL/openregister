@@ -223,7 +223,11 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	}//end vtodoCalendarTasks()
 
 	/**
-	 * Tasks sorted by due date, soonest first and undated last.
+	 * Tasks sorted by due moment, soonest (and so past due) first, undated last.
+	 *
+	 * Due values carry the offset of their own calendar (2026-12-21T13:00:00+01:00 next to
+	 * 2026-12-21T12:30:00+00:00), so they are compared as instants, not as strings. Ties, and
+	 * the undated tail, go by priority (1 highest, 0 = none last), then the order they were read.
 	 *
 	 * @param list<array> $tasks The tasks.
 	 *
@@ -232,11 +236,49 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	private function sortedByDue(array $tasks): array {
 		usort(
 			array: $tasks,
-			callback: fn ($a, $b) => strcmp(($a['due'] ?? '9999-12-31'), ($b['due'] ?? '9999-12-31'))
+			callback: fn ($a, $b) => [self::dueInstant(task: $a), self::priorityRank(task: $a)]
+				<=> [self::dueInstant(task: $b), self::priorityRank(task: $b)]
 		);
 
 		return $tasks;
 	}//end sortedByDue()
+
+	/**
+	 * The due moment of a task as a Unix timestamp, or PHP_INT_MAX when it has none (or an unreadable one).
+	 *
+	 * @param array $task The task.
+	 *
+	 * @return int The timestamp.
+	 */
+	private static function dueInstant(array $task): int {
+		$due = ($task['due'] ?? null);
+		if (is_string($due) === false || $due === '') {
+			return PHP_INT_MAX;
+		}
+
+		$instant = strtotime($due);
+		if ($instant === false) {
+			return PHP_INT_MAX;
+		}
+
+		return $instant;
+	}//end dueInstant()
+
+	/**
+	 * The sort rank of a VTODO priority: 1 (highest) to 9, with 0 or none after 9.
+	 *
+	 * @param array $task The task.
+	 *
+	 * @return int The rank.
+	 */
+	private static function priorityRank(array $task): int {
+		$priority = (int) ($task['priority'] ?? 0);
+		if ($priority < 1) {
+			return 10;
+		}
+
+		return $priority;
+	}//end priorityRank()
 
 	/**
 	 * The tasks of one calendar, optionally only those with a status.
@@ -527,6 +569,66 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	}//end changeTask()
 
 	/**
+	 * Update one of the session user's own tasks, found by its VTODO uid.
+	 *
+	 * Backs the user-wide task list's write (`PATCH /api/tasks/{uid}`): the
+	 * nc-task projection is read-only (ADR-103), so a widget that ticks a task
+	 * off writes here, on the user's own CalDAV store, instead.
+	 *
+	 * @param string $uid  The VTODO uid.
+	 * @param array  $data Fields to update: summary, description, priority, due, status
+	 *
+	 * @return array|null The updated task, or null if calendar data was not a VTODO
+	 *
+	 * Only a calendar the user owns or holds a read-write share on is written:
+	 * changeTask() writes through the CalDAV backend without a Sabre ACL, so a
+	 * task found only in a read-only share is refused and nothing is written.
+	 *
+	 * @throws Exception With code 404 when the session user has no task with that uid
+	 * @throws TaskAccessDeniedException When the task is only in a read-only share, or a projected VTODO's change is refused
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-session-user-updates-one-of-their-own-tasks-by-uid
+	 */
+	#[\Override]
+	public function changeUserTask(string $uid, array $data): ?array {
+		$writable = $this->lists->writableCalendarIds(caller: $this->sessionUid());
+		$readOnly = false;
+		foreach ($this->userTasksWithUid(uid: $uid) as $task) {
+			if (in_array((int)$task['calendarId'], $writable, true) === true) {
+				return $this->changeTask(at: new TaskLocation(calendarId: $task['calendarId'], uri: (string)$task['id']), data: $data);
+			}
+
+			$readOnly = true;
+		}
+
+		if ($readOnly === true) {
+			throw new TaskAccessDeniedException(message: 'This task is in a task list shared with you read-only.');
+		}
+
+		throw new Exception('Task not found', 404);
+	}//end changeUserTask()
+
+	/**
+	 * The session user's tasks carrying a VTODO uid, across every calendar of their home.
+	 *
+	 * @param string $uid The VTODO uid; blank matches nothing.
+	 *
+	 * @return list<array> The matching tasks (one per calendar that holds the uid).
+	 *
+	 * @throws Exception If no user is logged in
+	 */
+	private function userTasksWithUid(string $uid): array {
+		if (trim($uid) === '') {
+			return [];
+		}
+
+		return array_values(array_filter(
+			$this->userTasksByDue(status: null),
+			static fn (array $task): bool => (string)($task['uid'] ?? '') === $uid
+		));
+	}//end userTasksWithUid()
+
+	/**
 	 * Update an existing CalDAV task.
 	 *
 	 * The released signature, kept for apps written against it.
@@ -665,7 +767,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
-	public function findUserCalendar(?string $uid = null): array {
+	private function findUserCalendar(?string $uid = null): array {
 		if ($uid === null || trim($uid) === '') {
 			$uid = $this->sessionUid();
 		}

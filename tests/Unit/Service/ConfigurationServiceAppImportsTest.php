@@ -133,6 +133,8 @@ class ConfigurationServiceAppImportsTest extends TestCase {
 	/**
 	 * Every recorded job is removed, elevated, and each clean one is forgotten.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-removing-an-example-set
+	 *
 	 * @return void
 	 */
 	public function testSoftDeleteAppImportsRemovesEveryRecordedJobAndForgetsCleanOnes(): void {
@@ -140,7 +142,7 @@ class ConfigurationServiceAppImportsTest extends TestCase {
 		$elevated = [];
 		$this->importService->method('softDeleteByImportJobId')->willReturnCallback(
 			function (string $importJobId) use (&$elevated): array {
-				$elevated[] = SystemOperationContext::isActive();
+				$elevated[] = (new SystemOperationContext())->isActive();
 				$deleted = ['job-a' => ['u1', 'u2'], 'job-b' => ['u3']][$importJobId];
 				return ['importJobId' => $importJobId, 'candidates' => count($deleted), 'softDeleted' => $deleted, 'errors' => []];
 			}
@@ -160,11 +162,13 @@ class ConfigurationServiceAppImportsTest extends TestCase {
 		$this->assertSame([], $summary['errors']);
 		$this->assertSame(['learniq.demo:job-a', 'learniq.demo:job-b'], $forgotten);
 		$this->assertSame([true, true], $elevated, 'The removal runs as a system operation, as the import did.');
-		$this->assertFalse(SystemOperationContext::isActive(), 'The elevation ends with the call.');
+		$this->assertFalse((new SystemOperationContext())->isActive(), 'The elevation ends with the call.');
 	}
 
 	/**
 	 * A job with errors stays recorded, and the errors name the job and the object.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-partial-removal-stays-recorded
 	 *
 	 * @return void
 	 */

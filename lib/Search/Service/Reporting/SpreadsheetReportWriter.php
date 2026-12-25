@@ -29,10 +29,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
-use PhpOffice\PhpSpreadsheet\Writer\Csv;
-use PhpOffice\PhpSpreadsheet\Writer\IWriter;
-use PhpOffice\PhpSpreadsheet\Writer\Ods;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Render a resolved dashboard to CSV / XLSX / ODS via PhpSpreadsheet.
@@ -317,50 +314,11 @@ class SpreadsheetReportWriter {
 	 */
 	private function writeFormat(Spreadsheet $spreadsheet, string $format): string {
 		if ($format === 'csv') {
-			return $this->writeCsv(spreadsheet: $spreadsheet);
+			return (new SpreadsheetBytes())->csv(spreadsheet: SpreadsheetCell::forCsv(spreadsheet: $spreadsheet));
 		}
 
-		$writer = new Xlsx($spreadsheet);
-		if ($format === 'ods') {
-			$writer = new Ods($spreadsheet);
-		}
-
-		return $this->captured(writer: $writer);
+		return (new SpreadsheetBytes())->workbook(spreadsheet: $spreadsheet, format: $format);
 	}//end writeFormat()
-
-	/**
-	 * CSV is single-sheet, so every sheet is written in turn, each after a
-	 * `# Sheet: <title>` line, to capture the full content.
-	 *
-	 * @param Spreadsheet $spreadsheet Workbook.
-	 *
-	 * @return string Rendered bytes.
-	 */
-	private function writeCsv(Spreadsheet $spreadsheet): string {
-		$writer = new Csv(SpreadsheetCell::forCsv(spreadsheet: $spreadsheet));
-		$writer->setUseBOM(true);
-		$bytes = '';
-		$sheetCount = $spreadsheet->getSheetCount();
-		for ($i = 0; $i < $sheetCount; $i++) {
-			$writer->setSheetIndex($i);
-			$bytes .= "\r\n# Sheet: " . $spreadsheet->getSheet($i)->getTitle() . "\r\n" . $this->captured(writer: $writer);
-		}
-
-		return $bytes;
-	}//end writeCsv()
-
-	/**
-	 * The bytes a writer saves to php://output.
-	 *
-	 * @param IWriter $writer The configured writer.
-	 *
-	 * @return string
-	 */
-	private function captured(IWriter $writer): string {
-		ob_start();
-		$writer->save('php://output');
-		return (string)ob_get_clean();
-	}//end captured()
 
 	/**
 	 * Best-effort headline for the overview row.
@@ -426,7 +384,7 @@ class SpreadsheetReportWriter {
 		}
 
 		if (is_numeric($value) === true) {
-			return ($value + 0);
+			return NumericValue::of(value: $value);
 		}
 
 		return (string)$value;

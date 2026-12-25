@@ -37,6 +37,7 @@ fork or duplicate the schema.
 - **WHEN** the OpenRegister Vue bundle is built
 - **THEN** `src/manifest.json` is present, parses as valid JSON, and matches
   the canonical schema (passes the build-time `npm run check:manifest` gate)
+- @e2e exclude {a build-time file check with no screen of its own; asserted by jest:tests/validate-manifest.spec.js, which parses src/manifest.json and 'passes the shipped manifest with exit 0' through the gate}
 
 #### Scenario: Schema is referenced, not duplicated
 
@@ -50,13 +51,15 @@ fork or duplicate the schema.
 
 ### Requirement: REQ-OR-MAN-002 Manifest declares zero Conduction-app dependencies
 
-The manifest's `dependencies` field SHALL be an empty array `[]`. OpenRegister
-is the platform foundation; it has no upstream Conduction-app dependencies.
+The manifest SHALL declare no Conduction-app dependencies: `dependencies` is
+absent or an empty array `[]`. OpenRegister is the platform foundation; it has
+no upstream Conduction-app dependencies.
 
 #### Scenario: Foundation declares no dependencies
 
 - **WHEN** `src/manifest.json` is loaded
-- **THEN** `manifest.dependencies` is the empty array `[]`
+- **THEN** `manifest.dependencies` is absent or the empty array `[]`
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheFoundationDeclaresNoDependencies (phpunit)
 
 #### Scenario: Loader skips dependency check on empty deps
 
@@ -70,7 +73,7 @@ is the platform foundation; it has no upstream Conduction-app dependencies.
 ### Requirement: REQ-OR-MAN-003 Manifest declares one entry per route
 
 The manifest's `pages[]` SHALL contain exactly one entry per route OR exposes
-(currently 31, excluding the `*` catch-all). Each entry SHALL set `id` (= route
+(excluding the `*` catch-all; the count is not pinned here, it follows the routes). Each entry SHALL set `id` (= route
 name, matched against `$route.name` by `CnPageRenderer`), `route` (= path
 pattern), `type`, and `title` (i18n key).
 
@@ -89,8 +92,10 @@ not feasible.
 
 
 - **WHEN** the build runs `check:manifest`
-- **THEN** `manifest.pages[].length` equals the number of declared menu
-  destinations (currently 31) and every `id` is unique
+- **THEN** every `id` in `manifest.pages[]` is unique and every menu entry
+  that names a `route` names a declared page id (the page count itself is not
+  pinned: some pages are reached from another page, not from the menu)
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testEveryPageIdIsUniqueAndEveryMenuRouteIsAPage (phpunit)
 
 #### Scenario: Every page resolves to a registry component
 
@@ -105,6 +110,7 @@ not feasible.
 - **WHEN** an entry's `title` is read
 - **THEN** the value is a translation key resolved via the app's `t()`
   function in `l10n/{en,nl}.js`
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testEveryPageTitleIsACatalogueKey (phpunit)
 
 ---
 
@@ -131,6 +137,7 @@ key), `icon`, `route`, `order`, and `section`.
 
 - **WHEN** a menu entry's `label` is read
 - **THEN** the value resolves via the app's `t()` function
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testEveryMenuLabelIsACatalogueKey (phpunit)
 
 ---
 
@@ -205,6 +212,7 @@ and SHALL fail the job on schema errors.
 
 - **WHEN** CI runs `npm run check:manifest` on a valid `src/manifest.json`
 - **THEN** the script exits 0 and the job continues
+- @e2e exclude {a build gate with no screen of its own; asserted by jest:tests/validate-manifest.spec.js 'passes the shipped manifest with exit 0'}
 
 #### Scenario: Invalid manifest fails the gate
 
@@ -212,31 +220,36 @@ and SHALL fail the job on schema errors.
   violation (missing required field, unknown `type`, duplicate `id`, etc.)
 - **THEN** the script exits non-zero, prints the validation error path
   inside the JSON, and the job fails
+- @e2e exclude {a build gate with no screen of its own; asserted by jest:tests/validate-manifest.spec.js 'fails an unknown page type with exit 1 and the path of the error' and 'fails a page without its required id with exit 1' (Ajv path), 'refuses a duplicate page id' (structural fallback)}
 
 #### Scenario: Gate is wired into the composite check
 
 - **WHEN** `npm run check:specs` is invoked
 - **THEN** `check:manifest` runs as part of the composite
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheSpecsCompositeRunsTheManifestGate (phpunit)
 
 ---
 
 ### Requirement: REQ-OR-MAN-008 Manifest version reflects the adoption tier
 
 The manifest's top-level `version` SHALL be a semver string declaring the
-adoption tier. Tier-4 / full-shell adoption SHALL be expressed as `"1.0.0"`
-(no longer sub-1.0.0 — the original Tier-1/Tier-2 numbering in the superseded
+adoption tier. Tier-4 / full-shell adoption SHALL be expressed as a version of
+`1.0.0` or above (no longer sub-1.0.0 — the original Tier-1/Tier-2 numbering in the superseded
 proposal is superseded by the shell-swap shipping the full shell at once).
 
-#### Scenario: Tier-4 ships at 1.0.0
+#### Scenario: Tier-4 ships at 1.0.0 or above
 
 - **WHEN** the manifest is loaded
-- **THEN** `manifest.version` is `"1.0.0"`
+- **THEN** `manifest.version` is a semver string of `1.0.0` or above (the exact
+  version is not pinned here)
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheVersionIsSemverAtOrAboveOnePointZero (phpunit)
 
 #### Scenario: Validator enforces the field
 
 - **WHEN** the validator runs (Ajv against v2 schema, with structuralLint as
   a no-Ajv fallback)
 - **THEN** an absent or empty-string `version` fails the gate
+- @e2e exclude {a build gate with no screen of its own; asserted by jest:tests/validate-manifest.spec.js 'fails an absent version with exit 1', 'fails an empty version with exit 1' (Ajv) and structuralLint 'refuses an absent version' / 'refuses an empty version'}
 
 ---
 
@@ -261,6 +274,7 @@ landed — the driving use case was per-user `runtime.user` context for host app
   bundled manifest
 
 ---
+- @e2e exclude an HTTP contract (404) with no screen of its own; asserted by phpunit:Controller\ManifestControllerGoldenTest::testMissingManifestFileIsA404AndLogsDebug (an installed app without src/manifest.json answers 404) and phpunit:Controller\ManifestControllerGoldenTest::testUnknownAppIsA404AndLogsDebug
 
 ### Requirement: REQ-OR-MAN-012 Backend manifest endpoint serves a host app's bundled manifest
 
@@ -283,11 +297,13 @@ request.
 - **WHEN** `GET /api/manifest/../../etc` is requested
 - **THEN** the response MUST be HTTP 400 with an `Invalid app ID.` body
 - **AND** no manifest path MUST be resolved
+- @e2e exclude covered by tests/Unit/Controller/ManifestControllerGoldenTest.php::testATraversalAppIdIsA400BeforeAnyPathIsResolved (phpunit)
 
 #### Scenario: Unknown app yields 404
 
 - **WHEN** the named app ships no readable bundled manifest
 - **THEN** the response MUST be HTTP 404
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ManifestControllerTest::testUnknownAppReturnsNotFound
 
 #### Scenario: Warm reload revalidates rather than re-transfers
 
@@ -295,6 +311,7 @@ request.
 - **WHEN** the same user re-requests with a matching `If-None-Match`
 - **THEN** the response MUST be HTTP 304
 - **AND** the `Cache-Control` header MUST be `private, no-cache`
+- @e2e exclude covered by tests/Unit/Controller/ManifestControllerGoldenTest.php::testAWarmReloadWithTheETagIsA304 (phpunit)
 
 #### Scenario: Enrichment failure does not leak internals
 
@@ -302,6 +319,7 @@ request.
 - **WHEN** the controller handles it
 - **THEN** the response MUST be HTTP 500 with a generic `Internal server error.`
   body and the detail MUST be logged server-side only
+- @e2e exclude covered by tests/Unit/Controller/ManifestControllerGoldenTest.php::testEnrichmentFailureIsA500AndLogsAnError (phpunit)
 
 ---
 
@@ -338,6 +356,7 @@ and skipped, and MUST NOT fail the request.
 - **GIVEN** a manifest with no `currentUserSchema` key
 - **WHEN** it is enriched
 - **THEN** the returned manifest MUST be identical to the input
+- @e2e exclude no screen of its own; asserted by phpunit:Service\ManifestServiceTest::testManifestWithoutCurrentUserSchemaIsUnchanged
 
 #### Scenario: Invalid schema slug fails closed
 
@@ -346,18 +365,21 @@ and skipped, and MUST NOT fail the request.
 - **WHEN** it is enriched
 - **THEN** `runtime.user` MUST be `null` and a warning MUST be logged
 - **AND** no schema or profile lookup MUST be performed
+- @e2e exclude covered by tests/Unit/Service/ManifestServiceTest.php::testAnInvalidSlugFailsClosedWithAWarning (phpunit)
 
 #### Scenario: Anonymous request yields a null user
 
 - **GIVEN** no user in the session
 - **WHEN** a manifest declaring `currentUserSchema` is enriched
 - **THEN** `runtime.user` MUST be `null`
+- @e2e exclude covered by tests/Unit/Service/ManifestServiceTest.php::testAnonymousRequestYieldsNullUserContext (phpunit)
 
 #### Scenario: Authenticated user without a profile gets the minimal fallback
 
 - **GIVEN** an authenticated user with no profile object for the declared schema
 - **WHEN** the manifest is enriched
 - **THEN** `runtime.user` MUST be `{ id: <uid>, roles: ["learner"] }`
+- @e2e exclude no screen of its own; asserted by phpunit:Service\ManifestServiceTest::testUserWithoutProfileGetsFallback
 
 #### Scenario: Fields outside the allowlist are not surfaced
 
@@ -365,6 +387,7 @@ and skipped, and MUST NOT fail the request.
   `x-openregister-manifest-user-fields` nor by the calculation map
 - **WHEN** the manifest is enriched
 - **THEN** that field MUST NOT appear in `runtime.user`
+- @e2e exclude manifest enrichment, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ManifestServiceAccessGoldenTest::testExposesOnlyAllowedFields
 
 #### Scenario: A failing calculation is skipped, not fatal
 
@@ -372,6 +395,7 @@ and skipped, and MUST NOT fail the request.
 - **WHEN** the manifest is enriched
 - **THEN** the failure MUST be logged and the remaining calculations MUST still
   be applied
+- @e2e exclude manifest enrichment, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ManifestServiceTest::testFailingCalculationIsSkippedGracefully and phpunit:OCA\OpenRegister\Tests\Unit\Service\ManifestServiceAccessGoldenTest::testExposesOnlyAllowedFields
 
 ---
 
@@ -392,12 +416,14 @@ posture in the original proposal — the shell-swap (archive change
 - **THEN** the root template is `<CnAppRoot ...>` with `#menu` / `#sidebar`
   / `#footer` slot overrides; no direct `NcContent` / `NcAppNavigation`
   mount is present
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testAppVueIsTheCnAppRootWrapper (phpunit)
 
 #### Scenario: Legacy router file is gone
 
 - **WHEN** a reviewer searches `src/`
 - **THEN** `src/router/index.js` does not exist; only `main.js` imports the
   router config
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheLegacyRouterFileIsGone (phpunit)
 
 ---
 
@@ -414,6 +440,7 @@ deprecated `customComponents` prop SHALL NOT be passed to `CnAppRoot`.
 - **WHEN** a reviewer inspects `src/registry.js`
 - **THEN** each entry is `{ kind: "page", component: <imported component> }`,
   produced via the `page()` helper
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testEveryRegistryEntryIsAKindPageEntry (phpunit)
 
 #### Scenario: No customComponents prop
 
@@ -421,6 +448,7 @@ deprecated `customComponents` prop SHALL NOT be passed to `CnAppRoot`.
 - **WHEN** a reviewer inspects `src/App.vue` / `src/main.js`
 - **THEN** neither file passes `customComponents` to `CnAppRoot`; only
   `registry` is bound
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testNoCustomComponentsPropIsBound (phpunit)
 
 #### Scenario: No deprecation warning at runtime
 

@@ -131,6 +131,7 @@
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialSecretPurgeListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",
 		"OCA\\OpenRegister\\Listener\\ObjectCleanupListener",
@@ -153,7 +154,11 @@
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectNoteAddedEvent": [
+		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\AnnotationNotificationListener"
+	],
+	"OCA\\OpenRegister\\Event\\ObjectNoteChangedEvent": [
+		"OCA\\OpenRegister\\Listener\\FlowTriggerListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectRevertedEvent": [
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",

@@ -124,7 +124,7 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 		$deepLinkRegistry = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
@@ -256,6 +256,8 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 	 * Test search() results only ever belong to the configured schema — the
 	 * formatter is fed rows the pipeline already scoped, and the provider
 	 * applies no second access filter.
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-search-results-are-confined-to-the-configured-schema
 	 *
 	 * @return void
 	 */

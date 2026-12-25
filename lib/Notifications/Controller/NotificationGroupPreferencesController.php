@@ -37,7 +37,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Controller;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\NotificationPreferencesInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
@@ -77,18 +76,11 @@ class NotificationGroupPreferencesController extends Controller {
 	private readonly IUserSession $userSession;
 
 	/**
-	 * The three-layer preference resolver.
+	 * The controller's collaborators.
 	 *
-	 * @var NotificationPreferencesInterface
+	 * @var NotificationGroupPreferencesControllerServices
 	 */
-	private readonly NotificationPreferencesInterface $preferenceService;
-
-	/**
-	 * Mapper used to enumerate the notifications a group may hold defaults for.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private readonly NotificationGroupPreferencesControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -102,8 +94,7 @@ class NotificationGroupPreferencesController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->preferenceService = $services->preferenceService;
-		$this->schemaMapper      = $services->schemaMapper;
+		$this->services = $services;
 		$this->userSession       = $services->userSession;
 		$this->groupManager      = $services->groups->groupManager;
 		$this->subAdmin          = $services->groups->subAdmin;
@@ -233,7 +224,7 @@ class NotificationGroupPreferencesController extends Controller {
 	private function groupDefaults(string $groupId, ?string $scope): array {
 		$items = [];
 		foreach ($this->declaredNotifications() as $entry) {
-			$stored = $this->preferenceService->groupDefaultAt(
+			$stored = $this->services->preferenceService->groupDefaultAt(
 				groupId: $groupId,
 				address: new PreferenceAddress(schemaSlug: $entry['schema'], notificationKey: $entry['notification'], scope: $scope)
 			);
@@ -283,9 +274,9 @@ class NotificationGroupPreferencesController extends Controller {
 			notificationKey: (string)$target['notification'],
 			scope: $target['scope']
 		);
-		$this->preferenceService->storeGroupDefault(write: new PreferenceWrite(party: $groupId, address: $address, value: $default));
+		$this->services->preferenceService->storeGroupDefault(write: new PreferenceWrite(party: $groupId, address: $address, value: $default));
 
-		$stored = $this->preferenceService->groupDefaultAt(groupId: $groupId, address: $address);
+		$stored = $this->services->preferenceService->groupDefaultAt(groupId: $groupId, address: $address);
 		return $this->settingResponse(target: $target, stored: ['default' => $stored]);
 	}//end writeGroupDefault()
 
@@ -364,7 +355,7 @@ class NotificationGroupPreferencesController extends Controller {
 	 */
 	private function declaredNotifications(): array {
 		try {
-			$schemas = $this->schemaMapper->findAll();
+			$schemas = $this->services->schemaMapper->findAll();
 		} catch (\Throwable $e) {
 			return [];
 		}

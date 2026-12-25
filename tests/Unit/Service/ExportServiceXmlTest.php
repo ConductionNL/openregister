@@ -62,6 +62,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceReaders::class)]
 class ExportServiceXmlTest extends TestCase {
 
 	private ExportService $service;
@@ -131,6 +133,9 @@ class ExportServiceXmlTest extends TestCase {
 		$this->service->exportToXml(request: new ObjectExportRequest(register: new Register()));
 	}//end testXmlRefusesAnExportWithoutASchema()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-to-xml
+	 */
 	public function testTheExportScenarioOneObjectElementPerRecord(): void {
 		$objects = [];
 		for ($i = 1; $i <= 45; $i++) {
@@ -149,6 +154,9 @@ class ExportServiceXmlTest extends TestCase {
 		$this->assertSame('Melding 7', $xpath->query("/objects/object[@id='uuid-7']/title")->item(0)->textContent);
 	}//end testTheExportScenarioOneObjectElementPerRecord()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-to-xml
+	 */
 	public function testArraysNestedObjectsSelfAndAnInvalidNameAreKept(): void {
 		$object = new ObjectEntity();
 		$object->setUuid('uuid-1');

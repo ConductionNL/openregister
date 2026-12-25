@@ -44,6 +44,8 @@ final class FlowEngineRegistrationListenerTest extends TestCase {
 	 * tests that queue scripts.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md#scenario-only-one-operation-is-registered-on-the-workflow-engine
 	 */
 	#[RunInSeparateProcess]
 	public function testTheOperationIsResolvedByItsClassName(): void {

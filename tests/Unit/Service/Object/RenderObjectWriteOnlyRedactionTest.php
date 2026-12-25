@@ -531,7 +531,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	public function testCheapPathRowRedactionStripsWriteOnlyUnderSystemOperationContext(): void {
 		$rows = [$this->sourceEntity()];
 
-		\OCA\OpenRegister\Service\SystemOperationContext::run(
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(
 			function () use (&$rows) {
 				$this->renderer($this->schemaWithWriteOnlySecrets())->redactWriteOnlyFromRows($rows, true);
 			}
@@ -652,7 +652,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$outside = [clone $entityRow, $arrayRow];
 		$this->renderer($schema)->redactWriteOnlyFromRows($outside, true);
 		$inside = [clone $entityRow, $arrayRow];
-		\OCA\OpenRegister\Service\SystemOperationContext::run(function () use (&$inside, $schema): void {
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(function () use (&$inside, $schema): void {
 			$this->renderer($schema)->redactWriteOnlyFromRows($inside, true);
 		});
 
@@ -803,7 +803,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	public function testCheapPathLeavesTheEnvelopeInASystemOperation(): void {
 		$rows = [$this->careRecord()];
 
-		\OCA\OpenRegister\Service\SystemOperationContext::run(
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(
 			function () use (&$rows) {
 				$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, true);
 			}

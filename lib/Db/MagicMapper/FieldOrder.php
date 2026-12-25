@@ -29,17 +29,25 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 final class FieldOrder {
 
 	/**
+	 * ASC or DESC.
+	 *
+	 * @var string
+	 */
+	public readonly string $direction;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IQueryBuilder $qb        The query the field orders.
 	 * @param string        $field     The field as requested.
-	 * @param string        $direction ASC or DESC.
+	 * @param mixed         $direction The direction as requested; anything but ASC or DESC (any case) orders ASC.
 	 */
 	public function __construct(
 		public readonly IQueryBuilder $qb,
 		public readonly string $field,
-		public readonly string $direction
+		mixed $direction
 	) {
+		$this->direction = self::direction(requested: $direction);
 	}//end __construct()
 
 	/**

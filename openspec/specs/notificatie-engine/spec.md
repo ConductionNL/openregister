@@ -35,7 +35,7 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
   - `subject` = `object_created` with parameters including register, schema, object UUID, and object title
   - `object` type = `register_object`, id = the object's database ID
 - AND the notification MUST appear in the Nextcloud notification bell within 2 seconds
-- AND clicking the notification MUST navigate to `/apps/openregister/#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`
+- AND clicking the notification MUST navigate to OpenRegister's object view `/apps/openregister/objects/{registerId}/{schemaId}/{objectUuid}` (no hash fragment), or the owning app's registered deep link when an app claimed the schema
 
 #### Scenario: Dismiss notifications when object is deleted
 - GIVEN user `behandelaar-1` has 3 unread notifications for object `melding-5`
@@ -48,14 +48,16 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - WHEN `prepare()` is called
 - THEN it MUST use `IFactory::get('openregister', 'nl')` to load Dutch translations
 - AND the parsed subject MUST read the schema's custom per-locale subject when declared, otherwise the canonical Dutch object-created string with the object title and register name substituted
-- AND it MUST add a primary action labelled `Bekijken` linking to the absolute route `openregister.dashboard.page` with fragment `#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`, request type `GET`
+- AND it MUST add a primary action labelled `Bekijken` linking to the object: the owning app's registered deep link when an app claimed the schema, else OpenRegister's object view `/apps/openregister/objects/{registerId}/{schemaId}/{objectUuid}` (no hash fragment), action type `WEB` (`IAction::TYPE_WEB`, a plain link the browser opens)
 - AND the notification icon MUST be set via `IURLGenerator::imagePath('openregister', ...)`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierTest::testRendersObjectCreatedInDutchWithABekijkenToTheObjectView
 
 #### Scenario: AnnotationNotifier renders object_updated with en i18n
 - GIVEN `AnnotationNotifier` receives an `INotification` with subject `object_updated` and `languageCode` = `en`
 - WHEN `prepare()` is called
 - THEN the parsed subject MUST read the English object-updated string with the title and register name substituted
 - AND it MUST add a primary action labelled `View` linking to the object detail view
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierTest::testRendersObjectUpdatedInEnglishWithAViewToTheObject
 
 #### Scenario: AnnotationNotifier declines subjects it does not own
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -451,12 +453,14 @@ All notification messages (subjects, bodies, action labels) MUST be translatable
 - WHEN a notification is prepared by the `Notifier`
 - THEN the subject MUST be in Dutch, e.g., `Object "Melding overlast" aangemaakt in register "Zaakregistratie"`
 - AND action labels MUST be in Dutch, e.g., `Bekijken`
+- @e2e exclude {notification rendering asserted in unit tests over the shipped catalogue; asserted by phpunit:Notification\AnnotationNotifierTest::testADutchReaderGetsTheSubjectAndActionInDutch (IFactory asked for nl; subject Object "Melding overlast" aangemaakt in register "Zaakregistratie"; label is l10n/nl.json's View, not the English source)}
 
 #### Scenario: English user receives notification in English
 - GIVEN user `john` has Nextcloud language set to `en`
 - WHEN the same notification is prepared
 - THEN the subject MUST be in English, e.g., `Object "Melding overlast" created in register "Zaakregistratie"`
 - AND action labels MUST be in English, e.g., `View`
+- @e2e exclude {notification rendering asserted in unit tests; asserted by phpunit:Notification\AnnotationNotifierTest::testAnEnglishReaderGetsTheSubjectAndActionInEnglish (IFactory asked for en; subject Object "Melding overlast" created in register "Zaakregistratie"; label View)}
 
 #### Scenario: Custom template messages use user's language
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
@@ -962,6 +966,7 @@ or `any` MUST be filtered through a combinator clause
 - WHEN the scheduled job evaluates the filter
 - THEN no operator parsing is applied and the value is compared with the type-aware comparison
 - AND an object whose `status` is `"open"` matches, one whose `status` is `"done"` does not
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Notifications\Service\Notification\ScheduledFilterEvaluatorTest::testScalarEqualityMatches and Notifications\Service\Notification\ScheduledFilterEvaluatorTest::testScalarEqualityFailsOnMismatch
 
 #### Scenario: A scheduled equality reads the declared type
 - GIVEN a `scheduled` rule on a schema declaring `agendaItem` as a string, with filter `{"agendaItem": {"operator": "equals", "value": null}}`
@@ -1423,6 +1428,7 @@ SHALL be markable read as a whole.
 - **WHEN** the user archives it
 - **THEN** it leaves the list, its read state stays unread
 - **AND** the archive is visible on the notification
+- @e2e exclude covered by tests/Unit/Notifications/Service/Notification/NotificationClearingServiceTest.php::testArchivingIsNotReading (phpunit)
 
 #### Scenario: the bell is filtered by what a notice is about
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -1481,6 +1487,7 @@ The engine MUST render the notification TITLE from a rule's `subject` and the no
 - AND a recipient whose locale is `nl` and an object with `title` = `demo`
 - WHEN the engine dispatches the `nc-notification`
 - THEN the notification title MUST be `Titel demo` and the notification body (`_message`, set via `setParsedMessage`) MUST be `Body voor demo`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Notification\AnnotationNotificationDispatcherTest::testExplicitMessageRendersAsLocalisedBody
 
 #### Scenario: Malformed message is rejected at schema-save
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
@@ -1675,11 +1682,13 @@ For each declared action, `AnnotationNotificationDispatcher` SHALL resolve the `
 
 - **WHEN** a rule declares one primary action
 - **THEN** the notifier renders that action button (localised, primary) and does not add the implicit "View" action
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierWebPushTest::testRendersDeclaredActionsViaAddAction
 
 #### Scenario: No actions keeps the implicit View
 
 - **WHEN** a rule declares no `actions`
 - **THEN** the notifier keeps adding the implicit "View" action deeplinking to the triggering object, exactly as before
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierWebPushTest::testKeepsImplicitViewWhenNoActionsDeclared
 
 #### Scenario: Icon uses the originApp hex composite
 @e2e exclude a background event, listener, job or outbound delivery with no screen of its own
@@ -1765,6 +1774,7 @@ boolean flag `allowPrivateTargets` (default `false`).
 #### Scenario: Admin sets the flag via the webhook endpoint
 - **WHEN** an admin creates or updates a webhook with `allowPrivateTargets: true` via the admin-gated endpoint
 - **THEN** the value MUST persist on the `Webhook` entity and be returned in its serialized form
+- @e2e exclude {an admin API contract with no screen of its own; asserted by phpunit:Controller\WebhooksControllerTest::testAnAdministratorsAllowPrivateTargetsIsStoredAndSerialized (create and update hand configuration.allowPrivateTargets through to a real Webhook, whose serialized configuration carries it)}
 
 ### Requirement: An object notification MUST link to the object
 
@@ -1793,6 +1803,7 @@ actions only: an action added with `addAction()` never reached the client.
 - **GIVEN** no app registered a deep link for the object's schema
 - **WHEN** the notifier prepares an object notification
 - **THEN** the link is OpenRegister's object view for that register, schema and uuid
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierLinkTest::testAnUnclaimedSchemaLinksToTheOpenRegisterObjectView
 
 ### Requirement: The preference list names each rule once
 
@@ -2441,6 +2452,7 @@ SHALL render "Object "{title}" deleted".
 - **WHEN** an object of that schema is deleted through the API
 - **THEN** alice SHALL receive one notification about that object
 - **AND** the dispatch context SHALL carry `soft: true`
+- @e2e exclude {a delete notification with no screen of its own; asserted by phpunit:Service\Notification\AnnotationNotificationDispatcherNoteAddedTest::testADeletedRuleTellsAliceOnceOnANormalDelete (a deleted rule to alice sends one object_deleted notification) and phpunit:Listener\AnnotationNotificationListenerTest::testDeletedEventDispatchesInlineWithTheSoftFlag (a normal delete dispatches deleted with soft true)}
 
 #### Scenario: the trigger type is accepted
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
@@ -2520,3 +2532,26 @@ named and fixed in its own app.
 - **WHEN** each side is read as the field's declared type, else as the filter value's type, and a string field reads a missing or null value as the empty string
 - **THEN** the replay SHALL report no rule whose selection changes
 - @e2e exclude {comparison semantics have no screen; covered by CreatedFilterCensusReplayTest}
+
+### Requirement: A recipient entry may leave out the user who caused the event
+
+A recipients entry of any kind MAY carry `excludeActor: true`. The user who
+caused the event (the session user of the write, which the deferred dispatch
+runs under) SHALL then be left out of the uids THAT entry resolves to. Another
+entry of the same rule that also reaches that user SHALL still reach them. The
+flag SHALL default to false, so a rule without it behaves as before. Without a
+known actor (a scheduled sweep, no session) nobody SHALL be left out. A
+non-boolean value SHALL be refused when the schema is saved.
+
+#### Scenario: assigning a task to yourself
+- **GIVEN** a rule with recipients `[{"kind": "field", "field": "assignee", "excludeActor": true}]`
+- **WHEN** anna saves the object with `assignee` anna
+- **THEN** the rule SHALL reach nobody
+- **AND** when bram saves it with `assignee` anna, the rule SHALL reach anna
+- @e2e exclude {recipient resolution has no screen of its own; covered by NotificationRecipientResolverExcludeActorTest}
+
+#### Scenario: the flag is a boolean
+- **GIVEN** a schema whose recipients entry carries `excludeActor: "yes"`
+- **WHEN** the schema is saved
+- **THEN** it SHALL be refused with `notification-recipient-exclude-actor-not-boolean`
+- @e2e exclude {save-time validation; covered by NotificationAnnotationValidatorExcludeActorTest}

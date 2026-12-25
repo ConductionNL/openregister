@@ -18,6 +18,7 @@ The reusable pagination component (`src/components/PaginationComponent.vue`) MUS
 - **WHEN** `changePage(0)` is called (e.g. underflow from a hand-crafted prop)
 - **THEN** no `page-changed` event SHALL be emitted
 - **AND** the parent's `currentPage` SHALL remain unchanged
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/PaginationComponent.spec.js 'disables the edges and emits nothing out of range' (changePage(0) and changePage(4) on page 3 of 3 emit no page-changed)}
 
 #### Scenario: Same-page request is a no-op
 
@@ -25,6 +26,7 @@ The reusable pagination component (`src/components/PaginationComponent.vue`) MUS
 - **WHEN** the user clicks the numbered button for page 3 (the active page)
 - **THEN** no `page-changed` event SHALL be emitted
 - **AND** the parent SHALL NOT receive a redundant request
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/PaginationComponent.spec.js 'disables the edges and emits nothing out of range' (changePage(3) on page 3 emits no page-changed)}
 
 #### Scenario: Valid page-change emits the new page number
 
@@ -32,6 +34,7 @@ The reusable pagination component (`src/components/PaginationComponent.vue`) MUS
 - **WHEN** the user clicks "Next" (request for page 4)
 - **THEN** the component SHALL emit `page-changed` with payload `4`
 - **AND** the parent SHALL update its `currentPage` prop, re-rendering the component on page 4
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/PaginationComponent.spec.js 'emits the page each navigation button asks for' (First, Previous, Next, Last and a page button emit 1, 4, 6, 10 and 6 from page 5)}
 
 ### Requirement: REQ-002 — ConfigurationCard MUST detect already-imported discovered configurations via backend lookup
 
@@ -45,6 +48,7 @@ The universal `ConfigurationCard` (`src/components/cards/ConfigurationCard.vue`)
 - **AND** when the response contains a non-empty `results` array, the component SHALL store the first result's `id` in `importedConfigId`
 - **AND** the rendered card SHALL show the "Local" or "External" badge (per `isLocalConfiguration`) instead of "Discovered"
 - **AND** the action menu SHALL show View/Edit/Export/Delete instead of Import
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/cards/ConfigurationCard.spec.js 'becomes the imported configuration once the server has it' (a non-empty results list makes the card the imported configuration, View/Edit/Export/Delete route to their dialogs); the lookup route is now api/v1/configurations?app=, the path in the first THEN is stale}
 
 #### Scenario: Discovered configuration is not imported
 
@@ -53,6 +57,7 @@ The universal `ConfigurationCard` (`src/components/cards/ConfigurationCard.vue`)
 - **THEN** the backend call returns an empty `results` array
 - **AND** `importedConfigId` SHALL remain `null`
 - **AND** the card SHALL render the "Discovered" badge and the Import action
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/cards/ConfigurationCard.spec.js 'offers import and the source when nothing is imported yet' (empty results, importedConfigId null, badges pipelinq and Discovered, Import runs and emits import)}
 
 #### Scenario: Backend lookup fails
 
@@ -61,6 +66,7 @@ The universal `ConfigurationCard` (`src/components/cards/ConfigurationCard.vue`)
 - **THEN** the thrown error SHALL be caught
 - **AND** `importedConfigId` SHALL be set to `null` (assume "not imported")
 - **AND** the card SHALL render as Discovered with an Import action
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/cards/ConfigurationCard.spec.js 'treats a failed or refused lookup as not imported' (a rejected fetch and a not-ok response both leave importedConfigId null and the card shows Discovered with the Import action)}
 
 ### Requirement: REQ-003 — Collapsible settings card MUST toggle on header click and emit a toggle event
 
@@ -75,12 +81,14 @@ The `SettingsCard` component (`src/components/shared/SettingsCard.vue`) MAY be c
 - **WHEN** the user clicks the header again
 - **THEN** the content SHALL re-expand
 - **AND** the component SHALL emit `toggle` with payload `false`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/shared/SettingsCard.spec.js 'collapses and expands on a header click when collapsible' (a header click hides the content and emits toggle true, a second click emits toggle false)}
 
 #### Scenario: Non-collapsible card ignores header clicks
 
 - **GIVEN** a `SettingsCard` rendered with `collapsible = false`
 - **WHEN** the user clicks the header
 - **THEN** no state change SHALL occur and no `toggle` event SHALL be emitted
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/shared/SettingsCard.spec.js 'shows its title and content, and does not collapse by default' (a header click on a card without collapsible emits no toggle and shows no chevron)}
 
 ### Requirement: REQ-004 — SettingsSection MUST escape HTML in detailed descriptions before rendering
 
@@ -100,4 +108,5 @@ The `SettingsSection` wrapper (`src/components/shared/SettingsSection.vue`) acce
 - **WHEN** the component renders
 - **THEN** the description box SHALL display "Quotas are enforced per organisation." verbatim
 - **AND** no characters SHALL be added or removed beyond the entity-escape pass
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/shared/SettingsSection.spec.js 'shows a plain-text detailed description verbatim' (the box text and markup hold the sentence unchanged)}
 

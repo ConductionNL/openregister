@@ -18,6 +18,7 @@ use Psr\Log\LoggerInterface;
  * A principal's clearance from declared group mappings.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
@@ -45,6 +46,9 @@ final class ClearanceResolverTest extends TestCase {
 		$this->assertSame('intern', $resolver->resolve(self::scale(), 'bob', ['medewerkers', 'stale']));
 	}
 
+	/**
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 */
 	public function testAnUnmappedUserTakesTheDeclaredDefaultAndIsLogged(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->logicalAnd(

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\SeedVocabularyRegister;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\VocabularyImportService;
@@ -110,8 +111,8 @@ class SeedVocabularyRegisterTest extends TestCase {
 		]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				$this->equalTo('openregister.vocabulary'),
 				$this->callback(function (array $data): bool {
 					$schemas = ($data['components']['schemas'] ?? []);
@@ -119,7 +120,7 @@ class SeedVocabularyRegisterTest extends TestCase {
 				}),
 				$this->equalTo('1.1.0'),
 				$this->equalTo(false)
-			);
+			));
 
 		$this->repairStep->run($this->output);
 	}//end testRunImportsTheVocabularyRegisterDescriptor()
@@ -193,7 +194,7 @@ class SeedVocabularyRegisterTest extends TestCase {
 			'deprecated' => 0,
 		]);
 
-		$this->configurationService->expects($this->exactly(2))->method('importFromApp');
+		$this->configurationService->expects($this->exactly(2))->method('importApp');
 
 		$this->repairStep->run($this->output);
 		$this->repairStep->run($this->output);
@@ -206,7 +207,7 @@ class SeedVocabularyRegisterTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegisterImportFailureDoesNotAbortFixtureSeeding(): void {
-		$this->configurationService->method('importFromApp')->willThrowException(new \RuntimeException('boom'));
+		$this->configurationService->method('importApp')->willThrowException(new \RuntimeException('boom'));
 		$this->vocabularyImportService->expects($this->exactly(2))->method('importJsonLd')->willReturn([
 			'scheme' => 'https://example.org/scheme',
 			'created' => 0,

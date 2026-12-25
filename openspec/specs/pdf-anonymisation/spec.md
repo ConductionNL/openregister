@@ -175,6 +175,7 @@ The implementation MUST strip PII from PDF metadata in both `/Info` and `/Metada
 - **GIVEN** an input PDF with `/Info << /Author (Jan Jansen) ... >>`
 - **WHEN** anonymisation completes
 - **THEN** the output's `/Info → /Author` field reads `DocuDesk Anonymisation`
+- @e2e exclude document metadata with no screen of its own; asserted by phpunit:Service\File\Pdf\PdfMetadataSanitizerGoldenTest::testShapes (the /Author value is gone and the Info fields read DocuDesk Anonymisation)
 
 ### Requirement: A post-replacement validation pass MUST report residual entity text (best-effort, not fail-closed)
 
@@ -257,6 +258,7 @@ The `composer.json` repository entry pointing at `ConductionNL/sapp` MUST be vis
 - **AND** the `ddn/sapp` constraint resolves to a commit-pinned dev-version of the fork branch
   carrying the chained filter / text-replacement work
 - **AND** the CHANGELOG entry documents the fork dependency + the upstream PR series tracking it
+- @e2e exclude covered by tests/Unit/Architecture/ComposerSappForkTest.php::testTheManifestCarriesTheForkPinnedToACommit (phpunit)
 
 ### Requirement: A PDF whose page tree is not a tree MUST be refused, not crash the request
 

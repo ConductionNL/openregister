@@ -107,11 +107,21 @@ final class AuditorGroupTest extends TestCase {
 		$this->auditors()->set(group: 'nobody');
 	}//end testAnUnknownGroupIsRefused()
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-unknown-group-cannot-be-named
+	 *
+	 * @return void
+	 */
 	public function testTheAdminGroupIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->auditors()->set(group: 'admin');
 	}//end testTheAdminGroupIsRefused()
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-unknown-group-cannot-be-named
+	 *
+	 * @return void
+	 */
 	public function testTheEndpointStoresReadsAndRefusesWithoutChangingTheStoredGroup(): void {
 		$controller = function (array $params): AuditSettingsController {
 			$request = $this->createMock(IRequest::class);

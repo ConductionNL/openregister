@@ -93,6 +93,47 @@ describe('mail-sidebar entry', () => {
 		expect(Object.keys(mockMixin.mock.calls[0][0].methods)).toEqual(['t', 'n'])
 	})
 
+	it('says it mounted, on the body, once the Mail page is there', async () => {
+		const info = jest.spyOn(console, 'info').mockImplementation(() => {})
+		mailPage()
+		load()
+		await settle()
+		expect(document.body.lastElementChild.id).toBe('openregister-mail-sidebar')
+		expect(info).toHaveBeenCalledWith(
+			'[OpenRegister] Mail sidebar mounted successfully',
+		)
+		info.mockRestore()
+	})
+
+	it('leaves an existing sidebar alone and says it is already mounted', () => {
+		const debug = jest.spyOn(console, 'debug').mockImplementation(() => {})
+		mailPage()
+		const existing = document.createElement('div')
+		existing.id = 'openregister-mail-sidebar'
+		existing.textContent = 'kept'
+		document.body.appendChild(existing)
+		load()
+		expect(mockCreateApp).not.toHaveBeenCalled()
+		expect(document.getElementById('openregister-mail-sidebar')).toBe(existing)
+		expect(existing.textContent).toBe('kept')
+		expect(debug).toHaveBeenCalledWith('[OpenRegister] Sidebar already mounted')
+		debug.mockRestore()
+	})
+
+	it('stops after 30 attempts on a page that is not Mail and says so', () => {
+		const debug = jest.spyOn(console, 'debug').mockImplementation(() => {})
+		load()
+		jest.advanceTimersByTime(28000)
+		expect(debug).not.toHaveBeenCalled()
+		jest.advanceTimersByTime(1000)
+		expect(debug).toHaveBeenCalledWith(
+			'[OpenRegister] Not a Mail page, skipping sidebar injection',
+		)
+		expect(jest.getTimerCount()).toBe(0)
+		expect(mockCreateApp).not.toHaveBeenCalled()
+		debug.mockRestore()
+	})
+
 	it('does not mount a second sidebar', () => {
 		mailPage()
 		const existing = document.createElement('div')

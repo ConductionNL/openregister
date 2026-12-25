@@ -110,28 +110,65 @@ class ArchivalHeldBackController extends Controller {
 	 */
 	private function row(array $entry): array {
 		$ancestor = ($entry['ancestor'] ?? []);
-		$heldBy   = (string) ($ancestor['uuid'] ?? '');
-		if (is_string($ancestor['name'] ?? null) === true && $ancestor['name'] !== '') {
-			$heldBy = $ancestor['name'];
+		$heldBy   = self::heldByOf(ancestor: $ancestor);
+
+		return [
+			'uuid'       => self::text(values: $entry, key: 'uuid'),
+			'name'       => self::text(values: $entry, key: 'name'),
+			'schema'     => self::text(values: $entry, key: 'schema'),
+			'heldBy'     => $heldBy,
+			'heldByUuid' => self::text(values: $ancestor, key: 'uuid'),
+			'appraisal'  => ($ancestor['appraisal'] ?? null),
+			'reason'     => $this->reasonOf(entry: $entry, ancestor: $ancestor),
+		];
+	}//end row()
+
+	/**
+	 * The ancestor that holds a record back, by name, else by uuid.
+	 *
+	 * @param array<string, mixed> $ancestor The ancestor of a held-back entry.
+	 *
+	 * @return string The name or uuid.
+	 */
+	private static function heldByOf(array $ancestor): string {
+		$name = ($ancestor['name'] ?? null);
+		if (is_string($name) === true && $name !== '') {
+			return $name;
 		}
 
-		$reason = $this->l10n->t('Its ancestor %1$s has appraisal %2$s', [$heldBy, (string) ($ancestor['appraisal'] ?? '')]);
+		return self::text(values: $ancestor, key: 'uuid');
+	}//end heldByOf()
+
+	/**
+	 * Why a record is held back, in the user's language.
+	 *
+	 * @param array<string, mixed> $entry    A held-back entry of the dry run.
+	 * @param array<string, mixed> $ancestor The entry's ancestor.
+	 *
+	 * @return string The reason.
+	 */
+	private function reasonOf(array $entry, array $ancestor): string {
+		$heldBy = self::heldByOf(ancestor: $ancestor);
 		if (($entry['reason'] ?? '') === InheritedAppraisal::REASON_UNRESOLVED_ANCESTOR
 			|| is_string($ancestor['appraisal'] ?? null) === false
 		) {
-			$reason = $this->l10n->t('Its ancestor %s could not be read', [$heldBy]);
+			return $this->l10n->t('Its ancestor %s could not be read', [$heldBy]);
 		}
 
-		return [
-			'uuid'       => (string) ($entry['uuid'] ?? ''),
-			'name'       => (string) ($entry['name'] ?? ''),
-			'schema'     => (string) ($entry['schema'] ?? ''),
-			'heldBy'     => $heldBy,
-			'heldByUuid' => (string) ($ancestor['uuid'] ?? ''),
-			'appraisal'  => ($ancestor['appraisal'] ?? null),
-			'reason'     => $reason,
-		];
-	}//end row()
+		return $this->l10n->t('Its ancestor %1$s has appraisal %2$s', [$heldBy, self::text(values: $ancestor, key: 'appraisal')]);
+	}//end reasonOf()
+
+	/**
+	 * A value of an array as text, empty when absent.
+	 *
+	 * @param array<string, mixed> $values The array.
+	 * @param string               $key    The key.
+	 *
+	 * @return string The text.
+	 */
+	private static function text(array $values, string $key): string {
+		return (string) ($values[$key] ?? '');
+	}//end text()
 
 	/**
 	 * Refuse anybody who is not an archivist or an admin.

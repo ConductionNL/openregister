@@ -995,6 +995,7 @@ objects — existence is a runtime concern. Validation errors SHALL use the exis
 - **GIVEN** a schema whose `x-openregister-lifecycle` declares a well-formed `graph` block and object-form `initial`
 - **WHEN** the schema is validated
 - **THEN** `LifecycleAnnotationValidator` MUST return no errors
+- @e2e exclude covered by tests/Unit/Service/Lifecycle/LifecycleAnnotationValidatorTest.php::testValidGraphAnnotationPasses (phpunit)
 
 #### Scenario: Invalid allowedMoves is rejected
 @e2e exclude a server-side rule (schema validation refuses an invalid allowedMoves) with no screen of its own; asserted by PHPUnit
@@ -1269,6 +1270,7 @@ second mode and SHALL NOT be refused.
 - **GIVEN** a schema whose `x-openregister-lifecycle` declares a `provider` tag, a `field` present in `properties` with no enum, and an object-form `initial`
 - **WHEN** the schema is validated
 - **THEN** `LifecycleAnnotationValidator` MUST return no errors
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleAnnotationValidatorTest::testProviderModeValidatesWithoutAnEnum
 
 #### Scenario: Empty provider is rejected
 @e2e exclude a server-side rule (schema validation refuses an empty provider with lifecycle-provider-invalid) with no screen of its own; asserted by PHPUnit
@@ -2132,6 +2134,7 @@ broken guard before it is accepted.
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with code `lifecycle-autowhen-malformed`
 - **AND** the message MUST point the author at the JSONLogic rule-object form
+- @e2e exclude covered by tests/Unit/Service/Lifecycle/LifecycleAutoWhenValidationTest.php::testAnActionDialectStringAutoWhenIsRefused (phpunit)
 
 #### Scenario: An unknown operator is refused
 @e2e exclude a server-side rule (schema save refuses an unknown autoWhen operator) with no screen of its own; asserted by PHPUnit
@@ -2417,6 +2420,7 @@ expressions, and therefore proves nothing about this requirement.
 - **THEN** the save MUST be refused with `lifecycle-condition-malformed` naming the transition
 - **AND** the message MUST point the author at the JSONLogic rule-object form
 - **AND** the `condition` an entry of `actions[]` declares MUST keep its existing string dialect and its existing behaviour, unchanged
+- @e2e exclude schema-save refusal asserted in unit tests, no screen of its own; asserted by phpunit:Db\SchemaMapperLifecycleConditionTest::testAnActionDialectStringOnATransitionIsRefusedButStaysValidOnAnAction
 
 #### Scenario: A malformed message is refused at schema-save time
 @e2e exclude a server-side rule (schema save refuses a malformed condition message) with no screen of its own; asserted by PHPUnit
@@ -4016,6 +4020,7 @@ requirement ends.
 - **WHEN** the schema is saved
 - **THEN** the save is refused with `lifecycle-final-malformed`
 - **AND** the message names the two keys the reference form needs
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleAnnotationValidatorTest::testHalfAFinalReferenceIsRefusedNamingTheShape
 
 #### Scenario: a graph block already names the end and is read there
 @e2e exclude a server-side rule (a graph block's end property decides terminal states) with no screen of its own; asserted by PHPUnit
@@ -4114,12 +4119,14 @@ call a single move uses, as the job's actor, and its outcome SHALL be
 - **GIVEN** the same job where one record's lifecycle requires an input `reden` that the job's `data` lacks
 - **WHEN** the job runs
 - **THEN** that record stays where it was and its outcome is `failed` with the missing-input message
+- @e2e exclude {a bulk-job member outcome with no screen of its own; asserted by phpunit:BulkAction\TransitionActionTest::testARefusedMoveFailsWithTheEnginesMessage (a move refused for a missing input 'reden' fails that member with the engine's missing-input message; nothing is forced)}
 
 #### Scenario: the preview shows what would move
 
 - **GIVEN** the same selection
 - **WHEN** the handler previews the job before committing
 - **THEN** each record is listed as available or not for `start`, and nothing changes
+- @e2e exclude {a bulk-job preview with no screen of its own; asserted by phpunit:BulkAction\TransitionActionTest::testThePreviewAsksTheAvailableActionsAsTheActor (each member is reported available or not for start, transition() never runs) and testAMemberAlreadyThereIsSkipped}
 
 ### Requirement: A transition guard can judge the stored object
 
@@ -4250,6 +4257,7 @@ An update refused because it changes a `readOnly` or an `immutable` property SHA
 - **GIVEN** a schema whose state `signed` declares `refusesDelete: true` with a message
 - **WHEN** an administrator deletes an object in state `signed`, soft or permanently
 - **THEN** the delete SHALL be refused with 409 and the declared message, and the object SHALL remain
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\StateDeleteGuardListenerTest::testAStateThatRefusesDeleteStopsItWithA409AndTheAuthorsWords
 
 #### Scenario: Another state deletes as before
 
@@ -4371,6 +4379,7 @@ when another object points at it.
 - **GIVEN** an archived object whose title contains "Bouwvergunning"
 - **WHEN** a user searches for that word
 - **THEN** the archived object is not in the results
+- @e2e exclude the working-list predicate is a SQL condition with no screen of its own; covered by MagicSearchHandlerArchiveLensTest::testASearchForAWordExcludesArchivedRows (phpunit)
 
 #### Scenario: a reference into an archived object still resolves
 @e2e exclude an HTTP contract (an expanded reference into an archived object still resolves) with no screen of its own; the API check is Newman's job

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Config\Types;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
 use OCA\OpenRegister\Service\Config\BundleManageGuard;
@@ -66,7 +67,7 @@ class RegisterSchemaShareableConfigTypeTest extends TestCase {
 
 	public function testDeserialiseAsksTheGuardBeforeItImports(): void {
 		$this->guard->method('assertAllowed')->willThrowException(new \RuntimeException('refused'));
-		$this->config->expects($this->never())->method('importFromApp');
+		$this->config->expects($this->never())->method('importApp');
 
 		$this->expectExceptionMessage('refused');
 		$this->type->deserialise(['info' => ['version' => '2.3.0']]);
@@ -76,15 +77,15 @@ class RegisterSchemaShareableConfigTypeTest extends TestCase {
 		$bundle = ['info' => ['version' => '2.3.0'], 'components' => ['schemas' => ['publication' => []]]];
 		$this->manageGuard->expects($this->once())->method('assertAllowed')->with($bundle)
 			->willThrowException(new NotAuthorizedException('This bundle would change a schema you may not manage'));
-		$this->config->expects($this->never())->method('importFromApp');
+		$this->config->expects($this->never())->method('importApp');
 
 		$this->expectException(NotAuthorizedException::class);
 		$this->type->deserialise($bundle);
 	}
 
 	public function testDeserialiseImportsWithTheBundleVersion(): void {
-		$this->config->expects($this->once())->method('importFromApp')
-			->with('openregister', $this->anything(), '2.3.0', false)
+		$this->config->expects($this->once())->method('importApp')
+			->with(AppImportArgs::matching('openregister', $this->anything(), '2.3.0', false))
 			->willReturn(['registers' => ['flows'], 'schemas' => ['flow']]);
 
 		$result = $this->type->deserialise([

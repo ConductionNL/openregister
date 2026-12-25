@@ -35,6 +35,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailFiller;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
@@ -313,14 +314,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @return SearchTrail The created search trail entity
 	 */
 	private function recordSearch(SearchTrail $searchTrail, array $searchQuery): SearchTrail {
-		// Extract and set search parameters.
-		$this->extractSearchParameters(searchTrail: $searchTrail, query: $searchQuery);
-
-		// Set request information.
-		$this->setRequestInformation(searchTrail: $searchTrail);
-
-		// Set user information.
-		$this->setUserInformation(searchTrail: $searchTrail);
+		// Set the search parameters, the request information and the user information.
+		(new SearchTrailFiller(request: $this->request, userSession: $this->userSession))->fill(searchTrail: $searchTrail, query: $searchQuery);
 
 		// Calculate and set the size of the search trail entry, with a minimum default of 14 bytes.
 		$serializedSize = strlen(serialize($searchTrail->jsonSerialize()));
@@ -648,141 +643,6 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 		return $run->qb->expr()->isNotNull($run->field);
 	}//end nullCondition()
 
-	/**
-	 * Extract search parameters from the query and set them on the search trail
-	 *
-	 * @param SearchTrail $searchTrail The search trail entity
-	 * @param array $query The search query parameters
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Search parameter extraction requires many conditional checks
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 */
-	private function extractSearchParameters(SearchTrail $searchTrail, array $query): void {
-		$searchTrail->setSearchTerm($query['_search'] ?? null);
-		$searchTrail->setPage($query['_page'] ?? null);
-		$searchTrail->setLimit($query['_limit'] ?? null);
-		$searchTrail->setOffset($query['_offset'] ?? null);
-		$searchTrail->setFacetsRequested(isset($query['_facets']));
-		$searchTrail->setFacetableRequested(isset($query['_facetable']) && $query['_facetable'] === true);
-		$this->recordRegisterAndSchema(searchTrail: $searchTrail, metadataFilters: ($query['@self'] ?? []));
-		$searchTrail->setSortParameters($this->sortParameters(order: ($query['_order'] ?? null)));
-
-		// Non-system parameters are the filters; the original query keeps @self.
-		$searchTrail->setFilters(array_filter($query, fn ($key) => strpos($key, '_') !== 0 && $key !== '@self', ARRAY_FILTER_USE_KEY));
-		$searchTrail->setQueryParameters(array_filter($query, fn ($key) => strpos($key, '_') !== 0, ARRAY_FILTER_USE_KEY));
-	}//end extractSearchParameters()
-
-	/**
-	 * Record the register and schema an `@self` filter names, as an id when numeric and as a uuid when a string.
-	 *
-	 * A numeric string is recorded both ways. The trail is fresh, so a
-	 * reference that is neither leaves its fields untouched.
-	 *
-	 * @param SearchTrail $searchTrail     The trail being built.
-	 * @param mixed       $metadataFilters The `@self` filter.
-	 *
-	 * @return void
-	 */
-	private function recordRegisterAndSchema(SearchTrail $searchTrail, mixed $metadataFilters): void {
-		$register = ($metadataFilters['register'] ?? null);
-		if ($register !== null) {
-			$searchTrail->setRegister($this->numericReference(reference: $register));
-			$searchTrail->setRegisterUuid($this->stringReference(reference: $register));
-		}
-
-		$schema = ($metadataFilters['schema'] ?? null);
-		if ($schema !== null) {
-			$searchTrail->setSchema($this->numericReference(reference: $schema));
-			$searchTrail->setSchemaUuid($this->stringReference(reference: $schema));
-		}
-	}//end recordRegisterAndSchema()
-
-	/**
-	 * A reference as an integer id, or null when it is not numeric.
-	 *
-	 * @param mixed $reference The reference.
-	 *
-	 * @return int|null
-	 */
-	private function numericReference(mixed $reference): ?int {
-		if (is_numeric($reference) === true) {
-			return (int)$reference;
-		}
-
-		return null;
-	}//end numericReference()
-
-	/**
-	 * A reference as a uuid string, or null when it is not a string.
-	 *
-	 * @param mixed $reference The reference.
-	 *
-	 * @return string|null
-	 */
-	private function stringReference(mixed $reference): ?string {
-		if (is_string($reference) === true) {
-			return $reference;
-		}
-
-		return null;
-	}//end stringReference()
-
-	/**
-	 * The sort parameters an `_order` value stands for: none, the array itself, or one value wrapped.
-	 *
-	 * @param mixed $order The `_order` value.
-	 *
-	 * @return array
-	 */
-	private function sortParameters(mixed $order): array {
-		if ($order === null) {
-			return [];
-		}
-
-		if (is_array($order) === true) {
-			return $order;
-		}
-
-		return [$order];
-	}//end sortParameters()
-
-	/**
-	 * Set request information on the search trail
-	 *
-	 * @param SearchTrail $searchTrail The search trail entity
-	 *
-	 * @return void
-	 */
-	private function setRequestInformation(SearchTrail $searchTrail): void {
-		$searchTrail->setIpAddress($this->request->getRemoteAddress());
-		$searchTrail->setUserAgent($this->request->getHeader('User-Agent'));
-		$searchTrail->setRequestUri($this->request->getRequestUri());
-		$searchTrail->setHttpMethod($this->request->getMethod());
-	}//end setRequestInformation()
-
-	/**
-	 * Set user information on the search trail
-	 *
-	 * @param SearchTrail $searchTrail The search trail entity
-	 *
-	 * @return void
-	 */
-	private function setUserInformation(SearchTrail $searchTrail): void {
-		$user = $this->userSession->getUser();
-		if ($user !== null) {
-			$searchTrail->setUser($user->getUID());
-			$searchTrail->setUserName($user->getDisplayName());
-		}
-
-		$sessionId = $this->request->getHeader('X-Session-ID');
-		if ($sessionId === '') {
-			$sessionId = session_id();
-		}
-
-		$searchTrail->setSession($sessionId);
-	}//end setUserInformation()
 
 	/**
 	 * Normalise a caller-supplied sort direction to 'ASC' or 'DESC'.

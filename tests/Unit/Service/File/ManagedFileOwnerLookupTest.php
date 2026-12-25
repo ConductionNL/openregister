@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -61,15 +62,17 @@ class ManagedFileOwnerLookupTest extends TestCase {
 		$this->objects = $this->createMock(MagicMapper::class);
 		$this->lookup = new ManagedFileOwnerLookup($this->objects);
 		$this->handler = new FolderManagementHandler(
-			rootFolder: $this->createMock(IRootFolder::class),
-			objectEntityMapper: $this->objects,
-			registerMapper: $this->createMock(RegisterMapper::class),
-			userSession: $this->createMock(IUserSession::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
-			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			services: new FolderManagementHandlerServices(
+				rootFolder: $this->createMock(IRootFolder::class),
+				objectEntityMapper: $this->objects,
+				registerMapper: $this->createMock(RegisterMapper::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: $this->createMock(LoggerInterface::class),
+				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
+				mountCache: $this->createMock(IUserMountCache::class),
+				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			)
 		);
 	}//end setUp()
 

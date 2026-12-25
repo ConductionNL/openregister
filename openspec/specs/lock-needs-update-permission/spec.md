@@ -14,15 +14,18 @@ Before a user takes a lock on a stored object, the system SHALL check that the u
 - **GIVEN** a user who may read a ticket but not update it
 - **WHEN** they POST its lock route
 - **THEN** the answer is 403 and the ticket carries no lock
+- @e2e exclude {a REST refusal with no screen of its own; asserted by phpunit:Service\Object\LockHandlerUpdatePermissionTest::testAReaderWithoutUpdatePermissionCannotLock (update permission is asked and refused, lockObjectEntity never runs) and phpunit:Controller\ObjectsControllerTest::testALockRefusedForWantOfUpdateIsAnswered403 (the refusal is answered 403)}
 
 #### Scenario: A handler locks a finished ticket
 
 - **GIVEN** a user who may update the ticket
 - **WHEN** they POST its lock route without a duration
 - **THEN** the ticket is locked until it is unlocked
+- @e2e exclude {a REST lock with no screen of its own; asserted by phpunit:Service\Object\LockHandlerUpdatePermissionTest::testAWriterTakesTheLock (a user with update permission takes the lock, with no duration, so it holds until unlocked) and phpunit:Controller\ObjectsControllerTest::testLockWithoutOptionalParams (answered 200, locked true)}
 
 #### Scenario: A flow run cannot lock what its user may not update
 
 - **GIVEN** a flow run whose acting user may read a ticket but not update it
 - **WHEN** a lock step locks the ticket
 - **THEN** the lock is refused and the ticket carries no lock
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\LockHandlerUpdatePermissionTest::testARunWithoutUpdatePermissionCannotLock

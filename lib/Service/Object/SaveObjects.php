@@ -74,6 +74,7 @@ use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun;
+use OCA\OpenRegister\Service\Object\SaveObjects\BulkDroppedProperties;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationRun;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectDefaults;
@@ -113,6 +114,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class SaveObjects {
+
+	/**
+	 * How a bulk save updates an existing object: each row writes the
+	 * properties it carries (an explicit null clears one) and keeps every
+	 * property it omits. Rows are written in groups of the same shape, so what
+	 * one row omits is never taken from what another row in the batch carries.
+	 * Reported in the result as `updateMode`. A single save replaces instead;
+	 * patchObject() merges.
+	 */
+	public const UPDATE_MODE = 'merge';
+
 	/**
 	 * Maximum number of audit entries materialised into AuditTrail entities
 	 * and persisted per insertAuditTrails() call. Bounds peak memory: a save
@@ -216,6 +228,13 @@ class SaveObjects {
 	 * @var BulkObjectSlugs|null
 	 */
 	private ?BulkObjectSlugs $bulkSlugs = null;
+
+	/**
+	 * The undeclared properties the current bulk save drops, per object.
+	 *
+	 * @var BulkDroppedProperties|null
+	 */
+	private ?BulkDroppedProperties $droppedProperties = null;
 
 	/**
 	 * Constructor for SaveObjects handler
@@ -402,6 +421,7 @@ class SaveObjects {
 	 */
 	private function openBulkSaveRun(int $totalObjects): BulkSaveRun {
 		$run = new BulkSaveRun();
+		$this->droppedProperties = new BulkDroppedProperties(logger: $this->reporting->logger);
 		$run->timings->startTime = microtime(true);
 		$run->totalObjects = $totalObjects;
 		$run->result       = $this->initializeSaveResult(totalObjects: $totalObjects);
@@ -563,7 +583,7 @@ class SaveObjects {
 			$run->storedUuids = $batch->storedUuids;
 		}
 
-		$run->timings->safeguardMs = round((microtime(true) - $safeguardStart) * 1000, 2);
+		$run->timings->safeguardMs = round((microtime(true) - $safeguardStart) * 1000.0, 2);
 
 		return $objects;
 	}//end safeguardBulkObjects()
@@ -598,7 +618,7 @@ class SaveObjects {
 		$totalTime = microtime(true) - $run->timings->startTime;
 		$run->result['performance'] = [
 			'totalTime' => round($totalTime, 3),
-			'totalTimeMs' => round($totalTime * 1000, 2),
+			'totalTimeMs' => round($totalTime * 1000.0, 2),
 			'objectsPerSecond' => 0.0,
 			'totalProcessed' => 0,
 			'totalRequested' => $run->totalObjects,
@@ -650,7 +670,7 @@ class SaveObjects {
 		$prepareStart = microtime(true);
 		[$processedObjects, $run->schemaCache, $prepInvalidObjs] = $this->prepareByPath(run: $run, objects: $objects);
 
-		$run->timings->prepareMs = round((microtime(true) - $prepareStart) * 1000, 2);
+		$run->timings->prepareMs = round((microtime(true) - $prepareStart) * 1000.0, 2);
 
 		foreach ($prepInvalidObjs as $invalidObj) {
 			$run->result['invalid'][] = $invalidObj;
@@ -703,8 +723,8 @@ class SaveObjects {
 			'count' => count($chunk),
 			...self::chunkCounts(statistics: ($chunkResult['statistics'] ?? [])),
 			// Milliseconds; objects per second; the per-phase breakdown in milliseconds.
-			'processingTime' => round($chunkTime * 1000, 2),
-			'speed' => round(count($chunk) / max($chunkTime, 0.001), 2),
+			'processingTime' => round($chunkTime * 1000.0, 2),
+			'speed' => round((float)count($chunk) / max((float)$chunkTime, 0.001), 2),
 			'phaseMs' => ($chunkResult['statistics']['phaseMs'] ?? []),
 		];
 	}//end saveBulkChunk()
@@ -752,6 +772,11 @@ class SaveObjects {
 	 */
 	private function finishBulkResult(BulkSaveRun $run, int $processedCount): array {
 		$run->result['performance'] = $this->bulkPerformance(run: $run, processedCount: $processedCount);
+		$run->result['updateMode'] = self::UPDATE_MODE;
+		$dropped = ($this->droppedProperties?->all() ?? []);
+		if ($dropped !== []) {
+			$run->result['droppedProperties'] = $dropped;
+		}
 
 		// Add deduplication efficiency if we have unchanged objects.
 		$deduplication = self::deduplicationEfficiency(result: $run->result);
@@ -775,8 +800,8 @@ class SaveObjects {
 
 		return [
 			'totalTime' => round($totalTime, 3),
-			'totalTimeMs' => round($totalTime * 1000, 2),
-			'objectsPerSecond' => round($processedCount / max($totalTime, 0.001), 2),
+			'totalTimeMs' => round($totalTime * 1000.0, 2),
+			'objectsPerSecond' => round((float)$processedCount / max((float)$totalTime, 0.001), 2),
 			'totalProcessed' => $processedCount,
 			'totalRequested' => $run->totalObjects,
 			'efficiency' => self::preparedShare(processedCount: $processedCount, totalObjects: $run->totalObjects),
@@ -795,7 +820,7 @@ class SaveObjects {
 	 */
 	private static function preparedShare(int $processedCount, int $totalObjects): int|float {
 		if ($processedCount > 0) {
-			return round(($processedCount / $totalObjects) * 100, 1);
+			return round(((float) $processedCount / (float) $totalObjects) * 100.0, 1);
 		}
 
 		return 0;
@@ -816,7 +841,7 @@ class SaveObjects {
 
 		$totalProcessed = count($result['saved']) + count($result['updated']) + $unchangedCount;
 
-		return round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
+		return (string) round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**
@@ -833,7 +858,7 @@ class SaveObjects {
 	 */
 	private function initializeSaveResult(int $totalObjects): array {
 		$result = $this->emptyChunkResult();
-		$result['statistics'] = ['totalProcessed' => $totalObjects, ...$result['statistics'], 'processingTimeMs' => 0];
+		$result['statistics'] = ['totalProcessed' => $totalObjects, ...(array) $result['statistics'], 'processingTimeMs' => 0];
 
 		return $result;
 	}//end initializeSaveResult()
@@ -1611,7 +1636,7 @@ class SaveObjects {
 		$schema = $run->rowSchema;
 		// A system operation (cron, runAsSystem, the example-set installer) is trusted here as
 		// PermissionHandlerInterface::hasPermission trusts it for the object rule.
-		if (SystemOperationContext::isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return [$object, null];
 		}
 
@@ -2439,8 +2464,8 @@ class SaveObjects {
 			'Single-schema preparation completed',
 			[
 				'objectsProcessed' => count($preparedObjects),
-				'timeMs' => round($elapsed * 1000, 2),
-				'speed' => round(count($preparedObjects) / max($elapsed, 0.001), 2),
+				'timeMs' => round($elapsed * 1000.0, 2),
+				'speed' => round((float)count($preparedObjects) / max((float)$elapsed, 0.001), 2),
 			]
 		);
 	}//end logSingleSchemaPreparation()
@@ -2541,6 +2566,7 @@ class SaveObjects {
 		// `image` / `slug` property is not mistaken for the magic-table column of
 		// the same name (openregister#2781).
 		$businessData = $this->extractBusinessData(object: $object, schema: $defaults->schema);
+		$this->droppedProperties?->record(uuid: (string)($object['@self']['uuid'] ?? ''), data: $businessData, schema: $defaults->schema);
 		$selfData['relations'] = (new BulkRelationScanner())->scan(data: $businessData, run: new BulkRelationRun(schema: $defaults->schema));
 		$this->logBulkRelationScan(selfData: $selfData, businessData: $businessData);
 
@@ -2780,7 +2806,7 @@ class SaveObjects {
 	 */
 	private function persistChunkRows(BulkChunkRun $chunk, array $rows): void {
 		$db = $this->reporting->db;
-		if ($db === null || SystemOperationContext::isActive() === false) {
+		if ($db === null || (new SystemOperationContext())->isActive() === false) {
 			$this->persistChunkRowsNow(chunk: $chunk, rows: $rows);
 			return;
 		}
@@ -2823,7 +2849,7 @@ class SaveObjects {
 
 		$this->timedSideEffects(chunk: $chunk, sideEffects: $sideEffects);
 		// Processing time in the result for transparency and performance monitoring.
-		$chunk->result['statistics']['processingTimeMs'] = round((microtime(true) - $chunk->startTime) * 1000, 2);
+		$chunk->result['statistics']['processingTimeMs'] = round((microtime(true) - $chunk->startTime) * 1000.0, 2);
 	}//end persistChunkRowsNow()
 
 	/**
@@ -3372,7 +3398,9 @@ class SaveObjects {
 	 * @return bool
 	 */
 	private function writesChunkAudit(bool $audit): bool {
-		return $this->reporting->auditTrailMapper !== null && ($audit === true || SystemOperationContext::isActive() === true);
+		$scope = (new SystemOperationContext());
+
+		return $this->reporting->auditTrailMapper !== null && ($audit === true || $scope->isActive() === true);
 	}//end writesChunkAudit()
 
 	/**
@@ -3387,7 +3415,9 @@ class SaveObjects {
 	 */
 	private function dispatchesChunkEvents(bool $events): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $events === true && $this->reporting->eventDispatcher !== null && SystemOperationContext::isActive() === false;
+		$scope = (new SystemOperationContext());
+
+		return $events === true && $this->reporting->eventDispatcher !== null && $scope->isActive() === false;
 	}//end dispatchesChunkEvents()
 
 	/**
@@ -3438,7 +3468,7 @@ class SaveObjects {
 					context: ['error' => $e->getMessage(), 'entries' => count($slice)]
 				);
 				// Inside a system operation the rows roll back with their audit rows.
-				if (SystemOperationContext::isActive() === true) {
+				if ((new SystemOperationContext())->isActive() === true) {
 					throw $e;
 				}
 			}
@@ -4050,6 +4080,7 @@ class SaveObjects {
 
 		$cached       = ($schemaCache[$selfData['schema']] ?? null);
 		$businessData = $this->extractBusinessData(object: $row->object, schema: $cached);
+		$this->droppedProperties?->record(uuid: (string)($selfData['uuid'] ?? ''), data: $businessData, schema: $cached);
 		if ($this->hasPreparedRelations(selfData: $selfData) === false && $cached !== null) {
 			$selfData['relations'] = (new BulkRelationScanner())->scan(data: $businessData, run: new BulkRelationRun(schema: $cached));
 			$this->logRelationCount(message: '[SaveObjects] Relations scanned in transformation', selfData: $selfData);

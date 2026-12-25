@@ -131,6 +131,7 @@ on an encrypted property is refused as before.
 - **GIVEN** a schema with an encrypted property `title` among the searched tables
 - **WHEN** a caller searches `GET /api/objects?_search=e&title=x`
 - **THEN** the per-table count SHALL run first and refuse the filter, as before
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchObjectsPaginatedTest.php::testAFilterOnAnEncryptedPropertyIsStillRefusedBeforeTheSearch (phpunit)
 
 #### Scenario: the total of a search over 32 tables
 - **GIVEN** 32 magic tables a caller may read
@@ -151,6 +152,7 @@ on an encrypted property is refused as before.
 - **THEN** the search runs as one UNION statement that returns no row
 - **AND** the answer's total SHALL be 0
 - **AND** no count statement SHALL run
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchObjectsPaginatedTest.php::testASearchWithoutHitsRunsNoCountStatement (phpunit)
 
 ### Requirement: A search across every table loads its registers and schemas in one query each
 
@@ -203,6 +205,7 @@ truncation). When the probe cannot run, every table SHALL be paged as before.
 - **GIVEN** 366 magic tables of which none or few hold a retention value
 - **WHEN** GET /api/transfers/eligible scans them
 - **THEN** it SHALL run one probe statement per 50 tables and page only the tables that hold a retention row, with the same answer
+- @e2e exclude covered by tests/Unit/Service/Archival/RetentionRowScannerGoldenTest.php::testTheArchivalTransferListOnAFleetInstall (phpunit)
 
 ### Requirement: An ordered search across many tables runs on every supported database
 
@@ -214,6 +217,7 @@ is valid on PostgreSQL as well as on MariaDB and MySQL.
 - **GIVEN** an instance on PostgreSQL with more than one readable magic table
 - **WHEN** a caller searches `GET /api/objects?_search=a&_order[title]=asc`
 - **THEN** the search SHALL answer with the ordered page and its total
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperUnionBatchGoldenTest.php::testACaseInsensitiveOrderOnPostgresqlAnswersWithTheOrderedPageAndItsTotal (phpunit)
 
 ### Requirement: A plain text search across many tables leaves out the tables without rows
 
@@ -247,11 +251,13 @@ SHALL be refused whether or not that property's table holds rows.
 - **GIVEN** the same tables
 - **WHEN** the caller searches with `_search=e` and a property filter or `_where`
 - **THEN** every table SHALL keep its arm and no probe SHALL run
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperUnionRowProbeTest.php::testAnyOtherQueryKeyKeepsEveryArm (phpunit)
 
 #### Scenario: no table holds a row
 - **GIVEN** a search whose tables are all empty
 - **WHEN** the caller searches
 - **THEN** the answer SHALL be an empty page with total 0
+- @e2e exclude {a search result with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperUnionRowProbeTest::testASearchOverTablesWithoutRowsIsEmptyWithoutAUnion (no table holds a row: the page is empty and the total 0, and only the row probe ran)}
 
 ### Requirement: A request that writes nothing in bulk does not read the packet size
 
@@ -264,12 +270,14 @@ run no statement for it while building its mappers.
 - GIVEN OpenRegister on MariaDB
 - WHEN a client reads a list of objects
 - THEN no `SHOW VARIABLES LIKE 'max_allowed_packet'` statement runs in that request
+- @e2e exclude statements run per request, no screen of its own; a read only builds the bulk handler; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicBulkHandlerPacketSizeLazyTest::testBuildingTheHandlerReadsNothing
 
 #### Scenario: a bulk write sizes its chunks from the database once
 
 - GIVEN a request that writes two batches in bulk
 - WHEN the chunks are sized
 - THEN the packet size is read once and both batches use it
+- @e2e exclude statements run per request, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicBulkHandlerPacketSizeLazyTest::testTheFirstBulkSizingReadsThePacketSizeOnceAndSizesFromIt
 
 ### Requirement: A render resolves each schema reference once
 
@@ -284,12 +292,14 @@ render caches SHALL forget unresolved references as well as resolved ones.
 - GIVEN a schema whose extended property carries `$ref: "#/components/schemas/casetype"`, which resolves to no schema
 - WHEN a page of 20 objects is read with that property extended
 - THEN the reference is looked up once for the page, not once per object
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectTest.php::testGetSchemaRemembersAMiss (phpunit)
 
 #### Scenario: clearing the caches asks again
 
 - GIVEN a reference remembered as unresolved
 - WHEN the render caches are cleared and the reference is asked for again
 - THEN it is looked up again
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectTest.php::testClearCacheForgetsARememberedMiss (phpunit)
 
 ### Requirement: A save builds the object's URI without loading the route table
 
@@ -308,12 +318,14 @@ not carry each placeholder exactly once, SHALL be generated by the router.
 - WHEN a client creates an object
 - THEN the object's `@self.uri` is `<base>/apps/openregister/api/objects/<register>/<schema>/<uuid>`
 - AND the request does not load OpenRegister's route table to build it
+- @e2e exclude covered by tests/Unit/Support/RouteUrlTemplateTest.php::testAUuidUrlIsTheRoutersAndOnlyTheFixedTemplateIsAskedFor (phpunit)
 
 #### Scenario: a value the router would encode
 
 - GIVEN a route value containing a character the router percent-encodes
 - WHEN its URL is built
 - THEN the router generates it, exactly as before
+- @e2e exclude covered by tests/Unit/Support/RouteUrlTemplateTest.php::testAValueTheRouterWouldEncodeIsGeneratedByTheRouter (phpunit)
 
 ### Requirement: An update that runs on the previous release's registrations stops before it changes anything
 
@@ -361,8 +373,10 @@ batch's first statement cannot tell its total.
 - **THEN** the arms SHALL project `title` and no other property column
 - **AND** the total SHALL be the sum of each batch's window count
 - **AND** no count statement SHALL run
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperUnionBatchGoldenTest.php::testAnOrderedSearchOverSeveralBatchesProjectsTheOrderAndSumsTheWindowCounts (phpunit)
 
 #### Scenario: a row removed between picking and reading the page
 - **GIVEN** a row on the picked page that is deleted before the page is read
 - **WHEN** the page is read in full
 - **THEN** that row SHALL be left out of the page
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicMapperUnionBatchGoldenTest::testARowGoneBeforeItIsReadIsLeftOut

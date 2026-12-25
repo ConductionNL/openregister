@@ -123,6 +123,8 @@ final class MagicSearchHandlerDraftLensTest extends TestCase {
 
 	/**
 	 * Spec scenario: a work list leaves drafts out, with RBAC off, which is how an app's service lists.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-work-list-leaves-drafts-out
 	 */
 	public function testTheUnionPathHidesDraftsByDefault(): void {
 		$conditions = $this->handler(userId: null)->buildWhereClause(request: new WhereClauseRequest(query: ['_rbac' => false], table: new MagicReadTable(schema: new Schema())));
@@ -132,6 +134,8 @@ final class MagicSearchHandlerDraftLensTest extends TestCase {
 
 	/**
 	 * Spec scenario: the owner still sees their own drafts in the same list.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-the-owner-still-sees-their-own-drafts
 	 */
 	public function testTheUnionPathKeepsTheCallersOwnDrafts(): void {
 		$conditions = $this->handler(userId: 'alice')->buildWhereClause(request: new WhereClauseRequest(query: [], table: new MagicReadTable(schema: new Schema())));

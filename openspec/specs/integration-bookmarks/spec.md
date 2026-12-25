@@ -15,6 +15,7 @@ The system SHALL register `BookmarksProvider` with id='bookmarks', group='docs',
 
 - **WHEN** the integration registry is enumerated
 - **THEN** the system MUST include a provider with id='bookmarks', group='docs', requiredApp='bookmarks', and storage='link-table'
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\BookmarksProviderTest::testMetadataGetters
 
 ### Requirement: Add URL Flow Delegates Scraping
 
@@ -62,4 +63,5 @@ The provider SHALL declare `requiresPermission() === null`; Bookmarks' own ACLs 
 
 - **WHEN** a user accesses the bookmarks integration
 - **THEN** the system MUST defer access control to Bookmarks' own ACLs
+- @e2e exclude {a provider descriptor with no screen of its own; asserted by phpunit:Service\Integration\Providers\LeafProvidersMetadataTest::testGreenfieldProviderContract (data set bookmarks: requiresPermission() is null, so Bookmarks' own ACLs govern; mutation: a non-null default turns it red)}
 

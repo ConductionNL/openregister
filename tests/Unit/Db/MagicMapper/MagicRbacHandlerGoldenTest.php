@@ -34,6 +34,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
@@ -94,6 +95,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
@@ -259,7 +261,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			$out['sql read'] = $this->capture(fn () => $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema, columnPrefix: ''))->forAction('read')->onTable('openregister_table_1_2')));
 			$out['sql update prefixed'] = $this->capture(fn () => $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema, columnPrefix: 'r.'))->forAction('update')));
 			$out['alias predicate'] = $this->capture(fn () => $handler->buildRbacPredicateForAlias($schema, new AliasedRows('rel', 'read')));
-			$out['row predicate'] = $this->capture(fn () => $handler->buildRbacRowPredicateSql((new RbacAccessCall(schema: $schema))->forAction('read')));
+			$out['row predicate'] = $this->capture(fn () => (new RbacRowPredicate($handler))->forCall((new RbacAccessCall(schema: $schema))->forAction('read')));
 			$out['qualifies read'] = $this->capture(fn () => $handler->callerQualifiesForAction($schema, 'read'));
 			$out['qualifies update'] = $this->capture(fn () => $handler->callerQualifiesForAction($schema, 'update'));
 			$out['bypasses multitenancy'] = $this->capture(fn () => $handler->hasConditionalRulesBypassingMultitenancy($schema, 'read'));
@@ -269,7 +271,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			$out['has cross organisation'] = $this->capture(fn () => $handler->hasCrossOrganisationBranch($schema));
 			$out['cross organisation sql'] = $this->capture(fn () => $handler->getCrossOrganisationBranchSql($schema));
 			$out['holds grants'] = $this->capture(fn () => $handler->currentCallerHoldsObjectGrants());
-			$out['quoted groups'] = $this->capture(fn () => $handler->quotedCallerGroups());
+			$out['quoted groups'] = $this->capture(fn () => \Closure::bind(fn (): array => $this->quotedCallerGroups(), $handler, \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)());
 
 			$qb = $this->recordingBuilder();
 			$branch = $this->capture(fn () => $handler->getCrossOrganisationBranch($qb, $schema));
@@ -303,12 +305,12 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	private function inMode(string $mode, ?string $uid, callable $run): array {
 		$inner = $run;
 		if ($uid === '@anonymous') {
-			$inner = static fn () => AnonymousEvaluationContext::run($run);
+			$inner = static fn () => (new AnonymousEvaluationContext())->run($run);
 		}
 
 		return match ($mode) {
-			'system operation' => SystemOperationContext::run($inner),
-			'organisation context' => OrganisationContext::run('org-ctx', $inner),
+			'system operation' => (new SystemOperationContext())->run($inner),
+			'organisation context' => (new OrganisationContext())->run('org-ctx', $inner),
 			default => $inner(),
 		};
 	}//end inMode()

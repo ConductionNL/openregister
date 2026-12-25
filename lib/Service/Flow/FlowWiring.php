@@ -33,12 +33,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ContactMatchCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleFinalStatesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
 use OCA\OpenRegister\Service\Object\FacetWeekNumbering;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
@@ -79,6 +82,7 @@ use OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\McpClientNode;
@@ -211,7 +215,8 @@ final class FlowWiring {
 		FlowConsentSweepInterface::class => FlowConsentParking::class,
 		LifecycleTransitionInterface::class => TransitionEngine::class,
 		LifecycleOffEdgeMoveInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove::class,
-		\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
+		LifecycleOffEdgeMarksInterface::class => LifecycleOffEdgeMarks::class,
+		LifecycleTransientInputsInterface::class => LifecycleTransientInputs::class,
 		LifecycleActionsInterface::class => TransitionEngine::class,
 		ExpressionDefaultsInterface::class => ExpressionDefaults::class,
 		ObjectWatchMarkersInterface::class => WatcherService::class,
@@ -222,6 +227,7 @@ final class FlowWiring {
 		ObjectQuotaInterface::class => ObjectQuotaService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\PartyParentInterface::class => \OCA\OpenRegister\Service\Party\PartyParent::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleStatesKeeper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesQueryInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleStatesKeeper::class,
 		UnreadCountsInterface::class => UnreadCountCalculator::class,
 		SaveBoundaryInterface::class => AutoTransitionPass::class,
 		ElevationAttributionInterface::class => ObjectActionElevationAttribution::class,
@@ -247,9 +253,7 @@ final class FlowWiring {
 		self::registerRunContext(context: $context);
 		self::registerStepDispatcher(context: $context);
 		self::registerFieldRulesSource(context: $context);
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
 		self::registerLifecycleState(context: $context);
 		self::registerTaskServices(context: $context);
@@ -382,7 +386,7 @@ final class FlowWiring {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function registerFieldRulesSource(IRegistrationContext $context): void {
-		DirectServiceAliases::alias(context: $context, alias: FieldRulesSourceInterface::class, target: StateFieldRuleResolver::class);
+		(new DirectServiceAliases())->alias(context: $context, alias: FieldRulesSourceInterface::class, target: StateFieldRuleResolver::class);
 	}//end registerFieldRulesSource()
 
 	/**

@@ -36,10 +36,12 @@ class SubjectRenderers {
 	 *
 	 * @param IURLGenerator $urlGenerator URL generator for notification icons and actions
 	 * @param IUserManager|null $userManager Resolves a uid to a display name
+	 * @param SubjectRendererList|null $list The renderers (built from the two above when null)
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
 		private readonly ?IUserManager $userManager,
+		private readonly ?SubjectRendererList $list = null,
 	) {
 	}//end __construct()
 
@@ -58,7 +60,8 @@ class SubjectRenderers {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function render(INotification $notification, IL10N $l): INotification {
-		foreach ($this->all() as $renderer) {
+		$list = ($this->list ?? new SubjectRendererList(urlGenerator: $this->urlGenerator, userManager: $this->userManager));
+		foreach ($list->all() as $renderer) {
 			$rendered = $renderer->render(notification: $notification, l: $l);
 			if ($rendered !== null) {
 				return $rendered;
@@ -67,26 +70,4 @@ class SubjectRenderers {
 
 		throw new UnknownNotificationException('Unknown subject');
 	}//end render()
-
-	/**
-	 * The renderer of each family of subjects.
-	 *
-	 * @return array<int, SubjectRenderer> The renderers
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function all(): array {
-		$names = new DisplayNames(userManager: $this->userManager);
-
-		return [
-			new ArchivalSubjectRenderer(urlGenerator: $this->urlGenerator),
-			new ReportSubjectRenderer(urlGenerator: $this->urlGenerator),
-			new WorkSubjectRenderer(urlGenerator: $this->urlGenerator),
-			new AccessSubjectRenderer(urlGenerator: $this->urlGenerator, names: $names),
-			new DelegationConsentRenderer(urlGenerator: $this->urlGenerator, names: $names),
-			new SchemaChangeSubjectRenderer(urlGenerator: $this->urlGenerator),
-			new ObservabilitySubjectRenderer(urlGenerator: $this->urlGenerator),
-			new FlowSubjectRenderer(urlGenerator: $this->urlGenerator),
-		];
-	}//end all()
 }//end class

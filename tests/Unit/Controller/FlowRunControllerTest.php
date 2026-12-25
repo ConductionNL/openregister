@@ -526,6 +526,45 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertSame(3, $data['results']->{'flow-a'}['runsSince']);
 	}
 
+	/**
+	 * The summary a flow list carries and `GET /api/flow-runs/summary` ask the
+	 * same mapper the same question for the same caller, so they cannot disagree.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-summary/spec.md
+	 */
+	public function testTheListSummaryAndTheSummaryRouteAgree(): void {
+		$since = new \DateTime('2026-12-07T00:00:00Z');
+		$this->params(['flowIds' => 'A,B', 'since' => '2026-12-07T00:00:00Z']);
+		$this->flowOwnership->method('idsOwnedByCaller')->willReturn(['A']);
+
+		$seen = [];
+		$this->mapper->expects($this->exactly(2))
+			->method('summarizeByFlow')
+			->willReturnCallback(function (FlowActivityWindow $window, FlowRunViewer $viewer) use (&$seen): array {
+				$seen[] = [$window->flowIds, $window->since->getTimestamp(), $viewer->requesterUid, $viewer->ownedFlowIds];
+				return [
+					'A' => ['lastRun' => '2026-12-07T09:00:00+00:00', 'runsSince' => 3],
+					'B' => ['lastRun' => null, 'runsSince' => 0],
+				];
+			});
+
+		$reader    = new \OCA\OpenRegister\Service\Flow\FlowRunSummaryReader(
+			$this->mapper,
+			$this->userSession,
+			$this->createMock(IGroupManager::class),
+			$this->flowOwnership
+		);
+		$fromList  = $reader->summarize(['A', 'B'], $since);
+		$fromRoute = (array) $this->controller->summary()->getData()['results'];
+
+		$this->assertSame(3, $fromList['A']['runsSince']);
+		$this->assertSame(['lastRun' => null, 'runsSince' => 0], $fromList['B']);
+		$this->assertSame($fromList, $fromRoute);
+		$this->assertSame($seen[0], $seen[1]);
+	}//end testTheListSummaryAndTheSummaryRouteAgree()
+
 	public function testTheSummaryReadsNothingWithoutASession(): void {
 		$this->params(['flowIds' => 'flow-a']);
 
@@ -616,6 +655,39 @@ class FlowRunControllerTest extends TestCase {
 	}//end testACrossFlowListServesLightRowsWithAnOutcome()
 
 	/**
+	 * The list of every flow's runs serves light rows: no log and no context.
+	 *
+	 * A backfill's child runs each carry a whole issue in their log, so 25 whole
+	 * runs of the instance exhausted the memory limit and the list answered 500.
+	 *
+	 * @return void
+	 */
+	public function testTheListOfEveryFlowsRunsServesLightRows(): void {
+		$this->params(['limit' => '25', 'offset' => '0']);
+
+		$run = new FlowRun();
+		$run->setId(9);
+		$run->setUuid('run-child');
+		$run->setFlowId('flow-upsert');
+		$run->setStatus('completed');
+
+		$this->mapper->expects($this->once())
+			->method('findAllRuns')
+			->willReturnCallback(function (...$args) use ($run): array {
+				$this->assertSame(FlowRunMapper::LIGHT_COLUMNS, $args[0]->columns);
+				return [$run];
+			});
+		$this->mapper->method('outcomeOf')->willReturn('completed');
+
+		$rows = $this->controller->index()->getData()['results'];
+
+		$this->assertSame('completed', $rows[0]['outcome']);
+		foreach (['context', 'log'] as $heavy) {
+			$this->assertArrayNotHasKey($heavy, $rows[0]);
+		}
+	}//end testTheListOfEveryFlowsRunsServesLightRows()
+
+	/**
 	 * One flow's history keeps whole runs: its canvas reads their logs.
 	 *
 	 * @return void
@@ -680,6 +752,31 @@ class FlowRunControllerTest extends TestCase {
 			});
 		$this->controller->summary();
 	}//end testTheSummaryBindsAnOffsetSinceAsUtc()
+
+	/**
+	 * A run read serves the first five items with the exact count; items=full serves every item; the stored run is untouched.
+	 *
+	 * @return void
+	 */
+	public function testARunIsReadAsASampleAndWholeOnDemand(): void {
+		$items = array_map(static fn (int $i): array => ['json' => ['n' => $i]], range(1, 10000));
+		$run = new FlowRun();
+		$run->setUuid('run-1');
+		$run->setFlowId('flow-1');
+		$run->setStatus(FlowRun::STATUS_COMPLETED);
+		$run->setItems($items);
+		$this->mapper->method('findByUuidVisibleTo')->willReturn($run);
+
+		$sampled = $this->controller->show('run-1')->getData();
+		$this->assertSame(array_slice($items, 0, 5), $sampled['items']);
+		$this->assertSame(10000, $sampled['itemCount']);
+		$this->assertTrue($sampled['itemsTruncated']);
+
+		$full = $this->controller->show('run-1', 'full')->getData();
+		$this->assertCount(10000, $full['items']);
+		$this->assertCount(10000, $run->getItems(), 'the stored run is unchanged');
+	}//end testARunIsReadAsASampleAndWholeOnDemand()
+
 
 	public function testResumeSignalsTheSuspendedRunWithTheRequestBody(): void {
 		$run = new FlowRun();

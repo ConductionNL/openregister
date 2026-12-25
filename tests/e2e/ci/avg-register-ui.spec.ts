@@ -26,7 +26,10 @@ const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 const NAME = `Behandeling bezwaarschrift ${RUN}`
 const CODE = `v-${RUN}`
 
@@ -34,7 +37,10 @@ const CODE = `v-${RUN}`
 async function clearDialogs(page: Page): Promise<void> {
 	const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
 	if (await wizard.isVisible({ timeout: 3_000 }).catch(() => false)) {
-		await wizard.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await wizard
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 		await wizard.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 }
@@ -43,12 +49,22 @@ async function clearDialogs(page: Page): Promise<void> {
 async function openActivities(page: Page): Promise<void> {
 	await page.goto('/index.php/apps/openregister/avg')
 	await clearDialogs(page)
-	await page.getByRole('button', { name: /^Activities$/ }).first().click()
+	await page
+		.getByRole('button', { name: /^Activities$/ })
+		.first()
+		.click()
 	// The first list fetch can be aborted by the app's bootstrap; Refresh asks again.
 	const shown = page.locator('table.avgTable tbody tr').first()
 	if (!(await shown.isVisible({ timeout: 5_000 }).catch(() => false))) {
-		const listed = page.waitForResponse((r) => r.url().includes('/avg/processing-activities') && r.request().method() === 'GET')
-		await page.getByRole('button', { name: /Refresh/i }).first().click()
+		const listed = page.waitForResponse(
+			(r) =>
+				r.url().includes('/avg/processing-activities')
+				&& r.request().method() === 'GET',
+		)
+		await page
+			.getByRole('button', { name: /Refresh/i })
+			.first()
+			.click()
 		await listed
 	}
 }
@@ -59,11 +75,15 @@ function row(page: Page, name = NAME) {
 }
 
 /** Rows of the register API whose name carries this run's id. */
-async function apiRows(api: Awaited<ReturnType<typeof pwRequest.newContext>>): Promise<Array<Record<string, any>>> {
+async function apiRows(
+	api: Awaited<ReturnType<typeof pwRequest.newContext>>,
+): Promise<Array<Record<string, any>>> {
 	const res = await api.get(`${API}/avg/processing-activities`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	const list: Array<Record<string, any>> = Array.isArray(body) ? body : (body.results ?? body.data ?? [])
+	const list: Array<Record<string, any>> = Array.isArray(body)
+		? body
+		: (body.results ?? body.data ?? [])
 	return list.filter((a) => String(a.name ?? '').includes(RUN))
 }
 
@@ -78,28 +98,42 @@ test.describe('AVG processing register UI', () => {
 			extraHTTPHeaders: {
 				'OCS-APIREQUEST': 'true',
 				Accept: 'application/json',
-				Authorization: 'Basic ' + Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64'),
+				Authorization:
+					'Basic '
+					+ Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64'),
 			},
 		})
 	})
 
 	test.afterAll(async () => {
 		for (const a of await apiRows(api).catch(() => [])) {
-			await api.delete(`${API}/avg/processing-activities/${a.uuid ?? a.id}`).catch(() => {})
+			await api
+				.delete(`${API}/avg/processing-activities/${a.uuid ?? a.id}`)
+				.catch(() => {})
 		}
 		await api.dispose()
 	})
 
-	test('creates an activity with its Art 30 fields and lists it', async ({ page }) => {
+	test('creates an activity with its Art 30 fields and lists it', async ({
+		page,
+	}) => {
 		await openActivities(page)
 		await page.getByRole('button', { name: /New activity/i }).click()
 		const dialog = page.getByRole('dialog')
 		await dialog.getByLabel('Name *').fill(NAME)
 		await dialog.getByLabel(/^Code/).fill(CODE)
-		await dialog.getByLabel('Purpose limitation *').fill('Uitvoering wettelijke taak bezwaarschriftprocedure')
-		await dialog.getByLabel('Retention period (ISO-8601 duration, e.g. P10Y, P30D)').fill('P10Y')
-		await dialog.getByLabel('Categories of data subjects (one per line)').fill('bezwaarmaker\nbelanghebbenden')
-		await dialog.getByLabel('Categories of personal data (one per line)').fill('NAW-gegevens\nBSN')
+		await dialog
+			.getByLabel('Purpose limitation *')
+			.fill('Uitvoering wettelijke taak bezwaarschriftprocedure')
+		await dialog
+			.getByLabel('Retention period (ISO-8601 duration, e.g. P10Y, P30D)')
+			.fill('P10Y')
+		await dialog
+			.getByLabel('Categories of data subjects (one per line)')
+			.fill('bezwaarmaker\nbelanghebbenden')
+		await dialog
+			.getByLabel('Categories of personal data (one per line)')
+			.fill('NAW-gegevens\nBSN')
 		await dialog.getByRole('button', { name: /^Create$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 
@@ -113,16 +147,23 @@ test.describe('AVG processing register UI', () => {
 		expect(stored).toHaveLength(1)
 		expect(stored[0].purpose).toContain('bezwaarschriftprocedure')
 		expect(stored[0].retentionPeriod).toBe('P10Y')
-		expect(stored[0].dataSubjectCategories).toEqual(['bezwaarmaker', 'belanghebbenden'])
+		expect(stored[0].dataSubjectCategories).toEqual([
+			'bezwaarmaker',
+			'belanghebbenden',
+		])
 		expect(String(stored[0].uuid ?? stored[0].id)).not.toBe('')
 	})
 
 	test('edits the retention period and shows the new one', async ({ page }) => {
 		await openActivities(page)
-		await row(page).getByRole('button', { name: /Actions/i }).click()
+		await row(page)
+			.getByRole('button', { name: /Actions/i })
+			.click()
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
 		const dialog = page.getByRole('dialog')
-		const field = dialog.getByLabel('Retention period (ISO-8601 duration, e.g. P10Y, P30D)')
+		const field = dialog.getByLabel(
+			'Retention period (ISO-8601 duration, e.g. P10Y, P30D)',
+		)
 		await expect(field).toHaveValue('P10Y')
 		await field.fill('P7Y')
 		await dialog.getByRole('button', { name: /Save changes/ }).click()
@@ -137,10 +178,14 @@ test.describe('AVG processing register UI', () => {
 	test('archives the activity and keeps it in the register', async ({ page }) => {
 		page.on('dialog', (d) => d.accept())
 		await openActivities(page)
-		await row(page).getByRole('button', { name: /Actions/i }).click()
+		await row(page)
+			.getByRole('button', { name: /Actions/i })
+			.click()
 		await page.getByRole('menuitem', { name: 'Archive' }).click()
 
-		await expect(row(page).locator('.badge-status-archived')).toBeVisible({ timeout: 15_000 })
+		await expect(row(page).locator('.badge-status-archived')).toBeVisible({
+			timeout: 15_000,
+		})
 		const stored = (await apiRows(api)).filter((a) => a.name === NAME)
 		expect(stored).toHaveLength(1)
 		expect(stored[0].status).toBe('archived')

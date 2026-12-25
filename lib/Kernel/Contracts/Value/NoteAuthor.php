@@ -30,6 +30,14 @@ namespace OCA\OpenRegister\Kernel\Contracts\Value;
  * @spec openspec/specs/file-actions/spec.md
  */
 final class NoteAuthor {
+
+	/**
+	 * The actor type of an author without an account, such as a commenter in another system.
+	 *
+	 * @var string
+	 */
+	public const EXTERNAL = 'external';
+
 	/**
 	 * Constructor.
 	 *

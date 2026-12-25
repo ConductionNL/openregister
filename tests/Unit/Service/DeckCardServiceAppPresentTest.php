@@ -147,7 +147,10 @@ class DeckCardServiceAppPresentTest extends TestCase {
 
 		$rows = $this->service->getCardsForObject('obj-1')['results'];
 
+		$this->assertCount(2, $rows);
 		$this->assertSame([null, null], array_column($rows, 'dueDate'));
+		$this->assertSame([[], []], array_column($rows, 'labels'));
+		$this->assertSame([[], []], array_column($rows, 'assignees'));
 		$this->assertSame([['find', 9], ['find', 10]], $this->cardService->calls);
 	}
 

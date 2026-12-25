@@ -99,6 +99,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseRelations
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\WriteBackTargets
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectImage
@@ -114,6 +115,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
@@ -162,6 +164,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SharedWriteAttempt
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationLimits
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationScale
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\TenantLogRedactor
  * @uses \OCA\OpenRegister\Exception\ValidationException
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
@@ -638,6 +641,15 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		$this->assertNull(
 			$this->call('guardClassificationFloor', self::saveCall(null, self::floorSchema(), ['vertrouwelijkheidaanduiding' => 'openbaar', 'documentType' => 'type-1']))
 		);
+	}
+
+	public function testAFloorThatCannotBeReadForAnotherReasonRefusesTheSave(): void {
+		$this->unified->expects($this->once())->method('find')->willThrowException(new RuntimeException('database gone'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('database gone');
+
+		$this->call('guardClassificationFloor', self::saveCall(null, self::floorSchema(), ['vertrouwelijkheidaanduiding' => 'openbaar', 'documentType' => 'type-1']));
 	}
 
 	public function testArchivalMetadataThatFailsKeepsTheObjectAndLogs(): void {

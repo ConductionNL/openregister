@@ -98,7 +98,12 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	/**
 	 * Entry buffers keyed by job class.
 	 *
-	 * @var array<string, array{entries: array<int, array<string, mixed>>, dedupe: array<string, bool>, chunkSize: int}>
+	 * @var array<array-key, array{
+	 *     entries: array<int, array<string, mixed>>,
+	 *     causes: array<int, CauseFrame|null>,
+	 *     dedupe: array<string, bool>,
+	 *     chunkSize: int
+	 * }>
 	 */
 	private array $buffers = [];
 
@@ -419,7 +424,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private static function causeNow(): ?CauseFrame {
-		$current = WriteCause::current();
+		$current = (new WriteCause())->current();
 		if ($current['cause'] === WriteCause::PERSON) {
 			return null;
 		}

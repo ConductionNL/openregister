@@ -176,6 +176,9 @@ class FlowEngineTest extends TestCase {
 		$this->assertArrayNotHasKey('produced', $result['log'][1]);
 	}//end testAFailedStepRecordsNoDelta()
 
+	/**
+	 * @spec openspec/specs/flow-step-log-lines/spec.md#scenario-a-failed-step-still-says-when-it-started
+	 */
 	public function testEveryStepEntryCarriesWhenItStarted(): void {
 		$before = microtime(true);
 		$result = $this->runFlow($this->linearFlow(), new RecordingDispatcher(failOn: 'second'));
@@ -470,6 +473,9 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame(FlowEngine::STATUS_COMPLETED, $result['status']);
 	}//end testAPinnedStepThatWouldHaveFailedStillSucceeds()
 
+	/**
+	 * @spec openspec/specs/flow-per-item-routing/spec.md#scenario-a-router-splits-its-items-across-branches
+	 */
 	public function testPerItemRoutingSendsEachItemDownItsTaggedBranch(): void {
 		// A router edge start -> [high, low], then a step off each. The router
 		// tags n>5 for 'high', the rest for 'low'. Each branch must see only its
@@ -533,8 +539,12 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame([1, 3], array_map(static fn (array $i): int => $i['json']['n'], $router->seenItems['low']));
 		// The routing tag does not linger on the items the branch step sees.
 		$this->assertArrayNotHasKey('output', $router->seenItems['high'][0]);
+		$this->assertArrayNotHasKey('output', $router->seenItems['low'][0]);
 	}//end testPerItemRoutingSendsEachItemDownItsTaggedBranch()
 
+	/**
+	 * @spec openspec/specs/flow-per-item-routing/spec.md#requirement-a-step-can-route-each-item-to-its-own-output-req-pir-001
+	 */
 	public function testAnUntaggedSplitStillBroadcastsToEveryBranch(): void {
 		// The no-regression guarantee: a fork whose items carry no output tag
 		// delivers every item to every branch, exactly as before per-item routing.
@@ -630,4 +640,40 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame('email', $dispatcher->steps[0]['type']);
 		$this->assertSame('abc-123', $dispatcher->steps[0]['configRef']);
 	}//end testAStepCarriesItsOwnNodeConfigToTheDispatcher()
+
+	/**
+	 * A step is read from the node: its type and config reach the dispatcher, and the typeless edge contributes only the target place.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-step-is-read-from-the-node-not-the-edge
+	 *
+	 * @return void
+	 */
+	public function testAStepIsReadFromTheNodeAndTheEdgeOnlyNamesTheTarget(): void {
+		$flow = [
+			'id' => 'node-step',
+			'nodes' => [
+				['id' => 'find-work', 'type' => 'openregister.object-read', 'config' => ['schema' => 'tasks']],
+				['id' => 'done', 'type' => 'test.step'],
+			],
+			'edges' => [['id' => 'find-work-done', 'from' => 'find-work', 'to' => 'done']],
+		];
+		$this->assertArrayNotHasKey('type', $flow['edges'][0]);
+
+		$dispatcher = new class implements FlowStepDispatcher {
+
+			public array $steps = [];
+
+			public function dispatch(array $step, array $items, array $context): array {
+				$this->steps[] = $step;
+				return $items;
+			}//end dispatch()
+		};
+
+		$result = $this->engine->run(start: (new FlowRunStart(flow: $flow, store: new MethodMarkingStore(false, 'marking'), subject: new FlowSubject(), dispatcher: $dispatcher)));
+
+		$this->assertSame(FlowEngine::STATUS_COMPLETED, $result['status']);
+		$this->assertSame(['openregister.object-read', 'test.step'], array_column($dispatcher->steps, 'type'));
+		$this->assertSame(['schema' => 'tasks'], $dispatcher->steps[0]['config']);
+		$this->assertSame('done', $dispatcher->steps[1]['id']);
+	}//end testAStepIsReadFromTheNodeAndTheEdgeOnlyNamesTheTarget()
 }//end class

@@ -30,10 +30,16 @@ use PHPUnit\Framework\TestCase;
  */
 final class UnenforcedRbacDeclarationsTest extends TestCase {
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-schema-without-the-keyword
+	 */
 	public function testASchemaWithoutTheKeywordGetsNoWarning(): void {
 		self::assertNull((new UnenforcedRbacDeclarations())->warning(data: ['slug' => 'grade', 'properties' => ['score' => ['type' => 'number']]]));
 	}//end testASchemaWithoutTheKeywordGetsNoWarning()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-schema-with-only-x-property-rbac
+	 */
 	public function testEachPlaceIsNamedAndOpenReadsAreSaid(): void {
 		$warning = (new UnenforcedRbacDeclarations())->warning(
 			data: [

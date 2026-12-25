@@ -132,7 +132,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 				ExampleSetExternalTask::refusal(data: $data),
 				$this->stateRefusal(data: $data),
 				ExampleSetTaskDates::refusal(data: $data, now: time()),
-				ExampleSetTaskChecklist::refusal(data: $data),
+				(new ExampleSetTaskChecklist())->refusal(data: $data),
 			]
 		);
 	}//end refusal()

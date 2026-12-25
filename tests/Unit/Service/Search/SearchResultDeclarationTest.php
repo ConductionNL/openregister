@@ -86,7 +86,7 @@ class SearchResultDeclarationTest extends TestCase {
 		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinks->method('resolveUrl')->willReturn(null);
 		$deepLinks->method('resolveIcon')->willReturn(null);
-		$deepLinks->method('resolveDisplayName')->willReturn('Dossiq');
+		$deepLinks->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
@@ -180,6 +180,9 @@ class SearchResultDeclarationTest extends TestCase {
 		self::assertNull($declarations->forSchema(0));
 	}//end testDeclarationsAreLoadedOncePerSchemaAndAFailedLoadDeclaresNone()
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 */
 	public function testACaseReadsAsACaseInTheSearchBar(): void {
 		$schema = $this->schema(['titleProperty' => 'identifier', 'sublineProperty' => 'subject']);
 

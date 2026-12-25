@@ -64,7 +64,11 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @param ExampleSetRecordInterface    $record    Says whether a set is loaded.
 	 * @param ExampleSetInstallerInterface $installer Checks and installs a plan.
 	 * @param ExampleSetRemoverInterface   $remover   Removes a set.
-	 * @param ExampleSetAdminRuntime       $runtime   App config, job list, lock, crypto, clock and logger.
+	 * @param ExampleSetAdminRuntime             $runtime   App config, job list, lock, crypto, clock and logger.
+	 * @param ExampleSetDailyMarksInterface|null $daily     Marks a set for the daily refresh when a run asks for it.
+	 * @param ExampleSetHardening|null           $hardening Records the platform administrators and keeps group admin to them.
+	 * @param ExampleSetRegistration|null        $signUp    Routes self-registered accounts to the group the set names.
+	 * @param ExampleSetSeedHooks|null           $seeds     Applies and reverts the apps' seed hooks the fragments name.
 	 *
 	 * @return void
 	 */
@@ -74,6 +78,10 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		private readonly ExampleSetInstallerInterface $installer,
 		private readonly ExampleSetRemoverInterface $remover,
 		private readonly ExampleSetAdminRuntime $runtime,
+		private readonly ?ExampleSetDailyMarksInterface $daily=null,
+		private readonly ?ExampleSetHardening $hardening=null,
+		private readonly ?ExampleSetRegistration $signUp=null,
+		private readonly ?ExampleSetSeedHooks $seeds=null,
 	) {
 	}//end __construct()
 
@@ -107,19 +115,50 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * requests at once cannot both queue, and an occ run that holds the set
 	 * makes this one busy.
 	 *
-	 * @param string             $action  One of ACTIONS.
-	 * @param string             $set     The set id.
-	 * @param array<int, string> $adopt   Existing account ids an install may use (install and check only).
-	 * @param bool               $refresh Rewrite objects the set already holds (install only).
+	 * @param string             $action One of ACTIONS.
+	 * @param string             $set    The set id.
+	 * @param array<int, string>        $adopt   Existing account ids an install may use (install and check only).
+	 * @param ExampleSetRunOptions|null $options The password and daily mark of an install.
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) refresh is the occ --refresh option of an install, carried into the run record.
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[\Override]
-	public function start(string $action, string $set, array $adopt=[], bool $refresh=false): array {
+	public function start(string $action, string $set, array $adopt=[], ?ExampleSetRunOptions $options=null): array {
+		return $this->begin(
+			request: ['action' => $action, 'set' => $set, 'adopt' => $adopt, 'refresh' => false],
+			options: ($options ?? new ExampleSetRunOptions())
+		);
+	}//end start()
+
+	/**
+	 * Queue an install of one set that rewrites the objects the set already holds (occ --refresh).
+	 *
+	 * @param string             $set   The set id.
+	 * @param array<int, string> $adopt Existing account ids the install may use.
+	 *
+	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 */
+	#[\Override]
+	public function startRefreshingInstall(string $set, array $adopt=[]): array {
+		return $this->begin(request: ['action' => 'install', 'set' => $set, 'adopt' => $adopt, 'refresh' => true], options: new ExampleSetRunOptions());
+	}//end startRefreshingInstall()
+
+	/**
+	 * Queue one run under the set's lock.
+	 *
+	 * @param array<string, mixed> $request The run: `action` (one of ACTIONS), `set`, `adopt` and `refresh`.
+	 * @param ExampleSetRunOptions $options The password, daily mark and hardening of an install.
+	 *
+	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
+	 */
+	private function begin(array $request, ExampleSetRunOptions $options): array {
+		$action = (string) $request['action'];
+		$set    = (string) $request['set'];
 		if (in_array($action, self::ACTIONS, true) === false) {
 			return ['outcome' => 'unknown-action', 'message' => 'No example-set run is called "'.$action.'".', 'run' => null];
 		}
@@ -133,24 +172,24 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		try {
-			return $this->queue(action: $action, set: $set, adopt: $adopt, refresh: $refresh);
+			return $this->queue(request: $request, options: $options);
 		} finally {
 			$this->runtime->lock->release(set: $set);
 		}
-	}//end start()
+	}//end begin()
 
 	/**
 	 * Write the queued record and add the job, the set held.
 	 *
-	 * @param string             $action  The run.
-	 * @param string             $set     The set id.
-	 * @param array<int, string> $adopt   Adopted account ids.
-	 * @param bool               $refresh Whether an install refreshes.
+	 * @param array<string, mixed> $request The run, as begin() takes it.
+	 * @param ExampleSetRunOptions $options The password (sealed until the run starts), daily mark and hardening.
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 */
-	private function queue(string $action, string $set, array $adopt, bool $refresh): array {
-		$held = $this->readRun(set: $set);
+	private function queue(array $request, ExampleSetRunOptions $options): array {
+		$action = (string) $request['action'];
+		$set    = (string) $request['set'];
+		$held   = $this->readRun(set: $set);
 		if ($held !== null && in_array(($held['state'] ?? ''), self::ACTIVE, true) === true) {
 			return [
 				'outcome' => 'busy',
@@ -163,10 +202,16 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			'set'      => $set,
 			'action'   => $action,
 			'state'    => 'queued',
-			'adopt'    => array_values(array_filter(array_map('strval', $adopt), static fn (string $uid): bool => $uid !== '')),
-			'refresh'  => $refresh,
+			'adopt'    => array_values(array_filter(array_map('strval', (array) $request['adopt']), static fn (string $uid): bool => $uid !== '')),
+			'refresh'  => ($request['refresh'] === true),
 			'queuedAt' => $this->runtime->time->getTime(),
+			'daily'     => $options->daily,
+			'hardening' => $options->hardening,
 		];
+		if ($options->password !== '') {
+			$run['password'] = $this->runtime->crypto->encrypt($options->password);
+		}
+
 		$this->writeRun(run: $run);
 		$this->runtime->jobs->add(ExampleSetRunJob::class, ['set' => $set]);
 
@@ -226,6 +271,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-finished-run-records-the-memory-it-used
 	 */
 	#[\Override]
 	public function runQueued(string $set): void {
@@ -234,12 +280,14 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return;
 		}
 
+		$password = $this->takePassword(run: $run);
+		unset($run['password']);
 		$run['state']     = 'running';
 		$run['startedAt'] = $this->runtime->time->getTime();
 		$this->writeRun(run: $run);
 
 		try {
-			$run = $this->perform(run: $run);
+			$run = $this->perform(run: $run, password: $password);
 		} catch (Throwable $e) {
 			$this->runtime->logger->error(
 				'[ExampleSetAdminService] The '.$run['action'].' of an example set failed',
@@ -251,35 +299,58 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$run['finishedAt'] = $this->runtime->time->getTime();
+		// What the run cost, so an operator can compare it with the cron memory_limit.
+		$run['peakMemory']  = memory_get_peak_usage(true);
+		$run['memoryLimit'] = (string) ini_get('memory_limit');
 		$this->writeRun(run: $run);
 	}//end runQueued()
 
 	/**
 	 * Run the check, install or removal and fold its result into the run.
 	 *
-	 * @param array<string, mixed> $run The running record.
+	 * @param array<string, mixed> $run      The running record.
+	 * @param string               $password The run password, '' for one per new account.
 	 *
 	 * @return array<string, mixed> The finished record.
 	 */
-	private function perform(array $run): array {
+	private function perform(array $run, string $password=''): array {
 		$set = (string) $run['set'];
 		if ($run['action'] === 'remove') {
 			$result = $this->remover->remove(set: $set);
+			$this->hardening?->restore(set: $set);
+			$this->signUp?->revert(set: $set);
+			$this->seeds?->revert(set: $set);
 			return $this->finished(run: $run, result: $result, ok: ($result['failed'] === []));
 		}
 
 		$plan  = $this->catalogue->gather(set: $set);
 		$adopt = (array) ($run['adopt'] ?? []);
+		$hooks = ($this->seeds?->refusals(plan: $plan) ?? []);
 		if ($run['action'] === 'check') {
 			$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+			$result['refusals'] = array_merge($result['refusals'], $hooks);
 			return $this->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
 		}
 
+		if ($hooks !== []) {
+			return $this->finished(run: $run, result: ['refusals' => $hooks], ok: false);
+		}
+
+		$this->hardening?->recordPlatformAdmins();
 		$plan['refresh'] = (($run['refresh'] ?? false) === true);
-		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
 		$passwords       = (array) ($result['passwords'] ?? []);
 		unset($result['passwords']);
 		$run = $this->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
+		if ($result['refusals'] === []) {
+			$run = $this->afterInstall(run: $run, plan: $plan, password: $password);
+		}
+
+		// A run password is the one the caller chose; only made ones are handed out.
+		if ($password !== '') {
+			$passwords = [];
+		}
+
 		if ($passwords !== []) {
 			$run['passwords']    = $this->runtime->crypto->encrypt(json_encode($passwords, JSON_THROW_ON_ERROR));
 			$run['newAccounts'] = array_keys($passwords);
@@ -287,6 +358,66 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 
 		return $run;
 	}//end perform()
+
+	/**
+	 * The daily mark, hardening, registration and seed hooks an install that was not refused asks for.
+	 *
+	 * @param array<string, mixed> $run      The finished record.
+	 * @param array<string, mixed> $plan     The gathered set.
+	 * @param string               $password The run password, '' for none.
+	 *
+	 * @return array<string, mixed> The record, its result naming the registration and seed hook outcomes.
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 */
+	private function afterInstall(array $run, array $plan, string $password): array {
+		$set = (string) $run['set'];
+		if (($run['daily'] ?? false) === true) {
+			$this->daily?->mark(set: $set, daily: true);
+		}
+
+		// Before hardening: a seed may add its own accounts to group admin.
+		if ($this->seeds !== null) {
+			$run['result']['seeds'] = $this->seeds->apply(set: $set, plan: $plan, password: $password);
+		}
+
+		if (($run['hardening'] ?? false) === true) {
+			$this->hardening?->harden(set: $set);
+		}
+
+		if ($this->signUp !== null) {
+			$run['result']['registration'] = $this->signUp->apply(set: $set, block: $this->signUp->declared(plan: $plan));
+		}
+
+		return $run;
+	}//end afterInstall()
+
+	/**
+	 * The run password, unsealed; '' when the run has none or it cannot be read.
+	 *
+	 * @param array<string, mixed> $run The queued record.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 */
+	private function takePassword(array $run): string {
+		if (is_string($run['password'] ?? null) === false || $run['password'] === '') {
+			return '';
+		}
+
+		try {
+			return $this->runtime->crypto->decrypt($run['password']);
+		} catch (Throwable $e) {
+			$this->runtime->logger->warning(
+				'[ExampleSetAdminService] The run password of an example set could not be read; new accounts get one each',
+				['app' => AppIdentity::APP_ID, 'set' => (string) ($run['set'] ?? ''), 'exception' => $e->getMessage()]
+			);
+			return '';
+		}
+	}//end takePassword()
 
 	/**
 	 * A run record marked done.
@@ -338,7 +469,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$run['passwordsWaiting'] = isset($run['passwords']);
-		unset($run['passwords']);
+		unset($run['passwords'], $run['password']);
 		return $run;
 	}//end publicRun()
 

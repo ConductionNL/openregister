@@ -141,7 +141,9 @@ class ReportingNode implements IFlowNode {
  * @uses \OCA\OpenRegister\Service\Flow\DelegatedRun
  * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
  * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionPin
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPassOwnerToken
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
  * @uses \OCA\OpenRegister\Service\Flow\FlowDelegationCheck
  * @uses \OCA\OpenRegister\Service\Flow\FlowEngine
  * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
@@ -170,6 +172,7 @@ class ReportingNode implements IFlowNode {
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStores
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEndGate
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
  * @uses \OCA\OpenRegister\Service\Flow\FlowStateBinding
  * @uses \OCA\OpenRegister\Service\Flow\FlowStateHandle
@@ -396,7 +399,7 @@ class FlowRunServiceUncoveredBranchesTest extends TestCase {
 	}//end testAWalkWhoseClaimsCannotBeReleasedIsStillFailedAndTheReleaseIsLogged()
 
 	public function testAStateValueThisRunWroteThatCopiesAHeldSecretIsRedacted(): void {
-		$ref    = ObjectActionSecrets::hold(values: ['apiKey' => 'sk-very-secret']);
+		$ref    = (new ObjectActionSecrets())->hold(values: ['apiKey' => 'sk-very-secret']);
 		$handle = new FlowStateHandle(['cursor' => 'sk-very-secret']);
 		$handle->set(key: 'token', value: 'sk-very-secret');
 		$handle->set(key: 'note', value: 'harmless');
@@ -415,7 +418,7 @@ class FlowRunServiceUncoveredBranchesTest extends TestCase {
 			$after = $this->streamService(engine: $engine, commit: null)
 				->executePass(pass: new FlowRunPass(run: $this->queuedRun(), flow: ['id' => 'f1'], subject: new stdClass()), origin: new FlowRunOrigin(items: [], startAt: null));
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame(FlowRun::STATUS_COMPLETED, $after->getStatus());

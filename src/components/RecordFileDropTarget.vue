@@ -45,6 +45,19 @@ function carriesFiles(event) {
 	return Array.from(event?.dataTransfer?.types ?? []).includes('Files')
 }
 
+/**
+ * The first record file a drop carries.
+ *
+ * @spec exclude Drag and drop plumbing.
+ * @param {DragEvent} event The drop event.
+ * @return {File|undefined} The file, when the drop carries one.
+ */
+function firstRecordFile(event) {
+	return Array.from(event?.dataTransfer?.files ?? []).find((candidate) =>
+		isRecordFile(candidate),
+	)
+}
+
 export default {
 	name: 'RecordFileDropTarget',
 
@@ -119,13 +132,7 @@ export default {
 		 */
 		onDrop(event) {
 			this.dragging = false
-			if (!this.enabled) {
-				return false
-			}
-
-			const file = Array.from(event?.dataTransfer?.files ?? []).find(
-				(candidate) => isRecordFile(candidate),
-			)
+			const file = this.enabled ? firstRecordFile(event) : undefined
 			if (!file) {
 				return false
 			}

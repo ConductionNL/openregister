@@ -13,6 +13,8 @@
  * HERMETIC BY CONSTRUCTION. No OCR engine and no detector: the words are
  * provided, the finding is added by hand, and the pixels are read back in the
  * browser. afterAll deletes the fixture and its copy.
+ *
+ * @e2e openspec/specs/image-anonymisation/spec.md#scenario-an-ocr-engine-gives-a-scan-its-words-over-http
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

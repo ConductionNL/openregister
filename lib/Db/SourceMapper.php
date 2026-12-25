@@ -34,6 +34,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -56,6 +57,13 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 
 	use ColumnFiltersTrait;
 	use MultiTenancyTrait;
+
+	/**
+	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	protected ?LoggerInterface $logger = null;
 
 	/**
 	 * User session for current user (read by MultiTenancyTrait via isset guards)
@@ -142,27 +150,6 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	}//end find()
 
 	/**
-	 * Finds all sources
-	 *
-	 * Kept for callers outside this lane (SourcesController); builds the ListQuery and delegates.
-	 *
-	 * @param int|null   $limit   The limit of the results, null for all.
-	 * @param int|null   $offset  The offset of the results
-	 * @param array|null $filters The filters to apply
-	 *
-	 * @return Source[]
-	 *
-	 * @throws \Exception If user doesn't have read permission
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\Source>
-	 */
-	#[\Override]
-	public function findAll(int|null $limit=null, int|null $offset=null, array|null $filters=[]): array {
-		$limit = ($limit ?? ListQuery::UNBOUNDED);
-		return $this->findList(query: new ListQuery(limit: $limit, offset: $offset, filters: ($filters ?? [])));
-	}//end findAll()
-
-	/**
 	 * Finds the sources one list query asks for.
 	 *
 	 * @param ListQuery $query The limit (unbounded for all), offset and column filters.
@@ -194,34 +181,6 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	}//end findList()
 
 	/**
-	 * Find all sources that have scheduled sync enabled.
-	 *
-	 * Intended for the SyncDataJob background context which runs as the
-	 * system actor across all organisations; therefore RBAC and the
-	 * organisation filter are intentionally NOT applied here. Each
-	 * returned source still carries its `organisation` field so the
-	 * harvest pipeline can scope the objects it creates.
-	 *
-	 * @return Source[] Sources with sync_enabled = true
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\Source>
-	 *
-	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 */
-	#[\Override]
-	public function findBySyncEnabled(): array {
-		$qb = $this->db->getQueryBuilder();
-
-		$qb->select('*')
-			->from('openregister_sources')
-			->where(
-				$qb->expr()->eq('sync_enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
-			);
-
-		return $this->findEntities(query: $qb);
-	}//end findBySyncEnabled()
-
-	/**
 	 * Load a Source by id or uuid for a trusted, code-initiated system lookup —
 	 * intentionally WITHOUT RBAC verification and WITHOUT the organisation filter.
 	 *
@@ -241,7 +200,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 * null and every downstream find/count on the schema silently emptied,
 	 * logged only as a warning).
 	 *
-	 * Mirrors the same rationale as {@see findBySyncEnabled()} (system-actor
+	 * Mirrors the same rationale as {@see SyncEnabledSources::findBySyncEnabled()} (system-actor
 	 * lookup, no tenant scoping) rather than the SystemOperationContext RBAC
 	 * bypass: this method skips the ORGANISATION FILTER on the Source row
 	 * itself, a query-builder concern `SystemOperationContext` does not touch.

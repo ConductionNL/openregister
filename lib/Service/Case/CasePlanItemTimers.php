@@ -405,7 +405,7 @@ class CasePlanItemTimers implements CasePlanItemTimersInterface {
 	 */
 	private function submit(CaseTimerArmRun $run): bool {
 		try {
-			$this->timers->arm(config: $run->config, act: FlowTimerAct::of(actor: $run->actor));
+			$this->timers->arm(config: $run->config, act: new FlowTimerAct(actor: $run->actor, now: new DateTimeImmutable()));
 
 			return true;
 		} catch (Throwable $failure) {

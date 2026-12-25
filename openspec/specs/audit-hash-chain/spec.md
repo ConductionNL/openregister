@@ -54,6 +54,7 @@ The canonical form covers the flow attribution fields — the run, node and step
 - **WHEN** computing the hash for an audit trail entry
 - **THEN** the canonical JSON MUST include all entry fields except `hash` and `previousHash`
 - **AND** the JSON MUST use sorted keys and no whitespace (compact canonical form)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\AuditHashServiceTest::testGetCanonicalJsonExcludesHashFields
 
 #### Scenario: Flow attribution is covered by the hash
 @e2e exclude a tamper property needing a direct database edit of run/node/step that a browser cannot make; asserted by PHPUnit
@@ -69,6 +70,7 @@ An API endpoint MUST allow auditors to verify the integrity of the hash chain.
 - **THEN** the system MUST iterate all audit trail entries in order
 - **AND** recompute each hash and compare to the stored hash
 - **AND** return a JSON response with `{"valid": true, "entriesVerified": <count>}`
+- @e2e exclude an HTTP contract (GET /api/audit-trails/verify) with no screen of its own; the walk and its result shape are asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\AuditHashVerifyPagingTest::testChainSpanningTwoWindowsVerifiesClean
 
 #### Scenario: Verify chain with range parameters
 @e2e exclude an HTTP contract (from/to range on GET /api/audit-trails/verify) with no screen of its own; the Log integrity section has no range input; the API check is Newman's job

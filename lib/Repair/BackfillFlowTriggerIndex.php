@@ -55,6 +55,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Db\FlowTriggerMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Repair\Support\EveryFlow;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndexInterface;
@@ -115,6 +116,7 @@ class BackfillFlowTriggerIndex implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
+		$this->sweepOrphanedRows(output: $output);
 		$source = $this->readFlows(output: $output);
 		if ($source === null) {
 			return;
@@ -257,4 +259,31 @@ class BackfillFlowTriggerIndex implements IRepairStep {
 			(string)($entry['columns']['schema'] ?? '?')
 		);
 	}//end unconvertedLine()
+	/**
+	 * Remove trigger rows whose flow no longer exists.
+	 *
+	 * Runs before the flows are read, so an instance whose flows were all
+	 * deleted is swept too. A failure is reported and never aborts the step.
+	 *
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-import-hygiene/specs/flow-import-hygiene/spec.md#requirement-a-deleted-flow-keeps-no-trigger-subscription
+	 */
+	private function sweepOrphanedRows(IOutput $output): void {
+		$orphans = 0;
+		try {
+			$mapper = $this->container->get(FlowTriggerMapperInterface::class);
+			if ($mapper instanceof FlowTriggerMapperInterface) {
+				$orphans = $mapper->deleteOrphaned();
+			}
+		} catch (Throwable $e) {
+			$output->warning('Orphaned flow trigger rows could not be swept: ' . $e->getMessage());
+		}
+
+		if ($orphans > 0) {
+			$output->info(sprintf('Flow trigger index: removed %d row(s) of flows that no longer exist.', $orphans));
+		}
+	}//end sweepOrphanedRows()
 }//end class

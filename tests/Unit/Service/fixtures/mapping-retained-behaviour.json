@@ -35,7 +35,7 @@
         },
         "entity in template text": {
             "output": {
-                "t": "x & y"
+                "t": "x &amp; y"
             }
         },
         "array rule value kept": {

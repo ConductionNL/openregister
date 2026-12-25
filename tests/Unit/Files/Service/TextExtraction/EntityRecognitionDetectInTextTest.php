@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 class EntityRecognitionDetectInTextTest extends TestCase {
 
 	private const TEXT = 'Mail anna@example.nl of bel 0612345678.';

@@ -113,6 +113,7 @@ Destruction lists MUST support full approval, partial approval (excluding specif
 - **THEN** the status MUST change to `awaiting_second_approval`
 - **AND** a second archivist (different user from the first) MUST approve before destruction proceeds
 - **AND** if the same archivist attempts the second approval, the system MUST return HTTP 409 Conflict
+- @e2e exclude covered by tests/Unit/Service/Archival/DestructionGoldenTest.php::testDualApprovalNeedsTwoDistinctArchivists (phpunit; first approval awaits, the same archivist twice is refused, a second one queues destruction) and tests/Unit/Controller/ArchivalControllerTest.php::testApproveDestructionListDualApprovalConflict (phpunit; the same archivist's second approval answers 409)
 
 ### REQ-004: Batch Permanent Deletion via DestructionExecutionJob
 
@@ -196,6 +197,7 @@ Legal holds MUST be placeable on individual objects or all objects in a schema, 
 - **AND** the hold MUST be preserved in `retention.legalHold.history[]` with release date and reason
 - **AND** the object MUST become eligible for destruction again if `archiefactiedatum` has passed
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_released`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (release and history, eligibility, the audit action); asserted by phpunit:Service\RetentionServiceTest::testReleaseLegalHold and Service\RetentionServiceRulesGoldenTest::testAReleasedHoldMakesADueRecordEligibleAgain and Controller\RetentionControllerLegalHoldTest::testReleasingAHoldSavesAndAudits
 
 #### Scenario: Bulk legal hold on schema
 @e2e exclude no screen exists yet for a bulk legal hold on a schema (POST /api/archival/legal-holds with schemaId, applied by a QueuedJob)
@@ -482,6 +484,7 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 - **GIVEN** the same schema
 - **WHEN** an object is saved with `selectielijstCategorie` `9.9`, which no selectielijst row has
 - **THEN** the save is refused with a validation error naming `9.9`
+- @e2e exclude covered by tests/Unit/Service/RetentionClassificationOverrideTest.php::testAnInvalidCategoryIsRefused (phpunit)
 
 #### Scenario: routing reads the effective category
 @e2e exclude a computation rule (retention re-derived on a category change, 409 once nominated) with no screen of its own; asserted by PHPUnit
@@ -524,6 +527,7 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 - **GIVEN** a record with an active hold, one with a released hold and one without a hold
 - **WHEN** an archivist asks for the legal holds
 - **THEN** the answer SHALL list the first record with its hold and `total` 1
+- @e2e exclude no screen of its own: the answer is an API read; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\LegalHoldListTest::testListsTheHeldRecordsWithTheirActiveHolds
 
 ### Requirement: The archiving work has one overview read (REQ-AOV-001)
 

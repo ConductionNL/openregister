@@ -43,6 +43,13 @@ class ThreeWayMergeTest extends TestCase {
 		$this->assertTrue($result['applied']);
 	}
 
+	/**
+	 * A property added locally is kept, unchanged, when the source does not know it.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-local-additions-survive-re-import
+	 *
+	 * @return void
+	 */
 	public function testLocalAdditionKept(): void {
 		$baseline = ['email' => ['type' => 'string']];
 		$current = ['email' => ['type' => 'string'], 'internalNote' => ['type' => 'string']];
@@ -51,7 +58,7 @@ class ThreeWayMergeTest extends TestCase {
 		$result = $this->merge->compute(new MergeInstruction($baseline, $current, $incoming));
 
 		$this->assertContains('internalNote', $result['keptLocal']);
-		$this->assertArrayHasKey('internalNote', $result['merged']);
+		$this->assertSame(['type' => 'string'], $result['merged']['internalNote']);
 	}
 
 	public function testLocalModificationKeptWhenSourceUnchanged(): void {
@@ -65,6 +72,13 @@ class ThreeWayMergeTest extends TestCase {
 		$this->assertSame(0, $result['merged']['age']['minimum']);
 	}
 
+	/**
+	 * A locally tightened property that the source also changes is a conflict and is not overwritten.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-locally-modified-property-conflicts-are-reported
+	 *
+	 * @return void
+	 */
 	public function testConflictReportedWhenBothChanged(): void {
 		$baseline = ['age' => ['type' => 'integer']];
 		$current = ['age' => ['type' => 'integer', 'minimum' => 0]];
@@ -78,6 +92,13 @@ class ThreeWayMergeTest extends TestCase {
 		$this->assertSame('integer', $result['merged']['age']['type']);
 	}
 
+	/**
+	 * The conflicting property is overwritten only once it is confirmed per property.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-locally-modified-property-conflicts-are-reported
+	 *
+	 * @return void
+	 */
 	public function testConflictAppliedWhenResolved(): void {
 		$baseline = ['age' => ['type' => 'integer']];
 		$current = ['age' => ['type' => 'integer', 'minimum' => 0]];
@@ -121,5 +142,27 @@ class ThreeWayMergeTest extends TestCase {
 		// No change detected despite key ordering differences.
 		$this->assertSame([], $result['changed']);
 		$this->assertContains('p', $result['keptLocal']);
+	}
+
+	/**
+	 * A conflict the caller keeps local lands in keptLocal with the local value; a settled name that is no conflict is reported.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 *
+	 * @return void
+	 */
+	public function testKeptConflictStaysLocalAndUnknownIsReported(): void {
+		$baseline = ['age' => ['type' => 'integer']];
+		$current = ['age' => ['type' => 'integer', 'minimum' => 0]];
+		$incoming = ['age' => ['type' => 'integer', 'minimum' => 18]];
+		$instruction = (new MergeInstruction($baseline, $current, $incoming, ['ghost']))->withKept(['age']);
+
+		$result = $this->merge->compute($instruction);
+
+		$this->assertSame(['age'], $result['keptLocal']);
+		$this->assertSame([], $result['conflicts']);
+		$this->assertSame(0, $result['merged']['age']['minimum']);
+		$this->assertTrue($result['applied']);
+		$this->assertSame(['ghost'], $this->merge->unknownSettled($instruction));
 	}
 }

@@ -56,6 +56,8 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceReaders::class)]
 class ExportServicePersonalDataTest extends TestCase {
 
 	/**
@@ -111,12 +113,18 @@ class ExportServicePersonalDataTest extends TestCase {
 		$this->assertSame([], (new Schema())->getPersonalProperties());
 	}//end testTheSchemaNamesItsPersonalProperties()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-without-personal-data
+	 */
 	public function testACsvExportKeepsPersonalColumnsUnlessAsked(): void {
 		$csv = $this->service->exportToCsv(request: $this->request([]));
 		$this->assertStringContainsString('bsn', $csv);
 		$this->assertStringContainsString('Jan Jansen', $csv);
 	}//end testACsvExportKeepsPersonalColumnsUnlessAsked()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-without-personal-data
+	 */
 	public function testACsvExportLeavesPersonalColumnsOut(): void {
 		$csv = $this->service->exportToCsv(request: $this->request(['_excludePersonal' => 'true']));
 		$this->assertStringContainsString('Kapvergunning Lindelaan', $csv);
@@ -125,6 +133,9 @@ class ExportServicePersonalDataTest extends TestCase {
 		$this->assertStringNotContainsString('Jan Jansen', $csv);
 	}//end testACsvExportLeavesPersonalColumnsOut()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-without-personal-data
+	 */
 	public function testAJsonExportLeavesPersonalKeysOut(): void {
 		$rows = json_decode($this->service->exportToJson(request: $this->request(['_excludePersonal' => '1'])), true);
 		$this->assertSame('Kapvergunning Lindelaan', $rows[0]['title']);
@@ -132,6 +143,9 @@ class ExportServicePersonalDataTest extends TestCase {
 		$this->assertArrayNotHasKey('naam', $rows[0]);
 	}//end testAJsonExportLeavesPersonalKeysOut()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-without-personal-data
+	 */
 	public function testAnXmlExportLeavesPersonalElementsOut(): void {
 		$xml = $this->service->exportToXml(request: $this->request(['_excludePersonal' => true]));
 		$this->assertStringContainsString('Kapvergunning Lindelaan', $xml);
@@ -163,6 +177,9 @@ class ExportServicePersonalDataTest extends TestCase {
 		$this->assertSame($expected, $request->leavesOutPersonalData());
 	}//end testTheFlagReadsAsABoolean()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-without-personal-data
+	 */
 	public function testTheFlagIsNotAPropertyFilter(): void {
 		$captured = [];
 		$objectService = $this->createMock(ObjectService::class);

@@ -163,6 +163,54 @@ machine-readable identity resolvable to a Nextcloud account.
 - **THEN** the engine task MUST remain in its current state
 - **AND** the projection MUST be restored on the next reconciliation
 
+### Requirement: The session user updates one of their own tasks by uid
+
+The `nc-task` virtual schema is a read-only projection of the session user's CalDAV VTODOs (ADR-103), so a
+generic object PATCH on it is refused. A widget that lets the user tick a task off (or undo the tick) writes on
+`PATCH /api/tasks/{uid}` instead. The system MUST look the uid up only in the VTODO calendars of the session user's
+calendar home, MUST write only to a calendar the user owns or holds a read-write share on (the CalDAV backend write
+passes no Sabre ACL, so a read-only share MUST be refused, not written), MUST accept only the task fields `summary`, `description`, `priority`, `due` and `status`, and MUST apply the change
+through the same task update as the object-linked endpoint, so a projected engine task is still handed to the
+write-back gate. Completing sets `COMPLETED`; reopening removes it.
+
+#### Scenario: Tick a task off from the dashboard
+@e2e exclude an HTTP contract with no screen of its own here; the dashboard row that calls it is covered by Launchpad's widget tests
+- **GIVEN** the session user has a VTODO with uid `abc` and STATUS NEEDS-ACTION
+- **WHEN** they send `PATCH /api/tasks/abc` with `{"status": "completed"}`
+- **THEN** the VTODO MUST be stored with STATUS COMPLETED and a COMPLETED timestamp
+- **AND** the response MUST be the updated task
+
+#### Scenario: Undo the tick
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** the session user's VTODO `abc` is COMPLETED
+- **WHEN** they send `PATCH /api/tasks/abc` with `{"status": "needs-action"}`
+- **THEN** the VTODO MUST be stored with STATUS NEEDS-ACTION and without COMPLETED
+
+#### Scenario: Another user's task is not found
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** uid `xyz` belongs to a VTODO in another user's calendar
+- **WHEN** the session user sends `PATCH /api/tasks/xyz`
+- **THEN** the system MUST answer 404 and write nothing
+
+#### Scenario: A task in a read-write share is written
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** a colleague shared a task list with the session user with write access, holding VTODO `abc`
+- **WHEN** the session user sends `PATCH /api/tasks/abc` with `{"status": "completed"}`
+- **THEN** the VTODO MUST be stored with STATUS COMPLETED
+
+#### Scenario: A task only in a read-only share answers 403
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** a colleague shared a task list with the session user read-only, holding VTODO `abc`, and the user has no
+  writable copy of `abc`
+- **WHEN** the session user sends `PATCH /api/tasks/abc` with `{"status": "completed"}`
+- **THEN** the system MUST answer 403 and write nothing
+
+#### Scenario: A refused engine task answers 403
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** the VTODO is a projection of an engine task the user may not complete
+- **WHEN** they send `PATCH /api/tasks/{uid}` with `{"status": "completed"}`
+- **THEN** the system MUST answer 403 with the write-back gate's reason
+
 ### Requirement: Task Status Mapping
 
 The system SHALL map CalDAV VTODO STATUS values to lowercase JSON strings for consistent API responses. The mapping MUST be bidirectional: incoming status values from the API MUST be converted to uppercase for CalDAV storage.
@@ -269,6 +317,7 @@ other surface.
 - **WHEN** the projection runs
 - **THEN** the VTODO MUST be written to the ASSIGNEE's calendar
 - **AND** the transitioning user's calendar MUST NOT receive it
+- @e2e exclude covered by tests/Unit/Service/Task/TaskCalendarProjectorTest.php::testATaskLandsInTheAssigneesCalendarNotTheActors (phpunit)
 
 #### Scenario: A missing calendar skips the projection, not the task
 @e2e exclude the skipped projection is only written to the server log
@@ -282,12 +331,12 @@ other surface.
 The system SHALL provide file attachment operations as sub-resource endpoints under objects. Files MUST be stored in Nextcloud's filesystem via `OCP\Files\IRootFolder` and linked to OpenRegister objects. The system MUST support upload, download, listing, deletion, and publish/depublish operations. The listing operation MUST honour any positive user-supplied `_limit` parameter without imposing an upper cap (default 30, floor 1), MUST NOT fail when individual files are held under a Nextcloud file lock, and MUST include `locked` and optional `lock` metadata on every entry when the caller is authenticated. For unauthenticated callers the listing MUST NOT include `locked` or `lock` in any file entry.
 
 #### Scenario: Upload a file to an object
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an OpenRegister object with UUID `abc-123`
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/files` with a file payload
 - **THEN** the file MUST be stored in the Nextcloud filesystem
 - **AND** the file MUST be linked to the object
 - **AND** the response MUST return HTTP 201 with the file metadata
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-file-transfer (a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'upload: a text file on the object' (stored; title, type and size answered) and 'list: the object's files hold it' (linked to the object)}
 
 #### Scenario: List files for an object (authenticated caller)
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -305,70 +354,70 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** no call to `ILockManager::getLocks()` MUST be attempted for this request
 
 #### Scenario: List files honours user-supplied `_limit` without a ceiling
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has 500 attached files
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files?_limit=500&_page=1`
 - **THEN** the response MUST return 500 file entries (not silently clamped to 100)
 - **AND** the pagination envelope MUST report `limit: 500`
+- @e2e exclude {the listing's pagination envelope, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testLimitHonoursLargeValueWithoutCeiling (_limit=500 is reported as limit 500, not clamped)}
 
 #### Scenario: Large `_limit` values are honoured as-is
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has 2500 attached files
 - **WHEN** a GET request is sent with `?_limit=5000`
 - **THEN** the response MUST return all 2500 entries
 - **AND** the pagination envelope MUST report `limit: 5000`
 - **AND** the system MUST NOT apply any upper ceiling to the `_limit` value
+- @e2e exclude {the listing's pagination envelope, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testLimitHonoursLargeValueWithoutCeiling (_limit=5000 is reported as limit 5000; no upper ceiling)}
 
 #### Scenario: `_limit=0` or negative is clamped to 1
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a GET request is sent with `?_limit=0` or `?_limit=-10`
 - **THEN** the response MUST return at least 1 entry (or 0 if no files exist) and the pagination envelope MUST report `limit: 1`
+- @e2e exclude {the listing's pagination envelope, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testLimitZeroAndNegativeValuesClampToFloorOfOne (_limit=0 and _limit=-1 are reported as limit 1)}
 
 #### Scenario: Missing `_limit` uses the default
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a GET request is sent with no `_limit` query parameter
 - **THEN** the pagination envelope MUST report `limit: 30`
+- @e2e exclude {the listing's pagination envelope, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testLimitDefaultsToThirtyWhenMissing (no _limit reports limit 30)}
 
 #### Scenario: Listing is resilient to Nextcloud-locked files (authenticated caller)
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user and object `abc-123` with 5 attached files, one of which is held under a Nextcloud file lock by another user
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files`
 - **THEN** the response MUST return HTTP 200 with all 5 file entries
 - **AND** the locked file's entry MUST have `locked: true` and a `lock` sub-object with `type`, `scope`, `owner`, `createdAt`, and optional `expiresAt`
 - **AND** each unlocked file entry MUST have `locked: false` and no `lock` sub-object
 - **AND** one structured log line at `info` level MUST be emitted per locked file, including `fileId`, `name`, and lock owner
+- @e2e exclude {listing JSON for a server-set Nextcloud lock, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testFormatFilesResilientToLockedExceptionAuthenticated (a LockedException on one file keeps every entry, marks it locked: true and logs at info) and testFormatFileAuthenticatedWithUserLockReturnsLockEnvelope / testFormatFileAuthenticatedNoLocksReturnsLockedFalse (the lock sub-object, and locked: false without one)}
 
 #### Scenario: Listing is resilient to Nextcloud-locked files (anonymous caller)
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no authenticated session and a publicly accessible object `abc-123` with 5 attached files, one of which is held under a Nextcloud file lock
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files`
 - **THEN** the response MUST return HTTP 200 with all 5 file entries
 - **AND** NO file entry MUST include `locked` or `lock`
 - **AND** the locked file's entry MUST still be present in the result set (not silently elided)
 - **AND** one structured log line at `info` level MUST still be emitted server-side per locked file, so operators retain traceability even when the field is hidden from the caller
+- @e2e exclude {listing JSON for a server-set Nextcloud lock, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testFormatFilesResilientToLockedExceptionAnonymousOmitsLockFields (the locked file stays in the result without locked or lock fields, and an info line is still logged)}
 
 #### Scenario: `lock.type` maps Nextcloud lock constants to string aliases
-@e2e exclude lock sub-object fields of the files listing JSON for server-set Nextcloud locks; no screen shows lock type or scope
 - **GIVEN** a file is locked with `ILock::TYPE_USER`
 - **WHEN** the file is formatted in a listing response
 - **THEN** `lock.type` MUST equal `"user"`
 - **AND** `TYPE_APP` maps to `"app"`, `TYPE_TOKEN` maps to `"token"`
 - **AND** `lock.scope` MUST be `"exclusive"` for `ILock::LOCK_EXCLUSIVE` and `"shared"` for `ILock::LOCK_SHARED`
+- @e2e exclude {lock sub-object fields of the listing JSON, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testFormatFileAuthenticatedWithUserLockReturnsLockEnvelope (user, exclusive), testFormatFileAuthenticatedAppLockWithTimeoutComputesExpiresAt (app, shared) and testAFileLockedByATokenReportsTheTokenType (token)}
 
 #### Scenario: `lock.expiresAt` is null when the lock has no timeout
-@e2e exclude lock.expiresAt/createdAt fields of the files listing JSON; no screen shows them
 - **GIVEN** a lock with `getTimeout()` returning `0` (no timeout)
 - **WHEN** the file is formatted in a listing response
 - **THEN** `lock.expiresAt` MUST be `null`
 - **AND** `lock.createdAt` MUST still be an ISO 8601 string
+- @e2e exclude {lock sub-object fields of the listing JSON, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testFormatFileAuthenticatedWithUserLockReturnsLockEnvelope (timeout 0 gives expiresAt null and createdAt as an ISO 8601 string)}
 
 #### Scenario: Lock provider is not available
-@e2e exclude requires disabling the files_lock app; the outcome is listing JSON fields and an absent ILockManager call
 - **GIVEN** the `files_lock` app is disabled, `ILockManager::isLockProviderAvailable()` returns `false`, and the caller is authenticated
 - **WHEN** any file is formatted in a listing response
 - **THEN** each file entry MUST have `locked: false`
 - **AND** no file entry MUST include a `lock` sub-object
 - **AND** no call to `ILockManager::getLocks()` MUST be attempted
+- @e2e exclude {listing JSON with files_lock disabled, no screen of its own; asserted by phpunit:Service\File\FileFormattingHandlerTest::testFormatFileAuthenticatedLockProviderUnavailableReturnsLockedFalse (locked: false, no lock sub-object, getLocks() never called)}
 
 #### Scenario: Listing does not read file contents to probe ownership
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -386,10 +435,10 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** no file bytes MUST be read as part of the repair
 
 #### Scenario: Download all files as archive
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has multiple attached files
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files/download`
 - **THEN** all files MUST be returned as a downloadable archive
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-file-transfer (a default run-all.sh domain; Newman API Test Suite green on main 51701139), request 'download: the object's files as one archive' (200, application/zip, PK signature)}
 
 #### Scenario: Publish a file for public access
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -398,10 +447,10 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **THEN** the file MUST be made publicly accessible via a share link
 
 #### Scenario: Delete a file from an object
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a file with ID 42 is attached to object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/{register}/{schema}/abc-123/files/42`
 - **THEN** the file MUST be removed from the object and the filesystem
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-file-transfer (a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'delete: the file', 'list: the object holds no files any more' (gone from the object) and 'download: a deleted file is 404' (gone from storage)}
 
 ### Requirement: Tags for Object Categorization
 
@@ -535,6 +584,7 @@ All interaction endpoints (notes, tasks, files, tags) SHALL enforce the same rol
 - **WHEN** any authenticated user with object access calls DELETE on a note
 - **THEN** the note is deleted regardless of whether the user authored it
 - **AND** this is a documented known limitation — future versions SHOULD enforce author-or-admin authorization
+- @e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (phpunit)
 
 #### Scenario: Admin can delete any interaction
 - **GIVEN** an admin user
@@ -715,6 +765,7 @@ to the caller. On error it MUST return HTTP 500 with an `error` message.
 - **WHEN** the request is processed
 - **THEN** the response MUST contain only the session user's visible tasks
 - **AND** the reported total MUST NOT include tasks the caller may not see
+- @e2e exclude covered by tests/Unit/Controller/TasksControllerTest.php::testAllUserTasksIgnoresTheAssigneeParameterAndNormalisesStatus and tests/Unit/Controller/TasksControllerTest.php::testAllUserTasksAnswersFromTheInboxForTheSessionUser (phpunit)
 
 ### Requirement: Deck Card Linkage on Objects
 
@@ -867,6 +918,7 @@ edit with HTTP 423.
 - **GIVEN** a locked note
 - **WHEN** its author tries to edit it
 - **THEN** the response is 423 and no version is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\NoteServiceLockTest::testALockedNoteCannotBeEditedEvenByItsAuthor
 
 #### Scenario: a colleague with update cannot rewrite another's note
 
@@ -971,6 +1023,7 @@ The system SHALL answer `_recent=true` from the audit trail's `read` rows of the
 - **WHEN** each queries `_recent=true`
 - **THEN** each sees only the cases they opened themselves
 - **AND** a request carrying `_recentViews`, `_recentFor` or `_recentLens` cannot change that
+- @e2e exclude the lens contract of the list API; the recent chip is its own scenario; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testRecentLensReadsTheCallersHistory and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testAForgedHistoryIsStripped
 
 ### Requirement: The recent lens says why it is empty
 
@@ -982,6 +1035,7 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** a user queries `_recent=true`
 - **THEN** the page is empty
 - **AND** `@self.lenses.recent` is `{"available": false, "reason": "audit-trail-disabled"}`
+- @e2e exclude the lens contract of the list API; the recent chip is its own scenario; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testRecentLensWithAuditOffIsEmptyAndSaysWhy and phpunit:OCA\OpenRegister\Tests\Unit\Service\Interaction\ReadHistoryServiceTest::testAuditOffIsAnEmptyLensWithAReason
 
 #### Scenario: an anonymous caller
 
@@ -989,6 +1043,7 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** the caller queries `_recent=true`
 - **THEN** the page is empty, never the whole register
 - **AND** `@self.lenses.recent.reason` is `anonymous`
+- @e2e exclude the lens contract of the list API; the recent chip is its own scenario; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testAnonymousRecentGetsAnEmptyPage and phpunit:OCA\OpenRegister\Tests\Unit\Service\Interaction\ReadHistoryServiceTest::testAnonymousIsAnEmptyLens
 
 ### Requirement: Only a person opening an object counts as recently opened
 
@@ -1238,6 +1293,7 @@ reference.
 - **GIVEN** an instance declaring no pattern
 - **WHEN** a note holds a code-shaped string
 - **THEN** it renders as plain text
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Timeline\ReferenceServiceTest::testAnInstanceThatDeclaresNoPatternChangesNothing
 
 ### Requirement: A note reaches related objects, and canned text is administered (REQ-TER-004)
 
@@ -1272,12 +1328,14 @@ not read the object SHALL NOT be subscribed and SHALL NOT be notified.
 - **GIVEN** a handler naming a colleague in a note
 - **WHEN** the note is saved
 - **THEN** the colleague is notified and is a watcher of the object
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/EntryMentionServiceTest.php::testTheJuristIsPulledInAndStaysIn (phpunit)
 
 #### Scenario: a mention cannot grant access
 
 - **GIVEN** a principal who may not read the object
 - **WHEN** they are named in an entry
 - **THEN** they are neither notified nor subscribed
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/EntryMentionServiceTest.php::testAMentionCannotGrantAccess (phpunit)
 
 ### Requirement: Each claiming app has its own comments entity collection (REQ-PCE-001)
 
@@ -1438,12 +1496,14 @@ unlockable. Locking SHALL write an audit entry on the object.
 - **GIVEN** a note locked by its author
 - **WHEN** an admin tries to edit its body
 - **THEN** the request is refused with 423 and the body is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\NoteServiceLockTest::testALockedNoteCannotBeEditedEvenByItsAuthor
 
 #### Scenario: a reader cannot lock
 
 - **GIVEN** a user with read scope on the object who did not write the note
 - **WHEN** they try to lock it
 - **THEN** the request is refused with 403
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\LockHandlerUpdatePermissionTest::testAReaderWithoutUpdatePermissionCannotLock
 
 ### Requirement: An object's notes export as a journal sheet
 

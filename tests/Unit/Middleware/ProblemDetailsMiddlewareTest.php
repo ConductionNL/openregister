@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\ProblemDetailsMiddleware
+ * @uses \OCA\OpenRegister\Middleware\Support\SecretBearingPaths
  * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
  * @uses \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
  * @uses \OCA\OpenRegister\Service\Oas\ProblemDescription
@@ -199,4 +200,38 @@ class ProblemDetailsMiddlewareTest extends TestCase {
 
 		$this->assertSame('text/plain', $response->getHeaders()['Content-Type']);
 	}//end testANonJsonResponseIsUntouched()
+	/**
+	 * A refused webhook delivery never repeats the trigger token: its answers have no instance.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md#requirement-error-responses-never-echo-a-secret-bearing-path
+	 */
+	public function testAWebhookRefusalNeverEchoesItsToken(): void {
+		$token = str_repeat('ab12', 8);
+		foreach ([401 => 'Unauthorized', 404 => 'Not found', 413 => 'Too large'] as $status => $error) {
+			$response = $this->decorate(
+				response: new JSONResponse(['error' => $error], $status),
+				path: '/apps/openregister/api/v1/flows/hooks/' . $token . '/issues'
+			);
+
+			$this->assertArrayNotHasKey('instance', $response->getData());
+			$this->assertStringNotContainsString($token, (string)json_encode($response->getData()));
+			$this->assertSame($status, $response->getData()['status']);
+		}
+	}//end testAWebhookRefusalNeverEchoesItsToken()
+
+	/**
+	 * A share link's error answer has no instance either.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md#requirement-error-responses-never-echo-a-secret-bearing-path
+	 */
+	public function testAShareLinkErrorHasNoInstance(): void {
+		$response = $this->decorate(response: new JSONResponse(['error' => 'Gone'], 410), path: '/apps/openregister/api/shared/s3cr3t');
+
+		$this->assertArrayNotHasKey('instance', $response->getData());
+		$this->assertStringNotContainsString('s3cr3t', (string)json_encode($response->getData()));
+	}//end testAShareLinkErrorHasNoInstance()
 }//end class

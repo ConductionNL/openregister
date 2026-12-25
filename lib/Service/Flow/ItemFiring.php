@@ -30,6 +30,13 @@ namespace OCA\OpenRegister\Service\Flow;
  */
 final class ItemFiring {
 	/**
+	 * Target node id => the branch its items record, for merges.
+	 *
+	 * @var array<string, string>
+	 */
+	public array $branches = [];
+
+	/**
 	 * Describe the firing.
 	 *
 	 * @param object        $transition The fired transition.
@@ -44,4 +51,20 @@ final class ItemFiring {
 		public readonly array $taken,
 	) {
 	}//end __construct()
+
+	/**
+	 * A copy whose items record, on each merge they land on, the branch they
+	 * arrive over.
+	 *
+	 * @param array<string, string> $branches Target node id => branch.
+	 *
+	 * @return self The copy.
+	 *
+	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public function withBranches(array $branches): self {
+		$copy = clone $this;
+		$copy->branches = $branches;
+		return $copy;
+	}//end withBranches()
 }//end class

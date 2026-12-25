@@ -163,6 +163,20 @@ function hasAdminStatement(backend) {
 }
 
 /**
+ * The two fields of a statement that are saved.
+ *
+ * @param {{trainingUse: string, retention: string}} statement The statement.
+ * @return {{trainingUse: string, retention: string}} The saved fields.
+ * @spec exclude statement field picker
+ */
+function pickStatement(statement) {
+	return {
+		trainingUse: statement.trainingUse,
+		retention: statement.retention,
+	}
+}
+
+/**
  * The `statements` to save: every statement an administrator made, with the
  * given backend's replaced. The product's own statements are never sent.
  *
@@ -176,14 +190,11 @@ export function statementsPayload(backendState, { name, statement }) {
 	for (const backend of Object.values(backendState?.backends || {}).filter(
 		hasAdminStatement,
 	)) {
-		statements[backend.name] = {
-			trainingUse: backend.statement.trainingUse,
-			retention: backend.statement.retention,
-		}
+		statements[backend.name] = pickStatement(backend.statement)
 	}
-	statements[name] = {
-		trainingUse: statement.trainingUse,
+	statements[name] = pickStatement({
+		...statement,
 		retention: String(statement.retention).trim(),
-	}
+	})
 	return statements
 }

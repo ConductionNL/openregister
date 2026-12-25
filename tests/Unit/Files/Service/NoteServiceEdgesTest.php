@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
  * @uses \OCA\OpenRegister\Files\Service\NoteReplies
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NoteServiceEdgesTest extends TestCase {
 
 	private const CASE_UUID = 'cccccccc-0000-4000-8000-000000000031';

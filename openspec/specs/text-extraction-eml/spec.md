@@ -60,19 +60,21 @@ The flat output (returned by `extractEml`) MUST be ordered:
 - **AND** the HTML part MUST NOT be concatenated to the plain part — only one is emitted
 - @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserTest::testMultipartAlternativePrefersTextPlainOnFlatPath}
 
-#### Scenario: Recursive attachment extraction for PDF attachment
+#### Scenario: A PDF attachment is marked, not inlined, in v1
 
 - **GIVEN** an EML with a PDF attachment named `report.pdf`
 - **WHEN** `extractEml` runs
-- **THEN** the output contains a marker line `--- Attachment: report.pdf ---`
-- **AND** below the marker, the extracted text from the PDF is inlined
+- **THEN** the output contains a marker line `--- Attachment: report.pdf (application/pdf, not extractable inline in v1) ---`
+- **AND** no body content follows the marker (inlining a PDF attachment's text is a later item, not v1 behaviour)
+- @e2e exclude {no screen: the flat text goes into index chunks; no page shows it; asserted by EmlFlattenerTest::testAttachmentsAreMarkedAndNestedMessagesFlattenedInline}
 
 #### Scenario: Non-extractable attachment listed by name + MIME
 
 - **GIVEN** an EML with a PNG attachment named `image.png`
 - **WHEN** `extractEml` runs
-- **THEN** the output contains exactly one marker line `--- Attachment: image.png (image/png, not extractable) ---`
+- **THEN** the output contains exactly one marker line `--- Attachment: image.png (image/png, not extractable inline in v1) ---`
 - **AND** no body content follows the marker
+- @e2e exclude {no screen: the flat text goes into index chunks; no page shows it; asserted by EmlFlattenerTest::testAttachmentsAreMarkedAndNestedMessagesFlattenedInline}
 
 ### Requirement: A new public method `parseEmlStructured()` MUST return an `EmlStructure` value object
 
@@ -199,6 +201,7 @@ When a header value uses RFC 2047 encoded-word form (`=?utf-8?B?<base64>?=` or `
 - **THEN** the extracted-text is null (or the existing failure marker)
 - **AND** an error is logged with details
 - **AND** no exception propagates to the caller
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtractionServiceTest.php::testExtractEmlReturnsNullAndLogsOnParseException (phpunit)
 
 #### Scenario: Catastrophically broken EML throws from parseEmlStructured
 

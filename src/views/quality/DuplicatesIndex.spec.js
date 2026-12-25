@@ -9,6 +9,8 @@
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
+import { readFileSync } from 'fs'
+import { join } from 'path'
 import DuplicatesIndex from './DuplicatesIndex.vue'
 import { qualityStore } from '../../store/store.js'
 
@@ -150,5 +152,21 @@ describe('DuplicatesIndex deep link', () => {
 		expect(wrapper.find('[data-testid="mdm-unknown-register"]').exists()).toBe(
 			false,
 		)
+	})
+})
+
+describe('DuplicatesIndex merge wizard placement', () => {
+	it('renders the merge wizard from its own modal file, with no dialog markup inline', () => {
+		const page = readFileSync(join(__dirname, 'DuplicatesIndex.vue'), 'utf8')
+		const template = page.slice(0, page.indexOf('<script'))
+		expect(template).toContain('<MdmMergeWizardModal')
+		expect(template).not.toMatch(/<(Nc|Cn)(Dialog|Modal)\b/)
+		expect(page).toContain("from '../../modals/mdm/MdmMergeWizardModal.vue'")
+
+		const modal = readFileSync(
+			join(__dirname, '../../modals/mdm/MdmMergeWizardModal.vue'),
+			'utf8',
+		)
+		expect(modal).toMatch(/<(Nc|Cn)(Dialog|Modal)\b/)
 	})
 })

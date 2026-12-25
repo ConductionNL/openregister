@@ -70,14 +70,17 @@ An `objectCount` or `objectSum` descriptor SHALL accept `labelMap` (group-by fie
 - **GIVEN** an `objectCount` descriptor grouped by `statusCode` with `labelMap: {"statusCode": "status"}`
 - **WHEN** objects with `statusCode` 200 are counted
 - **THEN** the series reads `{app}_calls_total{status="200"}`
+- @e2e exclude covered by tests/Unit/AppHost/Observability/Source/ObjectMetricSourceTest.php::testAnObjectCountLabelIsRenamedInTheRenderedSeries (phpunit)
 
 #### Scenario: an empty instance still shows the declared series
 - **GIVEN** a grouped descriptor with `zeroLabels: [{"status": "200"}]` and no rows
 - **THEN** the output holds `{app}_calls_total{status="200"} 0`
+- @e2e exclude covered by tests/Unit/AppHost/Observability/Source/ObjectMetricSourceTest.php::testAnEmptyInstanceStillShowsTheDeclaredSeries (phpunit)
 
 #### Scenario: three provider descriptors render each family once
 - **GIVEN** an app with three `provider` descriptors whose provider reports `circuit_breaker_state`
 - **THEN** the exposition holds one `# HELP {app}_circuit_breaker_state` line
+- @e2e exclude covered by tests/Unit/AppHost/Observability/GroupedMetricsTest.php::testAFamilyIsRenderedOnceAcrossDescriptors (phpunit)
 
 ### Requirement: A leaf app's provider MUST be resolved from that app's OWN container
 
@@ -115,6 +118,7 @@ bootstrapped cannot fatal a scrape that walks every installed app.
 - **THEN** no samples MUST be returned and the scrape MUST continue
 
 ---
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:AppHost\MetricSourceTest::testAnAppWithoutItsOwnContainerFallsBack
 
 ### Requirement: Engine-Owned Auth Posture and Format
 
@@ -125,6 +129,7 @@ The generic health endpoint SHALL be public (`#[PublicPage]` + `#[NoCSRFRequired
 - **GIVEN** any adopting app
 - **WHEN** `GET /apps/{appid}/api/metrics` is called without a session
 - **THEN** the response MUST be 401 (or NC login redirect), never metric data
+- @e2e exclude {a controller refusal with no screen of its own; asserted by phpunit:AppHost\Controller\GenericMetricsControllerTest::testAnAnonymousRefusalIs401WithoutMetricData (401 and no metric data)}
 
 ---
 

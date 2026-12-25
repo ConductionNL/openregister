@@ -376,6 +376,7 @@ When `PropertyRbacHandler::filterReadableProperties()` determines a user cannot 
 - **WHEN** `jan` reads both objects
 - **THEN** `ConditionMatcher::objectMatchesConditions()` MUST check `_organisation === 'org-1'`
 - **AND** `interneAantekening` MUST be visible on `obj-1` but stripped from `obj-2`
+- @e2e exclude {a read rule with no screen of its own; asserted by phpunit:Service\PropertyRbacHandlerOrganisationConditionTest::testTheNoteIsVisibleOnTheOwnOrganisationsObjectAndStrippedFromTheOther (a real ConditionMatcher resolves $organisation to org-1; the note stays on obj-1 and is stripped from obj-2)}
 
 ### Requirement: FLS on create operations MUST skip organisation matching for conditional rules
 When a new object is being created, there is no existing object data to evaluate conditional match rules against. `ConditionMatcher::filterOrganisationMatchForCreate()` MUST remove organisation-based conditions from the match criteria during create operations, so that users can set protected fields on new objects they are creating within their own organisation.
@@ -810,6 +811,7 @@ lists for the current user and state.
 - **GIVEN** a lifecycle whose state `closed` requires `outcome` and an open object without one
 - **WHEN** a user transitions it to `closed`
 - **THEN** the response is 422 naming `outcome` and the object stays `open`
+- @e2e exclude covered by tests/Unit/Listener/StateFieldRuleListenerTest.php::testClosingWithoutAnOutcomeIsRefused (phpunit)
 
 #### Scenario: a closed object's decision is read only for handlers
 
@@ -823,6 +825,7 @@ lists for the current user and state.
 - **GIVEN** state `intake` hides `internalNote` for group `frontdesk`
 - **WHEN** a front desk user and a handler read the same object
 - **THEN** the front desk user's response lacks `internalNote` and the handler's holds it
+- @e2e exclude the read payload per role, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\PropertyRbacHandlerStateRulesTest::testAHiddenFieldIsAbsentForItsGroup and phpunit:OCA\OpenRegister\Tests\Unit\Service\PropertyRbacHandlerStateRulesTest::testTheSameFieldIsPresentForAnotherGroup
 
 ### Requirement: A field rule may be conditional on the object's own data
 
@@ -1052,6 +1055,7 @@ SHALL find the full far record, as a direct read shows it to them, in
 - **WHEN** the same record is read through the relation
 - **THEN** the extended property shows the declared properties and marks the rest withheld
 - **AND** `@self.objects` holds every property they could see directly
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectExtendReadCheckTest.php::testAReaderWithTheReadRightFindsTheFullTargetInSelfObjects (phpunit; the objects cache holds the target's full record for a reader who may read it)
 
 ### Requirement: A protected property can audit every reveal
 
@@ -1068,6 +1072,7 @@ process.
 - **GIVEN** property `bsn` with `read: [{group: "bsn-geautoriseerd"}]` and `audit: true`, and a user in that group
 - **WHEN** the user reads one object
 - **THEN** the object's audit trail holds one `property.revealed` entry naming the user and `bsn`
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\PropertyRbacHandlerFilterGoldenTest::testFiltersGolden (case 'g1 open': reading an object whose audited property the user may read records one reveal naming the user, the object and the property), phpunit:Service\Rbac\RevealCollectorTest::testOneLookIsOneEntry (the entry's action is property.revealed) and phpunit:Service\Rbac\RevealFlusherTest::testEveryRevealBecomesOneSealedRow (each reveal is one trail row)
 
 #### Scenario: a list reveals forty times
 @e2e exclude a server-side batching of property.revealed audit writes on list reads with no screen of its own; asserted by PHPUnit
@@ -1081,6 +1086,7 @@ process.
 - **GIVEN** a user not in `bsn-geautoriseerd`
 - **WHEN** the user reads the object
 - **THEN** `bsn` is absent and no reveal entry is written
+- @e2e exclude an audit rule with no screen of its own; asserted by phpunit:Service\PropertyRbacHandlerFilterGoldenTest::testFiltersGolden (case 'anonymous open': the audited property is absent from the read and no reveal is recorded)
 
 #### Scenario: auditing a public field is refused
 @e2e exclude a schema-save validation (422 for audit without a read rule) with no screen of its own; asserted by PHPUnit

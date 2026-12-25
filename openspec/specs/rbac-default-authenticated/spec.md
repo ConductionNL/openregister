@@ -23,6 +23,7 @@ unchanged; only the default changes.
 - **AND** an AUTHENTICATED caller reading the same schema DOES get rows — both
   in one test, because a change that returned nothing to everybody would
   satisfy the first half and quietly break the fleet
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testAnAnonymousCallerSeesNothingOnAnUnmarkedSchema
 
 #### Scenario: The default applies through a PublicPage controller
 
@@ -33,6 +34,7 @@ unchanged; only the default changes.
   API already refuses anonymous callers (measured: `total=0` anonymous vs
   `total=8` admin), so a test that only drives HTTP would pass BEFORE the
   change and prove nothing.
+- @e2e exclude per the note, an HTTP-driven test proves nothing here; the rule sits below every controller, PublicPage ones included, and is asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testAnAnonymousCallerSeesNothingOnAnUnmarkedSchema (the list ObjectService runs returns no rows to an anonymous caller) and phpunit:Service\Object\PermissionHandlerDefaultAuthenticatedTest::testAnUnmarkedSchemaAdmitsTheSignedInCallerAndRefusesTheAnonymousOne (the permission check ObjectService runs)
 
 #### Scenario: Explicit authorization is untouched
 
@@ -40,11 +42,13 @@ unchanged; only the default changes.
 - **THEN** its behaviour is byte-identical to before this change
 - **AND** this is asserted for a `public` rule, an `authenticated` rule and a
   named-group rule — the three shapes in fleet use
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerDefaultAuthenticatedTest.php::testTheExplicitShapesAreUnchanged (phpunit)
 
 #### Scenario: The register-level fallback still resolves before the default
 
 - **GIVEN** a schema with no authorization whose REGISTER declares one
 - **THEN** the register's rule decides, and the new default is not reached
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerDefaultAuthenticatedTest.php::testARegisterRuleStillWinsOverTheDefault (phpunit)
 
 ### Requirement: A refusal on the default MUST be observable
 
@@ -61,11 +65,13 @@ schema, naming the schema.
 - **AND** the entry is emitted once per schema, not once per row — an
   unthrottled line here turns a busy list endpoint into a log flood, and the
   flood is what gets logging disabled
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerDefaultAuthenticatedTest.php::testADefaultRefusalIsLoggedOncePerSchemaWithTheRemedy (phpunit)
 
 #### Scenario: A declared denial is not reported as a default refusal
 
 - **GIVEN** a schema whose rule denies this caller
 - **THEN** nothing is logged as a default refusal — conflating the two would
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDefaultAuthenticatedTest::testARuleRefusalIsNotMarkedAsTheDefault
   make the audit useless in exactly the situation it exists for
 
 ### Requirement: The fleet's unmarked schemas MUST be audited before the default flips

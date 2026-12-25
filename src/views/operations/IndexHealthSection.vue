@@ -31,9 +31,9 @@
 		<table v-if="findings.length > 0" class="indexHealthTable">
 			<thead>
 				<tr>
-					<th>{{ t('openregister', 'Description') }}</th>
-					<th>{{ t('openregister', 'Count') }}</th>
-					<th>{{ t('openregister', 'Details') }}</th>
+					<th scope="col">{{ t('openregister', 'Description') }}</th>
+					<th scope="col">{{ t('openregister', 'Count') }}</th>
+					<th scope="col">{{ t('openregister', 'Details') }}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -280,10 +280,8 @@ export default {
 			this.starting = true
 			this.error = null
 			try {
-				const answer = await axios.post(
-					generateUrl('/apps/openregister/api/operations/reindex'),
-					this.reindexRequest(),
-				)
+				const url = generateUrl('/apps/openregister/api/operations/reindex')
+				const answer = await axios.post(url, this.reindexRequest())
 				this.run = answer.data
 				this.runDetails = null
 			} catch (error) {

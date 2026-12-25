@@ -168,6 +168,13 @@ class CacheSettingsHandler {
 	private int $objectStatsCacheTimestamp = 0;
 
 	/**
+	 * The result arrays of the clear and warm-up operations.
+	 *
+	 * @var CacheClearReports
+	 */
+	private readonly CacheClearReports $reports;
+
+	/**
 	 * Constructor for CacheSettingsHandler
 	 *
 	 * @param ICacheFactory $cacheFactory Cache factory.
@@ -183,6 +190,7 @@ class CacheSettingsHandler {
 		private readonly ?ObjectCacheMaintenanceInterface $objectCacheService = null,
 		private readonly ?IAppContainer $container = null,
 	) {
+		$this->reports = new CacheClearReports();
 	}//end __construct()
 
 	/**
@@ -600,47 +608,11 @@ class CacheSettingsHandler {
 
 			$objectCacheService->clearNameCache();
 
-			return self::namesCleared(before: $beforeStats, after: $objectCacheService->getStats());
+			return $this->reports->namesCleared(before: $beforeStats, after: $objectCacheService->getStats());
 		} catch (Exception $e) {
 			return $this->clearFailed(service: 'names', error: $e);
 		}//end try
 	}//end clearNamesCache()
-
-	/**
-	 * The result of a names-cache clear: how many names went, and the statistics either side.
-	 *
-	 * @param array<string, mixed> $before The statistics before the clear.
-	 * @param array<string, mixed> $after  The statistics after the clear.
-	 *
-	 * @return array<string, mixed> The result.
-	 */
-	private static function namesCleared(array $before, array $after): array {
-		$beforeNames = self::nameHitStats(stats: $before);
-		$afterNames = self::nameHitStats(stats: $after);
-
-		return [
-			'service' => 'names',
-			'cleared' => $beforeNames['name_cache_size'] - $afterNames['name_cache_size'],
-			'before' => $beforeNames,
-			'after' => $afterNames,
-			'success' => true,
-		];
-	}//end namesCleared()
-
-	/**
-	 * The names-cache size, hits and misses out of the object cache statistics.
-	 *
-	 * @param array<string, mixed> $stats The object cache statistics.
-	 *
-	 * @return array{name_cache_size: mixed, name_hits: mixed, name_misses: mixed}
-	 */
-	private static function nameHitStats(array $stats): array {
-		return [
-			'name_cache_size' => $stats['name_cache_size'] ?? 0,
-			'name_hits' => $stats['name_hits'] ?? 0,
-			'name_misses' => $stats['name_misses'] ?? 0,
-		];
-	}//end nameHitStats()
 
 	/**
 	 * Warmup object names cache manually
@@ -653,7 +625,7 @@ class CacheSettingsHandler {
 		try {
 			$startTime = microtime(true);
 
-			return self::warmedUp(cache: $this->objectCacheHandler(), startTime: $startTime);
+			return $this->warmedUp(cache: $this->objectCacheHandler(), startTime: $startTime);
 		} catch (Exception $e) {
 			return [
 				'success' => false,
@@ -671,35 +643,21 @@ class CacheSettingsHandler {
 	 *
 	 * @return array<string, mixed> The result.
 	 */
-	private static function warmedUp(ObjectCacheMaintenanceInterface $cache, float $startTime): array {
+	private function warmedUp(ObjectCacheMaintenanceInterface $cache, float $startTime): array {
 		$beforeStats = $cache->getStats();
 
 		$loadedCount = $cache->warmupNameCache();
 
-		$executionTime = round((microtime(true) - $startTime) * 1000, 2);
+		$executionTime = round((microtime(true) - $startTime) * 1000.0, 2);
 
 		return [
 			'success' => true,
 			'loaded_names' => $loadedCount,
-			'execution_time' => $executionTime . 'ms',
-			'before' => self::nameWarmupStats(stats: $beforeStats),
-			'after' => self::nameWarmupStats(stats: $cache->getStats()),
+			'execution_time' => (string) $executionTime . 'ms',
+			'before' => $this->reports->nameWarmupStats(stats: $beforeStats),
+			'after' => $this->reports->nameWarmupStats(stats: $cache->getStats()),
 		];
 	}//end warmedUp()
-
-	/**
-	 * The names-cache size and warm-up count out of the object cache statistics.
-	 *
-	 * @param array<string, mixed> $stats The object cache statistics.
-	 *
-	 * @return array{name_cache_size: mixed, name_warmups: mixed}
-	 */
-	private static function nameWarmupStats(array $stats): array {
-		return [
-			'name_cache_size' => $stats['name_cache_size'] ?? 0,
-			'name_warmups' => $stats['name_warmups'] ?? 0,
-		];
-	}//end nameWarmupStats()
 
 	/**
 	 * Clear schema cache service
@@ -717,33 +675,11 @@ class CacheSettingsHandler {
 			$this->schemaCaches->schemaCache->clearAllCaches();
 			$afterStats = $this->schemaCaches->schemaCache->getCacheStatistics();
 
-			return self::schemaClearReport(beforeStats: $beforeStats, afterStats: $afterStats);
+			return $this->reports->schemaClearReport(beforeStats: $beforeStats, afterStats: $afterStats);
 		} catch (Exception $e) {
 			return $this->clearFailed(service: 'schema', error: $e);
 		}//end try
 	}//end clearSchemaCache()
-
-	/**
-	 * The report of a schema cache clear, from the statistics either side of it.
-	 *
-	 * @param array $beforeStats The schema cache statistics before the clear.
-	 * @param array $afterStats  The schema cache statistics after the clear.
-	 *
-	 * @return array{service: string, cleared: mixed, before: array, after: array, success: bool}
-	 */
-	private static function schemaClearReport(array $beforeStats, array $afterStats): array {
-		// Stats arrays may contain 'entries' key even if not in type definition.
-		$beforeEntries = $beforeStats['entries'] ?? 0;
-		$afterEntries = $afterStats['entries'] ?? 0;
-
-		return [
-			'service' => 'schema',
-			'cleared' => $beforeEntries - $afterEntries,
-			'before' => $beforeStats,
-			'after' => $afterStats,
-			'success' => true,
-		];
-	}//end schemaClearReport()
 
 	/**
 	 * Clear facet cache service
@@ -785,7 +721,7 @@ class CacheSettingsHandler {
 			'by_type' => [],
 			'memory_cache_size' => 0,
 			'cache_table' => 'openregister_schema_facet_cache',
-			'query_time' => round((microtime(true) - $startTime) * 1000, 2) . 'ms',
+			'query_time' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
 			'timestamp' => time(),
 		];
 	}//end emptyFacetStatistics()

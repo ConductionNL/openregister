@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\AppHost\AppContainerLocator;
@@ -60,6 +61,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
@@ -199,8 +201,9 @@ class ExampleSetMockRegisterImportTest extends ExampleSetTestCase {
 		});
 
 		$configuration = $this->createMock(ConfigurationService::class);
-		$configuration->method('importFromApp')->willReturnCallback(
-			function (string $appId, array $data, string $version, bool $force = false): array {
+		$configuration->method('importApp')->willReturnCallback(
+			function (AppImport $import): array {
+				[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 				$this->importedAs[] = $appId;
 				foreach (array_keys((array) ($data['components']['registers'] ?? [])) as $slug) {
 					$this->instance[strtolower((string) $slug)] = $version;

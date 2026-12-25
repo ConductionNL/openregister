@@ -52,7 +52,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Configuration
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Service\Configuration\SeedVersionLedger
- * @uses \OCA\OpenRegister\Service\Configuration\AppImport
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\AppImport
  * @uses \OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate
  * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
  * @uses \OCA\OpenRegister\Service\Configuration\ImportDuplicates
@@ -182,7 +182,7 @@ class ImportHandlerRegisterFolderTest extends TestCase {
 			->willReturn(['provisioned' => 1, 'present' => 0, 'failed' => 0]);
 		$this->handler->setRegisterFolderProvisioner($provisioner);
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('portaliq', $this->data(), '0.2.0'));
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport('portaliq', $this->data(), '0.2.0', force: false));
 
 		$this->assertSame([$this->created], array_values($result['registers']));
 	}
@@ -197,7 +197,7 @@ class ImportHandlerRegisterFolderTest extends TestCase {
 		$provisioner->method('ensureFolders')->willThrowException(new RuntimeException('storage gone'));
 		$this->handler->setRegisterFolderProvisioner($provisioner);
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('portaliq', $this->data(), '0.2.0'));
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport('portaliq', $this->data(), '0.2.0', force: false));
 
 		$this->assertCount(1, $result['registers']);
 	}
@@ -208,7 +208,7 @@ class ImportHandlerRegisterFolderTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAProvisionerTheImportRunsAsBefore(): void {
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('portaliq', $this->data(), '0.2.0'));
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport('portaliq', $this->data(), '0.2.0', force: false));
 
 		$this->assertCount(1, $result['registers']);
 		$this->assertNull($this->created->getFolder());

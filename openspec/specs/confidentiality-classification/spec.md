@@ -43,6 +43,7 @@ least restrictive tier, when absent, requires none.
 - **THEN** the effective clearance requirement for `internal` MUST be the same as `public`'s (no
   clearance required), because `internal` has no explicit entry and inherits from the
   next-less-restrictive tier
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testATierWithoutClearanceInheritsTheLessRestrictiveRequirement
 
 ### Requirement: Schemas MUST be able to declare an optional legal-ground reference and timed release
 `x-openregister-confidentiality` MAY declare `groundProperty` and `releaseAtProperty`, each naming a
@@ -75,6 +76,7 @@ the schema's authored `authorization.read` rules.
 - **GIVEN** a `besluit` object whose `tierProperty` value is unset, or is not one of `tiers`
 - **WHEN** a caller reads it
 - **THEN** its tier MUST be the least restrictive tier in `tiers`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testTheLeastRestrictiveTierAnUnsetTierAndAnUnknownTierAreOpen
 
 #### Scenario: Read denied below clearance and before release
 - **GIVEN** schema `besluit` as in the valid-annotation scenario, and object `besluit-1` with
@@ -82,12 +84,14 @@ the schema's authored `authorization.read` rules.
 - **AND** user `pieter` is NOT in group `raadsleden`
 - **WHEN** `pieter` reads or lists `besluit-1`
 - **THEN** `besluit-1` MUST NOT be visible to `pieter`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testReadIsRefusedBelowClearanceAndBeforeRelease
 
 #### Scenario: Read allowed with sufficient clearance
 - **GIVEN** the same object as above
 - **AND** user `jan` IS in group `raadsleden`
 - **WHEN** `jan` reads or lists `besluit-1`
 - **THEN** `besluit-1` MUST be visible to `jan`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testReadIsAdmittedWithClearance
 
 #### Scenario: Read allowed once the release condition is met, regardless of clearance
 - **GIVEN** schema `besluit` additionally declares `releaseAtProperty: "confidentialityReleaseUntil"`
@@ -97,6 +101,7 @@ the schema's authored `authorization.read` rules.
 - **WHEN** `pieter` reads or lists `besluit-2`
 - **THEN** `besluit-2` MUST be visible to `pieter` (the release condition satisfied the rule
   regardless of clearance)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testAPastReleaseAdmitsRegardlessOfClearance
 
 #### Scenario: An unmet future release condition does not grant access
 - **GIVEN** object `besluit-3` has `confidentialityTier: "confidential"` and
@@ -104,11 +109,13 @@ the schema's authored `authorization.read` rules.
 - **AND** user `pieter` is NOT in group `raadsleden`
 - **WHEN** `pieter` reads or lists `besluit-3`
 - **THEN** `besluit-3` MUST NOT be visible to `pieter`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testAFutureReleaseDoesNotAdmit
 
 #### Scenario: Owner and admin bypass apply unchanged
 - **GIVEN** object `besluit-1` (tier `confidential`, no release set)
 - **WHEN** the object's owner, or a Nextcloud admin-group user, reads `besluit-1`
 - **THEN** `besluit-1` MUST be visible regardless of the caller's group clearance
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testTheOwnerAndAnAdministratorPass
 
 #### Scenario: List/search pagination reflects only classification-accessible objects
 - **GIVEN** 10 `besluit` objects at tier `confidential`, of which 3 have a past `releaseAtProperty`
@@ -118,6 +125,7 @@ the schema's authored `authorization.read` rules.
 - **THEN** exactly the 3 released objects MUST appear
 - **AND** the pagination `total` MUST reflect 3, not 10, and no post-fetch PHP filtering MUST be
   used to reach that count
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testBelowClearanceOnlyReleasedRowsOfTheTierAreListedAndCounted and ::testTheQueryBuilderPathAndsTheTerm (the term is in the query, so no PHP post-filter)
 
 #### Scenario: The query-level rule joins the authored read rules
 - **GIVEN** the `besluit` schema also declares an authored `authorization.read` rule

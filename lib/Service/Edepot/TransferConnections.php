@@ -62,6 +62,7 @@ class TransferConnections implements ArchiveTransferConnectionsInterface {
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function getTransportConfig(): array {
 		return $this->settings->getTransportConfig();
 	}//end getTransportConfig()
@@ -73,6 +74,7 @@ class TransferConnections implements ArchiveTransferConnectionsInterface {
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function getAvailableProfiles(): array {
 		return EdepotTransferService::AVAILABLE_PROFILES;
 	}//end getAvailableProfiles()
@@ -86,6 +88,7 @@ class TransferConnections implements ArchiveTransferConnectionsInterface {
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function isValidProfile(string $profile): bool {
 		return isset(EdepotTransferService::AVAILABLE_PROFILES[$profile]);
 	}//end isValidProfile()
@@ -100,6 +103,7 @@ class TransferConnections implements ArchiveTransferConnectionsInterface {
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function testConnection(string $transport, array $config): array {
 		$chosen = $this->transport(type: $transport);
 

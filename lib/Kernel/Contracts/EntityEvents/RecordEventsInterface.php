@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\EntityEvents;
 
+use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 
 /**
@@ -44,12 +45,11 @@ interface RecordEventsInterface {
 	/**
 	 * A flow run reached a terminal status.
 	 *
-	 * @param string $runUuid The run's uuid.
-	 * @param string $status The terminal status.
+	 * @param FlowRunEnding $ending The run's uuid, terminal status and failed-write count.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
-	public function flowRunTerminal(string $runUuid, string $status): void;
+	public function flowRunTerminal(FlowRunEnding $ending): void;
 }//end interface

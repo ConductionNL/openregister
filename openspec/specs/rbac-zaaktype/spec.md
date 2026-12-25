@@ -70,6 +70,7 @@ Users with Nextcloud admin or OpenRegister admin role MUST have unrestricted acc
 - GIVEN schema `vertrouwelijk` with access restricted to `directie` group
 - WHEN a Nextcloud admin user accesses `vertrouwelijk` objects
 - THEN all CRUD operations MUST succeed regardless of group membership
+- @e2e exclude a permission verdict with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerRbacTest::testAdminBypassesEveryCrudRuleOfARestrictedSchema and phpunit:Service\Object\PermissionHandlerRbacTest::testTheRestrictedSchemaRefusesAUserOutsideTheGroup
 
 ### Requirement: Authorization changes MUST be logged in the audit trail
 Every change to an authorization policy MUST produce an audit trail entry recording who changed what.
@@ -236,6 +237,7 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 - **THEN** `MagicRbacHandler::applyRbacFilters()` MUST add a SQL WHERE clause filtering on the vertrouwelijkheidaanduiding field
 - **AND** only zaken with vertrouwelijkheidaanduiding `openbaar`, `beperkt_openbaar`, or `intern` MUST be returned
 - **AND** zaken with `vertrouwelijk` or higher MUST NOT be visible
+- @e2e exclude a query predicate with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerGoldenTest::testPredicatesAndAnswersMatchGolden (a member's conditional rule with `$in` becomes a SQL `<field> IN (...)` clause on the read, case 'web / mysql / member / in list', and an outsider gets 1 = 0)
 
 #### Scenario: Higher clearance group sees more confidential objects
 @e2e exclude an authorisation rule (conditional vertrouwelijkheidaanduiding $in match giving two groups different visible sets) with no screen of its own; asserted by PHPUnit
@@ -249,6 +251,7 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 - **GIVEN** a user in the `admin` group
 - **WHEN** they list objects from any schema regardless of vertrouwelijkheidaanduiding
 - **THEN** all objects MUST be returned because `PermissionHandler::hasPermission()` returns `true` immediately for admin group members
+- @e2e exclude an authorisation rule (admin passes a conditional match rule unevaluated, and the SQL side adds no WHERE) with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerTest::testAdminBypassShortCircuitsBeforeConditionMatcher and phpunit:Db\MagicMapper\MagicRbacHandlerDenyTest::testAnAdministratorStillBypasses
 
 #### Scenario: Vertrouwelijkheidaanduiding enforcement on single object access
 @e2e exclude an HTTP contract (403 without data leak on GET /api/objects/{register}/{schema}/{id} above the user's confidentiality level) with no screen of its own; the API check is Newman's job
@@ -524,6 +527,7 @@ In multi-tenant deployments, zaaktype authorization MUST be combined with organi
 - **WHEN** `behandelaar-a` lists vergunningen
 - **THEN** only vergunningen with `_organisation = gemeente-a` MUST be returned
 - **AND** vergunningen from `gemeente-b` MUST NOT be visible
+- @e2e exclude an authorisation rule (a list run inside one organisation returns no row of another, for every group rule shape) with no screen of its own; asserted by phpunit:Db\MagicMapper\OrganisationContextTenancyTest::testTheFilteredQueryStaysInTheOrganisation
 
 #### Scenario: Cross-tenant zaaktype access for SaaS administrators
 @e2e exclude an authorisation rule (admin bypasses MultiTenancyTrait and lists objects of every organisation) with no screen of its own; asserted by PHPUnit

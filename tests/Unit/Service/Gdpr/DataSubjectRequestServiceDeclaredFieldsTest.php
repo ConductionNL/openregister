@@ -142,6 +142,13 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	private array $searchScopes = [];
 
 	/**
+	 * The query each declared-field search ran with.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $searchQueries = [];
+
+	/**
 	 * Subject under test.
 	 *
 	 * @var DataSubjectRequestService
@@ -249,6 +256,7 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 		$this->search->method('searchObjects')->willReturnCallback(
 			function (array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true) use ($found): array {
 				$this->searchScopes[] = [$_rbac, $_multitenancy];
+				$this->searchQueries[] = $query;
 				return $found;
 			}
 		);
@@ -350,9 +358,34 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	}//end testADraftHoldingTheSubjectInItsTextIsFound()
 
 	/**
+	 * The declared-field search asks for drafts too, and a draft enrolment keyed on the subject is among the hits.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
+	 */
+	public function testADraftEnrolmentKeyedOnTheSubjectIsFound(): void {
+		$this->entityRows([]);
+		$draft = $this->enrolment('draft1');
+		$this->objects(found: [$draft], readable: [$draft]);
+
+		$results = $this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER));
+
+		$this->assertCount(1, $results);
+		$this->assertSame([['type' => 'learnerId', 'field' => 'learnerId']], $results[0]['subjectFields']);
+		$this->assertNotSame([], $this->searchQueries);
+		foreach ($this->searchQueries as $query) {
+			$this->assertSame('any', $query['_drafts']);
+			$this->assertSame(self::LEARNER, $query['learnerId']);
+		}
+	}//end testADraftEnrolmentKeyedOnTheSubjectIsFound()
+
+	/**
 	 * An enrolment the handler may not read is not returned, even when the field search found it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
 	 */
 	public function testARecordTheHandlerMayNotReadStaysOut(): void {
 		$this->entityRows([]);
@@ -369,6 +402,8 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	 * A partial id in ilike mode does not find a record through its declared field.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
 	public function testNoFuzzyMatchOnAnId(): void {
 		$this->entityRows([]);
@@ -383,6 +418,8 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	 * Pseudonymising reaches the enrolments keyed on the id; the held one is reported and left unchanged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
 	 */
 	public function testAnErasureReachesRecordsKeyedOnTheId(): void {
 		$this->entityRows([]);

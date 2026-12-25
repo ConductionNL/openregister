@@ -26,10 +26,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
 
 /**
  * The object resolution and the access-review checks of the per-object access reads.
@@ -51,19 +49,27 @@ class AccessReviewGate implements AccessReviewGateInterface {
 	public const READ_GRANTS = 'readGrants';
 
 	/**
+	 * Matches a written rule list against the caller.
+	 *
+	 * @var WrittenRuleAdmission
+	 */
+	private readonly WrittenRuleAdmission $admission;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService      $objectService Resolves the object through the RBAC boundary.
-	 * @param ObjectAccessReport $report        Resolves the schema the request named.
-	 * @param CallerContext      $caller        The calling principal and its groups.
-	 * @param GrantManageGuard   $grantManage   The owner, owning group, administrator and `grant_manage` rule.
+	 * @param ObjectHandlerAccessInterface $objectService Resolves the object through the RBAC boundary.
+	 * @param ObjectAccessReport           $report        Resolves the schema the request named.
+	 * @param CallerContext                $caller        The calling principal and its groups.
+	 * @param GrantManageGuard             $grantManage   The owner, owning group, administrator and `grant_manage` rule.
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		private readonly ObjectHandlerAccessInterface $objectService,
 		private readonly ObjectAccessReport $report,
 		private readonly CallerContext $caller,
 		private readonly GrantManageGuard $grantManage,
 	) {
+		$this->admission = new WrittenRuleAdmission(caller: $caller);
 	}//end __construct()
 
 	/**
@@ -223,67 +229,9 @@ class AccessReviewGate implements AccessReviewGateInterface {
 		}
 
 		$run = new WrittenRuleRun(handler: $this->objectService->getPermissionHandler(), schema: $schema, action: $action, object: $object);
-		$ownList = $this->ownRuleList(run: $run);
-		if ($ownList === [] || $this->aGroupAdmits(run: $run, ownList: $ownList) === false) {
-			return false;
-		}
 
-		return $run->handler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: $action))
-				->askedBy(userId: $this->callerUid(), objectOwner: $object?->getOwner())
-				->about(object: $object, register: null)
-		);
+		return $this->admission->admits(run: $run);
 	}//end writtenRuleAdmits()
-
-	/**
-	 * The action's own rule list, as a one-action block; empty when the rules cannot admit.
-	 *
-	 * @param WrittenRuleRun $run The handler, the schema, the verb and the record (null for a schema-level question).
-	 *
-	 * @return array<string, array> [$action => rules], or [] when nothing could admit.
-	 */
-	private function ownRuleList(WrittenRuleRun $run): array {
-		$action = $run->action;
-		try {
-			$resolved = $run->handler->resolveAuthorization(schema: $run->schema, object: $run->object);
-		} catch (\Throwable $e) {
-			// Fail closed: rules nobody could resolve admit nobody.
-			return [];
-		}
-
-		if (is_array($resolved) === false || empty($resolved[$action]) === true || is_array($resolved[$action]) === false) {
-			return [];
-		}
-
-		return [$action => $resolved[$action]];
-	}//end ownRuleList()
-
-	/**
-	 * Whether the caller's groups (authenticated first) are named by the one-action block.
-	 *
-	 * @param WrittenRuleRun       $run     The handler and the record (null for a schema-level question).
-	 * @param array<string, array> $ownList [$action => rules].
-	 *
-	 * @return bool True at the first group the block admits.
-	 */
-	private function aGroupAdmits(WrittenRuleRun $run, array $ownList): bool {
-		$userId = $this->callerUid();
-		$object = $run->object;
-		$action = (string)array_key_first($ownList);
-		foreach (['authenticated', ...$this->callerGroups()] as $groupId) {
-			if ($run->handler->hasGroupPermission(
-				request: (new GroupRuleRequest(authorization: $ownList, action: $action))
-					->forGroup(groupId: (string)$groupId, userGroup: null)
-					->forUser(userId: $userId, objectOwner: null)
-					->onObject(data: $object?->getMatchEnvelope(), organisation: $object?->getOrganisation())
-			) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end aGroupAdmits()
 
 	/**
 	 * The caller's group ids.

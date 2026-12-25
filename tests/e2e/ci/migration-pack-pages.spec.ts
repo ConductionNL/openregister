@@ -924,11 +924,12 @@ test.describe('the sample-row test', () => {
 			{ definition, rows: 'not a list' },
 			{ definition, rows: [1, 2] },
 		]) {
-			await expectError(
+			const body = await expectError(
 				await admin.post(`${API}/preview`, { data }),
 				400,
 				'invalid-request',
 			)
+			expect(body.rows, 'a malformed preview must map nothing').toBeUndefined()
 		}
 	})
 
@@ -1009,13 +1010,17 @@ test.describe('the API contract', () => {
 
 	// @e2e migration-mapping-packs::an-update-of-a-pack-that-does-not-exist-is-answered-404
 	test('an update of a pack that does not exist is answered 404', async () => {
-		await expectError(
-			await admin.put(`${API}/999999999`, {
-				data: { definition: plainPack('missing') },
-			}),
+		const definition = plainPack('missing')
+		const body = await expectError(
+			await admin.put(`${API}/999999999`, { data: { definition } }),
 			404,
 			'pack-not-found',
 		)
+		expect(body.error).toBe('pack-not-found')
+		expect(
+			await packBySlug(definition.id),
+			'an update of a missing pack must not create one',
+		).toBeUndefined()
 	})
 
 	// @e2e migration-mapping-packs::an-update-based-on-an-older-read-is-refused

@@ -18,15 +18,17 @@ Each create or update operation on an object MUST increment the object's semanti
 #### Scenario: Version increment on first creation
 - **GIVEN** a user creates a new object in schema `meldingen` with title `Geluidsoverlast`
 - **WHEN** the object is saved via `SaveObject`
-- **THEN** the object MUST be assigned version `1.0.0`
+- **THEN** the object MUST be assigned version `0.0.1` (`ObjectVersionHandler::INITIAL_VERSION`; stored objects already carry it, so the starting version stays frozen)
 - **AND** `AuditTrailMapper.createAuditTrail()` MUST record the creation with action `create`
 - **AND** the audit trail entry MUST store the full object snapshot in the `changed` field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test that stamps a new object; asserted by phpunit:Service\Object\ObjectVersionHandlerTest::testStampsInitialVersionOnAnUnversionedEntity
 
 #### Scenario: Version increment on update
 - **GIVEN** object `melding-1` is at version `1.0.3`
 - **WHEN** the user updates the status from `nieuw` to `in_behandeling`
 - **THEN** the version MUST increment to `1.0.4`
 - **AND** the audit trail entry MUST record both old and new values: `{"status": {"old": "nieuw", "new": "in_behandeling"}}`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (the patch bump, and the old/new values on the entry); asserted by phpunit:Service\Object\ObjectVersionHandlerTest::testBumpPreservesMajorAndMinor and Db\AuditTrailContentVersionDiffTest::testAStatusChangeRecordsBothValuesOnTheNewVersion
 
 #### Scenario: Version increment on bulk update
 @e2e exclude checks version and audit rows on each of 50 bulk-updated objects; no screen shows them in aggregate
@@ -51,6 +53,7 @@ Each object MUST have a published version (the current live data) and support on
 - **THEN** a draft version MUST be created storing only the delta from the published version
 - **AND** the published version MUST remain unchanged and accessible at version `1.0.3`
 - **AND** the draft MUST be accessible only by its creator and users with write permissions on the object's register/schema
+- @e2e exclude {a draft API with no screen of its own; asserted by phpunit:Service\Object\DraftServiceTest::testADraftStoresOnlyTheChangedFieldsAndLeavesTheObjectAlone (the draft stores only the delta on base version 1.0.3 and the live object is unchanged) and phpunit:Service\Object\DraftServiceTest::testAReaderSeesOnlyTheirOwnDraftsAndAWriterSeesAll (only the creator and writers see the draft)}
 
 #### Scenario: Edit a draft version
 - **GIVEN** a draft `status-update` for `melding-1`
@@ -58,6 +61,7 @@ Each object MUST have a published version (the current live data) and support on
 - **THEN** only the changed fields (`status`, `note`) MUST be stored in the draft delta
 - **AND** the published version MUST remain unchanged
 - **AND** retrieving the draft MUST return the published version merged with the delta
+- @e2e exclude covered by tests/Unit/Service/Object/DraftServiceTest.php::testADraftStoresOnlyTheChangedFieldsAndLeavesTheObjectAlone and tests/Unit/Service/Object/DraftServiceTest.php::testThePreviewCopyCarriesTheDraftAndLeavesTheLiveObjectAlone (phpunit)
 
 #### Scenario: List drafts for an object
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -98,18 +102,21 @@ A draft version MUST be mergeable into the published version, replacing the curr
 - **THEN** the system MUST detect the conflict on the `status` field (draft base was `1.0.3` but published is now `1.0.4`)
 - **AND** the API MUST return HTTP 409 Conflict with a body listing conflicting fields, their draft values, and their current published values
 - **AND** the user MUST resolve conflicts before the promotion can proceed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (VersionsController answers the conflict as 409 with the conflicts list); asserted by phpunit:Service\Object\DraftPromoterTest::testAFieldChangedOnBothSidesIsAConflictAndNothingIsWritten
 
 #### Scenario: Promote draft with no conflicts
 - **GIVEN** draft `locatie-update` changes only the `locatie` field
 - **AND** the published version has been updated since draft creation but only the `status` field changed
 - **WHEN** the user promotes the draft
 - **THEN** the promotion MUST succeed without conflict because the changed fields do not overlap
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (VersionsController answers the conflict as 409 with the conflicts list); asserted by phpunit:Service\Object\DraftPromoterTest::testChangesToOtherFieldsSinceTheBaseAreNoConflict
 
 #### Scenario: Force-promote draft ignoring conflicts
 - **GIVEN** a draft has conflicts with the published version
 - **WHEN** an administrator promotes the draft with `?force=true`
 - **THEN** the draft values MUST overwrite the conflicting published values
 - **AND** the audit trail MUST record that the promotion was forced with details of overwritten fields
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (VersionsController answers the conflict as 409 with the conflicts list); asserted by phpunit:Service\Object\DraftPromoterTest::testAnAdministratorForcesAndTheAuditEntryNamesTheOverwrittenFields
 
 ### Requirement: The system MUST support version comparison with visual diffs
 
@@ -172,6 +179,7 @@ Users MUST be able to revert an object to any previous version from its history.
 - **WHEN** the user rolls back to version `1.0.2`
 - **THEN** versions `1.0.3`, `1.0.4`, and `1.0.5` MUST remain in the audit trail
 - **AND** the new version `1.0.6` MUST be added (rollback never deletes history)
+- @e2e exclude a revert's audit entry with no screen of its own; asserted by phpunit:Db\AuditTrailMapperRevertTargetTest::testARollbackAddsVersion106AndDeletesNoEntry and Service\Object\RevertHandlerWriteGuardsTest::testRevertIsWrittenThroughTheSavePathAsARevert
 
 #### Scenario: Rollback with referential integrity check
 @e2e exclude revert has no screen; the broken-reference 409 is only an API answer
@@ -221,6 +229,7 @@ The system MUST expose a version history API that lists all versions of an objec
 - **GIVEN** version `1.0.6` was created by reverting to version `1.0.2`
 - **WHEN** the user views the version history
 - **THEN** version `1.0.6` MUST display action `revert` with metadata `{"revertedToVersion": "1.0.2"}`
+- @e2e exclude a revert's audit entry with no screen of its own; asserted by phpunit:Db\AuditTrailRevertMarksTest::testARevertRowCarriesItsActionAndTheVersionRestoredTo and Service\Object\RevertHandlerWriteGuardsTest::testRevertIsWrittenThroughTheSavePathAsARevert
 
 ### Requirement: Version metadata MUST capture comprehensive context
 Every version (audit trail entry) MUST record who made the change, when, from which session and IP address, and optionally why. This metadata MUST be sufficient for compliance auditing under WOO, Archiefwet, and GDPR Article 30.
@@ -237,6 +246,7 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
   - `version`: the resulting object version number
   - `register`: the register ID
   - `schema`: the schema ID
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailMetadataFieldsTest::testAnUpdateRowCarriesEveryMetadataField
 
 #### Scenario: Optional change reason
 - **GIVEN** the user provides a `_reason` field in the update request body
@@ -249,6 +259,7 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
 - **WHEN** the audit trail entry is created
 - **THEN** the `user` MUST be `System`
 - **AND** the `changed` field MUST include the trigger context as documented in the deletion-audit-trail spec: `{"triggerObject": "person-1", "triggerSchema": "person"}`
+- @e2e exclude no screen: the cascade audit row is written server-side; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailTriggerObjectTest::testASystemInitiatedCascadeIsAttributedToSystemAndNamesItsTrigger
 
 ### Requirement: Version storage MUST use a delta strategy for drafts and full snapshots for published versions
 
@@ -261,6 +272,7 @@ Published version history MUST store the full changed-field diff (old and new va
 - **WHEN** the title is changed to `Geluidsoverlast` and saved as version `1.0.4`
 - **THEN** the audit trail entry MUST store: `{"title": {"old": "Overlast", "new": "Geluidsoverlast"}}`
 - **AND** unchanged fields MUST NOT appear in the `changed` field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Db\AuditTrailContentVersionDiffTest::testAnUpdateStoresOnlyWhatChangedWithBothValues
 
 #### Scenario: Draft stores delta only
 @e2e exclude draft storage size is a storage property no screen shows
@@ -274,6 +286,7 @@ Published version history MUST store the full changed-field diff (old and new va
 - **WHEN** the draft is rendered
 - **THEN** the system MUST merge the published object with the draft delta
 - **AND** the result MUST contain all 25 fields with the title replaced by the draft value
+- @e2e exclude {a draft read with no screen of its own; asserted by phpunit:Service\Object\DraftServiceTest::testAChangedRelationIsStoredAsTheReferenceOnly (merged() returns every field of the live object with the draft's value in place) and phpunit:Controller\VersionsControllerRoutesTest::testShowAnswersTheMergedObjectWithItsVersion (show answers the merged object)}
 
 ### Requirement: Version retention MUST be configurable per register
 Administrators MUST be able to configure how long version history (audit trail entries) is retained per register. The retention policy MUST comply with Archiefwet requirements (minimum 10 years for government records) and MUST support the existing `expires` field and `ObjectRetentionHandler` mechanisms.
@@ -323,6 +336,7 @@ Creating, viewing, promoting, and rolling back versions MUST be governed by the 
 - **GIVEN** user `medewerker-1` has read-only permission on schema `vergunningen`
 - **WHEN** the user attempts to create a draft version
 - **THEN** the system MUST return HTTP 403 Forbidden
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Controller\VersionsControllerRoutesTest::testCreateIsRefusedWith403WhenTheCallerMayNotChangeTheObject (403 and no draft created) and phpunit:Service\Object\DraftServiceTest::testOnlyAWriterMayCreateADraft (a reader may not create)}
 
 #### Scenario: Admin-only rollback in restricted registers
 @e2e exclude revert has no screen and no screen restricts rollback per register
@@ -336,6 +350,7 @@ Creating, viewing, promoting, and rolling back versions MUST be governed by the 
 - **WHEN** `medewerker-2` lists versions for `melding-1`
 - **THEN** the draft created by `medewerker-1` MUST NOT be visible to `medewerker-2`
 - **AND** the published version history MUST still be visible
+- @e2e exclude {the draft list is a server-side visibility rule with no screen of its own; asserted by phpunit:Service\Object\DraftServiceTest::testAReaderSeesOnlyTheirOwnDraftsAndAWriterSeesAll (a reader sees only their own drafts, a writer sees all) and phpunit:Service\Object\DraftServiceTest::testFindAnswersADraftOnlyToSomeoneWhoMaySeeIt}
 
 ### Requirement: Search MUST be configurable to include or exclude draft versions
 By default, search queries MUST return only published versions of objects. Users MUST be able to opt in to searching across draft content with an explicit query parameter.
@@ -606,6 +621,7 @@ changing which objects are returned.
 - **WHEN** a caseworker lists the schema with and without `_drafts=true`
 - **THEN** both lists contain the same 40 objects
 - **AND** with `_drafts=true` the three objects carry their draft keys in `@self.drafts`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ObjectsControllerDraftKeysTest::testAListWithDraftsCarriesTheKeysAndKeepsItsRows and phpunit:Controller\ObjectsControllerDraftKeysTest::testAListWithoutTheParameterIsUntouched
 
 ## Current Implementation Status
 - **Implemented:**

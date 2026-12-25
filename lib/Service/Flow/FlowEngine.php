@@ -148,7 +148,7 @@ class FlowEngine {
 		private readonly ?FlowOversightRegistry $oversight = null,
 		private readonly FlowEngineServices $services=new FlowEngineServices(),
 	) {
-		$this->routing = new FlowHopRouting(router: $services->router, placement: $services->placement, mootness: $services->mootness);
+		$this->routing = new FlowHopRouting(services: $services);
 	}//end __construct()
 
 	/**
@@ -307,7 +307,7 @@ class FlowEngine {
 		}
 
 		$workflow = new Workflow(definition: $definition, markingStore: $start->store, name: (string)($start->flow['id'] ?? 'flow'));
-		$start->placeItems = $this->routing->seed(start: $start, workflow: $workflow);
+		$start->placeItems = $this->services->placement->seedRun(start: $start, workflow: $workflow);
 
 		if ($start->streams !== null) {
 			return $this->walkStreams(pass: $start->streamPass(workflow: $workflow, streams: $start->streams));
@@ -523,8 +523,13 @@ class FlowEngine {
 	private function dispatchStep(FlowWalkHop|FlowStreamHop $hop): array {
 		$this->assertOversightAllows(hop: $hop);
 
-		$produced = $hop->pass->dispatcher->dispatch(step: $hop->step, items: $hop->itemsIn, context: $hop->pass->context);
-		$hop->pass->items = FlowItems::normalise(value: $produced);
+		$constants = new FlowRunConstants();
+		$itemsIn = $constants->view(items: $hop->itemsIn, constants: $constants->of(context: $hop->pass->context));
+		$produced = $hop->pass->dispatcher->dispatch(step: $hop->step, items: $itemsIn, context: $hop->pass->context);
+		$hop->pass->items = $constants->settle(
+			step: $hop->step,
+			carried: ['items' => FlowItems::normalise(value: $produced), 'context' => $hop->pass->context]
+		);
 		$entry = $hop->completedEntry();
 		$this->forgetAttempts(hop: $hop);
 
@@ -1007,17 +1012,20 @@ class FlowEngine {
 	 * feature and is not attempted here; the condition uses the first item as
 	 * the branch's representative.
 	 *
+	 * A join step with a token still upstream is not eligible yet
+	 * ({@see FlowInclusiveJoin}).
+	 *
 	 * @param array<int, object>          $enabled The enabled transitions.
 	 * @param FlowWalkPass|FlowStreamPass $pass    The pass.
 	 *
 	 * @return object|null The transition to fire, or null when none is eligible.
 	 *
 	 * @spec openspec/specs/flow-logic/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
+	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
 	 */
 	private function selectTransition(array $enabled, FlowWalkPass|FlowStreamPass $pass): ?object {
 		$fallback = null;
+		$enabled  = (new FlowInclusiveJoin())->ready(enabled: $enabled, flow: $pass->flow, workflow: $pass->workflow, subject: $pass->subject);
 
 		foreach ($enabled as $transition) {
 			$condition = $this->services->router->conditionReaching(flow: $pass->flow, nodeId: $transition->getName());
@@ -1028,7 +1036,7 @@ class FlowEngine {
 				continue;
 			}
 
-			if (FlowExpression::isTrue(logic: $condition, data: $this->conditionData(transition: $transition, pass: $pass)) === true) {
+			if ((new FlowExpression())->isTrue(logic: $condition, data: $this->conditionData(transition: $transition, pass: $pass)) === true) {
 				return $transition;
 			}
 		}
@@ -1045,13 +1053,11 @@ class FlowEngine {
 	 * @return array<string, mixed> The expression data.
 	 *
 	 * @spec openspec/specs/flow-logic/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function conditionData(object $transition, FlowWalkPass|FlowStreamPass $pass): array {
 		$items = $this->services->placement->itemsForTransition(transition: $transition, placeItems: $pass->placeItems);
 
-		return FlowExpression::documentFor(
+		return (new FlowExpression())->documentFor(
 			item: ($items[0] ?? []),
 			options: new FlowExpressionDataOptions(itemCount: count($items), context: $pass->context)
 		);

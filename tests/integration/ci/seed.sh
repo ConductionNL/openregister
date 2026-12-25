@@ -18,6 +18,7 @@
 #    background-job worker for the queued jobs two collections wait for:
 #    annotation notifications (platform-annotations) and related destruction
 #    dates (dates-follow).
+# 4. Two non-admin accounts, e2e-owner and e2e-other.
 
 set -euo pipefail
 
@@ -36,6 +37,16 @@ if ! curl -sf "http://127.0.0.1:${STUB_PORT}/api/tags" > /dev/null; then
 	echo "::error::the LLM stub did not answer on port ${STUB_PORT}; see ${STUB_LOG}" >&2
 	exit 1
 fi
+
+# Brute-force throttling off on this throwaway instance. Every collection signs
+# in from 127.0.0.1, and several assert a refused login on purpose (wrong
+# password, a revoked token, an anonymous read). Past ten failed logins in half
+# an hour Nextcloud answers 429 to EVERY basic-auth request from that address,
+# the administrator's included: main run 50175989270 got 6,064 of them and half
+# its assertions failed on a 429 instead of the answer under test. This is the
+# server's login throttle only; the app's own rate limits (#[AnonRateLimit],
+# asserted by openregister-bag-address-lookup) stay on.
+php occ config:system:set auth.bruteforce.protection.enabled --type=boolean --value=false
 
 # 0. A malware scanner: without one every upload is refused (upload-malware-scan).
 bash "${HERE}/files-antivirus.sh"
@@ -76,4 +87,17 @@ nohup php occ background-job:worker \
 	'OCA\OpenRegister\BackgroundJob\AnnotationNotificationDispatchJob' \
 	'OCA\OpenRegister\BackgroundJob\RelatedRetentionRecalculationJob' > "${WORKER_LOG}" 2>&1 &
 
-echo "seeded: LLM stub on ${STUB_PORT}, integriq, hermiq and notifications enabled, background worker running"
+# 4. The two non-admin accounts that openregister-access-links-per-subject and
+#    openregister-scoped-api-token sign in as (manager_user / member_user).
+#    Without them every request of theirs answered 401 and the repeated failed
+#    logins got the instance throttled (429) for the teardown (main run
+#    50175989270). The same accounts and password as the Playwright seed.
+for uid in e2e-owner e2e-other; do
+	if OC_PASS='E2e-Share-Pass-123' php occ user:add --password-from-env "$uid"; then
+		echo "seeded $uid"
+	else
+		echo "$uid already present (or could not be created); the collections verify it"
+	fi
+done
+
+echo "seeded: LLM stub on ${STUB_PORT}, integriq, hermiq and notifications enabled, background worker running, e2e-owner and e2e-other present"

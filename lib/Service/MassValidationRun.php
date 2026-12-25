@@ -25,21 +25,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use Exception;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
 /**
  * Re-saves objects in batches, serially or in chunks of batches, and collects the counts,
  * errors, timings and memory use of the run in the shape SettingsService::massValidate()
- * returns.
+ * returns. The log lines are {@see MassValidationLog}; the counts and the outcome are
+ * {@see MassValidationOutcome}.
  *
  * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
  */
@@ -56,13 +55,6 @@ final class MassValidationRun {
 	 * @var array{mode: string, max_objects: int, batch_size: int, collect_errors: bool}
 	 */
 	private array $config;
-
-	/**
-	 * The result being built.
-	 *
-	 * @var array
-	 */
-	private array $results = [];
 
 	/**
 	 * Clock and memory readings taken when the run started.
@@ -84,6 +76,20 @@ final class MassValidationRun {
 	 * @var list<array{query: array, count: int}>|null
 	 */
 	private ?array $tables = null;
+
+	/**
+	 * Logs the run's start, progress and chunks.
+	 *
+	 * @var MassValidationLog
+	 */
+	private MassValidationLog $log;
+
+	/**
+	 * Collects this run's counts and outcome.
+	 *
+	 * @var MassValidationOutcome
+	 */
+	private MassValidationOutcome $outcome;
 
 	/**
 	 * Constructor.
@@ -113,21 +119,26 @@ final class MassValidationRun {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
 	 */
 	public function run(array $config): array {
-		$this->start = $this->readClock();
+		$this->start  = $this->readClock();
 		$this->config = $config;
+		$this->log    = new MassValidationLog(logger: $this->logger, config: $config);
 
 		$totalObjects = $this->countObjects();
-		$this->logStart(totalObjects: $totalObjects);
-		$this->results = $this->initialResults(totalObjects: $totalObjects);
-		$batchJobs = $this->createBatchJobs(totalObjects: $totalObjects, batchSize: $config['batch_size']);
-		$this->results['stats']['batches_processed'] = count($batchJobs);
-		$this->logBatchJobsCreated(batchCount: count($batchJobs));
+		$this->log->start(totalObjects: $totalObjects);
+		$this->outcome = new MassValidationOutcome(
+			settings: $this->settings,
+			logger: $this->logger,
+			config: $config,
+			start: $this->start,
+			totalObjects: $totalObjects
+		);
+		$batchJobs     = $this->createBatchJobs(totalObjects: $totalObjects, batchSize: $config['batch_size']);
+		$this->outcome->setBatchCount(count: count($batchJobs));
+		$this->log->batchJobsCreated(batchCount: count($batchJobs));
 
 		$this->processJobs(batchJobs: $batchJobs);
 
-		$this->recordMetrics();
-		$this->recordOutcome();
-		return $this->results;
+		return $this->outcome->finish();
 	}//end run()
 
 	/**
@@ -142,100 +153,6 @@ final class MassValidationRun {
 			'peak' => memory_get_peak_usage(true),
 		];
 	}//end readClock()
-
-	/**
-	 * Log the start of the run.
-	 *
-	 * @param int $totalObjects Number of objects to validate.
-	 *
-	 * @return void
-	 */
-	private function logStart(int $totalObjects): void {
-		$this->logger->info(
-			message: '[SettingsService] 🚀 STARTING MASS VALIDATION',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'totalObjects' => $totalObjects,
-				'batchSize' => $this->config['batch_size'],
-				'mode' => $this->config['mode'],
-				'collectErrors' => $this->config['collect_errors'],
-			]
-		);
-	}//end logStart()
-
-	/**
-	 * Log how many batch jobs the run will process.
-	 *
-	 * @param int $batchCount Number of batch jobs.
-	 *
-	 * @return void
-	 */
-	private function logBatchJobsCreated(int $batchCount): void {
-		$this->logger->info(
-			message: '[SettingsService] 📋 BATCH JOBS CREATED',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'totalBatches' => $batchCount,
-				'estimatedDuration' => round(($batchCount * 2)) . 's',
-			]
-		);
-	}//end logBatchJobsCreated()
-
-	/**
-	 * Number of objects to validate: all objects, capped by max_objects when set.
-	 *
-	 * @return int The object count.
-	 */
-	private function countObjects(): int {
-		$totalObjects = array_sum(array_column($this->tables(), 'count'));
-
-		$maxObjects = $this->config['max_objects'];
-		if ($maxObjects > 0 && $maxObjects < $totalObjects) {
-			return $maxObjects;
-		}
-
-		return $totalObjects;
-	}//end countObjects()
-
-	/**
-	 * The result before any batch ran.
-	 *
-	 * @param int $totalObjects Number of objects to validate.
-	 *
-	 * @return array The initial result.
-	 */
-	private function initialResults(int $totalObjects): array {
-		return [
-			'success' => true,
-			'message' => 'Mass validation completed successfully',
-			'stats' => $this->initialStats(totalObjects: $totalObjects),
-			'errors' => [],
-			'batches_processed' => 0,
-			'timestamp' => date('c'),
-			'config_used' => $this->config,
-		];
-	}//end initialResults()
-
-	/**
-	 * The statistics before any batch ran.
-	 *
-	 * @param int $totalObjects Number of objects to validate.
-	 *
-	 * @return array<string, int> The initial statistics.
-	 */
-	private function initialStats(int $totalObjects): array {
-		return [
-			'total_objects' => $totalObjects,
-			'processed_objects' => 0,
-			'successful_saves' => 0,
-			'failed_saves' => 0,
-			'duration_seconds' => 0,
-			'batches_processed' => 0,
-			'objects_per_second' => 0,
-		];
-	}//end initialStats()
 
 	/**
 	 * Split the objects into batch jobs of at most batchSize objects.
@@ -289,87 +206,13 @@ final class MassValidationRun {
 	private function processJobsSerial(array $batchJobs): void {
 		foreach ($batchJobs as $job) {
 			$batch = $this->saveBatch(job: $job);
-			$this->addBatch(batch: $batch);
-			$this->logProgress(job: $job, batch: $batch);
+			$this->outcome->addBatch(batch: $batch);
+			$this->log->progress(job: $job, batch: $batch, totals: $this->totals());
 			if ($job['batchNumber'] % 10 === 0) {
-				$this->cleanupMemory();
+				$this->log->cleanupMemory();
 			}
 		}
 	}//end processJobsSerial()
-
-	/**
-	 * Log the progress after one serial batch.
-	 *
-	 * @param array $job   The batch job.
-	 * @param array $batch The batch counts.
-	 *
-	 * @return void
-	 */
-	private function logProgress(array $job, array $batch): void {
-		$this->logger->info(
-			message: '[SettingsService] 📈 MASS VALIDATION PROGRESS',
-			context: array_merge(
-				['file' => __FILE__, 'line' => __LINE__],
-				$this->progressContext(job: $job, batch: $batch)
-			)
-		);
-	}//end logProgress()
-
-	/**
-	 * The progress figures logged after one serial batch.
-	 *
-	 * The run's batch count was recorded before any batch ran.
-	 *
-	 * @param array $job   The batch job.
-	 * @param array $batch The batch counts.
-	 *
-	 * @return array<string, mixed> The log context, without file and line.
-	 */
-	private function progressContext(array $job, array $batch): array {
-		return [
-			'batchNumber' => $job['batchNumber'],
-			'totalBatches' => $this->results['stats']['batches_processed'],
-			'processed' => $batch['processed'],
-			'successful' => $batch['successful'],
-			'failed' => $batch['failed'],
-			'batchDuration' => round($batch['duration'] * 1000) . 'ms',
-			'objectsPerSecond' => $this->objectsPerSecond(batch: $batch),
-			'totalProcessed' => $this->results['stats']['processed_objects'],
-		];
-	}//end progressContext()
-
-	/**
-	 * The throughput of one batch, or 0 when it took no measurable time.
-	 *
-	 * @param array $batch The batch counts and duration.
-	 *
-	 * @return float|int Objects per second.
-	 */
-	private function objectsPerSecond(array $batch): float|int {
-		if ($batch['duration'] > 0) {
-			return round($batch['processed'] / $batch['duration'], 2);
-		}
-
-		return 0;
-	}//end objectsPerSecond()
-
-	/**
-	 * Log memory use and collect garbage cycles.
-	 *
-	 * @return void
-	 */
-	private function cleanupMemory(): void {
-		$this->logger->debug(
-			message: '[SettingsService] 🧹 MEMORY CLEANUP',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'memoryUsage' => round(memory_get_usage() / 1024 / 1024, 2) . 'MB',
-				'peakMemory' => round(memory_get_peak_usage() / 1024 / 1024, 2) . 'MB',
-			]
-		);
-		gc_collect_cycles();
-	}//end cleanupMemory()
 
 	/**
 	 * Run the batch jobs in chunks of PARALLEL_BATCHES, logging progress per chunk.
@@ -381,10 +224,13 @@ final class MassValidationRun {
 	private function processJobsParallel(array $batchJobs): void {
 		$batchChunks = array_chunk($batchJobs, self::PARALLEL_BATCHES);
 		foreach ($batchChunks as $chunkIndex => $chunk) {
-			$this->logChunkStart(chunkIndex: $chunkIndex, batchChunks: $batchChunks);
+			$this->log->chunkStart(chunkIndex: $chunkIndex, batchChunks: $batchChunks);
 			$chunkStartTime = microtime(true);
 			$chunkResults = $this->saveChunk(chunk: $chunk);
-			$this->logChunkDone(result: new ValidationChunkResult(index: $chunkIndex, startedAt: $chunkStartTime, batches: $chunkResults));
+			$this->log->chunkDone(
+				result: new ValidationChunkResult(index: $chunkIndex, startedAt: $chunkStartTime, batches: $chunkResults),
+				totalProcessed: $this->outcome->stat(key: 'processed_objects')
+			);
 			gc_collect_cycles();
 		}
 	}//end processJobsParallel()
@@ -403,53 +249,27 @@ final class MassValidationRun {
 		}
 
 		foreach ($chunkResults as $batch) {
-			$this->addBatch(batch: $batch);
+			$this->outcome->addBatch(batch: $batch);
 		}
 
 		return $chunkResults;
 	}//end saveChunk()
 
 	/**
-	 * Log the start of a parallel chunk.
+	 * Number of objects to validate: all objects, capped by max_objects when set.
 	 *
-	 * @param int         $chunkIndex  Zero-based chunk index.
-	 * @param list<array> $batchChunks All chunks of batch jobs.
-	 *
-	 * @return void
+	 * @return int The object count.
 	 */
-	private function logChunkStart(int $chunkIndex, array $batchChunks): void {
-		$this->logger->info(
-			message: '[SettingsService] 🔄 PROCESSING PARALLEL CHUNK',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'chunkIndex' => $chunkIndex + 1,
-				'totalChunks' => count($batchChunks),
-				'batchesInChunk' => count($batchChunks[$chunkIndex]),
-			]
-		);
-	}//end logChunkStart()
+	private function countObjects(): int {
+		$totalObjects = array_sum(array_column($this->tables(), 'count'));
 
-	/**
-	 * Log the end of a parallel chunk.
-	 *
-	 * @param ValidationChunkResult $result The chunk: its index, start time and batch counts.
-	 *
-	 * @return void
-	 */
-	private function logChunkDone(ValidationChunkResult $result): void {
-		$this->logger->info(
-			message: '[SettingsService] ✅ COMPLETED PARALLEL CHUNK',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'chunkIndex' => $result->index + 1,
-				'chunkTime' => round((microtime(true) - $result->startedAt) * 1000, 2) . 'ms',
-				'objectsProcessed' => array_sum(array_column($result->batches, 'processed')),
-				'totalProcessed' => $this->results['stats']['processed_objects'],
-			]
-		);
-	}//end logChunkDone()
+		$maxObjects = $this->config['max_objects'];
+		if ($maxObjects > 0 && $maxObjects < $totalObjects) {
+			return $maxObjects;
+		}
+
+		return $totalObjects;
+	}//end countObjects()
 
 	/**
 	 * Re-save the objects of one batch job.
@@ -638,143 +458,14 @@ final class MassValidationRun {
 	}//end logFailure()
 
 	/**
-	 * Add one batch's counts and errors to the result.
+	 * The batch count and the objects processed so far, for the progress log.
 	 *
-	 * @param array $batch The batch counts and errors.
-	 *
-	 * @return void
+	 * @return array{batches: int, processed: int}
 	 */
-	private function addBatch(array $batch): void {
-		$this->results['stats']['processed_objects'] += $batch['processed'];
-		$this->results['stats']['successful_saves'] += $batch['successful'];
-		$this->results['stats']['failed_saves'] += $batch['failed'];
-		$this->results['errors'] = array_merge($this->results['errors'], $batch['errors']);
-	}//end addBatch()
-
-	/**
-	 * Record duration, throughput and memory use.
-	 *
-	 * @return void
-	 */
-	private function recordMetrics(): void {
-		$endMemory = memory_get_usage(true);
-		$peakMemory = max($this->start['peak'], memory_get_peak_usage(true));
-		$duration = round(microtime(true) - $this->start['time'], 2);
-
-		$this->results['stats']['duration_seconds'] = $duration;
-		if ($duration > 0) {
-			$this->results['stats']['objects_per_second'] = round($this->results['stats']['processed_objects'] / $duration, 2);
-		}
-
-		$this->results['memory_usage'] = $this->memoryUsage(endMemory: $endMemory, peakMemory: $peakMemory);
-	}//end recordMetrics()
-
-	/**
-	 * The memory use of the run, raw and formatted.
-	 *
-	 * @param int $endMemory  Memory in use at the end of the run.
-	 * @param int $peakMemory Peak memory use of the run.
-	 *
-	 * @return array The memory_usage entry of the result.
-	 */
-	private function memoryUsage(int $endMemory, int $peakMemory): array {
-		$peakPercentage = round(($peakMemory / (1024 * 1024 * 1024)) * 100, 1);
+	private function totals(): array {
 		return [
-			'start_memory' => $this->start['memory'],
-			'end_memory' => $endMemory,
-			'peak_memory' => $peakMemory,
-			'memory_used' => $endMemory - $this->start['memory'],
-			'peak_percentage' => $peakPercentage,
-			'formatted' => [
-				'actual_used' => $this->settings->formatBytes(bytes: $endMemory - $this->start['memory']),
-				'peak_usage' => $this->settings->formatBytes(bytes: $peakMemory),
-				'peak_percentage' => $peakPercentage . '%',
-			],
+			'batches' => $this->outcome->stat(key: 'batches_processed'),
+			'processed' => $this->outcome->stat(key: 'processed_objects'),
 		];
-	}//end memoryUsage()
-
-	/**
-	 * Set success and message from the failures, and log the completed run.
-	 *
-	 * @return void
-	 */
-	private function recordOutcome(): void {
-		$stats = $this->results['stats'];
-		if ($stats['failed_saves'] > 0) {
-			$this->results['success'] = $this->config['collect_errors'] === true && $stats['successful_saves'] > 0;
-			$this->results['message'] = $this->failureMessage(stats: $stats);
-		}
-
-		$this->logCompleted(stats: $stats);
-	}//end recordOutcome()
-
-	/**
-	 * The result message of a run with failures.
-	 *
-	 * @param array $stats The run statistics.
-	 *
-	 * @return string The message.
-	 */
-	private function failureMessage(array $stats): string {
-		if ($this->config['collect_errors'] === true) {
-			return $this->collectedMessage(stats: $stats);
-		}
-
-		return $this->stoppedMessage(stats: $stats);
-	}//end failureMessage()
-
-	/**
-	 * The result message of a run that collected its failures.
-	 *
-	 * @param array $stats The run statistics.
-	 *
-	 * @return string The message.
-	 */
-	private function collectedMessage(array $stats): string {
-		return sprintf(
-			'Mass validation completed with %d errors out of %d objects (%d successful)',
-			$stats['failed_saves'],
-			$stats['total_objects'],
-			$stats['successful_saves']
-		);
-	}//end collectedMessage()
-
-	/**
-	 * The result message of a run that stopped at its first failure.
-	 *
-	 * @param array $stats The run statistics.
-	 *
-	 * @return string The message.
-	 */
-	private function stoppedMessage(array $stats): string {
-		return sprintf(
-			'Mass validation stopped after %d errors (processed %d out of %d objects)',
-			$stats['failed_saves'],
-			$stats['processed_objects'],
-			$stats['total_objects']
-		);
-	}//end stoppedMessage()
-
-	/**
-	 * Log the completed run.
-	 *
-	 * @param array $stats The run statistics.
-	 *
-	 * @return void
-	 */
-	private function logCompleted(array $stats): void {
-		$this->logger->info(
-			message: '[SettingsService] ✅ MASS VALIDATION COMPLETED',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'successful' => $stats['successful_saves'],
-				'failed' => $stats['failed_saves'],
-				'total' => $stats['processed_objects'],
-				'duration' => $stats['duration_seconds'] . 's',
-				'objectsPerSecond' => $stats['objects_per_second'],
-				'mode' => $this->config['mode'],
-			]
-		);
-	}//end logCompleted()
+	}//end totals()
 }//end class

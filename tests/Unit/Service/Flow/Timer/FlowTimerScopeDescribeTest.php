@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class FlowTimerScopeDescribeTest extends TestCase {
 
 	/**
@@ -147,6 +148,9 @@ class FlowTimerScopeDescribeTest extends TestCase {
 
 	/**
 	 * A suspended timer is never overdue and its clock is not running.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-suspended-term-is-not-overdue
+	 * @e2e flow-business-timers::a-suspended-term-is-not-overdue
 	 *
 	 * @return void
 	 */

@@ -128,6 +128,12 @@ function setFields(id, set) {
 	return { id, type: 'openregister.set-fields', config: { set }, position: { x: 0, y: 0 } }
 }
 
+/** The nodes, with `exit: true` on every node no edge leaves: a deliberate end. */
+function endsDeliberately(nodes, edges) {
+	const leaves = new Set(edges.map((edge) => edge.from))
+	return nodes.map((node) => (leaves.has(node.id) ? node : { ...node, exit: true }))
+}
+
 /** A flow-creation request that stores the new flow's uuid under `varName`. */
 function createFlow(name, varName, nodes, edges, extraTests = []) {
 	return req(
@@ -139,7 +145,10 @@ function createFlow(name, varName, nodes, edges, extraTests = []) {
 			description: 'Created by the flow-run-subjects Newman collection.',
 			trigger: 'manual',
 			enabled: true,
-			nodes,
+			// Each scene ends on its last step on purpose. The engine refuses a
+			// node with no outgoing edge unless it says so (FlowDeadEnd), so the
+			// last node carries `exit: true`.
+			nodes: endsDeliberately(nodes, edges),
 			edges,
 		},
 		[

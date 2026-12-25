@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
@@ -209,6 +210,29 @@ class TriggerNodesTest extends TestCase {
 	}//end testEveryFiredEventIsAccepted()
 
 	/**
+	 * The node accepts exactly the object events of the event catalog, the
+	 * list its form offers: locked, unlocked and reverted included (WP16 finding 36).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
+	 */
+	public function testTheEventsAreTheCatalogsObjectEvents(): void {
+		$catalog = [];
+		foreach ((new EventCatalogService())->getCatalog() as $entry) {
+			if (str_starts_with($entry['id'], 'object.') === true) {
+				$catalog[] = $entry['id'];
+			}
+		}
+
+		$events = TriggerObjectNode::EVENTS;
+		sort($catalog);
+		sort($events);
+		$this->assertSame($catalog, $events);
+
+	}//end testTheEventsAreTheCatalogsObjectEvents()
+
+	/**
 	 * The object trigger's vocabulary is exactly its subject.
 	 *
 	 * Named so the preflight can report a key written in another node's dialect
@@ -217,7 +241,7 @@ class TriggerNodesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheObjectTriggerNamesItsVocabulary(): void {
-		$this->assertSame(['event', 'register', 'schema', 'scope', 'transition', 'changedFields'], $this->object->configKeys());
+		$this->assertSame(['event', 'register', 'schema', 'scope', 'transition', 'changedFields', 'visibility', 'ignoreWritesFrom'], $this->object->configKeys());
 
 	}//end testTheObjectTriggerNamesItsVocabulary()
 

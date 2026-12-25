@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class Version1Date20251216000000Test extends TestCase {
 
 	public function testAnExistingTableIsDroppedAndReported(): void {

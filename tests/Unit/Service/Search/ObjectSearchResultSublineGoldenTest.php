@@ -45,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 class ObjectSearchResultSublineGoldenTest extends TestCase {
 
 	/**
@@ -114,7 +116,7 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testSublineNamesRegisterAndSchemaOnlyWhenKnown(): void {
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$formatter = $this->formatter();
 
 		$both = $formatter->format(['@self' => ['id' => 'u1', 'register' => 7, 'schema' => 9]], null)->jsonSerialize()['subline'];

@@ -86,7 +86,8 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 	 * @param string|int $schema The schema id, uuid or slug.
 	 * @param string     $path   The conflicting part, as a dotted path.
 	 *
-	 * @return array<string, mixed> The outcome: applied, the reason when not, and from and to.
+	 * @return array{applied: bool, reason: string, schema: string, schemaId: int|null, path: string, from: mixed, to: mixed}
+	 *         The outcome: applied, the reason when not, and from and to.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */

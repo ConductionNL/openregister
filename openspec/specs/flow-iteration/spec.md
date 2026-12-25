@@ -24,10 +24,12 @@ edge that happens to point backwards.
 #### Scenario: The body runs once per batch
 - **WHEN** a source produces three batches and the body is a single step
 - **THEN** that step runs three times, once per batch.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testItRunsTheBodyOncePerBatchAndAccumulates
 
 #### Scenario: The whole body chain runs, in order
 - **WHEN** a loop body declares three steps
 - **THEN** all three run per iteration, in the declared order.
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/IterateNodeTest.php::testTheWholeBodyChainRunsInOrder (phpunit)
 
 ### Requirement: Iteration terminates on an exhausted source
 
@@ -40,14 +42,17 @@ The source SHALL receive its iteration index, so it can request the correct page
 #### Scenario: An exhausted source ends the loop
 - **WHEN** a source returns items for pages 0..2 and nothing for page 3
 - **THEN** the loop ends after page 2 and the body ran exactly three times.
+- @e2e exclude loop behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testItRunsTheBodyOncePerBatchAndAccumulates
 
 #### Scenario: An immediately-empty source runs the body not at all
 - **WHEN** a source returns nothing on its first call
 - **THEN** the body does not run, and the step completes with no items.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testAnEmptySourceRunsTheBodyNotAtAll
 
 #### Scenario: The source can page
 - **WHEN** a source is called across several iterations
 - **THEN** each call receives an iteration index, increasing from zero.
+- @e2e exclude loop behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testTheSourceSeesItsIterationIndex
 
 ### Requirement: Items accumulate across iterations
 
@@ -61,6 +66,7 @@ that only ever had one page.
 #### Scenario: Every page survives
 - **WHEN** a loop runs over three pages of one item each
 - **THEN** the step returns three items.
+- @e2e exclude loop behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testItRunsTheBodyOncePerBatchAndAccumulates
 
 ### Requirement: A loop that cannot converge fails
 
@@ -129,3 +135,16 @@ carrying the old id is observable rather than assumed to be zero.
 #### Scenario: An old export still imports
 - **WHEN** a flow exported before the rename is imported after it
 - **THEN** its steps resolve through the alias rather than failing as an unknown node type, and the resolution is logged.
+
+### Requirement: A dry run runs a loop's body without effect
+
+A flow dry run SHALL perform a loop step instead of describing it, and SHALL run the loop's source and body through the dry run's own dispatcher. A source or body step that only reads SHALL be read for real; a step that writes SHALL be simulated or described, never performed. A step that runs other steps declares it with `IFlowStepContainer` and uses the dispatcher the dry run hands it.
+
+#### Scenario: a paged reconcile's dry run shows what it would mark
+@e2e exclude a flow dry-run report of a loop step with no screen of its own; asserted by PHPUnit (PreviewStepDispatcherTest, IterateNodeRepeatTest)
+
+- **GIVEN** a flow whose loop pages through a source and marks each record in its body
+- **WHEN** the flow is dry-run
+- **THEN** the loop step SHALL be reported as performed
+- **AND** the source's read SHALL run and return its records
+- **AND** the body's mark SHALL be reported as not performed, and no record SHALL change

@@ -36,6 +36,7 @@ Entity/Mapper (ADR-001).
 #### Scenario: Every added property is human-labelled
 - **WHEN** the extended schema is rendered in a create/edit form or a list
 - **THEN** each added property MUST show its `title` as the field label and its `description` as help text (no raw camelCase key leaks)
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testEveryCasePropertyIsHumanLabelled (phpunit)
 
 ### Requirement: Denial-workflow fields
 The case SHALL carry a config-driven `denialGround` enum property and a `regulatorReference`
@@ -53,6 +54,7 @@ capability.
 - **WHEN** the `denialGround` property is defined in the schema
 - **THEN** its allowed values MUST be generic ground keys declared as schema config
 - **AND** no jurisdiction-specific statutory wording MUST be baked into the schema
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testDenialGroundIsAGenericKeyEnum (phpunit, the shipped register JSON)
 
 ### Requirement: Evidence and redaction sub-collections declared on the case
 The case SHALL declare an `evidence` sub-collection and a `redactions` sub-collection as schema

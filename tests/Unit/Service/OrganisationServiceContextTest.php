@@ -106,25 +106,25 @@ class OrganisationServiceContextTest extends TestCase {
 	public function testTheActiveOrganisationIsTheContextsWhoeverIsSignedIn(): void {
 		$this->session->expects($this->never())->method('get');
 
-		$uuid = OrganisationContext::run('org-b', fn (): ?string => $this->service->getActiveOrganisation()?->getUuid());
+		$uuid = (new OrganisationContext())->run('org-b', fn (): ?string => $this->service->getActiveOrganisation()?->getUuid());
 
 		$this->assertSame('org-b', $uuid);
 	}//end testTheActiveOrganisationIsTheContextsWhoeverIsSignedIn()
 
 	public function testTheActiveSetIsTheContextsOrganisationAndItsParents(): void {
-		$uuids = OrganisationContext::run('org-a', fn (): array => $this->service->getUserActiveOrganisations());
+		$uuids = (new OrganisationContext())->run('org-a', fn (): array => $this->service->getUserActiveOrganisations());
 
 		$this->assertSame(['org-a', 'org-parent'], $uuids);
 	}//end testTheActiveSetIsTheContextsOrganisationAndItsParents()
 
 	public function testANewObjectIsStampedWithTheContextsOrganisation(): void {
-		$uuid = OrganisationContext::run('org-a', fn (): ?string => $this->service->getOrganisationForNewEntity());
+		$uuid = (new OrganisationContext())->run('org-a', fn (): ?string => $this->service->getOrganisationForNewEntity());
 
 		$this->assertSame('org-a', $uuid);
 	}//end testANewObjectIsStampedWithTheContextsOrganisation()
 
 	public function testAnUnknownContextOrganisationIsNoOrganisation(): void {
-		$result = OrganisationContext::run(
+		$result = (new OrganisationContext())->run(
 			'org-x',
 			fn (): array => [$this->service->getActiveOrganisation(), $this->service->getUserActiveOrganisations()]
 		);

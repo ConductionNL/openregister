@@ -64,6 +64,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
 class ObjectServiceScopeContextGoldenTest extends TestCase
 {
     /**

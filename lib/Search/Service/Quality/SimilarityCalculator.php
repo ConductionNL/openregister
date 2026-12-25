@@ -178,7 +178,7 @@ class SimilarityCalculator {
 			return 1.0;
 		}
 
-		$ratio = (1.0 - (levenshtein($left, $right) / max(strlen($left), strlen($right))));
+		$ratio = (1.0 - ((float)levenshtein($left, $right) / (float)max(strlen($left), strlen($right))));
 		return max(0.0, min(1.0, $ratio));
 	}//end levenshteinRatio()
 }//end class

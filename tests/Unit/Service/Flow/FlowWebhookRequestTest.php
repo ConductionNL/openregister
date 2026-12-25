@@ -29,6 +29,11 @@ class FlowWebhookRequestTest extends TestCase {
 	 */
 	private const ID_FROM_PATH = ['var' => 'context.request.segments.1'];
 
+	/**
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-a-flow-looks-up-by-an-id-from-the-call
+	 *
+	 * @return void
+	 */
 	public function testAnIdInThePathIsReadableFromTheBoundRequest(): void {
 		$bound = FlowWebhookRequest::bind(parts: self::parts(method: 'post'), path: '/orders/A%2D1042/', body: ['status' => 'paid']);
 
@@ -36,18 +41,23 @@ class FlowWebhookRequestTest extends TestCase {
 		$this->assertSame('POST', $bound['method']);
 		$this->assertSame(
 			'A-1042',
-			FlowExpression::evaluate(self::ID_FROM_PATH, FlowExpression::documentFor(item: [], options: new FlowExpressionDataOptions(context: ['request' => $bound])))
+			(new FlowExpression())->evaluate(self::ID_FROM_PATH, (new FlowExpression())->documentFor(item: [], options: new FlowExpressionDataOptions(context: ['request' => $bound])))
 		);
 	}//end testAnIdInThePathIsReadableFromTheBoundRequest()
 
+	/**
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-a-flow-looks-up-by-an-id-from-the-call
+	 *
+	 * @return void
+	 */
 	public function testAManualRunWithTheSameContextReadsTheSameId(): void {
 		$triggered = ['request' => FlowWebhookRequest::bind(parts: self::parts(), path: 'orders/A-1042', body: null)];
 		// What a person passes to POST /api/flows/{id}/run as `context`, after a JSON round trip.
 		$manual = json_decode((string)json_encode($triggered), true);
 
-		$read = static fn (array $context): mixed => FlowExpression::evaluate(
+		$read = static fn (array $context): mixed => (new FlowExpression())->evaluate(
 			self::ID_FROM_PATH,
-			FlowExpression::documentFor(item: [], options: new FlowExpressionDataOptions(context: $context))
+			(new FlowExpression())->documentFor(item: [], options: new FlowExpressionDataOptions(context: $context))
 		);
 
 		$this->assertSame($read($triggered), $read($manual));

@@ -84,4 +84,19 @@ class QualityAuditFailure extends Entity implements JsonSerializable {
 			'rules' => ($this->rules ?? []),
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * A new entity of this class hydrated from one database row, reached through an instance.
+	 *
+	 * Same as Nextcloud's Entity::fromRow(), for callers that should not reach the class statically.
+	 *
+	 * @param array<string, mixed> $row The row, keyed by column.
+	 *
+	 * @return static A new entity holding the row.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md
+	 */
+	public function withRow(array $row): static {
+		return static::fromRow(row: $row);
+	}//end withRow()
 }//end class

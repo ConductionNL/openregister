@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\TimeseriesRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TimeseriesRequestValidatorInterface;
 
 /**
  * Validates the input shape of an ad-hoc timeseries aggregation request.

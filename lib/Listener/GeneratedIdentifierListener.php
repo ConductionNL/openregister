@@ -36,15 +36,12 @@ namespace OCA\OpenRegister\Listener;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
-use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
-use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IConfig;
@@ -76,6 +73,20 @@ class GeneratedIdentifierListener implements IEventListener {
 	private const SCOPE_KEY_LENGTH = 64;
 
 	/**
+	 * Reads the declared properties of an object's schema.
+	 *
+	 * @var GeneratedIdentifierDeclarations
+	 */
+	private readonly GeneratedIdentifierDeclarations $declarations;
+
+	/**
+	 * Refuses a change to an issued identifier.
+	 *
+	 * @var GeneratedIdentifierFreeze
+	 */
+	private readonly GeneratedIdentifierFreeze $freeze;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface $schemaMapper Resolves the object's schema.
@@ -91,6 +102,8 @@ class GeneratedIdentifierListener implements IEventListener {
 		private readonly ObjectEventGateInterface $gate,
 		private readonly ?IConfig $config=null,
 	) {
+		$this->declarations = new GeneratedIdentifierDeclarations(schemaMapper: $schemaMapper, logger: $logger);
+		$this->freeze = new GeneratedIdentifierFreeze(declarations: $this->declarations);
 	}//end __construct()
 
 	/**
@@ -126,7 +139,7 @@ class GeneratedIdentifierListener implements IEventListener {
 				return;
 			}
 
-			$this->freeze(event: $event);
+			$this->freeze->apply(event: $event);
 		}
 
 	}//end handle()
@@ -150,7 +163,7 @@ class GeneratedIdentifierListener implements IEventListener {
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	private function fill(ObjectEntity $object, ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
-		$declarations = $this->declarationsFor(object: $object);
+		$declarations = $this->declarations->forObject(object: $object);
 		if ($declarations === []) {
 			return;
 		}
@@ -303,106 +316,6 @@ class GeneratedIdentifierListener implements IEventListener {
 	}//end refuseUnavailable()
 
 	/**
-	 * Refuse an update that changes a generated identifier.
-	 *
-	 * An update that OMITS the property is not a change: a partial write that
-	 * never mentioned the number is not an attempt to renumber the record, and
-	 * treating it as one would refuse most ordinary edits.
-	 *
-	 * @param ObjectUpdatingEvent $event The update being prepared.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
-	 */
-	private function freeze(ObjectUpdatingEvent $event): void {
-		$old = $event->getOldObject();
-		// The audited identifier scheme migration is the one writer that may
-		// change an issued value; it keeps the old one as a foreign identifier.
-		if ($old === null || IdentityRewriteScope::isActive() === true) {
-			return;
-		}
-
-		$new = $event->getNewObject();
-		$run = new GeneratedIdentifierFreezeRun();
-		$run->event = $event;
-		$run->before = $old->getObject();
-		$fields = array_keys($this->declarationsFor(object: $new));
-		$run->after = $new->getObject();
-		$field = $this->changedIdentifier(run: $run, fields: $fields);
-		if ($field !== null) {
-			$this->refuseChange(run: $run, field: $field);
-		}
-
-	}//end freeze()
-
-	/**
-	 * The first declared property whose issued value the update changes, or null.
-	 *
-	 * Only the property NAMES matter here: the freeze compares the value before
-	 * with the value after, and never renders anything.
-	 *
-	 * @param GeneratedIdentifierFreezeRun $run    The update, with the data before and after.
-	 * @param array<int, string>           $fields The declared property names.
-	 *
-	 * @return string|null The property, or null when none changed.
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
-	 */
-	private function changedIdentifier(GeneratedIdentifierFreezeRun $run, array $fields): ?string {
-		foreach ($fields as $field) {
-			if ($this->isRenumbered(run: $run, field: $field) === true) {
-				return $field;
-			}
-		}
-
-		return null;
-
-	}//end changedIdentifier()
-
-	/**
-	 * Whether the update writes a different value over an issued identifier.
-	 *
-	 * An update that OMITS the property is not a change.
-	 *
-	 * @param GeneratedIdentifierFreezeRun $run   The update, with the data before and after.
-	 * @param string                       $field The property.
-	 *
-	 * @return bool True when the identifier changes.
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
-	 */
-	private function isRenumbered(GeneratedIdentifierFreezeRun $run, string $field): bool {
-		$was = (string)($run->before[$field] ?? '');
-		return $was !== '' && array_key_exists($field, $run->after) === true && (string)$run->after[$field] !== $was;
-
-	}//end isRenumbered()
-
-	/**
-	 * Refuse the update: it changes a generated identifier.
-	 *
-	 * @param GeneratedIdentifierFreezeRun $run   The update; its data before holds the value issued.
-	 * @param string                       $field The property it changes.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
-	 */
-	private function refuseChange(GeneratedIdentifierFreezeRun $run, string $field): void {
-		$was = (string)$run->before[$field];
-		$run->event->setErrors(
-			[
-				'code' => self::ERROR_CODE,
-				'message' => sprintf('"%s" is a generated identifier and cannot be changed. It was issued as "%s".', $field, $was),
-				'property' => $field,
-				'issued' => $was,
-			]
-		);
-		$run->event->stopPropagation();
-
-	}//end refuseChange()
-
-	/**
 	 * Push a counter past a value somebody else supplied.
 	 *
 	 * A value that does not parse against the format is left alone rather than
@@ -501,91 +414,4 @@ class GeneratedIdentifierListener implements IEventListener {
 		return '';
 
 	}//end partitionOf()
-
-	/**
-	 * Every property of the object's schema that declares a generated identifier.
-	 *
-	 * @param ObjectEntity $object The object being written.
-	 *
-	 * @return array<string, GeneratedIdentifierDeclarationInterface> Property name to its declaration; empty without a schema.
-	 */
-	private function declarationsFor(ObjectEntity $object): array {
-		$schema = $this->loadSchema(object: $object);
-		if ($schema === null) {
-			return [];
-		}
-
-		return $this->declarationsOf(schema: $schema, schemaId: (int)$object->getSchema());
-
-	}//end declarationsFor()
-
-	/**
-	 * Every property of a schema that declares a generated identifier.
-	 *
-	 * The schema id is passed IN rather than read off the entity: `getId()` on a
-	 * Nextcloud Entity is answered by `__call`, so a test double cannot be told
-	 * what to return for it, and a log line is not worth an untestable branch.
-	 *
-	 * A malformed declaration is skipped here rather than thrown: the schema
-	 * save already refused it, so one that reaches this path came from a
-	 * schema written before the validation existed, and refusing every create
-	 * on that schema would be a worse answer than issuing no number.
-	 *
-	 * @param Schema $schema The object's schema.
-	 * @param int $schemaId The schema's id, as the object carries it.
-	 *
-	 * @return array<string, GeneratedIdentifierDeclarationInterface> Property name to its declaration.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` is a named constructor.
-	 *                                       Injecting a factory to build a value object
-	 *                                       from an array it already has would add a
-	 *                                       collaborator that answers one question and
-	 *                                       holds no state.
-	 */
-	private function declarationsOf(Schema $schema, int $schemaId): array {
-		$properties = $schema->getProperties();
-
-		$declarations = [];
-		foreach (array_filter($properties, 'is_array') as $name => $property) {
-			try {
-				$declarations[(string)$name] = GeneratedIdentifierDeclarationReader::fromProperty(property: $property, path: (string)$name);
-			} catch (Throwable $failure) {
-				$message = '[GeneratedIdentifierListener] schema '.(string)$schemaId.' property '.$name.' has an unusable declaration: ';
-				$this->logger->warning(message: $message.$failure->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
-			}
-		}
-
-		return array_filter($declarations, static fn ($declaration): bool => $declaration !== null);
-
-	}//end declarationsOf()
-
-	/**
-	 * Resolve the object's schema, or null when it cannot be read.
-	 *
-	 * Read WITHOUT the writer's RBAC and multitenancy. The write itself was
-	 * already authorised; the schema is only consulted for its declarations.
-	 * Read as the writer, a user whose organisation does not own the schema
-	 * (a case made from a mail by a municipal adviser) got no declarations,
-	 * so the object was stored without the number it declares.
-	 *
-	 * @param ObjectEntity $object The object being written.
-	 *
-	 * @return Schema|null The schema, or null.
-	 */
-	private function loadSchema(ObjectEntity $object): ?Schema {
-		$schemaId = (int)$object->getSchema();
-		if ($schemaId === 0) {
-			return null;
-		}
-
-		try {
-			return $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
-		} catch (Throwable $failure) {
-			$this->logger->debug(
-				sprintf('[GeneratedIdentifierListener] schema %d not readable: %s', $schemaId, $failure->getMessage())
-			);
-			return null;
-		}
-
-	}//end loadSchema()
 }//end class

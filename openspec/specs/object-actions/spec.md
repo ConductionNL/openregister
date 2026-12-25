@@ -31,12 +31,14 @@ once, under the declared action's key. The caller SHALL need `read` on the objec
 - **GIVEN** a schema granting `publish` only to group `redactie`
 - **WHEN** a user outside `redactie` lists an object's actions
 - **THEN** `publish` is not in the list
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionListTest.php::testAnActionTheUserMayNotRunIsAbsent (phpunit)
 
 #### Scenario: transitions from a provider lifecycle are listed
 
 - **GIVEN** a schema whose lifecycle is in `provider` mode
 - **WHEN** an object's actions are listed
 - **THEN** the provider's transitions appear with `kind: transition` and their inputs as JSON Schema
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionListTest::testProviderTransitionsAreListedWithTheirInputsAsJsonSchema
 
 ### Requirement: Running an action validates inputs, checks the right and the precondition, then executes its body
 
@@ -70,18 +72,21 @@ The run SHALL execute as the caller. Nothing SHALL be written before step 5.
 - **WHEN** it is run with `{"inputs": {"from": "tomorrow-ish"}}`
 - **THEN** the response is 422 naming `from`
 - **AND** no run is queued and the object is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionRunnerTest::testInvalidInputsAre422NamingTheFieldAndWriteNothing
 
 #### Scenario: a precondition refusal is distinct from a permission refusal
 
 - **GIVEN** a permitted user and an object for which `when` does not hold
 - **WHEN** the user runs the action
 - **THEN** the response is 409 with `error: action-precondition-unmet` and the declared message
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionRunnerGoldenTest.php::testRefusalsInOrderWithTheirExactAnswers (phpunit; a refused right answers 403, a permitted caller whose `when` fails answers 409 `action-precondition-unmet` with the declared message and the action)
 
 #### Scenario: an action over a transition keeps the transition's guards
 
 - **GIVEN** action `finish` with `transition: finish`, whose lifecycle `requires` a guard that refuses
 - **WHEN** a permitted user runs `finish`
 - **THEN** the response is 422 with the guard's message and the status is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionRunnerTest::testAnActionOverATransitionKeepsTheTransitionsGuards
 
 ### Requirement: Inline steps are a straight line lowered to the one flow engine
 
@@ -96,6 +101,7 @@ the saver of the schema.
 
 - **WHEN** a schema is saved with an action whose `steps` include `openregister.user-task`
 - **THEN** the save fails with HTTP 422 naming the step and saying to declare a flow and bind it with `flow`
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionStepsFlowTest.php::testABranchingStepIsRefusedWithTheWayOut (phpunit)
 
 #### Scenario: a steps action leaves a run that can be opened
 
@@ -120,6 +126,7 @@ and SHALL NOT report the run as completed. A `transition` action SHALL always ru
 - **GIVEN** a sync action bound to a flow that creates a user task and waits
 - **WHEN** the action runs
 - **THEN** the response is 202 with `status: suspended`
+- @e2e exclude {an action API answer; asserted by phpunit:Service\ObjectAction\ObjectActionRunnerTest::testASuspendedSyncRunDoesNotClaimCompletion (a suspended flow run answers 202 with status suspended)}
 
 ### Requirement: Selections run per object, and large selections become a bulk job
 
@@ -134,11 +141,13 @@ accepted. `GET /api/object-actions/{register}/{schema}` SHALL list them.
 - **GIVEN** action `assign-to-me` offered on `bulk`
 - **WHEN** it is run on 250 ids
 - **THEN** the response is 202 with a bulk job whose preview counts 250 members
+- @e2e exclude covered by tests/Unit/Controller/ObjectActionsControllerTest.php::testASelectionOf250BecomesAPreviewedJob (phpunit)
 
 #### Scenario: an action not offered on bulk is refused for a selection
 
 - **WHEN** an action whose surfaces omit `bulk` is run on a selection
 - **THEN** the response is 400 naming the action
+- @e2e exclude covered by tests/Unit/Controller/ObjectActionsControllerTest.php::testAnActionNotOfferedOnBulkIsRefusedForASelection (phpunit)
 
 ### Requirement: Every run is audited once and the object's action history can be read
 
@@ -154,12 +163,14 @@ first, each with its run link, to callers with `read` on the object.
 - **GIVEN** `hold` ran on a case and wrote a field and sent a notification
 - **WHEN** the case's action history is read
 - **THEN** the newest entry names `hold`, its run, and two changes, a `write` and a `message`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionHistoryTest::testTheHistoryNamesWhatTheLastActionDidAndKeepsOldMacroEntries
 
 #### Scenario: old macro entries stay readable
 
 - **GIVEN** a case with an `action.macro` entry from before this change
 - **WHEN** its action history is read
 - **THEN** that entry is listed beside the `action.run` entries
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionHistoryTest.php::testTheHistoryNamesWhatTheLastActionDidAndKeepsOldMacroEntries (phpunit)
 
 ### Requirement: Two built-in nodes cover transitions and linked objects
 
@@ -176,6 +187,7 @@ NOT succeed silently. Both nodes SHALL declare their kind and category as `flow-
 - **WHEN** the action runs
 - **THEN** the run fails at that step with `not-available`
 - **AND** the action answers 422 naming it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\TransitionAndLinkObjectNodeTest::testAHandOverWithoutItsTargetAppFailsVisibly
 
 ### Requirement: A step's refusal can carry details to the action's answer
 
@@ -195,3 +207,4 @@ A flow node MAY refuse with a message and a JSON-safe `details` map (`FlowStepRe
 - **GIVEN** an action whose node throws a plain exception
 - **WHEN** a user runs the action synchronously
 - **THEN** the response is 422 with `error`, `run`, `outcome`, `action` and `links`, and no `details`
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionRunnerTest.php::testAFailedStepsRunIs422NamingTheError (phpunit; 422 whose body keys are exactly error, run, outcome, action, links, no details)

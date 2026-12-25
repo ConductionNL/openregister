@@ -341,7 +341,7 @@ class CalendarEventTransformer {
 	 * @return array [value, parameters]
 	 */
 	private function dateTimeValue(DateTime $date, string $value): array {
-		$sourceZone = $this->detectSourceTimezone(value: $value);
+		$sourceZone = (new SourceTimezoneDesignator())->classOf(value: $value);
 
 		// Naive input or explicit UTC: emit `Z` form. For naive inputs we
 		// intentionally do NOT shift the wall-clock — DateTime treats the
@@ -384,89 +384,6 @@ class CalendarEventTransformer {
 			],
 		];
 	}//end localTimeWithZone()
-
-	/**
-	 * Detect what kind of timezone designator (if any) the source string carries
-	 *
-	 * Returns one of:
-	 * - `null`     when the string has no zone marker (naive)
-	 * - `'utc'`    when the string ends in `Z` or `+00:00` / `-00:00`
-	 * - `'offset'` when the string ends in a non-zero numeric offset
-	 * - `'named'`  when the string includes an Olson-style name, bracketed or not
-	 * - `'offset'` also for a zone abbreviation such as `CET` (a fixed offset)
-	 *
-	 * The detection is intentionally string-based because PHP's
-	 * DateTime collapses every offset and naive input into something
-	 * indistinguishable after construction.
-	 *
-	 * @param string $value The raw source string
-	 *
-	 * @return string|null One of `null|'utc'|'offset'|'named'`
-	 */
-	private function detectSourceTimezone(string $value): ?string {
-		$trimmed = trim($value);
-		$suffix  = $this->suffixTimezone(trimmed: $trimmed);
-		if ($suffix !== null) {
-			return $suffix;
-		}
-
-		return $this->parsedTimezone(trimmed: $trimmed);
-	}//end detectSourceTimezone()
-
-	/**
-	 * The timezone class a value's suffix names: `Z`, a `+hh:mm` offset or a bracketed Olson name.
-	 *
-	 * @param string $trimmed The trimmed source string
-	 *
-	 * @return string|null One of `'utc'|'offset'|'named'`, or null without such a suffix
-	 */
-	private function suffixTimezone(string $trimmed): ?string {
-		if (preg_match('/[Zz]$/', $trimmed) === 1) {
-			return 'utc';
-		}
-
-		if (preg_match('/([+-])(\d{2}):?(\d{2})$/', $trimmed, $matches) === 1) {
-			if ((int)$matches[2] === 0 && (int)$matches[3] === 0) {
-				return 'utc';
-			}
-
-			return 'offset';
-		}
-
-		// Olson-style name appended in brackets (`...[Europe/Amsterdam]`):
-		// not ISO-8601, so parseDate() reads the wall-clock in that zone.
-		if (preg_match('/\[[A-Za-z_]+\/[A-Za-z_]+\]$/', $trimmed) === 1) {
-			return 'named';
-		}
-
-		return null;
-	}//end suffixTimezone()
-
-	/**
-	 * The timezone class of a zone DateTime itself understands (`... Europe/Amsterdam`, `... CET`):
-	 * an identifier keeps its name, an abbreviation is a fixed offset.
-	 *
-	 * @param string $trimmed The trimmed source string
-	 *
-	 * @return string|null One of `'utc'|'offset'|'named'`, or null without a zone
-	 */
-	private function parsedTimezone(string $trimmed): ?string {
-		$parsed   = date_parse($trimmed);
-		$zoneType = ($parsed['zone_type'] ?? null);
-		if ($zoneType === 2) {
-			return 'offset';
-		}
-
-		if ($zoneType !== 3) {
-			return null;
-		}
-
-		if (strtoupper((string)($parsed['tz_id'] ?? '')) === 'UTC') {
-			return 'utc';
-		}
-
-		return 'named';
-	}//end parsedTimezone()
 
 	/**
 	 * Build DTEND value from configuration
@@ -550,7 +467,7 @@ class CalendarEventTransformer {
 		$date->add(new DateInterval('PT1H'));
 
 		// A named zone ends in the same zone as it starts.
-		if ($this->detectSourceTimezone(value: $dtstartValue) === 'named') {
+		if ((new SourceTimezoneDesignator())->classOf(value: $dtstartValue) === 'named') {
 			return $this->localTimeWithZone(date: $date);
 		}
 

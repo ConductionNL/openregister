@@ -305,6 +305,7 @@ The system MUST satisfy BIO (Baseline Informatiebeveiliging Overheid) audit logg
 - **GIVEN** a compliance officer needs to review all operations on register "zaken" for the past quarter
 - **WHEN** the officer requests an export via `LogService.exportLogs()` with date and register filters
 - **THEN** the system MUST return a complete export in CSV, JSON, or XML format containing all required BIO2 fields
+- @e2e exclude covered by tests/Unit/Service/LogServiceAccessGoldenTest.php::testExportLogsQueriesWithFiltersAndSearch (phpunit; exportLogs reads every matching row, unbounded and newest first, under the given filters), tests/Unit/Service/LogServiceAccessGoldenTest.php::testExportRowsRendersEveryFormatExactly (phpunit; csv, json, xml and txt) and tests/Unit/Service/LogServiceAccessGoldenTest.php::testExportMasksChangesOfAnUnreadableSchema (phpunit; the exported row carries id, uuid, action, object, register, schema, user, userName, created, size, hash, previousHash, changes)
 
 #### Scenario: Audit log retention policy
 @e2e exclude a background job (MetricsService.cleanOldMetrics leaves audit trail rows untouched) with no screen of its own; asserted by PHPUnit
@@ -406,6 +407,7 @@ The system SHALL register an `OCP\Dashboard\IWidget` that displays key OpenRegis
 - **GIVEN** an admin user views the Nextcloud dashboard
 - **WHEN** the OpenRegister widget is enabled
 - **THEN** the widget MUST display: total objects, total registers, total schemas, recent error count, and average response time
+- @e2e exclude {a Nextcloud dashboard widget's items; asserted by phpunit:Dashboard\OperationsDashboardWidgetTest::testAnAdministratorSeesObjectsRegistersSchemasErrorsAndResponseTime (an administrator's widget lists objects, registers, schemas, recent server errors and average response time)}
 
 #### Scenario: Dashboard widget links to detailed metrics
 - **GIVEN** the admin sees a high error count on the dashboard widget
@@ -458,6 +460,7 @@ entries across tenants.
 - **GIVEN** a schema with a known id
 - **WHEN** `GET /api/schemas/{id}/stats` is called
 - **THEN** the response MUST include object counts and audit-log statistics scoped to the schema
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerTest.php::testStatsReturnsSchemaStatistics (phpunit; object counts plus log totals read with an AuditStatisticsScope on the schema id)
 
 #### Scenario: Endpoint delivery logs
 @e2e exclude no screen exists yet for endpoint delivery logs (GET /api/endpoints/{id}/logs, /logs/stats and /api/endpoints/logs); asserted by Newman
@@ -506,6 +509,7 @@ and `getStatistics` is an alias of `stats`. Service failures MUST surface as HTT
 - **WHEN** `SettingsController::stats` runs
 - **THEN** it MUST return the aggregated statistics from `SettingsService::getStats()`
 - **AND** a service exception MUST produce HTTP 422 with an `error` field
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SettingsControllerTest::testStatisticsReturnsValidStructure (the answer is SettingsService::getStats()), Controller\SettingsControllerTest::testStatsReturns422StatusOnException (422 on a service exception) and Controller\SettingsControllerTest::testStatsHandlesServiceExceptions (with an `error` field)
 
 #### Scenario: getStatistics aliases stats
 @e2e exclude a PHP alias (SettingsController::getStatistics returns exactly stats) with no screen of its own; asserted by PHPUnit
@@ -545,6 +549,7 @@ and returns HTTP 500 with an `error` field on failure.
 #### Scenario: Retrieve version info
 - **WHEN** `getVersionInfo` is called
 - **THEN** it MUST return the version payload from `SettingsService::getVersionInfoOnly()`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SettingsControllerGapTest::testGetVersionInfo (200 with exactly the SettingsService::getVersionInfoOnly() payload)
 
 ### Requirement: Connection Keep-Alive Heartbeat Endpoint
 The system SHALL expose a lightweight heartbeat endpoint that keeps HTTP connections
@@ -571,6 +576,7 @@ IP or user lockouts: the app keeps no login lockout of its own, so there is noth
 - **GIVEN** an admin posts `{type: "facet"}` to the cache-clear endpoint
 - **WHEN** `CacheSettingsController::clearCache` runs
 - **THEN** it MUST delegate to `SettingsService::clearCache('facet')` and return the result
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\Settings\CacheSettingsControllerTest::testClearCacheWithSpecificType
 
 #### Scenario: Warmup interval validation
 @e2e exclude an HTTP contract (422 on a warmup interval of 120; the warmup dropdown offers only 0 and 900 seconds or more) with no screen of its own; asserted by Newman
@@ -582,6 +588,7 @@ IP or user lockouts: the app keeps no login lockout of its own, so there is noth
 - **WHEN** `ValidationSettingsController::massValidateObjects` runs with `mode`/`batchSize`/`maxObjects`
 - **THEN** it MUST delegate to `SettingsService::massValidateObjects()` and return per-batch save statistics
 - **AND** invalid parameters MUST produce HTTP 400
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\ValidationSettingsControllerTest::testMassValidateObjectsSuccess (the run is delegated once and its save statistics are the answer) and Controller\Settings\ValidationSettingsControllerTest::testMassValidateObjectsInvalidArgument (an invalid mode answers 400 with its error)
 
 #### Scenario: No lockout reset endpoint exists
 @e2e exclude an HTTP contract (no route answers POST /api/settings/security/unblock-ip, unblock-user or unblock) with no screen of its own; asserted by Newman
@@ -603,6 +610,7 @@ testing.
 #### Scenario: Validate a stored GitHub token
 - **WHEN** `ApiTokenSettingsController::testGitHubToken` runs
 - **THEN** it MUST validate the configured GitHub token and report whether it is accepted
+- @e2e exclude covered by tests/Unit/Controller/Settings/ApiTokenSettingsControllerSavedTokenReportTest.php::testAWorkingSavedTokenIsReportedConfigured and tests/Unit/Controller/Settings/ApiTokenSettingsControllerSavedTokenReportTest.php::testARefusedSavedTokenIsReportedAsError (phpunit; an accepted token answers 200 naming the account, a refused one 400, each reported to the connection registry)
 
 ### Requirement: Metrics aggregation helpers MUST summarize operational metrics from the metrics table
 

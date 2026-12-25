@@ -311,7 +311,10 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	private function increment(ApiCallKey $key, DateTime $moment, int $calls): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update(self::TABLE)
-			->set('call_count', $qb->createFunction($qb->getColumnName('call_count') . ' + ' . $qb->createNamedParameter($calls, IQueryBuilder::PARAM_INT)))
+			->set(
+				'call_count',
+				$qb->createFunction($qb->getColumnName('call_count') . ' + ' . (string) $qb->createNamedParameter($calls, IQueryBuilder::PARAM_INT))
+			)
 			->set('last_seen', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE))
 			->where($qb->expr()->eq('principal', $qb->createNamedParameter($key->principal)))
 			->andWhere($qb->expr()->eq('route', $qb->createNamedParameter($key->route)))

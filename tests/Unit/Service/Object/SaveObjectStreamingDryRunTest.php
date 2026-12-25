@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\StreamingSave
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\StreamRun
  * @uses   \OCA\OpenRegister\Service\Object\BatchOperationStatus

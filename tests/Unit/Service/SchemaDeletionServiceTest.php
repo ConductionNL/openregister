@@ -111,7 +111,7 @@ class SchemaDeletionServiceTest extends TestCase {
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->service = new SchemaDeletionService(
+		$this->service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
 			new SchemaDeletionStores(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, auditTrailMapper: $this->auditTrailMapper),
 			$this->logger
@@ -198,7 +198,7 @@ class SchemaDeletionServiceTest extends TestCase {
 		$this->stubOneMagicTable();
 
 		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturn($objects);
-		$this->magicMapper->method('deleteAllIn')->willReturn(count($objects));
+		$this->magicMapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willReturn(count($objects));
 
 	}//end stubOneTableWith()
 
@@ -207,6 +207,8 @@ class SchemaDeletionServiceTest extends TestCase {
 	 *
 	 * Every object is hard-deleted, the magic table is dropped, the schema is
 	 * removed, and the response reports the count, the UUIDs and tableDropped: true.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-is-exempt-from-the-prior-soft-delete-rule
 	 */
 	public function testCascadeDeletesObjectsDropsTableAndDeletesSchema(): void {
 		$this->stubOneMagicTable();
@@ -217,8 +219,8 @@ class SchemaDeletionServiceTest extends TestCase {
 		// Rows are HARD-deleted (not soft-deleted): the table is about to be dropped.
 		$this->magicMapper
 			->expects($this->once())
-			->method('deleteAllIn')
-			->with(new RegisterSchema(register: $this->register, schema: $this->schema), true)
+			->method('hardDeleteAllIn')
+			->with(new RegisterSchema(register: $this->register, schema: $this->schema))
 			->willReturn(2);
 
 		// The schema entity itself is deleted — without a force bypass, because the
@@ -275,16 +277,42 @@ class SchemaDeletionServiceTest extends TestCase {
 			->method('delete')
 			->willThrowException(new RuntimeException('schema delete blew up'));
 
-		$this->db->expects($this->once())->method('beginTransaction');
-		$this->db->expects($this->once())->method('rollBack');
+		$order = [];
+		$this->db->expects($this->once())->method('beginTransaction')->willReturnCallback(
+			function () use (&$order): bool {
+				$order[] = 'begin';
+				return true;
+			}
+		);
+		$this->db->expects($this->once())->method('rollBack')->willReturnCallback(
+			function () use (&$order): bool {
+				$order[] = 'rollback';
+				return true;
+			}
+		);
 		$this->db->expects($this->never())->method('commit');
+
+		// The audit entry is written, and it is written inside the transaction that rolls back.
+		$this->auditTrailMapper
+			->expects($this->once())
+			->method('writeObjectEvent')
+			->willReturnCallback(AuditTrailEvents::positional(
+				function () use (&$order): void {
+					$order[] = 'audit';
+				}
+			));
 
 		// Nothing is reclaimed: the data is still there, so the table must survive.
 		$this->magicMapper->expects($this->never())->method('dropTable');
 
-		$this->expectException(RuntimeException::class);
+		try {
+			$this->service->cascadeDeleteSchema($this->schema);
+			$this->fail('The failed schema delete was swallowed.');
+		} catch (RuntimeException) {
+			// Expected: the failure surfaces after the rollback.
+		}
 
-		$this->service->cascadeDeleteSchema($this->schema);
+		$this->assertSame(['begin', 'audit', 'rollback'], $order, 'the audit entry lives and dies with the transaction');
 
 	}//end testPhaseOneFailureRollsEverythingBack()
 
@@ -323,6 +351,10 @@ class SchemaDeletionServiceTest extends TestCase {
 	 * chain. They are written BEFORE the rows are removed and BEFORE the table is
 	 * dropped, which is what makes the objects reconstructible afterwards; that
 	 * ordering is asserted here.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-cascade-must-audit-every-object-before-hard-deleting-it
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-bulk-schema-wide-object-deletion-must-produce-per-object-audit-entries
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-each-cascaded-object-produces-its-own-audit-entry
 	 */
 	public function testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot(): void {
 		$this->stubOneMagicTable();
@@ -352,7 +384,7 @@ class SchemaDeletionServiceTest extends TestCase {
 			));
 
 		$this->magicMapper
-			->method('deleteAllIn')
+			->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))
 			->willReturnCallback(
 				function () use (&$callOrder): int {
 					$callOrder[] = 'delete-rows';
@@ -383,10 +415,12 @@ class SchemaDeletionServiceTest extends TestCase {
 	 * cascade" — so the read that feeds the audit MUST include soft-deleted rows, and
 	 * must not be narrowed by RBAC/multitenancy, or it would audit fewer objects than
 	 * the delete removes.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-is-exempt-from-the-prior-soft-delete-rule
 	 */
 	public function testCascadeReadsEveryRowIncludingSoftDeletedOnes(): void {
 		$this->stubOneMagicTable();
-		$this->magicMapper->method('deleteAllIn')->willReturn(1);
+		$this->magicMapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willReturn(1);
 
 		$this->magicMapper
 			->expects($this->atLeastOnce())
@@ -411,6 +445,8 @@ class SchemaDeletionServiceTest extends TestCase {
 	 * POST /api/bulk/{register}/{schema}/delete-objects, which used to be a HTTP 500.
 	 *
 	 * The schema itself is NOT deleted and no table is dropped.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-bulk-schema-wide-object-deletion-must-produce-per-object-audit-entries
 	 */
 	public function testBulkDeleteObjectsBySchemaReturnsCountAndUuids(): void {
 		$this->stubOneTableWith([$this->makeObject('uuid-1'), $this->makeObject('uuid-2')]);
@@ -448,7 +484,7 @@ class SchemaDeletionServiceTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schema);
 		$this->magicMapper->method('tableExistsForRegisterSchema')->willReturn(false);
 
-		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 
 		$result = $this->service->deleteObjectsBySchema(table: new RegisterSchemaRef(register: self::REGISTER_ID, schema: self::SCHEMA_ID));

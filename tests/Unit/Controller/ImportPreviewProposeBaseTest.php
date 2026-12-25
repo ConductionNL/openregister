@@ -67,6 +67,7 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseAttachments::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
 #[UsesClass(SourceRowReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ImportPreviewProposeBaseTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../Fixtures/import/baserow-projecten-taken.json';

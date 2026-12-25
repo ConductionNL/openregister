@@ -164,6 +164,15 @@ function scopeParam(record, key) {
  *
  * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
  */
+/**
+ * The message when a template could not be saved.
+ *
+ * @return {string} The message
+ */
+function saveFailedText() {
+	return translate('openregister', 'The template could not be saved.')
+}
+
 export default {
 	name: 'SaveRecordTemplate',
 	components: {
@@ -274,16 +283,13 @@ export default {
 		async save() {
 			if (!this.canSave) return
 			const record = objectStore.objectItem || {}
-			this.saving = true
-			this.error = ''
+			Object.assign(this, { saving: true, error: '' })
 			try {
 				await saveRecordTemplate(this.templatePayload(record))
 				this.saved = true
 				this.closeTimeout = setTimeout(this.closeDialog, 2000)
 			} catch (e) {
-				this.error =
-					e?.message
-					|| translate('openregister', 'The template could not be saved.')
+				this.error = e?.message || saveFailedText()
 			} finally {
 				this.saving = false
 			}

@@ -102,19 +102,31 @@ export function objectHandler(obj) {
  * @param {string} term The typed words.
  * @return {{before: string, match: string, after: string}}
  */
+/**
+ * Where `needle` first occurs in `source`, ignoring case; -1 when absent or empty.
+ *
+ * @param {string} source The text
+ * @param {string} needle The trimmed term
+ * @return {number} The index
+ */
+function termIndex(source, needle) {
+	if (needle === '') {
+		return -1
+	}
+	return source.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase())
+}
+
 export function markParts(text, term) {
 	const source = String(text || '')
 	const needle = String(term || '').trim()
-	const at =
-		needle === ''
-			? -1
-			: source.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase())
+	const at = termIndex(source, needle)
 	if (at < 0) {
 		return { before: source, match: '', after: '' }
 	}
+	const end = at + needle.length
 	return {
 		before: source.slice(0, at),
-		match: source.slice(at, at + needle.length),
-		after: source.slice(at + needle.length),
+		match: source.slice(at, end),
+		after: source.slice(end),
 	}
 }

@@ -33,6 +33,9 @@ use RuntimeException;
  */
 class ConditionGroupMiddlewareTest extends TestCase {
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-unknown-property
+	 */
 	public function testARefusedTreeAnswers400WithItsPath(): void {
 		$response = (new ConditionGroupMiddleware())->afterException(
 			$this->createMock(Controller::class),

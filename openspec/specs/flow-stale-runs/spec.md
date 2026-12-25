@@ -73,3 +73,4 @@ mistake the `running` rows it has just created for abandoned ones.
 - **GIVEN** a pass that starts a queued run
 - **WHEN** that same pass reaps
 - **THEN** the run it just started is not failed
+- @e2e exclude worker ordering with no screen of its own; asserted by phpunit:BackgroundJob\FlowRunWorkerPassOwnWorkTest::testAPassDoesNotReapTheRunItJustStarted

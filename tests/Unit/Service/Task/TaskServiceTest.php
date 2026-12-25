@@ -262,6 +262,7 @@ class TaskServiceTest extends TestCase {
 	 * transaction opens, so the task provably keeps its pre-call state.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-rejection-without-a-comment-is-refused
 	 */
 	public function testARejectionWithoutACommentMovesNothing(): void {
 		$this->tasks->method('findByUuid')->willReturn($this->openTask());
@@ -306,7 +307,9 @@ class TaskServiceTest extends TestCase {
 		$this->tasks->method('findByUuid')->willReturn($task);
 		$this->tasks->method('updateIfOpen')->willReturn(true);
 
-		$this->assertSame('endorsed', $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'endorsed'), actor: 'alice')->getOutcome());
+		$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'endorsed'), actor: 'alice');
+		$this->assertSame('endorsed', $completed->getOutcome());
+		$this->assertSame(Task::STATE_COMPLETED, $completed->getState());
 	}//end testAnOfferedOutcomeCompletes()
 
 	/**
@@ -320,7 +323,9 @@ class TaskServiceTest extends TestCase {
 		$this->tasks->method('findByUuid')->willReturn($this->openTask());
 		$this->tasks->method('updateIfOpen')->willReturn(true);
 
-		$this->assertSame('done', $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'done'), actor: 'alice')->getOutcome());
+		$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'done'), actor: 'alice');
+		$this->assertSame('done', $completed->getOutcome());
+		$this->assertSame(Task::STATE_COMPLETED, $completed->getState());
 	}//end testATaskWithoutOfferedOutcomesAcceptsAny()
 
 	/**
@@ -329,6 +334,7 @@ class TaskServiceTest extends TestCase {
 	 * without its audit entry is not a reachable state.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-completion-and-its-audit-entry-are-inseparable
 	 */
 	public function testAnAuditFailureLeavesTheTaskNotCompleted(): void {
 		$this->tasks->method('findByUuid')->willReturn($this->openTask());
@@ -345,6 +351,7 @@ class TaskServiceTest extends TestCase {
 	 * expires_at before due_at is refused naming BOTH values.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-expires-at-before-due-at-is-refused
 	 */
 	public function testExpiryBeforeDueIsRefusedNamingBothValues(): void {
 		try {
@@ -461,6 +468,39 @@ class TaskServiceTest extends TestCase {
 	}//end testCandidateJsonAndCandidateIndexAgree()
 
 	/**
+	 * A group task has no assignee until someone claims it (create half): a
+	 * task created with performer type group and a candidate group is stored
+	 * with an empty assignee and the group in the candidate index, which is
+	 * what the pooled inbox reads (TaskMapperQueriesTest::
+	 * testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-group-task-has-no-assignee-until-someone-claims-it
+	 */
+	public function testAGroupTaskIsCreatedWithoutAnAssignee(): void {
+		$captured = null;
+		$this->candidates->expects($this->once())->method('replaceForTask')->willReturnCallback(
+			static function (int $taskId, array $candidates) use (&$captured): void {
+				$captured = $candidates;
+			}
+		);
+
+		$created = $this->service()->create(
+			data: [
+				'title' => 'Beoordeel het bezwaar',
+				'performerType' => Task::PERFORMER_GROUP,
+				'candidateGroups' => ['reviewers'],
+			],
+			actor: 'rita'
+		);
+
+		$this->assertSame(Task::PERFORMER_GROUP, $created->getPerformerType());
+		$this->assertSame('', (string)$created->getAssignee());
+		$this->assertSame([['kind' => 'group', 'ref' => 'reviewers']], $captured);
+	}//end testAGroupTaskIsCreatedWithoutAnAssignee()
+
+	/**
 	 * A non-string candidate group entry is never indexed as a group name:
 	 * casting it would write the literal group "Array" to the index.
 	 *
@@ -566,10 +606,40 @@ class TaskServiceTest extends TestCase {
 	}//end testAVerbOnATerminalTaskConflictsNamingTheState()
 
 	/**
+	 * A STALE DECISION BUTTON LOSES TO THE RECORDED OUTCOME: a reject sent
+	 * from a notification rendered before the task was approved is refused
+	 * with a conflict naming the terminal state, and the approving outcome
+	 * stays recorded (nothing is written).
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-stale-decision-button-loses-to-the-recorded-outcome
+	 */
+	public function testAStaleRejectLosesToTheRecordedApproval(): void {
+		$approved = $this->openTask();
+		$approved->setState(Task::STATE_COMPLETED);
+		$approved->setIsTerminal(true);
+		$approved->setOutcome('approved');
+		$this->tasks->method('findByUuid')->willReturn($approved);
+		$this->tasks->expects($this->never())->method('updateIfOpen');
+		$this->tasks->expects($this->never())->method('update');
+
+		try {
+			$this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'rejected', comment: 'too late'), actor: 'alice');
+			$this->fail('A stale reject overwrote a recorded approval.');
+		} catch (TaskConflictException $conflict) {
+			$this->assertStringContainsString(Task::STATE_COMPLETED, $conflict->getMessage());
+		}
+
+		$this->assertSame('approved', $approved->getOutcome());
+		$this->assertSame(Task::STATE_COMPLETED, $approved->getState());
+	}//end testAStaleRejectLosesToTheRecordedApproval()
+
+	/**
 	 * A DENIED VERB IS AUDITED: the denial appends an authorized=false entry
 	 * and the denial still propagates.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-denial-is-auditable
 	 */
 	public function testADenialIsAuditedAndStillDenies(): void {
 		$this->tasks->method('findByUuid')->willReturn($this->openTask());
@@ -597,6 +667,8 @@ class TaskServiceTest extends TestCase {
 		$this->assertNotNull($denialEntry);
 		$this->assertFalse($denialEntry->getAuthorized());
 		$this->assertSame('mallory', $denialEntry->getActor());
+		$this->assertSame('complete', $denialEntry->getAction());
+		$this->assertStringContainsString('only the current assignee', (string)$denialEntry->getReason());
 	}//end testADenialIsAuditedAndStillDenies()
 
 	/**
@@ -635,9 +707,106 @@ class TaskServiceTest extends TestCase {
 	}//end testARunlessTaskCompletesIdenticallyToARunfulOne()
 
 	/**
+	 * A kind changes nothing about the lifecycle (states and audit half): a
+	 * pooled task carrying a kind, claimed by bob and completed by him,
+	 * reaches the same states and writes the same audit actions as the
+	 * identical task without one. The refusal half is
+	 * TaskAuthorizationServiceTest::testAKindRefusesTheSameCallers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-kind-changes-nothing-about-the-lifecycle
+	 */
+	public function testAKindChangesNothingAboutTheLifecycle(): void {
+		$results = [];
+		foreach ([null, 'callback'] as $kind) {
+			$this->setUp();
+			$task = $this->openTask();
+			$task->setAssignee(null);
+			$task->setKind($kind);
+			$this->tasks->method('findByUuid')->willReturn($task);
+			$this->tasks->method('claim')->willReturnCallback(
+				static function (int $taskId, string $uid) use ($task): bool {
+					$task->setAssignee($uid);
+
+					return true;
+				}
+			);
+			$actions = [];
+			$this->audits->method('insert')->willReturnCallback(
+				static function (TaskAudit $entry) use (&$actions): TaskAudit {
+					$actions[] = $entry->getAction();
+
+					return $entry;
+				}
+			);
+
+			$claimed = $this->service()->claim(uuid: 't-7', actor: 'bob');
+			$afterClaim = [$claimed->getState(), $claimed->getAssignee()];
+			$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'bob');
+			$results[] = [
+				'claimed' => $afterClaim,
+				'state' => $completed->getState(),
+				'terminal' => $completed->getIsTerminal(),
+				'outcome' => $completed->getOutcome(),
+				'actions' => $actions,
+			];
+			$this->assertSame($kind, $completed->getKind());
+		}
+
+		$this->assertSame($results[0], $results[1]);
+		$this->assertSame(Task::STATE_COMPLETED, $results[1]['state']);
+		$this->assertSame('bob', $results[1]['claimed'][1]);
+		$this->assertCount(2, $results[1]['actions']);
+	}//end testAKindChangesNothingAboutTheLifecycle()
+
+	/**
+	 * An agent completes a task exactly as a person does: the completion of
+	 * a task assigned to a registered agent identity passes through the SAME
+	 * authorization call a user completion does (verb complete, the agent as
+	 * actor), and its audit entry records performer type agent. That the
+	 * check admits the assigned agent as it admits the assigned person is
+	 * TaskAuthorizationServiceTest::testTheAssigneeMayCompleteWhateverThePerformerType.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-agent-completes-a-task-exactly-as-a-person-does
+	 */
+	public function testAnAgentCompletesThroughTheSameCheckAndIsAuditedAsAnAgent(): void {
+		$task = $this->openTask();
+		$task->setPerformerType(Task::PERFORMER_AGENT);
+		$task->setAssignee('agent-7');
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$checked = [];
+		$this->authorization->method('assertMay')->willReturnCallback(
+			static function (TaskAct $act, Task $subject) use (&$checked): void {
+				$checked[] = [$act->verb, $act->actor, $subject->getPerformerType()];
+			}
+		);
+		$entries = [];
+		$this->audits->method('insert')->willReturnCallback(
+			static function (TaskAudit $entry) use (&$entries): TaskAudit {
+				$entries[] = $entry;
+
+				return $entry;
+			}
+		);
+
+		$completed = $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'agent-7');
+
+		$this->assertSame(Task::STATE_COMPLETED, $completed->getState());
+		$this->assertContains(['complete', 'agent-7', Task::PERFORMER_AGENT], $checked);
+		$completion = end($entries);
+		$this->assertSame('complete', $completion->getAction());
+		$this->assertSame('agent-7', $completion->getActor());
+		$this->assertSame(Task::PERFORMER_AGENT, $completion->getPerformerType());
+	}//end testAnAgentCompletesThroughTheSameCheckAndIsAuditedAsAnAgent()
+
+	/**
 	 * A delegated completion names both identities on the audit entry.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-delegate-s-action-names-both-identities
 	 */
 	public function testADelegatedCompletionNamesBothIdentities(): void {
 		$task = $this->openTask();
@@ -1366,6 +1535,38 @@ class TaskServiceTest extends TestCase {
 	}//end testDenialAuditFailuresNeverChangeTheDenial()
 
 	/**
+	 * A run-less (standalone) task survives every run ending: a blank run uuid propagates to nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md
+	 */
+	public function testABlankRunUuidTerminatesNothingSoAStandaloneTaskSurvives(): void {
+		$this->tasks->expects($this->never())->method('findOpenByRunUuid');
+		$this->tasks->expects($this->never())->method('updateIfOpen');
+
+		$this->assertSame(0, $this->service()->terminateForRun(runUuid: '', runStatus: 'stopped'));
+		$this->assertSame(0, $this->service()->terminateForRun(runUuid: '  ', runStatus: 'failed'));
+	}//end testABlankRunUuidTerminatesNothingSoAStandaloneTaskSurvives()
+
+	/**
+	 * A task added once per case is found again by its key, terminal or not; a blank key finds nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md
+	 */
+	public function testATaskAddedOncePerCaseIsFoundByItsKey(): void {
+		$task = $this->openTask();
+		$this->tasks->expects($this->once())->method('findByKey')->with('dossiq:once:rule:t:r:case-1')->willReturn([$task]);
+
+		$service = $this->service();
+
+		$this->assertSame([$task], $service->findByKey('  dossiq:once:rule:t:r:case-1 '));
+		$this->assertSame([], $service->findByKey('   '), 'a blank key finds nothing and never reaches the mapper');
+	}//end testATaskAddedOncePerCaseIsFoundByItsKey()
+
+	/**
 	 * The template freeze: id, version and snapshot land at creation.
 	 *
 	 * @return void
@@ -1413,6 +1614,8 @@ class TaskServiceTest extends TestCase {
 	 * WITHOUT A DECLARED BEHAVIOUR a rejection stays a plain rejection, and
 	 * a declared `error`/`skip` changes nothing about the completion either:
 	 * those two are the resuming consumer's contract, not the record's.
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-a-rejection-without-a-declared-behaviour-stays-a-rejection
 	 *
 	 * @return void
 	 */

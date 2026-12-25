@@ -50,6 +50,7 @@ delegate to `addFile()`. Both methods MUST wrap failures and rethrow as
 - **GIVEN** content of the form `data:application/pdf;base64,<b64>`
 - **WHEN** `addFile()` processes the content
 - **THEN** the handler MUST strip the data-URI prefix and write the decoded bytes when the base64 round-trip is exact
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\CreateFileHandlerAccessGoldenTest::testContentIsDecodedFromADataUriAndBase64
 
 #### Scenario: Empty filename is rejected
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -324,34 +325,34 @@ gate file access on readability without forcing content reads.
   ownership-management flows, never as a side effect of an access check.
 
 #### Scenario: Executable extension is rejected
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file named `payload.exe`
 - **WHEN** `blockExecutableFile("payload.exe", content)` runs
 - **THEN** it MUST throw an `Exception` identifying the executable extension before any node is created
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testBlockExecutableFilesBlocksExeExtension (phpunit; virus.exe is refused as an executable file)
 
 #### Scenario: Renamed executable is caught by magic bytes
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file named `notes.txt` whose content begins with `MZ`
 - **WHEN** `blockExecutableFile()` runs
 - **THEN** `detectExecutableMagicBytes()` MUST throw because the content signature is a Windows executable
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testDetectExecutableMagicBytesWindowsExe (phpunit; content starting with MZ is refused as a Windows executable)
 
 #### Scenario: PHP content is rejected regardless of name
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** content beginning with `<?php`
 - **WHEN** `detectExecutableMagicBytes()` runs
 - **THEN** it MUST throw, blocking the upload
+- @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testDetectExecutableMagicBytesPhpScript (phpunit; '<?php' content named data.txt is refused as a PHP script)
 
 #### Scenario: Unreadable node is refused
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a node where `isReadable()` returns false
 - **WHEN** `checkOwnership()` runs
 - **THEN** it MUST throw `NotPermittedException` and MUST NOT attempt ownership repair
+- @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testCheckOwnershipUnreadableFileThrowsNotPermitted (phpunit; NotPermittedException 'is not readable') and tests/Unit/Service/File/CreateFileHandlerAccessGoldenTest.php::testAnUnreadableNodeIsRefusedBeforeContentIsWritten (phpunit; no content written and no ownership transfer attempted)
 
 #### Scenario: Readable node owned by another user is allowed
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a readable node whose owner is a different user (e.g. reached via a file share) or `null`
 - **WHEN** `checkOwnership()` runs
 - **THEN** it MUST return without error and MUST NOT call `ownFile()` / `setFileOwnership()`
+- @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testCheckOwnershipReadableFileIsNoOp and tests/Unit/Service/File/FileValidationHandlerTest.php::testCheckOwnershipReadableFileWithNullOwnerIsAllowed (phpunit; a readable node passes without consulting or repairing its owner)
 
 ### Requirement: File Rename
 
@@ -1000,6 +1001,7 @@ and the order of that list SHALL NOT change any address.
 - **GIVEN** an instance whose `trusted_domains` are `localhost` and `nextcloud`
 - **WHEN** a visitor on `http://localhost:8080` asks for the share link of token `abc123`
 - **THEN** the link is `http://localhost:8080/index.php/s/abc123`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\ShareUrlBuilderTest::testRequestOnLocalhostGivesALocalhostLink
 
 #### Scenario: a visitor on the public host gets that host
 @e2e exclude needs the instance reachable under two hostnames; the CI browser has one
@@ -1032,18 +1034,21 @@ The permission catalogue SHALL publish `readFiles`, `addFiles` and `deleteFiles`
 - **WHEN** a member of `inspectors` lists a case's files and then uploads one
 - **THEN** the list answers 200 with the files
 - **AND** the upload answers 403
+- @e2e exclude a file-rights decision with no screen of its own (FilesController answers the denial's status); asserted by phpunit:Files\Service\File\ObjectFileAccessFailClosedTest::testAReaderOfFilesListsButCannotAdd
 
 #### Scenario: adding is not deleting
 
 - **GIVEN** group `intakers` with `read`, `readFiles` and `addFiles`
 - **WHEN** a member uploads a file and then deletes it
 - **THEN** the upload succeeds and the delete answers 403
+- @e2e exclude a file-rights decision with no screen of its own (FilesController answers the denial's status); asserted by phpunit:Files\Service\File\ObjectFileAccessFailClosedTest::testAddingIsAllowedAndDeletingIsRefused
 
 #### Scenario: a schema without file verbs keeps today's rule
 
 - **GIVEN** a schema granting `read` and `update` and no file verb
 - **WHEN** a member with `update` uploads a file
 - **THEN** the upload succeeds as it does today
+- @e2e exclude a file-rights decision with no screen of its own (FilesController answers the denial's status); asserted by phpunit:Files\Service\File\ObjectFileAccessFailClosedTest::testWithoutFileVerbsTheUpdateRightAddsAFile
 
 ### Requirement: A file in an object's folder can carry a read restriction (REQ-PFRR-001)
 
@@ -1186,6 +1191,7 @@ The `file.downloaded` audit row SHALL carry the file's name in its data (`fileNa
 
 - **WHEN** a reader opens "Medisch verslag.pdf" on a case
 - **THEN** the case's audit trail has a `file.downloaded` row whose `changed.data.fileName` is "Medisch verslag.pdf"
+- @e2e exclude covered by tests/Unit/Controller/FilesDownloadAuditNamesTheFileTest.php::testTheDownloadRowNamesTheFile (phpunit)
 
 ### Requirement: Adding files rate limits anonymous callers and not signed-in users (REQ-FARL-001)
 
@@ -1218,6 +1224,7 @@ longer matches it.
 
 - **WHEN** a user uploads a file to a record and later asks for a fixity check on it
 - **THEN** the file metadata carries the SHA-256 computed at upload, and the check reports the file as unchanged
+- @e2e exclude covered by tests/Unit/Service/File/FileChecksumTest.php::testAnUploadedFileCarriesItsSha256 and tests/Unit/Service/File/FileChecksumTest.php::testAnUnchangedFileChecksAsUnchanged (phpunit)
 
 ### Requirement: A file property refuses a file outside its declared types or size
 
@@ -1233,11 +1240,13 @@ A file property MAY declare the file types it accepts and a largest size. The sy
 - **GIVEN** the same property with a largest size of 5 MB
 - **WHEN** a user saves an object with a 12 MB PDF in `bijlage`
 - **THEN** the save is refused with a message that names the limit and the file's size
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\SaveObject\FileUploadGuardTest::testAPdfAboveTheLimitIsRefusedBySize
 
 #### Scenario: A property without a list accepts any safe file
 - **GIVEN** a file property that declares no types and no size
 - **WHEN** a user saves an object with a spreadsheet in it
 - **THEN** the file is stored
+- @e2e exclude the save path decides it, the same for every client; asserted by phpunit:Service\Object\SaveObject\FilePropertyHandlerTest::testAPropertyWithoutAListStoresASpreadsheet
 
 ### Requirement: A Files action attaches a file to a register object
 
@@ -1271,6 +1280,7 @@ that file to the chosen object through the same pipeline as the Files action.
 - **GIVEN** a Talk conversation with three messages and a user who may write to schema `case`
 - **WHEN** they run "Save chat to object" and pick a case
 - **THEN** a text file holding the three messages with their authors and times appears on the case's files leaf
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\Integration\TalkChatExporterTest::testThreeMessagesBecomeThreeLinesOldestFirst and phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\Integration\TalkChatExporterTest::testTheRouteAttachesTheTranscript
 
 ### Requirement: A reader can browse an object's folder without a share that outlives the read rule
 
@@ -1392,16 +1402,19 @@ When a write has no Nextcloud user (a token-authorised anonymous caller), openre
 - **WHEN** openregister attaches the tags
 - **THEN** both tags are created as openregister's file account and assigned to the file
 - **AND** afterwards the caller still has no user and incognito mode is as it was
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\TaggingHandlerAnonymousCreateTest::testAnAnonymousWriteCreatesTheObjectAndFieldTagsAsTheFileAccount
 
 #### Scenario: An anonymous caller cannot mint another tag
 - **GIVEN** a caller without a Nextcloud user
 - **WHEN** a write asks for the new tag `confidential`, or for the bare prefix `portaliq-form-field:`
 - **THEN** openregister does not create it as the file account
+- @e2e exclude covered by tests/Unit/Service/File/TaggingHandlerAnonymousCreateTest.php::testAnAnonymousCallerCannotMintAnotherTag (phpunit)
 
 #### Scenario: A signed-in caller is unchanged
 - **GIVEN** a signed-in user
 - **WHEN** a write asks for a new `portaliq-form-field:photo` tag
 - **THEN** Nextcloud decides with that user's own rights
+- @e2e exclude covered by tests/Unit/Service/File/TaggingHandlerAnonymousCreateTest.php::testASignedInCallerIsUnchanged (phpunit)
 
 ### Requirement: Adding a file to an object dispatches an event (REQ-OFAE-001)
 
@@ -1645,6 +1658,7 @@ Every file read of an object SHALL require read on that object, decided by the s
 - **WHEN** `behandelaar` lists the files of the submission
 - **THEN** the response lists both attachments
 - **AND** `behandelaar` can download each of them with its original bytes
+- @e2e exclude {a files API read with no screen of its own; asserted by phpunit:Controller\FilesControllerObjectAccessTest::testAHandlerGroupMemberListsTheIntakesAttachments (a member of the granted group lists both attachments, total 2)}
 
 #### Scenario: A user outside the authorized groups is refused
 
@@ -1653,6 +1667,7 @@ Every file read of an object SHALL require read on that object, decided by the s
 - **WHEN** `gewoon` lists the files of the submission
 - **THEN** the response is HTTP 404, as reading the object is
 - **AND** the response carries no file name, no file id and no file count
+- @e2e exclude {a files API refusal with no screen of its own; asserted by phpunit:Controller\FilesControllerObjectAccessTest::testANonMemberGets404AndNoFileList (a user in no read group gets 404 with no results and no total, and the files are never listed)}
 
 #### Scenario: A user outside the authorized groups cannot fetch a file by id
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -1704,6 +1719,7 @@ Every change to an object's files SHALL require update on that object, decided b
 - **WHEN** `lezer` uploads a file to it
 - **THEN** the response is HTTP 403
 - **AND** no file is created
+- @e2e exclude an HTTP contract (403) decided by the access check every upload route passes; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\File\ObjectFileAccessFailClosedTest::testAReaderWhoMayNotUpdateCannotAddAFile
 
 ### Requirement: Existing files move into OpenRegister's own account (REQ-OFOA-004)
 
@@ -1848,6 +1864,7 @@ Every OpenRegister upload path SHALL call `MalwareScanGate` on the bytes before 
 - **GIVEN** `files_antivirus` installed with a working scanner
 - **WHEN** an officer uploads the EICAR test file to a publication
 - **THEN** the upload is refused naming the file and the finding, and the publication has no new file
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Sharing\AccessLinkActsTest::testAnInfectedUploadIsRefusedAndNotStored
 
 #### Scenario: no scanner, no upload
 - **GIVEN** `files_antivirus` is not installed
@@ -1876,12 +1893,14 @@ For an archive, `MalwareScanGate` SHALL enumerate members with `ArchiveMemberEnu
 - **GIVEN** a zip holding a clean PDF and, one level down, a nested zip holding the EICAR file
 - **WHEN** it is uploaded to an object
 - **THEN** the upload is refused naming the nested member's path
+- @e2e exclude the refusal is the upload API's answer, and a browser suite cannot carry a live test signature; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\MalwareScanArchiveTest::testANestedInfectedMemberIsNamed and phpunit:OCA\OpenRegister\Tests\Unit\Service\File\MalwareScanArchiveTest::testAnEngineThatFlagsTheArchiveItselfStillNamesTheNestedMember
 
 #### Scenario: an encrypted member cannot pass unscanned
 
 - **GIVEN** a zip with one password-protected member
 - **WHEN** it is uploaded
 - **THEN** the upload is refused naming the encrypted member
+- @e2e exclude the refusal is the upload API's answer; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\MalwareScanArchiveTest::testAnEncryptedMemberRefusesTheArchive
 
 ### Requirement: A file can be created from a URL the product fetches itself (REQ-FCU-001)
 
@@ -1957,6 +1976,7 @@ A public download SHALL send `Repr-Digest` with the recorded digest. When the fi
 - **GIVEN** a published file whose bytes were replaced in Nextcloud Files
 - **WHEN** a visitor downloads it through the public share
 - **THEN** the download is refused, a `file.digest-mismatch` audit row is written and the operations console shows the alert
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\PublishedDigestReadTest::testAChangedFileIsRefusedAndAlerted
 
 #### Scenario: the public listing shows the digest
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -2004,3 +2024,4 @@ at the next reconcile, with the reason logged (#4473).
 - **GIVEN** a register shared with `team` and a user share an admin made by hand on the same folder
 - **WHEN** the setting is removed
 - **THEN** the group share is gone and the hand-made share remains
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\RegisterFilesShareTest::testSwitchingOffRemovesOurShare

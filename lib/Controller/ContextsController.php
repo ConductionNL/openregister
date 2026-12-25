@@ -32,18 +32,14 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ContextsControllerServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
@@ -55,34 +51,6 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  */
 class ContextsController extends Controller {
 	/**
-	 * The register and schema mappers.
-	 *
-	 * @var SchemaCatalogInterface
-	 */
-	private readonly SchemaCatalogInterface $catalog;
-
-	/**
-	 * The JSON-LD context service.
-	 *
-	 * @var JsonLdContextServiceInterface
-	 */
-	private readonly JsonLdContextServiceInterface $contextService;
-
-	/**
-	 * The session, to tell a signed-in caller from an anonymous one.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Answers whether a schema is readable anonymously.
-	 *
-	 * @var PermissionCheckInterface
-	 */
-	private readonly PermissionCheckInterface $permissions;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                      $request        The current request.
@@ -90,13 +58,9 @@ class ContextsController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		ContextsControllerServices $services,
+		private readonly ContextsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->catalog = $services->catalog;
-		$this->contextService = $services->contextService;
-		$this->userSession = $services->userSession;
-		$this->permissions = $services->permissions;
 	}//end __construct()
 
 	/**
@@ -114,10 +78,11 @@ class ContextsController extends Controller {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function register(string $register): DataResponse {
 		try {
-			$registerEntity = $this->catalog->registers()->find($register);
-		} catch (DoesNotExistException|\Exception $e) {
+			$registerEntity = $this->services->catalog->registers()->find($register);
+		} catch (\Exception $e) {
 			return new DataResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -126,7 +91,7 @@ class ContextsController extends Controller {
 			return new DataResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$contextMap = $this->contextService->buildRegisterContext(register: $registerEntity, schemas: $schemas);
+		$contextMap = $this->services->contextService->buildRegisterContext(register: $registerEntity, schemas: $schemas);
 		$etag = $this->buildEtag(register: $registerEntity, schemas: $schemas);
 
 		return $this->contextResponse(document: ['@context' => $contextMap], etag: $etag);
@@ -148,10 +113,11 @@ class ContextsController extends Controller {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function schema(string $register, string $schema): DataResponse {
 		try {
-			$registerEntity = $this->catalog->registers()->find($register);
-		} catch (DoesNotExistException|\Exception $e) {
+			$registerEntity = $this->services->catalog->registers()->find($register);
+		} catch (\Exception $e) {
 			return new DataResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -166,10 +132,10 @@ class ContextsController extends Controller {
 		// single-schema variant.
 		try {
 			$schemaEntity = (RegisterScopedSchemaResolvers::over(
-				registerMapper: $this->catalog->registers(),
-				schemaMapper: $this->catalog->schemas()
+				registerMapper: $this->services->catalog->registers(),
+				schemaMapper: $this->services->catalog->schemas()
 			))->resolveSchemaWithin(register: $registerEntity, schemaRef: $schema);
-		} catch (DoesNotExistException|\Exception $e) {
+		} catch (\Exception $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
 
@@ -177,7 +143,7 @@ class ContextsController extends Controller {
 			return new DataResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$contextMap = $this->contextService->buildSchemaContext(register: $registerEntity, schema: $schemaEntity);
+		$contextMap = $this->services->contextService->buildSchemaContext(register: $registerEntity, schema: $schemaEntity);
 		$etag = $this->buildEtag(register: $registerEntity, schemas: [$schemaEntity]);
 
 		return $this->contextResponse(document: ['@context' => $contextMap], etag: $etag);
@@ -195,7 +161,7 @@ class ContextsController extends Controller {
 		$schemas = [];
 		foreach ($register->getSchemas() as $schemaId) {
 			try {
-				$schemas[] = $this->catalog->schemas()->find($schemaId);
+				$schemas[] = $this->services->catalog->schemas()->find($schemaId);
 			} catch (\Throwable $e) {
 				// Skip unresolvable schema references; the context document
 				// covers the schemas that actually exist.
@@ -231,7 +197,7 @@ class ContextsController extends Controller {
 	 */
 	private function isPublished(Schema $schema): bool {
 		try {
-			return $this->permissions->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
+			return $this->services->permissions->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 		} catch (\Throwable $e) {
 			return false;
 		}
@@ -243,7 +209,7 @@ class ContextsController extends Controller {
 	 * @return bool True for an anonymous caller.
 	 */
 	private function isAnonymous(): bool {
-		return $this->userSession->getUser() === null;
+		return $this->services->userSession->getUser() === null;
 	}//end isAnonymous()
 
 	/**

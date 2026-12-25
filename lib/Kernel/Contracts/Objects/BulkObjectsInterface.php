@@ -72,6 +72,13 @@ interface BulkObjectsInterface
      * - Time complexity: O(N*M*P) → O(N*M)
      * - Processing speed: 2-3x faster for large datasets
      *
+     * Update semantics: a row whose uuid names a stored object updates it with
+     * the properties the row carries (an explicit null clears one) and keeps
+     * every property the row omits, whatever else is in the batch (the result
+     * says `updateMode: "merge"`). saveObject() replaces instead and
+     * patchObject() merges. Properties the schema does not declare are not
+     * stored; the result lists them per uuid under `droppedProperties`.
+     *
      * @param array           $objects       Array of objects in serialized format
      * @param BulkSaveOptions $options       The register and schema for rows that name none (optional
      *                                       filters for validation), whether to validate objects
@@ -160,8 +167,7 @@ interface BulkObjectsInterface
      * constructed on virtually every request, and this is the only method that needs
      * it.
      *
-     * @param RegisterSchemaRef $table      The register and schema ids whose objects are deleted
-     * @param bool              $hardDelete Whether to force hard delete (default: false)
+     * @param RegisterSchemaRef $table The register and schema ids whose objects are deleted
      *
      * @return (int|string[])[]
      *
@@ -171,11 +177,35 @@ interface BulkObjectsInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The hard/soft toggle mirrors the mapper primitive it wraps.
+     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     */
+    public function deleteObjectsOfTable(RegisterSchemaRef $table): array;
+
+    /**
+     * Hard-delete (remove the rows instead of marking them deleted): Delete all objects belonging to a specific schema
+     *
+     * Every object is snapshotted to the (hash-chained) audit trail before its row is
+     * touched, then the rows are removed in one bulk statement via MagicMapper.
+     *
+     * The work itself lives in SchemaDeletionService, which is shared with the schema
+     * cascade (`DELETE /api/schemas/{id}?deleteObjects=true`). It is resolved lazily
+     * from the container rather than constructor-injected: ObjectService is
+     * constructed on virtually every request, and this is the only method that needs
+     * it.
+     *
+     * @param RegisterSchemaRef $table The register and schema ids whose objects are deleted
+     *
+     * @return (int|string[])[]
+     *
+     * @throws \Exception If the deletion operation fails
+     *
+     * @phpstan-return array{deleted_count: int, deleted_uuids: array<int, string>, schema_id: int}
+     *
+     * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
      * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
      */
-    public function deleteObjectsOfTable(RegisterSchemaRef $table, bool $hardDelete=false): array;
+    public function hardDeleteObjectsOfTable(RegisterSchemaRef $table): array;
 
     /**
      * Delete all objects belonging to a specific register

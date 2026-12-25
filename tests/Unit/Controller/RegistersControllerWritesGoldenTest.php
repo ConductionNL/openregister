@@ -186,6 +186,32 @@ class RegistersControllerWritesGoldenTest extends TestCase {
 	}
 
 	/**
+	 * A register created at runtime answers 201 and drops the cached entry of its new id.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-create-register-at-runtime
+	 */
+	public function testCreatingARegisterAnswers201AndInvalidatesItsCache(): void {
+		$this->calls = [];
+		$recording = $this->answer(controller: $this->buildController(case: ['action' => 'create', 'user' => 'root', 'admin' => true, 'params' => ['title' => 'New']]), action: 'create');
+
+		$this->assertSame(201, $recording['status']);
+		$this->assertSame([['invalidate', 7]], array_values(array_filter($this->calls, static fn (array $call): bool => $call[0] === 'invalidate')));
+	}
+
+	/**
+	 * A PATCH of the register's schemas[] answers 200 and drops the register's cached entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-patch-register-schemas-field
+	 */
+	public function testPatchingTheSchemasListAnswers200AndInvalidatesTheRegister(): void {
+		$this->calls = [];
+		$recording = $this->answer(controller: $this->buildController(case: ['action' => 'patch', 'user' => 'root', 'admin' => true, 'params' => ['schemas' => [3, 4]]]), action: 'patch');
+
+		$this->assertSame(200, $recording['status']);
+		$this->assertSame([['invalidate', 7]], array_values(array_filter($this->calls, static fn (array $call): bool => $call[0] === 'invalidate')));
+	}
+
+	/**
 	 * @return array<string, mixed>
 	 */
 	private function answer(RegistersController $controller, string $action): array {

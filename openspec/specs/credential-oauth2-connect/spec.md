@@ -36,6 +36,7 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 - **WHEN** a start names a provider for which neither the request nor the instance configures an OAuth2 client
 - **THEN** the request is refused with 409, because the fault is the instance's configuration and not the caller's request
 - **AND** no pending state is left behind
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testStartAnswers409WhenTheProviderHasNoClientConfigured
 
 #### Scenario: A refusing instance server answers 502
 
@@ -47,6 +48,7 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 - **WHEN** a start registers a new client at a per-instance provider's server and a later step fails
 - **THEN** the client credential that start minted is deleted, its stored secret first
 - **AND** a client the start reused rather than minted is left in place
+- @e2e exclude {a failure path with no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testAStartThatFailsAfterMintingAClientRemovesIt (the minted client is discarded), ::testAFailedStartLeavesAClientItDidNotMintAlone (a reused client is left) and phpunit:Service\Credential\OAuth2ConnectionRepositoryTest::testADiscardDeletesTheSecretBeforeTheObject (the stored secret goes first)}
 
 #### Scenario: A start that fails after storing its state withdraws it
 
@@ -65,6 +67,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** any field of a `state` value is altered before the callback is reached
 - **THEN** the callback refuses it and mints nothing
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2StateServiceTest.php::testATamperedStateIsRefused (phpunit)
 
 #### Scenario: An expired state is refused
 
@@ -76,6 +79,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** a valid `state` is presented a second time
 - **THEN** the first presentation is honoured and the second is refused
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2StateServiceTest.php::testAReplayedStateIsRefused (phpunit)
 
 #### Scenario: The verifier never leaves the instance
 
@@ -116,16 +120,19 @@ When a verified-shape `state` names a callback URL that is not this instance's o
 - **WHEN** the relay receives a code whose state names an allow-listed instance callback
 - **THEN** the browser is redirected to that callback with the code and state intact
 - **AND** the relay makes no token request
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARelayForwardsToAnAllowListedTenantAndExchangesNothing
 
 #### Scenario: A relay refuses an unknown target
 
 - **WHEN** the state names a callback on an origin that is not on the allow-list
 - **THEN** the relay refuses the request and forwards nothing
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARelayRefusesAnUnknownTargetAndRegistersTheAttempt
 
 #### Scenario: A forged state cannot mint anywhere
 
 - **WHEN** a state the relay forwarded was not signed by the receiving instance
 - **THEN** the receiving instance refuses it on signature verification and mints nothing
+- @e2e exclude a forged state can only be sent over the API, no screen of its own; asserted by phpunit:Service\Credential\OAuth2StateServiceTest::testAStateWithADifferentSignatureIsRefused (signature verification refuses it) and phpunit:Controller\CredentialOauth2ControllerTest::testAnUnverifiableStateIsRefusedAndRegistersTheAttempt (nothing reaches the exchange)
 
 ### Requirement: Re-authorisation overrides the same credential
 
@@ -155,6 +162,7 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 
 - **WHEN** a connection for a provider with a revoke endpoint is disconnected
 - **THEN** the revoke request is made and the stored secret is then removed
+- @e2e exclude the order of the upstream revoke and the vault delete has no screen; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARevokeIsAttemptedBeforeTheLocalDisable (revoke, then disable) and phpunit:Service\Credential\OAuth2ConnectionLookupGoldenTest::testDisableAndDiscardWriteCustodyFirstAndPastAccessControl (the disable deletes the stored secret first)
 
 #### Scenario: An unreachable provider still disables the connection locally
 
@@ -184,6 +192,7 @@ For a provider whose catalogue entry declares client metadata served by the inst
 - **WHEN** a connection whose credential already carries a client identifier is re-authorised
 - **THEN** no new application is registered at the account's server
 - **AND** the existing client identifier and `clientCredentialRef` are reused
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2InstanceClientTest.php::testAReconnectReusesTheApplicationAlreadyPinnedToTheCredential (phpunit)
 
 ### Requirement: A connection records the account it speaks for
 
@@ -203,11 +212,13 @@ A failure of this call SHALL NOT undo or alter the connection: the credential st
 
 - **WHEN** a connection is minted for a provider with no identity declaration
 - **THEN** no additional call is made, and the connection carries the name the person gave it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Credential\OAuth2AccountIdentityTest::testAProviderThatDeclaresNoIdentityCallIsNotAsked
 
 #### Scenario: A failed identity call leaves a working connection alone
 
 - **WHEN** the identity call is refused, unreachable, or answers with something that is not JSON
 - **THEN** the stored token set is unchanged and the connection remains usable
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2AccountIdentityTest.php::testARefusedOrUnreachableIdentityCallRecordsNothingAndThrowsNothing and tests/Unit/Service/Credential/OAuth2AccountIdentityTest.php::testAnAnswerThatIsNotJsonIsIgnoredRatherThanRecordedAsEmpty (phpunit)
 
 ### Requirement: A person can connect, see and repair a connection from user settings
 

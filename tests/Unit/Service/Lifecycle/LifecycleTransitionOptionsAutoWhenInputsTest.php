@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
  * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
 class LifecycleTransitionOptionsAutoWhenInputsTest extends TestCase {
 
 	/**

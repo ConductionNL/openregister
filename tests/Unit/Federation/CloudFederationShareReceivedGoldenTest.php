@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider
  * @uses \OCA\OpenRegister\Db\FederatedShare
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CloudFederationShareReceivedGoldenTest extends TestCase {
 
 	/**

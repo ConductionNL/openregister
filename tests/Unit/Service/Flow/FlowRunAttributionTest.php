@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Flow\FlowUnattributed;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -424,6 +425,8 @@ class FlowRunAttributionTest extends TestCase {
 	 * somebody else's click would be a worse answer than none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-manual-run-acts-as-the-caller-not-the-flows-author
 	 */
 	public function testAnActingUserOutranksTheDocument(): void {
 		$run = $this->service($this->ownedFlow('alice', 'org-a'), 'org-b')
@@ -432,6 +435,62 @@ class FlowRunAttributionTest extends TestCase {
 		$this->assertSame('bob', $run->getTriggeredBy());
 		$this->assertSame('bob', $run->getRunAs());
 		$this->assertSame('org-b', $run->getOrganisation());
+	}
+
+	/**
+	 * A flow owned by A, run manually by B, runs as B and never as A.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-manual-run-acts-as-the-caller-not-the-flows-author
+	 */
+	public function testAManualRunByAnotherUserIsNeverTheOwnersRun(): void {
+		$run = $this->service($this->ownedFlow('alice', 'org-a'))
+			->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'manual', user: 'bob'));
+
+		$this->assertSame('bob', $run->getRunAs());
+		$this->assertNotSame('alice', $run->getRunAs(), "the flow's author must not answer for a click by someone else");
+	}
+
+	/**
+	 * Every dispatch path that can be queued here records a non-empty runAs and triggeredBy.
+	 *
+	 * @param string      $trigger  The dispatch path.
+	 * @param string|null $user     The caller, if the path has one.
+	 * @param string|null $declared The runAs the trigger node declares, if any.
+	 * @param string      $nodeType The first node's type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-run-records-both-values
+	 */
+	#[DataProvider('dispatchPaths')]
+	public function testARunRecordsBothValuesOnEveryDispatchPath(string $trigger, ?string $user, ?string $declared, string $nodeType): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'start', 'type' => $nodeType, 'config' => ($declared === null) ? [] : ['runAs' => $declared]],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$run = $this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: $trigger, user: $user));
+
+		$this->assertNotNull($run->getRunAs(), "a $trigger run must carry a runAs");
+		$this->assertNotSame('', $run->getRunAs());
+		$this->assertNotNull($run->getTriggeredBy(), "a $trigger run must carry a triggeredBy");
+		$this->assertNotSame('', $run->getTriggeredBy());
+	}
+
+	/**
+	 * The dispatch paths a run is queued from.
+	 *
+	 * @return array<string, array{string, string|null, string|null, string}>
+	 */
+	public static function dispatchPaths(): array {
+		return [
+			'manual'   => ['manual', 'bob', null, 'openregister.trigger-manual'],
+			'event'    => ['event', 'dave', null, 'openregister.trigger-event'],
+			'schedule' => ['schedule', null, 'carol', 'openregister.trigger-schedule'],
+		];
 	}
 
 	/**

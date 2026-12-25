@@ -85,7 +85,7 @@ final class DeferredEventQueue {
 		}
 
 		$uuid = (string)($argument['uuid'] ?? '');
-		AfterCommitQueue::defer(function () use ($jobList, $argument, $inline, $uuid): void {
+		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $inline, $uuid): void {
 			try {
 				$jobList->add(JobHandles::DEFERRED_OBJECT_EVENT, $argument);
 			} catch (Throwable $e) {

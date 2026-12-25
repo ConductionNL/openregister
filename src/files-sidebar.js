@@ -42,8 +42,10 @@ function prepare() {
 			),
 		]).then(
 			([{ ensureIntegrationRegistry }, { registerLibraryTranslations }]) => {
-				registerLibraryTranslations()
+				const libraryTranslationsReady = registerLibraryTranslations()
 				ensureIntegrationRegistry()
+				// The tab draws after the library's strings arrive: t() is not reactive.
+				return Promise.resolve(libraryTranslationsReady).catch(() => {})
 			},
 		)
 	}

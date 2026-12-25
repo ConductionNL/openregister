@@ -64,6 +64,7 @@ on the operations console.
 - **GIVEN** a sink location that cannot be written
 - **WHEN** an auditable act happens
 - **THEN** the database entry is written, a failure entry is recorded, and the console reports it
+- @e2e exclude covered by tests/Unit/Service/Audit/AuditSinkTest.php::testABrokenSinkIsLoudOnceAndCountsTheRest (phpunit; an unwritable sink location records one failure entry for the first miss, counts every unshipped entry and marks the sink unhealthy)
 
 ### Requirement: A write made with a token names the token, its owner and its consumer (REQ-ATS-002)
 
@@ -77,12 +78,14 @@ payloads SHALL NOT be stored.
 - **GIVEN** a field changed by a call made with a supplier's token
 - **WHEN** the entry is read
 - **THEN** it names the token, its owner, the consumer, and the value before and after
+- @e2e exclude covered by tests/Unit/Service/Audit/TokenAttributionTest.php::testTheEntryNamesTheTokenItsOwnerAndItsConsumer (phpunit)
 
 #### Scenario: no payload copy
 
 - **GIVEN** the same call carrying a body
 - **WHEN** the entry is read
 - **THEN** no request or response body is present
+- @e2e exclude covered by tests/Unit/Service/Audit/TokenAttributionTest.php::testNoRequestOrResponseBodyIsStored (phpunit)
 
 ### Requirement: Reported content keeps a copy that removal does not destroy (REQ-ATS-003)
 
@@ -103,6 +106,7 @@ content SHALL name the copy.
 - **GIVEN** the same copy
 - **WHEN** a user who is not a reviewer asks for it
 - **THEN** it is refused
+- @e2e exclude covered by tests/Unit/Service/Audit/ContentReportServiceTest.php::testTheCopyIsNotGenerallyReadable (phpunit)
 
 ### Requirement: A security-relevant setting change is announced (REQ-ATS-004)
 
@@ -116,12 +120,14 @@ announced as changed without being quoted.
 - **GIVEN** a setting marked security relevant
 - **WHEN** it changes
 - **THEN** the administrators are notified with the setting, the actor and both values
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\SecuritySettingAnnouncerTest::testTheAdministratorsHearWhenAccessControlIsSwitchedOff
 
 #### Scenario: a secret is announced without being shown
 
 - **GIVEN** a security-relevant setting holding a credential
 - **WHEN** it changes
 - **THEN** the notification says it changed and quotes neither value
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\SecuritySettingAnnouncerTest::testASecretIsAnnouncedWithoutEitherValue
 
 ### Requirement: A correction is its own act, with a required reason (REQ-RGC-003)
 
@@ -135,12 +141,14 @@ principal without the correction right SHALL be refused, naming the right.
 - **GIVEN** a principal holding the correction right
 - **WHEN** they correct a core value with a reason
 - **THEN** the value changes and the audit entry is a correction carrying the reason and both values
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testTheSavesUnsealedEntryIsRelabelled
 
 #### Scenario: no reason, no correction
 
 - **GIVEN** the same principal
 - **WHEN** they correct a value with no reason
 - **THEN** it is refused, naming the requirement
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testABlankReasonOrNoCorrectableValueIsRefused and phpunit:Controller\CorrectionsControllerTest::testNoReasonIsRefusedWithFourHundred
 
 #### Scenario: an auditor can separate corrections from updates
 
@@ -160,12 +168,14 @@ SHALL name how many edits it covers.
 - **GIVEN** no aggregation window
 - **WHEN** one actor makes two edits a minute apart
 - **THEN** two entries are recorded, in order
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\AuditAggregationServiceTest::testNothingMergesByDefault
 
 #### Scenario: a set window says what it merged
 
 - **GIVEN** a window of five minutes
 - **WHEN** one actor makes three edits inside it
 - **THEN** one entry is recorded, naming three edits
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\AuditAggregationServiceTest::testASetWindowMergesOnlyWhatFallsInside and phpunit:Service\Audit\AuditAggregationServiceTest::testAMergedEntryNamesHowManyEditsItCovers
 
 ### Requirement: A record's file metadata is corrected in one form (REQ-RGC-005)
 
@@ -178,11 +188,13 @@ per file actually changed, and a file left unchanged SHALL write none.
 - **GIVEN** an object with six files, three of them badly named
 - **WHEN** the three are renamed and saved together
 - **THEN** all three are renamed and three audit entries are written
+- @e2e exclude {the form's save result and audit writes are asserted in unit tests; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testThreeRenamesWriteThreeEntries (six rows, three renamed, exactly three renames and three logFileAction calls, three unchanged)}
 
 #### Scenario: nothing changed, nothing recorded
 
 - **GIVEN** the same form saved with no edits
 - **THEN** no audit entry is written
+- @e2e exclude {the form's save result and audit writes are asserted in unit tests; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testSavingWithNoEditsWritesNothing (no rename, no metadata change, no logFileAction)}
 
 ### Requirement: A read made on a person's behalf names its cause as a lookup
 
@@ -199,6 +211,7 @@ The audit cause vocabulary SHALL include `lookup`: a read the code made while se
 - **GIVEN** a scheduled job running with cause `scheduled` and run `job-7`
 - **WHEN** it reads object A inside a lookup
 - **THEN** the `read` row for A carries cause `scheduled` and run `job-7`
+- @e2e exclude covered by tests/Unit/Service/WriteCauseTest.php::testALookupInsideAScheduledJobKeepsTheJob (phpunit)
 
 #### Scenario: filtering out lookups
 
@@ -215,6 +228,7 @@ The audit trail SHALL hold an entry for every administrator action that changes 
 - **GIVEN** a schema `meldingen` whose read rule lists the group `behandelaars`
 - **WHEN** an administrator adds the group `stagiairs` to that rule
 - **THEN** the audit trail holds an entry naming the administrator, `meldingen`, and the rule before and after
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Listener\SchemaAuthorizationAuditListenerTest::testAWidenedReadRuleIsTraceable
 
 #### Scenario: A revoked token is traceable without its value
 - **GIVEN** an API token `koppeling-gis` owned by user `jan`
@@ -226,6 +240,7 @@ The audit trail SHALL hold an entry for every administrator action that changes 
 - **GIVEN** a schema `oude-meldingen` without objects
 - **WHEN** an administrator deletes it
 - **THEN** the audit trail holds an entry naming the administrator and `oude-meldingen`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Listener\EntityEditAuditListenerTest::testAnAdministratorDeletingASchemaIsNamedWithTheSchema (one schema.deleted row: user and display name of the administrator, schema id, slug oude-meldingen and title)
 
 ### Requirement: Every audit entry names the cause of the write (REQ-RCN-001)
 
@@ -257,6 +272,7 @@ on the named run.
 - **WHEN** the object is written
 - **THEN** the entry's cause is the one derived from the acting context
 - **AND** the attempt to supply a cause is recorded
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\AuditTrailClientSuppliedCauseTest::testAClientSuppliedCauseIsIgnoredAndRecorded
 
 #### Scenario: a create carrying a cause marks the created object only
 
@@ -264,6 +280,7 @@ on the named run.
 - **WHEN** the objects are written
 - **THEN** the audit entry of the created object records the attempt
 - **AND** the audit entry of the nested object does not
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Db\AuditTrailClientSuppliedCauseTest::testACreateCarriesTheMarkerToo and phpunit:Db\AuditTrailClientSuppliedCauseTest::testAnotherObjectsRowCarriesNoMarker
 
 ### Requirement: The cause survives deferred work (REQ-RCN-002)
 

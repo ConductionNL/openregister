@@ -2,7 +2,7 @@
 # This creates a REST API for Dolphin document parsing.
 # For demos and local development only, not a production image.
 
-FROM nvidia/cuda:13.5.0-runtime-ubuntu22.04@sha256:a69a11a11011db340c0c4572e7decb923f4bbbcd129f2b3cae878d48eeb4536a
+FROM nvidia/cuda:13.5.1-runtime-ubuntu22.04@sha256:2ee56a7dc53984d2ce0986a41e710fde4d957a22fad9d7779968d032db2d5bb0
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1

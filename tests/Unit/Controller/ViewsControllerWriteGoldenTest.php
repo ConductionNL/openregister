@@ -37,6 +37,10 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Search\Controller\ViewsController
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewEdits
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPaging
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewResponses
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\View\ViewAlert

@@ -48,6 +48,9 @@ use Psr\Log\NullLogger;
  * GetObject::find() on a schema served by an object source, with and without the read right.
  */
 #[CoversClass(GetObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectReadAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSourceReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectTableListing::class)]
 #[UsesClass(GetObjectSources::class)]
 #[UsesClass(ObjectFindRequest::class)]
 #[UsesClass(ReadScope::class)]
@@ -123,8 +126,10 @@ class GetObjectSourcedReadParityTest extends TestCase {
 
 		return new GetObject(
 			objectMapper: $mapper,
-			auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
-			readHistory: $this->createMock(ReadHistoryInterface::class),
+			audit: new \OCA\OpenRegister\Service\Object\GetObjectReadAudit(
+				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
+				readHistory: $this->createMock(ReadHistoryInterface::class)
+			),
 			sources: new GetObjectSources(objectSourceRegistry: $registry, logger: new NullLogger(), permissions: $permissions)
 		);
 	}//end getObject()
@@ -183,6 +188,8 @@ class GetObjectSourcedReadParityTest extends TestCase {
 	 * Denied and absent answer the same: a refused existing row reads exactly like an id the source lacks.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
 	 */
 	public function testDeniedAndAbsentAreIndistinguishable(): void {
 		$this->granted = false;

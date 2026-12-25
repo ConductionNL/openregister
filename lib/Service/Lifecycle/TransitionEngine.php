@@ -507,13 +507,13 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findVisibleSubject(string $objectId, bool $asSystem = false): ObjectEntity {
 		$notFound = sprintf('Object "%s" not found.', $objectId);
 
 		try {
-			$object = WriteCause::asLookup(fn () => $this->objectService->find(
+			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 				id: $objectId,
 				_rbac: ($asSystem === false),
 				_multitenancy: ($asSystem === false)
@@ -1009,7 +1009,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 *
 	 * @throws LifecycleProviderException When the object cannot be read back.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function reReadAfterProvider(string $tag, TransitionRequest $request): ObjectEntity {
 		$objectId = (string)$request->object->getUuid();
@@ -1017,7 +1017,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		// Re-read rather than trust the report: what the client is answered
 		// with is the stored object, including whatever the provider's own
 		// side effects stamped onto it.
-		$saved = WriteCause::asLookup(fn () => $this->objectService->find(
+		$saved = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $objectId,
 			_rbac: ($request->asSystem === false),
 			_multitenancy: ($request->asSystem === false)
@@ -1725,7 +1725,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$currentIndex = $at['index'];
 		$allowed      = $at['allowed'];
 		if ($allowed === 'any') {
-			return array_values(array_filter($siblings, static fn (int $i): bool => $i !== $currentIndex, ARRAY_FILTER_USE_KEY));
+			return array_values(array_filter($siblings, static fn (int $index): bool => $index !== $currentIndex, ARRAY_FILTER_USE_KEY));
 		}
 
 		$targets = [];

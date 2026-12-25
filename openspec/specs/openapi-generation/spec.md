@@ -497,12 +497,14 @@ mapper/service.
 - **WHEN** `GET /api/schemas/{id}/download` is called
 - **THEN** the response MUST return HTTP 200 with the schema's JSON document
 - **AND** an unknown id MUST return HTTP 404 with `{error: "Schema not found"}`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testDownloadReturnsSchema (200 with the schema as the body) and Controller\SchemasControllerTest::testDownloadReturns404WhenNotFound (404 with error "Schema not found")
 
 #### Scenario: Explore discovers undeclared properties
 - **GIVEN** a schema whose objects carry properties not present in the schema definition
 - **WHEN** `GET /api/schemas/{id}/explore` is called
 - **THEN** the response MUST list the discovered properties
 - **AND** `POST /api/schemas/{id}/update-from-exploration` MUST be able to apply selected discovered properties onto the schema
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by phpunit:Service\SchemaServiceTest::testExploreSchemaPropertiesDiscoversProperties (properties carried by objects but not declared are listed under discovered_properties) and testUpdateSchemaFromExplorationMergesAndSaves, plus newman:openregister-resource-routes 'Explore schema' and 'Update from exploration adds a property' (the selected property lands on the schema; Newman API Test Suite green on main 51701139)}
 
 #### Scenario: Related returns incoming and outgoing references
 @e2e exclude an HTTP contract (incoming, outgoing and total from GET /api/schemas/{id}/related) with no screen of its own; no screen exists yet for a schema's related schemas
@@ -679,6 +681,7 @@ no alias (standard protocol paths and already versioned paths).
 - **GIVEN** any page or capabilities request
 - **WHEN** the client reads `openregister.platform`
 - **THEN** it SHALL find `apiPath: "/api/v1"`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Capabilities\PlatformCapabilityTest::testTheVersionedApiPrefixIsPublished
 
 #### Scenario: an OpenRegister page calls no deprecated path
 
@@ -716,6 +719,36 @@ URN resolution, the schema breaking-change caller count) MUST accept the
 - **GIVEN** a link `/apps/openregister/api/v1/objects/{registerId}/{schemaId}/{uuid}`
 - **WHEN** the reference provider is asked to match it
 - **THEN** it SHALL match and resolve to that object
+
+### Requirement: Error responses never echo a secret-bearing path
+
+An address that is itself the credential (a flow webhook trigger, a run
+signal, a public case token, a calendar feed, a share link, an import
+progress token) MUST NOT be repeated in any error answer. The problem details
+of such a request SHALL have no `instance` member, and no member of the answer
+SHALL contain the token, under the unversioned and the `/api/v1/` path alike.
+
+#### Scenario: a webhook delivery with a bad signature
+@e2e exclude a machine-to-machine webhook answer with no screen; asserted by PHPUnit (ProblemDetailsMiddlewareTest)
+
+- **GIVEN** a flow with an incoming webhook trigger
+- **WHEN** a delivery to `/api/v1/flows/hooks/{token}` fails its signature check and is answered 401
+- **THEN** the answer SHALL be problem details without an `instance`
+- **AND** no member of the answer SHALL contain the token
+
+#### Scenario: the other refusals of a hook address
+@e2e exclude a machine-to-machine webhook answer with no screen; asserted by PHPUnit (ProblemDetailsMiddlewareTest)
+
+- **GIVEN** a request to a flow webhook address
+- **WHEN** it is answered 404 or 413
+- **THEN** the answer SHALL NOT contain the token
+
+#### Scenario: a share link that is gone
+@e2e exclude an error answer of a token address with no screen of its own; asserted by PHPUnit (ProblemDetailsMiddlewareTest)
+
+- **GIVEN** a share link under `/api/shared/{token}`
+- **WHEN** it is answered with an error
+- **THEN** the answer SHALL have no `instance` and SHALL NOT contain the token
 
 ## Current Implementation Status
 - **Fully implemented -- OAS generation from schemas**: `OasService` (`lib/Service/OasService.php`) generates OpenAPI specs from register/schema definitions via `createOas()`. It maps schema properties to OpenAPI types, generates paths for CRUD operations, and handles multi-register generation with operationId prefixing.

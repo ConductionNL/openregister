@@ -40,7 +40,22 @@ export function gitlabPublishBody(form) {
 	if (project === null) {
 		throw new Error('Namespace and project parameters are required')
 	}
-	const body = { namespace: project.namespace, project: project.project }
+	return {
+		namespace: project.namespace,
+		project: project.project,
+		...optionalFields(form),
+	}
+}
+
+/**
+ * The optional publish fields that hold a value, trimmed.
+ *
+ * @param {{branch: string, filePath: string, commitMessage: string}} form The form values.
+ * @return {object} The non-empty fields by request key.
+ * @spec exclude helper of gitlabPublishBody
+ */
+function optionalFields(form) {
+	const fields = {}
 	for (const [key, value] of [
 		['branch', form.branch],
 		['path', form.filePath],
@@ -48,8 +63,8 @@ export function gitlabPublishBody(form) {
 	]) {
 		const trimmed = String(value || '').trim()
 		if (trimmed !== '') {
-			body[key] = trimmed
+			fields[key] = trimmed
 		}
 	}
-	return body
+	return fields
 }

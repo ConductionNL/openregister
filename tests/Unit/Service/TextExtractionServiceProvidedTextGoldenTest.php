@@ -73,6 +73,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
 class TextExtractionServiceProvidedTextGoldenTest extends TestCase {
 
 	/**

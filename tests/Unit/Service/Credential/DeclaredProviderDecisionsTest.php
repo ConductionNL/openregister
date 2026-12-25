@@ -224,6 +224,63 @@ class DeclaredProviderDecisionsTest extends TestCase {
 		$this->assertNull($resolver->admittedEntry('alpha:codeberg'));
 	}
 
+	/**
+	 * A REJECTED DECLARATION IS NOT RE-OPENED BY RE-DISCOVERY: services built
+	 * afresh (the next request discovers the declaration file again) still
+	 * read the same digest as rejected, not pending, and do not resolve it.
+	 * Only a changed declaration, a new digest, asks for a decision again.
+	 *
+	 * @return void
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-a-rejected-declaration-stays-unusable
+	 */
+	public function testRediscoveryDoesNotReopenARejectedDigest(): void {
+		$entry = $this->codeberg();
+		$this->declare('alpha', ['alpha:codeberg' => $entry]);
+		[$decisions] = $this->services();
+		$decisions->decide('alpha:codeberg', 'rejected', 'admin');
+
+		[, $rediscovered] = $this->services();
+		$this->assertSame('rejected', $rediscovered->resolve('alpha:codeberg')['status']);
+		$this->assertNull($rediscovered->admittedEntry('alpha:codeberg'));
+
+		$entry['allowRules'][] = ['method' => 'GET', 'pathPattern' => '/users/*'];
+		file_put_contents($this->appsRoot . '/alpha/lib/Settings/credential-providers.json', (string)json_encode(['providers' => ['alpha:codeberg' => $entry]]));
+		[, $edited] = $this->services();
+		$this->assertSame('pending', $edited->resolve('alpha:codeberg')['status']);
+		$this->assertNull($edited->admittedEntry('alpha:codeberg'));
+	}//end testRediscoveryDoesNotReopenARejectedDigest()
+
+	/**
+	 * RE-ENABLING REQUIRES A MATCHING DIGEST: an approved declaration of an app
+	 * that is disabled does not resolve; re-enabled with the same declaration
+	 * the kept approval applies again; re-enabled with a changed declaration
+	 * the provider is pending instead.
+	 *
+	 * @return void
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-re-enabling-requires-a-matching-digest
+	 */
+	public function testReEnablingTheAppAppliesTheKeptApprovalOnlyToTheSameDigest(): void {
+		$entry = $this->codeberg();
+		$this->declare('alpha', ['alpha:codeberg' => $entry]);
+		[$decisions] = $this->services();
+		$this->assertSame('admitted', $decisions->decide('alpha:codeberg', 'approved', 'admin')['status']);
+
+		$this->installed = array_values(array_diff($this->installed, ['alpha']));
+		[, $disabled] = $this->services();
+		$this->assertNull($disabled->admittedEntry('alpha:codeberg'), 'a disabled app declares nothing');
+
+		$this->installed[] = 'alpha';
+		[, $reEnabled] = $this->services();
+		$this->assertSame('admitted', $reEnabled->resolve('alpha:codeberg')['status']);
+		$this->assertNotNull($reEnabled->admittedEntry('alpha:codeberg'));
+
+		$entry['allowRules'][] = ['method' => 'GET', 'pathPattern' => '/users/*'];
+		file_put_contents($this->appsRoot . '/alpha/lib/Settings/credential-providers.json', (string)json_encode(['providers' => ['alpha:codeberg' => $entry]]));
+		[, $changed] = $this->services();
+		$this->assertSame('pending', $changed->resolve('alpha:codeberg')['status']);
+		$this->assertNull($changed->admittedEntry('alpha:codeberg'));
+	}//end testReEnablingTheAppAppliesTheKeptApprovalOnlyToTheSameDigest()
+
 	public function testATransitionThatMeansNothingIsRefusedAndWritesNothing(): void {
 		$this->declare('alpha', ['alpha:codeberg' => $this->codeberg()]);
 		[$decisions] = $this->services();

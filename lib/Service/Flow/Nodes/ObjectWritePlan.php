@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCP\IUser;
 use Throwable;
 
@@ -125,6 +126,13 @@ final class ObjectWritePlan
 	public array $counts = ['created' => 0, 'updated' => 0, 'deleted' => 0];
 
 	/**
+	 * The step's sync options: keep, compare, lifecycle and item outcomes.
+	 *
+	 * @var ObjectWriteSync
+	 */
+	public readonly ObjectWriteSync $sync;
+
+	/**
 	 * The run context.
 	 *
 	 * @var array
@@ -159,6 +167,7 @@ final class ObjectWritePlan
 		public readonly Register $register,
 		public readonly Schema $schema,
 	) {
+		$this->sync = new ObjectWriteSync(config: $config);
 	}//end __construct()
 
 	/**
@@ -325,8 +334,15 @@ final class ObjectWritePlan
 			'message' => $exception->getMessage(),
 		];
 
-		return FlowItems::item(json: $json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index));
+		$item->outcome = FlowWriteOutcomes::FAILED;
+		$item->error = $exception->getMessage();
+
+		return $this->sync->withOutcome(
+			output: FlowItems::item(json: $json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index)),
+			item: $item
+		);
 	}//end failedItem()
+
 
 	/**
 	 * Write this hop's write tally onto the run log, via the context's report handle.

@@ -68,14 +68,14 @@ final class PdfStripPass {
 	 * Count removals of one kind.
 	 *
 	 * @param string $kind The kind: annotations-, embeddedFiles-, javascript-, openActions- or additionalActionsRemoved.
-	 * @param int    $by   How many were removed.
+	 * @param int    $amount How many were removed.
 	 *
 	 * @phpstan-param 'annotationsRemoved'|'embeddedFilesRemoved'|'javascriptRemoved'|'openActionsRemoved'|'additionalActionsRemoved' $kind
 	 *
 	 * @return void
 	 */
-	public function count(string $kind, int $by = 1): void {
-		$this->removed[$kind] += $by;
+	public function count(string $kind, int $amount = 1): void {
+		$this->removed[$kind] += $amount;
 	}//end count()
 
 	/**
@@ -88,6 +88,23 @@ final class PdfStripPass {
 	public function preserve(array $attachment): void {
 		$this->preserved[] = ['name' => $attachment['name'], 'relationship' => $attachment['relationship']];
 	}//end preserve()
+
+	/**
+	 * Remove a dictionary's additional actions (/AA), counting them.
+	 *
+	 * @param mixed $value The dictionary, changed in place.
+	 *
+	 * @return bool Whether /AA was removed.
+	 */
+	public function dropAdditionalActions(mixed $value): bool {
+		if (isset($value['AA']) === false) {
+			return false;
+		}
+
+		unset($value['AA']);
+		$this->count(kind: 'additionalActionsRemoved');
+		return true;
+	}//end dropAdditionalActions()
 
 	/**
 	 * What was removed and kept.

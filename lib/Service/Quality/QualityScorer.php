@@ -322,7 +322,7 @@ class QualityScorer implements QualityScorerInterface {
 			return 1.0;
 		}
 
-		return $this->decay(ageDays: ($ageSeconds / 86400.0), rule: $rule);
+		return $this->decay(ageDays: ((float) $ageSeconds / 86400.0), rule: $rule);
 	}//end scoreFreshness()
 
 	/**

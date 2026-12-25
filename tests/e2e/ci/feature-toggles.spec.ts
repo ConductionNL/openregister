@@ -74,10 +74,14 @@ test.describe('feature-toggles', () => {
 	})
 	test.setTimeout(120_000)
 
+	// Whether petstore declares the toggle. A skipped test still runs its
+	// afterEach, so the reset below must not ask a plane that is not there.
+	let declared = false
+
 	test.beforeEach(async ({ request }) => {
 		const response = await request.get(SETTINGS)
 		const body = response.ok() ? await response.json() : null
-		const declared = (body?.featureDeclarations ?? []).some(
+		declared = (body?.featureDeclarations ?? []).some(
 			(feature: { key?: string }) => feature?.key === KEY,
 		)
 		test.skip(
@@ -87,7 +91,9 @@ test.describe('feature-toggles', () => {
 	})
 
 	test.afterEach(async ({ request }) => {
-		await setToggle(request, true)
+		if (declared) {
+			await setToggle(request, true)
+		}
 	})
 
 	// @e2e apphost-settings-plane::an-administrator-switches-a-feature-off

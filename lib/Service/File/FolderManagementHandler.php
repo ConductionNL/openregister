@@ -21,28 +21,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
-use OCA\OpenRegister\Service\SystemOperationContext;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
-use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
-use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handles folder management operations for files.
@@ -73,66 +64,79 @@ use Psr\Log\LoggerInterface;
  */
 class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFoldersInterface {
 	/**
-	 * Application group name.
+	 * Root folder, mappers, session, groups, logger, event dispatcher, mount cache and register folder recorder.
 	 *
-	 * @var string
+	 * @var FolderManagementHandlerServices
 	 */
-	private const APP_GROUP = 'openregister';
+	private readonly FolderManagementHandlerServices $services;
+
+	/**
+	 * The managed folder tree: its root and which paths lie inside it.
+	 *
+	 * @var ManagedFolderPaths
+	 */
+	private readonly ManagedFolderPaths $paths;
+
+	/**
+	 * The default-deny folder bind check.
+	 *
+	 * @var FolderBindGuard
+	 */
+	private readonly FolderBindGuard $bindGuard;
+
+	/**
+	 * The user a folder bind is checked for.
+	 *
+	 * @var FolderBindActor
+	 */
+	private readonly FolderBindActor $bindActor;
+
+	/**
+	 * Whether a stored folder id names a managed folder.
+	 *
+	 * @var ManagedFolderCheck
+	 */
+	private readonly ManagedFolderCheck $managedCheck;
+
+	/**
+	 * Creates folder paths in the openregister account's home.
+	 *
+	 * @var FolderPathCreator
+	 */
+	private readonly FolderPathCreator $pathCreator;
+
+	/**
+	 * The folder ids registers and objects record.
+	 *
+	 * @var EntityFolderRecords
+	 */
+	private readonly EntityFolderRecords $records;
 
 	/**
 	 * Constructor for FolderManagementHandler.
 	 *
-	 * @param IRootFolder $rootFolder Root folder for file operations.
-	 * @param MagicMapperInterface $objectEntityMapper Mapper for object entities.
-	 * @param RegisterMapperInterface $registerMapper Mapper for registers.
-	 * @param IUserSession $userSession User session for user context.
-	 * @param IGroupManager $groupManager Group manager for group operations.
-	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param IEventDispatcher $eventDispatcher Announces a refused folder bind (FolderAccessDeniedEvent); Compliance audits it.
-	 * @param IUserMountCache $mountCache Mount cache, used to recognise a folder OpenRegister manages
-	 *                                    without setting up the owning user's mounts.
-	 * @param RegisterFolderRecordsInterface $folderRecorder Records a register's folder id as bookkeeping, so a
-	 *                                                       first upload needs no register-update permission.
-	 * @param FileAccountInterface|null $fileService The openregister file account (FileService hands itself in;
-	 *                                               injected lazily to avoid a circular dependency).
-	 * @param ContainerInterface|null $container Resolves the file account on first use when nothing
-	 *                                           has injected it yet (see fileService()).
-	 * @param DocumentStore|null $documentStore The document store, when one is wired.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
+	 * @param FolderManagementHandlerServices $services      Root folder, mappers, session, groups, logger, event
+	 *                                                       dispatcher, mount cache and register folder recorder.
+	 * @param FileAccountInterface|null       $fileService   The openregister file account (FileService hands itself in;
+	 *                                                       injected lazily to avoid a circular dependency).
+	 * @param ContainerInterface|null         $container     Resolves the file account on first use when nothing
+	 *                                                       has injected it yet (see fileService()).
+	 * @param DocumentStore|null              $documentStore The document store, when one is wired.
 	 */
 	public function __construct(
-		private readonly IRootFolder $rootFolder,
-		private readonly MagicMapperInterface $objectEntityMapper,
-		private readonly RegisterMapperInterface $registerMapper,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
-		private readonly IEventDispatcher $eventDispatcher,
-		private readonly IUserMountCache $mountCache,
-		private readonly RegisterFolderRecordsInterface $folderRecorder,
+		FolderManagementHandlerServices $services,
 		private ?FileAccountInterface $fileService = null,
 		private readonly ?ContainerInterface $container = null,
-		private readonly ?DocumentStore $documentStore = null,
+		?DocumentStore $documentStore = null,
 	) {
+		$this->services     = $services;
+		$this->paths        = new ManagedFolderPaths(documentStore: $documentStore);
+		$this->pathCreator  = new FolderPathCreator(services: $services, paths: $this->paths);
+		$this->records      = new EntityFolderRecords(services: $services, paths: $this->paths);
+		$this->bindGuard    = new FolderBindGuard(services: $services);
+		$this->bindActor    = new FolderBindActor(services: $services, fileAccount: $this->fileService(...));
+		$this->managedCheck = new ManagedFolderCheck(services: $services, paths: $this->paths);
 	}//end __construct()
-
-	/**
-	 * The document store root every managed folder sits under.
-	 *
-	 * Without a DocumentStore (a handler built by hand) it is the default root.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function documentRoot(): string {
-		if ($this->documentStore === null) {
-			return DocumentStore::DEFAULT_ROOT;
-		}
-
-		return $this->documentStore->root();
-	}//end documentRoot()
 
 	/**
 	 * Set the openregister file account the handler reads the system account from.
@@ -189,7 +193,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 				$this->setFileService(fileService: $resolved);
 			}
 		} catch (\Throwable $e) {
-			$this->logger->warning(
+			$this->services->logger->warning(
 				message: '[FolderManagementHandler] The file account could not be resolved: '.$e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -239,7 +243,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @return void
 	 */
 	private function logEntityFolderFailure(Exception $exception): void {
-		$this->logger->error(
+		$this->services->logger->error(
 			message: '[FolderManagementHandler] Failed to create folder for entity: {message}',
 			context: [
 				'file' => __FILE__,
@@ -286,10 +290,10 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 
 		// Create the folder path and node.
 		$registerFolderName = $this->getRegisterFolderName(register: $register);
-		$folderNode = $this->createFolderPath(folderPath: $this->documentRoot() . '/' . $registerFolderName);
-		$this->recordRegisterFolder(register: $register, folderNode: $folderNode);
+		$folderNode = $this->createFolderPath(folderPath: $this->paths->root() . '/' . $registerFolderName);
+		$this->records->recordRegisterFolder(register: $register, folderNode: $folderNode);
 
-		$this->logger->debug(
+		$this->services->logger->debug(
 			message: '[FolderManagementHandler] Created register folder with ID: ' . $folderNode->getId(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -309,7 +313,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	private function existingRegisterFolder(?string $folderProperty): ?Folder {
 		$existingFolder = $this->getExistingFolderFromProperty(folderProperty: $folderProperty);
 		if ($existingFolder !== null) {
-			$this->logger->debug(
+			$this->services->logger->debug(
 				message: '[FolderManagementHandler] Register folder already exists with ID: ' . $folderProperty,
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -317,29 +321,6 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 
 		return $existingFolder;
 	}//end existingRegisterFolder()
-
-	/**
-	 * Store the folder ID on the register instead of the path.
-	 *
-	 * One column, only while it still holds what the register carries now, so a
-	 * folder another request recorded first stays.
-	 *
-	 * @param Register $register   The register, still carrying the folder id it was read with.
-	 * @param Folder   $folderNode The folder just created.
-	 *
-	 * @return void
-	 */
-	private function recordRegisterFolder(Register $register, Folder $folderNode): void {
-		$folderId = (string)$folderNode->getId();
-		$recorded = $this->folderRecorder->record(registerId: (int)$register->getId(), expected: $register->getFolder(), folderId: $folderId);
-		$register->setFolder($folderId);
-		if ($recorded === false) {
-			$this->logger->debug(
-				message: '[FolderManagementHandler] Register folder id was recorded by another request first; using folder ' . $folderId,
-				context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $register->getId()]
-			);
-		}
-	}//end recordRegisterFolder()
 
 	/**
 	 * Creates a folder for an ObjectEntity nested under the register folder.
@@ -397,7 +378,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 
 		$existingFolder = $this->getExistingFolderFromProperty(folderProperty: $folderProperty);
 		if ($existingFolder !== null) {
-			$this->logger->debug(
+			$this->services->logger->debug(
 				message: '[FolderManagementHandler] Object folder already exists with ID: ' . $folderProperty,
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -421,7 +402,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 		$existingFolder = $this->assertFolderIsAccessible(
 			check: new FolderAccessCheck(folderId: $folderId, currentUser: $currentUser, objectEntity: $objectEntity)
 		);
-		$this->logger->debug(
+		$this->services->logger->debug(
 			message: '[FolderManagementHandler] Object folder bind verified (ID: ' . $folderId . ')',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -463,10 +444,10 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 		// Store the folder ID as bookkeeping: one column, no lifecycle events, so
 		// a request that only reads the object's files does not save the object.
 		if ($objectEntity instanceof ObjectEntity === true) {
-			$this->recordObjectFolder(objectEntity: $objectEntity, folderId: (string)$objectFolder->getId());
+			$this->records->recordObjectFolder(objectEntity: $objectEntity, folderId: (string)$objectFolder->getId());
 		}
 
-		$this->logger->debug(
+		$this->services->logger->debug(
 			message: '[FolderManagementHandler] Created object folder with ID: ' . $objectFolder->getId(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -490,7 +471,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 */
 	#[\Override]
 	public function getRegisterFolderById(Register $register): Folder|null {
-		$folderId = $this->storedRegisterFolderId(register: $register);
+		$folderId = $this->records->storedRegisterFolderId(register: $register);
 		if ($folderId === null) {
 			return $this->createRegisterFolderById(register: $register);
 		}
@@ -502,87 +483,9 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 			return $folder;
 		}
 
-		return $this->recreateRegisterFolder(register: $register);
-	}//end getRegisterFolderById()
-
-	/**
-	 * The folder id a register stores, or null (logged) when it stores none or a legacy path.
-	 *
-	 * @param Register $register The register.
-	 *
-	 * @return int|null The folder id.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function storedRegisterFolderId(Register $register): int|null {
-		$folderProperty = $register->getFolder();
-
-		// Handle legacy cases where folder might be null, empty string, or a non-numeric string path.
-		if ($folderProperty === null || $folderProperty === '') {
-			$this->logLegacyRegisterFolder(register: $register);
-			return null;
-		}
-
-		// At this point $folderProperty is a non-empty string.
-		// Check if it's a numeric string (folder ID) or a legacy path.
-		if (is_numeric($folderProperty) === false) {
-			$this->logInvalidRegisterFolderType(register: $register);
-			return null;
-		}
-
-		return (int)$folderProperty;
-	}//end storedRegisterFolderId()
-
-	/**
-	 * Log a register without a stored folder; a new folder is created.
-	 *
-	 * @param Register $register The register.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function logLegacyRegisterFolder(Register $register): void {
-		$regId = $register->getId();
-		$this->logger->debug(
-			message: "[FolderManagementHandler] Register $regId has legacy folder property, creating new folder",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logLegacyRegisterFolder()
-
-	/**
-	 * Log a register whose stored folder is a path, not an id; a new folder is created.
-	 *
-	 * @param Register $register The register.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function logInvalidRegisterFolderType(Register $register): void {
-		$registerId = $register->getId();
-		$this->logger->warning(
-			message: "[FolderManagementHandler] Invalid folder ID type for register {$registerId}, creating new folder",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logInvalidRegisterFolderType()
-
-	/**
-	 * If stored ID is invalid, recreate the folder.
-	 *
-	 * @param Register $register The register whose stored folder id finds no folder.
-	 *
-	 * @return Folder The new folder.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function recreateRegisterFolder(Register $register): Folder {
-		$this->logger->warning(
-			message: "[FolderManagementHandler] Register {$register->getId()} has invalid folder ID, recreating folder",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
+		$this->records->warnRecreatingRegisterFolder(register: $register);
 		return $this->createRegisterFolderById(register: $register);
-	}//end recreateRegisterFolder()
+	}//end getRegisterFolderById()
 
 	/**
 	 * Remove the folder of a register whose row was just deleted.
@@ -608,64 +511,22 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 */
 	#[\Override]
 	public function deleteRegisterFolder(Register $register): bool {
-		$folder = $this->removableRegisterFolder(register: $register);
+		$folder = $this->records->removableRegisterFolder(
+			register: $register,
+			nodeById: fn (int $nodeId): ?Node => $this->getNodeById(nodeId: $nodeId)
+		);
 		if ($folder === null) {
 			return false;
 		}
 
 		$folder->delete();
-		$this->logger->info(
+		$this->services->logger->info(
 			message: '[FolderManagementHandler] Removed folder ' . $register->getFolder() . ' of deleted register ' . $register->getId(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 
 		return true;
 	}//end deleteRegisterFolder()
-
-	/**
-	 * The folder a deleted register may remove: its recorded id, no other register's, inside the register tree.
-	 *
-	 * @param Register $register The register whose row was deleted.
-	 *
-	 * @return Folder|null The folder, or null when there is nothing this register may remove.
-	 */
-	private function removableRegisterFolder(Register $register): ?Folder {
-		$folderId = (string)($register->getFolder() ?? '');
-		if (ctype_digit($folderId) === false || $this->isKeptForAnotherRegister(register: $register, folderId: $folderId) === true) {
-			return null;
-		}
-
-		$folder = $this->getNodeById(nodeId: (int)$folderId);
-		if ($folder instanceof Folder === true && $this->isRegisterFolderPath(path: $folder->getPath()) === true) {
-			return $folder;
-		}
-
-		$this->logger->warning(
-			message: '[FolderManagementHandler] Kept folder ' . $folderId . ' of deleted register ' . $register->getId() . ': it is not a register folder',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		return null;
-	}//end removableRegisterFolder()
-
-	/**
-	 * Whether another register records the folder, so a deleted register keeps it.
-	 *
-	 * @param Register $register The register whose row was deleted.
-	 * @param string   $folderId Its recorded folder id.
-	 *
-	 * @return bool True when the folder stays.
-	 */
-	private function isKeptForAnotherRegister(Register $register, string $folderId): bool {
-		if ($this->folderRecorder->isRecordedByAnotherRegister(folderId: $folderId, registerId: (int)$register->getId()) === false) {
-			return false;
-		}
-
-		$this->logger->info(
-			message: '[FolderManagementHandler] Kept folder ' . $folderId . ' of deleted register ' . $register->getId() . ': another register records it',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		return true;
-	}//end isKeptForAnotherRegister()
 
 	/**
 	 * Get the object folder for an object entity.
@@ -689,7 +550,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 
 		// Handle legacy cases where folder might be null, empty string, or a non-numeric string path.
 		if (self::isLegacyFolderProperty(folderProperty: $folderProperty) === true) {
-			$this->logLegacyObjectFolder(objectEntity: $objectEntity);
+			$this->records->logLegacyObjectFolder(objectEntity: $objectEntity);
 			return $this->createObjectFolderById(objectEntity: $objectEntity, options: new ObjectFolderOptions(registerId: $registerId));
 		}
 
@@ -703,7 +564,8 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 			return $folder;
 		}
 
-		return $this->recreateObjectFolder(objectEntity: $objectEntity);
+		$this->records->warnRecreatingObjectFolder(objectEntity: $objectEntity);
+		return $this->createObjectFolderById(objectEntity: $objectEntity);
 	}//end getObjectFolder()
 
 	/**
@@ -738,45 +600,6 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	}//end isLegacyFolderProperty()
 
 	/**
-	 * Log an object without a stored folder id; a new folder is created.
-	 *
-	 * @param ObjectEntity|string $objectEntity The object entity or UUID.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function logLegacyObjectFolder(ObjectEntity|string $objectEntity): void {
-		$objectEntityId = $objectEntity;
-		if ($objectEntity instanceof ObjectEntity) {
-			$objectEntityId = $objectEntity->getId();
-		}
-
-		$this->logger->debug(
-			message: "[FolderManagementHandler] Object $objectEntityId has legacy folder property, creating new folder",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logLegacyObjectFolder()
-
-	/**
-	 * If stored ID is invalid, recreate the folder.
-	 *
-	 * @param ObjectEntity|string $objectEntity The object whose stored folder id finds no folder.
-	 *
-	 * @return Folder The new folder.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function recreateObjectFolder(ObjectEntity|string $objectEntity): Folder {
-		$this->logger->warning(
-			message: "[FolderManagementHandler] Object {$objectEntity->getId()} has invalid folder ID, recreating folder",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-
-		return $this->createObjectFolderById(objectEntity: $objectEntity);
-	}//end recreateObjectFolder()
-
-	/**
 	 * Creates a folder for an ObjectEntity and returns the folder ID without updating the object.
 	 *
 	 * This method creates a folder structure for an Object Entity within its parent
@@ -799,13 +622,13 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	#[\Override]
 	public function createObjectFolderWithoutUpdate(ObjectEntity $objectEntity, ?IUser $currentUser = null): int {
 		// Ensure register folder exists first.
-		$register = $this->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
+		$register = $this->services->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
 		$registerFolder = $this->createRegisterFolderById(register: $register, currentUser: $currentUser);
 
 		// Create object folder within the register folder.
 		$objectFolder = $this->createObjectFolderInRegister(registerFolder: $registerFolder, objectEntity: $objectEntity);
 
-		$this->logger->debug(
+		$this->services->logger->debug(
 			message: '[FolderManagementHandler] Created object folder with ID: ' . $objectFolder->getId(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -832,141 +655,8 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	public function createFolderPath(string $folderPath): Folder {
 		$folderPath = trim(string: $folderPath, characters: '/');
 
-		// Get the open registers user folder.
-		$userFolder = $this->getOpenRegisterUserFolder();
-
-		// Check if folder exists and if not create it.
-		try {
-			$this->ensureDocumentRoot(userFolder: $userFolder);
-			$folder = $this->getOrCreateFolder(parent: $userFolder, path: $folderPath);
-			$this->logger->debug(
-				message: $this->folderPathOutcome(created: $folder['created'], folderPath: $folderPath),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
-			return $folder['node'];
-		} catch (NotPermittedException $e) {
-			throw $this->folderPathRefused(folderPath: $folderPath, refusal: $e);
-		}
+		return $this->pathCreator->create(userFolder: $this->getOpenRegisterUserFolder(), folderPath: $folderPath);
 	}//end createFolderPath()
-
-	/**
-	 * Log that Nextcloud refused a folder path and return the failure to throw.
-	 *
-	 * @param string                $folderPath The path.
-	 * @param NotPermittedException $refusal    Nextcloud's refusal.
-	 *
-	 * @return Exception The failure.
-	 */
-	private function folderPathRefused(string $folderPath, NotPermittedException $refusal): Exception {
-		$this->logger->error(
-			message: "[FolderManagementHandler] Can't create folder $folderPath: " . $refusal->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		return new Exception("Can't create folder $folderPath");
-	}//end folderPathRefused()
-
-	/**
-	 * The root folder: created when missing, together with the openregister group.
-	 *
-	 * @param Folder $userFolder The openregister account's home.
-	 *
-	 * @return void
-	 *
-	 * @throws NotPermittedException When Nextcloud refuses to create the root folder.
-	 */
-	private function ensureDocumentRoot(Folder $userFolder): void {
-		$root = $this->getOrCreateFolder(parent: $userFolder, path: $this->documentRoot());
-		if ($root['created'] === true && $this->groupManager->groupExists(self::APP_GROUP) === false) {
-			$this->groupManager->createGroup(self::APP_GROUP);
-		}
-	}//end ensureDocumentRoot()
-
-	/**
-	 * The debug line of a folder path: created, or already there.
-	 *
-	 * @param bool   $created    Whether the folder was just created.
-	 * @param string $folderPath The path.
-	 *
-	 * @return string The message.
-	 */
-	private function folderPathOutcome(bool $created, string $folderPath): string {
-		if ($created === true) {
-			return "[FolderManagementHandler] Created folder: $folderPath";
-		}
-
-		return "[FolderManagementHandler] This folder already exists: $folderPath";
-	}//end folderPathOutcome()
-
-	/**
-	 * Get a folder, creating it when it is missing; take one a concurrent request just created.
-	 *
-	 * Two first uploads into a register can both find no folder and both call
-	 * newFolder(); the second is refused because the folder now exists. Looking
-	 * once more turns that refusal into the folder both uploads need.
-	 *
-	 * @param Folder $parent The folder to look in.
-	 * @param string $path The path below it.
-	 *
-	 * @return array{node: Folder, created: bool} The folder, and whether this call created it.
-	 *
-	 * @throws NotPermittedException When the folder cannot be created and does not exist.
-	 * @throws Exception             When a file, not a folder, sits at the path.
-	 */
-	private function getOrCreateFolder(Folder $parent, string $path): array {
-		$existing = $this->findNode(parent: $parent, path: $path);
-		if ($existing !== null) {
-			return ['node' => $this->asFolder(node: $existing, path: $path), 'created' => false];
-		}
-
-		try {
-			return ['node' => $parent->newFolder($path), 'created' => true];
-		} catch (NotPermittedException $refused) {
-			$existing = $this->findNode(parent: $parent, path: $path);
-			if ($existing === null) {
-				throw $refused;
-			}
-
-			return ['node' => $this->asFolder(node: $existing, path: $path), 'created' => false];
-		}
-	}//end getOrCreateFolder()
-
-	/**
-	 * The node at a folder path, refused when it is a file.
-	 *
-	 * A file named like a register folder used to be handed back as the folder;
-	 * its id was then stored on the register and every later lookup failed.
-	 *
-	 * @param Node   $node The node found at the path.
-	 * @param string $path The path, for the refusal.
-	 *
-	 * @return Folder
-	 *
-	 * @throws Exception When the node is a file.
-	 */
-	private function asFolder(Node $node, string $path): Folder {
-		if ($node instanceof Folder === false) {
-			throw new Exception('Folder ' . $path . ' is a file, not a folder');
-		}
-
-		return $node;
-	}//end asFolder()
-
-	/**
-	 * The node at a path below a folder, or null when there is none.
-	 *
-	 * @param Folder $parent The folder to look in.
-	 * @param string $path The path below it.
-	 *
-	 * @return Node|null
-	 */
-	private function findNode(Folder $parent, string $path): ?Node {
-		try {
-			return $parent->get($path);
-		} catch (NotFoundException) {
-			return null;
-		}
-	}//end findNode()
 
 	/**
 	 * Public interface to create a folder (delegates to createFolderPath).
@@ -1060,10 +750,10 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 			// object's files follow the object's rule, not the home of whoever
 			// saved first, so no person's home may hold a managed folder.
 			$user = $this->getSystemAccount();
-			$userFolder = $this->rootFolder->getUserFolder($user->getUID());
+			$userFolder = $this->services->rootFolder->getUserFolder($user->getUID());
 			return $userFolder;
 		} catch (Exception $e) {
-			$this->logger->error(
+			$this->services->logger->error(
 				message: '[FolderManagementHandler] Failed to get OpenRegister user folder: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -1113,7 +803,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 				return $nodes[0];
 			}
 		} catch (Exception $e) {
-			$this->logger->debug(
+			$this->services->logger->debug(
 				message: "[FolderManagementHandler] User folder lookup failed for node $nodeId: " . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -1133,12 +823,12 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 */
 	private function nodeFromRootFolder(int $nodeId): Node|null {
 		try {
-			$nodes = $this->rootFolder->getById($nodeId);
+			$nodes = $this->services->rootFolder->getById($nodeId);
 			if (empty($nodes) === false) {
 				return $nodes[0];
 			}
 		} catch (Exception $e) {
-			$this->logger->error(
+			$this->services->logger->error(
 				message: "[FolderManagementHandler] Root folder lookup also failed for node $nodeId: " . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -1187,7 +877,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	#[\Override]
 	public function isManagedNode(Node $node): bool {
 		try {
-			return $this->isManagedFolderPath(path: $node->getPath());
+			return $this->paths->isManagedFolderPath(path: $node->getPath());
 		} catch (Exception $e) {
 			return false;
 		}
@@ -1212,7 +902,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	#[\Override]
 	public function getObjectForFile(Node $file): ?ObjectEntity {
 		try {
-			return (new ManagedFileOwnerLookup(objects: $this->objectEntityMapper))->find(file: $file);
+			return (new ManagedFileOwnerLookup(objects: $this->services->objectEntityMapper))->find(file: $file);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -1246,7 +936,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @phpstan-return IUser|null
 	 */
 	private function getCurrentUser(): ?IUser {
-		return $this->userSession->getUser();
+		return $this->services->userSession->getUser();
 	}//end getCurrentUser()
 
 	/**
@@ -1291,7 +981,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 
 			return null;
 		} catch (Exception $e) {
-			$this->logger->warning(
+			$this->services->logger->warning(
 				message: '[FolderManagementHandler] Stored folder ID invalid: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -1302,7 +992,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	/**
 	 * Resolve a numeric folder ID and verify the acting user can read it.
 	 *
-	 * Restrictive lookup that deliberately does NOT use `$this->rootFolder`
+	 * Restrictive lookup that deliberately does NOT use `$this->services->rootFolder`
 	 * and does NOT call `getNodeById()` (which has a root-folder fallback for
 	 * anonymous file reads). For folder *binding* the rootFolder fallback is
 	 * the cross-tenant escape hatch this method exists to close — see
@@ -1340,163 +1030,11 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	final public function assertFolderIsAccessible(FolderAccessCheck $check): Folder {
 		$bind = new FolderBindRun(
 			folderId: $check->folderId,
-			actingUser: $this->resolveActingUser(currentUser: $check->currentUser),
+			actingUser: $this->bindActor->resolveActingUser(currentUser: $check->currentUser),
 			objectEntity: $check->objectEntity
 		);
-		return $this->readableBoundFolder(bind: $bind);
+		return $this->bindGuard->readableBoundFolder(bind: $bind);
 	}//end assertFolderIsAccessible()
-
-	/**
-	 * The user a folder bind is checked for: the explicit user, else the session
-	 * user, else the app's own principal inside a system operation.
-	 *
-	 * A system operation has no user by definition, and until now that was
-	 * indistinguishable here from an anonymous request. Both landed on the
-	 * default-deny, so a repair step or cron job saving an object with a bound
-	 * folder could not run at all: the step caught the denial, logged "could
-	 * not run", and `occ upgrade` still reported success.
-	 *
-	 * The scope is entered from PHP code only (never from request data) —
-	 * the same signal `MultiTenancyTrait::hasRbacPermission()` and
-	 * `PermissionHandlerInterface::hasPermission()` already trust for exactly this
-	 * reason. Recognising it resolves the app's OWN principal and then runs
-	 * the SAME four checks against that principal's mount. The guard is not
-	 * skipped and not widened: an anonymous request still has no principal to
-	 * resolve and still falls through to the denial.
-	 *
-	 * @param IUser|null $currentUser Explicit acting user.
-	 *
-	 * @return IUser|null The acting user, or null when there is none (denied).
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive is a
-	 * process-scoped flag with no instance to inject; it is deliberately static so
-	 * the scope cannot be entered from request data. Annotated here with its reason
-	 * rather than added to phpmd.baseline.xml, where the same call in
-	 * MultiTenancyTrait and PermissionHandlerInterface is invisible.
-	 */
-	private function resolveActingUser(?IUser $currentUser): ?IUser {
-		$actingUser = $currentUser ?? $this->getCurrentUser();
-		if ($actingUser === null && SystemOperationContext::isActive() === true) {
-			$actingUser = $this->resolveSystemPrincipal();
-		}
-
-		return $actingUser;
-	}//end resolveActingUser()
-
-	/**
-	 * The bound folder, once the four checks pass; every failure is audited and refused.
-	 *
-	 * @param FolderBindRun $bind The bind under check.
-	 *
-	 * @return Folder The folder, found in the acting user's mount and readable.
-	 *
-	 * @throws FolderAccessDeniedException When there is no acting user, or the node is missing, not a folder or unreadable.
-	 */
-	private function readableBoundFolder(FolderBindRun $bind): Folder {
-		$node = $this->boundNodeInActorMount(bind: $bind);
-		if ($node instanceof Folder === false) {
-			throw $this->folderBindDenied(bind: $bind, reason: 'resolved node is not a Folder (file ID supplied?)');
-		}
-
-		if ($node->isReadable() === false) {
-			throw $this->folderBindDenied(bind: $bind, reason: 'folder not readable for acting user');
-		}
-
-		return $node;
-	}//end readableBoundFolder()
-
-	/**
-	 * The bound node as the acting user's mount finds it.
-	 *
-	 * @param FolderBindRun $bind The bind under check.
-	 *
-	 * @return Node The first node with the bound id.
-	 *
-	 * @throws FolderAccessDeniedException When there is no acting user, or the node is not in the user's mount.
-	 */
-	private function boundNodeInActorMount(FolderBindRun $bind): Node {
-		if ($bind->actingUser === null) {
-			throw $this->folderBindDenied(bind: $bind, reason: 'no acting user (default-deny when no IUser is present)');
-		}
-
-		$nodes = $this->findInActorMount(actingUser: $bind->actingUser, bind: $bind);
-		if (empty($nodes) === true) {
-			throw $this->folderBindDenied(bind: $bind, reason: 'not found in user folder mount');
-		}
-
-		return reset($nodes);
-	}//end boundNodeInActorMount()
-
-	/**
-	 * The nodes the bound folder id resolves to in the acting user's own mount only.
-	 *
-	 * @param IUser         $actingUser The acting user.
-	 * @param FolderBindRun $bind       The bind under check.
-	 *
-	 * @return Node[] The nodes found, possibly none.
-	 *
-	 * @throws FolderAccessDeniedException When the lookup fails: a lookup error is a denial, never a pass.
-	 */
-	private function findInActorMount(IUser $actingUser, FolderBindRun $bind): array {
-		try {
-			$userFolder = $this->rootFolder->getUserFolder($actingUser->getUID());
-			return $userFolder->getById((int)$bind->folderId);
-		} catch (Exception $e) {
-			$this->logFolderAccessDenied(bind: $bind, reason: 'lookup error: ' . $e->getMessage());
-			throw new FolderAccessDeniedException(
-				attemptedFolderId: $bind->folderId,
-				previous: $e
-			);
-		}
-	}//end findInActorMount()
-
-	/**
-	 * Audit a refused bind and return the denial for the caller to throw.
-	 *
-	 * @param FolderBindRun $bind   The bind under check.
-	 * @param string        $reason Why it is refused.
-	 *
-	 * @return FolderAccessDeniedException The denial, built after the audit row is written.
-	 */
-	private function folderBindDenied(FolderBindRun $bind, string $reason): FolderAccessDeniedException {
-		$this->logFolderAccessDenied(bind: $bind, reason: $reason);
-		return new FolderAccessDeniedException(attemptedFolderId: $bind->folderId);
-	}//end folderBindDenied()
-
-	/**
-	 * Resolve the OpenRegister system principal for a sessionless system operation.
-	 *
-	 * Deliberately NOT `getUser()`: that helper prefers the session user and
-	 * only falls back to the system account, which is the right precedence for
-	 * file operations on behalf of a caller and the wrong one here. This method
-	 * is reached only when there is no session user at all, so it asks for the
-	 * app's own account directly.
-	 *
-	 * Returns null rather than throwing when the account cannot be resolved, so
-	 * the caller falls through to its own default-deny instead of replacing a
-	 * denial with a different exception.
-	 *
-	 * @return IUser|null The OpenRegister system account, or null when it cannot be resolved.
-	 *
-	 * @psalm-return   IUser|null
-	 * @phpstan-return IUser|null
-	 */
-	private function resolveSystemPrincipal(): ?IUser {
-		$fileService = $this->fileService();
-		if ($fileService === null) {
-			return null;
-		}
-
-		try {
-			return $fileService->getUser();
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[FolderManagementHandler] System principal unavailable: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return null;
-		}
-	}//end resolveSystemPrincipal()
 
 	/**
 	 * Re-validate a binding OpenRegister itself stored, rather than one a caller supplied.
@@ -1558,159 +1096,12 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 		// Nothing is lost by the order: a managed folder is accepted either
 		// way, and anything else still falls through to the full check below,
 		// which denies and audits exactly as it always did.
-		if ($this->isManagedFolder(folderId: $check->folderId) === true) {
+		if ($this->managedCheck->isManagedFolder(folderId: $check->folderId) === true) {
 			return;
 		}
 
 		$this->assertFolderIsAccessible(check: $check);
 	}//end assertManagedFolderIsAccessible()
-
-	/**
-	 * Whether a folder id names a folder OpenRegister manages.
-	 *
-	 * Answered from the mount cache, NOT from `IRootFolder::getById()`. The
-	 * root-folder lookup returns nothing here: it needs the owning user's
-	 * mounts to have been set up, and the whole reason this method exists is
-	 * that the owner is somebody other than the acting user. Measured on the
-	 * rig — `getById()` on a folder that demonstrably exists answered `0`.
-	 *
-	 * `IUserMountCache::getMountsForFileId()` reads the cache directly, so it
-	 * resolves the node's home and internal path without mounting anything and
-	 * without granting the acting user any view of it. Nothing is returned:
-	 * this is a predicate, not a lookup, and handing back a `Folder` the caller
-	 * has no business reading would be exactly the escape hatch the guard
-	 * exists to close.
-	 *
-	 * @param string $folderId The stored numeric folder ID.
-	 *
-	 * @return bool True when the id names a folder inside an `Open Registers` tree.
-	 */
-	private function isManagedFolder(string $folderId): bool {
-		if (ctype_digit($folderId) === false) {
-			return false;
-		}
-
-		foreach ($this->mountsOfFolder(folderId: $folderId) as $mount) {
-			if ($this->isManagedFolderPath(path: $mount->getPath()) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isManagedFolder()
-
-	/**
-	 * The cached mounts of a folder id; none when the lookup fails.
-	 *
-	 * @param string $folderId The stored numeric folder ID.
-	 *
-	 * @return array The cached mounts.
-	 */
-	private function mountsOfFolder(string $folderId): array {
-		try {
-			return $this->mountCache->getMountsForFileId((int)$folderId);
-		} catch (Exception $e) {
-			$this->logger->debug(
-				message: '[FolderManagementHandler] Managed-folder lookup failed for ' . $folderId . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return [];
-		}
-	}//end mountsOfFolder()
-
-	/**
-	 * Whether a node path lies inside an OpenRegister-managed folder tree.
-	 *
-	 * Nextcloud node paths are `/<uid>/files/<path inside the home>`, so a
-	 * managed folder is `/<uid>/files/Open Registers` or anything beneath it.
-	 * Until the object file move reports nothing left, a pre-change folder may
-	 * still sit in a person's home, so any `<uid>` counts; once it has, only
-	 * the openregister account's home does.
-	 *
-	 * @param string $path The node path to test.
-	 *
-	 * @return bool True when the path is inside a managed tree.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function isManagedFolderPath(string $path): bool {
-		$home = '[^/]+';
-		if ($this->documentStore !== null && $this->documentStore->movedIntoTheAccount() === true) {
-			$home = preg_quote(DocumentStore::ACCOUNT, '#');
-		}
-
-		$pattern = '#^/' . $home . '/files/' . preg_quote($this->documentRoot(), '#') . '(/|$)#';
-
-		return preg_match($pattern, $path) === 1;
-	}//end isManagedFolderPath()
-
-	/**
-	 * Whether a node path is a register folder: one level below an `Open Registers` root.
-	 *
-	 * Narrower than isManagedFolderPath() on purpose: the root itself holds every
-	 * register's folder, and a folder two levels down is an object's, so neither
-	 * may be removed as a register's folder.
-	 *
-	 * @param string $path The node path to test, "/<uid>/files/<path in the home>".
-	 *
-	 * @return bool True when the path is "/<uid>/files/Open Registers/<one folder>".
-	 */
-	private function isRegisterFolderPath(string $path): bool {
-		$pattern = '#^/[^/]+/files/' . preg_quote($this->documentRoot(), '#') . '/[^/]+/?$#';
-
-		return preg_match($pattern, $path) === 1;
-	}//end isRegisterFolderPath()
-
-	/**
-	 * Announce a refused bind, so Compliance writes its `folder_access_denied` audit entry.
-	 *
-	 * Best-effort: a failure is logged at warning level but MUST NOT
-	 * suppress the denial — `assertFolderIsAccessible()` always throws
-	 * `FolderAccessDeniedException` after this returns. Per the spec, denial
-	 * is authoritative; audit is forensic.
-	 *
-	 * Called immediately before each throw site in `assertFolderIsAccessible()`
-	 * so even a caller that catches the exception still has the forensic
-	 * record of the denial.
-	 *
-	 * @param FolderBindRun $bind The refused bind: its folder, its acting user (none means
-	 *                            actor `system`) and the object it would have attached to.
-	 * @param string $reason Human-readable reason for the denial (`not found`, `not a folder`,
-	 *                       …).
-	 *
-	 * @return void
-	 */
-	private function logFolderAccessDenied(FolderBindRun $bind, string $reason): void {
-		$denial = new FolderAccessDenial(bind: $bind, reason: $reason);
-
-		try {
-			$this->eventDispatcher->dispatchTyped($denial->event());
-		} catch (Exception $e) {
-			// Audit is best-effort — log a warning and let the denial proceed.
-			$this->warnDenialAuditFailed(denial: $denial, error: $e);
-		}
-	}//end logFolderAccessDenied()
-
-	/**
-	 * Log a denial whose audit entry could not be written.
-	 *
-	 * @param FolderAccessDenial $denial The denial.
-	 * @param Exception          $error  The failure.
-	 *
-	 * @return void
-	 */
-	private function warnDenialAuditFailed(FolderAccessDenial $denial, Exception $error): void {
-		$this->logger->warning(
-			message: '[FolderManagementHandler] Failed to write folder_access_denied audit entry: ' . $error->getMessage(),
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'folder' => $denial->bind->folderId,
-				'actor' => $denial->actorUid(),
-				'reason' => $denial->reason,
-			]
-		);
-	}//end warnDenialAuditFailed()
 
 	/**
 	 * Get register from object entity or register ID.
@@ -1729,11 +1120,11 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	private function getRegisterFromObjectOrId(ObjectEntity|string $objectEntity, int|string|null $registerId): Register {
 		if ($objectEntity instanceof ObjectEntity === true) {
 			// A missing register throws DoesNotExistException from find().
-			return $this->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
+			return $this->services->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
 		}
 
 		if ($registerId !== null) {
-			return $this->registerMapper->find($registerId, _multitenancy: false);
+			return $this->services->registerMapper->find($registerId, _multitenancy: false);
 		}
 
 		throw new Exception('Failed to create file because no objectEntity or registerId given');
@@ -1760,7 +1151,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 		} catch (NotFoundException) {
 			// Create new folder if it doesn't exist.
 			$objectFolder = $registerFolder->newFolder($objectFolderName);
-			$this->logger->debug(
+			$this->services->logger->debug(
 				message: '[FolderManagementHandler] Created object folder: ' . $objectFolderName,
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -1785,35 +1176,11 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 			throw new Exception('Object folder ' . $objectFolderName . ' is a file, not a folder');
 		}
 
-		$this->logger->debug(
+		$this->services->logger->debug(
 			message: '[FolderManagementHandler] Object folder already exists: ' . $objectFolderName,
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 		return $objectFolder;
 	}//end existingObjectFolder()
 
-	/**
-	 * Record an object's folder id as bookkeeping: one column, no lifecycle
-	 * events, so a request that only reads the object's files never saves it.
-	 *
-	 * The folder value still on the object is the one read before the folder was
-	 * created, so it is the value the recording compares against.
-	 *
-	 * @param ObjectEntity $objectEntity The object the folder belongs to.
-	 * @param string       $folderId     The id of the folder that now exists.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/file-actions/spec.md#requirement-reading-an-objects-files-never-saves-the-object-req-ofib-002
-	 */
-	private function recordObjectFolder(ObjectEntity $objectEntity, string $folderId): void {
-		$recorded = $this->objectEntityMapper->recordFolder(entity: $objectEntity, expected: $objectEntity->getFolder(), folderId: $folderId);
-		$objectEntity->setFolder($folderId);
-		if ($recorded === false) {
-			$this->logger->debug(
-				message: '[FolderManagementHandler] Object folder id was recorded by another request first; using folder ' . $folderId,
-				context: ['file' => __FILE__, 'line' => __LINE__, 'objectUuid' => $objectEntity->getUuid()]
-			);
-		}
-	}//end recordObjectFolder()
 }//end class

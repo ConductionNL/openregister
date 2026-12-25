@@ -867,8 +867,8 @@ class ObjectServiceTest extends TestCase {
 
 		$this->objectEntityMapper
 			->expects($this->once())
-			->method('findStoredAcrossAllMagicTables')
-			->with(['uuid-a', 'uuid-b'], true)
+			->method('findStoredAcrossAllMagicTablesIncludingDeleted')
+			->with(['uuid-a', 'uuid-b'])
 			->willReturn([$entityA, $entityB]);
 
 		// The legacy per-uuid pre-delete find must NOT run for batch-resolved uuids.
@@ -934,7 +934,7 @@ class ObjectServiceTest extends TestCase {
 		$stored->setVersion('0.0.3');
 
 		$this->objectEntityMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$slim]);
-		$this->objectEntityMapper->method('findStoredAcrossAllMagicTables')->willReturn([$stored]);
+		$this->objectEntityMapper->method('findStoredAcrossAllMagicTablesIncludingDeleted')->willReturn([$stored]);
 		$this->registerMapper->method('find')->willReturn($this->register);
 		$this->schemaMapper->method('find')->willReturn($this->schema);
 
@@ -958,7 +958,7 @@ class ObjectServiceTest extends TestCase {
 	 */
 	public function testDeleteObjectsFallsBackToPerUuidLookupWhenBatchMisses(): void {
 		$this->objectEntityMapper
-			->method('findStoredAcrossAllMagicTables')
+			->method('findStoredAcrossAllMagicTablesIncludingDeleted')
 			->willReturn([]);
 
 		$legacyEntity = new ObjectEntity();
@@ -1012,7 +1012,7 @@ class ObjectServiceTest extends TestCase {
 		$entityB->setSchema('2');
 
 		$this->objectEntityMapper
-			->method('findStoredAcrossAllMagicTables')
+			->method('findStoredAcrossAllMagicTablesIncludingDeleted')
 			->willReturn([$entityA, $entityB]);
 
 		$this->registerMapper->method('find')->willReturn($this->register);
@@ -1043,6 +1043,9 @@ class ObjectServiceTest extends TestCase {
 
 		$this->assertSame(['uuid-ok'], $result['deleted_uuids']);
 		$this->assertSame(['uuid-blocked'], $result['skipped_uuids']);
+		// The skip carries its reason, and the deleted object has none.
+		$this->assertSame(['uuid-blocked'], array_keys($result['skipped_reasons']));
+		$this->assertSame('REFERENTIAL_INTEGRITY_RESTRICT', $result['skipped_reasons']['uuid-blocked']['error']);
 	}
 
 	// ── 10. lockObject() / unlockObject() tests ─────────────────────────
@@ -1057,8 +1060,7 @@ class ObjectServiceTest extends TestCase {
 			->expects($this->once())
 			->method('lock')
 			->with(
-				new LockRequest(identifier: 'obj-uuid', process: 'import', duration: 3600, runStep: new LockRunStep(runUuid: null, nodeId: null)),
-				advisory: false
+				new LockRequest(identifier: 'obj-uuid', process: 'import', duration: 3600, runStep: new LockRunStep(runUuid: null, nodeId: null))
 			)
 			->willReturn($lockInfo);
 

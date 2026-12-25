@@ -137,10 +137,10 @@ final class IdentityGuardListenerTest extends TestCase {
 	public function testTheMigrationsRewriteScopeMayChangeIt(): void {
 		$event = self::renumbering();
 
-		IdentityRewriteScope::run(fn () => $this->listener()->handle($event));
+		(new IdentityRewriteScope())->run(fn () => $this->listener()->handle($event));
 
 		$this->assertFalse($event->isPropagationStopped());
-		$this->assertFalse(IdentityRewriteScope::isActive());
+		$this->assertFalse((new IdentityRewriteScope())->isActive());
 	}//end testTheMigrationsRewriteScopeMayChangeIt()
 
 	public function testASchemaWithoutAnIdentityIsNotGuarded(): void {

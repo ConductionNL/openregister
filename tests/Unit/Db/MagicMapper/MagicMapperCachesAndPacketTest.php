@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,7 @@ class MagicMapperCachesAndPacketTest extends TestCase
 
     private function cache(string $name): array
     {
-        return (new ReflectionProperty(MagicMapper::class, $name))->getValue();
+        return (new ReflectionProperty(MagicTableCache::class, $name))->getValue();
     }
 
     public function testCacheSeamsWriteAndDropOneKey(): void
@@ -49,16 +50,16 @@ class MagicMapperCachesAndPacketTest extends TestCase
         MagicMapper::setTableExistsCache('4_9', 1700000000);
         MagicMapper::setTableExistsCache('4_10', 1700000001);
         MagicMapper::setRegSchemaTableCache('4_9', 'openregister_table_4_9');
-        $this->assertSame(['4_9' => 1700000000, '4_10' => 1700000001], $this->cache('tableExistsCache'));
-        $this->assertSame(['4_9' => 'openregister_table_4_9'], $this->cache('regSchemaTableCache'));
+        $this->assertSame(['4_9' => 1700000000, '4_10' => 1700000001], $this->cache('existsAt'));
+        $this->assertSame(['4_9' => 'openregister_table_4_9'], $this->cache('tableNames'));
 
         MagicMapper::unsetTableExistsCache('4_9');
         MagicMapper::unsetTableExistsCache('never-set');
-        $this->assertSame(['4_10' => 1700000001], $this->cache('tableExistsCache'));
+        $this->assertSame(['4_10' => 1700000001], $this->cache('existsAt'));
 
         MagicMapper::clearAllStaticCaches();
-        $this->assertSame([], $this->cache('tableExistsCache'));
-        $this->assertSame([], $this->cache('regSchemaTableCache'));
+        $this->assertSame([], $this->cache('existsAt'));
+        $this->assertSame([], $this->cache('tableNames'));
     }
 
     private function mapper(IDBConnection $db, LoggerInterface $logger): MagicMapper

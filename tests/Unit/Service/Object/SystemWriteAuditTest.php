@@ -71,7 +71,7 @@ final class SystemWriteAuditTest extends TestCase {
 		$this->assertFalse($writesAudit->invoke($handler, true));
 		$this->assertFalse($isSystemWrite->invoke($handler, self::call()));
 
-		SystemOperationContext::run(function () use ($handler, $writesAudit, $isSystemWrite): void {
+		(new SystemOperationContext())->run(function () use ($handler, $writesAudit, $isSystemWrite): void {
 			$this->assertTrue($writesAudit->invoke($handler, true));
 			$this->assertTrue($isSystemWrite->invoke($handler, self::call()));
 		});
@@ -92,7 +92,7 @@ final class SystemWriteAuditTest extends TestCase {
 		$writesAudit = (new ReflectionClass(SaveObjects::class))->getMethod('writesChunkAudit');
 
 		$this->assertFalse($writesAudit->invoke($handler, false));
-		$this->assertTrue(SystemOperationContext::run(static fn (): bool => $writesAudit->invoke($handler, false)));
+		$this->assertTrue((new SystemOperationContext())->run(static fn (): bool => $writesAudit->invoke($handler, false)));
 	}//end testABulkChunkInsideASystemOperationIsAuditedEvenWhenTheCallerOptedOut()
 
 	public function testAFailingAuditRowInsideASystemOperationFailsTheChunk(): void {
@@ -104,7 +104,7 @@ final class SystemWriteAuditTest extends TestCase {
 		$insert->invoke($handler, [['entry']]);
 
 		$this->expectException(RuntimeException::class);
-		SystemOperationContext::run(static function () use ($insert, $handler): void {
+		(new SystemOperationContext())->run(static function () use ($insert, $handler): void {
 			$insert->invoke($handler, [['entry']]);
 		});
 	}//end testAFailingAuditRowInsideASystemOperationFailsTheChunk()

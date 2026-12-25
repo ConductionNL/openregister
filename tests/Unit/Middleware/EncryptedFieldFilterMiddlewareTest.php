@@ -29,6 +29,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Exception\EncryptedFieldFilterException
  * @covers \OCA\OpenRegister\Exception\EncryptedFieldSortException
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EncryptedFieldFilterMiddlewareTest extends TestCase {
 	private function after(Exception $exception): JSONResponse {
 		$middleware = new EncryptedFieldFilterMiddleware($this->createMock(LoggerInterface::class));

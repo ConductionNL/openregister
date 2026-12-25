@@ -9,6 +9,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditPageRequest;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
 use OCA\OpenRegister\Controller\AuditTrailController;
+use OCA\OpenRegister\Controller\Support\AuditListParams;
 use OCA\OpenRegister\BackgroundJob\AuditTrailExportJob;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -307,10 +308,12 @@ class AuditTrailControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSystemParametersAreNotFilters(): void {
-		$method = new \ReflectionMethod($this->controller, 'buildFiltersFromParams');
 		$params = ['_limit' => 5, 'page' => 2, 'action' => 'update', 'cursor' => 'x', 'category' => 'domain', 'user' => 'anna', 0 => 'zero'];
 
-		$this->assertSame(['action' => 'update', 'user' => 'anna', 0 => 'zero'], $method->invoke($this->controller, $params));
+		$this->assertSame(
+			['action' => 'update', 'user' => 'anna', 0 => 'zero'],
+			(new AuditListParams(request: $this->request))->buildFiltersFromParams(params: $params)
+		);
 	}
 
 	public function testExportInvalidFormat(): void {
@@ -349,7 +352,17 @@ class AuditTrailControllerTest extends TestCase {
 
 	// ── Immutability enforcement tests ──
 
+	/**
+	 * A PUT on an audit entry is refused with 405 and its message, and the entry is not touched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#reject-audit-trail-modification-via-put
+	 */
 	public function testUpdateReturns405(): void {
+		$this->auditTrailMapper->expects($this->never())->method('update');
+		$this->auditTrailMapper->expects($this->never())->method('insert');
+
 		$result = $this->controller->update(1);
 
 		$this->assertEquals(Http::STATUS_METHOD_NOT_ALLOWED, $result->getStatus());
@@ -357,7 +370,17 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals('Audit trail entries cannot be modified', $data['error']);
 	}
 
+	/**
+	 * A DELETE on an audit entry is refused with 405 and its message, and the entry is not touched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#reject-audit-trail-deletion-via-api
+	 */
 	public function testDestroyReturns405(): void {
+		$this->auditTrailMapper->expects($this->never())->method('delete');
+		$this->auditTrailMapper->expects($this->never())->method('update');
+
 		$result = $this->controller->destroy(1);
 
 		$this->assertEquals(Http::STATUS_METHOD_NOT_ALLOWED, $result->getStatus());
@@ -762,6 +785,9 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals('Authentication required', $result->getData()['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-instance-wide-listings-stay-admin-only
+	 */
 	public function testIndexReturns403WhenNonAdmin(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
@@ -781,6 +807,9 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(401, $result->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-instance-wide-listings-stay-admin-only
+	 */
 	public function testStatisticsReturns403WhenNonAdmin(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
@@ -809,6 +838,9 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(401, $result->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-instance-wide-listings-stay-admin-only
+	 */
 	public function testShowReturns403WhenNonAdmin(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');

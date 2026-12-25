@@ -58,6 +58,12 @@ class DenialFinaliseGuardTest extends TestCase {
 	/**
 	 * finaliseDenial is refused when regulatorReference is empty.
 	 *
+	 * @spec openspec/specs/dsar-case-detail-actions/spec.md#scenario-finalise-is-blocked-without-a-regulator-reference
+	 *
+	 * @spec openspec/specs/dsar-case-lifecycle/spec.md#scenario-finalise-denial-is-blocked-without-a-regulator-reference
+	 *
+	 * @spec openspec/specs/dsar-denial-guard/spec.md#scenario-finalise-denial-is-blocked-without-a-regulator-reference
+	 *
 	 * @return void
 	 */
 	public function testFinaliseBlockedWithoutRegulatorReference(): void {

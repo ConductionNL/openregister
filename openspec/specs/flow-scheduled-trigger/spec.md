@@ -66,6 +66,7 @@ either run.
 - **GIVEN** a source that reports a flow with `enabled` false
 - **WHEN** the schedule worker ticks
 - **THEN** no run is queued for it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowScheduleServiceTest::testADisabledScheduleDoesNotFire
 
 #### Scenario: A flow claimed by two sources fires once
 
@@ -79,6 +80,7 @@ either run.
 - **GIVEN** a due flow, from any source, whose previous run is still active
 - **WHEN** the schedule worker ticks
 - **THEN** no run is queued and its last-fire marker is not advanced
+- @e2e exclude scheduler with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowScheduleServiceTest::testADueFlowIsSkippedWhileItsPreviousRunIsStillGoing and Service\Flow\FlowScheduleServiceTest::testSkippingDoesNotRecordAFireSoTheFlowStaysDue
 
 and OpenRegisterFlowResolverTest, plus a live verification on the dev instance
 (an `agentflow`-stored flow with a one-minute cron fired via `occ`, producing the
@@ -136,6 +138,7 @@ and an invalid or missing cron SHALL NOT fire.
 - **GIVEN** an enabled flow with trigger `schedule` and a valid cron
 - **WHEN** the schedule worker ticks and the flow is due
 - **THEN** a run is queued for it with trigger `schedule`
+- @e2e exclude scheduler with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowScheduleServiceTest::testADueScheduledFlowFiresAndRecordsTheFire
 
 #### Scenario: A new scheduled flow waits for its first occurrence
 
@@ -145,12 +148,14 @@ and an invalid or missing cron SHALL NOT fire.
 - **THEN** no run is queued for it
 - **AND** a run is queued on the first tick after 06:00 on 2 December
 - **AND** an occurrence that falls between the save and the first tick still fires
+- @e2e exclude scheduler with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowScheduleServiceTest::testANewFlowPlannedForALaterDateWaitsForThatDate and Service\Flow\FlowScheduleServiceTest::testANewFlowFiresOnItsDate and Service\Flow\FlowScheduleServiceTest::testAnOccurrenceBetweenTheSaveAndTheFirstTickFires
 
 #### Scenario: A non-schedule flow is not fired by the worker
 
 - **GIVEN** a flow with a cron but a non-schedule trigger
 - **WHEN** the schedule worker ticks
 - **THEN** no run is queued for it
+- @e2e exclude scheduler with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowScheduleServiceTest::testANonScheduleTriggerDoesNotFire
 
 ### Requirement: Trigger resolution scopes to the flow store correctly (REQ-SCH-002)
 
@@ -164,6 +169,7 @@ disabled every trigger.)
 - **GIVEN** an enabled flow in the store wired to an event
 - **WHEN** flows for that event are listed
 - **THEN** the flow is returned
+- @e2e exclude event-to-flow resolution is an internal lookup with no screen; covered by FlowLocatorTriggerCutoverTest::testAConvertedFlowFiresFromTheIndex (phpunit)
 
 scheduled flow, tick the worker via occ, assert a schedule run) and
 FlowScheduleServiceTest; the resolver fix is live-verified (scheduled + event
