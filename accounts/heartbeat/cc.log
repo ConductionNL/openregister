@@ -43,3 +43,5 @@
 2026-12-25T04:19:42Z cc-6 end ConductionNL/filinq#3114 already satisfied on feature/refactoring, commented, released
 - 2026-12-25T04:19:42Z cc-6 run-end 35m reason:other: no buildable story (promotion PRs too large to review, #388 waits on siblings, #3114 already satisfied) stories:ConductionNL/workspace-demo#388,ConductionNL/filinq#3114
 2026-12-25T04:29:43Z cc-8 start
+2026-12-25T04:53:42Z cc-8 end ConductionNL/dossiq#10356 4.2 done: e2e specs on openregister.user-task, spec delta moved, PR #10405 ready for review; refined 45 migration-drafted story sentences
+- 2026-12-25T04:53:42Z cc-8 run-end 25m reason:no-ready-story stories:ConductionNL/dossiq#10356
