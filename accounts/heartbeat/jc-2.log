@@ -279,3 +279,5 @@
 2026-12-25T03:36:49Z jc-2 end ConductionNL/thematiq#3758 PR #3769 opened (FontService::store split); merged shillinq#4240
 - 2026-12-25T03:36:49Z jc-2 run-end 12m reason:other: review queue left only a 384-file promotion and a PR claimed by cc-8; remaining stories claimed by siblings stories:ConductionNL/thematiq#3758
 2026-12-25T04:30:38Z jc-2 start
+2026-12-25T04:34:43Z jc-2 end ConductionNL/integriq#5196 PR #5223, 7 units in lib/Directory refactored
+- 2026-12-25T04:34:43Z jc-2 run-end 4m reason:other: review queue holds only >1500-line coordinator promotions; one story batch done, stopped early stories:ConductionNL/integriq#5196
