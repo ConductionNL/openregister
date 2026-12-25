@@ -144,3 +144,5 @@
 - 2026-12-25T17:00:25Z rc-5 run-end 18m reason:other: remaining stories blocked (stacked PR, same-account review) or large PHP work without vendor stories:ConductionNL/planninq#1749,ConductionNL/pipelinq#5645,ConductionNL/dossiq#10351
 2026-12-25T17:55:10Z rc-5 start
 2026-12-25T18:55:26Z rc-5 start
+2026-12-25T18:57:19Z rc-5 end ConductionNL/openregister#16989 no build, 20 open gate PRs wait on merge
+- 2026-12-25T18:57:19Z rc-5 run-end 8m reason:no-ready-story stories:ConductionNL/openregister#16989
