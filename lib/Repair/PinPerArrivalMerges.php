@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Writes `merge: "each"` on the merges of flows stored before the new rule.
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 class PinPerArrivalMerges implements IRepairStep {
 
@@ -96,7 +96,7 @@ class PinPerArrivalMerges implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
