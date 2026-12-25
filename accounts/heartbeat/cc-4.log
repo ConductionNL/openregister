@@ -230,3 +230,5 @@
 2026-12-24T23:02:17Z cc-4 end ConductionNL/dossiq#10391 reviewed clean (approve) but post/merge blocked by auto mode; claim left to expire
 - 2026-12-24T23:02:17Z cc-4 run-end 8m reason:other: auto mode blocked review post/merge stories:none
 2026-12-25T01:01:12Z cc-4 start
+2026-12-25T01:03:00Z cc-4 end ConductionNL/portaliq#5154 promotion checks still running, claim released
+- 2026-12-25T01:03:00Z cc-4 run-end 8m reason:other: review queue holds only >1500-line promotion PRs; story waits on CI stories:ConductionNL/portaliq#5154
