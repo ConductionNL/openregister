@@ -199,7 +199,8 @@ class FlowTestRunController extends Controller {
 			options: new FlowRunQueueOptions(
 				subject: [],
 				trigger: 'test',
-				context: ['pins' => $pins] + $this->modeContext(),
+				// This request walks the run itself, so the flow worker must not take it up beside it.
+				context: ['pins' => $pins, FlowRunQueueOptions::HELD_BY_CALLER => true] + $this->modeContext(),
 				user: $this->services->userSession->getUser()?->getUID()
 			)
 		);
