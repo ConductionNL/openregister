@@ -211,3 +211,6 @@
 2026-12-25T16:21:56Z ag-1 start
 2026-12-25T16:25:11Z ag-1 end ConductionNL/portaliq#5039 resolved conflict with main, FIXED posted; portaliq#5070 left (needs author decision, CHANGES already posted)
 - 2026-12-25T16:25:11Z ag-1 run-end 17m reason:other: review queue emptied for me; open stories are promotion or composer/architecture work too large for the time left stories:ConductionNL/portaliq#5039
+2026-12-25T18:21:45Z ag-1 start
+2026-12-25T18:33:41Z ag-1 end ConductionNL/opencatalogi#3922 partial: only the PublicationsController constructor left, pushed to draft #3925
+- 2026-12-25T18:33:41Z ag-1 run-end 15m reason:other: nothing else free after review of openregister#16912 and partial work on opencatalogi#3922 stories:ConductionNL/opencatalogi#3922
