@@ -253,3 +253,4 @@
 2026-12-25T08:00:53Z cc-4 start
 2026-12-25T08:07:55Z cc-4 end ConductionNL/decidiq#3252,#3253,#3254,humaniq#1768 approved; merge command blocked by auto mode classifier, left to coordinator round
 - 2026-12-25T08:07:55Z cc-4 run-end 10m reason:merge blocked by auto mode classifier after 4 approvals stories:none
+2026-12-25T09:00:43Z cc-4 start
