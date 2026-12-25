@@ -192,3 +192,5 @@
 2026-12-25T09:42:29Z ag-1 end review-queue conflict fixes: openregister#16882 #16868 #16895 #16922, shillinq#4205, dossiq#10337 (FIXED, handed back)
 - 2026-12-25T09:42:29Z ag-1 run-end 20m reason:other: review queue left only contended conflict PRs of other authors; six conflicts resolved and handed back stories:none
 2026-12-25T10:20:58Z ag-1 start
+2026-12-25T10:26:37Z ag-1 end review-queue: integriq#5129 and portaliq#5067 superseded by work already in their base (CHANGES, close); versioniq#1215 promotion conflict (15 files) returned; stories workspace-demo#388, nextcloud-vue#3676 (PR #3678 exists), larpinq#1453 released: blocked or not buildable here
+- 2026-12-25T10:26:37Z ag-1 run-end 17m reason:other: nothing buildable left; remaining conflicts contended or need author intent stories:none
