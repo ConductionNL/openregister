@@ -6,13 +6,13 @@ status: proposed
 
 ## Purpose
 
-A SPARQL query is arbitrary. The engine must still show a caller exactly the objects and properties `GET /api/objects` would show them: register, schema, object and property level RBAC, organisation scoping, publication windows. The rule is enforced before the algebra, never on the result.
+A SPARQL query is arbitrary. The caller must still see exactly the objects and properties `GET /api/objects` would show them: register, schema, object and property level RBAC, organisation scoping, publication windows. The adapter never writes an access predicate; every scan is the engine's, so the rule is enforced inside the data access, never on the result.
 
 ## ADDED Requirements
 
-### Requirement: The engine MUST join every triple pattern to the caller's visible-graph relation before any other operator (REQ-SAC-001)
+### Requirement: Every scan MUST be executed by the engine with its own access rules (REQ-SAC-001)
 
-For each request the engine MUST build the visible-graph relation from `MagicAccessPredicateInterface::rbacRowPredicateSql(schema, register)` and the organisation boundary of every (register, schema) pair in the dataset for which `callerQualifiesForAction(schema, 'read')` holds, excluding deleted rows. Every triple pattern MUST be restricted to graphs in that relation before OPTIONAL, MINUS, EXISTS, aggregation or projection applies. The predicate SQL MUST be the list endpoint's own, not a copy.
+Every `Scan` node of a SPARQL plan MUST be executed by the engine with the same `rbacRowPredicateSql`, organisation boundary and `_deleted` filter that the list endpoint applies, inside the scan and therefore before OPTIONAL, MINUS, EXISTS, aggregation and projection. A scan over a schema for which `callerQualifiesForAction(schema, 'read')` is false MUST be dropped at planning time. The adapter MUST NOT contain an access predicate of its own.
 
 #### Scenario: SPARQL and the list endpoint agree
 - GIVEN any principal and any schema
@@ -35,16 +35,15 @@ For each request the engine MUST build the visible-graph relation from `MagicAcc
 #### Scenario: Publication window applies
 - GIVEN schema `besluiten` with `{"read": [{"group": "public", "match": {"publicatieDatum": {"$lte": "$now"}}}]}` and one object dated next week
 - WHEN an anonymous client runs `SELECT ?s WHERE { ?s a ex:Besluit }`
-- THEN that object is absent
-- AND after its date passes it is present
+- THEN that object is absent, and present after its date passes
 - @e2e exclude {engine semantics; PHPUnit with a clock}
 
-### Requirement: Hidden properties MUST be excluded as predicates per schema and caller (REQ-SAC-002)
+### Requirement: Hidden properties MUST have no predicate for the caller (REQ-SAC-002)
 
-For every (schema, caller) the engine MUST compute the predicate IRIs of properties for which `PropertyRbacHandler::couldReadProperty` is false and MUST exclude quads with those predicates in that schema from every triple pattern. A `FILTER`, `ORDER BY`, `BIND` or predicate variable MUST NOT observe a hidden predicate. A property rule that depends on object values MUST hide the predicate for the whole schema for that caller.
+The predicate map handed to the planner MUST be filtered per caller by `PropertyRbacHandler::couldReadProperty`, so a hidden property has no predicate: a `FILTER`, `ORDER BY`, `BIND` or predicate variable MUST NOT observe it, and an unpivot scan MUST NOT emit it. A property rule that depends on object values MUST hide the predicate for the whole schema for that caller.
 
 #### Scenario: Hidden property is invisible to FILTER
-- GIVEN property `salaris` of schema `medewerker` is readable by group `hr` only
+- GIVEN property `salaris` of schema `medewerker` readable by group `hr` only
 - WHEN user `jan`, not in `hr`, runs `SELECT ?s WHERE { ?s ex:salaris ?x FILTER(?x > 100000) }`
 - THEN the result is empty
 - @e2e exclude {engine semantics; PHPUnit}
@@ -52,7 +51,7 @@ For every (schema, caller) the engine MUST compute the predicate IRIs of propert
 #### Scenario: Predicate enumeration omits hidden properties
 - GIVEN the same schema and user
 - WHEN `jan` runs `SELECT DISTINCT ?p WHERE { ?s a ex:Medewerker ; ?p ?o }`
-- THEN `ex:salaris` is not among the bindings
+- THEN `ex:salaris` is not bound
 - @e2e exclude {engine semantics; PHPUnit}
 
 #### Scenario: HR sees the property
@@ -63,7 +62,7 @@ For every (schema, caller) the engine MUST compute the predicate IRIs of propert
 
 ### Requirement: Organisation scoping MUST apply as on the list endpoint (REQ-SAC-003)
 
-The visible-graph relation MUST include the organisation boundary predicate of `MagicOrganizationHandler`, and the `public` read rule MUST lift it only when `publicReadLiftsOrganisationFilter` says so.
+Every scan MUST carry the organisation boundary of `MagicOrganizationHandler`, lifted by a `public` read rule only when `publicReadLiftsOrganisationFilter` says so.
 
 #### Scenario: Other tenant's objects are absent
 - GIVEN tenants `A` and `B` each with `Zaak` objects, and user `jan` in `A`
@@ -71,7 +70,7 @@ The visible-graph relation MUST include the organisation boundary predicate of `
 - THEN every `?s` belongs to `A`
 - @e2e exclude {engine semantics; PHPUnit}
 
-#### Scenario: Relation to another tenant stays a string
+#### Scenario: Relation to another tenant stays a value
 - GIVEN an `A` object relating to a `B` object
 - WHEN `jan` runs `SELECT ?o WHERE { <aIri> ex:relatie ?o . ?o ?p ?x }`
 - THEN the result is empty, while `SELECT ?o WHERE { <aIri> ex:relatie ?o }` returns the IRI
@@ -79,7 +78,7 @@ The visible-graph relation MUST include the organisation boundary predicate of `
 
 ### Requirement: Anonymous callers MUST be the `public` principal and MUST be switchable off (REQ-SAC-004)
 
-An unauthenticated request MUST run as the `public` pseudo-group without an organisation, under the `inheritFromPublic` rules of `rbac-scopes`. When the administrator switch `sparql.anonymous` is off, an unauthenticated request MUST answer `401 authentication_required`. A register that the principal cannot see at all MUST answer 404 on `/api/sparql/{register}`.
+An unauthenticated query MUST run as the `public` pseudo-group without an organisation under the `inheritFromPublic` rules of `rbac-scopes`. When `sparql.anonymous` is off, an unauthenticated query MUST answer `401 authentication_required`. A register the principal cannot see MUST answer 404 on `/api/sparql/{register}`. Update MUST always require authentication.
 
 #### Scenario: Anonymous sees published data only
 - GIVEN schema `pand` with `{"read": ["public"]}` and schema `intern` with `{"read": ["medewerkers"]}`
@@ -90,31 +89,41 @@ An unauthenticated request MUST run as the `public` pseudo-group without an orga
 #### Scenario: Anonymous switched off
 - GIVEN `sparql.anonymous` is off
 - WHEN an unauthenticated client sends any query
-- THEN the response is 401 with `code: authentication_required`
+- THEN the response is 401 `authentication_required`
 - @e2e {admin page: switch anonymous off, an incognito request to /api/sparql answers 401}
 
 #### Scenario: Unknown register does not disclose existence
-- GIVEN register `geheim` readable by nobody but administrators
+- GIVEN register `geheim` readable by administrators only
 - WHEN user `jan` queries `/api/sparql/geheim`
 - THEN the response is 404, identical to a register that does not exist
 - @e2e exclude {protocol surface; Newman}
 
 ### Requirement: The system principal MUST be reachable from PHP only (REQ-SAC-005)
 
-`SparqlPrincipal::system()` MUST bypass the visible-graph relation and predicate exclusion. No controller MUST be able to construct it; it MUST be available only to the reindex job, the statistics job and the embedding interface of `sparql-engine-embedding`.
+`SparqlPrincipal::system()` MUST be `@internal`, MUST let the engine run without row or property restriction, and MUST be used only by the statistics job and the embedding interface of `sparql-engine-embedding`. No controller MUST construct it.
 
 #### Scenario: HTTP cannot obtain system
 - GIVEN any request parameter or header
 - WHEN a query is sent over HTTP
 - THEN the principal is the session user or `public`, never system
-- @e2e exclude {code structure; PHPUnit on the controller and a static check that the factory is `@internal`}
+- @e2e exclude {code structure; PHPUnit on the controller and an architecture test}
 
-### Requirement: Refused queries MUST be logged without personal data (REQ-SAC-006)
+### Requirement: Writes MUST be authorised by ObjectService (REQ-SAC-006)
 
-Every refused or capped query MUST be logged with principal id, duration, reason and dataset. The query text MUST be logged at debug level only. Error responses MUST be static messages with a `code`.
+Every SPARQL Update write MUST pass `ObjectService`'s create, update or delete authorisation; a denial MUST answer `403 forbidden` and roll back the request. No write path MUST exist outside `ObjectService`.
+
+#### Scenario: Update denied
+- GIVEN `jan` may read but not update schema `pand`
+- WHEN he posts an `INSERT DATA` on a `pand` object
+- THEN the response is 403 and the object is unchanged
+- @e2e exclude {write path; PHPUnit}
+
+### Requirement: Refused queries MUST be logged without personal data (REQ-SAC-007)
+
+Every refused or capped request MUST be logged with principal id, duration, reason and dataset. The query text MUST be logged at debug level only. Error responses MUST be static messages with a `code`.
 
 #### Scenario: Timeout logged
 - GIVEN a query that times out
 - WHEN it is refused
-- THEN one log line at warning level carries `query_timeout`, the user id and the duration, and no query text
+- THEN one warning log line carries `query_timeout`, the user id and the duration, and no query text
 - @e2e exclude {logging; PHPUnit}

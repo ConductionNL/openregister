@@ -6,11 +6,11 @@ status: proposed
 
 ## Purpose
 
-Other OpenRegister code, first of all `shacl-validation`, runs SPARQL without HTTP: a constraint query against a focus node, including an object that is not saved yet. This capability is the PHP contract of the engine.
+Other OpenRegister code, first of all `shacl-validation`, runs SPARQL without HTTP: a constraint query against a focus node, including an object that is not saved yet, as the system principal. This capability is the PHP contract of the adapter.
 
 ## ADDED Requirements
 
-### Requirement: The engine MUST be available through a DI interface with pre-bound variables (REQ-SEE-001)
+### Requirement: The adapter MUST be available through a DI interface with pre-bound variables (REQ-SEE-001)
 
 `OCA\OpenRegister\Service\Sparql\SparqlQueryServiceInterface` MUST offer `ask`, `select` and `construct`, each taking the query text, a `SparqlDataset`, a `SparqlPrincipal` and optional `SparqlBindings`. Pre-bound variables MUST be injected as a `VALUES` clause on the outer group so `$this`, `$value`, `$currentShape` and `$shapesGraph` of SHACL-SPARQL work unchanged. The interface MUST apply the same limits as the HTTP endpoint and MUST throw a typed `SparqlLimitException` when one trips.
 
@@ -23,29 +23,28 @@ Other OpenRegister code, first of all `shacl-validation`, runs SPARQL without HT
 #### Scenario: Limit trips fail closed
 - GIVEN a constraint query with 40 patterns and a cap of 32
 - WHEN `ask` is called
-- THEN `SparqlLimitException` is thrown with code `query_too_complex`
-- AND no boolean is returned
+- THEN `SparqlLimitException` with code `query_too_complex` is thrown and no boolean is returned
 - @e2e exclude {PHP interface; PHPUnit}
 
-### Requirement: A dataset MUST accept an in-memory overlay so unsaved objects can be queried (REQ-SEE-002)
+### Requirement: A dataset MUST accept a candidate object so unsaved state can be queried (REQ-SEE-002)
 
-`SparqlDataset::withOverlay(iterable $quads)` MUST union up to 10,000 quads with the stored index for one query, and a graph present in the overlay MUST replace the stored graph of the same IRI. `TripleExtractor::fromObject(array $object, Schema $schema, Register $register, string $iri)` MUST produce the quads an object would have once saved, so validation sees "the store as it would be".
+`SparqlDataset::withCandidate(array $object, Schema $schema, Register $register, string $thingIri)` MUST make the engine treat the candidate as the row of that thing IRI for one query, replacing the stored row if one exists, through an inline candidate row on the `Scan` node. One candidate per query; a bulk save validates per object.
 
 #### Scenario: Validate before save
 - GIVEN an existing object `<iri>` with `status "open"` and an incoming update to `status "closed"` without an `einddatum`
-- WHEN the overlay holds the extracted quads of the update and `ask` runs `ASK { $this ex:status "closed" FILTER NOT EXISTS { $this ex:einddatum ?d } }`
-- THEN the answer is `true` and the stored graph still says `open`
+- WHEN `ask` runs `ASK { $this ex:status "closed" FILTER NOT EXISTS { $this ex:einddatum ?d } }` with the update as candidate
+- THEN the answer is `true` and the stored object still says `open`
 - @e2e exclude {PHP interface; PHPUnit}
 
-#### Scenario: Overlay too large
-- GIVEN an overlay of 10,001 quads
-- WHEN the dataset is built
-- THEN `SparqlLimitException` with code `overlay_too_large` is thrown
+#### Scenario: Candidate for a new object
+- GIVEN no object at `<newIri>`
+- WHEN a candidate for `<newIri>` is given and `ASK { $this a ex:Pand }` runs
+- THEN the answer is `true`
 - @e2e exclude {PHP interface; PHPUnit}
 
-### Requirement: A dataset MUST be restrictable to graphs, a register or a neighbourhood (REQ-SEE-003)
+### Requirement: A dataset MUST be restrictable to things, a register or a neighbourhood (REQ-SEE-003)
 
-`SparqlDataset::ofGraphs(string ...$iris)`, `::ofRegister(Register $register)` and `::reachableFrom(string $iri, int $hops = 2)` MUST restrict the stored quads the query sees. `reachableFrom` MUST follow relation quads in both directions up to `$hops`.
+`SparqlDataset::ofThings(string ...$iris)`, `::ofRegister(Register $register)` and `::reachableFrom(string $iri, int $hops = 2)` MUST restrict the scans the plan runs. `reachableFrom` MUST follow relation columns in both directions up to `$hops`.
 
 #### Scenario: Neighbourhood of two hops
 - GIVEN objects A relates to B relates to C relates to D
@@ -55,7 +54,7 @@ Other OpenRegister code, first of all `shacl-validation`, runs SPARQL without HT
 
 ### Requirement: The system principal MUST be constructible only by internal callers (REQ-SEE-004)
 
-`SparqlPrincipal::system()` MUST be marked `@internal`, MUST bypass visibility and predicate exclusion, and MUST be used by the reindex job, the statistics job and validation only. `SparqlPrincipal::forUser(IUser)` and `::public()` MUST be the principals every other caller uses.
+`SparqlPrincipal::system()` MUST be marked `@internal`, MUST run scans without row or property restriction, and MUST be used by the statistics job and validation only. `SparqlPrincipal::forUser(IUser)` and `::public()` MUST be the principals every other caller uses.
 
 #### Scenario: Validation sees hidden properties
 - GIVEN a property `salaris` the writer may not read and a constraint on it
