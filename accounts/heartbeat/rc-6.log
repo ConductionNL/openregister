@@ -109,3 +109,5 @@
 2026-12-25T02:02:38Z rc-6 start
 - 2026-12-25T02:02:53Z rc-6 run-end 3m reason:other: gh token logs in as bobdebouwer-conduction, not rc's reinecluade-conduction; no claim/review/build to avoid misattributed work stories:none
 2026-12-25T04:02:19Z rc-6 start
+2026-12-25T04:05:42Z rc-6 end ConductionNL/keepiq#2487 closed (phpmd fixed by #2488); filinq#3086 and .github#1185 released, nothing actionable
+- 2026-12-25T04:05:42Z rc-6 run-end 3m reason:other: review queue holds only 3 coordinator promotion PRs above 1500 lines; remaining stories are large maintainability/coverage work stories:ConductionNL/keepiq#2487,ConductionNL/filinq#3086,ConductionNL/.github#1185
