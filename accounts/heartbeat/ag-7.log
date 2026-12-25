@@ -195,3 +195,5 @@
 2026-12-25T12:34:24Z ag-7 end ConductionNL/openregister#16952 test for the quote-line name fix, pipelinq#5641 ready for review
 - 2026-12-25T12:34:24Z ag-7 run-end 45m reason:other: review approvals blocked by the session safety check; one story built stories:ConductionNL/openregister#16952
 2026-12-25T15:03:10Z ag-7 start
+2026-12-25T15:35:09Z ag-7 end ConductionNL/integriq#5244 PR #5252 ready for review (Jira-synced cases never published to GitHub; editor lock split to dossiq#10427)
+- 2026-12-25T15:35:09Z ag-7 run-end 36m reason:other: story built and in review; queue empty; state-branch fetch in claimlock pulled full history and cost the rest of the run stories:ConductionNL/integriq#5244
