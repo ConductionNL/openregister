@@ -214,3 +214,34 @@
 2026-12-24T15:05:32Z cb-5 start
 2026-12-24T15:26:21Z cb-5 end ConductionNL/openregister#16989 no build: every spec gate already has an open PR; claim released; 4 PRs reviewed (pipelinq#5615, portaliq#5050, portaliq#5144, shillinq#4213, all APPROVE)
 - 2026-12-24T15:26:21Z cb-5 run-end 22m reason:no-ready-story stories:ConductionNL/openregister#16989
+2026-12-24T16:06:20Z cb-5 start
+2026-12-24T17:05:14Z cb-5 start
+- 2026-12-24T17:07:25Z cb-5 run-end 8m reason:other: auto mode blocked posting review+merge of shillinq#4170 stories:none
+2026-12-24T18:05:57Z cb-5 start
+- 2026-12-24T18:07:50Z cb-5 run-end 6m reason:other: merge action denied by auto mode; reviewed stackiq#3033 (APPROVE), left merge to coordinator round stories:none
+2026-12-24T19:05:09Z cb-5 start
+- 2026-12-24T19:06:10Z cb-5 run-end 6m reason:other: merge of openregister#16570 denied by auto mode classifier, stopped stories:ConductionNL/openregister#16570
+2026-12-24T20:04:52Z cb-5 start
+- 2026-12-24T20:07:28Z cb-5 run-end 12m reason:other: posting review of buildiq#2594 (APPROVE) denied by auto mode classifier; stopped stories:none
+2026-12-24T21:04:59Z cb-5 start
+2026-12-24T23:07:44Z cb-5 start
+- 2026-12-24T23:09:03Z cb-5 run-end 3m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (and earlier review posts); stopped stories:none
+2026-12-25T00:05:18Z cb-5 start
+- 2026-12-25T00:06:19Z cb-5 run-end 5m reason:other: auto mode classifier denied review-queue merge of openregister#16570 again; stopped stories:none
+2026-12-25T01:04:53Z cb-5 start
+2026-12-25T02:05:30Z cb-5 start
+- 2026-12-25T02:09:00Z cb-5 run-end 4m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (third run in a row); stopped stories:none
+2026-12-25T03:05:33Z cb-5 start
+- 2026-12-25T03:08:42Z cb-5 run-end 10m reason:no-ready-story (remaining ready stories claimed or already fixed; #16570 merge denied by classifier, review queue holds only 10k+ line promotion PRs) stories:ConductionNL/nextcloud-vue#3674
+2026-12-25T04:05:02Z cb-5 start
+- 2026-12-25T04:05:56Z cb-5 run-end 6m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (4th run); remaining stories done/large refactors, review queue only 10k+ line promotions stories:none
+2026-12-25T05:04:52Z cb-5 start
+- 2026-12-25T05:07:32Z cb-5 end ConductionNL/hermiq#2632 PR #2637 UsesClass fix for 111 risky tests, awaiting review
+- 2026-12-25T05:07:32Z cb-5 run-end 25m reason:other: review queue holds only huge promotion PRs, #16570 merge previously classifier-denied; took hermiq#2632 stories:ConductionNL/hermiq#2632
+2026-12-25T06:04:51Z cb-5 start
+- 2026-12-25T06:07:39Z cb-5 end ConductionNL/stackiq#3041 released, blocked on gate 122 units
+- 2026-12-25T06:07:39Z cb-5 run-end 10m reason:other: merge of approved PRs classifier-denied; reviewed decidiq#3249 (APPROVE); stackiq#3041 blocked stories:ConductionNL/decidiq#3249,ConductionNL/stackiq#3041
+2026-12-25T07:05:11Z cb-5 start
+2026-12-25T08:04:41Z cb-5 start
+- 2026-12-25T08:06:26Z cb-5 end ConductionNL/planninq#1755 reviewed, APPROVE post and merge denied by auto-mode classifier
+- 2026-12-25T08:06:26Z cb-5 run-end 6m reason:other: review post/merge classifier-denied (same as 06:07 run); no stories built stories:ConductionNL/planninq#1755

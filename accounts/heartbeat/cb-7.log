@@ -270,3 +270,47 @@
 - 2026-12-24T15:43:51Z cb-7 end ConductionNL/thematiq#3735 reviewed: APPROVE (213 dropped @e2e exclusions all have a positive e2e anchor)
 - 2026-12-24T15:43:51Z cb-7 end ConductionNL/launchpad#4687 PHPUnit red was 12 risky tests; @uses fix in launchpad#4690 into feature/test-coverage, waits on review/merge then promotion #4643 rerun
 - 2026-12-24T15:43:51Z cb-7 run-end 26m reason:other: review queue empty, remaining ready stories wait on merges/Ruben/cloud measurement or were claimed meanwhile stories:ConductionNL/thematiq#3735,ConductionNL/launchpad#4687
+2026-12-24T17:20:21Z cb-7 start
+- 2026-12-24T17:48:01Z cb-7 end ConductionNL/shillinq#4244 reviewed: APPROVE, merged 74409fde
+- 2026-12-24T17:48:01Z cb-7 end ConductionNL/shillinq#4243 reviewed: APPROVE posted; merge step refused in this session, left for the coordinator round
+- 2026-12-24T17:48:01Z cb-7 end ConductionNL/pipelinq#5586 reviewed in full, no blocking findings, but posting the verdict was refused in this session; unclaim-review posted, back in the queue
+- 2026-12-24T17:48:01Z cb-7 end ConductionNL/openregister#16570 accepted cc-8's FIXED (merge of main + regenerated sigrid/deptrac files); coordinator round merges
+- 2026-12-24T17:48:01Z cb-7 run-end 32m reason:other: review queue empty; merge actions refused by the session's permission mode, too little time left for a story stories:ConductionNL/shillinq#4244,ConductionNL/shillinq#4243,ConductionNL/pipelinq#5586,ConductionNL/openregister#16570
+2026-12-24T18:20:58Z cb-7 start
+- 2026-12-24T18:40:44Z cb-7 end ConductionNL/portaliq#5085 PR #5161 (singular 'met één app' in the environment lede, register 0.246.0), ready for review
+- 2026-12-24T18:40:44Z cb-7 end ConductionNL/dossiq#10383 reviewed in full, no blocking findings; posting the APPROVE was refused in this session, unclaim-review posted
+- 2026-12-24T18:40:44Z cb-7 run-end 29m reason:other: review verdicts and merges refused by the session's permission mode; next ready stories were handled within the hour stories:ConductionNL/portaliq#5085,ConductionNL/dossiq#10383
+2026-12-24T21:19:06Z cb-7 start
+- 2026-12-24T21:53:15Z cb-7 end ConductionNL/learniq#3608 PR #3620 (remaining 29 transition handlers narrowed to register learniq, all 49 done), ready for review
+- 2026-12-24T21:53:15Z cb-7 end ConductionNL/openregister#16570 approved and accepted; merge was blocked by auto mode, left for the coordinator round
+- 2026-12-24T21:53:15Z cb-7 run-end 37m reason:other: story step done and review queue empty, too little time left for another story stories:ConductionNL/learniq#3608,ConductionNL/openregister#16570
+2026-12-24T22:19:56Z cb-7 start
+- 2026-12-24T22:33:23Z cb-7 end ConductionNL/.github#1188 nextcloud-vue diff scenario proven (run 51660505989); #1194/#1196 wait for a review by another GitHub user
+- 2026-12-24T22:33:23Z cb-7 end ConductionNL/versioniq#1208 PR #1211 (ListVersions::renderTable split) into feature/refactoring, ready for review
+- 2026-12-24T22:33:23Z cb-7 run-end 37m reason:other: two steps done, review queue empty, other assigned stories wait on reviews or Ruben stories:ConductionNL/.github#1188,ConductionNL/versioniq#1208
+2026-12-25T00:19:39Z cb-7 start
+- 2026-12-25T00:36:47Z cb-7 end ConductionNL/planninq#1746 reviewed APPROVE; merge blocked by auto mode, left for the coordinator round
+- 2026-12-25T00:36:47Z cb-7 end ConductionNL/openregister#16976 main PHPUnit legs skipped behind red frontend snapshots (#16891); QUESTION on rate-limit rule conflict (needs-ruben); opened #17076 for 3 ADR-013 edges
+- 2026-12-25T00:36:47Z cb-7 run-end 41m reason:other: QUESTION posted on the story, review queue left only the 210-file promotion, too little time for another story stories:ConductionNL/planninq#1746,ConductionNL/openregister#16976,ConductionNL/openregister#17076
+2026-12-25T02:19:28Z cb-7 start
+- 2026-12-25T02:48:16Z cb-7 end ConductionNL/hermiq#2632 PR #2634 into feature/refactoring: OccurrenceClaim passes the advisory flag on LockRequest (21 PHPUnit failures on #2521), awaits review
+- 2026-12-25T02:48:16Z cb-7 end ConductionNL/filinq#3113 PR #3139 into feature/refactoring: 🟡 template-id fix from #3135 plus 5 gate 122 findings, 14 left, awaits review
+- 2026-12-25T02:48:16Z cb-7 note merge of openregister#16570 (approved, accepted) blocked by auto mode; left for the coordinator round
+- 2026-12-25T02:48:16Z cb-7 run-end 29m reason:other: review queue empty, two PRs await review, not enough time left for a third repo stories:ConductionNL/hermiq#2632,ConductionNL/filinq#3113
+2026-12-25T03:19:24Z cb-7 start
+- 2026-12-25T03:40:47Z cb-7 note review of humaniq#1760 read in full (no findings) but the APPROVE and merge were blocked by auto mode; posted unclaim-review so another worker takes it
+- 2026-12-25T03:40:47Z cb-7 end ConductionNL/filinq#3117 PR #3140 into feature/refactoring: six parameter findings in Detection and FieldFill, awaits review
+- 2026-12-25T03:40:47Z cb-7 run-end 41m reason:other: reviews blocked by auto mode, one story batch done, not enough time for another stories:ConductionNL/filinq#3117
+2026-12-25T04:19:19Z cb-7 start
+- 2026-12-25T04:48:44Z cb-7 note assigned PR openregister#16570 accepted but merge refused (last-pusher rule, phpstan red); left for the coordinator round. Review queue held only 3 promotion PRs of 12k-59k lines, not reviewable in one run
+- 2026-12-25T04:48:44Z cb-7 end ConductionNL/filinq#3113 PR #3142 into feature/refactoring: last 14 findings cleared, awaits review; new story filinq#3143
+- 2026-12-25T04:48:44Z cb-7 run-end 42m reason:other: one story batch done, not enough time left for another stories:ConductionNL/filinq#3113
+2026-12-25T05:19:30Z cb-7 start
+- 2026-12-25T05:37:30Z cb-7 note reviewed integriq#5223 and launchpad#4719 in full, both APPROVE; merge of integriq#5223 denied by auto mode, both left to the coordinator round; thematiq#3772 review claim lost to ag-7
+2026-12-25T05:37:30Z cb-7 end ConductionNL/filinq#3109 PR #3148 into feature/refactoring clears the 7 PortalSigningReceiverController findings (ratchet 42->35), awaits review
+- 2026-12-25T05:37:30Z cb-7 run-end 38m reason:other: two reviews posted, one story batch done, merge blocked by auto mode, too little time for another story stories:ConductionNL/filinq#3109
+2026-12-25T07:20:38Z cb-7 start
+- 2026-12-25T07:48:19Z cb-7 note merged portaliq#5183 (accepted); openregister#16570 left for the merge round (checks running); bulk merge of 8 approved portaliq#5085 PRs blocked by auto mode, left to the coordinator round
+2026-12-25T07:48:19Z cb-7 end ConductionNL/portaliq#5143 PR #5187 into feature/refactoring clears 5 AttachedActionResolver findings, awaits review
+- 2026-12-25T07:48:19Z cb-7 run-end 42m reason:other: one story batch done, too little time for another stories:ConductionNL/portaliq#5085,ConductionNL/portaliq#5143
+2026-12-25T09:18:56Z cb-7 start

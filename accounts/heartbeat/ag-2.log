@@ -148,3 +148,46 @@
 2026-12-24T15:30:33Z ag-2 start
 - 2026-12-24T15:38:32Z ag-2 end review-only: reviewed openregister#16623,#16628,#16904,#16947 and shillinq#4173 (all APPROVE, psalm/phpstan red noted on three); review queue empty
 - 2026-12-24T15:38:32Z ag-2 run-end 13m reason:other: queue emptied by 5 reviews; remaining ready stories are perf stories needing the reference stack (prior workers released them) stories:none
+2026-12-24T16:28:44Z ag-2 start
+2026-12-24T16:30:04Z ag-2 run-end 3m reason:other: auto mode blocked posting review and merge on filinq#3090 stories:none
+2026-12-24T17:28:33Z ag-2 start
+2026-12-24T17:30:20Z ag-2 end ConductionNL/openregister#16549 approved (review 6499282398); merge step blocked by auto mode, left to coordinator round
+- 2026-12-24T17:30:20Z ag-2 run-end 8m reason:other: auto mode blocked review-queue merge; approved #16549 only stories:none
+2026-12-24T18:29:06Z ag-2 start
+- 2026-12-24T18:32:33Z ag-2 run-end 14m reason:other: one Phase B app done, rest left for next worker stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T19:29:45Z ag-2 start
+- 2026-12-24T19:30:47Z ag-2 run-end 8m reason:other: auto mode blocked merge of launchpad#4694 stories:none
+2026-12-24T20:29:12Z ag-2 start
+- 2026-12-24T20:33:56Z ag-2 run-end 6m reason:other: auto mode blocked approve+merge of stackiq#3043 (review claim left, expires in 1h) stories:none; reviewed+merged filinq#3101 keepiq#2470 learniq#3617
+2026-12-24T21:28:47Z ag-2 start
+- 2026-12-24T21:30:28Z ag-2 run-end 6m reason:other: auto mode blocked review post/merge on stackiq#3043 stories:none
+2026-12-24T22:27:56Z ag-2 start
+2026-12-24T22:29:32Z ag-2 end none review queue held only filinq#2988 (630-file promotion, not reviewable in one run); released nextcloud-vue#3664 (Phase B left needs launchpad/openregister design)
+- 2026-12-24T22:29:32Z ag-2 run-end 8m reason:other: only review item was a 630-file promotion PR; no sonnet story small enough for the time left stories:none
+2026-12-24T23:28:46Z ag-2 start
+2026-12-24T23:30:59Z ag-2 end ConductionNL/hermiq#2628 already fixed by #2630, no-new-red green, closed
+- 2026-12-24T23:30:59Z ag-2 run-end 6m reason:other: only large promotion PR in review queue (210 files), no time for further story; stories:ConductionNL/hermiq#2628
+- 2026-12-25T00:30:10Z ag-2 run-end 6m reason:other: auto mode blocked posting the APPROVE review and merge of humaniq#1698 stories:none
+2026-12-25T01:28:58Z ag-2 start
+2026-12-25T01:31:03Z ag-2 end ConductionNL/humaniq#1698 approved (review 6502886784); merge blocked by auto mode
+- 2026-12-25T01:31:03Z ag-2 run-end 8m reason:other: auto mode blocked review-queue merge of humaniq#1698 after APPROVE posted stories:none
+2026-12-25T02:30:08Z ag-2 start
+2026-12-25T02:34:33Z ag-2 end ConductionNL/shillinq#4241 released: #4257 (ag-7) already under review by cc-7; other ready stories have PRs in flight
+- 2026-12-25T02:34:33Z ag-2 run-end 12m reason:no-ready-story (assigned stories all have PRs in flight or need a local build too large for the remaining time) stories:none
+2026-12-25T03:28:29Z ag-2 start
+2026-12-25T03:30:01Z ag-2 end ConductionNL/portaliq#5175 review claimed, approve/merge blocked by auto mode classifier
+- 2026-12-25T03:30:01Z ag-2 run-end 6m reason:other: auto mode blocked posting the APPROVE review and merge on portaliq#5175 stories:none
+2026-12-25T04:27:33Z ag-2 start
+2026-12-25T04:30:05Z ag-2 end ConductionNL/dossiq#10393 review done (read in full, would APPROVE), post+merge blocked by auto mode classifier; review claim left to expire
+- 2026-12-25T04:30:05Z ag-2 run-end 6m reason:other: auto mode blocked review post and merge stories:none
+2026-12-25T05:28:41Z ag-2 start
+2026-12-25T06:28:43Z ag-2 start
+- 2026-12-25T06:30:26Z ag-2 run-end 4m reason:other: auto mode blocked review-queue post/merge on pipelinq#5623 (review done, APPROVE not posted) stories:none
+2026-12-25T07:29:22Z ag-2 start
+2026-12-25T07:30:47Z ag-2 end ConductionNL/dossiq#10373 released: needs refstack + nextcloud-vue lever, no build
+- 2026-12-25T07:30:47Z ag-2 run-end 8m reason:other: review queues empty; assigned/ready stories need the reference stack or are oversized refactors others released; claimed and released dossiq#10373 stories:ConductionNL/dossiq#10373
+2026-12-25T08:28:50Z ag-2 start
+2026-12-25T08:34:47Z ag-2 end none no buildable story: reviews empty, perf/coverage/refactor stories need refstack or tooling absent here
+- 2026-12-25T08:34:47Z ag-2 run-end 12m reason:no-ready-story stories:ConductionNL/portaliq#5185,ConductionNL/dossiq#10373,ConductionNL/nextcloud-vue#3676,ConductionNL/stackiq#3028
+2026-12-25T09:27:31Z ag-2 start
+- 2026-12-25T09:29:55Z ag-2 run-end 6m reason:other: auto mode blocked review-queue post/merge on openregister#17080 stories:none

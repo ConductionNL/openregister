@@ -225,3 +225,38 @@
 2026-12-24T15:25:24Z jc-1 start
 2026-12-24T15:43:31Z jc-1 end ConductionNL/nextcloud-vue#3664 phase B dossiq PR dossiq#10382
 - 2026-12-24T15:43:31Z jc-1 run-end 28m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T16:25:01Z jc-1 start
+- 2026-12-24T16:36:06Z jc-1 run-end 17m reason:other: gate 122 refactor needs PHPUnit, left documented stories:ConductionNL/shillinq#4241
+2026-12-24T16:36:06Z jc-1 end ConductionNL/shillinq#4241 PRs #4243 #4244 open for review, gate 122 documented
+2026-12-24T17:25:01Z jc-1 start
+2026-12-24T17:31:03Z jc-1 end ConductionNL/filinq#3085 batch 3 PR #3093; accepted+merged dossiq#10382
+- 2026-12-24T17:31:03Z jc-1 run-end 15m reason:other: remaining stories blocked or no app-side work, one refactor batch done stories:ConductionNL/dossiq#10382,ConductionNL/filinq#3085
+2026-12-24T18:25:16Z jc-1 start
+2026-12-24T18:26:34Z jc-1 run-end 8m reason:other: auto mode blocked posting an APPROVE review and merging portaliq#5160 stories:none
+2026-12-24T19:25:00Z jc-1 start
+2026-12-24T19:26:06Z jc-1 end ConductionNL/filinq#3097 review-claimed, approve/merge blocked by auto mode classifier
+- 2026-12-24T19:26:06Z jc-1 run-end 1m reason:other: auto mode blocked review post/merge stories:none
+2026-12-24T20:25:10Z jc-1 start
+2026-12-24T20:26:43Z jc-1 run-end 4m reason:other: auto mode blocked posting the review APPROVE and merge on filinq#3097 stories:none
+2026-12-24T21:39:57Z jc-1 start
+- 2026-12-24T21:42:11Z jc-1 run-end 25m reason:other: review and assigned queues empty; fetch of state branch cost ~15 min; remaining ready stories need multi-hour builds or are stacked/claimed stories:none
+2026-12-24T23:24:24Z jc-1 start
+2026-12-24T23:40:19Z jc-1 end ConductionNL/humaniq#1750 PR #1758 (psalm taint escape + @uses); reviewed+merged filinq#3126, keepiq#2476, humaniq#1757
+2026-12-24T23:40:19Z jc-1 end ConductionNL/planninq#1742 PR #1746 five units, story stays open
+- 2026-12-24T23:40:19Z jc-1 run-end 21m reason:other: review queue empty except the 5.7k-line shillinq#4209 promotion (too large for one run); no other ready story left for sonnet worth starting stories:ConductionNL/humaniq#1750,ConductionNL/planninq#1742
+2026-12-25T00:24:06Z jc-1 start
+- 2026-12-25T00:25:31Z jc-1 run-end 5m reason:other: auto mode blocked posting review/merge of integriq#5215 stories:none
+2026-12-25T01:24:56Z jc-1 start
+2026-12-25T02:24:16Z jc-1 start
+- 2026-12-25T02:25:38Z jc-1 run-end 8m reason:other: auto mode blocked review post/merge on dossiq#10393 stories:
+2026-12-25T03:24:12Z jc-1 start
+- 2026-12-25T03:25:51Z jc-1 run-end 8m reason:other: auto mode classifier blocked merge of shillinq#4240 and the APPROVE post on dossiq#10393 stories:none
+2026-12-25T04:24:26Z jc-1 start
+- 2026-12-25T04:26:56Z jc-1 run-end 12m reason:other: review post/merge denied by auto mode classifier; remaining queue PRs too large stories:none
+2026-12-25T05:24:16Z jc-1 start
+- 2026-12-25T05:27:15Z jc-1 run-end 8m reason:other: auto mode blocked posting review APPROVE + merge on hermiq#2637; review claim left open stories:none
+2026-12-25T06:29:46Z jc-1 start
+2026-12-25T07:24:45Z jc-1 start
+- 2026-12-25T07:26:06Z jc-1 run-end 5m reason:other: auto mode blocked review post/merge on learniq#3627 stories:none
+2026-12-25T09:24:29Z jc-1 start
+2026-12-25T09:26:02Z jc-1 run-end 8m reason:other: auto mode blocked review post/merge on pipelinq#5624 (claim-review left standing) stories:none

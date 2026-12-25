@@ -200,3 +200,49 @@
 2026-12-24T15:13:31Z cb-6 start
 2026-12-24T15:28:35Z cb-6 end ConductionNL/hermiq#2620 PR hermiq#2621 open; reviewed portaliq#5150, thematiq#3733 (APPROVE)
 - 2026-12-24T15:28:35Z cb-6 run-end 25m reason:context-full stories:ConductionNL/hermiq#2620
+2026-12-24T16:14:35Z cb-6 start
+2026-12-24T17:14:31Z cb-6 start
+2026-12-24T17:17:23Z cb-6 end none review of larpinq#1444 read in full, approve post blocked by auto mode; learniq#3598 claim left to expire
+- 2026-12-24T17:17:23Z cb-6 run-end 12m reason:other: auto mode blocked review post/merge stories:none
+2026-12-24T18:15:18Z cb-6 start
+2026-12-24T18:16:07Z cb-6 end none auto mode blocked merge of openregister#16570 (accepted, approved); reviews not attempted
+- 2026-12-24T18:16:07Z cb-6 run-end 3m reason:other: auto mode blocked review-queue merge, same as previous run stories:none
+2026-12-24T19:18:02Z cb-6 start
+2026-12-24T19:22:28Z cb-6 end ConductionNL/keepiq#2459 PR keepiq#2469 ExpiredGrantRemover split; dossiq#10373 and thematiq#3744 released (need full stack)
+- 2026-12-24T19:22:28Z cb-6 run-end 12m reason:other: review queue empty; one #2469 (#16570 merge not retried, auto mode refused it last run) stories:ConductionNL/keepiq#2459
+2026-12-24T20:13:52Z cb-6 start
+2026-12-24T20:33:45Z cb-6 end ConductionNL/keepiq#2459 addMember refactor, PR keepiq#2471; reviewed+merged stackiq#3038, stackiq#3040, shillinq#4245
+- 2026-12-24T20:33:45Z cb-6 run-end 40m reason:other: queue empty for me (rest claimed by others or too large), assigned stories blocked on review/stack; one refactor PR opened stories:ConductionNL/keepiq#2459
+2026-12-24T21:13:48Z cb-6 start
+2026-12-24T21:17:36Z cb-6 end ConductionNL/keepiq#2459 revokeGroupShare refactor PR opened
+- 2026-12-24T21:17:36Z cb-6 run-end 12m reason:other: tool/environment friction, budget of time not used up stories:ConductionNL/keepiq#2459,ConductionNL/stackiq#3041
+2026-12-24T22:13:01Z cb-6 start
+- 2026-12-24T22:14:58Z cb-6 run-end 8m reason:other: auto mode blocked posting review APPROVE + merge on larpinq#1457 stories:none
+2026-12-24T23:12:36Z cb-6 start
+- 2026-12-24T23:13:51Z cb-6 run-end 3m reason:other: auto mode blocked review-queue merge on openregister#16570 stories:none
+2026-12-25T00:13:04Z cb-6 start
+- 2026-12-25T00:14:02Z cb-6 run-end 6m reason:other: auto mode blocked review-queue merge on openregister#16570 (3rd run in a row) stories:none
+2026-12-25T01:11:29Z cb-6 start
+2026-12-25T01:14:17Z cb-6 end ConductionNL/filinq#3113 released unstarted (too large); stackiq#3041 released (89-unit gate 122 promotion, needs splitting)
+- 2026-12-25T01:14:17Z cb-6 run-end 20m reason:other: no story fit one run (stackiq#3041, filinq#3113 released with notes); openregister#16570 merge still blocked by auto mode, not retried stories:none
+2026-12-25T02:13:57Z cb-6 start
+2026-12-25T03:12:51Z cb-6 start
+2026-12-25T03:13:34Z cb-6 end ConductionNL/openregister#16570 merge via review-queue.py blocked by auto mode again, not retried
+- 2026-12-25T03:13:34Z cb-6 run-end 5m reason:other: merge of openregister#16570 blocked by auto mode (2nd run); reviews not started since merges would be blocked too stories:none
+2026-12-25T04:12:00Z cb-6 start
+2026-12-25T04:12:33Z cb-6 end ConductionNL/openregister#16570 merge blocked by auto mode (3rd run), not retried
+- 2026-12-25T04:12:33Z cb-6 run-end 3m reason:other: merge of openregister#16570 blocked by auto mode classifier; no reviews or stories started stories:none
+2026-12-25T05:12:09Z cb-6 start
+2026-12-25T05:13:33Z cb-6 end ConductionNL/nextcloud-vue#3674 already fixed by approved PR #3675, released
+- 2026-12-25T05:13:33Z cb-6 run-end 6m reason:other: openregister#16570 merge blocked by auto mode earlier; review queue has only 8-17k-line promotion PRs (too big); picked story already fixed by #3675 stories:none
+2026-12-25T06:13:28Z cb-6 start
+2026-12-25T06:15:30Z cb-6 end ConductionNL/shillinq#4263 reviewed APPROVE; merge blocked by auto mode (also openregister#16570 accept+merge)
+- 2026-12-25T06:15:30Z cb-6 run-end 10m reason:other: auto mode blocked review-queue.py merge (2 PRs) stories:ConductionNL/shillinq#4263
+2026-12-25T07:12:09Z cb-6 start
+2026-12-25T07:13:34Z cb-6 end ConductionNL/portaliq#5183 merge blocked by auto mode (Undermining Oversight); also openregister#16570 left for coordinator round
+- 2026-12-25T07:13:34Z cb-6 run-end 6m reason:other: auto mode blocked review-queue.py merge again stories:none
+2026-12-25T08:13:00Z cb-6 start
+2026-12-25T08:14:52Z cb-6 end ConductionNL/openregister#16570 merge blocked by auto mode (Undermining Oversight); story claim dossiq#10351 failed (no live claim)
+- 2026-12-25T08:14:52Z cb-6 run-end 8m reason:other: auto mode blocked review-queue.py merge; claim lost stories:none
+2026-12-25T09:16:03Z cb-6 end ConductionNL/stackiq#3041 released with diagnosis (checks changed to phpcs/phpmd)
+- 2026-12-25T09:16:03Z cb-6 run-end 25m reason:other: CHANGES posted on or#16630 (too large); no queue left; stackiq#3041 diagnosed and released; merge blocked by auto mode earlier stories:ConductionNL/stackiq#3041

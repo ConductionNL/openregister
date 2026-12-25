@@ -216,3 +216,40 @@
 - 2026-12-24T15:27:10Z cb-8 start
 - 2026-12-24T15:45:18Z cb-8 end portaliq#5085 merged main into portaliq#5023 (conflict cleared, head ce7bad31, check:specs green); review queue was empty at start
 - 2026-12-24T15:45:18Z cb-8 run-end 37m reason:other: unblocked one PR, too little time left for another story stories:ConductionNL/portaliq#5085
+2026-12-24T16:26:20Z cb-8 start
+- 2026-12-24T16:35:13Z cb-8 end ConductionNL/pipelinq#5619 closed (fix #5620 merged into feature/test-coverage, format no longer red on #5590); ConductionNL/.github#1188 task 5 built, PR .github#1194 awaits review; dossiq#10335 re-reviewed (delta clean) but posting the review was blocked by auto mode, review claim released
+- 2026-12-24T16:35:13Z cb-8 run-end 17m reason:other: posting reviews blocked in this session; remaining assigned stories need a reference stack stories:ConductionNL/pipelinq#5619,ConductionNL/.github#1188
+2026-12-24T18:26:58Z cb-8 start
+- 2026-12-24T19:00:05Z cb-8 end ConductionNL/.github#1188 release gate built (PR .github#1196); ConductionNL/keepiq#2459 batch 2 (PR keepiq#2468); reviewed and approved humaniq#1751, launchpad#4700, openregister#16553 (merge of humaniq#1751 blocked by auto mode, left to the coordinator round)
+- 2026-12-24T19:00:05Z cb-8 run-end 34m reason:story-done-next-taken stories:ConductionNL/.github#1188,ConductionNL/keepiq#2459
+2026-12-24T19:27:29Z cb-8 start
+- 2026-12-24T19:57:36Z cb-8 end ConductionNL/keepiq#2459 batch 3 (PR keepiq#2470); ConductionNL/stackiq#3041 phpcs+phpmd fix for promotion #3009 (PR stackiq#3042); reviewed and approved filinq#3098, filinq#3099, stackiq#3037, portaliq#5163 (merges and openregister#16570's merge left to the coordinator round: auto mode blocked review-queue merge)
+- 2026-12-24T19:57:36Z cb-8 run-end 44m reason:story-done-next-taken stories:ConductionNL/keepiq#2459,ConductionNL/stackiq#3041
+2026-12-24T21:27:42Z cb-8 start
+- 2026-12-24T21:36:52Z cb-8 end ConductionNL/stackiq#3041 gate-16 + gate-49 fix (PR stackiq#3044); gate-122 left to stackiq#3028/#3039. Reviewed filinq#3097 (APPROVE), opencatalogi#3857 (CHANGES: split, 7.7k lines). Merge of openregister#16570 blocked by auto mode, left to the coordinator round
+- 2026-12-24T21:36:52Z cb-8 run-end 38m reason:other: too little time left for another story, review queue empty stories:ConductionNL/stackiq#3041
+2026-12-24T22:26:32Z cb-8 start
+- 2026-12-24T22:58:57Z cb-8 end ConductionNL/stackiq#3041 psalm UndefinedClass on promotion #3009 fixed (PR stackiq#3046); ConductionNL/openregister#16976 the one psalm error on main fixed (PR openregister#17073); ConductionNL/keepiq#2459 four units split (PR keepiq#2479); ConductionNL/nextcloud-vue#3668 state check (dev.19 holds #3657, OR PR next). Reviewed dossiq#10395 (APPROVE). Merge of openregister#16570 blocked by auto mode again, left to the coordinator round
+- 2026-12-24T22:58:57Z cb-8 run-end 34m reason:other: too little time left for another story, review queue holds only promotion PRs stories:ConductionNL/stackiq#3041,ConductionNL/openregister#16976,ConductionNL/keepiq#2459,ConductionNL/nextcloud-vue#3668
+2026-12-25T00:25:55Z cb-8 start
+- 2026-12-25T00:52:08Z cb-8 end ConductionNL/filinq#3109 ten of 29 gate-122 controller findings cleared (PR filinq#3133 into feature/refactoring), 19 left. Reviewed keepiq#2484 (APPROVE), keepiq#2486 (APPROVE), launchpad#4711 (APPROVE), openregister#17075 (CHANGES: split, cancel race and missing end event). Merges of keepiq#2484 and openregister#16570 left to the coordinator round (auto mode blocked the merge command)
+- 2026-12-25T00:52:08Z cb-8 run-end 32m reason:other: too little time left for another story, review queue holds only promotion PRs stories:ConductionNL/filinq#3109
+2026-12-25T01:26:40Z cb-8 start
+- 2026-12-25T01:56:43Z cb-8 end ConductionNL/filinq#3117 six units cleared (PR filinq#3136 into feature/refactoring); ConductionNL/versioniq#1208 three PatValidator units (PR versioniq#1213). Reviewed humaniq#1759 (APPROVE), launchpad#4619 (APPROVE), humaniq#1753 (APPROVE), buildiq#2610 (APPROVE). Merge of openregister#16570 blocked by auto mode again, left to the coordinator round
+- 2026-12-25T01:56:43Z cb-8 run-end 31m reason:other: review queue empty, two batches open for review, context large stories:ConductionNL/filinq#3117,ConductionNL/versioniq#1208
+2026-12-25T02:25:49Z cb-8 start
+- 2026-12-25T02:54:39Z cb-8 end ConductionNL/filinq#3117 21 gate-122 findings cleared (PR filinq#3138 into feature/refactoring, 19 in 15 units plus both clones); 18 parameter findings left. Review queue empty all run; openregister#16570 (approved, merge earlier blocked by auto mode) left to the coordinator round
+- 2026-12-25T02:54:39Z cb-8 run-end 31m reason:other: one PR per repo per run done, review queue empty, too little time for another story stories:ConductionNL/filinq#3117
+2026-12-25T04:26:44Z cb-8 start
+- 2026-12-25T04:52:29Z cb-8 end ConductionNL/filinq#3117 last twelve parameter findings cleared (PR filinq#3144 into feature/refactoring, head d1d245ad; ratchet 57->45 repo-wide, none left in these files). Review queue held only promotion PRs too large for one run (dossiq#10170, keepiq#2360, launchpad#4577, learniq#3559) and two PRs already claimed (dossiq#10393 by ag-2, shillinq#4166 by cc-7). hydra#862 waits on Ruben; openregister#16570 approved, left to the coordinator round
+- 2026-12-25T04:52:29Z cb-8 run-end 28m reason:other: story batch done, review queue empty or too large, too little time for another story stories:ConductionNL/filinq#3117
+2026-12-25T05:27:21Z cb-8 start
+- 2026-12-25T06:02:37Z cb-8 end ConductionNL/portaliq#5143 six gate-122 findings cleared (PR portaliq#5181 into feature/refactoring, head b2dd4884; AccountRecordShape keeps phpmd class complexity under 50; unit suite 8806 OK). Reviews: APPROVE planninq#1732, decidiq#3247, humaniq#1765, dossiq#10405, nextcloud-vue#3678, stackiq#3051, shillinq#4261, opencatalogi#3913, shillinq#4262, stackiq#3052, thematiq#3770; FIXED keepiq#2490 (gate 122 syncLocale, 163633da). Merges blocked by auto mode, left to the coordinator round. portaliq#5085, nextcloud-vue#3672/#3674, shillinq#4235 wait on merges; dossiq#10349 needs the reference stack
+- 2026-12-25T06:02:37Z cb-8 run-end 36m reason:other: review queue empty except promotions too large for one run, one PR per repo done, too little time for another story stories:ConductionNL/portaliq#5143
+2026-12-25T06:28:33Z cb-8 start
+- 2026-12-25T06:53:45Z cb-8 end ConductionNL/integriq#5225 phpstan, phpmd and PHPUnit fixes for promotion #5224 in PR integriq#5227 into feature/refactoring (head e8e4d29a; phpmd 3.0.0, phpcs, psalm and touched tests pass locally, phpstan not run). Review: APPROVE dossiq#10399 (archive of e2e-citation-integrity; only the stale issue-keywords run is red). openregister#16570 merge refused by auto mode, left to the coordinator round. Review queue empty; the other assigned and top ready stories wait on merges, deploys or upstream
+- 2026-12-25T06:53:45Z cb-8 run-end 27m reason:other: review queue empty, remaining ready stories wait on merges, deploys or upstream stories:ConductionNL/integriq#5225
+2026-12-25T08:26:31Z cb-8 start
+2026-12-25T08:58:54Z cb-8 end ConductionNL/shillinq#4235 closed: gate 122 ratchet 0 findings and gate 123 floor PASS on feature/refactoring b5ef48e9 after #4260 (40d9b825). Also closed dossiq#10360 (work merged in #10393). Reviews: APPROVE dossiq#10415, humaniq#1769, humaniq#1770, thematiq#3778, thematiq#3779, launchpad#4721, launchpad#4722, launchpad#4723, shillinq#4266, pipelinq#5629, pipelinq#5630, dossiq#10417, integriq#5229, stackiq#3057, stackiq#3058, stackiq#3059, filinq#3158, opencatalogi#3914, jira-migration#21, learniq#3628, keepiq#2492; CHANGES humaniq#1771 (conflicting duplicate of #1770). Merge of dossiq#10415 refused by auto mode, left to the coordinator round
+- 2026-12-25T08:58:54Z cb-8 run-end 33m reason:other: assigned stories wait on merges, cloud proofs or Ruben; review queue worked down to PRs too fresh or too large stories:ConductionNL/shillinq#4235,ConductionNL/dossiq#10360
+2026-12-25T09:26:26Z cb-8 start

@@ -38,7 +38,10 @@ check() { ref=$1; log=$2; max=$3
   jq -e 'any(.labels[]; .name=="hold")' <<<"$j" >/dev/null && { echo "skip $ref hold label" >> $log; return; }
   mg=$(jq -r '.mergeable_state' <<<"$j")
   for k in 1 2 3; do [ "$mg" = unknown ] || break; sleep 4; mg=$(gh api repos/ConductionNL/$repo/pulls/$num --jq .mergeable_state 2>/dev/null); done
-  [ "$mg" = dirty ] && { echo "skip $ref not mergeable (CONFLICTING)" >> $log; return; }
+  # A conflicting PR goes to the review queue as a `conflict` row: a reviewer merges the base in and resolves it
+  # (accounts/WORKER.md, "Review"; Ruben, 25 Dec 2026).
+  [ "$mg" = dirty ] && { echo "skip $ref not mergeable (CONFLICTING)" >> $log
+    jq -r '["RQ","ConductionNL/'"$repo"'#\(.number)",.head.sha,"-",.created_at[:10],"\(.base.ref)<-\(.head.ref)",.title[:80],"conflict"]|@tsv' <<<"$j" >> $log; return; }
   [ "$mg" = unknown ] && { echo "skip $ref not mergeable (UNKNOWN)" >> $log; return; }
   jq -e --argjson a "$AUTH" '.user.login as $u | $a | index($u) != null' <<<"$j" >/dev/null || { echo "skip $ref other author" >> $log; return; }
   # Nobody merges their own PR (Ruben, 24 Dec 2026): another worker's approval of the current head, and no later
@@ -58,7 +61,17 @@ check() { ref=$1; log=$2; max=$3
   if [ -n "$DRY" ]; then
     why=$(NNR_READONLY=1 $NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
     echo "WOULD-MERGE $ref (mergeable_state $mg; $rv; checks: ${why:-green})" >> $log; return; fi
-  why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
+  why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log
+    # A new red goes back to its author's account to fix (Ruben, 25 Dec 2026).
+    case "$why" in "new red:"*) python3 "$RQ" red "ConductionNL/$repo#$num" --why "${why#new red: }" >/dev/null 2>&1;; esac; return; }
+  # NO_BYPASS=1 (the cloud round): merge only what a normal merge may take. Checked after the review gate and the
+  # checks, because GitHub also reports `blocked` for a PR that simply has no approval yet. What is left blocked here
+  # (a required check red on main too, an approval given only as a comment, the last push unapproved) an admin would
+  # bypass silently, so the cloud round leaves it.
+  if [ -n "${NO_BYPASS:-}" ]; then
+    mg=$(gh api repos/ConductionNL/$repo/pulls/$num --jq .mergeable_state 2>/dev/null)
+    [ "$mg" = blocked ] && { echo "skip $ref needs a bypass (ruleset blocks a normal merge)" >> $log; return; }
+  fi
   [ "$(grep -c ^MERGED $log)" -ge $max ] && return
   # Merges into one repo run one at a time: a parallel merge moves the base and GitHub refuses the next one.
   err=$(mktemp)
@@ -79,7 +92,7 @@ fi
 { echo "# PRs the pool merge held at $(date -u +%Y-%m-%dT%H:%M:%SZ): <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these."
   grep -E "^skip .* (failing checks: new red|not mergeable \(CONFLICTING\)|merge refused)" $log | sed -E 's/^skip //; s/failing checks: //' | sort; } > accounts/merge-holds.txt
 # The review queue workers take from (bin/review-queue.py list), oldest first.
-{ echo "# Unreviewed PRs whose checks are green, at $(date -u +%Y-%m-%dT%H:%M:%SZ): ref, head, author worker, created, base<-head, title. Rewritten every merge round."
+{ echo "# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at $(date -u +%Y-%m-%dT%H:%M:%SZ): ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round."
   grep ^RQ $log | cut -f2- | sort -t$'\t' -k4,4 -k1,1; } > accounts/review-queue.tsv
 # The merge log: one line per round (accounts/coord/merges.log, union-merged).
 echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) pool-merge merged $m skipped $s$( [ "$m" -gt 0 ] && echo ": $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')")" >> accounts/coord/merges.log

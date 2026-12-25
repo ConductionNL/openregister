@@ -63,3 +63,19 @@
 2026-12-20T20:16:07Z rc-8 start
 2026-12-20T20:16:07Z rc-8 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
 - 2026-12-20T20:16:07Z rc-8 run-end 1m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none
+2026-12-24T21:17:10Z rc-8 start
+2026-12-24T21:55:09Z rc-8 end ConductionNL/learniq#3618 PR learniq#3619 fixes phpcs/phpmd/phpstan/PHPUnit reds of promotion #3559, awaiting review
+- 2026-12-24T21:55:09Z rc-8 run-end 38m reason:other: review queue empty, too little time left for another story stories:ConductionNL/learniq#3618
+2026-12-24T23:17:39Z rc-8 start
+2026-12-24T23:19:57Z rc-8 end none review of ConductionNL/larpinq#1457 done (no red findings) but approve+merge was blocked by the session permission check; unclaimed. gh token is bobdebouwer-conduction, not rc login reinecluade-conduction
+- 2026-12-24T23:19:57Z rc-8 run-end 12m reason:other: approve/merge blocked, gh identity mismatch (bobdebouwer-conduction on rc) stories:none
+2026-12-25T03:17:20Z rc-8 start
+2026-12-25T03:35:31Z rc-8 end ConductionNL/portaliq#5143 PR portaliq#5176 clears 4 gate-122 findings in lib/Service/Plans (ratchet 74->70), awaiting review; merge of approved nextcloud-vue#3673 blocked by session permission check, left to coordinator
+- 2026-12-25T03:35:31Z rc-8 run-end 40m reason:other: review queue holds only promotion PRs above 1,500 lines; one slice done, too little time for another stories:ConductionNL/portaliq#5143
+2026-12-25T04:16:57Z rc-8 start
+2026-12-25T04:32:12Z rc-8 end ConductionNL/hermiq#2605 PR hermiq#2636 splits searchContext 56->20 and replayRun 60->17 NLOC, awaiting review; dossiq#10350 still waits on nextcloud-vue#3673/#3670 (merge of approved #3673 blocked by auto mode, left to coordinator); review queue holds only promotion PRs above 1,500 lines and portaliq#5175 (same account)
+- 2026-12-25T04:32:12Z rc-8 run-end 36m reason:other: one story slice done, review queue holds only oversized promotions and a same-account PR stories:ConductionNL/hermiq#2605
+2026-12-25T07:20:01Z rc-8 start
+2026-12-25T07:50:18Z rc-8 end ConductionNL/filinq#3153 PR filinq#3155 wraps the 56 long lines and the inline if phpcs refused on promotion #2988 (phpcs 0 errors locally); decidiq#3252 clears decidiq#3225's last phpmd finding and splits three 43-NLOC migration units (#3243); closed decidiq#3248 and filinq#3086 (their checks are green); merged main into shillinq#4256 now that #4240 landed
+- 2026-12-25T07:50:18Z rc-8 run-end 30m reason:story-done-next-taken stories:ConductionNL/filinq#3153,ConductionNL/decidiq#3243,ConductionNL/decidiq#3248,ConductionNL/filinq#3086,ConductionNL/shillinq#4226
+2026-12-25T09:16:23Z rc-8 start

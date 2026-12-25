@@ -144,3 +144,48 @@
 2026-12-24T15:22:03Z ag-1 start
 2026-12-24T15:36:44Z ag-1 end ConductionNL/dossiq#10376 PR #10381 opened; eslint/l10n/phpcs fixed, phpstan/psalm/phpmd open
 - 2026-12-24T15:36:44Z ag-1 run-end 25m reason:other: context budget, one story stories:ConductionNL/dossiq#10376
+2026-12-24T17:22:56Z ag-1 start
+- 2026-12-24T17:23:57Z ag-1 run-end 8m reason:other: auto mode blocked posting review approve+merge on stackiq#3031 stories:none
+2026-12-24T18:22:41Z ag-1 start
+2026-12-24T18:26:52Z ag-1 end ConductionNL/dossiq#10383,keepiq#2466,launchpad#4701 approved (3 reviews); merge step blocked by auto mode; launchpad#4693/4694 waiting for ag-3
+- 2026-12-24T18:26:52Z ag-1 run-end 21m reason:other: auto mode blocked review-queue merge after approvals stories:none
+2026-12-24T19:21:22Z ag-1 start
+2026-12-24T19:22:17Z ag-1 end ConductionNL/launchpad#4694 approved+accepted, merge blocked by auto mode; review queue empty
+- 2026-12-24T19:22:17Z ag-1 run-end 6m reason:other: auto mode blocked review-queue merge (launchpad#4694) stories:none
+2026-12-24T20:22:24Z ag-1 start
+2026-12-24T20:27:34Z ag-1 end ConductionNL/integriq#5196 pushed receiveReturn split to draft #5211; checks not run (composer fails)
+- 2026-12-24T20:27:34Z ag-1 run-end 17m reason:other: no ready story fit a short run; one unit pushed, checks not run stories:ConductionNL/integriq#5196
+2026-12-24T21:21:28Z ag-1 start
+2026-12-24T21:33:33Z ag-1 end ConductionNL/hermiq#2628 PR #2630 (advisory LockRequest contract), unverified locally
+2026-12-24T21:33:33Z ag-1 end ConductionNL/planninq#1744 PR #1745 (composer scripts, risky golden test), unverified locally
+- 2026-12-24T21:33:33Z ag-1 run-end 15m reason:other: two promotion fixes pushed, CI not started yet; stories:ConductionNL/hermiq#2628,ConductionNL/planninq#1744
+2026-12-24T22:20:48Z ag-1 start
+2026-12-24T22:25:47Z ag-1 end ConductionNL/nextcloud-vue#3664 only openregister#17071 reviewed (APPROVE not posted: blocked); released
+- 2026-12-24T22:25:47Z ag-1 run-end 29969185m reason:other: review post+merge was blocked by auto mode stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T23:21:28Z ag-1 start
+2026-12-24T23:25:14Z ag-1 end ConductionNL/nextcloud-vue#3664 nothing to build, released (waits on 4 reviews)
+- 2026-12-24T23:25:14Z ag-1 run-end 8m reason:other: auto mode blocked posting review APPROVE and merge of integriq#5215 (claimed review, unposted) stories:ConductionNL/nextcloud-vue#3664,ConductionNL/launchpad#4656
+2026-12-25T00:21:46Z ag-1 start
+2026-12-25T00:23:21Z ag-1 end ConductionNL/openregister#16886 approved (review 6502372107); merge blocked by auto mode, left for coordinator round
+- 2026-12-25T00:23:21Z ag-1 run-end 8m reason:other: auto mode blocked review-queue merge of openregister#16886 (approved, unmerged) stories:none
+2026-12-25T01:22:30Z ag-1 start
+2026-12-25T01:23:59Z ag-1 end ConductionNL/filinq#3132 reviewed OK (approve intended); post/merge blocked by auto mode
+- 2026-12-25T01:23:59Z ag-1 run-end 8m reason:other: auto mode blocked review-queue post/merge stories:none
+2026-12-25T02:21:25Z ag-1 start
+- 2026-12-25T02:25:02Z ag-1 end no-story-taken every ready story in flight or needs a live demo
+- 2026-12-25T02:25:02Z ag-1 run-end 3m reason:no-ready-story stories:none
+2026-12-25T03:22:14Z ag-1 start
+- 2026-12-25T03:24:55Z ag-1 end ConductionNL/openregister#16989 released, spec-gate PRs already open
+- 2026-12-25T03:24:55Z ag-1 run-end 5m reason:other: only review-queue items were promotion PRs above 1500 lines (unclaimed), humaniq#1760 taken by cc-7, assigned story has open PRs stories:openregister#16989
+2026-12-25T04:21:23Z ag-1 start
+- 2026-12-25T04:27:29Z ag-1 end ConductionNL/stackiq#3028 PR #3049, two units split
+- 2026-12-25T04:27:29Z ag-1 run-end 25m reason:other: perf stories blocked on refstack, took maintainability story, queue only has promotion PRs above 1500 lines stories:stackiq#3028
+2026-12-25T06:21:28Z ag-1 start
+2026-12-25T06:31:25Z ag-1 end ConductionNL/dossiq#10374 PR #10409 (two units)
+2026-12-25T06:31:25Z ag-1 end ConductionNL/stackiq#3028 PR #3054 (two units); reviewed+merged thematiq#3771
+- 2026-12-25T06:31:25Z ag-1 run-end 15m reason:other: no review queue, perf stories need refstack, two maintainability batches opened stories:dossiq#10374,stackiq#3028
+2026-12-25T07:23:03Z ag-1 start
+2026-12-25T08:21:43Z ag-1 start
+2026-12-25T08:24:31Z ag-1 end ConductionNL/stackiq#3028 PR #3058 (three factory splits)
+- 2026-12-25T08:24:31Z ag-1 run-end 12m reason:other: review queue empty, one maintainability batch opened; promotion/perf stories already worked by others stories:stackiq#3028
+2026-12-25T09:21:29Z ag-1 start

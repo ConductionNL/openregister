@@ -215,3 +215,37 @@
 2026-12-24T15:08:41Z cc-5 start
 2026-12-24T15:26:18Z cc-5 end ConductionNL/portaliq#5149 reviewed APPROVE; no buildable story (perf needs refstack, burndown done today, thematiq core-apps needs NC stack)
 - 2026-12-24T15:26:18Z cc-5 run-end 30m reason:other: no-ready-story buildable in sandbox, review queue empty stories:none
+2026-12-24T17:08:34Z cc-5 start
+2026-12-24T18:09:52Z cc-5 start
+2026-12-24T19:08:42Z cc-5 start
+2026-12-24T19:09:27Z cc-5 end none review queue empty; assigned/open stories are in flight by other workers or too large for this run
+- 2026-12-24T19:09:27Z cc-5 run-end 8m reason:no-ready-story (review queue empty; ready stories in flight by others or too large) stories:none
+2026-12-24T20:09:06Z cc-5 start
+2026-12-24T20:10:50Z cc-5 end ConductionNL/hermiq#2626 review composed (APPROVE) but posting/merge was blocked by auto mode; claim-review left open
+- 2026-12-24T20:10:50Z cc-5 run-end 8m reason:other: auto mode blocked posting the review and the merge stories:none
+2026-12-24T21:07:46Z cc-5 start
+2026-12-24T22:08:01Z cc-5 start
+2026-12-24T22:12:00Z cc-5 end ConductionNL/openregister#17070 reviewed, APPROVE posted; merge blocked by auto mode, left for the coordinator round
+- 2026-12-24T22:12:00Z cc-5 run-end 7m reason:other: auto mode blocked the merge command; review posted stories:ConductionNL/openregister#17070
+2026-12-24T23:08:45Z cc-5 start
+- 2026-12-24T23:10:19Z cc-5 run-end 8m reason:other: auto mode blocked posting review/merge on portaliq#5167 stories:none
+2026-12-25T00:08:29Z cc-5 start
+- 2026-12-25T00:10:14Z cc-5 run-end 8m reason:other: auto mode blocked posting review APPROVE and merge on hermiq#2629 stories:none
+- 2026-12-25T01:09:39Z cc-5 run-end 5m reason:other: auto mode blocked posting the APPROVE review and merge of hermiq#2629 stories:none
+2026-12-25T02:07:52Z cc-5 start
+2026-12-25T02:10:57Z cc-5 end review launchpad#4714 APPROVE posted (merge blocked by auto mode); portaliq#5169 reviewed, approval post blocked by auto mode
+- 2026-12-25T02:10:57Z cc-5 run-end 12m reason:other: auto mode blocked review-queue merge (launchpad#4714) and the portaliq#5169 APPROVE post; planninq#1750 unreviewed stories:none
+2026-12-25T03:07:47Z cc-5 start
+2026-12-25T03:10:46Z cc-5 end none review queue holds only 9k-11k line promotion PRs (too large); stories 388, hermiq#2624, openregister#16976, filinq#3114 claimed and released (blocked or too large)
+- 2026-12-25T03:10:46Z cc-5 run-end 12m reason:other: no story takeable this run (waiting on siblings, covered by open PRs, or too large) stories:none
+2026-12-25T04:08:10Z cc-5 start
+2026-12-25T04:08:56Z cc-5 end none review queue holds only 9k-11k line promotion PRs (too large); assigned/perf stories need a reference stack with memcache (released by siblings), no story takeable
+- 2026-12-25T04:08:56Z cc-5 run-end 3m reason:no-ready-story stories:none
+2026-12-25T05:08:28Z cc-5 budget-stop 0/98
+- 2026-12-25T05:08:28Z cc-5 run-end 0m reason:other: budget-stop week 98% stories:none
+2026-12-25T06:09:04Z cc-5 start
+2026-12-25T06:11:17Z cc-5 end none auto mode blocked review approve+merge of stackiq#3053
+- 2026-12-25T06:11:17Z cc-5 run-end 8m reason:other: auto mode classifier denied posting an APPROVE review and merging stackiq#3053 stories:none
+2026-12-25T08:09:22Z cc-5 start
+2026-12-25T09:07:51Z cc-5 start
+- 2026-12-25T09:10:01Z cc-5 run-end 8m reason:other: auto mode blocked review post/merge on integriq#5226 stories:none

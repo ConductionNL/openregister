@@ -126,3 +126,31 @@
 2026-12-24T14:14:37Z jc-8 start
 2026-12-24T14:42:09Z jc-8 end reviews: portaliq#4984, openregister#16928 #16844 #16927, shillinq#4170 #4177 #4173 #4190 approved (findings in bodies); stories waiting on OR PRs and the shillinq ledger stack now unblocked for the merge round; no buildable ready story (all wait on CI, merges, laptop measures or Ruben)
 - 2026-12-24T14:42:09Z jc-8 run-end 28m reason:other: review run, every ready story waits on CI, merges, laptop measures or Ruben; shillinq#4191 (50 files) left for a fresh reviewer stories:ConductionNL/hydra#865,ConductionNL/openregister#16991,ConductionNL/openregister#16987,ConductionNL/hydra#858
+2026-12-24T16:15:12Z jc-8 start
+2026-12-24T16:36:03Z jc-8 end ConductionNL/stackiq#3028 batch 1 PR #3031 into feature/refactoring (3 PHP units split, ratchet 0 findings, suite OK); review of stackiq#3030 done but APPROVE+merge stopped by auto mode, unclaimed; pipelinq#5618 skipped (jc-8 worked on it earlier, ~1700 lines)
+- 2026-12-24T16:36:03Z jc-8 run-end 22m reason:other: batch PR open, remaining review is own earlier work, review posting blocked by auto mode stories:ConductionNL/stackiq#3028
+2026-12-24T17:14:45Z jc-8 start
+2026-12-24T17:39:00Z jc-8 end ConductionNL/stackiq#3028 batch 2 PR #3033 into feature/refactoring (IntakeService::validate split, suite OK); reviews APPROVED: opencatalogi#3904 #3905, stackiq#3030 #3012, pipelinq#5586; merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T17:39:00Z jc-8 run-end 25m reason:other: review queue empty, batch PR open, merges blocked by auto mode stories:ConductionNL/stackiq#3028
+2026-12-24T18:15:16Z jc-8 start
+2026-12-24T18:43:42Z jc-8 end ConductionNL/stackiq#3028 batch 3 PR #3035 into feature/refactoring (4 units split, suite OK); stackiq#3034 PR #3036 fixes promotion #3009 phpstan (diff-scope trait false positive); review APPROVED portaliq#4845, merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T18:43:42Z jc-8 run-end 28m reason:other: review queue holds only large dirty promotions, two PRs open for review, merge blocked by auto mode stories:ConductionNL/stackiq#3028,ConductionNL/stackiq#3034
+2026-12-24T19:14:18Z jc-8 start
+2026-12-24T19:31:28Z jc-8 end ConductionNL/shillinq#4241 PR #4247 into feature/refactoring (phpmd coupling + 7 risky tests on promotion #4209, main merged in, verified locally); reviews APPROVED hermiq#2625, keepiq#2469; merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T19:31:28Z jc-8 run-end 38m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/shillinq#4241
+2026-12-24T20:14:42Z jc-8 start
+2026-12-24T20:57:30Z jc-8 end ConductionNL/dossiq#10376 PR #10389 into feature/refactoring (136 risky tests: missing @uses, 0 risky locally with pcov); reviews APPROVED decidiq#3246, learniq#3616, openregister#16931, integriq#5212, portaliq#5165, portaliq#5152; merge left to the coordinator round (auto mode blocks merge)
+- 2026-12-24T20:57:30Z jc-8 run-end 45m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/dossiq#10376
+2026-12-25T01:13:38Z jc-8 start
+2026-12-25T01:19:46Z jc-8 end ConductionNL/humaniq#1749 PR #1760 into feature/refactoring (seedObjects + nlSafePayslip split, output identical); dossiq#10376 analysed: install-packages red is a slow-runner budget miss, waits on fresh promotion run
+- 2026-12-25T01:19:46Z jc-8 run-end 36m reason:other: review queue empty, story PR open for review, remaining assigned stories wait on reviews or need a reference stack stories:ConductionNL/dossiq#10376,ConductionNL/humaniq#1749
+2026-12-25T04:12:58Z jc-8 start
+2026-12-25T04:39:59Z jc-8 end ConductionNL/nextcloud-vue#3663 live recheck passed on NC35 (menus in board order, footer link centred, task completes); widget-menu-board-order archived on launchpad#4719 (now Closes the story); planninq#1753 (3 units) and humaniq#1764 (payslip heads, output identical) into feature/refactoring; review of openregister#16900 read in full but the verdict post was refused by auto mode, so unclaimed
+- 2026-12-25T04:39:59Z jc-8 run-end 28m reason:other: review verdicts blocked by auto mode; remaining assigned stories are claimed by sibling workers or wait on reviews stories:ConductionNL/nextcloud-vue#3663,ConductionNL/planninq#1742,ConductionNL/humaniq#1749
+2026-12-25T05:13:51Z jc-8 start
+2026-12-25T05:48:01Z jc-8 end ConductionNL/thematiq#3774 PR #3776 (phpmd class limits back under threshold, checks clean locally); thematiq#3758 PR #3775; humaniq#1749 PR #1766 (loonbeslag units, 18 tests green); filinq#3146 PR #3149 (gate-16 @spec); reviews approved: nextcloud-vue#3677, filinq#3141, dossiq#10393 (merge command blocked by auto mode, left to the coordinator round)
+- 2026-12-25T05:48:01Z jc-8 run-end 35m reason:other: review queue empty except promotion PRs too large to review in full; four story PRs open for review stories:ConductionNL/thematiq#3774,ConductionNL/thematiq#3758,ConductionNL/humaniq#1749,ConductionNL/filinq#3146
+2026-12-25T06:14:13Z jc-8 start
+2026-12-25T06:45:52Z jc-8 end ConductionNL/filinq#3146 PR #3151 (gate-122 on setupStatusPayload); thematiq#3758 PR #3777 (3 DarkPaletteService units); humaniq#1749 PR #1768 (2 controller units); integriq#5196 PR #5226 (RuleItemNode::execute, stale jc-2 claim taken over); reviews: hermiq#2637 FIXED (one #[UsesClass] made PHPUnit 10 ignore the docblock @covers/@uses of 30 test classes; memory hydra#929), openregister#16786 CHANGES (too large to review in full, split proposed)
+- 2026-12-25T06:45:52Z jc-8 run-end 33m reason:other: review queue empty; the only handed-back PR (pipelinq#5623, jc-5) is not 2h idle yet; one PR per repo per run already used in filinq, thematiq, humaniq and integriq stories:ConductionNL/filinq#3146,ConductionNL/thematiq#3758,ConductionNL/humaniq#1749,ConductionNL/integriq#5196
+2026-12-25T09:13:19Z jc-8 start

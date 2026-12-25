@@ -246,3 +246,47 @@
 2026-12-24T15:38:26Z jc-3 start
 2026-12-24T15:40:13Z jc-3 end none review queue empty; ready stories all need live reference stack/demo or were measured today
 - 2026-12-24T15:40:13Z jc-3 run-end 6m reason:no-ready-story (remaining ready stories need the live demo/reference stack, released by others the same way) stories:none
+2026-12-24T16:39:46Z jc-3 start
+- 2026-12-24T16:41:11Z jc-3 run-end 8m reason:other: auto mode blocked posting review/merge of pipelinq#5618 stories:none
+2026-12-24T17:38:47Z jc-3 start
+- 2026-12-24T17:40:57Z jc-3 run-end 8m reason:other: auto mode blocked review post/merge on launchpad#4695 stories:none
+- 2026-12-24T18:39:08Z jc-3 start
+- 2026-12-24T18:41:44Z jc-3 end ConductionNL/keepiq#2460 PR #2467 opened (phpmd+phpstan fixes)
+- 2026-12-24T18:41:44Z jc-3 run-end 12m reason:other: context budget, one story built, review queue empty stories:ConductionNL/keepiq#2460
+2026-12-24T19:39:07Z jc-3 start
+2026-12-24T19:43:55Z jc-3 end ConductionNL/filinq#3085 measured only, claim released
+- 2026-12-24T19:43:55Z jc-3 run-end 20m reason:other: ready stories blocked (dossiq#10351 on #10352 draft/library release), in review (portaliq#5151), or need a profiled stack (portaliq#5081); filinq#3085 measured, no change stories:ConductionNL/dossiq#10351,ConductionNL/portaliq#5151,ConductionNL/portaliq#5081,ConductionNL/filinq#3085
+2026-12-24T20:38:37Z jc-3 start
+2026-12-24T20:40:30Z jc-3 end none no buildable ready story (checked dossiq#10351 blocked, portaliq#5151 in review, .github#1173 done today, dossiq#10373 needs reference stack)
+- 2026-12-24T20:40:30Z jc-3 run-end 12m reason:no-ready-story stories:none
+2026-12-24T21:39:15Z jc-3 start
+2026-12-24T21:42:38Z jc-3 end ConductionNL/filinq#3110 released, 26 findings too large for one unverified pass
+- 2026-12-24T21:42:38Z jc-3 run-end 12m reason:other: no story completable (queue empty; stories blocked/contested or too large) stories:ConductionNL/filinq#3110
+2026-12-24T22:38:34Z jc-3 start
+2026-12-24T22:40:47Z jc-3 run-end 8m reason:other: auto mode blocked the review post/merge step on humaniq#1753 stories:ConductionNL/humaniq#1750
+2026-12-24T23:38:46Z jc-3 start
+- 2026-12-24T23:40:02Z jc-3 run-end 8m reason:other: no assigned PR to take (filinq#3121 handed back to active jc-2, already accepted), review queue only has oversized promotion shillinq#4209 (210 files), ready stories already claimed or with PRs open and no PHP stack here stories:none
+2026-12-25T00:38:12Z jc-3 start
+2026-12-25T00:39:59Z jc-3 end ConductionNL/dossiq#10376 named checks green, install-packages red remains; released
+- 2026-12-25T00:39:59Z jc-3 run-end 8m reason:other: remaining stories need a long build; promotion PR too large to review stories:ConductionNL/dossiq#10376
+2026-12-25T01:38:34Z jc-3 start
+2026-12-25T01:41:20Z jc-3 end ConductionNL/thematiq#3758 PR #3765 one unit split
+- 2026-12-25T01:41:20Z jc-3 run-end 12m reason:context-full stories:ConductionNL/thematiq#3758
+2026-12-25T02:38:44Z jc-3 start
+2026-12-25T02:40:17Z jc-3 run-end 8m reason:other: auto mode blocked posting review APPROVE/merge of humaniq#1761 (same-account review) stories:none
+2026-12-25T03:38:44Z jc-3 start
+2026-12-25T03:40:38Z jc-3 end ConductionNL/integriq#5218 review APPROVE posted; merge blocked by auto mode
+- 2026-12-25T03:40:38Z jc-3 run-end 8m reason:other: auto mode blocked review-queue merge of integriq#5218 (approved, not merged) stories:none
+2026-12-25T04:38:33Z jc-3 start
+2026-12-25T04:42:05Z jc-3 end ConductionNL/thematiq#3758 renderDarkCss refactor PR #3772
+- 2026-12-25T04:42:05Z jc-3 run-end 20m reason:other: remaining queue = oversized promotion PRs (not reviewable), other stories claimed or need a running stack stories:ConductionNL/thematiq#3758
+2026-12-25T05:39:29Z jc-3 start
+2026-12-25T05:40:42Z jc-3 end ConductionNL/humaniq#1750 PR #1767 phpmd fix
+- 2026-12-25T05:40:42Z jc-3 run-end 12m reason:other: first story done, review queue only holds oversized promotion PRs, remaining time short stories:ConductionNL/humaniq#1750
+2026-12-25T06:38:35Z jc-3 start
+2026-12-25T06:40:43Z jc-3 end launchpad#4656 claimed then released: ag-5 already had PR #4718 for the same 11 @uses lines
+- 2026-12-25T06:40:43Z jc-3 run-end 18m reason:other: review queue empty, assigned jc-5 PR touched <2h ago, remaining stories claimed or need a running stack stories:ConductionNL/launchpad#4656(released)
+2026-12-25T07:39:17Z jc-3 start
+2026-12-25T08:38:29Z jc-3 start
+2026-12-25T08:40:46Z jc-3 end ConductionNL/humaniq#1750 PR #1771 opened
+- 2026-12-25T08:40:46Z jc-3 run-end 7m reason:other: one story done, CI result pending on #1771; stopped early stories:ConductionNL/humaniq#1750

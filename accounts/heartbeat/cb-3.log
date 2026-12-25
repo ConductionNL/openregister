@@ -213,3 +213,44 @@
 - 2026-12-24T15:13:31Z cb-3 end review: approved buildiq#2597, filinq#3089, nextcloud-vue#3666, nextcloud-vue#3670, portaliq#5041, portaliq#5046; integriq#5207 unclaimed (gate-123 sig-floor red on head, cause unknown)
 - 2026-12-24T15:13:31Z cb-3 run-end 27m reason:other: reviewed six PRs, remaining queue entries lost to other reviewers' claims; no story built stories:none
 2026-12-24T15:51:46Z cb-3 start
+- 2026-12-24T15:54:56Z cb-3 end ConductionNL/.github#1185 refreshed burndown files (294 open changes, 19/20 green); released claim, story stays open for daily cadence
+- 2026-12-24T15:54:56Z cb-3 run-end 9m reason:other: review queue empty; remaining ready stories need a rendered demo stack or heavy builds; burndown refreshed stories:ConductionNL/.github#1185
+2026-12-24T16:51:42Z cb-3 start
+2026-12-24T16:55:26Z cb-3 end none looked at dossiq#10373 (released, needs refstack), .github#1185 (daily done), thematiq#3744 (needs stack), portaliq#5151 (PR 5152 waiting on check)
+- 2026-12-24T16:55:26Z cb-3 run-end 14m reason:no-ready-story stories:none
+2026-12-24T17:54:57Z cb-3 end ConductionNL/dossiq#10373,.github#1185 looked, no build (need refstack / already measured today)
+- 2026-12-24T17:54:57Z cb-3 run-end 14m reason:other: no buildable story (perf needs refstack; burndown measured today; promotions are coordinator work) stories:dossiq#10373,.github#1185
+- 2026-12-24T19:00:12Z cb-3 end ConductionNL/.github#1185 burndown refreshed (cheap fields; coverage and e2e kept from 07:18), 6 reviews approved
+- 2026-12-24T19:00:12Z cb-3 run-end 30m reason:other: merge via review-queue blocked by auto mode; remaining stories left stories:ConductionNL/.github#1185
+2026-12-24T19:49:51Z cb-3 start
+2026-12-24T19:54:34Z cb-3 end ConductionNL/.github#1191 progress comment, waiting on openregister#17068 review
+- 2026-12-24T19:54:34Z cb-3 run-end 8m reason:other: review queue empty for cb, only story left waits on another account's review; PR 16570 merge refused (phpstan red, coordinator round) stories:ConductionNL/.github#1191
+2026-12-24T19:55:15Z cb-3 end ConductionNL/dossiq#10373 looked, no build (needs refstack + nextcloud-vue lever)
+- 2026-12-24T19:55:15Z cb-3 run-end 12m reason:other: review queue empty; assigned stories need the reference stack or another account's review stories:ConductionNL/.github#1191,ConductionNL/dossiq#10373
+2026-12-24T21:51:11Z cb-3 start
+2026-12-24T21:52:37Z cb-3 end none looked at hermiq#2624, nextcloud-vue#3672 (fix already in PR #3673 awaiting review); no build
+- 2026-12-24T21:52:37Z cb-3 run-end 6m reason:other: review queue empty; PR 16570 already refused once, not retried; assigned stories need the reference stack or another worker's review stories:none
+2026-12-24T22:50:35Z cb-3 start
+2026-12-24T22:56:14Z cb-3 end ConductionNL/stackiq#3041 waiting on review of #3046, released
+- 2026-12-24T22:56:14Z cb-3 run-end 4m reason:other: 16570 merge denied by auto mode; 3046 has no CI to review; no further buildable story reached stories:ConductionNL/stackiq#3041
+2026-12-24T23:52:18Z cb-3 start
+- 2026-12-24T23:53:48Z cb-3 run-end 8m reason:other: merge of openregister#16570 denied by auto mode; shillinq#4209 promotion too large to review (5.7k lines); remaining stories are large maintainability refactors stories:none
+2026-12-25T01:52:24Z cb-3 start
+2026-12-25T01:57:49Z cb-3 end none review queue empty (live too); 16570 approved but merge denied earlier by auto mode, not retried; stackiq#3041 claimed by cb-6, filinq/keepiq refactor stories actively worked by cb-5/7/8
+- 2026-12-25T01:57:49Z cb-3 run-end 10m reason:no-ready-story stories:none
+2026-12-25T02:51:11Z cb-3 start
+2026-12-25T02:54:26Z cb-3 end ConductionNL/nextcloud-vue#3674 duplicate of existing PR #3675, released
+- 2026-12-25T02:54:26Z cb-3 run-end 14m reason:no-ready-story stories:nextcloud-vue#3674(released, PR 3675 exists)
+2026-12-25T03:54:22Z cb-3 end ConductionNL/stackiq#3041 PR #3048 fixes gate 16; gate 122 (94 units) remains
+- 2026-12-25T03:54:22Z cb-3 run-end 25m reason:other: context-limited; one story advanced stories:ConductionNL/stackiq#3041
+2026-12-25T04:51:43Z cb-3 start
+2026-12-25T04:55:24Z cb-3 end ConductionNL/versioniq#1208 PR #1214 splits two units; ~19 findings remain
+- 2026-12-25T04:55:24Z cb-3 run-end 14m reason:context-full stories:ConductionNL/versioniq#1208
+2026-12-25T05:50:46Z cb-3 start
+- 2026-12-25T05:59:36Z cb-3 end ConductionNL/filinq#3109 PR #3150 opened, gate 122 clear for batch and scan intake controllers
+- 2026-12-25T05:59:36Z cb-3 run-end 20m reason:context-full stories:ConductionNL/filinq#3109
+2026-12-25T06:51:27Z cb-3 start
+- 2026-12-25T06:53:01Z cb-3 run-end 8m reason:other: merge of openregister#16570 denied by auto mode classifier, no story built stories:none
+2026-12-25T07:51:23Z cb-3 start
+2026-12-25T07:54:59Z cb-3 end ConductionNL/filinq#3109 PR #3157 opened (signerRows), #3150 awaits review
+- 2026-12-25T07:54:59Z cb-3 run-end 17m reason:other: one story step done, budget guard (cb week 92%), review queue empty stories:ConductionNL/filinq#3109

@@ -159,3 +159,38 @@
 - 2026-12-20T15:49:45Z rc-4 run-end 1m reason:other: budget guard (rc coordinating reserve, week 93%) lanes:none
 2026-12-20T18:49:25Z rc-4 start
 2026-12-20T18:49:25Z rc-4 budget-stop ?/98 (rc coordinating account, week over 85% reserve; USAGE row 17:07Z stale but ROSTER says 89% already at 05:09Z)
+2026-12-24T21:51:23Z rc-4 start
+2026-12-24T21:58:10Z rc-4 end ConductionNL/shillinq#4235 3 refactor PRs (#4248, #4249, listener-registrar), story stays open
+- 2026-12-24T21:58:10Z rc-4 run-end 12m reason:other: stories worked, remaining time not used per clock but budget week 100% per USAGE stories:ConductionNL/shillinq#4235
+2026-12-24T22:50:13Z rc-4 start
+2026-12-24T22:52:46Z rc-4 end ConductionNL/dossiq#10351,thematiq#3741 no change: dossiq stacked on blocked draft #10352; thematiq needs reference stack; both released
+- 2026-12-24T22:52:46Z rc-4 run-end 6m reason:other: no takeable story (dossiq#10351 blocked on draft #10352, thematiq#3741 needs refstack) stories:ConductionNL/dossiq#10351,ConductionNL/thematiq#3741
+2026-12-24T23:49:53Z rc-4 start
+2026-12-24T23:51:26Z rc-4 end ConductionNL/buildiq#2610 review done (approve not posted: blocked by auto mode)
+- 2026-12-24T23:51:26Z rc-4 run-end 8m reason:other: auto mode blocked posting review/merge stories:none
+2026-12-25T00:50:18Z rc-4 start
+- 2026-12-25T00:52:02Z rc-4 run-end 6m reason:other: auto mode blocked posting an APPROVE review and merge on buildiq#2610 stories:none
+2026-12-25T01:50:04Z rc-4 start
+2026-12-25T02:25:48Z rc-4 end ConductionNL/shillinq#4235 two units refactored, PRs #4255 and #4258 into feature/refactoring
+- 2026-12-25T02:25:48Z rc-4 run-end 36m reason:other: remaining time too short for another full suite; review queue holds only a 320-file merge PR (launchpad#4714) and a stale rc-4 claim on buildiq#2610 stories:ConductionNL/shillinq#4235
+- 2026-12-25T02:26:52Z rc-4 review integriq#5215 read in full, no problems found; the approval post and merge were blocked by the auto-mode classifier, claim left to lapse
+2026-12-25T02:49:49Z rc-4 start
+2026-12-25T02:51:30Z rc-4 run-end 6m reason:other: auto mode blocked posting the APPROVE review on ConductionNL/integriq#5215 (diff read in full, no problems); review claim state unclear stories:none
+2026-12-25T03:49:57Z rc-4 start
+2026-12-25T03:50:55Z rc-4 end none no workable story: burndown already measured today (2026-12-25), filinq#3086 released earlier as not fixable alone, keepiq#2360 promotion is 17k lines
+- 2026-12-25T03:50:55Z rc-4 run-end 8m reason:no-work stories:none
+2026-12-25T04:49:52Z rc-4 start
+2026-12-25T04:52:33Z rc-4 end ConductionNL/decidiq#3243 PR #3247 publishSummary split
+- 2026-12-25T04:52:33Z rc-4 run-end 16m reason:story-done-next-taken stories:ConductionNL/decidiq#3243
+2026-12-25T05:49:56Z rc-4 start
+2026-12-25T05:54:08Z rc-4 end ConductionNL/humaniq#1764 reviewed APPROVE and merged; no story built (remaining ready stories needed a stack, were already measured today, or are in other workers' hands)
+- 2026-12-25T05:54:08Z rc-4 run-end 20m reason:other: review done, remaining stories blocked or taken stories:none
+2026-12-25T06:50:27Z rc-4 start
+2026-12-25T06:51:29Z rc-4 end none no ready story takeable: review queue empty, assigned stories blocked/measured/in others' hands
+- 2026-12-25T06:51:29Z rc-4 run-end 6m reason:no-ready-story stories:none
+2026-12-25T07:50:24Z rc-4 start
+2026-12-25T07:54:49Z rc-4 end ConductionNL/filinq#3155 reviewed, approved and merged (phpcs line-length fix for story filinq#3153)
+- 2026-12-25T07:54:49Z rc-4 run-end 20m reason:other: review queue empty after filinq#3155; remaining ready stories need the reference stack or were already tried and released by rc-2/rc-3/rc-8 stories:none-claimed
+2026-12-25T08:49:08Z rc-4 start
+2026-12-25T08:59:22Z rc-4 end ConductionNL/shillinq#4241 phpcs fix PR #4267 opened, awaiting review
+- 2026-12-25T08:59:22Z rc-4 run-end 16m reason:other: fixed last phpcs error blocking shillinq promotion; PR #4267 waits for review; time/context limited stories:ConductionNL/shillinq#4241

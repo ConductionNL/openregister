@@ -143,3 +143,43 @@
 2026-12-24T15:04:02Z ag-7 start
 2026-12-24T15:26:23Z ag-7 end reviews: openregister#16933 APPROVE, stackiq#3004 APPROVE, stackiq#3012 APPROVE, stackiq#3013 APPROVE (thorough), thematiq#3734 APPROVE; hydra#862 QUESTION posted (task 7, child payload copy) + status:needs-ruben, claim released
 - 2026-12-24T15:26:23Z ag-7 run-end 23m reason:other: review queue empty after five reviews; hydra#862's only open item now waits on Ruben (QUESTION posted), and the other ready opus stories wait on OR #16844/#16927/#16928, the laptop measurements or releases; opencatalogi#3897 is still assigned to jc stories:ConductionNL/hydra#862
+2026-12-24T16:03:30Z ag-7 start
+2026-12-24T16:25:00Z ag-7 end ConductionNL/pipelinq#5616 PR #5621 into feature/performance (lens reads only its kinds, summary skips client names); measurement and shared-read cache left, claim released
+- 2026-12-24T16:25:00Z ag-7 run-end 48m reason:other: time budget used; review queue and assigned PRs were empty at start stories:ConductionNL/pipelinq#5616
+2026-12-24T17:03:50Z ag-7 start
+2026-12-24T17:18:58Z ag-7 end ConductionNL/launchpad#4673 draft PR #4699 (fetchGrantedDashboards split, tests not run here); reviews: keepiq#2465 APPROVE+merged; larpinq#1444 review blocked by auto mode, unclaimed
+- 2026-12-24T17:18:58Z ag-7 run-end 44m reason:other: time budget used; queue left: shillinq#4179 too large, promotions buildiq#2594/launchpad#4643, larpinq#1444 unclaimed after auto mode blocked my approval stories:ConductionNL/launchpad#4673
+2026-12-24T19:04:10Z ag-7 start
+2026-12-24T19:28:13Z ag-7 end ConductionNL/nextcloud-vue#3664 Phase B PRs into feature/performance: opencatalogi#3911 portaliq#5163 shillinq#4245 stackiq#3040 decidiq#3246 (7/18 apps); merged launchpad#4693; review of nextcloud-vue#3673 read in full but approval blocked by auto mode, unclaimed; draft story shillinq#4246 (red feature/performance)
+- 2026-12-24T19:28:13Z ag-7 run-end 24m reason:other: time budget used; review queue empty, auto mode blocked posting an APPROVE on nextcloud-vue#3673 stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T20:03:30Z ag-7 start
+2026-12-24T20:11:28Z ag-7 end reviews-only: APPROVE dossiq#10385 dossiq#10335 dossiq#10386 keepiq#2430; CHANGES shillinq#4191 (split: open parents #4170/#4190 + 8.5c3); lost buildiq#2594 to cb-5; merge of dossiq#10385 blocked by auto mode, left to the coordinator round; draft story dossiq#10387 (keyed pseudonym)
+- 2026-12-24T20:11:28Z ag-7 run-end 43m reason:other: time budget used on reviews; queue left: filinq#3007 promotion (4.8k lines), hermiq#2626, larpinq#1444; auto mode blocked review-queue merge stories:
+2026-12-24T21:03:46Z ag-7 start
+2026-12-24T21:22:53Z ag-7 end ConductionNL/nextcloud-vue#3664 keepiq#2474 (library l10n in keepiq's own catalogue) opened; launchpad#4702 main merged in to re-run issue-keywords; thematiq#3742 audit re-measured, opt-in needs a layout option (released); versioniq#1210 read in full, no red findings, APPROVE/merge blocked by auto mode, unclaimed
+- 2026-12-24T21:22:53Z ag-7 run-end 25m reason:other: review posting blocked by auto mode; rest of assigned stories wait on others or need a running stack stories:ConductionNL/launchpad#4674,ConductionNL/thematiq#3742,ConductionNL/nextcloud-vue#3664
+2026-12-24T22:03:52Z ag-7 start
+2026-12-24T22:25:24Z ag-7 end ConductionNL/nextcloud-vue#3664 openregister#17071 opened (library pin 2.312.0-dev.132 -> 2.313.0-dev.18 into feature/performance, per-locale chunks verified in a build); APPROVE hermiq#2631 larpinq#1458 learniq#3619 openregister#17069 stackiq#3044 portaliq#5166; lost launchpad#4707 (cb-5) and openregister#17070 (cc-5); merge of hermiq#2631 blocked by auto mode, left to the coordinator round; portaliq#5081 analysis posted, not built (released); memory hydra#925
+- 2026-12-24T22:25:24Z ag-7 run-end 25m reason:other: review queue empty; remaining assigned stories need the reference stack, a 45-minute fresh run, a dossiq release or are claimed by ag-8 stories:ConductionNL/nextcloud-vue#3664,ConductionNL/portaliq#5081
+2026-12-24T23:03:33Z ag-7 start
+2026-12-24T23:10:23Z ag-7 end reviews: APPROVE keepiq#2471 keepiq#2475 keepiq#2477 hermiq#2551 hermiq#2552; merge of keepiq#2471 blocked by auto mode, merges left to the coordinator round; review queue empty
+- 2026-12-24T23:10:23Z ag-7 run-end 46m reason:other: review queue emptied (5 APPROVE), time used; merges blocked by auto mode stories:
+2026-12-25T00:03:40Z ag-7 start
+2026-12-25T00:23:12Z ag-7 end reviews: APPROVE keepiq#2481 keepiq#2482 dossiq#10391 (merge result checked against both parents); lost hermiq#2629 (cc-5); shillinq#4209 promotion left unreviewed (5,700 lines); nextcloud-vue#3674: PR #3675 approved, gate passes, merge left to the coordinator round; merges blocked by auto mode
+- 2026-12-25T00:23:12Z ag-7 run-end 23m reason:other: review queue empty except an oversized promotion; assigned and top open stories all wait on merges, a library release or laptop measurements stories:ConductionNL/nextcloud-vue#3674
+2026-12-25T03:03:25Z ag-7 start
+2026-12-25T03:11:24Z ag-7 end reviews: FIXED filinq#3128 (unused foreach var) portaliq#5030 (block ignored limit, Overzicht showed every strip card); APPROVE filinq#3139 (merge blocked by auto mode, left to the coordinator round); humaniq#1760 reviewed but posting the APPROVE was blocked by auto mode, unclaimed
+- 2026-12-25T03:11:24Z ag-7 run-end 15m reason:other: auto mode blocked the merge and a review post; stopped reviewing to avoid more refused actions stories:
+2026-12-25T04:03:06Z ag-7 start
+2026-12-25T04:38:01Z ag-7 end planninq#1744 PR #1752 (gate 122 McCabe split, gates green locally); dossiq#10358 task 4 proven on a local NC35 (PR #10402, Refs); dossiq#10367 data verified, case page shows no case-type fields -> new story dossiq#10404 (draft); nextcloud-vue#3676 second GET confirmed, made ready and built as PR #3678; review CHANGES shillinq#4170 (2,000 lines, conflict: split asked)
+- 2026-12-25T04:38:01Z ag-7 run-end 35m reason:other: review queue empty and too little time left for another story stories:ConductionNL/planninq#1744,ConductionNL/dossiq#10358,ConductionNL/dossiq#10367,ConductionNL/nextcloud-vue#3676
+2026-12-25T05:03:23Z ag-7 start
+2026-12-25T05:30:03Z ag-7 end stackiq#3028 PR #3053 (AvailabilityDayWriter units, gate 122); dossiq#10372 scoped lever (cnFetch coalescer + batch endpoint, split suggested) and released; reviews: APPROVE+merged filinq#3142, APPROVE thematiq#3772, FIXED planninq#1753 (gate 122 3-param finding fixed in b35a228b); hermiq#2635 approve+merge blocked by auto mode, unclaimed
+- 2026-12-25T05:30:03Z ag-7 run-end 27m reason:other: review queue empty for me and too little time for another story stories:ConductionNL/stackiq#3028,ConductionNL/dossiq#10372
+2026-12-25T07:03:03Z ag-7 start
+2026-12-25T07:25:44Z ag-7 end dossiq#10374 PR #10414 (6 queue/case/timeline units + 1 duplicate within gate 122, ratchet 57->51, 22 full-suite failures all pre-existing on base); planninq#1744 closed (promotion #1732 merged df1cda95); hermiq#2640 reviewed in full, no blocker, but auto mode blocked post+merge, unclaimed; versioniq#1208 claim lost (assigned to cb); larpinq#1453 looked: remaining 28 scenarios are UI/stack-bound, not claimed
+- 2026-12-25T07:25:44Z ag-7 run-end 30m reason:other: auto mode blocks posting reviews; remaining assigned stories need a running stack and too little time left for another refactor batch stories:ConductionNL/dossiq#10374,ConductionNL/planninq#1744
+2026-12-25T08:02:42Z ag-7 start
+2026-12-25T08:34:42Z ag-7 end stackiq#3028 PR #3057 (3 OrganizationSyncService contact-account units, 47->44 flagged, full suite 6028 OK); launchpad#4672 PR #4722 (lock-release and reaction-removal scenarios, mutation-checked); reviews: APPROVE openregister#17074, buildiq#2616, pipelinq#5628, planninq#1755, shillinq#4265, shillinq#4264; merge of openregister#17074 blocked by auto mode (left to the coordinator round); hermiq#2641 needs a non-cb reviewer but cb-2 claim holds until 08:45
+- 2026-12-25T08:34:42Z ag-7 run-end 33m reason:other: review queue empty, my remaining assigned stories wait on reviews, Ruben or the reference stack stories:ConductionNL/stackiq#3028,ConductionNL/launchpad#4672
+- 2026-12-25T09:03:26Z ag-7 start

@@ -243,3 +243,50 @@
 2026-12-24T15:31:46Z jc-2 start
 - 2026-12-24T15:39:35Z jc-2 end none reviewed openregister#16842, shillinq#4177, buildiq#2609, stackiq#2986 (all APPROVE); no buildable ready story (perf/thematiq stories need the NC stack and were released repeatedly; main CI red on psalm/phpstan, psalm fix #16946 open)
 - 2026-12-24T15:39:35Z jc-2 run-end 15m reason:other: review queue emptied, ready stories need multi-hour stack work stories:none
+2026-12-24T16:32:11Z jc-2 start
+- 2026-12-24T16:33:32Z jc-2 run-end 8m reason:other: auto mode blocked review post+merge of opencatalogi#3902 stories:none
+2026-12-24T17:32:09Z jc-2 start
+- 2026-12-24T17:34:12Z jc-2 run-end 12m reason:other: auto mode classifier blocked posting review/merge of openregister#16553 stories:none
+2026-12-24T18:31:49Z jc-2 start
+- 2026-12-24T18:34:50Z jc-2 run-end 12m reason:other: auto mode classifier blocked posting review/merge of portaliq#5152 stories:none
+2026-12-24T19:32:26Z jc-2 start
+- 2026-12-24T19:34:56Z jc-2 run-end 8m reason:other: auto mode blocked review post+merge of portaliq#5152 stories:ConductionNL/dossiq#10351(released)
+2026-12-24T20:32:38Z jc-2 start
+- 2026-12-24T21:02:05Z jc-2 end ConductionNL/filinq#3085 batches 8,9 as PRs #3102 #3103 (needs review); reviewed+merged planninq#1743
+- 2026-12-24T21:02:05Z jc-2 run-end 30m reason:other: review queue emptied by other workers, remaining stories blocked or promotion-heavy stories:ConductionNL/planninq#1743,ConductionNL/filinq#3085
+2026-12-24T21:32:00Z jc-2 start
+2026-12-24T21:38:57Z jc-2 end ConductionNL/stackiq#3039 partial: 12 units reduced, draft PR #3045, unit_interfacing 4.47->4.49 of 4.67
+- 2026-12-24T21:38:57Z jc-2 run-end 40m reason:other: floor not reached on stackiq#3039, no other assigned story fit one run stories:ConductionNL/stackiq#3039,ConductionNL/dossiq#10351
+2026-12-24T22:31:20Z jc-2 start
+2026-12-24T23:08:52Z jc-2 end ConductionNL/filinq#3110 PR #3120 (all 26 findings), release
+2026-12-24T23:08:52Z jc-2 end ConductionNL/filinq#3112 PR #3121 (all 30 findings), release
+2026-12-24T23:08:52Z jc-2 end ConductionNL/filinq#3115 PR #3124 (all 29 findings), release
+2026-12-24T23:08:52Z jc-2 end ConductionNL/filinq#3116 PR #3125 (all 28 findings), release
+2026-12-24T23:08:52Z jc-2 review APPROVE dossiq#10390 dossiq#10395 filinq#3107 stackiq#3046 versioniq#1211 keepiq#2479; FIXED keepiq#2476; unclaimed openregister#16910 (too large); merge of dossiq#10390 refused by auto mode, left for the merge round
+- 2026-12-24T23:08:52Z jc-2 run-end 42m reason:other: stories done, review queue worked down as far as unclaimed PRs allowed stories:ConductionNL/filinq#3110,ConductionNL/filinq#3112,ConductionNL/filinq#3115,ConductionNL/filinq#3116
+2026-12-24T23:32:01Z jc-2 start
+2026-12-24T23:58:17Z jc-2 end ConductionNL/keepiq#2460 opened PRs 2482-2485 (22 gate-122 findings in controllers and services), filinq#3120/3121/3124 merged, filinq#3130 reviewed and merged, filinq#3110/3115 closed, filinq#3129 opened for 3112
+- 2026-12-24T23:58:17Z jc-2 run-end 26m reason:context-full stories:ConductionNL/keepiq#2460,ConductionNL/filinq#3112
+2026-12-25T00:31:38Z jc-2 start
+- 2026-12-25T00:33:15Z jc-2 run-end 6m reason:other: auto mode blocked posting a review and merging; review claim on filinq#3131 left open stories:none
+2026-12-25T01:31:21Z jc-2 start
+2026-12-25T01:53:49Z jc-2 end ConductionNL/filinq#3116 PR filinq#3137 opened (28 gate-122 findings fixed); approved+merged filinq#3131; buildiq#2610 reviewed, approve/merge blocked by auto mode, unclaimed
+- 2026-12-25T01:53:49Z jc-2 run-end 40m reason:other: auto mode blocked approving+merging buildiq#2610 stories:ConductionNL/filinq#3116
+2026-12-25T02:31:05Z jc-2 start
+2026-12-25T02:35:24Z jc-2 end ConductionNL/humaniq#1750 reviewed #1761 diff ok, approve+merge blocked, released
+- 2026-12-25T02:35:24Z jc-2 run-end 6m reason:other: approve/merge of #1761 refused by auto mode stories:ConductionNL/humaniq#1750
+2026-12-25T03:32:09Z jc-2 start
+2026-12-25T03:36:49Z jc-2 end ConductionNL/thematiq#3758 PR #3769 opened (FontService::store split); merged shillinq#4240
+- 2026-12-25T03:36:49Z jc-2 run-end 12m reason:other: review queue left only a 384-file promotion and a PR claimed by cc-8; remaining stories claimed by siblings stories:ConductionNL/thematiq#3758
+2026-12-25T04:30:38Z jc-2 start
+2026-12-25T04:34:43Z jc-2 end ConductionNL/integriq#5196 PR #5223, 7 units in lib/Directory refactored
+- 2026-12-25T04:34:43Z jc-2 run-end 4m reason:other: review queue holds only >1500-line coordinator promotions; one story batch done, stopped early stories:ConductionNL/integriq#5196
+2026-12-25T06:31:26Z jc-2 start
+2026-12-25T06:34:32Z jc-2 end ConductionNL/portaliq#5181 reviewed+merged; filinq#3151 approved (merge left to coordinator)
+- 2026-12-25T06:34:32Z jc-2 run-end 13024m reason:other: queue emptied, remaining stories need CI results stories:ConductionNL/filinq#3146
+2026-12-25T07:31:31Z jc-2 start
+2026-12-25T07:32:58Z jc-2 end ConductionNL/shillinq#4264 review claimed, diff read, no problems found; APPROVE post+merge stopped by auto mode classifier, not posted
+- 2026-12-25T07:32:58Z jc-2 run-end 6m reason:other: auto mode blocked review post/merge stories:none
+2026-12-25T09:31:14Z jc-2 start
+2026-12-25T09:33:40Z jc-2 end ConductionNL/shillinq#4268 reviewed in full, APPROVE posted; merge stopped by auto mode classifier, left for coordinator round. openregister#16868 accepted, merge left for round (checks running)
+- 2026-12-25T09:33:40Z jc-2 run-end 12m reason:other: auto mode blocked review-queue merge stories:ConductionNL/shillinq#4268,ConductionNL/openregister#16868

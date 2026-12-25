@@ -15,3 +15,51 @@
 2026-12-20T17:49:21Z rc-4 budget-stop ?/98
 - 2026-12-20T17:49:21Z rc-4 run-end 0m reason:other: budget-stop, rc week 98% (USAGE 17:07Z) lanes:none
 2026-12-20T19:49:39Z rc-4 budget-stop ?/98 (rc coordinating reserve 85% week; USAGE row stale but week resets Dec 24)
+2026-12-24T22:16:59Z rc-8 start
+2026-12-24T22:25:00Z rc-8 end ConductionNL/shillinq#4235 draft PR #4251 (scanRubrieken split, phpmd TooManyMethods left)
+- 2026-12-24T22:25:00Z rc-8 run-end 45m reason:other: time budget used; thematiq#3741 profiled (no app-side cause, needs refstack), shillinq#4235 partial stories:ConductionNL/thematiq#3741,ConductionNL/shillinq#4235
+2026-12-24T22:34:28Z rc-2 start
+2026-12-24T23:02:18Z rc-2 end ConductionNL/shillinq#4241 PR #4252 into feature/refactoring fixes gate 122 (16 units), awaiting review; reviewed filinq#3121 (FIXED, handed back)
+- 2026-12-24T23:02:18Z rc-2 run-end 50m reason:story-done-next-taken stories:ConductionNL/shillinq#4241
+2026-12-25T00:10:49Z rc-7 start
+2026-12-25T00:13:54Z rc-7 end none; review of keepiq#2483 done (approve, one yellow note) but posting it was refused by the sandbox (gh authenticates as bobdebouwer-conduction, not reinecluade-conduction); unclaimed it. thematiq#3742 re-measured: item 1 (login logo tokens) is already on main; items 2-4 still open, need a rendered stack
+- 2026-12-25T00:13:54Z rc-7 run-end 20m reason:other: review post refused (gh identity is bobdebouwer-conduction, not rc's login); stopped stories:
+2026-12-25T00:17:16Z rc-8 start
+2026-12-25T00:25:00Z rc-8 end ConductionNL/integriq#5213 closed: target checks green on #5085
+2026-12-25T00:25:00Z rc-8 end ConductionNL/.github#1185 burndown 2026-12-25 pushed (4/20 green); opened .github#1197; review of planninq#1746 blocked by auto mode, unclaimed
+- 2026-12-25T00:25:00Z rc-8 run-end 42m reason:other: review post blocked by auto mode, time budget reached stories:ConductionNL/integriq#5213,ConductionNL/.github#1185
+2026-12-25T00:34:28Z rc-2 start
+2026-12-25T00:38:32Z rc-2 end ConductionNL/filinq#3108 DocumentEventTranslator cleared (e83a8138f), tests not run (no vendor)
+- 2026-12-25T00:38:32Z rc-2 run-end 25m reason:other: time budget, review queue only held an oversized promotion stories:ConductionNL/filinq#3108,ConductionNL/dossiq#10351
+2026-12-25T00:56:09Z rc-5 start
+- 2026-12-25T01:23:21Z rc-5 end ConductionNL/filinq#3108 two gate-122 params findings fixed on PR #3128; reviewed+merged portaliq#5168; closed portaliq#5157
+- 2026-12-25T01:23:21Z rc-5 run-end 45m reason:other: time used, story filinq#3108 left progress comment stories:ConductionNL/filinq#3108,ConductionNL/portaliq#5157
+2026-12-25T01:16:28Z rc-8 start
+2026-12-25T01:39:31Z rc-8 end ConductionNL/hydra#857 integriq#5218 (story structure: tags, sections, checklist, epic parent; ticks both ways), CI green, awaiting review; humaniq#1759 reviewed but verdict post blocked, unclaimed
+- 2026-12-25T01:39:31Z rc-8 run-end 23m reason:other: review posting blocked in session (gh token is bobdebouwer-conduction, not reinecluade-conduction); story slice done stories:ConductionNL/hydra#857
+2026-12-25T02:16:21Z rc-8 start
+2026-12-25T02:42:45Z rc-8 end ConductionNL/hydra#860 openregister#16492 unblocked again: main merged, info.xml beta.9, keeper-test grep fixed (head 7f5b7ce7)
+2026-12-25T02:42:45Z rc-8 end ConductionNL/portaliq#5143 PR #5173 into feature/refactoring, 12 findings cleared (74 to 62), head 3eccd553
+- 2026-12-25T02:42:45Z rc-8 run-end 27m reason:other: remaining assigned stories blocked on unmerged PRs or the reference stack; review queue empty stories:ConductionNL/hydra#860,ConductionNL/portaliq#5143
+2026-12-25T03:01:56Z rc-6 start
+2026-12-25T03:07:57Z rc-6 end ConductionNL/portaliq#5143 PR #5175 into feature/refactoring, PortalPageGrids parameter counts, head 2b218dec
+- 2026-12-25T03:07:57Z rc-6 run-end 30m reason:context-full stories:ConductionNL/portaliq#5143
+2026-12-25T04:27:25Z rc-1 start
+2026-12-25T05:16:44Z rc-8 start
+2026-12-25T05:36:37Z rc-8 end ConductionNL/filinq#3086 PR #3147 into feature/refactoring: 2 key-order failures + 15 risky (@uses) fixed, head 7bee2323
+2026-12-25T05:36:37Z rc-8 end ConductionNL/decidiq#3243 PR #3249: createDecision + migrateAll split; also decidiq#3248 23 risky tests fixed there (b94d7437); phpstan leftovers documented
+2026-12-25T05:36:37Z rc-8 end ConductionNL/hermiq#2605 PR #2639: runAgentAndWriteBack split, 24 FlowAgent tests pass
+- 2026-12-25T05:36:37Z rc-8 run-end 24m reason:other: review posting blocked (gh token is bobdebouwer-conduction, hydra#927); queue holds only 3 oversized promotion PRs; remaining stories wait on reviews, Ruben or the laptop stack stories:ConductionNL/filinq#3086,ConductionNL/decidiq#3243,ConductionNL/decidiq#3248,ConductionNL/hermiq#2605
+2026-12-25T06:18:26Z rc-8 start
+2026-12-25T06:50:08Z rc-8 end ConductionNL/.github#1199 PR .github#1200 (diff-scoped phpstan sees traits; also .github#1201 psalm dead-code baseline), decidiq#3251 for decidiq#3248 (psalm green on full run); reviewed dossiq#10170 dossiq#10408 pipelinq#5626 (APPROVE, merges blocked by auto mode, left to the coordinator)
+- 2026-12-25T06:50:08Z rc-8 run-end 36m reason:other: time budget near, review queue empty stories:ConductionNL/.github#1199,ConductionNL/.github#1201,ConductionNL/decidiq#3248
+2026-12-25T08:10:12Z rc-7 start
+2026-12-25T08:26:52Z rc-7 end ConductionNL/hydra#857 integriq#5228 draft: status label outbound, tests not run (composer timeout)
+- 2026-12-25T08:26:52Z rc-7 run-end 47m reason:other: run budget reached stories:ConductionNL/hydra#857
+2026-12-25T08:16:42Z rc-8 start
+2026-12-25T08:27:44Z rc-1 start
+2026-12-25T08:46:23Z rc-8 end ConductionNL/shillinq#4241 PR shillinq#4266 (phpcs line fix for promotion #4209); .github#1173 measured 2026-12-25 (Playwright 22.3%); opencatalogi#3914 for #3896; launchpad#4723 for #4673; reviews: none free (all claimed or same-account)
+- 2026-12-25T08:46:23Z rc-8 run-end 29m reason:other: no free review or takeable story left (rest wait on Ruben, cloud proof or reviews) stories:ConductionNL/shillinq#4241,ConductionNL/.github#1173,ConductionNL/opencatalogi#3896,ConductionNL/launchpad#4673
+2026-12-25T08:44:11Z rc-1 end ConductionNL/openregister#16883 approved (merge left for round: Hydra Gates red); filinq#2988 approved (checks rerunning); dossiq#10170 review done, post blocked by auto mode
+- 2026-12-25T08:44:11Z rc-1 run-end 20m reason:other: auto mode blocked the dossiq#10170 approve+merge post stories:none
+2026-12-25T09:09:28Z rc-7 start

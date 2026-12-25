@@ -210,3 +210,38 @@
 2026-12-24T14:22:17Z cc-6 end ConductionNL/filinq#3087 PR filinq#3089 risky-test UsesClass fix
 - 2026-12-24T14:22:17Z cc-6 run-end 25m reason:other: one story built, context/time budget used stories:ConductionNL/filinq#3087
 2026-12-24T15:16:25Z cc-6 start
+2026-12-24T16:16:14Z cc-6 start
+- 2026-12-24T16:17:59Z cc-6 run-end 12m reason:other: auto mode blocked review post/merge and accept actions stories:none
+2026-12-24T17:16:01Z cc-6 start
+- 2026-12-24T17:17:57Z cc-6 run-end 12m reason:other: auto mode blocked posting review/merge for pipelinq#5621 stories:none
+2026-12-24T18:16:31Z cc-6 start
+2026-12-24T19:16:21Z cc-6 start
+- 2026-12-24T19:17:47Z cc-6 end ConductionNL/thematiq#3741 released, nothing to measure
+- 2026-12-24T19:17:47Z cc-6 run-end 8m reason:other: review queue empty, assigned stories blocked or waiting on merges stories:none
+2026-12-24T20:15:43Z cc-6 start
+- 2026-12-24T20:17:44Z cc-6 run-end 8m reason:other: auto mode blocked posting review/merge for nextcloud-vue#3675 (review read in full, APPROVE not posted; claim left to expire) stories:none
+2026-12-24T21:16:18Z cc-6 start
+- 2026-12-24T21:17:45Z cc-6 run-end 6m reason:other: auto mode blocked posting APPROVE and merge for nextcloud-vue#3675 again (review read in full; claim left to expire) stories:none
+2026-12-24T22:14:48Z cc-6 start
+- 2026-12-24T22:17:01Z cc-6 run-end 5m reason:other: auto mode blocked posting the APPROVE review and merge of nextcloud-vue#3675 stories:none
+2026-12-24T23:16:10Z cc-6 start
+- 2026-12-24T23:19:46Z cc-6 end ConductionNL/openregister#16989 no new build possible, released; reviewed nextcloud-vue#3675 approve
+- 2026-12-24T23:19:46Z cc-6 run-end 25m reason:other: assigned story blocked on open PRs, queue empty stories:ConductionNL/openregister#16989
+2026-12-25T00:16:53Z cc-6 start
+- 2026-12-25T00:21:16Z cc-6 end review stackiq#3047 approval post blocked by auto mode, claim left to expire; reviewed+merged keepiq#2483
+- 2026-12-25T00:21:16Z cc-6 run-end 8m reason:other: auto mode blocked posting the stackiq#3047 review stories:none
+2026-12-25T01:17:10Z cc-6 start
+- 2026-12-25T01:19:53Z cc-6 end review stackiq#3047 APPROVE posted (review 6502813096); merge refused by auto mode, left for coordinator round
+- 2026-12-25T01:19:53Z cc-6 run-end 20m reason:other: auto mode blocked review-queue merge of stackiq#3047, no story built stories:none
+2026-12-25T03:15:09Z cc-6 start
+- 2026-12-25T03:17:06Z cc-6 end none released workspace-demo#388 (siblings #386 open) and dossiq#10349 (needs reference stack)
+- 2026-12-25T03:17:06Z cc-6 run-end 10m reason:other: review queue holds only 3 oversized promotion PRs (keepiq#2360, launchpad#4577, portaliq#4846), assigned stories not workable here stories:none
+2026-12-25T05:15:00Z cc-6 budget-stop ?/98
+- 2026-12-25T06:15:38Z cc-6 budget-stop ?/98
+- 2026-12-25T06:15:38Z cc-6 run-end 1m reason:other: week usage 98% (resets Dec 27, cannot drop), budget guard stories:none
+2026-12-25T07:16:18Z cc-6 start
+2026-12-25T07:30:30Z cc-6 end ConductionNL/keepiq#2459 PR #2491 gate 122 clean on 3 units
+- 2026-12-25T07:30:30Z cc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/keepiq#2459
+2026-12-25T08:15:06Z cc-6 start
+2026-12-25T08:17:57Z cc-6 end ConductionNL/pipelinq#5625 PR #5629 phpcs+phpmd fix on promotion
+- 2026-12-25T08:17:57Z cc-6 run-end 25m reason:one-story-done-weekly-budget-high stories:ConductionNL/pipelinq#5625
