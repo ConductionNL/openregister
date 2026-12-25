@@ -50,3 +50,4 @@
 2026-12-25T05:36:37Z rc-8 end ConductionNL/decidiq#3243 PR #3249: createDecision + migrateAll split; also decidiq#3248 23 risky tests fixed there (b94d7437); phpstan leftovers documented
 2026-12-25T05:36:37Z rc-8 end ConductionNL/hermiq#2605 PR #2639: runAgentAndWriteBack split, 24 FlowAgent tests pass
 - 2026-12-25T05:36:37Z rc-8 run-end 24m reason:other: review posting blocked (gh token is bobdebouwer-conduction, hydra#927); queue holds only 3 oversized promotion PRs; remaining stories wait on reviews, Ruben or the laptop stack stories:ConductionNL/filinq#3086,ConductionNL/decidiq#3243,ConductionNL/decidiq#3248,ConductionNL/hermiq#2605
+2026-12-25T06:18:26Z rc-8 start
