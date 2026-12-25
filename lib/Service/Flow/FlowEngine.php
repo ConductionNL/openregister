@@ -52,6 +52,8 @@ use Throwable;
  * worker pass uses. Sharing the hop body between them would make the first depend on the second.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One labelled branch per way a hop can end,
  * in each walk; PHPMD sums them into the class total.
+ * @SuppressWarnings(PHPMD.TooManyMethods) The same two walks: each hop outcome has its own
+ * small method in each walk, so the count follows the walks rather than extra duties.
  *
  * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
  */

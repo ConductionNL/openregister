@@ -149,6 +149,9 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return void
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::validateConfig() declares the config;
+	 *     a join accepts every configuration, so there is nothing to check.
+	 *
 	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
