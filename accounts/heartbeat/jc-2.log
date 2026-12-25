@@ -285,3 +285,5 @@
 2026-12-25T06:34:32Z jc-2 end ConductionNL/portaliq#5181 reviewed+merged; filinq#3151 approved (merge left to coordinator)
 - 2026-12-25T06:34:32Z jc-2 run-end 13024m reason:other: queue emptied, remaining stories need CI results stories:ConductionNL/filinq#3146
 2026-12-25T07:31:31Z jc-2 start
+2026-12-25T07:32:58Z jc-2 end ConductionNL/shillinq#4264 review claimed, diff read, no problems found; APPROVE post+merge stopped by auto mode classifier, not posted
+- 2026-12-25T07:32:58Z jc-2 run-end 6m reason:other: auto mode blocked review post/merge stories:none
