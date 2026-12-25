@@ -73,9 +73,21 @@ class GithubTreeListing
         }
 
         $inFolder = array_filter($files, static fn (string $file): bool => str_starts_with($file, $prefix));
-        $out      = [];
-        $folders  = [];
-        foreach ($inFolder as $file) {
+        return $this->folderListing(files: $inFolder, prefix: $prefix);
+    }//end candidates()
+
+    /**
+     * The direct children of a folder: its sub-folders first, then its schema files.
+     *
+     * @param array<int, string> $files  The files under the folder.
+     * @param string             $prefix The folder path with a trailing slash, empty for the provider path.
+     *
+     * @return array<int, array<string, string>> The candidates.
+     */
+    private function folderListing(array $files, string $prefix): array
+    {
+        [$out, $folders] = [[], []];
+        foreach ($files as $file) {
             $rest  = substr($file, strlen($prefix));
             $slash = strpos($rest, '/');
             if ($slash === false) {
@@ -83,14 +95,12 @@ class GithubTreeListing
                 continue;
             }
 
-            $folder = $prefix . substr($rest, 0, $slash);
-            if (isset($folders[$folder]) === false) {
-                $folders[$folder] = ['id' => $folder, 'label' => substr($rest, 0, $slash), 'kind' => 'folder', 'path' => $folder];
-            }
+            $label = substr($rest, 0, $slash);
+            $folders[$prefix . $label] = ['id' => $prefix . $label, 'label' => $label, 'kind' => 'folder', 'path' => $prefix . $label];
         }
 
         return array_merge(array_values($folders), $out);
-    }//end candidates()
+    }//end folderListing()
 
     /**
      * Schema file paths relative to the provider path.
@@ -112,8 +122,21 @@ class GithubTreeListing
             $prefix = $base . '/';
         }
 
-        $files    = [];
-        foreach ((array) ($decoded['tree'] ?? []) as $entry) {
+        return $this->schemaPaths(tree: (array) ($decoded['tree'] ?? []), prefix: $prefix);
+    }//end files()
+
+    /**
+     * The `*.json` blobs of a git tree under a prefix, relative to it and sorted.
+     *
+     * @param array<int, mixed> $tree   The tree entries.
+     * @param string            $prefix The provider path with a trailing slash, empty for the root.
+     *
+     * @return array<int, string> The relative paths.
+     */
+    private function schemaPaths(array $tree, string $prefix): array
+    {
+        $files = [];
+        foreach ($tree as $entry) {
             $path = (string) ($entry['path'] ?? '');
             if (($entry['type'] ?? '') === 'blob' && str_starts_with($path, $prefix) === true && str_ends_with($path, '.json') === true) {
                 $files[] = substr($path, strlen($prefix));
@@ -122,7 +145,7 @@ class GithubTreeListing
 
         sort($files);
         return $files;
-    }//end files()
+    }//end schemaPaths()
 
     /**
      * Where a listed file is fetched from: `fetchBase + path`, else the raw GitHub URL.

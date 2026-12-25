@@ -30,8 +30,6 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
-use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
-use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
@@ -158,50 +156,41 @@ class JsonSchemaImporter implements SchemaDialectImporter
     #[\Override]
     public function import(SourceReference $source, ImportOptions $options): ImportedSchema
     {
-        $provider = $source->provider;
         [$file, $pointer] = array_pad(explode('#', $source->reference, 2), 2, '');
-        $url      = $this->fetchUrl(provider: $provider, file: $file);
-        $loaded   = $this->load(provider: $provider, url: $url);
-        $decoded  = $loaded['decoded'];
-        $target   = $decoded;
+        $loaded = $this->load(provider: $source->provider, url: $this->fetchUrl(provider: $source->provider, file: $file));
+        $target = $loaded['decoded'];
+        $name   = $this->nameOf(file: $file);
         if ($pointer !== '') {
-            $target = $this->definition(document: $decoded, pointer: '#' . $pointer, reference: $source->reference);
+            $target = $this->definition(document: $target, pointer: '#' . $pointer, reference: $source->reference);
+            $name   = basename($pointer);
         }
 
         $fetchUrl   = $loaded['fetched']->url;
-        $resolution = $this->mapper->map(provider: $provider, document: $target, fetchUrl: $fetchUrl);
-        $name       = basename($pointer);
-        if ($pointer === '') {
-            $name = $this->nameOf(file: $file);
-        }
-
-        $title      = (string) ($target['title'] ?? $name);
-        $version    = $this->versionFor(provider: $provider, fetched: $loaded['fetched']);
-        $upstream   = $version->toArray();
-        $upstream['url'] = $this->canonical(provider: $provider, decoded: $decoded, fetchUrl: $fetchUrl);
-        if ($pointer !== '') {
-            $upstream['url'] .= '#' . $pointer;
-        }
-
-
-        return new ImportedSchema(
-            record: [
-                'heading' => new ImportedSchemaHeading(title: $title, description: (string) ($target['description'] ?? '')),
-                'definition' => new ImportedSchemaDefinition(properties: $resolution->properties, jsonld: []),
-                'importSource' => [
-                    'dialect' => self::DIALECT,
-                    'reference' => $source->reference,
-                    'url' => $fetchUrl,
-                    'upstream' => $upstream,
-                    'importedAt' => gmdate('c'),
-                    'baseline' => $resolution->properties,
-                ],
-                'warnings' => $resolution->warnings,
-                'references' => $resolution->references,
-                'license' => $provider->license,
-            ]
-        );
+        $resolution = $this->mapper->map(provider: $source->provider, document: $target, fetchUrl: $fetchUrl);
+        $upstream   = $this->upstreamOf(source: $source, loaded: $loaded + ['pointer' => $pointer]);
+        $mapped     = ['dialect' => self::DIALECT, 'name' => $name, 'target' => $target, 'resolution' => $resolution];
+        return MappedSchema::of(source: $source, mapped: $mapped + ['fetchUrl' => $fetchUrl, 'upstream' => $upstream]);
     }//end import()
+
+    /**
+     * The upstream block of an imported document: its version and canonical URL, with the pointer.
+     *
+     * @param SourceReference                                                                $source The provider and reference.
+     * @param array{fetched: FetchedDocument, decoded: array<string, mixed>, pointer: string} $loaded The loaded document and the pointer.
+     *
+     * @return array<string, mixed> The upstream block.
+     */
+    private function upstreamOf(SourceReference $source, array $loaded): array
+    {
+        $provider = $source->provider;
+        $upstream = $this->versionFor(provider: $provider, fetched: $loaded['fetched'])->toArray();
+        $upstream['url'] = $this->canonical(provider: $provider, decoded: $loaded['decoded'], fetchUrl: $loaded['fetched']->url);
+        if ($loaded['pointer'] !== '') {
+            $upstream['url'] .= '#' . $loaded['pointer'];
+        }
+
+        return $upstream;
+    }//end upstreamOf()
 
     /**
      * The upstream version the provider is at now.
@@ -243,18 +232,30 @@ class JsonSchemaImporter implements SchemaDialectImporter
         $fetched = $this->fetcher->fetch(provider: $provider, options: new FetchOptions(record: $record));
         $decoded = json_decode($fetched->body, true);
         if (is_array($decoded) === false) {
-            throw new SchemaFetchException(
-                record: [
-                    'errorCode' => 'unsupported_format',
-                    'httpStatus' => 422,
-                    'message' => 'This document is not a JSON schema.',
-                    'detail' => ['url' => $url],
-                ]
-            );
+            throw $this->unsupported(url: $url);
         }
 
         return ['fetched' => $fetched, 'decoded' => $decoded];
     }//end load()
+
+    /**
+     * The refusal for a document that is not in this dialect.
+     *
+     * @param string $url The document URL.
+     *
+     * @return SchemaFetchException The 422 `unsupported_format` error.
+     */
+    private function unsupported(string $url): SchemaFetchException
+    {
+        return new SchemaFetchException(
+            record: [
+                'errorCode' => 'unsupported_format',
+                'httpStatus' => 422,
+                'message' => 'This document is not a JSON schema.',
+                'detail' => ['url' => $url],
+            ]
+        );
+    }//end unsupported()
 
     /**
      * @param SchemaProvider $provider A json-schema-url provider.

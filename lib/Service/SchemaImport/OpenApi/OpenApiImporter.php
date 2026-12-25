@@ -29,9 +29,8 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
-use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
-use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
+use OCA\OpenRegister\Service\SchemaImport\JsonSchema\MappedSchema;
 use OCA\OpenRegister\Service\SchemaImport\JsonSchema\SchemaDocumentMapper;
 use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
@@ -157,33 +156,27 @@ class OpenApiImporter implements SchemaDialectImporter
             throw SchemaImportException::unknownReference($source->reference, self::DIALECT);
         }
 
-        $fetchUrl   = $loaded['fetched']->url;
-        $document   = $component + ['components' => $loaded['decoded']['components']];
-        $resolution = $this->mapper->map(provider: $provider, document: $document, fetchUrl: $fetchUrl);
-        $upstream   = $this->versionOf(document: $loaded['fetched'])->toArray();
-        $upstream['url'] = $fetchUrl . self::COMPONENT . $name;
-
-        return new ImportedSchema(
-            record: [
-                'heading' => new ImportedSchemaHeading(
-                    title: (string) ($component['title'] ?? $name),
-                    description: (string) ($component['description'] ?? '')
-                ),
-                'definition' => new ImportedSchemaDefinition(properties: $resolution->properties, jsonld: []),
-                'importSource' => [
-                    'dialect' => self::DIALECT,
-                    'reference' => $source->reference,
-                    'url' => $fetchUrl,
-                    'upstream' => $upstream,
-                    'importedAt' => gmdate('c'),
-                    'baseline' => $resolution->properties,
-                ],
-                'warnings' => $resolution->warnings,
-                'references' => $resolution->references,
-                'license' => $provider->license,
-            ]
-        );
+        return $this->mapped(source: $source, found: $loaded + ['name' => $name, 'component' => $component]);
     }//end import()
+
+    /**
+     * Map one found component into the imported schema.
+     *
+     * @param SourceReference      $source The provider and reference.
+     * @param array<string, mixed> $found  The loaded document (fetched, decoded) with the component and its name.
+     *
+     * @return ImportedSchema The mapped schema with warnings and references.
+     */
+    private function mapped(SourceReference $source, array $found): ImportedSchema
+    {
+        $fetchUrl = $found['fetched']->url;
+        $document = $found['component'] + ['components' => $found['decoded']['components']];
+        $upstream = $this->versionOf(document: $found['fetched'])->toArray();
+        $upstream['url'] = $fetchUrl . self::COMPONENT . $found['name'];
+        $mapped   = ['dialect' => self::DIALECT, 'name' => $found['name'], 'target' => $found['component'], 'fetchUrl' => $fetchUrl];
+        $mapped  += ['resolution' => $this->mapper->map(provider: $source->provider, document: $document, fetchUrl: $fetchUrl)];
+        return MappedSchema::of(source: $source, mapped: $mapped + ['upstream' => $upstream]);
+    }//end mapped()
 
     /**
      * The upstream version the provider is at now.
@@ -228,18 +221,30 @@ class OpenApiImporter implements SchemaDialectImporter
         }
 
         if (is_array($decoded) === false || isset($decoded['components']['schemas']) === false) {
-            throw new SchemaFetchException(
-                record: [
-                    'errorCode' => 'unsupported_format',
-                    'httpStatus' => 422,
-                    'message' => 'This document is not an OpenAPI 3 document with components.schemas.',
-                    'detail' => ['url' => $fetched->url],
-                ]
-            );
+            throw $this->unsupported(url: $fetched->url);
         }
 
         return ['fetched' => $fetched, 'decoded' => $decoded];
     }//end load()
+
+    /**
+     * The refusal for a document that is not in this dialect.
+     *
+     * @param string $url The document URL.
+     *
+     * @return SchemaFetchException The 422 `unsupported_format` error.
+     */
+    private function unsupported(string $url): SchemaFetchException
+    {
+        return new SchemaFetchException(
+            record: [
+                'errorCode' => 'unsupported_format',
+                'httpStatus' => 422,
+                'message' => 'This document is not an OpenAPI 3 document with components.schemas.',
+                'detail' => ['url' => $url],
+            ]
+        );
+    }//end unsupported()
 
     /**
      * @param string $body The document text.

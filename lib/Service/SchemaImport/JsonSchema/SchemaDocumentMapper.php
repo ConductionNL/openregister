@@ -108,9 +108,7 @@ class SchemaDocumentMapper
      */
     private function flatten(array $document, array $scope, ?array &$warnings = null, int $depth = 0): array
     {
-        $warnings ??= [];
-        $merged   = ['properties' => (array) ($document['properties'] ?? []), 'required' => (array) ($document['required'] ?? [])];
-        $document = $document + $merged;
+        $document += ['properties' => (array) ($document['properties'] ?? []), 'required' => (array) ($document['required'] ?? [])];
         foreach ((array) ($document['allOf'] ?? []) as $member) {
             $member = $this->member(member: (array) $member, scope: $scope);
             if ($member === null || $depth > 5) {
@@ -118,20 +116,48 @@ class SchemaDocumentMapper
                 continue;
             }
 
-            $part                = $this->flatten(document: $member, scope: $scope, warnings: $warnings, depth: ($depth + 1));
-            $document['properties'] = (array) $document['properties'] + (array) $part['properties'];
-            $document['required']   = array_values(array_unique(array_merge((array) $part['required'], (array) $document['required'])));
+            $part     = $this->flatten(document: $member, scope: $scope, warnings: $warnings, depth: ($depth + 1));
+            $document = $this->mergePart(document: $document, part: $part);
         }
 
-        foreach (['oneOf', 'anyOf'] as $keyword) {
-            if (isset($document[$keyword]) === true) {
-                $warnings[] = ['path' => '', 'message' => sprintf('%s is not mapped; choose the variant after importing', $keyword)];
-            }
-        }
-
+        $warnings = array_merge((array) $warnings, $this->unmappedVariants(document: $document));
         unset($document['allOf'], $document['oneOf'], $document['anyOf']);
         return $document;
     }//end flatten()
+
+    /**
+     * Merge one flattened allOf member: its properties after the document's own, its required names first.
+     *
+     * @param array<string, mixed> $document The schema being flattened.
+     * @param array<string, mixed> $part     The flattened member.
+     *
+     * @return array<string, mixed> The schema with the member merged.
+     */
+    private function mergePart(array $document, array $part): array
+    {
+        $document['properties'] = (array) $document['properties'] + (array) $part['properties'];
+        $document['required']   = array_values(array_unique(array_merge((array) $part['required'], (array) $document['required'])));
+        return $document;
+    }//end mergePart()
+
+    /**
+     * Notices for the `oneOf` / `anyOf` keywords the mapping leaves out.
+     *
+     * @param array<string, mixed> $document The schema.
+     *
+     * @return array<int, array{path: string, message: string}> One notice per keyword present.
+     */
+    private function unmappedVariants(array $document): array
+    {
+        $notices = [];
+        foreach (['oneOf', 'anyOf'] as $keyword) {
+            if (isset($document[$keyword]) === true) {
+                $notices[] = ['path' => '', 'message' => sprintf('%s is not mapped; choose the variant after importing', $keyword)];
+            }
+        }
+
+        return $notices;
+    }//end unmappedVariants()
 
     /**
      * An allOf member as an inline schema: a local `$ref` is looked up, anything else is used as is.

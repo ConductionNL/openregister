@@ -77,14 +77,9 @@ class SchemaImportService implements SchemaImportServiceInterface {
 		private readonly ?SchemaDialectImporter $openApiImporter=null,
 	) {
 		$this->aliases = new PresetDialectAliases();
-		foreach (BundledImporters::bundled() as $importer) {
+		$live = array_filter([$this->jsonSchemaImporter, $this->openApiImporter]);
+		foreach ([...BundledImporters::bundled(), ...$live] as $importer) {
 			$this->register(importer: $importer);
-		}
-
-		foreach ([$this->jsonSchemaImporter, $this->openApiImporter] as $live) {
-			if ($live !== null) {
-				$this->register(importer: $live);
-			}
 		}
 	}//end __construct()
 
