@@ -138,3 +138,4 @@
 2026-12-25T14:02:27Z rc-6 start
 2026-12-25T14:08:54Z rc-6 end ConductionNL/nextcloud-vue#3660 approved; learniq#3598 awaiting CI; assigned stories need demo/perf stack or Ruben
 - 2026-12-25T14:08:54Z rc-6 run-end 22m reason:other: review queue left holds only conflicted/CI-pending dependabot and promotion PRs, assigned stories not doable in sandbox stories:none
+2026-12-25T15:02:21Z rc-6 start
