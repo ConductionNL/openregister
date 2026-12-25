@@ -220,3 +220,5 @@
 2026-12-25T18:37:22Z ag-2 end ConductionNL/portaliq#5199 built in PR #5205, awaiting review
 - 2026-12-25T18:37:22Z ag-2 run-end 9m reason:no-ready-story (rest of the list already in flight, blocked on the reference stack, or needs the demo) stories:ConductionNL/portaliq#5199
 2026-12-25T19:36:14Z ag-2 start
+2026-12-25T19:42:33Z ag-2 end ConductionNL/opencatalogi#3932 review not posted (blocked by auto mode), claim released; larpinq#1472 approved
+- 2026-12-25T19:42:33Z ag-2 run-end 25m reason:other: review post of opencatalogi#3932 blocked by auto mode stories:ConductionNL/larpinq#1472,ConductionNL/opencatalogi#3932
