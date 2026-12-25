@@ -111,3 +111,4 @@
 2026-12-25T18:11:22Z jc-1 end app-openregister #16895 hydra gates 119/124 question queued
 2026-12-25T18:42:27Z jc-7 end ConductionNL/openregister#16956 PR #17146 (trash page takes ListQuery + access array, 5 -> 3 params); portaliq#5202 PR #5204 (WaitingAccountClaim two units); portaliq#4971 gate 120 fixed (app version), back in review; split portaliq#5198 into #5200-#5203; reviewed hermiq#2552, portaliq#5197, opencatalogi#3929, decidiq#3261, planninq#1660, learniq#3559 (all approved)
 - 2026-12-25T18:42:27Z jc-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#16956,ConductionNL/portaliq#5202,ConductionNL/portaliq#5198
+2026-12-25T19:13:44Z jc-8 start
