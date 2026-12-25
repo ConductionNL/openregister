@@ -1,15 +1,20 @@
-# Unreviewed PRs whose checks are green, at 2026-12-25T03:52:31Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+# Unreviewed PRs whose checks are green, at 2026-12-25T04:21:58Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
 ConductionNL/dossiq#10170	25db25854ef176b5890add1a9469cccea3f150f0	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/keepiq#2360	7edeb94cbf72096e9b3d53eb283e3aba26690bd3	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/launchpad#4577	2b9696d31f605f63fbc01eabdcbfc569acbf5c6a	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/shillinq#4166	8ff9e57b1cd593b6cfebb5a2692094a1f9fb947d	rubenvdlinde	2026-12-23	main<-feature/contract-billing-invoices	feat(billing): draft invoices of a signed contract
+ConductionNL/learniq#3559	4ae3f211c6b3096e70e1a35605f4a37bc2f911c0	coordinator	2026-12-22	main<-feature/performance	feat: promote feature/performance
+ConductionNL/openregister#16900	f7ec0b174d49732a6007fa14618e54cef0cca390	cc-7	2026-12-23	main<-feature/schema-import-external-sources-l2	feat(schema-import): JSON Schema, DON and OpenAPI adapters (L2)
+ConductionNL/shillinq#4166	555da76004beb28737fc0a58500fe422c70095b2	rubenvdlinde	2026-12-23	main<-feature/contract-billing-invoices	feat(billing): draft invoices of a signed contract
 ConductionNL/dossiq#10393	9b92732da05b7fbdf45532a0e11d6dc86f538cb0	cc-7	2026-12-24	main<-feature/10360/archive-dossiq-delivers-nothing	docs(openspec): archive dossiq-delivers-nothing and sync its specs
 ConductionNL/dossiq#10400	c546c618c938051822ec2dbfbe94fa83e0f357cc	jc-8	2026-12-25	main<-feature/10355/advice-portal-path	docs(openspec): specify the portal path for external advice (4.5b)
-ConductionNL/filinq#3134	35f133a0fdeab3aa759897a4ba033beb0d5f56f7	cb-5	2026-12-25	feature/refactoring<-feature/3109/gate-122-controllers-cb5	refactor(controller): batch anonymization checks within the maintainability ratc
-ConductionNL/filinq#3140	be112ba6d733cb06c55696f93869be0de564bb74	cb-7	2026-12-25	feature/refactoring<-feature/3117/units-a-o-cb7	refactor(detection,fieldfill): six gate 122 units under the parameter limit
+ConductionNL/dossiq#10402	5c12cdc8ecb243df4c87b0e1e5cf5cda43a729ae	ag-7	2026-12-25	main<-feature/10358/conduction-issues-case-type	docs(openspec): tick the dev-instance check of conduction-issues-case-type
+ConductionNL/filinq#3141	e9662fd602e03707a4047a6d68d97e4ab4b497b3	cb-4	2026-12-25	feature/refactoring<-feature/3109/controller-units-cb4	refactor(scan-intake): takeBatch within the unit bounds
 ConductionNL/hermiq#2635	8052b6cfc43bb9872c85ffb39954dc5d5474d50e	rc-1	2026-12-25	feature/refactoring<-feature/2605/rc1-engine-processmessage	refactor(engine): split processMessage under the NLOC threshold
-ConductionNL/integriq#5222	a1eed52429836d726ebedb99be6e0d58a13af0b3	jc-8	2026-12-25	feature/refactoring<-feature/5196/integriq-unit-size-jc8	refactor: five integriq units within the unit size
+ConductionNL/humaniq#1762	a2241fa5f07b26b64b6e220d23cf4d3ced40d95f	jc-6	2026-12-25	feature/refactoring<-feature/1750/units-batch-jc6	refactor: bring five gate 122 units under the unit bound
+ConductionNL/launchpad#4719	226c81cc17a1a9896b726cf75b73fd9de4b7f6ec	jc-7	2026-12-25	main<-feature/3663/archive-widget-menu-board-order	docs(spec): align REQ-WDG-050 with the reader menu on every card
+ConductionNL/planninq#1751	d91b5700bda0cd19e13374d80bc8350da6d22a0d	jc-4	2026-12-25	feature/refactoring<-feature/1742/units-batch-jc4	refactor(planning): bring entriesFor and assertLinksHold within the unit bounds
+ConductionNL/planninq#1752	818e2b14f9be0634fcb360c3f8f55a2de813e34f	ag-7	2026-12-25	feature/performance<-feature/1744/admin-render-mccabe	refactor(listener): split the admin check out of isAdminIndexRender
 ConductionNL/portaliq#5175	2b218dec6c76133d2c9dd123fcf94d1814b6c3b4	rc-6	2026-12-25	feature/refactoring<-feature/5143/cms-block-notes-grids	refactor(cms): bring PortalPageGrids units within the parameter threshold
-ConductionNL/portaliq#5176	ab73d00d0d8a3cafec377de5f31bd6649cc88097	rc-8	2026-12-25	feature/refactoring<-feature/5143/plans-intake-units	refactor(plans): bring PlanViews and the plan end reminder within the unit bound
+ConductionNL/portaliq#5178	c3202327d481cbe014620234a588a18d0e923e21	ag-6	2026-12-25	feature/refactoring<-feature/5177/uses-plain-record-cells	fix(tests): declare PlainRecordCells as used by PlainPublicRecordsTest
 ConductionNL/shillinq#4260	26839a77f1aa3b5ce56ef83161a5d0e9cfd6ea54	rc-3	2026-12-25	feature/refactoring<-feature/4235/rc3-units	refactor(sales): split invoiceFromOrder under the NLOC threshold
-ConductionNL/thematiq#3769	226bebc464764b962756032b8c8ffa9ee7b2b90f	jc-2	2026-12-25	feature/refactoring<-feature/3758/font-store-jc2	refactor(font): split upload validation out of FontService::store
+ConductionNL/stackiq#3048	dbe34901e3f83d4c97ac49a9e8be5e9f00649949	cb-3	2026-12-25	feature/refactoring<-feature/3041/spec-tag-on-connect	fix(architecture): tag onConnect with its spec requirement
