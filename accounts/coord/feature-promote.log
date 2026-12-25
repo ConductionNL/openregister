@@ -1294,3 +1294,19 @@
 2026-12-25T22:39:38Z hermiq feature/refactoring #2521 held: new red: PHP Quality (psalm) Vue Quality (eslint) lint-check;
 2026-12-25T22:40:03Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
 2026-12-25T22:40:24Z versioniq feature/refactoring #1215 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T23:07:12Z dossiq feature/refactoring #10170 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T23:07:18Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T23:07:38Z shillinq feature/refactoring #4209 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T23:08:04Z integriq feature/refactoring #5224 held: changes: changes requested by ag-7 on head ab5dedf9
+2026-12-25T23:08:16Z learniq feature/performance #3559 held: new red: PHP Quality (phpstan);
+2026-12-25T23:08:26Z portaliq feature/refactoring #4846 held: new red: PHP Quality (phpstan) Vue Quality (eslint) lint-check;
+2026-12-25T23:08:29Z portaliq feature/refactoring #4846 red told on portaliq#5080 (story #5198)
+2026-12-25T23:08:35Z portaliq feature/test-coverage #4847 held: new red: Vue Quality (eslint) lint-check validate;
+2026-12-25T23:08:44Z thematiq feature/refactoring #3773 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T23:09:04Z filinq feature/test-coverage #3007 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T23:09:22Z buildiq feature/refactoring #2539 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T23:09:25Z buildiq feature/refactoring #2539 red told on buildiq#2601 (story #2621)
+2026-12-25T23:09:39Z hermiq feature/refactoring #2521 held: new red: PHP Quality (psalm) Vue Quality (eslint) lint-check;
+2026-12-25T23:09:46Z stackiq feature/refactoring #3009 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T23:09:49Z stackiq feature/refactoring #3009 red told on stackiq#3016 (story #3041)
+2026-12-25T23:10:04Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
