@@ -155,6 +155,14 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
+		$columnBy = ($section['columnBy'] ?? null);
+		$pivotable = ($type === 'grouped' && is_string($columnBy) === true && $columnBy !== '' && $columnBy !== $section['groupBy']);
+		if ($columnBy !== null && $pivotable === false) {
+			throw new InvalidArgumentException(
+				sprintf('Section %s: `columnBy` MUST name a second field, other than `groupBy`, on a grouped section', (string)$index)
+			);
+		}
+
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
 			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));

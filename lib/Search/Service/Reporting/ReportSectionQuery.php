@@ -72,8 +72,70 @@ class ReportSectionQuery {
 			return $this->metricData(source: $source, section: $section, filter: $filter);
 		}
 
+		if ($type === 'grouped' && is_string($section['columnBy'] ?? null) === true) {
+			return $this->pivotData(source: $source, section: $section, filter: $filter);
+		}
+
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end data()
+
+	/**
+	 * A grouped section with a second field: a cell per (row, column) pair, plus the row and column totals.
+	 *
+	 * `groups` keeps one entry per row (its total) so a writer that knows no pivot still renders;
+	 * `pivot` carries the cells and totals. The totals are separate queries, so they are right
+	 * for every metric, not only the additive ones.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section, with `groupBy` and `columnBy`.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array{groups: array<int, array<string, mixed>>, pivot: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function pivotData(ReportSectionSource $source, array $section, array $filter): array {
+		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
+		$field = $this->metricField(section: $section, metric: $metric);
+		$rowField = (string)$section['groupBy'];
+		$columnField = (string)$section['columnBy'];
+
+		$cells = $this->pivotGroups(source: $source, metric: $metric, field: $field, filter: $filter, groupBy: ['fields' => [$rowField, $columnField]]);
+		$rowTotals = $this->pivotGroups(source: $source, metric: $metric, field: $field, filter: $filter, groupBy: ['field' => $rowField]);
+		$columnTotals = $this->pivotGroups(source: $source, metric: $metric, field: $field, filter: $filter, groupBy: ['field' => $columnField]);
+
+		$pivot = (new ReportSectionRows())->pivot(
+			cells: $cells,
+			rowField: $rowField,
+			columnField: $columnField,
+			rowTotals: $rowTotals,
+			columnTotals: $columnTotals,
+			rows: ($section['rows'] ?? [])
+		);
+
+		return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot];
+	}//end pivotData()
+
+	/**
+	 * The groups of one grouped run of a pivot section.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param string               $metric  The metric.
+	 * @param string|null          $field   The field it reads, null for count.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param array<string, mixed> $groupBy The grouping.
+	 *
+	 * @return array<int, mixed> The groups.
+	 */
+	private function pivotGroups(ReportSectionSource $source, string $metric, ?string $field, array $filter, array $groupBy): array {
+		$query = $this->query(metric: $metric, field: $field, filter: $filter, layout: new AggregationLayout(groupBy: $groupBy));
+		$groups = ($this->run(source: $source, query: $query)['groups'] ?? []);
+		if (is_array($groups) === true) {
+			return array_values($groups);
+		}
+
+		return [];
+	}//end pivotGroups()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.

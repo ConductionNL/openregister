@@ -252,6 +252,23 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
 
+	public function testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused(): void {
+		foreach ([
+			['type' => 'grouped', 'groupBy' => 'category', 'columnBy' => 'category'],
+			['type' => 'grouped', 'groupBy' => 'category', 'columnBy' => ''],
+			['type' => 'total', 'columnBy' => 'month'],
+		] as $section) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'x'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+				$this->fail('columnBy should be refused');
+			} catch (InvalidArgumentException $exception) {
+				$this->assertStringContainsString('columnBy', $exception->getMessage());
+			}
+		}
+	}//end testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused()
+
 	public function testASectionWithoutRegisterOrSchemaIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->generator()->generate(['name' => 'x', 'sections' => [['key' => 't', 'type' => 'total']]], new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
