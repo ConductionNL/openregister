@@ -97,3 +97,4 @@
 2026-12-25T17:17:14Z rc-8 start
 2026-12-25T17:53:13Z rc-8 end reviews: APPROVE openregister#17144 (MagicRbacQueryInterface split), dossiq#10429 (docs OAS copy); FIXED portaliq#5030 (tasks.md conflict with main); unclaimed portaliq#4998 (my account already acted author-side; new head needs another login) and portaliq#5147 (already FIXED at its head by jc); no story built
 - 2026-12-25T17:53:13Z rc-8 run-end 38m reason:other: review queue held only promotions and conflicts already taken; time used on reviews and a hung state fetch (hydra#932) stories:
+2026-12-25T18:17:06Z rc-8 start
