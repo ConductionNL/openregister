@@ -325,3 +325,4 @@
 2026-12-25T21:31:01Z jc-2 start
 - 2026-12-25T21:33:09Z jc-2 end openregister#16868 merged main in, gates rerun
 - 2026-12-25T21:33:09Z jc-2 run-end 12m reason:other: assigned red PRs handled, review queue holds only one conflicting PR superseded by #17157 stories:ConductionNL/openregister#16868
+2026-12-25T22:31:35Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
