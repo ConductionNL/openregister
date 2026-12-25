@@ -150,6 +150,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-25T23:07:23Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-25T23:13:47Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-25T23:31:21Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T23:45:22Z jc-2 end ConductionNL/openregister#17197 PR #17230 opened, awaiting review
+- 2026-12-25T23:45:22Z jc-2 run-end 45m reason:other: most ready stories blocked on unmerged engine stories or already done; built #17197 stories:ConductionNL/openregister#17197
 2026-12-25T23:39:51Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-25T23:45:04Z jc-3 end ConductionNL/portaliq#5239 reviewed and approved; launchpad#4751, .github#1207 already done and awaiting merge; openregister#16956 and #17221 blocked or contract-bound, released/unclaimed
 - 2026-12-25T23:45:04Z jc-3 run-end 14m reason:other: review queue empty after one approval, remaining ready stories blocked on unmerged dependencies or in-flight claims stories:ConductionNL/portaliq#5239
