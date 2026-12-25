@@ -265,3 +265,5 @@
 2026-12-25T13:06:43Z jc-5 end reviews 8 dependabot PRs reviewed (6 approve, 2 changes)
 - 2026-12-25T13:06:43Z jc-5 run-end 25m reason:queue-partly-reviewed stories:none
 2026-12-25T13:55:24Z jc-5 start
+2026-12-25T14:07:15Z jc-5 end ConductionNL/planninq#1749 PR #1761 opened (maintainability ratchet fixes), stackiq#3041 and openregister#17078 released (CI still running)
+- 2026-12-25T14:07:15Z jc-5 run-end 15m reason:other: remaining stories wait on CI or are too large for the time left stories:ConductionNL/planninq#1749
