@@ -13,10 +13,12 @@ any flow. Story: ConductionNL/openregister#17084.
 
 ## What changes
 
-- An explode step that keeps the whole record stores that record once per source item in the run,
-  and each item carries only its own entry and a reference to it. The engine joins the record back
-  under each item before the next step reads it, the way run constants are laid under items today
-  (`FlowRunConstants::view()` and `settle()`). Existing flows read the same values.
+- A run stores a large value that two or more of its items hold alike once in its `placeItems`
+  column, with each item's field naming it, and reading the run back unpacks it so the items share
+  one copy in memory again (`FlowRunSharedValues`, used by `FlowRun` when the column is set and by
+  `FlowRunMapperSupport` when the run is written). This covers the explode step's kept record and
+  any other value items carry alike, without a change to how steps or nodes see their items.
+  Existing flows read the same values.
 - Preflight warns on an explode step with the default `keepRecord` and no `keep`, and names the
   `keep` option. Nodes can give such advice through a new optional interface,
   `IFlowNodeConfigAdvice`; advice is a warning and never blocks a save.
@@ -28,5 +30,6 @@ any flow. Story: ConductionNL/openregister#17084.
 
 ## Impact
 
-- `lib/Service/Flow/Nodes/ExplodeNode.php`, `FlowRunConstants` (or a step-scoped sibling),
-  `FlowRunCommit`, `FlowNodeConfigCheck`, `FlowNodePreflight`, new `IFlowNodeConfigAdvice`.
+- `lib/Service/Flow/Nodes/ExplodeNode.php`, `FlowNodeConfigCheck`, `FlowNodePreflight`, new
+  `IFlowNodeConfigAdvice`; `lib/Db/FlowRun.php`, `lib/Db/FlowRun/FlowRunMapperSupport.php`, new
+  `lib/Db/FlowRun/FlowRunSharedValues.php`.

@@ -2,24 +2,24 @@
 
 ## ADDED Requirements
 
-### Requirement: An explode step stores its kept source record once per source item
-When an `openregister.explode` step keeps the source record (`keepRecord` not `false`), the engine
-SHALL store that record once per source item for the run and SHALL NOT store a full copy on every
-item it produced. Before a later step runs, the engine SHALL lay the stored record under each item
-that refers to it, with the item's own fields winning, so every later step reads the same values
-as when each item carried its own copy.
+### Requirement: A run keeps a record its items share once, in its column and in memory
+When two or more items on a run's places carry an equal large field value, as the items of an
+`openregister.explode` step with `keepRecord` do, the engine SHALL store that value once in the run's
+`placeItems` column, with each item's field referring to it, and SHALL hold it once in memory when the
+run is read back. Every step SHALL read the same item values as when each item carried its own copy,
+and a change to one item's field SHALL NOT change another item.
 
 #### Scenario: A split of a large record does not multiply its memory between steps
 - GIVEN a flow whose explode step splits a 700 KB record into 57 items with the default `keepRecord`
 - WHEN the flow runs in a process with `memory_limit` 512M
 - THEN peak memory across the step boundary stays within a small factor of one copy of the record, not 57 copies
-- @e2e exclude {engine memory with no screen of its own; PHPUnit memory measurement around the firing commit}
+- @e2e exclude {engine memory with no screen of its own; PHPUnit FlowRunSharedValuesTest measures the 57-part case}
 
 #### Scenario: Existing flows behave the same
 - GIVEN a shipped flow that uses explode with `keepRecord`
 - WHEN it runs before and after the change
 - THEN every later step reads the same item values
-- @e2e exclude {engine behaviour with no screen of its own; PHPUnit}
+- @e2e exclude {engine behaviour with no screen of its own; PHPUnit FlowRunSharedValuesTest and the flow unit suite}
 
 ### Requirement: Preflight points a step that keeps the whole record at `keep`
 A flow node MAY implement `IFlowNodeConfigAdvice` to advise on a config it accepts. Preflight SHALL
