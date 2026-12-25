@@ -1,0 +1,11 @@
+{
+    "change": "flow-explode-shared-record",
+    "tracking_issue": 17084,
+    "feature_branch": "feature/17084/flow-explode-shared-record",
+    "tasks": [
+        { "id": 1, "title": "Measure where the copies arise", "status": "done" },
+        { "id": 2, "title": "Store a kept explode record once per source item", "status": "todo" },
+        { "id": 3, "title": "Validation hint for explode steps that keep the whole record", "status": "done" },
+        { "id": 4, "title": "Measure with the 57-part case", "status": "todo" }
+    ]
+}
