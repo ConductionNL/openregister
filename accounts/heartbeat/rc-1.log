@@ -166,3 +166,4 @@
 2026-12-25T10:52:10Z rc-1 end ConductionNL/filinq#3085 six units split, PR #3162 into feature/refactoring awaiting review
 2026-12-25T10:52:10Z rc-1 end ConductionNL/portaliq#5070 and ConductionNL/integriq#5129 reviewed, CHANGES (duplicates of work already on the base)
 - 2026-12-25T10:52:10Z rc-1 run-end 27m reason:other: an approve-and-merge on dossiq#7975 was stopped by auto mode, review unclaimed stories:ConductionNL/shillinq#4241,ConductionNL/nextcloud-vue#3674,ConductionNL/filinq#3085,ConductionNL/.github#1173
+2026-12-25T11:27:38Z rc-1 start
