@@ -246,3 +246,4 @@
 - 2026-12-25T08:14:52Z cb-6 run-end 8m reason:other: auto mode blocked review-queue.py merge; claim lost stories:none
 2026-12-25T09:16:03Z cb-6 end ConductionNL/stackiq#3041 released with diagnosis (checks changed to phpcs/phpmd)
 - 2026-12-25T09:16:03Z cb-6 run-end 25m reason:other: CHANGES posted on or#16630 (too large); no queue left; stackiq#3041 diagnosed and released; merge blocked by auto mode earlier stories:ConductionNL/stackiq#3041
+2026-12-25T10:11:50Z cb-6 start
