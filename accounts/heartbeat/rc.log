@@ -60,3 +60,5 @@
 2026-12-25T08:27:44Z rc-1 start
 2026-12-25T08:46:23Z rc-8 end ConductionNL/shillinq#4241 PR shillinq#4266 (phpcs line fix for promotion #4209); .github#1173 measured 2026-12-25 (Playwright 22.3%); opencatalogi#3914 for #3896; launchpad#4723 for #4673; reviews: none free (all claimed or same-account)
 - 2026-12-25T08:46:23Z rc-8 run-end 29m reason:other: no free review or takeable story left (rest wait on Ruben, cloud proof or reviews) stories:ConductionNL/shillinq#4241,ConductionNL/.github#1173,ConductionNL/opencatalogi#3896,ConductionNL/launchpad#4673
+2026-12-25T08:44:11Z rc-1 end ConductionNL/openregister#16883 approved (merge left for round: Hydra Gates red); filinq#2988 approved (checks rerunning); dossiq#10170 review done, post blocked by auto mode
+- 2026-12-25T08:44:11Z rc-1 run-end 20m reason:other: auto mode blocked the dossiq#10170 approve+merge post stories:none
