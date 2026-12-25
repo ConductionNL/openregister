@@ -299,3 +299,5 @@
 2026-12-25T05:39:32Z cc-1 budget-stop ?/98
 - 2026-12-25T05:39:32Z cc-1 run-end 0m reason:other: budget-stop week 98% stories:
 2026-12-25T06:41:01Z cc-1 start
+2026-12-25T06:43:34Z cc-1 end none released portaliq#5081 and filinq#3114 (no reference stack / gate tooling, account at 98% week)
+- 2026-12-25T06:43:34Z cc-1 run-end 6m reason:other: both ready stories need perf stack or gate 122 tooling, released; account week 98% stories:
