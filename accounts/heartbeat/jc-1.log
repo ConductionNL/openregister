@@ -282,3 +282,5 @@
 2026-12-25T16:30:26Z jc-1 end openregister#16895 accepted reviewer fix; merged main into #16922 and #16886; CHANGES on portaliq#5070 (duplicates main's hostField)
 - 2026-12-25T16:30:26Z jc-1 run-end 34m reason:no-ready-story (assigned stories are vague or large refactors, too little time left) stories:none
 2026-12-25T17:24:27Z jc-1 start
+2026-12-25T17:27:14Z jc-1 end ConductionNL/openregister#16947 merged main in, CI re-running
+- 2026-12-25T17:27:14Z jc-1 run-end 10m reason:other: one assigned red PR fixed by merging main, review queue empty, no further story taken stories:ConductionNL/openregister#16947
