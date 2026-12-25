@@ -2477,3 +2477,6 @@
 2026-12-25T22:04:31Z cb-5 budget-stop 0/99
 2026-12-25T22:12:03Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 - 2026-12-25T22:19:21Z cb-6 run-end 25m reason:other: review post refused by the session safety check stories:ConductionNL/portaliq#5005
+2026-12-25T22:26:40Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T22:26:40Z cb-8 budget-stop n/a/99
+- 2026-12-25T22:26:40Z cb-8 run-end 1m reason:other: budget-stop week 99% stories:

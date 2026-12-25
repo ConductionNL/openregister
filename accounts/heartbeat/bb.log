@@ -5,3 +5,6 @@
 2026-12-25T22:04:19Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 - 2026-12-25T22:06:59Z bb-4 run-end 17m reason:other: GitHub PAT check says NO-PAT; #1199 and #1201 already have PRs, pipelinq#5654 blocked on opus story openregister#17166, openregister#16989 waits on open PRs stories:ConductionNL/.github#1199,ConductionNL/pipelinq#5654,ConductionNL/openregister#16989
 2026-12-25T22:11:32Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T22:26:09Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T22:26:55Z bb-5 end ConductionNL/openregister#16965 PR #17208 into feature/refactoring: eleven private units taken down to two parameters; reviewed and fixed portaliq#4998, #5039, #5021 (FIXED) and openregister#16907 (CHANGES, already on main)
+- 2026-12-25T22:26:55Z bb-5 run-end 17m reason:other: the clock showed 17 minutes, stopped on context size after the review queue was empty and one batch of ten-plus units was done stories:ConductionNL/openregister#16965
