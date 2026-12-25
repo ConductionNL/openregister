@@ -955,6 +955,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			$plan->countSave(matched: $item->matched !== null);
 		}
 
+		$plan->counts['ownerChanged'] += (int)$item->ownerChanged;
+
 		$item->writtenUuid = (string)$saved->getUuid();
 		$json = $plan->shaped(incoming: $item->json, written: $this->writtenJson(saved: $saved, plan: $plan));
 

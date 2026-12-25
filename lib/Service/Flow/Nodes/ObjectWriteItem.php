@@ -133,6 +133,13 @@ final class ObjectWriteItem
 	public ?string $ownerUnresolved = null;
 
 	/**
+	 * Whether the stored object's owner is the run identity, so its handover needs no notice to it.
+	 *
+	 * @var boolean
+	 */
+	public bool $ownerFromRunIdentity = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array $item  The flow item.

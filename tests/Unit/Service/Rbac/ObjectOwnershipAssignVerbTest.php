@@ -741,23 +741,43 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 	}//end testMayAssignRefusesAnEditorWithoutTheVerb()
 
 	/**
-	 * Somebody handing over their own record is not notified of it; the trail still records it.
+	 * A handover marked quiet for its caller does not notify a previous owner who is that caller.
 	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 *
 	 * @return void
 	 */
-	public function testHandingOverYourOwnRecordSendsYouNoNotice(): void {
+	public function testAQuietHandoverOfTheCallersOwnRecordSendsNoNotice(): void {
 		$this->signIn(uid: 'root', groups: ['admin']);
 		$this->notificationManager->expects($this->never())->method('notify');
 		$this->auditTrailMapper->expects($this->once())->method('recordChange');
 
+		$handover = new OwnershipHandover(newOwner: 'carol', cascade: false);
+		$handover->quietForCaller = true;
 		$outcome = $this->service->assign(
 			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record(uuid: 'uuid-1', owner: 'root')),
-			handover: new OwnershipHandover(newOwner: 'carol', cascade: false)
+			handover: $handover
 		);
 
 		$this->assertTrue(condition: $outcome['changed']);
-	}//end testHandingOverYourOwnRecordSendsYouNoNotice()
+	}//end testAQuietHandoverOfTheCallersOwnRecordSendsNoNotice()
+
+	/**
+	 * Without the quiet mark, a caller handing over their own record is told, as before.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnUnmarkedHandoverStillNotifiesTheCaller(): void {
+		$this->signIn(uid: 'root', groups: ['admin']);
+		$this->expectNotification();
+		$this->notificationManager->expects($this->once())->method('notify');
+
+		$this->service->assign(
+			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record(uuid: 'uuid-1', owner: 'root')),
+			handover: new OwnershipHandover(newOwner: 'carol', cascade: false)
+		);
+	}//end testAnUnmarkedHandoverStillNotifiesTheCaller()
 
 }//end class

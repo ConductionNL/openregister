@@ -583,7 +583,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function handOver(OwnedRecord $record, OwnershipHandover $handover): array {
 		$this->writeAndAuditOwner(record: $record, newOwner: $handover->newOwner);
 
-		$this->notice->tell(record: $record, newOwner: $handover->newOwner);
+		$this->notice->tell(record: $record, handover: $handover);
 
 		if ($handover->cascade === true && $record->depth < OwnershipCascader::MAX_DEPTH) {
 			return $this->cascader->carry(parent: $record, handover: $handover);

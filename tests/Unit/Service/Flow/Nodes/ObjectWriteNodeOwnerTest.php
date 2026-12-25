@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
@@ -63,6 +64,13 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 	 * @var ObjectWriteNode
 	 */
 	private ObjectWriteNode $node;
+
+	/**
+	 * The collaborators a second node is built from.
+	 *
+	 * @var array{registers: RegisterMapper, schemas: SchemaMapper, platform: ObjectWritePlatform, presentation: FlowNodePresentation}
+	 */
+	private array $parts;
 
 	/**
 	 * Who the ownership service was asked about, as the session user at the time.
@@ -113,23 +121,22 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 		$schemas->method('findBySlugInIds')->willReturn($schema);
 		$schemas->method('find')->willReturn($schema);
 
-		// `sync` runs the flow; `kees` is an active colleague, `ex-jan` a disabled
-		// account of somebody who left. Both exist; anything else does not.
+		// `sync` runs the flow; `kees` and `anna` are colleagues, `ex-jan` a disabled
+		// account of somebody who left. The directory matches a uid regardless of case
+		// and answers with its own spelling; anything else does not exist.
 		$userManager = $this->createMock(originalClassName: IUserManager::class);
 		$userManager->method('get')->willReturnCallback(
 			function (string $uid): ?IUser {
-				if ($uid !== 'sync') {
+				$known = strtolower($uid);
+				if (in_array($known, ['sync', 'kees', 'ex-jan', 'anna'], true) === false) {
 					return null;
 				}
 
 				$user = $this->createMock(originalClassName: IUser::class);
-				$user->method('getUID')->willReturn($uid);
-				$user->method('isEnabled')->willReturn(true);
+				$user->method('getUID')->willReturn($known);
+				$user->method('isEnabled')->willReturn($known !== 'ex-jan');
 				return $user;
 			}
-		);
-		$userManager->method('userExists')->willReturnCallback(
-			static fn (string $uid): bool => in_array($uid, ['sync', 'kees', 'ex-jan', 'anna'], true)
 		);
 
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
@@ -150,10 +157,16 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 
 		$this->ownership = $this->createMock(originalClassName: ObjectOwnershipServiceInterface::class);
 
+		$this->parts = [
+			'registers' => $registers,
+			'schemas' => $schemas,
+			'platform' => new ObjectWritePlatform(userManager: $userManager, appConfig: $appConfig, ownership: $this->ownership),
+			'presentation' => new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(originalClassName: IURLGenerator::class)),
+		];
 		$this->node = new ObjectWriteNode(
 			stores: new ObjectWriteStores(objects: $this->objects, registers: $registers, schemas: $schemas),
-			platform: new ObjectWritePlatform(userManager: $userManager, appConfig: $appConfig, ownership: $this->ownership),
-			presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(originalClassName: IURLGenerator::class))
+			platform: $this->parts['platform'],
+			presentation: $this->parts['presentation']
 		);
 	}//end setUp()
 
@@ -390,12 +403,17 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 		$this->objects->expects($this->never())->method('saveObject');
 		$this->objects->expects($this->never())->method('patchObject');
 
-		try {
-			$this->write(json: ['uuid' => 'new-1', 'title' => 'A', 'case' => ['behandelaar' => 'kees']], config: $this->config());
-			$this->fail(message: 'the step must be refused');
-		} catch (RuntimeException $e) {
-			$this->assertStringContainsString(needle: '"sync" may not assign records in schema "case"', haystack: $e->getMessage());
-		}
+		$record = $this->write(json: ['uuid' => 'new-1', 'title' => 'A', 'case' => ['behandelaar' => 'kees']], config: $this->config());
+		$this->assertSame(expected: FlowWriteOutcomes::FAILED, actual: $record['outcome']);
+		$this->assertStringContainsString(needle: '"sync" may not assign records in schema "case"', haystack: (string)$record['error']);
+
+		// Without item outcomes or `onError: continue`, the refusal stops the step.
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'may not assign records');
+		$this->write(
+			json: ['uuid' => 'new-1', 'title' => 'A', 'case' => ['behandelaar' => 'kees']],
+			config: $this->config(overrides: ['itemOutcomes' => false])
+		);
 	}//end testARunIdentityWithoutTheRightIsRefusedBeforeAnyWrite()
 
 	/**
@@ -417,7 +435,8 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 	 */
 	public function testTheValidatorRefusesAnOwnerItCannotApply(): void {
 		$refused = [
-			['owner' => ['x']],
+			['owner' => []],
+			['owner' => ['{{a}}', 5]],
 			['owner' => '   '],
 			[
 				'owner' => '{{a}}', 'bulk' => true, 'replace' => true, 'payloadFrom' => 'case', 'fields' => null,
@@ -475,13 +494,17 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 		$this->mayAssign(may: false);
 		$this->storedIs(entity: $this->stored(uuid: 'u-1', owner: 'anna'));
 
-		$this->expectException(exception: RuntimeException::class);
-		$this->expectExceptionMessage(message: 'may not assign records');
-		$this->node->simulate(new FlowNodeCall(
-			items: [FlowItems::item(json: ['uuid' => 'u-1', 'case' => ['behandelaar' => 'kees']])],
-			config: $this->config(),
-			context: ['runAs' => 'sync']
-		));
+		$out = $this->node->simulate(
+			call: new FlowNodeCall(
+				items: [FlowItems::item(json: ['uuid' => 'u-1', 'case' => ['behandelaar' => 'kees']])],
+				config: $this->config(),
+				context: ['runAs' => 'sync']
+			)
+		);
+		$record = $out[0][FlowItems::JSON][FlowWriteOutcomes::ITEM_KEY];
+
+		$this->assertSame(expected: FlowWriteOutcomes::FAILED, actual: $record['outcome']);
+		$this->assertStringContainsString(needle: 'may not assign records', haystack: (string)$record['error']);
 	}//end testTheDryRunRefusesWithoutTheRight()
 
 	/**
@@ -502,4 +525,184 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'owner', array: $record);
 		$this->assertArrayNotHasKey(key: 'ownerUnresolved', array: $record);
 	}//end testAStepWithoutAnOwnerIsUntouched()
+	/**
+	 * Finding 1: an update the run identity may not hand over is refused before anything of it is written.
+	 *
+	 * The assign rule here depends on the stored record, which a probe without data could not show.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateThatMayNotBeHandedOverWritesNothing(): void {
+		$asked = [];
+		$this->ownership->method('mayAssign')->willReturnCallback(
+			static function (OwnedRecord $record) use (&$asked): bool {
+				$asked[] = $record->object->getUuid();
+				return $record->object->getUuid() !== 'u-1';
+			}
+		);
+		$this->storedIs(entity: $this->stored(uuid: 'u-1', owner: 'anna'));
+		$this->objects->expects($this->never())->method('patchObject');
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->ownership->expects($this->never())->method('assign');
+
+		$record = $this->write(
+			json: ['uuid' => 'u-1', 'title' => 'B', 'case' => ['behandelaar' => 'kees']],
+			config: $this->config(overrides: ['onError' => 'continue'])
+		);
+
+		$this->assertSame(expected: ['u-1'], actual: $asked, message: 'the stored record itself is asked about');
+		$this->assertSame(expected: FlowWriteOutcomes::FAILED, actual: $record['outcome']);
+	}//end testAnUpdateThatMayNotBeHandedOverWritesNothing()
+
+	/**
+	 * Finding 2: a create is asked about the record it would create, with its data and organisation.
+	 *
+	 * @return void
+	 */
+	public function testACreateIsAskedAboutTheRecordItWouldCreate(): void {
+		$asked = null;
+		$this->ownership->method('mayAssign')->willReturnCallback(
+			static function (OwnedRecord $record) use (&$asked): bool {
+				$asked = $record->object;
+				return ($record->object->getObject()['title'] ?? '') !== 'Secret';
+			}
+		);
+		$this->nothingStored();
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$record = $this->write(
+			json: ['uuid' => 'new-1', 'title' => 'Secret', 'org' => 'org-1', 'case' => ['behandelaar' => 'kees']],
+			config: $this->config(overrides: ['fields' => ['title' => '{{title}}', '@self' => ['organisation' => '{{org}}']]])
+		);
+
+		$this->assertSame(expected: FlowWriteOutcomes::FAILED, actual: $record['outcome']);
+
+		$this->assertSame(expected: 'Secret', actual: $asked->getObject()['title']);
+		$this->assertSame(expected: 'sync', actual: $asked->getOwner(), message: 'asked as the record the run identity would hold');
+		$this->assertSame(expected: 'org-1', actual: $asked->getOrganisation());
+	}//end testACreateIsAskedAboutTheRecordItWouldCreate()
+
+	/**
+	 * Finding 3: the owner is stored as the directory spells the uid.
+	 *
+	 * @return void
+	 */
+	public function testTheOwnerIsStoredAsTheDirectorySpellsIt(): void {
+		$this->mayAssign(may: true);
+		$this->nothingStored();
+		$saved = null;
+		$this->objects->method('saveObject')->willReturnCallback(
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved): ObjectEntity {
+				$saved = $options;
+				return $this->stored(uuid: 'new-1', owner: (string)$options->actor->owner);
+			}
+		);
+
+		$record = $this->write(json: ['uuid' => 'new-1', 'title' => 'A', 'case' => ['behandelaar' => 'KEES']], config: $this->config());
+
+		$this->assertSame(expected: 'kees', actual: $saved->actor->owner);
+		$this->assertSame(expected: 'kees', actual: $record['owner']);
+	}//end testTheOwnerIsStoredAsTheDirectorySpellsIt()
+
+	/**
+	 * Finding 4: only a handover of a record the run identity held is quiet; anybody else's previous owner is told.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheRunIdentitysOwnRecordsChangeHandsQuietly(): void {
+		$this->mayAssign(may: true);
+		$quiet = [];
+		$this->ownership->method('assign')->willReturnCallback(
+			static function (OwnedRecord $record, OwnershipHandover $handover) use (&$quiet): array {
+				$quiet[(string)$record->previousOwner] = $handover->quietForCaller;
+				return ['changed' => true];
+			}
+		);
+
+		foreach (['sync', 'anna'] as $previous) {
+			$stored = $this->stored(uuid: 'u-' . $previous, owner: $previous);
+			$node = $this->nodeOver(stored: $stored);
+			$node->execute(
+				call: new FlowNodeCall(
+					items: [FlowItems::item(json: ['uuid' => 'u-' . $previous, 'title' => 'B', 'case' => ['behandelaar' => 'kees']])],
+					config: $this->config(),
+					context: ['runAs' => 'sync']
+				)
+			);
+		}
+
+		$this->assertSame(expected: ['sync' => true, 'anna' => false], actual: $quiet);
+	}//end testOnlyTheRunIdentitysOwnRecordsChangeHandsQuietly()
+
+	/**
+	 * A list of candidates falls back to the next when one names no account, and a boolean names nobody.
+	 *
+	 * @return void
+	 */
+	public function testTheNextCandidateIsTriedAndABooleanNamesNobody(): void {
+		$this->mayAssign(may: true);
+		$stored = $this->stored(uuid: 'u-1', owner: 'sync');
+		$this->storedIs(entity: $stored);
+		$this->objects->method('patchObject')->willReturn($stored);
+		$this->ownership->method('assign')->willReturn(['changed' => true]);
+		$candidates = ['owner' => ['{{case.behandelaar}}', '{{case.melder}}']];
+
+		$fallback = $this->write(
+			json: ['uuid' => 'u-1', 'title' => 'B', 'case' => ['behandelaar' => 'nobody', 'melder' => 'anna']],
+			config: $this->config(overrides: $candidates)
+		);
+		$boolean = $this->write(
+			json: ['uuid' => 'u-1', 'title' => 'C', 'case' => ['behandelaar' => true]],
+			config: $this->config()
+		);
+
+		$this->assertSame(expected: 'anna', actual: $fallback['owner']);
+		$this->assertSame(expected: '', actual: $boolean['ownerUnresolved']);
+		$this->assertArrayNotHasKey(key: 'owner', array: $boolean);
+	}//end testTheNextCandidateIsTriedAndABooleanNamesNobody()
+
+	/**
+	 * Finding 5: the step report counts the objects that moved, also those otherwise unchanged.
+	 *
+	 * @return void
+	 */
+	public function testTheStepReportCountsOwnerChanges(): void {
+		$this->mayAssign(may: true);
+		$this->storedIs(entity: $this->stored(uuid: 'u-1', owner: 'anna'));
+		$this->ownership->method('assign')->willReturn(['changed' => true]);
+		$report = new FlowStepReport();
+
+		$this->node->execute(
+			call: new FlowNodeCall(
+				items: [FlowItems::item(json: ['uuid' => 'u-1', 'title' => 'Old', 'case' => ['behandelaar' => 'kees']])],
+				config: $this->config(overrides: ['compare' => 'semantic', 'replace' => true]),
+				context: ['runAs' => 'sync', FlowStepReport::CONTEXT_KEY => $report]
+			)
+		);
+
+		$write = $report->value(key: 'write');
+		$this->assertSame(expected: 1, actual: $write['ownerChanged']['count']);
+		$this->assertSame(expected: 0, actual: $write['updated']['count']);
+	}//end testTheStepReportCountsOwnerChanges()
+
+	/**
+	 * A node over one stored object, sharing this test's ownership service.
+	 *
+	 * @param ObjectEntity $stored The stored object every lookup finds.
+	 *
+	 * @return ObjectWriteNode The node.
+	 */
+	private function nodeOver(ObjectEntity $stored): ObjectWriteNode {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
+		$objects->method('findAll')->willReturn([$stored]);
+		$objects->method('find')->willReturn($stored);
+		$objects->method('patchObject')->willReturn($stored);
+
+		return new ObjectWriteNode(
+			stores: new ObjectWriteStores(objects: $objects, registers: $this->parts['registers'], schemas: $this->parts['schemas']),
+			platform: $this->parts['platform'],
+			presentation: $this->parts['presentation']
+		);
+	}//end nodeOver()
 }//end class

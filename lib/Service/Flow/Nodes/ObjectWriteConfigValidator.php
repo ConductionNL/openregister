@@ -374,13 +374,32 @@ final class ObjectWriteConfigValidator {
 			return;
 		}
 
-		$owner = $config[ObjectWriteOwner::CONFIG_KEY];
 		$this->refuseIf(
-			broken: is_string($owner) === false || trim($owner) === '',
-			message: $this->l10n->t('"owner" must be a uid or a template such as "{{case.behandelaar}}".')
+			broken: self::ownerCandidatesValid(owner: $config[ObjectWriteOwner::CONFIG_KEY]) === false,
+			message: $this->l10n->t(
+				'"owner" must be a uid or a template such as "{{case.behandelaar}}", or a list of them tried in order.'
+			)
 		);
 		$this->validateOwnerOperation(config: $config, operation: $operation);
 	}//end validateOwner()
+
+	/**
+	 * Whether an `owner` is one non-empty string, or a non-empty list of them.
+	 *
+	 * @param mixed $owner The configured owner.
+	 *
+	 * @return bool True when usable.
+	 */
+	private static function ownerCandidatesValid(mixed $owner): bool {
+		$candidates = [$owner];
+		if (is_array($owner) === true) {
+			$candidates = $owner;
+		}
+
+		$valid = static fn (mixed $one): bool => is_string($one) === true && trim($one) !== '';
+
+		return $candidates !== [] && count(array_filter($candidates, $valid)) === count($candidates);
+	}//end ownerCandidatesValid()
 
 	/**
 	 * Refuse an `owner` on a delete or a bulk write.
