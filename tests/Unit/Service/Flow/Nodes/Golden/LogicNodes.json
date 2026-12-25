@@ -872,7 +872,10 @@
                 "body",
                 "maxIterations",
                 "onLimit",
-                "paging"
+                "paging",
+                "passesPerRun",
+                "maxSecondsPerRun",
+                "collect"
             ]
         },
         "configForm": {
@@ -894,6 +897,24 @@
                     "label": "How the source pages",
                     "type": "text",
                     "help": "\"index\" (the default) tells the source which pass it is on and stops at an empty batch; \"cursor\" has the source read one page per pass and name where the next page starts, and stops after the page the source calls the last."
+                },
+                {
+                    "key": "passesPerRun",
+                    "label": "Passes per slice",
+                    "type": "number",
+                    "help": "Pause the run after this many passes and go on in a new process, from the page it reached. Leave empty to run every pass at once."
+                },
+                {
+                    "key": "maxSecondsPerRun",
+                    "label": "Seconds per slice",
+                    "type": "number",
+                    "help": "Pause the run once a slice has run this long. Defaults to 600 when passes per slice is set."
+                },
+                {
+                    "key": "collect",
+                    "label": "Collect what every pass produced",
+                    "type": "boolean",
+                    "help": "On by default. Off returns the items that entered the step, so a long loop keeps nothing per pass; a step that runs in slices needs it off."
                 }
             ]
         },
@@ -1396,7 +1417,8 @@
                 "compute",
                 "rename",
                 "remove",
-                "keepOnlySet"
+                "keepOnlySet",
+                "count"
             ]
         },
         "configForm": {
