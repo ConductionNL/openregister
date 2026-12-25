@@ -209,3 +209,5 @@
 2026-12-25T15:27:41Z ag-1 end ConductionNL/openregister#16934 merged main in, FIXED posted; ConductionNL/portaliq#5070 CHANGES (duplicates hostField on main)
 - 2026-12-25T15:27:41Z ag-1 run-end 10m reason:other: review queue emptied for me, remaining stories are stacked or multi-repo composer work stories:ConductionNL/openregister#16934,ConductionNL/portaliq#5070
 2026-12-25T16:21:56Z ag-1 start
+2026-12-25T16:25:11Z ag-1 end ConductionNL/portaliq#5039 resolved conflict with main, FIXED posted; portaliq#5070 left (needs author decision, CHANGES already posted)
+- 2026-12-25T16:25:11Z ag-1 run-end 17m reason:other: review queue emptied for me; open stories are promotion or composer/architecture work too large for the time left stories:ConductionNL/portaliq#5039
