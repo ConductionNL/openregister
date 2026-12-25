@@ -213,3 +213,6 @@
 2026-12-25T16:38:55Z ag-2 end ConductionNL/portaliq#5070 unclaimed: conflicts with main are a duplicate implementation (hostField vs linkField), needs the author or Ruben
 - 2026-12-25T16:38:55Z ag-2 run-end 15m reason:other: nothing safely buildable (dossiq#10351 blocked behind draft #10352, .github#1199 already has PR #1200, portaliq#5070 needs a design decision) stories:ConductionNL/dossiq#10351,ConductionNL/.github#1199
 2026-12-25T17:29:03Z ag-2 start
+2026-12-25T17:53:43Z ag-2 start
+2026-12-25T17:53:43Z ag-2 end none review of larpinq#1471 lost to another worker; all priority-1 promotion stories already in flight
+- 2026-12-25T17:53:43Z ag-2 run-end 25m reason:other: review queue empty, assigned promotion stories all in flight, larpinq#1471 review taken by another worker stories:
