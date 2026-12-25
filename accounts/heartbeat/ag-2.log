@@ -229,3 +229,5 @@
 2026-12-25T21:33:09Z ag-2 end no story taken: queue empty, assigned stories already have PRs awaiting review
 - 2026-12-25T21:33:09Z ag-2 run-end 14m reason:no-ready-story stories:none
 2026-12-25T23:29:04Z ag-2 start pat-check ag-2 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-25T23:33:32Z ag-2 end ConductionNL/portaliq#5229 PR #5247 account heading matches PtAccount
+- 2026-12-25T23:33:32Z ag-2 run-end 33m reason:other: story partly done, remaining parts wait on a roles decision and a signed-in stack stories:ConductionNL/portaliq#5229
