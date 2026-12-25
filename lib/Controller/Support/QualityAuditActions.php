@@ -68,13 +68,23 @@ final class QualityAuditActions {
 			return new JSONResponse(data: ['error' => $exception->getMessage(), 'faults' => $exception->faults()], statusCode: 400);
 		}
 
-		$statusCode = 200;
+		return new JSONResponse(data: $audit->jsonSerialize(), statusCode: self::savedStatus(existing: $existing));
+	}//end save()
+
+	/**
+	 * The status of a saved declaration: 201 for a new audit, else 200.
+	 *
+	 * @param QualityAudit|null $existing The audit being changed, or null for a new one.
+	 *
+	 * @return int The HTTP status.
+	 */
+	private static function savedStatus(?QualityAudit $existing): int {
 		if ($existing === null) {
-			$statusCode = 201;
+			return 201;
 		}
 
-		return new JSONResponse(data: $audit->jsonSerialize(), statusCode: $statusCode);
-	}//end save()
+		return 200;
+	}//end savedStatus()
 
 	/**
 	 * Run an audit now, as the acting user.

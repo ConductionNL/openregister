@@ -3,7 +3,8 @@
 /**
  * The reachability boundary on trusted userless elevation.
  *
- * ADR-099 rule 9: `runAsSystem()` / `(new SystemOperationContext())->run()` is
+ * ADR-099 rule 9: `runAsSystem()` / `(new SystemOperationContext())->run()` (and
+ * its asserting form `->assertSystem()`) is
  * code-initiated only, and MUST NOT be reachable from a flow node, an agent
  * tool, or the handling of an inbound request.
  *
@@ -109,7 +110,7 @@ class SystemOperationContextBoundaryTest extends TestCase {
 	private function callSites(): array {
 		$root = $this->appRoot();
 		$command = sprintf(
-			'grep -rnE "(->runAsSystem\(|SystemOperationContext\(\)\)->run\()" --include=*.php %s/lib 2>/dev/null',
+			'grep -rnE "(->runAsSystem\(|SystemOperationContext\(\)\)->(run|assertSystem)\()" --include=*.php %s/lib 2>/dev/null',
 			escapeshellarg($root)
 		);
 

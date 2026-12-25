@@ -62,6 +62,24 @@ class ExampleSetConfigTrigger {
 	public const APPLIED_KEY = 'example_set_config_applied';
 
 	/**
+	 * Seconds after which a queued or running run that never finished counts as abandoned.
+	 *
+	 * A run whose PHP process died (out of memory, a pod restart, an upgrade) keeps
+	 * state `running` for ever; without this the set never finishes or retries.
+	 * Thirty minutes is several times the longest run seen (a first Zuiddrecht
+	 * install takes minutes), so a dead run is retried within one demo session
+	 * instead of two hours later.
+	 */
+	public const ABANDONED_AFTER = 1800;
+
+	/**
+	 * Tells a live run from an abandoned one and marks the abandoned one failed.
+	 *
+	 * @var ExampleSetAbandonedRun
+	 */
+	private readonly ExampleSetAbandonedRun $abandoned;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IConfig                         $config    Reads the system config.
@@ -77,6 +95,7 @@ class ExampleSetConfigTrigger {
 		private readonly ExampleSetAdminServiceInterface $service,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->abandoned = new ExampleSetAbandonedRun(appConfig: $appConfig, service: $service);
 	}//end __construct()
 
 	/**
@@ -142,13 +161,42 @@ class ExampleSetConfigTrigger {
 			return null;
 		}
 
-		$outcome = $this->queue(set: $set, entry: $entry);
+		$outcome = $this->queueReclaiming(set: $set, entry: $entry);
 		if ($outcome !== 'busy') {
 			$applied[$set] = ['fingerprint' => $fingerprint, 'state' => $outcome, 'at' => time()];
 		}
 
 		return $outcome;
 	}//end queueChanged()
+
+	/**
+	 * Queue one set; a busy answer from an abandoned run marks that run failed and queues once more.
+	 *
+	 * A busy answer without an active run (another process holds the set's lock) is left for the next tick.
+	 *
+	 * Settling only looks at sets the applied record holds as queued. A run left
+	 * `running` by a dead process under any other record (the record was cleared by
+	 * hand, or written by an older release) answered busy on every tick for ever.
+	 *
+	 * @param string       $set   The set id.
+	 * @param array<mixed> $entry Its options.
+	 *
+	 * @return string `queued`, `busy` or `skipped`.
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-an-abandoned-run-does-not-block-the-config-line
+	 */
+	private function queueReclaiming(string $set, array $entry): string {
+		$outcome = $this->queue(set: $set, entry: $entry);
+		if ($outcome === 'busy' && $this->abandoned->reclaims(set: $set) === true) {
+			$this->logger->warning(
+				'[ExampleSetConfigTrigger] An abandoned example-set run was marked failed and is queued again',
+				['app' => AppIdentity::APP_ID, 'set' => $set]
+			);
+			$outcome = $this->queue(set: $set, entry: $entry);
+		}
+
+		return $outcome;
+	}//end queueReclaiming()
 
 	/**
 	 * A stable fingerprint of one entry; key order does not matter.
@@ -253,7 +301,7 @@ class ExampleSetConfigTrigger {
 		$report = [];
 		$runs   = null;
 		foreach ($applied as $set => $entry) {
-			if (($entry['state'] ?? '') !== 'queued' || $this->service->activeRun(set: (string) $set) !== null) {
+			if (($entry['state'] ?? '') !== 'queued' || $this->abandoned->stillActive(set: (string) $set) === true) {
 				continue;
 			}
 
