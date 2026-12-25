@@ -857,3 +857,5 @@
 2026-12-25T19:43:12Z rc-3 end ConductionNL/opencatalogi#3923 released: every unit already has an open PR
 - 2026-12-25T19:43:12Z rc-3 run-end 6m reason:other: assigned stories already covered by open PRs, the one review was taken by another worker stories:ConductionNL/opencatalogi#3923
 2026-12-25T20:41:25Z rc-3 start
+2026-12-25T20:51:20Z rc-3 end review-round 5 approvals (pipelinq#5511, portaliq#5044, opencatalogi#3932, openregister#17152, portaliq#5212), CHANGES on hermiq#2633 (conflict with main's OccurrenceClaim refactor)
+- 2026-12-25T20:51:20Z rc-3 run-end 17m reason:other: review queue empty after 6 reviews; every assigned or ready story already has an open PR or needs a full-tree gate run stories:none
