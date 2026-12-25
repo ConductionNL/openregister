@@ -1457,3 +1457,6 @@
 - 2026-12-25T06:02:55Z jc-6 end ConductionNL/dossiq#10407 PR #10408 lazy-require library in build-l10n-js.js
 - 2026-12-25T06:02:55Z jc-6 run-end 15m reason:other: review queue has only promotions above 1500 lines; one fix story done, remaining ready stories left to other workers stories:ConductionNL/dossiq#10407
 - 2026-12-25T06:59:23Z jc-6 start
+- 2026-12-25T07:03:00Z jc-6 end ConductionNL/decidiq#3251 approved and merged
+- 2026-12-25T07:03:00Z jc-6 end ConductionNL/openregister#17074 review claimed, APPROVE/merge blocked by auto-mode classifier; claim left to expire (1h)
+- 2026-12-25T07:03:00Z jc-6 run-end 15m reason:other: auto mode blocked posting APPROVE/merge on openregister main PR; no builds started stories:none
