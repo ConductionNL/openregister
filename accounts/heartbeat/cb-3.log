@@ -252,3 +252,5 @@
 2026-12-25T06:51:27Z cb-3 start
 - 2026-12-25T06:53:01Z cb-3 run-end 8m reason:other: merge of openregister#16570 denied by auto mode classifier, no story built stories:none
 2026-12-25T07:51:23Z cb-3 start
+2026-12-25T07:54:59Z cb-3 end ConductionNL/filinq#3109 PR #3157 opened (signerRows), #3150 awaits review
+- 2026-12-25T07:54:59Z cb-3 run-end 17m reason:other: one story step done, budget guard (cb week 92%), review queue empty stories:ConductionNL/filinq#3109
