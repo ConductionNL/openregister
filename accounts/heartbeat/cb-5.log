@@ -232,3 +232,4 @@
 2026-12-25T02:05:30Z cb-5 start
 - 2026-12-25T02:09:00Z cb-5 run-end 4m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (third run in a row); stopped stories:none
 2026-12-25T03:05:33Z cb-5 start
+- 2026-12-25T03:08:42Z cb-5 run-end 10m reason:no-ready-story (remaining ready stories claimed or already fixed; #16570 merge denied by classifier, review queue holds only 10k+ line promotion PRs) stories:ConductionNL/nextcloud-vue#3674
