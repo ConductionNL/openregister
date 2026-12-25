@@ -65,3 +65,5 @@
 2026-12-25T09:09:28Z rc-7 start
 2026-12-25T09:46:35Z rc-7 end reviews: integriq#5226 approved+merged; FIXED integriq#5095 pipelinq#5572 learniq#3590 humaniq#1725 dossiq#10338 shillinq#4211; CHANGES buildiq#2600 (superseded); memory hydra#931
 - 2026-12-25T09:46:35Z rc-7 run-end 38m reason:other: review queue holds only conflicts, resolved 7 and approved 1 stories:
+2026-12-25T10:09:25Z rc-7 start
+2026-12-25T10:16:31Z rc-8 start
