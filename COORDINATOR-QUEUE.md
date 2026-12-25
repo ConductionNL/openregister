@@ -1,1 +1,2 @@
 - 2026-12-25T14:31:04Z mijn-conduction-build-r2-1222 (pool cb-7) WITHDRAWN pipelinq#5575 (closed: its commit c92c5d94 is already in main via another branch; main also adds impactScope pills)
+- 2026-12-25T14:46:33Z ag-7 openregister#16910: pushed f8687b5 (phpstan property.onlyWritten fix on NoteEditing + test indentation); this dismissed the ag-3 and cb-1 approvals given on 0ba6510; needs a re-review (one-line change: 4 properties private -> protected). Auto-merge is on.
