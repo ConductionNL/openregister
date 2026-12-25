@@ -59,19 +59,28 @@ final class ObjectWriteOwner {
 	public const CONFIG_KEY = 'owner';
 
 	/**
+	 * Tells an account from a name nobody answers to.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $userManager;
+
+	/**
+	 * Decides who may assign, and moves an existing object; null where the instance has none.
+	 *
+	 * @var ObjectOwnershipServiceInterface|null
+	 */
+	private readonly ?ObjectOwnershipServiceInterface $ownership;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IUserManager                         $userManager Tells an account from a name nobody answers to.
-	 * @param ObjectOwnershipServiceInterface|null $ownership   Decides who may assign, and moves an existing object.
-	 * @param ObjectWriteTemplate                  $template    Resolves the configured template against an item.
-	 * @param IL10N                                $l10n        Translations.
+	 * @param ObjectWritePlatform $platform The user manager and the ownership service.
+	 * @param IL10N               $l10n     Translations.
 	 */
-	public function __construct(
-		private readonly IUserManager $userManager,
-		private readonly ?ObjectOwnershipServiceInterface $ownership,
-		private readonly ObjectWriteTemplate $template,
-		private readonly IL10N $l10n,
-	) {
+	public function __construct(ObjectWritePlatform $platform, private readonly IL10N $l10n) {
+		$this->userManager = $platform->userManager;
+		$this->ownership   = $platform->ownership;
 	}//end __construct()
 
 	/**
@@ -94,9 +103,7 @@ final class ObjectWriteOwner {
 	/**
 	 * Refuse the step before its first write when the run identity may not assign owners here.
 	 *
-	 * Asked as the run identity, so it runs inside the step's `runAs()`. The
-	 * question is put about a new record of the step's schema, owned by the run
-	 * identity: whether the run identity may give such a record away.
+	 * Asked as the run identity, so it runs inside the step's `runAs()`.
 	 *
 	 * @param ObjectWritePlan $plan The step's resolved plan.
 	 *
@@ -117,29 +124,49 @@ final class ObjectWriteOwner {
 			);
 		}
 
-		$probe = new ObjectEntity();
-		$probe->setOwner($plan->owner->getUID());
-		$probe->setRegister((string)$plan->register->getId());
-		$probe->setSchema((string)$plan->schema->getId());
-		$record = new OwnedRecord(register: $plan->register, schema: $plan->schema, object: $probe);
-		if ($this->ownership->mayAssign(record: $record) === true) {
-			return;
+		if ($this->ownership->mayAssign(record: $this->probe(plan: $plan)) === false) {
+			throw new RuntimeException($this->refusal(plan: $plan));
 		}
-
-		throw new RuntimeException(
-			$this->l10n->t(
-				'This step names an owner, but the run\'s acting identity "%1$s" may not assign records in schema "%2$s": '
-				. 'it must be an administrator, or the schema\'s authorization must grant it "assign".',
-				[$plan->owner->getUID(), $plan->schemaLabel()]
-			)
-		);
 	}//end guard()
+
+	/**
+	 * A new record of the step's schema owned by the run identity: what the guard asks about.
+	 *
+	 * The question is whether the run identity may give such a record away.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 *
+	 * @return OwnedRecord The probe.
+	 */
+	private function probe(ObjectWritePlan $plan): OwnedRecord {
+		$object = new ObjectEntity();
+		$object->setOwner($plan->owner->getUID());
+		$object->setRegister((string)$plan->register->getId());
+		$object->setSchema((string)$plan->schema->getId());
+
+		return new OwnedRecord(register: $plan->register, schema: $plan->schema, object: $object);
+	}//end probe()
+
+	/**
+	 * Why a run identity may not name an owner.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 *
+	 * @return string The reason.
+	 */
+	private function refusal(ObjectWritePlan $plan): string {
+		return $this->l10n->t(
+			'This step names an owner, but the run\'s acting identity "%1$s" may not assign records in schema "%2$s": '
+			. 'it must be an administrator, or the schema\'s authorization must grant it "assign".',
+			[$plan->owner->getUID(), $plan->schemaLabel()]
+		);
+	}//end refusal()
 
 	/**
 	 * Resolve the owner one item names: an existing account (enabled or not), or unresolved.
 	 *
 	 * @param ObjectWritePlan $plan The step's resolved plan.
-	 * @param ObjectWriteItem $item The item; its owner, or what did not resolve, is set.
+	 * @param ObjectWriteItem $item The item, its match found; its owner, or what did not resolve, is set.
 	 *
 	 * @return void
 	 *
@@ -150,44 +177,55 @@ final class ObjectWriteOwner {
 			return;
 		}
 
-		$resolved = $this->template->resolve(value: $plan->config[self::CONFIG_KEY], json: $item->json);
-		$uid = '';
-		if ($resolved['resolved'] === true && is_scalar($resolved['value']) === true) {
-			$uid = trim((string)$resolved['value']);
-		}
-
-		if ($uid !== '' && $this->userManager->userExists($uid) === true) {
-			$item->owner = $uid;
-			$item->ownerChanged = ($item->matched !== null && $item->matched->getOwner() !== $uid);
+		$uid = $this->uidOf(template: $plan->config[self::CONFIG_KEY], json: $item->json);
+		if ($uid === '' || $this->userManager->userExists($uid) === false) {
+			$item->ownerUnresolved = $uid;
 			return;
 		}
 
-		$item->ownerUnresolved = $uid;
+		$item->owner = $uid;
+		$item->ownerChanged = ($item->matched !== null && $item->matched->getOwner() !== $uid);
 	}//end resolve()
 
 	/**
-	 * Move an existing object to the owner its item names, when that is somebody else.
+	 * The uid a template names for one item, trimmed; '' when it resolves to nothing usable.
 	 *
-	 * @param ObjectWritePlan $plan  The step's resolved plan.
-	 * @param ObjectWriteItem $item  The item, its owner resolved.
-	 * @param ObjectEntity    $saved The object as written (or as matched, when unchanged).
+	 * @param mixed                $template The configured `owner`.
+	 * @param array<string, mixed> $json     The item's record.
+	 *
+	 * @return string The uid, or ''.
+	 */
+	private function uidOf(mixed $template, array $json): string {
+		$resolved = (new ObjectWriteTemplate())->resolve(value: $template, json: $json);
+		if ($resolved['resolved'] === false || is_scalar($resolved['value']) === false) {
+			return '';
+		}
+
+		return trim((string)$resolved['value']);
+	}//end uidOf()
+
+	/**
+	 * Move a written (or unchanged) object to the owner its item names, when that is somebody else.
+	 *
+	 * @param OwnedRecord     $record The object as written, with its register and schema.
+	 * @param ObjectWriteItem $item   The item, its owner resolved.
 	 *
 	 * @return ObjectEntity The object, carrying its new owner.
 	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
-	public function apply(ObjectWritePlan $plan, ObjectWriteItem $item, ObjectEntity $saved): ObjectEntity {
+	public function apply(OwnedRecord $record, ObjectWriteItem $item): ObjectEntity {
 		$item->ownerChanged = false;
-		if ($item->owner === null || $this->ownership === null || $saved->getOwner() === $item->owner) {
-			return $saved;
+		if ($item->owner === null || $this->ownership === null || $record->previousOwner === $item->owner) {
+			return $record->object;
 		}
 
 		$outcome = $this->ownership->assign(
-			record: new OwnedRecord(register: $plan->register, schema: $plan->schema, object: $saved),
+			record: $record,
 			handover: new OwnershipHandover(newOwner: $item->owner, cascade: false)
 		);
 		$item->ownerChanged = (($outcome['changed'] ?? false) === true);
 
-		return $saved;
+		return $record->object;
 	}//end apply()
 }//end class

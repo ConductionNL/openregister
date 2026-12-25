@@ -389,12 +389,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private function wirePlatformServices(ObjectWritePlatform $platform, IL10N $l10n): void {
 		$this->lifecycle = new ObjectWriteLifecycleImport(platform: $platform, l10n: $l10n);
 		$this->simulatedValidation = new ObjectWriteSimulatedValidation(validator: $platform->validator);
-		$this->owners = new ObjectWriteOwner(
-			userManager: $platform->userManager,
-			ownership: $platform->ownership,
-			template: new ObjectWriteTemplate(),
-			l10n: $l10n
-		);
+		$this->owners = new ObjectWriteOwner(platform: $platform, l10n: $l10n);
 	}//end wirePlatformServices()
 
 	/**
@@ -991,7 +986,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private function saveObject(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
 		$this->resolveItem(plan: $plan, item: $item);
 		if ($item->outcome === FlowWriteOutcomes::UNCHANGED && $item->matched !== null) {
-			return $this->owners->apply(plan: $plan, item: $item, saved: $item->matched);
+			return $this->owners->apply(record: $plan->ownedRecord(object: $item->matched), item: $item);
 		}
 
 		$saved = $this->persist(plan: $plan, item: $item);
@@ -1001,7 +996,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 
 		// After the write and outside its lifecycle scope: the owner moves through the
 		// ownership service, as the run identity, with its own audit entry.
-		return $this->owners->apply(plan: $plan, item: $item, saved: $saved);
+		return $this->owners->apply(record: $plan->ownedRecord(object: $saved), item: $item);
 	}//end saveObject()
 
 	/**

@@ -377,6 +377,20 @@ final class ObjectWriteConfigValidator {
 			broken: is_string($owner) === false || trim($owner) === '',
 			message: $this->l10n->t('"owner" must be a uid or a template such as "{{case.behandelaar}}".')
 		);
+		$this->validateOwnerOperation(config: $config, operation: $operation);
+	}//end validateOwner()
+
+	/**
+	 * Refuse an `owner` on a delete or a bulk write.
+	 *
+	 * @param array  $config    The step configuration.
+	 * @param string $operation The configured operation.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the operation cannot hand an object over.
+	 */
+	private function validateOwnerOperation(array $config, string $operation): void {
 		$this->refuseIf(
 			broken: $operation === ObjectWriteNode::OP_DELETE,
 			message: $this->l10n->t('"owner" has no meaning for a delete step.')
@@ -385,7 +399,7 @@ final class ObjectWriteConfigValidator {
 			broken: ($config['bulk'] ?? false) === true,
 			message: $this->l10n->t('"owner" cannot be combined with "bulk": a bulk write cannot hand an existing object over.')
 		);
-	}//end validateOwner()
+	}//end validateOwnerOperation()
 
 	/**
 	 * Require exactly one of `fields` and `payloadFrom`.

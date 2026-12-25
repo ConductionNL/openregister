@@ -22,12 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
+use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCP\IUser;
 use Throwable;
 
@@ -222,6 +224,19 @@ final class ObjectWritePlan
 
 		return $incoming;
 	}//end shaped()
+
+	/**
+	 * An object of this step's register and schema, as a record whose owner may change.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return OwnedRecord The record.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function ownedRecord(ObjectEntity $object): OwnedRecord {
+		return new OwnedRecord(register: $this->register, schema: $this->schema, object: $object);
+	}//end ownedRecord()
 
 	/**
 	 * The register's most legible identifier, for an output item.

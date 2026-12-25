@@ -49,6 +49,15 @@ final class ObjectWriteConfigForm {
 	 * @spec openspec/specs/flow-object-write-bulk/spec.md
 	 */
 	public function fields(): array {
+		return array_merge($this->shapeFields(), $this->policyFields());
+	}//end fields()
+
+	/**
+	 * The fields that say where and what the step writes: target, operation, payload and output.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function shapeFields(): array {
 		return array_merge(
 			$this->registerFields(),
 			$this->operationFields(),
@@ -56,14 +65,24 @@ final class ObjectWriteConfigForm {
 			$this->bulkFields(),
 			$this->skipWhenFields(),
 			$this->replaceFields(),
-			$this->outputFields(),
+			$this->outputFields()
+		);
+	}//end shapeFields()
+
+	/**
+	 * The fields that say how the step treats what it writes: subject, cap, owner and the policies.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function policyFields(): array {
+		return array_merge(
 			$this->subjectRoleFields(),
 			$this->ownerFields(),
 			$this->onMissingFields(),
 			$this->onNoMatchFields(),
 			$this->permanentFields()
 		);
-	}//end fields()
+	}//end policyFields()
 
 	/**
 	 * The form fields for `register`, `schema`.
