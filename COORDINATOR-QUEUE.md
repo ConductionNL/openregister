@@ -1,0 +1,1 @@
+- 2026-12-25T14:31:04Z mijn-conduction-build-r2-1222 (pool cb-7) WITHDRAWN pipelinq#5575 (closed: its commit c92c5d94 is already in main via another branch; main also adds impactScope pills)
