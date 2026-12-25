@@ -240,3 +240,5 @@
 2026-12-25T17:49:44Z jc-7 end reviews: 9 approved (planninq#1583 portaliq#5051 integriq#5256 opencatalogi#3927 opencatalogi#3928 pipelinq#5649 learniq#3637 pipelinq#5651), 1 conflict fixed (portaliq#5005 FIXED)
 - 2026-12-25T17:49:44Z jc-7 run-end 42m reason:other: review queue worked through, state fetch took 25m, time up stories:none
 2026-12-25T19:06:43Z jc-7 start
+2026-12-25T19:42:11Z jc-7 end openregister#16988 #17149 fixes the full-tree psalm error that held #16901 (gate 4); openregister#16956 #17150 two units to three parameters; openregister#4010 shown fixed by #14272 (comment)
+- 2026-12-25T19:42:11Z jc-7 run-end 37m reason:other: queue empty, two PRs opened, live queue check ran past the time budget stories:ConductionNL/openregister#16988,ConductionNL/openregister#16956
