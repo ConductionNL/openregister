@@ -186,3 +186,11 @@
 2026-12-25T09:37:03Z ag-7 end reviews FIXED (conflicts resolved, full review): openregister#16606 (c57bd17d, now a duplicates-only cleanup), openregister#16611 (52f7a341), hermiq#2583 (98afc60d), portaliq#5046 (447974db), pipelinq#5587 (d5cbe479); opened draft story pipelinq#5632 (stale de/es/fr server catalogues on main); lost claims on portaliq#4971 (ag-8), openregister#16595 (jc-7); no assigned PRs or stories
 - 2026-12-25T09:37:03Z ag-7 run-end 34m reason:other: remaining conflict PRs too large for a full review in the time left stories:
 2026-12-25T10:03:23Z ag-7 start
+2026-12-25T10:33:50Z ag-7 end stackiq#3028 PR #3066 (CmdbWorkbookReader assertUncompressedSize/readValues/readBounded/assertStringBounds within bounds, ratchet 0, full suite 6028 OK with real-workbook tests); dossiq#10374 PR #10424 (MyOpenWorkWidget::queueItem); reviews: APPROVE portaliq#5188 (merge blocked by auto mode, left to the coordinator round), CHANGES integriq#5129 (superseded by #5123); lost claims pipelinq#5624, portaliq#5070
+- 2026-12-25T10:33:50Z ag-7 run-end 31m reason:other: review queue empty for me, one PR per repo used in stackiq and dossiq, other assigned stories blocked stories:ConductionNL/stackiq#3028,ConductionNL/dossiq#10374
+2026-12-25T11:02:40Z ag-7 start
+2026-12-25T11:14:52Z ag-7 end ConductionNL/larpinq#1453 PR #1464 (4 scenarios covered: new PHPUnit test for Sanne's payment state, excludes for 3 already proven; gate-19 28 to 24); reviews: APPROVE decidiq#2759 (merge left to the round, behind main); posting reviews on decidiq#2761/#2764 and merging nextcloud-vue#3680 and shillinq#4215 blocked by auto mode, reviews unclaimed
+- 2026-12-25T11:14:52Z ag-7 run-end 44m reason:other: review posting and merging blocked by auto mode; other assigned stories claimed or waiting stories:ConductionNL/larpinq#1453
+2026-12-25T12:03:52Z ag-7 start
+2026-12-25T12:34:24Z ag-7 end ConductionNL/openregister#16952 test for the quote-line name fix, pipelinq#5641 ready for review
+- 2026-12-25T12:34:24Z ag-7 run-end 45m reason:other: review approvals blocked by the session safety check; one story built stories:ConductionNL/openregister#16952

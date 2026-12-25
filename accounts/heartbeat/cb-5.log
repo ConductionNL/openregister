@@ -246,3 +246,8 @@
 - 2026-12-25T08:06:26Z cb-5 end ConductionNL/planninq#1755 reviewed, APPROVE post and merge denied by auto-mode classifier
 - 2026-12-25T08:06:26Z cb-5 run-end 6m reason:other: review post/merge classifier-denied (same as 06:07 run); no stories built stories:ConductionNL/planninq#1755
 2026-12-25T10:05:24Z cb-5 start
+2026-12-25T10:43:31Z cb-5 end ConductionNL/openregister#16570 red is main's (13 unit failures incl. component edges), commented, no push
+- 2026-12-25T10:43:31Z cb-5 run-end 40m reason:other: assigned red PR traced to main red, no story built stories:ConductionNL/openregister#16570
+2026-12-25T11:05:22Z cb-5 start
+- 2026-12-25T11:08:30Z cb-5 run-end 12m reason:other: auto mode blocked merge of approved PRs; no review or story done stories:none
+2026-12-25T13:05:14Z cb-5 start

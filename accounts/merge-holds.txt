@@ -1,89 +1,41 @@
-# PRs the pool merge held at 2026-12-25T09:21:51Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-25T13:09:48Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+buildiq#2364 not mergeable (CONFLICTING)
 buildiq#2539 not mergeable (CONFLICTING)
-buildiq#2598 not mergeable (CONFLICTING)
-buildiq#2600 not mergeable (CONFLICTING)
-decidiq#3218 not mergeable (CONFLICTING)
-decidiq#3222 not mergeable (CONFLICTING)
 decidiq#3223 not mergeable (CONFLICTING)
-decidiq#3252 not mergeable (CONFLICTING)
+design-system#19 not mergeable (CONFLICTING)
+design-system#28 not mergeable (CONFLICTING)
 dossiq#10170 not mergeable (CONFLICTING)
-dossiq#10337 not mergeable (CONFLICTING)
-dossiq#10338 not mergeable (CONFLICTING)
-dossiq#10399 new red: check;
-filinq#3137 not mergeable (CONFLICTING)
-filinq#3145 not mergeable (CONFLICTING)
-hermiq#2583 not mergeable (CONFLICTING)
-humaniq#1725 not mergeable (CONFLICTING)
-humaniq#1731 not mergeable (CONFLICTING)
-integriq#5095 not mergeable (CONFLICTING)
-integriq#5127 not mergeable (CONFLICTING)
-integriq#5128 not mergeable (CONFLICTING)
+dossiq#10424 merge refused (clean): gh: Merge already in progress (HTTP 405) 
+dossiq#7975 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit);
+dossiq#7976 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit);
+dossiq#7980 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit);
+hermiq#2551 new red: Hydra Gates;
+hermiq#2552 new red: Hydra Gates;
 integriq#5129 not mergeable (CONFLICTING)
-integriq#5143 not mergeable (CONFLICTING)
-integriq#5147 not mergeable (CONFLICTING)
-integriq#5149 new red: Security (composer);
-integriq#5199 not mergeable (CONFLICTING)
-larpinq#1443 not mergeable (CONFLICTING)
-learniq#3590 not mergeable (CONFLICTING)
-nextcloud-vue#3660 new red: Frontend Tests (unit) Quality Report;
-nextcloud-vue#3666 new red: Frontend Tests (unit) Quality Report;
-nextcloud-vue#3670 new red: Frontend Tests (unit) Quality Report;
-openregister#16482 not mergeable (CONFLICTING)
-openregister#16595 not mergeable (CONFLICTING)
-openregister#16611 not mergeable (CONFLICTING)
-openregister#16868 not mergeable (CONFLICTING)
-openregister#16882 not mergeable (CONFLICTING)
-openregister#16895 not mergeable (CONFLICTING)
-openregister#16922 not mergeable (CONFLICTING)
-openregister#16938 not mergeable (CONFLICTING)
-openregister#17077 not mergeable (CONFLICTING)
-pipelinq#5572 not mergeable (CONFLICTING)
+integriq#5194 not mergeable (CONFLICTING)
+launchpad#3706 not mergeable (CONFLICTING)
+launchpad#3708 not mergeable (CONFLICTING)
+launchpad#4577 not mergeable (CONFLICTING)
+launchpad#4718 new red: check;
+nextcloud-vue#3670 not mergeable (CONFLICTING)
+nextcloud-vue#3673 not mergeable (CONFLICTING)
+openregister#16211 not mergeable (CONFLICTING)
+openregister#16492 not mergeable (CONFLICTING)
+openregister#16886 new red: Hydra Gates;
+openregister#17068 not mergeable (CONFLICTING)
+openregister#17074 new red: Hydra Gates;
+pipelinq#5286 not mergeable (CONFLICTING)
 pipelinq#5575 not mergeable (CONFLICTING)
 pipelinq#5581 not mergeable (CONFLICTING)
-pipelinq#5584 not mergeable (CONFLICTING)
 pipelinq#5587 not mergeable (CONFLICTING)
-pipelinq#5588 not mergeable (CONFLICTING)
 pipelinq#5589 not mergeable (CONFLICTING)
-portaliq#4971 not mergeable (CONFLICTING)
-portaliq#4985 not mergeable (CONFLICTING)
-portaliq#4998 not mergeable (CONFLICTING)
-portaliq#4999 not mergeable (CONFLICTING)
-portaliq#5003 new red: check;
-portaliq#5005 not mergeable (CONFLICTING)
-portaliq#5007 new red: check;
-portaliq#5008 not mergeable (CONFLICTING)
-portaliq#5010 not mergeable (CONFLICTING)
-portaliq#5021 not mergeable (CONFLICTING)
-portaliq#5023 not mergeable (CONFLICTING)
-portaliq#5026 not mergeable (CONFLICTING)
-portaliq#5032 new red: check;
-portaliq#5033 new red: check;
-portaliq#5036 new red: check;
-portaliq#5038 new red: check;
-portaliq#5039 not mergeable (CONFLICTING)
-portaliq#5046 not mergeable (CONFLICTING)
-portaliq#5049 new red: check;
-portaliq#5050 not mergeable (CONFLICTING)
-portaliq#5051 not mergeable (CONFLICTING)
-portaliq#5054 new red: check;
-portaliq#5067 not mergeable (CONFLICTING)
-portaliq#5069 not mergeable (CONFLICTING)
+planninq#1528 not mergeable (CONFLICTING)
+portaliq#4324 not mergeable (CONFLICTING)
 portaliq#5070 not mergeable (CONFLICTING)
-portaliq#5072 new red: check;
-portaliq#5073 new red: check;
-portaliq#5142 new red: check;
-portaliq#5147 not mergeable (CONFLICTING)
-portaliq#5148 not mergeable (CONFLICTING)
-portaliq#5150 new red: check;
-portaliq#5179 not mergeable (CONFLICTING)
-shillinq#4205 not mergeable (CONFLICTING)
-shillinq#4210 not mergeable (CONFLICTING)
-shillinq#4211 not mergeable (CONFLICTING)
+portaliq#5193 not mergeable (CONFLICTING)
 shillinq#4213 new red: PHP Quality (phpstan);
-shillinq#4215 new red: PHP Quality (phpstan);
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
-stackiq#3012 not mergeable (CONFLICTING)
-thematiq#3738 not mergeable (CONFLICTING)
-thematiq#3776 not mergeable (CONFLICTING)
-versioniq#1194 not mergeable (CONFLICTING)
-versioniq#1215 not mergeable (CONFLICTING)
+thematiq#3219 not mergeable (CONFLICTING)
+thematiq#3221 not mergeable (CONFLICTING)
+thematiq#3224 not mergeable (CONFLICTING)
+thematiq#3225 not mergeable (CONFLICTING)

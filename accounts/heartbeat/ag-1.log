@@ -194,3 +194,9 @@
 2026-12-25T10:20:58Z ag-1 start
 2026-12-25T10:26:37Z ag-1 end review-queue: integriq#5129 and portaliq#5067 superseded by work already in their base (CHANGES, close); versioniq#1215 promotion conflict (15 files) returned; stories workspace-demo#388, nextcloud-vue#3676 (PR #3678 exists), larpinq#1453 released: blocked or not buildable here
 - 2026-12-25T10:26:37Z ag-1 run-end 17m reason:other: nothing buildable left; remaining conflicts contended or need author intent stories:none
+2026-12-25T11:22:05Z ag-1 start
+2026-12-25T11:25:18Z ag-1 end ConductionNL/decidiq#2761 review given back: setup-node SHA pin not verifiable from this session
+- 2026-12-25T11:25:18Z ag-1 run-end 9m reason:other: only review in queue needed access to actions/setup-node to verify the pin, not available; push contention on state branch; no stories taken stories:none
+2026-12-25T12:21:57Z ag-1 start
+- 2026-12-25T12:24:32Z ag-1 run-end 5m reason:other: auto mode blocked posting the review on larpinq#1297 stories:none
+2026-12-25T13:21:50Z ag-1 start

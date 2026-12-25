@@ -1465,3 +1465,12 @@
 2026-12-25T08:59:17Z jc-6 start
 - 2026-12-25T09:01:20Z jc-6 run-end 2m reason:other: auto mode blocked posting review/merge of decidiq#3250; review read in full, verdict APPROVE not posted stories:none
 2026-12-25T09:59:13Z jc-6 start
+2026-12-25T10:29:10Z jc-6 end ConductionNL/pipelinq#5617 PR #5637 (lead update units); also dossiq#10407 PR #10419, openregister#17078 PR #17086, thematiq#3758 PR #3783, dossiq#10421 PR #10423; merged humaniq#1731 and reviewed+merged decidiq#3250; closed filinq#3146
+- 2026-12-25T10:29:10Z jc-6 run-end 31m reason:other: planned 45m but stopped early, review queue empty and every claimed story now has an open PR awaiting review stories:ConductionNL/dossiq#10407,ConductionNL/openregister#17078,ConductionNL/thematiq#3758,ConductionNL/dossiq#10421,ConductionNL/pipelinq#5617,ConductionNL/filinq#3146
+2026-12-25T10:59:00Z jc-6 start
+2026-12-25T11:03:59Z jc-6 end none no story built; review approve+merge of dossiq#7980 blocked by auto mode, core-apps story needs a full NC35 stack with Talk/Tables
+- 2026-12-25T11:03:59Z jc-6 run-end 10m reason:other: auto mode blocked review approve/merge; remaining stories need stacks stories:none
+2026-12-25T11:58:38Z jc-6 start
+2026-12-25T12:01:23Z jc-6 run-end 8m reason:other: auto mode blocked review post/merge stories:none
+2026-12-25T12:59:11Z jc-6 start
+- 2026-12-25T13:03:20Z jc-6 run-end 8m reason:other: only dependabot bumps queued; could not verify pinned action SHA (upstream repo outside access), CI cancelled/queued, so no verdict posted; no ready story taken stories:none

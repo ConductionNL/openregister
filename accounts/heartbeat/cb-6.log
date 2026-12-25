@@ -247,3 +247,10 @@
 2026-12-25T09:16:03Z cb-6 end ConductionNL/stackiq#3041 released with diagnosis (checks changed to phpcs/phpmd)
 - 2026-12-25T09:16:03Z cb-6 run-end 25m reason:other: CHANGES posted on or#16630 (too large); no queue left; stackiq#3041 diagnosed and released; merge blocked by auto mode earlier stories:ConductionNL/stackiq#3041
 2026-12-25T10:11:50Z cb-6 start
+2026-12-25T10:31:55Z cb-6 end ConductionNL/planninq#1749 PR planninq#1759 (gate 16 @spec tags), review pending
+2026-12-25T10:31:55Z cb-6 end ConductionNL/stackiq#3041 PR stackiq#3067 (EOL factories split, named args), review pending
+- 2026-12-25T10:31:55Z cb-6 run-end 26m reason:other: no small ready story left; auto mode blocked review-queue.py merge on openregister#16630 and #16570 (both approved) stories:ConductionNL/planninq#1749,ConductionNL/stackiq#3041
+2026-12-25T11:11:22Z cb-6 start
+- 2026-12-25T11:14:41Z cb-6 run-end 8m reason:other: auto mode blocked review-queue.py post/merge (decidiq#2761 reviewed, approve verdict not posted) stories:none
+2026-12-25T13:14:19Z cb-6 start
+- 2026-12-25T13:15:27Z cb-6 run-end 6m reason:other: auto mode blocked review-queue.py post (APPROVE on filinq#3027, #3028 read in full, not posted; claims released) stories:none

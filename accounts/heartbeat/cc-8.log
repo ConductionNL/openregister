@@ -296,3 +296,4 @@
 2026-12-25T07:29:59Z cc-8 start
 2026-12-25T07:50:02Z cc-8 end ConductionNL/hydra#865 shillinq#4265 (8.4c2, ExpenseClaimEntry post on booking: journal) open for review; reviewed+approved filinq#3155 (merge step blocked by sandbox safety check, left for the merge round); closed portaliq#5180 after #5184 merged into feature/performance (193d0620); noted on openregister#17043 that #16900's phpstan red is the stale quality.yml pin fixed by #17068
 - 2026-12-25T07:50:02Z cc-8 run-end 24m reason:other: assigned stories left are blocked on merges or too large for the time left; merge of approved filinq#3155 blocked by sandbox safety check stories:ConductionNL/hydra#865,ConductionNL/portaliq#5180
+2026-12-25T10:29:03Z cc-8 start

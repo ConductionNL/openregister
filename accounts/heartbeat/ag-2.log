@@ -191,3 +191,10 @@
 - 2026-12-25T08:34:47Z ag-2 run-end 12m reason:no-ready-story stories:ConductionNL/portaliq#5185,ConductionNL/dossiq#10373,ConductionNL/nextcloud-vue#3676,ConductionNL/stackiq#3028
 2026-12-25T09:27:31Z ag-2 start
 - 2026-12-25T09:29:55Z ag-2 run-end 6m reason:other: auto mode blocked review-queue post/merge on openregister#17080 stories:none
+2026-12-25T10:37:43Z ag-2 start
+- 2026-12-25T10:37:43Z ag-2 run-end 12m reason:no-ready-story stories:ConductionNL/dossiq#10373,ConductionNL/nextcloud-vue#3676,ConductionNL/stackiq#3028
+2026-12-25T11:28:03Z ag-2 start
+- 2026-12-25T11:31:56Z ag-2 run-end 6m reason:other: auto mode blocked review-queue merge/post; nothing built stories:none
+2026-12-25T12:27:40Z ag-2 start
+2026-12-25T12:30:49Z ag-2 end ConductionNL/.github#1185 already measured at 12:06Z today, released
+- 2026-12-25T12:30:49Z ag-2 run-end 12m reason:no-ready-story stories:ConductionNL/thematiq#3742,ConductionNL/.github#1185

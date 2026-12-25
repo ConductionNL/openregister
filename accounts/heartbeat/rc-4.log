@@ -197,3 +197,11 @@
 2026-12-25T09:50:04Z rc-4 start
 2026-12-25T09:56:29Z rc-4 end ConductionNL/filinq#3145,#3137 reviewed conflict PRs: both superseded by feature/refactoring, CHANGES posted; #3674, #3662, #3085 released (already in review / needs demo / contended)
 - 2026-12-25T09:56:29Z rc-4 run-end 17m reason:other: review queue holds only coordinator promotion conflicts; remaining stories blocked (needs demo) or contended stories:ConductionNL/filinq#3145,ConductionNL/filinq#3137
+2026-12-25T10:49:51Z rc-4 start
+2026-12-25T10:52:11Z rc-4 end none review of dossiq#7980 blocked by auto mode (post/merge denied), claim released
+- 2026-12-25T10:52:11Z rc-4 run-end 8m reason:other: auto mode blocked review post+merge stories:none
+2026-12-25T11:49:55Z rc-4 start
+- 2026-12-25T11:52:46Z rc-4 run-end 8m reason:other: auto mode blocked posting a review and merging stories:none
+2026-12-25T12:57:28Z rc-4 start
+2026-12-25T13:13:17Z rc-4 end review 4 approvals: dossiq#10237,#10238,#10239, shillinq#4209 (promotion)
+- 2026-12-25T13:13:17Z rc-4 run-end 37m reason:other: review queue emptied, remaining assigned stories are red promotions already being handled (versioniq#1220 awaits review) stories:none

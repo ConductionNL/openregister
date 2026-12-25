@@ -71,3 +71,15 @@
 - 2026-12-25T10:11:12Z jc-5 end ConductionNL/pipelinq#5617 PRs #5634 #5635 split two units; reviewed+merged buildiq#2615
 - 2026-12-25T10:11:12Z jc-5 run-end 32m reason:other: review queue empty, remaining stories contended by other jc workers stories:ConductionNL/pipelinq#5617
 2026-12-25T10:13:30Z jc-8 start
+2026-12-25T10:31:14Z jc-8 end ConductionNL/pipelinq#5603 PR #5638 into feature/test-coverage: 5 more A-M scenarios linked with mutation-checked tests
+- 2026-12-25T10:31:14Z jc-8 run-end 36m reason:other: review queue empty, assigned story batch done, too little time left for another story stories:ConductionNL/pipelinq#5603
+2026-12-25T11:47:50Z jc-4 start
+- 2026-12-25T11:51:41Z jc-4 run-end 8m reason:other: auto mode blocked posting an APPROVE review and merge on larpinq#1297; claim released, no story built stories:none
+2026-12-25T12:06:17Z jc-7 start
+2026-12-25T12:13:34Z jc-8 start
+2026-12-25T12:35:03Z jc-8 end ConductionNL/humaniq#1750 PR humaniq#1775 fixes gate 122 on the promotion; thematiq#3758 PR thematiq#3786 three units
+- 2026-12-25T12:35:03Z jc-8 run-end 44m reason:other: time used; review posting blocked by session safety check stories:ConductionNL/humaniq#1750,ConductionNL/thematiq#3758
+2026-12-25T12:44:04Z jc-7 end ConductionNL/launchpad#4656 suite run on PHPUnit 13 with failOnRisky: no risky tests, one missing golden record fixed in launchpad#4737; @uses removal is ag-5's #4718 (approved)
+- 2026-12-25T12:44:04Z jc-7 run-end 38m reason:other: review queue worked (17 reviews), merges blocked by session safety check stories:ConductionNL/launchpad#4656
+2026-12-25T13:06:35Z jc-7 start
+2026-12-25T13:13:34Z jc-8 start

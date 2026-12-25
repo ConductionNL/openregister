@@ -264,3 +264,9 @@
 - 2026-12-25T10:29:03Z jc-1 end ConductionNL/thematiq#3758 PR 3784 dark palette units split; accepted openregister#16922 (merge left to round); CHANGES on integriq#5129 (duplicate of base)
 - 2026-12-25T10:29:03Z jc-1 run-end 25m reason:other: remaining reviews blocked (same login or lost claim), stories assigned-to-me waiting on same-login reviewers stories:ConductionNL/thematiq#3758
 - 2026-12-25T13:39:17Z jc-1 note thematiq#3784 closed as duplicate of d5ae9aa on feature/refactoring
+2026-12-25T11:24:16Z jc-1 start
+- 2026-12-25T11:28:21Z jc-1 run-end 18m reason:other: auto mode blocked review approval/merge of 3 dependabot PRs stories:nextcloud-vue#3666
+2026-12-25T12:24:30Z jc-1 start
+2026-12-25T12:39:53Z jc-1 end ConductionNL/launchpad#4656 PR #4739 removes 11 redundant @uses lines; reviewed nextcloud-vue#3670, larpinq#1297, humaniq#1775
+- 2026-12-25T12:39:53Z jc-1 run-end 20m reason:other: review queue empty, remaining ready stories need a full composer/Nextcloud stack or wait on merges stories:ConductionNL/humaniq#1750,ConductionNL/launchpad#4656
+- 2026-12-25T13:24:06Z jc-1 start

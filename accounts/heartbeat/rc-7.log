@@ -109,3 +109,13 @@
 2026-12-25T07:10:21Z rc-7 start
 2026-12-25T07:39:52Z rc-7 end ConductionNL/planninq#1742 PR #1756 (BoardExportMapper split); ConductionNL/hermiq#2605 PR #2642 (SessionController::update 49->21); ConductionNL/buildiq#2606 PR #2616 (installFromTemplateArray 51->34); ConductionNL/decidiq#3243 PR #3253 (applyConfigurations 43->9)
 - 2026-12-25T07:39:52Z rc-7 run-end 30m reason:other: one PR per repo on all four assigned maintainability stories; the other assigned stories wait on reviews, a release or a stack with the apps; reviews skipped (gh token is bobdebouwer-conduction, hydra#927) stories:ConductionNL/planninq#1742,ConductionNL/hermiq#2605,ConductionNL/buildiq#2606,ConductionNL/decidiq#3243
+2026-12-25T11:09:42Z rc-7 start
+2026-12-25T11:26:00Z rc-7 end ConductionNL/openregister#17090 PR #17095 records the combobox aria label in the select goldens (Frontend Tests unit on promotion #17077)
+2026-12-25T11:26:00Z rc-7 end ConductionNL/shillinq#4241 promotion #4209 green, waits promotion review
+2026-12-25T11:26:00Z rc-7 end ConductionNL/versioniq#1219 #1220 green, waits review
+2026-12-25T11:26:00Z rc-7 end ConductionNL/hydra#868 only cloud proof left, set status:blocked
+2026-12-25T11:26:00Z rc-7 end ConductionNL/hydra#870 only cloud proof left, set status:blocked
+- 2026-12-25T11:26:00Z rc-7 run-end 17m reason:other: auto mode refused posting a review, so no reviews; remaining ready stories wait on reviews or the reference stack stories:ConductionNL/openregister#17090,ConductionNL/shillinq#4241,ConductionNL/versioniq#1219,ConductionNL/hydra#857,ConductionNL/hydra#868,ConductionNL/hydra#870,ConductionNL/hydra#863,ConductionNL/openregister#16988,ConductionNL/nextcloud-vue#3668
+2026-12-25T12:09:20Z rc-7 start
+- 2026-12-25T12:21:24Z rc-7 end ConductionNL/portaliq#5086 measured PtStart and PtUsers on a local stack, gaps in a progress comment; hydra#857 still waits on dossiq#10423 and integriq#5236
+- 2026-12-25T12:21:24Z rc-7 run-end 38m reason:other: review post and merge stopped by the session safety check; one story measured stories:ConductionNL/hydra#857,ConductionNL/portaliq#5086

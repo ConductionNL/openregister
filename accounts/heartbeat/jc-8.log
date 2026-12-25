@@ -156,3 +156,6 @@
 2026-12-25T09:13:19Z jc-8 start
 2026-12-25T09:41:37Z jc-8 end reviews: portaliq#4985 FIXED (register 0.247.0/portal 0.130.0 conflict), portaliq#5021 FIXED (version + l10n duplicate keys), pipelinq#5575 FIXED (clean merge of main), pipelinq#5581 CHANGES (SLA half superseded by #5586 on main; split proposed), decidiq#3222 APPROVE; openregister#16882 accepted ag-1's fix (merge left to round: checks running); merge of decidiq#3222 and openregister#16868 blocked by auto mode, left to the coordinator round; unclaimed portaliq#4999 and learniq#3590 (ag-6 / rc-7 already fixing)
 - 2026-12-25T09:41:37Z jc-8 run-end 34m reason:other: review queue holds only large conflicting PRs claimed by others or too big for the time left; no story taken (reviews first) stories:
+2026-12-25T11:13:00Z jc-8 start
+2026-12-25T11:23:20Z jc-8 end ConductionNL/openregister#16990 component edges via Kernel contracts in PR #17096; gate 67 already green on main. Approved thematiq#3206. Review post on portaliq#4101 blocked by the session safety check, unclaimed
+- 2026-12-25T11:23:20Z jc-8 run-end 38m reason:tool-limit stories:ConductionNL/openregister#16990

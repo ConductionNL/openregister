@@ -193,3 +193,10 @@
 2026-12-25T09:49:30Z ag-5 start
 2026-12-25T10:03:20Z ag-5 end ConductionNL/thematiq#3738 conflict fixed, FIXED posted; portaliq#5179 promo conflict fixed (l10n regen), FIXED posted; openregister#17077 claim lost to cb-3
 - 2026-12-25T10:03:20Z ag-5 run-end 21m reason:other: review queue emptied, remaining ready stories need a reference stack, a sibling story or are already in a PR stories:thematiq#3738,portaliq#5179
+2026-12-25T10:48:40Z ag-5 start
+- 2026-12-25T10:50:15Z ag-5 run-end 8m reason:other: auto mode blocked posting review/merge stories:none
+2026-12-25T11:48:40Z ag-5 start
+2026-12-25T11:51:25Z ag-5 end review-queue learniq#3311 review approved by me but post/merge blocked by safety check; claim released
+- 2026-12-25T11:51:25Z ag-5 run-end 6m reason:other: auto mode blocked review post and merge stories:none
+2026-12-25T12:49:25Z ag-5 start
+- 2026-12-25T13:05:47Z ag-5 run-end 22m reason:other: GitHub and state-branch calls very slow, review queue held by other workers, only claimed story blocked on draft #10352 and released stories:ConductionNL/dossiq#10351

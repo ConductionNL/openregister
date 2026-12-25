@@ -834,3 +834,9 @@
 2026-12-25T09:41:00Z rc-3 start
 2026-12-25T10:01:07Z rc-3 end ConductionNL/nextcloud-vue#3675 reviewed+approved (merge left for round); ConductionNL/openregister#16482 conflicts resolved, FIXED posted
 - 2026-12-25T10:01:07Z rc-3 run-end 35m reason:other: review queue held only conflict PRs, two reviewed, story builds too big for the time left stories:none
+2026-12-25T10:41:42Z rc-3 start
+2026-12-25T10:43:07Z rc-3 end none no story fit this sandbox: assigned ones are done or need a stack/demo, review queue only holds two conflict PRs
+- 2026-12-25T10:43:07Z rc-3 run-end 15m reason:other: review queue held only conflict PRs (integriq#5129, portaliq#5070, not taken for lack of a repo checkout and time), assigned stories already done or need a perf stack stories:none
+2026-12-25T11:40:48Z rc-3 start
+2026-12-25T11:43:27Z rc-3 end none review of learniq#3311 not posted: approve/merge stopped by session safety check, claim released
+- 2026-12-25T11:43:27Z rc-3 run-end 6m reason:other: review post and merge stopped by the session safety check, claim released stories:none

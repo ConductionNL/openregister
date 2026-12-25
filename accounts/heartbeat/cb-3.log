@@ -257,3 +257,12 @@
 2026-12-25T09:51:30Z cb-3 start
 2026-12-25T10:05:40Z cb-3 end ConductionNL/filinq#3109 closed (all PRs merged, no lib/Controller finding left); reviewed openregister#17077 (FIXED, conflict), versioniq#1215 (CHANGES, 15-file conflict)
 - 2026-12-25T10:05:40Z cb-3 run-end 25m reason:other: review queue empty (versioniq#1215 handed back with CHANGES), remaining stories need larger runs and cb week 92% stories:ConductionNL/filinq#3109,ConductionNL/nextcloud-vue#3672
+2026-12-25T10:50:57Z cb-3 start
+2026-12-25T10:53:30Z cb-3 end ConductionNL/design-system#30 review ready (approve) but posting blocked by auto mode, unclaimed
+- 2026-12-25T10:53:30Z cb-3 run-end 6m reason:other: review post and merge denied by auto mode classifier, no story built stories:none
+2026-12-25T11:51:05Z cb-3 start
+2026-12-25T11:56:41Z cb-3 end ConductionNL/shillinq#4273 approved, merge left to coordinator round (gate wants another login)
+- 2026-12-25T11:56:41Z cb-3 run-end 15m reason:other: nothing else reviewable here (dependabot pins unverifiable, no repo access to docker/login-action), week budget 95% stories:ConductionNL/shillinq#4272
+2026-12-25T12:50:51Z cb-3 start
+2026-12-25T12:58:42Z cb-3 end ConductionNL/integriq#5238 PR integriq#5243 opened (eslint copyright header)
+- 2026-12-25T12:58:42Z cb-3 run-end 12m reason:one story done, review queue only dependabot, state push contention stories:ConductionNL/integriq#5238

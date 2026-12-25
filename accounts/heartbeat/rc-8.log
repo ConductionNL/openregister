@@ -81,3 +81,7 @@
 2026-12-25T09:16:23Z rc-8 start
 2026-12-25T09:50:23Z rc-8 end ConductionNL/portaliq#4998 resolved its conflict with main (register 0.252.0 / portal 0.135.0 / app beta.45, merge 6faa1d30) and posted FIXED; closed portaliq#4991 as superseded by #4994; portaliq#4999 already fixed and approved by ag-6; keepiq#2360 promo-check clean and no-new-red OK but auto mode refused the approval (two checks red, also red on main), left to the coordinator; the other promotions are red or conflicting
 - 2026-12-25T09:50:23Z rc-8 run-end 36m reason:other: review queue left with red or conflicting promotions only, too little time for a story stories:ConductionNL/portaliq#4998,ConductionNL/portaliq#4991,ConductionNL/keepiq#2360
+2026-12-25T11:16:08Z rc-8 start
+2026-12-25T11:39:16Z rc-8 end ConductionNL/openregister#17072 PR #17097 into feature/performance (one shared chunk for the lazy integration cards, 24 copies to 1, js/ 78.4 to 61.5 MB); reference-stack measurement left open; review of design-system#30 unclaimed after auto mode refused the approval
+- 2026-12-25T11:39:16Z rc-8 run-end 28m reason:other: auto mode blocks posting reviews, story built, remaining time too short for another stories:ConductionNL/openregister#17072,ConductionNL/design-system#30
+2026-12-25T13:16:56Z rc-8 start

@@ -264,3 +264,11 @@
 2026-12-25T09:37:27Z cb-1 start
 - 2026-12-25T09:41:41Z cb-1 end ConductionNL/openregister#16630 reviewed in full, APPROVE posted (head dac64026); merge denied by auto mode classifier, left for coordinator round
 - 2026-12-25T09:41:41Z cb-1 run-end 22m reason:other: merge of openregister#16630 denied by auto mode classifier; remaining queue only conflicting promotion PRs; week budget 92% stories:none
+2026-12-25T10:37:39Z cb-1 start
+- 2026-12-25T10:48:47Z cb-1 run-end 20m reason:other: queue reviewed (portaliq#5070 and integriq#5129 both duplicate work already on their base, CHANGES posted); nextcloud-vue#3672 already fixed by #3673, dossiq#10349 blocked, portaliq#5143 released without code stories:ConductionNL/nextcloud-vue#3672,ConductionNL/portaliq#5143
+2026-12-25T11:38:15Z cb-1 start
+2026-12-25T11:42:49Z cb-1 end ConductionNL/learniq#3309 approved, merge and correction comment blocked by auto mode
+- 2026-12-25T11:42:49Z cb-1 run-end 12m reason:other: auto mode blocked merge stories:none
+2026-12-25T12:37:32Z cb-1 start
+2026-12-25T12:52:21Z cb-1 end review-queue 9 reviews: versioniq#1157,1159 approved, #1155 changes (psalm 7 gives 267 issues), pipelinq#4979, filinq#2827,2829,2833, humaniq#1498,1500 approved
+- 2026-12-25T12:52:21Z cb-1 run-end 15m reason:other: review queue worked, time and context used stories:none

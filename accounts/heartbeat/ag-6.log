@@ -185,3 +185,12 @@
 2026-12-25T09:03:03Z ag-6 start
 2026-12-25T09:32:48Z ag-6 end ConductionNL/openregister#16505,16623,16612 ConductionNL/portaliq#4984,4999,5008 ConductionNL/decidiq#3223,3222 conflict fixes + full reviews posted; hermiq#2527 CHANGES (superseded)
 - 2026-12-25T09:32:48Z ag-6 run-end 32m reason:story-done-next-taken (review queue only held conflicting PRs; no story built) stories:none
+2026-12-25T10:57:14Z ag-6 start
+2026-12-25T11:00:11Z ag-6 end ConductionNL/design-system#30 review not posted (action blocked by auto mode); shillinq#4215 approved, merge left for round
+- 2026-12-25T11:00:11Z ag-6 run-end 8m reason:other: auto mode blocked posting a review and merge stories:none
+2026-12-25T11:56:16Z ag-6 start
+2026-12-25T12:01:17Z ag-6 end review-queue stackiq#2631 review stopped by auto-mode classifier, released
+- 2026-12-25T12:01:17Z ag-6 run-end 8m reason:other: auto mode blocked posting review and merge stories:none
+2026-12-25T12:55:32Z ag-6 start
+2026-12-25T13:00:42Z ag-6 end ConductionNL/dossiq#10351 released, needs a count source in nextcloud-vue first
+- 2026-12-25T13:00:42Z ag-6 run-end 32m reason:other: review queue fully claimed by others, story blocked on library work stories:ConductionNL/dossiq#10351

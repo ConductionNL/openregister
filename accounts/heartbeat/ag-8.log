@@ -254,3 +254,12 @@
 2026-12-25T08:29:12Z ag-8 end ConductionNL/dossiq#10374 PR dossiq#10417 (4 units, ratchet 48->44) into feature/refactoring; reviewed hermiq#2643 APPROVE (merge step blocked by auto mode, left to the coordinator round)
 - 2026-12-25T08:29:12Z ag-8 run-end 38m reason:other: review queue empty, story batch done, too little time for another stories:ConductionNL/hermiq#2643,ConductionNL/dossiq#10374
 2026-12-25T10:10:34Z ag-8 start
+2026-12-25T10:29:20Z ag-8 end ConductionNL/launchpad#4672 PR launchpad#4732 (REQ-PERM-012 tests linked to 6 scenarios, mutation-checked; gate-19 151->145) into feature/test-coverage; nextcloud-vue#3680 approved by rc-5, merge step blocked by auto mode, left to the coordinator round; admin-templates distribution scenarios flagged as possible spec drift
+- 2026-12-25T10:29:20Z ag-8 run-end 25m reason:other: review queue empty, assigned stories blocked on the reference stack or waiting on merges, one coverage batch done stories:ConductionNL/launchpad#4672,ConductionNL/nextcloud-vue#3679
+2026-12-25T11:11:01Z ag-8 start
+2026-12-25T11:25:39Z ag-8 end reviews: APPROVE dossiq#7980 decidiq#2764 thematiq#3206 portaliq#4101 design-system#30 (build:kit byte-identical, 97/97 esbuild tests on 0.28.1); APPROVE no-op (0 files vs main) dossiq#7975 dossiq#7976 decidiq#2759; CHANGES superseded-by-main, close them: launchpad#3706 launchpad#3708 thematiq#3219 thematiq#3221 thematiq#3225 design-system#19 design-system#28 planninq#1528; shillinq#4215 (approved) merge step blocked by auto mode, left to the coordinator round
+- 2026-12-25T11:25:39Z ag-8 run-end 39m reason:other: review queue worked down (14 reviews), too little time left for a full review or a story; merge steps left to the coordinator round stories:ConductionNL/shillinq#4215
+2026-12-25T12:10:54Z ag-8 start
+2026-12-25T12:22:03Z ag-8 end ConductionNL/larpinq#1453 PR larpinq#1467 (care certificate e2e + 3 reasoned excludes, gate-19 28->24); ConductionNL/launchpad#4672 PR launchpad#4736 (two-categories vitest, 151->150), drift story launchpad#4735; review of larpinq#1297 and merge of shillinq#4215 blocked by auto mode, review unclaimed
+- 2026-12-25T12:22:03Z ag-8 run-end 12m reason:other: auto mode blocks review posts and merges, two coverage PRs opened stories:ConductionNL/larpinq#1453,ConductionNL/launchpad#4672
+2026-12-25T13:10:35Z ag-8 start

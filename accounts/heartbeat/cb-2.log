@@ -245,3 +245,9 @@
 - 2026-12-25T08:45:09Z cb-2 run-end 6m reason:other: review queue empty, assigned stories already in flight by cb-7, week budget 92% stories:ConductionNL/filinq#3109
 2026-12-25T09:44:31Z cb-2 start
 - 2026-12-25T09:46:34Z cb-2 run-end 6m reason:other: auto mode blocked review-queue merge of approved openregister#16570/#16630; not retried stories:none
+2026-12-25T10:44:23Z cb-2 start
+2026-12-25T10:54:29Z cb-2 end ConductionNL/openregister#17076 PR 17091 open; reviewed portaliq#5070 and integriq#5129 (CHANGES, superseded)
+- 2026-12-25T10:54:29Z cb-2 run-end 30m reason:other: story built and PR opened after two conflict reviews stories:ConductionNL/openregister#17076
+2026-12-25T11:44:10Z cb-2 start
+- 2026-12-25T11:49:01Z cb-2 run-end 25m reason:other: auto mode blocked merges (not mine, then my own approved ones) and one review post; posted 2 approvals (learniq#3312, #3314), larpinq#1297 unclaimed stories:none
+2026-12-25T11:49:01Z cb-2 end none reviews posted learniq#3312 learniq#3314; merges blocked by auto mode

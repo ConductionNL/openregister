@@ -2395,3 +2395,22 @@
 - 2026-12-25T08:54:25Z cb-3 run-end 8m reason:other: merge of openregister#16570 blocked by auto mode; remaining stories already have open PRs stories:ConductionNL/nextcloud-vue#3674
 2026-12-25T09:11:59Z cb-6 start
 2026-12-25T10:26:32Z cb-8 start
+2026-12-25T10:52:43Z cb-8 end ConductionNL/openregister#16987 code side complete on main; #17089 ticks openspec 2.6/4.1; cloud proof and tenant change wait (not poolable). Reviews: CHANGES portaliq#5067 and #5070 (duplicates of main), FIXED design-system#27; merged main into openregister#17074 for a fresh run; merge/accept of own approved PRs blocked by auto mode
+- 2026-12-25T10:52:43Z cb-8 run-end 38m reason:other: no ready story left that a pool run can finish; own merges blocked stories:ConductionNL/openregister#16987,ConductionNL/dossiq#10350
+2026-12-25T11:18:36Z cb-7 start
+2026-12-25T11:50:38Z cb-7 end ConductionNL/pipelinq#5625 PR #5639 (phpmd: WorkSummary out of WorklistService) awaits review
+2026-12-25T11:50:38Z cb-7 end ConductionNL/hermiq#2648 PR #2651 (gates 16+122 on the performance promotion) awaits review
+2026-12-25T11:50:38Z cb-7 end ConductionNL/hermiq#2649 PR #2652 (gate 122 on the test-coverage promotion) awaits review
+2026-12-25T11:50:38Z cb-7 end ConductionNL/larpinq#1465 measured only, released (two classes at complexity 53)
+- 2026-12-25T11:50:38Z cb-7 run-end 38m reason:other: review approval stopped by auto mode; three stories built, next needs a fresh run stories:ConductionNL/pipelinq#5625,ConductionNL/hermiq#2648,ConductionNL/hermiq#2649,ConductionNL/larpinq#1465
+2026-12-25T12:04:07Z cb-5 start
+2026-12-25T12:08:05Z cb-5 end ConductionNL/learniq#3311 review APPROVE blocked by auto mode, claim released
+- 2026-12-25T12:08:05Z cb-5 run-end 10m reason:other: auto mode blocked posting an approval and merge stories:none
+2026-12-25T12:11:57Z cb-6 start
+- 2026-12-25T12:15:46Z cb-6 run-end 10m reason:other: auto mode blocked review-queue merge of 3 approved PRs; no stories built stories:none
+2026-12-25T12:44:17Z cb-2 start
+2026-12-25T12:55:06Z cb-2 end ConductionNL/shillinq#4274 duplicate of PR #4275, released
+- 2026-12-25T12:55:06Z cb-2 run-end 16m reason:other: queue empty, ready stories blocked or too large for remaining time stories:ConductionNL/shillinq#4274
+2026-12-25T13:19:34Z cb-7 start
+2026-12-25T13:25:33Z cb-8 start
+2026-12-25T13:36:11Z cb-1 start

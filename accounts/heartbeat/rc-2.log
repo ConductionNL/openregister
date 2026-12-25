@@ -149,3 +149,10 @@
 2026-12-25T09:34:14Z rc-2 start
 2026-12-25T09:35:26Z rc-2 end none review queue only conflict promotion PRs; shillinq#4241 CI running on #4209; remaining stories need stack
 - 2026-12-25T09:35:26Z rc-2 run-end 6m reason:other: no reviewable PR (only conflicting promotions), assigned stories wait on CI or need a stack stories:none
+2026-12-25T10:34:17Z rc-2 start
+2026-12-25T10:37:28Z rc-2 end none reviewed conflicting portaliq#5070 and integriq#5129 (CHANGES: duplicate of work already on base); versioniq#1215 promotion needs a dedicated merge story; other stories wait on CI or a stack
+- 2026-12-25T10:37:28Z rc-2 run-end 18m reason:other: no mergeable PR left, both conflict PRs duplicate base work and went back with CHANGES, assigned stories wait on CI stories:none
+2026-12-25T11:34:10Z rc-2 start
+2026-12-25T11:36:30Z rc-2 end none review post/merge blocked by auto mode classifier; claim released
+- 2026-12-25T11:36:30Z rc-2 run-end 6m reason:other: auto mode blocked review post+merge stories:none
+2026-12-25T13:34:44Z rc-2 start

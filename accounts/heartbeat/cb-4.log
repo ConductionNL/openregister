@@ -252,3 +252,11 @@
 - 2026-12-25T09:02:29Z cb-4 run-end 8m reason:other: auto mode blocked 'review-queue.py merge' (approved PRs left for merge round) stories:none
 2026-12-25T09:58:15Z cb-4 start
 - 2026-12-25T10:00:20Z cb-4 run-end 3m reason:other: auto mode blocked 'review-queue.py merge' on openregister#16570 (approved+accepted, left to merge round) stories:none
+2026-12-25T10:58:15Z cb-4 start
+- 2026-12-25T11:02:28Z cb-4 run-end 14m reason:other: auto mode blocked 'review-queue.py merge' (openregister#16630) and 'post' (design-system#30 approve, build verified); review unclaimed stories:none
+2026-12-25T11:57:30Z cb-4 start
+2026-12-25T12:01:45Z cb-4 end none duplicate of cb-8 PR shillinq#4275 dropped; workspace-demo#388 start condition unmet; merges blocked by auto mode
+- 2026-12-25T12:01:45Z cb-4 run-end 15m reason:other: auto mode blocked 'review-queue.py merge' (openregister#16570); no buildable story (workspace-demo#388 waits on siblings, shillinq#4274 already built as #4275) stories:none
+2026-12-25T12:57:25Z cb-4 start
+2026-12-25T13:06:18Z cb-4 end none review of learniq#3311 not posted: auto mode blocked review-queue.py post
+- 2026-12-25T13:06:18Z cb-4 run-end 12m reason:other: auto mode blocked 'review-queue.py post' APPROVE on learniq#3311; claim released stories:none

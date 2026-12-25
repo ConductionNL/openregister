@@ -127,3 +127,9 @@
 2026-12-25T09:55:13Z rc-5 start
 2026-12-25T09:57:23Z rc-5 end ConductionNL/shillinq#4241 #4209 green+approved, merge blocked by auto mode, left for coordinator round
 - 2026-12-25T09:57:23Z rc-5 run-end 8m reason:other: auto mode blocked 'review-queue.py merge' on shillinq#4209 (green, approved); stopped stories:ConductionNL/shillinq#4241
+2026-12-25T10:56:21Z rc-5 start
+2026-12-25T10:58:36Z rc-5 end none auto mode blocked review-queue.py post/merge on design-system#30; claim released
+- 2026-12-25T10:58:36Z rc-5 run-end 6m reason:other: auto mode blocked 'review-queue.py post' (approve+merge) on design-system#30; claim released stories:none
+2026-12-25T11:55:22Z rc-5 start
+2026-12-25T11:57:51Z rc-5 end none auto mode blocked review-queue.py post (approve) on learniq#3311 again; claim released
+- 2026-12-25T11:57:51Z rc-5 run-end 6m reason:other: auto mode blocked 'review-queue.py post' on learniq#3311 (same as previous run); claim released stories:none
