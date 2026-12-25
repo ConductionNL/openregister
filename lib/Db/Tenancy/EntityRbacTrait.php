@@ -142,9 +142,8 @@ trait EntityRbacTrait {
 	/**
 	 * Record an anonymous refusal on the entity plane, once per kind per request.
 	 *
-	 * @param AuthorizationRuleEvaluator                                       $evaluator The evaluator holding the per-request memory.
-	 * @param array{entityType: string, action: string, ruleExists: bool} $refusal   The entity type, the action refused and
-	 *                                                                                  whether the organisation declared any rule for it.
+	 * @param AuthorizationRuleEvaluator $evaluator The evaluator holding the per-request memory.
+	 * @param array<string, mixed>       $refusal   The `entityType`, the `action` refused and `ruleExists` (any rule declared).
 	 *
 	 * @return void
 	 *
@@ -182,9 +181,7 @@ trait EntityRbacTrait {
 	/**
 	 * The log context of an anonymous refusal on the entity plane.
 	 *
-	 * @param array{entityType: string, action: string, cause: string, ruleExists: bool} $refusal The entity type, the action
-	 *                                                                                           refused, the refusal cause and
-	 *                                                                                           whether any rule was declared.
+	 * @param array<string, mixed> $refusal The `entityType`, the `action` refused, the refusal `cause` and `ruleExists`.
 	 *
 	 * @return array<string, mixed>
 	 */
