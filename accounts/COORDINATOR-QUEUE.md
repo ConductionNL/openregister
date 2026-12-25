@@ -1,0 +1,1 @@
+- 2026-12-23T19:56:12Z iafc-eboekhouden-booking (pool ag-8) READY shillinq#4177 new head 6c15e73d (hydra gate 122 fix: ledgerFor split, clone with ResetPendingApprovalPurchaseOrders/SeedHelpArticles removed; gate 122 passes locally in blocking mode, tests OK)

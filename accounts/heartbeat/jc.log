@@ -107,3 +107,5 @@
 - 2026-12-25T17:46:15Z jc-3 run-end 27m reason:other: reviews done, one fix PR opened, remaining promotion fix too large for the time left stories:ConductionNL/stackiq#3041
 2026-12-25T17:47:48Z jc-8 end ConductionNL/portaliq#5185 PHPUnit green on promotion #4846 after merging main into feature/refactoring; story closed
 - 2026-12-25T17:47:48Z jc-8 run-end 38m reason:other: time budget near end after reviews (portaliq#4846 FIXED, portaliq#5021 FIXED, portaliq#5070 CHANGES) stories:ConductionNL/portaliq#5185
+2026-12-25T18:06:27Z jc-7 start
+2026-12-25T18:11:22Z jc-1 end app-openregister #16895 hydra gates 119/124 question queued
