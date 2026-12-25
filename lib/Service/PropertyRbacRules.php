@@ -42,6 +42,20 @@ final class PropertyRbacRules {
 	public readonly PropertyAuthorization $authorizations;
 
 	/**
+	 * The write-only rules built for the last logger asked for.
+	 *
+	 * @var PropertyWriteOnlyRules|null
+	 */
+	private ?PropertyWriteOnlyRules $writeOnlyFor = null;
+
+	/**
+	 * The logger the cached write-only rules were built with.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $writeOnlyLogger = null;
+
+	/**
 	 * Bundle the services.
 	 *
 	 * @param ConditionMatcher          $conditionMatcher Condition matcher for match expressions.
@@ -64,6 +78,11 @@ final class PropertyRbacRules {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
 	 */
 	public function writeOnly(LoggerInterface $logger): PropertyWriteOnlyRules {
-		return new PropertyWriteOnlyRules(paths: new WriteOnlyPathWalker(logger: $logger), logger: $logger);
+		if ($this->writeOnlyFor === null || $this->writeOnlyLogger !== $logger) {
+			$this->writeOnlyLogger = $logger;
+			$this->writeOnlyFor    = new PropertyWriteOnlyRules(paths: new WriteOnlyPathWalker(logger: $logger), logger: $logger);
+		}
+
+		return $this->writeOnlyFor;
 	}//end writeOnly()
 }//end class

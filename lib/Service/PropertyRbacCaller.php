@@ -37,6 +37,27 @@ use Psr\Log\LoggerInterface;
  */
 final class PropertyRbacCaller {
 	/**
+	 * The recorder built for the last logger and collector asked for.
+	 *
+	 * @var PropertyRevealRecorder|null
+	 */
+	private ?PropertyRevealRecorder $recorder = null;
+
+	/**
+	 * The logger the cached recorder was built with.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $recorderLogger = null;
+
+	/**
+	 * The collector the cached recorder was built with.
+	 *
+	 * @var RevealCollector|null
+	 */
+	private ?RevealCollector $recorderReveals = null;
+
+	/**
 	 * Bundle the services.
 	 *
 	 * @param IUserSession  $userSession  User session for current user context.
@@ -59,7 +80,13 @@ final class PropertyRbacCaller {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-protected-property-can-audit-every-reveal
 	 */
 	public function revealRecorder(LoggerInterface $logger, ?RevealCollector $reveals): PropertyRevealRecorder {
-		return new PropertyRevealRecorder(userSession: $this->userSession, logger: $logger, reveals: $reveals);
+		if ($this->recorder === null || $this->recorderLogger !== $logger || $this->recorderReveals !== $reveals) {
+			$this->recorderLogger  = $logger;
+			$this->recorderReveals = $reveals;
+			$this->recorder        = new PropertyRevealRecorder(userSession: $this->userSession, logger: $logger, reveals: $reveals);
+		}
+
+		return $this->recorder;
 	}//end revealRecorder()
 
 	/**
