@@ -192,3 +192,5 @@
 2026-12-25T07:54:49Z rc-4 end ConductionNL/filinq#3155 reviewed, approved and merged (phpcs line-length fix for story filinq#3153)
 - 2026-12-25T07:54:49Z rc-4 run-end 20m reason:other: review queue empty after filinq#3155; remaining ready stories need the reference stack or were already tried and released by rc-2/rc-3/rc-8 stories:none-claimed
 2026-12-25T08:49:08Z rc-4 start
+2026-12-25T08:59:22Z rc-4 end ConductionNL/shillinq#4241 phpcs fix PR #4267 opened, awaiting review
+- 2026-12-25T08:59:22Z rc-4 run-end 16m reason:other: fixed last phpcs error blocking shillinq promotion; PR #4267 waits for review; time/context limited stories:ConductionNL/shillinq#4241
