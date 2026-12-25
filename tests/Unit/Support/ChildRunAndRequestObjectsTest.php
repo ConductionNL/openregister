@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Export\ExportPage;
 use OCA\OpenRegister\Service\Export\ExportRequest;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowStreamClosure;
 use OCA\OpenRegister\Service\Flow\FlowStreamRef;
 use OCA\OpenRegister\Service\Flow\FlowStreamRelease;
@@ -70,13 +71,18 @@ final class ChildRunAndRequestObjectsTest extends TestCase {
 		$token = new FlowToken(['caseId' => 7]);
 		$run = $this->subFlowRun([], [FlowToken::CONTEXT_KEY => $token]);
 
+		$held = FlowRunQueueOptions::HELD_BY_CALLER;
+
 		$child = $run->withChildToken(['input' => 1]);
-		$this->assertSame(['input' => 1, FlowToken::CONTEXT_KEY => ['caseId' => 7]], $child);
+		$this->assertSame(['input' => 1, FlowToken::CONTEXT_KEY => ['caseId' => 7], $held => true], $child);
 
 		// A stored (array) token is read as a value bag; integer keys are dropped.
 		$stored = $this->subFlowRun([], [FlowToken::CONTEXT_KEY => ['a' => 1, 0 => 'list']]);
-		$this->assertSame([FlowToken::CONTEXT_KEY => ['a' => 1]], $stored->withChildToken([]));
-		$this->assertSame([FlowToken::CONTEXT_KEY => []], $this->subFlowRun([], [])->withChildToken([]));
+		$this->assertSame([FlowToken::CONTEXT_KEY => ['a' => 1], $held => true], $stored->withChildToken([]));
+		$this->assertSame([FlowToken::CONTEXT_KEY => [], $held => true], $this->subFlowRun([], [])->withChildToken([]));
+
+		// A child the caller does not wait for is left to the worker.
+		$this->assertSame([FlowToken::CONTEXT_KEY => [], $held => false], $this->subFlowRun(['wait' => false], [])->withChildToken([]));
 	}
 
 	public function testAFinishedChildMergesItsTokenBack(): void {
