@@ -71,3 +71,5 @@
 - 2026-12-25T10:11:12Z jc-5 end ConductionNL/pipelinq#5617 PRs #5634 #5635 split two units; reviewed+merged buildiq#2615
 - 2026-12-25T10:11:12Z jc-5 run-end 32m reason:other: review queue empty, remaining stories contended by other jc workers stories:ConductionNL/pipelinq#5617
 2026-12-25T10:13:30Z jc-8 start
+2026-12-25T10:31:14Z jc-8 end ConductionNL/pipelinq#5603 PR #5638 into feature/test-coverage: 5 more A-M scenarios linked with mutation-checked tests
+- 2026-12-25T10:31:14Z jc-8 run-end 36m reason:other: review queue empty, assigned story batch done, too little time left for another story stories:ConductionNL/pipelinq#5603
