@@ -54,7 +54,7 @@ Depends on: A, B, C (D and E for their features; the planner answers `unsupporte
 
 - [ ] F.1 Pattern resolution through the predicate map: type-bound schemas, predicate-bound schema unions, unbound-predicate unpivot, shared variables to joins, dataset restriction by `FROM` and route (REQ-SPQ-002, REQ-SPQ-006). 3 pt
 - [ ] F.2 Built-in function library per dialect (`SqlDialect` next to `RbacSqlDialect`), XSD-typed comparisons on native columns, `or:search` to `_search` (REQ-SPQ-002, REQ-SPQ-007). 2 pt
-- [ ] F.3 Fixed-length paths, GRAPH binding to the register IRI, CONSTRUCT and DESCRIBE templates, result mapping to bindings and triples (REQ-SPQ-002). 2 pt
+- [ ] F.3 Fixed-length paths, GRAPH binding to the register IRI, CONSTRUCT and DESCRIBE through `JsonLdSerializer` and `QuadsFromJsonLd` per matched object (rdf-serialisation design 4.3), result mapping to bindings (REQ-SPQ-002). 2 pt
 - [ ] F.4 W3C SPARQL 1.1 Query evaluation tests through a generated test schema, committed pass list per dialect. 1 pt
 
 ## Lane G: protocol endpoint (7 points)
@@ -62,7 +62,7 @@ Depends on: A, B, C (D and E for their features; the planner answers `unsupporte
 Depends on: F.
 
 - [ ] G.1 `SparqlController`: three request forms, `default-graph-uri` and `named-graph-uri`, `/api/sparql` and `/api/sparql/{register}` (404 on invisible), OPTIONS routes, attributes, `sparql.anonymous` switch (REQ-SPQ-001, REQ-SAC-004). 2 pt
-- [ ] G.2 Result writers: SPARQL JSON, XML, CSV, TSV; Turtle, N-Triples, RDF/XML, JSON-LD through `sweetrdf/easyrdf`, streamed; content negotiation, `Vary`, 406 (REQ-SPQ-003). 2 pt
+- [ ] G.2 Result writers: SPARQL JSON, XML, CSV, TSV; RDF formats through `RdfSerialiserRegistry` of `rdf-serialisation`, streamed; content negotiation, `Vary`, 406 (REQ-SPQ-003). 2 pt
 - [ ] G.3 Limits: timeout per dialect plus wall clock, row and triple caps with `Prefer: return=partial`, query size, concurrency lock, error bodies with stable codes, refusal logging (REQ-SPQ-004, REQ-SPQ-005, REQ-SAC-006). 2 pt
 - [ ] G.4 Newman collection `tests/integration/openregister-sparql.postman_collection.json` covering every media type and error code. 1 pt
 

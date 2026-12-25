@@ -66,7 +66,7 @@ Honest statement: today's engine expresses "list the rows of one schema that mat
 | SPARQL feature | v1 | Engine extension needed | Lane |
 |---|---|---|---|
 | `?s a <Type>`, `?s <p> ?o` with a known predicate | in | **X1 predicate map**: per schema, predicate IRI to property (column or JSON pointer) and back, derived from the JSON-LD context; typed term rendering from the column type | B |
-| Subject by IRI, skolem IRIs for nested nodes | in | **X2 IRI resolver**: thing IRI to (register, schema, uuid) and back; `<thingIRI>#/adres/0` to a JSON pointer in that row | B |
+| Subject by IRI, skolem IRIs for nested nodes | in | **X2 IRI resolver**: thing IRI to (register, schema, uuid) and back; `{doc}#this/adres/0` to a JSON pointer in that row | B |
 | Join between two objects (`?a ex:adres ?b . ?b ex:straat ?s`) | in | **X3 query plan**: the engine accepts a plan tree (`Scan`, `Join`, `LeftJoin`, `Union`, `Minus`, `Filter`, `Project`, `Sort`, `Slice`, `Distinct`) instead of one flat filter array, and compiles it to one SQL statement; every `Scan` carries the schema's RBAC predicate and property visibility; a `Join` on a relation column joins two scans (same or different register) | C |
 | OPTIONAL, UNION, MINUS, FILTER, BIND, VALUES | in | X3 (`LeftJoin`, `Union`, `Minus`, `Filter`, computed columns, inline relation) | C |
 | Cross-register queries | in | X3 `Union` over per-register scans, extending today's `_union_register_id` union (decision 9) | C |
@@ -95,9 +95,11 @@ SPARQL text
   → SparqlParser (own)            → algebra
   → SparqlPlanner                 → MagicQueryPlan (X3) with Scan nodes per (register, schema)
   → MagicMapper::executePlan()    → one SQL statement, RBAC and property visibility inside
-  → SparqlResultMapper            → bindings (SELECT/ASK) or triples (CONSTRUCT/DESCRIBE)
-  → result writer                 → JSON, XML, CSV, TSV or Turtle, N-Triples, RDF/XML, JSON-LD
+  → SparqlResultMapper            → bindings (SELECT/ASK), or matched objects rendered to quads (CONSTRUCT/DESCRIBE)
+  → result writer                 → SPARQL JSON, XML, CSV, TSV; RDF through RdfSerialiserRegistry
 ```
+
+CONSTRUCT and DESCRIBE do not get a triple producer of their own. As the `rdf-serialisation` design states in its section 4.3, `SparqlResultMapper` renders each matched object through `JsonLdSerializer` and `QuadsFromJsonLd`, applies the CONSTRUCT template to those quads, and writes the result with `RdfSerialiserRegistry`. A `DESCRIBE <thing>` and a Turtle `GET` of the same document are therefore isomorphic, and the predicate map of section 3.2 is the same context both read.
 
 The planner resolves every triple pattern to candidate `(register, schema, property)` triples through the predicate map (X1). `?s a ex:Pand` fixes the schema. A pattern with a bound predicate and no type is resolved to every schema in the dataset that maps that predicate; the scans are unioned. A pattern with an unbound predicate becomes an unpivot scan (X4). Shared variables become join conditions: a variable in subject position of one pattern and object position of another is a `Join` on the relation column; two patterns on the same subject are columns of the same scan.
 
@@ -109,7 +111,7 @@ Types from JSON Schema: `integer` to `xsd:integer`, `number` to `xsd:decimal`, `
 
 ### 3.3 IRI resolver (X2)
 
-Thing IRIs follow the `rdf-serialisation` rule (separate thing and document IRIs with 303 or hash). The resolver turns a thing IRI into `(register, schema, uuid)` and back, and a skolem IRI `<thingIRI>#/contacten/0` into a JSON pointer in that row. The adapter never parses IRIs itself. Until `rdf-serialisation` lands, the resolver uses the `json-ld-output` `@id` rule; a rule change is a resolver change only, because nothing is stored.
+Thing IRIs follow the `rdf-serialisation` rule: the document IRI `{doc}` and the thing IRI `{doc}#this`. A nested node is the skolem IRI `{doc}#this/{property}`, for example `{doc}#this/adres` and `{doc}#this/contacten/0`; the path after `#this/` is the JSON pointer without its leading slash, so the IRI has one `#`. The resolver turns a thing IRI into `(register, schema, uuid)` and back, and a skolem IRI into that row and pointer. The adapter never parses IRIs itself. Until `rdf-serialisation` lands, the resolver uses the `json-ld-output` `@id` rule; a rule change is a resolver change only, because nothing is stored.
 
 ### 3.4 Why there is no index
 
@@ -141,7 +143,7 @@ The graph is the register: `GRAPH </api/ld/{register}>` names where an object li
 | An existing thing IRI of this register | Update of that object |
 | A thing IRI not yet in this register and in this instance's IRI space | Create with that uuid, if the uuid is free |
 | A blank node with an `rdf:type` that maps to a schema of the register | Create; the server mints the IRI and reports it |
-| A skolem IRI `<thingIRI>#/path` or a blank node that is the object of a nested-object property | Nested node of the parent object |
+| A skolem IRI `{doc}#this/{path}` or a blank node that is the object of a nested-object property | Nested node of the parent object |
 | Anything else (a foreign IRI, a bnode without type, a skolem of another graph) | Refused, `foreign_subject` |
 
 Predicates map back through the predicate map to properties; the object term is converted to the property's JSON type (`xsd:integer` to int, relation IRI to uuid, skolem to nested object, `rdf:langString` to the `i18n` object). The result per subject is a JSON patch applied to the current object (or an empty object on create) and handed to `ObjectService::saveObject()`, which runs RBAC (create or update), JSON Schema validation, SHACL validation, relations, audit and events. Nothing is written outside that call.
@@ -305,7 +307,7 @@ The first draft listed fourteen open questions. Ruben answered all of them, and 
 4. **SERVICE:** in v1, with an administrator allowlist and `SafeFetchUrl` (section 6). Overrides the draft's recommendation.
 5. **Update:** in v1, through `ObjectService` so the engine does RBAC and validation including SHACL (section 5). Overrides the draft's recommendation.
 6. **Anonymous querying:** on by default following the RBAC `public` rules, with the switch.
-7. **Nested nodes:** skolem IRIs `<thingIRI>#/adres`, built on whatever the object IRI becomes under `rdf-serialisation`.
+7. **Nested nodes:** skolem IRIs under the thing IRI. With the thing IRI `{doc}#this` of the RDF design (#17092), the shared convention is `{doc}#this/{property}`, for example `{doc}#this/adres`.
 8. **Defaults:** 10 s, 10,000 rows, 32 patterns, 2 concurrent.
 9. **Storage:** the per-register magic tables; cross-register queries are a union across registers inside the engine.
 10. **Query page:** Yasgui 4.6.2 on its own `/sparql` page with NL Design tokens.

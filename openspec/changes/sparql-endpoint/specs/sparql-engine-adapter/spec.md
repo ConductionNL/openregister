@@ -34,12 +34,12 @@ SPARQL is an adapter over the magic engine. The engine owns the data and the acc
 
 ### Requirement: The engine MUST resolve thing, skolem and register IRIs (REQ-SEA-002)
 
-`IriResolver` MUST turn a thing IRI into `(register, schema, uuid)` and back under the `rdf-serialisation` rule (the `json-ld-output` `@id` rule until it lands), a skolem IRI `<thingIRI>#/<json-pointer>` into that row and pointer, and `/api/ld/{register}` into a register. No other class MUST parse IRIs.
+`IriResolver` MUST turn a thing IRI into `(register, schema, uuid)` and back under the `rdf-serialisation` rule (the `json-ld-output` `@id` rule until it lands), a skolem IRI `{doc}#this/{json-pointer}` (one `#`, the pointer without its leading slash) into that row and pointer, and `/api/ld/{register}` into a register. No other class MUST parse IRIs.
 
 #### Scenario: Skolem resolves to a nested node
 - GIVEN object `<iri>` with nested `adres`
-- WHEN `<iri>#/adres` is resolved
-- THEN the result is the row of `<iri>` and pointer `/adres`
+- WHEN `{doc}#this/adres` is resolved
+- THEN the result is the row of `{doc}#this` and pointer `/adres`
 - @e2e exclude {engine unit; PHPUnit}
 
 ### Requirement: The engine MUST execute a query plan with join steps as one statement with its access rules on every scan (REQ-SEA-003)
@@ -75,7 +75,7 @@ A `Scan` MUST expand a JSON array column of objects into one row per element wit
 #### Scenario: Pattern into an array of contacts
 - GIVEN an object with `contacten: [{email: a}, {email: b}]`
 - WHEN `SELECT ?e WHERE { <iri> ex:contacten ?c . ?c ex:email ?e }` runs
-- THEN `a` and `b` are bound and `?c` binds `<iri>#/contacten/0` and `<iri>#/contacten/1`
+- THEN `a` and `b` are bound and `?c` binds `{doc}#this/contacten/0` and `{doc}#this/contacten/1`
 - @e2e exclude {engine unit; PHPUnit}
 
 ### Requirement: The engine MUST traverse relations recursively with a depth cap (REQ-SEA-006)
