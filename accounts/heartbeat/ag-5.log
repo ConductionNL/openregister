@@ -177,3 +177,5 @@
 2026-12-25T03:52:19Z ag-5 end ConductionNL/launchpad#4656 PR #4718 opened
 - 2026-12-25T03:52:19Z ag-5 run-end 2m reason:other: review queue held only a 384-file promotion PR (too large); one small story built stories:ConductionNL/launchpad#4656
 2026-12-25T04:49:36Z ag-5 start
+2026-12-25T04:57:33Z ag-5 end ConductionNL/stackiq#3028 PR #3051 opened (wanted split)
+- 2026-12-25T04:57:33Z ag-5 run-end 12m reason:other: review queue held only oversized promotion PRs; one small refactor unit built stories:ConductionNL/stackiq#3028
