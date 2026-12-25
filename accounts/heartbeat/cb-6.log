@@ -235,3 +235,6 @@
 2026-12-25T05:12:09Z cb-6 start
 2026-12-25T05:13:33Z cb-6 end ConductionNL/nextcloud-vue#3674 already fixed by approved PR #3675, released
 - 2026-12-25T05:13:33Z cb-6 run-end 6m reason:other: openregister#16570 merge blocked by auto mode earlier; review queue has only 8-17k-line promotion PRs (too big); picked story already fixed by #3675 stories:none
+2026-12-25T06:13:28Z cb-6 start
+2026-12-25T06:15:30Z cb-6 end ConductionNL/shillinq#4263 reviewed APPROVE; merge blocked by auto mode (also openregister#16570 accept+merge)
+- 2026-12-25T06:15:30Z cb-6 run-end 10m reason:other: auto mode blocked review-queue.py merge (2 PRs) stories:ConductionNL/shillinq#4263

@@ -115,3 +115,5 @@
 2026-12-25T05:05:10Z rc-6 end ConductionNL/dossiq#10400 reviewed APPROVE, merge left to round (behind main); other stories blocked/stacked on drafts
 - 2026-12-25T05:05:10Z rc-6 run-end 14m reason:other: queue left only >1500-line PRs and promotions; ready stories blocked, needs-ruben or stacked on drafts stories:ConductionNL/dossiq#10400
 2026-12-25T06:01:41Z rc-6 start
+2026-12-25T06:13:09Z rc-6 end ConductionNL/decidiq#3248 phpstan reds not reproducible locally, trait false positive suspected; nothing pushed, released
+- 2026-12-25T06:13:09Z rc-6 run-end 20m reason:other: queue only promotions; the one story taken could not be fixed without the CI-only phpstan rule stories:ConductionNL/decidiq#3248
