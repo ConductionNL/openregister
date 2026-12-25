@@ -42,3 +42,5 @@
 2026-12-25T02:42:45Z rc-8 end ConductionNL/portaliq#5143 PR #5173 into feature/refactoring, 12 findings cleared (74 to 62), head 3eccd553
 - 2026-12-25T02:42:45Z rc-8 run-end 27m reason:other: remaining assigned stories blocked on unmerged PRs or the reference stack; review queue empty stories:ConductionNL/hydra#860,ConductionNL/portaliq#5143
 2026-12-25T03:01:56Z rc-6 start
+2026-12-25T03:07:57Z rc-6 end ConductionNL/portaliq#5143 PR #5175 into feature/refactoring, PortalPageGrids parameter counts, head 2b218dec
+- 2026-12-25T03:07:57Z rc-6 run-end 30m reason:context-full stories:ConductionNL/portaliq#5143

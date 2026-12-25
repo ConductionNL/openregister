@@ -811,3 +811,5 @@
 2026-12-25T01:41:30Z rc-3 start
 - 2026-12-25T01:42:53Z rc-3 run-end 8m reason:other: auto mode blocked posting the APPROVE review and merge on ConductionNL/planninq#1747; review claim cc71e4c4 left in place stories:none
 2026-12-25T02:42:21Z rc-3 start
+2026-12-25T03:06:42Z rc-3 end ConductionNL/shillinq#4235 invoiceFromOrder split, PR #4260
+- 2026-12-25T03:06:42Z rc-3 run-end 50m reason:story-done-next-taken stories:ConductionNL/shillinq#4235
