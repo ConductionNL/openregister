@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets;
 
 /**
  * Dependency-free helpers for audit-trail payload conversion and reversion.
@@ -142,8 +143,14 @@ class AuditTrailPayloadHelper {
 	 * @return array<string, mixed> The reverted data.
 	 */
 	private function revertedData(array $data, array $changes): array {
+		$withheld = self::writeOnlyRoots(changes: $changes);
 		foreach ($changes as $field => $change) {
 			if ($this->isRevertible(field: $field, change: $change) === false) {
+				continue;
+			}
+
+			// A writeOnly value is not stored in the entry, so there is nothing to put back.
+			if (in_array((string)$field, $withheld, true) === true || self::isWriteOnlyMarker(change: $change) === true) {
 				continue;
 			}
 
@@ -157,6 +164,34 @@ class AuditTrailPayloadHelper {
 
 		return $data;
 	}//end revertedData()
+
+	/**
+	 * The properties holding a declared nested writeOnly path the entry recorded as changed.
+	 *
+	 * @param array<string, mixed> $changes The audit entry's change set.
+	 *
+	 * @return list<string> The top-level property names.
+	 */
+	private static function writeOnlyRoots(array $changes): array {
+		$roots = [];
+		$paths = $changes[WriteOnlyChangeSets::CHANGED_PATHS] ?? [];
+		foreach ((is_array($paths) === true ? $paths : []) as $path) {
+			$roots[] = explode('.', (string)$path)[0];
+		}
+
+		return $roots;
+	}//end writeOnlyRoots()
+
+	/**
+	 * Whether a change entry holds the stored-form marker in place of a writeOnly value.
+	 *
+	 * @param mixed $change The change entry.
+	 *
+	 * @return bool True when the old value is the marker.
+	 */
+	private static function isWriteOnlyMarker(mixed $change): bool {
+		return is_array($change) === true && ($change['old'] ?? null) === WriteOnlyChangeSets::MARKER;
+	}//end isWriteOnlyMarker()
 
 	/**
 	 * Whether one change-set entry is a data property with a recorded old value.
