@@ -20,3 +20,4 @@
 2026-12-25T00:08:24Z jc-7 start
 2026-12-25T00:28:35Z jc-7 end ConductionNL/planninq#1742 batch PR #1748 (build 27->10, removeEdgesForTask 28->15); closed keepiq#2460 and hermiq#2620 (promotions already green); review queue held only two oversize promotions
 - 2026-12-25T00:28:35Z jc-7 run-end 20m reason:other: time budget used stories:ConductionNL/planninq#1742,ConductionNL/keepiq#2460,ConductionNL/hermiq#2620
+2026-12-25T00:15:10Z jc-8 start
