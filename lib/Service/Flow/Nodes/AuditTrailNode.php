@@ -296,7 +296,6 @@ class AuditTrailNode extends ObjectNodeBase implements
 		return $out;
 	}//end readTrails()
 
-
 	/**
 	 * What kind of step this is: it reads from the register.
 	 *
@@ -308,11 +307,6 @@ class AuditTrailNode extends ObjectNodeBase implements
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 	}//end getKind()
-
-
-
-
-
 
 	/**
 	 * The item key the result lands under.

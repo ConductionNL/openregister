@@ -374,9 +374,6 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 		return $created['object'];
 	}//end createAndLink()
 
-
-
-
 	/**
 	 * The uuid, register and schema of the object an item is about.
 	 *

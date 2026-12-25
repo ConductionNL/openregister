@@ -164,6 +164,4 @@ class FlowHopAudit {
 		}
 	}//end decide()
 
-
-
 }//end class

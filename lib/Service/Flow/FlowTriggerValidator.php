@@ -229,10 +229,6 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		return $this->stampedNode(node: $node, stamped: $this->delegation->validateDelegation(config: $config, savedBy: $run->savedBy));
 	}//end validateNode()
 
-
-
-
-
 	/**
 	 * The node carrying its delegation-stamped config, or null when the stamp changed nothing.
 	 *
@@ -252,11 +248,6 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 
 		return $node;
 	}//end stampedNode()
-
-
-
-
-
 
 	/**
 	 * The node registry, or null when it cannot be built.

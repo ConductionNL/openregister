@@ -220,15 +220,6 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 
 	}//end flowsFor()
 
-
-
-
-
-
-
-
-
-
 	/**
 	 * Whether the flow's published object triggers accept this firing's context.
 	 *
