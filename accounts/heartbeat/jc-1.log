@@ -276,3 +276,5 @@
 2026-12-25T14:26:28Z jc-1 end ConductionNL/opencatalogi#3919 released, diagnosed gates 16/49/122
 - 2026-12-25T14:26:28Z jc-1 run-end 20m reason:other: no reviewable PR (only conflicting promotions/dependabot lockfile), main-red story too large for one run stories:ConductionNL/opencatalogi#3919
 2026-12-25T15:24:38Z jc-1 start
+2026-12-25T15:28:40Z jc-1 end ConductionNL/pipelinq#5644 resolved merge conflict (kept main's two files), posted FIXED, handed back to its author
+- 2026-12-25T15:28:40Z jc-1 run-end 35m reason:other: review queue empty except Ruben's conflicting portaliq#5070 and a claimed buildiq conflict; assigned stories are promotions whose only red is a cancelled-job report, mains too large stories:ConductionNL/pipelinq#5644
