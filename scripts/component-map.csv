@@ -3010,9 +3010,7 @@ Service/Import/ImportWriteSinks.php,45,Service,Configuration,Configuration/Servi
 Service/Import/ImportPreviewService.php,426,Service,Configuration,Configuration/Service/Import/ImportPreviewService.php,0,,Configuration
 Service/Import/InstanceSetJobsServices.php,,Service,,,,,Configuration
 Service/Import/InstanceSetUnlistedObjects.php,,Service,,,,,Configuration
-Service/Import/MatchLookupFailedException.php,6,Service,Configuration,Configuration/Service/Import/MatchLookupFailedException.php,0,492,Core
 Service/Import/MatchResolver.php,116,Service,Configuration,Configuration/Service/Import/MatchResolver.php,0,241,Core
-Service/Import/MatchQuery.php,,Service,,,,,Core
 Service/Import/SchemaMappingCheck.php,49,Service,Configuration,Configuration/Service/Import/SchemaMappingCheck.php,0,,Configuration
 Service/Import/ImportProvenanceLedger.php,60,Service,Configuration,Configuration/Service/Import/ImportProvenanceLedger.php,0,,Configuration
 Service/Import/Provenance.php,55,Service,Configuration,Configuration/Service/Import/Provenance.php,0,,Configuration
@@ -3500,6 +3498,8 @@ Service/Party/PartyAnnotationValidator.php,91,Service,Service,Service/Party/Part
 Service/Party/PartyDefinition.php,88,Service,Work,Work/Service/Party/PartyDefinition.php,0,309,Processes
 Service/Party/PartyIndicatorGuard.php,80,Service,Work,Work/Service/Party/PartyIndicatorGuard.php,1,312,Processes
 Service/Party/PartyLinkWriter.php,83,Service,Work,Work/Service/Party/PartyLinkWriter.php,0,,Processes
+Service/Party/PartyAddressUnion.php,,Service,Work,Work/Service/Party/PartyAddressUnion.php,0,,Processes
+Service/Party/PartyMergeCarry.php,,Service,Work,Work/Service/Party/PartyMergeCarry.php,0,,Processes
 Service/Party/PartyRoleService.php,234,Service,Work,Work/Service/Party/PartyRoleService.php,0,,Processes
 Service/Party/PartySearchService.php,97,Service,Work,Work/Service/Party/PartySearchService.php,0,281,Processes
 Service/Party/PartyService.php,279,Service,Work,Work/Service/Party/PartyService.php,0,76,Processes
@@ -3905,6 +3905,8 @@ Service/Task/TaskSequenceDecisionGuard.php,55,Service,Work,Work/Service/Task/Tas
 Service/Task/TaskSequenceService.php,240,Service,Flows,Flows/Service/Task/TaskSequenceService.php,5,,Processes
 Service/Task/PositionTaskData.php,,Service,,,,,Processes
 Service/Task/TaskSequenceRows.php,,Service,,,,,Processes
+Service/Task/TaskSequenceProgress.php,,Service,,,,,Processes
+Service/Task/TaskSequenceCloser.php,,Service,,,,,Processes
 Service/Task/TaskService.php,749,Service,Work,Work/Service/Task/TaskService.php,27,13,Processes
 Service/Task/TaskServiceInterface.php,40,Service,Work,Work/Service/Task/TaskServiceInterface.php,0,,Processes
 Service/Task/TaskAssignmentInterface.php,,Service,,,,,Processes
@@ -6647,7 +6649,15 @@ Files/Service/File/DossierFiles.php,,Files,,,,,Files
 Controller/Support/ConsumerTokenGrants.php,,Controller,,,,,Integrations
 Controller/Support/QualityAuditActions.php,,Controller,,,,,Compliance
 Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
+Kernel/Contracts/Core/Import/MatchLookupFailedException.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/Import/MatchQuery.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SchemaChangelogRecorderInterface.php,,Kernel,,,,,Core
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Listener/DeclaredFlowFactory.php,,Listener,,,,,Processes
+Listener/DeclaredFlowImporter.php,,Listener,,,,,Processes
+Listener/DeclaredFlowPublisher.php,,Listener,,,,,Processes
+Listener/DeclaredFlowParts.php,,Listener,,,,,Processes
+Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
