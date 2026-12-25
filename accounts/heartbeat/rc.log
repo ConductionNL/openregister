@@ -91,3 +91,5 @@
 2026-12-25T14:49:04Z rc-8 end ConductionNL/buildiq#2621 merge of main into feature/refactoring as buildiq#2622; pipelinq#5643 the same as pipelinq#5644; reviews FIXED versioniq#1157 launchpad#4467 decidiq#3163, CHANGES (superseded) pipelinq#5587 integriq#5129 humaniq#1776
 - 2026-12-25T14:49:04Z rc-8 run-end 31m reason:other: review queue empty, remaining assigned stories claimed or too large for the time left stories:ConductionNL/buildiq#2621,ConductionNL/pipelinq#5643,ConductionNL/hydra#857
 2026-12-25T14:49:48Z rc-4 start
+2026-12-25T14:56:33Z rc-4 end ConductionNL/integriq#5129 and portaliq#5070 reviewed (CHANGES, both superseded by commits already on their base); stories 1219, 3664, 3662, 17072 checked and released, nothing buildable here
+- 2026-12-25T14:56:33Z rc-4 run-end 6m reason:other: review queue empty after two reviews, remaining ready stories need a reference stack, demo sweep or full vendor install this sandbox lacks stories:ConductionNL/integriq#5129,ConductionNL/portaliq#5070
