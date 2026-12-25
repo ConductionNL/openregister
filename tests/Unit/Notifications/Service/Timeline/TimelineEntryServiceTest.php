@@ -482,8 +482,8 @@ class TimelineEntryServiceTest extends TestCase {
 	public function testTheWorkingTimelineLeavesWithdrawnEntriesOutUnlessAsked(): void {
 		$asked = [];
 		$this->entryMapper->method('findForObject')->willReturnCallback(
-			static function (string $objectUuid, ?string $visibility, int $limit, int $offset, bool $includeWithdrawn) use (&$asked): array {
-				$asked[] = [$objectUuid, $visibility, $includeWithdrawn];
+			static function (string $objectUuid, ListQuery $page) use (&$asked): array {
+				$asked[] = [$objectUuid, ($page->filters['visibility'] ?? null), (($page->filters['withdrawn'] ?? false) === true)];
 				return [];
 			}
 		);
