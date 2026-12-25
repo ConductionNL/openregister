@@ -181,7 +181,17 @@ final class NullFilter {
 			}
 		}
 
-		$conditions[] = self::valueOrEmpty(values: $inOrEmpty, column: $column, build: $build, postgres: ($postgres !== null && $postgres() === true));
+		$matches = [];
+		if ($inOrEmpty !== []) {
+			// A plain list is the form every path reads as "one of these": IN on a
+			// scalar column, any-of containment on an array column.
+			$matches = $build($inOrEmpty);
+		}
+
+		$conditions[] = self::valueOrEmpty(
+			matches: $matches,
+			empty: self::emptyTest(column: $column, postgres: ($postgres !== null && $postgres() === true))
+		);
 
 		return $conditions;
 	}//end conditionsFor()
@@ -210,37 +220,37 @@ final class NullFilter {
 	}//end splitInOrEmpty()
 
 	/**
-	 * One parenthesised group: one of the values (through the path's own builder), or no value.
+	 * The test for "no value": null (which a missing property is in a magic table),
+	 * an empty string, or an empty array.
 	 *
-	 * The values go to the path's builder as a plain list, the form each path
-	 * reads as "one of these".
+	 * The test casts the column to text, so it holds for a text and a JSON column
+	 * alike on both platforms.
 	 *
-	 * "No value" is null (which a missing property is in a magic table), an
-	 * empty string, or an empty array. The empty test casts the column to text,
-	 * so it holds for a text and a JSON column alike on both platforms. An
-	 * empty value list leaves only the "no value" half: the literal meaning.
+	 * @param string $column   The column reference.
+	 * @param bool   $postgres Whether the column is on PostgreSQL.
 	 *
-	 * @param list<mixed> $values   The listed values.
-	 * @param string      $column   The column reference.
-	 * @param callable    $build    The path's condition builder.
-	 * @param bool        $postgres Whether the column is on PostgreSQL.
-	 *
-	 * @return string The group.
+	 * @return string The predicate.
 	 */
-	private static function valueOrEmpty(array $values, string $column, callable $build, bool $postgres): string {
+	private static function emptyTest(string $column, bool $postgres): string {
 		$text = "CAST({$column} AS CHAR)";
 		if ($postgres === true) {
 			$text = "CAST({$column} AS TEXT)";
 		}
 
-		$empty = "{$column} IS NULL OR {$text} IN ('', '[]')";
-		if ($values === []) {
-			return '(' . $empty . ')';
-		}
+		return "{$column} IS NULL OR {$text} IN ('', '[]')";
+	}//end emptyTest()
 
-		// A plain list is the form every path reads as "one of these": IN on a
-		// scalar column, any-of containment on an array column.
-		$matches = $build($values);
+	/**
+	 * One parenthesised group: one of the values (through the path's own builder), or no value.
+	 *
+	 * An empty value list leaves only the "no value" half: the literal meaning.
+	 *
+	 * @param list<string|\Stringable> $matches The path's conditions for the listed values (none for an empty list).
+	 * @param string                   $empty   The "no value" predicate.
+	 *
+	 * @return string The group.
+	 */
+	private static function valueOrEmpty(array $matches, string $empty): string {
 		if ($matches === []) {
 			return '(' . $empty . ')';
 		}

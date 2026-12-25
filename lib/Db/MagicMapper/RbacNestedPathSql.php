@@ -69,12 +69,12 @@ final class RbacNestedPathSql {
 		}
 
 		if (is_string($value) === true) {
-			return $this->equality(path: $path, column: $column, operator: '$eq', operand: $value);
+			return $this->equality(at: new NestedColumnRef(path: $path, column: $column), term: new RbacOperatorTerm(operator: '$eq', operand: $value));
 		}
 
 		$terms = [];
 		foreach ($value as $operator => $operand) {
-			$terms[] = $this->operator(path: $path, column: $column, operator: (string)$operator, operand: $operand);
+			$terms[] = $this->operator(at: new NestedColumnRef(path: $path, column: $column), term: new RbacOperatorTerm(operator: $operator, operand: $operand));
 		}
 
 		return (string)RbacMatchSql::joined(terms: $terms, glue: ' AND ');
@@ -86,19 +86,17 @@ final class RbacNestedPathSql {
 	 * Every term is two-valued (never SQL NULL), so a denial's `NOT (...)` cannot
 	 * turn an unknown into a pass.
 	 *
-	 * @param NestedMatchPath $path     The path.
-	 * @param string          $column   The qualified, quoted column.
-	 * @param string          $operator The operator.
-	 * @param mixed           $operand  Its operand as written.
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term The operator and its operand as written.
 	 *
 	 * @return string The predicate.
 	 */
-	private function operator(NestedMatchPath $path, string $column, string $operator, mixed $operand): string {
-		return match ($operator) {
-			'$eq', '$ne' => $this->equality(path: $path, column: $column, operator: $operator, operand: $operand),
-			'$in', '$nin' => $this->listMembership(path: $path, column: $column, operator: $operator, operand: $operand),
-			'$contains' => $this->contains(path: $path, column: $column, operand: $operand),
-			'$exists' => $this->exists(path: $path, column: $column, operand: $operand),
+	private function operator(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		return match ($term->operator) {
+			'$eq', '$ne' => $this->equality(at: $at, term: $term),
+			'$in', '$nin' => $this->listMembership(at: $at, term: $term),
+			'$contains' => $this->contains(path: $at->path, column: $at->column, operand: $term->operand),
+			'$exists' => $this->exists(path: $at->path, column: $at->column, operand: $term->operand),
 			default => RbacMatchSql::IMPOSSIBLE,
 		};
 	}//end operator()
@@ -108,23 +106,21 @@ final class RbacNestedPathSql {
 	 *
 	 * `$eq` holds for the same string only; `$ne` for any present value but that string.
 	 *
-	 * @param NestedMatchPath $path     The path.
-	 * @param string          $column   The qualified, quoted column.
-	 * @param string          $operator `$eq` or `$ne`.
-	 * @param mixed           $operand  The operand as written.
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term `$eq` or `$ne` and the operand as written.
 	 *
 	 * @return string The predicate.
 	 */
-	private function equality(NestedMatchPath $path, string $column, string $operator, mixed $operand): string {
-		$resolved = $this->matcher->resolveDynamicValue(value: $operand);
+	private function equality(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		$resolved = $this->matcher->resolveDynamicValue(value: $term->operand);
 		if (is_string($resolved) === false) {
 			return RbacMatchSql::IMPOSSIBLE;
 		}
 
-		$string = $this->string(path: $path, column: $column);
+		$string = $this->string(path: $at->path, column: $at->column);
 		$quoted = $this->dialect->quote(value: $resolved);
-		if ($operator === '$ne') {
-			return '('.$this->present(path: $path, column: $column)." AND COALESCE({$string} != {$quoted}, TRUE))";
+		if ($term->operator === '$ne') {
+			return '('.$this->present(path: $at->path, column: $at->column)." AND COALESCE({$string} != {$quoted}, TRUE))";
 		}
 
 		return "COALESCE({$string} = {$quoted}, FALSE)";
@@ -133,26 +129,24 @@ final class RbacNestedPathSql {
 	/**
 	 * `$in` or `$nin` over a list of strings.
 	 *
-	 * @param NestedMatchPath $path     The path.
-	 * @param string          $column   The qualified, quoted column.
-	 * @param string          $operator `$in` or `$nin`.
-	 * @param mixed           $operand  The list.
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term `$in` or `$nin` and the list.
 	 *
 	 * @return string The predicate.
 	 */
-	private function listMembership(NestedMatchPath $path, string $column, string $operator, mixed $operand): string {
-		$present = $this->present(path: $path, column: $column);
-		if ($operand === [] && $operator === '$in') {
+	private function listMembership(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		$present = $this->present(path: $at->path, column: $at->column);
+		if ($term->operand === [] && $term->operator === '$in') {
 			return RbacMatchSql::IMPOSSIBLE;
 		}
 
-		if ($operand === []) {
+		if ($term->operand === []) {
 			return $present;
 		}
 
-		$string = $this->string(path: $path, column: $column);
-		$list = '('.implode(', ', array_map(fn ($val): string => $this->dialect->quote(value: (string)$val), (array)$operand)).')';
-		if ($operator === '$nin') {
+		$string = $this->string(path: $at->path, column: $at->column);
+		$list = '('.implode(', ', array_map(fn ($val): string => $this->dialect->quote(value: (string)$val), (array)$term->operand)).')';
+		if ($term->operator === '$nin') {
 			return "({$present} AND COALESCE({$string} NOT IN {$list}, TRUE))";
 		}
 
