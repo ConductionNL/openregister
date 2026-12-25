@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\MatchLookupFailedException;
@@ -87,7 +86,7 @@ final class MatchResolverTest extends TestCase {
 	 * @return array<int, string> The uuids.
 	 */
 	private function resolve(array $object, array $key): array {
-		return $this->resolver->matchesOf(new MatchQuery($object, $key, new RegisterSchema($this->register, $this->schema)));
+		return $this->resolver->matchesOf(new MatchQuery($object, $key, (int)$this->register->getId(), (int)$this->schema->getId()));
 	}
 
 	public function testAnEmptyKeyMatchesNothingWithoutALookup(): void {

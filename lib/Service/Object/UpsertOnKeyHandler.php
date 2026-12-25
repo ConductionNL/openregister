@@ -36,7 +36,6 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\MatchLookupFailedException;
 use OCA\OpenRegister\Kernel\Contracts\MatchQuery;
@@ -151,7 +150,8 @@ class UpsertOnKeyHandler implements UpsertOnKeyHandlerInterface {
 				query: new MatchQuery(
 					object: $request->object,
 					matchKey: $constraint['properties'],
-					table: new RegisterSchema(register: $request->register, schema: $request->schema)
+					registerId: (int)$request->register->getId(),
+					schemaId: (int)$request->schema->getId()
 				)
 			);
 		} catch (MatchLookupFailedException $exception) {

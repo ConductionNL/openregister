@@ -26,8 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts;
 
-use OCA\OpenRegister\Db\RegisterSchema;
-
 /**
  * The query MatchResolver::matchesOf() answers (ADR-011 Rule 2).
  *
@@ -40,12 +38,14 @@ final class MatchQuery {
 	 *
 	 * @param array<string, mixed> $object   The mapped object, in the shape the save path takes.
 	 * @param array<int, string>   $matchKey The declared key's property names.
-	 * @param RegisterSchema       $table    The target register and schema.
+	 * @param int                  $registerId The target register id.
+	 * @param int                  $schemaId   The target schema id.
 	 */
 	public function __construct(
 		public readonly array $object,
 		public readonly array $matchKey,
-		public readonly RegisterSchema $table,
+		public readonly int $registerId,
+		public readonly int $schemaId,
 	) {
 	}//end __construct()
 }//end class

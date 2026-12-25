@@ -222,8 +222,8 @@ class MatchResolver {
 	 */
 	private function buildFilters(MatchQuery $query): ?array {
 		$filters = [
-			'register' => $query->table->register->getId(),
-			'schema' => $query->table->schema->getId(),
+			'register' => $query->registerId,
+			'schema' => $query->schemaId,
 		];
 
 		foreach ($query->matchKey as $property) {

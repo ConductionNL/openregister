@@ -209,7 +209,8 @@ final class ImportRowDecider {
 			query: new MatchQuery(
 				object: $object,
 				matchKey: ($run->preview->getMatchKey() ?? []),
-				table: new RegisterSchema(register: $run->destination->register, schema: $run->destination->schema)
+				registerId: (int)$run->destination->register->getId(),
+				schemaId: (int)$run->destination->schema->getId()
 			)
 		);
 	}//end keyCandidates()
