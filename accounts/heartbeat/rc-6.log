@@ -150,3 +150,4 @@
 2026-12-25T18:02:32Z rc-6 start
 2026-12-25T18:16:22Z rc-6 end ConductionNL/learniq#3639 fixed gate 64 in PR #3640, gate 122 still open
 - 2026-12-25T18:16:22Z rc-6 run-end 19m reason:other: reviews done (queue empty), remaining ready stories are waiting on merges or need splitting stories:ConductionNL/learniq#3639,ConductionNL/portaliq#5198
+2026-12-25T19:02:56Z rc-6 start
