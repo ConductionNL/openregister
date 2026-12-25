@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use UnexpectedValueException;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) FlowItems and FlowFieldPath are stateless helpers over their arguments.
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterface, IFlowNodeConfigKeys,
 	IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowSideEffectFree
@@ -69,7 +69,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -81,7 +81,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -93,7 +93,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -105,7 +105,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -117,7 +117,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -129,7 +129,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -222,7 +222,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 *
 	 * @throws UnexpectedValueException When the configuration cannot be run.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -260,7 +260,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 * @throws UnexpectedValueException When the configuration cannot be run.
 	 * @throws RuntimeException         When a list grows past the cap and `onCap` is `fail`.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
@@ -385,7 +385,7 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getKind(): string {

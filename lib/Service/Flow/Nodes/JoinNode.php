@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use OCA\OpenRegister\Service\Flow\IFlowSideEffectFree;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) FlowItems and FlowFieldPath are stateless helpers over their arguments.
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IFlowNodeConfigKeys,
 	IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowSideEffectFree
@@ -62,7 +62,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -74,7 +74,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -86,7 +86,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -100,7 +100,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -112,7 +112,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -124,7 +124,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -149,7 +149,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -162,7 +162,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return array The joined items.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
@@ -264,7 +264,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getKind(): string {
