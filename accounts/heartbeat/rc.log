@@ -126,3 +126,5 @@
 2026-12-25T21:27:21Z rc-7 end ConductionNL/hydra#866 nothing to build, waits on ACCEPTs for pipelinq#5618 and portaliq#5030
 2026-12-25T21:27:21Z rc-7 end ConductionNL/stackiq#3041 PR #3084 into feature/refactoring, 12 of 40 gate-122 findings
 - 2026-12-25T21:27:21Z rc-7 run-end 19m reason:context-full stories:ConductionNL/openregister#16991,ConductionNL/portaliq#5086,ConductionNL/hydra#866,ConductionNL/stackiq#3041
+2026-12-25T21:46:31Z rc-8 end ConductionNL/openregister#16965 PR #17205 (ObjectSharingService folder-share units to <=2 params, head baad0bd6); closed learniq#3639 (main green after #3640 merged); review queue empty; other assigned stories wait on reviews, merges or credentials
+- 2026-12-25T21:46:31Z rc-8 run-end 34m reason:other: review queue empty, assigned stories wait on reviews/merges/credentials, one PR per repo stories:ConductionNL/learniq#3639,ConductionNL/openregister#16965
