@@ -21,3 +21,5 @@
 2026-12-25T00:28:35Z jc-7 end ConductionNL/planninq#1742 batch PR #1748 (build 27->10, removeEdgesForTask 28->15); closed keepiq#2460 and hermiq#2620 (promotions already green); review queue held only two oversize promotions
 - 2026-12-25T00:28:35Z jc-7 run-end 20m reason:other: time budget used stories:ConductionNL/planninq#1742,ConductionNL/keepiq#2460,ConductionNL/hermiq#2620
 2026-12-25T00:15:10Z jc-8 start
+2026-12-25T00:29:28Z jc-8 end ConductionNL/nextcloud-vue#3663 live check: rowCheck/undo pass, menu misses board items in Launchpad WidgetWrapper; reviewed+merged portaliq#5167; drafted launchpad#4713
+- 2026-12-25T00:29:28Z jc-8 run-end 24m reason:other: remaining priority-1 stories wait on reviews by other accounts, review queue holds only oversized promotions stories:ConductionNL/nextcloud-vue#3663,ConductionNL/portaliq#5167
