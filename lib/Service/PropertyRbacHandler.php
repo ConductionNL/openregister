@@ -571,7 +571,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		return array_values(array_unique([...$unauthorizedProps, ...$refused]));
 	}//end getUnauthorizedProperties()
 
-/**
+	/**
 	 * The submitted governed properties the user may not write.
 	 *
 	 * @param PropertyWriteCheck $write The schema, the stored object with the create flag, and the incoming data.
@@ -621,7 +621,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		) === false;
 	}//end refusesChange()
 
-/**
+	/**
 	 * Remove the properties the object's lifecycle state hides.
 	 *
 	 * The state is read off the object's own data, so one call answers for
