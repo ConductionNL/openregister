@@ -152,3 +152,4 @@
 2026-12-25T10:34:17Z rc-2 start
 2026-12-25T10:37:28Z rc-2 end none reviewed conflicting portaliq#5070 and integriq#5129 (CHANGES: duplicate of work already on base); versioniq#1215 promotion needs a dedicated merge story; other stories wait on CI or a stack
 - 2026-12-25T10:37:28Z rc-2 run-end 18m reason:other: no mergeable PR left, both conflict PRs duplicate base work and went back with CHANGES, assigned stories wait on CI stories:none
+2026-12-25T11:34:10Z rc-2 start
