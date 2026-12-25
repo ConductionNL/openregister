@@ -145,25 +145,49 @@ class AuditTrailPayloadHelper {
 	private function revertedData(array $data, array $changes): array {
 		$withheld = self::writeOnlyRoots(changes: $changes);
 		foreach ($changes as $field => $change) {
-			if ($this->isRevertible(field: $field, change: $change) === false) {
-				continue;
+			if ($this->isRevertible(field: $field, change: $change) === true
+				&& self::holdsWriteOnly(field: (string)$field, change: $change, withheld: $withheld) === false
+			) {
+				$data = self::withOldValue(data: $data, field: (string)$field, old: $change['old']);
 			}
-
-			// A writeOnly value is not stored in the entry, so there is nothing to put back.
-			if (in_array((string)$field, $withheld, true) === true || self::isWriteOnlyMarker(change: $change) === true) {
-				continue;
-			}
-
-			if ($change['old'] === null) {
-				unset($data[$field]);
-				continue;
-			}
-
-			$data[$field] = $change['old'];
 		}
 
 		return $data;
 	}//end revertedData()
+
+	/**
+	 * Whether a change stands for a writeOnly value, which the entry does not store
+	 * and a revert therefore cannot put back.
+	 *
+	 * @param string       $field    The changed field.
+	 * @param mixed        $change   The change entry.
+	 * @param list<string> $withheld The properties holding a changed nested writeOnly path.
+	 *
+	 * @return bool True when the field is left as it is.
+	 */
+	private static function holdsWriteOnly(string $field, mixed $change, array $withheld): bool {
+		return in_array($field, $withheld, true) === true || self::isWriteOnlyMarker(change: $change) === true;
+	}//end holdsWriteOnly()
+
+	/**
+	 * The data with one field set back to its old value; removed when the old value was null.
+	 *
+	 * @param array<string, mixed> $data  The object data.
+	 * @param string               $field The field.
+	 * @param mixed                $old   The recorded old value.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private static function withOldValue(array $data, string $field, mixed $old): array {
+		if ($old === null) {
+			unset($data[$field]);
+			return $data;
+		}
+
+		$data[$field] = $old;
+
+		return $data;
+	}//end withOldValue()
 
 	/**
 	 * The properties holding a declared nested writeOnly path the entry recorded as changed.
