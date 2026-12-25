@@ -834,3 +834,4 @@
 2026-12-25T09:41:00Z rc-3 start
 2026-12-25T10:01:07Z rc-3 end ConductionNL/nextcloud-vue#3675 reviewed+approved (merge left for round); ConductionNL/openregister#16482 conflicts resolved, FIXED posted
 - 2026-12-25T10:01:07Z rc-3 run-end 35m reason:other: review queue held only conflict PRs, two reviewed, story builds too big for the time left stories:none
+2026-12-25T10:41:42Z rc-3 start
