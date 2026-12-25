@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Keep story status in line with dependencies (Ruben, 25 Dec 2026: all offered work must be buildable).
+
+  bin/stories-deps.py            # DRY=1 prints only
+
+A `status:ready` story whose `## Depends on` section names an issue that is still open becomes `status:blocked`, with
+one short comment naming what it waits on. A `status:blocked` story whose dependencies are all closed becomes
+`status:ready` again. Stories blocked for another reason (no `Depends on` section) are left alone. REST only.
+"""
+import json
+import os
+import re
+import subprocess
+import time
+
+if os.environ.get("PAT"):
+    os.environ["GH_TOKEN"] = os.environ["PAT"]
+ORG = "ConductionNL"
+DRY = bool(os.environ.get("DRY"))
+REF = re.compile(r"(?:https://github\.com/)?(?:ConductionNL/|ConductionNL/)?([\w.-]+)?(?:/issues/|/pull/|#)(\d+)")
+
+
+def gh(*args, data=None):
+    cmd = ["gh", "api", *args] + (["--input", "-"] if data is not None else [])
+    r = subprocess.run(cmd, input=json.dumps(data) if data is not None else None, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip()[:200])
+    return json.loads(r.stdout) if r.stdout.strip() else {}
+
+
+def search(q):
+    items, page = [], 1
+    while page <= 10:
+        res = gh(f"search/issues?q={q.replace(' ', '+')}&per_page=100&page={page}")
+        items += res.get("items", [])
+        if len(res.get("items", [])) < 100:
+            break
+        page += 1
+        time.sleep(2.5)
+    return items
+
+
+def deps(issue):
+    """(owner/repo, number) pairs named under a `## Depends on` heading of the issue body."""
+    body = issue.get("body") or ""
+    m = re.search(r"^##+\s*Depends on\s*$(.*?)(?=^##+\s|\Z)", body, re.M | re.S | re.I)
+    if not m:
+        return None
+    own = issue["repository_url"].rsplit("/", 1)[-1]
+    out = []
+    for repo, num in REF.findall(m.group(1)):
+        out.append((f"{ORG}/{repo or own}", int(num)))
+    return out
+
+
+_state = {}
+
+
+def is_open(repo, num):
+    key = (repo, num)
+    if key not in _state:
+        try:
+            _state[key] = gh(f"repos/{repo}/issues/{num}").get("state") == "open"
+        except RuntimeError:
+            _state[key] = False
+    return _state[key]
+
+
+def relabel(issue, add, remove, comment=None):
+    repo = "/".join(issue["repository_url"].rsplit("/", 2)[-2:])
+    n = issue["number"]
+    print(f"{repo}#{n}: {remove} -> {add}" + (f" ({comment})" if comment else ""))
+    if DRY:
+        return
+    try:
+        gh(f"repos/{repo}/issues/{n}/labels/{remove}", "-X", "DELETE")
+    except RuntimeError:
+        pass
+    gh(f"repos/{repo}/issues/{n}/labels", "-X", "POST", data={"labels": [add]})
+    if comment:
+        gh(f"repos/{repo}/issues/{n}/comments", "-X", "POST", data={"body": comment})
+
+
+def main():
+    blocked = unblocked = 0
+    for i in search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed"):
+        d = deps(i)
+        if not d:
+            continue
+        waiting = [f"{r.split('/')[1]}#{n}" for r, n in d if is_open(r, n)]
+        if waiting:
+            relabel(i, "status:blocked", "status:ready", f"Waits on {', '.join(waiting)}, so it is not offered until those are done.")
+            blocked += 1
+    for i in search(f"org:{ORG} is:issue is:open label:story label:status:blocked"):
+        d = deps(i)
+        if d and not any(is_open(r, n) for r, n in d):
+            relabel(i, "status:ready", "status:blocked", "Everything it waited on is done, so it is ready again.")
+            unblocked += 1
+    print(f"stories-deps: blocked {blocked}, ready again {unblocked}")
+
+
+if __name__ == "__main__":
+    main()
