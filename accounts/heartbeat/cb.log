@@ -2490,3 +2490,5 @@
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-25T23:03:24Z cb-4 end openregister#17078 named check already green, released
 - 2026-12-25T23:03:24Z cb-4 run-end 20m reason:other: week usage 99% per stale USAGE row, no buildable story left (17164 claimed by another account, review queue empty, accept refused for another worker's PR) stories:ConductionNL/openregister#17078
+2026-12-25T23:11:19Z cb-6 start
+pat-check cb-6 as=clydebarcode-conduction expected=none pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
