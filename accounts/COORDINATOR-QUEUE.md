@@ -1,1 +1,0 @@
-- 2026-12-25T09:35:23Z app-integriq (pool cc-2) WITHDRAWN integriq#5129 superseded by 849ca3d5b (same processSynchronizationObject split already on feature/refactoring, per cc-8 review); #5127 and #5128 were closed unmerged by someone else
