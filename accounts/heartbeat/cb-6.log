@@ -242,3 +242,5 @@
 2026-12-25T07:13:34Z cb-6 end ConductionNL/portaliq#5183 merge blocked by auto mode (Undermining Oversight); also openregister#16570 left for coordinator round
 - 2026-12-25T07:13:34Z cb-6 run-end 6m reason:other: auto mode blocked review-queue.py merge again stories:none
 2026-12-25T08:13:00Z cb-6 start
+2026-12-25T08:14:52Z cb-6 end ConductionNL/openregister#16570 merge blocked by auto mode (Undermining Oversight); story claim dossiq#10351 failed (no live claim)
+- 2026-12-25T08:14:52Z cb-6 run-end 8m reason:other: auto mode blocked review-queue.py merge; claim lost stories:none
