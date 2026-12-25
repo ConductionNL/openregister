@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+ * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use stdClass;
 /**
  * Top-level fields to set and unset, with the document version the caller read.
  *
- * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+ * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
  */
 final class CredentialFieldChanges {
 	/**
@@ -72,7 +72,7 @@ final class CredentialFieldChanges {
 	 *
 	 * @return list<string>
 	 *
-	* @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+	* @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function setNames(): array {
 		return array_map('strval', array_keys($this->set));
@@ -85,7 +85,7 @@ final class CredentialFieldChanges {
 	 *
 	 * @return string The version.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+	 * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function versionOf(#[\SensitiveParameter] ?string $document): string {
 		return hash('sha256', (string)$document);
@@ -103,7 +103,7 @@ final class CredentialFieldChanges {
 	 *
 	 * @throws CredentialAccessDeniedException When the stored value is not a JSON object.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+	 * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function apply(#[\SensitiveParameter] ?string $document): string {
 		$object = $this->decode(document: $document);
