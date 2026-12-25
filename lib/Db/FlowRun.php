@@ -443,6 +443,7 @@ class FlowRun extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	protected function setter(string $name, array $args): void {
 		parent::setter(name: $name, args: $args);
 		if ($name !== 'placeItems' || is_array($this->placeItems) === false) {
