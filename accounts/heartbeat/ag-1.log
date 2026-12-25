@@ -203,3 +203,5 @@
 2026-12-25T13:39:17Z ag-1 end ConductionNL/launchpad#4680,#4681 approved (dependabot bumps)
 - 2026-12-25T13:39:17Z ag-1 run-end 20m reason:other: state-branch lock very slow, approved 2 reviews stories:none
 2026-12-25T14:20:51Z ag-1 start
+2026-12-25T14:34:45Z ag-1 end ConductionNL/.github#1207 opened 18 PRs raising the php platform pin to 8.4.29 (hermiq left out: twig conflict); other claimed stories already had approved PRs waiting for CI/merge
+- 2026-12-25T14:34:45Z ag-1 run-end 23m reason:other: remaining ready stories need the performance reference stack or the PHP refactor toolchain, and every other story already had an approved PR waiting for CI stories:ConductionNL/.github#1207,ConductionNL/dossiq#10351,ConductionNL/learniq#3625,ConductionNL/pipelinq#5625,ConductionNL/.github#1199,ConductionNL/.github#1185,ConductionNL/dossiq#10421,ConductionNL/openregister#17076,ConductionNL/learniq#3613
