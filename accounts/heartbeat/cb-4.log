@@ -222,3 +222,6 @@
 - 2026-12-24T21:59:47Z cb-4 run-end 6m reason:other: auto mode classifier denied review-queue.py merge for openregister#16570; no merges possible stories:none
 2026-12-24T22:58:19Z cb-4 start
 - 2026-12-24T22:59:07Z cb-4 run-end 6m reason:other: auto mode classifier denied review-queue.py merge for openregister#16570 (accepted, approved); no merges possible stories:none
+2026-12-24T23:58:41Z cb-4 start
+2026-12-25T00:01:13Z cb-4 end review humaniq#1758, filinq#3129 approved; merges left to coordinator round (merge action denied by auto mode)
+- 2026-12-25T00:01:13Z cb-4 run-end 8m reason:other: auto mode denied review-queue merge; reviews posted stories:none
