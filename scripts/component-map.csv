@@ -317,6 +317,7 @@ Controller/FlowDryRunController.php,57,Controller,Flows,Flows/Controller/FlowDry
 Controller/FlowLinksController.php,103,Controller,Flows,Flows/Controller/FlowLinksController.php,0,,Integrations
 Controller/FlowNodeRunController.php,211,Controller,Flows,Flows/Controller/FlowNodeRunController.php,0,,Processes
 Controller/FlowPrincipalController.php,21,Controller,Flows,Flows/Controller/FlowPrincipalController.php,0,,Processes
+Controller/FlowRunCancelController.php,90,Controller,Flows,Flows/Controller/FlowRunCancelController.php,0,,Processes
 Controller/FlowRunController.php,443,Controller,Flows,Flows/Controller/FlowRunController.php,0,,Processes
 Controller/FlowRunMigrationController.php,118,Controller,Flows,Flows/Controller/FlowRunMigrationController.php,0,,Processes
 Controller/FlowCodeTestController.php,190,Controller,Flows,Flows/Controller/FlowCodeTestController.php,0,,Processes
@@ -6540,6 +6541,15 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Listener/PartyAnnotationRule.php,,Listener,,,,,Processes
+Listener/SchemaAnnotatedDeclarationChecks.php,,Listener,,,,,Processes
+Listener/SchemaActionStepDeclarationCheck.php,,Listener,,,,,Processes
+Listener/SchemaStructuralDeclarationChecks.php,,Listener,,,,,Processes
+Listener/ConsentSchemaProperties.php,,Listener,,,,,Processes
+Listener/ConsentPropertyEvaluation.php,,Listener,,,,,Processes
+Listener/ConsentWriteOrigin.php,,Listener,,,,,Processes
+Service/Flow/FlowDeadEndGate.php,,Service,,,,,Processes
+Service/Flow/Nodes/SubFlowChildRuns.php,,Service,,,,,Processes
 Service/Object/OrphanSharedDataCheck.php,,Service,,,,,Core
 Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
 Service/Flow/Nodes/AwaitSignalRequest.php,,Service,,,,,Processes
@@ -6549,11 +6559,11 @@ Controller/Support/DestructionListReview.php,38,Controller,Compliance,Compliance
 Controller/Support/ObjectGrantCeilingCheck.php,16,Controller,Access,Access/Controller/Support/ObjectGrantCeilingCheck.php,0,,Core
 Listener/MappingUserFunctionsListener.php,,Listener,,,,,Integrations
 Service/MappingUserResolver.php,,Service,,,,,Integrations
-Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
-Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
-Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
 Service/Lifecycle/LifecycleTransientInputs.php,,Service,,,,,Processes
+Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
 Files/Service/NoteSourceVersions.php,,Files,,,,,Files
@@ -6634,3 +6644,5 @@ Controller/Support/ConsumerTokenGrants.php,,Controller,,,,,Integrations
 Controller/Support/QualityAuditActions.php,,Controller,,,,,Compliance
 Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
+Controller/Support/SchemaImportSource.php,,Controller,,,,,Core

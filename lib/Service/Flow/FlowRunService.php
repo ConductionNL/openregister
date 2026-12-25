@@ -1013,6 +1013,21 @@ class FlowRunService implements FlowRunServiceInterface {
 
 
 	/**
+	 * Cancel a queued or suspended run.
+	 *
+	 * @param FlowRun $run         The run.
+	 * @param string  $cancelledBy Who cancels it.
+	 *
+	 * @return FlowRun|null The stopped run, or null when it is running or finished.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	#[\Override]
+	public function cancel(FlowRun $run, string $cancelledBy): ?FlowRun {
+		return (new FlowRunCancellation(mapper: $this->stores->mapper))->cancel(run: $run, actor: $cancelledBy);
+	}//end cancel()
+
+	/**
 	 * Queue a fresh run that repeats a finished one.
 	 *
 	 * Retry NEVER re-executes the old run — that would repeat every side effect

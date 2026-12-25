@@ -481,45 +481,11 @@ source read never marks every left item as missing).
 `batchSize` (required, 1 or more). Each output item carries its slice under
 `items`. Use it before a step that takes a bounded page at a time.
 
-**`openregister.aggregate`** (Aggregate). Groups the items by one or more
-fields and reduces each group to one item: sums, minimums, maximums, counts,
-collected lists and date ranges (days at most `gapDays` apart merge into one
-range). Keys: `groupBy` (required, the fields to group on) and `reducers`
-(required, the values to compute per group). Use it to turn per-day bookings
-into periods, or per-booking amounts into a balance, without a code step.
-
-**`openregister.anti-join`** (Anti-join). Keeps the items of one side that have
-no match on the other side, for example records a source no longer has. Both
-sides arrive as one list (merge the two branches first), and a side field on
-each item says which side it is on. Keys: `sideField` and `rightValue`
-(required: items whose side field holds this value are the right side, every
-other item is left), `leftKey` (required, the field to match on), `rightKey`
-(defaults to the left key), `emit` (`unmatched`, the default, `matched`, or
-`all` to emit every left item marked) and `matchedField` (with `all`, the
-field set to true or false, default `matched`).
-
 **`openregister.merge`** (Merge). Combines items arriving from several branches.
 Keys: `mode` and `key`. `append` (default) keeps all, in order. `mergeByKey`
 merges items that share the `key` value; the later branch wins a collision.
 `unique` drops later items whose `key` value was already seen. Put
 `"join": true` on the merge node when it must wait for every branch.
-
-**`openregister.aggregate`** (Aggregate). Groups the items and reduces each
-group to one item. Keys: `groupBy` (a list of fields; empty makes one group of
-all items) and `reducers` (required, output field => `{"op", "path"}`). `op` is
-`sum`, `min`, `max`, `count`, `collect` or `ranges`; `ranges` takes `dateField`,
-an optional `valueField` and `gapDays`, and merges days at most `gapDays` apart.
-
-```json
-{ "groupBy": ["author.accountId"], "reducers": { "hours": { "op": "sum", "path": "timeSpent" } } }
-```
-
-**`openregister.anti-join`** (Anti-join). Compares two sides that arrive as one
-list, for a reconcile. Keys: `rightValue` (required: items whose `sideField`, or
-branch, holds it are the right side; every other item is left), `leftKey`
-(required), `rightKey` (default `leftKey`), `sideField`, `emit` (`unmatched`,
-the default, `matched` or `all`), `matchedField` (with `all`, default
-`matched`) and `refuseEmptyRight` (fail when the right side is empty).
 
 **`openregister.decision-table`** (Evaluate a decision table). Applies a table of
 rules to each item and writes the outcome onto it. Keys: `table` (inline) or
