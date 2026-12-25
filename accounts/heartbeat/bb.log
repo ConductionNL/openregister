@@ -24,3 +24,5 @@
 2026-12-25T23:10:52Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-25T23:19:02Z bb-2 end ConductionNL/openregister#17179 minGroupSize built, PR #17218 non-draft, review pending
 - 2026-12-25T23:19:02Z bb-2 run-end 33m reason:other: second-pass stories were taken by bb-3 or already had PRs, GitHub search rate limit hit once stories:ConductionNL/openregister#17179
+2026-12-25T23:18:24Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
