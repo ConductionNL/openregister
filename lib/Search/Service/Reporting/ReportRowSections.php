@@ -25,10 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use InvalidArgumentException;
-use OCP\IConfig;
-use Throwable;
 
 /**
  * The report sections that read objects row by row: a metric or grouped section
@@ -48,12 +45,12 @@ class ReportRowSections {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportConditionCount $counts Counts, labels and lists the objects with the caller's rights.
-	 * @param IConfig|null         $config Names the instance time zone `TODAY` is read in; UTC without it.
+	 * @param ReportSectionQuery        $sections Answers every other section.
+	 * @param ReportConditionCount|null $counts   Counts, labels and lists the objects with the caller's rights; without it these sections are refused.
 	 */
 	public function __construct(
-		private readonly ReportConditionCount $counts,
-		private readonly ?IConfig $config = null,
+		private readonly ReportSectionQuery $sections,
+		private readonly ?ReportConditionCount $counts = null,
 	) {
 	}//end __construct()
 
@@ -86,7 +83,7 @@ class ReportRowSections {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function assertConfig(array $section): void {
+	public function assertConfig(array $section): void {
 		if (is_string($section['condition'] ?? null) === true) {
 			new ReportCondition(condition: $section['condition']);
 		}
@@ -102,32 +99,27 @@ class ReportRowSections {
 	}//end assertConfig()
 
 	/**
-	 * The render date, in the instance time zone (`default_timezone`, else UTC).
+	 * The render date `TODAY` reads, in the instance time zone; now in UTC without a counter.
 	 *
 	 * @return DateTimeImmutable
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function today(): DateTimeImmutable {
-		$zone = 'UTC';
-		if ($this->config !== null) {
-			$zone = $this->config->getSystemValueString('default_timezone', 'UTC');
+		if ($this->counts === null) {
+			return new DateTimeImmutable('now');
 		}
 
-		try {
-			return new DateTimeImmutable('now', new DateTimeZone($zone));
-		} catch (Throwable $e) {
-			return new DateTimeImmutable('now', new DateTimeZone('UTC'));
-		}
+		return $this->counts->today();
 	}//end today()
 
 	/**
-	 * The data of one of these sections.
+	 * The data of any section: these sections here, every other one by the section query.
 	 *
-	 * @param ReportSectionSource  $source  Where the section reads.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param DateTimeImmutable    $today   The render date.
+	 * @param ReportSectionSource    $source  Where the section reads.
+	 * @param array<string, mixed>   $section The section.
+	 * @param ReportPeriod           $period  The period.
+	 * @param DateTimeImmutable|null $today   The render date, the same for every section; now when not given.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -135,7 +127,17 @@ class ReportRowSections {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function data(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
+	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, ?DateTimeImmutable $today = null): array {
+		if (self::handles(section: $section) === false) {
+			return $this->sections->data(source: $source, section: $section, period: $period);
+		}
+
+		if ($this->counts === null) {
+			throw new InvalidArgumentException('Conditions, classify and rows sections are not available here');
+		}
+
+		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		$today = ($today ?? $this->today());
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'rows') {
 			return $this->rowsData(source: $source, section: $section, filter: $filter, today: $today);
@@ -166,7 +168,14 @@ class ReportRowSections {
 		$condition = new ReportCondition(condition: (string)$section['condition']);
 		if ((string)$section['type'] === 'metric') {
 			$value = $this->counts->count(source: $source, filter: $filter, condition: $condition, today: $today);
-			$metric = ReportSectionQuery::metricBlock(section: $section, value: $value, decimals: 0);
+			$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+			$metric = [
+				'value' => $value,
+				'decimals' => 0,
+				'unit' => (string)($section['unit'] ?? ''),
+				'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
+				'thresholds' => $thresholds,
+			];
 
 			return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 		}

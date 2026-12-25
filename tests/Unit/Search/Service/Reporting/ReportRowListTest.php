@@ -150,10 +150,11 @@ class ReportRowListTest extends TestCase {
 				yield from self::ROWS;
 			}
 		);
-		$query = new ReportSectionQuery(
-			new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)),
-			null,
-			new ReportRowSections(new ReportConditionCount($reader))
+		$query = new ReportRowSections(
+			new ReportSectionQuery(
+				new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class))
+			),
+			new ReportConditionCount($reader)
 		);
 		$source = new ReportSectionSource(['dataSource' => ['register' => 'r', 'schema' => 's']], []);
 		$data = $query->data($source, self::section(), new ReportPeriod('2026-01-01', '2026-12-31'), new DateTimeImmutable('2026-12-25'));

@@ -80,6 +80,13 @@ final class ReportCondition {
 	private int $position = 0;
 
 	/**
+	 * Compares the values of one object.
+	 *
+	 * @var ReportConditionValues
+	 */
+	private ReportConditionValues $values;
+
+	/**
 	 * The fields the condition reads.
 	 *
 	 * @var array<string, true>
@@ -96,6 +103,7 @@ final class ReportCondition {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(string $condition) {
+		$this->values   = new ReportConditionValues();
 		$this->tokens   = self::tokenize(condition: $condition);
 		$this->position = 0;
 		$this->tree     = $this->parseOr();
@@ -151,24 +159,13 @@ final class ReportCondition {
 
 		$left = self::operandValue(operand: $node['left'], row: $row, today: $today);
 		if ($node['op'] === 'IS NULL' || $node['op'] === 'IS NOT NULL') {
-			return ReportConditionValues::isEmpty(value: $left) === ($node['op'] === 'IS NULL');
+			return $this->values->isEmptyValue(value: $left) === ($node['op'] === 'IS NULL');
 		}
 
 		$right = self::operandValue(operand: $node['right'], row: $row, today: $today);
 
-		return ReportConditionValues::compare(left: $left, right: $right, operator: $node['op'], byDay: self::readsToday(node: $node));
+		return $this->values->compareValues(left: $left, right: $right, operator: $node['op'], byDay: $this->values->comparesDays(node: $node));
 	}//end evaluate()
-
-	/**
-	 * Whether a comparison has `TODAY` on one side.
-	 *
-	 * @param array<string, mixed> $node The comparison.
-	 *
-	 * @return boolean
-	 */
-	private static function readsToday(array $node): bool {
-		return $node['left'] === ['today' => true] || $node['right'] === ['today' => true];
-	}//end readsToday()
 
 	/**
 	 * The value of an operand for one object.

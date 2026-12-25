@@ -65,13 +65,13 @@ class ReportTemplateGenerator {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
+	 * @param ReportRowSections   $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
-		private readonly ReportSectionQuery $sectionQuery,
+		private readonly ReportRowSections $sectionQuery,
 		private readonly ReportRenderService $renderService,
 	) {
 	}//end __construct()
@@ -173,7 +173,7 @@ class ReportTemplateGenerator {
 	 * @throws InvalidArgumentException When one of them is malformed.
 	 */
 	private function assertSectionConfig(array $section, string $type): void {
-		ReportRowSections::assertConfig(section: $section);
+		$this->sectionQuery->assertConfig(section: $section);
 		if ($type === 'metric' && is_string($section['condition'] ?? null) === false) {
 			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		}

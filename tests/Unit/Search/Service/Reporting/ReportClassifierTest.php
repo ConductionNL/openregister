@@ -107,7 +107,7 @@ class ReportClassifierTest extends TestCase {
 	 *
 	 * @return ReportSectionQuery
 	 */
-	private function query(): ReportSectionQuery {
+	private function query(): ReportRowSections {
 		$reader = $this->createMock(ReportRowReader::class);
 		$reader->method('pair')->willReturn([new Register(), new Schema()]);
 		$reader->method('rows')->willReturnCallback(
@@ -118,10 +118,9 @@ class ReportClassifierTest extends TestCase {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
 
-		return new ReportSectionQuery(
-			new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)),
-			null,
-			new ReportRowSections(new ReportConditionCount($reader))
+		return new ReportRowSections(
+			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
+			new ReportConditionCount($reader)
 		);
 	}//end query()
 

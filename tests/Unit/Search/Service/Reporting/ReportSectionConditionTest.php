@@ -49,31 +49,15 @@ class ReportSectionConditionTest extends TestCase {
 	 *
 	 * @return ReportSectionQuery
 	 */
-	private function query(?ReportConditionCount $conditions): ReportSectionQuery {
+	private function query(?ReportConditionCount $conditions): ReportRowSections {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
 
-		return new ReportSectionQuery(
-			new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)),
-			null,
-			self::rowSections(conditions: $conditions)
+		return new ReportRowSections(
+			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
+			$conditions
 		);
 	}//end query()
-
-	/**
-	 * The row sections over a counter, or none.
-	 *
-	 * @param ReportConditionCount|null $conditions The counter.
-	 *
-	 * @return ReportRowSections|null
-	 */
-	private static function rowSections(?ReportConditionCount $conditions): ?ReportRowSections {
-		if ($conditions === null) {
-			return null;
-		}
-
-		return new ReportRowSections($conditions);
-	}//end rowSections()
 
 	/**
 	 * The section's data source.

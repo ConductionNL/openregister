@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use DateTimeImmutable;
 use InvalidArgumentException;
 
 /**
@@ -41,14 +40,10 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
-	 * @param ReportRowSections|null        $rowSections Answers conditions, classify and rows sections; without it they are refused.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportDateDifference $dates = null,
-		private readonly ?ReportRowSections $rowSections = null,
 	) {
 	}//end __construct()
 
@@ -58,7 +53,6 @@ class ReportSectionQuery {
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
 	 * @param ReportPeriod         $period  The period.
-	 * @param DateTimeImmutable|null $today The render date `TODAY` reads, resolved once per render; now when not given.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>}
 	 *
@@ -67,42 +61,19 @@ class ReportSectionQuery {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, ?DateTimeImmutable $today = null): array {
+	public function data(ReportSectionSource $source, array $section, ReportPeriod $period): array {
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'series') {
 			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
-		if (ReportRowSections::handles(section: $section) === true) {
-			if ($this->rowSections === null) {
-				throw new InvalidArgumentException('A '.$type.' section with conditions or rows is not available here');
-			}
-
-			return $this->rowSections->data(source: $source, section: $section, filter: $filter, today: ($today ?? $this->today()));
-		}
-
 		if ($type === 'metric') {
 			return $this->metricData(source: $source, section: $section, filter: $filter);
 		}
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end data()
-
-	/**
-	 * The render date `TODAY` reads: in the instance time zone when row sections are wired, else now in UTC.
-	 *
-	 * @return DateTimeImmutable
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
-	 */
-	public function today(): DateTimeImmutable {
-		if ($this->rowSections === null) {
-			return new DateTimeImmutable('now');
-		}
-
-		return $this->rowSections->today();
-	}//end today()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
@@ -186,7 +157,7 @@ class ReportSectionQuery {
 	 *
 	 * @return array<string, mixed> The block.
 	 */
-	public static function metricBlock(array $section, int|float|null $value, int $decimals): array {
+	private static function metricBlock(array $section, int|float|null $value, int $decimals): array {
 		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		return [
 			'value' => $value,

@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -62,11 +63,12 @@ class ReportRowSectionsTest extends TestCase {
 	public function testTodayIsInTheInstanceTimeZone(): void {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->with('default_timezone', 'UTC')->willReturnOnConsecutiveCalls('Europe/Amsterdam', 'Nowhere/Else');
-		$sections = new ReportRowSections($this->createMock(ReportConditionCount::class), $config);
+		$reader = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRowReader::class);
+		$sections = new ReportRowSections($this->createMock(ReportSectionQuery::class), new ReportConditionCount($reader, $config));
 
 		$this->assertSame('Europe/Amsterdam', $sections->today()->getTimezone()->getName());
 		$this->assertSame('UTC', $sections->today()->getTimezone()->getName());
-		$this->assertSame('UTC', (new ReportRowSections($this->createMock(ReportConditionCount::class)))->today()->getTimezone()->getName());
+		$this->assertSame('UTC', (new ReportRowSections($this->createMock(ReportSectionQuery::class)))->today()->getTimezone()->getName());
 	}//end testTodayIsInTheInstanceTimeZone()
 
 	/**
@@ -93,7 +95,7 @@ class ReportRowSectionsTest extends TestCase {
 	public function testMalformedConfigurationIsRefusedUpFront(array $section): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		ReportRowSections::assertConfig($section);
+		(new ReportRowSections($this->createMock(ReportSectionQuery::class)))->assertConfig($section);
 	}//end testMalformedConfigurationIsRefusedUpFront()
 
 	/**
@@ -102,8 +104,9 @@ class ReportRowSectionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWellFormedConfigurationPasses(): void {
-		ReportRowSections::assertConfig(['type' => 'rows', 'columns' => ['title'], 'condition' => 'a IS NULL']);
-		ReportRowSections::assertConfig(['type' => 'grouped', 'groupBy' => 'x']);
+		$sections = new ReportRowSections($this->createMock(ReportSectionQuery::class));
+		$sections->assertConfig(['type' => 'rows', 'columns' => ['title'], 'condition' => 'a IS NULL']);
+		$sections->assertConfig(['type' => 'grouped', 'groupBy' => 'x']);
 
 		$this->addToAssertionCount(1);
 	}//end testWellFormedConfigurationPasses()

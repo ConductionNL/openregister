@@ -25,6 +25,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
+use DateTimeZone;
+use OCP\IConfig;
+use Throwable;
 
 /**
  * Counts the objects of a report section that meet a condition.
@@ -45,13 +48,35 @@ class ReportConditionCount {
 	 * Constructor.
 	 *
 	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
+	 * @param IConfig|null    $config Names the instance time zone `TODAY` is read in; UTC without it.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
+		private readonly ?IConfig $config = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The render date, in the instance time zone (`default_timezone`, else UTC).
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function today(): DateTimeImmutable {
+		$zone = 'UTC';
+		if ($this->config !== null) {
+			$zone = $this->config->getSystemValueString('default_timezone', 'UTC');
+		}
+
+		try {
+			return new DateTimeImmutable('now', new DateTimeZone($zone));
+		} catch (Throwable $e) {
+			return new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		}
+	}//end today()
 
 	/**
 	 * The number of objects that meet the condition.

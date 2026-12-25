@@ -219,6 +219,6 @@ final class ReportClassifier {
 			return null;
 		}
 
-		return round(($count * 100.0 / $total), 1);
+		return round(((float) $count * 100.0 / (float) $total), 1);
 	}//end percentage()
 }//end class

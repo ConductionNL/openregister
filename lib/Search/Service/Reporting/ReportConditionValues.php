@@ -50,6 +50,20 @@ final class ReportConditionValues {
 	private const DATE_SHAPE = '/^\d{4}-\d{2}-\d{2}/';
 
 	/**
+	 * Whether a comparison has `TODAY` on one side.
+	 *
+	 * @param array<string, mixed> $node The comparison.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function comparesDays(array $node): bool {
+		return $node['left'] === ['today' => true] || $node['right'] === ['today' => true];
+	}//end comparesDays()
+
+
+	/**
 	 * Whether a value counts as empty.
 	 *
 	 * @param mixed $value The value.
@@ -58,7 +72,36 @@ final class ReportConditionValues {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function isEmpty(mixed $value): bool {
+	public function isEmptyValue(mixed $value): bool {
+		return self::isEmpty(value: $value);
+	}//end isEmptyValue()
+
+	/**
+	 * Compare two values; false when either is empty.
+	 *
+	 * @param mixed   $left     The left value.
+	 * @param mixed   $right    The right value.
+	 * @param string  $operator The comparison.
+	 * @param boolean $byDay    Whether to compare calendar days.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function compareValues(mixed $left, mixed $right, string $operator, bool $byDay): bool {
+		return self::compare(left: $left, right: $right, operator: $operator, byDay: $byDay);
+	}//end compareValues()
+
+	/**
+	 * Whether a value counts as empty.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private static function isEmpty(mixed $value): bool {
 		return $value === null || $value === '' || $value === [];
 	}//end isEmpty()
 
@@ -74,7 +117,7 @@ final class ReportConditionValues {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function compare(mixed $left, mixed $right, string $operator, bool $byDay): bool {
+	private static function compare(mixed $left, mixed $right, string $operator, bool $byDay): bool {
 		if (self::isEmpty(value: $left) === true || self::isEmpty(value: $right) === true) {
 			return false;
 		}
