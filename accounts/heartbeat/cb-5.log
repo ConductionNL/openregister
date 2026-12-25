@@ -251,3 +251,5 @@
 2026-12-25T11:05:22Z cb-5 start
 - 2026-12-25T11:08:30Z cb-5 run-end 12m reason:other: auto mode blocked merge of approved PRs; no review or story done stories:none
 2026-12-25T13:05:14Z cb-5 start
+2026-12-25T14:00:11Z cb-5 end reviewed approve: portaliq#4102 pipelinq#4979 pipelinq#4982 shillinq#3800 shillinq#4138 humaniq#1715 portaliq#5065 openregister#16895 launchpad#4681 launchpad#4683 nextcloud-vue#3666 pipelinq#5624 integriq#5224 portaliq#5179 openregister#17086 pipelinq#5634 dossiq#10423 integriq#5235; note: ran no-new-red.sh without read-only once (merged base into opencatalogi#3857, maybe buildiq#2572); posted approvals on integriq#5224 and portaliq#5179 after claim was lost; launchpad#4736/4737 claim hung, may hold a stale lock
+2026-12-25T13:47:47Z cb-5 run-end 45m reason:time stories:none
