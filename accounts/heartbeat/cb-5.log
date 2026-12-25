@@ -236,3 +236,5 @@
 2026-12-25T04:05:02Z cb-5 start
 - 2026-12-25T04:05:56Z cb-5 run-end 6m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (4th run); remaining stories done/large refactors, review queue only 10k+ line promotions stories:none
 2026-12-25T05:04:52Z cb-5 start
+- 2026-12-25T05:07:32Z cb-5 end ConductionNL/hermiq#2632 PR #2637 UsesClass fix for 111 risky tests, awaiting review
+- 2026-12-25T05:07:32Z cb-5 run-end 25m reason:other: review queue holds only huge promotion PRs, #16570 merge previously classifier-denied; took hermiq#2632 stories:ConductionNL/hermiq#2632
