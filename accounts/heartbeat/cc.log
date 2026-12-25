@@ -61,3 +61,5 @@
 - 2026-12-25T09:17:38Z cc-6 run-end 8m reason:other: auto mode blocked review-queue accept/merge of openregister#16623 stories:none
 2026-12-25T09:22:38Z cc-7 start
 2026-12-25T09:27:56Z cc-8 start
+2026-12-25T09:59:04Z cc-7 end none 6 promotion reviews APPROVE (shillinq#4209 dossiq#10170 buildiq#2539 opencatalogi#3857 dossiq#10337 pipelinq#5589); accept of openregister#16611 and merge blocked by auto mode
+- 2026-12-25T09:59:04Z cc-7 run-end 37m reason:other: auto mode blocks review-queue accept/merge; queue listing hung; remaining queue is conflicts stories:none
