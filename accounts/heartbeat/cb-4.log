@@ -244,3 +244,6 @@
 - 2026-12-25T06:04:39Z cb-4 run-end 12m reason:other: merge denied by auto mode, story already had a PR stories:ConductionNL/nextcloud-vue#3674
 2026-12-25T06:59:06Z cb-4 start
 - 2026-12-25T07:01:12Z cb-4 run-end 12m reason:other: review post/merge of decidiq#3250 denied by auto-mode classifier; claim-review left open stories:ConductionNL/decidiq#3250
+2026-12-25T07:58:14Z cb-4 start
+2026-12-25T08:04:18Z cb-4 end ConductionNL/dossiq#10409 review not posted (action blocked by safety check); reviewed+merged dossiq#10414, launchpad#4720
+- 2026-12-25T08:04:18Z cb-4 run-end 12m reason:other: auto mode blocked review post/merge on dossiq#10409 stories:none

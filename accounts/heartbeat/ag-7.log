@@ -179,3 +179,4 @@
 2026-12-25T07:03:03Z ag-7 start
 2026-12-25T07:25:44Z ag-7 end dossiq#10374 PR #10414 (6 queue/case/timeline units + 1 duplicate within gate 122, ratchet 57->51, 22 full-suite failures all pre-existing on base); planninq#1744 closed (promotion #1732 merged df1cda95); hermiq#2640 reviewed in full, no blocker, but auto mode blocked post+merge, unclaimed; versioniq#1208 claim lost (assigned to cb); larpinq#1453 looked: remaining 28 scenarios are UI/stack-bound, not claimed
 - 2026-12-25T07:25:44Z ag-7 run-end 30m reason:other: auto mode blocks posting reviews; remaining assigned stories need a running stack and too little time left for another refactor batch stories:ConductionNL/dossiq#10374,ConductionNL/planninq#1744
+2026-12-25T08:02:42Z ag-7 start

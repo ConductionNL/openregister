@@ -2,9 +2,9 @@
 # a worker with its own login may only sign reviews as one of its own workers, and a bare login maps to its account.
 ag algorithm-conduction
 jc juanclaude-conduction
-rc reinecluade-conduction
+rc bobdebouwer-conduction
 cb clydebarcode-conduction
 cx codyx-conduction
 cc ClaudiaCodeConduction
 dd DannyDeployConduction
-rn bobdebouwer-conduction
+rn reinecluade-conduction
