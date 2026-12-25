@@ -182,14 +182,28 @@ class ConfigurationDeploymentController extends Controller {
 		return new JSONResponse(
 			data: [
 				'set' => $set->jsonSerialize(),
-				'drafts' => array_map(
-					static fn ($draft) => $draft->jsonSerialize(),
-					$this->drafts->draftsIn(setUuid: $id)
-				),
+				'drafts' => $this->draftsOfSet(setUuid: $id),
 			]
 		);
 
 	}//end show()
+
+	/**
+	 * The drafts of one set, serialised for the answer.
+	 *
+	 * @param string $setUuid The set's UUID
+	 *
+	 * @return array<int, mixed> The serialised drafts
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	private function draftsOfSet(string $setUuid): array {
+		return array_map(
+			static fn ($draft) => $draft->jsonSerialize(),
+			$this->drafts->draftsIn(setUuid: $setUuid)
+		);
+
+	}//end draftsOfSet()
 
 	/**
 	 * POST /api/configuration/draft-sets/{id}/values — draft one value.
