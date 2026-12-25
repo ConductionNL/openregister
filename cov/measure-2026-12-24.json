@@ -1,0 +1,8969 @@
+[
+ {
+  "app": "buildiq",
+  "id": "buildiq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.21,
+   "lib_php_files": 508,
+   "test_classes": 678,
+   "lib_unreferenced_by_any_test": 38,
+   "lib_without_dedicated_XTest": 189,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     35
+    ],
+    [
+     "Resources",
+     3
+    ]
+   ],
+   "lib_loc": 108632,
+   "est_uncovered_loc": 858
+  },
+  "newman": {
+   "routes_total": 124,
+   "routes_api": 110,
+   "api_routes_hit_any_collection": 110,
+   "api_routes_hit_ci_run_collection": 110,
+   "all_routes_hit_any": 121,
+   "requests": {
+    "total": 969,
+    "non_app (status.php, ocs, dav, other)": 64,
+    "to_own_app": 814,
+    "own_app_unmatched_route": 74,
+    "to_other_app": 9,
+    "to_openregister": 82
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 36,
+   "collections_run_in_ci": 34,
+   "requests_in_ci_run_collections": 967,
+   "scaffold_only_collections": 1,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 1715,
+   "covered": 303,
+   "excluded": 1295,
+   "uncovered": 117,
+   "covered_thinly": 2,
+   "pct_of_all": 17.7,
+   "pct_of_non_excluded_tool": 72.1,
+   "pct_strong_tool": 71.7,
+   "spec_files": 123,
+   "top_uncovered_specs": [
+    [
+     "business-rules-engine",
+     13
+    ],
+    [
+     "platform-properties",
+     12
+    ],
+    [
+     "openbuild-page-designer",
+     11
+    ],
+    [
+     "openbuild-runtime",
+     9
+    ],
+    [
+     "procest-workflow-attachments",
+     5
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "business-rules-engine",
+     13
+    ],
+    [
+     "platform-properties",
+     12
+    ],
+    [
+     "openbuild-page-designer",
+     11
+    ],
+    [
+     "openbuild-runtime",
+     9
+    ],
+    [
+     "procest-workflow-attachments",
+     5
+    ],
+    [
+     "automation-approval-action",
+     4
+    ],
+    [
+     "openbuild-first-time-setup",
+     4
+    ],
+    [
+     "ai-chat-companion",
+     3
+    ],
+    [
+     "beta-alignment",
+     3
+    ],
+    [
+     "openbuild-walkthrough-editor",
+     3
+    ],
+    [
+     "openconnector-api-sources",
+     3
+    ],
+    [
+     "save-as-template",
+     3
+    ],
+    [
+     "app-export-completeness",
+     2
+    ],
+    [
+     "app-interface-languages",
+     2
+    ],
+    [
+     "app-version-branches",
+     2
+    ],
+    [
+     "application-detail-overview",
+     2
+    ],
+    [
+     "built-app-health-monitoring",
+     2
+    ],
+    [
+     "installable-offline-apps",
+     2
+    ],
+    [
+     "openbuild-schema-designer",
+     2
+    ],
+    [
+     "openbuild-template-catalogue",
+     2
+    ],
+    [
+     "organisation-scoped-apps",
+     2
+    ],
+    [
+     "agent-knowledge-base",
+     1
+    ],
+    [
+     "ai-copilot",
+     1
+    ],
+    [
+     "app-composition-bindings",
+     1
+    ],
+    [
+     "app-delta-storage",
+     1
+    ],
+    [
+     "app-package-import",
+     1
+    ],
+    [
+     "application-delta-layers-ui",
+     1
+    ],
+    [
+     "automation-inbound-triggers",
+     1
+    ],
+    [
+     "connector-bound-page-runtime",
+     1
+    ],
+    [
+     "data-import-wizard",
+     1
+    ],
+    [
+     "external-form-provisioning",
+     1
+    ],
+    [
+     "field-access",
+     1
+    ],
+    [
+     "form-device-fields",
+     1
+    ],
+    [
+     "frontend-foundation",
+     1
+    ],
+    [
+     "github-app-sync",
+     1
+    ],
+    [
+     "journey-designer",
+     1
+    ],
+    [
+     "nldesign-theme-selection",
+     1
+    ],
+    [
+     "openbuild-rbac",
+     1
+    ],
+    [
+     "openbuild-remote-template-store",
+     1
+    ],
+    [
+     "page-codes",
+     1
+    ],
+    [
+     "page-custom-code",
+     1
+    ],
+    [
+     "page-detail-related-items",
+     1
+    ],
+    [
+     "page-editor-coverage",
+     1
+    ],
+    [
+     "page-layout-per-type",
+     1
+    ],
+    [
+     "registration-form-builder",
+     1
+    ],
+    [
+     "standalone-server-bundle",
+     1
+    ],
+    [
+     "template-catalogue-ui",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "application-detail-overview",
+     1
+    ],
+    [
+     "settings-and-observability",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "cacc3e8"
+ },
+ {
+  "app": "decidiq",
+  "id": "decidiq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.36,
+   "lib_php_files": 917,
+   "test_classes": 1060,
+   "lib_unreferenced_by_any_test": 74,
+   "lib_without_dedicated_XTest": 322,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     66
+    ],
+    [
+     "Migration",
+     3
+    ],
+    [
+     "Support",
+     3
+    ],
+    [
+     "Flow",
+     1
+    ],
+    [
+     "Service",
+     1
+    ]
+   ],
+   "lib_loc": 178135,
+   "est_uncovered_loc": 1140
+  },
+  "newman": {
+   "routes_total": 266,
+   "routes_api": 261,
+   "api_routes_hit_any_collection": 261,
+   "api_routes_hit_ci_run_collection": 261,
+   "all_routes_hit_any": 262,
+   "requests": {
+    "total": 1587,
+    "non_app (status.php, ocs, dav, other)": 78,
+    "to_own_app": 1108,
+    "to_other_app": 7,
+    "to_openregister": 394,
+    "own_app_unmatched_route": 1
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 37,
+   "collections_run_in_ci": 37,
+   "requests_in_ci_run_collections": 1587,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 2755,
+   "covered": 738,
+   "excluded": 1245,
+   "uncovered": 772,
+   "covered_thinly": 20,
+   "pct_of_all": 26.8,
+   "pct_of_non_excluded_tool": 48.9,
+   "pct_strong_tool": 47.5,
+   "spec_files": 177,
+   "top_uncovered_specs": [
+    [
+     "p4-collaboration",
+     50
+    ],
+    [
+     "p4-integration",
+     47
+    ],
+    [
+     "p3-citizen-participation",
+     46
+    ],
+    [
+     "p2-meeting-management",
+     43
+    ],
+    [
+     "p2-minutes-and-decisions-core-t3",
+     41
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "p4-collaboration",
+     50
+    ],
+    [
+     "p4-integration",
+     47
+    ],
+    [
+     "p3-citizen-participation",
+     46
+    ],
+    [
+     "p2-meeting-management",
+     43
+    ],
+    [
+     "p2-minutes-and-decisions-core-t3",
+     41
+    ],
+    [
+     "p2-minutes-and-decisions",
+     30
+    ],
+    [
+     "meeting-core",
+     18
+    ],
+    [
+     "app-foundation",
+     16
+    ],
+    [
+     "approval-routes",
+     13
+    ],
+    [
+     "action-item-board-via-deck-leaf",
+     11
+    ],
+    [
+     "configurable-types-domain-model",
+     11
+    ],
+    [
+     "conflict-of-interest",
+     11
+    ],
+    [
+     "decidesk-manifest-v1",
+     11
+    ],
+    [
+     "interests-and-integrity",
+     11
+    ],
+    [
+     "agenda-publication",
+     10
+    ],
+    [
+     "app-navigation",
+     10
+    ],
+    [
+     "leaf-integrations",
+     10
+    ],
+    [
+     "amendment-workflow",
+     9
+    ],
+    [
+     "voting-result-publication",
+     9
+    ],
+    [
+     "decidesk-contract-decision-hub",
+     8
+    ],
+    [
+     "decision-management",
+     8
+    ],
+    [
+     "embargo-geheimhouding",
+     8
+    ],
+    [
+     "ori-api",
+     8
+    ],
+    [
+     "real-time-vote-tabulation",
+     8
+    ],
+    [
+     "vote-review-and-recount",
+     8
+    ],
+    [
+     "agenda-builder",
+     7
+    ],
+    [
+     "amendment-diff",
+     7
+    ],
+    [
+     "app-dashboard",
+     7
+    ],
+    [
+     "dashboard",
+     7
+    ],
+    [
+     "global-search",
+     7
+    ],
+    [
+     "meeting-agenda",
+     7
+    ],
+    [
+     "meeting-quorum",
+     7
+    ],
+    [
+     "motion-status-management",
+     7
+    ],
+    [
+     "portal-contribution",
+     7
+    ],
+    [
+     "real-time-ballot-distribution",
+     7
+    ],
+    [
+     "approval-route-events",
+     6
+    ],
+    [
+     "email-linking-via-email-leaf",
+     6
+    ],
+    [
+     "meeting-management",
+     6
+    ],
+    [
+     "meeting-workflow",
+     6
+    ],
+    [
+     "motion-forwarding-controls",
+     6
+    ],
+    [
+     "person-and-membership",
+     6
+    ],
+    [
+     "platform-baseline",
+     6
+    ],
+    [
+     "proxy-voting",
+     6
+    ],
+    [
+     "secret-ballot",
+     6
+    ],
+    [
+     "agenda-live-management",
+     5
+    ],
+    [
+     "discussion-via-talk-leaf",
+     5
+    ],
+    [
+     "faction-workspace-via-collectives-leaf",
+     5
+    ],
+    [
+     "governance-analytics-via-analytics-leaf",
+     5
+    ],
+    [
+     "governance-bodies",
+     5
+    ],
+    [
+     "live-voting-projection",
+     5
+    ],
+    [
+     "meeting-attendees",
+     5
+    ],
+    [
+     "member-voting-behaviour-tracking",
+     5
+    ],
+    [
+     "motion-management",
+     5
+    ],
+    [
+     "roll-call-publication",
+     5
+    ],
+    [
+     "voting-group-presets",
+     5
+    ],
+    [
+     "authorization-via-or-rbac",
+     4
+    ],
+    [
+     "beta-alignment",
+     4
+    ],
+    [
+     "decision-as-a-walked-process",
+     4
+    ],
+    [
+     "document-accessibility-check",
+     4
+    ],
+    [
+     "every-index-route-resolves",
+     4
+    ],
+    [
+     "governing-documents-register",
+     4
+    ],
+    [
+     "meeting-crud",
+     4
+    ],
+    [
+     "meeting-series",
+     4
+    ],
+    [
+     "organisation-goals",
+     4
+    ],
+    [
+     "register-seed-data",
+     4
+    ],
+    [
+     "relation-tab-ui",
+     4
+    ],
+    [
+     "activity-calendar",
+     3
+    ],
+    [
+     "admin-settings",
+     3
+    ],
+    [
+     "citizen-participation",
+     3
+    ],
+    [
+     "configuration-surface",
+     3
+    ],
+    [
+     "decision-route",
+     3
+    ],
+    [
+     "first-time-setup",
+     3
+    ],
+    [
+     "governance-body-crud",
+     3
+    ],
+    [
+     "hand-woo-diwoo-to-integriq",
+     3
+    ],
+    [
+     "l10n-locale-parity",
+     3
+    ],
+    [
+     "meeting-detail-view",
+     3
+    ],
+    [
+     "motion-amendment",
+     3
+    ],
+    [
+     "objection-advisory-committee",
+     3
+    ],
+    [
+     "questions-as-agenda-items",
+     3
+    ],
+    [
+     "retire-vve-template-surfaces",
+     3
+    ],
+    [
+     "voting-round-management",
+     3
+    ],
+    [
+     "agenda-ai-paper-summaries",
+     2
+    ],
+    [
+     "decidesk-notifications",
+     2
+    ],
+    [
+     "decision-methods",
+     2
+    ],
+    [
+     "decisions-leaf",
+     2
+    ],
+    [
+     "manifest-version-bump",
+     2
+    ],
+    [
+     "meeting-list-view",
+     2
+    ],
+    [
+     "microsoft-365-work",
+     2
+    ],
+    [
+     "nl-design-theming",
+     2
+    ],
+    [
+     "one-consultation-schema",
+     2
+    ],
+    [
+     "ori-adoption",
+     2
+    ],
+    [
+     "records-management-archiving",
+     2
+    ],
+    [
+     "room-system-link",
+     2
+    ],
+    [
+     "seed-profiles",
+     2
+    ],
+    [
+     "shared-governance-bodies",
+     2
+    ],
+    [
+     "urgent-decision-procedure",
+     2
+    ],
+    [
+     "verordeningenregister",
+     2
+    ],
+    [
+     "written-resolution",
+     2
+    ],
+    [
+     "accessibility-baseline",
+     1
+    ],
+    [
+     "apphost-adoption",
+     1
+    ],
+    [
+     "case-system-exchange",
+     1
+    ],
+    [
+     "declarative-dialect-integrity",
+     1
+    ],
+    [
+     "delegatie-mandaatregister",
+     1
+    ],
+    [
+     "example-set-cards",
+     1
+    ],
+    [
+     "integrity-disclosures-in-plain-words",
+     1
+    ],
+    [
+     "meeting-transcription",
+     1
+    ],
+    [
+     "member-onboarding-in-plain-words",
+     1
+    ],
+    [
+     "openregister-integration",
+     1
+    ],
+    [
+     "parafering-route-runtime",
+     1
+    ],
+    [
+     "planning-cycle",
+     1
+    ],
+    [
+     "preferential-ballot",
+     1
+    ],
+    [
+     "retire-the-unbuilt-rooster",
+     1
+    ],
+    [
+     "voting-system",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "governing-documents-register",
+     5
+    ],
+    [
+     "decision-management",
+     4
+    ],
+    [
+     "urgent-decision-procedure",
+     3
+    ],
+    [
+     "agenda-management",
+     1
+    ],
+    [
+     "configuration-surface",
+     1
+    ],
+    [
+     "document-metadata-fields",
+     1
+    ],
+    [
+     "meeting-detail-view",
+     1
+    ],
+    [
+     "meeting-management",
+     1
+    ],
+    [
+     "p2-meeting-management",
+     1
+    ],
+    [
+     "termijnagenda-register",
+     1
+    ],
+    [
+     "voting-round-management",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "ea322f4"
+ },
+ {
+  "app": "dossiq",
+  "id": "dossiq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.21,
+   "lib_php_files": 3265,
+   "test_classes": 3922,
+   "lib_unreferenced_by_any_test": 200,
+   "lib_without_dedicated_XTest": 1200,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     200
+    ]
+   ],
+   "lib_loc": 541781,
+   "est_uncovered_loc": 4280
+  },
+  "newman": {
+   "routes_total": 704,
+   "routes_api": 698,
+   "api_routes_hit_any_collection": 698,
+   "api_routes_hit_ci_run_collection": 698,
+   "all_routes_hit_any": 698,
+   "requests": {
+    "total": 4411,
+    "to_openregister": 714,
+    "to_own_app": 2731,
+    "to_other_app": 5,
+    "non_app (status.php, ocs, dav, other)": 961,
+    "own_app_unmatched_route": 3
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/postman",
+   "collections": 25,
+   "collections_run_in_ci": 3,
+   "requests_in_ci_run_collections": 3124,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 6604,
+   "covered": 1254,
+   "excluded": 3160,
+   "uncovered": 2190,
+   "covered_thinly": 10,
+   "pct_of_all": 19.0,
+   "pct_of_non_excluded_tool": 36.4,
+   "pct_strong_tool": 36.1,
+   "spec_files": 418,
+   "top_uncovered_specs": [
+    [
+     "portal-contribution",
+     73
+    ],
+    [
+     "woo-case-type",
+     48
+    ],
+    [
+     "supplier-portal",
+     46
+    ],
+    [
+     "case-management",
+     40
+    ],
+    [
+     "vth-module",
+     40
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "portal-contribution",
+     73
+    ],
+    [
+     "woo-case-type",
+     48
+    ],
+    [
+     "supplier-portal",
+     46
+    ],
+    [
+     "case-management",
+     40
+    ],
+    [
+     "vth-module",
+     40
+    ],
+    [
+     "admin-settings",
+     38
+    ],
+    [
+     "zaakportaal-mijngemeente",
+     37
+    ],
+    [
+     "roles-decisions",
+     36
+    ],
+    [
+     "consultation-management",
+     34
+    ],
+    [
+     "task-management",
+     33
+    ],
+    [
+     "subsidieverlening-keten",
+     31
+    ],
+    [
+     "dossiq-sociaal-domein-jeugdwet",
+     29
+    ],
+    [
+     "mandaat-matrix",
+     29
+    ],
+    [
+     "openregister-integration",
+     29
+    ],
+    [
+     "workflow-definition-engine",
+     27
+    ],
+    [
+     "kcc-klantcontact-integratie",
+     26
+    ],
+    [
+     "signalering-widgets",
+     25
+    ],
+    [
+     "case-page",
+     24
+    ],
+    [
+     "case-types",
+     24
+    ],
+    [
+     "document-zaakdossier",
+     24
+    ],
+    [
+     "milestone-tracking",
+     24
+    ],
+    [
+     "beschikking-generatie",
+     23
+    ],
+    [
+     "dossiq-sociaal-domein-participatiewet",
+     23
+    ],
+    [
+     "bezwaar-beroep-workflow",
+     22
+    ],
+    [
+     "dashboard",
+     22
+    ],
+    [
+     "doorlooptijd-dashboard",
+     22
+    ],
+    [
+     "dossiq-sociaal-domein-avg-consent",
+     22
+    ],
+    [
+     "dmn-decision-tables",
+     21
+    ],
+    [
+     "party-pages",
+     21
+    ],
+    [
+     "property-definition-management",
+     21
+    ],
+    [
+     "visual-workflow-editor",
+     21
+    ],
+    [
+     "woo-publication-via-opencatalogi",
+     20
+    ],
+    [
+     "case-dashboard-view",
+     19
+    ],
+    [
+     "dossiq-app-scaffold",
+     18
+    ],
+    [
+     "nav-dedup-and-grouping",
+     18
+    ],
+    [
+     "vth-workflow-templates",
+     18
+    ],
+    [
+     "dossiq-sociaal-domein-wmo",
+     17
+    ],
+    [
+     "besluitvorming-workflow",
+     16
+    ],
+    [
+     "complaint-management",
+     16
+    ],
+    [
+     "example-sets",
+     16
+    ],
+    [
+     "case-flow-human-steps",
+     15
+    ],
+    [
+     "first-time-setup",
+     15
+    ],
+    [
+     "case-search-and-lists",
+     14
+    ],
+    [
+     "dossiq-procurement-supplier-management",
+     14
+    ],
+    [
+     "financial-integration",
+     14
+    ],
+    [
+     "mobiel-inspectie-offline",
+     14
+    ],
+    [
+     "voorbeeldzaken-navigation",
+     14
+    ],
+    [
+     "my-work",
+     13
+    ],
+    [
+     "burger-notifications",
+     12
+    ],
+    [
+     "case-type-packages",
+     12
+    ],
+    [
+     "enforcement-lhs",
+     12
+    ],
+    [
+     "example-set-case-list",
+     12
+    ],
+    [
+     "zaaktype-versioning",
+     12
+    ],
+    [
+     "case-map-overview",
+     11
+    ],
+    [
+     "document-projection",
+     11
+    ],
+    [
+     "intake-from-a-channel",
+     11
+    ],
+    [
+     "advice-management",
+     10
+    ],
+    [
+     "case-bulk-status-transition",
+     10
+    ],
+    [
+     "case-search-via-or-unified-search",
+     10
+    ],
+    [
+     "dossiq-procurement-contract-lifecycle",
+     10
+    ],
+    [
+     "dossiq-procurement-tender-management",
+     10
+    ],
+    [
+     "example-set",
+     10
+    ],
+    [
+     "my-work-landing",
+     10
+    ],
+    [
+     "ncvue-w2-leaves-adoption",
+     10
+    ],
+    [
+     "quality-gates",
+     10
+    ],
+    [
+     "result-type-management",
+     10
+    ],
+    [
+     "status-transition-engine",
+     10
+    ],
+    [
+     "task-list",
+     10
+    ],
+    [
+     "woo-request-intake",
+     10
+    ],
+    [
+     "case-lists",
+     9
+    ],
+    [
+     "dossiq-procurement-publication-platform",
+     9
+    ],
+    [
+     "frontend-locale-completeness",
+     9
+    ],
+    [
+     "inspection-checklists",
+     9
+    ],
+    [
+     "process-step-configuration",
+     9
+    ],
+    [
+     "termijnbewaking-schemas",
+     9
+    ],
+    [
+     "automatic-actions",
+     8
+    ],
+    [
+     "besluitvorming-leaf",
+     8
+    ],
+    [
+     "case-email-integration",
+     8
+    ],
+    [
+     "case-status-machinery",
+     8
+    ],
+    [
+     "dossiq-config-to-settings",
+     8
+    ],
+    [
+     "dossiq-procurement-compliance",
+     8
+    ],
+    [
+     "dossiq-procurement-evaluation-award",
+     8
+    ],
+    [
+     "dossiq-procurement-system-integration",
+     8
+    ],
+    [
+     "getting-started-tour",
+     8
+    ],
+    [
+     "role-based-step-routing",
+     8
+    ],
+    [
+     "workflow-definition-model",
+     8
+    ],
+    [
+     "workflow-import-export",
+     8
+    ],
+    [
+     "avg-verwerkingenlogging",
+     7
+    ],
+    [
+     "bezwaar-advisory-committee",
+     7
+    ],
+    [
+     "case-history-surface",
+     7
+    ],
+    [
+     "case-type-header-actions",
+     7
+    ],
+    [
+     "contract-decision-delegation",
+     7
+    ],
+    [
+     "document-access-exception",
+     7
+    ],
+    [
+     "friendly-case-create-form",
+     7
+    ],
+    [
+     "migrate-status-engine-to-or-lifecycle",
+     7
+    ],
+    [
+     "remaining-decision-delegation",
+     7
+    ],
+    [
+     "role-routing-via-or-rbac",
+     7
+    ],
+    [
+     "tenant-compliance",
+     7
+    ],
+    [
+     "tenant-organisation-boundary",
+     7
+    ],
+    [
+     "termijn-binding",
+     7
+    ],
+    [
+     "werkvoorraad-intelligent-queue",
+     7
+    ],
+    [
+     "ai-features-on-the-case",
+     6
+    ],
+    [
+     "berichtenbox-integration",
+     6
+    ],
+    [
+     "bezwaar-lifecycle",
+     6
+    ],
+    [
+     "case-type-navigation",
+     6
+    ],
+    [
+     "case-type-seed-data",
+     6
+    ],
+    [
+     "dossiq-procurement-spend-analytics-integration",
+     6
+    ],
+    [
+     "objections-appeals-nav-group",
+     6
+    ],
+    [
+     "pipelinq-consumption",
+     6
+    ],
+    [
+     "reassignment-bulk-action",
+     6
+    ],
+    [
+     "security-hardening",
+     6
+    ],
+    [
+     "task-page",
+     6
+    ],
+    [
+     "tenant-configuration",
+     6
+    ],
+    [
+     "termijn-reporting",
+     6
+    ],
+    [
+     "avg-processing-surface",
+     5
+    ],
+    [
+     "bezwaar-awb-audit-trail",
+     5
+    ],
+    [
+     "case-access",
+     5
+    ],
+    [
+     "case-access-control",
+     5
+    ],
+    [
+     "case-assistant-via-hermiq",
+     5
+    ],
+    [
+     "case-configuration-i18n",
+     5
+    ],
+    [
+     "case-session-with-parties-and-minutes",
+     5
+    ],
+    [
+     "dossiq-canonical-store-api",
+     5
+    ],
+    [
+     "example-set-lindelaan-in-progress",
+     5
+    ],
+    [
+     "handler-vervanging-waarneming",
+     5
+    ],
+    [
+     "leaf-integrations",
+     5
+    ],
+    [
+     "people-on-the-case",
+     5
+    ],
+    [
+     "related-case-linking",
+     5
+    ],
+    [
+     "semantic-case-intake",
+     5
+    ],
+    [
+     "spec-anchor-convention",
+     5
+    ],
+    [
+     "tenant-billing",
+     5
+    ],
+    [
+     "tenant-quotas",
+     5
+    ],
+    [
+     "tenant-tables-in-words",
+     5
+    ],
+    [
+     "vth-admin-settings",
+     5
+    ],
+    [
+     "vth-beschikking-generation",
+     5
+    ],
+    [
+     "vth-config-foundation",
+     5
+    ],
+    [
+     "workflow-definitions-to-flow",
+     5
+    ],
+    [
+     "authz-bypass-fixes",
+     4
+    ],
+    [
+     "beta-alignment",
+     4
+    ],
+    [
+     "case-dialogs",
+     4
+    ],
+    [
+     "case-leaf",
+     4
+    ],
+    [
+     "case-reviewer-access",
+     4
+    ],
+    [
+     "case-type-publish-validation",
+     4
+    ],
+    [
+     "decision-making-surface",
+     4
+    ],
+    [
+     "dossiq-object-store",
+     4
+    ],
+    [
+     "dossiq-store-surface",
+     4
+    ],
+    [
+     "dwangsom-calculation",
+     4
+    ],
+    [
+     "initiator-display",
+     4
+    ],
+    [
+     "initiator-selection",
+     4
+    ],
+    [
+     "kcc-werkplek-zaaksysteem-bridge",
+     4
+    ],
+    [
+     "migrate-committees-to-decidiq",
+     4
+    ],
+    [
+     "ori-removal",
+     4
+    ],
+    [
+     "pdok-consumer",
+     4
+    ],
+    [
+     "personal-settings-surface",
+     4
+    ],
+    [
+     "tenant-auth",
+     4
+    ],
+    [
+     "tenant-crud-lifecycle",
+     4
+    ],
+    [
+     "tenant-lifecycle",
+     4
+    ],
+    [
+     "tenant-onboarding",
+     4
+    ],
+    [
+     "tenant-provisioning",
+     4
+    ],
+    [
+     "tenant-schemas",
+     4
+    ],
+    [
+     "termijn-escalation",
+     4
+    ],
+    [
+     "termijnbewaking-op-engine-timers",
+     4
+    ],
+    [
+     "unit-test-coverage",
+     4
+    ],
+    [
+     "vth-case-type-seed",
+     4
+    ],
+    [
+     "woo-llm-anonymisation",
+     4
+    ],
+    [
+     "woo-review-triage",
+     4
+    ],
+    [
+     "automatic-actions-surface",
+     3
+    ],
+    [
+     "beroep-escalation",
+     3
+    ],
+    [
+     "bezwaar-rest-api",
+     3
+    ],
+    [
+     "case-intake-destination",
+     3
+    ],
+    [
+     "case-plan-read",
+     3
+    ],
+    [
+     "document-assessment",
+     3
+    ],
+    [
+     "document-clearance",
+     3
+    ],
+    [
+     "enforcement-advice-page",
+     3
+    ],
+    [
+     "federated-case-collaboration",
+     3
+    ],
+    [
+     "files-review-row-verdict",
+     3
+    ],
+    [
+     "inbound-mail-filters",
+     3
+    ],
+    [
+     "kcc-routing",
+     3
+    ],
+    [
+     "notification-labels",
+     3
+    ],
+    [
+     "tenant-isolation",
+     3
+    ],
+    [
+     "termijn-pause-extension",
+     3
+    ],
+    [
+     "vth-quality-docs",
+     3
+    ],
+    [
+     "vth-testing",
+     3
+    ],
+    [
+     "zakenkaart-map-list",
+     3
+    ],
+    [
+     "zuiddrecht-example-set",
+     3
+    ],
+    [
+     "admin-detail-folder-tabs",
+     2
+    ],
+    [
+     "admin-settings-surface",
+     2
+    ],
+    [
+     "advice-requested-notice",
+     2
+    ],
+    [
+     "analytics-dashboard-surface",
+     2
+    ],
+    [
+     "brk-woz-register-adapters",
+     2
+    ],
+    [
+     "case-appointment-via-calendar-leaf",
+     2
+    ],
+    [
+     "case-documents-merge-via-filinq-leaf",
+     2
+    ],
+    [
+     "case-linked-card",
+     2
+    ],
+    [
+     "case-linked-projects",
+     2
+    ],
+    [
+     "case-money-is-configuration",
+     2
+    ],
+    [
+     "case-record-import",
+     2
+    ],
+    [
+     "case-share-via-shares-leaf",
+     2
+    ],
+    [
+     "case-type-overview-cards",
+     2
+    ],
+    [
+     "case-type-side-cards-per-tab",
+     2
+    ],
+    [
+     "cases-on-team-pages",
+     2
+    ],
+    [
+     "decision-document",
+     2
+    ],
+    [
+     "decision-tables",
+     2
+    ],
+    [
+     "dialog-board-fields",
+     2
+    ],
+    [
+     "document-integrity-check",
+     2
+    ],
+    [
+     "document-redaction",
+     2
+    ],
+    [
+     "example-set-dashboard-data",
+     2
+    ],
+    [
+     "example-set-supplier-contracts",
+     2
+    ],
+    [
+     "generate-fills-per-template",
+     2
+    ],
+    [
+     "lhs-advice",
+     2
+    ],
+    [
+     "obligations-placed-at-intake",
+     2
+    ],
+    [
+     "organisation-header-actions",
+     2
+    ],
+    [
+     "process-mining",
+     2
+    ],
+    [
+     "procurement-pages",
+     2
+    ],
+    [
+     "record-template-start",
+     2
+    ],
+    [
+     "remedy-lodging",
+     2
+    ],
+    [
+     "retire-cmmn-caseplanstate",
+     2
+    ],
+    [
+     "saved-filters-manage-and-defaults",
+     2
+    ],
+    [
+     "tenant-subscription",
+     2
+    ],
+    [
+     "termijn-verification-admin",
+     2
+    ],
+    [
+     "vth-dso-integration",
+     2
+    ],
+    [
+     "vth-lhso-classification",
+     2
+    ],
+    [
+     "vth-mobile-inspection",
+     2
+    ],
+    [
+     "woo-request-scoped-access",
+     2
+    ],
+    [
+     "woo-review-reports",
+     2
+    ],
+    [
+     "ai-oversight",
+     1
+    ],
+    [
+     "ai-oversight-log",
+     1
+    ],
+    [
+     "apphost-adoption",
+     1
+    ],
+    [
+     "board-live-conversation-row",
+     1
+    ],
+    [
+     "brp-register",
+     1
+    ],
+    [
+     "case-access-purpose",
+     1
+    ],
+    [
+     "case-field-filters-on-properties",
+     1
+    ],
+    [
+     "case-knowledge-base",
+     1
+    ],
+    [
+     "case-last-activity-at",
+     1
+    ],
+    [
+     "case-location-surface",
+     1
+    ],
+    [
+     "case-messages",
+     1
+    ],
+    [
+     "case-roles-board-rows-r40",
+     1
+    ],
+    [
+     "case-roles-role-line-and-party-kinds",
+     1
+    ],
+    [
+     "case-type-list-layout",
+     1
+    ],
+    [
+     "case-type-page-no-follow",
+     1
+    ],
+    [
+     "case-type-version-chain",
+     1
+    ],
+    [
+     "case-type-views-under-more",
+     1
+    ],
+    [
+     "cases-filter-labels-for-views",
+     1
+    ],
+    [
+     "catalogue",
+     1
+    ],
+    [
+     "contact-log-skips-automatic",
+     1
+    ],
+    [
+     "conversation-channel-icons",
+     1
+    ],
+    [
+     "dashboard-rows-clear",
+     1
+    ],
+    [
+     "deelzaak-support",
+     1
+    ],
+    [
+     "document-compare",
+     1
+    ],
+    [
+     "domain-lists",
+     1
+    ],
+    [
+     "dossiq-pills-library-tag",
+     1
+    ],
+    [
+     "dso-omgevingsloket",
+     1
+    ],
+    [
+     "email-case-matching",
+     1
+    ],
+    [
+     "end-of-day-manifest",
+     1
+    ],
+    [
+     "enforcement-advice",
+     1
+    ],
+    [
+     "environment-organisation-page",
+     1
+    ],
+    [
+     "example-set-board-saved-views",
+     1
+    ],
+    [
+     "example-set-contacts-companies",
+     1
+    ],
+    [
+     "example-set-decided-terms",
+     1
+    ],
+    [
+     "example-set-field-task-contact",
+     1
+    ],
+    [
+     "example-set-installs-as-written",
+     1
+    ],
+    [
+     "example-set-pieters-work",
+     1
+    ],
+    [
+     "features-overlay-category",
+     1
+    ],
+    [
+     "first-load-onboarding",
+     1
+    ],
+    [
+     "flow-nodes-to-their-owners",
+     1
+    ],
+    [
+     "frontend-build-hygiene",
+     1
+    ],
+    [
+     "gis-integration",
+     1
+    ],
+    [
+     "index-list-labels",
+     1
+    ],
+    [
+     "ingebrekestelling",
+     1
+    ],
+    [
+     "iv3-taakveld-2023-refinement",
+     1
+    ],
+    [
+     "lhs-decision-table",
+     1
+    ],
+    [
+     "libresign-besluit-signing",
+     1
+    ],
+    [
+     "mandate-matrix",
+     1
+    ],
+    [
+     "menu-board-icons",
+     1
+    ],
+    [
+     "multi-tenancy",
+     1
+    ],
+    [
+     "my-work-waiting-longest",
+     1
+    ],
+    [
+     "notices-table-reads-its-schema",
+     1
+    ],
+    [
+     "numbered-document-series",
+     1
+    ],
+    [
+     "organisation-edit",
+     1
+    ],
+    [
+     "organisation-history-tab",
+     1
+    ],
+    [
+     "performance-hardening",
+     1
+    ],
+    [
+     "portal-channel-label",
+     1
+    ],
+    [
+     "process-mining-bottlenecks",
+     1
+    ],
+    [
+     "realtime-updates-ui",
+     1
+    ],
+    [
+     "requester-identified-at-intake",
+     1
+    ],
+    [
+     "retention-report",
+     1
+    ],
+    [
+     "review-files-long-date",
+     1
+    ],
+    [
+     "settings-navigation",
+     1
+    ],
+    [
+     "sign-phrases-translated",
+     1
+    ],
+    [
+     "step-progress",
+     1
+    ],
+    [
+     "tenant-mandate-table",
+     1
+    ],
+    [
+     "term-extension-limit",
+     1
+    ],
+    [
+     "termijnen-week-and-footnote",
+     1
+    ],
+    [
+     "user-preferences",
+     1
+    ],
+    [
+     "verdict-row-cites-its-ground",
+     1
+    ],
+    [
+     "woo-delivered-set",
+     1
+    ],
+    [
+     "woo-parties-configuration",
+     1
+    ],
+    [
+     "woo-refusal-grounds",
+     1
+    ],
+    [
+     "workplace",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "case-management",
+     3
+    ],
+    [
+     "document-review",
+     2
+    ],
+    [
+     "my-work",
+     2
+    ],
+    [
+     "case-flow-human-steps",
+     1
+    ],
+    [
+     "case-types",
+     1
+    ],
+    [
+     "dossiq-sociaal-domein-avg-consent",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "66741a02"
+ },
+ {
+  "app": "filinq",
+  "id": "filinq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.11,
+   "lib_php_files": 1326,
+   "test_classes": 1293,
+   "lib_unreferenced_by_any_test": 146,
+   "lib_without_dedicated_XTest": 552,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     107
+    ],
+    [
+     "Service",
+     34
+    ],
+    [
+     "Controller",
+     3
+    ],
+    [
+     "Exception",
+     2
+    ]
+   ],
+   "lib_loc": 221426,
+   "est_uncovered_loc": 1971
+  },
+  "newman": {
+   "routes_total": 355,
+   "routes_api": 351,
+   "api_routes_hit_any_collection": 351,
+   "api_routes_hit_ci_run_collection": 351,
+   "all_routes_hit_any": 352,
+   "requests": {
+    "total": 1405,
+    "to_openregister": 15,
+    "non_app (status.php, ocs, dav, other)": 139,
+    "to_own_app": 1250,
+    "own_app_unmatched_route": 66,
+    "to_other_app": 1
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 18,
+   "collections_run_in_ci": 15,
+   "requests_in_ci_run_collections": 1376,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 2499,
+   "covered": 551,
+   "excluded": 1733,
+   "uncovered": 215,
+   "covered_thinly": 2,
+   "pct_of_all": 22.0,
+   "pct_of_non_excluded_tool": 71.9,
+   "pct_strong_tool": 71.7,
+   "spec_files": 143,
+   "top_uncovered_specs": [
+    [
+     "anonymization",
+     34
+    ],
+    [
+     "document-register",
+     18
+    ],
+    [
+     "document-signing",
+     15
+    ],
+    [
+     "register-i18n",
+     15
+    ],
+    [
+     "document-creatie-sjablonen",
+     10
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "anonymization",
+     34
+    ],
+    [
+     "document-register",
+     18
+    ],
+    [
+     "document-signing",
+     15
+    ],
+    [
+     "register-i18n",
+     15
+    ],
+    [
+     "document-creatie-sjablonen",
+     10
+    ],
+    [
+     "consent-management",
+     6
+    ],
+    [
+     "dossier-register",
+     6
+    ],
+    [
+     "filinq-mcp-surface",
+     6
+    ],
+    [
+     "letter-correspondence-generation",
+     6
+    ],
+    [
+     "publication-consent",
+     6
+    ],
+    [
+     "consumer-schema-authorization-audit",
+     5
+    ],
+    [
+     "entity-publication-policies",
+     5
+    ],
+    [
+     "office-suite-portability",
+     5
+    ],
+    [
+     "archiefwet-retention-engine",
+     4
+    ],
+    [
+     "document-waarmerk-certification",
+     4
+    ],
+    [
+     "dossier-management-ui",
+     4
+    ],
+    [
+     "pdf-conversion",
+     4
+    ],
+    [
+     "anonymisation-prohibition-gate",
+     3
+    ],
+    [
+     "anonymization-entity-review",
+     3
+    ],
+    [
+     "anonymization-review-workbench",
+     3
+    ],
+    [
+     "beta-alignment",
+     3
+    ],
+    [
+     "digital-signing-integration",
+     3
+    ],
+    [
+     "document-sanitization",
+     3
+    ],
+    [
+     "folder-analysis-anonymization",
+     3
+    ],
+    [
+     "inbound-auto-classification",
+     3
+    ],
+    [
+     "pdfua-verapdf-matterhorn",
+     3
+    ],
+    [
+     "document-webhooks",
+     2
+    ],
+    [
+     "edit-through-the-open-editor",
+     2
+    ],
+    [
+     "entity-search",
+     2
+    ],
+    [
+     "multi-tenant-hardening",
+     2
+    ],
+    [
+     "nl-locale-parity",
+     2
+    ],
+    [
+     "portal-contribution",
+     2
+    ],
+    [
+     "print-preview",
+     2
+    ],
+    [
+     "redaction-output-guarantee",
+     2
+    ],
+    [
+     "admin-settings",
+     1
+    ],
+    [
+     "batch-anonymization",
+     1
+    ],
+    [
+     "bulk-signing-field-builder",
+     1
+    ],
+    [
+     "document-chart-embedding",
+     1
+    ],
+    [
+     "document-validation-checks",
+     1
+    ],
+    [
+     "document-versions",
+     1
+    ],
+    [
+     "e-discovery-legal-hold",
+     1
+    ],
+    [
+     "eml-preview",
+     1
+    ],
+    [
+     "generation-drafts",
+     1
+    ],
+    [
+     "grondslag-proposal",
+     1
+    ],
+    [
+     "keyboard-and-screen-reader-access",
+     1
+    ],
+    [
+     "leaves-library-card",
+     1
+    ],
+    [
+     "orphaned-surface-restoration",
+     1
+    ],
+    [
+     "pdfa3-conversion",
+     1
+    ],
+    [
+     "refusal-grounds-source",
+     1
+    ],
+    [
+     "signature-verification-portal",
+     1
+    ],
+    [
+     "signing-via-or-approval-with-provider-plugins",
+     1
+    ],
+    [
+     "verapdf-validation",
+     1
+    ],
+    [
+     "woo-publicatie-pipeline",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "admin-settings",
+     2
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "0469f2d"
+ },
+ {
+  "app": "hermiq",
+  "id": "hermiq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.01,
+   "lib_php_files": 1140,
+   "test_classes": 1139,
+   "lib_unreferenced_by_any_test": 50,
+   "lib_without_dedicated_XTest": 502,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     46
+    ],
+    [
+     "Repair",
+     2
+    ],
+    [
+     "Service",
+     1
+    ],
+    [
+     "Migration",
+     1
+    ]
+   ],
+   "lib_loc": 216523,
+   "est_uncovered_loc": 2144
+  },
+  "newman": {
+   "routes_total": 320,
+   "routes_api": 317,
+   "api_routes_hit_any_collection": 317,
+   "api_routes_hit_ci_run_collection": 317,
+   "all_routes_hit_any": 318,
+   "requests": {
+    "total": 1838,
+    "non_app (status.php, ocs, dav, other)": 87,
+    "to_own_app": 1660,
+    "to_openregister": 91,
+    "own_app_unmatched_route": 1
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 26,
+   "collections_run_in_ci": 26,
+   "requests_in_ci_run_collections": 1838,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 1820,
+   "covered": 236,
+   "excluded": 1323,
+   "uncovered": 261,
+   "covered_thinly": 1,
+   "pct_of_all": 13.0,
+   "pct_of_non_excluded_tool": 47.5,
+   "pct_strong_tool": 47.3,
+   "spec_files": 127,
+   "top_uncovered_specs": [
+    [
+     "agent-management-ui",
+     16
+    ],
+    [
+     "flow-authoring",
+     15
+    ],
+    [
+     "agent-object-leaf",
+     11
+    ],
+    [
+     "flow-canvas",
+     10
+    ],
+    [
+     "manifest-driven-pages",
+     10
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "agent-management-ui",
+     16
+    ],
+    [
+     "flow-authoring",
+     15
+    ],
+    [
+     "agent-object-leaf",
+     11
+    ],
+    [
+     "flow-canvas",
+     10
+    ],
+    [
+     "manifest-driven-pages",
+     10
+    ],
+    [
+     "agent-template-github-store",
+     8
+    ],
+    [
+     "instant-talk",
+     8
+    ],
+    [
+     "talk-agent-sessions",
+     8
+    ],
+    [
+     "talk-chat-bridge",
+     8
+    ],
+    [
+     "talk-room-grouping",
+     7
+    ],
+    [
+     "app-connections",
+     6
+    ],
+    [
+     "inapp-settings-section",
+     6
+    ],
+    [
+     "talk-approval-reactions",
+     5
+    ],
+    [
+     "talk-shared-sessions",
+     5
+    ],
+    [
+     "agent-credentials",
+     4
+    ],
+    [
+     "ai-oversight",
+     4
+    ],
+    [
+     "session-surface",
+     4
+    ],
+    [
+     "skill-self-improvement",
+     4
+    ],
+    [
+     "skills-catalog",
+     4
+    ],
+    [
+     "taskprocessing-provide-text2text",
+     4
+    ],
+    [
+     "agent-engine-port",
+     3
+    ],
+    [
+     "agent-template-gallery",
+     3
+    ],
+    [
+     "agent-tool-governance",
+     3
+    ],
+    [
+     "ai-feature-governance",
+     3
+    ],
+    [
+     "beta-alignment",
+     3
+    ],
+    [
+     "custom-tools",
+     3
+    ],
+    [
+     "knowledge-bases",
+     3
+    ],
+    [
+     "nc-native-tools",
+     3
+    ],
+    [
+     "talk-chat-bridge-schema",
+     3
+    ],
+    [
+     "agent-capability-reach",
+     2
+    ],
+    [
+     "agent-evals",
+     2
+    ],
+    [
+     "agent-memory",
+     2
+    ],
+    [
+     "agent-schedule",
+     2
+    ],
+    [
+     "agent-workspace",
+     2
+    ],
+    [
+     "algoritmeregister-publication",
+     2
+    ],
+    [
+     "anthropic-agent-provider",
+     2
+    ],
+    [
+     "app-manifest",
+     2
+    ],
+    [
+     "compliance-control-packs",
+     2
+    ],
+    [
+     "context-documents",
+     2
+    ],
+    [
+     "dashboard-org-widgets",
+     2
+    ],
+    [
+     "dashboard-page",
+     2
+    ],
+    [
+     "deep-research",
+     2
+    ],
+    [
+     "i18n-completeness",
+     2
+    ],
+    [
+     "multi-tenant-ops",
+     2
+    ],
+    [
+     "report-similarity",
+     2
+    ],
+    [
+     "reports",
+     2
+    ],
+    [
+     "run-analytics",
+     2
+    ],
+    [
+     "run-audit-log",
+     2
+    ],
+    [
+     "run-replay-and-dry-run",
+     2
+    ],
+    [
+     "session-participants",
+     2
+    ],
+    [
+     "skill-maturity",
+     2
+    ],
+    [
+     "structured-tool-grants",
+     2
+    ],
+    [
+     "sub-agent-delegation",
+     2
+    ],
+    [
+     "talk-delivery",
+     2
+    ],
+    [
+     "taskprocessing-consume-ui",
+     2
+    ],
+    [
+     "testing-strategy",
+     2
+    ],
+    [
+     "warm-start-and-cli-step-visibility",
+     2
+    ],
+    [
+     "admin-settings-page",
+     1
+    ],
+    [
+     "admin-ui",
+     1
+    ],
+    [
+     "agent-capability-profile",
+     1
+    ],
+    [
+     "agent-context-system",
+     1
+    ],
+    [
+     "agent-data-migration",
+     1
+    ],
+    [
+     "agent-engine-schemas",
+     1
+    ],
+    [
+     "agent-guardrails",
+     1
+    ],
+    [
+     "ai-feature-admin-surface",
+     1
+    ],
+    [
+     "app-runtime-requirements",
+     1
+    ],
+    [
+     "chat-attachments",
+     1
+    ],
+    [
+     "code-sandbox",
+     1
+    ],
+    [
+     "companion-everywhere",
+     1
+    ],
+    [
+     "configuration-initialization",
+     1
+    ],
+    [
+     "contextagent-provider",
+     1
+    ],
+    [
+     "conversational-intake",
+     1
+    ],
+    [
+     "document-chat",
+     1
+    ],
+    [
+     "first-time-setup",
+     1
+    ],
+    [
+     "flow-agent-listener",
+     1
+    ],
+    [
+     "frontend-data-stores",
+     1
+    ],
+    [
+     "hermiq-agent-application-slug",
+     1
+    ],
+    [
+     "hermiq-domain-mcp-tools",
+     1
+    ],
+    [
+     "hermiq-mcp-adoption",
+     1
+    ],
+    [
+     "human-approval-gate",
+     1
+    ],
+    [
+     "remote-agents",
+     1
+    ],
+    [
+     "session-channel-continuity",
+     1
+    ],
+    [
+     "session-data-migration",
+     1
+    ],
+    [
+     "session-entity-links",
+     1
+    ],
+    [
+     "skills-marketplace",
+     1
+    ],
+    [
+     "talk-approval-reactions-schema",
+     1
+    ],
+    [
+     "tenant-model-policy",
+     1
+    ],
+    [
+     "vector-rag",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "first-time-setup",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "88b1778"
+ },
+ {
+  "app": "humaniq",
+  "id": "humaniq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.37,
+   "lib_php_files": 893,
+   "test_classes": 847,
+   "lib_unreferenced_by_any_test": 138,
+   "lib_without_dedicated_XTest": 390,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     71
+    ],
+    [
+     "Service",
+     49
+    ],
+    [
+     "Payroll",
+     6
+    ],
+    [
+     "Listener",
+     3
+    ],
+    [
+     "Flow",
+     2
+    ]
+   ],
+   "lib_loc": 151990,
+   "est_uncovered_loc": 958
+  },
+  "newman": {
+   "routes_total": 119,
+   "routes_api": 115,
+   "api_routes_hit_any_collection": 115,
+   "api_routes_hit_ci_run_collection": 115,
+   "all_routes_hit_any": 117,
+   "requests": {
+    "total": 486,
+    "non_app (status.php, ocs, dav, other)": 15,
+    "to_own_app": 403,
+    "to_openregister": 68,
+    "own_app_unmatched_route": 9
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/postman",
+   "collections": 3,
+   "collections_run_in_ci": 3,
+   "requests_in_ci_run_collections": 486,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 1681,
+   "covered": 221,
+   "excluded": 1392,
+   "uncovered": 68,
+   "covered_thinly": 2,
+   "pct_of_all": 13.1,
+   "pct_of_non_excluded_tool": 76.5,
+   "pct_strong_tool": 75.8,
+   "spec_files": 151,
+   "top_uncovered_specs": [
+    [
+     "hours-leaf",
+     10
+    ],
+    [
+     "beta-alignment",
+     3
+    ],
+    [
+     "humaniq-dashboard-steering-indicators",
+     3
+    ],
+    [
+     "humaniq-manifest-pipeline",
+     3
+    ],
+    [
+     "verzuim-analytics-widgets",
+     3
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "hours-leaf",
+     10
+    ],
+    [
+     "beta-alignment",
+     3
+    ],
+    [
+     "humaniq-dashboard-steering-indicators",
+     3
+    ],
+    [
+     "humaniq-manifest-pipeline",
+     3
+    ],
+    [
+     "verzuim-analytics-widgets",
+     3
+    ],
+    [
+     "audit-trail-payroll",
+     2
+    ],
+    [
+     "avg-dsr",
+     2
+    ],
+    [
+     "hris-api-public",
+     2
+    ],
+    [
+     "interview-scheduling",
+     2
+    ],
+    [
+     "irma-digid-auth",
+     2
+    ],
+    [
+     "mijn-hr-self-service",
+     2
+    ],
+    [
+     "portal-contribution",
+     2
+    ],
+    [
+     "time-entry-capture",
+     2
+    ],
+    [
+     "wkr-administration",
+     2
+    ],
+    [
+     "asset-management",
+     1
+    ],
+    [
+     "bhv-organisatie",
+     1
+    ],
+    [
+     "cao-library",
+     1
+    ],
+    [
+     "comp-cycles",
+     1
+    ],
+    [
+     "employee-and-contract-records",
+     1
+    ],
+    [
+     "employee-relations-cases",
+     1
+    ],
+    [
+     "functiehuis-hr21",
+     1
+    ],
+    [
+     "hours-leaf-delivery",
+     1
+    ],
+    [
+     "hr-signals",
+     1
+    ],
+    [
+     "humaniq-docudesk-documents",
+     1
+    ],
+    [
+     "humaniq-mcp-surface",
+     1
+    ],
+    [
+     "loonaangifte-filing-lifecycle",
+     1
+    ],
+    [
+     "mss-team-scope",
+     1
+    ],
+    [
+     "offboarding-completion",
+     1
+    ],
+    [
+     "offboarding-wizard",
+     1
+    ],
+    [
+     "onboarding-wizard",
+     1
+    ],
+    [
+     "payroll-core-engine",
+     1
+    ],
+    [
+     "payroll-core-schema",
+     1
+    ],
+    [
+     "payroll-mutation-reports",
+     1
+    ],
+    [
+     "payroll-reservation-payouts",
+     1
+    ],
+    [
+     "payroll-run-checks",
+     1
+    ],
+    [
+     "pension-filing-upa-mvp",
+     1
+    ],
+    [
+     "portal-audiences",
+     1
+    ],
+    [
+     "recruiting-vacancies",
+     1
+    ],
+    [
+     "retro-adjustments",
+     1
+    ],
+    [
+     "rostering",
+     1
+    ],
+    [
+     "uitzend-flexpool",
+     1
+    ],
+    [
+     "verzuim-wvp",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "hr-list-export",
+     1
+    ],
+    [
+     "leave-buy-sell",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "363d33d"
+ },
+ {
+  "app": "integriq",
+  "id": "integriq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.26,
+   "lib_php_files": 2331,
+   "test_classes": 2196,
+   "lib_unreferenced_by_any_test": 142,
+   "lib_without_dedicated_XTest": 1118,
+   "unreferenced_top_dirs": [
+    [
+     "Service",
+     89
+    ],
+    [
+     "Flow",
+     16
+    ],
+    [
+     "Controller",
+     7
+    ],
+    [
+     "Auth",
+     4
+    ],
+    [
+     "Sources",
+     2
+    ]
+   ],
+   "lib_loc": 408221,
+   "est_uncovered_loc": 3021
+  },
+  "newman": {
+   "routes_total": 410,
+   "routes_api": 370,
+   "api_routes_hit_any_collection": 370,
+   "api_routes_hit_ci_run_collection": 370,
+   "all_routes_hit_any": 378,
+   "requests": {
+    "total": 1818,
+    "to_openregister": 137,
+    "to_own_app": 1216,
+    "non_app (status.php, ocs, dav, other)": 454,
+    "own_app_unmatched_route": 12,
+    "to_other_app": 11
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/postman",
+   "collections": 29,
+   "collections_run_in_ci": 27,
+   "requests_in_ci_run_collections": 1742,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 3184,
+   "covered": 377,
+   "excluded": 2539,
+   "uncovered": 268,
+   "covered_thinly": 15,
+   "pct_of_all": 11.8,
+   "pct_of_non_excluded_tool": 58.4,
+   "pct_strong_tool": 56.1,
+   "spec_files": 170,
+   "top_uncovered_specs": [
+    [
+     "ibabs-notubiz-connector",
+     35
+    ],
+    [
+     "dso-omgevingsloket",
+     34
+    ],
+    [
+     "flow-orchestration",
+     24
+    ],
+    [
+     "source-management",
+     10
+    ],
+    [
+     "openconnector-direct-or-usage",
+     8
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "ibabs-notubiz-connector",
+     35
+    ],
+    [
+     "dso-omgevingsloket",
+     34
+    ],
+    [
+     "flow-orchestration",
+     24
+    ],
+    [
+     "source-management",
+     10
+    ],
+    [
+     "openconnector-direct-or-usage",
+     8
+    ],
+    [
+     "openconnector-frontend-vue-rewrite",
+     8
+    ],
+    [
+     "openconnector-comprehensive-tests",
+     7
+    ],
+    [
+     "openconnector-storage-migration",
+     6
+    ],
+    [
+     "rule-pipeline",
+     6
+    ],
+    [
+     "data-infra-connectors",
+     5
+    ],
+    [
+     "mapping-and-search",
+     5
+    ],
+    [
+     "synchronization-files",
+     5
+    ],
+    [
+     "digid-eherkenning-auth-adapter",
+     4
+    ],
+    [
+     "endpoint-runtime",
+     4
+    ],
+    [
+     "execution-trace",
+     4
+    ],
+    [
+     "job-management",
+     4
+    ],
+    [
+     "rule-editor-ui",
+     4
+    ],
+    [
+     "adapter-configuration",
+     3
+    ],
+    [
+     "endpoint-workspace-connectors",
+     3
+    ],
+    [
+     "hr-data-exchange",
+     3
+    ],
+    [
+     "openconnector-app-manifest",
+     3
+    ],
+    [
+     "outbound-call-log",
+     3
+    ],
+    [
+     "outbound-message-log",
+     3
+    ],
+    [
+     "outbound-sender-identity",
+     3
+    ],
+    [
+     "platform-properties",
+     3
+    ],
+    [
+     "staff-timetable-sync",
+     3
+    ],
+    [
+     "document-cms-connectors",
+     2
+    ],
+    [
+     "document-generation-vendor-adapter",
+     2
+    ],
+    [
+     "endoflife-date-source",
+     2
+    ],
+    [
+     "endpoint-job-editor-ui",
+     2
+    ],
+    [
+     "idp-broker-configuration",
+     2
+    ],
+    [
+     "idp-broker-yivi",
+     2
+    ],
+    [
+     "integration-leaves",
+     2
+    ],
+    [
+     "kiss-kcc-bridge",
+     2
+    ],
+    [
+     "logs-and-statistics",
+     2
+    ],
+    [
+     "lti-platform",
+     2
+    ],
+    [
+     "openconnector-or-adoption",
+     2
+    ],
+    [
+     "stuf-zkn-bridge",
+     2
+    ],
+    [
+     "sync-editor-ui",
+     2
+    ],
+    [
+     "tables-bridge",
+     2
+    ],
+    [
+     "api-design-rules",
+     1
+    ],
+    [
+     "app-shell-and-logs-ui",
+     1
+    ],
+    [
+     "apphost-adoption",
+     1
+    ],
+    [
+     "approval-workflow",
+     1
+    ],
+    [
+     "authorization-jwt",
+     1
+    ],
+    [
+     "case-system-operations",
+     1
+    ],
+    [
+     "cloud-event-management",
+     1
+    ],
+    [
+     "configuration-export-import",
+     1
+    ],
+    [
+     "connection-run-monitoring",
+     1
+    ],
+    [
+     "connector-catalog",
+     1
+    ],
+    [
+     "connector-extension-kit",
+     1
+    ],
+    [
+     "consumer-management",
+     1
+    ],
+    [
+     "course-marketplace-connectors",
+     1
+    ],
+    [
+     "digikoppeling-adapter",
+     1
+    ],
+    [
+     "directory-sync",
+     1
+    ],
+    [
+     "environments-and-promotion",
+     1
+    ],
+    [
+     "federated-api-inventory",
+     1
+    ],
+    [
+     "flow-nodes",
+     1
+    ],
+    [
+     "fsc-connectivity",
+     1
+    ],
+    [
+     "http-call-engine",
+     1
+    ],
+    [
+     "intake-channels",
+     1
+    ],
+    [
+     "integrations-as-code",
+     1
+    ],
+    [
+     "iwmo-ijw-adapter",
+     1
+    ],
+    [
+     "lvs-result-import",
+     1
+    ],
+    [
+     "mail-intake",
+     1
+    ],
+    [
+     "objecten-api-facade",
+     1
+    ],
+    [
+     "openapi-import-and-publish",
+     1
+    ],
+    [
+     "openconnector-mcp-tool-surface",
+     1
+    ],
+    [
+     "or-integration-provider",
+     1
+    ],
+    [
+     "ori-public-serving",
+     1
+    ],
+    [
+     "rostering-import",
+     1
+    ],
+    [
+     "rostering-planninq-target",
+     1
+    ],
+    [
+     "saas-productivity-connectors",
+     1
+    ],
+    [
+     "source-owned-records",
+     1
+    ],
+    [
+     "submission-registration",
+     1
+    ],
+    [
+     "swv-handoff",
+     1
+    ],
+    [
+     "synchronization-engine",
+     1
+    ],
+    [
+     "tenant-scoping",
+     1
+    ],
+    [
+     "woo-index-mapping",
+     1
+    ],
+    [
+     "zgw-version-translation",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "consumer-management",
+     3
+    ],
+    [
+     "cloud-event-management",
+     2
+    ],
+    [
+     "endpoint-runtime",
+     2
+    ],
+    [
+     "synchronization-engine",
+     2
+    ],
+    [
+     "action-authorization",
+     1
+    ],
+    [
+     "adapter-configuration",
+     1
+    ],
+    [
+     "app-shell-and-logs-ui",
+     1
+    ],
+    [
+     "apphost-adoption",
+     1
+    ],
+    [
+     "job-management",
+     1
+    ],
+    [
+     "openconnector-frontend-vue-rewrite",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "27e6a37"
+ },
+ {
+  "app": "keepiq",
+  "id": "keepiq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.36,
+   "lib_php_files": 871,
+   "test_classes": 835,
+   "lib_unreferenced_by_any_test": 86,
+   "lib_without_dedicated_XTest": 424,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     68
+    ],
+    [
+     "Migration",
+     18
+    ]
+   ],
+   "lib_loc": 147040,
+   "est_uncovered_loc": 941
+  },
+  "newman": {
+   "routes_total": 308,
+   "routes_api": 302,
+   "api_routes_hit_any_collection": 302,
+   "api_routes_hit_ci_run_collection": 302,
+   "all_routes_hit_any": 306,
+   "requests": {
+    "total": 1243,
+    "to_own_app": 1210,
+    "own_app_unmatched_route": 131,
+    "non_app (status.php, ocs, dav, other)": 32,
+    "to_other_app": 1
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 7,
+   "collections_run_in_ci": 7,
+   "requests_in_ci_run_collections": 1243,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 1439,
+   "covered": 283,
+   "excluded": 1063,
+   "uncovered": 93,
+   "covered_thinly": 3,
+   "pct_of_all": 19.7,
+   "pct_of_non_excluded_tool": 75.3,
+   "pct_strong_tool": 74.5,
+   "spec_files": 121,
+   "top_uncovered_specs": [
+    [
+     "extension-totp-autofill",
+     8
+    ],
+    [
+     "extension-store-release",
+     7
+    ],
+    [
+     "emergency-access",
+     4
+    ],
+    [
+     "extension-baseline",
+     4
+    ],
+    [
+     "mobile-pwa",
+     4
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "extension-totp-autofill",
+     8
+    ],
+    [
+     "extension-store-release",
+     7
+    ],
+    [
+     "emergency-access",
+     4
+    ],
+    [
+     "extension-baseline",
+     4
+    ],
+    [
+     "mobile-pwa",
+     4
+    ],
+    [
+     "browser-extension-autofill",
+     3
+    ],
+    [
+     "dashboard",
+     3
+    ],
+    [
+     "extension-list-and-settings",
+     3
+    ],
+    [
+     "federated-sharing",
+     3
+    ],
+    [
+     "application-mgmt",
+     2
+    ],
+    [
+     "card-identity-items",
+     2
+    ],
+    [
+     "encrypted-attachments",
+     2
+    ],
+    [
+     "extension-account-switching",
+     2
+    ],
+    [
+     "extension-biometric-unlock",
+     2
+    ],
+    [
+     "extension-fill-and-capture",
+     2
+    ],
+    [
+     "extension-send-details",
+     2
+    ],
+    [
+     "extension-small-items",
+     2
+    ],
+    [
+     "extension-unlock-and-accounts",
+     2
+    ],
+    [
+     "extension-vault-sync",
+     2
+    ],
+    [
+     "integration-boundary",
+     2
+    ],
+    [
+     "kubernetes-integration",
+     2
+    ],
+    [
+     "login-one-time-codes",
+     2
+    ],
+    [
+     "secret-version-history",
+     2
+    ],
+    [
+     "use-only-shares",
+     2
+    ],
+    [
+     "user-sharing",
+     2
+    ],
+    [
+     "admin-scoped-roles",
+     1
+    ],
+    [
+     "bulk-actions",
+     1
+    ],
+    [
+     "certificate-lifecycle",
+     1
+    ],
+    [
+     "client-libraries",
+     1
+    ],
+    [
+     "cxf-import-export",
+     1
+    ],
+    [
+     "cxp-transfer",
+     1
+    ],
+    [
+     "demo-vault",
+     1
+    ],
+    [
+     "export-selection-and-restore",
+     1
+    ],
+    [
+     "extension-autofill-extras",
+     1
+    ],
+    [
+     "extension-generator",
+     1
+    ],
+    [
+     "extension-passkey-provider",
+     1
+    ],
+    [
+     "extension-release",
+     1
+    ],
+    [
+     "extension-vault",
+     1
+    ],
+    [
+     "keepiq-cli",
+     1
+    ],
+    [
+     "new-device-approval",
+     1
+    ],
+    [
+     "platform-properties",
+     1
+    ],
+    [
+     "rotation-expiry-policies",
+     1
+    ],
+    [
+     "team-folder-sharing",
+     1
+    ],
+    [
+     "terraform-provider",
+     1
+    ],
+    [
+     "user-settings",
+     1
+    ],
+    [
+     "vault-backups",
+     1
+    ],
+    [
+     "vault-custom-fields",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "user-sharing",
+     2
+    ],
+    [
+     "password-health",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "0b221c5"
+ },
+ {
+  "app": "larpinq",
+  "id": "larpinq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.29,
+   "lib_php_files": 208,
+   "test_classes": 251,
+   "lib_unreferenced_by_any_test": 24,
+   "lib_without_dedicated_XTest": 63,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     22
+    ],
+    [
+     "Service",
+     1
+    ],
+    [
+     "Support",
+     1
+    ]
+   ],
+   "lib_loc": 36408,
+   "est_uncovered_loc": 258
+  },
+  "newman": {
+   "routes_total": 62,
+   "routes_api": 58,
+   "api_routes_hit_any_collection": 58,
+   "api_routes_hit_ci_run_collection": 58,
+   "all_routes_hit_any": 60,
+   "requests": {
+    "total": 377,
+    "non_app (status.php, ocs, dav, other)": 34,
+    "to_own_app": 271,
+    "to_openregister": 66,
+    "to_other_app": 6
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 6,
+   "collections_run_in_ci": 6,
+   "requests_in_ci_run_collections": 377,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 722,
+   "covered": 378,
+   "excluded": 307,
+   "uncovered": 37,
+   "covered_thinly": 22,
+   "pct_of_all": 52.4,
+   "pct_of_non_excluded_tool": 91.1,
+   "pct_strong_tool": 85.8,
+   "spec_files": 63,
+   "top_uncovered_specs": [
+    [
+     "platform-baseline",
+     3
+    ],
+    [
+     "rpg-system",
+     3
+    ],
+    [
+     "setting-management",
+     3
+    ],
+    [
+     "event-registration",
+     2
+    ],
+    [
+     "hermiq-ai-tooling",
+     2
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "platform-baseline",
+     3
+    ],
+    [
+     "rpg-system",
+     3
+    ],
+    [
+     "setting-management",
+     3
+    ],
+    [
+     "event-registration",
+     2
+    ],
+    [
+     "hermiq-ai-tooling",
+     2
+    ],
+    [
+     "larpinq-adopt-or-abstractions",
+     2
+    ],
+    [
+     "leaf-integrations",
+     2
+    ],
+    [
+     "phone-friendly-pages",
+     2
+    ],
+    [
+     "player-care-details",
+     2
+    ],
+    [
+     "portal-contribution",
+     2
+    ],
+    [
+     "skill-requirement-enforcement",
+     2
+    ],
+    [
+     "user-settings",
+     2
+    ],
+    [
+     "admin-configuration-store",
+     1
+    ],
+    [
+     "admin-roadmap-page",
+     1
+    ],
+    [
+     "event-feedback",
+     1
+    ],
+    [
+     "event-messages",
+     1
+    ],
+    [
+     "first-time-setup",
+     1
+    ],
+    [
+     "flows",
+     1
+    ],
+    [
+     "help-desk",
+     1
+    ],
+    [
+     "larpinq-mcp-adoption",
+     1
+    ],
+    [
+     "notifications",
+     1
+    ],
+    [
+     "rulebook",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "character-management",
+     6
+    ],
+    [
+     "game-mechanics",
+     4
+    ],
+    [
+     "events-players",
+     2
+    ],
+    [
+     "rpg-system",
+     2
+    ],
+    [
+     "settings-management-ui",
+     2
+    ],
+    [
+     "admin-configuration-store",
+     1
+    ],
+    [
+     "dashboard",
+     1
+    ],
+    [
+     "event-registration",
+     1
+    ],
+    [
+     "leaf-integrations",
+     1
+    ],
+    [
+     "platform-baseline",
+     1
+    ],
+    [
+     "setting-management",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "92340d5"
+ },
+ {
+  "app": "launchpad",
+  "id": "launchpad",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.2,
+   "lib_php_files": 984,
+   "test_classes": 896,
+   "lib_unreferenced_by_any_test": 101,
+   "lib_without_dedicated_XTest": 443,
+   "unreferenced_top_dirs": [
+    [
+     "Migration",
+     59
+    ],
+    [
+     "Service",
+     21
+    ],
+    [
+     "Kernel",
+     18
+    ],
+    [
+     "Controller",
+     3
+    ]
+   ],
+   "lib_loc": 177971,
+   "est_uncovered_loc": 1424
+  },
+  "newman": {
+   "routes_total": 318,
+   "routes_api": 303,
+   "api_routes_hit_any_collection": 303,
+   "api_routes_hit_ci_run_collection": 303,
+   "all_routes_hit_any": 318,
+   "requests": {
+    "total": 1795,
+    "to_own_app": 1744,
+    "own_app_unmatched_route": 51,
+    "non_app (status.php, ocs, dav, other)": 47,
+    "to_other_app": 2,
+    "to_openregister": 2
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 19,
+   "collections_run_in_ci": 19,
+   "requests_in_ci_run_collections": 1795,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 4253,
+   "covered": 2965,
+   "excluded": 1142,
+   "uncovered": 146,
+   "covered_thinly": 11,
+   "pct_of_all": 69.7,
+   "pct_of_non_excluded_tool": 95.3,
+   "pct_strong_tool": 95.0,
+   "spec_files": 137,
+   "top_uncovered_specs": [
+    [
+     "demo-data-showcases",
+     36
+    ],
+    [
+     "embedded-analytics",
+     22
+    ],
+    [
+     "admin-templates",
+     14
+    ],
+    [
+     "launchpad-compliance-audit-panel",
+     11
+    ],
+    [
+     "launchpad-enterprise-security-access",
+     8
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "demo-data-showcases",
+     36
+    ],
+    [
+     "embedded-analytics",
+     22
+    ],
+    [
+     "admin-templates",
+     14
+    ],
+    [
+     "launchpad-compliance-audit-panel",
+     11
+    ],
+    [
+     "launchpad-enterprise-security-access",
+     8
+    ],
+    [
+     "platform-baseline",
+     8
+    ],
+    [
+     "launchpad-spend-analytics-widget",
+     4
+    ],
+    [
+     "permissions",
+     4
+    ],
+    [
+     "demo-seed",
+     3
+    ],
+    [
+     "initial-state-contract",
+     3
+    ],
+    [
+     "kvk-team-lead-board",
+     3
+    ],
+    [
+     "widgets",
+     3
+    ],
+    [
+     "beta-alignment",
+     2
+    ],
+    [
+     "calculated-fields",
+     2
+    ],
+    [
+     "first-paint-shell",
+     2
+    ],
+    [
+     "rest-api-reference",
+     2
+    ],
+    [
+     "admin-settings",
+     1
+    ],
+    [
+     "announcements",
+     1
+    ],
+    [
+     "chart-presets",
+     1
+    ],
+    [
+     "container-widget",
+     1
+    ],
+    [
+     "dashboard-create-action",
+     1
+    ],
+    [
+     "dashboard-kiosk-mode",
+     1
+    ],
+    [
+     "dashboards-and-who-may-see-them",
+     1
+    ],
+    [
+     "kvk-kcc-board-flags",
+     1
+    ],
+    [
+     "kvk-team-lead-greeting-band",
+     1
+    ],
+    [
+     "kvk-team-lead-overdue-flag",
+     1
+    ],
+    [
+     "launchpad-meeting-calendar-actions",
+     1
+    ],
+    [
+     "launchpad-mobile-remote-access",
+     1
+    ],
+    [
+     "lpvandaag-start-page",
+     1
+    ],
+    [
+     "map-widget",
+     1
+    ],
+    [
+     "runtime-shell",
+     1
+    ],
+    [
+     "tabs-widget",
+     1
+    ],
+    [
+     "tiles",
+     1
+    ],
+    [
+     "title-widget",
+     1
+    ],
+    [
+     "widget-texts-per-language",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "runtime-shell",
+     3
+    ],
+    [
+     "resource-uploads",
+     2
+    ],
+    [
+     "admin-settings",
+     1
+    ],
+    [
+     "clock-weather-widgets",
+     1
+    ],
+    [
+     "container-widget",
+     1
+    ],
+    [
+     "demo-data-showcases",
+     1
+    ],
+    [
+     "iframe-embed-widget",
+     1
+    ],
+    [
+     "widgets",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "fc1b789"
+ },
+ {
+  "app": "learniq",
+  "id": "learniq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.26,
+   "lib_php_files": 1359,
+   "test_classes": 1260,
+   "lib_unreferenced_by_any_test": 194,
+   "lib_without_dedicated_XTest": 506,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     164
+    ],
+    [
+     "Service",
+     11
+    ],
+    [
+     "Portal",
+     6
+    ],
+    [
+     "Controller",
+     3
+    ],
+    [
+     "AppInfo",
+     2
+    ]
+   ],
+   "lib_loc": 225102,
+   "est_uncovered_loc": 1666
+  },
+  "newman": {
+   "routes_total": 246,
+   "routes_api": 241,
+   "api_routes_hit_any_collection": 241,
+   "api_routes_hit_ci_run_collection": 241,
+   "all_routes_hit_any": 243,
+   "requests": {
+    "total": 692,
+    "non_app (status.php, ocs, dav, other)": 18,
+    "to_own_app": 626,
+    "own_app_unmatched_route": 25,
+    "to_openregister": 48
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/postman",
+   "collections": 5,
+   "collections_run_in_ci": 3,
+   "requests_in_ci_run_collections": 602,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 2224,
+   "covered": 432,
+   "excluded": 1513,
+   "uncovered": 279,
+   "covered_thinly": 9,
+   "pct_of_all": 19.4,
+   "pct_of_non_excluded_tool": 60.8,
+   "pct_strong_tool": 59.5,
+   "spec_files": 78,
+   "top_uncovered_specs": [
+    [
+     "portal-contribution",
+     64
+    ],
+    [
+     "dashboard",
+     32
+    ],
+    [
+     "attendance",
+     13
+    ],
+    [
+     "course-management",
+     13
+    ],
+    [
+     "nextcloud-app",
+     11
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "portal-contribution",
+     64
+    ],
+    [
+     "dashboard",
+     32
+    ],
+    [
+     "attendance",
+     13
+    ],
+    [
+     "course-management",
+     13
+    ],
+    [
+     "nextcloud-app",
+     11
+    ],
+    [
+     "assessment",
+     10
+    ],
+    [
+     "assignments",
+     10
+    ],
+    [
+     "example-sets",
+     10
+    ],
+    [
+     "timetabling",
+     10
+    ],
+    [
+     "personal-timetable",
+     7
+    ],
+    [
+     "school-structure",
+     7
+    ],
+    [
+     "avg-verwerkingsregister",
+     6
+    ],
+    [
+     "bpv",
+     6
+    ],
+    [
+     "certification",
+     6
+    ],
+    [
+     "learning-plan",
+     6
+    ],
+    [
+     "rbac-groups",
+     6
+    ],
+    [
+     "enrolment",
+     5
+    ],
+    [
+     "exam-board",
+     5
+    ],
+    [
+     "parent-conferences",
+     4
+    ],
+    [
+     "pupil-dossier",
+     4
+    ],
+    [
+     "report-card",
+     4
+    ],
+    [
+     "ai-locality-guarantee",
+     3
+    ],
+    [
+     "ai-surface",
+     3
+    ],
+    [
+     "beta-alignment",
+     3
+    ],
+    [
+     "open-learning-material",
+     3
+    ],
+    [
+     "platform-properties",
+     3
+    ],
+    [
+     "component-registry",
+     2
+    ],
+    [
+     "confidential-counsel",
+     2
+    ],
+    [
+     "data-exchange",
+     2
+    ],
+    [
+     "integrations",
+     2
+    ],
+    [
+     "navigation",
+     2
+    ],
+    [
+     "portal-identity",
+     2
+    ],
+    [
+     "ai-translated-catalogue",
+     1
+    ],
+    [
+     "app-metadata",
+     1
+    ],
+    [
+     "compliance-rule-coverage",
+     1
+    ],
+    [
+     "eportfolio",
+     1
+    ],
+    [
+     "external-training-recording",
+     1
+    ],
+    [
+     "first-time-setup",
+     1
+    ],
+    [
+     "governance-four-eyes",
+     1
+    ],
+    [
+     "payments",
+     1
+    ],
+    [
+     "portable-learning-record",
+     1
+    ],
+    [
+     "realtime-updates",
+     1
+    ],
+    [
+     "school-activities",
+     1
+    ],
+    [
+     "tenancy",
+     1
+    ],
+    [
+     "timetable-calendar-feed",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "portal-contribution",
+     4
+    ],
+    [
+     "assessment",
+     3
+    ],
+    [
+     "board-dialogs",
+     1
+    ],
+    [
+     "competency",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "e40348b"
+ },
+ {
+  "app": "opencatalogi",
+  "id": "opencatalogi",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.35,
+   "lib_php_files": 768,
+   "test_classes": 789,
+   "lib_unreferenced_by_any_test": 27,
+   "lib_without_dedicated_XTest": 340,
+   "unreferenced_top_dirs": [
+    [
+     "Contract",
+     26
+    ],
+    [
+     "Service",
+     1
+    ]
+   ],
+   "lib_loc": 151306,
+   "est_uncovered_loc": 983
+  },
+  "newman": {
+   "routes_total": 297,
+   "routes_api": 285,
+   "api_routes_hit_any_collection": 285,
+   "api_routes_hit_ci_run_collection": 285,
+   "all_routes_hit_any": 286,
+   "requests": {
+    "total": 992,
+    "to_own_app": 878,
+    "non_app (status.php, ocs, dav, other)": 62,
+    "to_openregister": 52
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 18,
+   "collections_run_in_ci": 15,
+   "requests_in_ci_run_collections": 901,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 1447,
+   "covered": 214,
+   "excluded": 1165,
+   "uncovered": 68,
+   "covered_thinly": 1,
+   "pct_of_all": 14.8,
+   "pct_of_non_excluded_tool": 75.9,
+   "pct_strong_tool": 75.5,
+   "spec_files": 86,
+   "top_uncovered_specs": [
+    [
+     "woo-transparency",
+     17
+    ],
+    [
+     "opencatalogi-adopt-or-abstractions",
+     7
+    ],
+    [
+     "first-time-onboarding",
+     5
+    ],
+    [
+     "retrofit-2026-05-26-menu-page-management",
+     5
+    ],
+    [
+     "beta-alignment",
+     3
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "woo-transparency",
+     17
+    ],
+    [
+     "opencatalogi-adopt-or-abstractions",
+     7
+    ],
+    [
+     "first-time-onboarding",
+     5
+    ],
+    [
+     "retrofit-2026-05-26-menu-page-management",
+     5
+    ],
+    [
+     "beta-alignment",
+     3
+    ],
+    [
+     "publication-retention-lifecycle",
+     3
+    ],
+    [
+     "ooapi-catalog-publication",
+     2
+    ],
+    [
+     "publication-attachment-defaults",
+     2
+    ],
+    [
+     "publication-inspection-and-the-national-indexes",
+     2
+    ],
+    [
+     "publications",
+     2
+    ],
+    [
+     "publiccode-github-harvest",
+     2
+    ],
+    [
+     "retrofit-2026-05-26-directory-federation",
+     2
+    ],
+    [
+     "citizen-collections",
+     1
+    ],
+    [
+     "content-management",
+     1
+    ],
+    [
+     "dashboard",
+     1
+    ],
+    [
+     "frontend-theming",
+     1
+    ],
+    [
+     "generic-object-modals",
+     1
+    ],
+    [
+     "maintenance-commands",
+     1
+    ],
+    [
+     "mcp-tool-surface",
+     1
+    ],
+    [
+     "open-data-tables",
+     1
+    ],
+    [
+     "publication-attachment-upload-dialog",
+     1
+    ],
+    [
+     "retrofit-2026-05-26-catalog-management",
+     1
+    ],
+    [
+     "retrofit-2026-05-26-dashboard-widgets",
+     1
+    ],
+    [
+     "retrofit-2026-05-26-generic-dialogs",
+     1
+    ],
+    [
+     "retrofit-2026-05-26-mass-object-actions",
+     1
+    ],
+    [
+     "retrofit-2026-05-26-object-table-listing",
+     1
+    ],
+    [
+     "search",
+     1
+    ],
+    [
+     "service-catalogue-admin-screens",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "woo-transparency",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "cd3ddb3"
+ },
+ {
+  "app": "openregister",
+  "id": "openregister",
+  "phpunit": {
+   "coverage_baseline_line_pct": 79.05,
+   "lib_php_files": 10740,
+   "test_classes": 10064,
+   "lib_unreferenced_by_any_test": 521,
+   "lib_without_dedicated_XTest": 7001,
+   "unreferenced_top_dirs": [
+    [
+     "Migration",
+     205
+    ],
+    [
+     "Service",
+     111
+    ],
+    [
+     "Kernel",
+     66
+    ],
+    [
+     "Controller",
+     60
+    ],
+    [
+     "Db",
+     42
+    ]
+   ],
+   "lib_loc": 1590485,
+   "est_uncovered_loc": 333207
+  },
+  "newman": {
+   "routes_total": 1240,
+   "routes_api": 1196,
+   "api_routes_hit_any_collection": 1196,
+   "api_routes_hit_ci_run_collection": 1196,
+   "all_routes_hit_any": 1238,
+   "requests": {
+    "total": 8273,
+    "non_app (status.php, ocs, dav, other)": 337,
+    "to_other_app": 48,
+    "to_own_app": 7888,
+    "own_app_unmatched_route": 952
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 178,
+   "collections_run_in_ci": 158,
+   "requests_in_ci_run_collections": 7957,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 11216,
+   "covered": 697,
+   "excluded": 9494,
+   "uncovered": 1025,
+   "covered_thinly": 0,
+   "pct_of_all": 6.2,
+   "pct_of_non_excluded_tool": 40.5,
+   "pct_strong_tool": 40.5,
+   "spec_files": 394,
+   "top_uncovered_specs": [
+    [
+     "avg-verwerkingsregister",
+     66
+    ],
+    [
+     "generic-integrations",
+     56
+    ],
+    [
+     "geo-metadata-kaart",
+     54
+    ],
+    [
+     "data-import-export",
+     41
+    ],
+    [
+     "mail-sidebar",
+     36
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "avg-verwerkingsregister",
+     66
+    ],
+    [
+     "generic-integrations",
+     56
+    ],
+    [
+     "geo-metadata-kaart",
+     54
+    ],
+    [
+     "data-import-export",
+     41
+    ],
+    [
+     "mail-sidebar",
+     36
+    ],
+    [
+     "register-i18n",
+     31
+    ],
+    [
+     "zoeken-filteren",
+     29
+    ],
+    [
+     "rapportage-bi-export",
+     14
+    ],
+    [
+     "computed-fields",
+     12
+    ],
+    [
+     "flow-engine",
+     12
+    ],
+    [
+     "object-interactions",
+     12
+    ],
+    [
+     "rbac-zaaktype",
+     11
+    ],
+    [
+     "data-sync-harvesting",
+     10
+    ],
+    [
+     "deletion-audit-trail",
+     8
+    ],
+    [
+     "integration-xwiki",
+     8
+    ],
+    [
+     "platform-provided-capabilities",
+     8
+    ],
+    [
+     "runtime-schema-api",
+     8
+    ],
+    [
+     "workflow-operations",
+     8
+    ],
+    [
+     "file-actions",
+     7
+    ],
+    [
+     "flow-approval-consolidation",
+     7
+    ],
+    [
+     "flow-portal-task",
+     7
+    ],
+    [
+     "integration-openproject",
+     7
+    ],
+    [
+     "content-versioning",
+     6
+    ],
+    [
+     "form-and-journey-registry",
+     6
+    ],
+    [
+     "graphql-api",
+     6
+    ],
+    [
+     "image-anonymisation",
+     6
+    ],
+    [
+     "integration-registry-reference-provider-convergence",
+     6
+    ],
+    [
+     "realtime-updates",
+     6
+    ],
+    [
+     "agent-capability-reach",
+     5
+    ],
+    [
+     "agent-tool-governance",
+     5
+    ],
+    [
+     "declared-actions",
+     5
+    ],
+    [
+     "delegated-identity",
+     5
+    ],
+    [
+     "enhanced-audit-trail",
+     5
+    ],
+    [
+     "example-sets",
+     5
+    ],
+    [
+     "faceting-configuration",
+     5
+    ],
+    [
+     "features-roadmap-menu",
+     5
+    ],
+    [
+     "flow-mapping",
+     5
+    ],
+    [
+     "flow-user-task-node",
+     5
+    ],
+    [
+     "guardian-participant-messaging-leaf",
+     5
+    ],
+    [
+     "integration-analytics",
+     5
+    ],
+    [
+     "integration-calendar",
+     5
+    ],
+    [
+     "integration-email",
+     5
+    ],
+    [
+     "integration-forms",
+     5
+    ],
+    [
+     "mock-registers",
+     5
+    ],
+    [
+     "object-lifecycle",
+     5
+    ],
+    [
+     "objects-crud",
+     5
+    ],
+    [
+     "pdf-anonymisation",
+     5
+    ],
+    [
+     "workflow-integration",
+     5
+    ],
+    [
+     "anonymiser-backend-selection",
+     4
+    ],
+    [
+     "app-declared-credential-providers",
+     4
+    ],
+    [
+     "audit-trail-immutable",
+     4
+    ],
+    [
+     "bag-address-lookup",
+     4
+    ],
+    [
+     "bulk-action-jobs",
+     4
+    ],
+    [
+     "dsar-deadline-escalation",
+     4
+    ],
+    [
+     "dsar-deadline-tracking",
+     4
+    ],
+    [
+     "export-pdf-format",
+     4
+    ],
+    [
+     "federation",
+     4
+    ],
+    [
+     "flow-bpmn-interchange",
+     4
+    ],
+    [
+     "flow-definition-versioning",
+     4
+    ],
+    [
+     "flow-rule-parity",
+     4
+    ],
+    [
+     "flow-webhook-delivery",
+     4
+    ],
+    [
+     "instance-hardening",
+     4
+    ],
+    [
+     "integration-bookmarks",
+     4
+    ],
+    [
+     "integration-collectives",
+     4
+    ],
+    [
+     "integration-contacts",
+     4
+    ],
+    [
+     "integration-cospend",
+     4
+    ],
+    [
+     "integration-flow",
+     4
+    ],
+    [
+     "integration-maps",
+     4
+    ],
+    [
+     "integration-photos",
+     4
+    ],
+    [
+     "integration-polls",
+     4
+    ],
+    [
+     "integration-registry",
+     4
+    ],
+    [
+     "integration-talk",
+     4
+    ],
+    [
+     "mail-smart-picker",
+     4
+    ],
+    [
+     "mdm-quality-api",
+     4
+    ],
+    [
+     "notificatie-engine",
+     4
+    ],
+    [
+     "object-ownership",
+     4
+    ],
+    [
+     "object-source-providers",
+     4
+    ],
+    [
+     "office-document-sanitization",
+     4
+    ],
+    [
+     "openapi-generation",
+     4
+    ],
+    [
+     "organisation-special-rights",
+     4
+    ],
+    [
+     "orphan-auth-remediation",
+     4
+    ],
+    [
+     "person-aware-detection",
+     4
+    ],
+    [
+     "platform-team-resources",
+     4
+    ],
+    [
+     "rbac-scopes",
+     4
+    ],
+    [
+     "row-field-level-security",
+     4
+    ],
+    [
+     "scheduled-report-jobs",
+     4
+    ],
+    [
+     "semantic-schema-references",
+     4
+    ],
+    [
+     "tenant-lifecycle",
+     4
+    ],
+    [
+     "web-push-delivery",
+     4
+    ],
+    [
+     "admin-list-views",
+     3
+    ],
+    [
+     "apphost-public-pages",
+     3
+    ],
+    [
+     "apphost-settings-plane",
+     3
+    ],
+    [
+     "approval-workflow",
+     3
+    ],
+    [
+     "archival-destruction-workflow",
+     3
+    ],
+    [
+     "archivering-vernietiging",
+     3
+    ],
+    [
+     "built-in-dashboards",
+     3
+    ],
+    [
+     "cleanup-linked-entity-type-map",
+     3
+    ],
+    [
+     "contacts-actions",
+     3
+    ],
+    [
+     "credential-broker",
+     3
+    ],
+    [
+     "credential-oauth2-token-set",
+     3
+    ],
+    [
+     "datetime-input-handling",
+     3
+    ],
+    [
+     "deep-link-registry",
+     3
+    ],
+    [
+     "delegation-grants",
+     3
+    ],
+    [
+     "dsar-case-lifecycle",
+     3
+    ],
+    [
+     "dsar-evidence-collection",
+     3
+    ],
+    [
+     "dsar-export-bundle",
+     3
+    ],
+    [
+     "dsar-policy-pack",
+     3
+    ],
+    [
+     "flow-business-timers",
+     3
+    ],
+    [
+     "flow-execution-mode",
+     3
+    ],
+    [
+     "flow-messaging-nodes",
+     3
+    ],
+    [
+     "flow-native-store",
+     3
+    ],
+    [
+     "flow-parallel-streams",
+     3
+    ],
+    [
+     "flow-triggers",
+     3
+    ],
+    [
+     "flow-typed-principals",
+     3
+    ],
+    [
+     "gdpr-data-subject-rights",
+     3
+    ],
+    [
+     "integration-time-tracker",
+     3
+    ],
+    [
+     "leaf-discovery-parity",
+     3
+    ],
+    [
+     "leaf-reference-boundary",
+     3
+    ],
+    [
+     "linked-entity-types",
+     3
+    ],
+    [
+     "object-read-state",
+     3
+    ],
+    [
+     "party-model",
+     3
+    ],
+    [
+     "redaction-output-guarantee",
+     3
+    ],
+    [
+     "referential-integrity",
+     3
+    ],
+    [
+     "register-service-extensions",
+     3
+    ],
+    [
+     "registry-subscriptions",
+     3
+    ],
+    [
+     "schema-import",
+     3
+    ],
+    [
+     "schema-migration",
+     3
+    ],
+    [
+     "schema-vocabulaire",
+     3
+    ],
+    [
+     "tag-preserving-redaction",
+     3
+    ],
+    [
+     "text-extraction-eml",
+     3
+    ],
+    [
+     "app-connections",
+     2
+    ],
+    [
+     "apphost-boilerplate",
+     2
+    ],
+    [
+     "auth-system",
+     2
+    ],
+    [
+     "authorization-rbac",
+     2
+    ],
+    [
+     "besluiten-management",
+     2
+    ],
+    [
+     "chat-ai",
+     2
+    ],
+    [
+     "credential-oauth2-connect",
+     2
+    ],
+    [
+     "dbal-virtual-registers",
+     2
+    ],
+    [
+     "dsar-case-entity",
+     2
+    ],
+    [
+     "dsar-dpia-detection",
+     2
+    ],
+    [
+     "expired-object-sweep",
+     2
+    ],
+    [
+     "field-level-encryption",
+     2
+    ],
+    [
+     "first-time-setup",
+     2
+    ],
+    [
+     "flow-iteration",
+     2
+    ],
+    [
+     "flow-pins",
+     2
+    ],
+    [
+     "flow-runs-subject-scope",
+     2
+    ],
+    [
+     "flow-send-email-external-recipients",
+     2
+    ],
+    [
+     "flow-store",
+     2
+    ],
+    [
+     "flow-task-projections",
+     2
+    ],
+    [
+     "format-validators",
+     2
+    ],
+    [
+     "i18n-source-of-truth",
+     2
+    ],
+    [
+     "import-resilient-per-entity-and-no-user-context",
+     2
+    ],
+    [
+     "integration-activity",
+     2
+    ],
+    [
+     "integration-deck",
+     2
+    ],
+    [
+     "leaf-data-providers",
+     2
+    ],
+    [
+     "leaf-mount-render",
+     2
+    ],
+    [
+     "load-shedding",
+     2
+    ],
+    [
+     "mdm-reverse-fk-source-resolution",
+     2
+    ],
+    [
+     "nextcloud-entity-relations",
+     2
+    ],
+    [
+     "object-access-contract",
+     2
+    ],
+    [
+     "object-actions",
+     2
+    ],
+    [
+     "openregister-app-manifest",
+     2
+    ],
+    [
+     "production-observability",
+     2
+    ],
+    [
+     "redaction-policy",
+     2
+    ],
+    [
+     "register-descriptor-admin",
+     2
+    ],
+    [
+     "relation-resource-urls",
+     2
+    ],
+    [
+     "retention-management",
+     2
+    ],
+    [
+     "saved-search-views",
+     2
+    ],
+    [
+     "schema-catalogue-metadata",
+     2
+    ],
+    [
+     "schema-scoped-reference-providers",
+     2
+    ],
+    [
+     "single-flow-engine",
+     2
+    ],
+    [
+     "spec-governance",
+     2
+    ],
+    [
+     "structured-tool-grants",
+     2
+    ],
+    [
+     "task-expiry-and-outcomes",
+     2
+    ],
+    [
+     "urn-resource-addressing",
+     2
+    ],
+    [
+     "action-registry",
+     1
+    ],
+    [
+     "actions",
+     1
+    ],
+    [
+     "admin-query-console",
+     1
+    ],
+    [
+     "agent-object-leaf",
+     1
+    ],
+    [
+     "annotation-validation-surfacing",
+     1
+    ],
+    [
+     "anonymisation-disclosure",
+     1
+    ],
+    [
+     "api-authorization",
+     1
+    ],
+    [
+     "api-surface-governance",
+     1
+    ],
+    [
+     "archival-annotation-vocabulary",
+     1
+    ],
+    [
+     "calendar-link-public-words",
+     1
+    ],
+    [
+     "calendar-provider",
+     1
+    ],
+    [
+     "confidentiality-classification",
+     1
+    ],
+    [
+     "configuration-import",
+     1
+    ],
+    [
+     "consolidate-permission-handling",
+     1
+    ],
+    [
+     "data-quality-scoring",
+     1
+    ],
+    [
+     "deck-integration",
+     1
+    ],
+    [
+     "deprecate-published-metadata",
+     1
+    ],
+    [
+     "dsar-denial-guard",
+     1
+    ],
+    [
+     "dsar-redaction-write",
+     1
+    ],
+    [
+     "dsar-retention-sweep",
+     1
+    ],
+    [
+     "duplicate-detection",
+     1
+    ],
+    [
+     "edepot-proof-of-transfer",
+     1
+    ],
+    [
+     "edepot-transfer",
+     1
+    ],
+    [
+     "email-link-sender-name-and-details",
+     1
+    ],
+    [
+     "entity-relation-grondslagen",
+     1
+    ],
+    [
+     "extended-field-types",
+     1
+    ],
+    [
+     "federated-config-sharing",
+     1
+    ],
+    [
+     "files-render-extension",
+     1
+    ],
+    [
+     "files-sidebar-tabs",
+     1
+    ],
+    [
+     "flow-cases",
+     1
+    ],
+    [
+     "flow-mcp",
+     1
+    ],
+    [
+     "flow-node-taxonomy",
+     1
+    ],
+    [
+     "flow-object-attribution",
+     1
+    ],
+    [
+     "flow-object-write-node",
+     1
+    ],
+    [
+     "flow-run-subjects",
+     1
+    ],
+    [
+     "flow-task-forms",
+     1
+    ],
+    [
+     "flow-tasks",
+     1
+    ],
+    [
+     "form-destination",
+     1
+    ],
+    [
+     "incremental-sync",
+     1
+    ],
+    [
+     "integration-person-lookup",
+     1
+    ],
+    [
+     "leaf-provider-registration",
+     1
+    ],
+    [
+     "magic-table-columns",
+     1
+    ],
+    [
+     "object-validation",
+     1
+    ],
+    [
+     "organisation-projection",
+     1
+    ],
+    [
+     "organisation-quota",
+     1
+    ],
+    [
+     "platform-collaboration-resources",
+     1
+    ],
+    [
+     "platform-user-migration",
+     1
+    ],
+    [
+     "public-access-links",
+     1
+    ],
+    [
+     "rbac-default-authenticated",
+     1
+    ],
+    [
+     "record-templates",
+     1
+    ],
+    [
+     "run-scoped-object-locking",
+     1
+    ],
+    [
+     "schema-driven-read-coercion",
+     1
+    ],
+    [
+     "self-folder-access-control",
+     1
+    ],
+    [
+     "semantic-object-handoff",
+     1
+    ],
+    [
+     "settings-management",
+     1
+    ],
+    [
+     "shared-ui-components",
+     1
+    ],
+    [
+     "skos-concept-registers",
+     1
+    ],
+    [
+     "tables-virtual-register",
+     1
+    ],
+    [
+     "webhook-payload-mapping",
+     1
+    ],
+    [
+     "workflow-in-import",
+     1
+    ]
+   ],
+   "_thin_specs": []
+  },
+  "branch": "main",
+  "sha": "d6cfcf3e"
+ },
+ {
+  "app": "pipelinq",
+  "id": "pipelinq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.19,
+   "lib_php_files": 1832,
+   "test_classes": 1775,
+   "lib_unreferenced_by_any_test": 274,
+   "lib_without_dedicated_XTest": 745,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     163
+    ],
+    [
+     "Service",
+     90
+    ],
+    [
+     "Repair",
+     6
+    ],
+    [
+     "Controller",
+     5
+    ],
+    [
+     "BackgroundJob",
+     3
+    ]
+   ],
+   "lib_loc": 314740,
+   "est_uncovered_loc": 2549
+  },
+  "newman": {
+   "routes_total": 519,
+   "routes_api": 504,
+   "api_routes_hit_any_collection": 504,
+   "api_routes_hit_ci_run_collection": 504,
+   "all_routes_hit_any": 515,
+   "requests": {
+    "total": 1620,
+    "to_openregister": 40,
+    "to_own_app": 1553,
+    "non_app (status.php, ocs, dav, other)": 27,
+    "own_app_unmatched_route": 11
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/newman",
+   "collections": 12,
+   "collections_run_in_ci": 9,
+   "requests_in_ci_run_collections": 1549,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 4734,
+   "covered": 824,
+   "excluded": 1883,
+   "uncovered": 2027,
+   "covered_thinly": 20,
+   "pct_of_all": 17.4,
+   "pct_of_non_excluded_tool": 28.9,
+   "pct_strong_tool": 28.2,
+   "spec_files": 235,
+   "top_uncovered_specs": [
+    [
+     "client-management",
+     81
+    ],
+    [
+     "openregister-integration",
+     71
+    ],
+    [
+     "kcc-werkplek",
+     66
+    ],
+    [
+     "prospect-discovery",
+     61
+    ],
+    [
+     "pipeline",
+     52
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "client-management",
+     81
+    ],
+    [
+     "openregister-integration",
+     71
+    ],
+    [
+     "kcc-werkplek",
+     66
+    ],
+    [
+     "prospect-discovery",
+     61
+    ],
+    [
+     "pipeline",
+     52
+    ],
+    [
+     "request-management",
+     48
+    ],
+    [
+     "lead-management",
+     46
+    ],
+    [
+     "omnichannel-registratie",
+     41
+    ],
+    [
+     "entity-notes",
+     40
+    ],
+    [
+     "contact-relationship-mapping",
+     37
+    ],
+    [
+     "contactmomenten",
+     37
+    ],
+    [
+     "email-calendar-sync",
+     37
+    ],
+    [
+     "notifications-activity",
+     36
+    ],
+    [
+     "product-catalog",
+     36
+    ],
+    [
+     "contactmomenten-rapportage",
+     35
+    ],
+    [
+     "customer-360",
+     35
+    ],
+    [
+     "pipeline-insights",
+     35
+    ],
+    [
+     "activity-timeline",
+     33
+    ],
+    [
+     "contacts-sync",
+     30
+    ],
+    [
+     "pos-customer-link",
+     29
+    ],
+    [
+     "admin-settings",
+     28
+    ],
+    [
+     "appointment-booking",
+     28
+    ],
+    [
+     "crm-workflow-automation",
+     27
+    ],
+    [
+     "lead-product-link",
+     27
+    ],
+    [
+     "product-service-catalog",
+     27
+    ],
+    [
+     "forecast-roll-up-and-categories",
+     25
+    ],
+    [
+     "pos-payment-provider-adapter",
+     24
+    ],
+    [
+     "dashboard",
+     23
+    ],
+    [
+     "pos-receipt-engine",
+     21
+    ],
+    [
+     "register-i18n",
+     21
+    ],
+    [
+     "callback-management",
+     20
+    ],
+    [
+     "pos-product-catalogue",
+     20
+    ],
+    [
+     "public-intake-forms",
+     20
+    ],
+    [
+     "whatsapp-sms-channel-adapter",
+     20
+    ],
+    [
+     "commercial-dashboard",
+     18
+    ],
+    [
+     "my-work",
+     16
+    ],
+    [
+     "pos-kassakoppeling-audit",
+     16
+    ],
+    [
+     "pos-refund-return",
+     16
+    ],
+    [
+     "pos-transaction-core",
+     16
+    ],
+    [
+     "klachtenregistratie",
+     15
+    ],
+    [
+     "marketing-ui",
+     15
+    ],
+    [
+     "project-portfolio",
+     15
+    ],
+    [
+     "client-detail",
+     13
+    ],
+    [
+     "crm-mcp-tool-surface",
+     13
+    ],
+    [
+     "kvk-example-set",
+     13
+    ],
+    [
+     "pos-barcode-scan",
+     13
+    ],
+    [
+     "unify-ticket-supertype",
+     13
+    ],
+    [
+     "bsn-validatie-en-brp-lookup",
+     12
+    ],
+    [
+     "example-data",
+     12
+    ],
+    [
+     "loyalty-program",
+     12
+    ],
+    [
+     "portal-contribution",
+     12
+    ],
+    [
+     "zgw-api-bridge",
+     12
+    ],
+    [
+     "berichtenbox",
+     11
+    ],
+    [
+     "customer-portal",
+     11
+    ],
+    [
+     "detail-pages",
+     11
+    ],
+    [
+     "dossier-questions",
+     11
+    ],
+    [
+     "marketing-campaigns",
+     11
+    ],
+    [
+     "docs-product-pages-conformance",
+     10
+    ],
+    [
+     "features-roadmap",
+     10
+    ],
+    [
+     "first-time-setup",
+     10
+    ],
+    [
+     "party-fields-and-indicators",
+     10
+    ],
+    [
+     "platform-properties",
+     10
+    ],
+    [
+     "skill-routing",
+     10
+    ],
+    [
+     "marketing-integrated-campaigns",
+     9
+    ],
+    [
+     "nav-ia-cleanup",
+     9
+    ],
+    [
+     "pos-cash-management",
+     9
+    ],
+    [
+     "product-catalog-quoting",
+     9
+    ],
+    [
+     "client-forms",
+     8
+    ],
+    [
+     "mail-to-ticket-or-lead",
+     8
+    ],
+    [
+     "marketing-competitor-watches",
+     8
+    ],
+    [
+     "unify-client-contact",
+     8
+    ],
+    [
+     "client-retention",
+     7
+    ],
+    [
+     "collaboration-leaves",
+     7
+    ],
+    [
+     "marketing",
+     7
+    ],
+    [
+     "master-data-management",
+     7
+    ],
+    [
+     "ticket-detail-page",
+     7
+    ],
+    [
+     "avg-nl-policy-pack",
+     6
+    ],
+    [
+     "avg-or-seam-bindings",
+     6
+    ],
+    [
+     "contact-log-dialog",
+     6
+    ],
+    [
+     "dashboard-widgets",
+     6
+    ],
+    [
+     "kcc-agent-panel",
+     6
+    ],
+    [
+     "marketing-keyword-intelligence",
+     6
+    ],
+    [
+     "marketing-lists",
+     6
+    ],
+    [
+     "pipelinq-walkthrough",
+     6
+    ],
+    [
+     "ticket-decisions",
+     6
+    ],
+    [
+     "website-enquiry-intake",
+     6
+    ],
+    [
+     "avg-local-surface-retirement",
+     5
+    ],
+    [
+     "bi-export-board",
+     5
+    ],
+    [
+     "campaign-events",
+     5
+    ],
+    [
+     "customer-satisfaction",
+     5
+    ],
+    [
+     "dashboard-widgets-on-demand",
+     5
+    ],
+    [
+     "inbound-ticket-intake",
+     5
+    ],
+    [
+     "marketing-mail-transports",
+     5
+    ],
+    [
+     "pos-nl-btw-engine",
+     5
+    ],
+    [
+     "product-vendor-master",
+     5
+    ],
+    [
+     "sla-engine-and-escalation",
+     5
+    ],
+    [
+     "ticket-call-screen",
+     5
+    ],
+    [
+     "web-chat-and-handover",
+     5
+    ],
+    [
+     "beta-alignment",
+     4
+    ],
+    [
+     "board-look",
+     4
+    ],
+    [
+     "brp-lookup",
+     4
+    ],
+    [
+     "call-review",
+     4
+    ],
+    [
+     "client-contact-capture",
+     4
+    ],
+    [
+     "client-insight",
+     4
+    ],
+    [
+     "client-letters",
+     4
+    ],
+    [
+     "consent-in-integriq",
+     4
+    ],
+    [
+     "contact-channel-details",
+     4
+    ],
+    [
+     "contract-renewal-tracking",
+     4
+    ],
+    [
+     "cti-screenpop-adapter",
+     4
+    ],
+    [
+     "data-portability",
+     4
+    ],
+    [
+     "marketing-analytics-connectors",
+     4
+    ],
+    [
+     "marketing-blast",
+     4
+    ],
+    [
+     "marketing-email-tracking",
+     4
+    ],
+    [
+     "notifications",
+     4
+    ],
+    [
+     "outbound-messaging",
+     4
+    ],
+    [
+     "pipelinq-bookkeeping-to-shillinq",
+     4
+    ],
+    [
+     "pos-transactions",
+     4
+    ],
+    [
+     "register-access",
+     4
+    ],
+    [
+     "accessible-interactive-controls",
+     3
+    ],
+    [
+     "bi-export-and-data-warehouse-sink",
+     3
+    ],
+    [
+     "board-card-and-table-heads",
+     3
+    ],
+    [
+     "client-registry-numbers",
+     3
+    ],
+    [
+     "client-reversible-merge",
+     3
+    ],
+    [
+     "client-side-cards-title-add",
+     3
+    ],
+    [
+     "contact-moment-drafts",
+     3
+    ],
+    [
+     "crm-access-groups",
+     3
+    ],
+    [
+     "filter-menu-owner-and-street",
+     3
+    ],
+    [
+     "lead-scoring-win-probability",
+     3
+    ],
+    [
+     "marketing-mail-templates",
+     3
+    ],
+    [
+     "marketing-origin-on-client",
+     3
+    ],
+    [
+     "marketing-segmentation",
+     3
+    ],
+    [
+     "parties",
+     3
+    ],
+    [
+     "pipelinq-store-surface",
+     3
+    ],
+    [
+     "pos-display",
+     3
+    ],
+    [
+     "queue",
+     3
+    ],
+    [
+     "record-locking",
+     3
+    ],
+    [
+     "report-periods-and-delivery",
+     3
+    ],
+    [
+     "side-figures-and-diff-head",
+     3
+    ],
+    [
+     "social-posts",
+     3
+    ],
+    [
+     "api-contract",
+     2
+    ],
+    [
+     "avg-verzoeken-workflow",
+     2
+    ],
+    [
+     "client-preferred-name",
+     2
+    ],
+    [
+     "client-side-cards-library-widgets",
+     2
+    ],
+    [
+     "contact-history-by-phone",
+     2
+    ],
+    [
+     "contact-moments-list-board",
+     2
+    ],
+    [
+     "contact-person-page-as-board",
+     2
+    ],
+    [
+     "contract-detail",
+     2
+    ],
+    [
+     "export-failure-switch-off",
+     2
+    ],
+    [
+     "forecast-table-heads",
+     2
+    ],
+    [
+     "kennisbank",
+     2
+    ],
+    [
+     "lead-overview-one-sheet",
+     2
+    ],
+    [
+     "leads-list-board-line",
+     2
+    ],
+    [
+     "marketing-events-and-attendees",
+     2
+    ],
+    [
+     "party-kind-registry",
+     2
+    ],
+    [
+     "pos-lead-framed-tables",
+     2
+    ],
+    [
+     "test-harness",
+     2
+    ],
+    [
+     "ticket-handover-history",
+     2
+    ],
+    [
+     "time-entry-mobile",
+     2
+    ],
+    [
+     "tonal-card-actions-pos-and-lead",
+     2
+    ],
+    [
+     "xwiki-widget",
+     2
+    ],
+    [
+     "advanced-hub",
+     1
+    ],
+    [
+     "agent-routing",
+     1
+    ],
+    [
+     "caller-chooser-board-table",
+     1
+    ],
+    [
+     "crm-setup-set",
+     1
+    ],
+    [
+     "deal-exchange-rates",
+     1
+    ],
+    [
+     "declarative-view-system",
+     1
+    ],
+    [
+     "example-sets",
+     1
+    ],
+    [
+     "index-page",
+     1
+    ],
+    [
+     "index-pages",
+     1
+    ],
+    [
+     "lead-rotation",
+     1
+    ],
+    [
+     "marketing-articles",
+     1
+    ],
+    [
+     "marketing-campaign-attribution",
+     1
+    ],
+    [
+     "marketing-compliance",
+     1
+    ],
+    [
+     "messaging-saved-replies",
+     1
+    ],
+    [
+     "mobile-experience",
+     1
+    ],
+    [
+     "organisation-page",
+     1
+    ],
+    [
+     "pipeline-stage-limits",
+     1
+    ],
+    [
+     "pipelinq-navigation",
+     1
+    ],
+    [
+     "pos",
+     1
+    ],
+    [
+     "pos-audit-record-side-card",
+     1
+    ],
+    [
+     "pos-payment-methods",
+     1
+    ],
+    [
+     "pos-receipt-transaction-card",
+     1
+    ],
+    [
+     "product-detail",
+     1
+    ],
+    [
+     "product-price-lists",
+     1
+    ],
+    [
+     "record-documents",
+     1
+    ],
+    [
+     "reports-page-as-board",
+     1
+    ],
+    [
+     "resident-view-preview",
+     1
+    ],
+    [
+     "roadmap-curated-list",
+     1
+    ],
+    [
+     "segment-estimate-note-title",
+     1
+    ],
+    [
+     "shared-labels",
+     1
+    ],
+    [
+     "ticket-leaf",
+     1
+    ],
+    [
+     "ticket-list",
+     1
+    ],
+    [
+     "user-fields",
+     1
+    ],
+    [
+     "walkthrough",
+     1
+    ],
+    [
+     "xwiki-sidebar",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "outbound-messaging",
+     10
+    ],
+    [
+     "request-management",
+     3
+    ],
+    [
+     "omnichannel-registratie",
+     2
+    ],
+    [
+     "pipeline",
+     2
+    ],
+    [
+     "client-management",
+     1
+    ],
+    [
+     "contract-renewal-tracking",
+     1
+    ],
+    [
+     "retire-queue-concept",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "9a93cfb"
+ },
+ {
+  "app": "planninq",
+  "id": "planninq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.24,
+   "lib_php_files": 218,
+   "test_classes": 259,
+   "lib_unreferenced_by_any_test": 1,
+   "lib_without_dedicated_XTest": 51,
+   "unreferenced_top_dirs": [
+    [
+     "Listener",
+     1
+    ]
+   ],
+   "lib_loc": 44943,
+   "est_uncovered_loc": 342
+  },
+  "newman": {
+   "routes_total": 59,
+   "routes_api": 56,
+   "api_routes_hit_any_collection": 56,
+   "api_routes_hit_ci_run_collection": 56,
+   "all_routes_hit_any": 57,
+   "requests": {
+    "total": 522,
+    "to_openregister": 146,
+    "to_own_app": 329,
+    "non_app (status.php, ocs, dav, other)": 47
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 7,
+   "collections_run_in_ci": 7,
+   "requests_in_ci_run_collections": 522,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 699,
+   "covered": 488,
+   "excluded": 211,
+   "uncovered": 0,
+   "covered_thinly": 1,
+   "pct_of_all": 69.8,
+   "pct_of_non_excluded_tool": 100.0,
+   "pct_strong_tool": 99.8,
+   "spec_files": 88,
+   "top_uncovered_specs": [],
+   "_uncov_specs": [],
+   "_thin_specs": [
+    [
+     "project-delivery",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "a752d0c"
+ },
+ {
+  "app": "portaliq",
+  "id": "portaliq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 98.48,
+   "lib_php_files": 1418,
+   "test_classes": 1169,
+   "lib_unreferenced_by_any_test": 289,
+   "lib_without_dedicated_XTest": 589,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     209
+    ],
+    [
+     "Service",
+     47
+    ],
+    [
+     "Contribution",
+     13
+    ],
+    [
+     "Controller",
+     12
+    ],
+    [
+     "Listener",
+     7
+    ]
+   ],
+   "lib_loc": 235054,
+   "est_uncovered_loc": 3573
+  },
+  "newman": {
+   "routes_total": 343,
+   "routes_api": 331,
+   "api_routes_hit_any_collection": 331,
+   "api_routes_hit_ci_run_collection": 331,
+   "all_routes_hit_any": 331,
+   "requests": {
+    "total": 1046,
+    "non_app (status.php, ocs, dav, other)": 31,
+    "to_own_app": 943,
+    "to_openregister": 66,
+    "to_other_app": 6
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 6,
+   "collections_run_in_ci": 6,
+   "requests_in_ci_run_collections": 1046,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 3083,
+   "covered": 748,
+   "excluded": 1703,
+   "uncovered": 632,
+   "covered_thinly": 4,
+   "pct_of_all": 24.3,
+   "pct_of_non_excluded_tool": 54.2,
+   "pct_strong_tool": 53.9,
+   "spec_files": 135,
+   "top_uncovered_specs": [
+    [
+     "portal-contribution-contract",
+     65
+    ],
+    [
+     "site-mijn-omgeving",
+     33
+    ],
+    [
+     "portaliq-cms",
+     31
+    ],
+    [
+     "portal-notifications-and-preferences",
+     25
+    ],
+    [
+     "example-site",
+     20
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "portal-contribution-contract",
+     65
+    ],
+    [
+     "site-mijn-omgeving",
+     33
+    ],
+    [
+     "portaliq-cms",
+     31
+    ],
+    [
+     "portal-notifications-and-preferences",
+     25
+    ],
+    [
+     "example-site",
+     20
+    ],
+    [
+     "portal-intake-form",
+     19
+    ],
+    [
+     "site-chrome",
+     18
+    ],
+    [
+     "site-look",
+     16
+    ],
+    [
+     "portal-mijn-page-grid",
+     14
+    ],
+    [
+     "supplier-portal",
+     13
+    ],
+    [
+     "portal-federated-search",
+     12
+    ],
+    [
+     "portal-in-place-editing",
+     12
+    ],
+    [
+     "report-without-an-account",
+     12
+    ],
+    [
+     "portal-my-cases",
+     11
+    ],
+    [
+     "portal-page-designer",
+     11
+    ],
+    [
+     "nldesign-theme-integration",
+     10
+    ],
+    [
+     "site-forms",
+     10
+    ],
+    [
+     "docusaurus-plugin-portaliq",
+     9
+    ],
+    [
+     "portal-broker-envelope-login",
+     9
+    ],
+    [
+     "portal-form-identity",
+     9
+    ],
+    [
+     "portaliq-leaf-integrations",
+     9
+    ],
+    [
+     "registered-details",
+     9
+    ],
+    [
+     "site-navigation",
+     9
+    ],
+    [
+     "site-portal-parity",
+     9
+    ],
+    [
+     "portal-identity-and-the-organisations-cases",
+     8
+    ],
+    [
+     "site-resident-menu",
+     8
+    ],
+    [
+     "citizen-writes-on-their-own-case",
+     7
+    ],
+    [
+     "portal-scoping-and-auth",
+     7
+    ],
+    [
+     "portaliq-mcp-surface",
+     7
+    ],
+    [
+     "site-page-seo-history-and-media",
+     7
+    ],
+    [
+     "cms-content-model",
+     6
+    ],
+    [
+     "portal-identity-space",
+     6
+    ],
+    [
+     "report-pages",
+     6
+    ],
+    [
+     "first-time-setup",
+     5
+    ],
+    [
+     "life-domain-themes",
+     5
+    ],
+    [
+     "portal-account-administration",
+     5
+    ],
+    [
+     "portal-form-data",
+     5
+    ],
+    [
+     "portal-inbox-reply",
+     5
+    ],
+    [
+     "portal-message-detail",
+     5
+    ],
+    [
+     "portal-ways-in",
+     5
+    ],
+    [
+     "change-proposal-queue",
+     4
+    ],
+    [
+     "dashboard-page",
+     4
+    ],
+    [
+     "guardian-message-translation",
+     4
+    ],
+    [
+     "portal-form-flow",
+     4
+    ],
+    [
+     "portal-form-governance",
+     4
+    ],
+    [
+     "portal-mandates",
+     4
+    ],
+    [
+     "portal-settings",
+     4
+    ],
+    [
+     "portal-visibility-and-the-party-tree",
+     4
+    ],
+    [
+     "resident-contacts",
+     4
+    ],
+    [
+     "site-faq-and-product-finder",
+     4
+    ],
+    [
+     "withdrawing-your-own-case",
+     4
+    ],
+    [
+     "example-set-lindelaan-related",
+     3
+    ],
+    [
+     "example-set-woo-case-parties",
+     3
+    ],
+    [
+     "portal-admin-roles",
+     3
+    ],
+    [
+     "portal-intake-payment",
+     3
+    ],
+    [
+     "portal-mail-templates",
+     3
+    ],
+    [
+     "portal-nextcloud-account-login",
+     3
+    ],
+    [
+     "portal-notices",
+     3
+    ],
+    [
+     "portal-own-data-pdf-export",
+     3
+    ],
+    [
+     "portal-traffic-reporting",
+     3
+    ],
+    [
+     "site-council-records",
+     3
+    ],
+    [
+     "site-help-texts",
+     3
+    ],
+    [
+     "site-survey-answer",
+     3
+    ],
+    [
+     "site-without-javascript",
+     3
+    ],
+    [
+     "admin-ui",
+     2
+    ],
+    [
+     "citizen-case-objection-and-complaint",
+     2
+    ],
+    [
+     "citizen-case-withdraw-screen",
+     2
+    ],
+    [
+     "example-set-wilgenboom",
+     2
+    ],
+    [
+     "instance-loopback",
+     2
+    ],
+    [
+     "partner-tasks-in-the-portal",
+     2
+    ],
+    [
+     "portal-case-type-visibility",
+     2
+    ],
+    [
+     "portal-form-statements",
+     2
+    ],
+    [
+     "portal-identity",
+     2
+    ],
+    [
+     "portal-name",
+     2
+    ],
+    [
+     "portal-public-catalogue",
+     2
+    ],
+    [
+     "portal-public-search",
+     2
+    ],
+    [
+     "portal-session-idle-and-sso",
+     2
+    ],
+    [
+     "portal-shared-page-blocks",
+     2
+    ],
+    [
+     "portal-store-page",
+     2
+    ],
+    [
+     "portal-tenancy",
+     2
+    ],
+    [
+     "portal-themes",
+     2
+    ],
+    [
+     "site-contact",
+     2
+    ],
+    [
+     "site-public-records",
+     2
+    ],
+    [
+     "citizen-case-documents",
+     1
+    ],
+    [
+     "embedded-intake-form",
+     1
+    ],
+    [
+     "example-resident",
+     1
+    ],
+    [
+     "example-set-anouk-follows-woo",
+     1
+    ],
+    [
+     "example-set-contact-moments-name-sanne",
+     1
+    ],
+    [
+     "example-set-lars-gathers-documents",
+     1
+    ],
+    [
+     "example-set-lindelaan-case-files",
+     1
+    ],
+    [
+     "example-set-lindelaan-woo-team",
+     1
+    ],
+    [
+     "example-set-sanne-cases",
+     1
+    ],
+    [
+     "guardian-direct-messaging",
+     1
+    ],
+    [
+     "leaves-library-card",
+     1
+    ],
+    [
+     "marketing-articles",
+     1
+    ],
+    [
+     "portal-guest-actions",
+     1
+    ],
+    [
+     "portal-public-assistant",
+     1
+    ],
+    [
+     "portal-row-action-inputs",
+     1
+    ],
+    [
+     "portal-traffic-kpi-cards",
+     1
+    ],
+    [
+     "resident-actions",
+     1
+    ],
+    [
+     "resident-plans",
+     1
+    ],
+    [
+     "staff-news",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "citizen-case-withdraw-screen",
+     1
+    ],
+    [
+     "portal-my-cases",
+     1
+    ],
+    [
+     "portal-page-designer",
+     1
+    ],
+    [
+     "site-resident-menu",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "0c7279e"
+ },
+ {
+  "app": "shillinq",
+  "id": "shillinq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.4,
+   "lib_php_files": 1973,
+   "test_classes": 2236,
+   "lib_unreferenced_by_any_test": 205,
+   "lib_without_dedicated_XTest": 698,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     177
+    ],
+    [
+     "Standards",
+     17
+    ],
+    [
+     "Service",
+     4
+    ],
+    [
+     "Controller",
+     2
+    ],
+    [
+     "Support",
+     2
+    ]
+   ],
+   "lib_loc": 408786,
+   "est_uncovered_loc": 2453
+  },
+  "newman": {
+   "routes_total": 385,
+   "routes_api": 383,
+   "api_routes_hit_any_collection": 383,
+   "api_routes_hit_ci_run_collection": 383,
+   "all_routes_hit_any": 383,
+   "requests": {
+    "total": 3029,
+    "non_app (status.php, ocs, dav, other)": 100,
+    "to_own_app": 2314,
+    "to_openregister": 610,
+    "to_other_app": 5
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 62,
+   "collections_run_in_ci": 62,
+   "requests_in_ci_run_collections": 3029,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 3328,
+   "covered": 441,
+   "excluded": 1301,
+   "uncovered": 1586,
+   "covered_thinly": 2,
+   "pct_of_all": 13.3,
+   "pct_of_non_excluded_tool": 21.8,
+   "pct_strong_tool": 21.7,
+   "spec_files": 206,
+   "top_uncovered_specs": [
+    [
+     "bookkeeping-titel-9-jaarrekening",
+     30
+    ],
+    [
+     "bookkeeping-sepa-direct-debit",
+     25
+    ],
+    [
+     "bookkeeping-cashflow-13wk",
+     24
+    ],
+    [
+     "bookkeeping-btw-oss-eu",
+     23
+    ],
+    [
+     "bookkeeping-ib-aangifte-zzp",
+     23
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "bookkeeping-titel-9-jaarrekening",
+     30
+    ],
+    [
+     "bookkeeping-sepa-direct-debit",
+     25
+    ],
+    [
+     "bookkeeping-cashflow-13wk",
+     24
+    ],
+    [
+     "bookkeeping-btw-oss-eu",
+     23
+    ],
+    [
+     "bookkeeping-ib-aangifte-zzp",
+     23
+    ],
+    [
+     "bookkeeping-waterschappen-bbv-variant",
+     23
+    ],
+    [
+     "dba-compliance-marker",
+     23
+    ],
+    [
+     "portal-contribution",
+     23
+    ],
+    [
+     "bookkeeping-rekenkamer-audit-pack",
+     22
+    ],
+    [
+     "bookings-self-service-widget",
+     21
+    ],
+    [
+     "bookkeeping-consolidation-commercial",
+     21
+    ],
+    [
+     "bookkeeping-rechtmatigheidsverantwoording",
+     21
+    ],
+    [
+     "bookkeeping-vat-btw-filing",
+     21
+    ],
+    [
+     "bookkeeping-zzp-tax-regime",
+     21
+    ],
+    [
+     "bookings-pipelinq-integration",
+     19
+    ],
+    [
+     "bookkeeping-sbr-xbrl-reporting",
+     19
+    ],
+    [
+     "bookkeeping-schatkistbankieren",
+     19
+    ],
+    [
+     "bookkeeping-voorzieningen-claims",
+     19
+    ],
+    [
+     "bookkeeping-market-government-separation",
+     18
+    ],
+    [
+     "bookkeeping-icp-opgaaf",
+     17
+    ],
+    [
+     "bookkeeping-ifrs15-revenue",
+     17
+    ],
+    [
+     "zzp-urencriterium-tracker",
+     17
+    ],
+    [
+     "bookkeeping-consultancy-project-accounting",
+     16
+    ],
+    [
+     "bookkeeping-ensia-zelfevaluatie",
+     16
+    ],
+    [
+     "bookkeeping-reconciliation-reports",
+     16
+    ],
+    [
+     "expense-capture-core",
+     16
+    ],
+    [
+     "notification-booking-sms-reminders",
+     16
+    ],
+    [
+     "bookings-create-appointment",
+     15
+    ],
+    [
+     "bookkeeping-credit-control-dunning",
+     15
+    ],
+    [
+     "bookkeeping-sisa-reporting",
+     15
+    ],
+    [
+     "bookkeeping-treasury-ihb",
+     15
+    ],
+    [
+     "contract-lifecycle-management",
+     15
+    ],
+    [
+     "inventory-cogs-posting",
+     15
+    ],
+    [
+     "bookings-cancellation-rules",
+     14
+    ],
+    [
+     "bookkeeping-accounts-receivable-core",
+     14
+    ],
+    [
+     "bookkeeping-fixed-assets-depreciation",
+     14
+    ],
+    [
+     "bookkeeping-verplichtingenadministratie",
+     14
+    ],
+    [
+     "bookkeeping-accounts-payable-core",
+     13
+    ],
+    [
+     "bookkeeping-bank-reconciliation",
+     13
+    ],
+    [
+     "bookkeeping-einvoicing-ubl-peppol",
+     13
+    ],
+    [
+     "bookkeeping-general-ledger",
+     13
+    ],
+    [
+     "bookkeeping-ifrs-rj-dual-gaap",
+     13
+    ],
+    [
+     "inventory-reorder-automation",
+     13
+    ],
+    [
+     "bookings-availability-rules",
+     12
+    ],
+    [
+     "bookkeeping-iv3-reporting",
+     12
+    ],
+    [
+     "bookkeeping-journal-entries",
+     12
+    ],
+    [
+     "bookkeeping-kor-kleine-ondernemersregeling",
+     12
+    ],
+    [
+     "inventory-lot-batch-expiry",
+     12
+    ],
+    [
+     "invoice-from-time-and-expense",
+     12
+    ],
+    [
+     "shillinq-product-vendor-to-pipelinq",
+     12
+    ],
+    [
+     "wbso-uren-tagging-and-export",
+     12
+    ],
+    [
+     "bookings",
+     11
+    ],
+    [
+     "bookings-confirm-flow",
+     11
+    ],
+    [
+     "bookkeeping-bado-controleprotocol",
+     11
+    ],
+    [
+     "bookkeeping-multi-currency",
+     11
+    ],
+    [
+     "bookkeeping-period-close",
+     11
+    ],
+    [
+     "bookkeeping-tenderned-integratie",
+     11
+    ],
+    [
+     "expense-reimbursement-or-passthrough",
+     11
+    ],
+    [
+     "financial-documents-on-any-object",
+     11
+    ],
+    [
+     "inventory-barcode-sku",
+     11
+    ],
+    [
+     "inventory-stock-movement-ledger",
+     11
+    ],
+    [
+     "nav-clusters",
+     11
+    ],
+    [
+     "retainer-billing-management",
+     11
+    ],
+    [
+     "ar-invoice-payment-links",
+     10
+    ],
+    [
+     "bookings-deposit-to-invoice",
+     10
+    ],
+    [
+     "bookings-notification-triggers",
+     10
+    ],
+    [
+     "bookkeeping-cost-centers-dimensions",
+     10
+    ],
+    [
+     "bookkeeping-document-attachment-integration",
+     10
+    ],
+    [
+     "gl-account-suggestion-consume",
+     10
+    ],
+    [
+     "nav-reachability",
+     10
+    ],
+    [
+     "notification-booking-email-templates",
+     10
+    ],
+    [
+     "portal-payment-initiation",
+     10
+    ],
+    [
+     "shillinq-delegate-signing",
+     10
+    ],
+    [
+     "app-administration",
+     9
+    ],
+    [
+     "bookkeeping-ccm-rule-engine",
+     9
+    ],
+    [
+     "bookkeeping-provincies-bbv-variant",
+     9
+    ],
+    [
+     "bookkeeping-single-audit-eu-fondsen",
+     9
+    ],
+    [
+     "fees-payments-and-the-contract-register",
+     9
+    ],
+    [
+     "bookings-service-catalog",
+     8
+    ],
+    [
+     "bookkeeping-lease-contracts",
+     8
+    ],
+    [
+     "bookkeeping-trial-balance",
+     8
+    ],
+    [
+     "budget-charts",
+     8
+    ],
+    [
+     "financial-dashboard-graphs",
+     8
+    ],
+    [
+     "inventory-valuation-fifo-avg",
+     8
+    ],
+    [
+     "bookings-deposits",
+     7
+    ],
+    [
+     "bookkeeping-investeringsaftrek",
+     7
+    ],
+    [
+     "bookkeeping-lease-exemptions",
+     7
+    ],
+    [
+     "bookkeeping-lease-reassessment",
+     7
+    ],
+    [
+     "bookkeeping-purchase-order-3way",
+     7
+    ],
+    [
+     "bookkeeping-rule-engine",
+     7
+    ],
+    [
+     "consume-platform-abstractions",
+     7
+    ],
+    [
+     "contact-kvk-lookup",
+     7
+    ],
+    [
+     "declarative-object-references",
+     7
+    ],
+    [
+     "object-payment-requests",
+     7
+    ],
+    [
+     "recurring-revenue-recognition",
+     7
+    ],
+    [
+     "reports-via-docudesk",
+     7
+    ],
+    [
+     "shillinq-mcp-tool-surface",
+     7
+    ],
+    [
+     "shillinq-nav-ia-cleanup",
+     7
+    ],
+    [
+     "bookkeeping-archiefwet-retention",
+     6
+    ],
+    [
+     "bookkeeping-lease-accounting",
+     6
+    ],
+    [
+     "bookkeeping-lease-disclosures",
+     6
+    ],
+    [
+     "bookkeeping-programmabegroting",
+     6
+    ],
+    [
+     "bookkeeping-wbso-sno-administratie",
+     6
+    ],
+    [
+     "budget-core-schema",
+     6
+    ],
+    [
+     "budget-grid-view",
+     6
+    ],
+    [
+     "frontend-bundle-hygiene",
+     6
+    ],
+    [
+     "inbound-payables",
+     6
+    ],
+    [
+     "inventory-multi-warehouse",
+     6
+    ],
+    [
+     "payment-run-sepa-export",
+     6
+    ],
+    [
+     "platform-properties",
+     6
+    ],
+    [
+     "reporting-report-library",
+     6
+    ],
+    [
+     "administration-import-migration",
+     5
+    ],
+    [
+     "bookkeeping-aansluitingen",
+     5
+    ],
+    [
+     "bookkeeping-cbs-bestanden-extended",
+     5
+    ],
+    [
+     "bookkeeping-detachering-payroll-administratie",
+     5
+    ],
+    [
+     "bookkeeping-financial-statements",
+     5
+    ],
+    [
+     "bookkeeping-innovatiebox-administratie",
+     5
+    ],
+    [
+     "bookkeeping-invoice-vat-kassakoppeling",
+     5
+    ],
+    [
+     "bookkeeping-vpb-corporate-tax",
+     5
+    ],
+    [
+     "bookkeeping-year-end-close",
+     5
+    ],
+    [
+     "commercial-invoice-facts",
+     5
+    ],
+    [
+     "governance-compliance-settings",
+     5
+    ],
+    [
+     "inventory-cycle-count",
+     5
+    ],
+    [
+     "security-endpoint-guards",
+     5
+    ],
+    [
+     "shillinq-bill-import-modal",
+     5
+    ],
+    [
+     "accounts-payable-consolidation",
+     4
+    ],
+    [
+     "bookkeeping-bank-connectors",
+     4
+    ],
+    [
+     "bookkeeping-chart-of-accounts",
+     4
+    ],
+    [
+     "bookkeeping-continuous-close",
+     4
+    ],
+    [
+     "budget-scenarios",
+     4
+    ],
+    [
+     "compliance-deadline-calendar",
+     4
+    ],
+    [
+     "first-time-setup",
+     4
+    ],
+    [
+     "inventory-product-catalog",
+     4
+    ],
+    [
+     "inventory-sales-issue-cogs-trigger",
+     4
+    ],
+    [
+     "inventory-stock-tracking",
+     4
+    ],
+    [
+     "purchase-requisition",
+     4
+    ],
+    [
+     "rate-card-management",
+     4
+    ],
+    [
+     "recurring-invoicing",
+     4
+    ],
+    [
+     "setup-wizard-english",
+     4
+    ],
+    [
+     "shillinq-invoice-quick-draft",
+     4
+    ],
+    [
+     "shillinq-mobile",
+     4
+    ],
+    [
+     "templates-notifications-settings",
+     4
+    ],
+    [
+     "bookkeeping-bbv-compliance",
+     3
+    ],
+    [
+     "bookkeeping-subsidie-verantwoording",
+     3
+    ],
+    [
+     "budget-projection-engine",
+     3
+    ],
+    [
+     "contracts-single-home",
+     3
+    ],
+    [
+     "declarative-calc-layer",
+     3
+    ],
+    [
+     "inventory-accounting-correctness",
+     3
+    ],
+    [
+     "manifest-boot-performance",
+     3
+    ],
+    [
+     "object-store-retirement",
+     3
+    ],
+    [
+     "schema-authorization",
+     3
+    ],
+    [
+     "school-contributions",
+     3
+    ],
+    [
+     "accounting-standards-policy",
+     2
+    ],
+    [
+     "api-contract",
+     2
+    ],
+    [
+     "bookkeeping-audit-trail",
+     2
+    ],
+    [
+     "bookkeeping-bcf-vat-compensation",
+     2
+    ],
+    [
+     "bookkeeping-deferred-tax",
+     2
+    ],
+    [
+     "bookkeeping-intercompany-elimination",
+     2
+    ],
+    [
+     "bookkeeping-multi-administratie",
+     2
+    ],
+    [
+     "bookkeeping-three-way-matching-engine",
+     2
+    ],
+    [
+     "bookkeeping-wet-fido-treasury",
+     2
+    ],
+    [
+     "declarative-calc-refs",
+     2
+    ],
+    [
+     "glline-administration-scope",
+     2
+    ],
+    [
+     "integration-catalogue",
+     2
+    ],
+    [
+     "integration-config-to-openconnector",
+     2
+    ],
+    [
+     "payment-control-guards",
+     2
+    ],
+    [
+     "procurement-governance",
+     2
+    ],
+    [
+     "receipt-extraction-consume",
+     2
+    ],
+    [
+     "spend-analytics",
+     2
+    ],
+    [
+     "accountant-portal",
+     1
+    ],
+    [
+     "background-job-consolidation",
+     1
+    ],
+    [
+     "bookings-recurring-series",
+     1
+    ],
+    [
+     "bookkeeping-gr-consolidation",
+     1
+    ],
+    [
+     "bookkeeping-pension-ias19",
+     1
+    ],
+    [
+     "bookkeeping-purchase-order-core",
+     1
+    ],
+    [
+     "bookkeeping-r-d-subsidies-mkb",
+     1
+    ],
+    [
+     "bookkeeping-vendor-performance",
+     1
+    ],
+    [
+     "budget-known-costs",
+     1
+    ],
+    [
+     "leaves-library-card",
+     1
+    ],
+    [
+     "realtime-updates",
+     1
+    ],
+    [
+     "report-delivery",
+     1
+    ],
+    [
+     "revive-gl-tax-capabilities",
+     1
+    ],
+    [
+     "segregation-control-real-check",
+     1
+    ],
+    [
+     "semantic-invoice-consume",
+     1
+    ],
+    [
+     "shillinq-bank-statement-wizard",
+     1
+    ],
+    [
+     "time-expense-invoice-intake",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "app-administration",
+     1
+    ],
+    [
+     "contract-lifecycle-management",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "48adc93"
+ },
+ {
+  "app": "stackiq",
+  "id": "stackiq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.34,
+   "lib_php_files": 562,
+   "test_classes": 890,
+   "lib_unreferenced_by_any_test": 35,
+   "lib_without_dedicated_XTest": 218,
+   "unreferenced_top_dirs": [
+    [
+     "Kernel",
+     22
+    ],
+    [
+     "Service",
+     10
+    ],
+    [
+     "Controller",
+     2
+    ],
+    [
+     "Repair",
+     1
+    ]
+   ],
+   "lib_loc": 132668,
+   "est_uncovered_loc": 876
+  },
+  "newman": {
+   "routes_total": 169,
+   "routes_api": 167,
+   "api_routes_hit_any_collection": 167,
+   "api_routes_hit_ci_run_collection": 167,
+   "all_routes_hit_any": 168,
+   "requests": {
+    "total": 618,
+    "non_app (status.php, ocs, dav, other)": 20,
+    "to_openregister": 36,
+    "to_own_app": 560,
+    "to_other_app": 2,
+    "own_app_unmatched_route": 15
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/postman",
+   "collections": 6,
+   "collections_run_in_ci": 4,
+   "requests_in_ci_run_collections": 557,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 1358,
+   "covered": 359,
+   "excluded": 884,
+   "uncovered": 115,
+   "covered_thinly": 1,
+   "pct_of_all": 26.4,
+   "pct_of_non_excluded_tool": 75.7,
+   "pct_strong_tool": 75.5,
+   "spec_files": 126,
+   "top_uncovered_specs": [
+    [
+     "view-enrichment-api",
+     20
+    ],
+    [
+     "deelnames-gebruik",
+     13
+    ],
+    [
+     "softwarecatalog-adopt-or-abstractions",
+     12
+    ],
+    [
+     "softwarecatalog-contacts-to-nc",
+     7
+    ],
+    [
+     "architecture-views-editor",
+     5
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "view-enrichment-api",
+     20
+    ],
+    [
+     "deelnames-gebruik",
+     13
+    ],
+    [
+     "softwarecatalog-adopt-or-abstractions",
+     12
+    ],
+    [
+     "softwarecatalog-contacts-to-nc",
+     7
+    ],
+    [
+     "architecture-views-editor",
+     5
+    ],
+    [
+     "application-copy",
+     3
+    ],
+    [
+     "catalogue-connection-pages",
+     3
+    ],
+    [
+     "connection-diagram-and-export",
+     3
+    ],
+    [
+     "contract-administration",
+     3
+    ],
+    [
+     "features-roadmap",
+     3
+    ],
+    [
+     "multi-org-membership",
+     3
+    ],
+    [
+     "platform-properties",
+     3
+    ],
+    [
+     "catalogue-exports-and-reports",
+     2
+    ],
+    [
+     "federated-catalog-sync",
+     2
+    ],
+    [
+     "module-compliance-assessment",
+     2
+    ],
+    [
+     "module-overlay-rendering",
+     2
+    ],
+    [
+     "apphost-adoption",
+     1
+    ],
+    [
+     "application-interfaces",
+     1
+    ],
+    [
+     "application-lifecycle-tracking",
+     1
+    ],
+    [
+     "application-page",
+     1
+    ],
+    [
+     "application-usage-pages",
+     1
+    ],
+    [
+     "archimate-round-trip-check",
+     1
+    ],
+    [
+     "architecture-view-office-export",
+     1
+    ],
+    [
+     "business-process-mapping",
+     1
+    ],
+    [
+     "catalog-integration-leaves",
+     1
+    ],
+    [
+     "cmdb-export-import",
+     1
+    ],
+    [
+     "contactpersoon-sync",
+     1
+    ],
+    [
+     "contract-decision-delegation",
+     1
+    ],
+    [
+     "contract-expiry-and-owner",
+     1
+    ],
+    [
+     "eol-feed-integration",
+     1
+    ],
+    [
+     "fe-object-modals",
+     1
+    ],
+    [
+     "fe-organizations",
+     1
+    ],
+    [
+     "fe-settings-ui",
+     1
+    ],
+    [
+     "fe-shell-navigation",
+     1
+    ],
+    [
+     "gemma-plate",
+     1
+    ],
+    [
+     "guided-entry-wizard",
+     1
+    ],
+    [
+     "maintenance-and-supplier-roadmap",
+     1
+    ],
+    [
+     "module-versions",
+     1
+    ],
+    [
+     "portfolio-rationalization-time",
+     1
+    ],
+    [
+     "progress-tracking",
+     1
+    ],
+    [
+     "record-reconciliation",
+     1
+    ],
+    [
+     "reference-component-placement",
+     1
+    ],
+    [
+     "shared-organisation",
+     1
+    ],
+    [
+     "supplier-facet",
+     1
+    ],
+    [
+     "vendor-visibility-rbac",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "fe-organizations",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "8fccb12"
+ },
+ {
+  "app": "thematiq",
+  "id": "thematiq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 99.24,
+   "lib_php_files": 481,
+   "test_classes": 445,
+   "lib_unreferenced_by_any_test": 2,
+   "lib_without_dedicated_XTest": 246,
+   "unreferenced_top_dirs": [
+    [
+     "Service",
+     1
+    ],
+    [
+     "Command",
+     1
+    ]
+   ],
+   "lib_loc": 84390,
+   "est_uncovered_loc": 641
+  },
+  "newman": {
+   "routes_total": 131,
+   "routes_api": 20,
+   "api_routes_hit_any_collection": 20,
+   "api_routes_hit_ci_run_collection": 20,
+   "all_routes_hit_any": 130,
+   "requests": {
+    "total": 499,
+    "non_app (status.php, ocs, dav, other)": 22,
+    "to_own_app": 477,
+    "own_app_unmatched_route": 3
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/integration",
+   "collections": 5,
+   "collections_run_in_ci": 5,
+   "requests_in_ci_run_collections": 499,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 2390,
+   "covered": 597,
+   "excluded": 1693,
+   "uncovered": 100,
+   "covered_thinly": 26,
+   "pct_of_all": 25.0,
+   "pct_of_non_excluded_tool": 85.7,
+   "pct_strong_tool": 81.9,
+   "spec_files": 147,
+   "top_uncovered_specs": [
+    [
+     "frankendesk-token-set",
+     25
+    ],
+    [
+     "workplace-layout",
+     17
+    ],
+    [
+     "admin-settings",
+     10
+    ],
+    [
+     "baarn-token-set",
+     5
+    ],
+    [
+     "zuiddrecht-token-set",
+     4
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "frankendesk-token-set",
+     25
+    ],
+    [
+     "workplace-layout",
+     17
+    ],
+    [
+     "admin-settings",
+     10
+    ],
+    [
+     "baarn-token-set",
+     5
+    ],
+    [
+     "zuiddrecht-token-set",
+     4
+    ],
+    [
+     "kvk-token-set",
+     3
+    ],
+    [
+     "rijkshuisstijl-token-set",
+     3
+    ],
+    [
+     "baarn-people-rows",
+     2
+    ],
+    [
+     "component-playground",
+     2
+    ],
+    [
+     "kvk-detail-header-card",
+     2
+    ],
+    [
+     "platform-properties",
+     2
+    ],
+    [
+     "token-sets",
+     2
+    ],
+    [
+     "workplace-app-sheets",
+     2
+    ],
+    [
+     "admin-panel-accessibility",
+     1
+    ],
+    [
+     "app-identity",
+     1
+    ],
+    [
+     "apps-menu-opening",
+     1
+    ],
+    [
+     "dark-mode",
+     1
+    ],
+    [
+     "floating-label-hides-placeholder",
+     1
+    ],
+    [
+     "icon-assets",
+     1
+    ],
+    [
+     "kvk-greeting-band",
+     1
+    ],
+    [
+     "kvk-greeting-heading-top",
+     1
+    ],
+    [
+     "kvk-ground-widgets",
+     1
+    ],
+    [
+     "kvk-row-mark",
+     1
+    ],
+    [
+     "kvk-widget-cards",
+     1
+    ],
+    [
+     "kvk-widget-content-inset",
+     1
+    ],
+    [
+     "login-widget-grid",
+     1
+    ],
+    [
+     "own-component-preview",
+     1
+    ],
+    [
+     "runtime-file-storage",
+     1
+    ],
+    [
+     "shell-canon-check",
+     1
+    ],
+    [
+     "shell-pixel-check",
+     1
+    ],
+    [
+     "theme-preview",
+     1
+    ],
+    [
+     "theming-sync-dialog",
+     1
+    ],
+    [
+     "token-set-apply-dialog",
+     1
+    ],
+    [
+     "workplace-quick-add",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "admin-settings",
+     3
+    ],
+    [
+     "frankendesk-token-set",
+     3
+    ],
+    [
+     "token-editor-ui",
+     3
+    ],
+    [
+     "dark-mode",
+     2
+    ],
+    [
+     "lasuite-parity",
+     2
+    ],
+    [
+     "token-import-export",
+     2
+    ],
+    [
+     "baarn-token-set",
+     1
+    ],
+    [
+     "commonground-token-set",
+     1
+    ],
+    [
+     "custom-token-sets",
+     1
+    ],
+    [
+     "email-theming",
+     1
+    ],
+    [
+     "officeeu-token-set",
+     1
+    ],
+    [
+     "per-group-theming",
+     1
+    ],
+    [
+     "platform-properties",
+     1
+    ],
+    [
+     "proxyservices-token-set",
+     1
+    ],
+    [
+     "theming-sync-dialog",
+     1
+    ],
+    [
+     "token-set-contrast-audit",
+     1
+    ],
+    [
+     "workplace-layout",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "184d14e"
+ },
+ {
+  "app": "versioniq",
+  "id": "versioniq",
+  "phpunit": {
+   "coverage_baseline_line_pct": 98.14,
+   "lib_php_files": 431,
+   "test_classes": 393,
+   "lib_unreferenced_by_any_test": 2,
+   "lib_without_dedicated_XTest": 156,
+   "unreferenced_top_dirs": [
+    [
+     "Service",
+     1
+    ],
+    [
+     "Command",
+     1
+    ]
+   ],
+   "lib_loc": 56849,
+   "est_uncovered_loc": 1057
+  },
+  "newman": {
+   "routes_total": 106,
+   "routes_api": 105,
+   "api_routes_hit_any_collection": 105,
+   "api_routes_hit_ci_run_collection": 105,
+   "all_routes_hit_any": 106,
+   "requests": {
+    "total": 739,
+    "non_app (status.php, ocs, dav, other)": 20,
+    "to_own_app": 719
+   },
+   "newman_enabled": true,
+   "collection_path": "tests/postman",
+   "collections": 4,
+   "collections_run_in_ci": 4,
+   "requests_in_ci_run_collections": 739,
+   "scaffold_only_collections": 0,
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
+  },
+  "playwright": {
+   "scenarios": 522,
+   "covered": 278,
+   "excluded": 237,
+   "uncovered": 7,
+   "covered_thinly": 1,
+   "pct_of_all": 53.3,
+   "pct_of_non_excluded_tool": 97.5,
+   "pct_strong_tool": 97.2,
+   "spec_files": 30,
+   "top_uncovered_specs": [
+    [
+     "security-advisory-correlation",
+     2
+    ],
+    [
+     "version-management",
+     2
+    ],
+    [
+     "audit-trail",
+     1
+    ],
+    [
+     "external-sources",
+     1
+    ],
+    [
+     "multi-instance",
+     1
+    ]
+   ],
+   "_uncov_specs": [
+    [
+     "security-advisory-correlation",
+     2
+    ],
+    [
+     "version-management",
+     2
+    ],
+    [
+     "audit-trail",
+     1
+    ],
+    [
+     "external-sources",
+     1
+    ],
+    [
+     "multi-instance",
+     1
+    ]
+   ],
+   "_thin_specs": [
+    [
+     "app-discovery",
+     1
+    ]
+   ]
+  },
+  "branch": "main",
+  "sha": "65703dd"
+ }
+]

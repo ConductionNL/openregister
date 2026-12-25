@@ -1,0 +1,10 @@
+# Worker account short -> its own GitHub login (the logins are also in accounts/fleet-authors.txt). Read by bin/review-queue.py:
+# a worker with its own login may only sign reviews as one of its own workers, and a bare login maps to its account.
+ag algorithm-conduction
+jc juanclaude-conduction
+rc bobdebouwer-conduction
+cb clydebarcode-conduction
+cx codyx-conduction
+cc ClaudiaCodeConduction
+dd DannyDeployConduction
+rn reinecluade-conduction

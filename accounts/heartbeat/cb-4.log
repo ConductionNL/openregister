@@ -170,3 +170,103 @@
 2026-12-23T19:59:48Z cb-4 end app-stackiq green:yes scenarios:n/a perf:0 sig:1 unit
 - 2026-12-23T19:59:48Z cb-4 run-end ~25m reason:other: context budget nearly spent by the very large instruction context; one SIG PR pushed lanes:app-stackiq
 - 2026-12-23T20:00:49Z cb-4 run-end ~9m reason:context-full (very large instruction context) lanes:app-stackiq
+2026-12-23T22:59:01Z cb-4 start
+2026-12-23T22:59:53Z cb-4 sonnet run-end 8m reason:other: free app lanes reduced to stack-only Playwright, spec drift or Opus-only build; no honest sonnet-sized candidate lanes:app-humaniq
+2026-12-23T23:57:30Z cb-4 start
+2026-12-23T23:58:41Z cb-4 end app-launchpad nothing free: all reds have owner PRs
+2026-12-24T00:58:35Z cb-4 start
+2026-12-24T01:06:59Z cb-4 end app-hermiq green:covered scenarios:n/a perf:0 sig:~17 units (hermiq#2579)
+2026-12-24T01:57:32Z cb-4 start
+2026-12-24T02:59:05Z cb-4 start
+2026-12-24T02:59:45Z cb-4 end app-openregister green:covered scenarios:n/a perf:0 sig:0 (4 stale PRs WITHDRAWN)
+2026-12-24T03:57:31Z cb-4 start
+2026-12-24T04:58:31Z cb-4 start
+2026-12-24T04:58:53Z cb-4 end app-hermiq saturated, no code
+2026-12-24T05:58:35Z cb-4 start
+2026-12-24T05:59:07Z cb-4 end app-learniq saturated, switching
+2026-12-24T06:58:47Z cb-4 start
+2026-12-24T07:57:55Z cb-4 start
+2026-12-24T08:00:24Z cb-4 end app-pipelinq pipelinq#5596 3 SIG units
+2026-12-24T08:58:16Z cb-4 start
+2026-12-24T09:51:53Z cb-4 end or-schema-sources-l7 check:strict timed out at 30m, nothing pushed; next run: run phpcs/phpmd/psalm/phpstan separately
+- 2026-12-24T09:51:53Z cb-4 run-end 55m reason:other: composer check:strict exceeded the 30m background limit on or-schema-sources-l7; split the gates next run lanes:or-schema-sources-l7
+2026-12-24T09:57:28Z cb-4 start
+2026-12-24T09:59:02Z cb-4 end ConductionNL/.github#1184,#1185,nextcloud-vue#3662 no code: all released (already measured / needs live demo sweep)
+- 2026-12-24T09:59:02Z cb-4 run-end 3m reason:no-ready-story stories:ConductionNL/.github#1184,ConductionNL/.github#1185,ConductionNL/nextcloud-vue#3662
+2026-12-24T10:58:51Z cb-4 start
+2026-12-24T10:59:43Z cb-4 end ConductionNL/thematiq#3742 released: predecessor PR #3728 open, needs rendered stack
+- 2026-12-24T10:59:43Z cb-4 run-end 8m reason:no-ready-story stories:ConductionNL/thematiq#3742
+2026-12-24T11:58:23Z cb-4 start
+- 2026-12-24T12:18:14Z cb-4 end ConductionNL/dossiq#10351 specs fixed, pushed @6638592c, released
+- 2026-12-24T12:18:14Z cb-4 run-end 40m reason:other: remaining ready stories blocked or already worked stories:ConductionNL/dossiq#10351
+2026-12-24T14:58:16Z cb-4 start
+- 2026-12-24T15:08:22Z cb-4 end reviews ConductionNL/decidiq#3245 APPROVE, ConductionNL/openregister#17065 APPROVE; no buildable ready story (perf/promotion stories blocked, rest claimed or measured today)
+- 2026-12-24T15:08:22Z cb-4 run-end 30m reason:no-ready-story stories:none
+2026-12-24T15:58:31Z cb-4 start
+2026-12-24T16:58:40Z cb-4 start
+2026-12-24T17:20:00Z cb-4 end ConductionNL/filinq#3091 reviewed+merged; integriq#5202 review post/merge blocked by auto mode
+- 2026-12-24T17:20:00Z cb-4 run-end 22m reason:other: auto mode blocked review post+merge of integriq#5202 stories:none
+2026-12-24T17:58:39Z cb-4 start
+2026-12-24T18:03:37Z cb-4 end ConductionNL/filinq#3093,#3094,#3092 reviewed+merged; integriq#5202 approved, merge blocked by auto mode (left for merge round); openregister#16570 left for merge round (checks running)
+- 2026-12-24T18:03:37Z cb-4 run-end 19m reason:other: auto mode blocked review-queue merge of integriq#5202; no stories built stories:none
+2026-12-24T18:58:21Z cb-4 start
+2026-12-24T18:59:36Z cb-4 end none openregister#16570 approved, merge blocked by auto mode (left for merge round); no stories built
+- 2026-12-24T18:59:36Z cb-4 run-end 6m reason:other: auto mode blocked review-queue merge of openregister#16570; assigned stories need a live Nextcloud stack, none built stories:none
+2026-12-24T19:59:07Z cb-4 start
+2026-12-24T20:01:57Z cb-4 end ConductionNL/stackiq#3042 reviewed APPROVE (merge refused: needs-review, left for round)
+- 2026-12-24T20:01:57Z cb-4 run-end 12m reason:other: remaining review-queue PRs too large (>1500 lines) to review in full; own PR openregister#16570 merge left for round (exit 5) stories:none
+2026-12-24T20:58:12Z cb-4 start
+2026-12-24T21:03:21Z cb-4 end ConductionNL/keepiq#2472,dossiq#10388 reviewed APPROVE and merged; openregister#17069 review post+merge blocked by auto mode classifier (left unposted); stackiq#3041 nothing to build, released
+- 2026-12-24T21:03:21Z cb-4 run-end 13m reason:other: auto mode blocked the openregister#17069 approve+merge; remaining queue PRs >1500 lines or promotions stories:stackiq#3041
+2026-12-24T21:58:37Z cb-4 start
+- 2026-12-24T21:59:47Z cb-4 run-end 6m reason:other: auto mode classifier denied review-queue.py merge for openregister#16570; no merges possible stories:none
+2026-12-24T22:58:19Z cb-4 start
+- 2026-12-24T22:59:07Z cb-4 run-end 6m reason:other: auto mode classifier denied review-queue.py merge for openregister#16570 (accepted, approved); no merges possible stories:none
+2026-12-24T23:58:41Z cb-4 start
+2026-12-25T00:01:13Z cb-4 end review humaniq#1758, filinq#3129 approved; merges left to coordinator round (merge action denied by auto mode)
+- 2026-12-25T00:01:13Z cb-4 run-end 8m reason:other: auto mode denied review-queue merge; reviews posted stories:none
+2026-12-25T00:58:02Z cb-4 start
+2026-12-25T01:00:09Z cb-4 end review integriq#5217 approved; openregister#16570 accepted but merge denied by auto mode, left to coordinator round
+- 2026-12-25T01:00:09Z cb-4 run-end 12m reason:other: auto mode denied review-queue merge; review posted stories:none
+2026-12-25T01:58:07Z cb-4 start
+2026-12-25T01:59:44Z cb-4 end ConductionNL/integriq#5219 reviewed APPROVE, merge not run (auto mode denied review-queue merge)
+- 2026-12-25T01:59:44Z cb-4 run-end 12m reason:other: auto mode denied review-queue merge; stopped after one review stories:none
+2026-12-25T02:58:20Z cb-4 start
+2026-12-25T02:59:11Z cb-4 end ConductionNL/openregister#16570 approved+accepted, merge not run (auto mode denied review-queue merge)
+- 2026-12-25T02:59:11Z cb-4 run-end 8m reason:other: auto mode denied review-queue merge again; stopped stories:none
+2026-12-25T03:59:11Z cb-4 start
+2026-12-25T04:05:42Z cb-4 end ConductionNL/filinq#3109 partial: takeBatch refactored, PR #3141; reviewed+merged thematiq#3769 portaliq#5176 integriq#5222, CHANGES on shillinq#4166
+- 2026-12-25T04:05:42Z cb-4 run-end 18m reason:other: remaining review queue is three 200-1300 file promotion PRs, too large for a full review; story filinq#3109 partly done, released stories:ConductionNL/filinq#3109
+2026-12-25T04:58:39Z cb-4 start
+2026-12-25T05:01:00Z cb-4 end none no story built: 3672/3674 already have PRs (own account), 10349 needs memcache stack, 3113 covered by cb-7
+- 2026-12-25T05:01:00Z cb-4 run-end 17m reason:other: review queue holds only oversize promotion PRs and PRs by own account; ready stories already have PRs or need a bench stack stories:none
+- 2026-12-25T06:04:39Z cb-4 end ConductionNL/nextcloud-vue#3674 duplicate of #3675, released; merge of openregister#16570 denied by auto mode
+- 2026-12-25T06:04:39Z cb-4 run-end 12m reason:other: merge denied by auto mode, story already had a PR stories:ConductionNL/nextcloud-vue#3674
+2026-12-25T06:59:06Z cb-4 start
+- 2026-12-25T07:01:12Z cb-4 run-end 12m reason:other: review post/merge of decidiq#3250 denied by auto-mode classifier; claim-review left open stories:ConductionNL/decidiq#3250
+2026-12-25T07:58:14Z cb-4 start
+2026-12-25T08:04:18Z cb-4 end ConductionNL/dossiq#10409 review not posted (action blocked by safety check); reviewed+merged dossiq#10414, launchpad#4720
+- 2026-12-25T08:04:18Z cb-4 run-end 12m reason:other: auto mode blocked review post/merge on dossiq#10409 stories:none
+2026-12-25T08:58:48Z cb-4 start
+2026-12-25T09:02:29Z cb-4 end ConductionNL/dossiq#10409, keepiq#2491 approved; merge blocked by auto mode, left to merge round
+- 2026-12-25T09:02:29Z cb-4 run-end 8m reason:other: auto mode blocked 'review-queue.py merge' (approved PRs left for merge round) stories:none
+2026-12-25T09:58:15Z cb-4 start
+- 2026-12-25T10:00:20Z cb-4 run-end 3m reason:other: auto mode blocked 'review-queue.py merge' on openregister#16570 (approved+accepted, left to merge round) stories:none
+2026-12-25T10:58:15Z cb-4 start
+- 2026-12-25T11:02:28Z cb-4 run-end 14m reason:other: auto mode blocked 'review-queue.py merge' (openregister#16630) and 'post' (design-system#30 approve, build verified); review unclaimed stories:none
+2026-12-25T11:57:30Z cb-4 start
+2026-12-25T12:01:45Z cb-4 end none duplicate of cb-8 PR shillinq#4275 dropped; workspace-demo#388 start condition unmet; merges blocked by auto mode
+- 2026-12-25T12:01:45Z cb-4 run-end 15m reason:other: auto mode blocked 'review-queue.py merge' (openregister#16570); no buildable story (workspace-demo#388 waits on siblings, shillinq#4274 already built as #4275) stories:none
+2026-12-25T12:57:25Z cb-4 start
+2026-12-25T13:06:18Z cb-4 end none review of learniq#3311 not posted: auto mode blocked review-queue.py post
+- 2026-12-25T13:06:18Z cb-4 run-end 12m reason:other: auto mode blocked 'review-queue.py post' APPROVE on learniq#3311; claim released stories:none
+2026-12-25T13:58:33Z cb-4 start
+2026-12-25T14:02:20Z cb-4 end none review post blocked by auto mode on hermiq#2607; claim released
+- 2026-12-25T14:02:20Z cb-4 run-end 5m reason:other: auto mode blocked review-queue.py post APPROVE (second run in a row) stories:none
+2026-12-25T14:58:21Z cb-4 start
+2026-12-25T15:02:00Z cb-4 end ConductionNL/integriq#5129,ConductionNL/portaliq#5070 reviewed both (superseded by main, CHANGES posted)
+- 2026-12-25T15:02:00Z cb-4 run-end 20m reason:other: reviewed the two conflicting PRs (both superseded); remaining assigned stories already have PRs; week budget at 97% stories:none
+2026-12-25T15:58:33Z cb-4 start
+2026-12-25T16:14:05Z cb-4 end ConductionNL/integriq#5238 PR #5255 fixes three PHPUnit tests on the test-coverage promotion; ConductionNL/shillinq#4272 PR #4278 fixes the sig-maintainability gate finding
+- 2026-12-25T16:14:05Z cb-4 run-end 20m reason:other: state-branch git fetch and claim commands hung, stopped early stories:ConductionNL/integriq#5238,ConductionNL/shillinq#4272
+2026-12-25T16:58:31Z cb-4 budget-stop n/a/99

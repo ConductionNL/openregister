@@ -100,3 +100,45 @@
 2026-12-20T18:55:31Z rc-5 budget-stop ?/98
 2026-12-20T19:55:18Z rc-5 start
 2026-12-20T19:55:18Z rc-5 budget-stop ?/98 (coordinating account, week over 85% reserve)
+2026-12-24T21:56:00Z rc-5 start
+2026-12-24T21:57:28Z rc-5 end ConductionNL/dossiq#10394 reviewed (approve verdict not posted: blocked by auto mode)
+- 2026-12-24T21:57:28Z rc-5 run-end 10m reason:other: auto mode blocked posting the review and merge stories:none
+2026-12-24T22:55:57Z rc-5 start
+2026-12-24T23:55:30Z rc-5 start
+2026-12-25T01:55:16Z rc-5 start
+- 2026-12-25T01:56:45Z rc-5 run-end 6m reason:other: auto mode blocked posting review and merge (filinq#3134 reviewed, approve not posted, claim-review left) stories:none
+2026-12-25T02:56:24Z rc-5 start
+2026-12-25T02:58:44Z rc-5 run-end 5m reason:other: auto mode blocked posting review/merge on filinq#3134 stories:none
+2026-12-25T03:55:52Z rc-5 start
+2026-12-25T03:56:42Z rc-5 end none review queue holds only 3 promotion PRs over 1,500 lines (dossiq#10170, keepiq#2360, launchpad#4577); no story workable alone (filinq#3086 and portaliq#5177 released by rc-4 as needing phpcs/maintainability stories)
+- 2026-12-25T03:56:42Z rc-5 run-end 6m reason:no-ready-story stories:none
+2026-12-25T04:55:44Z rc-5 start
+- 2026-12-25T04:59:06Z rc-5 run-end 6m reason:other: auto mode blocked posting a review verdict and merging (thematiq#3770, review claim left to expire) stories:none
+2026-12-25T05:56:12Z rc-5 start
+2026-12-25T06:01:37Z rc-5 end ConductionNL/learniq#3626,ConductionNL/humaniq#1767 reviewed+merged; thematiq#3770 and stackiq#3053 approve/merge blocked by auto mode, unclaimed
+- 2026-12-25T06:01:37Z rc-5 run-end 10m reason:other: auto mode blocked two approve/merge steps, stopped stories:none
+2026-12-25T06:55:58Z rc-5 start
+2026-12-25T06:57:12Z rc-5 run-end 8m reason:other: auto mode blocked review post/merge on openregister#16883 stories:none
+2026-12-25T07:56:13Z rc-5 start
+2026-12-25T07:57:56Z rc-5 run-end 6m reason:other: auto mode blocked posting review APPROVE / merge on nextcloud-vue#3680 stories:none
+2026-12-25T08:55:14Z rc-5 start
+2026-12-25T09:00:13Z rc-5 end review: approved openregister#17052, nextcloud-vue#3680, keepiq#2493 (merge refused by auto mode, left for coordinator round)
+- 2026-12-25T09:00:13Z rc-5 run-end 25m reason:other: auto mode blocked 'review-queue.py merge' after 3 APPROVEs; stopped rather than retry stories:none
+2026-12-25T09:55:13Z rc-5 start
+2026-12-25T09:57:23Z rc-5 end ConductionNL/shillinq#4241 #4209 green+approved, merge blocked by auto mode, left for coordinator round
+- 2026-12-25T09:57:23Z rc-5 run-end 8m reason:other: auto mode blocked 'review-queue.py merge' on shillinq#4209 (green, approved); stopped stories:ConductionNL/shillinq#4241
+2026-12-25T10:56:21Z rc-5 start
+2026-12-25T10:58:36Z rc-5 end none auto mode blocked review-queue.py post/merge on design-system#30; claim released
+- 2026-12-25T10:58:36Z rc-5 run-end 6m reason:other: auto mode blocked 'review-queue.py post' (approve+merge) on design-system#30; claim released stories:none
+2026-12-25T11:55:22Z rc-5 start
+2026-12-25T11:57:51Z rc-5 end none auto mode blocked review-queue.py post (approve) on learniq#3311 again; claim released
+- 2026-12-25T11:57:51Z rc-5 run-end 6m reason:other: auto mode blocked 'review-queue.py post' on learniq#3311 (same as previous run); claim released stories:none
+2026-12-25T14:55:28Z rc-5 start
+- 2026-12-25T14:58:20Z rc-5 end ConductionNL/openregister#17090 diagnosed the 13 red tests on promotion #17077, no code change
+- 2026-12-25T14:58:20Z rc-5 run-end 22m reason:other: one review posted (integriq#5129 superseded), story diagnosed, no stories built stories:ConductionNL/openregister#17090
+2026-12-25T15:57:26Z rc-5 start
+2026-12-25T15:59:57Z rc-5 end ConductionNL/opencatalogi#3923 released, too large to verify without PHPUnit
+- 2026-12-25T15:59:57Z rc-5 run-end 20m reason:other: remaining stories are large PHP refactors, no vendor/PHPUnit to verify; review queue held only conflict PRs stories:ConductionNL/opencatalogi#3923
+2026-12-25T16:56:04Z rc-5 start
+2026-12-25T17:00:25Z rc-5 end ConductionNL/pipelinq#5645 commented, 5651 waits for a reviewer on another account; planninq#1749 closed; portaliq#5070 reviewed CHANGES (superseded by main)
+- 2026-12-25T17:00:25Z rc-5 run-end 18m reason:other: remaining stories blocked (stacked PR, same-account review) or large PHP work without vendor stories:ConductionNL/planninq#1749,ConductionNL/pipelinq#5645,ConductionNL/dossiq#10351

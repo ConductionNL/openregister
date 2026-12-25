@@ -80,3 +80,85 @@
 2026-12-23T21:06:28Z jc-8 end or-main-gates-spec-1223 gate 49 x3 PRs, pki-framework hotfix x2
 - 2026-12-23T21:06:28Z jc-8 run-end 53m reason:other: time used (the last 10 minutes went to a slow state-branch fetch) lanes:or-main-gates-spec-1223 (portal-boards-commonground-1220, launchpad-budget-red-1219, mijn-conduction-data-1222, perf-own-* and or-main-gates-contracts got waiting files: their open PRs are unmerged)
 2026-12-23T21:14:30Z jc-8 start
+2026-12-23T21:55:15Z jc-8 end app-dossiq green:main reds are known runner/mirror items scenarios:unchanged perf:0 sig:5 units (dossiq#10327)
+2026-12-23T23:14:31Z jc-8 start
+2026-12-23T23:27:08Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5039 (PtForm presentations)
+- 2026-12-23T23:27:08Z jc-8 run-end 50m reason:other: about 50 minutes used (container clock runs behind; estimate) after one READY build PR lanes:mijn-conduction-build-r2-1222
+2026-12-24T00:13:31Z jc-8 start
+2026-12-24T00:26:05Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5039 (formPresentation) + portaliq#5030 (Overzicht strip card)
+2026-12-24T01:14:10Z jc-8 start
+2026-12-24T01:26:34Z jc-8 end mijn-conduction-build-r2-1222 READY portaliq#5044 (PtAccount Beveiliging, stacked on #5028)
+2026-12-24T03:13:30Z jc-8 start
+2026-12-24T03:14:35Z jc-8 end coordinator decisions learniq(a), keepiq route CSP, larpinq date-only; health unchanged
+2026-12-24T03:31:30Z jc-8 end portal-boards-conduction-1220 pipelinq#5584 conflict already resolved by merge gate, no push
+2026-12-24T03:31:30Z jc-8 run-end ~45m
+2026-12-24T04:13:53Z jc-8 start
+2026-12-24T04:28:02Z jc-8 end app-dossiq green:covered scenarios:+1 linked perf:0 sig:0 (dossiq#10335)
+2026-12-24T05:15:05Z jc-8 start
+2026-12-24T05:21:33Z jc-8 end or-schema-sources-l7 draft openregister#16936 (L7.1/L7.2; parity + phpunit + L7.3 open)
+2026-12-24T06:14:08Z jc-8 start
+2026-12-24T06:37:18Z jc-8 end portal-boards-conduction-1220 READY portaliq#5070 (head button from row field, Open de omgeving)
+2026-12-24T06:39:10Z jc-8 end app-dossiq covered, nothing new
+- 2026-12-24T06:39:10Z jc-8 run-end 25m reason:other: one READY PR (portaliq#5070); app-dossiq saturated (goals covered by cb-8/jc-7/cc-8, main red owned by draft #10037); remaining ~15m too short for a new repo stack and unit lanes:portal-boards-conduction-1220,app-dossiq
+2026-12-24T07:14:17Z jc-8 start
+2026-12-24T07:18:56Z jc-8 end burndown-measure 13/20 green, e2e and unit coverage measured
+2026-12-24T07:51:04Z jc-8 end app-buildiq green:main red only on scheduled newman budget timings (not code) scenarios:117->111 perf:0 sig:0
+- 2026-12-24T07:51:04Z jc-8 run-end 37m reason:other: two lanes done (burndown-measure, app-buildiq batch pushed and noted); ~8 min left too short for another app setup lanes:burndown-measure,app-opencatalogi,app-buildiq
+2026-12-24T09:15:20Z jc-8 start
+2026-12-24T09:38:59Z jc-8 end ConductionNL/.github#1174 tables#3421 file column prototyped (draft ConductionNL/tables#127, insight partial), claim released
+- 2026-12-24T09:38:59Z jc-8 run-end 23m reason:other: one tables issue built and live-checked, ~10 min left too short for the next issue (hydra#854 left to the gm coordinator routines; workspace-demo#382 and nextcloud-vue#3662 wait on laptop runs) stories:ConductionNL/.github#1174
+2026-12-24T09:48:10Z jc-8 end ConductionNL/.github#1174 tables#3421 dialogs, picker row form, image preview, Playwright spec passing (draft ConductionNL/tables#127 at 565bf4de), insight partial
+- 2026-12-24T09:48:10Z jc-8 run-end 32m reason:other: corrects the 09:38 line (clock misread); #3421 taken as far as a run allows, next issue (#3423) needs a fresh branch and stack that does not fit the ~10 min left stories:ConductionNL/.github#1174
+2026-12-24T10:14:12Z jc-8 start
+2026-12-24T10:35:23Z jc-8 end ConductionNL/shillinq#4221 fix already in pool PRs #4193 (PHPUnit+coverage green 10:15Z) and #4194; linked on the story, claim released
+2026-12-24T10:35:23Z jc-8 end ConductionNL/dossiq#10350 page run locally with seed; header fixed (showTitle, header buttons, no checkboxes), vitest added, draft dossiq#10352 at 44a4bd97; library gaps -> nextcloud-vue#3667 (draft); claim released
+- 2026-12-24T10:35:23Z jc-8 run-end 27m reason:other: remaining ready stories wait on others (OR #16844/#16927/#16928, laptop measures, Ruben) or are lane-sized for the time left stories:ConductionNL/shillinq#4221,ConductionNL/dossiq#10350
+2026-12-24T11:14:04Z jc-8 start
+2026-12-24T11:53:33Z jc-8 end ConductionNL/launchpad#4657 launchpad#4650 green on current main (no-new-red 0), READY queued; worker merge refused by session permissions
+2026-12-24T11:53:33Z jc-8 end ConductionNL/hydra#868 integriq#5202 owner check (non-draft, READY); disconnect half left for the next worker
+- 2026-12-24T11:53:33Z jc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/launchpad#4657,ConductionNL/hydra#868
+2026-12-24T12:13:20Z jc-8 start
+2026-12-24T12:18:48Z jc-8 end ConductionNL/portaliq#5085 no-new-red on 10 PRs; keepiq#2437, pipelinq#5568 READY queued; nextcloud-vue#3666 READY queued; refined stackiq#3023 (QUESTION K2, needs-ruben) and learniq#3611 (blocked on stable release)
+- 2026-12-24T12:18:48Z jc-8 run-end 38m reason:no-ready-story stories:ConductionNL/portaliq#5085,ConductionNL/stackiq#3023,ConductionNL/learniq#3611
+2026-12-24T13:14:20Z jc-8 start
+2026-12-24T13:36:43Z jc-8 end ConductionNL/hydra#866 pipelinq#5618 portaliq#4987 #5041 green (merge blocked by auto mode, left to the round); shillinq#4166 unblocked by hotfix shillinq#4239 (story #4238); shillinq#4201 closed as duplicate; hydra#863 pipelinq#5565/#5569 updated, portaliq#4996 needs gate-122 refactor
+- 2026-12-24T13:36:43Z jc-8 run-end 30m reason:other: every ready story waits on CI, merges or Ruben; merge blocked by auto mode stories:ConductionNL/hydra#866,ConductionNL/hydra#863,ConductionNL/shillinq#4238
+2026-12-24T14:14:37Z jc-8 start
+2026-12-24T14:42:09Z jc-8 end reviews: portaliq#4984, openregister#16928 #16844 #16927, shillinq#4170 #4177 #4173 #4190 approved (findings in bodies); stories waiting on OR PRs and the shillinq ledger stack now unblocked for the merge round; no buildable ready story (all wait on CI, merges, laptop measures or Ruben)
+- 2026-12-24T14:42:09Z jc-8 run-end 28m reason:other: review run, every ready story waits on CI, merges, laptop measures or Ruben; shillinq#4191 (50 files) left for a fresh reviewer stories:ConductionNL/hydra#865,ConductionNL/openregister#16991,ConductionNL/openregister#16987,ConductionNL/hydra#858
+2026-12-24T16:15:12Z jc-8 start
+2026-12-24T16:36:03Z jc-8 end ConductionNL/stackiq#3028 batch 1 PR #3031 into feature/refactoring (3 PHP units split, ratchet 0 findings, suite OK); review of stackiq#3030 done but APPROVE+merge stopped by auto mode, unclaimed; pipelinq#5618 skipped (jc-8 worked on it earlier, ~1700 lines)
+- 2026-12-24T16:36:03Z jc-8 run-end 22m reason:other: batch PR open, remaining review is own earlier work, review posting blocked by auto mode stories:ConductionNL/stackiq#3028
+2026-12-24T17:14:45Z jc-8 start
+2026-12-24T17:39:00Z jc-8 end ConductionNL/stackiq#3028 batch 2 PR #3033 into feature/refactoring (IntakeService::validate split, suite OK); reviews APPROVED: opencatalogi#3904 #3905, stackiq#3030 #3012, pipelinq#5586; merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T17:39:00Z jc-8 run-end 25m reason:other: review queue empty, batch PR open, merges blocked by auto mode stories:ConductionNL/stackiq#3028
+2026-12-24T18:15:16Z jc-8 start
+2026-12-24T18:43:42Z jc-8 end ConductionNL/stackiq#3028 batch 3 PR #3035 into feature/refactoring (4 units split, suite OK); stackiq#3034 PR #3036 fixes promotion #3009 phpstan (diff-scope trait false positive); review APPROVED portaliq#4845, merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T18:43:42Z jc-8 run-end 28m reason:other: review queue holds only large dirty promotions, two PRs open for review, merge blocked by auto mode stories:ConductionNL/stackiq#3028,ConductionNL/stackiq#3034
+2026-12-24T19:14:18Z jc-8 start
+2026-12-24T19:31:28Z jc-8 end ConductionNL/shillinq#4241 PR #4247 into feature/refactoring (phpmd coupling + 7 risky tests on promotion #4209, main merged in, verified locally); reviews APPROVED hermiq#2625, keepiq#2469; merge command blocked by auto mode, left to the coordinator round
+- 2026-12-24T19:31:28Z jc-8 run-end 38m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/shillinq#4241
+2026-12-24T20:14:42Z jc-8 start
+2026-12-24T20:57:30Z jc-8 end ConductionNL/dossiq#10376 PR #10389 into feature/refactoring (136 risky tests: missing @uses, 0 risky locally with pcov); reviews APPROVED decidiq#3246, learniq#3616, openregister#16931, integriq#5212, portaliq#5165, portaliq#5152; merge left to the coordinator round (auto mode blocks merge)
+- 2026-12-24T20:57:30Z jc-8 run-end 45m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/dossiq#10376
+2026-12-25T01:13:38Z jc-8 start
+2026-12-25T01:19:46Z jc-8 end ConductionNL/humaniq#1749 PR #1760 into feature/refactoring (seedObjects + nlSafePayslip split, output identical); dossiq#10376 analysed: install-packages red is a slow-runner budget miss, waits on fresh promotion run
+- 2026-12-25T01:19:46Z jc-8 run-end 36m reason:other: review queue empty, story PR open for review, remaining assigned stories wait on reviews or need a reference stack stories:ConductionNL/dossiq#10376,ConductionNL/humaniq#1749
+2026-12-25T04:12:58Z jc-8 start
+2026-12-25T04:39:59Z jc-8 end ConductionNL/nextcloud-vue#3663 live recheck passed on NC35 (menus in board order, footer link centred, task completes); widget-menu-board-order archived on launchpad#4719 (now Closes the story); planninq#1753 (3 units) and humaniq#1764 (payslip heads, output identical) into feature/refactoring; review of openregister#16900 read in full but the verdict post was refused by auto mode, so unclaimed
+- 2026-12-25T04:39:59Z jc-8 run-end 28m reason:other: review verdicts blocked by auto mode; remaining assigned stories are claimed by sibling workers or wait on reviews stories:ConductionNL/nextcloud-vue#3663,ConductionNL/planninq#1742,ConductionNL/humaniq#1749
+2026-12-25T05:13:51Z jc-8 start
+2026-12-25T05:48:01Z jc-8 end ConductionNL/thematiq#3774 PR #3776 (phpmd class limits back under threshold, checks clean locally); thematiq#3758 PR #3775; humaniq#1749 PR #1766 (loonbeslag units, 18 tests green); filinq#3146 PR #3149 (gate-16 @spec); reviews approved: nextcloud-vue#3677, filinq#3141, dossiq#10393 (merge command blocked by auto mode, left to the coordinator round)
+- 2026-12-25T05:48:01Z jc-8 run-end 35m reason:other: review queue empty except promotion PRs too large to review in full; four story PRs open for review stories:ConductionNL/thematiq#3774,ConductionNL/thematiq#3758,ConductionNL/humaniq#1749,ConductionNL/filinq#3146
+2026-12-25T06:14:13Z jc-8 start
+2026-12-25T06:45:52Z jc-8 end ConductionNL/filinq#3146 PR #3151 (gate-122 on setupStatusPayload); thematiq#3758 PR #3777 (3 DarkPaletteService units); humaniq#1749 PR #1768 (2 controller units); integriq#5196 PR #5226 (RuleItemNode::execute, stale jc-2 claim taken over); reviews: hermiq#2637 FIXED (one #[UsesClass] made PHPUnit 10 ignore the docblock @covers/@uses of 30 test classes; memory hydra#929), openregister#16786 CHANGES (too large to review in full, split proposed)
+- 2026-12-25T06:45:52Z jc-8 run-end 33m reason:other: review queue empty; the only handed-back PR (pipelinq#5623, jc-5) is not 2h idle yet; one PR per repo per run already used in filinq, thematiq, humaniq and integriq stories:ConductionNL/filinq#3146,ConductionNL/thematiq#3758,ConductionNL/humaniq#1749,ConductionNL/integriq#5196
+2026-12-25T09:13:19Z jc-8 start
+2026-12-25T09:41:37Z jc-8 end reviews: portaliq#4985 FIXED (register 0.247.0/portal 0.130.0 conflict), portaliq#5021 FIXED (version + l10n duplicate keys), pipelinq#5575 FIXED (clean merge of main), pipelinq#5581 CHANGES (SLA half superseded by #5586 on main; split proposed), decidiq#3222 APPROVE; openregister#16882 accepted ag-1's fix (merge left to round: checks running); merge of decidiq#3222 and openregister#16868 blocked by auto mode, left to the coordinator round; unclaimed portaliq#4999 and learniq#3590 (ag-6 / rc-7 already fixing)
+- 2026-12-25T09:41:37Z jc-8 run-end 34m reason:other: review queue holds only large conflicting PRs claimed by others or too big for the time left; no story taken (reviews first) stories:
+2026-12-25T11:13:00Z jc-8 start
+2026-12-25T11:23:20Z jc-8 end ConductionNL/openregister#16990 component edges via Kernel contracts in PR #17096; gate 67 already green on main. Approved thematiq#3206. Review post on portaliq#4101 blocked by the session safety check, unclaimed
+- 2026-12-25T11:23:20Z jc-8 run-end 38m reason:tool-limit stories:ConductionNL/openregister#16990
+2026-12-25T16:13:30Z jc-8 start
+2026-12-25T16:47:55Z jc-8 end ConductionNL/stackiq#3072 24 gate 122 units within the thresholds in PR #3075 (91 -> 67 locally); released umbrella stackiq#3041 (already split); approved launchpad#4743
+- 2026-12-25T16:47:55Z jc-8 run-end 36m reason:other: review queue empty, too little time left for another story stories:ConductionNL/stackiq#3072

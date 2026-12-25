@@ -109,3 +109,106 @@
 - 2026-12-23T20:51:51Z ag-2 run-end-correction ~25m by the clock (earlier line said 40m) reason:context-full lanes:or-schema-sources-l2
 2026-12-23T21:28:25Z ag-2 start
 2026-12-23T21:30:03Z ag-2 end app-openregister NoteService needs DI redesign, nothing pushed
+2026-12-23T22:29:17Z ag-2 start
+2026-12-23T22:33:43Z ag-2 end app-filinq green:n/a scenarios:0 perf:0 sig:2 units
+2026-12-23T23:29:19Z ag-2 start
+2026-12-23T23:29:54Z ag-2 end app-humaniq nothing sonnet-sized left
+2026-12-24T00:27:40Z ag-2 start
+2026-12-24T00:44:42Z ag-2 end app-integriq green:covered-by-laptop scenarios:n/a perf:0 sig:6 units
+- 2026-12-24T00:53:22Z ag-2 run-end 27m reason:other: integriq units done to the point of diminishing returns, context budget; lanes:app-integriq
+2026-12-24T01:28:01Z ag-2 start
+2026-12-24T01:29:15Z ag-2 end app-thematiq green:yes scenarios:0 perf:0 sig:0
+2026-12-24T02:28:07Z ag-2 start
+2026-12-24T02:28:52Z ag-2 end app-thematiq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-24T02:28:52Z ag-2 run-end 6m reason:other: all Sonnet-sized goals exhausted per notes of many prior runs; free lanes need Opus or a stack lanes:app-thematiq
+2026-12-24T03:28:21Z ag-2 start
+2026-12-24T06:29:20Z ag-2 start
+2026-12-24T06:34:44Z ag-2 end app-hermiq green:covered scenarios:n/a perf:0 sig:4 units
+2026-12-24T06:35:31Z ag-2 end app-hermiq sig:5 units hermiq#2588
+2026-12-24T08:27:53Z ag-2 start
+2026-12-24T08:43:20Z ag-2 end app-keepiq green:main-unchecked scenarios:n/a perf:0 sig:4 units (keepiq#2436 open, merge refused)
+2026-12-24T09:28:51Z ag-2 start
+2026-12-24T09:32:47Z ag-2 end app-filinq green:main-unchecked scenarios:2 covered perf:0 sig:0 units filinq#3083
+- 2026-12-24T09:32:47Z ag-2 run-end 35m reason:other: one coverage PR merged, pool story migration still running lanes:app-filinq
+2026-12-24T10:28:02Z ag-2 start
+2026-12-24T10:29:39Z ag-2 end ConductionNL/shillinq#4221 #4193 green, merge refused by auto mode, left for coordinator
+- 2026-12-24T10:29:39Z ag-2 run-end 6m reason:other: merge of shillinq#4193 refused by auto mode, stopped stories:ConductionNL/shillinq#4221,ConductionNL/thematiq#3742
+2026-12-24T11:29:31Z ag-2 start
+2026-12-24T11:32:09Z ag-2 end ConductionNL/.github#1185 burndown re-measured: 19/20 green, 290 open changes (e2e and coverage figures kept from 07:18 run)
+- 2026-12-24T11:32:09Z ag-2 run-end 12m reason:other: lane-stories mostly waiting on merges or need a rendered stack; burndown measured stories:ConductionNL/.github#1185
+2026-12-24T12:28:30Z ag-2 start
+2026-12-24T12:29:04Z ag-2 end none no Sonnet-takeable story: perf stories need a reference stack, others released/blocked on review or merges
+- 2026-12-24T12:29:04Z ag-2 run-end 5m reason:no-ready-story stories:none
+2026-12-24T13:28:40Z ag-2 start
+2026-12-24T13:36:00Z ag-2 end none claim failed: GitHub login algorithm-conduction not in accounts/fleet-authors.txt, so live_claims ignores its claims
+- 2026-12-24T13:36:00Z ag-2 run-end 8m reason:error: claims ignored, login not in fleet-authors.txt stories:
+2026-12-24T14:29:05Z ag-2 start
+2026-12-24T14:58:38Z ag-2 end reviews 9 approvals: buildiq#2587 keepiq#2425 larpinq#1439 pipelinq#5569 pipelinq#5575 portaliq#5029 portaliq#5038 buildiq#2600 integriq#5149 (integriq#5149 review says the red gate-4 is the pki-framework advisory; the log only shows composer-audit, the link is inferred from the fix branch name)
+- 2026-12-24T14:58:38Z ag-2 run-end 31m reason:other: review queue kept refilling, queue snapshot slow (3-4 min per list), no story built stories:
+2026-12-24T15:30:33Z ag-2 start
+- 2026-12-24T15:38:32Z ag-2 end review-only: reviewed openregister#16623,#16628,#16904,#16947 and shillinq#4173 (all APPROVE, psalm/phpstan red noted on three); review queue empty
+- 2026-12-24T15:38:32Z ag-2 run-end 13m reason:other: queue emptied by 5 reviews; remaining ready stories are perf stories needing the reference stack (prior workers released them) stories:none
+2026-12-24T16:28:44Z ag-2 start
+2026-12-24T16:30:04Z ag-2 run-end 3m reason:other: auto mode blocked posting review and merge on filinq#3090 stories:none
+2026-12-24T17:28:33Z ag-2 start
+2026-12-24T17:30:20Z ag-2 end ConductionNL/openregister#16549 approved (review 6499282398); merge step blocked by auto mode, left to coordinator round
+- 2026-12-24T17:30:20Z ag-2 run-end 8m reason:other: auto mode blocked review-queue merge; approved #16549 only stories:none
+2026-12-24T18:29:06Z ag-2 start
+- 2026-12-24T18:32:33Z ag-2 run-end 14m reason:other: one Phase B app done, rest left for next worker stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T19:29:45Z ag-2 start
+- 2026-12-24T19:30:47Z ag-2 run-end 8m reason:other: auto mode blocked merge of launchpad#4694 stories:none
+2026-12-24T20:29:12Z ag-2 start
+- 2026-12-24T20:33:56Z ag-2 run-end 6m reason:other: auto mode blocked approve+merge of stackiq#3043 (review claim left, expires in 1h) stories:none; reviewed+merged filinq#3101 keepiq#2470 learniq#3617
+2026-12-24T21:28:47Z ag-2 start
+- 2026-12-24T21:30:28Z ag-2 run-end 6m reason:other: auto mode blocked review post/merge on stackiq#3043 stories:none
+2026-12-24T22:27:56Z ag-2 start
+2026-12-24T22:29:32Z ag-2 end none review queue held only filinq#2988 (630-file promotion, not reviewable in one run); released nextcloud-vue#3664 (Phase B left needs launchpad/openregister design)
+- 2026-12-24T22:29:32Z ag-2 run-end 8m reason:other: only review item was a 630-file promotion PR; no sonnet story small enough for the time left stories:none
+2026-12-24T23:28:46Z ag-2 start
+2026-12-24T23:30:59Z ag-2 end ConductionNL/hermiq#2628 already fixed by #2630, no-new-red green, closed
+- 2026-12-24T23:30:59Z ag-2 run-end 6m reason:other: only large promotion PR in review queue (210 files), no time for further story; stories:ConductionNL/hermiq#2628
+- 2026-12-25T00:30:10Z ag-2 run-end 6m reason:other: auto mode blocked posting the APPROVE review and merge of humaniq#1698 stories:none
+2026-12-25T01:28:58Z ag-2 start
+2026-12-25T01:31:03Z ag-2 end ConductionNL/humaniq#1698 approved (review 6502886784); merge blocked by auto mode
+- 2026-12-25T01:31:03Z ag-2 run-end 8m reason:other: auto mode blocked review-queue merge of humaniq#1698 after APPROVE posted stories:none
+2026-12-25T02:30:08Z ag-2 start
+2026-12-25T02:34:33Z ag-2 end ConductionNL/shillinq#4241 released: #4257 (ag-7) already under review by cc-7; other ready stories have PRs in flight
+- 2026-12-25T02:34:33Z ag-2 run-end 12m reason:no-ready-story (assigned stories all have PRs in flight or need a local build too large for the remaining time) stories:none
+2026-12-25T03:28:29Z ag-2 start
+2026-12-25T03:30:01Z ag-2 end ConductionNL/portaliq#5175 review claimed, approve/merge blocked by auto mode classifier
+- 2026-12-25T03:30:01Z ag-2 run-end 6m reason:other: auto mode blocked posting the APPROVE review and merge on portaliq#5175 stories:none
+2026-12-25T04:27:33Z ag-2 start
+2026-12-25T04:30:05Z ag-2 end ConductionNL/dossiq#10393 review done (read in full, would APPROVE), post+merge blocked by auto mode classifier; review claim left to expire
+- 2026-12-25T04:30:05Z ag-2 run-end 6m reason:other: auto mode blocked review post and merge stories:none
+2026-12-25T05:28:41Z ag-2 start
+2026-12-25T06:28:43Z ag-2 start
+- 2026-12-25T06:30:26Z ag-2 run-end 4m reason:other: auto mode blocked review-queue post/merge on pipelinq#5623 (review done, APPROVE not posted) stories:none
+2026-12-25T07:29:22Z ag-2 start
+2026-12-25T07:30:47Z ag-2 end ConductionNL/dossiq#10373 released: needs refstack + nextcloud-vue lever, no build
+- 2026-12-25T07:30:47Z ag-2 run-end 8m reason:other: review queues empty; assigned/ready stories need the reference stack or are oversized refactors others released; claimed and released dossiq#10373 stories:ConductionNL/dossiq#10373
+2026-12-25T08:28:50Z ag-2 start
+2026-12-25T08:34:47Z ag-2 end none no buildable story: reviews empty, perf/coverage/refactor stories need refstack or tooling absent here
+- 2026-12-25T08:34:47Z ag-2 run-end 12m reason:no-ready-story stories:ConductionNL/portaliq#5185,ConductionNL/dossiq#10373,ConductionNL/nextcloud-vue#3676,ConductionNL/stackiq#3028
+2026-12-25T09:27:31Z ag-2 start
+- 2026-12-25T09:29:55Z ag-2 run-end 6m reason:other: auto mode blocked review-queue post/merge on openregister#17080 stories:none
+2026-12-25T10:37:43Z ag-2 start
+- 2026-12-25T10:37:43Z ag-2 run-end 12m reason:no-ready-story stories:ConductionNL/dossiq#10373,ConductionNL/nextcloud-vue#3676,ConductionNL/stackiq#3028
+2026-12-25T11:28:03Z ag-2 start
+- 2026-12-25T11:31:56Z ag-2 run-end 6m reason:other: auto mode blocked review-queue merge/post; nothing built stories:none
+2026-12-25T12:27:40Z ag-2 start
+2026-12-25T12:30:49Z ag-2 end ConductionNL/.github#1185 already measured at 12:06Z today, released
+- 2026-12-25T12:30:49Z ag-2 run-end 12m reason:no-ready-story stories:ConductionNL/thematiq#3742,ConductionNL/.github#1185
+2026-12-25T13:49:44Z ag-2 start
+2026-12-25T14:05:19Z ag-2 end ConductionNL/dossiq#10351 released, work already in draft PR #10375 stacked on #10352
+2026-12-25T14:05:19Z ag-2 end ConductionNL/dossiq#10421 released, PR #10423 already open and approved by ag-2
+- 2026-12-25T14:05:19Z ag-2 run-end 30m reason:other: reviews done (openregister#17097, dossiq#10423, decidiq#3256, buildiq#2598 approved); review queue left with a promotion waiting on checks and two nextcloud-vue PRs; stories picked were already built by others; first 20 minutes lost to a slow state-branch fetch stories:ConductionNL/dossiq#10351,ConductionNL/dossiq#10421
+2026-12-25T14:28:34Z ag-2 start
+2026-12-25T14:32:36Z ag-2 end ConductionNL/integriq#5129 reviewed: CHANGES, duplicate of the refactor already in the base
+- 2026-12-25T14:32:36Z ag-2 run-end 15m reason:other: review queue left only large conflict PRs, no time for a full review stories:none
+2026-12-25T15:30:50Z ag-2 start
+2026-12-25T15:43:10Z ag-2 end ConductionNL/integriq#5251 PR #5253 opened (phpmd unused param); portaliq#5070 reviewed CHANGES (duplicate of main); launchpad#4656 closed
+- 2026-12-25T15:43:10Z ag-2 run-end 15m reason:other: queue empty and remaining stories blocked or done by others stories:integriq#5251,launchpad#4656
+2026-12-25T16:27:46Z ag-2 start
+2026-12-25T16:38:55Z ag-2 end ConductionNL/.github#1199 not built: PR #1200 by another worker already covers it; claim released
+2026-12-25T16:38:55Z ag-2 end ConductionNL/portaliq#5070 unclaimed: conflicts with main are a duplicate implementation (hostField vs linkField), needs the author or Ruben
+- 2026-12-25T16:38:55Z ag-2 run-end 15m reason:other: nothing safely buildable (dossiq#10351 blocked behind draft #10352, .github#1199 already has PR #1200, portaliq#5070 needs a design decision) stories:ConductionNL/dossiq#10351,ConductionNL/.github#1199

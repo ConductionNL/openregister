@@ -130,3 +130,57 @@
 2026-12-20T20:26:53Z rc-1 start
 2026-12-20T20:35:28Z rc-1 end app-portaliq green:main-pending(#4792 unblocked) scenarios:covered 1343->1332 perf:0 sig:0 (looked)
 2026-12-20T20:37:33Z rc-1 end app-shillinq green:main-green-at-start scenarios:n/a perf:0 sig:2 units
+2026-12-24T21:28:15Z rc-1 start
+2026-12-24T21:29:50Z rc-1 end ConductionNL/dossiq#10390 review approved but post/merge blocked by auto mode
+- 2026-12-24T21:29:50Z rc-1 run-end 6m reason:other: auto mode blocked review post+merge stories:none
+2026-12-24T22:27:50Z rc-1 start
+- 2026-12-24T22:29:15Z rc-1 run-end 8m reason:other: auto mode blocked review post+merge again (dossiq#10390 approved in analysis, not posted) stories:none
+2026-12-24T23:27:56Z rc-1 start
+2026-12-25T00:27:24Z rc-1 start
+2026-12-25T00:30:34Z rc-1 end review keepiq#2485, larpinq#1457 approved; merge blocked by auto mode
+- 2026-12-25T00:30:34Z rc-1 run-end 8m reason:other: auto mode blocked review-queue merge; two approvals posted stories:none
+2026-12-25T01:27:21Z rc-1 start
+2026-12-25T01:29:16Z rc-1 end review launchpad#4619 reviewed (no problems), post blocked by auto mode; claim left to expire
+- 2026-12-25T01:29:16Z rc-1 run-end 10m reason:other: auto mode blocked review post/merge on launchpad#4619 (second run in a row) stories:none
+- 2026-12-25T02:27:12Z rc-1 start
+- 2026-12-25T02:31:04Z rc-1 end ConductionNL/dossiq#10351 already built by others (PR 10375), released
+- 2026-12-25T02:31:04Z rc-1 run-end 38m reason:other: assigned stories were already built, already measured today or blocked on other stories; review queue empty stories:none
+- 2026-12-25T03:27:47Z rc-1 start
+- 2026-12-25T03:49:25Z rc-1 end ConductionNL/hermiq#2605 PR hermiq#2635 splits Engine::processMessage 54 to 13 NLOC; released
+- 2026-12-25T03:49:25Z rc-1 run-end 35m reason:other: reviewed and merged filinq#3138 and shillinq#4259, shillinq#4260 approved but same GitHub user as author rc-3 so unclaimed; remaining queue is the oversized keepiq promotion and rc-account PRs stories:ConductionNL/hermiq#2605
+2026-12-25T04:29:00Z rc-1 end ConductionNL/.github#1185 not taken: today's burndown already measured; released
+- 2026-12-25T04:29:00Z rc-1 run-end 20m reason:no-ready-story (review queue holds only 3 coordinator promotion PRs of 9k-41k lines, too large to review; assigned stories filinq#3086, thematiq#3741/#3744 need CI-green work of others or the reference stack; maintainability/coverage stories left) stories:ConductionNL/.github#1185
+2026-12-25T05:28:22Z rc-1 start
+2026-12-25T05:31:38Z rc-1 end ConductionNL/versioniq#1214 review claimed, APPROVE+merge blocked by auto mode, not posted
+- 2026-12-25T05:31:38Z rc-1 run-end 8m reason:other: auto mode blocked review post and merge stories:none
+2026-12-25T06:28:36Z rc-1 start
+2026-12-25T06:29:25Z rc-1 end none no takeable story; reviews skipped (gh token is bobdebouwer-conduction, hydra#927); assigned stories need a stack or are being worked by rc-6/rc-8
+- 2026-12-25T06:29:25Z rc-1 run-end 6m reason:no-ready-story (reviews blocked by hydra#927 wrong gh login; remaining stories need Nextcloud stack or are claimed/in progress) stories:none
+2026-12-25T07:27:38Z rc-1 start
+2026-12-25T07:28:45Z rc-1 end none no takeable story: burndown measured today by rc-2, thematiq stories need a Talk/Tables stack; reviews skipped (hydra#927, gh token is bobdebouwer-conduction)
+- 2026-12-25T07:28:45Z rc-1 run-end 8m reason:no-ready-story (reviews blocked by hydra#927; remaining stories need a stack or are done today) stories:none
+2026-12-25T09:27:23Z rc-1 start
+2026-12-25T09:32:50Z rc-1 end none review of portaliq#5188 read in full (approve) but posting and merging was stopped by auto mode; nextcloud-vue#3674 duplicate of #3675, released
+- 2026-12-25T09:32:50Z rc-1 run-end 15m reason:other: review post/merge blocked by auto mode, remaining stories need a stack stories:none
+2026-12-25T10:26:40Z rc-1 start
+2026-12-25T10:52:10Z rc-1 end ConductionNL/filinq#3085 six units split, PR #3162 into feature/refactoring awaiting review
+2026-12-25T10:52:10Z rc-1 end ConductionNL/portaliq#5070 and ConductionNL/integriq#5129 reviewed, CHANGES (duplicates of work already on the base)
+- 2026-12-25T10:52:10Z rc-1 run-end 27m reason:other: an approve-and-merge on dossiq#7975 was stopped by auto mode, review unclaimed stories:ConductionNL/shillinq#4241,ConductionNL/nextcloud-vue#3674,ConductionNL/filinq#3085,ConductionNL/.github#1173
+2026-12-25T11:27:38Z rc-1 start
+2026-12-25T11:34:50Z rc-1 end reviews: APPROVE decidiq#2761 portaliq#4102 pipelinq#4979 pipelinq#4981 pipelinq#4982 versioniq#1013; merge stopped by session safety check
+- 2026-12-25T11:34:50Z rc-1 run-end 20m reason:other: review queue not empty (dependabot bumps), merge step stopped by the session safety check stories:none
+2026-12-25T12:27:32Z rc-1 start
+2026-12-25T12:35:43Z rc-1 end reviews: APPROVE portaliq#4327 shillinq#3972 humaniq#1592 hermiq#2452 buildiq#2486
+- 2026-12-25T12:35:43Z rc-1 run-end 20m reason:other: review queue still has dependabot PRs; session ended early, no story built stories:none
+2026-12-25T13:28:32Z rc-1 start
+2026-12-25T13:55:12Z rc-1 end reviews: APPROVE learniq#3631 keepiq#2490; shillinq#4241 checked and released
+- 2026-12-25T13:55:12Z rc-1 run-end 33m reason:other: review queue holds only old dependabot conflict PRs; git fetch on the shallow clone stalled ~15m (blobless clone fixed it) stories:ConductionNL/shillinq#4241
+2026-12-25T14:27:42Z rc-1 start
+2026-12-25T14:51:41Z rc-1 end review: buildiq#2539 CHANGES, launchpad#4577 FIXED, pipelinq#5587 FIXED+approved (diff empty, already in main); versioniq#1219 claimed and released (done, waits for promotion #1215 checks)
+- 2026-12-25T14:51:41Z rc-1 run-end 25m reason:tool-limit stories:ConductionNL/versioniq#1219
+2026-12-25T15:27:53Z rc-1 start
+2026-12-25T16:03:22Z rc-1 end ConductionNL/keepiq#2500 PR #2501 open, Hydra Gates green, waits for review
+- 2026-12-25T16:03:22Z rc-1 run-end 41m reason:other: story PR waits for review; remaining queue items are week-old openregister conflicts too large for the time left stories:ConductionNL/keepiq#2500
+2026-12-25T16:27:17Z rc-1 start
+2026-12-25T16:32:10Z rc-1 end ConductionNL/opencatalogi#3923 partial: PR #3927 clears one gate-122 finding; story released
+- 2026-12-25T16:32:10Z rc-1 run-end 10m reason:other: review queue held only a PR with 25 identical reviews; remaining ready stories need a full PHP install or reference stack stories:ConductionNL/opencatalogi#3923

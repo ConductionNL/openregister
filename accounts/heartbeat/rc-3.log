@@ -796,3 +796,56 @@
 2026-12-20T19:43:10Z rc-3 end app-hermiq nothing actionable (waits on merges)
 - 2026-12-20T19:43:10Z rc-3 run-end 14m reason:other: free lanes (conduction-boards-gap, app-larpinq, app-hermiq) all wait on unmerged clean PRs or spec-owner decisions; extra PRs would only queue CI lanes:conduction-boards-gap-1217,app-larpinq,app-hermiq
 2026-12-20T20:41:04Z rc-3 start
+2026-12-24T21:42:08Z rc-3 start
+2026-12-24T21:47:24Z rc-3 end ConductionNL/.github#1185 burndown measured and pushed (17/20 green)
+- 2026-12-24T21:47:24Z rc-3 run-end 25m reason:other: review of launchpad#4695 done (approve) but posting and merging was blocked by auto mode stories:ConductionNL/.github#1185
+2026-12-24T22:41:40Z rc-3 start
+2026-12-24T22:45:11Z rc-3 end ConductionNL/launchpad#4695 approved (review 6501734873); merge blocked by auto mode
+- 2026-12-24T22:45:11Z rc-3 run-end 8m reason:other: review merge of launchpad#4695 denied by auto mode, no stories built stories:none
+2026-12-24T23:41:07Z rc-3 start
+2026-12-24T23:43:49Z rc-3 end ConductionNL/.github#1185 already measured today, released; dossiq#10351 blocked on #10352, released; shillinq#4209 too large to review (5775 lines), unclaimed
+- 2026-12-24T23:43:49Z rc-3 run-end 10m reason:other: remaining ready stories too large or blocked for this run, effort-limited stories:ConductionNL/dossiq#10351,ConductionNL/.github#1185
+2026-12-25T00:41:53Z rc-3 start
+2026-12-25T00:44:48Z rc-3 end ConductionNL/filinq#3108 six private methods reduced to 2 params, pushed 0778175b to PR #3128, php -l only, released
+- 2026-12-25T00:44:48Z rc-3 run-end 10m reason:other: no vendor in sandbox so unverifiable refactors stopped after one batch; remaining ready stories too large stories:ConductionNL/filinq#3108
+2026-12-25T01:41:30Z rc-3 start
+- 2026-12-25T01:42:53Z rc-3 run-end 8m reason:other: auto mode blocked posting the APPROVE review and merge on ConductionNL/planninq#1747; review claim cc71e4c4 left in place stories:none
+2026-12-25T02:42:21Z rc-3 start
+2026-12-25T03:06:42Z rc-3 end ConductionNL/shillinq#4235 invoiceFromOrder split, PR #4260
+- 2026-12-25T03:06:42Z rc-3 run-end 50m reason:story-done-next-taken stories:ConductionNL/shillinq#4235
+2026-12-25T03:41:35Z rc-3 start
+2026-12-25T03:45:19Z rc-3 end ConductionNL/shillinq#4235 waiting on review of #4260 (ag-3); .github#1185 and filinq#3086 needed no work
+- 2026-12-25T03:45:19Z rc-3 run-end 14m reason:other: no buildable story; burndown already measured today, filinq#3086 check absent, shillinq#4260 under review by ag-3, promotion PR keepiq#2360 too large (11k lines) to review in one run stories:ConductionNL/.github#1185,ConductionNL/filinq#3086,ConductionNL/shillinq#4235
+2026-12-25T04:41:24Z rc-3 start
+2026-12-25T04:42:53Z rc-3 end ConductionNL/.github#1185 already measured today, released
+- 2026-12-25T04:42:53Z rc-3 run-end 12m reason:other: review queue holds only 3 promotion PRs above 1500 lines, only story already done today stories:ConductionNL/.github#1185
+2026-12-25T05:41:02Z rc-3 start
+2026-12-25T05:41:52Z rc-3 end ConductionNL/.github#1185 burndown already measured today (2026-12-25 rows present); nothing to do
+- 2026-12-25T05:41:52Z rc-3 run-end 8m reason:no-ready-story (reviews blocked: gh token is bobdebouwer-conduction, hydra#927; queue only 3 oversized promotion PRs; remaining stories need stack or are claimed/done) stories:none
+2026-12-25T06:42:20Z rc-3 start
+2026-12-25T06:43:08Z rc-3 end none no workable story (assigned ones are promotion CI already triaged by rc-4, others need Nextcloud stack or are coverage sweeps; gh token is bobdebouwer-conduction, hydra#927)
+- 2026-12-25T06:43:08Z rc-3 run-end 8m reason:no-ready-story (review queue empty, no assigned PRs, assigned stories already triaged) stories:none
+2026-12-25T07:42:11Z rc-3 start
+2026-12-25T07:44:55Z rc-3 end ConductionNL/decidiq#3243 PR #3254 opened (Kascommissie migrateAll split)
+- 2026-12-25T07:44:55Z rc-3 run-end 10m reason:tool-limit stories:ConductionNL/decidiq#3243
+2026-12-25T08:41:14Z rc-3 start
+2026-12-25T08:50:19Z rc-3 end ConductionNL/opencatalogi#3896 PR #3915 importOf refactor
+- 2026-12-25T08:50:19Z rc-3 run-end 25m reason:tool-limit stories:ConductionNL/opencatalogi#3896
+2026-12-25T09:41:00Z rc-3 start
+2026-12-25T10:01:07Z rc-3 end ConductionNL/nextcloud-vue#3675 reviewed+approved (merge left for round); ConductionNL/openregister#16482 conflicts resolved, FIXED posted
+- 2026-12-25T10:01:07Z rc-3 run-end 35m reason:other: review queue held only conflict PRs, two reviewed, story builds too big for the time left stories:none
+2026-12-25T10:41:42Z rc-3 start
+2026-12-25T10:43:07Z rc-3 end none no story fit this sandbox: assigned ones are done or need a stack/demo, review queue only holds two conflict PRs
+- 2026-12-25T10:43:07Z rc-3 run-end 15m reason:other: review queue held only conflict PRs (integriq#5129, portaliq#5070, not taken for lack of a repo checkout and time), assigned stories already done or need a perf stack stories:none
+2026-12-25T11:40:48Z rc-3 start
+2026-12-25T11:43:27Z rc-3 end none review of learniq#3311 not posted: approve/merge stopped by session safety check, claim released
+- 2026-12-25T11:43:27Z rc-3 run-end 6m reason:other: review post and merge stopped by the session safety check, claim released stories:none
+2026-12-25T13:42:03Z rc-3 start
+2026-12-25T13:53:38Z rc-3 end ConductionNL/launchpad#4736,#4737 humaniq#1775 approved; shillinq#4241 and versioniq#1219 checked and released (waiting on CI / another account's review)
+- 2026-12-25T13:53:38Z rc-3 run-end 16m reason:other: review queue empty, remaining promotion stories waiting on CI or a reviewer from another account stories:ConductionNL/shillinq#4241,ConductionNL/versioniq#1219
+2026-12-25T14:41:19Z rc-3 start
+2026-12-25T14:49:39Z rc-3 end ConductionNL/buildiq#2539 and portaliq#5070 reviewed (CHANGES: unresolvable conflict, duplicate of main); nextcloud-vue#3664, openregister#16989, thematiq#3741 checked and released with progress comments
+- 2026-12-25T14:49:39Z rc-3 run-end 9m reason:other: review queue left only PRs claimed by other workers; remaining stories wait on merges, a design decision or a reference stack stories:ConductionNL/nextcloud-vue#3664,ConductionNL/openregister#16989,ConductionNL/thematiq#3741
+2026-12-25T15:41:27Z rc-3 start
+2026-12-25T15:53:41Z rc-3 end ConductionNL/versioniq#1219 PR #1223 psalm and phpunit fixes for the refactoring promotion
+- 2026-12-25T15:53:41Z rc-3 run-end 40m reason:other: review queue held by other workers; one story worked, next run picks the next stories:ConductionNL/versioniq#1219

@@ -170,3 +170,95 @@
 2026-12-23T20:05:17Z cb-5 start
 2026-12-23T21:04:38Z cb-5 start
 2026-12-23T21:07:48Z cb-5 end app-buildiq/integriq/versioniq stale @e2e: integriq#5111, buildiq PR; WARN 10->2, 4->0
+2026-12-23T23:05:28Z cb-5 start
+2026-12-23T23:21:11Z cb-5 end app-integriq green:covered scenarios:gate-19 247->246 perf:0 sig:0
+- 2026-12-23T23:21:11Z cb-5 run-end 21m reason:other: composer install consumed 14m, remaining open integriq scenarios are UI/drift/partial and I would not link them dishonestly; no other app lane free (all leased) lanes:app-integriq
+2026-12-24T00:06:06Z cb-5 start
+2026-12-24T00:08:33Z cb-5 end app-stackiq stackiq#2992 #2993 SIG units
+2026-12-24T01:06:18Z cb-5 start
+2026-12-24T01:39:19Z cb-5 end or-main-gates-spec-1223 gate14 PR openregister#16925 draft
+- 2026-12-24T01:39:19Z cb-5 run-end 45m reason:tool-limit (composer install timed out, gate run took ~25m) lanes:or-main-gates-spec-1223
+2026-12-24T02:04:08Z cb-5 start
+2026-12-24T02:20:44Z cb-5 end app-dossiq stackiq#2998 SIG split pushed
+2026-12-24T02:22:55Z cb-5 run-end app-dossiq stackiq#2998 #2999
+2026-12-24T02:24:25Z cb-5 run-end app-dossiq stackiq#2998 #2999 #3000
+2026-12-24T02:26:57Z cb-5 run-end app-dossiq stackiq#2998 #2999 #3000; 4th split unpushed
+2026-12-24T03:04:56Z cb-5 start
+2026-12-24T03:07:30Z cb-5 end app-stackiq green:covered scenarios:- perf:0 sig:1
+- 2026-12-24T03:07:30Z cb-5 run-end 15m reason:other: free app lanes saturated for Sonnet per notes, one stackiq SIG unit pushed; budget not checked beyond start lanes:app-stackiq
+2026-12-24T04:03:52Z cb-5 start
+2026-12-24T04:04:22Z cb-5 end app-buildiq saturated for Sonnet, nothing pushed
+2026-12-24T05:06:14Z cb-5 start
+2026-12-24T05:07:09Z cb-5 end app-dossiq green:covered scenarios:0 perf:0 sig:0 (saturated for Sonnet)
+2026-12-24T06:04:28Z cb-5 start
+2026-12-24T06:04:53Z cb-5 end contract-flow-1223 nothing to do (already READY)
+2026-12-24T06:05:31Z cb-5 end app-decidiq no Sonnet-sized work, QUESTION queued
+- 2026-12-24T06:05:31Z cb-5 run-end 20m reason:other: all free lanes saturated, waiting, already READY or Opus-only for Sonnet (contract-flow READY, spec gates have PRs open, decidiq goals exhausted); QUESTION queued lanes:contract-flow-1223,app-decidiq
+2026-12-24T08:05:29Z cb-5 start
+2026-12-24T08:08:14Z cb-5 end app-humaniq humaniq#1736 SIG 8 units
+- 2026-12-24T08:08:14Z cb-5 run-end 30m reason:other: other app lanes saturated for Sonnet per notes; humaniq leftovers need class splits or are data lists lanes:app-humaniq
+2026-12-24T09:05:30Z cb-5 start
+2026-12-24T09:08:02Z cb-5 end app-buildiq green:yes scenarios:0 perf:0 sig:1 unit (#2600 open, merge refused by sandbox)
+2026-12-24T10:04:36Z cb-5 start
+2026-12-24T10:05:30Z cb-5 end ConductionNL/.github#1185 already measured today 07:18Z, released, no change
+- 2026-12-24T10:05:30Z cb-5 run-end 1m reason:other: no workable ready story (1184 waits on image/measure released by others, 1185 done today, 16951 fully worked) stories:ConductionNL/.github#1184,ConductionNL/.github#1185
+2026-12-24T11:05:59Z cb-5 start
+2026-12-24T11:07:12Z cb-5 end ConductionNL/openregister#16989 released, all spec gates have open PRs
+- 2026-12-24T11:07:12Z cb-5 run-end 12m reason:no-ready-story stories:ConductionNL/thematiq#3742,ConductionNL/openregister#16989
+2026-12-24T12:04:19Z cb-5 start
+2026-12-24T12:05:00Z cb-5 end none no ready story takeable (3742 claimed ag-2, 3665 has PR 3666, 3893 PR 3894 awaiting review, 10373 needs ref stack)
+- 2026-12-24T12:05:00Z cb-5 run-end 14m reason:no-ready-story stories:none
+2026-12-24T14:04:01Z cb-5 start
+2026-12-24T14:10:02Z cb-5 end ConductionNL/pipelinq#5619 PR #5620 format fix opened
+- 2026-12-24T14:10:02Z cb-5 run-end 12m reason:other: review-queue list timed out, one story done stories:ConductionNL/pipelinq#5619
+2026-12-24T15:05:32Z cb-5 start
+2026-12-24T15:26:21Z cb-5 end ConductionNL/openregister#16989 no build: every spec gate already has an open PR; claim released; 4 PRs reviewed (pipelinq#5615, portaliq#5050, portaliq#5144, shillinq#4213, all APPROVE)
+- 2026-12-24T15:26:21Z cb-5 run-end 22m reason:no-ready-story stories:ConductionNL/openregister#16989
+2026-12-24T16:06:20Z cb-5 start
+2026-12-24T17:05:14Z cb-5 start
+- 2026-12-24T17:07:25Z cb-5 run-end 8m reason:other: auto mode blocked posting review+merge of shillinq#4170 stories:none
+2026-12-24T18:05:57Z cb-5 start
+- 2026-12-24T18:07:50Z cb-5 run-end 6m reason:other: merge action denied by auto mode; reviewed stackiq#3033 (APPROVE), left merge to coordinator round stories:none
+2026-12-24T19:05:09Z cb-5 start
+- 2026-12-24T19:06:10Z cb-5 run-end 6m reason:other: merge of openregister#16570 denied by auto mode classifier, stopped stories:ConductionNL/openregister#16570
+2026-12-24T20:04:52Z cb-5 start
+- 2026-12-24T20:07:28Z cb-5 run-end 12m reason:other: posting review of buildiq#2594 (APPROVE) denied by auto mode classifier; stopped stories:none
+2026-12-24T21:04:59Z cb-5 start
+2026-12-24T23:07:44Z cb-5 start
+- 2026-12-24T23:09:03Z cb-5 run-end 3m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (and earlier review posts); stopped stories:none
+2026-12-25T00:05:18Z cb-5 start
+- 2026-12-25T00:06:19Z cb-5 run-end 5m reason:other: auto mode classifier denied review-queue merge of openregister#16570 again; stopped stories:none
+2026-12-25T01:04:53Z cb-5 start
+2026-12-25T02:05:30Z cb-5 start
+- 2026-12-25T02:09:00Z cb-5 run-end 4m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (third run in a row); stopped stories:none
+2026-12-25T03:05:33Z cb-5 start
+- 2026-12-25T03:08:42Z cb-5 run-end 10m reason:no-ready-story (remaining ready stories claimed or already fixed; #16570 merge denied by classifier, review queue holds only 10k+ line promotion PRs) stories:ConductionNL/nextcloud-vue#3674
+2026-12-25T04:05:02Z cb-5 start
+- 2026-12-25T04:05:56Z cb-5 run-end 6m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (4th run); remaining stories done/large refactors, review queue only 10k+ line promotions stories:none
+2026-12-25T05:04:52Z cb-5 start
+- 2026-12-25T05:07:32Z cb-5 end ConductionNL/hermiq#2632 PR #2637 UsesClass fix for 111 risky tests, awaiting review
+- 2026-12-25T05:07:32Z cb-5 run-end 25m reason:other: review queue holds only huge promotion PRs, #16570 merge previously classifier-denied; took hermiq#2632 stories:ConductionNL/hermiq#2632
+2026-12-25T06:04:51Z cb-5 start
+- 2026-12-25T06:07:39Z cb-5 end ConductionNL/stackiq#3041 released, blocked on gate 122 units
+- 2026-12-25T06:07:39Z cb-5 run-end 10m reason:other: merge of approved PRs classifier-denied; reviewed decidiq#3249 (APPROVE); stackiq#3041 blocked stories:ConductionNL/decidiq#3249,ConductionNL/stackiq#3041
+2026-12-25T07:05:11Z cb-5 start
+2026-12-25T08:04:41Z cb-5 start
+- 2026-12-25T08:06:26Z cb-5 end ConductionNL/planninq#1755 reviewed, APPROVE post and merge denied by auto-mode classifier
+- 2026-12-25T08:06:26Z cb-5 run-end 6m reason:other: review post/merge classifier-denied (same as 06:07 run); no stories built stories:ConductionNL/planninq#1755
+2026-12-25T10:05:24Z cb-5 start
+2026-12-25T10:43:31Z cb-5 end ConductionNL/openregister#16570 red is main's (13 unit failures incl. component edges), commented, no push
+- 2026-12-25T10:43:31Z cb-5 run-end 40m reason:other: assigned red PR traced to main red, no story built stories:ConductionNL/openregister#16570
+2026-12-25T11:05:22Z cb-5 start
+- 2026-12-25T11:08:30Z cb-5 run-end 12m reason:other: auto mode blocked merge of approved PRs; no review or story done stories:none
+2026-12-25T13:05:14Z cb-5 start
+2026-12-25T14:00:11Z cb-5 end reviewed approve: portaliq#4102 pipelinq#4979 pipelinq#4982 shillinq#3800 shillinq#4138 humaniq#1715 portaliq#5065 openregister#16895 launchpad#4681 launchpad#4683 nextcloud-vue#3666 pipelinq#5624 integriq#5224 portaliq#5179 openregister#17086 pipelinq#5634 dossiq#10423 integriq#5235; note: ran no-new-red.sh without read-only once (merged base into opencatalogi#3857, maybe buildiq#2572); posted approvals on integriq#5224 and portaliq#5179 after claim was lost; launchpad#4736/4737 claim hung, may hold a stale lock
+2026-12-25T13:47:47Z cb-5 run-end 45m reason:time stories:none
+2026-12-25T14:05:20Z cb-5 start
+2026-12-25T14:19:29Z cb-5 end reviewed approve: pipelinq#5606 pipelinq#5635 keepiq#2360; fixed: planninq#1583; changes: planninq#1660; note: design-system#1525 and humaniq#1593 claims lost to another worker; openregister#16211 and launchpad#4463 (dependabot lock conflicts) left for the next worker
+2026-12-25T14:19:29Z cb-5 run-end 16m reason:other: cb week budget at 97%, review queue left only dependabot lock-file conflicts stories:none
+2026-12-25T15:04:11Z cb-5 start
+2026-12-25T15:06:40Z cb-5 end reviewed changes: portaliq#5070 (superseded by main hostField)
+2026-12-25T15:06:40Z cb-5 run-end 8m reason:other: review queue empty after portaliq#5070, cb week budget near 97% stories:none
+2026-12-25T16:04:16Z cb-5 start
+2026-12-25T16:07:13Z cb-5 end ConductionNL/openregister#16570 resolved conflict (pushed e470a7100), review post blocked by safety check, claim released
+- 2026-12-25T16:07:13Z cb-5 run-end 12m reason:other: review post blocked by auto-mode safety check stories:none

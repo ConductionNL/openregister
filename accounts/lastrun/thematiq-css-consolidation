@@ -1,1 +1,0 @@
-2026-12-23T20:00:41Z cc-3 thematiq#3726 (feature/css-upstream-nav-footer-rows, non-draft): footer-list 40px rows of baarn+zuiddrecht now shared rule behind --thematiq-nav-footer-sized; vitest OK, token-set-gate/core-apps not run (no vendor/stack)

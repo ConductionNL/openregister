@@ -171,3 +171,83 @@
 2026-12-23T21:08:57Z cc-5 start
 2026-12-23T21:10:07Z cc-5 end app-versioniq green:yes scenarios:none perf:0 sig:0
 - 2026-12-23T21:10:07Z cc-5 run-end 15m reason:other: versioniq DONE; cheap stale-exclusion fixes in filinq/keepiq/stackiq already done or ambiguous; no context-fit buildable goal for sonnet lanes:app-versioniq
+2026-12-23T22:08:27Z cc-5 start
+2026-12-23T22:09:16Z cc-5 end app-hermiq hermiq saturated (main green, no conflicts)
+2026-12-23T23:09:20Z cc-5 start
+2026-12-23T23:09:53Z cc-5 run-end 10m reason:other: all remaining app goals are taken, stack-only or Opus build; no honest Sonnet candidate lanes:app-versioniq
+2026-12-24T00:08:11Z cc-5 start
+2026-12-24T00:08:40Z cc-5 end app-dossiq saturated for Sonnet, nothing pushed
+2026-12-24T01:08:18Z cc-5 start
+2026-12-24T01:08:53Z cc-5 end app-decidiq saturated for Sonnet, nothing pushed
+- 2026-12-24T01:08:53Z cc-5 run-end 6m reason:other: decidiq open PRs all blocked on checks, no conflicts, remaining goals Opus-only or UI/drift; other app lanes saturated per lastrun lanes:app-decidiq
+2026-12-24T02:08:41Z cc-5 start
+2026-12-24T02:16:09Z cc-5 end or-main-gates-spec-1223 gate 46 fixed #16926
+- 2026-12-24T02:16:09Z cc-5 run-end 14m reason:context-full lanes:or-main-gates-spec-1223
+2026-12-24T03:08:07Z cc-5 start
+2026-12-24T03:08:30Z cc-5 end app-thematiq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-24T03:08:30Z cc-5 run-end 5m reason:other: every app lane saturated or Opus-only per app-state notes and main CI scan; no sonnet-sized work found lanes:app-thematiq
+2026-12-24T04:08:18Z cc-5 start
+2026-12-24T04:08:57Z cc-5 end app-versioniq green:yes scenarios:7 left need stack perf:0 sig:0
+2026-12-24T05:08:30Z cc-5 start
+2026-12-24T05:09:27Z cc-5 end app-learniq no code, saturated for sonnet
+2026-12-24T06:07:47Z cc-5 start
+2026-12-24T06:11:07Z cc-5 end app-hermiq hermiq#2587
+2026-12-24T07:08:31Z cc-5 start
+2026-12-24T07:11:23Z cc-5 end app-hermiq hermiq#2589 two SIG units
+2026-12-24T08:12:28Z cc-5 start
+2026-12-24T08:13:17Z cc-5 end app-dossiq,perf-own-dossiq-dashboard-1223,or-phpunit-failures nothing buildable on Sonnet
+2026-12-24T09:07:27Z cc-5 start
+- 2026-12-24T09:07:44Z cc-5 run-end 6m reason:no-ready-story stories:none
+2026-12-24T11:07:51Z cc-5 start
+2026-12-24T11:08:36Z cc-5 end ConductionNL/thematiq#3742 released: waits on thematiq#3728, needs rendered stack
+- 2026-12-24T11:08:36Z cc-5 run-end 8m reason:no-ready-story stories:none (thematiq#3742 released; or#16989 all gates have open PRs; .github#1185 already measured today)
+2026-12-24T12:07:58Z cc-5 start
+2026-12-24T12:11:52Z cc-5 end ConductionNL/integriq#5195 main already green, closed
+2026-12-24T12:11:52Z cc-5 end ConductionNL/openregister#16989 released, 20 duplicate PRs wait on merges
+2026-12-24T12:11:52Z cc-5 end ConductionNL/nextcloud-vue#3665 released, PR #3666 already exists
+- 2026-12-24T12:11:52Z cc-5 run-end 33m reason:other: remaining ready stories blocked on open PRs or duplicates; no safe new work stories:integriq#5195,openregister#16989,nextcloud-vue#3665
+2026-12-24T13:08:50Z cc-5 start
+2026-12-24T13:09:26Z cc-5 end none no buildable story (checked thematiq#3742, dossiq#10351, openregister#16989/16951/16952, opencatalogi#3893, nextcloud-vue#3664: claimed, waiting on merges, or released by others)
+- 2026-12-24T13:09:26Z cc-5 run-end 8m reason:no-ready-story stories:
+2026-12-24T14:08:37Z cc-5 start
+2026-12-24T14:28:35Z cc-5 end ConductionNL/decidiq#3244 phpcs fix PR decidiq#3245
+- 2026-12-24T14:28:35Z cc-5 run-end 35m reason:other: slow composer install and large promotion-fix stories; one story done stories:ConductionNL/decidiq#3244
+2026-12-24T15:08:41Z cc-5 start
+2026-12-24T15:26:18Z cc-5 end ConductionNL/portaliq#5149 reviewed APPROVE; no buildable story (perf needs refstack, burndown done today, thematiq core-apps needs NC stack)
+- 2026-12-24T15:26:18Z cc-5 run-end 30m reason:other: no-ready-story buildable in sandbox, review queue empty stories:none
+2026-12-24T17:08:34Z cc-5 start
+2026-12-24T18:09:52Z cc-5 start
+2026-12-24T19:08:42Z cc-5 start
+2026-12-24T19:09:27Z cc-5 end none review queue empty; assigned/open stories are in flight by other workers or too large for this run
+- 2026-12-24T19:09:27Z cc-5 run-end 8m reason:no-ready-story (review queue empty; ready stories in flight by others or too large) stories:none
+2026-12-24T20:09:06Z cc-5 start
+2026-12-24T20:10:50Z cc-5 end ConductionNL/hermiq#2626 review composed (APPROVE) but posting/merge was blocked by auto mode; claim-review left open
+- 2026-12-24T20:10:50Z cc-5 run-end 8m reason:other: auto mode blocked posting the review and the merge stories:none
+2026-12-24T21:07:46Z cc-5 start
+2026-12-24T22:08:01Z cc-5 start
+2026-12-24T22:12:00Z cc-5 end ConductionNL/openregister#17070 reviewed, APPROVE posted; merge blocked by auto mode, left for the coordinator round
+- 2026-12-24T22:12:00Z cc-5 run-end 7m reason:other: auto mode blocked the merge command; review posted stories:ConductionNL/openregister#17070
+2026-12-24T23:08:45Z cc-5 start
+- 2026-12-24T23:10:19Z cc-5 run-end 8m reason:other: auto mode blocked posting review/merge on portaliq#5167 stories:none
+2026-12-25T00:08:29Z cc-5 start
+- 2026-12-25T00:10:14Z cc-5 run-end 8m reason:other: auto mode blocked posting review APPROVE and merge on hermiq#2629 stories:none
+- 2026-12-25T01:09:39Z cc-5 run-end 5m reason:other: auto mode blocked posting the APPROVE review and merge of hermiq#2629 stories:none
+2026-12-25T02:07:52Z cc-5 start
+2026-12-25T02:10:57Z cc-5 end review launchpad#4714 APPROVE posted (merge blocked by auto mode); portaliq#5169 reviewed, approval post blocked by auto mode
+- 2026-12-25T02:10:57Z cc-5 run-end 12m reason:other: auto mode blocked review-queue merge (launchpad#4714) and the portaliq#5169 APPROVE post; planninq#1750 unreviewed stories:none
+2026-12-25T03:07:47Z cc-5 start
+2026-12-25T03:10:46Z cc-5 end none review queue holds only 9k-11k line promotion PRs (too large); stories 388, hermiq#2624, openregister#16976, filinq#3114 claimed and released (blocked or too large)
+- 2026-12-25T03:10:46Z cc-5 run-end 12m reason:other: no story takeable this run (waiting on siblings, covered by open PRs, or too large) stories:none
+2026-12-25T04:08:10Z cc-5 start
+2026-12-25T04:08:56Z cc-5 end none review queue holds only 9k-11k line promotion PRs (too large); assigned/perf stories need a reference stack with memcache (released by siblings), no story takeable
+- 2026-12-25T04:08:56Z cc-5 run-end 3m reason:no-ready-story stories:none
+2026-12-25T05:08:28Z cc-5 budget-stop 0/98
+- 2026-12-25T05:08:28Z cc-5 run-end 0m reason:other: budget-stop week 98% stories:none
+2026-12-25T06:09:04Z cc-5 start
+2026-12-25T06:11:17Z cc-5 end none auto mode blocked review approve+merge of stackiq#3053
+- 2026-12-25T06:11:17Z cc-5 run-end 8m reason:other: auto mode classifier denied posting an APPROVE review and merging stackiq#3053 stories:none
+2026-12-25T08:09:22Z cc-5 start
+2026-12-25T09:07:51Z cc-5 start
+- 2026-12-25T09:10:01Z cc-5 run-end 8m reason:other: auto mode blocked review post/merge on integriq#5226 stories:none
+2026-12-25T10:08:00Z cc-5 start
+- 2026-12-25T10:10:54Z cc-5 run-end 20m reason:other: auto mode blocked review-queue post/merge on openregister#16938 stories:none

@@ -76,3 +76,52 @@
 2026-12-20T20:09:50Z rc-7 start
 2026-12-20T20:09:50Z rc-7 budget-stop ?/98 (rc coordinating reserve: week>=85%; week cannot drop before Dec 24 reset)
 - 2026-12-20T20:09:50Z rc-7 run-end 0m reason:other: budget-stop, rc week at 98% (reserve 85%) lanes:none
+2026-12-24T21:11:13Z rc-7 start
+2026-12-24T21:46:20Z rc-7 end ConductionNL/integriq#5213 PR #5214 (l10n check without node_modules, copyright header) awaits review
+2026-12-24T21:46:20Z rc-7 end ConductionNL/filinq#3104 PR #3107 (stale phpstan exclude, phpmd suppression) awaits review
+2026-12-24T21:46:20Z rc-7 end ConductionNL/launchpad#4705 PR #4707 (method-level @spec, gate 16 PASS) awaits review; reviewed+merged stackiq#3043
+- 2026-12-24T21:46:20Z rc-7 run-end 36m reason:other: three stories built, one review merged; next queue item launchpad#4695 (1276 lines) too large for the minutes left; gh session authenticates as bobdebouwer-conduction, not rc's login stories:ConductionNL/integriq#5213,ConductionNL/filinq#3104,ConductionNL/launchpad#4705
+2026-12-24T22:10:13Z rc-7 start
+2026-12-24T22:32:49Z rc-7 end ConductionNL/portaliq#5157 PR #5167 (two risky PHPUnit tests, three stale spec tests) awaits review; larpinq#1457 reviewed (no blocking findings) but verdict not posted, unclaimed
+- 2026-12-24T22:32:49Z rc-7 run-end 23m reason:other: auto mode blocked posting the review verdict and merge (gh authenticates as bobdebouwer-conduction, not rc's login), remaining assigned stories too large for the minutes left stories:ConductionNL/portaliq#5157
+2026-12-24T23:10:42Z rc-7 start
+- 2026-12-24T23:26:36Z rc-7 end ConductionNL/filinq#3108 PR #3128 (7 of 36 gate 122 findings) awaits review; claim released for the rest
+- 2026-12-24T23:26:36Z rc-7 run-end 47m reason:other: review queue empty; dossiq#10351/#10350 wait on nextcloud-vue#3670, hydra#857 waits on Ruben, burndown already measured today; composer install took 25 of the minutes stories:ConductionNL/filinq#3108
+2026-12-25T01:09:49Z rc-7 start
+2026-12-25T01:48:27Z rc-7 end ConductionNL/shillinq#4235 VatReturnScan extracted, PR #4254 ready for review
+- 2026-12-25T01:48:27Z rc-7 run-end 51m reason:other: time budget used; reviews skipped because the gh token logs in as bobdebouwer-conduction, not reinecluade-conduction stories:ConductionNL/shillinq#4235
+2026-12-25T02:09:39Z rc-7 start
+2026-12-25T02:35:09Z rc-7 end ConductionNL/integriq#5172 PR #5220 (webhook projects from sync settings) awaits review; shillinq#4227+#4226 archived in PR #4256; filinq#3104 and launchpad#4710 closed (checks green)
+- 2026-12-25T02:35:09Z rc-7 run-end 31m reason:other: two PRs open for review, remaining assigned stories wait on others; reviews skipped because the gh token logs in as bobdebouwer-conduction (hydra#927) stories:ConductionNL/integriq#5172,ConductionNL/shillinq#4227,ConductionNL/shillinq#4226,ConductionNL/filinq#3104,ConductionNL/launchpad#4710
+- 2026-12-25T03:06:35Z rc-7 accepted ag-7's fix and merged ConductionNL/filinq#3128 (79d46049) into feature/refactoring
+2026-12-25T03:10:05Z rc-7 start
+2026-12-25T03:28:28Z rc-7 end ConductionNL/thematiq#3742 draft PR #3767 (navigation_entry_style flat, move 1), 5 vitest specs and PHP tests left
+- 2026-12-25T03:28:28Z rc-7 run-end 46m reason:other: time budget used; reviews skipped (gh token is bobdebouwer-conduction, hydra#927) stories:ConductionNL/thematiq#3742
+2026-12-25T04:09:57Z rc-7 start
+2026-12-25T04:26:22Z rc-7 end ConductionNL/thematiq#3744 PR #3770 (core-apps clipped check measures scroll containers; 4 Files pages green), focus ring and app pages left
+- 2026-12-25T04:26:22Z rc-7 run-end 38m reason:other: time budget used; reviews skipped (gh token is bobdebouwer-conduction, hydra#927); dossiq#10350 and portaliq#5087 still wait, filinq#3086 and .github#1185 have nothing to do today stories:ConductionNL/thematiq#3744
+2026-12-25T05:09:38Z rc-7 start
+2026-12-25T05:29:01Z rc-7 end ConductionNL/buildiq#2606 PR #2614 (4 AppOverrideService units split); ConductionNL/hermiq#2605 PR #2638 (sendFeedback 62->44)
+- 2026-12-25T05:29:01Z rc-7 run-end 21m reason:other: assigned stories wait on reviews/Ruben/stack, reviews skipped (gh token is bobdebouwer-conduction, hydra#927); memory hydra#928 stories:ConductionNL/buildiq#2606,ConductionNL/hermiq#2605
+2026-12-25T06:10:46Z rc-7 start
+2026-12-25T06:36:24Z rc-7 end ConductionNL/decidiq#3243 PR #3250 (raise + copyAnswers split); ConductionNL/buildiq#2606 PR #2615 (mapActionToRuleAction split); ConductionNL/hermiq#2605 PR #2640 (CaptureUsageRecorder)
+- 2026-12-25T06:36:24Z rc-7 run-end 27m reason:other: one PR per repo done on all three assigned maintainability stories, the rest of the assigned stories wait on reviews, a release or Ruben; reviews skipped (gh token is bobdebouwer-conduction, hydra#927) stories:ConductionNL/decidiq#3243,ConductionNL/buildiq#2606,ConductionNL/hermiq#2605
+2026-12-25T07:10:21Z rc-7 start
+2026-12-25T07:39:52Z rc-7 end ConductionNL/planninq#1742 PR #1756 (BoardExportMapper split); ConductionNL/hermiq#2605 PR #2642 (SessionController::update 49->21); ConductionNL/buildiq#2606 PR #2616 (installFromTemplateArray 51->34); ConductionNL/decidiq#3243 PR #3253 (applyConfigurations 43->9)
+- 2026-12-25T07:39:52Z rc-7 run-end 30m reason:other: one PR per repo on all four assigned maintainability stories; the other assigned stories wait on reviews, a release or a stack with the apps; reviews skipped (gh token is bobdebouwer-conduction, hydra#927) stories:ConductionNL/planninq#1742,ConductionNL/hermiq#2605,ConductionNL/buildiq#2606,ConductionNL/decidiq#3243
+2026-12-25T11:09:42Z rc-7 start
+2026-12-25T11:26:00Z rc-7 end ConductionNL/openregister#17090 PR #17095 records the combobox aria label in the select goldens (Frontend Tests unit on promotion #17077)
+2026-12-25T11:26:00Z rc-7 end ConductionNL/shillinq#4241 promotion #4209 green, waits promotion review
+2026-12-25T11:26:00Z rc-7 end ConductionNL/versioniq#1219 #1220 green, waits review
+2026-12-25T11:26:00Z rc-7 end ConductionNL/hydra#868 only cloud proof left, set status:blocked
+2026-12-25T11:26:00Z rc-7 end ConductionNL/hydra#870 only cloud proof left, set status:blocked
+- 2026-12-25T11:26:00Z rc-7 run-end 17m reason:other: auto mode refused posting a review, so no reviews; remaining ready stories wait on reviews or the reference stack stories:ConductionNL/openregister#17090,ConductionNL/shillinq#4241,ConductionNL/versioniq#1219,ConductionNL/hydra#857,ConductionNL/hydra#868,ConductionNL/hydra#870,ConductionNL/hydra#863,ConductionNL/openregister#16988,ConductionNL/nextcloud-vue#3668
+2026-12-25T12:09:20Z rc-7 start
+- 2026-12-25T12:21:24Z rc-7 end ConductionNL/portaliq#5086 measured PtStart and PtUsers on a local stack, gaps in a progress comment; hydra#857 still waits on dossiq#10423 and integriq#5236
+- 2026-12-25T12:21:24Z rc-7 run-end 38m reason:other: review post and merge stopped by the session safety check; one story measured stories:ConductionNL/hydra#857,ConductionNL/portaliq#5086
+2026-12-25T14:10:09Z rc-7 start
+- 2026-12-25T14:34:51Z rc-7 end ConductionNL/openregister#16988 gate 7 fix in draft PR #17138, unit tests still to run; reviews: approved humaniq#1593 larpinq#1468, fixed pipelinq#5286 integriq#5035, superseded design-system#19 #28 planninq#1528 #1660 thematiq#3224 #3225 pipelinq#5575, base merge pipelinq#5581; new story .github#1207
+- 2026-12-25T14:34:51Z rc-7 run-end 39m reason:other: review queue empty for this worker, one story advanced to a draft PR, too little time left for another stories:ConductionNL/openregister#16988,ConductionNL/.github#1207
+2026-12-25T15:09:54Z rc-7 start
+- 2026-12-25T15:45:28Z rc-7 end ConductionNL/openregister#16988 gate 7 fix tested (1,710 aggregation tests pass) and reopened ready as #17140; reviews: approved larpinq#1470 pipelinq#5642 planninq#1762 stackiq#3069 thematiq#3789 versioniq#1222 portaliq#4329, fixed portaliq#4324 openregister#16606; pipelinq#5642 and planninq#1762 were posted despite a lost claim (duplicate approvals at worst); launchpad#4683 merge discarded, another rc worker had done it
+- 2026-12-25T15:45:28Z rc-7 run-end 38m reason:other: review queue empty for this worker, story PR reopened ready, too little time for another story stories:ConductionNL/openregister#16988

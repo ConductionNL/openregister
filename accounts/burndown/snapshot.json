@@ -1,15 +1,15 @@
 {
  "rows": [
   {
-   "measured": "2026-12-23",
-   "open_changes": 273,
+   "measured": "2026-12-25",
+   "open_changes": 302,
    "apps_total": 20,
-   "apps_green": 7,
-   "perf_open": 18,
-   "perf_done": 1059,
-   "unit_line_coverage_avg": null,
-   "e2e_scenarios_covered": 45715,
-   "e2e_scenarios_total": 57624
+   "apps_green": 6,
+   "perf_open": 8,
+   "perf_done": 1074,
+   "unit_line_coverage_avg": 99.3,
+   "e2e_scenarios_covered": 47620,
+   "e2e_scenarios_total": 57673
   }
  ]
 }

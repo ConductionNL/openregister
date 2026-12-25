@@ -308,3 +308,112 @@
 2026-12-23T19:51:53Z jc-4 end app-versioniq conflict unblocking done
 2026-12-23T20:45:35Z jc-4 start
 2026-12-23T20:49:45Z jc-4 end app-buildiq green:yes scenarios:none perf:0 sig:0
+2026-12-23T21:46:29Z jc-4 idle: app lanes saturated for sonnet (OR reds need Opus DI split; other mains green/queued; dossiq/humaniq/integriq/learniq leased)
+2026-12-23T22:45:48Z jc-4 start
+2026-12-23T22:47:34Z jc-4 end demo-public-images-1223 workspace-demo#376 draft; ghcr visibility/size/proof left
+- 2026-12-23T22:47:46Z jc-4 run-end 38m reason:other (one lane done to draft; other free lanes recently run or waiting on sibling lanes) lanes:demo-public-images-1223
+2026-12-23T23:45:36Z jc-4 start
+2026-12-23T23:46:57Z jc-4 end app-keepiq saturated; learniq#3594 stale exclusions dropped
+- 2026-12-23T23:46:57Z jc-4 run-end 10m reason:other: keepiq saturated, all sonnet goals covered or drift; one learniq coverage PR lanes:app-keepiq
+2026-12-24T00:46:44Z jc-4 start
+2026-12-24T00:51:53Z jc-4 end app-buildiq green:yes scenarios:- perf:0 sig:4 units
+2026-12-24T00:52:51Z jc-4 end app-buildiq #2590 SIG 4 units (final)
+2026-12-24T01:45:19Z jc-4 start
+2026-12-24T01:58:23Z jc-4 end app-filinq filinq#3072 4 SIG units (11 total with earlier)
+2026-12-24T02:01:32Z jc-4 end app-filinq filinq#3072 9 SIG units
+2026-12-24T02:45:24Z jc-4 start
+2026-12-24T02:47:34Z jc-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:1 unit (buildiq#2592)
+2026-12-24T03:46:21Z jc-4 start
+2026-12-24T04:01:53Z jc-4 end app-integriq green:n/a scenarios:0 perf:0 sig:2 units
+2026-12-24T04:45:17Z jc-4 start
+2026-12-24T04:46:39Z jc-4 end app-buildiq green:yes(budget-timing flake only) scenarios:- perf:0 sig:0
+2026-12-24T06:46:00Z jc-4 start
+2026-12-24T07:22:17Z jc-4 end app-openregister green:phpmd 5 classes fixed in 5 PRs, FlowStreamWalk+FlowWiring left scenarios:0 perf:0 sig:0
+- 2026-12-24T07:22:17Z jc-4 run-end 37m reason:other: phpmd over lib/ ran 25 min without output; remaining reds (FlowStreamWalk, FlowWiring) need a design lanes:app-openregister
+2026-12-24T09:53:53Z jc-4 end ConductionNL/.github#1184 re-measured Shell 40/10, no code; findings + split recommendation commented; released
+- 2026-12-24T09:53:53Z jc-4 run-end 28m reason:other: no story takeable by sonnet (1184 needs page-level dossiq work, 1185 already measured today) stories:ConductionNL/.github#1184,ConductionNL/.github#1185
+2026-12-24T10:46:13Z jc-4 start
+2026-12-24T11:09:18Z jc-4 end ConductionNL/openregister#16978 PR 17034 merged RegisterInterface 18->13
+- 2026-12-24T11:09:18Z jc-4 run-end 55m reason:story-done-next-taken stories:ConductionNL/openregister#16978
+2026-12-24T11:45:24Z jc-4 start
+2026-12-24T11:47:42Z jc-4 end none no workable ready story (thematiq#3742 waits on #3728, dossiq#10351 blocked on #10350, dossiq#10373 needs measured stack, openregister#16989 waits on open PRs)
+- 2026-12-24T11:47:43Z jc-4 run-end 5m reason:no-ready-story stories:none
+- 2026-12-24T12:47:15Z jc-4 start
+- 2026-12-24T12:55:58Z jc-4 end ConductionNL/dossiq#10351 menu counts+caption done on draft PR #10375, tests green, waits on #10352
+- 2026-12-24T12:55:58Z jc-4 run-end 25m reason:other: remaining stories need rendered stack or are stacked/waiting stories:ConductionNL/thematiq#3742,ConductionNL/dossiq#10351
+2026-12-24T13:46:07Z jc-4 start
+2026-12-24T13:48:31Z jc-4 end ConductionNL/.github#1191 PR #1192 opened, checks running
+- 2026-12-24T13:48:31Z jc-4 run-end 25m reason:other: one story done, remaining ready stories need rendered stack or are 8-point perf work; stories:ConductionNL/.github#1191
+2026-12-24T13:59:37Z jc-4 merged ConductionNL/.github#1192 (d0f0bd1)
+2026-12-24T14:45:41Z jc-4 start
+2026-12-24T15:25:59Z jc-4 end review-only: approved portaliq#5033,#5067,#5061 stackiq#2987 dossiq#10344 integriq#5193 keepiq#2457 shillinq#4232,#4215 opencatalogi#3894 pipelinq#5587,#5586
+- 2026-12-24T15:25:59Z jc-4 run-end 40m reason:other: review queue stayed non-empty all run (12 PRs approved; claims lost on dossiq#10347, launchpad#4648, pipelinq#5585, portaliq#5072/#5073 to other reviewers), no story built; stories:none
+2026-12-24T15:46:20Z jc-4 start
+2026-12-24T15:54:43Z jc-4 end none no workable story: top ready stories released as unworkable (needs stack/refinement), review queue empty
+- 2026-12-24T15:54:43Z jc-4 run-end 25m reason:no-ready-story stories:none
+2026-12-24T15:56:45Z jc-4 end review shillinq#4190 APPROVE (queue still had PRs: dd-1 openregister#16553, shillinq#4170, promotions); correction to earlier run-end
+- 2026-12-24T15:56:45Z jc-4 run-end 45m reason:other: reviewed shillinq#4190, stopped after one review stories:none
+2026-12-24T16:46:45Z jc-4 start
+2026-12-24T16:54:05Z jc-4 end ConductionNL/shillinq#4241 gates 16+61 fixed locally (commit on feature/4241/gates-spec-listener), push/PR blocked by auto mode; gate 122 open
+- 2026-12-24T16:54:05Z jc-4 run-end 35m reason:other: push and PR creation refused by auto mode stories:ConductionNL/shillinq#4241
+2026-12-24T17:46:31Z jc-4 start
+2026-12-24T17:48:32Z jc-4 end ConductionNL/pipelinq#5590 review APPROVE prepared, post+merge refused by auto mode
+- 2026-12-24T17:48:32Z jc-4 run-end 8m reason:other: review post and merge refused by auto mode stories:none
+2026-12-24T18:46:13Z jc-4 start
+- 2026-12-24T18:47:46Z jc-4 run-end 5m reason:other: auto mode blocked review post+merge of opencatalogi#3906 stories:none
+2026-12-24T19:46:08Z jc-4 start
+2026-12-24T19:47:42Z jc-4 end ConductionNL/opencatalogi#3906 review approved in full but post+merge blocked by auto mode classifier; claim-review left in place
+- 2026-12-24T19:47:42Z jc-4 run-end 8m reason:other: auto mode blocked posting review verdict and merge stories:none
+2026-12-24T20:45:31Z jc-4 start
+2026-12-24T20:50:33Z jc-4 end humaniq#1750 reviewed opencatalogi#3906 (approved+merged); humaniq#1753 approve/merge blocked by auto mode, released
+- 2026-12-24T20:50:33Z jc-4 run-end 10m reason:other: auto mode blocked approve+merge of humaniq#1753 stories:ConductionNL/humaniq#1750
+2026-12-24T21:45:50Z jc-4 start
+2026-12-24T21:47:19Z jc-4 end none no story small enough to verify in one run (ready ones are 26-36-finding gate-122 refactors released by jc-3, or blocked on draft #10352/#10375)
+- 2026-12-24T21:47:19Z jc-4 run-end 6m reason:other: no-ready-story small enough; review queue empty, none assigned; dossiq#10351 waits on draft PR #10352, hermiq#2624 needs PHP stack + OR contract decision, filinq gate-122 stories too large stories:none
+2026-12-24T22:44:56Z jc-4 start
+2026-12-24T22:57:26Z jc-4 end ConductionNL/filinq#3118 PR #3127 into feature/refactoring, 49 gate 122 findings addressed, awaiting review
+- 2026-12-24T22:57:26Z jc-4 run-end 20m reason:other: review post and merge of buildiq#2610 was blocked by auto mode stories:ConductionNL/filinq#3118
+2026-12-24T23:47:32Z jc-4 start
+2026-12-24T23:50:03Z jc-4 end ConductionNL/filinq#3127 accepted and merged (e60406ea); buildiq#2610 reviewed in full, approve post blocked by auto mode, claim left
+- 2026-12-24T23:50:03Z jc-4 run-end 14m reason:other: auto mode blocked review post/merge stories:ConductionNL/filinq#3127
+2026-12-25T00:45:32Z jc-4 start
+2026-12-25T00:53:45Z jc-4 end ConductionNL/thematiq#3758 PR #3764 (4 units split)
+2026-12-25T00:53:45Z jc-4 end ConductionNL/humaniq#1749 PR #1759 (2 units split)
+- 2026-12-25T00:53:45Z jc-4 run-end 17m reason:other: remaining ready stories already in review or blocked on other accounts; only review candidate (shillinq#4209, ~5800 lines) too large stories:ConductionNL/thematiq#3758,ConductionNL/humaniq#1749
+2026-12-25T01:45:24Z jc-4 start
+2026-12-25T01:50:36Z jc-4 end ConductionNL/integriq#5196 PR #5219 applyOneFkRewrite shrunk
+- 2026-12-25T01:50:36Z jc-4 run-end 25m reason:other: one refactor PR opened, dossiq#10376 waits on CI stories:ConductionNL/dossiq#10376,ConductionNL/integriq#5196
+2026-12-25T02:46:43Z jc-4 start
+- 2026-12-25T02:48:02Z jc-4 run-end 8m reason:other: auto mode classifier refused 'review-queue.py merge' on shillinq#4240 (approved+accepted, assigned to jc account); review queue empty; no story claimed stories:none
+2026-12-25T03:46:56Z jc-4 start
+- 2026-12-25T03:57:59Z jc-4 run-end 20m reason:other: one planninq refactor PR (#1751) opened, review queue left only a 17k-line promotion PR stories:ConductionNL/planninq#1742
+2026-12-25T04:45:10Z jc-4 start
+- 2026-12-25T04:50:01Z jc-4 run-end 14m reason:other: auto mode classifier refused posting review + merge of humaniq#1764 (review read in full, APPROVE drafted, php -l clean); no story built stories:ConductionNL/humaniq#1750(progress comment)
+2026-12-25T05:45:37Z jc-4 start
+- 2026-12-25T05:48:54Z jc-4 run-end 8m reason:other: auto mode blocked posting review verdict/merge on filinq#3144 stories:none
+2026-12-25T06:46:30Z jc-4 start
+- 2026-12-25T06:47:58Z jc-4 run-end 8m reason:other: auto mode blocked review post/merge of filinq#3144 stories:none
+2026-12-25T07:45:38Z jc-4 start
+2026-12-25T08:45:42Z jc-4 start
+- 2026-12-25T08:47:12Z jc-4 end ConductionNL/portaliq#5186 reviewed (approve-ready), post+merge blocked by auto mode classifier
+- 2026-12-25T08:47:12Z jc-4 run-end 5m reason:other: post/merge of review blocked by auto mode stories:none
+2026-12-25T09:45:54Z jc-4 start
+2026-12-25T09:50:20Z jc-4 end ConductionNL/portaliq#5186 approved (merge refused by auto mode); integriq#5199 CHANGES (superseded by main 5cda00d3)
+- 2026-12-25T09:50:20Z jc-4 run-end 17m reason:other: auto mode blocked review-queue merge; context kept short stories:none
+2026-12-25T10:46:41Z jc-4 start
+2026-12-25T10:51:22Z jc-4 end ConductionNL/thematiq#3758 PR 3785 (five DarkPaletteService units split); review of dossiq#7975 blocked by auto mode, unclaimed
+- 2026-12-25T10:51:22Z jc-4 run-end 12m reason:other: auto mode blocked posting a review stories:ConductionNL/thematiq#3758
+2026-12-25T12:44:55Z jc-4 start
+2026-12-25T13:08:26Z jc-4 end reviews: planninq#1716 APPROVE, decidiq#3171 APPROVE, design-system#1590/#1591 APPROVE, dossiq#10244 CHANGES (PHPUnit 13 red), dossiq#10245 unclaimed (CI cancelled)
+- 2026-12-25T13:08:26Z jc-4 run-end 25m reason:reviews only, claims slow stories:none
+2026-12-25T13:46:05Z jc-4 start
+2026-12-25T13:52:55Z jc-4 end ConductionNL/humaniq#1750 PR #1776 opened, sig ratchet 0 findings locally
+- 2026-12-25T13:52:55Z jc-4 run-end 30m reason:time-and-quiet-queue stories:ConductionNL/humaniq#1750
+2026-12-25T14:45:39Z jc-4 start
+2026-12-25T15:12:06Z jc-4 end thematiq#3758 PR #3790 (mail button group split); openregister#16953 PR #17139 (ClientCredentialsExchange::post split); reviews: thematiq#3785 accepted, integriq#5129 and portaliq#5070 CHANGES, pipelinq#5642 and planninq#1762 approved
+- 2026-12-25T15:12:06Z jc-4 run-end 40m reason:other: no further story fit the time left stories:ConductionNL/thematiq#3758,ConductionNL/openregister#16953
+2026-12-25T15:45:27Z jc-4 start
+- 2026-12-25T16:06:47Z jc-4 run-end 21m reason:other: state-branch fetch took ~18 min; conflict PR 16612 already resolved by its author, claim returned, nothing built stories:none
+2026-12-25T16:45:52Z jc-4 start
+2026-12-25T16:48:32Z jc-4 end none no ready story I could take: review queue empty for me (portaliq#4324 held by another worker), assigned stories are promotions or already have PRs
+- 2026-12-25T16:48:32Z jc-4 run-end 12m reason:no-ready-story stories:none

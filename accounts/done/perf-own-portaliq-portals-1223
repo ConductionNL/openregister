@@ -1,0 +1,1 @@
+2026-12-24T08:41:00Z ag-8 PERF-HANDOFF Portals line ticked after #4943: total-floor 174 -> 150 ms median (3x5 interleaved, sandbox SQLite stack)

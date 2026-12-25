@@ -166,13 +166,33 @@
   },
   {
    "date": "2026-12-23",
-   "changes_archived": 0,
-   "prs_merged": null,
-   "lane_passes": null,
+   "changes_archived": 2,
+   "prs_merged": 677,
+   "lane_passes": 815,
    "green_apps": 7,
    "unit_line_coverage_avg": null,
    "e2e_scenarios_covered": 45715,
    "e2e_scenarios_total": 57624
+  },
+  {
+   "date": "2026-12-24",
+   "changes_archived": 4,
+   "prs_merged": 518,
+   "lane_passes": 784,
+   "green_apps": 17,
+   "unit_line_coverage_avg": 99.3,
+   "e2e_scenarios_covered": 47620,
+   "e2e_scenarios_total": 57673
+  },
+  {
+   "date": "2026-12-25",
+   "changes_archived": 0,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": 6,
+   "unit_line_coverage_avg": 99.3,
+   "e2e_scenarios_covered": 47620,
+   "e2e_scenarios_total": 57673
   }
  ]
 }

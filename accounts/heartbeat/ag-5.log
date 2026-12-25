@@ -108,3 +108,108 @@
 2026-12-23T17:50:21Z ag-5 start
 2026-12-23T18:01:06Z ag-5 end or-main-gates-spec-1223 gate 13 fixed on #16853
 - 2026-12-23T18:01:06Z ag-5 run-end ~25m reason:other: full OR gate run takes >9m and perf lane needs a full NC stack; stopped after one gate fix lanes:or-main-gates-spec-1223
+2026-12-23T21:49:17Z ag-5 start
+2026-12-23T21:51:26Z ag-5 end app-portaliq green:n/a scenarios:493->492 perf:0 sig:0
+- 2026-12-23T21:51:26Z ag-5 run-end 17m reason:other: only no-stack work left for sonnet (rest needs Playwright stack); one anchor PR pushed lanes:app-planninq,app-portaliq
+2026-12-23T22:49:48Z ag-5 start
+2026-12-23T22:51:05Z ag-5 end app-thematiq/app-planninq/or-schema-sources-l2 saturated, no code pushed; remaining lane conduction-core-apps-findings needs a measured NC stack
+- 2026-12-23T22:51:05Z ag-5 run-end 14m reason:other: every Sonnet-eligible app lane DONE/saturated or leased (thematiq, planninq, or-schema-sources-l2 PR#16900 already READY); only core-apps lane left needs a measured stack lanes:app-thematiq,app-planninq,or-schema-sources-l2
+2026-12-23T23:49:23Z ag-5 start
+2026-12-24T00:03:14Z ag-5 end app-pipelinq green:covered perf:0 sig:4 units (#5580)
+2026-12-24T00:49:39Z ag-5 start
+2026-12-24T00:51:06Z ag-5 end app-opencatalogi saturated for Sonnet
+2026-12-24T01:49:48Z ag-5 start
+2026-12-24T01:50:23Z ag-5 end app-opencatalogi saturated, nothing pushed
+- 2026-12-24T01:50:23Z ag-5 run-end 9m reason:other: app-opencatalogi exhausted for Sonnet per 10+ prior notes, mains show no new red, remaining work Opus-only or needs a stack lanes:app-opencatalogi
+2026-12-24T02:50:00Z ag-5 start
+2026-12-24T02:54:33Z ag-5 end app-portaliq green:covered scenarios:n/a perf:0 sig:11 units (portaliq#5048)
+2026-12-24T04:49:24Z ag-5 start
+2026-12-24T04:49:53Z ag-5 end perf-l10n-nextcloud-native-1222 waiting on #3647
+2026-12-24T04:51:58Z ag-5 end app-launchpad launchpad#4642 sig:1 unit
+2026-12-24T05:49:54Z ag-5 start
+2026-12-24T05:50:22Z ag-5 end contract-flow-1223 no new work (waiting on merges/laptop e2e)
+2026-12-24T05:55:54Z ag-5 end app-integriq green:yes scenarios:n/a perf:0 sig:2 units
+2026-12-24T06:49:46Z ag-5 start
+2026-12-24T06:54:07Z ag-5 end app-keepiq green:covered scenarios:n/a perf:0 sig:2 units
+2026-12-24T07:49:48Z ag-5 start
+2026-12-24T07:50:40Z ag-5 end app-openregister no sonnet-sized item left; taking app-versioniq
+2026-12-24T07:54:32Z ag-5 end app-versioniq versioniq#1199
+2026-12-24T08:49:46Z ag-5 start
+- 2026-12-24T08:50:19Z ag-5 run-end 8m reason:other: dossiq and planninq saturated for Sonnet per notes (SIG units taken, goal 2 Opus-only, coverage left is Playwright/drift), no code pushed to app repos lanes:app-dossiq,app-planninq
+2026-12-24T11:48:30Z ag-5 start
+2026-12-24T12:18:00Z ag-5 end ConductionNL/dossiq#10351 draft PR #10375, 7 specs red, released
+- 2026-12-24T12:18:00Z ag-5 run-end 30m reason:other: story left partial, tests red stories:ConductionNL/dossiq#10351,ConductionNL/openregister#16989
+2026-12-24T12:49:43Z ag-5 start
+2026-12-24T12:50:56Z ag-5 end none no ready story workable (thematiq#3742 waits on #3728; or#16989 waits on 20 open PRs; others need live stack or are empty); claim released
+- 2026-12-24T12:50:56Z ag-5 run-end 5m reason:no-ready-story stories:
+2026-12-24T13:49:47Z ag-5 start
+2026-12-24T13:58:59Z ag-5 end ConductionNL/shillinq#4233 reviewed (APPROVE, head fc1f9876); thematiq#3743 PRs left to cb-3 review, Worker line added
+- 2026-12-24T13:58:59Z ag-5 run-end 25m reason:no-ready-story (rest need a rendered/perf stack or were measured today or claimed by others) stories:ConductionNL/thematiq#3743(released)
+2026-12-24T15:49:41Z ag-5 start
+2026-12-24T15:50:53Z ag-5 end none no ready story fit (burndown measured 07:18 today; rest need a rendered/perf stack or open-ended lane work); review queue empty
+- 2026-12-24T15:50:53Z ag-5 run-end 3m reason:no-ready-story (queue empty; remaining stories need a browser/perf stack) stories:
+2026-12-24T16:50:30Z ag-5 start
+2026-12-24T17:49:14Z ag-5 start
+2026-12-24T18:00:51Z ag-5 end ConductionNL/humaniq#1750 PR #1751 psalm+phpstan fix, phpunit sqlite still red
+- 2026-12-24T18:00:51Z ag-5 run-end 24m reason:context-full stories:ConductionNL/humaniq#1750
+2026-12-24T18:50:35Z ag-5 start
+- 2026-12-24T18:51:33Z ag-5 run-end 7m reason:other: auto mode blocked review-queue merge of launchpad#4693/#4694; decidiq#3244 already fixed (PR #3245, phpcs green) stories:none
+2026-12-24T19:49:55Z ag-5 start
+2026-12-24T19:51:52Z ag-5 end ConductionNL/workspace-demo#388 start condition unmet, released; keepiq#2461, launchpad#4687 already fixed, commented
+- 2026-12-24T19:51:52Z ag-5 run-end 14m reason:other: remaining ready stories need a reference stack/scanner or unmet siblings stories:ConductionNL/workspace-demo#388,ConductionNL/keepiq#2461,ConductionNL/launchpad#4687
+2026-12-24T20:50:31Z ag-5 start
+2026-12-24T20:51:40Z ag-5 end none review queue and assigned PRs empty; remaining ready stories need reference stack/scanner or were released by other workers minutes ago
+- 2026-12-24T20:51:40Z ag-5 run-end 6m reason:no-ready-story stories:
+2026-12-24T21:49:15Z ag-5 start
+- 2026-12-24T21:50:50Z ag-5 run-end 6m reason:other: auto mode blocked review post/merge on humaniq#1753 stories:none
+- 2026-12-24T22:50:57Z ag-5 end ConductionNL/humaniq#1753 reviewed in full, no red findings; APPROVE post and merge blocked by auto mode, claim left to expire (1h)
+- 2026-12-24T22:50:57Z ag-5 run-end 6m reason:other: review post blocked by auto mode stories:none
+2026-12-24T23:49:02Z ag-5 start
+- 2026-12-24T23:50:22Z ag-5 run-end 6m reason:other: auto mode blocked review post on humaniq#1753 again stories:none
+2026-12-25T00:48:51Z ag-5 start
+- 2026-12-25T00:50:15Z ag-5 run-end 6m reason:other: auto mode blocked review post/merge on humaniq#1753 stories:none
+2026-12-25T01:49:12Z ag-5 start
+- 2026-12-25T01:49:52Z ag-5 run-end 6m reason:other: auto mode blocked review post/merge on humaniq#1753 (3rd run) stories:none
+2026-12-25T02:50:54Z ag-5 start
+2026-12-25T02:54:48Z ag-5 end ConductionNL/shillinq#4241 PR #4259 opened; reviewed+merged integriq#5215
+- 2026-12-25T02:54:48Z ag-5 run-end 12m reason:other: context budget, stories:ConductionNL/shillinq#4241
+2026-12-25T03:49:30Z ag-5 start
+2026-12-25T03:52:19Z ag-5 end ConductionNL/launchpad#4656 PR #4718 opened
+- 2026-12-25T03:52:19Z ag-5 run-end 2m reason:other: review queue held only a 384-file promotion PR (too large); one small story built stories:ConductionNL/launchpad#4656
+2026-12-25T04:49:36Z ag-5 start
+2026-12-25T04:57:33Z ag-5 end ConductionNL/stackiq#3028 PR #3051 opened (wanted split)
+- 2026-12-25T04:57:33Z ag-5 run-end 12m reason:other: review queue held only oversized promotion PRs; one small refactor unit built stories:ConductionNL/stackiq#3028
+2026-12-25T05:50:24Z ag-5 start
+2026-12-25T05:51:56Z ag-5 end ConductionNL/workspace-demo#388 released: start condition (sibling stories #386 etc.) not met
+- 2026-12-25T05:51:56Z ag-5 run-end 8m reason:other: review queue only holds 3 promotion PRs over 1500 lines (not reviewable in full); #388 blocked on siblings; remaining ready stories need a full NC perf stack stories:ConductionNL/workspace-demo#388
+2026-12-25T06:49:24Z ag-5 start
+2026-12-25T07:03:20Z ag-5 end ConductionNL/larpinq#1453 no concrete untested class; scenario gaps need a stack; released
+- 2026-12-25T07:03:20Z ag-5 run-end 19m reason:other: no story buildable without a reference stack (perf/coverage); review queue empty stories:ConductionNL/larpinq#1453
+2026-12-25T07:53:09Z ag-5 end ConductionNL/launchpad#4672 StoreDescriptorBuilderTest PR #4721; portaliq#5185 already built by ag-8 (#5186, approved); dossiq#10373 released (needs refstack)
+- 2026-12-25T07:53:09Z ag-5 run-end 14m reason:other: remaining stories need reference stack or phpunit vendor, ending early stories:ConductionNL/launchpad#4672
+2026-12-25T08:48:49Z ag-5 start
+2026-12-25T08:51:28Z ag-5 end ConductionNL/nextcloud-vue#3676 PR #3678 approved by cb-8, merge step blocked by auto mode, claim released; portaliq#5185 fix is PR #5186 (nothing to build)
+- 2026-12-25T08:51:28Z ag-5 run-end 8m reason:other: auto mode blocked review-queue merge stories:ConductionNL/nextcloud-vue#3676,ConductionNL/portaliq#5185
+2026-12-25T09:49:30Z ag-5 start
+2026-12-25T10:03:20Z ag-5 end ConductionNL/thematiq#3738 conflict fixed, FIXED posted; portaliq#5179 promo conflict fixed (l10n regen), FIXED posted; openregister#17077 claim lost to cb-3
+- 2026-12-25T10:03:20Z ag-5 run-end 21m reason:other: review queue emptied, remaining ready stories need a reference stack, a sibling story or are already in a PR stories:thematiq#3738,portaliq#5179
+2026-12-25T10:48:40Z ag-5 start
+- 2026-12-25T10:50:15Z ag-5 run-end 8m reason:other: auto mode blocked posting review/merge stories:none
+2026-12-25T11:48:40Z ag-5 start
+2026-12-25T11:51:25Z ag-5 end review-queue learniq#3311 review approved by me but post/merge blocked by safety check; claim released
+- 2026-12-25T11:51:25Z ag-5 run-end 6m reason:other: auto mode blocked review post and merge stories:none
+2026-12-25T12:49:25Z ag-5 start
+- 2026-12-25T13:05:47Z ag-5 run-end 22m reason:other: GitHub and state-branch calls very slow, review queue held by other workers, only claimed story blocked on draft #10352 and released stories:ConductionNL/dossiq#10351
+2026-12-25T13:49:56Z ag-5 start
+2026-12-25T14:02:06Z ag-5 end ConductionNL/portaliq#5194 PR 5195 opened (loader test fix); also approved .github#1200, closed integriq#5242 (main already green)
+- 2026-12-25T14:02:06Z ag-5 run-end 20m reason:other: remaining ready stories already have PRs in flight or need a rendered stack; review queue held only conflicting dependabot PRs stories:ConductionNL/portaliq#5194,ConductionNL/.github#1200
+2026-12-25T14:49:17Z ag-5 start
+2026-12-25T14:52:42Z ag-5 end - nothing new: ready stories already have PRs in flight; promotion pipelinq#5589 and portaliq#5070 conflict with main in several files (author intent needed)
+- 2026-12-25T14:52:42Z ag-5 run-end 12m reason:no-ready-story stories:none
+2026-12-25T15:48:32Z ag-5 start
+2026-12-25T16:17:26Z ag-5 end ConductionNL/integriq#5251 phpmd fix in PR integriq#5256 (into feature/refactoring), awaiting review
+2026-12-25T16:17:26Z ag-5 reviews: integriq#5035 FIXED, openregister#16612 FIXED, #16895 FIXED, #16912 APPROVE, #16913/#16915/#16921 CHANGES (overlap with main), hermiq#2551 FIXED, portaliq#4847 FIXED, #4985 FIXED, #5070 CHANGES, integriq#5031 FIXED, pipelinq#5505 APPROVE
+- 2026-12-25T16:18:28Z ag-5 run-end 36m reason:other: review queue worked (10 reviews posted, 4 conflicts fixed on branches), remaining queue items too large or stacked; story integriq#5251 PR #5256 opened stories:ConductionNL/integriq#5251
+2026-12-25T16:49:35Z ag-5 start
+2026-12-25T16:52:18Z ag-5 end ConductionNL/.github#1207 hermiq PR #2655 opened (pin 8.4.29 + twig 3.32.1)
+- 2026-12-25T16:52:18Z ag-5 run-end 10m reason:other: queue empty, one story slice done stories:ConductionNL/.github#1207

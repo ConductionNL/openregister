@@ -197,3 +197,115 @@
 2026-12-23T20:38:40Z jc-3 end perf-l10n-nextcloud-native-1222 waiting on #3647 merge+release
 2026-12-23T20:47:43Z jc-3 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units (#2985)
 - 2026-12-23T20:47:43Z jc-3 run-end 22m reason:other: perf-l10n lane only waits on nextcloud-vue#3647 merge+release; stackiq#2985 pushed with 2 SIG units, context budget large lanes:perf-l10n-nextcloud-native-1222(waiting),app-stackiq
+2026-12-23T21:38:34Z jc-3 start
+2026-12-23T21:38:50Z jc-3 decidiq exhausted (cb-3/cb-4 notes), switching to portaliq
+2026-12-23T21:39:51Z jc-3 end app-portaliq/app-learniq green:n/a scenarios:n/a (WARN 12->2) perf:0 sig:0 (learniq#3590)
+- 2026-12-23T21:39:51Z jc-3 run-end 25m reason:other: decidiq/portaliq saturated per notes, one learniq PR opened; no remaining Sonnet-doable work found lanes:app-decidiq,app-portaliq,app-learniq
+2026-12-23T22:38:44Z jc-3 start
+2026-12-23T22:40:00Z jc-3 end app-buildiq nothing buildable by sonnet; all reds owned
+- 2026-12-23T22:40:00Z jc-3 run-end 14m reason:other: every main red is already owned by an open PR, build goal is Opus-only, remaining coverage is spec drift or needs a stack lanes:app-versioniq,app-buildiq
+2026-12-24T00:38:58Z jc-3 start
+2026-12-24T00:39:20Z jc-3 end perf-own-dossiq-dashboard-1223 no build, needs refstack
+- 2026-12-24T00:39:20Z jc-3 run-end 7m reason:other: only free lanes are perf/app lanes needing a reference stack or Opus; app lanes covered by many prior runs lanes:perf-own-dossiq-dashboard-1223
+2026-12-24T01:39:00Z jc-3 start
+2026-12-24T01:41:11Z jc-3 end app-stackiq green:yes scenarios:0 perf:0 sig:1 unit
+- 2026-12-24T01:41:11Z jc-3 run-end 20m reason:other: remaining stackiq units are comment-heavy or in files with open SIG PRs; other app lanes saturated for Sonnet or leased lanes:app-stackiq
+2026-12-24T03:38:14Z jc-3 start
+2026-12-24T03:40:27Z jc-3 end app-stackiq stackiq#3005 SIG unit
+- 2026-12-24T03:40:27Z jc-3 run-end ~20m reason:other: contract-flow all READY awaiting merges, other app lanes saturated for Sonnet per notes, one SIG PR pushed lanes:app-stackiq
+2026-12-24T04:38:02Z jc-3 start
+2026-12-24T04:54:52Z jc-3 end or-schema-sources-l4 PR 16933 opened
+- 2026-12-24T04:55:52Z jc-3 run-end 24m reason:other: L4 built and opened (openregister#16933); remaining lanes need a live stack, wait on L1b (#16860, l7), or are saturated for Sonnet (stackiq SIG PRs open; main-green of openregister covered by #16901/#16891) lanes:or-schema-sources-l4,app-stackiq(released unworked)
+2026-12-24T05:38:03Z jc-3 start
+2026-12-24T05:38:40Z jc-3 end app-stackiq saturated for Sonnet, nothing pushed
+- 2026-12-24T05:38:40Z jc-3 run-end 10m reason:other: stackiq SIG/coverage tails covered by open PRs, larpinq/launchpad notes show only Opus build or stack-bound work; no free Sonnet-feasible goal found lanes:app-stackiq
+2026-12-24T06:38:54Z jc-3 start
+2026-12-24T06:42:43Z jc-3 end app-larpinq larpinq#1446 SIG syncParticipants split
+2026-12-24T07:39:49Z jc-3 start
+2026-12-24T07:41:08Z jc-3 end app-versioniq green:covered scenarios:- perf:0 sig:1 unit
+2026-12-24T08:39:20Z jc-3 start
+2026-12-24T09:25:09Z jc-3 end app-pipelinq green:covered scenarios:- perf:0 sig:14 units (#5599)
+2026-12-24T09:39:39Z jc-3 start
+2026-12-24T09:39:57Z jc-3 end none no ready story a Sonnet worker can take (.github#1185 already measured today; nextcloud-vue#3662 and workspace-demo#382 need the live demo/laptop)
+- 2026-12-24T09:39:57Z jc-3 run-end 3m reason:no-ready-story stories:
+2026-12-24T10:38:11Z jc-3 start
+- 2026-12-24T10:42:11Z jc-3 end ConductionNL/openregister#16951 released: nothing left to build (fix list done)
+- 2026-12-24T10:42:11Z jc-3 run-end 10m reason:no-ready-story stories:none (dossiq#10351, shillinq#4221, nextcloud-vue#3664 lost claim races; thematiq#3742, openregister#16989, .github#1185, openregister#16951 released with notes)
+2026-12-24T11:38:33Z jc-3 start
+2026-12-24T11:40:11Z jc-3 end - no takeable story: thematiq#3742 waits on PR #3728, openregister#16989 waits on ~20 open gate PRs; dossiq#10351/nextcloud-vue#3665 blocked on open PRs; others need rendered stack
+- 2026-12-24T11:40:11Z jc-3 run-end 12m reason:no-ready-story (all top ready stories blocked on unmerged PRs) stories:thematiq#3742,openregister#16989
+2026-12-24T12:38:17Z jc-3 start
+2026-12-24T12:40:53Z jc-3 end none looked at dossiq#10373, opencatalogi#3893, openregister#16976, #17035: all blocked on refstack/CI/review, released
+- 2026-12-24T12:40:53Z jc-3 run-end 8m reason:no-ready-story stories:dossiq#10373,opencatalogi#3893,openregister#16976,openregister#17035 (all released, nothing buildable)
+2026-12-24T13:38:51Z jc-3 start
+2026-12-24T13:39:32Z jc-3 end none no workable ready story (contended or needs live demo/finished main CI)
+- 2026-12-24T13:39:32Z jc-3 run-end 6m reason:no-ready-story stories:
+2026-12-24T14:39:46Z jc-3 start
+2026-12-24T15:06:47Z jc-3 end reviews: pipelinq#5568 portaliq#5012 portaliq#5031 dossiq#10371 hermiq#2592 hermiq#2593 learniq#3612 opencatalogi#3892 (all APPROVE)
+- 2026-12-24T15:06:47Z jc-3 run-end 30m reason:other: review queue claimed by other workers, remaining ready stories need a full env or exceed the time left stories:none
+2026-12-24T15:38:26Z jc-3 start
+2026-12-24T15:40:13Z jc-3 end none review queue empty; ready stories all need live reference stack/demo or were measured today
+- 2026-12-24T15:40:13Z jc-3 run-end 6m reason:no-ready-story (remaining ready stories need the live demo/reference stack, released by others the same way) stories:none
+2026-12-24T16:39:46Z jc-3 start
+- 2026-12-24T16:41:11Z jc-3 run-end 8m reason:other: auto mode blocked posting review/merge of pipelinq#5618 stories:none
+2026-12-24T17:38:47Z jc-3 start
+- 2026-12-24T17:40:57Z jc-3 run-end 8m reason:other: auto mode blocked review post/merge on launchpad#4695 stories:none
+- 2026-12-24T18:39:08Z jc-3 start
+- 2026-12-24T18:41:44Z jc-3 end ConductionNL/keepiq#2460 PR #2467 opened (phpmd+phpstan fixes)
+- 2026-12-24T18:41:44Z jc-3 run-end 12m reason:other: context budget, one story built, review queue empty stories:ConductionNL/keepiq#2460
+2026-12-24T19:39:07Z jc-3 start
+2026-12-24T19:43:55Z jc-3 end ConductionNL/filinq#3085 measured only, claim released
+- 2026-12-24T19:43:55Z jc-3 run-end 20m reason:other: ready stories blocked (dossiq#10351 on #10352 draft/library release), in review (portaliq#5151), or need a profiled stack (portaliq#5081); filinq#3085 measured, no change stories:ConductionNL/dossiq#10351,ConductionNL/portaliq#5151,ConductionNL/portaliq#5081,ConductionNL/filinq#3085
+2026-12-24T20:38:37Z jc-3 start
+2026-12-24T20:40:30Z jc-3 end none no buildable ready story (checked dossiq#10351 blocked, portaliq#5151 in review, .github#1173 done today, dossiq#10373 needs reference stack)
+- 2026-12-24T20:40:30Z jc-3 run-end 12m reason:no-ready-story stories:none
+2026-12-24T21:39:15Z jc-3 start
+2026-12-24T21:42:38Z jc-3 end ConductionNL/filinq#3110 released, 26 findings too large for one unverified pass
+- 2026-12-24T21:42:38Z jc-3 run-end 12m reason:other: no story completable (queue empty; stories blocked/contested or too large) stories:ConductionNL/filinq#3110
+2026-12-24T22:38:34Z jc-3 start
+2026-12-24T22:40:47Z jc-3 run-end 8m reason:other: auto mode blocked the review post/merge step on humaniq#1753 stories:ConductionNL/humaniq#1750
+2026-12-24T23:38:46Z jc-3 start
+- 2026-12-24T23:40:02Z jc-3 run-end 8m reason:other: no assigned PR to take (filinq#3121 handed back to active jc-2, already accepted), review queue only has oversized promotion shillinq#4209 (210 files), ready stories already claimed or with PRs open and no PHP stack here stories:none
+2026-12-25T00:38:12Z jc-3 start
+2026-12-25T00:39:59Z jc-3 end ConductionNL/dossiq#10376 named checks green, install-packages red remains; released
+- 2026-12-25T00:39:59Z jc-3 run-end 8m reason:other: remaining stories need a long build; promotion PR too large to review stories:ConductionNL/dossiq#10376
+2026-12-25T01:38:34Z jc-3 start
+2026-12-25T01:41:20Z jc-3 end ConductionNL/thematiq#3758 PR #3765 one unit split
+- 2026-12-25T01:41:20Z jc-3 run-end 12m reason:context-full stories:ConductionNL/thematiq#3758
+2026-12-25T02:38:44Z jc-3 start
+2026-12-25T02:40:17Z jc-3 run-end 8m reason:other: auto mode blocked posting review APPROVE/merge of humaniq#1761 (same-account review) stories:none
+2026-12-25T03:38:44Z jc-3 start
+2026-12-25T03:40:38Z jc-3 end ConductionNL/integriq#5218 review APPROVE posted; merge blocked by auto mode
+- 2026-12-25T03:40:38Z jc-3 run-end 8m reason:other: auto mode blocked review-queue merge of integriq#5218 (approved, not merged) stories:none
+2026-12-25T04:38:33Z jc-3 start
+2026-12-25T04:42:05Z jc-3 end ConductionNL/thematiq#3758 renderDarkCss refactor PR #3772
+- 2026-12-25T04:42:05Z jc-3 run-end 20m reason:other: remaining queue = oversized promotion PRs (not reviewable), other stories claimed or need a running stack stories:ConductionNL/thematiq#3758
+2026-12-25T05:39:29Z jc-3 start
+2026-12-25T05:40:42Z jc-3 end ConductionNL/humaniq#1750 PR #1767 phpmd fix
+- 2026-12-25T05:40:42Z jc-3 run-end 12m reason:other: first story done, review queue only holds oversized promotion PRs, remaining time short stories:ConductionNL/humaniq#1750
+2026-12-25T06:38:35Z jc-3 start
+2026-12-25T06:40:43Z jc-3 end launchpad#4656 claimed then released: ag-5 already had PR #4718 for the same 11 @uses lines
+- 2026-12-25T06:40:43Z jc-3 run-end 18m reason:other: review queue empty, assigned jc-5 PR touched <2h ago, remaining stories claimed or need a running stack stories:ConductionNL/launchpad#4656(released)
+2026-12-25T07:39:17Z jc-3 start
+2026-12-25T08:38:29Z jc-3 start
+2026-12-25T08:40:46Z jc-3 end ConductionNL/humaniq#1750 PR #1771 opened
+- 2026-12-25T08:40:46Z jc-3 run-end 7m reason:other: one story done, CI result pending on #1771; stopped early stories:ConductionNL/humaniq#1750
+2026-12-25T10:38:52Z jc-3 start
+2026-12-25T10:41:51Z jc-3 run-end 8m reason:other: auto mode blocked posting a review verdict and merge stories:none
+2026-12-25T11:39:37Z jc-3 start
+2026-12-25T11:43:26Z jc-3 run-end 12m reason:other: auto mode blocked review post and merge stories:none
+2026-12-25T12:39:06Z jc-3 start
+2026-12-25T13:03:36Z jc-3 end ConductionNL/launchpad#4656 PR launchpad#4740 opened (drop 11 redundant @uses docblocks); reviewed 17 PRs, all approved
+- 2026-12-25T13:03:36Z jc-3 run-end 26m reason:other: reviewed what I could take in full; the rest of the queue is dependabot PRs other workers hold and 700+ line RBAC and Flow PRs (openregister#16895, #16938, #17081) for a fresh run stories:ConductionNL/launchpad#4656
+2026-12-25T13:47:21Z jc-3 start
+2026-12-25T14:00:28Z jc-3 end ConductionNL/integriq#5243,launchpad#4736,openregister#17097 reviewed and approved; stackiq#3041 released (CI still running)
+- 2026-12-25T14:00:28Z jc-3 run-end 28m reason:other: review queue empty, remaining ready stories taken by other workers or waiting on CI stories:ConductionNL/integriq#5243,ConductionNL/launchpad#4736,ConductionNL/openregister#17097
+2026-12-25T14:39:46Z jc-3 start
+- 2026-12-25T14:53:45Z jc-3 end ConductionNL/openregister#16895 approved; ConductionNL/integriq#5129 superseded (changes requested)
+- 2026-12-25T14:53:45Z jc-3 run-end 25m reason:other: no stories started, clones slow; review queue empty stories:none
+2026-12-25T15:38:27Z jc-3 start
+2026-12-25T15:42:40Z jc-3 end review ConductionNL/buildiq#2620 and ConductionNL/dossiq#10406 approved; hermiq#2343 conflict released
+- 2026-12-25T15:42:40Z jc-3 run-end 15m reason:other: two reviews posted, remaining stories are large code refactors left for a fresh run stories:none
+2026-12-25T16:38:18Z jc-3 start
+2026-12-25T16:50:51Z jc-3 end ConductionNL/stackiq#3041 gate 122 (91 units) too big for one run, progress comment left; 6 reviews posted
+- 2026-12-25T16:50:51Z jc-3 run-end 16m reason:other: reviews done, only story assigned to me needs a 91-unit maintainability split stories:ConductionNL/stackiq#3041

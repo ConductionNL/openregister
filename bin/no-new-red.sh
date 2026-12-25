@@ -2,6 +2,7 @@
 # no-new-red.sh <owner/repo> <pr>: exit 0 when every check on the PR head finished and each failing check also fails on
 # main (latest completed code-quality run, plus main's own check runs) (Ruben, 14 Dec 2026: merge when nothing gets
 # worse, until main is green). REST only: cloud sessions have no GraphQL. Prints the reason when it says no.
+# It says nothing about review: bin/review-queue.py gate is the review half of the merge gate (24 Dec 2026).
 # The Codeberg mirror, CodeQL Analyze and checks named "not yet blocking" are not counted.
 R=$1; n=$2
 norm() { sed 's#^.*/ ##; s# (pull_request)$##; s# (push)$##' | sort -u; }
@@ -17,6 +18,8 @@ base=$(gh api repos/$R/pulls/$n --jq .base.ref); base=${base:-main}
 ok() {
   behind=$(gh api "repos/$R/compare/$base...$head" --jq .behind_by 2>/dev/null)
   [ "${behind:-0}" -gt 0 ] || exit 0
+  # NNR_READONLY=1 (bin/review-queue.py, a reviewer): report a behind PR as green and never touch its branch.
+  [ -n "${NNR_READONLY:-}" ] && { echo "behind $base by $behind, not updated (read-only)"; exit 0; }
   gh api -X PUT "repos/$R/pulls/$n/update-branch" >/dev/null 2>&1 && { echo "behind $base by $behind, base merged in, checks rerun"; exit 2; }
   echo "behind $base by $behind, update-branch refused (conflict?)"; exit 2
 }

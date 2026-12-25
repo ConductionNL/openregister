@@ -118,3 +118,51 @@
 2026-12-20T19:33:58Z rc-2 budget-stop ?/98 (rc coordinating reserve: week >85%, USAGE 17:07Z stale but last known 98%, week resets Dec 24)
 2026-12-20T20:33:31Z rc-2 start
 2026-12-20T20:34:17Z rc-2 thematiq-css-consolidation waiting on #3656 merge
+2026-12-24T21:34:43Z rc-2 start
+2026-12-24T21:50:47Z rc-2 end ConductionNL/larpinq#1454 PR #1458 (last 3 CCN-6 units refactored, tests green)
+- 2026-12-24T21:50:47Z rc-2 run-end 20m reason:other: story built, PR open; no more reviews waiting, week usage likely high stories:ConductionNL/larpinq#1454
+2026-12-24T23:35:10Z rc-2 start
+2026-12-24T23:38:46Z rc-2 end ConductionNL/launchpad#4710 PR opened, phpmd method-count fix
+- 2026-12-24T23:38:46Z rc-2 run-end 15m reason:other: one story done, remaining ready stories need refstack/opus or are not due; promotion PR shillinq#4209 too large to review stories:ConductionNL/launchpad#4710
+2026-12-25T01:33:44Z rc-2 start
+2026-12-25T01:59:03Z rc-2 end ConductionNL/portaliq#5143 PR #5172 takes 24 gate 122 findings, released; ConductionNL/keepiq#2487 PR #2488 clears 3 phpmd violations, claim kept; ConductionNL/larpinq#1454 closed after #1458; filinq#3125 reviewed and merged; integriq#5085 approve+merge blocked by auto mode, unclaimed
+- 2026-12-25T01:59:03Z rc-2 run-end 31m reason:other: auto mode blocked the approve-and-merge of promotion integriq#5085; rest of queue empty, stories done or released stories:ConductionNL/portaliq#5143,ConductionNL/keepiq#2487,ConductionNL/larpinq#1454,ConductionNL/dossiq#10351,ConductionNL/filinq#3086
+2026-12-25T02:34:12Z rc-2 start
+- 2026-12-25T02:35:30Z rc-2 run-end 6m reason:no-ready-story (review queue empty; assigned stories blocked or done: filinq#3086 reds belong to other stories, dossiq#10351 waits on #10352, burndown already measured 00:23Z; rest are large 40/50-priority stories left for fresh runs) stories:none
+2026-12-25T03:35:16Z rc-2 start
+- 2026-12-25T03:35:59Z rc-2 run-end 6m reason:other: GH_TOKEN authenticates as bobdebouwer-conduction (rn), not reinecluade-conduction (rc); no claims, reviews or merges made under a mismatched identity. Review queue has 3 PRs (keepiq#2360, integriq#5218, shillinq#4260) stories:none
+2026-12-25T04:34:13Z rc-2 start
+2026-12-25T04:37:03Z rc-2 end ConductionNL/thematiq#3744 released, no change (needs stack with Talk/Tables/Calendar/Contacts)
+- 2026-12-25T04:37:03Z rc-2 run-end 12m reason:other: review queue holds only >1500-line promotion PRs; assigned stories filinq#3086, .github#1185, thematiq#3744 had nothing doable in this sandbox stories:filinq#3086,.github#1185,thematiq#3744
+2026-12-25T05:34:29Z rc-2 start
+2026-12-25T05:37:47Z rc-2 end ConductionNL/.github#1185 burndown re-measured 302 open changes, 6/20 main green; PR queue too large to review in full; filinq#3086 released (nothing to do)
+- 2026-12-25T05:37:47Z rc-2 run-end 8m reason:other: review queue holds only promotion PRs above 1500 lines, remaining stories need a full Nextcloud stack stories:ConductionNL/.github#1185
+2026-12-25T06:34:30Z rc-2 start
+2026-12-25T06:37:10Z rc-2 end ConductionNL/planninq#1742 PR #1755 removeColumn split; released
+- 2026-12-25T06:37:10Z rc-2 run-end 22m reason:other: stopped after one unit, session guard stalls stories:ConductionNL/planninq#1742
+2026-12-25T07:34:14Z rc-2 start
+2026-12-25T07:49:06Z rc-2 end ConductionNL/hermiq#2605 PR #2643 killswitch units; reviewed+merged filinq#3151
+- 2026-12-25T07:49:06Z rc-2 run-end 22m reason:other: remaining stories need the reference stack or composer install, which time out here stories:ConductionNL/hermiq#2605
+- 2026-12-25T08:34:44Z rc-2 start
+- 2026-12-25T08:39:24Z rc-2 end ConductionNL/filinq#3085 PR #3158 forReader split
+- 2026-12-25T08:39:24Z rc-2 run-end 5m reason:other: one story done, remaining assigned stories need live demo or are batch work; review queue empty stories:ConductionNL/filinq#3085
+2026-12-25T09:34:14Z rc-2 start
+2026-12-25T09:35:26Z rc-2 end none review queue only conflict promotion PRs; shillinq#4241 CI running on #4209; remaining stories need stack
+- 2026-12-25T09:35:26Z rc-2 run-end 6m reason:other: no reviewable PR (only conflicting promotions), assigned stories wait on CI or need a stack stories:none
+2026-12-25T10:34:17Z rc-2 start
+2026-12-25T10:37:28Z rc-2 end none reviewed conflicting portaliq#5070 and integriq#5129 (CHANGES: duplicate of work already on base); versioniq#1215 promotion needs a dedicated merge story; other stories wait on CI or a stack
+- 2026-12-25T10:37:28Z rc-2 run-end 18m reason:other: no mergeable PR left, both conflict PRs duplicate base work and went back with CHANGES, assigned stories wait on CI stories:none
+2026-12-25T11:34:10Z rc-2 start
+2026-12-25T11:36:30Z rc-2 end none review post/merge blocked by auto mode classifier; claim released
+- 2026-12-25T11:36:30Z rc-2 run-end 6m reason:other: auto mode blocked review post+merge stories:none
+2026-12-25T13:34:44Z rc-2 start
+2026-12-25T13:50:44Z rc-2 note: switched to blobless clone, shallow fetch hung
+2026-12-25T13:59:32Z rc-2 end ConductionNL/pipelinq#5638,thematiq#3785 reviewed and approved
+- 2026-12-25T13:59:32Z rc-2 run-end 30m reason:other: review queue empty except dependabot conflicts; ready stories are promotions or wait on open PRs; shallow-clone fetch hang cost ~15m stories:none
+2026-12-25T14:34:29Z rc-2 start
+2026-12-25T15:03:43Z rc-2 end ConductionNL/pipelinq#5587 closed as delivered via #5588; ConductionNL/buildiq#2539 main merged into feature/refactoring (2ec09eea), back for review
+- 2026-12-25T15:03:43Z rc-2 run-end 35m reason:other: state-branch fetch for the review claim hung, integriq#5129 conflict left unclaimed stories:none
+2026-12-25T15:34:25Z rc-2 start
+2026-12-25T15:46:21Z rc-2 end ConductionNL/launchpad#4742 fix built and tested locally (phpmd clean, 34 tests) but push and PR were refused; claim released
+- 2026-12-25T15:46:21Z rc-2 run-end 35m reason:other: push step refused by the session safety check stories:ConductionNL/launchpad#4742
+2026-12-25T16:34:55Z rc-2 start

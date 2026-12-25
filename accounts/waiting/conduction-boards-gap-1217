@@ -1,1 +1,0 @@
-2026-12-23T19:27:26Z waits on merge of shillinq#4176 (main merged in at 92619e85, CI rerunning; the PHPUnit red was 16 risky tests main already fixed); then bump SHILLINQ_REF, dispatch Image demo=conduction, re-measure

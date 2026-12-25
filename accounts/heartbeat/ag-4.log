@@ -93,3 +93,102 @@
 2026-12-23T19:43:07Z ag-4 start
 2026-12-23T20:43:00Z ag-4 start
 2026-12-23T20:43:50Z ag-4 end app-keepiq saturated no code
+2026-12-23T21:42:45Z ag-4 start
+2026-12-23T21:43:23Z ag-4 run-end 12m reason:other: no unclaimed Sonnet work without a stack
+2026-12-23T22:42:34Z ag-4 start
+2026-12-23T22:43:10Z ag-4 end app-hermiq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-23T22:43:10Z ag-4 run-end 5m reason:other: hermiq re-checked with no conflicting PRs, main green, remaining SIG units too large for a short sonnet run; no code pushed lanes:app-hermiq
+2026-12-24T00:42:44Z ag-4 start
+2026-12-24T00:44:14Z ag-4 end app-thematiq,app-larpinq,app-launchpad saturated (green, no conflicts)
+2026-12-24T01:42:41Z ag-4 start
+- 2026-12-24T02:00:32Z ag-4 end app-integriq 2 SIG PRs (getObjects, processScriptRule) into feature/refactoring
+- 2026-12-24T02:00:32Z ag-4 run-end 45m reason:context-full-ish/time lanes:app-integriq
+2026-12-24T02:41:55Z ag-4 start
+2026-12-24T02:55:29Z ag-4 end app-shillinq green:n/a scenarios:n/a perf:0 sig:8 units
+2026-12-24T03:42:44Z ag-4 start
+2026-12-24T03:44:23Z ag-4 end app-openregister withdrew #16638 (superseded)
+2026-12-24T04:42:03Z ag-4 start
+2026-12-24T05:31:22Z ag-4 end app-integriq green:covered scenarios:n/a perf:0 sig:~20 units (integriq#5142)
+- 2026-12-24T05:31:22Z ag-4 run-end 50m reason:other: integriq SIG units done in one PR (#5142), state push was slow on the shallow clone lanes:app-integriq
+2026-12-24T06:42:23Z ag-4 start
+2026-12-24T06:44:19Z ag-4 end app-thematiq green:covered scenarios:n/a perf:0 sig:1 unit (thematiq#3737)
+- 2026-12-24T06:44:19Z ag-4 run-end 25m reason:other: whole fleet saturated for Sonnet per app-state notes, one thematiq SIG PR pushed, remaining units need class splits lanes:app-dossiq,app-thematiq
+2026-12-24T07:42:25Z ag-4 start
+2026-12-24T07:43:13Z ag-4 end app-launchpad nothing Sonnet-sized; notes only
+2026-12-24T09:43:24Z ag-4 start
+- 2026-12-24T09:43:42Z ag-4 run-end 6m reason:no-ready-story (remaining stories need live demo/laptop sweep or already ran today) stories:
+2026-12-24T10:42:28Z ag-4 start
+2026-12-24T10:44:14Z ag-4 end ConductionNL/launchpad#4656 pushed risky-test fix to #4600 (02e3ef430), waits on CI
+- 2026-12-24T10:44:14Z ag-4 run-end 8m reason:other: remaining ready stories blocked or need rendered stack; #4600 awaits CI stories:ConductionNL/launchpad#4656
+2026-12-24T12:42:42Z ag-4 start
+2026-12-24T12:57:44Z ag-4 end ConductionNL/workspace-demo#387 install proof green on PR #376, image size and OpenProject left
+- 2026-12-24T12:57:44Z ag-4 run-end 55m reason:other: remaining ready stories blocked or need a live stack stories:ConductionNL/workspace-demo#387
+2026-12-24T13:42:43Z ag-4 start
+2026-12-24T14:09:10Z ag-4 end ConductionNL/integriq#5156 PR #5207 green, merge refused by sandbox, left for coordinator
+- 2026-12-24T14:09:10Z ag-4 run-end 33m reason:other: merge denied by auto mode, PR green awaiting coordinator stories:ConductionNL/integriq#5156
+2026-12-24T14:42:29Z ag-4 start
+2026-12-24T15:12:28Z ag-4 end reviews only: portaliq#5022 CHANGES; APPROVE portaliq#5036 decidiq#3241 buildiq#2602 humaniq#1747 nextcloud-vue#3661 nextcloud-vue#3671 stackiq#3026
+- 2026-12-24T15:12:28Z ag-4 run-end 38m reason:other: review queue worked (8 reviews), no story built stories:none
+2026-12-24T15:43:51Z ag-4 start
+2026-12-24T15:47:47Z ag-4 end ConductionNL/learniq#3613 analysed, no lever buildable without reference stack; released
+- 2026-12-24T15:47:47Z ag-4 run-end 15m reason:no-ready-story stories:ConductionNL/learniq#3613
+2026-12-24T16:44:47Z ag-4 start
+2026-12-24T16:46:31Z ag-4 end ConductionNL/integriq#5156 PR #5207 approved by cb-4; merge refused by sandbox, left for coordinator round
+- 2026-12-24T16:46:31Z ag-4 run-end 8m reason:other: merge of approved PR refused by sandbox; remaining stories too large for time stories:ConductionNL/integriq#5156
+2026-12-24T17:44:05Z ag-4 start
+2026-12-24T17:46:28Z ag-4 end ConductionNL/opencatalogi#3906 review not posted (auto mode blocked post/accept)
+- 2026-12-24T17:46:28Z ag-4 run-end 8m reason:other: auto mode blocked accept/merge and review post stories:none
+2026-12-24T18:43:10Z ag-4 start
+- 2026-12-24T18:43:57Z ag-4 run-end 4m reason:other: auto mode blocked review-queue merge stories:none
+2026-12-24T19:43:12Z ag-4 start
+2026-12-24T19:45:03Z ag-4 end ConductionNL/dossiq#10349 released, needs reference stack with memcache
+- 2026-12-24T19:45:03Z ag-4 run-end 8m reason:other: no buildable story (workspace-demo#388 waits on siblings, dossiq#10349 needs bench stack); review queues empty stories:ConductionNL/workspace-demo#388,ConductionNL/dossiq#10349
+- 2026-12-24T20:42:31Z ag-4 start
+- 2026-12-24T20:45:02Z ag-4 end ConductionNL/humaniq#1754 PR #1755 opened (eslint copyright header); filinq#3086 released, gates 16/46/122 too large
+- 2026-12-24T20:45:02Z ag-4 run-end 12m reason:other: queues empty, one story done, remaining ready stories need a PHP stack or are large stories:ConductionNL/humaniq#1754,ConductionNL/filinq#3086
+- 2026-12-24T21:43:14Z ag-4 start
+- 2026-12-24T21:46:18Z ag-4 end ConductionNL/workspace-demo#388 start condition unmet (workspace-demo#386, hydra#867 open); released
+- 2026-12-24T21:46:18Z ag-4 end ConductionNL/nextcloud-vue#3674 already has PR #3675 (ag-3), review claimed by cc-6; released
+- 2026-12-24T21:46:18Z ag-4 run-end 12m reason:other: no feasible story (perf stories need the reference stack, ratchet refactors too large for the remaining time) stories:ConductionNL/workspace-demo#388,ConductionNL/nextcloud-vue#3674
+2026-12-24T22:42:36Z ag-4 start
+- 2026-12-24T23:15:12Z ag-4 end ConductionNL/nextcloud-vue#3664 launchpad Phase B done (launchpad#4709); openregister left as QUESTION (status:needs-ruben); released
+- 2026-12-24T23:15:12Z ag-4 end ConductionNL/launchpad#4656 PHPUnit 13 branch already existed; reopened as launchpad#4711; released
+- 2026-12-24T23:15:12Z ag-4 run-end 39m reason:other: review queue empty, remaining stories too large for the time left stories:ConductionNL/nextcloud-vue#3664,ConductionNL/launchpad#4656
+2026-12-25T00:42:29Z ag-4 start
+2026-12-25T00:43:33Z ag-4 end ConductionNL/planninq#1744 already handled by ag-3/ag-8 (PR #1747 approved); ConductionNL/nextcloud-vue#3674 already has PR #3675 approved
+- 2026-12-25T00:43:33Z ag-4 run-end 5m reason:other: review queue holds only the 210-file promotion PR shillinq#4209 (too large for one review), assigned stories already done or 8 points stories:none
+2026-12-25T01:42:50Z ag-4 start
+2026-12-25T01:46:23Z ag-4 end ConductionNL/planninq#1744 PR #1750 gates fix
+- 2026-12-25T01:46:23Z ag-4 run-end 12m reason:context-full stories:ConductionNL/planninq#1744
+2026-12-25T02:42:21Z ag-4 start
+2026-12-25T02:50:15Z ag-4 end ConductionNL/launchpad#4656 reviewed #4717 but approve/merge blocked by auto mode; released
+- 2026-12-25T02:50:15Z ag-4 run-end 8m reason:other: auto mode blocked review post and merge of launchpad#4717 stories:ConductionNL/shillinq#4241,ConductionNL/launchpad#4656
+2026-12-25T03:42:07Z ag-4 start
+2026-12-25T03:43:31Z ag-4 end ConductionNL/openregister#16989 no new work, all gate PRs open; released
+- 2026-12-25T03:43:31Z ag-4 run-end 10m reason:no-ready-story (assigned story fully covered by open PRs; only review item is an 11k-line promotion PR keepiq#2360, too large) stories:ConductionNL/openregister#16989
+2026-12-25T05:42:39Z ag-4 start
+2026-12-25T05:43:33Z ag-4 run-end 6m reason:no-ready-story (assigned perf stories need the reference stack or are covered by open PR nextcloud-vue#3678; review queue holds only 9k-41k line promotion PRs, too large) stories:none
+2026-12-25T06:43:18Z ag-4 start
+2026-12-25T06:45:36Z ag-4 end ConductionNL/dossiq#10373 released: needs refstack + nextcloud-vue lever, not built
+2026-12-25T06:45:36Z ag-4 end ConductionNL/workspace-demo#388 released: start condition unmet (sibling demo lanes not done)
+- 2026-12-25T06:45:36Z ag-4 run-end 17m reason:no-ready-story stories:none
+2026-12-25T07:43:15Z ag-4 start
+2026-12-25T07:47:05Z ag-4 end ConductionNL/portaliq#5186 reviewed APPROVE (same GitHub user as author, gate did not count it; needs a reviewer with another login)
+- 2026-12-25T07:47:05Z ag-4 run-end 8m reason:other: remaining ready stories are large coverage/maintainability work needing a full run or released earlier stories:none
+2026-12-25T08:42:28Z ag-4 start
+2026-12-25T08:43:28Z ag-4 end none no pickable story: assigned ones blocked, duplicate (nextcloud-vue#3676 has PR #3678) or large; review queue and mine empty
+- 2026-12-25T08:43:28Z ag-4 run-end 6m reason:no-ready-story stories:none
+2026-12-25T09:43:48Z ag-4 start
+2026-12-25T10:12:00Z ag-4 end ConductionNL/launchpad#4672 PR launchpad#4730 (calc error isolation test); fixed conflicts and handed back portaliq#5069, portaliq#5148
+- 2026-12-25T10:12:00Z ag-4 run-end 38m reason:other: review queue empty, stories assigned to me were blocked (reference stack) or already built stories:ConductionNL/launchpad#4672,ConductionNL/portaliq#5185,ConductionNL/dossiq#10373,ConductionNL/nextcloud-vue#3676
+2026-12-25T10:42:24Z ag-4 start
+2026-12-25T10:44:19Z ag-4 end ConductionNL/integriq#5149 review done, post blocked by auto mode, unclaimed
+- 2026-12-25T10:44:19Z ag-4 run-end 14m reason:other: auto mode blocked review post/merge stories:
+2026-12-25T11:41:36Z ag-4 start
+2026-12-25T11:44:38Z ag-4 run-end 8m reason:other: auto mode blocked posting a review and merge stories:none
+2026-12-25T12:43:00Z ag-4 start
+- 2026-12-25T12:47:45Z ag-4 run-end 6m reason:other: auto mode blocked posting a review (versioniq#1161 approve, unclaimed) stories:none
+2026-12-25T13:41:50Z ag-4 start
+- 2026-12-25T14:04:09Z ag-4 end reviews approved: launchpad#4737, humaniq#1775, openregister#17097, integriq#5243; closed launchpad#4738 (main already green)
+- 2026-12-25T14:04:09Z ag-4 run-end 25m reason:other: reviews done, remaining stories need a rendered stack, a long gate run or are in other workers' hands stories:ConductionNL/launchpad#4738
+2026-12-25T16:42:48Z ag-4 start

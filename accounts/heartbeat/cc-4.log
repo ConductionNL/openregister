@@ -179,3 +179,81 @@
 - 2026-12-23T20:17:21Z cc-4 run-end 25m reason:other: classifier refused a repeated Bash call (markRaw link) so I stopped instead of retrying; lanes:thematiq-css-consolidation(waiting),or-main-gates-spec-1223,perf-own-ncvue-dashboard-conditions-1223(waiting),app-planninq(saturated),app-dossiq
 2026-12-23T21:01:21Z cc-4 start
 2026-12-23T21:01:55Z cc-4 end perf-own-portaliq-portals-1223 READY queued for portaliq#4943, waiting on merge
+2026-12-23T22:00:19Z cc-4 start
+- 2026-12-23T22:11:44Z cc-4 run-end 33m reason:other: opencatalogi/openregister saturated for Sonnet; pushed one pipelinq refactor PR (#5574, 3 units), rest of the app queue is long but run budget stopped lanes:app-opencatalogi,app-pipelinq
+2026-12-24T01:00:24Z cc-4 start
+2026-12-24T02:01:29Z cc-4 start
+2026-12-24T02:03:38Z cc-4 end app-stackiq green:covered scenarios:- perf:0 sig:3 units
+2026-12-24T03:01:15Z cc-4 start
+2026-12-24T03:02:04Z cc-4 end app-openregister saturated, taking app-integriq
+2026-12-24T03:14:30Z cc-4 end app-integriq integriq#5140 4 SIG units
+2026-12-24T04:02:12Z cc-4 start
+2026-12-24T04:03:05Z cc-4 end app-keepiq green:yes scenarios:warn 6->0
+2026-12-24T05:00:49Z cc-4 start
+2026-12-24T05:03:00Z cc-4 end app-keepiq green:yes scenarios:0 perf:0 sig:1
+2026-12-24T06:01:01Z cc-4 start
+2026-12-24T06:31:26Z cc-4 end app-learniq PR learniq#3599 11 PHP units refactored
+2026-12-24T07:02:07Z cc-4 start
+2026-12-24T08:01:05Z cc-4 start
+2026-12-24T08:04:31Z cc-4 end app-decidiq green:covered-by-#3219 scenarios:- perf:0 sig:2 units
+- 2026-12-24T08:04:31Z cc-4 run-end 25m reason:other: Sonnet run, one SIG PR pushed; remaining units need class-complexity checks lanes:app-decidiq
+2026-12-24T09:01:25Z cc-4 start
+- 2026-12-24T09:22:37Z cc-4 run-end 25m reason:context-full (very large instruction context; slow clock) lanes:app-versioniq
+2026-12-24T09:59:51Z cc-4 start
+- 2026-12-24T10:00:12Z cc-4 end none no workable ready story (.github#1184 and nextcloud-vue#3662 need live demo sweeps others released, .github#1185 already measured 07:18Z, workspace-demo#382 waits on movie lane)
+- 2026-12-24T10:00:12Z cc-4 run-end 5m reason:no-ready-story stories:
+2026-12-24T12:01:33Z cc-4 start
+2026-12-24T14:01:25Z cc-4 start
+2026-12-24T14:12:50Z cc-4 end ConductionNL/portaliq#5154 PR #5156 phpstan+phpunit fix; phpmd complexity remains
+- 2026-12-24T14:12:50Z cc-4 run-end 45m reason:other: context budget, one PR opened stories:ConductionNL/portaliq#5154
+2026-12-24T15:01:16Z cc-4 start
+2026-12-24T15:14:16Z cc-4 end review-only approved keepiq#2462 pipelinq#5584 portaliq#5078
+- 2026-12-24T15:14:16Z cc-4 run-end 45m reason:other: review queue was long, only reviews done stories:none
+2026-12-24T16:02:03Z cc-4 start
+2026-12-24T16:06:58Z cc-4 end ConductionNL/opencatalogi#3897 PRs 3901,3902 partial phpmd fix; reviewed keepiq#2463 (merged)
+- 2026-12-24T16:06:58Z cc-4 run-end 20m reason:other: stopped after partial phpmd fix; remaining controllers need larger refactors, claim released stories:ConductionNL/opencatalogi#3897,ConductionNL/keepiq#2463
+2026-12-24T17:02:47Z cc-4 start
+2026-12-24T17:04:34Z cc-4 end ConductionNL/integriq#5210 reviewed, approve/merge blocked by auto mode; no story built
+- 2026-12-24T17:04:34Z cc-4 run-end 8m reason:other: auto mode blocked posting the APPROVE and merge on integriq#5210 stories:none
+2026-12-24T18:02:38Z cc-4 start
+2026-12-24T18:04:58Z cc-4 end ConductionNL/integriq#5210 APPROVE posted; merge denied by auto mode, left for coordinator round
+- 2026-12-24T18:04:58Z cc-4 run-end 12m reason:other: auto mode blocked review-queue merge on integriq#5210; keepiq#2430 claimed by ag-7, launchpad#4700 too large (438 files) stories:none
+2026-12-24T19:06:12Z cc-4 end none review claims on portaliq#5160/#5162 lost (jc-1, cb-3); openregister#16989 waits on merges; no story built
+- 2026-12-24T19:06:12Z cc-4 run-end 14m reason:other: review queue empty or claimed by others, assigned stories already released by others (too large or waiting on merges), weekly budget 93% stories:none
+2026-12-24T20:00:17Z cc-4 start
+2026-12-24T20:05:24Z cc-4 end ConductionNL/portaliq#5154,opencatalogi#3897 approved #5164 and #3912 (same-login: merge refused, left for coordinator round); released both claims
+- 2026-12-24T20:05:24Z cc-4 run-end 25m reason:other: reviewed and approved two cc-8 PRs but review-queue merge refuses same-login reviews; remaining queue PRs are over 1500 lines; no story fit the time stories:ConductionNL/portaliq#5154,ConductionNL/opencatalogi#3897
+2026-12-24T22:00:52Z cc-4 start
+2026-12-24T22:02:26Z cc-4 end ConductionNL/dossiq#10391 reviewed clean but approve/merge blocked by auto mode; claim left to expire
+- 2026-12-24T22:02:26Z cc-4 run-end 6m reason:other: auto mode blocked review post/merge stories:none
+2026-12-24T23:00:29Z cc-4 start
+2026-12-24T23:02:17Z cc-4 end ConductionNL/dossiq#10391 reviewed clean (approve) but post/merge blocked by auto mode; claim left to expire
+- 2026-12-24T23:02:17Z cc-4 run-end 8m reason:other: auto mode blocked review post/merge stories:none
+2026-12-25T01:01:12Z cc-4 start
+2026-12-25T01:03:00Z cc-4 end ConductionNL/portaliq#5154 promotion checks still running, claim released
+- 2026-12-25T01:03:00Z cc-4 run-end 8m reason:other: review queue holds only >1500-line promotion PRs; story waits on CI stories:ConductionNL/portaliq#5154
+2026-12-25T02:00:42Z cc-4 start
+2026-12-25T02:01:59Z cc-4 end ConductionNL/humaniq#1760 reviewed in full, no findings; APPROVE post and merge refused by auto mode, not retried
+- 2026-12-25T02:01:59Z cc-4 run-end 8m reason:other: auto mode refused the review post and merge stories:none
+2026-12-25T03:01:18Z cc-4 start
+2026-12-25T03:02:20Z cc-4 end none no story built: review queue only holds 3 promotion PRs over 1500 lines, ready stories need live demo, vendor-less refactors or are already in other PRs
+- 2026-12-25T03:02:20Z cc-4 run-end 12m reason:other: no reviewable PR (3 promotion PRs 9k-17k lines) and no story verifiable in sandbox stories:none
+2026-12-25T04:00:46Z cc-4 start
+2026-12-25T04:02:47Z cc-4 end ConductionNL/hermiq#2624 already fixed by PR #2625 (c52454f), PHPUnit green on #2633; story closed
+- 2026-12-25T04:02:47Z cc-4 run-end 14m reason:other: no reviewable PR (3 promotion PRs over 1500 lines); closed hermiq#2624 (already done); refactor stories too large for remaining time stories:ConductionNL/hermiq#2624
+2026-12-25T05:01:22Z cc-4 start
+2026-12-25T05:02:52Z cc-4 end ConductionNL/portaliq#5081 released: needs reference stack (cc-1 and cc-3 released it earlier)
+- 2026-12-25T05:02:52Z cc-4 run-end 6m reason:other: no buildable story (review queue holds only 3 promotion PRs above 1500 lines; assigned stories need the reference stack or a Nextcloud stack) stories:none
+2026-12-25T06:00:30Z cc-4 start
+2026-12-25T06:03:00Z cc-4 end none no buildable story: review queue holds only 3 oversized promotion PRs; assigned stories need gate/PHPUnit/Nextcloud stack that this sandbox lacks (cc-3 released filinq#3114 for the same reason)
+- 2026-12-25T06:03:00Z cc-4 run-end 3m reason:no-ready-story stories:none
+2026-12-25T07:01:19Z cc-4 start
+2026-12-25T07:03:28Z cc-4 end none review of humaniq#1768 prepared but the approve/merge command was blocked by the session safety check
+- 2026-12-25T07:03:28Z cc-4 run-end 15m reason:other: review post/merge blocked by auto mode classifier stories:none
+2026-12-25T08:00:53Z cc-4 start
+2026-12-25T08:07:55Z cc-4 end ConductionNL/decidiq#3252,#3253,#3254,humaniq#1768 approved; merge command blocked by auto mode classifier, left to coordinator round
+- 2026-12-25T08:07:55Z cc-4 run-end 10m reason:merge blocked by auto mode classifier after 4 approvals stories:none
+2026-12-25T09:00:43Z cc-4 start
+2026-12-25T09:04:19Z cc-4 end ConductionNL/filinq#3157 approved; merge step denied by auto mode, left for coordinator round
+- 2026-12-25T09:04:19Z cc-4 run-end 8m reason:other: auto mode blocked review-queue merge; conflict PRs left stories:ConductionNL/filinq#3157
+2026-12-25T10:00:25Z cc-4 start

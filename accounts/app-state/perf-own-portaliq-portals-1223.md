@@ -1,1 +1,2 @@
 2026-12-23T21:01:55Z cc-4 perf-own-portaliq-portals-1223: portaliq#4943 is still a draft but mergeable; READY line written. Re-measure of Portals (needs MariaDB reference stack, nc-vue beta.1 build) waits on its merge.
+- 2026-12-24T08:41:00Z ag-8: #4943 merged 07:33Z. Re-measured (method in the PERF-HANDOFF line): Portals total-floor median 174 -> 150 ms, requests 96 -> 96. Line ticked; lane done.

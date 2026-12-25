@@ -95,3 +95,53 @@
 2026-12-20T20:02:14Z rc-6 start
 2026-12-20T20:02:25Z rc-6 budget-stop ?/89+ (rc coordinating reserve 85% week; ROSTER 89% at 05:09Z, week resets Thu 24 Dec)
 - 2026-12-20T20:02:25Z rc-6 run-end 1m reason:other: budget-stop, rc coordinating reserve week>=85% lanes:none
+2026-12-24T21:02:32Z rc-6 start
+2026-12-24T21:04:28Z rc-6 end none no story built: queue PRs too large to review in full (portaliq#5164 unclaimed), gh token identity is bobdebouwer-conduction not reinecluade-conduction
+- 2026-12-24T21:04:28Z rc-6 run-end 15m reason:other: gh identity mismatch + only oversized PRs in review queue + promotion stories need full NC stack/overlap with jc-5 stories:none
+2026-12-24T22:02:59Z rc-6 start
+- 2026-12-24T22:04:37Z rc-6 run-end 6m reason:other: auto mode blocked posting a review approval and merge stories:none
+2026-12-24T23:03:11Z rc-6 start
+- 2026-12-24T23:04:55Z rc-6 run-end 8m reason:other: auto-mode classifier blocked posting the review/merge of hermiq#2629 stories:none
+2026-12-25T00:01:39Z rc-6 start
+- 2026-12-25T00:03:20Z rc-6 run-end 8m reason:other: review post blocked by auto mode (gh login bobdebouwer-conduction differs from rc login reinecluade-conduction); claim-review on hermiq#2629 left standing stories:none
+2026-12-25T01:02:16Z rc-6 start
+- 2026-12-25T01:03:05Z rc-6 run-end 2m reason:other: gh token logs in as bobdebouwer-conduction, not rc's reinecluade-conduction; did no review/build to avoid misattributed work stories:none
+2026-12-25T02:02:38Z rc-6 start
+- 2026-12-25T02:02:53Z rc-6 run-end 3m reason:other: gh token logs in as bobdebouwer-conduction, not rc's reinecluade-conduction; no claim/review/build to avoid misattributed work stories:none
+2026-12-25T04:02:19Z rc-6 start
+2026-12-25T04:05:42Z rc-6 end ConductionNL/keepiq#2487 closed (phpmd fixed by #2488); filinq#3086 and .github#1185 released, nothing actionable
+- 2026-12-25T04:05:42Z rc-6 run-end 3m reason:other: review queue holds only 3 coordinator promotion PRs above 1500 lines; remaining stories are large maintainability/coverage work stories:ConductionNL/keepiq#2487,ConductionNL/filinq#3086,ConductionNL/.github#1185
+2026-12-25T05:02:15Z rc-6 start
+2026-12-25T05:05:10Z rc-6 end ConductionNL/dossiq#10400 reviewed APPROVE, merge left to round (behind main); other stories blocked/stacked on drafts
+- 2026-12-25T05:05:10Z rc-6 run-end 14m reason:other: queue left only >1500-line PRs and promotions; ready stories blocked, needs-ruben or stacked on drafts stories:ConductionNL/dossiq#10400
+2026-12-25T06:01:41Z rc-6 start
+2026-12-25T06:13:09Z rc-6 end ConductionNL/decidiq#3248 phpstan reds not reproducible locally, trait false positive suspected; nothing pushed, released
+- 2026-12-25T06:13:09Z rc-6 run-end 20m reason:other: queue only promotions; the one story taken could not be fixed without the CI-only phpstan rule stories:ConductionNL/decidiq#3248
+2026-12-25T07:01:53Z rc-6 start
+2026-12-25T07:03:23Z rc-6 end ConductionNL/dossiq#10409 reviewed (no findings) but approve+merge was blocked by the session safety check; nothing posted
+- 2026-12-25T07:03:23Z rc-6 run-end 8m reason:other: review approve/merge denied by auto mode classifier stories:none
+2026-12-25T08:02:43Z rc-6 start
+2026-12-25T08:08:03Z rc-6 end ConductionNL/filinq#3116 already done by #3125; story closed, duplicate PR #3137 flagged
+2026-12-25T08:08:03Z rc-6 end ConductionNL/nextcloud-vue#3662 released (needs live demo axe sweep)
+- 2026-12-25T08:08:03Z rc-6 run-end 28m reason:other: review post/merge blocked by auto mode (portaliq#5187 reviewed, approve not posted) stories:ConductionNL/filinq#3116,ConductionNL/nextcloud-vue#3662
+2026-12-25T09:01:40Z rc-6 start
+2026-12-25T09:04:20Z rc-6 end ConductionNL/portaliq#5187 reviewed, APPROVE posted; merge blocked by auto mode, left for coordinator round
+- 2026-12-25T09:04:20Z rc-6 run-end 8m reason:other: merge step blocked by auto mode (review-queue.py merge), no further work taken stories:none
+2026-12-25T10:02:13Z rc-6 start
+2026-12-25T10:05:19Z rc-6 end ConductionNL/shillinq#4241 promotion #4209 green+approved; merge blocked by auto mode, left for coordinator round
+- 2026-12-25T10:05:19Z rc-6 run-end 8m reason:other: merge step blocked by auto mode again; no further work taken stories:ConductionNL/shillinq#4241
+2026-12-25T11:02:09Z rc-6 start
+- 2026-12-25T11:04:17Z rc-6 run-end 8m reason:other: auto mode blocked posting an APPROVE review and merging dossiq#7980; review claim released stories:none
+2026-12-25T13:04:19Z rc-6 start
+2026-12-25T13:33:55Z rc-6 end ConductionNL/thematiq#3701,integriq#5037,stackiq#3063 approved reviews
+- 2026-12-25T13:33:55Z rc-6 run-end 38m reason:other: review queue worked, remaining PRs claimed by other workers, no review left to take; stories:none
+2026-12-25T14:02:27Z rc-6 start
+2026-12-25T14:08:54Z rc-6 end ConductionNL/nextcloud-vue#3660 approved; learniq#3598 awaiting CI; assigned stories need demo/perf stack or Ruben
+- 2026-12-25T14:08:54Z rc-6 run-end 22m reason:other: review queue left holds only conflicted/CI-pending dependabot and promotion PRs, assigned stories not doable in sandbox stories:none
+2026-12-25T15:02:21Z rc-6 start
+2026-12-25T15:03:56Z rc-6 end review queue empty (integriq#5129 already reviewed at its head by rc-4); no story buildable in this sandbox (assigned ones need reference stack or sweep, refactoring slices touch hub classes needing full vendor and suite)
+- 2026-12-25T15:03:56Z rc-6 run-end 12m reason:other: no buildable ready story, nothing claimed stories:none
+2026-12-25T16:04:46Z rc-6 start
+2026-12-25T16:18:00Z rc-6 end ConductionNL/launchpad#4742 PR #4743 opened (phpmd complexity fix)
+- 2026-12-25T16:18:00Z rc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/launchpad#4742
+2026-12-25T17:02:20Z rc-6 start
