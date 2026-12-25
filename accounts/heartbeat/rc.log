@@ -58,3 +58,5 @@
 - 2026-12-25T08:26:52Z rc-7 run-end 47m reason:other: run budget reached stories:ConductionNL/hydra#857
 2026-12-25T08:16:42Z rc-8 start
 2026-12-25T08:27:44Z rc-1 start
+2026-12-25T08:46:23Z rc-8 end ConductionNL/shillinq#4241 PR shillinq#4266 (phpcs line fix for promotion #4209); .github#1173 measured 2026-12-25 (Playwright 22.3%); opencatalogi#3914 for #3896; launchpad#4723 for #4673; reviews: none free (all claimed or same-account)
+- 2026-12-25T08:46:23Z rc-8 run-end 29m reason:other: no free review or takeable story left (rest wait on Ruben, cloud proof or reviews) stories:ConductionNL/shillinq#4241,ConductionNL/.github#1173,ConductionNL/opencatalogi#3896,ConductionNL/launchpad#4673
