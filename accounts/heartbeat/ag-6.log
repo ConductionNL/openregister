@@ -192,3 +192,5 @@
 2026-12-25T12:01:17Z ag-6 end review-queue stackiq#2631 review stopped by auto-mode classifier, released
 - 2026-12-25T12:01:17Z ag-6 run-end 8m reason:other: auto mode blocked posting review and merge stories:none
 2026-12-25T12:55:32Z ag-6 start
+2026-12-25T13:00:42Z ag-6 end ConductionNL/dossiq#10351 released, needs a count source in nextcloud-vue first
+- 2026-12-25T13:00:42Z ag-6 run-end 32m reason:other: review queue fully claimed by others, story blocked on library work stories:ConductionNL/dossiq#10351
