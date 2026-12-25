@@ -6656,6 +6656,8 @@ Service/SchemaImport/JsonSchema/GithubTreeListing.php,221,Service,Service,Servic
 Service/SchemaImport/JsonSchema/JsonSchemaImporter.php,434,Service,Service,Service/Service/SchemaImport/JsonSchema/JsonSchemaImporter.php,0,,Core
 Service/SchemaImport/JsonSchema/SchemaDocumentMapper.php,186,Service,Service,Service/Service/SchemaImport/JsonSchema/SchemaDocumentMapper.php,0,,Core
 Service/SchemaImport/OpenApi/OpenApiImporter.php,291,Service,Service,Service/Service/SchemaImport/OpenApi/OpenApiImporter.php,0,,Core
+Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
+Service/PropertyRbacPortMethods.php,,Service,,,,,Core
 Listener/DeclaredFlowFactory.php,,Listener,,,,,Processes
 Listener/DeclaredFlowImporter.php,,Listener,,,,,Processes
 Listener/DeclaredFlowPublisher.php,,Listener,,,,,Processes
@@ -6664,3 +6666,4 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
