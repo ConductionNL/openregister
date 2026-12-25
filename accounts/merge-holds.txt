@@ -1,7 +1,9 @@
-# PRs the pool merge held at 2026-12-25T16:34:45Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-25T17:04:46Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 dossiq#7975 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
 dossiq#7976 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
 dossiq#7980 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
+integriq#5031 not mergeable (CONFLICTING)
+integriq#5037 not mergeable (CONFLICTING)
 larpinq#1469 not mergeable (CONFLICTING)
 openregister#16502 not mergeable (CONFLICTING)
 openregister#16549 new red: Hydra Gates;
@@ -14,7 +16,15 @@ openregister#17052 new red: Hydra Gates;
 openregister#17073 new red: Hydra Gates;
 openregister#17074 new red: Hydra Gates;
 openregister#17081 not mergeable (CONFLICTING)
-portaliq#4324 not mergeable (CONFLICTING)
+portaliq#4846 not mergeable (CONFLICTING)
+portaliq#4971 not mergeable (CONFLICTING)
+portaliq#4972 not mergeable (CONFLICTING)
+portaliq#4985 not mergeable (CONFLICTING)
+portaliq#4998 not mergeable (CONFLICTING)
+portaliq#5005 not mergeable (CONFLICTING)
+portaliq#5021 not mergeable (CONFLICTING)
+portaliq#5039 not mergeable (CONFLICTING)
 portaliq#5069 not mergeable (CONFLICTING)
 portaliq#5070 not mergeable (CONFLICTING)
+portaliq#5197 not mergeable (CONFLICTING)
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
