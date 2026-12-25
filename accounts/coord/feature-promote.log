@@ -826,3 +826,37 @@
 2026-12-25T06:04:01Z larpinq feature/performance #1460 held: needs-review: needs a reviewer (author coordinator, head 8140dac9)
 2026-12-25T06:04:12Z planninq feature/refactoring #1733 held: new red: PHP Quality (phpstan) PHP Quality (psalm) Quality Report;
 2026-12-25T06:04:14Z planninq feature/refactoring #1733 red told on planninq#1740 (story #1749)
+2026-12-25T06:24:02Z openregister feature/test-coverage #16934 held: new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T06:24:06Z dossiq feature/performance #10406 held: new red: l10n coverage (en.json);
+2026-12-25T06:24:15Z dossiq feature/refactoring #10170 held: needs-review: needs a reviewer (author coordinator, head d8f5a761)
+2026-12-25T06:24:23Z pipelinq feature/performance #5624 held: new red: Hydra Gates;
+2026-12-25T06:24:43Z integriq feature/refactoring #5224 held: new red: PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T06:24:54Z learniq feature/performance #3559 held: changes: changes requested by ag-7 on head 4ae3f211
+2026-12-25T06:24:57Z learniq feature/refactoring #3624 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T06:24:59Z learniq feature/refactoring #3624 red told on learniq#3607 (story #3625)
+2026-12-25T06:25:05Z learniq feature/test-coverage #3598 held: changes: changes requested by ag-8 on head 59d2c4ca
+2026-12-25T06:25:08Z portaliq feature/performance #5179 held: new red: Hydra Gates;
+2026-12-25T06:25:17Z portaliq feature/refactoring #4846 held: changes: changes requested by ag-7 on head 306ee231
+2026-12-25T06:25:23Z portaliq feature/test-coverage #4847 held: changes: changes requested by ag-7 on head 4573b771
+2026-12-25T06:25:26Z humaniq feature/refactoring #1726 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2026-12-25T06:25:28Z humaniq feature/refactoring #1726 red told on humaniq#1737 (story #1750)
+2026-12-25T06:25:36Z filinq feature/performance #3038 held: new red: Hydra Gates;
+2026-12-25T06:25:38Z filinq feature/performance #3038 red told on filinq#3081 (story #3146)
+2026-12-25T06:25:42Z filinq feature/refactoring #2988 held: new red: PHP Quality (phpcs);
+2026-12-25T06:25:44Z filinq feature/refactoring #2988 red told on filinq#3081 (story #3086)
+2026-12-25T06:25:50Z filinq feature/test-coverage #3007 held: changes: changes requested by ag-8 on head cf9e8716
+2026-12-25T06:25:56Z decidiq feature/performance #3198 held: handed-back: fixed by ag-8, waits for coordinator to accept (head 487b00c0)
+2026-12-25T06:26:05Z keepiq feature/performance #2490 held: handed-back: fixed by cb-8, waits for coordinator to accept (head 163633da)
+2026-12-25T06:26:20Z keepiq feature/refactoring #2360 held: changes: changes requested by ag-7 on head f77263e0
+2026-12-25T06:26:34Z opencatalogi feature/refactoring #3857 held: changes: changes requested by cb-8 on head d562f1a9
+2026-12-25T06:26:46Z buildiq feature/performance #2572 held: handed-back: fixed by cc-7, waits for coordinator to accept (head 4fe92b09)
+2026-12-25T06:26:57Z hermiq feature/performance #2551 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T06:27:00Z hermiq feature/refactoring #2521 held: new red: PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T06:27:01Z hermiq feature/refactoring #2521 red told on hermiq#2594 (story #2632)
+2026-12-25T06:27:08Z hermiq feature/test-coverage #2552 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T06:27:11Z stackiq feature/refactoring #3009 held: new red: Hydra Gates;
+2026-12-25T06:27:13Z stackiq feature/refactoring #3009 red told on stackiq#3016 (story #3041)
+2026-12-25T06:27:20Z launchpad feature/performance #4619 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T06:27:25Z launchpad feature/refactoring #4577 held: changes: changes requested by ag-7 on head e1e7167f
+2026-12-25T06:27:31Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-25T06:27:38Z planninq feature/refactoring #1733 held: new red: PHP Quality (phpstan) PHP Quality (psalm) Quality Report;

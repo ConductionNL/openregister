@@ -153,3 +153,6 @@
 2026-12-25T05:28:22Z rc-1 start
 2026-12-25T05:31:38Z rc-1 end ConductionNL/versioniq#1214 review claimed, APPROVE+merge blocked by auto mode, not posted
 - 2026-12-25T05:31:38Z rc-1 run-end 8m reason:other: auto mode blocked review post and merge stories:none
+2026-12-25T06:28:36Z rc-1 start
+2026-12-25T06:29:25Z rc-1 end none no takeable story; reviews skipped (gh token is bobdebouwer-conduction, hydra#927); assigned stories need a stack or are being worked by rc-6/rc-8
+- 2026-12-25T06:29:25Z rc-1 run-end 6m reason:no-ready-story (reviews blocked by hydra#927 wrong gh login; remaining stories need Nextcloud stack or are claimed/in progress) stories:none
