@@ -5,4 +5,4 @@
 - [x] Document the json shape (the writer's docblock and the spec requirement)
 - [x] Unit tests for the json scenario
 - [x] Repeated loads: the shared `useEndpointSource` response cache (a server-side cache is left out, see the proposal)
-- [ ] Update the template documentation with an example
+- [x] Update the template documentation with an example (docs/Features/report-template-json.md)
