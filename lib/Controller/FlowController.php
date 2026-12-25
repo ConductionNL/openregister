@@ -51,6 +51,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowAdoptionRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
+use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAuthorizationInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSummaryReader;
@@ -1168,7 +1169,7 @@ class FlowController extends Controller {
 			]
 		);
 
-		$body['warnings'] = $report['warnings'];
+		$body['warnings'] = array_merge($report['warnings'], $this->unpublishedScheduleWarnings(flow: $flow));
 
 		// Shown once: the secret of an incoming-webhook trigger the save just
 		// generated or rotated. No later read of the flow carries it.
@@ -1179,6 +1180,42 @@ class FlowController extends Controller {
 
 		return $body;
 	}//end savedBody()
+
+	/**
+	 * The warning that an enabled scheduled flow will not fire while it has no published version.
+	 *
+	 * Enabling does not publish: enabling answers "may it run", publishing
+	 * answers "which graph". The scheduler refuses a flow without a published
+	 * version on every tick, so the author is told at save time instead.
+	 *
+	 * @param Flow $flow The stored flow.
+	 *
+	 * @return array<int, array<string, string>> One warning, or none.
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function unpublishedScheduleWarnings(Flow $flow): array {
+		if ($flow->getEnabled() !== true || $flow->getTrigger() !== Flow::TRIGGER_SCHEDULE) {
+			return [];
+		}
+
+		foreach ($this->flowVersionService->versionsOf(flowUuid: (string)$flow->getUuid()) as $version) {
+			if ($version->isPublished() === true) {
+				return [];
+			}
+		}
+
+		return [
+			[
+				'type' => '',
+				'app' => '',
+				'step' => '',
+				'reason' => FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION,
+				'detail' => 'This scheduled flow is enabled but has no published version, so it will not fire. '
+					. 'Publish a version to start the schedule.',
+			],
+		];
+	}//end unpublishedScheduleWarnings()
 
 	/**
 	 * Update a flow.

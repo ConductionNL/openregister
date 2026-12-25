@@ -109,13 +109,40 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 
 		$fired = [];
 		foreach ($candidates as $candidate) {
-			if ($this->fireIfDue(candidate: $candidate, now: $now) === true) {
+			if ($this->fireCandidate(candidate: $candidate, now: $now) === true) {
 				$fired[] = $candidate['id'];
 			}
 		}
 
 		return $fired;
 	}//end fireDueFlows()
+
+	/**
+	 * Fire one candidate; whatever it throws is logged against it and never ends the tick.
+	 *
+	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
+	 * @param DateTimeInterface    $now       The tick.
+	 *
+	 * @return bool True when the flow fired.
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function fireCandidate(array $candidate, DateTimeInterface $now): bool {
+		try {
+			return $this->fireIfDue(candidate: $candidate, now: $now);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[FlowSchedule] Skipping due flow — firing it failed: ' . $e->getMessage(),
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'flow' => (string)($candidate['id'] ?? ''),
+					'exception' => $e,
+				]
+			);
+			return false;
+		}
+	}//end fireCandidate()
 
 	/**
 	 * The next run of every enabled scheduled flow, read without firing or recording anything.
@@ -313,7 +340,20 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 				]
 			);
 			return false;
-		}
+		} catch (FlowLifecycleRefused $e) {
+			// No published version: the last fire is not recorded, so the flow
+			// fires on the first tick after one is published.
+			$this->logger->warning(
+				message: '[FlowSchedule] Skipping due flow — ' . $e->getMessage(),
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'flow' => $uuid,
+					'reason' => $e->getReason(),
+				]
+			);
+			return false;
+		}//end try
 
 		return true;
 	}//end tryFire()
@@ -418,6 +458,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @throws FlowUnattributed   When the schedule trigger names no acting identity.
 	 * @throws FlowDeadEnd       When the flow has a node that cannot pass its token on.
+	 * @throws FlowLifecycleRefused When the flow has no published version.
 	 * @throws DelegationRefused When the trigger asserts a delegation that is no
 	 *                           longer live. Declared SEPARATELY from
 	 *                           FlowUnattributed on purpose — the sweep catches
