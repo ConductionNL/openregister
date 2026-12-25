@@ -223,3 +223,5 @@
 2026-12-25T00:13:04Z cb-6 start
 - 2026-12-25T00:14:02Z cb-6 run-end 6m reason:other: auto mode blocked review-queue merge on openregister#16570 (3rd run in a row) stories:none
 2026-12-25T01:11:29Z cb-6 start
+2026-12-25T01:14:17Z cb-6 end ConductionNL/filinq#3113 released unstarted (too large); stackiq#3041 released (89-unit gate 122 promotion, needs splitting)
+- 2026-12-25T01:14:17Z cb-6 run-end 20m reason:other: no story fit one run (stackiq#3041, filinq#3113 released with notes); openregister#16570 merge still blocked by auto mode, not retried stories:none
