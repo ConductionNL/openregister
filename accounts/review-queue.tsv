@@ -1,31 +1,25 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-25T17:35:57Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
-ConductionNL/portaliq#4098	357aca26ff25a3d96af9818e244f51c832ef7dcb	dependabot[bot]	2026-12-10	main<-dependabot/npm_and_yarn/development/gridstack-14.1.1	chore(deps): bump gridstack from 13.3.0 to 14.1.1
-ConductionNL/portaliq#4324	e0d0eb5f36267c1dbbc9ea95d0b0880d143e3e2f	needs-review: fixed by ag-4; a second worker reviews the fix (dependabot)	2026-12-12	main<-dependabot/npm_and_yarn/nextcloud/eslint-config-9.1.0	chore(deps-dev): bump @nextcloud/eslint-config from 9.0.1 to 9.1.0
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-25T18:04:35Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
+ConductionNL/planninq#1660	39252229c73b7ce7d48802856efa0b5329911a10	-	2026-12-16	main<-dependabot/npm_and_yarn/npm_and_yarn-42f7b48831	chore(deps): bump the npm_and_yarn group across 1 directory with 3 updates	conflict
 ConductionNL/openregister#16502	d50dbfe81d230cd2f64bf1ad5f6413a4ae8dcbec	-	2026-12-20	main<-feature/fix-main-green-openregister-phpmd-coupling-20261220-dd4	Reduce CouplingBetweenObjects in eight classes (phpmd, main green)	conflict
-ConductionNL/filinq#2988	4de6a68d4cf70777ea27bb2407208c672b01459d	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/hermiq#2521	54b8aa3bba2436748a161534c6cee0db7e435e74	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
-ConductionNL/launchpad#4577	d9bc7a279da4113075d3e7c7d54fb5857286c265	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/integriq#5031	9ebb04c917b51fcaa132c5f34e736bcc42aa9b6e	needs-review: fixed by ag-4; a second worker reviews the fix (dependabot)	2026-12-22	main<-dependabot/composer/php-soap/psr18-transport-2.2.0	chore(deps): bump php-soap/psr18-transport from 1.9.0 to 2.2.0
+ConductionNL/integriq#5037	123efbac43ae471febd5b84a57fceaf54adbe930	needs-review: fixed by ag-4; a second worker reviews the fix (dependabot)	2026-12-22	main<-dependabot/composer/symfony/dom-crawler-8.2.2	chore(deps): bump symfony/dom-crawler from 7.4.27 to 8.2.2
 ConductionNL/learniq#3559	947284b779b35119b5f3943f871fd2b74ece8629	-	2026-12-22	main<-feature/performance	feat: promote feature/performance	conflict
+ConductionNL/pipelinq#5504	6ecdee31b679a0378baf231e1a12fc8901e1d63f	dependabot[bot]	2026-12-22	main<-dependabot/npm_and_yarn/babel/preset-env-7.29.20	chore(deps-dev): bump @babel/preset-env from 7.29.17 to 7.29.20
+ConductionNL/pipelinq#5508	ec950351f23d1a6695dfdd30f58ae84344aaf96f	dependabot[bot]	2026-12-22	main<-dependabot/npm_and_yarn/vue-3.5.48	chore(deps): bump vue from 3.5.47 to 3.5.48
+ConductionNL/pipelinq#5510	67c14fad72d7584de302084a5293a4f43d4832e3	dependabot[bot]	2026-12-22	main<-dependabot/npm_and_yarn/typescript-eslint/parser-8.76.0	chore(deps-dev): bump @typescript-eslint/parser from 8.76.0 to 8.77.0
 ConductionNL/buildiq#2572	9eb0d8310b3a7380b3968c52734240bf8109ed1f	-	2026-12-23	main<-feature/performance	feat: promote feature/performance	conflict
-ConductionNL/hermiq#2552	a28f1144a352c986dbfa861f44a9c29567d4ce88	coordinator	2026-12-23	main<-feature/test-coverage	feat: promote feature/test-coverage
-ConductionNL/portaliq#4985	cd2b60c36879d6850a37f1c4f4f4f31d7dcf941a	-	2026-12-23	main<-feature/tab-own-field	feat(site): a tab may read its own field (PtTickets Storingen en onderhoud)	conflict
-ConductionNL/portaliq#5030	267f8817d92cafaae56080e8baf6aede2f1bad14	-	2026-12-23	main<-feature/mijn-conduction-strip-cards	feat(site): mijn-conduction gets a Strippenkaarten folder with a card per strip 	conflict
-ConductionNL/integriq#5143	4bfb767b57c576abbea060bb22f51842ce54ff91	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/hermiq#2552	50952692fc06dc16765a04e526217a0c2d138d40	coordinator	2026-12-23	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/portaliq#4997	dab75193c5fc2f305fc8ccde2a526317ef483a21	rubenvdlinde	2026-12-23	main<-feature/environment-maintenance-window	feat(site): mijn-conduction's environment shows the maintenance window as one ca
+ConductionNL/integriq#5143	9bb5cb604f456fcf766691dc9b3860a84fa62c16	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/openregister#16913	85164e54de4bd2d89fac14aa6e9858a30b5f89d5	-	2026-12-24	main<-feature/fix-main-green-openregister-phpmd-emails-20261223-cc3	refactor(emails): split ObjectEmailLinks out of EmailsController (phpmd coupling	conflict
 ConductionNL/openregister#16938	873b10943a63bbb3d83fe17840e90cb858cf7667	cc-8	2026-12-24	main<-feature/fix-main-green-openregister-phpmd-flow-cbo-20261224-cc8	fix(flow): split five Flow classes under the phpmd coupling limit
-ConductionNL/portaliq#5062	3302e7f2d4cbb5610f38d7c68e703890b1fd23a2	dependabot[bot]	2026-12-24	main<-dependabot/npm_and_yarn/babel/core-7.29.21	chore(deps): bump @babel/core from 7.29.17 to 7.29.21
-ConductionNL/portaliq#5069	dcf15a687fd3cde4d8f0c323dbab39c3375ce455	-	2026-12-24	main<-feature/inbox-first-message-cb8-1224	feat(mijn-conduction): first message and who reads it on the empty inbox	conflict
 ConductionNL/portaliq#5070	d5499548c594cfc7d000103ea4eb474350490def	-	2026-12-24	main<-feature/page-head-row-link	feat(site): a page head button may open an address from the visitor's own row (P	conflict
-ConductionNL/portaliq#5147	3dc8d3321b239d03cad66429cca8c5f8c9f282b4	-	2026-12-24	main<-feature/documents-kind-badge	feat(site): each document row names its file type (PtDocuments)	conflict
-ConductionNL/shillinq#4210	6b1b11c97a2aa4ff9b85af0ee300cf28a4860888	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/shillinq#4210	8c91e796037d8993bcc0dd52b71f1b389d7e9449	coordinator	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage
 ConductionNL/stackiq#3012	468bbb97d17f25bbbfbe1d76600db89eabe0041b	cc-8	2026-12-24	main<-feature/view-enrichment-meta-cc8-0624	feat(views): enriched view answers carry _meta and _enrichment metadata
-ConductionNL/dossiq#10429	8cde84ecc4beceabfa522994d734e561ceeaf3b6	ag-4	2026-12-25	feature/performance<-feature/10407/refresh-docs-oas	docs(api): refresh the docs API reference from openapi.json
-ConductionNL/integriq#5224	458c488292ad514572b05fe4407139f150585962	coordinator	2026-12-25	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/integriq#5252	50728d0a8211412958a060ccd9094a749b9f3cf9	ag-7	2026-12-25	main<-feature/5244/no-publish-from-other-tracker	fix(github-issues): never publish a case synced from another tracker
+ConductionNL/integriq#5224	9050127064dc3a0544f551a81636594bd335f1e9	coordinator	2026-12-25	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/larpinq#1469	807e631d37790e45fd94eca4359aee8119ac631c	-	2026-12-25	feature/refactoring<-feature/1465/class-complexity-under-limit	refactor(phpmd): two classes under the complexity limit	conflict
-ConductionNL/larpinq#1471	0a893215a7acb9eea6e2a33cd49f27c120d584b8	ag-4	2026-12-25	feature/refactoring<-feature/1465/stored-moment-phpmd	fix(support): StoredMoment clear of the phpmd static-access and short-name rules
+ConductionNL/opencatalogi#3929	d76d935e2bc8ea6aa56bcd4fe5b97fb8b1f5c8b6	rc-2	2026-12-25	main<-feature/3923/service-units-remaining	refactor(services): service units within the maintainability thresholds, part 2
 ConductionNL/openregister#17081	2885ed835bae8c0dd37162980a9c883c924c0b2d	-	2026-12-25	main<-feature/fix-main-green-openregister-phpmd-coupling-2-20261225-cb8-pdf	refactor(files): PdfTextReplacer residual check and structure measurement as col	conflict
-ConductionNL/openregister#17140	a1331973bd64f0115b0c1fad547908af70e5c52c	rc-7	2026-12-25	main<-feature/16988/or-gates-security-7	refactor(aggregation): read the filter in report, chart and compare themselves
-ConductionNL/openregister#17142	1ef5ca0e0119b3cba9eed64fddcc8e0cbc77bc75	jc-5	2026-12-25	feature/refactoring<-feature/16953/trigger-object-filter-fields-jc5	refactor(flow): split TriggerObjectNode::filterFields into one helper per field
-ConductionNL/openregister#17144	6e04dd2d0f3cceb52e7edf4a414a68a0d898a2ff	ag-1	2026-12-25	feature/refactoring<-feature/16978/thin-magic-rbac-query-interface	refactor(rbac): split MagicRbacQueryInterface into two focused interfaces
-ConductionNL/pipelinq#5652	f9552bd5fb7ceece26fbd5d54adcd936b49c358a	rc-3	2026-12-25	main<-feature/5648/schema-org-markers	fix(register): declare each schema's schema.org type as x-schema-org
+ConductionNL/pipelinq#5624	8bdb9bd9ab88221daaff4d0c00a5084a3164c8c3	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
+ConductionNL/portaliq#5197	b9097a3a0273651df0c4c80aceee223eac9dd056	rc-8	2026-12-25	main<-feature/5086/figure-share-as-value	feat(site): a figure may show its share of what it is measured against (PtStart)
+ConductionNL/stackiq#3076	c8df32d7db726a3299e4ddf91ab46ffee7a56b81	jc-3	2026-12-25	feature/refactoring<-feature/3041/psalm-strict-operands	fix(archimate): cast the object count before dividing
