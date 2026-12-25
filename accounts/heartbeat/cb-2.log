@@ -244,3 +244,4 @@
 2026-12-25T08:45:09Z cb-2 end ConductionNL/filinq#3109 released; open PRs #3150/#3157 by cb-7 already cover it, awaiting other-account review
 - 2026-12-25T08:45:09Z cb-2 run-end 6m reason:other: review queue empty, assigned stories already in flight by cb-7, week budget 92% stories:ConductionNL/filinq#3109
 2026-12-25T09:44:31Z cb-2 start
+- 2026-12-25T09:46:34Z cb-2 run-end 6m reason:other: auto mode blocked review-queue merge of approved openregister#16570/#16630; not retried stories:none
