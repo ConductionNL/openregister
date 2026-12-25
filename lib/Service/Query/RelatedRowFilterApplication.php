@@ -23,8 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Query;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 
@@ -70,8 +68,7 @@ final class RelatedRowFilterApplication {
 	 *
 	 * @param RelatedRowFilterTarget $target The query being built, the register the related rows live in and the
 	 *                                       organisation scope of a related table.
-	 * @param array<mixed>           $query  The request query.
-	 * @param Schema|null            $schema The schema being queried, which `_ref` blocks are read against.
+	 * @param RelatedRowFilterRequest $request The request query and the schema `_ref` blocks are read against.
 	 *
 	 * The outer object row is joined as `OUTER_ALIAS`, the alias the list path gives it.
 	 *
@@ -81,10 +78,10 @@ final class RelatedRowFilterApplication {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
+	public function apply(RelatedRowFilterTarget $target, RelatedRowFilterRequest $request): int {
 		$filters = array_merge(
-			$this->refusedAsCallerMistake(read: fn (): array => $this->reading->filtersIn(query: $query)),
-			$this->reading->referenceFiltersIn(query: $query, schema: $schema, register: $target->register)
+			$this->refusedAsCallerMistake(read: fn (): array => $this->reading->filtersIn(query: $request->query)),
+			$this->reading->referenceFiltersIn(query: $request->query, schema: $request->schema, register: $target->register)
 		);
 		if ($filters === []) {
 			return 0;
@@ -95,6 +92,20 @@ final class RelatedRowFilterApplication {
 
 		return $run->applied;
 	}//end apply()
+
+	/**
+	 * The request the filters are read from: its query and the schema `_ref` blocks are read against.
+	 *
+	 * @param array<mixed> $query  The request query.
+	 * @param mixed        $schema The schema being queried (a Schema), or null.
+	 *
+	 * @return RelatedRowFilterRequest The request to hand to {@see apply()}.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function request(array $query, mixed $schema=null): RelatedRowFilterRequest {
+		return new RelatedRowFilterRequest(query: $query, schema: $schema);
+	}//end request()
 
 	/**
 	 * Apply every filter to the run's query.
@@ -154,7 +165,7 @@ final class RelatedRowFilterApplication {
 		$run->applied++;
 		$schema   = $this->following->names->resolveSchema(name: $filter->schema);
 		$register = $this->following->names->registerFor(queried: $run->register, filter: $filter);
-		$table    = new RegisterSchema(register: $register, schema: $schema);
+		$table    = $this->sql->table(register: $register, schema: $schema);
 		$tableName = $this->sql->tableName(table: $table);
 		if ($this->sql->matchesNothing(run: $run, table: $table) === true) {
 			return;
@@ -164,6 +175,6 @@ final class RelatedRowFilterApplication {
 
 		$scope = ($run->organisationScopeFor)($schema, $register->getId());
 		$source = new RelatedRowSource(schema: $schema, tableName: $tableName, alias: $alias, scope: $scope);
-		$this->sql->narrowBy(run: $run, filter: $filter, source: $source);
+		$this->sql->narrowBy(run: $run, narrowing: $this->sql->narrowing(filter: $filter, source: $source));
 	}//end applyOne()
 }//end class

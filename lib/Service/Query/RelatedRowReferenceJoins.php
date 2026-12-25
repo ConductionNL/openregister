@@ -88,6 +88,20 @@ final class RelatedRowReferenceJoins {
 	}//end joinReferenceForFacet()
 
 	/**
+	 * One ordering on a referenced field, with the alias its joined row will carry.
+	 *
+	 * @param ReferencedField $reference The queried schema, the reference property and the referenced field.
+	 * @param string          $alias     The alias of the joined row, unique within the query.
+	 *
+	 * @return ReferencedOrder The ordering to hand to {@see joinReferenceForOrder()}.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
+	 */
+	public function order(ReferencedField $reference, string $alias): ReferencedOrder {
+		return new ReferencedOrder(reference: $reference, alias: $alias);
+	}//end order()
+
+	/**
 	 * The outer query, read against the register the referenced row lives in.
 	 *
 	 * @param RelatedRowFilterTarget $target   The outer query and its scope resolver.
@@ -116,8 +130,7 @@ final class RelatedRowReferenceJoins {
 	 * or a property or field the caller may not read.
 	 *
 	 * @param RelatedRowFilterTarget $target    The outer query (aliased `t`), its register and scope resolver.
-	 * @param ReferencedField        $reference The queried schema, the reference property and the referenced field.
-	 * @param string                 $alias     The alias of the joined row, unique within the query.
+	 * @param ReferencedOrder        $order     The reference to follow and the alias of its joined row.
 	 *
 	 * @return string The SQL expression of the referenced field to order by.
 	 *
@@ -125,7 +138,9 @@ final class RelatedRowReferenceJoins {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
-	public function joinReferenceForOrder(RelatedRowFilterTarget $target, ReferencedField $reference, string $alias): string {
+	public function joinReferenceForOrder(RelatedRowFilterTarget $target, ReferencedOrder $order): string {
+		$reference = $order->reference;
+		$alias     = $order->alias;
 		$key = sprintf('_order[%s.%s]', $reference->property, $reference->field);
 		[$referenced, $filter] = $this->following->followedForOrder(reference: $reference, key: $key);
 

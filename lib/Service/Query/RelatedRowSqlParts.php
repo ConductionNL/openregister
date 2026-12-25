@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Query;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\Schema;
 
 /**
  * The SQL a related-row filter or a reference join adds to the outer query.
@@ -68,6 +69,34 @@ final class RelatedRowSqlParts {
 			engine: $this->subqueries->engine
 		);
 	}//end applyRun()
+
+	/**
+	 * The magic table of a schema in a register.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return RegisterSchema The pair the table lookups take.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function table(Register $register, Schema $schema): RegisterSchema {
+		return new RegisterSchema(register: $register, schema: $schema);
+	}//end table()
+
+	/**
+	 * Pair one block with the related table it narrows the outer query over.
+	 *
+	 * @param RelatedRowFilter $filter The block.
+	 * @param RelatedRowSource $source The related schema, its table, its alias and its organisation scope.
+	 *
+	 * @return RelatedRowNarrowing The pair to hand to {@see narrowBy()}.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function narrowing(RelatedRowFilter $filter, RelatedRowSource $source): RelatedRowNarrowing {
+		return new RelatedRowNarrowing(filter: $filter, source: $source);
+	}//end narrowing()
 
 	/**
 	 * Narrow the run's query to no row when the schema has no table in the register yet.
@@ -120,16 +149,16 @@ final class RelatedRowSqlParts {
 	/**
 	 * Narrow the run's query by one block over its related table, and bind the clause's parameters.
 	 *
-	 * @param RelatedRowApplyRun $run    The query and engine.
-	 * @param RelatedRowFilter   $filter The block.
-	 * @param RelatedRowSource   $source The related schema, its table, its alias and its organisation scope.
+	 * @param RelatedRowApplyRun  $run       The query and engine.
+	 * @param RelatedRowNarrowing $narrowing The block and the related table it narrows over.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function narrowBy(RelatedRowApplyRun $run, RelatedRowFilter $filter, RelatedRowSource $source): void {
-		$rendered = (new RelatedRowExistsClause())->render(filter: $filter, subquery: $this->subqueries->subquery(run: $run, source: $source));
+	public function narrowBy(RelatedRowApplyRun $run, RelatedRowNarrowing $narrowing): void {
+		$subquery = $this->subqueries->subquery(run: $run, source: $narrowing->source);
+		$rendered = (new RelatedRowExistsClause())->render(filter: $narrowing->filter, subquery: $subquery);
 		foreach ($rendered['parameters'] as $name => $value) {
 			$run->qb->setParameter($name, $value);
 		}

@@ -137,7 +137,9 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
-		return $this->parts->filters->apply(target: $target, query: $query, schema: $schema);
+		$filters = $this->parts->filters;
+
+		return $filters->apply(target: $target, request: $filters->request(query: $query, schema: $schema));
 	}//end apply()
 
 	/**
@@ -193,6 +195,8 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
 	public function joinReferenceForOrder(RelatedRowFilterTarget $target, ReferencedField $reference, string $alias): string {
-		return $this->parts->references->joinReferenceForOrder(target: $target, reference: $reference, alias: $alias);
+		$references = $this->parts->references;
+
+		return $references->joinReferenceForOrder(target: $target, order: $references->order(reference: $reference, alias: $alias));
 	}//end joinReferenceForOrder()
 }//end class
