@@ -6661,6 +6661,8 @@ Files/Service/NoteSyncWrites.php,,Files,,,,,Files
 Files/Service/NoteServiceWiring.php,,Files,,,,,Files
 Files/Service/NoteStore.php,,Files,,,,,Files
 Files/Service/NoteContext.php,,Files,,,,,Files
+Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
+Service/PropertyRbacPortMethods.php,,Service,,,,,Core
 Listener/DeclaredFlowFactory.php,,Listener,,,,,Processes
 Listener/DeclaredFlowImporter.php,,Listener,,,,,Processes
 Listener/DeclaredFlowPublisher.php,,Listener,,,,,Processes
@@ -6669,3 +6671,4 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
