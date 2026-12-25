@@ -295,3 +295,5 @@
 - 2026-12-25T10:34:38Z jc-2 run-end 10m reason:other: auto mode blocked review-queue post stories:ConductionNL/shillinq#4211,ConductionNL/versioniq#1194,ConductionNL/openregister#16895
 2026-12-25T11:30:36Z jc-2 start
 2026-12-25T12:31:25Z jc-2 start
+2026-12-25T12:49:59Z jc-2 end reviews approved: hermiq#2452 versioniq#1149,1151,1152,1154,1155,1156 planninq#1715,1718 decidiq#3172
+- 2026-12-25T12:49:59Z jc-2 run-end 35m reason:other: review queue still holds dependabot PRs, time used on reviews stories:none

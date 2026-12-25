@@ -186,3 +186,5 @@
 - 2026-12-25T10:44:19Z ag-4 run-end 14m reason:other: auto mode blocked review post/merge stories:
 2026-12-25T11:41:36Z ag-4 start
 2026-12-25T11:44:38Z ag-4 run-end 8m reason:other: auto mode blocked posting a review and merge stories:none
+2026-12-25T12:43:00Z ag-4 start
+- 2026-12-25T12:47:45Z ag-4 run-end 6m reason:other: auto mode blocked posting a review (versioniq#1161 approve, unclaimed) stories:none

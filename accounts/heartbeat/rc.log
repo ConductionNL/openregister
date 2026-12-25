@@ -75,3 +75,6 @@
 - 2026-12-25T12:06:01Z rc-6 run-end 8m reason:other: auto mode blocked posting an approval and merge via review-queue.py stories:none
 2026-12-25T12:17:08Z rc-8 start
 2026-12-25T12:34:37Z rc-2 start
+2026-12-25T12:38:05Z rc-8 end ConductionNL/openregister#16988 gate run on main: gate 4 (in #16901), gate 7 three AggregationController helper findings, gate 14; comment posted. Review post of larpinq#1297 blocked by auto mode, released. hydra#857 and shillinq#4241 still waiting, released.
+- 2026-12-25T12:38:05Z rc-8 run-end 40m reason:other: review posting blocked by auto mode, assigned stories waiting or too large for the time left stories:ConductionNL/hydra#857,ConductionNL/shillinq#4241,ConductionNL/hydra#863,ConductionNL/openregister#16988
+2026-12-25T12:44:48Z rc-2 run-end 12m reason:auto-mode-blocked-review-post stories:none (reviewed versioniq#1149,#1152)
