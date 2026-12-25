@@ -76,9 +76,16 @@ def ready(extra, model="opus", pages=10):
 def cmd_list(a):
     """Stories assigned to your account's login first, then unassigned ones; a story assigned to another account is
     theirs."""
+    cont = []
+    if a.login:
+        # Unfinished work of your account: claimed by it, but no worker holds the lock any more (the run that started it
+        # ended). Continue it from its branch and its draft PR's progress note (WORKER.md, ladder step 3).
+        for i in search(f"org:{ORG} is:issue is:open label:story label:status:claimed assignee:{a.login}", 1):
+            if not claimlock.holder(ref(i), CLAIM_HOURS):
+                cont.append(i)
     mine = ready(f"assignee:{a.login}", a.model, 1) if a.login else []
     rest = ready("no:assignee", a.model)
-    for tag, items in (("assigned", mine), ("open", rest)):
+    for tag, items in (("continue", cont), ("assigned", mine), ("open", rest)):
         for i in items[: a.limit]:
             print(f"{prio(i):>3}  {ref(i):<40} {tag:<8} {i['title'][:90]}")
 
