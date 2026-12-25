@@ -8,6 +8,7 @@
   bin/review-queue.py merge  <owner/repo#n>        # exit 0 merged; 5 left for the merge round; 1 not approved
   bin/review-queue.py mine   --login <login>       # PRs assigned to you: handed back or changes requested
   bin/review-queue.py promo-check <owner/repo#n>   # a promotion's commits all came in through merged PRs (exit 0)
+  bin/review-queue.py red    <owner/repo#n> --why <checks>  # hand a PR with a new red back to its author's account
   bin/review-queue.py gate   <owner/repo#n>        # exit 0: approved for the current head (or exempt); 1: not; 2: unreadable
   bin/review-queue.py author <owner/repo#n>        # the author worker
 
@@ -432,7 +433,7 @@ def author_login(o, r, pr):
     if pr["user"]["login"] != SHARED:
         return pr["user"]["login"]
     short = author_worker(o, r, pr).split("-")[0].lower()
-    return next((login for login, sh in login_short().items() if sh == short), "")
+    return next((p[1] for p in (l.split() for l in lines("worker-logins.tsv")) if len(p) >= 2 and p[0] == short), "")
 
 
 def hand_back(o, r, pr, me):
@@ -507,6 +508,25 @@ def cmd_promo_check(a):
     sys.exit(1 if loose else 0)
 
 
+def cmd_red(a):
+    """Hand a PR with a new red check back to its author's account (Ruben, 25 Dec 2026): assign it, and comment once per
+    head which checks are red. Called by bin/pool-merge.sh for every `new red` skip."""
+    o, r, n = parse(a.ref)
+    pr = gh(f"repos/{o}/{r}/pulls/{n}")
+    head, who = pr["head"]["sha"], author_login(o, r, pr)
+    if not who or who == "dependabot[bot]":
+        print(f"{a.ref}: no worker account to hand back to")
+        return
+    seen = any(f"RED: head {head}" in (c.get("body") or "") for c in gh(f"repos/{o}/{r}/issues/{n}/comments?per_page=100", paginate=True))
+    if not seen:
+        gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST", data={"body": (
+            f"RED: head {head}\nNew red against {pr['base']['ref']}: {a.why}\nAssigned back to {who} "
+            f"(author {author_worker(o, r, pr)}) to fix on this branch (accounts/WORKER.md step 1a).")})
+    if who not in [x["login"] for x in pr.get("assignees", [])]:
+        gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "POST", data={"assignees": [who]})
+    print(f"{a.ref}: handed back to {who}{'' if not seen else ' (already told for this head)'}")
+
+
 def cmd_mine(a):
     """Open PRs assigned to your login: handed back (accept or correct the fix) or with changes requested (fix them)."""
     q = f"org:{ORG}+is:pr+is:open+assignee:{a.login}"
@@ -515,6 +535,10 @@ def cmd_mine(a):
         pr = gh(f"repos/{o}/{r}/pulls/{it['number']}")
         author = author_worker(o, r, pr)
         state, why, _ = verdict(o, r, pr, author)
+        if state not in ("handed-back", "changes"):
+            ok, how = green(o, r, pr)
+            if not ok and "new red" in how:
+                state, why = "red", how
         print(f"{o}/{r}#{pr['number']}\t{state}\tauthor:{author}\t{why}\t{pr['title'][:70]}")
 
 
@@ -537,7 +561,7 @@ def cmd_author(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine", "promo-check"])
+    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine", "promo-check", "red"])
     ap.add_argument("ref", nargs="?")
     ap.add_argument("--worker", default=os.environ.get("WORKER", ""))
     ap.add_argument("--login", default="", help="your GitHub login, to skip PRs you opened as your own user")
@@ -548,17 +572,18 @@ def main():
     ap.add_argument("--verdict", choices=["APPROVE", "CHANGES", "FIXED"])
     ap.add_argument("--body-file")
     ap.add_argument("--comments-file")
+    ap.add_argument("--why", default="", help="red: the checks that are red")
     a = ap.parse_args()
     if a.cmd in ("list", "claim", "post", "accept") and not a.worker:
         sys.exit("--worker (or $WORKER) is required")
-    if a.cmd in ("claim", "post", "gate", "author", "accept", "merge", "promo-check") and not a.ref:
+    if a.cmd in ("claim", "post", "gate", "author", "accept", "merge", "promo-check", "red") and not a.ref:
         sys.exit("a PR ref owner/repo#n is required")
     if a.cmd == "mine" and not a.login:
         sys.exit("mine needs --login")
     if a.cmd == "post" and not (a.head and a.verdict and a.body_file):
         sys.exit("post needs --head, --verdict and --body-file")
     {"list": cmd_list, "claim": cmd_claim, "post": cmd_post, "gate": cmd_gate, "author": cmd_author,
-     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine, "promo-check": cmd_promo_check}[a.cmd](a)
+     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine, "promo-check": cmd_promo_check, "red": cmd_red}[a.cmd](a)
 
 
 if __name__ == "__main__":
