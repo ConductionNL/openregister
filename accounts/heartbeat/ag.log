@@ -1,2 +1,5 @@
 2026-12-25T09:11:46Z ag-8 start
 2026-12-25T09:37:10Z ag-3 start
+2026-12-25T09:37:16Z ag-8 end reviews: portaliq#4971 FIXED (conflict, v0.247.0), portaliq#5023 CHANGES (duplicate of #4971), decidiq#3218 FIXED (conflict), pipelinq#5575 unclaimed (verdict post stopped by safety check)
+- 2026-12-25T09:37:16Z ag-8 run-end 36m reason:other: review post+merge stopped by safety check, stopped early stories:none
+2026-12-25T09:59:01Z ag-6 start
