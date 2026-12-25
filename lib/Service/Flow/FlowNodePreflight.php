@@ -232,6 +232,12 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	public const REASON_STEP_CONDITION_INVALID = 'step-condition-invalid';
 
 	/**
+	 * The step's `runConstants` is not a list of field names.
+	 * Blocking: the engine would fail the step at run time.
+	 */
+	public const REASON_RUN_CONSTANTS_INVALID = 'step-run-constants-invalid';
+
+	/**
 	 * The `onError` policy the engine applies when an edge declares none.
 	 *
 	 * Defined once, beside the check that compares against it.
@@ -254,6 +260,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 			. 'A config it cannot read makes the step a pass-through that reports success',
 		self::REASON_RUNTIME_UNAVAILABLE => '"%1$s" (step %2$s) — cannot run on this instance: %6$s',
 		self::REASON_STEP_CONDITION_INVALID => '"%1$s" (step %2$s) — the step condition cannot be applied: %6$s',
+		self::REASON_RUN_CONSTANTS_INVALID => '"%1$s" (step %2$s) — the step\'s run constants cannot be kept: %6$s',
 		self::REASON_PRE_INVERSION_SHAPE => '"%1$s" (step %2$s) — the step is on an EDGE. A node is the action that runs and an edge is '
 			. 'sequence, so nothing reads this step. The flow has not been migrated; run '
 			. 'or-flow-migrate-definitions',
@@ -616,11 +623,29 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	private function conditionFindings(FlowPreflightStep $step): array {
 		$problem = (new FlowStepConditionReader())->problemWith(step: $step->entry);
 		if ($problem === null) {
-			return self::EMPTY_REPORT;
+			return $this->runConstantsFindings(step: $step);
 		}
 
 		return ['blocking' => [$step->finding(reason: self::REASON_STEP_CONDITION_INVALID, detail: $problem)], 'warnings' => []];
 	}//end conditionFindings()
+
+	/**
+	 * The finding about the step's `runConstants`, when it is not a list of field names.
+	 *
+	 * @param FlowPreflightStep $step The step.
+	 *
+	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
+	 *
+	 * @spec openspec/changes/flow-run-constants/specs/flow-token/spec.md
+	 */
+	private function runConstantsFindings(FlowPreflightStep $step): array {
+		$problem = (new FlowRunConstants())->problemWith(step: $step->entry);
+		if ($problem === null) {
+			return self::EMPTY_REPORT;
+		}
+
+		return ['blocking' => [$step->finding(reason: self::REASON_RUN_CONSTANTS_INVALID, detail: $problem)], 'warnings' => []];
+	}//end runConstantsFindings()
 
 	/**
 	 * Why a step's type does not resolve, as a report.

@@ -124,6 +124,7 @@ use ReflectionNamedType;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode
