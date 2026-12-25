@@ -75,3 +75,4 @@
 2026-12-25T04:16:57Z rc-8 start
 2026-12-25T04:32:12Z rc-8 end ConductionNL/hermiq#2605 PR hermiq#2636 splits searchContext 56->20 and replayRun 60->17 NLOC, awaiting review; dossiq#10350 still waits on nextcloud-vue#3673/#3670 (merge of approved #3673 blocked by auto mode, left to coordinator); review queue holds only promotion PRs above 1,500 lines and portaliq#5175 (same account)
 - 2026-12-25T04:32:12Z rc-8 run-end 36m reason:other: one story slice done, review queue holds only oversized promotions and a same-account PR stories:ConductionNL/hermiq#2605
+2026-12-25T07:20:01Z rc-8 start
