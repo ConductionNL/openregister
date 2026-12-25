@@ -89,3 +89,5 @@
 - 2026-12-25T13:56:34Z rc-8 run-end 40m reason:other: review queue empty apart from conflicts, too little time left for a story stories:
 - 2026-12-25T13:57:45Z rc-8 correction: the end line above should say 13 approvals, not 16 (the list it gives is right)
 2026-12-25T15:17:15Z rc-8 start
+2026-12-25T15:54:18Z rc-8 end reviews: FIXED openregister#17018 (conflict with main's archive), portaliq#5044 (conflict + DigiD way-in wording), launchpad#4683 (lockfile conflict); APPROVE portaliq#4329; CHANGES portaliq#5070 (superseded by main's hostField); story ConductionNL/hydra#857 task 2.3 built as integriq#5254
+- 2026-12-25T15:54:18Z rc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/hydra#857
