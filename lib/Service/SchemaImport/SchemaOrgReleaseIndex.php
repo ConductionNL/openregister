@@ -32,6 +32,8 @@ use OCA\OpenRegister\Exception\SchemaImportException;
 
 /**
  * The class and property indexes of one Schema.org release file.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-007
  */
 final class SchemaOrgReleaseIndex {
 

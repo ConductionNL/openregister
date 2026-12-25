@@ -156,6 +156,19 @@ class SchemaImportServiceTest extends TestCase {
 		$this->service->previewUpdateFromSource(new SourceUpdate(['dialect' => '', 'reference' => ''], []));
 	}
 
+	public function testAnUploadedSchemaAsksForTheFileAgainOnUpdate(): void {
+		try {
+			$this->service->previewUpdateFromSource(new SourceUpdate(
+				['dialect' => 'rdf', 'reference' => 'https://example.org/vocab/trees#Boom', 'provider' => 'upload'],
+				[]
+			));
+			$this->fail('An upload has no live source to read again.');
+		} catch (SchemaImportException $exception) {
+			$this->assertSame(422, $exception->getHttpStatus());
+			$this->assertSame('This schema came from an uploaded file. Upload the file again to update it.', $exception->getMessage());
+		}
+	}
+
 	public function testGgmUploadImport(): void {
 		$normalised = json_decode(
 			(string)file_get_contents(dirname(__DIR__, 4) . '/lib/Resources/ggm/ggm-snapshot.json'),

@@ -43,6 +43,13 @@ use OCA\OpenRegister\Exception\SchemaImportException;
 class SchemaImportService implements SchemaImportServiceInterface {
 
 	/**
+	 * The provider id an upload records in its provenance (Rdf\RdfUpload::PROVIDER_ID).
+	 *
+	 * @var string
+	 */
+	private const UPLOAD_PROVIDER = 'upload';
+
+	/**
 	 * Registered importers keyed by dialect.
 	 *
 	 * @var array<string, SchemaDialectImporter>
@@ -65,16 +72,22 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @param DialectDetector $detector The dialect detector.
 	 * @param ThreeWayMerge   $merge    The pure three-way merge.
+	 * @param SchemaDialectImporter|null $rdfImporter The live RDF importer (Rdf\RdfImporter, dialect rdf), passed by ServiceRegistrar.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BundledImporters is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function __construct(
 		private readonly DialectDetector $detector,
-		private readonly ThreeWayMerge $merge
+		private readonly ThreeWayMerge $merge,
+		?SchemaDialectImporter $rdfImporter=null,
 	) {
 		$this->aliases = new PresetDialectAliases();
 		foreach (BundledImporters::bundled() as $importer) {
 			$this->register(importer: $importer);
+		}
+
+		if ($rdfImporter !== null) {
+			$this->register(importer: $rdfImporter);
 		}
 	}//end __construct()
 
@@ -286,13 +299,20 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @return ImportedSchema The freshly-imported schema.
 	 *
-	 * @throws SchemaImportException When the schema has no recorded import source.
+	 * @throws SchemaImportException When the schema has no recorded import source, or came from an upload.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	private function freshImport(array $importSource): ImportedSchema {
 		$dialect = (string)($importSource['dialect'] ?? '');
 		$reference = (string)($importSource['reference'] ?? '');
 		if ($dialect === '' || $reference === '') {
 			throw new SchemaImportException(message: 'Schema has no recorded import source to update from.', httpStatus: 422);
+		}
+
+		// An upload has no live source to read again: the user has to supply the file.
+		if (($importSource['provider'] ?? null) === self::UPLOAD_PROVIDER) {
+			throw new SchemaImportException(message: 'This schema came from an uploaded file. Upload the file again to update it.', httpStatus: 422);
 		}
 
 		return $this->import(dialect: $dialect, reference: $reference, options: new ImportOptions(record: []));

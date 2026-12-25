@@ -295,6 +295,8 @@ final class ImportOptions {
 	 * Whether an explicit property subset was requested.
 	 *
 	 * @return bool True when a non-empty subset is set.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	public function hasSubset(): bool {
 		return $this->propertySubset !== [];

@@ -39,7 +39,7 @@ class ProvenanceBlock {
 	 *
 	 * @var array<int, string>
 	 */
-	private const UPSTREAM_KEYS = ['url', 'iri', 'version', 'etag', 'commit', 'fetchedAt'];
+	private const UPSTREAM_KEYS = ['url', 'iri', 'version', 'etag', 'commit', 'fetchedAt', 'sha256', 'fileName'];
 
 	/**
 	 * The provenance block for an import.

@@ -28,6 +28,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
+use OCA\OpenRegister\Service\SchemaImport\ProviderImportService;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSourceReader;
 use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
 use OCA\OpenRegister\Service\SchemaImport\BundledImporters;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
@@ -44,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\SchemaImport\SchemaImportService
+ * @covers \OCA\OpenRegister\Service\ServiceRegistrar
  * @uses \OCA\OpenRegister\Service\SchemaImport\BundledImporters
  * @uses \OCA\OpenRegister\Service\SchemaImport\GgmImporter
  * @uses \OCA\OpenRegister\Service\SchemaImport\GgmSnapshot
@@ -117,6 +123,45 @@ class SchemaImportServiceRegistryTest extends TestCase {
 		file_put_contents($this->root . '/schemaorg/version.json', json_encode(['version' => 'schemaorg-29.0']));
 
 		$this->assertSame('schemaorg-29.0', $this->service()->snapshotInfo('schema.org')['snapshotVersion']);
+	}
+
+	/**
+	 * REQ-SIE-010: the container-injected RDF importer registers under the dialect rdf.
+	 */
+	public function testTheInjectedRdfImporterRegistersUnderRdf(): void {
+		$rdf     = new RdfImporter(new RdfSourceReader($this->createMock(SchemaDocumentFetcher::class)));
+		$service = new SchemaImportService(new DialectDetector(), new ThreeWayMerge(), $rdf);
+
+		$this->assertContains('rdf', $service->importableDialects());
+		$this->assertSame($rdf, $service->importerFor('rdf'));
+	}
+
+	/**
+	 * REQ-SIE-010: the service the app container builds carries the RDF importer, so rdf
+	 * providers and uploads reach it in production and not only in tests.
+	 */
+	public function testTheContainerBuiltServiceRegistersTheRdfImporter(): void {
+		$rdf       = new RdfImporter(new RdfSourceReader($this->createMock(SchemaDocumentFetcher::class)));
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->with(RdfImporter::class)->willReturn($rdf);
+
+		$build   = new \ReflectionMethod(\OCA\OpenRegister\Service\ServiceRegistrar::class, 'buildSchemaImportService');
+		$service = $build->invoke(null, $container);
+
+		$this->assertSame($rdf, $service->importerFor('rdf'));
+	}
+
+	/**
+	 * REQ-SIE-010: a provider of an RDF kind (the schema.org preset) is read by the rdf importer when one is registered.
+	 */
+	public function testAnRdfKindProviderRoutesToTheRdfImporter(): void {
+		$rdf     = new RdfImporter(new RdfSourceReader($this->createMock(SchemaDocumentFetcher::class)));
+		$with    = new ProviderImportService(new SchemaImportService(new DialectDetector(), new ThreeWayMerge(), $rdf));
+		$without = new ProviderImportService($this->service());
+		$preset  = (new SchemaProviderPresets())->get('schemaorg');
+
+		$this->assertSame($rdf, $with->importerFor($preset));
+		$this->assertSame('schema.org', $without->importerFor($preset)->dialect());
 	}
 
 	public function testARegisteredImporterAnswersForItsDialectAndReplacesASameNamedOne(): void {

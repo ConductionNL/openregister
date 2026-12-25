@@ -76,4 +76,15 @@ class DialectDetectorTest extends TestCase {
 			DialectDetector::supportedDialects()
 		);
 	}
+
+	/**
+	 * REQ-SIE-010: Turtle is told by its prefix lines and JSON-LD by its @context.
+	 */
+	public function testRdfTextIsDetectedByPrefixOrContext(): void {
+		$this->assertSame(DialectDetector::DIALECT_RDF, $this->detector->detectText("# trees\n@prefix ex: <https://example.org/> .\n"));
+		$this->assertSame(DialectDetector::DIALECT_RDF, $this->detector->detectText("PREFIX ex: <https://example.org/>\n"));
+		$this->assertSame(DialectDetector::DIALECT_RDF, $this->detector->detectText('{"@context": {"ex": "https://example.org/"}, "@graph": []}'));
+		$this->assertNull($this->detector->detectText('{"type": "object"}'));
+		$this->assertNull($this->detector->detectText('plain words'));
+	}
 }

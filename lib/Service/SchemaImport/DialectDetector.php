@@ -70,6 +70,13 @@ class DialectDetector {
 	public const DIALECT_GGM = 'ggm';
 
 	/**
+	 * The dialect for RDF documents (Turtle or JSON-LD vocabularies).
+	 *
+	 * @var string
+	 */
+	public const DIALECT_RDF = 'rdf';
+
+	/**
 	 * The supported dialect identifiers.
 	 *
 	 * @return array<int, string> The dialect keys.
@@ -84,6 +91,32 @@ class DialectDetector {
 			self::DIALECT_GGM,
 		];
 	}//end supportedDialects()
+
+	/**
+	 * Detect an RDF upload from its raw text: Turtle by a `@prefix`, `@base`, `PREFIX` or `BASE` line,
+	 * JSON-LD by an `@context` key in a JSON object.
+	 *
+	 * @param string $body The uploaded text.
+	 *
+	 * @return string|null The `rdf` dialect, or null when the text is neither.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+	 */
+	public function detectText(string $body): ?string {
+		$text = ltrim($body, "\xEF\xBB\xBF \t\r\n");
+		if (preg_match('/^\s*(@prefix|@base|PREFIX|BASE)\b/mi', $text) === 1 && $text[0] !== '{') {
+			return self::DIALECT_RDF;
+		}
+
+		if ($text !== '' && $text[0] === '{') {
+			$decoded = json_decode($text, true);
+			if (is_array($decoded) === true && array_key_exists('@context', $decoded) === true && $this->openApiMarker(document: $decoded) === null) {
+				return self::DIALECT_RDF;
+			}
+		}
+
+		return null;
+	}//end detectText()
 
 	/**
 	 * Detect the dialect of a decoded document.
