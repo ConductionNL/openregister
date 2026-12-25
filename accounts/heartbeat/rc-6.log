@@ -154,3 +154,5 @@
 2026-12-25T19:04:48Z rc-6 end ConductionNL/integriq#5238 promotion green, claim released; #5251 already has fixes #5253/#5256, released
 - 2026-12-25T19:04:48Z rc-6 run-end 6m reason:other: stories already being fixed by other workers; review queue empty stories:ConductionNL/integriq#5238,ConductionNL/integriq#5251
 2026-12-25T20:02:36Z rc-6 start
+2026-12-25T20:16:47Z rc-6 end ConductionNL/nextcloud-vue#3685 PR #3686 open; learniq#3640 phpcs and gate 122 fixed; stackiq#3078 gate 16 fix; reviews #5005 #5044 fixed conflicts
+- 2026-12-25T20:16:47Z rc-6 run-end 20m reason:other: pool saturated, remaining ready stories already covered by open PRs; review queue empty stories:ConductionNL/nextcloud-vue#3685,ConductionNL/stackiq#3041,ConductionNL/learniq#3639
