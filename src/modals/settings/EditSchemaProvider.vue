@@ -132,7 +132,7 @@
 			<NcButton @click="$emit('close')">
 				{{ t('openregister', 'Cancel') }}
 			</NcButton>
-			<NcButton variant="primary" :disabled="saving" @click="save">
+			<NcButton variant="primary" :disabled="saving || probing" @click="save">
 				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
@@ -140,6 +140,7 @@
 </template>
 
 <script>
+// The add and edit dialog of one schema provider; a preset only takes its credential.
 import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
@@ -203,18 +204,30 @@ export default {
 	},
 
 	computed: {
-		/** The kinds the select offers; a preset shows its own kind only. */
+		/**
+		 * The kinds the select offers; a preset shows its own kind only.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		kindOptions() {
 			const kinds = this.provider?.preset ? [this.provider.kind] : CUSTOM_KINDS
 			return kinds.map((id) => ({ id, label: kindLabel(id, this.t) }))
 		},
 
-		/** The configuration fields of the chosen kind. */
+		/**
+		 * The configuration fields of the chosen kind.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		fields() {
 			return KIND_FIELDS[this.form.kind] || []
 		},
 
-		/** SPDX ids, with the current one when it is not in the list. */
+		/**
+		 * SPDX ids, with the current one when it is not in the list.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		licenceOptions() {
 			const current = this.form.license.spdx
 			return current && !LICENCES.includes(current)
@@ -222,7 +235,11 @@ export default {
 				: [...LICENCES]
 		},
 
-		/** The icon state of the last test. */
+		/**
+		 * The icon state of the last test.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
 		probeIcon() {
 			if (!this.probeResult) {
 				return null
@@ -237,6 +254,7 @@ export default {
 		 *
 		 * @param {string} field The field
 		 * @return {boolean} Whether it is editable
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		editable(field) {
 			return fieldEditable(this.provider, field)
@@ -247,6 +265,7 @@ export default {
 		 *
 		 * @param {string} key The field key
 		 * @return {string} The label
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		fieldLabel(key) {
 			return labelOf(key, this.t)
@@ -279,6 +298,7 @@ export default {
 		 * Empty the credential field, show whether one is stored, hand the provider on.
 		 *
 		 * @param {object} stored The provider as the server stored it
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		afterSave(stored) {
 			this.form.secret = ''
@@ -291,6 +311,7 @@ export default {
 		 *
 		 * @param {Error} error The failed request
 		 * @return {string} The message
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		saveFailure(error) {
 			return (

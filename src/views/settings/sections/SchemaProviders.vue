@@ -52,9 +52,7 @@
 						{{ t('openregister', 'Nightly check') }}
 					</th>
 					<th scope="col">
-						<span class="hidden-visually">{{
-							t('openregister', 'Actions')
-						}}</span>
+						<span class="hidden-visually">{{ actionsHeading }}</span>
 					</th>
 				</tr>
 			</thead>
@@ -189,6 +187,18 @@ export default {
 			editorOpen: false,
 			editing: null,
 		}
+	},
+
+	computed: {
+		/**
+		 * The visually hidden heading of the actions column.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 * @return {string} The heading
+		 */
+		actionsHeading() {
+			return this.t('openregister', 'Actions')
+		},
 	},
 
 	/**
@@ -332,6 +342,7 @@ export default {
 		 *
 		 * @param {object|null} provider The provider
 		 * @return {void}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		openEditor(provider) {
 			this.editing = provider
@@ -343,6 +354,7 @@ export default {
 		 *
 		 * @param {object} provider The stored provider
 		 * @return {void}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		onSaved(provider) {
 			this.replace(provider)
@@ -354,6 +366,7 @@ export default {
 		 *
 		 * @param {object} provider The stored provider
 		 * @return {void}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		replace(provider) {
 			if (!provider || !provider.id) {
@@ -374,6 +387,7 @@ export default {
 		 *
 		 * @param {string} kind The kind
 		 * @return {string} The label
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		kindLabel(kind) {
 			return kindLabel(kind, this.t)
@@ -384,6 +398,7 @@ export default {
 		 *
 		 * @param {object} provider The provider
 		 * @return {string} The label
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		originLabel(provider) {
 			const origin = provider.preset
@@ -399,6 +414,7 @@ export default {
 		 *
 		 * @param {object} provider The provider
 		 * @return {string} The label
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		credentialLabel(provider) {
 			if (provider.hasSecret) {
@@ -412,6 +428,7 @@ export default {
 		 *
 		 * @param {string} id The provider id
 		 * @return {string} none, ok or failed
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		probeState(id) {
 			const answer = this.probes[id]
@@ -426,6 +443,7 @@ export default {
 		 *
 		 * @param {string} id The provider id
 		 * @return {string|null} success, error or null
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		probeIcon(id) {
 			return { ok: 'success', failed: 'error' }[this.probeState(id)] || null
@@ -436,6 +454,7 @@ export default {
 		 *
 		 * @param {string} id The provider id
 		 * @return {string} The label
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		probeLabel(id) {
 			const answer = this.probes[id]
