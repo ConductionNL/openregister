@@ -82,3 +82,4 @@
 2026-12-25T12:44:04Z jc-7 end ConductionNL/launchpad#4656 suite run on PHPUnit 13 with failOnRisky: no risky tests, one missing golden record fixed in launchpad#4737; @uses removal is ag-5's #4718 (approved)
 - 2026-12-25T12:44:04Z jc-7 run-end 38m reason:other: review queue worked (17 reviews), merges blocked by session safety check stories:ConductionNL/launchpad#4656
 2026-12-25T13:06:35Z jc-7 start
+2026-12-25T13:13:34Z jc-8 start
