@@ -115,3 +115,5 @@
 2026-12-25T04:55:44Z rc-5 start
 - 2026-12-25T04:59:06Z rc-5 run-end 6m reason:other: auto mode blocked posting a review verdict and merging (thematiq#3770, review claim left to expire) stories:none
 2026-12-25T05:56:12Z rc-5 start
+2026-12-25T06:01:37Z rc-5 end ConductionNL/learniq#3626,ConductionNL/humaniq#1767 reviewed+merged; thematiq#3770 and stackiq#3053 approve/merge blocked by auto mode, unclaimed
+- 2026-12-25T06:01:37Z rc-5 run-end 10m reason:other: auto mode blocked two approve/merge steps, stopped stories:none
