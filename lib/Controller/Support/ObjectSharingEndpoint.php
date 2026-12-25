@@ -28,7 +28,6 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Log\LoggerInterface;
 
@@ -148,7 +147,7 @@ final class ObjectSharingEndpoint {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function answer(Closure $operation, string $context): JSONResponse {
-		return self::respond(result: $this->run(operation: $operation, context: $context), status: Http::STATUS_OK);
+		return self::respond(result: $this->run(operation: $operation, context: $context), status: 200);
 	}//end answer()
 
 	/**
@@ -162,7 +161,7 @@ final class ObjectSharingEndpoint {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function answerValidated(Closure $operation, string $context): JSONResponse {
-		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: Http::STATUS_OK);
+		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: 200);
 	}//end answerValidated()
 
 	/**
@@ -176,7 +175,7 @@ final class ObjectSharingEndpoint {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function answerCreated(Closure $operation, string $context): JSONResponse {
-		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: Http::STATUS_CREATED);
+		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: 201);
 	}//end answerCreated()
 
 	/**
@@ -190,7 +189,7 @@ final class ObjectSharingEndpoint {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function answerRemoved(Closure $operation, string $context): JSONResponse {
-		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: Http::STATUS_NO_CONTENT);
+		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: 204);
 	}//end answerRemoved()
 
 	/**
@@ -255,11 +254,11 @@ final class ObjectSharingEndpoint {
 	 */
 	private function refusal(\Throwable $exception, bool $validates): ?JSONResponse {
 		if ($exception instanceof NotAuthorizedException) {
-			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $exception->getMessage()], 403);
 		}
 
 		if ($validates === true && $exception instanceof \InvalidArgumentException) {
-			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $exception->getMessage()], 400);
 		}
 
 		return null;
@@ -281,6 +280,6 @@ final class ObjectSharingEndpoint {
 			context: ['file' => $this->file, 'line' => __LINE__, 'exception' => $exception]
 		);
 
-		return new JSONResponse(['message' => $this->failure], Http::STATUS_INTERNAL_SERVER_ERROR);
+		return new JSONResponse(['message' => $this->failure], 500);
 	}//end unexpected()
 }//end class

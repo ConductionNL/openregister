@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 
 /**
  * The rule collaborators of PropertyRbacHandler, wired by DI autowiring.
@@ -31,6 +32,13 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
  * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
  */
 final class PropertyRbacRules {
+	/**
+	 * Reads the property authorization declarations of a schema.
+	 *
+	 * @var PropertyAuthorization
+	 */
+	public readonly PropertyAuthorization $authorizations;
+
 	/**
 	 * Bundle the services.
 	 *
@@ -41,5 +49,6 @@ final class PropertyRbacRules {
 		public readonly ConditionMatcher $conditionMatcher,
 		public readonly FieldRulesSourceInterface $stateFieldRules,
 	) {
+		$this->authorizations = new PropertyAuthorization();
 	}//end __construct()
 }//end class

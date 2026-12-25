@@ -56,7 +56,7 @@ class ExampleSetAppConfig {
 	 *
 	 * @var ExampleSetConfigStore
 	 */
-	private readonly ExampleSetConfigStore $store;
+	public readonly ExampleSetConfigStore $store;
 
 	/**
 	 * Constructor.
@@ -134,6 +134,12 @@ class ExampleSetAppConfig {
 		$this->store->write(target: $target);
 		$entry = ['app' => $target->app, 'key' => $target->key, 'had' => $prior['had'], 'old' => $prior['old'], 'new' => $target->value];
 		$entry += ['generated' => false, 'type' => $target->type];
+		if ($target->kind === ExampleSetConfigValue::KIND_SECRET) {
+			// The record never holds the run password: a fingerprint tells the written value from a later one.
+			$entry['new']         = '';
+			$entry['secret']      = true;
+			$entry['fingerprint'] = hash('sha256', $target->value);
+		}
 		if ($target->kind === ExampleSetConfigValue::KIND_FLOOR) {
 			$entry['atLeast'] = true;
 		}
@@ -244,6 +250,10 @@ class ExampleSetAppConfig {
 			return $this->belowFloor(entry: $entry);
 		}
 
+		if (($entry['secret'] ?? false) === true) {
+			return $this->lostFingerprint(entry: $entry);
+		}
+
 		return $this->store->read(target: $this->targetOf(entry: $entry, type: $this->typeOf(entry: $entry))) !== (string) $entry['new'];
 	}//end lost()
 
@@ -338,7 +348,7 @@ class ExampleSetAppConfig {
 			return false;
 		}
 
-		if (($entry['generated'] ?? false) === true) {
+		if (($entry['generated'] ?? false) === true || ($entry['secret'] ?? false) === true) {
 			return $this->lostFingerprint(entry: $entry);
 		}
 
