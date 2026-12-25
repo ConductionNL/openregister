@@ -1,1 +1,0 @@
-- 2026-12-25T18:27:09Z portal-boards-commonground-1220 (pool ag-8) READY portaliq#4972 again at de5e675a8: main reached register 0.254.0 / portal 0.137.0, this PR now 0.255.0 / 0.138.0 (fifth re-bump); register PASS, check:specs 418, register + Cms PHPUnit 567 OK. Previous head was fully green apart from gate-120 (release PR). Please merge before the next register change lands.
