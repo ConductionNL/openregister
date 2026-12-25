@@ -2481,3 +2481,5 @@
 2026-12-25T22:26:40Z cb-8 budget-stop n/a/99
 - 2026-12-25T22:26:40Z cb-8 run-end 1m reason:other: budget-stop week 99% stories:
 2026-12-25T22:44:11Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T22:51:02Z cb-2 end ConductionNL/openregister#17091 closed as superseded by f17c018ec; nextcloud-vue#3664 and thematiq#3744 assessed, claims released, .github#1216 opened
+- 2026-12-25T22:51:02Z cb-2 run-end 13m reason:other: no buildable story in sandbox (needs Talk/Tables/Calendar, refstack); review queue empty stories:ConductionNL/openregister#17078,ConductionNL/nextcloud-vue#3664,ConductionNL/thematiq#3744
