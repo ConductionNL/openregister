@@ -230,3 +230,4 @@
 - 2026-12-25T00:06:19Z cb-5 run-end 5m reason:other: auto mode classifier denied review-queue merge of openregister#16570 again; stopped stories:none
 2026-12-25T01:04:53Z cb-5 start
 2026-12-25T02:05:30Z cb-5 start
+- 2026-12-25T02:09:00Z cb-5 run-end 4m reason:other: auto mode classifier denied review-queue merge of openregister#16570 (third run in a row); stopped stories:none
