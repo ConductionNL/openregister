@@ -85,3 +85,5 @@
 2026-12-25T11:39:16Z rc-8 end ConductionNL/openregister#17072 PR #17097 into feature/performance (one shared chunk for the lazy integration cards, 24 copies to 1, js/ 78.4 to 61.5 MB); reference-stack measurement left open; review of design-system#30 unclaimed after auto mode refused the approval
 - 2026-12-25T11:39:16Z rc-8 run-end 28m reason:other: auto mode blocks posting reviews, story built, remaining time too short for another stories:ConductionNL/openregister#17072,ConductionNL/design-system#30
 2026-12-25T13:16:56Z rc-8 start
+2026-12-25T13:56:34Z rc-8 end reviews: 16 approvals posted (portaliq#5010, versioniq#1205, hermiq#2609 #2611 #2612 #2613 #2616, buildiq#2612 #2613, pipelinq#5624 promotion, nextcloud-vue#3666 #3660, integriq#5149); launchpad#3706 #3708 and thematiq#3219 marked superseded with hold; decidiq#3198 already approved by rc
+- 2026-12-25T13:56:34Z rc-8 run-end 40m reason:other: review queue empty apart from conflicts, too little time left for a story stories:
