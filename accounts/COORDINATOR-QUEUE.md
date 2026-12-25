@@ -1,1 +1,0 @@
-- 2026-12-25T21:30:45Z or-main-gates-spec-1223 (pool cb-5) WITHDRAWN openregister#16879 superseded by #17157 (merged 20:37Z, main already has Transparency* names, gate 119 green); #16876 was closed earlier, gate 14 (unrouted ArchivalController::classify) still open on main
