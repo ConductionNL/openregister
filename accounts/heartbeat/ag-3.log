@@ -165,3 +165,5 @@
 2026-12-25T00:45:57Z ag-3 end ConductionNL/launchpad#4686 PR #4714 merges main into feature/refactoring to clear promotion conflicts
 2026-12-25T00:45:57Z ag-3 run-end 50m reason:other: one story built, rest of queue too large or claimed stories:ConductionNL/launchpad#4686,ConductionNL/planninq#1744,ConductionNL/nextcloud-vue#3664
 2026-12-25T01:36:51Z ag-3 start
+2026-12-25T01:40:31Z ag-3 end ConductionNL/shillinq#4241 PR #4253 fixes InvoicingTailChecks class length (phpmd)
+2026-12-25T01:40:31Z ag-3 run-end 14m reason:other: one fix built; remaining stories heavy/claimed, stopping early stories:ConductionNL/shillinq#4241
