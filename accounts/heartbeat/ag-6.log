@@ -169,3 +169,6 @@
 2026-12-25T02:56:44Z ag-6 start
 2026-12-25T02:59:13Z ag-6 end ConductionNL/launchpad#4656 already on PHPUnit 13 on main, 11 redundant @uses left; released with progress comment. openregister#16989 released (20+ gate PRs wait on merges)
 - 2026-12-25T02:59:13Z ag-6 run-end 14m reason:other: no buildable ready story (gate PRs await merges, remaining queue is 3 oversized promotion PRs) stories:ConductionNL/openregister#16989,ConductionNL/launchpad#4656
+2026-12-25T03:56:56Z ag-6 start
+2026-12-25T03:58:59Z ag-6 end ConductionNL/portaliq#5177 PR #5178 fixes risky PHPUnit tests
+- 2026-12-25T03:58:59Z ag-6 run-end 12m reason:other: tool-limit, one story done; review queue holds only oversized promotion PRs stories:ConductionNL/portaliq#5177
