@@ -1,0 +1,1 @@
+2026-12-25T23:57:35Z bb-3 start pat-check bb-3 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
