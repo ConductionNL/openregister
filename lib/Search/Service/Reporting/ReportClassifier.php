@@ -158,14 +158,7 @@ final class ReportClassifier {
 	 */
 	public function table(array $counts, ?string $groupBy): array {
 		if ($groupBy === null) {
-			$total = array_sum(($counts[''] ?? []));
-			$rows = [];
-			foreach ($this->labels() as $label) {
-				$count = ($counts[''][$label] ?? 0);
-				$rows[] = [$label, $count, self::percentage(count: $count, total: $total)];
-			}
-
-			return ['columns' => ['Label', 'Count', '%'], 'rows' => $rows];
+			return $this->totalTable(counts: ($counts[''] ?? []));
 		}
 
 		$columns = [$groupBy];
@@ -176,18 +169,47 @@ final class ReportClassifier {
 
 		$rows = [];
 		foreach ($counts as $group => $byLabel) {
-			$row = [(string)$group];
-			$total = array_sum($byLabel);
-			foreach ($this->labels() as $label) {
-				$row[] = ($byLabel[$label] ?? 0);
-				$row[] = self::percentage(count: ($byLabel[$label] ?? 0), total: $total);
-			}
-
-			$rows[] = $row;
+			$rows[] = [(string)$group, ...$this->labelCells(byLabel: $byLabel)];
 		}
 
 		return ['columns' => array_merge($columns, ['Total']), 'rows' => self::withTotals(rows: $rows, counts: $counts)];
 	}//end table()
+
+	/**
+	 * The ungrouped table: one row per label with its count and percentage.
+	 *
+	 * @param array<string, int> $counts Counts by label.
+	 *
+	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
+	 */
+	private function totalTable(array $counts): array {
+		$total = array_sum($counts);
+		$rows = [];
+		foreach ($this->labels() as $label) {
+			$count = ($counts[$label] ?? 0);
+			$rows[] = [$label, $count, self::percentage(count: $count, total: $total)];
+		}
+
+		return ['columns' => ['Label', 'Count', '%'], 'rows' => $rows];
+	}//end totalTable()
+
+	/**
+	 * One group's cells: a count and a percentage per label.
+	 *
+	 * @param array<string, int> $byLabel The group's counts by label.
+	 *
+	 * @return array<int, int|float|null>
+	 */
+	private function labelCells(array $byLabel): array {
+		$total = array_sum($byLabel);
+		$cells = [];
+		foreach ($this->labels() as $label) {
+			$cells[] = ($byLabel[$label] ?? 0);
+			$cells[] = self::percentage(count: ($byLabel[$label] ?? 0), total: $total);
+		}
+
+		return $cells;
+	}//end labelCells()
 
 	/**
 	 * Add each group's total as its last cell.
