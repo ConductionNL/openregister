@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Public shares and publication windows, through the file mapper.
+ *
+ * @spec openspec/specs/file-actions/spec.md
  */
 class PublicShareWriter {
 
@@ -46,6 +48,8 @@ class PublicShareWriter {
 	 *
 	 * @param FileMapperInterface $fileMapper Where the shares and windows are written.
 	 * @param LoggerInterface     $logger     Logger for the share outcome.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly FileMapperInterface $fileMapper,
@@ -176,6 +180,8 @@ class PublicShareWriter {
 	 * @return DateTime|null The depublication date in UTC, or null for no end.
 	 *
 	 * @throws Exception When the depublication date is not in the future.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function futureDepublicationInUtc(?DateTime $depublished, DateTime $now): ?DateTime {
 		if ($depublished === null) {
@@ -206,6 +212,8 @@ class PublicShareWriter {
 	 * @return void
 	 *
 	 * @throws Exception When sealing or sharing fails.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function publishSealedWithWindow(PublishedDigestService $digests, array $request): void {
 		['object' => $object, 'fileNode' => $fileNode, 'fileService' => $fileService, 'window' => $window] = $request;

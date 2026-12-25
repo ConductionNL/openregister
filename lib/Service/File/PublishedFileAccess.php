@@ -41,6 +41,8 @@ class PublishedFileAccess {
 	 *
 	 * @param LoggerInterface  $logger    Logger for the finder and the zip.
 	 * @param IServerContainer $container The container the zip resolves its services from.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,

@@ -40,6 +40,8 @@ class CascadeEvidence {
 	 * Constructor.
 	 *
 	 * @param CascadeRestoreStore $store The trail the delete wrote to and the object store.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function __construct(
 		private readonly CascadeRestoreStore $store,
@@ -54,6 +56,8 @@ class CascadeEvidence {
 	 * @return list<AuditRecordInterface> The cascade evidence.
 	 *
 	 * @throws CascadeRestoreRefusedException 409 when the cascade is over {@see CascadeRestoreService::MAX_ROWS}.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function cascadeEvidence(string $rootUuid): array {
 		$rows = $this->store->auditTrails->findTriggeredActions(
@@ -77,6 +81,8 @@ class CascadeEvidence {
 	 * @param string                     $rootUuid The root.
 	 *
 	 * @return list<AuditRecordInterface> The first row of each.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function distinctRows(array $rows, string $rootUuid): array {
 		$distinct = [];
@@ -106,6 +112,8 @@ class CascadeEvidence {
 	 * @param string           $rootUuid The root, which is not looked up again.
 	 *
 	 * @return array<string, ObjectEntity> The objects that still exist, deleted or not.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function foundObjects(array $rows, string $rootUuid): array {
 		$uuids = self::dependantUuids(rows: $rows, rootUuid: $rootUuid);
@@ -148,6 +156,8 @@ class CascadeEvidence {
 	 * @param array                  $evidence The cascade `rows` and the `now` moment windows are judged at (now when null).
 	 *
 	 * @return CascadeRestoreContext What classifying each row needs.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function contextOf(ObjectEntity $root, array $evidence): CascadeRestoreContext {
 		$rows = $evidence['rows'];

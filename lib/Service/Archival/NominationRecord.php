@@ -28,6 +28,8 @@ use DateTimeImmutable;
 
 /**
  * Writes a nomination, and its history, onto the record.
+ *
+ * @spec openspec/specs/retention-management/spec.md
  */
 class NominationRecord {
 
@@ -68,6 +70,8 @@ class NominationRecord {
 	 * @param string|null         $classification The category to assign, or null to clear the assignment.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function assignClassification(NominationRecompute $request, ?string $classification): void {
 		$retention = ($request->object->getRetention() ?? []);
@@ -90,6 +94,8 @@ class NominationRecord {
 	 * @param array<string, mixed> $derived The derivation.
 	 *
 	 * @return array<string, mixed> The block.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function withRule(array $block, array $derived): array {
 		$block['rule'] = $derived['rule'];
@@ -107,6 +113,8 @@ class NominationRecord {
 	 * @param NominationCause $cause  What caused this, and for a recomputation who asked and why.
 	 *
 	 * @return array<string, mixed> The block so far.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function openBlock(string $status, NominationCause $cause): array {
 		$block = [
@@ -135,6 +143,8 @@ class NominationRecord {
 	 * @param array<string, mixed> $block The nomination block.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function write(NominationRun $run, array $block): void {
 		$retention = ($run->object->getRetention() ?? []);

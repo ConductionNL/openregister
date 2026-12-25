@@ -37,6 +37,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Lists the tables a retention scan has to read.
+ *
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 class RetentionSourceCatalogue {
 
@@ -113,6 +115,8 @@ class RetentionSourceCatalogue {
 	 *
 	 * @param RetentionScanStores $stores The database and the repositories the scan walks.
 	 * @param LoggerInterface     $logger Logger for skipped sources.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function __construct(
 		RetentionScanStores $stores,
@@ -132,6 +136,8 @@ class RetentionSourceCatalogue {
 	 * started the blob migration it is the only place anything lives.
 	 *
 	 * @return array<int, array<string, mixed>> Source descriptors.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function sources(): array {
 		return array_merge([self::LEGACY_SOURCE], $this->sourcesHoldingRetention(sources: $this->magicTableSources()));

@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * Derives, writes and recomputes an object's archival nomination.
  *
  * @psalm-suppress UnusedClass
+ *
+ * @spec openspec/specs/retention-management/spec.md
  */
 class ArchivalNominationService implements ArchivalNominationServiceInterface, ArchivalNominationTriggerInterface {
 
@@ -111,6 +113,8 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 * @param LoggerInterface               $logger           Where an unnominatable record is reported.
 	 * @param LifecycleFinalStatesInterface $finalStates      Answers whether a declared `final` ends at a state.
 	 * @param ArchivalDeclarationReader     $declarations     Reads both places a schema can declare archiving.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		RetentionServiceInterface $retentionService,

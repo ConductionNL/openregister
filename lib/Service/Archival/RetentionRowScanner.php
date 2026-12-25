@@ -44,6 +44,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Pages every table a retention decision can live in and hands back the matches.
+ *
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 class RetentionRowScanner {
 
@@ -96,6 +98,8 @@ class RetentionRowScanner {
 	 *
 	 * @param RetentionScanStores $stores The database and the repositories the scan walks.
 	 * @param LoggerInterface     $logger Logger for skipped sources and truncated runs.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function __construct(
 		RetentionScanStores $stores,

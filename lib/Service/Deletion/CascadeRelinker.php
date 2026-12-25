@@ -40,6 +40,8 @@ class CascadeRelinker {
 	 * Constructor.
 	 *
 	 * @param CascadeRestoreStore $store The object store and the patch path a relink writes through.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function __construct(
 		private readonly CascadeRestoreStore $store,
@@ -52,6 +54,8 @@ class CascadeRelinker {
 	 * @param CascadeRestorePlan $plan The plan.
 	 *
 	 * @return list<mixed> The restored dependants.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function restoreDependants(CascadeRestorePlan $plan): array {
 		$dependants = [];
@@ -68,6 +72,8 @@ class CascadeRelinker {
 	 * @param CascadeRestorePlan $plan The plan.
 	 *
 	 * @return int How many references were put back.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function relinkAll(CascadeRestorePlan $plan): int {
 		$relinks = $plan->ofClass(class: CascadeRestoreService::CLASS_RELINK);
@@ -105,6 +111,8 @@ class CascadeRelinker {
 	 *
 	 * @throws CascadeRestoreRefusedException 403 when one object may not be restored.
 	 * @throws Throwable When a write fails; nothing is kept.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function restoreInOneTransaction(ObjectEntity $root, CascadeRestorePlan $plan): CascadeRestoreResult {
 		$this->refuseWhenForbidden(plan: $plan);

@@ -38,6 +38,8 @@ use Throwable;
 
 /**
  * Publication guards over the container-resolved collaborators.
+ *
+ * @spec openspec/specs/file-actions/spec.md
  */
 class PublicationGuards {
 
@@ -46,6 +48,8 @@ class PublicationGuards {
 	 *
 	 * @param IServerContainer $container The container the late-bound services come from.
 	 * @param LoggerInterface  $logger    Logger for a failed custody scheduling.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly IServerContainer $container,

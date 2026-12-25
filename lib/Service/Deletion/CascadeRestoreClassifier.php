@@ -47,6 +47,8 @@ class CascadeRestoreClassifier {
 	 *
 	 * @param DeletedObjectAuthorizerInterface $authorizer The caller's rights on each object.
 	 * @param DeletionWindowService            $windows    The recovery window of each dependant.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function __construct(
 		private readonly DeletedObjectAuthorizerInterface $authorizer,
@@ -63,6 +65,8 @@ class CascadeRestoreClassifier {
 	 *                                       objects as they are now.
 	 *
 	 * @return CascadeRestoreItem The classified item.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function classify(AuditRecordInterface $row, CascadeRestoreContext $context): CascadeRestoreItem {
 		$uuid   = (string)$row->getObjectUuid();

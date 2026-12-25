@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\RetentionServiceInterface;
 
 /**
  * Works out the nomination a record gets, without writing anything.
+ *
+ * @spec openspec/specs/retention-management/spec.md
  */
 class NominationDerivation {
 
@@ -51,6 +53,8 @@ class NominationDerivation {
 	 * Constructor.
 	 *
 	 * @param RetentionServiceInterface $retentionService Owns the selectielijst lookup and the date arithmetic.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		private readonly RetentionServiceInterface $retentionService,
@@ -64,6 +68,7 @@ class NominationDerivation {
 	 *
 	 * @return array<string, mixed> The derivation, or a status of unnominatable with a reason.
 	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function derive(NominationRun $run): array {
 		// The schema's category, unless this record names its own (DECISIONS
@@ -110,6 +115,8 @@ class NominationDerivation {
 	 * @return void
 	 *
 	 * @throws ValidationException When the category matches no selectielijst row.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function assertKnownCategory(?string $classification): void {
 		if ($classification !== null && $this->entryFor(classification: $classification) === null) {
@@ -147,6 +154,8 @@ class NominationDerivation {
 	 * @param string|null $classification The effective category.
 	 *
 	 * @return array<string, mixed>|null The row.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function entryFor(?string $classification): ?array {
 		if ($classification === null) {
@@ -296,6 +305,8 @@ class NominationDerivation {
 	 * @param Schema $schema The object's schema.
 	 *
 	 * @return array<mixed>|null The declaration, or null when the schema declares no end.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function finalDeclaration(Schema $schema): ?array {
 		$configuration = ($schema->getConfiguration() ?? []);

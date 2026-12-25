@@ -43,6 +43,8 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  * @version  1.0.0
+ *
+ * @spec openspec/specs/file-actions/spec.md
  */
 class FilePublishingHandler {
 
@@ -82,6 +84,8 @@ class FilePublishingHandler {
 	 * @param LoggerInterface $logger Logger for logging operations.
 	 * @param IServerContainer $container Container, for the lazily resolved party indicator guard.
 	 * @param PublishedDigestService $publishedDigests Records and seals the digest of a file made public.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly MagicObjectFinderInterface $objectEntityMapper,
@@ -101,6 +105,8 @@ class FilePublishingHandler {
 	 * @param FileHandlerSupportInterface $fileService The file service instance.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function setFileService(FileHandlerSupportInterface $fileService): void {
 		$this->fileService = $fileService;
