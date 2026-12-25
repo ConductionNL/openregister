@@ -6650,3 +6650,4 @@ Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
 Service/PropertyRbacPortMethods.php,,Service,,,,,Core
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
+Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
