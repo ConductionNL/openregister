@@ -32,3 +32,6 @@
 2026-12-25T02:46:59Z cc-2 start
 2026-12-25T02:49:16Z cc-2 end ConductionNL/portaliq#5154 promotion green, closed
 - 2026-12-25T02:49:16Z cc-2 run-end 8m reason:other: short run, story closed, more capacity needed stories:ConductionNL/portaliq#5154
+2026-12-25T02:53:20Z cc-3 start
+2026-12-25T02:56:45Z cc-3 end none review of hermiq#2634 read in full but post/merge blocked by auto mode classifier; claim released; assigned stories already found blocked by cc-1
+- 2026-12-25T02:56:45Z cc-3 run-end 8m reason:other: review post and merge denied by auto mode, no story built stories:none
