@@ -70,8 +70,8 @@ final class FlowRunSharedValues {
 		}
 
 		foreach ($this->fields(placeItems: $placeItems) as [$place, $index, $field, $value]) {
-			$key = $this->keyOf(value: $value);
-			if ($this->isStored(store: $store, key: $key, value: $value) === true) {
+			$key = $this->storedKey(store: $store, value: $value);
+			if ($key !== null) {
 				$placeItems[$place][$index]['json'][$field] = [self::MARKER => $key];
 			}
 		}
@@ -117,15 +117,13 @@ final class FlowRunSharedValues {
 	public function shared(array $placeItems): array {
 		$seen = [];
 		foreach ($this->fields(placeItems: $placeItems) as [$place, $index, $field, $value]) {
-			$key = $this->keyOf(value: $value);
-			if ($this->isStored(store: $seen, key: $key, value: $value) === true) {
+			$key = $this->storedKey(store: $seen, value: $value);
+			if ($key !== null) {
 				$placeItems[$place][$index]['json'][$field] = $seen[$key];
 				continue;
 			}
 
-			if ($key !== null) {
-				$seen[$key] ??= $value;
-			}
+			$this->remember(seen: $seen, value: $value);
 		}
 
 		return $placeItems;
@@ -142,31 +140,49 @@ final class FlowRunSharedValues {
 		$first = [];
 		$store = [];
 		foreach ($this->fields(placeItems: $placeItems) as [, , , $value]) {
-			$key = $this->keyOf(value: $value);
-			if ($key !== null && array_key_exists($key, $first) === true && $first[$key] === $value) {
+			$key = $this->storedKey(store: $first, value: $value);
+			if ($key !== null) {
 				$store[$key] = $value;
+				continue;
 			}
 
-			if ($key !== null) {
-				$first[$key] ??= $value;
-			}
+			$this->remember(seen: $first, value: $value);
 		}
 
 		return $store;
 	}//end repeated()
 
 	/**
-	 * Whether a value is the one kept under its key.
+	 * The key a value is kept under in a store, or null when the store holds no equal value.
 	 *
 	 * @param array<string, mixed> $store The values by key.
-	 * @param string|null          $key   The value's key; null for a value not worth sharing.
 	 * @param mixed                $value The value.
 	 *
-	 * @return bool True when the store holds an equal value under the key.
+	 * @return string|null The key.
 	 */
-	private function isStored(array $store, ?string $key, mixed $value): bool {
-		return $key !== null && array_key_exists($key, $store) === true && $store[$key] === $value;
-	}//end isStored()
+	private function storedKey(array $store, mixed $value): ?string {
+		$key = $this->keyOf(value: $value);
+		if ($key === null || array_key_exists($key, $store) === false || $store[$key] !== $value) {
+			return null;
+		}
+
+		return $key;
+	}//end storedKey()
+
+	/**
+	 * Keep a value worth sharing under its key, unless an earlier value holds that key.
+	 *
+	 * @param array<string, mixed> $seen  The values by key; extended in place.
+	 * @param mixed                $value The value.
+	 *
+	 * @return void
+	 */
+	private function remember(array &$seen, mixed $value): void {
+		$key = $this->keyOf(value: $value);
+		if ($key !== null) {
+			$seen[$key] ??= $value;
+		}
+	}//end remember()
 
 	/**
 	 * Every record field of every item, as [place, item index, field, value].
@@ -230,14 +246,29 @@ final class FlowRunSharedValues {
 	 * @return string|null The key.
 	 */
 	private function keyOf(mixed $value): ?string {
-		if (is_array($value) === true && $value !== []) {
-			return 'a'.hash('xxh128', serialize($value));
+		if (is_string($value) === true) {
+			return $this->stringKey(value: $value);
 		}
 
-		if (is_string($value) === true && strlen($value) >= self::MIN_STRING_BYTES) {
-			return 's'.hash('xxh128', $value);
+		if (is_array($value) === false || $value === []) {
+			return null;
 		}
 
-		return null;
+		return 'a'.hash('xxh128', serialize($value));
 	}//end keyOf()
+
+	/**
+	 * A hash of a string long enough to share, or null for a short one.
+	 *
+	 * @param string $value The string.
+	 *
+	 * @return string|null The key.
+	 */
+	private function stringKey(string $value): ?string {
+		if (strlen($value) < self::MIN_STRING_BYTES) {
+			return null;
+		}
+
+		return 's'.hash('xxh128', $value);
+	}//end stringKey()
 }//end class
