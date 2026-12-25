@@ -191,3 +191,5 @@
 2026-12-25T18:34:25Z rc-1 end ConductionNL/learniq#3639 gate 122 cleared on PR #3640 (13 units split, ratchet 0 findings, head 84f71821); PHPUnit left to CI. Other assigned stories (.github#1199/#1201, nextcloud-vue#3664, promotions) already have PRs waiting for review or need design work.
 - 2026-12-25T18:34:25Z rc-1 run-end 13m reason:other: assigned stories all in review or need larger design; review queue empty stories:ConductionNL/learniq#3639
 2026-12-25T19:28:07Z rc-1 start
+2026-12-25T19:29:10Z rc-1 end ConductionNL/opencatalogi#3923 covered by #3929-#3931 already; claim released, nothing else buildable (rest in flight or 8 points)
+- 2026-12-25T19:29:10Z rc-1 run-end 8m reason:no-buildable-story stories:ConductionNL/opencatalogi#3923
