@@ -313,3 +313,6 @@
 2026-12-25T17:31:41Z jc-2 start
 2026-12-25T17:35:05Z jc-2 end ConductionNL/openregister#16886 commented: gates 119 and 124 look inherited from main, branch unchanged
 - 2026-12-25T17:35:05Z jc-2 run-end 25m reason:other: handled red PR #16886 by comment; no story built stories:openregister#16886
+2026-12-25T18:31:42Z jc-2 start
+2026-12-25T18:34:25Z jc-2 end ConductionNL/shillinq#4241,#4272 both promotion PRs already green, commented and released
+- 2026-12-25T18:34:25Z jc-2 run-end 16m reason:other: shillinq promotions green, remaining stories need long gate fixes stories:shillinq#4241,shillinq#4272
