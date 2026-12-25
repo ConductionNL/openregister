@@ -53,7 +53,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric'];
+	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'classify', 'rows'];
 
 	/**
 	 * The date property a period narrows when the template names none.
@@ -156,12 +156,41 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
-		if ($type === 'metric') {
-			// Parsed before anything is read, so a typo is a 400 rather than half a report.
+		// Parsed before anything is read, so a typo is a 400 rather than half a report.
+		$this->assertSectionConfig(section: $section, type: $type);
+	}//end assertSection()
+
+	/**
+	 * Parse a section's expression, condition, rules or columns, so a typo is refused up front.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param string               $type    Its type.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When one of them is malformed.
+	 */
+	private function assertSectionConfig(array $section, string $type): void {
+		if (is_string($section['condition'] ?? null) === true) {
+			new ReportCondition(condition: $section['condition']);
+		}
+
+		if ($type === 'metric' && is_string($section['condition'] ?? null) === false) {
 			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+		}
+
+		if ($type === 'metric') {
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
-	}//end assertSection()
+
+		if ($type === 'classify') {
+			new ReportClassifier(section: $section);
+		}
+
+		if ($type === 'rows') {
+			new ReportRowList(section: $section);
+		}
+	}//end assertSectionConfig()
 
 	/**
 	 * One section as a widget and its data over a period.

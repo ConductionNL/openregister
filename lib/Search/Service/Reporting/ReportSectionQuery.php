@@ -72,6 +72,10 @@ class ReportSectionQuery {
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		if ($type === 'rows') {
+			return $this->rowsData(source: $source, section: $section, filter: $filter, today: ($today ?? new DateTimeImmutable('now')));
+		}
+
 		if ($type === 'classify') {
 			return $this->classifyData(source: $source, section: $section, filter: $filter, today: ($today ?? new DateTimeImmutable('now')));
 		}
@@ -160,6 +164,30 @@ class ReportSectionQuery {
 
 		return ['groups' => $groups, 'table' => $classifier->table(counts: $counts, groupBy: $groupBy)];
 	}//end classifyData()
+
+	/**
+	 * A `rows` section: the objects as a table with the chosen columns.
+	 *
+	 * @param ReportSectionSource  $source  Where the section reads.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param DateTimeImmutable    $today   The render date.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the columns are malformed or cannot be read here.
+	 *
+	 * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+	 */
+	private function rowsData(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
+		if ($this->conditions === null) {
+			throw new InvalidArgumentException('A rows section is not available here');
+		}
+
+		$list = new ReportRowList(section: $section);
+
+		return ['table' => $this->conditions->rowTable(source: $source, filter: $filter, list: $list, today: $today)];
+	}//end rowsData()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.

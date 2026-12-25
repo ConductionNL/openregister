@@ -1,0 +1,289 @@
+<?php
+
+/**
+ * OpenRegister ReportRowList
+ *
+ * The columns, sort and limit of a `rows` section, and the table it gives.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\Reporting;
+
+use DateTimeImmutable;
+use InvalidArgumentException;
+
+/**
+ * A `rows` section lists objects as table rows.
+ *
+ * `columns` holds a field name, `{field, title}`, or `{title, rules, otherwise}`
+ * for the label a classifier gives the object. `sort` is `{field, direction}`,
+ * `limit` cuts the list (default 1000); a cut list ends with a row naming the
+ * limit and the number of objects, so every writer shows it.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ */
+final class ReportRowList {
+
+	/**
+	 * The limit when the section names none.
+	 */
+	public const DEFAULT_LIMIT = 1000;
+
+	/**
+	 * The columns, each with a title and either a field or a classifier.
+	 *
+	 * @var array<int, array{title: string, field: string|null, classifier: ReportClassifier|null}>
+	 */
+	private array $columns = [];
+
+	/**
+	 * The sort field, or null for the reader's order.
+	 *
+	 * @var string|null
+	 */
+	private ?string $sortField = null;
+
+	/**
+	 * Whether the sort is descending.
+	 *
+	 * @var boolean
+	 */
+	private bool $descending = false;
+
+	/**
+	 * The most rows listed.
+	 *
+	 * @var integer
+	 */
+	public readonly int $limit;
+
+	/**
+	 * Read a `rows` section.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @throws InvalidArgumentException When a column, the sort or the limit is malformed.
+	 */
+	public function __construct(array $section) {
+		$columns = ($section['columns'] ?? null);
+		if (is_array($columns) === false || $columns === []) {
+			throw new InvalidArgumentException('A rows section needs `columns`');
+		}
+
+		foreach (array_values($columns) as $index => $column) {
+			$this->columns[] = self::column(column: $column, index: $index);
+		}
+
+		$this->readSort(sort: ($section['sort'] ?? null));
+		$this->limit = (int)($section['limit'] ?? self::DEFAULT_LIMIT);
+		if ($this->limit < 1 || $this->limit > ReportRowReader::ROW_CAP) {
+			throw new InvalidArgumentException(sprintf('The limit of a rows section lies between 1 and %d', ReportRowReader::ROW_CAP));
+		}
+	}//end __construct()
+
+	/**
+	 * One column, checked.
+	 *
+	 * @param mixed   $column The column.
+	 * @param integer $index  Its position, for the refusal.
+	 *
+	 * @return array{title: string, field: string|null, classifier: ReportClassifier|null}
+	 *
+	 * @throws InvalidArgumentException When it names no field and no rules.
+	 */
+	private static function column(mixed $column, int $index): array {
+		if (is_string($column) === true && $column !== '') {
+			return ['title' => $column, 'field' => $column, 'classifier' => null];
+		}
+
+		if (is_array($column) === true && is_string($column['field'] ?? null) === true && $column['field'] !== '') {
+			return ['title' => (string)($column['title'] ?? $column['field']), 'field' => $column['field'], 'classifier' => null];
+		}
+
+		if (is_array($column) === true && is_array($column['rules'] ?? null) === true) {
+			return ['title' => (string)($column['title'] ?? 'Label'), 'field' => null, 'classifier' => new ReportClassifier(section: $column)];
+		}
+
+		throw new InvalidArgumentException(sprintf('Column %d of a rows section needs a `field` or `rules`', ($index + 1)));
+	}//end column()
+
+	/**
+	 * Read `sort`: a field name, or `{field, direction}` with `asc` or `desc`.
+	 *
+	 * @param mixed $sort The sort.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the direction is neither asc nor desc.
+	 */
+	private function readSort(mixed $sort): void {
+		if (is_string($sort) === true && $sort !== '') {
+			$this->sortField = $sort;
+			return;
+		}
+
+		if (is_array($sort) === false || is_string($sort['field'] ?? null) === false) {
+			return;
+		}
+
+		$direction = strtolower((string)($sort['direction'] ?? 'asc'));
+		if (in_array($direction, ['asc', 'desc'], true) === false) {
+			throw new InvalidArgumentException('The sort direction is asc or desc');
+		}
+
+		$this->sortField = $sort['field'];
+		$this->descending = ($direction === 'desc');
+	}//end readSort()
+
+	/**
+	 * The fields the list reads, for the read guard.
+	 *
+	 * @return array<int, string>
+	 */
+	public function fields(): array {
+		$fields = [];
+		foreach ($this->columns as $column) {
+			$more = [$column['field']];
+			if ($column['classifier'] !== null) {
+				$more = $column['classifier']->fields();
+			}
+
+			$fields = array_merge($fields, $more);
+		}
+
+		if ($this->sortField !== null) {
+			$fields[] = $this->sortField;
+		}
+
+		return array_values(array_unique(array_filter($fields, 'is_string')));
+	}//end fields()
+
+	/**
+	 * The objects as a table, sorted and cut at the limit.
+	 *
+	 * @param iterable<array<string, mixed>> $rows  The objects.
+	 * @param DateTimeImmutable              $today The render date, for a classifier column.
+	 *
+	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
+	 */
+	public function table(iterable $rows, DateTimeImmutable $today): array {
+		$objects = [];
+		foreach ($rows as $row) {
+			$objects[] = $row;
+		}
+
+		$objects = $this->sorted(objects: $objects);
+		$total = count($objects);
+		$listed = [];
+		foreach (array_slice($objects, 0, $this->limit) as $object) {
+			$listed[] = $this->cells(object: $object, today: $today);
+		}
+
+		if ($total > $this->limit) {
+			$listed[] = [sprintf('Showing the first %d of %d objects (limit %d).', $this->limit, $total, $this->limit)];
+		}
+
+		return ['columns' => array_column($this->columns, 'title'), 'rows' => $listed];
+	}//end table()
+
+	/**
+	 * The objects in sort order; empty values last, whichever the direction.
+	 *
+	 * @param array<int, array<string, mixed>> $objects The objects.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function sorted(array $objects): array {
+		if ($this->sortField === null) {
+			return $objects;
+		}
+
+		$field = $this->sortField;
+		$sign = 1;
+		if ($this->descending === true) {
+			$sign = -1;
+		}
+
+		usort(
+			$objects,
+			static function (array $left, array $right) use ($field, $sign): int {
+				$first = ReportRowFields::valueOf(row: $left, field: $field);
+				$second = ReportRowFields::valueOf(row: $right, field: $field);
+				if (is_scalar($first) === false || is_scalar($second) === false) {
+					return ((int) is_scalar($second) - (int) is_scalar($first));
+				}
+
+				return ($sign * ($first <=> $second));
+			}
+		);
+
+		return $objects;
+	}//end sorted()
+
+	/**
+	 * The cells of one object: field values as text or numbers, classifier labels.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 * @param DateTimeImmutable    $today  The render date.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function cells(array $object, DateTimeImmutable $today): array {
+		$cells = [];
+		foreach ($this->columns as $column) {
+			if ($column['classifier'] !== null) {
+				$cells[] = $column['classifier']->labelOf(row: $object, today: $today);
+				continue;
+			}
+
+			$cells[] = self::cell(value: ReportRowFields::valueOf(row: $object, field: (string)$column['field']));
+		}
+
+		return $cells;
+	}//end cells()
+
+	/**
+	 * One cell: a number or text stays, a list is joined, anything else is empty.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return int|float|string|null
+	 */
+	private static function cell(mixed $value): int|float|string|null {
+		if (is_int($value) === true || is_float($value) === true || is_string($value) === true) {
+			return $value;
+		}
+
+		if ($value === true) {
+			return 'yes';
+		}
+
+		if ($value === false) {
+			return 'no';
+		}
+
+		if (is_array($value) === true && array_filter($value, 'is_scalar') === $value) {
+			return implode(', ', array_map('strval', $value));
+		}
+
+		return null;
+	}//end cell()
+}//end class

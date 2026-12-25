@@ -146,6 +146,25 @@ class ReportConditionCount {
 	}//end labelCounts()
 
 	/**
+	 * The objects of a `rows` section as a table.
+	 *
+	 * @param ReportSectionSource  $source The section's data source.
+	 * @param array<string, mixed> $filter The source filter, narrowed to the period.
+	 * @param ReportRowList        $list   The columns, sort and limit.
+	 * @param DateTimeImmutable    $today  The render date.
+	 *
+	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
+	 */
+	public function rowTable(ReportSectionSource $source, array $filter, ReportRowList $list, DateTimeImmutable $today): array {
+		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+
+		return $list->table(
+			rows: $this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $list->fields()),
+			today: $today
+		);
+	}//end rowTable()
+
+	/**
 	 * The group key of one object: its value of the group field, or empty text.
 	 *
 	 * @param array<string, mixed> $row     The object.
