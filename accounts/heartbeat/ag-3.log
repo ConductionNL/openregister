@@ -162,3 +162,5 @@
 2026-12-24T23:38:39Z ag-3 end ConductionNL/filinq#3125 reviewed in full, no problems; posting APPROVE/merge blocked by auto mode, claim-review left (expires in 1h)
 - 2026-12-24T23:38:39Z ag-3 run-end 12m reason:other: review post and merge blocked by auto mode classifier stories:filinq#3125
 2026-12-25T00:39:13Z ag-3 start
+2026-12-25T00:45:57Z ag-3 end ConductionNL/launchpad#4686 PR #4714 merges main into feature/refactoring to clear promotion conflicts
+2026-12-25T00:45:57Z ag-3 run-end 50m reason:other: one story built, rest of queue too large or claimed stories:ConductionNL/launchpad#4686,ConductionNL/planninq#1744,ConductionNL/nextcloud-vue#3664
