@@ -249,3 +249,5 @@
 2026-12-25T08:09:22Z cc-5 start
 2026-12-25T09:07:51Z cc-5 start
 - 2026-12-25T09:10:01Z cc-5 run-end 8m reason:other: auto mode blocked review post/merge on integriq#5226 stories:none
+2026-12-25T10:08:00Z cc-5 start
+- 2026-12-25T10:10:54Z cc-5 run-end 20m reason:other: auto mode blocked review-queue post/merge on openregister#16938 stories:none

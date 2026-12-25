@@ -63,3 +63,6 @@
 2026-12-25T08:44:11Z rc-1 end ConductionNL/openregister#16883 approved (merge left for round: Hydra Gates red); filinq#2988 approved (checks rerunning); dossiq#10170 review done, post blocked by auto mode
 - 2026-12-25T08:44:11Z rc-1 run-end 20m reason:other: auto mode blocked the dossiq#10170 approve+merge post stories:none
 2026-12-25T09:09:28Z rc-7 start
+2026-12-25T09:46:35Z rc-7 end reviews: integriq#5226 approved+merged; FIXED integriq#5095 pipelinq#5572 learniq#3590 humaniq#1725 dossiq#10338 shillinq#4211; CHANGES buildiq#2600 (superseded); memory hydra#931
+- 2026-12-25T09:46:35Z rc-7 run-end 38m reason:other: review queue holds only conflicts, resolved 7 and approved 1 stories:
+2026-12-25T10:09:25Z rc-7 start

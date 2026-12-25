@@ -250,3 +250,5 @@
 2026-12-25T08:58:48Z cb-4 start
 2026-12-25T09:02:29Z cb-4 end ConductionNL/dossiq#10409, keepiq#2491 approved; merge blocked by auto mode, left to merge round
 - 2026-12-25T09:02:29Z cb-4 run-end 8m reason:other: auto mode blocked 'review-queue.py merge' (approved PRs left for merge round) stories:none
+2026-12-25T09:58:15Z cb-4 start
+- 2026-12-25T10:00:20Z cb-4 run-end 3m reason:other: auto mode blocked 'review-queue.py merge' on openregister#16570 (approved+accepted, left to merge round) stories:none
