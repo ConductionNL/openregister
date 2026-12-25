@@ -135,7 +135,7 @@ class HarvestHttpClient {
 		$attempt = 0;
 		while (true) {
 			$attempt++;
-			$wait = $this->attempt(method: $method, url: $url, headers: $headers, attempt: $attempt);
+			$wait = $this->attempt(request: ['method' => $method, 'url' => $url, 'headers' => $headers], attempt: $attempt);
 			if ($wait instanceof ResponseInterface) {
 				return $this->capped(response: $wait);
 			}
@@ -147,18 +147,16 @@ class HarvestHttpClient {
 	/**
 	 * One attempt: the response to return, or the seconds to wait before the next attempt.
 	 *
-	 * @param string                $method  The HTTP method.
-	 * @param string                $url     The URL.
-	 * @param array<string, string> $headers Request headers.
-	 * @param int                   $attempt The attempt number, from 1.
+	 * @param array{method: string, url: string, headers: array<string, string>} $request The HTTP method, the URL and the request headers.
+	 * @param int                                                              $attempt The attempt number, from 1.
 	 *
 	 * @return ResponseInterface|int The response, or the wait.
 	 *
 	 * @throws RuntimeException When the last attempt failed.
 	 */
-	private function attempt(string $method, string $url, array $headers, int $attempt): ResponseInterface|int {
+	private function attempt(array $request, int $attempt): ResponseInterface|int {
 		try {
-			$response = $this->client->request($method, $url, $this->options(headers: $headers));
+			$response = $this->client->request($request['method'], $request['url'], $this->options(headers: $request['headers']));
 		} catch (ConnectException $e) {
 			return $this->afterConnectFailure(error: $e, attempt: $attempt);
 		} catch (RequestException $e) {
