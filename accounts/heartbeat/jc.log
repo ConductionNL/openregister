@@ -77,3 +77,5 @@
 - 2026-12-25T11:51:41Z jc-4 run-end 8m reason:other: auto mode blocked posting an APPROVE review and merge on larpinq#1297; claim released, no story built stories:none
 2026-12-25T12:06:17Z jc-7 start
 2026-12-25T12:13:34Z jc-8 start
+2026-12-25T12:35:03Z jc-8 end ConductionNL/humaniq#1750 PR humaniq#1775 fixes gate 122 on the promotion; thematiq#3758 PR thematiq#3786 three units
+- 2026-12-25T12:35:03Z jc-8 run-end 44m reason:other: time used; review posting blocked by session safety check stories:ConductionNL/humaniq#1750,ConductionNL/thematiq#3758
