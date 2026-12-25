@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Who makes a share on an object's folder: the folder, the caller and the account the share is made in the name of.
+ * Who makes a share on an object's folder: the caller and the account the share is made in the name of.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Rbac
@@ -22,12 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCP\Files\Folder;
-
 /**
- * The folder a share hangs on, the caller, and the account it is made in the name of.
+ * The caller at the object's folder, and the account the share is made in the name of.
  *
- * The sharer is the caller, unless a holder of the right to manage grants
+ * The account is the caller, unless a holder of the right to manage grants
  * shares in the name of the folder's own account.
  *
  * @spec openspec/specs/object-ownership/spec.md
@@ -37,14 +35,12 @@ final class FolderSharer {
 	/**
 	 * Constructor.
 	 *
-	 * @param Folder $folder The object's folder.
-	 * @param string $uid    The caller.
-	 * @param string $sharer The account the share is made in the name of.
+	 * @param FolderCaller $caller  The object's folder and the caller.
+	 * @param string       $account The account the share is made in the name of.
 	 */
 	public function __construct(
-		public readonly Folder $folder,
-		public readonly string $uid,
-		public readonly string $sharer,
+		public readonly FolderCaller $caller,
+		public readonly string $account,
 	) {
 	}//end __construct()
 }//end class

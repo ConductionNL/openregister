@@ -1,7 +1,7 @@
 <?php
 
 /**
- * One share to make on an object's folder: the object, the share type, the permissions and how the caller was admitted.
+ * One share to make on an object's folder: the object and the kind of share.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Rbac
@@ -34,16 +34,12 @@ final class FolderShareAsk {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectEntity $object      The object, which the caller may share.
-	 * @param int          $type        Core share type.
-	 * @param int          $permissions The core permissions the share will carry.
-	 * @param string       $admittedAs  How the caller was admitted (GrantManageGuard::AS_OWNER or AS_HOLDER).
+	 * @param ObjectEntity    $object The object, which the caller may share.
+	 * @param FolderShareKind $kind   The core share type and the permissions the share will carry.
 	 */
 	public function __construct(
 		public readonly ObjectEntity $object,
-		public readonly int $type,
-		public readonly int $permissions,
-		public readonly string $admittedAs = GrantManageGuard::AS_OWNER,
+		public readonly FolderShareKind $kind,
 	) {
 	}//end __construct()
 }//end class

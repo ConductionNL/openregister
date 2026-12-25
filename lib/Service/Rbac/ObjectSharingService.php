@@ -321,8 +321,8 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		$this->assertGrantRequest(request: $request);
 
 		$permissions = $this->withoutReshare(permissions: $request->terms->permissions);
-		$ask = new FolderShareAsk(object: $object, type: self::GRANTABLE_TYPES[$request->type], permissions: $permissions, admittedAs: $admittedAs);
-		$share = $this->shareOnFolder(ask: $ask);
+		$kind = new FolderShareKind(type: self::GRANTABLE_TYPES[$request->type], permissions: $permissions);
+		$share = $this->shareOnFolder(ask: new FolderShareAsk(object: $object, kind: $kind), admittedAs: $admittedAs);
 		$share->setSharedWith(trim($request->shareWith));
 		$share->setPermissions($permissions);
 		$this->applyTerms(share: $share, terms: $request->terms);
@@ -594,7 +594,8 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		$this->requireOwnerOrAdmin(object: $object);
 
 		$permissions = $this->withoutReshare(permissions: $invitation->permissions);
-		$share = $this->shareOnFolder(ask: new FolderShareAsk(object: $object, type: $invitation->shareType(), permissions: $permissions));
+		$kind = new FolderShareKind(type: $invitation->shareType(), permissions: $permissions);
+		$share = $this->shareOnFolder(ask: new FolderShareAsk(object: $object, kind: $kind));
 		$share->setPermissions($permissions);
 		if ($invitation->recipient !== null) {
 			$share->setSharedWith(trim($invitation->recipient));
@@ -635,7 +636,8 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 * schema's rules give the holder ({@see GrantHolderCeiling}). The audit
 	 * row still names the caller and how it was admitted.
 	 *
-	 * @param FolderShareAsk $ask The object, which the caller may share, the core share type, the permissions and how the caller was admitted.
+	 * @param FolderShareAsk $ask        The object, which the caller may share, the core share type and the permissions.
+	 * @param string         $admittedAs How the caller was admitted (GrantManageGuard::AS_OWNER or AS_HOLDER).
 	 *
 	 * @throws InvalidArgumentException When the folder cannot be resolved.
 	 * @throws NotAuthorizedException   When there is no user session, or the share asks for more than the caller holds.
@@ -644,20 +646,19 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	private function shareOnFolder(FolderShareAsk $ask): IShare {
-		$folder = $this->folderToShare(object: $ask->object);
-		$uid = $this->requireCallerUid();
-		$sharer = $uid;
-		if ($ask->admittedAs === GrantManageGuard::AS_HOLDER) {
-			$sharer = $this->holderSharer(ask: $ask, by: new FolderSharer(folder: $folder, uid: $uid, sharer: $uid));
+	private function shareOnFolder(FolderShareAsk $ask, string $admittedAs = GrantManageGuard::AS_OWNER): IShare {
+		$caller = new FolderCaller(folder: $this->folderToShare(object: $ask->object), uid: $this->requireCallerUid());
+		$sharer = $caller->uid;
+		if ($admittedAs === GrantManageGuard::AS_HOLDER) {
+			$sharer = $this->holderSharer(ask: $ask, caller: $caller);
 		}
 
 		// The folder's own account needs no view; ensureFor() returns at once for it.
-		if ($sharer === $uid) {
-			$this->shares->sharerAccess->ensureFor(object: $ask->object, folder: $folder, uid: $uid, permissions: $ask->permissions);
+		if ($sharer === $caller->uid) {
+			$this->shares->sharerAccess->ensureFor(object: $ask->object, folder: $caller->folder, uid: $sharer, permissions: $ask->kind->permissions);
 		}
 
-		return $this->newFolderShare(shareType: $ask->type, by: new FolderSharer(folder: $folder, uid: $uid, sharer: $sharer));
+		return $this->newFolderShare(shareType: $ask->kind->type, by: new FolderSharer(caller: $caller, account: $sharer));
 	}//end shareOnFolder()
 
 	/**
@@ -688,17 +689,17 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	/**
 	 * The account a holder of the right to manage grants shares in the name of, capped by the schema's rules.
 	 *
-	 * @param FolderShareAsk $ask The object and the core permissions the share will carry.
-	 * @param FolderSharer   $by  The object's folder and the caller.
+	 * @param FolderShareAsk $ask    The object and the core permissions the share will carry.
+	 * @param FolderCaller   $caller The object's folder and the caller.
 	 *
 	 * @throws NotAuthorizedException When the share asks for more than the caller holds.
 	 *
 	 * @return string The sharer.
 	 */
-	private function holderSharer(FolderShareAsk $ask, FolderSharer $by): string {
+	private function holderSharer(FolderShareAsk $ask, FolderCaller $caller): string {
 		$ceiling = ($this->shares->holderCeiling
 			?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
-		return $ceiling->sharerFor(object: $ask->object, folder: $by->folder, uid: $by->uid, permissions: $ask->permissions);
+		return $ceiling->sharerFor(object: $ask->object, folder: $caller->folder, uid: $caller->uid, permissions: $ask->kind->permissions);
 	}//end holderSharer()
 
 	/**
@@ -711,10 +712,10 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 */
 	private function newFolderShare(int $shareType, FolderSharer $by): IShare {
 		$share = $this->shares->shareManager->newShare();
-		$share->setNode($by->folder);
+		$share->setNode($by->caller->folder);
 		$share->setShareType($shareType);
-		$share->setSharedBy($by->sharer);
-		if ($by->sharer !== $by->uid) {
+		$share->setSharedBy($by->account);
+		if ($by->account !== $by->caller->uid) {
 			// Core mails an unset share by default: "openregister shared <uuid> with you", from no person.
 			$share->setMailSend(false);
 		}
