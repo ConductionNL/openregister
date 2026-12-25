@@ -655,6 +655,39 @@ class FlowRunControllerTest extends TestCase {
 	}//end testACrossFlowListServesLightRowsWithAnOutcome()
 
 	/**
+	 * The list of every flow's runs serves light rows: no log and no context.
+	 *
+	 * A backfill's child runs each carry a whole issue in their log, so 25 whole
+	 * runs of the instance exhausted the memory limit and the list answered 500.
+	 *
+	 * @return void
+	 */
+	public function testTheListOfEveryFlowsRunsServesLightRows(): void {
+		$this->params(['limit' => '25', 'offset' => '0']);
+
+		$run = new FlowRun();
+		$run->setId(9);
+		$run->setUuid('run-child');
+		$run->setFlowId('flow-upsert');
+		$run->setStatus('completed');
+
+		$this->mapper->expects($this->once())
+			->method('findAllRuns')
+			->willReturnCallback(function (...$args) use ($run): array {
+				$this->assertSame(FlowRunMapper::LIGHT_COLUMNS, $args[0]->columns);
+				return [$run];
+			});
+		$this->mapper->method('outcomeOf')->willReturn('completed');
+
+		$rows = $this->controller->index()->getData()['results'];
+
+		$this->assertSame('completed', $rows[0]['outcome']);
+		foreach (['context', 'log'] as $heavy) {
+			$this->assertArrayNotHasKey($heavy, $rows[0]);
+		}
+	}//end testTheListOfEveryFlowsRunsServesLightRows()
+
+	/**
 	 * One flow's history keeps whole runs: its canvas reads their logs.
 	 *
 	 * @return void

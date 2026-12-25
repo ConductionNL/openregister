@@ -178,6 +178,14 @@ A schema whose `reference` is no longer found upstream MUST answer `reference_no
 - AND it is not overwritten without that confirmation
 - @e2e exclude {PHPUnit}
 
+#### Scenario: Each conflict is taken from the source or kept local
+- GIVEN an update with two conflicting properties `name` and `code`
+- WHEN the update is applied with `resolvedConflicts: ["name"]` and `keptConflicts: ["code"]`
+- THEN `name` takes the source definition and `code` keeps its local definition
+- AND the update is written through the standard update path (version bump, changelog, breaking-change gate)
+- AND a name in either list that is no conflict of this update is refused with 422 `unknown_conflict` and nothing is written
+- @e2e exclude {PHPUnit}
+
 #### Scenario: An upstream format addition is a breaking update
 - GIVEN an imported property `postcode` of type `string` without `format`
 - AND the new upstream adds `format: regex`
