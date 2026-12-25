@@ -139,3 +139,6 @@
 2026-12-25T15:57:26Z rc-5 start
 2026-12-25T15:59:57Z rc-5 end ConductionNL/opencatalogi#3923 released, too large to verify without PHPUnit
 - 2026-12-25T15:59:57Z rc-5 run-end 20m reason:other: remaining stories are large PHP refactors, no vendor/PHPUnit to verify; review queue held only conflict PRs stories:ConductionNL/opencatalogi#3923
+2026-12-25T16:56:04Z rc-5 start
+2026-12-25T17:00:25Z rc-5 end ConductionNL/pipelinq#5645 commented, 5651 waits for a reviewer on another account; planninq#1749 closed; portaliq#5070 reviewed CHANGES (superseded by main)
+- 2026-12-25T17:00:25Z rc-5 run-end 18m reason:other: remaining stories blocked (stacked PR, same-account review) or large PHP work without vendor stories:ConductionNL/planninq#1749,ConductionNL/pipelinq#5645,ConductionNL/dossiq#10351

@@ -211,3 +211,4 @@
 2026-12-25T15:50:22Z rc-4 start
 - 2026-12-25T15:52:27Z rc-4 run-end 14m reason:other: only openregister left on #3664, needs a full run; review queue had only conflicts stories:ConductionNL/nextcloud-vue#3664
 2026-12-25T16:50:15Z rc-4 start
+- 2026-12-25T16:57:20Z rc-4 run-end 10m reason:other: no further story small enough; #16989 already has 13 open PRs; dossiq#10351 needs a library change (QUESTION posted) stories:ConductionNL/pipelinq#5645
