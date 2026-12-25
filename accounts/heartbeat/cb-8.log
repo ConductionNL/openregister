@@ -246,3 +246,4 @@
 2026-12-25T05:27:21Z cb-8 start
 - 2026-12-25T06:02:37Z cb-8 end ConductionNL/portaliq#5143 six gate-122 findings cleared (PR portaliq#5181 into feature/refactoring, head b2dd4884; AccountRecordShape keeps phpmd class complexity under 50; unit suite 8806 OK). Reviews: APPROVE planninq#1732, decidiq#3247, humaniq#1765, dossiq#10405, nextcloud-vue#3678, stackiq#3051, shillinq#4261, opencatalogi#3913, shillinq#4262, stackiq#3052, thematiq#3770; FIXED keepiq#2490 (gate 122 syncLocale, 163633da). Merges blocked by auto mode, left to the coordinator round. portaliq#5085, nextcloud-vue#3672/#3674, shillinq#4235 wait on merges; dossiq#10349 needs the reference stack
 - 2026-12-25T06:02:37Z cb-8 run-end 36m reason:other: review queue empty except promotions too large for one run, one PR per repo done, too little time for another story stories:ConductionNL/portaliq#5143
+2026-12-25T06:28:33Z cb-8 start

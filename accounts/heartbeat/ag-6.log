@@ -175,3 +175,6 @@
 2026-12-25T04:55:57Z ag-6 start
 2026-12-25T05:05:04Z ag-6 end ConductionNL/nextcloud-vue#3676 duplicate of ag-7's PR #3678, released, nothing pushed
 - 2026-12-25T05:05:04Z ag-6 run-end 30m reason:other: no-build story dossiq#10373 needs stack; ncvue#3676 already had PR #3678; review queue holds only promotion/large PRs stories:ConductionNL/dossiq#10373,ConductionNL/nextcloud-vue#3676
+2026-12-25T06:08:05Z ag-6 start (logged in ag.log by mistake)
+2026-12-25T06:08:05Z ag-6 end ConductionNL/planninq#1754 review approved text prepared but approve/merge action blocked by auto mode; claim left
+- 2026-12-25T06:08:05Z ag-6 run-end 25m reason:other: auto mode blocked the approve+merge of planninq#1754 stories:none (reviewed+merged filinq#3149,#3147,#3148 thematiq#3775 humaniq#1766 shillinq#4260)
