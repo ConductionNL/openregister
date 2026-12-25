@@ -2385,3 +2385,5 @@
 - 2026-12-25T06:32:32Z cb-7 run-end 30m reason:other: review posting blocked by session safety check; remaining assigned stories already have open PRs awaiting review stories:ConductionNL/portaliq#5085
 2026-12-25T06:38:14Z cb-1 start
 2026-12-25T07:26:57Z cb-8 start
+2026-12-25T07:32:54Z cb-8 end ConductionNL/hermiq#2632 PR #2641 adds @uses for 4 risky tests; reviewed+merged pipelinq#5627; shillinq#4264 review unclaimed (auto mode blocked approve+merge)
+- 2026-12-25T07:32:54Z cb-8 run-end 22m reason:other: auto mode blocked review approve+merge, stopped reviewing stories:ConductionNL/hermiq#2632,ConductionNL/integriq#5225
