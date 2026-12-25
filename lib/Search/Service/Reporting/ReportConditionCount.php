@@ -1,0 +1,127 @@
+<?php
+
+/**
+ * OpenRegister ReportConditionCount
+ *
+ * Counts the objects of a report section that meet a condition.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\Reporting;
+
+use DateTimeImmutable;
+
+/**
+ * Counts the objects of a report section that meet a condition.
+ *
+ * A condition can compare two fields of one object or a field with `TODAY`,
+ * which the aggregation query cannot express, so the objects are read through
+ * the row reader: it applies the reading user's rights and the row cap, and
+ * objects the user may not read are never counted.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ */
+class ReportConditionCount {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
+	 */
+	public function __construct(
+		private readonly ReportRowReader $reader,
+	) {
+	}//end __construct()
+
+	/**
+	 * The number of objects that meet the condition.
+	 *
+	 * @param ReportSectionSource  $source    The section's data source.
+	 * @param array<string, mixed> $filter    The source filter, narrowed to the period.
+	 * @param ReportCondition      $condition The condition.
+	 * @param DateTimeImmutable    $today     The render date.
+	 *
+	 * @return integer
+	 */
+	public function count(ReportSectionSource $source, array $filter, ReportCondition $condition, DateTimeImmutable $today): int {
+		$groups = $this->groupCounts(source: $source, filter: $filter, condition: $condition, groupBy: null, today: $today);
+
+		return array_sum($groups);
+	}//end count()
+
+	/**
+	 * The number of objects that meet the condition, per value of a field.
+	 *
+	 * @param ReportSectionSource  $source    The section's data source.
+	 * @param array<string, mixed> $filter    The source filter, narrowed to the period.
+	 * @param ReportCondition      $condition The condition.
+	 * @param string|null          $groupBy   The field to group by, or null for one total.
+	 * @param DateTimeImmutable    $today     The render date.
+	 *
+	 * @return array<string, int> Counts by group key, in the order the groups were met.
+	 */
+	public function groupCounts(
+		ReportSectionSource $source,
+		array $filter,
+		ReportCondition $condition,
+		?string $groupBy,
+		DateTimeImmutable $today
+	): array {
+		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$fields = $condition->fields();
+		if ($groupBy !== null) {
+			$fields[] = $groupBy;
+		}
+
+		$counts = [];
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $fields) as $row) {
+			if ($condition->matches(row: $row, today: $today) === false) {
+				continue;
+			}
+
+			$key = self::groupKey(row: $row, groupBy: $groupBy);
+			$counts[$key] = (($counts[$key] ?? 0) + 1);
+		}
+
+		return $counts;
+	}//end groupCounts()
+
+	/**
+	 * The group key of one object: its value of the group field, or empty text.
+	 *
+	 * @param array<string, mixed> $row     The object.
+	 * @param string|null          $groupBy The field to group by.
+	 *
+	 * @return string
+	 */
+	private static function groupKey(array $row, ?string $groupBy): string {
+		if ($groupBy === null) {
+			return '';
+		}
+
+		$value = ReportRowFields::valueOf(row: $row, field: $groupBy);
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return (string) $value;
+	}//end groupKey()
+}//end class

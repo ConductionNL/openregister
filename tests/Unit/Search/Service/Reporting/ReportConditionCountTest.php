@@ -1,0 +1,140 @@
+<?php
+
+/**
+ * Unit test of counting a report section's objects that meet a condition.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use DateTimeImmutable;
+use DateTimeZone;
+use Generator;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
+use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Counts the objects the row reader gives, which are the ones the caller may read.
+ *
+ * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ */
+class ReportConditionCountTest extends TestCase {
+
+	/**
+	 * The objects the reader gives: the caller's readable objects only.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const ROWS = [
+		['category' => 'a', 'deadline' => '2026-12-01', 'doneAt' => null],
+		['category' => 'a', 'deadline' => '2026-12-01', 'doneAt' => '2026-11-30'],
+		['category' => 'b', 'deadline' => '2026-12-20', 'doneAt' => null],
+		['category' => 'b', 'deadline' => '2027-01-20', 'doneAt' => null],
+		['category' => ['not', 'scalar'], 'deadline' => '2026-12-02', 'doneAt' => null],
+	];
+
+	/**
+	 * The fields the reader was asked for.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $askedFields = [];
+
+	/**
+	 * A counter over a reader that yields ROWS for the source filter.
+	 *
+	 * @param array<string, mixed> $expectedFilter The filter the reader must receive.
+	 *
+	 * @return ReportConditionCount
+	 */
+	private function counter(array $expectedFilter): ReportConditionCount {
+		$reader = $this->createMock(ReportRowReader::class);
+		$reader->expects($this->once())->method('pair')->with('zaken', 'case')->willReturn([new Register(), new Schema()]);
+		$reader->expects($this->once())->method('rows')->willReturnCallback(
+			function (Register $register, Schema $schema, array $filter, array $fields) use ($expectedFilter): Generator {
+				$this->assertSame($expectedFilter, $filter);
+				$this->askedFields = $fields;
+				yield from self::ROWS;
+			}
+		);
+
+		return new ReportConditionCount(reader: $reader);
+	}//end counter()
+
+	/**
+	 * The section's data source.
+	 *
+	 * @return ReportSectionSource
+	 */
+	private static function source(): ReportSectionSource {
+		return new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'case']], []);
+	}//end source()
+
+	/**
+	 * The render date.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private static function today(): DateTimeImmutable {
+		return new DateTimeImmutable('2026-12-25 10:00:00', new DateTimeZone('Europe/Amsterdam'));
+	}//end today()
+
+	/**
+	 * Overdue objects are counted from the reader's rows, with the source filter.
+	 *
+	 * @return void
+	 */
+	public function testCountsTheReadableObjectsThatMeetTheCondition(): void {
+		$counter = $this->counter(expectedFilter: ['status' => 'open']);
+
+		$count = $counter->count(self::source(), ['status' => 'open'], new ReportCondition('doneAt IS NULL AND deadline < TODAY'), self::today());
+
+		$this->assertSame(3, $count);
+		$this->assertSame(['doneAt', 'deadline'], $this->askedFields);
+	}//end testCountsTheReadableObjectsThatMeetTheCondition()
+
+	/**
+	 * Grouped counts carry one key per value of the group field.
+	 *
+	 * @return void
+	 */
+	public function testGroupedCountsPerValueOfTheGroupField(): void {
+		$counter = $this->counter(expectedFilter: []);
+
+		$counts = $counter->groupCounts(self::source(), [], new ReportCondition('doneAt IS NULL AND deadline < TODAY'), 'category', self::today());
+
+		$this->assertSame(['a' => 1, 'b' => 1, '' => 1], $counts);
+		$this->assertSame(['doneAt', 'deadline', 'category'], $this->askedFields);
+	}//end testGroupedCountsPerValueOfTheGroupField()
+
+	/**
+	 * Nothing meets the condition: zero, not an error.
+	 *
+	 * @return void
+	 */
+	public function testNoMatchIsZero(): void {
+		$counter = $this->counter(expectedFilter: []);
+
+		$this->assertSame(0, $counter->count(self::source(), [], new ReportCondition("category = 'z'"), self::today()));
+	}//end testNoMatchIsZero()
+}//end class

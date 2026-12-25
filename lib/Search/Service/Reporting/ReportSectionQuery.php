@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use DateTimeImmutable;
 use InvalidArgumentException;
 
 /**
@@ -40,10 +41,12 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
+	 * @param ReportConditionCount|null     $conditions Counts a section's `condition`; without it a condition is refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportDateDifference $dates = null,
+		private readonly ?ReportConditionCount $conditions = null,
 	) {
 	}//end __construct()
 
@@ -53,6 +56,7 @@ class ReportSectionQuery {
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
 	 * @param ReportPeriod         $period  The period.
+	 * @param DateTimeImmutable|null $today The render date `TODAY` reads, resolved once per render; now when not given.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>}
 	 *
@@ -61,19 +65,60 @@ class ReportSectionQuery {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function data(ReportSectionSource $source, array $section, ReportPeriod $period): array {
+	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, ?DateTimeImmutable $today = null): array {
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'series') {
 			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		if (is_string($section['condition'] ?? null) === true && ($type === 'metric' || $type === 'grouped')) {
+			return $this->conditionData(source: $source, section: $section, filter: $filter, today: ($today ?? new DateTimeImmutable('now')));
+		}
+
 		if ($type === 'metric') {
 			return $this->metricData(source: $source, section: $section, filter: $filter);
 		}
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end data()
+
+	/**
+	 * A metric or grouped section that counts only the objects meeting its `condition`.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param DateTimeImmutable    $today   The render date.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the condition is malformed or cannot be counted here.
+	 *
+	 * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+	 */
+	private function conditionData(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
+		if ($this->conditions === null) {
+			throw new InvalidArgumentException('A section condition is not available here');
+		}
+
+		$condition = new ReportCondition(condition: (string)$section['condition']);
+		if ((string)$section['type'] === 'metric') {
+			$value = $this->conditions->count(source: $source, filter: $filter, condition: $condition, today: $today);
+			$metric = self::metricBlock(section: $section, value: $value, decimals: 0);
+
+			return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
+		}
+
+		$groupBy = (string)($section['groupBy'] ?? '');
+		$counts = $this->conditions->groupCounts(source: $source, filter: $filter, condition: $condition, groupBy: $groupBy, today: $today);
+		$groups = [];
+		foreach ($counts as $key => $count) {
+			$groups[] = ['key' => (string)$key, 'value' => $count];
+		}
+
+		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []))];
+	}//end conditionData()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.

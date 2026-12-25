@@ -92,10 +92,11 @@ class ReportTemplateGenerator {
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$sections = $this->sections(template: $template);
 		$resolved = [];
+		$today = new DateTimeImmutable('now');
 		foreach ($sections as $section) {
-			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period);
+			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period, today: $today);
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
+				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear(), today: $today);
 			}
 		}
 
@@ -168,12 +169,13 @@ class ReportTemplateGenerator {
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
 	 * @param ReportPeriod         $period   The period.
+	 * @param DateTimeImmutable    $today    The render date, the same for every section.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period): array {
+	private function resolvedSection(array $template, array $section, ReportPeriod $period, DateTimeImmutable $today): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period);
+		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, today: $today);
 
 		return [
 			'widget' => [
