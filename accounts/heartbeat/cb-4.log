@@ -243,3 +243,4 @@
 - 2026-12-25T06:04:39Z cb-4 end ConductionNL/nextcloud-vue#3674 duplicate of #3675, released; merge of openregister#16570 denied by auto mode
 - 2026-12-25T06:04:39Z cb-4 run-end 12m reason:other: merge denied by auto mode, story already had a PR stories:ConductionNL/nextcloud-vue#3674
 2026-12-25T06:59:06Z cb-4 start
+- 2026-12-25T07:01:12Z cb-4 run-end 12m reason:other: review post/merge of decidiq#3250 denied by auto-mode classifier; claim-review left open stories:ConductionNL/decidiq#3250
