@@ -1,49 +1,26 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-25T14:09:45Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
-ConductionNL/design-system#19	ad82eba867339175b7c3d94ee23ffd3c7df6c6de	-	2026-05-17	main<-dependabot/npm_and_yarn/semantic-release/npm-13.1.5	build(deps-dev): bump @semantic-release/npm from 12.0.2 to 13.1.5	conflict
-ConductionNL/design-system#27	eeccb339bd74ae8c571f444811d386881e3de14e	-	2026-07-16	main<-dependabot/npm_and_yarn/js-beautify-2.0.3	build(deps-dev): bump js-beautify from 1.15.4 to 2.0.3	conflict
-ConductionNL/design-system#28	0a81fa163143102a35f3d1fa1cfbc7836f5894e2	-	2026-07-16	main<-dependabot/npm_and_yarn/semantic-release/github-12.0.9	build(deps-dev): bump @semantic-release/github from 11.0.6 to 12.0.9	conflict
-ConductionNL/planninq#1528	ea9813a298accad40c5910f7ac643b152789b188	-	2026-12-08	main<-dependabot/npm_and_yarn/development/nextcloud/dialogs-8.0.0	chore(deps): bump @nextcloud/dialogs from 7.5.0 to 8.0.0	conflict
-ConductionNL/thematiq#3221	d663c8fd8166a4593fa30807fb2419258d33b416	-	2026-12-09	main<-dependabot/github_actions/actions/checkout-7	chore(deps): bump actions/checkout from 4 to 7	conflict
-ConductionNL/thematiq#3224	f4bc75947d7d1eca1712548ea4b654a2c12b7e68	-	2026-12-09	main<-dependabot/npm_and_yarn/docs/prism-react-renderer-2.4.1	chore(deps): bump prism-react-renderer from 1.3.5 to 2.4.1 in /docs	conflict
-ConductionNL/thematiq#3225	1a2baeb258c1cf3e16bad0060525b7d8ceca69bb	-	2026-12-09	main<-dependabot/npm_and_yarn/docs/clsx-2.1.1	chore(deps): bump clsx from 1.2.1 to 2.1.1 in /docs	conflict
-ConductionNL/buildiq#2364	ee91ae6c79ea1a3b5ee541589e4cd0b6f01e0803	-	2026-12-12	main<-dependabot/npm_and_yarn/nextcloud/eslint-config-9.1.0	build(deps-dev): bump @nextcloud/eslint-config from 9.0.1 to 9.1.0	conflict
-ConductionNL/planninq#1583	0187a622a93c6bbcc49aa441f6231d9a57c756e5	-	2026-12-12	main<-dependabot/npm_and_yarn/nextcloud/eslint-config-9.1.0	chore(deps-dev): bump @nextcloud/eslint-config from 9.0.1 to 9.1.0	conflict
-ConductionNL/portaliq#4324	52de135abef247a6e146ebba2006d054120dd11b	-	2026-12-12	main<-dependabot/npm_and_yarn/nextcloud/eslint-config-9.1.0	chore(deps-dev): bump @nextcloud/eslint-config from 9.0.1 to 9.1.0	conflict
-ConductionNL/design-system#1525	5b4ec8de3b6d0abeb58b08084a93c69a0f9d943e	dependabot[bot]	2026-12-15	main<-dependabot/npm_and_yarn/semantic-release/release-notes-generator-15.0.1	chore(deps-dev): bump @semantic-release/release-notes-generator from 14.1.1 to 1
-ConductionNL/openregister#16211	443a4b509f9bac708d1dc147e09fa832f2a7ed5d	-	2026-12-15	main<-dependabot/npm_and_yarn/nextcloud/eslint-config-9.1.0	chore(deps-dev): bump @nextcloud/eslint-config from 9.0.1 to 9.1.0	conflict
-ConductionNL/pipelinq#5286	d03c5495f7afe2955a578b25104e0d0bb474673d	-	2026-12-15	main<-dependabot/npm_and_yarn/nextcloud/eslint-config-9.1.0	chore(deps-dev): bump @nextcloud/eslint-config from 9.0.1 to 9.1.0	conflict
-ConductionNL/humaniq#1593	3a5449ef7f06503f91e50ce1abb1e7098af5279e	dependabot[bot]	2026-12-16	main<-dependabot/github_actions/docker/setup-buildx-action-4.4.1	chore(deps): bump docker/setup-buildx-action from 3.12.0 to 4.4.1
-ConductionNL/planninq#1660	ade2f77ee5bd53bf1c705062765472338fea55ed	-	2026-12-16	main<-dependabot/npm_and_yarn/npm_and_yarn-42f7b48831	chore(deps): bump the npm_and_yarn group across 1 directory with 3 updates	conflict
-ConductionNL/launchpad#4463	2aa6e7c7724d555c75e277b9e5914ac3172dacda	-	2026-12-17	main<-dependabot/npm_and_yarn/jsdom-31.3.0	build(deps-dev): bump jsdom from 31.0.1 to 31.3.0	conflict
-ConductionNL/launchpad#4467	4b8b16269bea02c0b8e41e4ede56bf759bbfdb4c	-	2026-12-17	main<-dependabot/npm_and_yarn/nextcloud/eslint-config-9.1.0	build(deps-dev): bump @nextcloud/eslint-config from 9.0.1 to 9.1.0	conflict
-ConductionNL/versioniq#1157	0b3f4ddd5ae599118ba1cb8803075e5a12a76bef	-	2026-12-19	main<-dependabot/npm_and_yarn/playwright/test-1.66.0	chore(deps-dev): bump @playwright/test from 1.65.2 to 1.66.0	conflict
-ConductionNL/openregister#16492	7f5b7ce7046d8da77e34a0565a202a3f539c37bf	-	2026-12-20	main<-feature/historic-audit-trail-import	docs(openspec): historic import carries each row's past changes into the audit t	conflict
-ConductionNL/buildiq#2539	e666a49152b0b92703514586410ffc5a6ac1d1fb	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
-ConductionNL/dossiq#10170	b0ee85026ecb90a04026e2bcdbd285cafc9fc0b5	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
-ConductionNL/keepiq#2360	7a9cdfac86e8c6b5fddac7f30f53662774c0d195	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/launchpad#4577	5cda22a6bba4c7f2dfdf88013dfa55076ced9f19	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
-ConductionNL/integriq#5034	89241f128d733dd0e2310e20090a55a915049c48	-	2026-12-22	main<-dependabot/composer/symfony/var-exporter-8.2.2	build(deps): bump symfony/var-exporter from 7.4.27 to 8.2.2	conflict
-ConductionNL/integriq#5035	262c712c91fde4b6295a0dc97cf7e1d8e1418f1c	-	2026-12-22	main<-dependabot/composer/symfony/options-resolver-8.2.0	build(deps): bump symfony/options-resolver from 7.4.22 to 8.2.0	conflict
-ConductionNL/thematiq#3700	a748f2c44412a428055dd55220c18f043464c815	-	2026-12-22	main<-dependabot/npm_and_yarn/vite-8.4.4	chore(deps-dev): bump vite from 8.4.2 to 8.4.4	conflict
-ConductionNL/decidiq#3223	d5f0ea620314141d96cedb19edfc9e12f3c240ec	-	2026-12-23	main<-feature/proxy-revoke-notice	feat(voting): tell the holder when a proxy is revoked	conflict
-ConductionNL/pipelinq#5575	5360b446b032b1b7150bc11f9f0807525e05b0b9	-	2026-12-23	main<-feature/portal-request-type-widgets	feat(portal): draw the request type as cards and its lists as pills	conflict
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-25T15:06:13Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
+ConductionNL/portaliq#4324	8c680c3fcf38a40ad2a96c25440088bd9593e5e3	-	2026-12-12	main<-dependabot/npm_and_yarn/nextcloud/eslint-config-9.1.0	chore(deps-dev): bump @nextcloud/eslint-config from 9.0.1 to 9.1.0	conflict
+ConductionNL/portaliq#4329	bb73cc7d2a6815b7a4753e4f536ce21650a27452	-	2026-12-12	main<-dependabot/npm_and_yarn/npm_and_yarn-956cec6efe	chore(deps): bump minimatch from 10.2.6 to 11.0.22 in the npm_and_yarn group acr	conflict
+ConductionNL/openregister#16595	c268b5799d57339795cad118d84716cbc4625935	-	2026-12-21	main<-feature/fix-main-green-openregister-phpmd-coupling-20261221-cb7b	refactor(phpmd): six classes below the coupling limit (wiring, DestructionServic	conflict
+ConductionNL/openregister#16606	c57bd17d5c8b86a417c6d4c5cb74f0de529995fc	-	2026-12-21	main<-feature/fix-main-modularity-baseline-1221	chore: drop duplicate flows-doc entries and component-map rows	conflict
 ConductionNL/integriq#5129	1200dba17638731280aaa362e5e1e62036936ba9	-	2026-12-24	feature/refactoring<-feature/refactor-iq-cc2f-20261224	refactor(sync): split SynchronizationService::processSynchronizationObject	conflict
-ConductionNL/integriq#5194	285a7c00949efa4e0a37cacff98ec60ec24f7c55	-	2026-12-24	main<-feature/17002/publish-tail-join	refactor(flows): shared publish and note tails meet at a join step	conflict
-ConductionNL/nextcloud-vue#3670	80736fd00310e6522e5978dea25bf7d746fa77f4	-	2026-12-24	development<-feature/3667/eyebrow-source-tasks-today	feat(index-page,tasks-widget): eyebrow names the endpoint value, tasks card show	conflict
-ConductionNL/nextcloud-vue#3673	095e20d35361ad7f9b4de8559a5f1749dd07c2cf	-	2026-12-24	development<-feature/3672/widget-preview-samples-timeout	test(gallery): load only the two widget registrations the samples test needs	conflict
-ConductionNL/openregister#17068	ceb6c9f37a3e44310e3b622d604154573ab9a165	-	2026-12-24	main<-feature/16976/or-phpunit-failures	fix(ci): bump shared workflow pins to the fixed diff scope	conflict
-ConductionNL/pipelinq#5581	7a5bd9a54cc4004686ed2fdbdf3de49c91ae298e	-	2026-12-24	main<-feature/sla-first-response-met-1	fix: disabled POS provider, overdue callback reminders, Contacts card after firs	conflict
-ConductionNL/pipelinq#5587	d5cbe479f0352dd41cfab1f36004af3d2f3e04e6	-	2026-12-24	main<-feature/portal-request-type-details	feat(portal): a bug asks when and how many people, an application its start (PtT	conflict
-ConductionNL/pipelinq#5589	5513aae9b851131093b8c94e2d6e65e4be3dd055	-	2026-12-24	main<-feature/refactoring	feat: promote feature/refactoring	conflict
+ConductionNL/launchpad#4678	1db386b26fa6f2bce701057b79715aab44849d9b	-	2026-12-24	main<-dependabot/npm_and_yarn/pinia-4.1.1	chore(deps): bump pinia from 4.1.0 to 4.1.1	conflict
+ConductionNL/launchpad#4683	9924f740302a12d796c4c801d9b13c3cff94f258	-	2026-12-24	main<-dependabot/npm_and_yarn/vue/server-renderer-3.5.48	chore(deps-dev): bump @vue/server-renderer from 3.5.47 to 3.5.48	conflict
+ConductionNL/openregister#16934	b7ce6e01ecb1cbe62ceaf175eab69c397f6a48d7	-	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage	conflict
+ConductionNL/openregister#17018	755c06c590dd779d75835b1b2de1ebcb8d6df3ad	-	2026-12-24	main<-feature/17005/flow-lookup-without-session	docs(openspec): archive three finished changes	conflict
+ConductionNL/portaliq#5044	4266b27b8c244106c673afca98cf49aff449fbe6	-	2026-12-24	main<-feature/mijn-conduction-account-security	feat(site): the account page shows how your own sign-in is protected (PtAccount)	conflict
+ConductionNL/portaliq#5061	6b8c6b84e563fb3b2f27d4d6d16d5a12b408ef7a	rubenvdlinde	2026-12-24	main<-feature/environment-facts-board-words	feat(site): mijn-conduction words the environment facts as the board does (PtEnv
 ConductionNL/portaliq#5070	d5499548c594cfc7d000103ea4eb474350490def	-	2026-12-24	main<-feature/page-head-row-link	feat(site): a page head button may open an address from the visitor's own row (P	conflict
-ConductionNL/shillinq#4210	bea230acc3523f1254454ac81e330db559a0d0fe	-	2026-12-24	main<-feature/test-coverage	feat: promote feature/test-coverage	conflict
 ConductionNL/stackiq#3012	468bbb97d17f25bbbfbe1d76600db89eabe0041b	cc-8	2026-12-24	main<-feature/view-enrichment-meta-cc8-0624	feat(views): enriched view answers carry _meta and _enrichment metadata
-ConductionNL/hermiq#2653	f0c0c7055f14117d99b934f42d91e9218335f21a	dependabot[bot]	2026-12-25	main<-dependabot/npm_and_yarn/npm_and_yarn-63fec6de56	chore(deps): bump axios from 1.20.0 to 1.23.0 in the npm_and_yarn group across 1
-ConductionNL/humaniq#1776	949f05c287d75fe3899cd1f0d45f0977eaf6cf48	jc-4	2026-12-25	feature/refactoring<-fix/1750-sig-units-jc4	refactor: bring seven changed units back under the maintainability limits
-ConductionNL/larpinq#1468	a1c0e8f555836c39f0eefffb9a1bdee168397c0a	dependabot[bot]	2026-12-25	main<-dependabot/npm_and_yarn/npm_and_yarn-6d4715f85e	chore(deps): bump the npm_and_yarn group across 1 directory with 2 updates
-ConductionNL/larpinq#1469	f44a5eb691ed86caae3e35aee7cc1a1521e15425	cb-1	2026-12-25	feature/refactoring<-feature/1465/class-complexity-under-limit	refactor(phpmd): two classes under the complexity limit
-ConductionNL/launchpad#4718	095ef160a01d15970c97d9e1d80063d6e73c094d	ag-5	2026-12-25	main<-feature/4656/launchpad-phpunit-attributes-1221	test: drop docblock @uses duplicated by attributes
-ConductionNL/pipelinq#5635	0d54a861851c685fa777a258a5e41c1843e9a410	jc-5	2026-12-25	feature/refactoring<-feature/5617/berichtenbox-queue-jc5	refactor: split BerichtenboxService::queueOutboundMessage
-ConductionNL/pipelinq#5639	b5d83bcf83bf2d5a3c82edd133110f66d4b5f847	-	2026-12-25	feature/performance<-feature/5625/worklist-summary-collaborator	refactor(worklist): move the header sentence into WorkSummary (phpmd)	conflict
-ConductionNL/portaliq#5193	19c81a2724b28aaf4d3f2294e81416015d0999ee	-	2026-12-25	feature/refactoring<-feature/5143/cb7-destination-intake-units	refactor(intake): DestinationIntake units within the unit bounds	conflict
-ConductionNL/thematiq#3785	3bcf39e79285c3f5c13dcc2c3b07abcbd390bbc7	-	2026-12-25	feature/refactoring<-feature/3758/dark-palette-units-jc4	refactor(dark-palette): five units under the size bound	conflict
+ConductionNL/buildiq#2622	f6d84706f9b8c226f9a13bcd48e5310c0baa1bde	-	2026-12-25	feature/refactoring<-feature/2621/merge-main-into-refactoring	chore: merge main into feature/refactoring for the promotion	conflict
+ConductionNL/filinq#3156	339b8d3947a2a96e557435725a73784e0de0860e	-	2026-12-25	main<-dependabot/npm_and_yarn/npm_and_yarn-63fec6de56	chore(deps): bump axios from 1.21.1 to 1.23.0 in the npm_and_yarn group across 1	conflict
+ConductionNL/larpinq#1469	807e631d37790e45fd94eca4359aee8119ac631c	-	2026-12-25	feature/refactoring<-feature/1465/class-complexity-under-limit	refactor(phpmd): two classes under the complexity limit	conflict
+ConductionNL/larpinq#1470	2235c4fc8c2a092f9688c2943e2b2eb2c0166f9b	ag-1	2026-12-25	main<-feature/1207/raise-php-platform-pin	build(composer): raise the php platform pin to 8.4.29
+ConductionNL/learniq#3624	10ebeeb5da95f594b28f04ea7832696686f0e6fa	coordinator	2026-12-25	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/opencatalogi#3920	5dd66e56511c6f7978355196faf39d79c6cc1eac	jc-2	2026-12-25	main<-feature/3919/opencatalogi-gates-spec-and-throws	fix(gates): spec tags and a clearer store method name for main's Hydra Gates
+ConductionNL/pipelinq#5642	e45742f6aa1e176c78f608b07faf4921c43877c6	ag-1	2026-12-25	main<-feature/1207/raise-php-platform-pin	build(composer): raise the php platform pin to 8.4.29
+ConductionNL/pipelinq#5644	ef3b80cb02fd204781a6ef84a4d7fe32ac46a9c1	-	2026-12-25	feature/refactoring<-feature/5643/merge-main-into-refactoring	chore: merge main into feature/refactoring for the promotion	conflict
+ConductionNL/planninq#1762	7930fba585e5631d48e98ec24656ca7396b4a4a6	ag-1	2026-12-25	main<-feature/1207/raise-php-platform-pin	build(composer): raise the php platform pin to 8.4.29
+ConductionNL/stackiq#3069	93740bbce90f7cd8ba0a4f5a8cfc26f4d3f40448	ag-1	2026-12-25	main<-feature/1207/raise-php-platform-pin	build(composer): raise the php platform pin to 8.4.29
+ConductionNL/thematiq#3789	b0ac883883b0547fa26ab1b88fe47f460650dba0	ag-1	2026-12-25	main<-feature/1207/raise-php-platform-pin	build(composer): raise the php platform pin to 8.4.29
+ConductionNL/versioniq#1222	83ad976b9d9465c3e4235f5457d41b521c90c4e6	ag-1	2026-12-25	main<-feature/1207/raise-php-platform-pin	build(composer): raise the php platform pin to 8.4.29

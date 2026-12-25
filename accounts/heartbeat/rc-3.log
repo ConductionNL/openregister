@@ -843,3 +843,6 @@
 2026-12-25T13:42:03Z rc-3 start
 2026-12-25T13:53:38Z rc-3 end ConductionNL/launchpad#4736,#4737 humaniq#1775 approved; shillinq#4241 and versioniq#1219 checked and released (waiting on CI / another account's review)
 - 2026-12-25T13:53:38Z rc-3 run-end 16m reason:other: review queue empty, remaining promotion stories waiting on CI or a reviewer from another account stories:ConductionNL/shillinq#4241,ConductionNL/versioniq#1219
+2026-12-25T14:41:19Z rc-3 start
+2026-12-25T14:49:39Z rc-3 end ConductionNL/buildiq#2539 and portaliq#5070 reviewed (CHANGES: unresolvable conflict, duplicate of main); nextcloud-vue#3664, openregister#16989, thematiq#3741 checked and released with progress comments
+- 2026-12-25T14:49:39Z rc-3 run-end 9m reason:other: review queue left only PRs claimed by other workers; remaining stories wait on merges, a design decision or a reference stack stories:ConductionNL/nextcloud-vue#3664,ConductionNL/openregister#16989,ConductionNL/thematiq#3741

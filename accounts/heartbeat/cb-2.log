@@ -254,3 +254,6 @@
 2026-12-25T13:44:17Z cb-2 start
 2026-12-25T13:51:27Z cb-2 end none approved thematiq#3786 launchpad#4739
 - 2026-12-25T13:51:27Z cb-2 run-end 12m reason:other: week budget at 97%, queue left only dependabot conflicts stories:none
+2026-12-25T14:44:21Z cb-2 start
+2026-12-25T14:50:44Z cb-2 end ConductionNL/portaliq#5069 resolved main conflict, reviewed in full, posted FIXED (handed back to cb-8)
+- 2026-12-25T14:50:44Z cb-2 run-end 16m reason:other: week budget at 97%, one conflict PR fixed and reviewed; remaining queue items are conflicts/reds stories:none

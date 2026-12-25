@@ -175,3 +175,6 @@
 2026-12-25T13:28:32Z rc-1 start
 2026-12-25T13:55:12Z rc-1 end reviews: APPROVE learniq#3631 keepiq#2490; shillinq#4241 checked and released
 - 2026-12-25T13:55:12Z rc-1 run-end 33m reason:other: review queue holds only old dependabot conflict PRs; git fetch on the shallow clone stalled ~15m (blobless clone fixed it) stories:ConductionNL/shillinq#4241
+2026-12-25T14:27:42Z rc-1 start
+2026-12-25T14:51:41Z rc-1 end review: buildiq#2539 CHANGES, launchpad#4577 FIXED, pipelinq#5587 FIXED+approved (diff empty, already in main); versioniq#1219 claimed and released (done, waits for promotion #1215 checks)
+- 2026-12-25T14:51:41Z rc-1 run-end 25m reason:tool-limit stories:ConductionNL/versioniq#1219

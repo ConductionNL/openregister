@@ -203,3 +203,5 @@
 2026-12-25T14:05:19Z ag-2 end ConductionNL/dossiq#10421 released, PR #10423 already open and approved by ag-2
 - 2026-12-25T14:05:19Z ag-2 run-end 30m reason:other: reviews done (openregister#17097, dossiq#10423, decidiq#3256, buildiq#2598 approved); review queue left with a promotion waiting on checks and two nextcloud-vue PRs; stories picked were already built by others; first 20 minutes lost to a slow state-branch fetch stories:ConductionNL/dossiq#10351,ConductionNL/dossiq#10421
 2026-12-25T14:28:34Z ag-2 start
+2026-12-25T14:32:36Z ag-2 end ConductionNL/integriq#5129 reviewed: CHANGES, duplicate of the refactor already in the base
+- 2026-12-25T14:32:36Z ag-2 run-end 15m reason:other: review queue left only large conflict PRs, no time for a full review stories:none
