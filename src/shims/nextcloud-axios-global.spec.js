@@ -1,4 +1,4 @@
-/**
+/*!
  * The global script's `@nextcloud/axios` shim hands out the real shared client
  * with the XSRF cookie read already off, so the global script's lazy tabs and
  * cards send at once without the entry importing axios.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 jest.mock('@nextcloud/axios-actual', () => jest.requireActual('@nextcloud/axios'), {
 	virtual: true,
 })

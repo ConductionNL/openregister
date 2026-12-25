@@ -1,4 +1,4 @@
-/**
+/*!
  * OrganisationLifecycleDialog names the action in its heading, text and
  * confirm button, runs it on confirm and hands the answer on, shows a refusal
  * under the text, and closes without running when cancelled or dismissed.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of a confirm dialog's wiring.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import OrganisationLifecycleDialog from './OrganisationLifecycleDialog.vue'
 import { runLifecycleAction } from '../../services/organisationLifecycle.js'

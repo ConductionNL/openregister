@@ -1,4 +1,4 @@
-/**
+/*!
  * The Flows page's Import flows and Export actions: declared in the manifest,
  * admin only, and backed by a handler CnAppRoot receives.
  *

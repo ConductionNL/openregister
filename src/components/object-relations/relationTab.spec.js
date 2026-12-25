@@ -1,4 +1,4 @@
-/**
+/*!
  * relationTab binds a tab to one object (reloading it when the object
  * changes), builds the object's API URLs, formats dates, and keeps the
  * failure state; storeRelationTab reads its items and loading flag from the
@@ -9,6 +9,7 @@
  *
  * @spec exclude Unit test of client-side tab plumbing.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { objectKey } from '../../store/modules/object-relations/relationCache.js'
 import { relationTab, storeRelationTab } from './relationTab.js'

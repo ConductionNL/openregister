@@ -1,4 +1,4 @@
-/**
+/*!
  * The pure helpers of the portable-flows client: the file name and the words
  * the import dialog uses for each outcome.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	actionLabel,
 	exportFilename,

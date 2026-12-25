@@ -1,4 +1,4 @@
-/**
+/*!
  * QualityPageFrame shows the page's heading, then exactly one of the states
  * before its content: nothing selected, loading, nothing to show, or the
  * content itself; a page without a selector skips the "select" state.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of the quality pages' shared frame.
  */
+
 import { mount } from '@vue/test-utils'
 import QualityPageFrame from './QualityPageFrame.vue'
 import { qualityStore } from '../../store/store.js'
