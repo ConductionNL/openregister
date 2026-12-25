@@ -185,3 +185,5 @@
 2026-12-25T06:49:24Z ag-5 start
 2026-12-25T07:03:20Z ag-5 end ConductionNL/larpinq#1453 no concrete untested class; scenario gaps need a stack; released
 - 2026-12-25T07:03:20Z ag-5 run-end 19m reason:other: no story buildable without a reference stack (perf/coverage); review queue empty stories:ConductionNL/larpinq#1453
+2026-12-25T07:53:09Z ag-5 end ConductionNL/launchpad#4672 StoreDescriptorBuilderTest PR #4721; portaliq#5185 already built by ag-8 (#5186, approved); dossiq#10373 released (needs refstack)
+- 2026-12-25T07:53:09Z ag-5 run-end 14m reason:other: remaining stories need reference stack or phpunit vendor, ending early stories:ConductionNL/launchpad#4672
