@@ -307,3 +307,5 @@
 2026-12-25T15:42:40Z jc-3 end review ConductionNL/buildiq#2620 and ConductionNL/dossiq#10406 approved; hermiq#2343 conflict released
 - 2026-12-25T15:42:40Z jc-3 run-end 15m reason:other: two reviews posted, remaining stories are large code refactors left for a fresh run stories:none
 2026-12-25T16:38:18Z jc-3 start
+2026-12-25T16:50:51Z jc-3 end ConductionNL/stackiq#3041 gate 122 (91 units) too big for one run, progress comment left; 6 reviews posted
+- 2026-12-25T16:50:51Z jc-3 run-end 16m reason:other: reviews done, only story assigned to me needs a 91-unit maintainability split stories:ConductionNL/stackiq#3041
