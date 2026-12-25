@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionRetention;
@@ -188,7 +189,11 @@ class DeletedListingTest extends TestCase {
 		$b      = $this->object('b');
 		$schema = new Schema();
 		$this->objects->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
-			->with(10, 20, false, false, $filter)->willReturn(['objects' => [5 => $a, 9 => $b], 'total' => 25]);
+			->with(
+				$this->callback(static fn (ListQuery $page): bool => $page->limit === 10 && $page->offset === 20),
+				['rbac' => false, 'multitenancy' => false],
+				$filter
+			)->willReturn(['objects' => [5 => $a, 9 => $b], 'total' => 25]);
 		$this->render->expects($this->once())->method('redactWriteOnlyFromRows')->with([$a, $b], false);
 		$this->authorizer->method('resolveSchema')->willReturn($schema);
 		$window = new DeletionWindow(

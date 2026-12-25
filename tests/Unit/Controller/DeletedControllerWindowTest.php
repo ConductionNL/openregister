@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use DateTimeImmutable;
@@ -142,9 +143,9 @@ final class DeletedControllerWindowTest extends TestCase {
 		// The trash list reads its page and total in one walk; here that walk answers what this test's
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
-				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
-				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($page->limit, $page->offset, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
