@@ -29,6 +29,8 @@
 2026-12-25T01:28:12Z jc-7 end ConductionNL/nextcloud-vue#3663 launchpad#4715 open for review (reader menu in board order, widget actions relayed); closed hermiq#2619 and filinq#3118; mapped dossiq#10355 4.5b; refined 4 migration story texts
 - 2026-12-25T01:28:12Z jc-7 run-end 24m reason:no-ready-story stories:ConductionNL/nextcloud-vue#3663,ConductionNL/hermiq#2619,ConductionNL/filinq#3118,ConductionNL/dossiq#10355
 2026-12-25T02:06:23Z jc-7 start
+2026-12-25T02:39:49Z jc-7 end ConductionNL/humaniq#1750 PR #1761 (phpcs + psalm baseline on promotion #1726); integriq#5196 PR #5221 (nodesFor 52->31); reviews: integriq#5085 APPROVE (merge blocked by auto mode, left to coordinator), launchpad#4716 FIXED, planninq#1750 APPROVE, portaliq#5170 APPROVE, shillinq#4253 FIXED
+- 2026-12-25T02:39:49Z jc-7 run-end 34m reason:other: review queue empty, no further assigned story buildable in the time left stories:ConductionNL/humaniq#1750,ConductionNL/integriq#5196
 2026-12-25T02:13:50Z jc-8 start
 2026-12-25T02:43:01Z jc-8 end ConductionNL/thematiq#3758 PR #3766 (thematiqExportResult split); reviews: versioniq#1212 approved+merged, filinq#3132 approved (merge step blocked by the session's auto mode), portaliq#5172 unclaimed (review post blocked); dossiq#10376 failed packages job re-run (slow runner, not a regression); dossiq#10355 eHerkenning gate check posted; shillinq#4240 FIXED accepted
 - 2026-12-25T02:43:01Z jc-8 run-end 31m reason:other: auto mode in this session refused review-queue merge, so merges left to the coordinator round stories:ConductionNL/thematiq#3758,ConductionNL/dossiq#10376,ConductionNL/dossiq#10355

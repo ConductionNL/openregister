@@ -127,3 +127,5 @@
 2026-12-25T01:33:44Z rc-2 start
 2026-12-25T01:59:03Z rc-2 end ConductionNL/portaliq#5143 PR #5172 takes 24 gate 122 findings, released; ConductionNL/keepiq#2487 PR #2488 clears 3 phpmd violations, claim kept; ConductionNL/larpinq#1454 closed after #1458; filinq#3125 reviewed and merged; integriq#5085 approve+merge blocked by auto mode, unclaimed
 - 2026-12-25T01:59:03Z rc-2 run-end 31m reason:other: auto mode blocked the approve-and-merge of promotion integriq#5085; rest of queue empty, stories done or released stories:ConductionNL/portaliq#5143,ConductionNL/keepiq#2487,ConductionNL/larpinq#1454,ConductionNL/dossiq#10351,ConductionNL/filinq#3086
+2026-12-25T02:34:12Z rc-2 start
+- 2026-12-25T02:35:30Z rc-2 run-end 6m reason:no-ready-story (review queue empty; assigned stories blocked or done: filinq#3086 reds belong to other stories, dossiq#10351 waits on #10352, burndown already measured 00:23Z; rest are large 40/50-priority stories left for fresh runs) stories:none
