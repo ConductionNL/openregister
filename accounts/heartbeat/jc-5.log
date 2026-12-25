@@ -262,3 +262,5 @@
 2026-12-25T11:55:29Z jc-5 start
 2026-12-25T11:58:10Z jc-5 run-end 6m reason:other: auto mode classifier blocked review-queue.py merge; no work done stories:none
 2026-12-25T12:55:19Z jc-5 start
+2026-12-25T13:06:43Z jc-5 end reviews 8 dependabot PRs reviewed (6 approve, 2 changes)
+- 2026-12-25T13:06:43Z jc-5 run-end 25m reason:queue-partly-reviewed stories:none
