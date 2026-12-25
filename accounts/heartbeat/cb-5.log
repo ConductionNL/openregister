@@ -262,3 +262,6 @@
 2026-12-25T16:04:16Z cb-5 start
 2026-12-25T16:07:13Z cb-5 end ConductionNL/openregister#16570 resolved conflict (pushed e470a7100), review post blocked by safety check, claim released
 - 2026-12-25T16:07:13Z cb-5 run-end 12m reason:other: review post blocked by auto-mode safety check stories:none
+2026-12-25T17:05:44Z cb-5 start
+2026-12-25T17:05:44Z cb-5 budget-stop n/a/99%
+- 2026-12-25T17:05:44Z cb-5 run-end 0m reason:other: budget-stop week 99% stories:none

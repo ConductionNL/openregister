@@ -101,3 +101,6 @@
 - 2026-12-25T16:43:36Z rc-7 run-end 40m reason:other: time budget; review queue held only conflicts already resolved by another worker; portaliq#5086 taken by rc-8 stories:ConductionNL/opencatalogi#3923
 2026-12-25T16:48:31Z rc-3 end ConductionNL/versioniq#1154,thematiq#3697,shillinq#4277 approved; portaliq#5070 CHANGES (duplicate of hostField on main)
 - 2026-12-25T16:48:31Z rc-3 run-end 8m reason:other: review queue empty or claimed by other workers, no stories picked stories:none
+2026-12-25T17:03:12Z rc-3 end ConductionNL/pipelinq#5648 PR 5652 open, awaiting review
+- 2026-12-25T17:03:12Z rc-3 run-end 30m reason:story-done-next-taken stories:ConductionNL/pipelinq#5648,ConductionNL/nextcloud-vue#3664(released)
+2026-12-25T17:09:52Z rc-7 start

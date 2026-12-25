@@ -1164,3 +1164,21 @@
 2026-12-25T16:39:05Z launchpad feature/refactoring #4577 held: new red: PHP Quality (phpmd);
 2026-12-25T16:39:18Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
 2026-12-25T16:39:22Z larpinq feature/refactoring #1443 held: new red: PHP Quality (phpmd);
+2026-12-25T17:05:54Z dossiq feature/refactoring #10170 held: new red: Install packages on a clean instance;
+2026-12-25T17:05:57Z dossiq feature/refactoring #10170 red told on dossiq#10348 (story #10376)
+2026-12-25T17:06:11Z pipelinq feature/performance #5624 held: new red: Frontend Tests (unit);
+2026-12-25T17:06:18Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T17:06:58Z learniq feature/performance #3559 held: changes: changes requested by ag-7 on head 4ae3f211
+2026-12-25T17:07:09Z learniq feature/refactoring PROMOTED #3624
+2026-12-25T17:07:21Z portaliq feature/refactoring #4846 held: new red: Hydra Gates;
+2026-12-25T17:07:24Z portaliq feature/refactoring #4846 red told on portaliq#5080 (story #5185)
+2026-12-25T17:07:30Z portaliq feature/test-coverage #4847 held: new red: validate;
+2026-12-25T17:07:33Z portaliq feature/test-coverage #4847 red told on portaliq#5080 (story #5194)
+2026-12-25T17:07:49Z thematiq feature/refactoring #3773 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T17:08:31Z buildiq feature/refactoring #2539 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T17:08:44Z hermiq feature/performance #2551 held: needs-review: fixed by ag-5; a second worker reviews the fix (promotion)
+2026-12-25T17:08:56Z hermiq feature/refactoring #2521 held: new red: PHP Quality (phpstan) PHP Quality (psalm);
+2026-12-25T17:09:27Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-25T17:09:38Z larpinq feature/refactoring #1443 held: new red: PHP Quality (phpmd);
+2026-12-25T17:09:48Z versioniq feature/refactoring #1215 held: new red: Hydra Gates Quality Report;
+2026-12-25T17:09:51Z versioniq feature/refactoring #1215 red told on versioniq#1206 (story #1219)
