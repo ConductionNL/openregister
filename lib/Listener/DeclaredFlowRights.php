@@ -61,8 +61,19 @@ class DeclaredFlowRights {
 			return null;
 		}
 
-		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
+		return $this->graphOf(flow: $flow);
 	}//end documentOf()
+
+	/**
+	 * A flow's graph as a document.
+	 *
+	 * @param Flow $flow The flow.
+	 *
+	 * @return array{nodes: array, edges: array}
+	 */
+	private function graphOf(Flow $flow): array {
+		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
+	}//end graphOf()
 
 	/**
 	 * Refuse unless the caller may author every step, when the graph differs from the stored one.
@@ -79,7 +90,7 @@ class DeclaredFlowRights {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function assertMayAuthor(Flow $flow, ?array $stored): void {
-		$document = $this->documentOf(flow: $flow);
+		$document = $this->graphOf(flow: $flow);
 		if ($this->unchanged(document: $document, stored: $stored) === true) {
 			return;
 		}
@@ -98,12 +109,12 @@ class DeclaredFlowRights {
 	/**
 	 * Whether the declared graph equals the stored one.
 	 *
-	 * @param array<string, mixed>|null $document The declared graph.
+	 * @param array<string, mixed>      $document The declared graph.
 	 * @param array<string, mixed>|null $stored   The stored graph, or null on a first import.
 	 *
 	 * @return bool
 	 */
-	private function unchanged(?array $document, ?array $stored): bool {
+	private function unchanged(array $document, ?array $stored): bool {
 		return $stored !== null && json_encode($stored) === json_encode($document);
 	}//end unchanged()
 

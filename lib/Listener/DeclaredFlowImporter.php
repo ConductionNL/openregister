@@ -107,7 +107,7 @@ class DeclaredFlowImporter {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
-private function upsert(array $declaration, string $schemaSlug): void {
+	private function upsert(array $declaration, string $schemaSlug): void {
 		$run = $this->runFor(declaration: $declaration, schemaSlug: $schemaSlug);
 		$existing = $this->findDeclared(run: $run);
 		$flow = ($existing ?? $this->parts->factory->newFlow(run: $run));
