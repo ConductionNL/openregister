@@ -43,3 +43,5 @@
 2026-12-25T05:59:33Z jc-6 start
 2026-12-25T07:07:12Z jc-7 start
 2026-12-25T07:13:37Z jc-8 start
+2026-12-25T07:34:13Z jc-8 end ConductionNL/dossiq#10355 4.5b built: PDF evidence and case-link refusal, PR dossiq#10415 waits for review
+- 2026-12-25T07:34:13Z jc-8 run-end 58m reason:other: time budget used, story PR handed to review stories:ConductionNL/dossiq#10355
