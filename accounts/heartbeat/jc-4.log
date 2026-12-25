@@ -425,3 +425,5 @@
 - 2026-12-25T18:57:33Z jc-4 run-end 17m reason:other: remaining stories claimed by other workers or need an uninstalled toolchain, review queue empty stories:ConductionNL/portaliq#5202
 - 2026-12-25T19:09:05Z jc-4 review approved promotions integriq#5143 and larpinq#1443
 2026-12-25T19:45:35Z jc-4 start
+- 2026-12-25T19:47:33Z jc-4 end - nothing workable: assigned PRs are with other workers or the merge round, review queue empty, remaining stories need a missing toolchain, the demo sweep or have no open items
+- 2026-12-25T19:47:33Z jc-4 run-end 5m reason:no-ready-story stories:none
