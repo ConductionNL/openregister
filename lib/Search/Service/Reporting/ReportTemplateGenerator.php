@@ -43,7 +43,6 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules;
 
 /**
  * Turns a report template and a period into a rendered report.
@@ -156,9 +155,9 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
-		if ($type === 'grouped' && array_key_exists('metrics', $section) === true) {
+		if ($type === 'grouped') {
 			// Each entry is checked up front, so an unknown metric is named in a 400 rather than half a report.
-			AggregationQueryRules::assertValidMetricsList(metrics: (is_array($section['metrics']) === true ? $section['metrics'] : []), timeBucketed: false);
+			ReportSectionQuery::assertMetrics(section: $section);
 		}
 
 		if ($type === 'metric') {

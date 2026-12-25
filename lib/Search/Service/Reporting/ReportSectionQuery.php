@@ -266,6 +266,25 @@ class ReportSectionQuery {
 	}//end metricsList()
 
 	/**
+	 * Refuse a section whose `metrics` list holds an entry the engine cannot compute.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an entry is malformed or names an unknown metric.
+	 */
+	public static function assertMetrics(array $section): void {
+		if (array_key_exists('metrics', $section) === false) {
+			return;
+		}
+
+		$metrics = (is_array($section['metrics']) === true ? $section['metrics'] : []);
+		$layout  = new AggregationLayout(groupBy: ['field' => (string)($section['groupBy'] ?? '')], metrics: $metrics);
+		AggregationQuery::create(metric: AggregationQuery::METRIC_COUNT, field: null, filter: [], layout: $layout);
+	}//end assertMetrics()
+
+	/**
 	 * The field a metric reads; count reads none.
 	 *
 	 * @param array<string, mixed> $section The section.
