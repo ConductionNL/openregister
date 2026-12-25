@@ -188,41 +188,38 @@
 					<div class="form-editor">
 						<FormCheckboxField
 							:modelValue="configuration.sendCloudEvent !== false"
+							:label="t('openregister', 'Send as CloudEvent')"
 							:hint="
 								t(
 									'openregister',
 									'Wrap webhook payload in CloudEvents format for better interoperability',
 								)
 							"
-							@update:modelValue="updateSendCloudEvent">
-							{{ t('openregister', 'Send as CloudEvent') }}
-						</FormCheckboxField>
+							@update:modelValue="updateSendCloudEvent" />
 
 						<FormCheckboxField
 							v-if="!ownerView"
 							:modelValue="configuration.waitForResponse === true"
+							:label="t('openregister', 'Wait for response')"
 							:hint="
 								t(
 									'openregister',
 									'Wait for webhook response before continuing (required for request/response flows)',
 								)
 							"
-							@update:modelValue="updateWaitForResponse">
-							{{ t('openregister', 'Wait for response') }}
-						</FormCheckboxField>
+							@update:modelValue="updateWaitForResponse" />
 
 						<FormCheckboxField
 							v-if="!ownerView"
 							:modelValue="configuration.allowPrivateTargets === true"
+							:label="t('openregister', 'Allow private/loopback targets')"
 							:hint="
 								t(
 									'openregister',
 									'Disable the SSRF guard for this webhook so it can deliver to private, loopback or link-local addresses (e.g. http://localhost:8000). Only enable this for local testing.',
 								)
 							"
-							@update:modelValue="updateAllowPrivateTargets">
-							{{ t('openregister', 'Allow private/loopback targets') }}
-						</FormCheckboxField>
+							@update:modelValue="updateAllowPrivateTargets" />
 
 						<FormSelectField
 							v-model="selectedRetryPolicy"
