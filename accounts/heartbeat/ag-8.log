@@ -230,3 +230,5 @@
 2026-12-24T23:28:03Z ag-8 end ConductionNL/humaniq#1756 gates fix in humaniq#1757 (closed #1754, eslint green); end ConductionNL/learniq#3621 psalm+PHPUnit fix in learniq#3622; nextcloud-vue#3664 checked, 4 PRs in review, claim released; hydra#858 still waits on OR #16844/#16928 and Ruben
 - 2026-12-24T23:28:03Z ag-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/humaniq#1754,ConductionNL/humaniq#1756,ConductionNL/learniq#3621,ConductionNL/nextcloud-vue#3664
 2026-12-25T00:10:53Z ag-8 start
+- 2026-12-25T00:25:28Z ag-8 end ConductionNL/planninq#1744 gate 16 + 122 fix for promotion #1732 in planninq#1747 (awaits review), claim released; review of planninq#1746 done but auto mode blocked posting APPROVE+merge, unclaimed
+- 2026-12-25T00:25:28Z ag-8 run-end 25m reason:other: reviews blocked by auto mode, remaining assigned stories need a Nextcloud stack longer than the run left stories:ConductionNL/planninq#1744
