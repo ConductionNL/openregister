@@ -87,3 +87,4 @@
 2026-12-25T13:16:56Z rc-8 start
 2026-12-25T13:56:34Z rc-8 end reviews: 16 approvals posted (portaliq#5010, versioniq#1205, hermiq#2609 #2611 #2612 #2613 #2616, buildiq#2612 #2613, pipelinq#5624 promotion, nextcloud-vue#3666 #3660, integriq#5149); launchpad#3706 #3708 and thematiq#3219 marked superseded with hold; decidiq#3198 already approved by rc
 - 2026-12-25T13:56:34Z rc-8 run-end 40m reason:other: review queue empty apart from conflicts, too little time left for a story stories:
+- 2026-12-25T13:57:45Z rc-8 correction: the end line above should say 13 approvals, not 16 (the list it gives is right)
