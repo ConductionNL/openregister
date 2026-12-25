@@ -256,3 +256,5 @@
 2026-12-25T05:24:16Z jc-1 start
 - 2026-12-25T05:27:15Z jc-1 run-end 8m reason:other: auto mode blocked posting review APPROVE + merge on hermiq#2637; review claim left open stories:none
 2026-12-25T06:29:46Z jc-1 start
+2026-12-25T07:24:45Z jc-1 start
+- 2026-12-25T07:26:06Z jc-1 run-end 5m reason:other: auto mode blocked review post/merge on learniq#3627 stories:none
