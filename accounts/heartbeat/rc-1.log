@@ -163,3 +163,6 @@
 2026-12-25T09:32:50Z rc-1 end none review of portaliq#5188 read in full (approve) but posting and merging was stopped by auto mode; nextcloud-vue#3674 duplicate of #3675, released
 - 2026-12-25T09:32:50Z rc-1 run-end 15m reason:other: review post/merge blocked by auto mode, remaining stories need a stack stories:none
 2026-12-25T10:26:40Z rc-1 start
+2026-12-25T10:52:10Z rc-1 end ConductionNL/filinq#3085 six units split, PR #3162 into feature/refactoring awaiting review
+2026-12-25T10:52:10Z rc-1 end ConductionNL/portaliq#5070 and ConductionNL/integriq#5129 reviewed, CHANGES (duplicates of work already on the base)
+- 2026-12-25T10:52:10Z rc-1 run-end 27m reason:other: an approve-and-merge on dossiq#7975 was stopped by auto mode, review unclaimed stories:ConductionNL/shillinq#4241,ConductionNL/nextcloud-vue#3674,ConductionNL/filinq#3085,ConductionNL/.github#1173
