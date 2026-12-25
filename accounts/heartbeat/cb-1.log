@@ -272,3 +272,5 @@
 2026-12-25T12:37:32Z cb-1 start
 2026-12-25T12:52:21Z cb-1 end review-queue 9 reviews: versioniq#1157,1159 approved, #1155 changes (psalm 7 gives 267 issues), pipelinq#4979, filinq#2827,2829,2833, humaniq#1498,1500 approved
 - 2026-12-25T12:52:21Z cb-1 run-end 15m reason:other: review queue worked, time and context used stories:none
+2026-12-25T14:37:42Z cb-1 start
+- 2026-12-25T14:43:27Z cb-1 run-end 20m reason:other: week at 97%, review queue worked (integriq#5031,5037 and thematiq#3787 and portaliq#5195 approved, decidiq#3165 conflict fixed) stories:none

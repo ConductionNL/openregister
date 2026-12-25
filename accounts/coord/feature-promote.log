@@ -1088,3 +1088,13 @@
 2026-12-25T14:16:25Z larpinq feature/refactoring #1443 red told on larpinq#1451 (story #1465)
 2026-12-25T14:16:32Z planninq feature/refactoring #1733 held: new red: Hydra Gates Quality Report;
 2026-12-25T14:16:35Z planninq feature/refactoring #1733 red told on planninq#1740 (story #1749)
+2026-12-25T14:36:57Z dossiq feature/performance #10406 held: new red: Frontend Tests (unit);
+2026-12-25T14:37:00Z dossiq feature/performance #10406 red told on dossiq#10348 (story #10407)
+2026-12-25T14:37:14Z pipelinq feature/performance #5624 held: new red: Frontend Tests (unit);
+2026-12-25T14:38:21Z portaliq feature/test-coverage #4847 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T14:38:36Z thematiq feature/refactoring #3773 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T14:38:39Z thematiq feature/refactoring #3773 red told on thematiq#3740 (story #3774)
+2026-12-25T14:39:31Z keepiq feature/refactoring PROMOTED #2360
+2026-12-25T14:40:21Z hermiq feature/refactoring #2521 held: new red: PHP Quality (phpstan) PHP Quality (psalm);
+2026-12-25T14:40:55Z larpinq feature/refactoring #1443 held: new red: PHP Quality (phpmd);
+2026-12-25T14:41:08Z planninq feature/refactoring #1733 held: new red: Hydra Gates Quality Report;
