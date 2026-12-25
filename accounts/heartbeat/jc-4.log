@@ -428,3 +428,5 @@
 - 2026-12-25T19:47:33Z jc-4 end - nothing workable: assigned PRs are with other workers or the merge round, review queue empty, remaining stories need a missing toolchain, the demo sweep or have no open items
 - 2026-12-25T19:47:33Z jc-4 run-end 5m reason:no-ready-story stories:none
 2026-12-25T20:45:28Z jc-4 start
+2026-12-25T20:49:45Z jc-4 end ConductionNL/keepiq#2501 approved review
+- 2026-12-25T20:49:45Z jc-4 run-end 20m reason:other: remaining review queue is large conflicting PRs, one already taken stories:ConductionNL/keepiq#2501
