@@ -1,0 +1,5 @@
+2026-12-25T19:36:16Z ag-7 end ConductionNL/integriq#5244 archive PR integriq#5261 opened
+2026-12-25T19:36:16Z ag-7 end ConductionNL/opencatalogi#3922 last unit done, draft #3925 replaced by ready #3932
+2026-12-25T19:36:16Z ag-7 end ConductionNL/openregister#16954 five units in PR openregister#17148 into feature/refactoring
+2026-12-25T19:36:16Z ag-7 end ConductionNL/hydra#863 portaliq#4996 gate 122 from 32 to 0 findings, pushed dfbf1ca1
+- 2026-12-25T19:36:16Z ag-7 run-end 31m reason:other: every remaining story I may take waits on review, merge or the coordinator, and the context is large after four builds stories:ConductionNL/integriq#5244,ConductionNL/opencatalogi#3922,ConductionNL/openregister#16954,ConductionNL/hydra#863
