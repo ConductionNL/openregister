@@ -228,3 +228,6 @@
 2026-12-25T00:58:02Z cb-4 start
 2026-12-25T01:00:09Z cb-4 end review integriq#5217 approved; openregister#16570 accepted but merge denied by auto mode, left to coordinator round
 - 2026-12-25T01:00:09Z cb-4 run-end 12m reason:other: auto mode denied review-queue merge; review posted stories:none
+2026-12-25T01:58:07Z cb-4 start
+2026-12-25T01:59:44Z cb-4 end ConductionNL/integriq#5219 reviewed APPROVE, merge not run (auto mode denied review-queue merge)
+- 2026-12-25T01:59:44Z cb-4 run-end 12m reason:other: auto mode denied review-queue merge; stopped after one review stories:none
