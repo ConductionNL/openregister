@@ -289,3 +289,6 @@
 - 2026-12-24T22:33:23Z cb-7 end ConductionNL/versioniq#1208 PR #1211 (ListVersions::renderTable split) into feature/refactoring, ready for review
 - 2026-12-24T22:33:23Z cb-7 run-end 37m reason:other: two steps done, review queue empty, other assigned stories wait on reviews or Ruben stories:ConductionNL/.github#1188,ConductionNL/versioniq#1208
 2026-12-25T00:19:39Z cb-7 start
+- 2026-12-25T00:36:47Z cb-7 end ConductionNL/planninq#1746 reviewed APPROVE; merge blocked by auto mode, left for the coordinator round
+- 2026-12-25T00:36:47Z cb-7 end ConductionNL/openregister#16976 main PHPUnit legs skipped behind red frontend snapshots (#16891); QUESTION on rate-limit rule conflict (needs-ruben); opened #17076 for 3 ADR-013 edges
+- 2026-12-25T00:36:47Z cb-7 run-end 41m reason:other: QUESTION posted on the story, review queue left only the 210-file promotion, too little time for another story stories:ConductionNL/planninq#1746,ConductionNL/openregister#16976,ConductionNL/openregister#17076
