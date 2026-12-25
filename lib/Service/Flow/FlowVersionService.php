@@ -119,6 +119,13 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	private readonly ?FlowTriggerFieldsCheck $fields;
 
 	/**
+	 * Re-declares each trigger's runAs for the user acting on a version.
+	 *
+	 * @var FlowTriggerValidatorInterface|null
+	 */
+	private readonly ?FlowTriggerValidatorInterface $validator;
+
+	/**
 	 * Wraps each transition in one transaction.
 	 *
 	 * @var IDBConnection
@@ -155,6 +162,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$this->triggers  = $graphs->triggers;
 		$this->semver    = $graphs->semver;
 		$this->fields    = $graphs->fields;
+		$this->validator = $graphs->validator;
 		$this->published = new FlowPublishedState(pin: $this->pin, logger: $this->logger);
 	}//end __construct()
 
@@ -253,6 +261,9 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		if (($options instanceof FlowPublishOptions) === false || $bump !== null || $publishedBy !== null) {
 			$options = new FlowPublishOptions(publishedBy: $publishedBy, bump: $bump);
 		}
+
+		// The acting user re-declares each trigger's runAs, or is refused as a save is.
+		$this->validator?->validate(flow: $flow);
 
 		$run = new FlowPublishRun(flow: $flow, options: $options);
 		$run->graph = $this->graphOf(flow: $flow);
@@ -441,6 +452,9 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 */
 	#[\Override]
 	public function createDraft(Flow $flow): FlowVersion {
+		// The acting user re-declares each trigger's runAs, or is refused as a save is.
+		$this->validator?->validate(flow: $flow);
+
 		return $this->transactional(
 			work: fn (): FlowVersion => $this->storeDraft(flow: $flow),
 			failure: ['action' => 'create a draft of', 'flow' => (string)$flow->getUuid()]

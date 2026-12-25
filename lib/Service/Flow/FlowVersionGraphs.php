@@ -38,6 +38,7 @@ final class FlowVersionGraphs {
 	 * @param FlowTriggerIndex    $triggers The derived trigger rows.
 	 * @param FlowSemanticVersion $semver   What to call the version that results.
 	 * @param FlowTriggerFieldsCheck|null $fields The publish check of watched trigger fields.
+	 * @param FlowTriggerValidatorInterface|null $validator Re-declares each trigger's runAs for the acting user.
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
@@ -47,6 +48,7 @@ final class FlowVersionGraphs {
 		public readonly FlowTriggerIndex $triggers,
 		public readonly FlowSemanticVersion $semver,
 		public readonly ?FlowTriggerFieldsCheck $fields=null,
+		public readonly ?FlowTriggerValidatorInterface $validator=null,
 	) {
 	}//end __construct()
 }//end class
