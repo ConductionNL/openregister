@@ -1,1 +1,0 @@
-- 2026-12-25T11:21:54Z mijn-conduction-build-r2-1222 (pool jc-7) NOTE pipelinq#5588 MERGED; it carried #5575 and #5587 (stacked), so both are now contained in main (empty diff): merge or close them as superseded. Lane PRs left open: portaliq#5051 (after #5031).
