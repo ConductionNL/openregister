@@ -30,3 +30,7 @@
 2026-12-25T17:25:21Z ag-1 end ConductionNL/openregister#16978 split one interface, PR opened
 - 2026-12-25T17:25:21Z ag-1 run-end 25m reason:other: remaining ready stories already have PRs awaiting review/merge or need a reference stack stories:ConductionNL/openregister#16978
 2026-12-25T18:10:49Z ag-8 start
+2026-12-25T18:41:14Z ag-8 end ConductionNL/larpinq#1465 PR larpinq#1472 into feature/refactoring clears gates 8, 16 and 122 on promotion #1443
+2026-12-25T18:41:14Z ag-8 end ConductionNL/portaliq#5201 PR portaliq#5206 into feature/refactoring brings the six CMS units within gate 122
+- 2026-12-25T18:41:14Z ag-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/larpinq#1465,ConductionNL/portaliq#5201
+2026-12-25T18:56:36Z ag-6 start

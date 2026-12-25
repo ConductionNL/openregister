@@ -98,3 +98,5 @@
 2026-12-25T17:53:13Z rc-8 end reviews: APPROVE openregister#17144 (MagicRbacQueryInterface split), dossiq#10429 (docs OAS copy); FIXED portaliq#5030 (tasks.md conflict with main); unclaimed portaliq#4998 (my account already acted author-side; new head needs another login) and portaliq#5147 (already FIXED at its head by jc); no story built
 - 2026-12-25T17:53:13Z rc-8 run-end 38m reason:other: review queue held only promotions and conflicts already taken; time used on reviews and a hung state fetch (hydra#932) stories:
 2026-12-25T18:17:06Z rc-8 start
+2026-12-25T18:49:11Z rc-8 end ConductionNL/openregister#16989 merged main into nine stuck spec-gate PRs (#16905 #16911 #16879 #16907 #16926 #16894 #16896 #16897 #16902) whose checks were cancelled on 24 Dec; gate 102 passes on main; gate 46 and 14 covered by #16926 and #16905; claim released. Fixed phpcs on assigned red opencatalogi#3930 (7a21af22); its phpstan red is the trait case of .github#1199
+- 2026-12-25T18:49:11Z rc-8 run-end 38m reason:other: story waits on reviews of its nine refreshed PRs; assigned red PR fixed stories:ConductionNL/openregister#16989,ConductionNL/opencatalogi#3930
