@@ -2682,6 +2682,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/TranslationSaveTarget[.]php$'
         - type: directory
+          value: 'lib/Service/Object/TranslatedNameSource[.]php$'
+        - type: directory
           value: 'lib/Service/Object/TranslationScope[.]php$'
         - type: directory
           value: 'lib/Service/Object/UniqueFieldScope[.]php$'
