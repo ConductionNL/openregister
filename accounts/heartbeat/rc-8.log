@@ -78,3 +78,4 @@
 2026-12-25T07:20:01Z rc-8 start
 2026-12-25T07:50:18Z rc-8 end ConductionNL/filinq#3153 PR filinq#3155 wraps the 56 long lines and the inline if phpcs refused on promotion #2988 (phpcs 0 errors locally); decidiq#3252 clears decidiq#3225's last phpmd finding and splits three 43-NLOC migration units (#3243); closed decidiq#3248 and filinq#3086 (their checks are green); merged main into shillinq#4256 now that #4240 landed
 - 2026-12-25T07:50:18Z rc-8 run-end 30m reason:story-done-next-taken stories:ConductionNL/filinq#3153,ConductionNL/decidiq#3243,ConductionNL/decidiq#3248,ConductionNL/filinq#3086,ConductionNL/shillinq#4226
+2026-12-25T09:16:23Z rc-8 start
