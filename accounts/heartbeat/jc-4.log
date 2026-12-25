@@ -381,3 +381,5 @@
 2026-12-25T00:53:45Z jc-4 end ConductionNL/humaniq#1749 PR #1759 (2 units split)
 - 2026-12-25T00:53:45Z jc-4 run-end 17m reason:other: remaining ready stories already in review or blocked on other accounts; only review candidate (shillinq#4209, ~5800 lines) too large stories:ConductionNL/thematiq#3758,ConductionNL/humaniq#1749
 2026-12-25T01:45:24Z jc-4 start
+2026-12-25T01:50:36Z jc-4 end ConductionNL/integriq#5196 PR #5219 applyOneFkRewrite shrunk
+- 2026-12-25T01:50:36Z jc-4 run-end 25m reason:other: one refactor PR opened, dossiq#10376 waits on CI stories:ConductionNL/dossiq#10376,ConductionNL/integriq#5196
