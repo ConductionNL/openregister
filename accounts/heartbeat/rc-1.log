@@ -136,3 +136,6 @@
 2026-12-24T22:27:50Z rc-1 start
 - 2026-12-24T22:29:15Z rc-1 run-end 8m reason:other: auto mode blocked review post+merge again (dossiq#10390 approved in analysis, not posted) stories:none
 2026-12-24T23:27:56Z rc-1 start
+2026-12-25T00:27:24Z rc-1 start
+2026-12-25T00:30:34Z rc-1 end review keepiq#2485, larpinq#1457 approved; merge blocked by auto mode
+- 2026-12-25T00:30:34Z rc-1 run-end 8m reason:other: auto mode blocked review-queue merge; two approvals posted stories:none

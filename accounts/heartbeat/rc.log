@@ -25,3 +25,9 @@
 2026-12-25T00:13:54Z rc-7 end none; review of keepiq#2483 done (approve, one yellow note) but posting it was refused by the sandbox (gh authenticates as bobdebouwer-conduction, not reinecluade-conduction); unclaimed it. thematiq#3742 re-measured: item 1 (login logo tokens) is already on main; items 2-4 still open, need a rendered stack
 - 2026-12-25T00:13:54Z rc-7 run-end 20m reason:other: review post refused (gh identity is bobdebouwer-conduction, not rc's login); stopped stories:
 2026-12-25T00:17:16Z rc-8 start
+2026-12-25T00:25:00Z rc-8 end ConductionNL/integriq#5213 closed: target checks green on #5085
+2026-12-25T00:25:00Z rc-8 end ConductionNL/.github#1185 burndown 2026-12-25 pushed (4/20 green); opened .github#1197; review of planninq#1746 blocked by auto mode, unclaimed
+- 2026-12-25T00:25:00Z rc-8 run-end 42m reason:other: review post blocked by auto mode, time budget reached stories:ConductionNL/integriq#5213,ConductionNL/.github#1185
+2026-12-25T00:34:28Z rc-2 start
+2026-12-25T00:38:32Z rc-2 end ConductionNL/filinq#3108 DocumentEventTranslator cleared (e83a8138f), tests not run (no vendor)
+- 2026-12-25T00:38:32Z rc-2 run-end 25m reason:other: time budget, review queue only held an oversized promotion stories:ConductionNL/filinq#3108,ConductionNL/dossiq#10351
