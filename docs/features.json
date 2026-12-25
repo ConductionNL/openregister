@@ -110,11 +110,11 @@
   {
     "slug": "schema-import",
     "title": "Schema import",
-    "summary": "You import Schema.org, OpenAPI, or GGM models with automatic dialect detection.",
+    "summary": "You import Schema.org, OpenAPI, or GGM models with automatic dialect detection, and fetch schemas live from providers such as the developer.overheid.nl schemas, the GGM and schema.org.",
     "status": "stable",
-    "docsUrl": "openspec/specs/schema-import/spec.md",
+    "docsUrl": "docs/Features/schema-import.md",
     "title_nl": "Schema importeren",
-    "summary_nl": "Je importeert Schema.org-, OpenAPI- of GGM-modellen met automatische dialectherkenning."
+    "summary_nl": "Je importeert Schema.org-, OpenAPI- of GGM-modellen met automatische dialectherkenning, en haalt schema's direct op bij bronnen zoals de schema's van developer.overheid.nl, het GGM en schema.org."
   },
   {
     "slug": "oas-generation",

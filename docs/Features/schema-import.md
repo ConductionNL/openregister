@@ -19,9 +19,11 @@ instead of hand-writing JSON Schema. Two dialects ship today —
 *Gemeentelijk Gegevensmodel*) objecttypes — and the importer interface is
 pluggable, so DCAT/SKOS/ZGW dialects are follow-up additions.
 
-Both vocabularies ship as **bundled, versioned snapshots** inside the app
-(`lib/Resources/schemaorg/`, `lib/Resources/ggm/`). Imports are therefore
-deterministic and require **no network egress** at import time.
+The `/api/schema-import/...` endpoints below read **bundled, versioned
+snapshots** inside the app (`lib/Resources/schemaorg/`,
+`lib/Resources/ggm/`), so those imports are deterministic and need no
+network egress. Schemas can also be imported live from a source you
+choose, through [schema providers](#schema-providers).
 
 ## Schema.org import
 
@@ -128,6 +130,41 @@ three-way merge that never silently destroys local work:
   [schema versioning](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/schema-migration/spec.md)
   version bump / changelog / breaking-change gate apply as for any other
   update.
+
+## Schema providers
+
+A schema provider is a source that schemas are imported from. It records
+how to reach the source (its kind), how to read it (its dialect), the
+kind-specific settings, the licence and the slug prefix. A provider never
+stores a credential, only whether one is needed.
+
+Three presets are available: `don` (the developer.overheid.nl schemas, kind
+`json-schema-tree`), `ggm` (kind `ggm-release`) and `schemaorg` (kind
+`rdf-vocabulary`). An administrator can add custom providers of these kinds:
+`json-schema-url`, `json-schema-tree`, `openapi-document`, `objecttypen-api`
+and `rdf-vocabulary`.
+
+| Request | What it does |
+|---|---|
+| `GET /api/schema-providers` | Lists the providers. Open to every user. |
+| `POST /api/schema-providers` | Adds a custom provider. Admin only. |
+| `PUT /api/schema-providers/{id}` | Changes a custom provider. Admin only. |
+| `DELETE /api/schema-providers/{id}` | Removes a custom provider. Admin only. |
+| `POST /api/schema-providers/{id}/probe` | Checks that the source can be reached. |
+| `GET /api/schema-providers/{id}/browse` | Lists what the source offers. |
+| `POST /api/schema-providers/{id}/preview` | Shows what an import would create. |
+| `POST /api/schema-providers/{id}/import` | Imports the chosen schemas. |
+
+Imports from a provider fetch the source over the network. Fetching goes
+through a URL guard, and the result is kept in a cache. Imports from a
+provider record their provenance and can be updated from the source in the
+same way as the imports above.
+
+## What schema import does not do
+
+- It imports schemas, not object data.
+- It does not validate objects against the source. The source only shapes the schema.
+- JSON-LD output stays the read-side output described in [JSON-LD](./json-ld.md).
 
 ## Authorization
 
