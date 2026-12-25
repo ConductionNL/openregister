@@ -226,3 +226,5 @@
 2026-12-25T20:32:14Z ag-2 end ConductionNL/larpinq#1465 closed after promotion #1443 merged
 - 2026-12-25T20:32:14Z ag-2 run-end 14m reason:no-ready-story (every ready story already has a PR in flight or waits on review/merge) stories:ConductionNL/larpinq#1465
 2026-12-25T21:29:11Z ag-2 start
+2026-12-25T21:33:09Z ag-2 end no story taken: queue empty, assigned stories already have PRs awaiting review
+- 2026-12-25T21:33:09Z ag-2 run-end 14m reason:no-ready-story stories:none
