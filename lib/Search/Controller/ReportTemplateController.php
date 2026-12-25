@@ -34,6 +34,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
 use OCA\OpenRegister\Search\Controller\Support\ReportsControllerServices;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
@@ -46,6 +47,8 @@ use OCP\IRequest;
 
 /**
  * REST endpoint that renders a report template over a period.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It joins the request, the template loader, the parameters and the generator.
  */
 class ReportTemplateController extends Controller {
 	/**
@@ -90,12 +93,11 @@ class ReportTemplateController extends Controller {
 
 		try {
 			$period = $this->period();
-			$template = $this->templateData(identifier: $templateId);
+			$template = $this->boundTemplate(identifier: $templateId);
 			$rendered = $this->generator->generate(
 				template: $template,
 				period: $period,
-				format: strtolower((string)$this->request->getParam(key: 'format', default: 'pdf')),
-				parameters: $this->parameters()
+				format: strtolower((string)$this->request->getParam(key: 'format', default: 'pdf'))
 			);
 		} catch (\Throwable $e) {
 			return $this->failures->response(templateId: $templateId, error: $e);
@@ -105,20 +107,23 @@ class ReportTemplateController extends Controller {
 	}//end generate()
 
 	/**
-	 * The values of the template's declared parameters, if any were sent.
+	 * The template with the sent parameter values bound into its filters.
+	 *
+	 * @param string $identifier Numeric id, uuid or slug.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When `parameters` is not a map.
+	 * @throws InvalidArgumentException When `parameters` is not a map or a value is refused.
+	 * @throws DoesNotExistException When the caller cannot see the template or it does not exist.
 	 */
-	private function parameters(): array {
+	private function boundTemplate(string $identifier): array {
 		$values = $this->request->getParam(key: 'parameters', default: []);
 		if (is_array($values) === false) {
 			throw new InvalidArgumentException('`parameters` MUST be a map of parameter name to value');
 		}
 
-		return $values;
-	}//end parameters()
+		return (new ReportParameters())->bind(template: $this->templateData(identifier: $identifier), values: $values);
+	}//end boundTemplate()
 
 	/**
 	 * The requested period: `dateRange.from`/`to`, else the calendar `year`.

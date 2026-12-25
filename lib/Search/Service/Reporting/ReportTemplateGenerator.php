@@ -80,7 +80,6 @@ class ReportTemplateGenerator {
 	 * @param array<string, mixed> $template The template object's data.
 	 * @param ReportPeriod         $period   The period, both bounds inclusive dates.
 	 * @param string               $format   One of `ReportRenderService::FORMATS`.
-	 * @param array<string, mixed> $parameters The values of the template's declared parameters.
 	 *
 	 * @return array{mime: string, filename: string, bytes: string}
 	 *
@@ -90,8 +89,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function generate(array $template, ReportPeriod $period, string $format, array $parameters = []): array {
-		$template = ReportParameters::bind(template: $template, values: $parameters);
+	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$sections = $this->sections(template: $template);
 		$resolved = [];
 		foreach ($sections as $section) {

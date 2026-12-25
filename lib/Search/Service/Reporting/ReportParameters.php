@@ -62,21 +62,15 @@ final class ReportParameters {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function bind(array $template, array $values): array {
-		$bound = self::resolve(declared: self::declared(template: $template), values: $values);
+	public function bind(array $template, array $values): array {
+		$bound = $this->resolve(declared: $this->declared(template: $template), values: $values);
 
-		$dataSource = ($template['dataSource'] ?? null);
-		if (is_array($dataSource) === true && is_array($dataSource['filters'] ?? null) === true) {
-			$template['dataSource']['filters'] = self::replace(node: $dataSource['filters'], bound: $bound);
+		if (isset($template['dataSource']) === true) {
+			$template['dataSource'] = $this->withFilters(entry: $template['dataSource'], bound: $bound);
 		}
 
-		$sections = ($template['sections'] ?? null);
-		if (is_array($sections) === true) {
-			foreach ($sections as $index => $section) {
-				if (is_array($section) === true && is_array($section['filters'] ?? null) === true) {
-					$template['sections'][$index]['filters'] = self::replace(node: $section['filters'], bound: $bound);
-				}
-			}
+		if (is_array($template['sections'] ?? null) === true) {
+			$template['sections'] = array_map(fn (mixed $section): mixed => $this->withFilters(entry: $section, bound: $bound), $template['sections']);
 		}
 
 		return $template;
@@ -93,7 +87,7 @@ final class ReportParameters {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function declared(array $template): array {
+	public function declared(array $template): array {
 		$list = ($template['parameters'] ?? []);
 		if (is_array($list) === false) {
 			throw new InvalidArgumentException('A template\'s `parameters` MUST be a list.');
@@ -101,28 +95,40 @@ final class ReportParameters {
 
 		$declared = [];
 		foreach ($list as $parameter) {
-			$name = '';
-			if (is_array($parameter) === true) {
-				$name = (string)($parameter['name'] ?? '');
-			}
-
-			if ($name === '') {
-				throw new InvalidArgumentException('Every template parameter MUST have a `name`.');
-			}
-
-			$type = (string)($parameter['type'] ?? 'string');
-			if (in_array(needle: $type, haystack: self::TYPES, strict: true) === false) {
-				throw new InvalidArgumentException(
-					sprintf('Parameter `%s` MUST have a type of: %s', $name, implode(', ', self::TYPES))
-				);
-			}
-
-			$parameter['type'] = $type;
-			$declared[$name] = $parameter;
+			$entry = $this->declaration(parameter: $parameter);
+			$declared[$entry['name']] = $entry;
 		}
 
 		return $declared;
 	}//end declared()
+
+	/**
+	 * One declaration, checked: it has a name and a known type.
+	 *
+	 * @param mixed $parameter The declared parameter.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When it has no name or an unknown type.
+	 */
+	private function declaration(mixed $parameter): array {
+		$entry = ['name' => '', 'type' => 'string'];
+		if (is_array($parameter) === true) {
+			$entry = $parameter + $entry;
+		}
+
+		if ((string)$entry['name'] === '') {
+			throw new InvalidArgumentException('Every template parameter MUST have a `name`.');
+		}
+
+		if (in_array(needle: $entry['type'], haystack: self::TYPES, strict: true) === false) {
+			throw new InvalidArgumentException(
+				sprintf('Parameter `%s` MUST have a type of: %s', (string)$entry['name'], implode(', ', self::TYPES))
+			);
+		}
+
+		return $entry;
+	}//end declaration()
 
 	/**
 	 * The typed value of every declared parameter.
@@ -134,51 +140,70 @@ final class ReportParameters {
 	 *
 	 * @throws InvalidArgumentException When a value is missing, wrongly typed or undeclared.
 	 */
-	private static function resolve(array $declared, array $values): array {
-		foreach (array_keys($values) as $name) {
-			if (isset($declared[(string)$name]) === false) {
-				throw new InvalidArgumentException(sprintf('Parameter `%s` is not declared by the template.', (string)$name));
-			}
-		}
+	private function resolve(array $declared, array $values): array {
+		$this->assertDeclared(declared: $declared, values: $values);
 
 		$bound = [];
 		foreach ($declared as $name => $parameter) {
 			$value = ($values[$name] ?? $parameter['default'] ?? null);
-			if ($value === null || $value === '') {
-				if (($parameter['required'] ?? false) === true) {
-					throw new InvalidArgumentException(sprintf('Parameter `%s` is required.', $name));
-				}
-
+			if ($value !== null && $value !== '') {
+				$bound[$name] = $this->typed(parameter: $parameter, value: $value);
 				continue;
 			}
 
-			$bound[$name] = self::typed(name: $name, type: $parameter['type'], value: $value);
+			$this->assertOptional(parameter: $parameter);
 		}
 
 		return $bound;
 	}//end resolve()
 
 	/**
+	 * Refuse a supplied value whose name the template does not declare.
+	 *
+	 * @param array<string, array<string, mixed>> $declared The declarations.
+	 * @param array<string, mixed>                $values   The supplied values.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a name is not declared.
+	 */
+	private function assertDeclared(array $declared, array $values): void {
+		foreach (array_keys($values) as $name) {
+			if (isset($declared[(string)$name]) === false) {
+				throw new InvalidArgumentException(sprintf('Parameter `%s` is not declared by the template.', (string)$name));
+			}
+		}
+	}//end assertDeclared()
+
+	/**
+	 * Refuse a required parameter that has no value.
+	 *
+	 * @param array<string, mixed> $parameter The declaration.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the parameter is required.
+	 */
+	private function assertOptional(array $parameter): void {
+		if (($parameter['required'] ?? false) === true) {
+			throw new InvalidArgumentException(sprintf('Parameter `%s` is required.', (string)$parameter['name']));
+		}
+	}//end assertOptional()
+
+	/**
 	 * A value as its declared type.
 	 *
-	 * @param string $name  The parameter name, for the message.
-	 * @param string $type  The declared type.
-	 * @param mixed  $value The supplied value.
+	 * @param array<string, mixed> $parameter The declaration.
+	 * @param mixed                $value     The supplied value.
 	 *
 	 * @return mixed
 	 *
 	 * @throws InvalidArgumentException When the value is not of the type.
 	 */
-	private static function typed(string $name, string $type, mixed $value): mixed {
-		$ok = match ($type) {
-			'integer' => is_int($value) === true || (is_string($value) === true && preg_match('/^-?\d+$/', $value) === 1),
-			'number'  => is_int($value) === true || is_float($value) === true || is_numeric($value) === true,
-			'boolean' => is_bool($value) === true || in_array(needle: $value, haystack: ['true', 'false', '1', '0'], strict: true),
-			'date'    => is_string($value) === true && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1,
-			default   => is_string($value) === true || is_int($value) === true,
-		};
-		if ($ok === false) {
-			throw new InvalidArgumentException(sprintf('Parameter `%s` MUST be of type %s.', $name, $type));
+	private function typed(array $parameter, mixed $value): mixed {
+		$type = $parameter['type'];
+		if ($this->isOfType(type: $type, value: $value) === false) {
+			throw new InvalidArgumentException(sprintf('Parameter `%s` MUST be of type %s.', (string)$parameter['name'], $type));
 		}
 
 		return match ($type) {
@@ -190,6 +215,84 @@ final class ReportParameters {
 	}//end typed()
 
 	/**
+	 * Whether a supplied value can be read as a type.
+	 *
+	 * @param string $type  The declared type.
+	 * @param mixed  $value The supplied value.
+	 *
+	 * @return bool
+	 */
+	private function isOfType(string $type, mixed $value): bool {
+		return match ($type) {
+			'integer' => $this->isInteger(value: $value),
+			'number'  => is_numeric($value),
+			'boolean' => $this->isBoolean(value: $value),
+			'date'    => $this->isDate(value: $value),
+			default   => $this->isText(value: $value),
+		};
+	}//end isOfType()
+
+	/**
+	 * Whether a value is a whole number or text of one.
+	 *
+	 * @param mixed $value The supplied value.
+	 *
+	 * @return bool
+	 */
+	private function isInteger(mixed $value): bool {
+		return is_int($value) === true || (is_string($value) === true && preg_match('/^-?\\d+$/', $value) === 1);
+	}//end isInteger()
+
+	/**
+	 * Whether a value is a boolean or its text form.
+	 *
+	 * @param mixed $value The supplied value.
+	 *
+	 * @return bool
+	 */
+	private function isBoolean(mixed $value): bool {
+		return is_bool($value) === true || in_array(needle: $value, haystack: ['true', 'false', '1', '0'], strict: true);
+	}//end isBoolean()
+
+	/**
+	 * Whether a value is a date as `YYYY-MM-DD`.
+	 *
+	 * @param mixed $value The supplied value.
+	 *
+	 * @return bool
+	 */
+	private function isDate(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $value) === 1;
+	}//end isDate()
+
+	/**
+	 * Whether a value is text or a whole number.
+	 *
+	 * @param mixed $value The supplied value.
+	 *
+	 * @return bool
+	 */
+	private function isText(mixed $value): bool {
+		return is_string($value) === true || is_int($value) === true;
+	}//end isText()
+
+	/**
+	 * A data source or section with the markers in its filters replaced.
+	 *
+	 * @param mixed                $entry The data source or section.
+	 * @param array<string, mixed> $bound The typed values.
+	 *
+	 * @return mixed The entry, unchanged when it has no filters.
+	 */
+	private function withFilters(mixed $entry, array $bound): mixed {
+		if (is_array($entry) === true && is_array($entry['filters'] ?? null) === true) {
+			$entry['filters'] = $this->replace(node: $entry['filters'], bound: $bound);
+		}
+
+		return $entry;
+	}//end withFilters()
+
+	/**
 	 * Replace every marker in a filter tree.
 	 *
 	 * @param array<mixed, mixed>  $node  The filter tree.
@@ -197,40 +300,38 @@ final class ReportParameters {
 	 *
 	 * @return array<mixed, mixed>
 	 *
-	 * @throws InvalidArgumentException When a marker names an undeclared parameter.
+	 * @throws InvalidArgumentException When a marker names a parameter without a value.
 	 */
-	private static function replace(array $node, array $bound): array {
+	private function replace(array $node, array $bound): array {
 		foreach ($node as $key => $value) {
-			if (is_array($value) === false) {
-				continue;
+			if (is_array($value) === true) {
+				$node[$key] = $this->replaceValue(value: $value, bound: $bound);
 			}
-
-			if (array_keys($value) === [self::MARKER]) {
-				$node[$key] = self::lookup(name: (string)$value[self::MARKER], bound: $bound);
-				continue;
-			}
-
-			$node[$key] = self::replace(node: $value, bound: $bound);
 		}
 
 		return $node;
 	}//end replace()
 
 	/**
-	 * The value of the parameter a marker names.
+	 * A filter value that is a marker as its parameter's value, else the value with its own markers replaced.
 	 *
-	 * @param string               $name  The parameter name.
+	 * @param array<mixed, mixed>  $value The filter value.
 	 * @param array<string, mixed> $bound The typed values.
 	 *
 	 * @return mixed
 	 *
-	 * @throws InvalidArgumentException When the template does not declare it.
+	 * @throws InvalidArgumentException When a marker names a parameter without a value.
 	 */
-	private static function lookup(string $name, array $bound): mixed {
+	private function replaceValue(array $value, array $bound): mixed {
+		if (array_keys($value) !== [self::MARKER]) {
+			return $this->replace(node: $value, bound: $bound);
+		}
+
+		$name = (string)$value[self::MARKER];
 		if (array_key_exists($name, $bound) === false) {
 			throw new InvalidArgumentException(sprintf('Parameter `%s` is used in a filter but has no value or default.', $name));
 		}
 
 		return $bound[$name];
-	}//end lookup()
+	}//end replaceValue()
 }//end class

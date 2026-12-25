@@ -41,7 +41,7 @@ final class ReportParametersTest extends TestCase {
 	}
 
 	public function testAParameterIsBoundIntoTheDataSourceAndSectionFilters(): void {
-		$bound = ReportParameters::bind(template: $this->template(), values: ['caseType' => 'X']);
+		$bound = (new ReportParameters())->bind(template: $this->template(), values: ['caseType' => 'X']);
 
 		$this->assertSame(['type' => 'X', 'open' => true], $bound['dataSource']['filters']);
 		$this->assertSame(['yr' => 2026, 'nested' => ['kind' => 'X']], $bound['sections'][0]['filters']);
@@ -49,13 +49,13 @@ final class ReportParametersTest extends TestCase {
 	}
 
 	public function testASuppliedValueIsTypedAndOverridesTheDefault(): void {
-		$bound = ReportParameters::bind(template: $this->template(), values: ['caseType' => 'X', 'year' => '2025']);
+		$bound = (new ReportParameters())->bind(template: $this->template(), values: ['caseType' => 'X', 'year' => '2025']);
 
 		$this->assertSame(2025, $bound['sections'][0]['filters']['yr']);
 	}
 
 	public function testAValueIsNeverSplicedIntoTheFilterShape(): void {
-		$bound = ReportParameters::bind(template: $this->template(), values: ['caseType' => '{"$ne":"x"}']);
+		$bound = (new ReportParameters())->bind(template: $this->template(), values: ['caseType' => '{"$ne":"x"}']);
 
 		$this->assertSame('{"$ne":"x"}', $bound['dataSource']['filters']['type']);
 	}
@@ -63,7 +63,7 @@ final class ReportParametersTest extends TestCase {
 	public function testATemplateWithoutParametersIsReturnedAsIs(): void {
 		$template = ['sections' => [['type' => 'total', 'filters' => ['a' => 1]]]];
 
-		$this->assertSame($template, ReportParameters::bind(template: $template, values: []));
+		$this->assertSame($template, (new ReportParameters())->bind(template: $template, values: []));
 	}
 
 	/**
@@ -87,14 +87,14 @@ final class ReportParametersTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
 
-		ReportParameters::bind(template: $this->template(), values: $values);
+		(new ReportParameters())->bind(template: $this->template(), values: $values);
 	}
 
 	public function testAMarkerForAnUndeclaredParameterIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Parameter `ghost`');
 
-		ReportParameters::bind(
+		(new ReportParameters())->bind(
 			template: ['dataSource' => ['filters' => ['a' => ['$param' => 'ghost']]]],
 			values: []
 		);
@@ -104,7 +104,7 @@ final class ReportParametersTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('MUST have a type of');
 
-		ReportParameters::declared(template: ['parameters' => [['name' => 'a', 'type' => 'blob']]]);
+		(new ReportParameters())->declared(template: ['parameters' => [['name' => 'a', 'type' => 'blob']]]);
 	}
 
 	public function testBooleanDateAndNumberTypesAreAccepted(): void {
@@ -117,7 +117,7 @@ final class ReportParametersTest extends TestCase {
 			'dataSource' => ['filters' => ['b' => ['$param' => 'b'], 'd' => ['$param' => 'd'], 'n' => ['$param' => 'n']]],
 		];
 
-		$bound = ReportParameters::bind(template: $template, values: ['b' => 'true', 'd' => '2026-01-31', 'n' => '1.5']);
+		$bound = (new ReportParameters())->bind(template: $template, values: ['b' => 'true', 'd' => '2026-01-31', 'n' => '1.5']);
 
 		$this->assertSame(['b' => true, 'd' => '2026-01-31', 'n' => 1.5], $bound['dataSource']['filters']);
 	}

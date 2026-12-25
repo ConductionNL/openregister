@@ -94,19 +94,11 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 			throw new InvalidArgumentException('A report-template report needs options with a templateId.');
 		}
 
-		$normalised = [
+		return [
 			'templateId' => self::templateIdOf(options: $options),
 			'period'     => self::periodOf(options: $options),
 			'format'     => self::formatOf(options: $options),
-		];
-
-		// Stored only when the schedule names values, so existing schedules keep their shape.
-		$parameters = self::parametersOf(options: $options);
-		if ($parameters !== []) {
-			$normalised['parameters'] = $parameters;
-		}
-
-		return $normalised;
+		] + self::parametersOf(options: $options);
 	}//end options()
 
 	/**
@@ -146,11 +138,13 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	}//end periodOf()
 
 	/**
-	 * The stored parameter values of the options, none when not given.
+	 * The stored parameter values of the options as `['parameters' => map]`, nothing when none are given.
+	 *
+	 * Left out when empty, so existing schedules keep their shape.
 	 *
 	 * @param array<string, mixed> $options The report's options.
 	 *
-	 * @return array<string, mixed> The parameter values by name.
+	 * @return array<string, array<string, mixed>>
 	 *
 	 * @throws InvalidArgumentException When they are not a map.
 	 */
@@ -160,7 +154,11 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 			throw new InvalidArgumentException('options.parameters must be a map of parameter name to value.');
 		}
 
-		return $parameters;
+		if ($parameters === []) {
+			return [];
+		}
+
+		return ['parameters' => $parameters];
 	}//end parametersOf()
 
 	/**
@@ -318,10 +316,9 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 		$template = $this->objectMapper->find($arg)->getObject();
 
 		$rendered = $this->generator->generate(
-			template: $template,
+			template: (new ReportParameters())->bind(template: $template, values: ($options['parameters'] ?? [])),
 			period: self::periodFor(period: $options['period'], now: $now),
-			format: $options['format'],
-			parameters: ($options['parameters'] ?? [])
+			format: $options['format']
 		);
 
 		return ['bytes' => $rendered['bytes'], 'rowCount' => 0, 'extension' => $options['format']];
