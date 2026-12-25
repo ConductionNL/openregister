@@ -7014,6 +7014,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/EmailsPlatform[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/ObjectEmailLinks[.]php$'
+        - type: directory
           value: 'lib/Notifications/Db/Message[.]php$'
         - type: directory
           value: 'lib/Notifications/Db/MessageMapper[.]php$'
