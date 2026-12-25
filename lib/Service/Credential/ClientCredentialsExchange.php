@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use Throwable;
@@ -259,6 +260,32 @@ class ClientCredentialsExchange {
 	 * @throws CredentialUpstreamException When the endpoint is unreachable, refuses, or answers something unusable.
 	 */
 	private function post(string $endpoint, #[\SensitiveParameter] array $form, #[\SensitiveParameter] ?array $basic): array {
+		$response = $this->send(endpoint: $endpoint, form: $form, basic: $basic);
+		$decoded  = json_decode((string)$response->getBody(), true);
+		$refusal  = $this->refusal(status: $response->getStatusCode(), decoded: $decoded);
+		if ($refusal !== null) {
+			throw new CredentialUpstreamException(message: $refusal);
+		}
+
+		if (is_array($decoded) === false) {
+			throw new CredentialUpstreamException(message: 'token endpoint returned a body that is not JSON');
+		}
+
+		return $decoded;
+	}//end post()
+
+	/**
+	 * Send the form to the token endpoint; an unreachable endpoint is a secret-free upstream exception.
+	 *
+	 * @param string                           $endpoint The token endpoint.
+	 * @param array<string, string>            $form     The form fields.
+	 * @param array{0: string, 1: string}|null $basic    The Basic credentials, or null for client_secret_post.
+	 *
+	 * @return IResponse The endpoint's response.
+	 *
+	 * @throws CredentialUpstreamException When the endpoint is unreachable.
+	 */
+	private function send(string $endpoint, #[\SensitiveParameter] array $form, #[\SensitiveParameter] ?array $basic): IResponse {
 		$options = [
 			'body' => $form,
 			'headers' => ['Accept' => 'application/json'],
@@ -270,33 +297,37 @@ class ClientCredentialsExchange {
 		}
 
 		try {
-			$response = $this->clientService->newClient()->post($endpoint, $options);
+			return $this->clientService->newClient()->post($endpoint, $options);
 		} catch (Throwable $failure) {
 			throw new CredentialUpstreamException(message: 'token endpoint unreachable: ' . $failure::class);
 		}
+	}//end send()
 
-		$decoded = json_decode((string)$response->getBody(), true);
-		$status  = $response->getStatusCode();
-		$error   = '';
+	/**
+	 * Why the endpoint refused the exchange, or null when it did not.
+	 *
+	 * @param int   $status  The HTTP status.
+	 * @param mixed $decoded The decoded body.
+	 *
+	 * @return string|null The secret-free reason, or null for an accepted exchange.
+	 */
+	private function refusal(int $status, mixed $decoded): ?string {
+		$error = '';
 		if (is_array($decoded) === true) {
 			$error = preg_replace('/[^a-z_]/', '', strtolower((string)($decoded['error'] ?? ''))) ?? '';
 		}
 
-		if ($status < 200 || $status >= 300 || $error !== '') {
-			$reason = 'token endpoint refused the exchange (HTTP ' . $status;
-			if ($error !== '') {
-				$reason .= ', ' . $error;
-			}
-
-			throw new CredentialUpstreamException(message: $reason . ')');
+		if ($status >= 200 && $status < 300 && $error === '') {
+			return null;
 		}
 
-		if (is_array($decoded) === false) {
-			throw new CredentialUpstreamException(message: 'token endpoint returned a body that is not JSON');
+		$reason = 'token endpoint refused the exchange (HTTP ' . $status;
+		if ($error !== '') {
+			$reason .= ', ' . $error;
 		}
 
-		return $decoded;
-	}//end post()
+		return $reason . ')';
+	}//end refusal()
 
 	/**
 	 * The cache key: one per credential, client, secret and endpoint, never the secret itself.
