@@ -32,3 +32,5 @@
 2026-12-25T00:38:32Z rc-2 end ConductionNL/filinq#3108 DocumentEventTranslator cleared (e83a8138f), tests not run (no vendor)
 - 2026-12-25T00:38:32Z rc-2 run-end 25m reason:other: time budget, review queue only held an oversized promotion stories:ConductionNL/filinq#3108,ConductionNL/dossiq#10351
 2026-12-25T00:56:09Z rc-5 start
+- 2026-12-25T01:23:21Z rc-5 end ConductionNL/filinq#3108 two gate-122 params findings fixed on PR #3128; reviewed+merged portaliq#5168; closed portaliq#5157
+- 2026-12-25T01:23:21Z rc-5 run-end 45m reason:other: time used, story filinq#3108 left progress comment stories:ConductionNL/filinq#3108,ConductionNL/portaliq#5157
