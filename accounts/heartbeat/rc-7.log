@@ -125,3 +125,4 @@
 2026-12-25T15:09:54Z rc-7 start
 - 2026-12-25T15:45:28Z rc-7 end ConductionNL/openregister#16988 gate 7 fix tested (1,710 aggregation tests pass) and reopened ready as #17140; reviews: approved larpinq#1470 pipelinq#5642 planninq#1762 stackiq#3069 thematiq#3789 versioniq#1222 portaliq#4329, fixed portaliq#4324 openregister#16606; pipelinq#5642 and planninq#1762 were posted despite a lost claim (duplicate approvals at worst); launchpad#4683 merge discarded, another rc worker had done it
 - 2026-12-25T15:45:28Z rc-7 run-end 38m reason:other: review queue empty for this worker, story PR reopened ready, too little time for another story stories:ConductionNL/openregister#16988
+2026-12-25T18:09:48Z rc-7 start
