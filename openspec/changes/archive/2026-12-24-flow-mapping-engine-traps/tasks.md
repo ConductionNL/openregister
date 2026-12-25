@@ -8,4 +8,4 @@
 - [x] 6. An input `_key` survives a loop (`MappingLoopKeyVisitor`).
 - [x] 7. `fail(reason)` gives `{_rejected: {reason, mapping}}` (`MappingRejected`), per item in a list mapping.
 - [x] 8. A regression test per trap and for fail() (`MappingServiceEngineTrapsTest`); goldens updated for kept entities and the new function.
-- [ ] 9. integriq's contract nodes read `_rejected` into the contract's last error (WP13).
+- [x] 9. integriq's contract nodes read `_rejected` into the contract's last error (WP13). Done in integriq main: `lib/Flow/ContractRecordFields.php` (`errorPayload()` records a `_rejected` reason as `lastError`), tested in `ContractRecordFieldsTest`.

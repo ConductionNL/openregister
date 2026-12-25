@@ -4411,6 +4411,7 @@ Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
 Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
@@ -6650,4 +6651,5 @@ Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
 Service/PropertyRbacPortMethods.php,,Service,,,,,Core
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
+Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core

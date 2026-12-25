@@ -13,4 +13,4 @@ The Jira sync package (integriq, `integrations-as-flow-configuration` lane iafc-
 
 - `lib/Service/Flow/Nodes/SubFlowNode.php` (config key, result selection).
 - The Jira package's `jira-issues-poll` sets `keepItems: true` on its upsert step (integriq, after this merges).
-- The node form does not show the option yet: adding it needs its label in every locale (a follow-up).
+- The node form shows the option. The Dutch backend catalogue translates the whole sub-flow form.
