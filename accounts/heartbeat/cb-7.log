@@ -292,3 +292,4 @@
 - 2026-12-25T00:36:47Z cb-7 end ConductionNL/planninq#1746 reviewed APPROVE; merge blocked by auto mode, left for the coordinator round
 - 2026-12-25T00:36:47Z cb-7 end ConductionNL/openregister#16976 main PHPUnit legs skipped behind red frontend snapshots (#16891); QUESTION on rate-limit rule conflict (needs-ruben); opened #17076 for 3 ADR-013 edges
 - 2026-12-25T00:36:47Z cb-7 run-end 41m reason:other: QUESTION posted on the story, review queue left only the 210-file promotion, too little time for another story stories:ConductionNL/planninq#1746,ConductionNL/openregister#16976,ConductionNL/openregister#17076
+2026-12-25T02:19:28Z cb-7 start
