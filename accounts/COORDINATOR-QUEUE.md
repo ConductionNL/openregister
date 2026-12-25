@@ -1,0 +1,1 @@
+- 2026-12-25T11:25:17Z ConductionNL/nextcloud-vue#3667 (pool jc-7) READY nextcloud-vue#3670 (fixed on branch per coordinator 25 Dec: development merged in + test fix ported from #3673; unit tests green at 80736fd0; the remaining red Quality Report is the cancelled duplicate run)
