@@ -168,3 +168,4 @@
 2026-12-25T16:34:55Z rc-2 start
 2026-12-25T17:05:10Z rc-2 end ConductionNL/opencatalogi#3923 PR #3929 opened (15 service units within gate 122); reviewed design-system#27, buildiq#2364, planninq#1660, launchpad#4467, hermiq#2654 (approved), portaliq#5070 (changes: competing hostField on main)
 - 2026-12-25T17:05:10Z rc-2 run-end 31m reason:no-ready-story-time-left stories:ConductionNL/opencatalogi#3923
+2026-12-25T17:34:37Z rc-2 start
