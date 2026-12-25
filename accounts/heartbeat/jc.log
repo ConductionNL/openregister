@@ -92,3 +92,5 @@
 - 2026-12-25T14:25:28Z jc-8 run-end 38m reason:other: review queue left with large conflict PRs only, not enough time for a full review stories:none
 2026-12-25T15:06:42Z jc-7 start
 2026-12-25T15:13:56Z jc-8 start
+2026-12-25T15:35:57Z jc-7 end ConductionNL/opencatalogi#3919 refined gate 122 into #3922-#3924; reviews: portaliq#5061, pipelinq#5642, planninq#1762, stackiq#3069, thematiq#3789, versioniq#1222, pipelinq#5641 approved; launchpad#4678, filinq#3156 conflicts fixed; buildiq#2622 superseded
+- 2026-12-25T15:35:57Z jc-7 run-end 30m reason:other: review queue empty, assigned stories wait on CI or need more than one run stories:ConductionNL/shillinq#4241,ConductionNL/opencatalogi#3919,ConductionNL/openregister#16952
