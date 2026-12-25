@@ -384,3 +384,4 @@
 2026-12-25T01:50:36Z jc-4 end ConductionNL/integriq#5196 PR #5219 applyOneFkRewrite shrunk
 - 2026-12-25T01:50:36Z jc-4 run-end 25m reason:other: one refactor PR opened, dossiq#10376 waits on CI stories:ConductionNL/dossiq#10376,ConductionNL/integriq#5196
 2026-12-25T02:46:43Z jc-4 start
+- 2026-12-25T02:48:02Z jc-4 run-end 8m reason:other: auto mode classifier refused 'review-queue.py merge' on shillinq#4240 (approved+accepted, assigned to jc account); review queue empty; no story claimed stories:none
