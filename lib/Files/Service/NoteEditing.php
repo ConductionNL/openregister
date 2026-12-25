@@ -231,6 +231,8 @@ class NoteEditing implements NoteSyncWrites {
 	 * @param int $noteId The note id.
 	 *
 	 * @return IComment The comment.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	protected function loadComment(int $noteId): IComment {
 		return $this->comments->load(noteId: $noteId);
@@ -242,6 +244,8 @@ class NoteEditing implements NoteSyncWrites {
 	 * @param IComment $comment The comment.
 	 *
 	 * @return array<string, mixed> The note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	protected function commentToArray(IComment $comment): array {
 		return $this->comments->toArray(comment: $comment);
@@ -253,6 +257,8 @@ class NoteEditing implements NoteSyncWrites {
 	 * @param IComment $comment The comment.
 	 *
 	 * @return string The visibility.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	protected function readVisibility(IComment $comment): string {
 		return $this->comments->readVisibility(comment: $comment);
