@@ -70,3 +70,5 @@
 2026-12-24T23:19:57Z rc-8 end none review of ConductionNL/larpinq#1457 done (no red findings) but approve+merge was blocked by the session permission check; unclaimed. gh token is bobdebouwer-conduction, not rc login reinecluade-conduction
 - 2026-12-24T23:19:57Z rc-8 run-end 12m reason:other: approve/merge blocked, gh identity mismatch (bobdebouwer-conduction on rc) stories:none
 2026-12-25T03:17:20Z rc-8 start
+2026-12-25T03:35:31Z rc-8 end ConductionNL/portaliq#5143 PR portaliq#5176 clears 4 gate-122 findings in lib/Service/Plans (ratchet 74->70), awaiting review; merge of approved nextcloud-vue#3673 blocked by session permission check, left to coordinator
+- 2026-12-25T03:35:31Z rc-8 run-end 40m reason:other: review queue holds only promotion PRs above 1,500 lines; one slice done, too little time for another stories:ConductionNL/portaliq#5143
