@@ -2191,3 +2191,9 @@
 - 2026-12-24T23:45:10Z ag-4 run-end 17m reason:other: no buildable story (3664 done bar reviews, 4656 has duplicate PR routes, shillinq#4209 promotion too large to review) stories:ConductionNL/nextcloud-vue#3664,ConductionNL/launchpad#4656
 - 2026-12-25T00:28:25Z ag-2 start
 2026-12-25T01:04:10Z ag-7 start
+2026-12-25T01:34:11Z ag-7 review portaliq#4847 shillinq#4209 CHANGES (promotions too large to review whole: split asked)
+2026-12-25T01:34:11Z ag-7 end ConductionNL/hydra#858 QUESTION posted, needs-ruben (only Ruben's cloud run left)
+2026-12-25T01:34:11Z ag-7 end ConductionNL/learniq#3608 measured on refstack, all ops within budget, learniq share <=4 ms, closed
+2026-12-25T01:34:11Z ag-7 end ConductionNL/stackiq#3017 measured on refstack, all ops within budget, stackiq share <=10 ms, closed
+2026-12-25T01:34:11Z ag-7 review shillinq#4252 FIXED (merge conflict with feature/refactoring resolved, cd4bba82), handed back to rc-2
+- 2026-12-25T01:34:11Z ag-7 run-end 42m reason:other: 45-minute budget reached after review, two perf stories closed, memory hydra#926 filed stories:ConductionNL/hydra#858,ConductionNL/learniq#3608,ConductionNL/stackiq#3017,ConductionNL/shillinq#4241

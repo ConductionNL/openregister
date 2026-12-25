@@ -1,20 +1,16 @@
-# Unreviewed PRs whose checks are green, at 2026-12-25T00:52:47Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/portaliq#4847	4573b7715ff0521f0589a66db313bf76c9e00b0a	coordinator	2026-12-21	main<-feature/test-coverage	feat: promote feature/test-coverage
+# Unreviewed PRs whose checks are green, at 2026-12-25T01:21:45Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
 ConductionNL/humaniq#1698	9642b38a0b58aac1b75c6bedede5ff62fc74a7fe	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
 ConductionNL/integriq#5085	cc0226759898fafebe58645bb9da4c422f0738c4	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
-ConductionNL/launchpad#4619	3f783e34f91d0211671b12b4853970e42c672cd8	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
+ConductionNL/launchpad#4619	abcb8da6ccb007ff3e02cdd1f28a7800d424cc28	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
 ConductionNL/buildiq#2610	7247e1d3ba7eb29607002921fb68f2783d155086	ag-8	2026-12-24	feature/performance<-feature/3664/perf-l10n-native-buildiq	perf(l10n): serve the library's strings from buildiq's own catalogue
-ConductionNL/dossiq#10394	70f1d003d42fafca272eddab2ef82fd2e203ebc3	cc-7	2026-12-24	main<-feature/10362/repoint-archived-e2e-citations	test(e2e): cite the canonical vth-admin-settings spec, not its archived change
 ConductionNL/filinq#3125	55c625ec1a87dca925b0676a928cccce5829c413	jc-2	2026-12-24	feature/refactoring<-feature/3116/service-signing-maintainability	refactor(signing): bring lib/Service Signing, SignerAuth and Waarmerk within the
-ConductionNL/filinq#3128	0778175b38474cd636a4a0a69decab4aa6eee87a	rc-7	2026-12-24	feature/refactoring<-feature/3108/gate-122-jobs-listeners	refactor(jobs): clear seven gate 122 parameter findings in background jobs
-ConductionNL/hermiq#2629	8159a7d8f30d1f0c5f5c95cfe4d4d30c536037f6	jc-7	2026-12-24	feature/refactoring<-feature/2619/merge-main-into-refactoring	chore: merge main into feature/refactoring
 ConductionNL/humaniq#1753	2d2869d4b2c04764704bca1a081fb8d1a47ad087	jc-7	2026-12-24	feature/refactoring<-feature/1750/promotion-phpunit-psalm-jc7	fix: clear the psalm and risky-test reds on the refactoring promotion
 ConductionNL/integriq#5215	b4aa032e8e22fecfe347134cd6b586f5c1475f99	cc-7	2026-12-24	main<-feature/868/connection-disconnect-required	refactor(github-app): require the disconnect service on the connection
-ConductionNL/shillinq#4209	0d054bdc2aa3829e8bc35e7e2fa7739542bf59bf	coordinator	2026-12-24	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/stackiq#3047	fc955823ee215460db020e119603de3c5d628c4f	jc-7	2026-12-24	feature/refactoring<-feature/3039/unit-interfacing-floor	refactor: bring unit interfacing back above its floor on feature/refactoring
+ConductionNL/launchpad#4692	6dcb9f4afc30614a9f0e12c4cc092d53ba0c0261	ag-3	2026-12-24	main<-feature/4656/phpunit-13-controller-tests	test: pass controller test arguments positionally (PHPUnit 13, 1/5)
 ConductionNL/filinq#3131	589b43df6170daa1cc5b4cbb896e42c6500113e2	cc-1	2026-12-25	feature/refactoring<-feature/3114/service-s-w-maintainability-2	refactor(services): scan batch, signing and folder units within the maintainabil
-ConductionNL/integriq#5217	94292d2ba81656627ab12f85718be8062521560a	jc-6	2026-12-25	feature/refactoring<-feature/5196/integriq-unit-size-2	refactor(broker): extract credential name lookup from resolveCredentialId
+ConductionNL/filinq#3132	f36b97935eb11263312778cf36ad8e5a2e5ff66c	cc-7	2026-12-25	feature/refactoring<-feature/3114/service-s-w-maintainability-3	refactor(service): gate 122, signatureRecord and drawModules
+ConductionNL/filinq#3133	a97983e27daacae82ffb6f196637c0503a7f19ab	cb-8	2026-12-25	feature/refactoring<-feature/3109/gate-122-controllers-cb8	refactor(controller): gate 122, ten controller units within the limits
+ConductionNL/humaniq#1759	17c4295f1411672956ba2c47feefd6cfaee4472e	jc-4	2026-12-25	feature/refactoring<-feature/1749/units-batch-jc4	refactor(services): split two units under the maintainability limit (mutation re
 ConductionNL/launchpad#4714	681184a008a9fee033a64567f7671cb16fc9d1ec	ag-3	2026-12-25	feature/refactoring<-feature/4686/promotion-conflicts	chore: merge main into feature/refactoring to clear the promotion conflicts
 ConductionNL/planninq#1747	d65a1cc96335d1330fbb9e47c758fdcbb27f2adc	ag-8	2026-12-25	feature/performance<-feature/1744/promotion-gates-spec-and-units	fix(gates): green spec-coverage and maintainability gates for the performance pr
-ConductionNL/planninq#1748	7cacc331da42283023968be5e315c6540b042a11	jc-7	2026-12-25	feature/refactoring<-feature/1742/units-batch-jc7	refactor: split TaskVtodoBuilder::build and DependencyService::removeEdgesForTas
-ConductionNL/portaliq#5168	670b3e64e372a899ea84a5321a274505f7ed04d0	cc-8	2026-12-25	feature/refactoring<-feature/5154/object-path-text-uses	test: declare ObjectPathText as used by the ObjectAccountFields tests
+ConductionNL/thematiq#3764	528b114f30f54b55df16609b96db8b49ed1a8df2	jc-4	2026-12-25	feature/refactoring<-feature/3758/units-batch-jc4	refactor(services): split four units in token sets, fonts and config bundle
