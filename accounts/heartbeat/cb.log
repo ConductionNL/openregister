@@ -2404,3 +2404,5 @@
 2026-12-25T11:50:38Z cb-7 end ConductionNL/larpinq#1465 measured only, released (two classes at complexity 53)
 - 2026-12-25T11:50:38Z cb-7 run-end 38m reason:other: review approval stopped by auto mode; three stories built, next needs a fresh run stories:ConductionNL/pipelinq#5625,ConductionNL/hermiq#2648,ConductionNL/hermiq#2649,ConductionNL/larpinq#1465
 2026-12-25T12:04:07Z cb-5 start
+2026-12-25T12:08:05Z cb-5 end ConductionNL/learniq#3311 review APPROVE blocked by auto mode, claim released
+- 2026-12-25T12:08:05Z cb-5 run-end 10m reason:other: auto mode blocked posting an approval and merge stories:none
