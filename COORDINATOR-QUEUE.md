@@ -1,1 +1,0 @@
-- 2026-12-25T21:48:51Z portal-boards-commonground-1220 (pool jc-8) NOTE portaliq main red: check:site-schema-valid fails on mijn-conduction.json, portal.blockNotes has 13 items, schema maxItems 12 (seen on #5013 validate); fix on main: trim a note or raise maxItems with a register bump
