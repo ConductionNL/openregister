@@ -173,3 +173,5 @@
 2026-12-25T03:58:59Z ag-6 end ConductionNL/portaliq#5177 PR #5178 fixes risky PHPUnit tests
 - 2026-12-25T03:58:59Z ag-6 run-end 12m reason:other: tool-limit, one story done; review queue holds only oversized promotion PRs stories:ConductionNL/portaliq#5177
 2026-12-25T04:55:57Z ag-6 start
+2026-12-25T05:05:04Z ag-6 end ConductionNL/nextcloud-vue#3676 duplicate of ag-7's PR #3678, released, nothing pushed
+- 2026-12-25T05:05:04Z ag-6 run-end 30m reason:other: no-build story dossiq#10373 needs stack; ncvue#3676 already had PR #3678; review queue holds only promotion/large PRs stories:ConductionNL/dossiq#10373,ConductionNL/nextcloud-vue#3676
