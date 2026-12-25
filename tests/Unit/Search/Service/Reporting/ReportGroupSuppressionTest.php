@@ -99,12 +99,12 @@ class ReportGroupSuppressionTest extends TestCase {
 	 * @return void
 	 */
 	public function testThresholdIsValidated(): void {
-		$this->assertSame(expected: 0, actual: ReportGroupSuppression::threshold(section: ['type' => 'grouped']));
-		$this->assertSame(expected: 5, actual: ReportGroupSuppression::threshold(section: ['type' => 'grouped', 'minGroupSize' => 5]));
+		$this->assertSame(expected: 0, actual: (new ReportGroupSuppression())->threshold(section: ['type' => 'grouped']));
+		$this->assertSame(expected: 5, actual: (new ReportGroupSuppression())->threshold(section: ['type' => 'grouped', 'minGroupSize' => 5]));
 
 		foreach ([0, '5', -1] as $bad) {
 			try {
-				ReportGroupSuppression::threshold(section: ['type' => 'grouped', 'minGroupSize' => $bad]);
+				(new ReportGroupSuppression())->threshold(section: ['type' => 'grouped', 'minGroupSize' => $bad]);
 				$this->fail(message: 'Expected a refusal for ' . var_export($bad, true));
 			} catch (InvalidArgumentException) {
 				$this->addToAssertionCount(count: 1);
@@ -112,6 +112,6 @@ class ReportGroupSuppressionTest extends TestCase {
 		}
 
 		$this->expectException(exception: InvalidArgumentException::class);
-		ReportGroupSuppression::threshold(section: ['type' => 'grouped', 'metric' => 'sum', 'minGroupSize' => 5]);
+		(new ReportGroupSuppression())->threshold(section: ['type' => 'grouped', 'metric' => 'sum', 'minGroupSize' => 5]);
 	}//end testThresholdIsValidated()
 }//end class

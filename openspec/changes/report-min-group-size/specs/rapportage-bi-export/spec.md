@@ -16,5 +16,5 @@ A grouped section that counts MAY set `minGroupSize` (a whole number of 1 or mor
 
 #### Scenario: The option is refused where it cannot work
 - **GIVEN** `minGroupSize` on a section that sums, or with a value that is not a whole number of 1 or more
-- **WHEN** the template is saved
+- **WHEN** the template runs
 - **THEN** it is refused with a message naming the option

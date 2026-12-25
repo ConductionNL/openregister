@@ -42,7 +42,7 @@ final class ReportGroupSuppression {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function threshold(array $section): int {
+	public function threshold(array $section): int {
 		if (array_key_exists('minGroupSize', $section) === false) {
 			return 0;
 		}
