@@ -189,3 +189,5 @@
 2026-12-25T12:43:00Z ag-4 start
 - 2026-12-25T12:47:45Z ag-4 run-end 6m reason:other: auto mode blocked posting a review (versioniq#1161 approve, unclaimed) stories:none
 2026-12-25T13:41:50Z ag-4 start
+- 2026-12-25T14:04:09Z ag-4 end reviews approved: launchpad#4737, humaniq#1775, openregister#17097, integriq#5243; closed launchpad#4738 (main already green)
+- 2026-12-25T14:04:09Z ag-4 run-end 25m reason:other: reviews done, remaining stories need a rendered stack, a long gate run or are in other workers' hands stories:ConductionNL/launchpad#4738
