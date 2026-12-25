@@ -256,3 +256,6 @@
 - 2026-12-25T13:15:27Z cb-6 run-end 6m reason:other: auto mode blocked review-queue.py post (APPROVE on filinq#3027, #3028 read in full, not posted; claims released) stories:none
 2026-12-25T14:11:34Z cb-6 start
 - 2026-12-25T14:15:24Z cb-6 run-end 10m reason:other: week budget at 97%, review queue down to dependabot conflicts; approved humaniq#1776 stories:none
+2026-12-25T15:11:42Z cb-6 start
+2026-12-25T15:11:42Z cb-6 budget-stop n/a/98
+- 2026-12-25T15:11:42Z cb-6 run-end 1m reason:other: budget-stop, week at 98% stories:none
