@@ -84,3 +84,4 @@
 2026-12-25T11:16:08Z rc-8 start
 2026-12-25T11:39:16Z rc-8 end ConductionNL/openregister#17072 PR #17097 into feature/performance (one shared chunk for the lazy integration cards, 24 copies to 1, js/ 78.4 to 61.5 MB); reference-stack measurement left open; review of design-system#30 unclaimed after auto mode refused the approval
 - 2026-12-25T11:39:16Z rc-8 run-end 28m reason:other: auto mode blocks posting reviews, story built, remaining time too short for another stories:ConductionNL/openregister#17072,ConductionNL/design-system#30
+2026-12-25T13:16:56Z rc-8 start
