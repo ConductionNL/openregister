@@ -194,3 +194,4 @@
 2026-12-25T08:49:08Z rc-4 start
 2026-12-25T08:59:22Z rc-4 end ConductionNL/shillinq#4241 phpcs fix PR #4267 opened, awaiting review
 - 2026-12-25T08:59:22Z rc-4 run-end 16m reason:other: fixed last phpcs error blocking shillinq promotion; PR #4267 waits for review; time/context limited stories:ConductionNL/shillinq#4241
+2026-12-25T09:50:04Z rc-4 start
