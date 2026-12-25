@@ -33,37 +33,31 @@ namespace OCA\OpenRegister\Search\Controller;
 
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
+use OCA\OpenRegister\Search\Service\Quality\ReviewedPair;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\DuplicatePairDismissals;
 use OCA\OpenRegister\Search\Controller\Support\NearDuplicateSearch;
-use OCA\OpenRegister\Search\Controller\Support\PairReviews;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use RuntimeException;
-use Throwable;
 
-/**
- * HTTP entry point of the duplicate-candidate surface.
- *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
- */
 class DuplicateController extends Controller {
 	/**
-	 * Duplicate-candidate detection service.
+	 * The duplicate-detection API services.
 	 *
-	 * @var DuplicateDetectionServiceInterface
+	 * @var DuplicateControllerServices
 	 */
-	private readonly DuplicateDetectionServiceInterface $duplicates;
+	private readonly DuplicateControllerServices $services;
 
 	/**
-	 * Recording and undoing the review of a pair.
+	 * Records reviewed pairs as not duplicates.
 	 *
-	 * @var PairReviews
+	 * @var DuplicatePairDismissals
 	 */
-	private readonly PairReviews $reviews;
+	private readonly DuplicatePairDismissals $pairDismissals;
 
 	/**
 	 * Near-identical text groups among a request's files.
@@ -81,8 +75,8 @@ class DuplicateController extends Controller {
 	public function __construct(IRequest $request, DuplicateControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->duplicates     = $services->duplicates;
-		$this->reviews        = new PairReviews(request: $request, services: $services);
+		$this->services       = $services;
+		$this->pairDismissals = new DuplicatePairDismissals(services: $services);
 		$this->near           = new NearDuplicateSearch(request: $request, services: $services);
 	}//end __construct()
 
@@ -107,7 +101,7 @@ class DuplicateController extends Controller {
 		$threshold = $this->thresholdFromRequest(key: 'threshold');
 
 		try {
-			$pairs = $this->duplicates->findDuplicates(
+			$pairs = $this->services->duplicates->findDuplicates(
 				request: new DedupRun(register: $register, schema: $schema, matchRules: null, threshold: $threshold)
 			);
 		} catch (NotAuthorizedException | RuntimeException $e) {
@@ -143,15 +137,15 @@ class DuplicateController extends Controller {
 	}//end pageOfPairs()
 
 	/**
-	 * A JSON error body carrying the exception's message.
+	 * A JSON error body carrying a refusal's message.
 	 *
-	 * @param Throwable $error  The refusal.
-	 * @param int       $status The HTTP status.
+	 * @param string $message The refusal's message.
+	 * @param int    $status  The HTTP status.
 	 *
 	 * @return JSONResponse `{error: <message>}` with the given status.
 	 */
-	private function errorResponse(Throwable $error, int $status): JSONResponse {
-		return new JSONResponse(['error' => $error->getMessage()], $status);
+	private function errorResponse(string $message, int $status): JSONResponse {
+		return new JSONResponse(['error' => $message], $status);
 	}//end errorResponse()
 
 	/**
@@ -164,10 +158,10 @@ class DuplicateController extends Controller {
 	 */
 	private function lookupRefusal(NotAuthorizedException|RuntimeException $error): JSONResponse {
 		if ($error instanceof NotAuthorizedException) {
-			return $this->errorResponse(error: $error, status: Http::STATUS_FORBIDDEN);
+			return $this->errorResponse(message: $error->getMessage(), status: Http::STATUS_FORBIDDEN);
 		}
 
-		return $this->errorResponse(error: $error, status: Http::STATUS_NOT_FOUND);
+		return $this->errorResponse(message: $error->getMessage(), status: Http::STATUS_NOT_FOUND);
 	}//end lookupRefusal()
 
 	/**
@@ -196,7 +190,7 @@ class DuplicateController extends Controller {
 		$threshold = $this->thresholdFromRequest(key: '_threshold');
 
 		try {
-			$matches = $this->duplicates->checkCandidate(
+			$matches = $this->services->duplicates->checkCandidate(
 				request: new DedupRun(register: $register, schema: $schema, threshold: $threshold),
 				candidate: $this->candidateFromRequest()
 			);
@@ -223,7 +217,7 @@ class DuplicateController extends Controller {
 			[
 				'matches' => $matches,
 				'total' => count($matches),
-				'threshold' => $this->duplicates->effectiveThreshold(request: $run),
+				'threshold' => $this->services->duplicates->effectiveThreshold(request: $run),
 			]
 		);
 	}//end matchesResponse()
@@ -294,8 +288,11 @@ class DuplicateController extends Controller {
 	 * Record that two objects were reviewed and are NOT the same, so the
 	 * scorer stops offering the pair.
 	 *
-	 * Gated by the schema's declared `dismissGroups` (ADR-023), checked in
-	 * {@see PairReviews}.
+	 * Gated by the schema's declared `dismissGroups`. ADR-023: the permission
+	 * to say "these are different people" is a declaration on the schema, not
+	 * an `isAdmin()` in a controller, because who is competent to make that
+	 * judgement differs per register — a party registry and a permit register
+	 * do not have the same reviewers.
 	 *
 	 * @param string $register Register reference.
 	 * @param string $schema Schema reference.
@@ -307,8 +304,62 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 */
 	public function dismiss(string $register, string $schema): JSONResponse {
-		return $this->reviews->dismiss(register: $register, schema: $schema);
+		$reason = (string)$this->request->getParam('reason', '');
+
+		$pair    = $this->requestedPair(register: $register, schema: $schema);
+		$refusal = $this->dismissRefusal(pair: $pair);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->pairDismissals->store(pair: $pair, reason: $reason);
 	}//end dismiss()
+
+	/**
+	 * Why a dismissal is refused: the pair is not two different objects (400),
+	 * or the caller is in none of the schema's dismiss groups (403).
+	 *
+	 * @param ReviewedPair $pair The two uuids and the register and schema references.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the dismissal may proceed.
+	 */
+	private function dismissRefusal(ReviewedPair $pair): ?JSONResponse {
+		if ($this->isTwoDifferentObjects(pair: $pair) === false) {
+			return new JSONResponse(
+				['error' => 'A dismissal needs two different objects.'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		if ($this->pairDismissals->mayDismiss(register: $pair->registerSlug, schema: $pair->schemaSlug) === false) {
+			return $this->notInADismissGroup();
+		}
+
+		return null;
+	}//end dismissRefusal()
+
+	/**
+	 * Whether a pair names two objects, and not the same one twice.
+	 *
+	 * @param ReviewedPair $pair The two uuids.
+	 *
+	 * @return bool
+	 */
+	private function isTwoDifferentObjects(ReviewedPair $pair): bool {
+		return $pair->first !== '' && $pair->second !== '' && $pair->first !== $pair->second;
+	}//end isTwoDifferentObjects()
+
+	/**
+	 * The 403 for a caller in none of the groups the schema allows to dismiss pairs.
+	 *
+	 * @return JSONResponse
+	 */
+	private function notInADismissGroup(): JSONResponse {
+		return new JSONResponse(
+			['error' => 'You are not in a group this schema allows to dismiss duplicate pairs.'],
+			Http::STATUS_FORBIDDEN
+		);
+	}//end notInADismissGroup()
 
 	/**
 	 * Undo a dismissal, so the pair is offered again.
@@ -323,8 +374,64 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 */
 	public function undismiss(string $register, string $schema): JSONResponse {
-		return $this->reviews->undismiss(register: $register, schema: $schema);
+		$refusal = $this->undismissRefusal(register: $register, schema: $schema);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$row = $this->services->dismissals->undismiss(
+			pair: $this->requestedPair(register: $register, schema: $schema),
+			reversedBy: ((string)($this->services->session->userSession->getUser()?->getUID() ?? ''))
+		);
+
+		if ($row === null) {
+			return new JSONResponse(['error' => 'This pair has no dismissal to undo.'], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($row);
 	}//end undismiss()
+
+	/**
+	 * Why a reversal is refused: an object is missing from the request (400),
+	 * or the caller is in none of the schema's dismiss groups (403).
+	 *
+	 * @param string $register Register reference.
+	 * @param string $schema   Schema reference.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the reversal may proceed.
+	 */
+	private function undismissRefusal(string $register, string $schema): ?JSONResponse {
+		$objectA = (string)$this->request->getParam('objectA', '');
+		$objectB = (string)$this->request->getParam('objectB', '');
+		if ($objectA === '' || $objectB === '') {
+			return new JSONResponse(['error' => 'A reversal needs two objects.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($this->pairDismissals->mayDismiss(register: $register, schema: $schema) === false) {
+			return $this->notInADismissGroup();
+		}
+
+		return null;
+	}//end undismissRefusal()
+
+	/**
+	 * The pair named by the request's `objectA` and `objectB`, in the register's and schema's dismissal scope.
+	 *
+	 * @param string $register Register reference.
+	 * @param string $schema   Schema reference.
+	 *
+	 * @return ReviewedPair The two uuids with the register and schema slugs.
+	 */
+	private function requestedPair(string $register, string $schema): ReviewedPair {
+		[$registerSlug, $schemaSlug] = $this->services->duplicates->dismissalScope(register: $register, schema: $schema);
+
+		return new ReviewedPair(
+			first: (string)$this->request->getParam('objectA', ''),
+			second: (string)$this->request->getParam('objectB', ''),
+			registerSlug: $registerSlug,
+			schemaSlug: $schemaSlug
+		);
+	}//end requestedPair()
 
 	/**
 	 * Groups of near-identical files by their text, within one scope.
