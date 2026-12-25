@@ -37,6 +37,8 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -139,7 +141,10 @@ class ReportClassifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLabelCountsAddUpToTheObjects(): void {
-		$data = $this->query()->data(self::source(), self::SECTION, new ReportPeriod('2026-01-01', '2026-12-31'), self::today());
+		$data = $this->query()->data(
+			new ReportReadScope(self::source(), new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-12-31'), self::today())),
+			self::SECTION
+		);
 
 		$this->assertSame(count(self::ROWS), array_sum(array_column($data['groups'], 'value')));
 		$this->assertSame(['Label', 'Count', '%'], $data['table']['columns']);
@@ -154,7 +159,10 @@ class ReportClassifierTest extends TestCase {
 	 */
 	public function testGroupedGivesTheLabelCountsPerGroup(): void {
 		$section = (self::SECTION + ['groupBy' => 'category']);
-		$data = $this->query()->data(self::source(), $section, new ReportPeriod('2026-01-01', '2026-12-31'), self::today());
+		$data = $this->query()->data(
+			new ReportReadScope(self::source(), new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-12-31'), self::today())),
+			$section
+		);
 
 		$this->assertSame('category', $data['table']['columns'][0]);
 		$this->assertSame('on time (%)', $data['table']['columns'][4]);

@@ -93,11 +93,11 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$resolved = [];
-		$today = $this->sectionQuery->today();
+		$window = new ReportReadWindow(period: $period, today: $this->sectionQuery->today());
 		foreach ($this->sections(template: $template) as $section) {
-			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period, today: $today);
+			$resolved[] = $this->resolvedSection(template: $template, section: $section, window: $window);
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear(), today: $today);
+				$resolved[] = $this->resolvedSection(template: $template, section: $section, window: $window->previousYear());
 			}
 		}
 
@@ -158,43 +158,22 @@ class ReportTemplateGenerator {
 		}
 
 		// Parsed before anything is read, so a typo is a 400 rather than half a report.
-		$this->assertSectionConfig(section: $section, type: $type);
-	}//end assertSection()
-
-	/**
-	 * Parse a section's expression, condition, rules or columns, so a typo is refused up front.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param string               $type    Its type.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When one of them is malformed.
-	 */
-	private function assertSectionConfig(array $section, string $type): void {
 		$this->sectionQuery->assertConfig(section: $section);
-		if ($type === 'metric' && is_string($section['condition'] ?? null) === false) {
-			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		}
-
-		if ($type === 'metric') {
-			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		}
-	}//end assertSectionConfig()
+	}//end assertSection()
 
 	/**
 	 * One section as a widget and its data over a period.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
-	 * @param ReportPeriod         $period   The period.
-	 * @param DateTimeImmutable    $today    The render date, the same for every section.
+	 * @param ReportReadWindow     $window   The period and the render date, the same for every section.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period, DateTimeImmutable $today): array {
+	private function resolvedSection(array $template, array $section, ReportReadWindow $window): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, today: $today);
+		$data = $this->sectionQuery->data(scope: $window->scopeFor(source: $source), section: $section);
+		$period = $window->period;
 
 		return [
 			'widget' => [

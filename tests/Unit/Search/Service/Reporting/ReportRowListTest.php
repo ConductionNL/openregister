@@ -39,6 +39,8 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -157,7 +159,10 @@ class ReportRowListTest extends TestCase {
 			new ReportConditionCount($reader)
 		);
 		$source = new ReportSectionSource(['dataSource' => ['register' => 'r', 'schema' => 's']], []);
-		$data = $query->data($source, self::section(), new ReportPeriod('2026-01-01', '2026-12-31'), new DateTimeImmutable('2026-12-25'));
+		$data = $query->data(
+			new ReportReadScope($source, new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-12-31'), new DateTimeImmutable('2026-12-25'))),
+			self::section()
+		);
 		$widgets = [['widget' => ['title' => 'Documents', 'subtitle' => '2026', 'type' => 'table'], 'data' => $data]];
 
 		$html = (new HtmlReportWriter())->write(['titel' => 'Documents', 'widgets' => []], $widgets);

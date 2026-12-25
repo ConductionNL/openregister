@@ -47,7 +47,7 @@ final class ReportReadScope {
 	 * Constructor.
 	 *
 	 * @param ReportSectionSource $source The section's data source.
-	 * @param ReportReadWindow    $window The narrowed filter and the render date.
+	 * @param ReportReadWindow    $window The period and the render date.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
@@ -91,8 +91,19 @@ final class ReportReadScope {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function filter(): array {
-		return $this->window->filter;
+		return $this->window->period->narrow(filter: $this->source->filter, field: $this->source->dateField);
 	}//end filter()
+
+	/**
+	 * The period the report covers.
+	 *
+	 * @return ReportPeriod
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function period(): ReportPeriod {
+		return $this->window->period;
+	}//end period()
 
 	/**
 	 * The render date.

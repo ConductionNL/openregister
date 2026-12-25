@@ -34,6 +34,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -87,7 +88,10 @@ class ReportSectionConditionTest extends TestCase {
 		);
 
 		$section = ['type' => 'metric', 'title' => 'Overdue', 'condition' => 'doneAt IS NULL AND deadline < TODAY'];
-		$data = $this->query($counter)->data(self::source(), $section, new ReportPeriod('2026-01-01', '2026-03-31'), $today);
+		$data = $this->query($counter)->data(
+			new ReportReadScope(self::source(), new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-03-31'), $today)),
+			$section
+		);
 
 		$this->assertSame([['key' => 'Overdue', 'value' => 7]], $data['groups']);
 		$this->assertSame(7, $data['metric']['value']);
@@ -104,7 +108,10 @@ class ReportSectionConditionTest extends TestCase {
 		$counter->expects($this->once())->method('groupCounts')->willReturn(['b' => 2, 'a' => 1]);
 
 		$section = ['type' => 'grouped', 'groupBy' => 'category', 'rows' => ['a', 'c'], 'condition' => 'doneAt <= deadline'];
-		$data = $this->query($counter)->data(self::source(), $section, new ReportPeriod('2026-01-01', '2026-03-31'));
+		$data = $this->query($counter)->data(
+			new ReportReadScope(self::source(), new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-03-31'), new DateTimeImmutable('2026-12-25'))),
+			$section
+		);
 
 		$this->assertSame(
 			['groups' => [['key' => 'a', 'value' => 1], ['key' => 'c', 'value' => 0], ['key' => 'b', 'value' => 2]]],
@@ -120,6 +127,9 @@ class ReportSectionConditionTest extends TestCase {
 	public function testAConditionWithoutACounterIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		$this->query(null)->data(self::source(), ['type' => 'metric', 'condition' => 'a = 1'], new ReportPeriod('2026-01-01', '2026-01-31'));
+		$this->query(null)->data(
+			new ReportReadScope(self::source(), new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-01-31'), new DateTimeImmutable('2026-12-25'))),
+			['type' => 'metric', 'condition' => 'a = 1']
+		);
 	}//end testAConditionWithoutACounterIsRefused()
 }//end class

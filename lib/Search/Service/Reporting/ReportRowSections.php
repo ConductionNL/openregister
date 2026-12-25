@@ -73,7 +73,7 @@ class ReportRowSections {
 	}//end handles()
 
 	/**
-	 * Parse a section's condition, rules or columns, so a typo is refused before anything is read.
+	 * Parse a section's condition, rules, columns or metric expression, so a typo is refused before anything is read.
 	 *
 	 * @param array<string, mixed> $section The section.
 	 *
@@ -96,7 +96,30 @@ class ReportRowSections {
 		if ($type === 'rows') {
 			new ReportRowList(section: $section);
 		}
+
+		self::assertMetric(section: $section);
 	}//end assertConfig()
+
+	/**
+	 * Parse a metric section's expression and thresholds; a metric with a condition has no expression.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When one of them is malformed.
+	 */
+	private static function assertMetric(array $section): void {
+		if (($section['type'] ?? null) !== 'metric') {
+			return;
+		}
+
+		if (is_string($section['condition'] ?? null) === false) {
+			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+		}
+
+		ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+	}//end assertMetric()
 
 	/**
 	 * The render date `TODAY` reads, in the instance time zone; now in UTC without a counter.
@@ -116,10 +139,8 @@ class ReportRowSections {
 	/**
 	 * The data of any section: these sections here, every other one by the section query.
 	 *
-	 * @param ReportSectionSource    $source  Where the section reads.
-	 * @param array<string, mixed>   $section The section.
-	 * @param ReportPeriod           $period  The period.
-	 * @param DateTimeImmutable|null $today   The render date, the same for every section; now when not given.
+	 * @param ReportReadScope      $scope   Where the section reads, its period and the render date.
+	 * @param array<string, mixed> $section The section.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -127,20 +148,14 @@ class ReportRowSections {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, ?DateTimeImmutable $today = null): array {
+	public function data(ReportReadScope $scope, array $section): array {
 		if (self::handles(section: $section) === false) {
-			return $this->sections->data(source: $source, section: $section, period: $period);
+			return $this->sections->data(source: $scope->source, section: $section, period: $scope->period());
 		}
 
 		if ($this->counts === null) {
 			throw new InvalidArgumentException('Conditions, classify and rows sections are not available here');
 		}
-
-		$window = new ReportReadWindow(
-			filter: $period->narrow(filter: $source->filter, field: $source->dateField),
-			today: ($today ?? $this->today())
-		);
-		$scope = new ReportReadScope(source: $source, window: $window);
 
 		return match ((string)($section['type'] ?? 'grouped')) {
 			'rows' => $this->rowsData(section: $section, scope: $scope),

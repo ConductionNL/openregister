@@ -33,6 +33,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -93,6 +94,15 @@ class ReportConditionCountTest extends TestCase {
 	}//end source()
 
 	/**
+	 * The period the counts cover.
+	 *
+	 * @return ReportPeriod
+	 */
+	private static function period(): ReportPeriod {
+		return new ReportPeriod('2026-01-01', '2026-12-31');
+	}//end period()
+
+	/**
 	 * The render date.
 	 *
 	 * @return DateTimeImmutable
@@ -107,9 +117,9 @@ class ReportConditionCountTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountsTheReadableObjectsThatMeetTheCondition(): void {
-		$counter = $this->counter(expectedFilter: ['status' => 'open']);
+		$counter = $this->counter(expectedFilter: self::period()->narrow(filter: [], field: self::source()->dateField));
 
-		$scope = new ReportReadScope(self::source(), new ReportReadWindow(['status' => 'open'], self::today()));
+		$scope = new ReportReadScope(self::source(), new ReportReadWindow(self::period(), self::today()));
 		$count = $counter->count($scope, new ReportCondition('doneAt IS NULL AND deadline < TODAY'));
 
 		$this->assertSame(3, $count);
@@ -122,9 +132,9 @@ class ReportConditionCountTest extends TestCase {
 	 * @return void
 	 */
 	public function testGroupedCountsPerValueOfTheGroupField(): void {
-		$counter = $this->counter(expectedFilter: []);
+		$counter = $this->counter(expectedFilter: self::period()->narrow(filter: [], field: self::source()->dateField));
 
-		$scope = (new ReportReadScope(self::source(), new ReportReadWindow([], self::today())))->groupedBy('category');
+		$scope = (new ReportReadScope(self::source(), new ReportReadWindow(self::period(), self::today())))->groupedBy('category');
 		$counts = $counter->groupCounts($scope, new ReportCondition('doneAt IS NULL AND deadline < TODAY'));
 
 		$this->assertSame(['a' => 1, 'b' => 1, '' => 1], $counts);
@@ -137,9 +147,9 @@ class ReportConditionCountTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoMatchIsZero(): void {
-		$counter = $this->counter(expectedFilter: []);
+		$counter = $this->counter(expectedFilter: self::period()->narrow(filter: [], field: self::source()->dateField));
 
-		$scope = new ReportReadScope(self::source(), new ReportReadWindow([], self::today()));
+		$scope = new ReportReadScope(self::source(), new ReportReadWindow(self::period(), self::today()));
 		$this->assertSame(0, $counter->count($scope, new ReportCondition("category = 'z'")));
 	}//end testNoMatchIsZero()
 }//end class
