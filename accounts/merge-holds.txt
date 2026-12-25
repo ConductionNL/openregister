@@ -1,24 +1,23 @@
-# PRs the pool merge held at 2026-12-25T22:35:17Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
-dossiq#7975 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
-dossiq#7976 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
-dossiq#7980 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
-hermiq#2633 not mergeable (CONFLICTING)
-larpinq#1469 not mergeable (CONFLICTING)
-openregister#16502 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-25T23:05:34Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+dossiq#7975 new red: Frontend Check (check:l10n-js);
+dossiq#7976 new red: Frontend Check (check:l10n-js);
+dossiq#7980 new red: Frontend Check (check:l10n-js);
+openregister#16492 not mergeable (CONFLICTING)
 openregister#16549 new red: Hydra Gates;
-openregister#16570 new red: Hydra Gates;
-openregister#16611 new red: Hydra Gates;
+openregister#16570 not mergeable (CONFLICTING)
+openregister#16611 not mergeable (CONFLICTING)
 openregister#16623 new red: Hydra Gates;
 openregister#16879 not mergeable (CONFLICTING)
+openregister#16882 not mergeable (CONFLICTING)
 openregister#16883 new red: Hydra Gates;
+openregister#16895 not mergeable (CONFLICTING)
 openregister#16913 not mergeable (CONFLICTING)
 openregister#16933 new red: Hydra Gates;
 openregister#17018 new red: Hydra Gates;
 openregister#17052 new red: Hydra Gates;
 openregister#17073 new red: Hydra Gates;
 openregister#17074 new red: Hydra Gates;
-openregister#17081 not mergeable (CONFLICTING)
-openregister#17091 new red: Hydra Gates;
 portaliq#4982 new red: validate;
+portaliq#5013 not mergeable (CONFLICTING)
 portaliq#5022 new red: validate;
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
