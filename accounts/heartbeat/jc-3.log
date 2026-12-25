@@ -269,3 +269,4 @@
 2026-12-25T00:38:12Z jc-3 start
 2026-12-25T00:39:59Z jc-3 end ConductionNL/dossiq#10376 named checks green, install-packages red remains; released
 - 2026-12-25T00:39:59Z jc-3 run-end 8m reason:other: remaining stories need a long build; promotion PR too large to review stories:ConductionNL/dossiq#10376
+2026-12-25T01:38:34Z jc-3 start
