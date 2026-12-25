@@ -203,3 +203,5 @@
 2026-12-25T11:49:55Z rc-4 start
 - 2026-12-25T11:52:46Z rc-4 run-end 8m reason:other: auto mode blocked posting a review and merging stories:none
 2026-12-25T12:57:28Z rc-4 start
+2026-12-25T13:13:17Z rc-4 end review 4 approvals: dossiq#10237,#10238,#10239, shillinq#4209 (promotion)
+- 2026-12-25T13:13:17Z rc-4 run-end 37m reason:other: review queue emptied, remaining assigned stories are red promotions already being handled (versioniq#1220 awaits review) stories:none

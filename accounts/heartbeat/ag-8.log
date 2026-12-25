@@ -262,3 +262,4 @@
 2026-12-25T12:10:54Z ag-8 start
 2026-12-25T12:22:03Z ag-8 end ConductionNL/larpinq#1453 PR larpinq#1467 (care certificate e2e + 3 reasoned excludes, gate-19 28->24); ConductionNL/launchpad#4672 PR launchpad#4736 (two-categories vitest, 151->150), drift story launchpad#4735; review of larpinq#1297 and merge of shillinq#4215 blocked by auto mode, review unclaimed
 - 2026-12-25T12:22:03Z ag-8 run-end 12m reason:other: auto mode blocks review posts and merges, two coverage PRs opened stories:ConductionNL/larpinq#1453,ConductionNL/launchpad#4672
+2026-12-25T13:10:35Z ag-8 start
