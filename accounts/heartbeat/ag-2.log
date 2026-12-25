@@ -199,3 +199,6 @@
 2026-12-25T12:30:49Z ag-2 end ConductionNL/.github#1185 already measured at 12:06Z today, released
 - 2026-12-25T12:30:49Z ag-2 run-end 12m reason:no-ready-story stories:ConductionNL/thematiq#3742,ConductionNL/.github#1185
 2026-12-25T13:49:44Z ag-2 start
+2026-12-25T14:05:19Z ag-2 end ConductionNL/dossiq#10351 released, work already in draft PR #10375 stacked on #10352
+2026-12-25T14:05:19Z ag-2 end ConductionNL/dossiq#10421 released, PR #10423 already open and approved by ag-2
+- 2026-12-25T14:05:19Z ag-2 run-end 30m reason:other: reviews done (openregister#17097, dossiq#10423, decidiq#3256, buildiq#2598 approved); review queue left with a promotion waiting on checks and two nextcloud-vue PRs; stories picked were already built by others; first 20 minutes lost to a slow state-branch fetch stories:ConductionNL/dossiq#10351,ConductionNL/dossiq#10421

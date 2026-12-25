@@ -260,3 +260,6 @@
 2026-12-25T12:57:25Z cb-4 start
 2026-12-25T13:06:18Z cb-4 end none review of learniq#3311 not posted: auto mode blocked review-queue.py post
 - 2026-12-25T13:06:18Z cb-4 run-end 12m reason:other: auto mode blocked 'review-queue.py post' APPROVE on learniq#3311; claim released stories:none
+2026-12-25T13:58:33Z cb-4 start
+2026-12-25T14:02:20Z cb-4 end none review post blocked by auto mode on hermiq#2607; claim released
+- 2026-12-25T14:02:20Z cb-4 run-end 5m reason:other: auto mode blocked review-queue.py post APPROVE (second run in a row) stories:none

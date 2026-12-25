@@ -82,3 +82,8 @@
 2026-12-25T13:10:43Z rc-7 start
 2026-12-25T13:22:47Z rc-5 end review-queue: approved 26 dependabot PRs; promotions buildiq#2572 and opencatalogi#3857 left (Hydra Gates red, not red on main); last batch blocked by auto mode
 - 2026-12-25T13:22:47Z rc-5 run-end 35m reason:other: auto mode blocked the last approval batch (versioniq#1205, learniq#3609, pipelinq#5606, stackiq#3019, launchpad#4676, launchpad#4677); no stories built stories:none
+2026-12-25T13:57:02Z rc-5 start
+2026-12-25T14:01:14Z rc-5 end none no story taken: assigned promotion stories wait on CI/review, gate story has open PRs
+- 2026-12-25T14:01:14Z rc-5 run-end 10m reason:other: review queue empty except stale dependabot conflicts; assigned stories waiting on CI/reviews stories:none
+2026-12-25T14:04:27Z rc-7 end reviews: 16 approved (shillinq#4138, decidiq#3198, portaliq#4999, openregister#16895, buildiq#2598, hermiq#2607-2611, learniq#3631, stackiq#3061, stackiq#3062, thematiq#3776, filinq#3164, hermiq#2651, dossiq#10419); thematiq#3785 handed back unreviewed, claims stalled on the shallow state clone
+- 2026-12-25T14:04:27Z rc-7 run-end 47m reason:other: review queue worked for the whole run, claims stalled at the end stories:
