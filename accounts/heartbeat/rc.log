@@ -69,3 +69,5 @@
 2026-12-25T10:16:31Z rc-8 start
 2026-12-25T10:43:16Z rc-7 end hydra#857 integriq#5236 ready (outbound status labels, tests green), inbound split into dossiq#10421; versioniq#1219 #1220 merge main into feature/refactoring (15 conflicts); CHANGES integriq#5129 portaliq#5070 (duplicates of merged PRs); hydra#856 needs-ruben; refinement buildiq#204 shillinq#557 (no longer reproduce), shillinq#563 partial
 - 2026-12-25T10:43:16Z rc-7 run-end 34m reason:other: queue empty, stories waiting on review or Ruben stories:ConductionNL/hydra#857,ConductionNL/versioniq#1219,ConductionNL/hydra#856
+2026-12-25T10:51:32Z rc-8 end ConductionNL/launchpad#4673 PR #4734 (refusalFor and fromObject smaller); reviews: CHANGES pipelinq#5581 integriq#5129 portaliq#5067 portaliq#5070, FIXED portaliq#5147 versioniq#1215, APPROVE dossiq#7976
+- 2026-12-25T10:51:32Z rc-8 run-end 38m reason:other: review queue empty, ready stories blocked or waiting; approve and merge steps stopped by the session safety check stories:ConductionNL/launchpad#4673
