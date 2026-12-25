@@ -1,5 +1,5 @@
 #!/bin/bash
-# Merges the pool's ready PRs past the main ruleset, as Ruben (org admin), with a merge commit. Ruben approved this on
+# Merges the pool's ready PRs, as Ruben, with a merge commit, never past the ruleset (since 25 Dec 2026). Ruben approved this on
 # 13 Dec 2026 (laptop) and 15 Dec 2026 (pool merge routines), REST only (cloud sessions have no GraphQL).
 # Since 24 Dec 2026 there is no queue: a PR is ready when the branch model allows it and nobody holds it.
 #   - base main (nextcloud-vue: development) from feature/*, hotfix/*, dependabot/* or release/v*, or any head into
@@ -16,7 +16,7 @@ export DRY=${DRY:-}
 # Authors the pool trusts, one login per line (accounts/fleet-authors.txt); a jq array for the filters below.
 AUTH=$(grep -vE '^\s*(#|$)' "$st/accounts/fleet-authors.txt" 2>/dev/null | jq -R . | jq -sc . ); [ -n "$AUTH" ] && [ "$AUTH" != "[]" ] || AUTH='["rubenvdlinde"]'
 export AUTH
-max=${1:-40}; shift 2>/dev/null; n=0; log=$(mktemp); export NNR="$st/bin/no-new-red.sh" RQ="$st/bin/review-queue.py" STATE_DIR="$st"
+max=${1:-40}; shift 2>/dev/null; n=0; log=$(mktemp); export NNR="$st/bin/no-new-red.sh" RQ="$st/bin/review-queue.py" MH="$st/bin/merge-help.py" STATE_DIR="$st"
 repos=${*:-openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq hydra design-system workspace-demo nextcloud-vue}
 # One PR list per repo; the labels come with it, so a `hold` costs no extra call. Prints "<ok|hold> <repo>#<n>".
 src() { for r in $repos; do
@@ -62,15 +62,25 @@ check() { ref=$1; log=$2; max=$3
     why=$(NNR_READONLY=1 $NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
     echo "WOULD-MERGE $ref (mergeable_state $mg; $rv; checks: ${why:-green})" >> $log; return; fi
   why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log
-    # A new red goes back to its author's account to fix (Ruben, 25 Dec 2026).
-    case "$why" in "new red:"*) python3 "$RQ" red "ConductionNL/$repo#$num" --why "${why#new red: }" >/dev/null 2>&1;; esac; return; }
-  # NO_BYPASS=1 (the cloud round): merge only what a normal merge may take. Checked after the review gate and the
-  # checks, because GitHub also reports `blocked` for a PR that simply has no approval yet. What is left blocked here
-  # (a required check red on main too, an approval given only as a comment, the last push unapproved) an admin would
-  # bypass silently, so the cloud round leaves it.
-  if [ -n "${NO_BYPASS:-}" ]; then
-    mg=$(gh api repos/ConductionNL/$repo/pulls/$num --jq .mergeable_state 2>/dev/null)
-    [ "$mg" = blocked ] && { echo "skip $ref needs a bypass (ruleset blocks a normal merge)" >> $log; return; }
+    # A new red goes back to its author's account to fix; cancelled checks run again instead of being bypassed; a
+    # reviewed PR still waiting for its checks gets GitHub's auto-merge (AUTO_MERGE=1, the laptop round), so GitHub
+    # merges it by the ruleset once they pass (Ruben, 25 Dec 2026).
+    case "$why" in
+      "new red:"*) python3 "$RQ" red "ConductionNL/$repo#$num" --why "${why#new red: }" >/dev/null 2>&1;;
+      "checks cancelled"*) python3 "$MH" kick "ConductionNL/$repo#$num" >/dev/null 2>&1;;
+    esac
+    [ -n "${AUTO_MERGE:-}" ] && case "$why" in "checks still running"*|"behind"*|"checks cancelled"*) python3 "$MH" auto "ConductionNL/$repo#$num" >/dev/null 2>&1;; esac
+    return; }
+  # Never past the ruleset (Ruben, 25 Dec 2026: the setup must not produce PRs that need a bypass). Checked after the
+  # review gate and the checks, because GitHub also reports `blocked` for a PR that simply has no approval yet. What is
+  # still blocked here (a required check red, cancelled or never run) gets its checks re-run and, on the laptop
+  # (AUTO_MERGE=1), GitHub's auto-merge; a required check red on main too waits for main to turn green.
+  mg=$(gh api repos/ConductionNL/$repo/pulls/$num --jq .mergeable_state 2>/dev/null)
+  if [ "$mg" = blocked ]; then
+    echo "skip $ref blocked by the ruleset: checks re-run, auto-merge on" >> $log
+    python3 "$MH" kick "ConductionNL/$repo#$num" >/dev/null 2>&1
+    [ -n "${AUTO_MERGE:-}" ] && python3 "$MH" auto "ConductionNL/$repo#$num" >/dev/null 2>&1
+    return
   fi
   [ "$(grep -c ^MERGED $log)" -ge $max ] && return
   # Merges into one repo run one at a time: a parallel merge moves the base and GitHub refuses the next one.
