@@ -134,32 +134,34 @@ trait EntityRbacTrait {
 			return true;
 		}
 
-		$this->recordAnonymousRefusal(evaluator: $evaluator, action: $action, entityType: $entityType, ruleExists: empty($rule) === false);
+		$this->recordAnonymousRefusal(
+			evaluator: $evaluator,
+			refusal: ['entityType' => $entityType, 'action' => $action, 'ruleExists' => empty($rule) === false]
+		);
 		return false;
 	}//end publicPolicyAllows()
 
 	/**
 	 * Record an anonymous refusal on the entity plane, once per kind per request.
 	 *
-	 * @param AuthorizationRuleEvaluator $evaluator  The evaluator holding the per-request memory.
-	 * @param string                     $action     The action refused.
-	 * @param string                     $entityType The entity type.
-	 * @param bool                       $ruleExists Whether the organisation declared any rule for it.
+	 * @param AuthorizationRuleEvaluator                                       $evaluator The evaluator holding the per-request memory.
+	 * @param array{entityType: string, action: string, ruleExists: bool} $refusal   The entity type, the action refused and
+	 *                                                                                  whether the organisation declared any rule for it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
-	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, string $action, string $entityType, bool $ruleExists): void {
-		$cause  = self::anonymousRefusalCause(ruleExists: $ruleExists);
-		$logger = $this->tenancyLogger();
+	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, array $refusal): void {
+		$refusal['cause'] = self::anonymousRefusalCause(ruleExists: $refusal['ruleExists']);
+		$logger           = $this->tenancyLogger();
 		if ($logger !== null
-			&& $evaluator->firstRefusal(plane: 'entity', entityType: $entityType, action: $action, cause: $cause) === true
+			&& $evaluator->firstRefusal(plane: 'entity', entityType: $refusal['entityType'], action: $refusal['action'], cause: $refusal['cause']) === true
 		) {
 			$logger->info(
 				message: '[EntityRbac] Anonymous caller refused: to admit it, add the `public` group to the'
 					. ' organisation\'s authorization for this entity type and action',
-				context: $this->refusalContext(entityType: $entityType, action: $action, cause: $cause, ruleExists: $ruleExists)
+				context: $this->refusalContext(refusal: $refusal)
 			);
 		}
 	}//end recordAnonymousRefusal()
@@ -182,22 +184,21 @@ trait EntityRbacTrait {
 	/**
 	 * The log context of an anonymous refusal on the entity plane.
 	 *
-	 * @param string $entityType The entity type.
-	 * @param string $action     The action refused.
-	 * @param string $cause      The refusal cause.
-	 * @param bool   $ruleExists Whether the organisation declared any rule for it.
+	 * @param array{entityType: string, action: string, cause: string, ruleExists: bool} $refusal The entity type, the action
+	 *                                                                                           refused, the refusal cause and
+	 *                                                                                           whether any rule was declared.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function refusalContext(string $entityType, string $action, string $cause, bool $ruleExists): array {
+	private function refusalContext(array $refusal): array {
 		return [
 			'file' => __FILE__,
 			'line' => __LINE__,
 			'plane' => 'entity',
-			'entityType' => $entityType,
-			'action' => $action,
-			'cause' => $cause,
-			'authorizationDeclared' => $ruleExists,
+			'entityType' => $refusal['entityType'],
+			'action' => $refusal['action'],
+			'cause' => $refusal['cause'],
+			'authorizationDeclared' => $refusal['ruleExists'],
 		];
 	}//end refusalContext()
 
