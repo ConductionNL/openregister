@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
 use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\TestCase;
@@ -107,7 +108,8 @@ class ReportConditionCountTest extends TestCase {
 	public function testCountsTheReadableObjectsThatMeetTheCondition(): void {
 		$counter = $this->counter(expectedFilter: ['status' => 'open']);
 
-		$count = $counter->count(self::source(), ['status' => 'open'], new ReportCondition('doneAt IS NULL AND deadline < TODAY'), self::today());
+		$scope = new ReportReadScope(self::source(), ['status' => 'open'], self::today());
+		$count = $counter->count($scope, new ReportCondition('doneAt IS NULL AND deadline < TODAY'));
 
 		$this->assertSame(3, $count);
 		$this->assertSame(['doneAt', 'deadline'], $this->askedFields);
@@ -121,7 +123,8 @@ class ReportConditionCountTest extends TestCase {
 	public function testGroupedCountsPerValueOfTheGroupField(): void {
 		$counter = $this->counter(expectedFilter: []);
 
-		$counts = $counter->groupCounts(self::source(), [], new ReportCondition('doneAt IS NULL AND deadline < TODAY'), 'category', self::today());
+		$scope = new ReportReadScope(self::source(), [], self::today(), 'category');
+		$counts = $counter->groupCounts($scope, new ReportCondition('doneAt IS NULL AND deadline < TODAY'));
 
 		$this->assertSame(['a' => 1, 'b' => 1, '' => 1], $counts);
 		$this->assertSame(['doneAt', 'deadline', 'category'], $this->askedFields);
@@ -135,6 +138,6 @@ class ReportConditionCountTest extends TestCase {
 	public function testNoMatchIsZero(): void {
 		$counter = $this->counter(expectedFilter: []);
 
-		$this->assertSame(0, $counter->count(self::source(), [], new ReportCondition("category = 'z'"), self::today()));
+		$this->assertSame(0, $counter->count(new ReportReadScope(self::source(), [], self::today()), new ReportCondition("category = 'z'")));
 	}//end testNoMatchIsZero()
 }//end class

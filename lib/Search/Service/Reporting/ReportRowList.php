@@ -95,11 +95,26 @@ final class ReportRowList {
 		}
 
 		$this->readSort(sort: ($section['sort'] ?? null));
-		$this->limit = (int)($section['limit'] ?? self::DEFAULT_LIMIT);
-		if ($this->limit < 1 || $this->limit > ReportRowReader::ROW_CAP) {
+		$this->limit = self::limitOf(limit: ($section['limit'] ?? self::DEFAULT_LIMIT));
+	}//end __construct()
+
+	/**
+	 * The row limit, checked.
+	 *
+	 * @param mixed $limit The configured limit.
+	 *
+	 * @return integer
+	 *
+	 * @throws InvalidArgumentException When it lies outside 1 and the row cap.
+	 */
+	private static function limitOf(mixed $limit): int {
+		$limit = (int) $limit;
+		if ($limit < 1 || $limit > ReportRowReader::ROW_CAP) {
 			throw new InvalidArgumentException(sprintf('The limit of a rows section lies between 1 and %d', ReportRowReader::ROW_CAP));
 		}
-	}//end __construct()
+
+		return $limit;
+	}//end limitOf()
 
 	/**
 	 * One column, checked.
@@ -112,12 +127,9 @@ final class ReportRowList {
 	 * @throws InvalidArgumentException When it names no field and no rules.
 	 */
 	private static function column(mixed $column, int $index): array {
-		if (is_string($column) === true && $column !== '') {
-			return ['title' => $column, 'field' => $column, 'classifier' => null];
-		}
-
-		if (is_array($column) === true && is_string($column['field'] ?? null) === true && $column['field'] !== '') {
-			return ['title' => (string)($column['title'] ?? $column['field']), 'field' => $column['field'], 'classifier' => null];
+		$fieldColumn = self::fieldColumn(column: $column);
+		if ($fieldColumn !== null) {
+			return $fieldColumn;
 		}
 
 		if (is_array($column) === true && is_array($column['rules'] ?? null) === true) {
@@ -126,6 +138,28 @@ final class ReportRowList {
 
 		throw new InvalidArgumentException(sprintf('Column %d of a rows section needs a `field` or `rules`', ($index + 1)));
 	}//end column()
+
+	/**
+	 * A column that shows a field: a field name, or `{field, title}`.
+	 *
+	 * @param mixed $column The column.
+	 *
+	 * @return array{title: string, field: string, classifier: null}|null Null when it names no field.
+	 */
+	private static function fieldColumn(mixed $column): ?array {
+		$field = $column;
+		$title = $column;
+		if (is_array($column) === true) {
+			$field = ($column['field'] ?? null);
+			$title = ($column['title'] ?? $field);
+		}
+
+		if (is_string($field) === false || $field === '') {
+			return null;
+		}
+
+		return ['title' => (string) $title, 'field' => $field, 'classifier' => null];
+	}//end fieldColumn()
 
 	/**
 	 * Read `sort`: a field name, or `{field, direction}` with `asc` or `desc`.
@@ -146,14 +180,27 @@ final class ReportRowList {
 			return;
 		}
 
-		$direction = strtolower((string)($sort['direction'] ?? 'asc'));
+		$this->sortField = $sort['field'];
+		$this->descending = self::isDescending(direction: ($sort['direction'] ?? 'asc'));
+	}//end readSort()
+
+	/**
+	 * Whether a sort direction is `desc`.
+	 *
+	 * @param mixed $direction `asc` or `desc`, in any case.
+	 *
+	 * @return boolean
+	 *
+	 * @throws InvalidArgumentException When the direction is neither asc nor desc.
+	 */
+	private static function isDescending(mixed $direction): bool {
+		$direction = strtolower((string) $direction);
 		if (in_array($direction, ['asc', 'desc'], true) === false) {
 			throw new InvalidArgumentException('The sort direction is asc or desc');
 		}
 
-		$this->sortField = $sort['field'];
-		$this->descending = ($direction === 'desc');
-	}//end readSort()
+		return $direction === 'desc';
+	}//end isDescending()
 
 	/**
 	 * The fields the list reads, for the read guard.
@@ -191,12 +238,7 @@ final class ReportRowList {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function table(iterable $rows, DateTimeImmutable $today): array {
-		$objects = [];
-		foreach ($rows as $row) {
-			$objects[] = $row;
-		}
-
-		$objects = $this->sorted(objects: $objects);
+		$objects = $this->sorted(objects: [...$rows]);
 		$total = count($objects);
 		$listed = [];
 		foreach (array_slice($objects, 0, $this->limit) as $object) {
@@ -230,19 +272,31 @@ final class ReportRowList {
 
 		usort(
 			$objects,
-			static function (array $left, array $right) use ($field, $sign): int {
-				$first = ReportRowFields::valueOf(row: $left, field: $field);
-				$second = ReportRowFields::valueOf(row: $right, field: $field);
-				if (is_scalar($first) === false || is_scalar($second) === false) {
-					return ((int) is_scalar($second) - (int) is_scalar($first));
-				}
-
-				return ($sign * ($first <=> $second));
-			}
+			static fn (array $left, array $right): int => self::compareRows(
+				values: [ReportRowFields::valueOf(row: $left, field: $field), ReportRowFields::valueOf(row: $right, field: $field)],
+				sign: $sign
+			)
 		);
 
 		return $objects;
 	}//end sorted()
+
+	/**
+	 * The sort order of two objects' values; an empty value sorts last.
+	 *
+	 * @param array{0: mixed, 1: mixed} $values The two values.
+	 * @param integer                   $sign   1 ascending, -1 descending.
+	 *
+	 * @return integer
+	 */
+	private static function compareRows(array $values, int $sign): int {
+		[$first, $second] = $values;
+		if (is_scalar($first) === false || is_scalar($second) === false) {
+			return ((int) is_scalar($second) - (int) is_scalar($first));
+		}
+
+		return ($sign * ($first <=> $second));
+	}//end compareRows()
 
 	/**
 	 * The cells of one object: field values as text or numbers, classifier labels.
@@ -274,22 +328,48 @@ final class ReportRowList {
 	 * @return int|float|string|null
 	 */
 	private static function cell(mixed $value): int|float|string|null {
-		if (is_int($value) === true || is_float($value) === true || is_string($value) === true) {
+		if (is_bool($value) === true) {
+			return self::yesNo(value: $value);
+		}
+
+		if (is_scalar($value) === true) {
 			return $value;
 		}
 
-		if ($value === true) {
-			return 'yes';
-		}
-
-		if ($value === false) {
-			return 'no';
-		}
-
-		if (is_array($value) === true && array_filter($value, 'is_scalar') === $value) {
-			return implode(', ', array_map('strval', $value));
+		if (is_array($value) === true) {
+			return self::joined(values: $value);
 		}
 
 		return null;
 	}//end cell()
+
+	/**
+	 * A boolean as `yes` or `no`.
+	 *
+	 * @param boolean $value The value.
+	 *
+	 * @return string
+	 */
+	private static function yesNo(bool $value): string {
+		if ($value === true) {
+			return 'yes';
+		}
+
+		return 'no';
+	}//end yesNo()
+
+	/**
+	 * A list of scalars joined with commas; null when it holds anything else.
+	 *
+	 * @param array<mixed> $values The list.
+	 *
+	 * @return string|null
+	 */
+	private static function joined(array $values): ?string {
+		if (array_filter($values, 'is_scalar') !== $values) {
+			return null;
+		}
+
+		return implode(', ', array_map('strval', $values));
+	}//end joined()
 }//end class

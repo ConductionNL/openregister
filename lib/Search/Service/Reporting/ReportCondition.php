@@ -134,55 +134,64 @@ final class ReportCondition {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function matches(array $row, DateTimeImmutable $today): bool {
-		return $this->evaluate(node: $this->tree, row: $row, today: $today);
+		return $this->evaluate(node: $this->tree, subject: new ReportConditionSubject(row: $row, today: $today));
 	}//end matches()
 
 	/**
 	 * Evaluate one node.
 	 *
-	 * @param array<string, mixed> $node  The node.
-	 * @param array<string, mixed> $row   The object.
-	 * @param DateTimeImmutable    $today The render date.
+	 * @param array<string, mixed>   $node    The node.
+	 * @param ReportConditionSubject $subject The object and the render date.
 	 *
 	 * @return boolean
 	 */
-	private function evaluate(array $node, array $row, DateTimeImmutable $today): bool {
-		if ($node['op'] === 'AND') {
-			return $this->evaluate(node: $node['left'], row: $row, today: $today) === true
-				&& $this->evaluate(node: $node['right'], row: $row, today: $today) === true;
-		}
+	private function evaluate(array $node, ReportConditionSubject $subject): bool {
+		return match ($node['op']) {
+			'AND' => $this->evaluate(node: $node['left'], subject: $subject) === true
+				&& $this->evaluate(node: $node['right'], subject: $subject) === true,
+			'OR' => $this->evaluate(node: $node['left'], subject: $subject) === true
+				|| $this->evaluate(node: $node['right'], subject: $subject) === true,
+			default => $this->test(node: $node, subject: $subject),
+		};
+	}//end evaluate()
 
-		if ($node['op'] === 'OR') {
-			return $this->evaluate(node: $node['left'], row: $row, today: $today) === true
-				|| $this->evaluate(node: $node['right'], row: $row, today: $today) === true;
-		}
-
-		$left = self::operandValue(operand: $node['left'], row: $row, today: $today);
+	/**
+	 * Evaluate one comparison or null test.
+	 *
+	 * @param array<string, mixed>   $node    The comparison.
+	 * @param ReportConditionSubject $subject The object and the render date.
+	 *
+	 * @return boolean
+	 */
+	private function test(array $node, ReportConditionSubject $subject): bool {
+		$left = self::operandValue(operand: $node['left'], subject: $subject);
 		if ($node['op'] === 'IS NULL' || $node['op'] === 'IS NOT NULL') {
 			return $this->values->isEmptyValue(value: $left) === ($node['op'] === 'IS NULL');
 		}
 
-		$right = self::operandValue(operand: $node['right'], row: $row, today: $today);
-
-		return $this->values->compareValues(left: $left, right: $right, operator: $node['op'], byDay: $this->values->comparesDays(node: $node));
-	}//end evaluate()
+		$pair = new ReportValuePair(
+			left: $left,
+			right: self::operandValue(operand: $node['right'], subject: $subject),
+			byDay: $this->values->comparesDays(node: $node)
+		);
+		return $this->values->compareValues(pair: $pair, operator: $node['op']);
+	}//end test()
 
 	/**
 	 * The value of an operand for one object.
 	 *
-	 * @param array<string, mixed> $operand The operand.
-	 * @param array<string, mixed> $row     The object.
-	 * @param DateTimeImmutable    $today   The render date.
+	 * @param array<string, mixed>   $operand The operand.
+	 * @param ReportConditionSubject $subject The object and the render date.
 	 *
 	 * @return mixed
 	 */
-	private static function operandValue(array $operand, array $row, DateTimeImmutable $today): mixed {
+	private static function operandValue(array $operand, ReportConditionSubject $subject): mixed {
 		if (array_key_exists('field', $operand) === true) {
-			return ReportRowFields::valueOf(row: $row, field: $operand['field']);
+			return ReportRowFields::valueOf(row: $subject->row, field: $operand['field']);
 		}
 
 		if (array_key_exists('today', $operand) === true) {
-			return $today;
+			return $subject->today;
 		}
 
 		return $operand['value'];
@@ -309,12 +318,7 @@ final class ReportCondition {
 	 */
 	private function parseTest(): array {
 		if ($this->acceptOperator(operator: '(') === true) {
-			$node = $this->parseOr();
-			if ($this->acceptOperator(operator: ')') === false) {
-				throw new InvalidArgumentException('The condition misses a closing bracket');
-			}
-
-			return $node;
+			return $this->parseBracketed();
 		}
 
 		$left = $this->parseOperand();
@@ -322,6 +326,35 @@ final class ReportCondition {
 			return $this->parseNullTest(left: $left);
 		}
 
+		return $this->parseComparison(left: $left);
+	}//end parseTest()
+
+	/**
+	 * The condition inside an opened bracket, and its closing bracket.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the closing bracket is missing.
+	 */
+	private function parseBracketed(): array {
+		$node = $this->parseOr();
+		if ($this->acceptOperator(operator: ')') === false) {
+			throw new InvalidArgumentException('The condition misses a closing bracket');
+		}
+
+		return $node;
+	}//end parseBracketed()
+
+	/**
+	 * The comparison operator and right operand after a left operand.
+	 *
+	 * @param array<string, mixed> $left The left operand.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When no comparison follows.
+	 */
+	private function parseComparison(array $left): array {
 		$next = ($this->tokens[$this->position] ?? null);
 		if ($next === null || $next[0] !== 'op' || in_array($next[1], self::COMPARISONS, true) === false) {
 			throw new InvalidArgumentException('The condition needs a comparison or IS NULL after a value');
@@ -330,7 +363,7 @@ final class ReportCondition {
 		$this->position++;
 
 		return ['op' => $next[1], 'left' => $left, 'right' => $this->parseOperand()];
-	}//end parseTest()
+	}//end parseComparison()
 
 	/**
 	 * The rest of `x IS NULL` or `x IS NOT NULL`.
@@ -369,24 +402,34 @@ final class ReportCondition {
 		}
 
 		$this->position++;
-		if ($next[0] === 'number') {
-			return ['value' => (float) $next[1]];
-		}
 
-		if ($next[0] === 'string') {
-			return ['value' => $next[1]];
-		}
+		return match ($next[0]) {
+			'number' => ['value' => (float) $next[1]],
+			'string' => ['value' => $next[1]],
+			default => $this->nameOperand(name: $next[1]),
+		};
+	}//end parseOperand()
 
-		$upper = strtoupper($next[1]);
+	/**
+	 * A bare name as an operand: `TODAY`, or a field the condition reads.
+	 *
+	 * @param string $name The name as written.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the name is a keyword.
+	 */
+	private function nameOperand(string $name): array {
+		$upper = strtoupper($name);
 		if ($upper === 'TODAY') {
 			return ['today' => true];
 		}
 
 		if (in_array($upper, ['AND', 'OR', 'IS', 'NOT', 'NULL'], true) === true) {
-			throw new InvalidArgumentException('The condition has `'.$next[1].'` where a value was expected');
+			throw new InvalidArgumentException('The condition has `'.$name.'` where a value was expected');
 		}
 
-		$this->fields[$next[1]] = true;
-		return ['field' => $next[1]];
-	}//end parseOperand()
+		$this->fields[$name] = true;
+		return ['field' => $name];
+	}//end nameOperand()
 }//end class

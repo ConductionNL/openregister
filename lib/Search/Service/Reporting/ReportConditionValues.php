@@ -79,17 +79,24 @@ final class ReportConditionValues {
 	/**
 	 * Compare two values; false when either is empty.
 	 *
-	 * @param mixed   $left     The left value.
-	 * @param mixed   $right    The right value.
-	 * @param string  $operator The comparison.
-	 * @param boolean $byDay    Whether to compare calendar days.
+	 * @param ReportValuePair $pair     The two values.
+	 * @param string          $operator The comparison.
 	 *
 	 * @return boolean
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function compareValues(mixed $left, mixed $right, string $operator, bool $byDay): bool {
-		return self::compare(left: $left, right: $right, operator: $operator, byDay: $byDay);
+	public function compareValues(ReportValuePair $pair, string $operator): bool {
+		if (self::isEmpty(value: $pair->left) === true || self::isEmpty(value: $pair->right) === true) {
+			return false;
+		}
+
+		$order = self::order(pair: $pair);
+		if ($order === null) {
+			return false;
+		}
+
+		return self::holds(order: $order, operator: $operator);
 	}//end compareValues()
 
 	/**
@@ -98,35 +105,20 @@ final class ReportConditionValues {
 	 * @param mixed $value The value.
 	 *
 	 * @return boolean
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private static function isEmpty(mixed $value): bool {
 		return $value === null || $value === '' || $value === [];
 	}//end isEmpty()
 
 	/**
-	 * Compare two values; false when either is empty.
+	 * Whether an order satisfies a comparison operator.
 	 *
-	 * @param mixed   $left     The left value.
-	 * @param mixed   $right    The right value.
+	 * @param integer $order    Negative, zero or positive.
 	 * @param string  $operator The comparison.
-	 * @param boolean $byDay    Whether to compare calendar days (a side is `TODAY`).
 	 *
 	 * @return boolean
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private static function compare(mixed $left, mixed $right, string $operator, bool $byDay): bool {
-		if (self::isEmpty(value: $left) === true || self::isEmpty(value: $right) === true) {
-			return false;
-		}
-
-		$order = self::order(left: $left, right: $right, byDay: $byDay);
-		if ($order === null) {
-			return false;
-		}
-
+	private static function holds(int $order, string $operator): bool {
 		return match ($operator) {
 			'<' => $order < 0,
 			'<=' => $order <= 0,
@@ -135,37 +127,59 @@ final class ReportConditionValues {
 			'=' => $order === 0,
 			default => $order !== 0,
 		};
-	}//end compare()
+	}//end holds()
 
 	/**
 	 * The order of two filled values: dates as moments, numbers as numbers, else text.
 	 *
-	 * @param mixed   $left  The left value.
-	 * @param mixed   $right The right value.
-	 * @param boolean $byDay Whether to compare calendar days.
+	 * @param ReportValuePair $pair The two values.
 	 *
 	 * @return integer|null Negative, zero or positive; null when only one side is a date.
 	 */
-	private static function order(mixed $left, mixed $right, bool $byDay): ?int {
-		$dates = (int) self::isDate(value: $left) + (int) self::isDate(value: $right);
+	private static function order(ReportValuePair $pair): ?int {
+		$dates = (int) self::isDate(value: $pair->left) + (int) self::isDate(value: $pair->right);
 		if ($dates === 2) {
-			return self::dateOrder(left: $left, right: $right, byDay: $byDay);
+			return self::dateOrder(pair: $pair);
 		}
 
 		if ($dates === 1) {
 			return null;
 		}
 
+		return self::plainOrder(left: $pair->left, right: $pair->right);
+	}//end order()
+
+	/**
+	 * The order of two values that are not dates: numbers as numbers, else as text.
+	 *
+	 * @param mixed $left  The left value.
+	 * @param mixed $right The right value.
+	 *
+	 * @return integer|null Null when a side is not a scalar.
+	 */
+	private static function plainOrder(mixed $left, mixed $right): ?int {
 		if (is_numeric($left) === true && is_numeric($right) === true) {
 			return ((float) $left <=> (float) $right);
 		}
 
+		return self::textOrder(left: $left, right: $right);
+	}//end plainOrder()
+
+	/**
+	 * The order of two scalars as text.
+	 *
+	 * @param mixed $left  The left value.
+	 * @param mixed $right The right value.
+	 *
+	 * @return integer|null Null when a side is not a scalar.
+	 */
+	private static function textOrder(mixed $left, mixed $right): ?int {
 		if (is_scalar($left) === false || is_scalar($right) === false) {
 			return null;
 		}
 
 		return strcmp((string) $left, (string) $right) <=> 0;
-	}//end order()
+	}//end textOrder()
 
 	/**
 	 * Whether a value is a date: a moment, or text that starts as `YYYY-MM-DD`.
@@ -180,42 +194,52 @@ final class ReportConditionValues {
 	}//end isDate()
 
 	/**
-	 * The order of two dates.
+	 * The order of two dates, as moments or as calendar days.
 	 *
-	 * @param mixed   $left  The left value.
-	 * @param mixed   $right The right value.
-	 * @param boolean $byDay Whether to compare calendar days in the render date's time zone.
+	 * @param ReportValuePair $pair The two values.
 	 *
 	 * @return integer|null Null when one side is not a date.
 	 */
-	private static function dateOrder(mixed $left, mixed $right, bool $byDay): ?int {
-		$first  = ReportMoment::of(value: $left);
-		$second = ReportMoment::of(value: $right);
+	private static function dateOrder(ReportValuePair $pair): ?int {
+		$first  = ReportMoment::of(value: $pair->left);
+		$second = ReportMoment::of(value: $pair->right);
 		if ($first === null || $second === null) {
 			return null;
 		}
 
-		if ($byDay === true) {
-			$zone = $first->getTimezone();
-			if ($right instanceof DateTimeInterface) {
-				$zone = $right->getTimezone();
-			}
-
-			if ($left instanceof DateTimeInterface) {
-				$zone = $left->getTimezone();
-			}
-
-			return self::dayOf(moment: $first, zone: $zone) <=> self::dayOf(moment: $second, zone: $zone);
+		if ($pair->byDay === false) {
+			return $first->getTimestamp() <=> $second->getTimestamp();
 		}
 
-		return $first->getTimestamp() <=> $second->getTimestamp();
+		$zone = self::dayZone(pair: $pair, fallback: $first->getTimezone());
+		return self::dayOf(moment: $first, zone: $zone) <=> self::dayOf(moment: $second, zone: $zone);
 	}//end dateOrder()
+
+	/**
+	 * The time zone calendar days are compared in: the left moment's, else the right one's, else the fallback.
+	 *
+	 * @param ReportValuePair $pair     The two values.
+	 * @param DateTimeZone    $fallback The zone when neither side is a moment.
+	 *
+	 * @return DateTimeZone
+	 */
+	private static function dayZone(ReportValuePair $pair, DateTimeZone $fallback): DateTimeZone {
+		if ($pair->left instanceof DateTimeInterface) {
+			return $pair->left->getTimezone();
+		}
+
+		if ($pair->right instanceof DateTimeInterface) {
+			return $pair->right->getTimezone();
+		}
+
+		return $fallback;
+	}//end dayZone()
 
 	/**
 	 * The calendar day of a moment in a time zone, as `YYYY-MM-DD`.
 	 *
 	 * @param DateTimeInterface $moment The moment.
-	 * @param DateTimeZone     $zone   The time zone.
+	 * @param DateTimeZone      $zone   The time zone.
 	 *
 	 * @return string
 	 */

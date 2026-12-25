@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Generator;
 use OCP\IConfig;
 use Throwable;
 
@@ -81,54 +82,35 @@ class ReportConditionCount {
 	/**
 	 * The number of objects that meet the condition.
 	 *
-	 * @param ReportSectionSource  $source    The section's data source.
-	 * @param array<string, mixed> $filter    The source filter, narrowed to the period.
-	 * @param ReportCondition      $condition The condition.
-	 * @param DateTimeImmutable    $today     The render date.
+	 * @param ReportReadScope $scope     Where and when to read; its group field is ignored.
+	 * @param ReportCondition $condition The condition.
 	 *
 	 * @return integer
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function count(ReportSectionSource $source, array $filter, ReportCondition $condition, DateTimeImmutable $today): int {
-		$groups = $this->groupCounts(source: $source, filter: $filter, condition: $condition, groupBy: null, today: $today);
-
-		return array_sum($groups);
+	public function count(ReportReadScope $scope, ReportCondition $condition): int {
+		return array_sum($this->groupCounts(scope: $scope->groupedBy(groupBy: null), condition: $condition));
 	}//end count()
 
 	/**
-	 * The number of objects that meet the condition, per value of a field.
+	 * The number of objects that meet the condition, per value of the scope's group field.
 	 *
-	 * @param ReportSectionSource  $source    The section's data source.
-	 * @param array<string, mixed> $filter    The source filter, narrowed to the period.
-	 * @param ReportCondition      $condition The condition.
-	 * @param string|null          $groupBy   The field to group by, or null for one total.
-	 * @param DateTimeImmutable    $today     The render date.
+	 * @param ReportReadScope $scope     Where and when to read, and the field to group by.
+	 * @param ReportCondition $condition The condition.
 	 *
 	 * @return array<string, int> Counts by group key, in the order the groups were met.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function groupCounts(
-		ReportSectionSource $source,
-		array $filter,
-		ReportCondition $condition,
-		?string $groupBy,
-		DateTimeImmutable $today
-	): array {
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$fields = $condition->fields();
-		if ($groupBy !== null) {
-			$fields[] = $groupBy;
-		}
-
+	public function groupCounts(ReportReadScope $scope, ReportCondition $condition): array {
 		$counts = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $fields) as $row) {
-			if ($condition->matches(row: $row, today: $today) === false) {
+		foreach ($this->rowsOf(scope: $scope, fields: $condition->fields()) as $row) {
+			if ($condition->matches(row: $row, today: $scope->today) === false) {
 				continue;
 			}
 
-			$key = self::groupKey(row: $row, groupBy: $groupBy);
+			$key = self::groupKey(row: $row, groupBy: $scope->groupBy);
 			$counts[$key] = (($counts[$key] ?? 0) + 1);
 		}
 
@@ -141,37 +123,22 @@ class ReportConditionCount {
 	 * Every object counts under exactly one label, so the counts of a group add up
 	 * to its number of objects.
 	 *
-	 * @param ReportSectionSource  $source     The section's data source.
-	 * @param array<string, mixed> $filter     The source filter, narrowed to the period.
-	 * @param ReportClassifier     $classifier The rules.
-	 * @param string|null          $groupBy    The field to group by, or null for one group keyed ''.
-	 * @param DateTimeImmutable    $today      The render date.
+	 * @param ReportReadScope  $scope      Where and when to read; without a group field one group keyed ''.
+	 * @param ReportClassifier $classifier The rules.
 	 *
 	 * @return array<string, array<string, int>> Counts by group key, then by label.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function labelCounts(
-		ReportSectionSource $source,
-		array $filter,
-		ReportClassifier $classifier,
-		?string $groupBy,
-		DateTimeImmutable $today
-	): array {
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$fields = $classifier->fields();
-		if ($groupBy !== null) {
-			$fields[] = $groupBy;
-		}
-
+	public function labelCounts(ReportReadScope $scope, ReportClassifier $classifier): array {
 		$counts = [];
-		if ($groupBy === null) {
+		if ($scope->groupBy === null) {
 			$counts[''] = [];
 		}
 
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $fields) as $row) {
-			$key = self::groupKey(row: $row, groupBy: $groupBy);
-			$label = $classifier->labelOf(row: $row, today: $today);
+		foreach ($this->rowsOf(scope: $scope, fields: $classifier->fields()) as $row) {
+			$key = self::groupKey(row: $row, groupBy: $scope->groupBy);
+			$label = $classifier->labelOf(row: $row, today: $scope->today);
 			$counts[$key][$label] = (($counts[$key][$label] ?? 0) + 1);
 		}
 
@@ -181,23 +148,33 @@ class ReportConditionCount {
 	/**
 	 * The objects of a `rows` section as a table.
 	 *
-	 * @param ReportSectionSource  $source The section's data source.
-	 * @param array<string, mixed> $filter The source filter, narrowed to the period.
-	 * @param ReportRowList        $list   The columns, sort and limit.
-	 * @param DateTimeImmutable    $today  The render date.
+	 * @param ReportReadScope $scope Where and when to read.
+	 * @param ReportRowList   $list  The columns, sort and limit.
 	 *
 	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function rowTable(ReportSectionSource $source, array $filter, ReportRowList $list, DateTimeImmutable $today): array {
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-
-		return $list->table(
-			rows: $this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $list->fields()),
-			today: $today
-		);
+	public function rowTable(ReportReadScope $scope, ReportRowList $list): array {
+		return $list->table(rows: $this->rowsOf(scope: $scope->groupedBy(groupBy: null), fields: $list->fields()), today: $scope->today);
 	}//end rowTable()
+
+	/**
+	 * The scope's objects with the given fields, plus its group field.
+	 *
+	 * @param ReportReadScope    $scope  Where and when to read.
+	 * @param array<int, string> $fields The fields to read.
+	 *
+	 * @return Generator<int, array<string, mixed>>
+	 */
+	private function rowsOf(ReportReadScope $scope, array $fields): Generator {
+		[$register, $schema] = $this->reader->pair(registerRef: $scope->source->register, schemaRef: $scope->source->schema);
+		if ($scope->groupBy !== null) {
+			$fields[] = $scope->groupBy;
+		}
+
+		return $this->reader->rows(register: $register, schema: $schema, filter: $scope->filter, fields: $fields);
+	}//end rowsOf()
 
 	/**
 	 * The group key of one object: its value of the group field, or empty text.

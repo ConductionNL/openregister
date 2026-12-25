@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
 use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
@@ -77,10 +78,10 @@ class ReportSectionConditionTest extends TestCase {
 		$today = new DateTimeImmutable('2026-12-25');
 		$counter = $this->createMock(ReportConditionCount::class);
 		$counter->expects($this->once())->method('count')->willReturnCallback(
-			function (ReportSectionSource $source, array $filter, ReportCondition $condition, DateTimeImmutable $at) use ($today): int {
-				$this->assertSame(['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']], $filter);
+			function (ReportReadScope $scope, ReportCondition $condition) use ($today): int {
+				$this->assertSame(['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']], $scope->filter);
 				$this->assertSame(['doneAt', 'deadline'], $condition->fields());
-				$this->assertSame($today, $at);
+				$this->assertSame($today, $scope->today);
 				return 7;
 			}
 		);

@@ -136,27 +136,24 @@ class ReportRowSections {
 			throw new InvalidArgumentException('Conditions, classify and rows sections are not available here');
 		}
 
-		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
-		$today = ($today ?? $this->today());
-		$type = (string)($section['type'] ?? 'grouped');
-		if ($type === 'rows') {
-			return $this->rowsData(source: $source, section: $section, filter: $filter, today: $today);
-		}
+		$scope = new ReportReadScope(
+			source: $source,
+			filter: $period->narrow(filter: $source->filter, field: $source->dateField),
+			today: ($today ?? $this->today())
+		);
 
-		if ($type === 'classify') {
-			return $this->classifyData(source: $source, section: $section, filter: $filter, today: $today);
-		}
-
-		return $this->conditionData(source: $source, section: $section, filter: $filter, today: $today);
+		return match ((string)($section['type'] ?? 'grouped')) {
+			'rows' => $this->rowsData(section: $section, scope: $scope),
+			'classify' => $this->classifyData(section: $section, scope: $scope),
+			default => $this->conditionData(section: $section, scope: $scope),
+		};
 	}//end data()
 
 	/**
 	 * A metric or grouped section that counts only the objects meeting its `condition`.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param DateTimeImmutable    $today   The render date.
+	 * @param ReportReadScope      $scope   Where and when the section counts.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -164,10 +161,10 @@ class ReportRowSections {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function conditionData(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
+	private function conditionData(array $section, ReportReadScope $scope): array {
 		$condition = new ReportCondition(condition: (string)$section['condition']);
 		if ((string)$section['type'] === 'metric') {
-			$value = $this->counts->count(source: $source, filter: $filter, condition: $condition, today: $today);
+			$value = $this->counts->count(scope: $scope, condition: $condition);
 			$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 			$metric = [
 				'value' => $value,
@@ -181,7 +178,7 @@ class ReportRowSections {
 		}
 
 		$groupBy = (string)($section['groupBy'] ?? '');
-		$counts = $this->counts->groupCounts(source: $source, filter: $filter, condition: $condition, groupBy: $groupBy, today: $today);
+		$counts = $this->counts->groupCounts(scope: $scope->groupedBy(groupBy: $groupBy), condition: $condition);
 		$groups = [];
 		foreach ($counts as $key => $count) {
 			$groups[] = ['key' => (string)$key, 'value' => $count];
@@ -196,10 +193,8 @@ class ReportRowSections {
 	 * The table carries a count and a percentage per label; `groups` carries the
 	 * label totals, for a chart.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param DateTimeImmutable    $today   The render date.
+	 * @param ReportReadScope      $scope   Where and when the section counts.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -207,14 +202,14 @@ class ReportRowSections {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function classifyData(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
+	private function classifyData(array $section, ReportReadScope $scope): array {
 		$classifier = new ReportClassifier(section: $section);
 		$groupBy = null;
 		if (is_string($section['groupBy'] ?? null) === true && $section['groupBy'] !== '') {
 			$groupBy = $section['groupBy'];
 		}
 
-		$counts = $this->counts->labelCounts(source: $source, filter: $filter, classifier: $classifier, groupBy: $groupBy, today: $today);
+		$counts = $this->counts->labelCounts(scope: $scope->groupedBy(groupBy: $groupBy), classifier: $classifier);
 		$groups = [];
 		foreach ($classifier->labels() as $label) {
 			$groups[] = ['key' => $label, 'value' => array_sum(array_column($counts, $label))];
@@ -226,10 +221,8 @@ class ReportRowSections {
 	/**
 	 * A `rows` section: the objects as a table with the chosen columns.
 	 *
-	 * @param ReportSectionSource  $source  Where the section reads.
 	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param DateTimeImmutable    $today   The render date.
+	 * @param ReportReadScope      $scope   Where and when the section reads.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -237,9 +230,9 @@ class ReportRowSections {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function rowsData(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
+	private function rowsData(array $section, ReportReadScope $scope): array {
 		$list = new ReportRowList(section: $section);
 
-		return ['table' => $this->counts->rowTable(source: $source, filter: $filter, list: $list, today: $today)];
+		return ['table' => $this->counts->rowTable(scope: $scope, list: $list)];
 	}//end rowsData()
 }//end class
