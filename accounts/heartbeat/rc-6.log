@@ -145,3 +145,5 @@
 2026-12-25T16:18:00Z rc-6 end ConductionNL/launchpad#4742 PR #4743 opened (phpmd complexity fix)
 - 2026-12-25T16:18:00Z rc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/launchpad#4742
 2026-12-25T17:02:20Z rc-6 start
+2026-12-25T17:04:56Z rc-6 end none no story built: dossiq#10351 blocked on draft #10352, openregister#16989 and .github#1199/#1201 already have open PRs
+- 2026-12-25T17:04:56Z rc-6 run-end 15m reason:other: every pickable story was already built or blocked, review queue empty stories:ConductionNL/dossiq#10351,ConductionNL/openregister#16989,ConductionNL/.github#1199,ConductionNL/.github#1201
