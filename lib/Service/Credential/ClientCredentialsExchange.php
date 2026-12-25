@@ -119,8 +119,8 @@ class ClientCredentialsExchange {
 			return ['token' => $cached, 'cached' => true];
 		}
 
-		$request = $this->grantRequest(exchange: $exchange, clientId: $clientId, clientSecret: $clientSecret);
-		$token   = $this->exchanged(endpoint: $endpoint, key: $key, request: $request);
+		$request = $this->grantRequest(exchange: $exchange, client: [$clientId, $clientSecret]);
+		$token   = $this->exchanged(target: ['endpoint' => $endpoint, 'key' => $key], request: $request);
 
 		return ['token' => $token, 'cached' => false];
 	}//end accessToken()
@@ -144,8 +144,8 @@ class ClientCredentialsExchange {
 		$endpoint = $this->tokenEndpoint(exchange: $exchange, credentialId: $credentialId);
 		$key      = $this->cacheKey(credentialId: $credentialId, clientId: $clientId, clientSecret: $clientSecret, endpoint: $endpoint);
 
-		$request = $this->grantRequest(exchange: $exchange, clientId: $clientId, clientSecret: $clientSecret);
-		$token   = $this->exchanged(endpoint: $endpoint, key: $key, request: $request);
+		$request = $this->grantRequest(exchange: $exchange, client: [$clientId, $clientSecret]);
+		$token   = $this->exchanged(target: ['endpoint' => $endpoint, 'key' => $key], request: $request);
 
 		return ['token' => $token, 'cached' => false];
 	}//end freshAccessToken()
@@ -153,13 +153,14 @@ class ClientCredentialsExchange {
 	/**
 	 * The grant request: the form fields and, for client_secret_basic, the Basic credentials.
 	 *
-	 * @param array<string, mixed> $exchange     The provider's `tokenExchange` block.
-	 * @param string               $clientId     The client id.
-	 * @param string               $clientSecret The client secret.
+	 * @param array<string, mixed>        $exchange The provider's `tokenExchange` block.
+	 * @param array{0: string, 1: string} $client   The client id and the client secret.
 	 *
 	 * @return array{form: array<string, string>, basic: array{0: string, 1: string}|null} The request parts.
 	 */
-	private function grantRequest(array $exchange, string $clientId, #[\SensitiveParameter] string $clientSecret): array {
+	private function grantRequest(array $exchange, #[\SensitiveParameter] array $client): array {
+		[$clientId, $clientSecret] = $client;
+
 		$basic = null;
 		if ($this->usesBasicAuth(exchange: $exchange) === true) {
 			$basic = [$clientId, $clientSecret];
@@ -174,16 +175,15 @@ class ClientCredentialsExchange {
 	/**
 	 * Post the grant, keep the token until just before it expires, and return it.
 	 *
-	 * @param string                                                                     $endpoint The token endpoint.
-	 * @param string                                                                     $key      The cache key.
-	 * @param array{form: array<string, string>, basic: array{0: string, 1: string}|null} $request  The grant request ({@see grantRequest()}).
+	 * @param array{endpoint: string, key: string}                                       $target  The token endpoint and the cache key.
+	 * @param array{form: array<string, string>, basic: array{0: string, 1: string}|null} $request The grant request ({@see grantRequest()}).
 	 *
 	 * @return string The access token.
 	 *
 	 * @throws CredentialUpstreamException When the token endpoint fails or answers without a token.
 	 */
-	private function exchanged(string $endpoint, string $key, #[\SensitiveParameter] array $request): string {
-		$answer = $this->post(endpoint: $endpoint, form: $request['form'], basic: $request['basic']);
+	private function exchanged(array $target, #[\SensitiveParameter] array $request): string {
+		$answer = $this->post(endpoint: $target['endpoint'], form: $request['form'], basic: $request['basic']);
 
 		$token = trim((string)($answer['access_token'] ?? ''));
 		if ($token === '') {
@@ -192,7 +192,7 @@ class ClientCredentialsExchange {
 
 		$ttl = ((int)($answer['expires_in'] ?? 0) - self::EXPIRY_MARGIN);
 		if ($ttl > 0) {
-			$this->cache?->set($key, $token, $ttl);
+			$this->cache?->set($target['key'], $token, $ttl);
 		}
 
 		return $token;
