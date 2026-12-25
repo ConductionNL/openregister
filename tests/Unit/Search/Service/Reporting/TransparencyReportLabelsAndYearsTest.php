@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Characterisation tests for how WooComplianceReport reads a TOOI concept's label and the year
+ * Characterisation tests for how TransparencyComplianceReport reads a TOOI concept's label and the year
  * a document is counted in.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -21,18 +21,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
-use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * The concept label and year helpers of WooComplianceReport.
+ * The concept label and year helpers of TransparencyComplianceReport.
  */
-class WooReportLabelsAndYearsTest extends TestCase {
+class TransparencyReportLabelsAndYearsTest extends TestCase {
 
 	/**
-	 * Call one private static helper of WooComplianceReport.
+	 * Call one private static helper of TransparencyComplianceReport.
 	 *
 	 * @param string $method    The helper.
 	 * @param array  $arguments Its named arguments.
@@ -40,7 +40,7 @@ class WooReportLabelsAndYearsTest extends TestCase {
 	 * @return mixed What it returned.
 	 */
 	private static function call(string $method, array $arguments): mixed {
-		$reflection = new ReflectionMethod(WooComplianceReport::class, $method);
+		$reflection = new ReflectionMethod(TransparencyComplianceReport::class, $method);
 		return $reflection->invokeArgs(null, $arguments);
 	}//end call()
 

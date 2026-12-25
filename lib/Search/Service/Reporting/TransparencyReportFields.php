@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WooReportFields — the property names a Woo report reads.
+ * TransparencyReportFields — the property names a Woo report reads.
  *
  * Configuration, not procedure: the defaults are the Woo register's own
  * names (`categorie`, `publicatiedatum`, `wettelijke_deadline`, `titel`),
@@ -34,7 +34,7 @@ use InvalidArgumentException;
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
-final class WooReportFields {
+final class TransparencyReportFields {
 	/**
 	 * Constructor.
 	 *

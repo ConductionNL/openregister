@@ -18,12 +18,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Controller;
 
-use OCA\OpenRegister\Search\Controller\WooReportController;
+use OCA\OpenRegister\Search\Controller\TransparencyReportController;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
-use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
-use OCA\OpenRegister\Search\Service\Reporting\WooReportFields;
-use OCA\OpenRegister\Search\Service\Reporting\WooReportRequest;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportRequest;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -37,13 +37,13 @@ use RuntimeException;
 /**
  * The Woo compliance endpoint: its required parameters, the json answer, the plooi package and the rendered report formats.
  */
-class WooReportControllerTest extends TestCase {
+class TransparencyReportControllerTest extends TestCase {
 	/**
 	 * The report service.
 	 *
-	 * @var WooComplianceReport&MockObject
+	 * @var TransparencyComplianceReport&MockObject
 	 */
-	private WooComplianceReport $report;
+	private TransparencyComplianceReport $report;
 
 	/**
 	 * The renderer.
@@ -58,7 +58,7 @@ class WooReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->report = $this->createMock(WooComplianceReport::class);
+		$this->report = $this->createMock(TransparencyComplianceReport::class);
 		$this->render = $this->createMock(ReportRenderService::class);
 	}//end setUp()
 
@@ -67,9 +67,9 @@ class WooReportControllerTest extends TestCase {
 	 *
 	 * @param array $params The request parameters.
 	 *
-	 * @return WooReportController
+	 * @return TransparencyReportController
 	 */
-	private function controller(array $params): WooReportController {
+	private function controller(array $params): TransparencyReportController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(
@@ -84,7 +84,7 @@ class WooReportControllerTest extends TestCase {
 			}
 		);
 
-		return new WooReportController(
+		return new TransparencyReportController(
 			request: $request,
 			report: $this->report,
 			render: $this->render,
@@ -137,10 +137,10 @@ class WooReportControllerTest extends TestCase {
 		$this->report->expects($this->once())->method('compliance')
 			->with(
 				$this->callback(
-					static fn (WooReportRequest $request): bool => $request->registerRef === 'woo'
+					static fn (TransparencyReportRequest $request): bool => $request->registerRef === 'woo'
 						&& $request->schemaRef === 'besluit'
 						&& $request->year === 2026
-						&& $request->fields instanceof WooReportFields
+						&& $request->fields instanceof TransparencyReportFields
 				)
 			)
 			->willReturn(['year' => 2026, 'total' => 3]);
@@ -159,7 +159,7 @@ class WooReportControllerTest extends TestCase {
 	 */
 	public function testPlooiDownloadsThePublicationPackage(): void {
 		$this->report->expects($this->once())->method('publicationPackage')->willReturnCallback(
-			static function (WooReportRequest $request, callable $reference): array {
+			static function (TransparencyReportRequest $request, callable $reference): array {
 				return ['register' => 'woo', 'documents' => [['ref' => $reference('woo', 'besluit', 'u-1')]]];
 			}
 		);
