@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCA\OpenRegister\Controller\DeletedController;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -81,9 +82,9 @@ class DeletedControllerReadScopeTest extends TestCase {
 		// The trash list reads its page and total in one walk; here that walk answers what this test's
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
-				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
-				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($page->limit, $page->offset, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
 		$this->userSession = $this->createMock(IUserSession::class);
