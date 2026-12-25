@@ -1870,10 +1870,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/IdentifierMatch/[^/]*$'
         - type: directory
-          value: 'lib/Service/Import/MatchLookupFailedException[.]php$'
-        - type: directory
-          value: 'lib/Service/Import/MatchQuery[.]php$'
-        - type: directory
           value: 'lib/Service/Import/MatchResolver[.]php$'
         - type: directory
           value: 'lib/Service/Import/RecordImport/[^/]*$'
@@ -3766,9 +3762,19 @@ deptrac:
         - type: directory
           value: 'lib/Service/Reference/ReferenceCardDeclaration[.]php$'
         - type: directory
+          value: 'lib/Service/Registers/ApplicationConfigurationEvents[.]php$'
+        - type: directory
           value: 'lib/Service/Registers/EntityEventPublisher[.]php$'
         - type: directory
+          value: 'lib/Service/Registers/EntityNarrowing[.]php$'
+        - type: directory
+          value: 'lib/Service/Registers/OrganisationSourceEvents[.]php$'
+        - type: directory
           value: 'lib/Service/Registers/RegisterCacheHandler[.]php$'
+        - type: directory
+          value: 'lib/Service/Registers/RegisterSchemaEvents[.]php$'
+        - type: directory
+          value: 'lib/Service/Registers/RelationFlowEvents[.]php$'
         - type: directory
           value: 'lib/Service/Registry/[^/]*$'
         - type: directory
@@ -4406,7 +4412,7 @@ deptrac:
         - type: directory
           value: 'lib/Lifecycle/Action/[^/]*$'
         - type: directory
-          value: 'lib/Listener/(AdministeredValidationListener|AggregationCacheInvalidationListener|AnnotationNotificationListener|ApprovalChainAdvanceListener|ApprovalChainGateListener|AssigneeFollowListener|AssigneeFollowRun|AuthorizationCacheInvalidationListener|AutoTransitionRecordListener|BulkActionRegistrationListener|CalculationApplyRun|CalculationOnSaveListener|CaseItemTimerListener|CaseObjectEventListener|CaseRunTerminalListener|CaseTaskTerminalListener|ChainGateRun|ChangeGateListener|CommentsEntityListener|ConsentApplyRun|ConsentEnvelopeOnSaveListener|ConsentPropertyEvaluation|ConsentSchemaProperties|ConsentWriteOrigin|DecisionTableValidationListener|DecisionTableValidationListenerInterface|DeclaredFlowRun|DependentValueListener|FileChangeListener|FilesSidebarListener|FlowCalendarIndexListener|FlowEngineRegistrationListener|FlowNodePreflightListener|FlowNodeRegistrationListener|FlowOversightRegistrationListener|FlowRunLockReleaseListener|FlowTaskListenerRegistrar|FlowTimerSubjectTerminalListener|FlowTriggerListener|FormBodyValidationListener|FormDestinationSchemaListener|FrozenNodeWriteListener|FrozenObjectDeleteGuardListener|HandoffLifecycleListener|IntegrationGlobalScriptListener|JourneyValidationListener|LifecycleActionListener|LifecycleActionRecordListener|LifecycleAttempt|LifecycleCreate|LifecycleDeclaration|LifecycleEdit|LifecycleEditReader|LifecycleInitialReference|LifecycleInitialStateListener|LifecycleMoveAnnounceListener|LifecycleValidationListener|ListenerRegistrar|MailAppScriptListener|NativeFlowTriggerListener|NoteTriggerFiring|NotificationTrigger|ObjectChangeListener|ObjectExtractionRun|ObjectQuotaListener|OcmResourceTypeListener|PartyAddressUnionRun|PartyAnnotationRule|PartyMergeListener|PartyTreeGuardListener|PortalTaskReminderListener|PrincipalResolverRegistrationListener|PushClientScriptListener|ReadStateInvalidationListener|ReadStatePruneListener|ReferencedCalculationListener|RequiredWhenListener|SchemaActionStepDeclarationCheck|SchemaAnnotatedDeclarationChecks|SchemaDeclarationChecksListener|SchemaFlowImportListener|SchemaStructuralDeclarationChecks|SharerViewsEndWithUserListener|SourceRecordChangeListener|StateEntryFreezeListener|StateFieldRuleListener|StateFieldSaveRun|SurveyWriteListener|TablesTableDeletedListener|TalkAppScriptListener|TaskAbsenceListener|TaskBlockerReleaseListener|TaskCalendarProjectionListener|TaskDueSoonListener|TaskNotificationListener|TaskRunTerminalListener|TaskSequenceProgressListener|TaskTerminalProjectionListener|TaskVtodoWriteBackListener|TranslationProjectionListener|UserTaskTerminalListener|ViewAlertAudience|ViewAlertCrossedListener|ViewAlertDeliveryRun|ViewAlertMail|ViewAlertMailer|ViewAlertNotifier|WatcherPruneListener|WorkingCalendarChangedListener|WorkingCalendarDeleteGuardListener|WorkingCalendarValidationListener)[.]php$'
+          value: 'lib/Listener/(AdministeredValidationListener|AggregationCacheInvalidationListener|AnnotationNotificationListener|ApprovalChainAdvanceListener|ApprovalChainGateListener|AssigneeFollowListener|AssigneeFollowRun|AuthorizationCacheInvalidationListener|AutoTransitionRecordListener|BulkActionRegistrationListener|CalculationApplyRun|CalculationOnSaveListener|CaseItemTimerListener|CaseObjectEventListener|CaseRunTerminalListener|CaseTaskTerminalListener|ChainGateRun|ChangeGateListener|CommentsEntityListener|ConsentApplyRun|ConsentEnvelopeOnSaveListener|ConsentPropertyEvaluation|ConsentSchemaProperties|ConsentWriteOrigin|DecisionTableValidationListener|DecisionTableValidationListenerInterface|DeclaredFlowFactory|DeclaredFlowImporter|DeclaredFlowParts|DeclaredFlowPublisher|DeclaredFlowRights|DeclaredFlowRun|DependentValueListener|FileChangeListener|FilesSidebarListener|FlowCalendarIndexListener|FlowEngineRegistrationListener|FlowNodePreflightListener|FlowNodeRegistrationListener|FlowOversightRegistrationListener|FlowRunLockReleaseListener|FlowTaskListenerRegistrar|FlowTimerSubjectTerminalListener|FlowTriggerListener|FormBodyValidationListener|FormDestinationSchemaListener|FrozenNodeWriteListener|FrozenObjectDeleteGuardListener|HandoffLifecycleListener|IntegrationGlobalScriptListener|JourneyValidationListener|LifecycleActionListener|LifecycleActionRecordListener|LifecycleAttempt|LifecycleCreate|LifecycleDeclaration|LifecycleEdit|LifecycleEditReader|LifecycleInitialReference|LifecycleInitialStateListener|LifecycleMoveAnnounceListener|LifecycleValidationListener|ListenerRegistrar|MailAppScriptListener|NativeFlowTriggerListener|NoteTriggerFiring|NotificationTrigger|ObjectChangeListener|ObjectExtractionRun|ObjectQuotaListener|OcmResourceTypeListener|PartyAddressUnionRun|PartyAnnotationRule|PartyMergeListener|PartyTreeGuardListener|PortalTaskReminderListener|PrincipalResolverRegistrationListener|PushClientScriptListener|ReadStateInvalidationListener|ReadStatePruneListener|ReferencedCalculationListener|RequiredWhenListener|SchemaActionStepDeclarationCheck|SchemaAnnotatedDeclarationChecks|SchemaDeclarationChecksListener|SchemaFlowImportListener|SchemaStructuralDeclarationChecks|SharerViewsEndWithUserListener|SourceRecordChangeListener|StateEntryFreezeListener|StateFieldRuleListener|StateFieldSaveRun|SurveyWriteListener|TablesTableDeletedListener|TalkAppScriptListener|TaskAbsenceListener|TaskBlockerReleaseListener|TaskCalendarProjectionListener|TaskDueSoonListener|TaskNotificationListener|TaskRunTerminalListener|TaskSequenceProgressListener|TaskTerminalProjectionListener|TaskVtodoWriteBackListener|TranslationProjectionListener|UserTaskTerminalListener|ViewAlertAudience|ViewAlertCrossedListener|ViewAlertDeliveryRun|ViewAlertMail|ViewAlertMailer|ViewAlertNotifier|WatcherPruneListener|WorkingCalendarChangedListener|WorkingCalendarDeleteGuardListener|WorkingCalendarValidationListener)[.]php$'
         - type: directory
           value: 'lib/Listener/FlowNodes/[^/]*$'
         - type: directory
