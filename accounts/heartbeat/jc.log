@@ -145,3 +145,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-25T23:00:58Z jc-4 run-end 17m reason:context-full stories:ConductionNL/planninq#1742
 2026-12-25T22:59:43Z jc-6 end ConductionNL/openregister#16956 PR #17215 ensureItems 6->4 params; update-branch on 6 reds (gates fixed on main)
 - 2026-12-25T22:59:43Z jc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16956
+2026-12-25T23:01:46Z jc-5 end ConductionNL/.github#1207 opencatalogi#3940 opened; openregister#17076 closed as already on main
+- 2026-12-25T23:01:46Z jc-5 run-end 22m reason:other: remaining stories blocked on the report engine (openregister#17163) or need the reference stack stories:ConductionNL/.github#1207,ConductionNL/openregister#17076
