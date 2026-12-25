@@ -1,1 +1,3 @@
 2026-12-25T21:31:36Z bb-8 start
+2026-12-25T22:16:42Z bb-8 end ConductionNL/stackiq#3041 PR #3085 (AangebodenGebruikService, 9 gate-122 units); also openregister#17207 for openregister#16965, closed portaliq#5200 after #5210 merged, reviews: openregister#16879 CHANGES (superseded), buildiq#2572 APPROVE (promotion), portaliq#5220 FIXED (spec delta kept existing scenarios)
+- 2026-12-25T22:16:42Z bb-8 run-end 45m reason:other: time budget reached stories:ConductionNL/openregister#16991,ConductionNL/portaliq#5086,ConductionNL/stackiq#3041,ConductionNL/opencatalogi#3923,ConductionNL/portaliq#5200,ConductionNL/openregister#16965

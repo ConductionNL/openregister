@@ -168,3 +168,4 @@
 2026-12-25T20:13:08Z jc-8 start
 2026-12-25T20:34:11Z jc-8 end ConductionNL/openregister#16988 reviewed and approved openregister#17157 (gate 119 rename, 0 procedure files) and .github#1159 (gate 7 checker, 26 -> 0 on main); full-tree security gates on main: 5/6/8/9 pass, 4/7/14 waiting on open PRs or Ruben, 82 not reached
 - 2026-12-25T20:34:11Z jc-8 run-end 54m reason:other: time used, review queue empty, assigned story waits on open PRs and a QUESTION stories:ConductionNL/openregister#16988
+2026-12-25T22:13:32Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT

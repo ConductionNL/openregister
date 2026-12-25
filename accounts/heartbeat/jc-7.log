@@ -245,3 +245,4 @@
 2026-12-25T21:06:14Z jc-7 start
 2026-12-25T21:33:17Z jc-7 end ConductionNL/hermiq#2656 PR #2662 fixes the one eslint error on promotion #2551; reviews: integriq#5224 APPROVE (promo), portaliq#5215 APPROVE, shillinq#4309 APPROVE, openregister#16879 CHANGES (superseded by #17157), openregister#16521 FIXED (conflict with the TransparencyReport rename); openregister#16953 PR #17202; keepiq#2500 closed (done by #2501)
 - 2026-12-25T21:33:17Z jc-7 run-end 30m reason:other: review queue empty and too little time left for another story stories:ConductionNL/hermiq#2656,ConductionNL/openregister#16953,ConductionNL/keepiq#2500
+2026-12-25T22:06:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
