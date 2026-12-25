@@ -23,6 +23,10 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
+# The account's own GitHub token (environment variable PAT, Ruben 25 Dec 2026) for every gh call this script makes.
+if os.environ.get("PAT"):
+    os.environ["GH_TOKEN"] = os.environ["PAT"]
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claimlock  # noqa: E402
 
