@@ -297,3 +297,5 @@
 2026-12-25T12:31:25Z jc-2 start
 2026-12-25T12:49:59Z jc-2 end reviews approved: hermiq#2452 versioniq#1149,1151,1152,1154,1155,1156 planninq#1715,1718 decidiq#3172
 - 2026-12-25T12:49:59Z jc-2 run-end 35m reason:other: review queue still holds dependabot PRs, time used on reviews stories:none
+2026-12-25T12:54:55Z jc-2 end more reviews approved: decidiq#3171 dossiq#10239,10243,10247,10248
+- 2026-12-25T12:54:55Z jc-2 run-end 24m reason:other: stopped early with the review queue still holding Dependabot PRs (earlier run-end line said 35m, wrong) stories:none
