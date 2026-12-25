@@ -50,7 +50,12 @@
 2026-12-25T07:40:34Z cc-1 budget-stop ?/98
 2026-12-25T08:21:26Z cc-7 start
 2026-12-25T08:29:39Z cc-8 start
+2026-12-25T09:04:08Z cc-8 end ConductionNL/keepiq#2459 PR keepiq#2492 (3 units split, gate 0, suite green)
+2026-12-25T09:04:08Z cc-8 end ConductionNL/hydra#865 merged shillinq#4265; PR shillinq#4268 (8.4b2 APInvoice journal declaration, on #4264)
+- 2026-12-25T09:04:08Z cc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/keepiq#2459,ConductionNL/hydra#865
 2026-12-25T08:47:10Z cc-2 start
 2026-12-25T08:47:53Z cc-7 end ConductionNL/filinq#3114 closed: #3126/#3131/#3132 merged, gate 122 lists none of its 29 findings on feature/refactoring 879fc364
 2026-12-25T08:47:53Z cc-7 end ConductionNL/learniq#3615 PR #3628 (head 174d2335) 4 units within thresholds, gate 122 18->12, unit suite 9371 OK; awaits review
 - 2026-12-25T08:47:53Z cc-7 run-end 29m reason:other: review queue empty, remaining stories wait on review/CI/Ruben, too little time for another batch stories:ConductionNL/filinq#3114,ConductionNL/learniq#3615
+2026-12-25T09:15:00Z cc-6 start
+- 2026-12-25T09:17:38Z cc-6 run-end 8m reason:other: auto mode blocked review-queue accept/merge of openregister#16623 stories:none
