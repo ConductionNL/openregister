@@ -271,3 +271,5 @@
 - 2026-12-25T16:14:05Z cb-4 run-end 20m reason:other: state-branch git fetch and claim commands hung, stopped early stories:ConductionNL/integriq#5238,ConductionNL/shillinq#4272
 2026-12-25T16:58:31Z cb-4 budget-stop n/a/99
 2026-12-25T17:57:56Z cb-4 start
+2026-12-25T18:00:56Z cb-4 end ConductionNL/portaliq#5069 resolved version conflicts with main, accepted openregister#17018
+- 2026-12-25T18:00:56Z cb-4 run-end 8m reason:other: budget row stale, week at 99% so stopped after assigned PRs stories:ConductionNL/portaliq#5069,ConductionNL/openregister#17018
