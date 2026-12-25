@@ -145,3 +145,4 @@
 - 2026-12-25T02:27:12Z rc-1 start
 - 2026-12-25T02:31:04Z rc-1 end ConductionNL/dossiq#10351 already built by others (PR 10375), released
 - 2026-12-25T02:31:04Z rc-1 run-end 38m reason:other: assigned stories were already built, already measured today or blocked on other stories; review queue empty stories:none
+- 2026-12-25T03:27:47Z rc-1 start
