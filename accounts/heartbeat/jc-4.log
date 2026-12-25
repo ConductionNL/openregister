@@ -430,3 +430,4 @@
 2026-12-25T20:45:28Z jc-4 start
 2026-12-25T20:49:45Z jc-4 end ConductionNL/keepiq#2501 approved review
 - 2026-12-25T20:49:45Z jc-4 run-end 20m reason:other: remaining review queue is large conflicting PRs, one already taken stories:ConductionNL/keepiq#2501
+2026-12-25T23:45:40Z jc-4 start pat-check jc-4 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
