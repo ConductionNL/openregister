@@ -7,6 +7,7 @@
   bin/review-queue.py accept <owner/repo#n> --worker <name> [--body-file <f>]   # the author takes the reviewer's fix
   bin/review-queue.py merge  <owner/repo#n>        # exit 0 merged; 5 left for the merge round; 1 not approved
   bin/review-queue.py mine   --login <login>       # PRs assigned to you: handed back or changes requested
+  bin/review-queue.py promo-check <owner/repo#n>   # a promotion's commits all came in through merged PRs (exit 0)
   bin/review-queue.py gate   <owner/repo#n>        # exit 0: approved for the current head (or exempt); 1: not; 2: unreadable
   bin/review-queue.py author <owner/repo#n>        # the author worker
 
@@ -477,6 +478,31 @@ def cmd_merge(a):
     print(f"merged {a.ref} as {res.get('sha', '')[:8]}")
 
 
+def cmd_promo_check(a):
+    """Review of a promotion PR (feature/<stream> into main) by its parts (Ruben, 25 Dec 2026): every commit it brings
+    to main must have come in through a pull request merged into the stream branch, since each of those was reviewed
+    on the way in. Prints the PRs it found and every commit without one. Exit 0: all commits accounted for; 1: some
+    commits came in without a PR (review those in full); 2: not a promotion PR."""
+    o, r, n = parse(a.ref)
+    pr = gh(f"repos/{o}/{r}/pulls/{n}")
+    if not is_promotion(pr):
+        print(f"{a.ref} is not a promotion PR")
+        sys.exit(2)
+    stream, prs, loose = pr["head"]["ref"], set(), []
+    for c in gh(f"repos/{o}/{r}/pulls/{n}/commits?per_page=100", paginate=True):
+        if len(c.get("parents", [])) >= 2:
+            continue  # a merge commit: main brought into the stream, or a PR merged into it
+        via = [p for p in gh(f"repos/{o}/{r}/commits/{c['sha']}/pulls") if p.get("merged_at") and p["base"]["ref"] in (stream, "main")]
+        if via:
+            prs.update(p["number"] for p in via)
+        else:
+            loose.append(f"{c['sha'][:8]} {c['commit']['message'].splitlines()[0][:80]}")
+    print(f"{a.ref}: {len(prs)} merged PRs into {stream}: " + " ".join(f"#{x}" for x in sorted(prs)))
+    for x in loose:
+        print(f"no PR: {x}")
+    sys.exit(1 if loose else 0)
+
+
 def cmd_mine(a):
     """Open PRs assigned to your login: handed back (accept or correct the fix) or with changes requested (fix them)."""
     q = f"org:{ORG}+is:pr+is:open+assignee:{a.login}"
@@ -507,7 +533,7 @@ def cmd_author(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine"])
+    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine", "promo-check"])
     ap.add_argument("ref", nargs="?")
     ap.add_argument("--worker", default=os.environ.get("WORKER", ""))
     ap.add_argument("--login", default="", help="your GitHub login, to skip PRs you opened as your own user")
@@ -521,14 +547,14 @@ def main():
     a = ap.parse_args()
     if a.cmd in ("list", "claim", "post", "accept") and not a.worker:
         sys.exit("--worker (or $WORKER) is required")
-    if a.cmd in ("claim", "post", "gate", "author", "accept", "merge") and not a.ref:
+    if a.cmd in ("claim", "post", "gate", "author", "accept", "merge", "promo-check") and not a.ref:
         sys.exit("a PR ref owner/repo#n is required")
     if a.cmd == "mine" and not a.login:
         sys.exit("mine needs --login")
     if a.cmd == "post" and not (a.head and a.verdict and a.body_file):
         sys.exit("post needs --head, --verdict and --body-file")
     {"list": cmd_list, "claim": cmd_claim, "post": cmd_post, "gate": cmd_gate, "author": cmd_author,
-     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine}[a.cmd](a)
+     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine, "promo-check": cmd_promo_check}[a.cmd](a)
 
 
 if __name__ == "__main__":

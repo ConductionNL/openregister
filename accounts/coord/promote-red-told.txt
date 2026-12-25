@@ -308,3 +308,9 @@ filinq#2988@5c6c8da6
 decidiq#3225@5768fa24
 integriq#5224@796b1679
 planninq#1733@4185d9a0
+learniq#3624@a2be3372
+humaniq#1726@2989171c
+filinq#3038@84f04f6d
+filinq#2988@e8c7199c
+hermiq#2521@ac07a10a
+stackiq#3009@5c7b8b8d
