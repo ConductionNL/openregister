@@ -178,3 +178,4 @@
 2026-12-25T14:27:42Z rc-1 start
 2026-12-25T14:51:41Z rc-1 end review: buildiq#2539 CHANGES, launchpad#4577 FIXED, pipelinq#5587 FIXED+approved (diff empty, already in main); versioniq#1219 claimed and released (done, waits for promotion #1215 checks)
 - 2026-12-25T14:51:41Z rc-1 run-end 25m reason:tool-limit stories:ConductionNL/versioniq#1219
+2026-12-25T15:27:53Z rc-1 start

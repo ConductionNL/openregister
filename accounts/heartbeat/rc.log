@@ -94,3 +94,4 @@
 2026-12-25T14:56:33Z rc-4 end ConductionNL/integriq#5129 and portaliq#5070 reviewed (CHANGES, both superseded by commits already on their base); stories 1219, 3664, 3662, 17072 checked and released, nothing buildable here
 - 2026-12-25T14:56:33Z rc-4 run-end 6m reason:other: review queue empty after two reviews, remaining ready stories need a reference stack, demo sweep or full vendor install this sandbox lacks stories:ConductionNL/integriq#5129,ConductionNL/portaliq#5070
 - 2026-12-25T15:13:34Z rc-4 run-end 25m reason:other: reviews done (6 approvals/changes), remaining ready stories need a reference stack stories:ConductionNL/portaliq#5061
+2026-12-25T15:27:45Z rc-1 start
