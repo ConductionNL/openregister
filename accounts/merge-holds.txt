@@ -1,21 +1,23 @@
-# PRs the pool merge held at 2026-12-25T18:04:35Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
-buildiq#2572 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-25T19:53:44Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 dossiq#7975 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
 dossiq#7976 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
 dossiq#7980 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
+filinq#3007 not mergeable (CONFLICTING)
 hermiq#2551 new red: Vue Quality (eslint) lint-check;
+keepiq#2501 new red: check;
 larpinq#1469 not mergeable (CONFLICTING)
-learniq#3559 not mergeable (CONFLICTING)
 openregister#16502 not mergeable (CONFLICTING)
 openregister#16549 new red: Hydra Gates;
 openregister#16570 new red: Hydra Gates;
 openregister#16623 new red: Hydra Gates;
+openregister#16868 new red: Hydra Gates;
 openregister#16882 new red: Hydra Gates;
 openregister#16883 new red: Hydra Gates;
 openregister#16886 new red: Hydra Gates;
 openregister#16895 new red: Hydra Gates;
 openregister#16912 new red: Hydra Gates;
 openregister#16913 not mergeable (CONFLICTING)
+openregister#16914 new red: Hydra Gates;
 openregister#16922 new red: Hydra Gates;
 openregister#16933 new red: Hydra Gates;
 openregister#16947 new red: Hydra Gates;
@@ -25,6 +27,13 @@ openregister#17073 new red: Hydra Gates;
 openregister#17074 new red: Hydra Gates;
 openregister#17081 not mergeable (CONFLICTING)
 openregister#17091 new red: Hydra Gates;
-planninq#1660 not mergeable (CONFLICTING)
-portaliq#5070 not mergeable (CONFLICTING)
+openregister#17096 new red: Hydra Gates;
+openregister#17149 new red: Hydra Gates;
+portaliq#4985 not mergeable (CONFLICTING)
+portaliq#4998 not mergeable (CONFLICTING)
+portaliq#5005 not mergeable (CONFLICTING)
+portaliq#5021 not mergeable (CONFLICTING)
+portaliq#5039 not mergeable (CONFLICTING)
+portaliq#5044 not mergeable (CONFLICTING)
+portaliq#5069 not mergeable (CONFLICTING)
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
