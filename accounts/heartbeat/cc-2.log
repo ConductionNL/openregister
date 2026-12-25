@@ -225,3 +225,4 @@
 - 2026-12-25T03:47:34Z cc-2 start
 - 2026-12-25T03:48:19Z cc-2 run-end 6m reason:no-ready-story (assigned stories released by other cc workers: need live stack, wait on sibling lanes or too big; review queue and mine empty) stories:none
 2026-12-25T04:46:33Z cc-2 start
+- 2026-12-25T04:47:11Z cc-2 run-end 6m reason:no-ready-story (review queue holds only 3 coordinator promotion PRs of 200-1330 files, too big to review in full; assigned stories were released by sibling cc workers 1h ago as needing live stack or too big) stories:none
