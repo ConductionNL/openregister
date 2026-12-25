@@ -286,3 +286,5 @@
 2026-12-25T20:08:45Z jc-5 end ConductionNL/buildiq#2624 PR #2625 into feature/performance
 - 2026-12-25T20:08:45Z jc-5 run-end 20m reason:context-full stories:ConductionNL/portaliq#5202,ConductionNL/buildiq#2624 (reviewed opencatalogi#3931, portaliq#5150, #5208, #5211: approved)
 2026-12-25T20:55:09Z jc-5 start
+2026-12-25T20:58:28Z jc-5 end ConductionNL/openregister#16886 merged main into branch to re-run red gates
+- 2026-12-25T20:58:28Z jc-5 run-end 12m reason:other: only red PRs of other workers and conflicting promotion PRs left; merged main into openregister#16886 stories:none
