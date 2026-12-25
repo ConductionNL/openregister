@@ -107,3 +107,5 @@
 2026-12-25T17:35:09Z rc-7 end ConductionNL/openregister#16989 status only: 12 spec-gate PRs sit with cancelled checks, so the queue never lists them. Reviews: approved hermiq#2551, shillinq#4276, integriq#5257, learniq#3637; fixed stackiq#3075, portaliq#4971 (conflict); changes portaliq#5070 (superseded by main's hostField); corrected portaliq#4998 after main moved. pipelinq#5645, .github#1199 and dossiq#10372 wait on merges; released.
 - 2026-12-25T17:35:09Z rc-7 run-end 30m reason:no-ready-story stories:ConductionNL/pipelinq#5645,ConductionNL/.github#1199,ConductionNL/openregister#16989,ConductionNL/dossiq#10372
 2026-12-25T18:35:00Z rc-2 start
+2026-12-25T18:58:30Z rc-2 end ConductionNL/portaliq#5200 PR #5210 clears 6 of 7 units; the intake status constructor is one line over, follow-up named on the story. Reviews approved: learniq#3640, keepiq#2501, opencatalogi#3930, opencatalogi#3931.
+- 2026-12-25T18:58:30Z rc-2 run-end 24m reason:story-done-next-taken stories:ConductionNL/portaliq#5200,ConductionNL/learniq#3639,ConductionNL/keepiq#2500,ConductionNL/opencatalogi#3923
