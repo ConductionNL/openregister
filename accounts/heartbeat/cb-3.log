@@ -254,3 +254,6 @@
 2026-12-25T07:51:23Z cb-3 start
 2026-12-25T07:54:59Z cb-3 end ConductionNL/filinq#3109 PR #3157 opened (signerRows), #3150 awaits review
 - 2026-12-25T07:54:59Z cb-3 run-end 17m reason:other: one story step done, budget guard (cb week 92%), review queue empty stories:ConductionNL/filinq#3109
+2026-12-25T09:51:30Z cb-3 start
+2026-12-25T10:05:40Z cb-3 end ConductionNL/filinq#3109 closed (all PRs merged, no lib/Controller finding left); reviewed openregister#17077 (FIXED, conflict), versioniq#1215 (CHANGES, 15-file conflict)
+- 2026-12-25T10:05:40Z cb-3 run-end 25m reason:other: review queue empty (versioniq#1215 handed back with CHANGES), remaining stories need larger runs and cb week 92% stories:ConductionNL/filinq#3109,ConductionNL/nextcloud-vue#3672

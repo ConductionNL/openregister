@@ -314,3 +314,7 @@
 2026-12-25T07:48:19Z cb-7 end ConductionNL/portaliq#5143 PR #5187 into feature/refactoring clears 5 AttachedActionResolver findings, awaits review
 - 2026-12-25T07:48:19Z cb-7 run-end 42m reason:other: one story batch done, too little time for another stories:ConductionNL/portaliq#5085,ConductionNL/portaliq#5143
 2026-12-25T09:18:56Z cb-7 start
+- 2026-12-25T09:47:28Z cb-7 note reviews: portaliq#5005 FIXED (conflict + partial-zip bound), portaliq#5039 FIXED (conflict), portaliq#5050 FIXED (conflict), pipelinq#5584 CHANGES (superseded by #5586), pipelinq#5588 APPROVE; portaliq#5051 read clean but unclaimed (approve blocked by auto mode after my base merge); merge of pipelinq#5588 and openregister#16570 left for the coordinator round
+2026-12-25T09:47:28Z cb-7 end - review-only run, queue worked down, no story built
+- 2026-12-25T09:47:28Z cb-7 run-end 31m reason:other: review queue first, five reviews posted, auto mode blocked two approve/merge steps stories:
+2026-12-25T10:19:38Z cb-7 start
