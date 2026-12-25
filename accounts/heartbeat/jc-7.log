@@ -236,3 +236,4 @@
 2026-12-25T16:06:26Z jc-7 start
 2026-12-25T16:39:33Z jc-7 end reviews: portaliq#4846 fixed (promotion conflict), portaliq#5008 fixed, portaliq#5010 fixed (+test stub), portaliq#5070 changes (duplicates main's hostField); opencatalogi#3919 closed (Hydra Gates green on main); shillinq#4241 waits on new CI (update-branch); hydra#865 8.5c3 split out as shillinq#4280
 - 2026-12-25T16:39:33Z jc-7 run-end 38m reason:other: time budget near end after reviews and one split PR stories:ConductionNL/opencatalogi#3919,ConductionNL/shillinq#4241,ConductionNL/hydra#865
+2026-12-25T17:08:13Z jc-7 start
