@@ -1056,3 +1056,25 @@
 2026-12-25T12:45:29Z larpinq feature/refactoring #1443 held: new red: PHP Quality (phpmd);
 2026-12-25T12:45:42Z planninq feature/refactoring #1733 held: new red: Hydra Gates Quality Report;
 2026-12-25T12:45:55Z versioniq feature/refactoring #1215 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2026-12-25T13:14:25Z openregister feature/test-coverage #16934 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T13:14:40Z dossiq feature/performance #10406 held: new red: Frontend Tests (unit);
+2026-12-25T13:15:01Z pipelinq feature/performance #5624 held: needs-review: needs a reviewer (author coordinator, head 64bd8117)
+2026-12-25T13:15:27Z shillinq feature/test-coverage #4210 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T13:15:50Z integriq feature/refactoring #5224 held: needs-review: needs a reviewer (author coordinator, head c1c053c7)
+2026-12-25T13:15:55Z integriq feature/test-coverage #5143 held: new red: Vue Quality (eslint) lint-check;
+2026-12-25T13:16:14Z learniq feature/performance #3559 held: changes: changes requested by ag-7 on head 4ae3f211
+2026-12-25T13:16:35Z learniq feature/test-coverage #3598 held: needs-review: needs a reviewer (author coordinator, head 15e9d1f4)
+2026-12-25T13:16:44Z portaliq feature/performance #5179 held: needs-review: fixed by ag-5; a second worker reviews the fix (promotion)
+2026-12-25T13:16:48Z portaliq feature/refactoring #4846 held: new red: Hydra Gates;
+2026-12-25T13:16:55Z portaliq feature/test-coverage #4847 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T13:17:01Z portaliq feature/test-coverage #4847 red told on portaliq#5080 (story #5194)
+2026-12-25T13:17:12Z humaniq feature/refactoring #1726 held: new red: Hydra Gates Quality Report;
+2026-12-25T13:17:29Z thematiq feature/refactoring #3773 held: new red: PHP Quality (phpmd);
+2026-12-25T13:17:48Z filinq feature/test-coverage #3007 held: changes: changes requested by ag-8 on head cf9e8716
+2026-12-25T13:18:15Z keepiq feature/performance #2490 held: needs-review: fixed by cb-8; a second worker reviews the fix (promotion)
+2026-12-25T13:18:45Z opencatalogi feature/refactoring PROMOTED #3857
+2026-12-25T13:19:17Z hermiq feature/performance #2551 held: new red: Hydra Gates;
+2026-12-25T13:19:28Z hermiq feature/test-coverage #2552 held: new red: Hydra Gates;
+2026-12-25T13:19:43Z stackiq feature/refactoring #3009 held: new red: PHP Quality (phpcs);
+2026-12-25T13:20:15Z larpinq feature/refactoring #1443 held: new red: PHP Quality (phpmd);
+2026-12-25T13:20:38Z versioniq feature/refactoring #1215 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
