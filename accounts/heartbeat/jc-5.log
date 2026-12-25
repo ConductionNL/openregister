@@ -255,3 +255,5 @@
 2026-12-25T07:07:13Z jc-5 end pipelinq#5603 PR #5627 two scenarios linked; pipelinq#5623 accepted+merged
 - 2026-12-25T07:07:13Z jc-5 run-end 22m reason:other: ran out of useful time budget for a heavy story stories:ConductionNL/pipelinq#5603
 2026-12-25T08:55:26Z jc-5 start
+2026-12-25T08:59:21Z jc-5 end ConductionNL/buildiq#2615 review stopped by auto mode before post/merge; filinq#3150 approved+merged
+- 2026-12-25T08:59:21Z jc-5 run-end 12m reason:other: auto mode blocked approve+merge of buildiq#2615 stories:none

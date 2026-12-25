@@ -948,3 +948,23 @@
 2026-12-25T08:02:39Z launchpad feature/refactoring #4577 held: changes: changes requested by ag-7 on head e1e7167f
 2026-12-25T08:02:46Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
 2026-12-25T08:02:58Z planninq feature/refactoring #1733 held: new red: Hydra Gates Quality Report;
+2026-12-25T08:54:18Z openregister feature/test-coverage #16934 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T08:54:22Z dossiq feature/performance #10406 held: new red: Frontend Tests (unit);
+2026-12-25T08:54:52Z integriq feature/performance #5085 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T08:55:03Z learniq feature/performance #3559 held: changes: changes requested by ag-7 on head 4ae3f211
+2026-12-25T08:55:06Z learniq feature/refactoring #3624 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T08:55:08Z learniq feature/refactoring #3624 red told on learniq#3607 (story #3625)
+2026-12-25T08:55:13Z learniq feature/test-coverage #3598 held: changes: changes requested by ag-8 on head 59d2c4ca
+2026-12-25T08:55:20Z portaliq feature/refactoring #4846 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T08:55:27Z portaliq feature/test-coverage #4847 held: changes: changes requested by ag-7 on head 4573b771
+2026-12-25T08:55:44Z filinq feature/test-coverage #3007 held: changes: changes requested by ag-8 on head cf9e8716
+2026-12-25T08:55:57Z decidiq feature/performance #3198 held: handed-back: fixed by ag-8, waits for coordinator to accept (head 4377d89c)
+2026-12-25T08:56:04Z keepiq feature/performance #2490 held: handed-back: fixed by cb-8, waits for coordinator to accept (head 163633da)
+2026-12-25T08:56:20Z keepiq feature/refactoring #2360 held: changes: changes requested by ag-7 on head f77263e0
+2026-12-25T08:56:36Z opencatalogi feature/refactoring #3857 held: changes: changes requested by cb-8 on head d562f1a9
+2026-12-25T08:56:48Z buildiq feature/performance #2572 held: handed-back: fixed by cc-7, waits for coordinator to accept (head 4fe92b09)
+2026-12-25T08:57:00Z hermiq feature/performance #2551 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T08:57:09Z hermiq feature/test-coverage #2552 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T08:57:19Z launchpad feature/performance #4619 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T08:57:24Z launchpad feature/refactoring #4577 held: changes: changes requested by ag-7 on head e1e7167f
+2026-12-25T08:57:30Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
