@@ -38,7 +38,10 @@ check() { ref=$1; log=$2; max=$3
   jq -e 'any(.labels[]; .name=="hold")' <<<"$j" >/dev/null && { echo "skip $ref hold label" >> $log; return; }
   mg=$(jq -r '.mergeable_state' <<<"$j")
   for k in 1 2 3; do [ "$mg" = unknown ] || break; sleep 4; mg=$(gh api repos/ConductionNL/$repo/pulls/$num --jq .mergeable_state 2>/dev/null); done
-  [ "$mg" = dirty ] && { echo "skip $ref not mergeable (CONFLICTING)" >> $log; return; }
+  # A conflicting PR goes to the review queue as a `conflict` row: a reviewer merges the base in and resolves it
+  # (accounts/WORKER.md, "Review"; Ruben, 25 Dec 2026).
+  [ "$mg" = dirty ] && { echo "skip $ref not mergeable (CONFLICTING)" >> $log
+    jq -r '["RQ","ConductionNL/'"$repo"'#\(.number)",.head.sha,"-",.created_at[:10],"\(.base.ref)<-\(.head.ref)",.title[:80],"conflict"]|@tsv' <<<"$j" >> $log; return; }
   [ "$mg" = unknown ] && { echo "skip $ref not mergeable (UNKNOWN)" >> $log; return; }
   jq -e --argjson a "$AUTH" '.user.login as $u | $a | index($u) != null' <<<"$j" >/dev/null || { echo "skip $ref other author" >> $log; return; }
   # Nobody merges their own PR (Ruben, 24 Dec 2026): another worker's approval of the current head, and no later
@@ -87,7 +90,7 @@ fi
 { echo "# PRs the pool merge held at $(date -u +%Y-%m-%dT%H:%M:%SZ): <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these."
   grep -E "^skip .* (failing checks: new red|not mergeable \(CONFLICTING\)|merge refused)" $log | sed -E 's/^skip //; s/failing checks: //' | sort; } > accounts/merge-holds.txt
 # The review queue workers take from (bin/review-queue.py list), oldest first.
-{ echo "# Unreviewed PRs whose checks are green, at $(date -u +%Y-%m-%dT%H:%M:%SZ): ref, head, author worker, created, base<-head, title. Rewritten every merge round."
+{ echo "# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at $(date -u +%Y-%m-%dT%H:%M:%SZ): ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round."
   grep ^RQ $log | cut -f2- | sort -t$'\t' -k4,4 -k1,1; } > accounts/review-queue.tsv
 # The merge log: one line per round (accounts/coord/merges.log, union-merged).
 echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) pool-merge merged $m skipped $s$( [ "$m" -gt 0 ] && echo ": $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')")" >> accounts/coord/merges.log
