@@ -275,3 +275,5 @@
 2026-12-25T20:14:25Z cb-5 end ConductionNL/portaliq#5069 resolved main conflict, posted FIXED review (handed back to cb-8)
 - 2026-12-25T20:14:25Z cb-5 run-end 9m reason:other: review queue empty; remaining stories need a reference stack or are promotion/perf work not buildable by a Sonnet run stories:ConductionNL/portaliq#5069
 2026-12-25T21:05:10Z cb-5 start
+2026-12-25T21:06:39Z cb-5 end none no story buildable by this run: review queue empty, assigned items are promotions or need a reference stack
+- 2026-12-25T21:06:39Z cb-5 run-end 3m reason:no-ready-story stories:none
