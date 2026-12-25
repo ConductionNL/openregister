@@ -16,7 +16,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | OUT since 2026-12-21T21:30:43Z (last heartbeat rn-6 19:10Z, week at 99-100%), back Sat 26 Dec 10:00 |
 | cb | worker (coordinated 20 Dec 20:24Z to 2026-12-21T06:27:07Z) | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | active worker (normal 98% week stop; no coordinating reserve since 2026-12-21T06:27:07Z) |
 | cc | worker | Sun 15:00 | env_019faZooBidcDpxZqvg8eYGn | active (BACK 2026-12-20T14:02:52Z: heartbeat cc-5 after the Sun 20 Dec 15:00 reset) |
-| bb | worker (new 25 Dec 2026; GitHub user bobdebouwer-conduction once rc has its own) | Wed 06:00 | env_01VDAXKcTa9LihK9NbKXmopB | active since 2026-12-25T21:19:05Z (setup session: 8 pool routines, test run bb-1 heartbeat start 21:19:05Z) |
+| bb | worker (new 25 Dec 2026; GitHub user bobdebouwer-conduction) | Wed 06:00 | env_01VDAXKcTa9LihK9NbKXmopB | active since 2026-12-25T21:19:05Z (setup session: 8 pool routines, test run bb-1 heartbeat start 21:19:05Z) |
 
 The laptop runs the setup of each worker headless after its reset (systemd user timers `worker-setup-<short>.timer`, script ~/.local/bin/worker-setup.sh, logs ~/.local/state/worker-setup/).
 
