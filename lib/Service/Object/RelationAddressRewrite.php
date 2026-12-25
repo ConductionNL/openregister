@@ -65,9 +65,10 @@ final class RelationAddressRewrite implements RelationAddressRewriteInterface {
 			return 0;
 		}
 
+		$moved     = new MovedObject(uuid: $uuid, to: new ObjectAddress(register: $register, schema: $schema));
 		$rewritten = 0;
 		foreach ($this->relations->findTouching(uuids: [$uuid]) as $row) {
-			if ($this->readdress(row: $row, uuid: $uuid, register: $register, schema: $schema) === true) {
+			if ($this->readdress(row: $row, moved: $moved) === true) {
 				$this->relations->save(relation: $row);
 				$rewritten++;
 			}
@@ -81,18 +82,18 @@ final class RelationAddressRewrite implements RelationAddressRewriteInterface {
 	 *
 	 * A row from the object to itself has both ends rewritten.
 	 *
-	 * @param ObjectRelation $row      The row.
-	 * @param string         $uuid     The moved object.
-	 * @param int            $register Its new register.
-	 * @param int            $schema   Its new schema.
+	 * @param ObjectRelation $row   The row.
+	 * @param MovedObject    $moved The moved object and its new address.
 	 *
 	 * @return bool Whether the row changed.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
-	private function readdress(ObjectRelation $row, string $uuid, int $register, int $schema): bool {
-		$changed = false;
-		if ($row->getSourceUuid() === $uuid
+	private function readdress(ObjectRelation $row, MovedObject $moved): bool {
+		$register = $moved->to->register;
+		$schema   = $moved->to->schema;
+		$changed  = false;
+		if ($row->getSourceUuid() === $moved->uuid
 			&& ($row->getSourceRegister() !== $register || $row->getSourceSchema() !== $schema)
 		) {
 			$row->setSourceRegister($register);
@@ -100,7 +101,7 @@ final class RelationAddressRewrite implements RelationAddressRewriteInterface {
 			$changed = true;
 		}
 
-		if ($row->getTargetUuid() === $uuid
+		if ($row->getTargetUuid() === $moved->uuid
 			&& ($row->getTargetRegister() !== $register || $row->getTargetSchema() !== $schema)
 		) {
 			$row->setTargetRegister($register);
