@@ -240,3 +240,5 @@
 - 2026-12-25T06:15:38Z cc-6 budget-stop ?/98
 - 2026-12-25T06:15:38Z cc-6 run-end 1m reason:other: week usage 98% (resets Dec 27, cannot drop), budget guard stories:none
 2026-12-25T07:16:18Z cc-6 start
+2026-12-25T07:30:30Z cc-6 end ConductionNL/keepiq#2459 PR #2491 gate 122 clean on 3 units
+- 2026-12-25T07:30:30Z cc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/keepiq#2459

@@ -310,3 +310,6 @@
 2026-12-25T05:37:30Z cb-7 end ConductionNL/filinq#3109 PR #3148 into feature/refactoring clears the 7 PortalSigningReceiverController findings (ratchet 42->35), awaits review
 - 2026-12-25T05:37:30Z cb-7 run-end 38m reason:other: two reviews posted, one story batch done, merge blocked by auto mode, too little time for another story stories:ConductionNL/filinq#3109
 2026-12-25T07:20:38Z cb-7 start
+- 2026-12-25T07:48:19Z cb-7 note merged portaliq#5183 (accepted); openregister#16570 left for the merge round (checks running); bulk merge of 8 approved portaliq#5085 PRs blocked by auto mode, left to the coordinator round
+2026-12-25T07:48:19Z cb-7 end ConductionNL/portaliq#5143 PR #5187 into feature/refactoring clears 5 AttachedActionResolver findings, awaits review
+- 2026-12-25T07:48:19Z cb-7 run-end 42m reason:other: one story batch done, too little time for another stories:ConductionNL/portaliq#5085,ConductionNL/portaliq#5143
