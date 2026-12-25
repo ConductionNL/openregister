@@ -238,3 +238,6 @@
 2026-12-25T02:10:25Z ag-8 start
 - 2026-12-25T02:15:34Z ag-8 end ConductionNL/openregister#16989 nothing to build (every spec gate has an open PR), released; learniq#3613 cause traced to stat-grid cell conditions, draft story nextcloud-vue#3676; review of portaliq#5170 read in full but auto mode blocked posting APPROVE+merge, unclaimed
 - 2026-12-25T02:15:34Z ag-8 run-end 42m reason:other: reviews blocked by auto mode, assigned stories wait on review or a reference stack stories:ConductionNL/openregister#16989,ConductionNL/learniq#3613
+2026-12-25T03:10:36Z ag-8 start
+- 2026-12-25T03:20:30Z ag-8 end ConductionNL/dossiq#10372 measured on refstack NC35 (feature/performance JS): total-floor 944 ms, FUC 1276 ms, 33 requests, no duplicates; next lever named (case bundle endpoint / objects/reads), released; closed launchpad#4686 (promotion #4577 passes no-new-red); integriq#5221 read in full but auto mode blocked posting APPROVE+merge, unclaimed
+- 2026-12-25T03:20:30Z ag-8 run-end 41m reason:other: review posting blocked by auto mode; assigned stories wait on review, Ruben or cloud; perf story measured, lever left for a fresh run stories:ConductionNL/launchpad#4686,ConductionNL/dossiq#10372
