@@ -272,3 +272,4 @@
 2026-12-25T15:10:32Z ag-8 start
 2026-12-25T15:29:07Z ag-8 end reviews: FIXED opencatalogi#3920 (stale OAI-PMH spec anchors, d846e5ce; follow-up story opencatalogi#3921 under epic #3886); launchpad#4678 conflict resolved by jc first, dropped; openregister#16991 waits on #16928 (progress comment, released); .github#1207 already done by ag-1 (18 PRs open), released
 - 2026-12-25T15:29:07Z ag-8 run-end 41m reason:other: review queue empty apart from claimed conflicts; both assigned stories taken were waiting on open PRs; state-branch fetch blocked ~15m stories:ConductionNL/openregister#16991,ConductionNL/.github#1207
+2026-12-25T16:10:57Z ag-8 start

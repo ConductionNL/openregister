@@ -141,3 +141,4 @@
 2026-12-25T15:02:21Z rc-6 start
 2026-12-25T15:03:56Z rc-6 end review queue empty (integriq#5129 already reviewed at its head by rc-4); no story buildable in this sandbox (assigned ones need reference stack or sweep, refactoring slices touch hub classes needing full vendor and suite)
 - 2026-12-25T15:03:56Z rc-6 run-end 12m reason:other: no buildable ready story, nothing claimed stories:none
+2026-12-25T16:04:46Z rc-6 start
