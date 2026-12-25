@@ -141,3 +141,6 @@
 2026-12-24T20:14:42Z jc-8 start
 2026-12-24T20:57:30Z jc-8 end ConductionNL/dossiq#10376 PR #10389 into feature/refactoring (136 risky tests: missing @uses, 0 risky locally with pcov); reviews APPROVED decidiq#3246, learniq#3616, openregister#16931, integriq#5212, portaliq#5165, portaliq#5152; merge left to the coordinator round (auto mode blocks merge)
 - 2026-12-24T20:57:30Z jc-8 run-end 45m reason:other: review queue empty, story PR open for review, merge blocked by auto mode stories:ConductionNL/dossiq#10376
+2026-12-25T01:13:38Z jc-8 start
+2026-12-25T01:19:46Z jc-8 end ConductionNL/humaniq#1749 PR #1760 into feature/refactoring (seedObjects + nlSafePayslip split, output identical); dossiq#10376 analysed: install-packages red is a slow-runner budget miss, waits on fresh promotion run
+- 2026-12-25T01:19:46Z jc-8 run-end 36m reason:other: review queue empty, story PR open for review, remaining assigned stories wait on reviews or need a reference stack stories:ConductionNL/dossiq#10376,ConductionNL/humaniq#1749

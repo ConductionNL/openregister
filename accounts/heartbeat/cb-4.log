@@ -225,3 +225,6 @@
 2026-12-24T23:58:41Z cb-4 start
 2026-12-25T00:01:13Z cb-4 end review humaniq#1758, filinq#3129 approved; merges left to coordinator round (merge action denied by auto mode)
 - 2026-12-25T00:01:13Z cb-4 run-end 8m reason:other: auto mode denied review-queue merge; reviews posted stories:none
+2026-12-25T00:58:02Z cb-4 start
+2026-12-25T01:00:09Z cb-4 end review integriq#5217 approved; openregister#16570 accepted but merge denied by auto mode, left to coordinator round
+- 2026-12-25T01:00:09Z cb-4 run-end 12m reason:other: auto mode denied review-queue merge; review posted stories:none

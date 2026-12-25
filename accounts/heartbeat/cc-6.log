@@ -230,3 +230,6 @@
 2026-12-25T00:16:53Z cc-6 start
 - 2026-12-25T00:21:16Z cc-6 end review stackiq#3047 approval post blocked by auto mode, claim left to expire; reviewed+merged keepiq#2483
 - 2026-12-25T00:21:16Z cc-6 run-end 8m reason:other: auto mode blocked posting the stackiq#3047 review stories:none
+2026-12-25T01:17:10Z cc-6 start
+- 2026-12-25T01:19:53Z cc-6 end review stackiq#3047 APPROVE posted (review 6502813096); merge refused by auto mode, left for coordinator round
+- 2026-12-25T01:19:53Z cc-6 run-end 20m reason:other: auto mode blocked review-queue merge of stackiq#3047, no story built stories:none

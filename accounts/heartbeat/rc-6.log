@@ -104,3 +104,5 @@
 - 2026-12-24T23:04:55Z rc-6 run-end 8m reason:other: auto-mode classifier blocked posting the review/merge of hermiq#2629 stories:none
 2026-12-25T00:01:39Z rc-6 start
 - 2026-12-25T00:03:20Z rc-6 run-end 8m reason:other: review post blocked by auto mode (gh login bobdebouwer-conduction differs from rc login reinecluade-conduction); claim-review on hermiq#2629 left standing stories:none
+2026-12-25T01:02:16Z rc-6 start
+- 2026-12-25T01:03:05Z rc-6 run-end 2m reason:other: gh token logs in as bobdebouwer-conduction, not rc's reinecluade-conduction; did no review/build to avoid misattributed work stories:none
