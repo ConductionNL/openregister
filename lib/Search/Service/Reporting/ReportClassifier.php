@@ -1,0 +1,214 @@
+<?php
+
+/**
+ * OpenRegister ReportClassifier
+ *
+ * Labels each object of a `classify` section by the first rule it meets.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\Reporting;
+
+use DateTimeImmutable;
+use InvalidArgumentException;
+
+/**
+ * Labels each object by the first rule it meets, or by the `otherwise` label.
+ *
+ * A section configures it as `rules: [{label, condition}, ...]` and `otherwise`.
+ * Every object gets exactly one label, so the counts per label add up to the
+ * number of objects.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+ */
+final class ReportClassifier {
+
+	/**
+	 * The rules, in order.
+	 *
+	 * @var array<int, array{label: string, condition: ReportCondition}>
+	 */
+	private array $rules = [];
+
+	/**
+	 * The label of an object that meets no rule.
+	 *
+	 * @var string
+	 */
+	public readonly string $otherwise;
+
+	/**
+	 * Read the rules of a `classify` section.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @throws InvalidArgumentException When a rule has no label or no condition, or a label repeats.
+	 */
+	public function __construct(array $section) {
+		$rules = ($section['rules'] ?? null);
+		if (is_array($rules) === false || $rules === []) {
+			throw new InvalidArgumentException('A classify section needs `rules`');
+		}
+
+		foreach (array_values($rules) as $index => $rule) {
+			$this->rules[] = self::rule(rule: $rule, index: $index);
+		}
+
+		$this->otherwise = (string)($section['otherwise'] ?? 'Other');
+		if (count(array_unique($this->labels())) !== count($this->labels())) {
+			throw new InvalidArgumentException('The labels of a classify section must differ');
+		}
+	}//end __construct()
+
+	/**
+	 * One rule, checked.
+	 *
+	 * @param mixed   $rule  The rule.
+	 * @param integer $index Its position, for the refusal.
+	 *
+	 * @return array{label: string, condition: ReportCondition}
+	 *
+	 * @throws InvalidArgumentException When it has no label or no condition.
+	 */
+	private static function rule(mixed $rule, int $index): array {
+		if (is_array($rule) === false || is_string($rule['label'] ?? null) === false || is_string($rule['condition'] ?? null) === false) {
+			throw new InvalidArgumentException(sprintf('Classify rule %d needs a `label` and a `condition`', ($index + 1)));
+		}
+
+		return ['label' => $rule['label'], 'condition' => new ReportCondition(condition: $rule['condition'])];
+	}//end rule()
+
+	/**
+	 * Every label, the rules' in order and then `otherwise`.
+	 *
+	 * @return array<int, string>
+	 */
+	public function labels(): array {
+		return array_merge(array_column($this->rules, 'label'), [$this->otherwise]);
+	}//end labels()
+
+	/**
+	 * The fields the rules read, for the read guard.
+	 *
+	 * @return array<int, string>
+	 */
+	public function fields(): array {
+		$fields = [];
+		foreach ($this->rules as $rule) {
+			$fields = array_merge($fields, $rule['condition']->fields());
+		}
+
+		return array_values(array_unique($fields));
+	}//end fields()
+
+	/**
+	 * The label of one object.
+	 *
+	 * @param array<string, mixed> $row   The object.
+	 * @param DateTimeImmutable    $today The render date.
+	 *
+	 * @return string
+	 */
+	public function labelOf(array $row, DateTimeImmutable $today): string {
+		foreach ($this->rules as $rule) {
+			if ($rule['condition']->matches(row: $row, today: $today) === true) {
+				return $rule['label'];
+			}
+		}
+
+		return $this->otherwise;
+	}//end labelOf()
+
+	/**
+	 * The label counts as a table: one row per label, or one row per group with a
+	 * count and a percentage column per label.
+	 *
+	 * @param array<string, array<string, int>> $counts  Counts by group key, then by label.
+	 * @param string|null                       $groupBy The group field, or null for one total.
+	 *
+	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
+	 */
+	public function table(array $counts, ?string $groupBy): array {
+		if ($groupBy === null) {
+			$total = array_sum(($counts[''] ?? []));
+			$rows = [];
+			foreach ($this->labels() as $label) {
+				$count = ($counts[''][$label] ?? 0);
+				$rows[] = [$label, $count, self::percentage(count: $count, total: $total)];
+			}
+
+			return ['columns' => ['Label', 'Count', '%'], 'rows' => $rows];
+		}
+
+		$columns = [$groupBy];
+		foreach ($this->labels() as $label) {
+			$columns[] = $label;
+			$columns[] = $label.' (%)';
+		}
+
+		$rows = [];
+		foreach ($counts as $group => $byLabel) {
+			$row = [(string)$group];
+			$total = array_sum($byLabel);
+			foreach ($this->labels() as $label) {
+				$row[] = ($byLabel[$label] ?? 0);
+				$row[] = self::percentage(count: ($byLabel[$label] ?? 0), total: $total);
+			}
+
+			$rows[] = $row;
+		}
+
+		return ['columns' => array_merge($columns, ['Total']), 'rows' => self::withTotals(rows: $rows, counts: $counts)];
+	}//end table()
+
+	/**
+	 * Add each group's total as its last cell.
+	 *
+	 * @param array<int, array<int, mixed>>     $rows   The group rows.
+	 * @param array<string, array<string, int>> $counts Counts by group key, then by label.
+	 *
+	 * @return array<int, array<int, mixed>>
+	 */
+	private static function withTotals(array $rows, array $counts): array {
+		$totals = array_values(array_map('array_sum', $counts));
+		foreach ($rows as $index => $row) {
+			$rows[$index][] = $totals[$index];
+		}
+
+		return $rows;
+	}//end withTotals()
+
+	/**
+	 * A share as a percentage with one decimal, or null when there is nothing to share.
+	 *
+	 * @param integer $count The part.
+	 * @param integer $total The whole.
+	 *
+	 * @return float|null
+	 */
+	private static function percentage(int $count, int $total): ?float {
+		if ($total === 0) {
+			return null;
+		}
+
+		return round(($count * 100.0 / $total), 1);
+	}//end percentage()
+}//end class

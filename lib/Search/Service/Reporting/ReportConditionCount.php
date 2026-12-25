@@ -105,6 +105,47 @@ class ReportConditionCount {
 	}//end groupCounts()
 
 	/**
+	 * The number of objects per group and per label of a classifier.
+	 *
+	 * Every object counts under exactly one label, so the counts of a group add up
+	 * to its number of objects.
+	 *
+	 * @param ReportSectionSource  $source     The section's data source.
+	 * @param array<string, mixed> $filter     The source filter, narrowed to the period.
+	 * @param ReportClassifier     $classifier The rules.
+	 * @param string|null          $groupBy    The field to group by, or null for one group keyed ''.
+	 * @param DateTimeImmutable    $today      The render date.
+	 *
+	 * @return array<string, array<string, int>> Counts by group key, then by label.
+	 */
+	public function labelCounts(
+		ReportSectionSource $source,
+		array $filter,
+		ReportClassifier $classifier,
+		?string $groupBy,
+		DateTimeImmutable $today
+	): array {
+		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$fields = $classifier->fields();
+		if ($groupBy !== null) {
+			$fields[] = $groupBy;
+		}
+
+		$counts = [];
+		if ($groupBy === null) {
+			$counts[''] = [];
+		}
+
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $fields) as $row) {
+			$key = self::groupKey(row: $row, groupBy: $groupBy);
+			$label = $classifier->labelOf(row: $row, today: $today);
+			$counts[$key][$label] = (($counts[$key][$label] ?? 0) + 1);
+		}
+
+		return $counts;
+	}//end labelCounts()
+
+	/**
 	 * The group key of one object: its value of the group field, or empty text.
 	 *
 	 * @param array<string, mixed> $row     The object.

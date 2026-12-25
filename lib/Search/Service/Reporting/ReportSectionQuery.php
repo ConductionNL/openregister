@@ -72,6 +72,10 @@ class ReportSectionQuery {
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		if ($type === 'classify') {
+			return $this->classifyData(source: $source, section: $section, filter: $filter, today: ($today ?? new DateTimeImmutable('now')));
+		}
+
 		if (is_string($section['condition'] ?? null) === true && ($type === 'metric' || $type === 'grouped')) {
 			return $this->conditionData(source: $source, section: $section, filter: $filter, today: ($today ?? new DateTimeImmutable('now')));
 		}
@@ -119,6 +123,43 @@ class ReportSectionQuery {
 
 		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []))];
 	}//end conditionData()
+
+	/**
+	 * A `classify` section: the label counts, per group when it names a `groupBy`.
+	 *
+	 * The table carries a count and a percentage per label; `groups` carries the
+	 * label totals, for a chart.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param DateTimeImmutable    $today   The render date.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the rules are malformed or cannot be counted here.
+	 *
+	 * @spec openspec/changes/report-conditions-classify-rows/specs/rapportage-bi-export/spec.md
+	 */
+	private function classifyData(ReportSectionSource $source, array $section, array $filter, DateTimeImmutable $today): array {
+		if ($this->conditions === null) {
+			throw new InvalidArgumentException('A classify section is not available here');
+		}
+
+		$classifier = new ReportClassifier(section: $section);
+		$groupBy = null;
+		if (is_string($section['groupBy'] ?? null) === true && $section['groupBy'] !== '') {
+			$groupBy = $section['groupBy'];
+		}
+
+		$counts = $this->conditions->labelCounts(source: $source, filter: $filter, classifier: $classifier, groupBy: $groupBy, today: $today);
+		$groups = [];
+		foreach ($classifier->labels() as $label) {
+			$groups[] = ['key' => $label, 'value' => array_sum(array_column($counts, $label))];
+		}
+
+		return ['groups' => $groups, 'table' => $classifier->table(counts: $counts, groupBy: $groupBy)];
+	}//end classifyData()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
