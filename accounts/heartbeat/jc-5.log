@@ -282,3 +282,6 @@
 2026-12-25T18:55:40Z jc-5 start
 - 2026-12-25T19:00:39Z jc-5 run-end 28m reason:story-done-next-taken stories:ConductionNL/openregister#16953
 2026-12-25T19:55:14Z jc-5 start
+2026-12-25T20:08:45Z jc-5 end ConductionNL/portaliq#5202 PR #5212 into feature/refactoring
+2026-12-25T20:08:45Z jc-5 end ConductionNL/buildiq#2624 PR #2625 into feature/performance
+- 2026-12-25T20:08:45Z jc-5 run-end 20m reason:context-full stories:ConductionNL/portaliq#5202,ConductionNL/buildiq#2624 (reviewed opencatalogi#3931, portaliq#5150, #5208, #5211: approved)
