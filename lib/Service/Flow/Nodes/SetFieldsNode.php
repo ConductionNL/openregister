@@ -112,7 +112,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['set', 'compute', 'rename', 'remove', 'keepOnlySet'];
+		return ['set', 'compute', 'rename', 'remove', 'keepOnlySet', 'count'];
 	}//end configKeys()
 
 	/**
@@ -167,6 +167,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 		$this->assertPathsAreNamed(bag: (array)($config['set'] ?? []), key: 'set');
 		$this->assertPathsAreNamed(bag: $compute, key: 'compute');
 		$this->assertExpressionsAreValid(compute: $compute);
+		$this->assertExpressionsAreValid(compute: (array)($config['count'] ?? []));
 
 	}//end validateConfig()
 
@@ -239,8 +240,10 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 		$config = $call->config;
 		$context = $call->context;
 		$plan = new SetFieldsPlan(config: $config, context: $context, itemCount: count($items));
+		$out = $this->reshapeEach(plan: $plan, items: $items);
+		$plan->count(items: $out);
 
-		return $this->reshapeEach(plan: $plan, items: $items);
+		return $out;
 	}//end execute()
 
 	/**

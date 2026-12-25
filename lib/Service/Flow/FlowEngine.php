@@ -523,8 +523,13 @@ class FlowEngine {
 	private function dispatchStep(FlowWalkHop|FlowStreamHop $hop): array {
 		$this->assertOversightAllows(hop: $hop);
 
-		$produced = $hop->pass->dispatcher->dispatch(step: $hop->step, items: $hop->itemsIn, context: $hop->pass->context);
-		$hop->pass->items = FlowItems::normalise(value: $produced);
+		$constants = new FlowRunConstants();
+		$itemsIn = $constants->view(items: $hop->itemsIn, constants: $constants->of(context: $hop->pass->context));
+		$produced = $hop->pass->dispatcher->dispatch(step: $hop->step, items: $itemsIn, context: $hop->pass->context);
+		$hop->pass->items = $constants->settle(
+			step: $hop->step,
+			carried: ['items' => FlowItems::normalise(value: $produced), 'context' => $hop->pass->context]
+		);
 		$entry = $hop->completedEntry();
 		$this->forgetAttempts(hop: $hop);
 
