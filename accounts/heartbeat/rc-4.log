@@ -221,3 +221,4 @@
 2026-12-25T19:51:14Z rc-4 start
 2026-12-25T19:55:40Z rc-4 end ConductionNL/keepiq#2501 approved (gate 7 exemptions and gate 122 refactors checked); learniq#3639 covered by PR #3640 awaiting CI, openregister#17087 lost to another account, stackiq#3041 blocked on gate 122 work in #3028/#3039/#3047, claims released
 - 2026-12-25T19:55:40Z rc-4 run-end 25m reason:other: no pickable story left (covered, taken or blocked) stories:ConductionNL/keepiq#2501
+- 2026-12-25T20:09:49Z rc-4 note: integriq#5224 promotion has all parts merged via PRs but Hydra Gates is red on head 06b9fd9d; not approved, unclaimed. Live queue also holds portaliq#4846 and opencatalogi#3932 (cached list showed nothing).
