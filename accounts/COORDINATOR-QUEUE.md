@@ -1,1 +1,0 @@
-- 2026-12-25T22:46:23Z ag-5 WITHDRAWN openregister#16904 superseded by f17c018ecc (main already routes the three component edges through lib/Kernel/Contracts/Core/Import; the branch conflicts in every file it touched). The Hydra gate 119/124 findings on it were main's own.
