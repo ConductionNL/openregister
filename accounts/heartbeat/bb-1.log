@@ -1,1 +1,3 @@
 2026-12-25T21:19:05Z bb-1 start
+2026-12-25T21:22:28Z bb-1 end ConductionNL/openregister#16879 review CHANGES: superseded by main (#17157), recommend close
+- 2026-12-25T21:22:28Z bb-1 run-end 5m reason:other: one review posted, no story built (stories need a full gate or Nextcloud environment, run cut short) stories:none
