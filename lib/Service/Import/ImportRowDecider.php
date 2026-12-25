@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Import;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\MatchLookupFailedException;
+use OCA\OpenRegister\Kernel\Contracts\MatchQuery;
 use Throwable;
 
 /**
