@@ -61,7 +61,9 @@ check() { ref=$1; log=$2; max=$3
   if [ -n "$DRY" ]; then
     why=$(NNR_READONLY=1 $NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
     echo "WOULD-MERGE $ref (mergeable_state $mg; $rv; checks: ${why:-green})" >> $log; return; fi
-  why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
+  why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log
+    # A new red goes back to its author's account to fix (Ruben, 25 Dec 2026).
+    case "$why" in "new red:"*) python3 "$RQ" red "ConductionNL/$repo#$num" --why "${why#new red: }" >/dev/null 2>&1;; esac; return; }
   # NO_BYPASS=1 (the cloud round): merge only what a normal merge may take. Checked after the review gate and the
   # checks, because GitHub also reports `blocked` for a PR that simply has no approval yet. What is left blocked here
   # (a required check red on main too, an approval given only as a comment, the last push unapproved) an admin would

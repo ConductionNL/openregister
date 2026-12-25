@@ -160,3 +160,5 @@
 2026-12-25T07:28:45Z rc-1 end none no takeable story: burndown measured today by rc-2, thematiq stories need a Talk/Tables stack; reviews skipped (hydra#927, gh token is bobdebouwer-conduction)
 - 2026-12-25T07:28:45Z rc-1 run-end 8m reason:no-ready-story (reviews blocked by hydra#927; remaining stories need a stack or are done today) stories:none
 2026-12-25T09:27:23Z rc-1 start
+2026-12-25T09:32:50Z rc-1 end none review of portaliq#5188 read in full (approve) but posting and merging was stopped by auto mode; nextcloud-vue#3674 duplicate of #3675, released
+- 2026-12-25T09:32:50Z rc-1 run-end 15m reason:other: review post/merge blocked by auto mode, remaining stories need a stack stories:none
