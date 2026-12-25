@@ -146,3 +146,5 @@
 - 2026-12-25T02:31:04Z rc-1 end ConductionNL/dossiq#10351 already built by others (PR 10375), released
 - 2026-12-25T02:31:04Z rc-1 run-end 38m reason:other: assigned stories were already built, already measured today or blocked on other stories; review queue empty stories:none
 - 2026-12-25T03:27:47Z rc-1 start
+- 2026-12-25T03:49:25Z rc-1 end ConductionNL/hermiq#2605 PR hermiq#2635 splits Engine::processMessage 54 to 13 NLOC; released
+- 2026-12-25T03:49:25Z rc-1 run-end 35m reason:other: reviewed and merged filinq#3138 and shillinq#4259, shillinq#4260 approved but same GitHub user as author rc-3 so unclaimed; remaining queue is the oversized keepiq promotion and rc-account PRs stories:ConductionNL/hermiq#2605
