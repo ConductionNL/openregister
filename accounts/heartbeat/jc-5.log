@@ -243,3 +243,5 @@
 2026-12-25T01:57:55Z jc-5 end ConductionNL/filinq#3135 review APPROVE posted, merge blocked by auto mode (left to coordinator round)
 - 2026-12-25T01:57:55Z jc-5 run-end 22m reason:other: auto mode blocked review-queue merge of filinq#3135 stories:none
 2026-12-25T02:55:59Z jc-5 start
+2026-12-25T02:57:07Z jc-5 end none merge of shillinq#4240 blocked by auto mode; no stories taken
+- 2026-12-25T02:57:07Z jc-5 run-end 6m reason:other: auto mode denied review-queue merge of shillinq#4240 stories:none
