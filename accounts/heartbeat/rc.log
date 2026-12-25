@@ -120,3 +120,9 @@
 - 2026-12-25T20:53:14Z rc-8 run-end 37m reason:other: assigned stories all wait on reviews or merges, review queue worked through stories:ConductionNL/integriq#5245,ConductionNL/stackiq#3041,ConductionNL/opencatalogi#3923,ConductionNL/portaliq#5198,ConductionNL/portaliq#5200,ConductionNL/openregister#16991
 2026-12-25T21:09:18Z rc-7 start
 2026-12-25T21:16:29Z rc-8 start
+2026-12-25T21:27:21Z rc-7 review approved portaliq#5217 and shillinq#4309; CHANGES on openregister#16879 (superseded by main 62eb28f; posted although the claim had exited 3, ag-7 posted the same verdict)
+2026-12-25T21:27:21Z rc-7 end ConductionNL/openregister#16991 merged main into #16928 (head d9876df6), still waits on #16928 merge and a dev build
+2026-12-25T21:27:21Z rc-7 end ConductionNL/portaliq#5086 PR #5219 figure counts, PtStart "1 wacht op jou"
+2026-12-25T21:27:21Z rc-7 end ConductionNL/hydra#866 nothing to build, waits on ACCEPTs for pipelinq#5618 and portaliq#5030
+2026-12-25T21:27:21Z rc-7 end ConductionNL/stackiq#3041 PR #3084 into feature/refactoring, 12 of 40 gate-122 findings
+- 2026-12-25T21:27:21Z rc-7 run-end 19m reason:context-full stories:ConductionNL/openregister#16991,ConductionNL/portaliq#5086,ConductionNL/hydra#866,ConductionNL/stackiq#3041
