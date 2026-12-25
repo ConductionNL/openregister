@@ -34,3 +34,4 @@
 - 2026-12-25T22:40:42Z ag-8 end ConductionNL/openregister#17163 unit ratchet passes on PR #17204 (head 94f2cf4e, 40 findings to 0); condition expression split off as ready PR openregister#17213; next run splits off the rows section and marks #17204 ready
 - 2026-12-25T22:40:42Z ag-8 run-end 30m reason:context-full stories:ConductionNL/openregister#17202(review),ConductionNL/filinq#3168(review),ConductionNL/openregister#17206(review),ConductionNL/openregister#16907(review),ConductionNL/integriq#5240,ConductionNL/integriq#5267,ConductionNL/openregister#17163
 - 2026-12-25T22:43:36Z ag-8 end ConductionNL/integriq#5267 gate 122 refused 10 converter units on PR #5274; fixed in 772aaa0c (strict ratchet 10 to 0, Twig tests 86 pass), ag-7 told to take main's converter files when merging into #5260
+2026-12-25T22:45:54Z ag-4 start pat-check ag as=algorithm-conduction verdict=NO-PAT(report only)
