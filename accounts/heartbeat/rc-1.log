@@ -194,3 +194,5 @@
 2026-12-25T19:29:10Z rc-1 end ConductionNL/opencatalogi#3923 covered by #3929-#3931 already; claim released, nothing else buildable (rest in flight or 8 points)
 - 2026-12-25T19:29:10Z rc-1 run-end 8m reason:no-buildable-story stories:ConductionNL/opencatalogi#3923
 2026-12-25T20:27:17Z rc-1 start
+2026-12-25T20:29:37Z rc-1 end ConductionNL/.github#1210 PR #1212 open for review
+- 2026-12-25T20:29:37Z rc-1 run-end 15m reason:other: remaining ready stories in flight or too large stories:ConductionNL/.github#1210
