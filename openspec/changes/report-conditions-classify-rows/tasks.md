@@ -5,5 +5,5 @@
 - [x] Add `TODAY` as a value, resolved once per render in the instance time zone
 - [x] Add the `classify` section type
 - [x] Add the `rows` section type and its output in every writer
-- [ ] Unit tests for every scenario
+- [x] Unit tests for every scenario
 - [x] Update the template documentation with an example

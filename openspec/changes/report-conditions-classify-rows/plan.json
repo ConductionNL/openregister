@@ -3,12 +3,40 @@
     "tracking_issue": 17163,
     "feature_branch": "feature/17163/report-conditions-rows",
     "tasks": [
-        {"id": 1, "title": "OpenSpec change", "status": "done"},
-        {"id": 2, "title": "Condition expression for metric and grouped sections", "status": "in-progress"},
-        {"id": 3, "title": "TODAY resolved once per render", "status": "in-progress"},
-        {"id": 4, "title": "classify section type", "status": "todo"},
-        {"id": 5, "title": "rows section type in every writer", "status": "todo"},
-        {"id": 6, "title": "Unit tests for every scenario", "status": "todo"},
-        {"id": 7, "title": "Template documentation with an example", "status": "todo"}
+        {
+            "id": 1,
+            "title": "OpenSpec change",
+            "status": "done"
+        },
+        {
+            "id": 2,
+            "title": "Condition expression for metric and grouped sections",
+            "status": "done"
+        },
+        {
+            "id": 3,
+            "title": "TODAY resolved once per render",
+            "status": "done"
+        },
+        {
+            "id": 4,
+            "title": "classify section type",
+            "status": "done"
+        },
+        {
+            "id": 5,
+            "title": "rows section type in every writer",
+            "status": "done"
+        },
+        {
+            "id": 6,
+            "title": "Unit tests for every scenario",
+            "status": "done"
+        },
+        {
+            "id": 7,
+            "title": "Template documentation with an example",
+            "status": "done"
+        }
     ]
 }
