@@ -342,8 +342,10 @@ def queue_file(repos):
             continue  # merged, closed or moved since the round checked it
         if any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]):
             continue
+        pr["_kind"] = f[6] if len(f) > 6 else "review"
         out.append((r, pr))
-    return out
+    # Reviews first, then the conflicts, each oldest first.
+    return sorted(out, key=lambda x: (x[1]["_kind"] == "conflict", x[1]["created_at"]))
 
 
 def cmd_list(a):
@@ -360,16 +362,18 @@ def cmd_list(a):
             continue
         if a.login and pr["user"]["login"] == a.login and a.login != SHARED:
             continue
-        state, why, valid = verdict(ORG, r, pr, author)
-        if state != "needs-review" or valid:
-            continue  # cost guard: one review per head
+        kind = pr.get("_kind", "review")
+        if kind != "conflict":
+            state, why, valid = verdict(ORG, r, pr, author)
+            if state != "needs-review" or valid:
+                continue  # cost guard: one review per head
         claims = live_claims(ORG, r, pr["number"], head_time(ORG, r, pr))
         if claims and not same_worker(claims[0][1], a.worker):
             continue
         if fast is None and not green(ORG, r, pr)[0]:
             continue
         found += 1
-        print(f"{ORG}/{r}#{pr['number']}\thead:{pr['head']['sha']}\tauthor:{author}\tcreated:{pr['created_at'][:10]}"
+        print(f"{ORG}/{r}#{pr['number']}\t{kind}\thead:{pr['head']['sha']}\tauthor:{author}\tcreated:{pr['created_at'][:10]}"
               f"\t{pr['base']['ref']}<-{pr['head']['ref']}\t{pr['title'][:80]}")
 
 
