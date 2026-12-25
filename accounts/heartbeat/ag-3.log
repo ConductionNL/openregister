@@ -189,3 +189,5 @@
 2026-12-25T08:36:04Z ag-3 start
 2026-12-25T08:39:57Z ag-3 end ConductionNL/stackiq#3028 PR #3059 split ModerationService::decide
 - 2026-12-25T08:39:57Z ag-3 run-end 30m reason:context-full stories:ConductionNL/stackiq#3028
+2026-12-25T09:42:12Z ag-3 end ConductionNL/stackiq#3028 PR #3061 split assignUserGroups
+- 2026-12-25T09:42:12Z ag-3 run-end 20m reason:other: queue only conflicts, most stories lost/blocked, one unit refactored stories:ConductionNL/stackiq#3028
