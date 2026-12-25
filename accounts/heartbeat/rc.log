@@ -104,3 +104,5 @@
 2026-12-25T17:03:12Z rc-3 end ConductionNL/pipelinq#5648 PR 5652 open, awaiting review
 - 2026-12-25T17:03:12Z rc-3 run-end 30m reason:story-done-next-taken stories:ConductionNL/pipelinq#5648,ConductionNL/nextcloud-vue#3664(released)
 2026-12-25T17:09:52Z rc-7 start
+2026-12-25T17:35:09Z rc-7 end ConductionNL/openregister#16989 status only: 12 spec-gate PRs sit with cancelled checks, so the queue never lists them. Reviews: approved hermiq#2551, shillinq#4276, integriq#5257, learniq#3637; fixed stackiq#3075, portaliq#4971 (conflict); changes portaliq#5070 (superseded by main's hostField); corrected portaliq#4998 after main moved. pipelinq#5645, .github#1199 and dossiq#10372 wait on merges; released.
+- 2026-12-25T17:35:09Z rc-7 run-end 30m reason:no-ready-story stories:ConductionNL/pipelinq#5645,ConductionNL/.github#1199,ConductionNL/openregister#16989,ConductionNL/dossiq#10372
