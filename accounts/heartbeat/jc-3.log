@@ -267,3 +267,5 @@
 2026-12-24T23:38:46Z jc-3 start
 - 2026-12-24T23:40:02Z jc-3 run-end 8m reason:other: no assigned PR to take (filinq#3121 handed back to active jc-2, already accepted), review queue only has oversized promotion shillinq#4209 (210 files), ready stories already claimed or with PRs open and no PHP stack here stories:none
 2026-12-25T00:38:12Z jc-3 start
+2026-12-25T00:39:59Z jc-3 end ConductionNL/dossiq#10376 named checks green, install-packages red remains; released
+- 2026-12-25T00:39:59Z jc-3 run-end 8m reason:other: remaining stories need a long build; promotion PR too large to review stories:ConductionNL/dossiq#10376
