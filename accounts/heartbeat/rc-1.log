@@ -151,3 +151,5 @@
 2026-12-25T04:29:00Z rc-1 end ConductionNL/.github#1185 not taken: today's burndown already measured; released
 - 2026-12-25T04:29:00Z rc-1 run-end 20m reason:no-ready-story (review queue holds only 3 coordinator promotion PRs of 9k-41k lines, too large to review; assigned stories filinq#3086, thematiq#3741/#3744 need CI-green work of others or the reference stack; maintainability/coverage stories left) stories:ConductionNL/.github#1185
 2026-12-25T05:28:22Z rc-1 start
+2026-12-25T05:31:38Z rc-1 end ConductionNL/versioniq#1214 review claimed, APPROVE+merge blocked by auto mode, not posted
+- 2026-12-25T05:31:38Z rc-1 run-end 8m reason:other: auto mode blocked review post and merge stories:none
