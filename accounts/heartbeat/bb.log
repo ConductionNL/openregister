@@ -35,3 +35,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-25T23:27:01Z bb-3 run-end 33m reason:other: no ready story left that is not built, taken by another account or blocked on the engine stories stories:ConductionNL/nextcloud-vue#3664,ConductionNL/openregister#17166,ConductionNL/openregister#17220
 2026-12-25T23:31:16Z bb-6 end none no story built: 16989/1201/1210 already covered by open PRs, 3664 multi-repo, 17221 blocked on unmerged stories; claims released
 - 2026-12-25T23:31:16Z bb-6 run-end 18m reason:other: no buildable story left for sonnet (open PRs already cover the candidates; review queue empty) stories:none
+2026-12-25T23:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
