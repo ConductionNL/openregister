@@ -95,13 +95,17 @@ class StoredEntityObjectTest extends TestCase
 
     private function noteService(NoteVersionService $versions): NoteService
     {
-        return (new NoteServiceBuilder())->build(store: new NoteStore(commentsManager: $this->createMock(ICommentsManager::class), versions: $versions),
-			context: new NoteContext(accounts: new NoteAccounts(
-                userSession: $this->createMock(IUserSession::class),
-                userManager: $this->createMock(IUserManager::class)
-            ), timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
-                visibility: $this->createMock(ObjectTimelineInterface::class)
-            ))
-		);
+        return (new NoteServiceBuilder())->build(
+            store: new NoteStore(commentsManager: $this->createMock(ICommentsManager::class), versions: $versions),
+            context: new NoteContext(
+                accounts: new NoteAccounts(
+                    userSession: $this->createMock(IUserSession::class),
+                    userManager: $this->createMock(IUserManager::class)
+                ),
+                timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+                    visibility: $this->createMock(ObjectTimelineInterface::class)
+                )
+            )
+        );
     }//end noteService()
 }//end class

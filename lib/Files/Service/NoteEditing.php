@@ -50,28 +50,28 @@ class NoteEditing implements NoteSyncWrites {
 	 *
 	 * @var ICommentsManager
 	 */
-	private readonly ICommentsManager $commentsManager;
+	protected readonly ICommentsManager $commentsManager;
 
 	/**
 	 * The lock rules of a note, read by the traits.
 	 *
 	 * @var NoteLockService
 	 */
-	private readonly NoteLockService $lockService;
+	protected readonly NoteLockService $lockService;
 
 	/**
 	 * What a note said before, read by the traits.
 	 *
 	 * @var NoteVersionService
 	 */
-	private readonly NoteVersionService $versions;
+	protected readonly NoteVersionService $versions;
 
 	/**
 	 * The visibility flag and the optional announcement, read by the traits.
 	 *
 	 * @var NoteTimeline
 	 */
-	private readonly NoteTimeline $timeline;
+	protected readonly NoteTimeline $timeline;
 
 	/**
 	 * Constructor.
