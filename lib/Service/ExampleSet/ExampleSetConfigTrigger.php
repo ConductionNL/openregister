@@ -38,11 +38,12 @@ use Throwable;
 /**
  * Compares the configured sets with what was applied and queues the changed ones.
  *
- * The applied record holds per set `{fingerprint, state, at}`. `queued` waits
+ * The applied record holds per set `{fingerprint, state, at, apps}`. `queued` waits
  * for the run to finish; a run that failed is forgotten so the next tick tries
- * again; a refusal or an unknown set keeps its fingerprint until the line changes,
- * except that a refused set that is not installed is queued again once the apps
- * that ship it change (an app the platform enables after the first tick).
+ * again; a refused or skipped set keeps its fingerprint until the line changes,
+ * except that such a set that is not installed is queued again once the apps
+ * that ship it change (an app the platform enables after the first tick, or the
+ * shipping app coming back after an upgrade).
  *
  * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
  */
@@ -147,7 +148,7 @@ class ExampleSetConfigTrigger {
 	}//end configuredEntries()
 
 	/**
-	 * Queue one set when its entry changed (or a refusal may be retried), and record the attempt.
+	 * Queue one set when its entry changed (or a refused or skipped set may be retried), and record the attempt.
 	 *
 	 * @param string                              $set     The set id.
 	 * @param array<mixed>                        $entry   Its options.
@@ -157,7 +158,7 @@ class ExampleSetConfigTrigger {
 	 */
 	private function queueChanged(string $set, array $entry, array &$applied): ?string {
 		$fingerprint = self::fingerprint(entry: $entry);
-		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retriesRefusal(set: $set, applied: $applied[$set]) === false) {
+		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retriesUnchangedLine(set: $set, applied: $applied[$set]) === false) {
 			return null;
 		}
 
@@ -339,26 +340,18 @@ class ExampleSetConfigTrigger {
 	}//end settleRun()
 
 	/**
-	 * Whether a refused or skipped, uninstalled set should be queued again: the apps that ship it changed since.
-	 *
-	 * A skip records the apps that shipped the set then. A skip in the middle of an upgrade, when the
-	 * shipping app is disabled or not migrated yet, records none, so the set is queued once the app is
-	 * back (zuiddrecht-prod, 24 Dec 2026). A skip because queueing threw or was refused, with the apps
-	 * unchanged, stays quiet until the config line changes. A skip recorded by an older release has no
-	 * apps and counts as one that recorded none, so a set skipped before this fix is retried too.
+	 * Whether an unchanged line should queue its refused or skipped, uninstalled set again: the apps that ship it changed since.
 	 *
 	 * @param string               $set     The set id.
 	 * @param array<string, mixed> $applied Its applied record.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-skipped-set-is-queued-again-when-the-apps-that-ship-it-change
 	 */
-	private function retriesRefusal(string $set, array $applied): bool {
-		// A skip recorded before skips carried their apps (the release before 25 Dec 2026) shipped none we know of.
-		if (($applied['state'] ?? '') === 'skipped' && array_key_exists('apps', $applied) === false) {
-			$applied['apps'] = [];
-		}
-
-		if (in_array(($applied['state'] ?? ''), ['refused', 'skipped'], true) === false || is_array($applied['apps'] ?? null) === false) {
+	private function retriesUnchangedLine(string $set, array $applied): bool {
+		$recorded = self::recordedApps(applied: $applied);
+		if ($recorded === null) {
 			return false;
 		}
 
@@ -367,8 +360,27 @@ class ExampleSetConfigTrigger {
 			return false;
 		}
 
-		return $this->sortedApps(apps: $current['apps']) !== $applied['apps'];
-	}//end retriesRefusal()
+		return $this->sortedApps(apps: $current['apps']) !== $recorded;
+	}//end retriesUnchangedLine()
+
+	/**
+	 * The apps a refused or skipped record saw ship its set, or null for any other record.
+	 *
+	 * A skip records the apps that shipped the set then. A skip in the middle of an upgrade, when the
+	 * shipping app is disabled or not migrated yet, records none, so the set is queued once the app is
+	 * back (zuiddrecht-prod, 24 Dec 2026). A skip because queueing threw or was refused, with the apps
+	 * unchanged, stays quiet until the config line changes. A skip written by the release before
+	 * 25 Dec 2026 carries no apps and counts as one that recorded none.
+	 *
+	 * @param array<string, mixed> $applied The applied record of one set.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private static function recordedApps(array $applied): ?array {
+		$apps = (array) ($applied['apps'] ?? []);
+		$open = ['skipped' => $apps, 'refused' => (isset($applied['apps']) === true ? $apps : null)];
+		return ($open[$applied['state'] ?? ''] ?? null);
+	}//end recordedApps()
 
 	/**
 	 * The sorted ids of the apps that ship one set now.
