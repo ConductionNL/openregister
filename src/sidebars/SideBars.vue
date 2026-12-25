@@ -19,10 +19,11 @@
 	<AuditTrailSideBar v-else-if="$route.path.startsWith('/audit-trails')" />
 	<SearchTrailSideBar v-else-if="$route.path.startsWith('/search-trails')" />
 	<!--
-		The flow canvas's controls are NOT listed here. They are declared on the
-		manifest page as `sidebarComponent: FlowDetailSidebar`, and #3103 made
-		CnAppRoot hand that component to this app through the #sidebar slot
-		prop, so App.vue renders it directly.
+		The flow canvas's controls are NOT listed here. The flow page draws them
+		itself since flow-full-canvas: board look, `layout: "full"`, with the
+		inspector floating over the canvas, so it declares no sidebarComponent.
+		(Before that it was `sidebarComponent: FlowDetailSidebar`, which #3103
+		made CnAppRoot hand to App.vue through the #sidebar slot prop.)
 
 		A hardcoded <FlowDetailSidebar> used to sit here as a workaround from
 		when the manifest key rendered nothing. Once #3103 made the manifest

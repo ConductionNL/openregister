@@ -175,6 +175,7 @@ The implementation MUST strip PII from PDF metadata in both `/Info` and `/Metada
 - **GIVEN** an input PDF with `/Info << /Author (Jan Jansen) ... >>`
 - **WHEN** anonymisation completes
 - **THEN** the output's `/Info → /Author` field reads `DocuDesk Anonymisation`
+- @e2e exclude document metadata with no screen of its own; asserted by phpunit:Service\File\Pdf\PdfMetadataSanitizerGoldenTest::testShapes (the /Author value is gone and the Info fields read DocuDesk Anonymisation)
 
 ### Requirement: A post-replacement validation pass MUST report residual entity text (best-effort, not fail-closed)
 

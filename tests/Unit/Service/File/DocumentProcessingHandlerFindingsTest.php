@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
+use OCA\OpenRegister\Files\Service\File\DossierFiles;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
@@ -61,6 +62,13 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
+
+	/**
+	 * The handler's dossier lookup, over the same root folder.
+	 */
+	private function dossierFiles(): DossierFiles {
+		return new DossierFiles(rootFolder: $this->rootFolder);
+	}//end dossierFiles()
 
 	/**
 	 * Call one private method of the handler.
@@ -116,7 +124,7 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 		$node->expects($this->never())->method('getParent');
 		$this->rootFolder->expects($this->once())->method('getById')->with(12)->willReturn([$this->createMock(File::class), $folder]);
 
-		$this->assertSame($folder, $this->call('resolveFileFolder', [$node, ' 12 ']));
+		$this->assertSame($folder, $this->dossierFiles()->folderFor($node, ' 12 '));
 	}//end testAFolderIdResolvesToTheFirstFolderCarryingIt()
 
 	public function testAFolderIdWithoutAFolderFallsBackToTheParent(): void {
@@ -125,7 +133,7 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 		$node->method('getParent')->willReturn($parent);
 		$this->rootFolder->method('getById')->willReturn([$this->createMock(File::class)]);
 
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, '12']));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, '12'));
 	}//end testAFolderIdWithoutAFolderFallsBackToTheParent()
 
 	public function testAKeyThatIsNoFolderIdIsNotLookedUp(): void {
@@ -134,15 +142,15 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 		$node->method('getParent')->willReturn($parent);
 		$this->rootFolder->expects($this->never())->method('getById');
 
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, 'abc']));
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, '  ']));
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, null]));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, 'abc'));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, '  '));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, null));
 	}//end testAKeyThatIsNoFolderIdIsNotLookedUp()
 
 	public function testAParentThatIsNoFolderResolvesToNothing(): void {
 		$node = $this->createMock(File::class);
 		$node->method('getParent')->willReturn($this->createMock(File::class));
 
-		$this->assertNull($this->call('resolveFileFolder', [$node, null]));
+		$this->assertNull($this->dossierFiles()->folderFor($node, null));
 	}//end testAParentThatIsNoFolderResolvesToNothing()
 }//end class

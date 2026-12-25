@@ -64,6 +64,7 @@ on the operations console.
 - **GIVEN** a sink location that cannot be written
 - **WHEN** an auditable act happens
 - **THEN** the database entry is written, a failure entry is recorded, and the console reports it
+- @e2e exclude covered by tests/Unit/Service/Audit/AuditSinkTest.php::testABrokenSinkIsLoudOnceAndCountsTheRest (phpunit; an unwritable sink location records one failure entry for the first miss, counts every unshipped entry and marks the sink unhealthy)
 
 ### Requirement: A write made with a token names the token, its owner and its consumer (REQ-ATS-002)
 
@@ -77,12 +78,14 @@ payloads SHALL NOT be stored.
 - **GIVEN** a field changed by a call made with a supplier's token
 - **WHEN** the entry is read
 - **THEN** it names the token, its owner, the consumer, and the value before and after
+- @e2e exclude covered by tests/Unit/Service/Audit/TokenAttributionTest.php::testTheEntryNamesTheTokenItsOwnerAndItsConsumer (phpunit)
 
 #### Scenario: no payload copy
 
 - **GIVEN** the same call carrying a body
 - **WHEN** the entry is read
 - **THEN** no request or response body is present
+- @e2e exclude covered by tests/Unit/Service/Audit/TokenAttributionTest.php::testNoRequestOrResponseBodyIsStored (phpunit)
 
 ### Requirement: Reported content keeps a copy that removal does not destroy (REQ-ATS-003)
 

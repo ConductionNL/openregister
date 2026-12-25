@@ -363,12 +363,13 @@ class MapsOverviewService {
 			return null;
 		}
 
-		$latLng = MapMarkerGeometry::representativeLatLng(geometry: ($feature['geometry'] ?? []));
+		$geometry = new MapMarkerGeometry();
+		$latLng = $geometry->representativeLatLng(geometry: ($feature['geometry'] ?? []));
 		if ($latLng === null) {
 			return null;
 		}
 
-		return MapMarkerGeometry::markerIdentity(row: $row, feature: $feature) + [
+		return $geometry->markerIdentity(row: $row, feature: $feature) + [
 			'lat' => $latLng['lat'],
 			'lng' => $latLng['lng'],
 			'register' => (string)$source->register,

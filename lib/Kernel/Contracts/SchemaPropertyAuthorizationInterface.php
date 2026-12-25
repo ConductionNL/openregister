@@ -161,22 +161,4 @@ interface SchemaPropertyAuthorizationInterface {
 	 * @return array Array of group IDs that have permission, or empty array if all groups have permission
 	 */
 	public function getAuthorizedGroups(string $action): array;
-
-	/**
-	 * Whether a hydrated authorization block waits for the Core check.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
-	 */
-	public function authorizationUnchecked(): bool;
-
-	/**
-	 * Record that the Core check accepted the authorization block.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
-	 */
-	public function acceptCheckedAuthorization(): void;
 }

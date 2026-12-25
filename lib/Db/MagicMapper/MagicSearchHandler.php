@@ -103,6 +103,7 @@ use Psr\Log\LoggerInterface;
  */
 class MagicSearchHandler {
 	use MagicColumnNameTrait;
+	use PropertyReadTypeTrait;
 
 	/**
 	 * The `_fuzzy` values that ask for a relevance score.
@@ -3532,7 +3533,7 @@ class MagicSearchHandler {
 		}
 
 		// A PHP boolean compares in its string form (boolean-filter-values).
-		$value = FilterParams::comparableValue(value: $value, propertyType: $field->propertyType);
+		$value = (new ComparableFilterValue())->of(value: $value, propertyType: $field->propertyType);
 		if (is_array($value) === true) {
 			return $this->listFieldConditionsSql(value: $value, field: $field);
 		}
@@ -5135,7 +5136,7 @@ class MagicSearchHandler {
 		}
 
 		// A PHP boolean compares in its string form (boolean-filter-values).
-		$value = FilterParams::comparableValue(value: $value, propertyType: $field->propertyType);
+		$value = (new ComparableFilterValue())->of(value: $value, propertyType: $field->propertyType);
 		if (is_array($value) === false) {
 			return [$this->equalityPredicate(field: $field, value: $value)];
 		}
@@ -7472,7 +7473,7 @@ class MagicSearchHandler {
 		}
 
 		foreach ($properties as $propName => $propDef) {
-			$maps['types'][$propName] = ($propDef['type'] ?? 'string');
+			$maps['types'][$propName] = $this->propertyReadType(definition: $propDef);
 			if (isset($propDef['format']) === true) {
 				$maps['formats'][$propName] = $propDef['format'];
 			}
@@ -7566,7 +7567,7 @@ class MagicSearchHandler {
 			$object[$propertyName] = $this->convertRowValue(
 				value: $value,
 				property: [
-					'type'   => ($schemaMaps['types'][$propertyName] ?? 'string'),
+					'type'   => ($schemaMaps['types'][$propertyName] ?? $this->propertyReadType(definition: null)),
 					'format' => ($propertyFormats[$propertyName] ?? null),
 				]
 			);

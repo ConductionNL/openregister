@@ -759,7 +759,8 @@ class FlowRunService implements FlowRunServiceInterface {
 			logger: $this->logger,
 			clock: new FlowRunGuardClock(
 				runUuid: (string)$run->getUuid(),
-				startedAt: microtime(true),
+				// Monotonic seconds, as FlowRunGuardClock::now() reads them.
+				startedAt: ((float) hrtime(true) / 1.0e9),
 				budget: $this->runtimeBudgetSeconds(flow: $flow)
 			)
 		);
@@ -1010,6 +1011,21 @@ class FlowRunService implements FlowRunServiceInterface {
 		return $this->stores->mapper->hasActiveRun(flowId: $flowId);
 	}//end hasActiveRun()
 
+
+	/**
+	 * Cancel a queued or suspended run.
+	 *
+	 * @param FlowRun $run         The run.
+	 * @param string  $cancelledBy Who cancels it.
+	 *
+	 * @return FlowRun|null The stopped run, or null when it is running or finished.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	#[\Override]
+	public function cancel(FlowRun $run, string $cancelledBy): ?FlowRun {
+		return (new FlowRunCancellation(mapper: $this->stores->mapper))->cancel(run: $run, actor: $cancelledBy);
+	}//end cancel()
 
 	/**
 	 * Queue a fresh run that repeats a finished one.
