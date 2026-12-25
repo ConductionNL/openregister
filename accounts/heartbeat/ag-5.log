@@ -196,3 +196,5 @@
 2026-12-25T10:48:40Z ag-5 start
 - 2026-12-25T10:50:15Z ag-5 run-end 8m reason:other: auto mode blocked posting review/merge stories:none
 2026-12-25T11:48:40Z ag-5 start
+2026-12-25T11:51:25Z ag-5 end review-queue learniq#3311 review approved by me but post/merge blocked by safety check; claim released
+- 2026-12-25T11:51:25Z ag-5 run-end 6m reason:other: auto mode blocked review post and merge stories:none
