@@ -156,20 +156,33 @@ class DsarController extends Controller {
 			return $subject;
 		}
 
-		$results = $this->objectsForSubject(subject: $subject);
-
-		$exportObjects = array_map(static fn (array $row) => $row['object'], $results);
-
-		return new JSONResponse(
-			data: [
-				'subject' => $subject,
-				'generated' => date('c'),
-				'count' => count($exportObjects),
-				'objects' => $exportObjects,
-			]
-		);
+		return new JSONResponse(data: $this->portabilityExport(subject: $subject));
 
 	}//end portability()
+
+	/**
+	 * The Art 20 export of one data subject: every object that references them.
+	 *
+	 * @param string $subject The data subject
+	 *
+	 * @return array{subject: string, generated: string, count: int, objects: array} The export
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	private function portabilityExport(string $subject): array {
+		$exportObjects = array_map(
+			static fn (array $row) => $row['object'],
+			$this->objectsForSubject(subject: $subject)
+		);
+
+		return [
+			'subject' => $subject,
+			'generated' => date('c'),
+			'count' => count($exportObjects),
+			'objects' => $exportObjects,
+		];
+
+	}//end portabilityExport()
 
 	/**
 	 * POST /api/avg/erasure — Art 17 right to erasure.

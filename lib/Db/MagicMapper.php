@@ -8716,11 +8716,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * so it never counts a row the listing would not return; the trash list
 	 * reads both with one scan of the magic tables instead of two.
 	 *
-	 * @param int|null           $limit         Maximum rows to return.
-	 * @param int|null           $offset        Rows to skip (pagination).
-	 * @param bool               $_rbac         Apply the schema's read rules for the caller (false only for an admin or system caller).
-	 * @param bool               $_multitenancy Apply the organisation boundary for the caller.
-	 * @param DeletedFilter|null $filter        Only this register, schema and deletion window; null reads the whole bin.
+	 * @param ListQuery                               $page   The page: limit and offset (ListQuery::UNBOUNDED for every row).
+	 * @param array{rbac?: bool, multitenancy?: bool} $access Apply the schema's read rules (`rbac`) and the organisation
+	 *                                                        boundary (`multitenancy`) for the caller; both default to true.
+	 * @param DeletedFilter|null                      $filter Only this register, schema and deletion window; null reads the whole bin.
 	 *
 	 * @return array{objects: ObjectEntity[], total: int} The page and the number of deleted objects in all.
 	 *
@@ -8728,16 +8727,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function findDeletedPageAcrossAllMagicTables(
-		?int $limit=null,
-		?int $offset=null,
-		bool $_rbac=true,
-		bool $_multitenancy=true,
+		ListQuery $page,
+		array $access=[],
 		?DeletedFilter $filter=null,
 	): array {
-		$items = $this->deletedItemsAcross(access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy], filter: ($filter ?? new DeletedFilter()));
+		$scope = ['rbac' => ($access['rbac'] ?? true), 'multitenancy' => ($access['multitenancy'] ?? true)];
+		$items = $this->deletedItemsAcross(access: $scope, filter: ($filter ?? new DeletedFilter()));
 
 		return [
-			'objects' => $this->newestFirstPage(items: $items, page: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset)),
+			'objects' => $this->newestFirstPage(items: $items, page: $page),
 			'total'   => count($items),
 		];
 	}//end findDeletedPageAcrossAllMagicTables()

@@ -182,14 +182,28 @@ class ConfigurationDeploymentController extends Controller {
 		return new JSONResponse(
 			data: [
 				'set' => $set->jsonSerialize(),
-				'drafts' => array_map(
-					static fn ($draft) => $draft->jsonSerialize(),
-					$this->drafts->draftsIn(setUuid: $id)
-				),
+				'drafts' => $this->draftsOfSet(setUuid: $id),
 			]
 		);
 
 	}//end show()
+
+	/**
+	 * The drafts of one set, serialised for the answer.
+	 *
+	 * @param string $setUuid The set's UUID
+	 *
+	 * @return array<int, mixed> The serialised drafts
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	private function draftsOfSet(string $setUuid): array {
+		return array_map(
+			static fn ($draft) => $draft->jsonSerialize(),
+			$this->drafts->draftsIn(setUuid: $setUuid)
+		);
+
+	}//end draftsOfSet()
 
 	/**
 	 * POST /api/configuration/draft-sets/{id}/values — draft one value.
@@ -210,10 +224,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function draftValue(string $id): JSONResponse {
-		$layer = (string)($this->request->getParam(key: 'layer') ?? ConfigurationLayerInterface::INSTANCE);
-		$layerRef = $this->optional(key: 'layerRef');
-		$configKey = (string)($this->request->getParam(key: 'key') ?? '');
-		$target = new ConfigurationDraftTarget(setUuid: $id, address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
+		$target = $this->requestedDraftTarget(setUuid: $id);
 
 		try {
 			if (((bool)($this->request->getParam(key: 'removes') ?? false)) === true) {
@@ -231,6 +242,26 @@ class ConfigurationDeploymentController extends Controller {
 		return new JSONResponse(data: $draft->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 
 	}//end draftValue()
+
+	/**
+	 * The draft target the request names: the set, plus the layer, layer reference and key.
+	 *
+	 * @param string $setUuid The set uuid.
+	 *
+	 * @return ConfigurationDraftTarget The target of the draft.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	private function requestedDraftTarget(string $setUuid): ConfigurationDraftTarget {
+		$address = new ConfigurationAddress(
+			layer: (string)($this->request->getParam(key: 'layer') ?? ConfigurationLayerInterface::INSTANCE),
+			layerRef: $this->optional(key: 'layerRef'),
+			configKey: (string)($this->request->getParam(key: 'key') ?? '')
+		);
+
+		return new ConfigurationDraftTarget(setUuid: $setUuid, address: $address);
+
+	}//end requestedDraftTarget()
 
 	/**
 	 * GET /api/configuration/draft-sets/{id}/preview — what it would change.
@@ -413,17 +444,26 @@ class ConfigurationDeploymentController extends Controller {
 		}
 
 		return new JSONResponse(
-			data: $this->explainer->explain(
-				configKey: $configKey,
-				scope: new ConfigurationScope(
-					register: $this->optional(key: 'register'),
-					bundle: $this->optional(key: 'bundle'),
-					subject: $this->optional(key: 'subject')
-				)
-			)
+			data: $this->explainer->explain(configKey: $configKey, scope: $this->requestedScope())
 		);
 
 	}//end effective()
+
+	/**
+	 * The lower layer the request reads within: its register, bundle and subject, each optional.
+	 *
+	 * @return ConfigurationScope The scope to explain the value in.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	private function requestedScope(): ConfigurationScope {
+		return new ConfigurationScope(
+			register: $this->optional(key: 'register'),
+			bundle: $this->optional(key: 'bundle'),
+			subject: $this->optional(key: 'subject')
+		);
+
+	}//end requestedScope()
 
 	/**
 	 * A request parameter, normalised to null when absent or empty.

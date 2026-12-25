@@ -140,32 +140,11 @@ class OdtWriter implements OdtWriterInterface {
 			$title = 'Document';
 		}
 
-		// The elements were built detached, so each carries its own namespace
-		// declarations; reloading with NSCLEAN keeps only the root's.
-		$content = new DOMDocument();
-		$content->loadXML(
-			'<?xml version="1.0" encoding="UTF-8"?><office:document-content ' . $this->namespaces(houseStyle: $houseStyle, logo: false) . '>'
-			. $this->fontFaces(houseStyle: $houseStyle) . $this->contentStyles(houseStyle: $houseStyle)
-			. '<office:body>' . $text->ownerDocument->saveXML($text) . '</office:body></office:document-content>',
-			(LIBXML_NSCLEAN | LIBXML_NONET | LIBXML_PARSEHUGE)
-		);
-
 		$parts = [
-			'content.xml' => (string) $content->saveXML(),
+			'content.xml' => $this->contentPart(text: $text, houseStyle: $houseStyle),
 			'styles.xml' => $this->styles(landscape: $landscape, houseStyle: $houseStyle),
-			'meta.xml' => '<?xml version="1.0" encoding="UTF-8"?><office:document-meta ' . self::NAMESPACES . '><office:meta>'
-				. '<dc:title>' . htmlspecialchars($title, (ENT_XML1 | ENT_QUOTES), 'UTF-8') . '</dc:title>'
-				. '<meta:generator>OpenRegister</meta:generator></office:meta></office:document-meta>',
-			'META-INF/manifest.xml' => '<?xml version="1.0" encoding="UTF-8"?>'
-				. '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">'
-				. '<manifest:file-entry manifest:full-path="/" manifest:version="1.3"'
-				. ' manifest:media-type="application/vnd.oasis.opendocument.text"/>'
-				. '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>'
-				. '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>'
-				. '<manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>'
-				. $this->logoManifestEntry(logo: $houseStyle?->logo)
-				. $this->fontManifestEntries(houseStyle: $houseStyle)
-				. '</manifest:manifest>',
+			'meta.xml' => $this->metaPart(title: $title),
+			'META-INF/manifest.xml' => $this->manifestPart(houseStyle: $houseStyle),
 		];
 		if ($houseStyle?->logo !== null) {
 			$parts[$houseStyle->logo->packagePath()] = $houseStyle->logo->bytes;
@@ -177,6 +156,61 @@ class OdtWriter implements OdtWriterInterface {
 
 		return $this->package(parts: $parts);
 	}//end fromHtml()
+
+	/**
+	 * The content part: the converted text under the document's styles.
+	 *
+	 * @param \DOMNode           $text       The converted body text.
+	 * @param OdtHouseStyle|null $houseStyle The house style, or null.
+	 *
+	 * @return string
+	 */
+	private function contentPart(\DOMNode $text, ?OdtHouseStyle $houseStyle): string {
+		// The elements were built detached, so each carries its own namespace
+		// declarations; reloading with NSCLEAN keeps only the root's.
+		$content = new DOMDocument();
+		$content->loadXML(
+			'<?xml version="1.0" encoding="UTF-8"?><office:document-content ' . $this->namespaces(houseStyle: $houseStyle, logo: false) . '>'
+			. $this->fontFaces(houseStyle: $houseStyle) . $this->contentStyles(houseStyle: $houseStyle)
+			. '<office:body>' . $text->ownerDocument->saveXML($text) . '</office:body></office:document-content>',
+			(LIBXML_NSCLEAN | LIBXML_NONET | LIBXML_PARSEHUGE)
+		);
+
+		return (string) $content->saveXML();
+	}//end contentPart()
+
+	/**
+	 * The meta part: the document title and generator.
+	 *
+	 * @param string $title The document title.
+	 *
+	 * @return string
+	 */
+	private function metaPart(string $title): string {
+		return '<?xml version="1.0" encoding="UTF-8"?><office:document-meta ' . self::NAMESPACES . '><office:meta>'
+			. '<dc:title>' . htmlspecialchars($title, (ENT_XML1 | ENT_QUOTES), 'UTF-8') . '</dc:title>'
+			. '<meta:generator>OpenRegister</meta:generator></office:meta></office:document-meta>';
+	}//end metaPart()
+
+	/**
+	 * The package manifest: the fixed parts plus the logo and fonts a house style adds.
+	 *
+	 * @param OdtHouseStyle|null $houseStyle The house style, or null.
+	 *
+	 * @return string
+	 */
+	private function manifestPart(?OdtHouseStyle $houseStyle): string {
+		return '<?xml version="1.0" encoding="UTF-8"?>'
+			. '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">'
+			. '<manifest:file-entry manifest:full-path="/" manifest:version="1.3"'
+			. ' manifest:media-type="application/vnd.oasis.opendocument.text"/>'
+			. '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>'
+			. '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>'
+			. '<manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>'
+			. $this->logoManifestEntry(logo: $houseStyle?->logo)
+			. $this->fontManifestEntries(houseStyle: $houseStyle)
+			. '</manifest:manifest>';
+	}//end manifestPart()
 
 	/**
 	 * The automatic styles of the content part, used by {@see HtmlToOdt} and {@see OdtTableBuilder}.
@@ -236,22 +270,8 @@ class OdtWriter implements OdtWriterInterface {
 	 * @return string
 	 */
 	private function styles(bool $landscape, ?OdtHouseStyle $houseStyle): string {
-		$footerLines = '';
-		$lines = [];
-		if ($houseStyle !== null) {
-			$lines = $houseStyle->footerLines;
-		}
-
-		foreach ($lines as $line) {
-			$footerLines .= '<text:p text:style-name="OR_FooterLine">'
-				. htmlspecialchars($line, (ENT_XML1 | ENT_QUOTES), 'UTF-8') . '</text:p>';
-		}
-
-		$size = 'fo:page-width="21cm" fo:page-height="29.7cm" style:print-orientation="portrait"';
-		if ($landscape === true) {
-			$size = 'fo:page-width="29.7cm" fo:page-height="21cm" style:print-orientation="landscape"';
-		}
-
+		$footerLines = $this->footerLinesXml(houseStyle: $houseStyle);
+		$size = $this->pageSize(landscape: $landscape);
 		$logo = $houseStyle?->logo;
 
 		return '<?xml version="1.0" encoding="UTF-8"?><office:document-styles ' . $this->namespaces(houseStyle: $houseStyle, logo: ($logo !== null)) . '>'
@@ -275,6 +295,43 @@ class OdtWriter implements OdtWriterInterface {
 			. 'Page <text:page-number text:select-page="current"/> / <text:page-count/></text:p></style:footer>'
 			. '</style:master-page></office:master-styles></office:document-styles>';
 	}//end styles()
+
+	/**
+	 * The house style's footer lines as paragraphs, empty without any.
+	 *
+	 * @param OdtHouseStyle|null $houseStyle The house style, or null.
+	 *
+	 * @return string
+	 */
+	private function footerLinesXml(?OdtHouseStyle $houseStyle): string {
+		$footerLines = '';
+		$lines = [];
+		if ($houseStyle !== null) {
+			$lines = $houseStyle->footerLines;
+		}
+
+		foreach ($lines as $line) {
+			$footerLines .= '<text:p text:style-name="OR_FooterLine">'
+				. htmlspecialchars($line, (ENT_XML1 | ENT_QUOTES), 'UTF-8') . '</text:p>';
+		}
+
+		return $footerLines;
+	}//end footerLinesXml()
+
+	/**
+	 * The A4 page size attributes for the orientation.
+	 *
+	 * @param bool $landscape Landscape or portrait.
+	 *
+	 * @return string
+	 */
+	private function pageSize(bool $landscape): string {
+		if ($landscape === true) {
+			return 'fo:page-width="29.7cm" fo:page-height="21cm" style:print-orientation="landscape"';
+		}
+
+		return 'fo:page-width="21cm" fo:page-height="29.7cm" style:print-orientation="portrait"';
+	}//end pageSize()
 
 	/**
 	 * The namespace declarations of a part: the plain ones, plus the logo's and the fonts' when they are used.
