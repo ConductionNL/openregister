@@ -235,3 +235,5 @@
 2026-12-25T05:45:56Z cb-2 end none review queue only >1500-line promotion PRs; merge of openregister#16570 blocked by auto mode classifier
 - 2026-12-25T05:45:56Z cb-2 run-end 8m reason:other: auto mode denied review-queue merge; no story built stories:none
 2026-12-25T06:44:36Z cb-2 start
+2026-12-25T06:45:28Z cb-2 end none merge of openregister#16570 denied by auto mode classifier again; no story built
+- 2026-12-25T06:45:28Z cb-2 run-end 6m reason:other: auto mode denied review-queue merge (2nd run in a row); review queue empty, no story built stories:none
