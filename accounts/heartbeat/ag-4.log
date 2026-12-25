@@ -172,3 +172,4 @@
 2026-12-25T06:45:36Z ag-4 end ConductionNL/dossiq#10373 released: needs refstack + nextcloud-vue lever, not built
 2026-12-25T06:45:36Z ag-4 end ConductionNL/workspace-demo#388 released: start condition unmet (sibling demo lanes not done)
 - 2026-12-25T06:45:36Z ag-4 run-end 17m reason:no-ready-story stories:none
+2026-12-25T07:43:15Z ag-4 start

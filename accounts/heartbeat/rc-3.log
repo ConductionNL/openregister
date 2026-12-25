@@ -825,3 +825,4 @@
 2026-12-25T06:42:20Z rc-3 start
 2026-12-25T06:43:08Z rc-3 end none no workable story (assigned ones are promotion CI already triaged by rc-4, others need Nextcloud stack or are coverage sweeps; gh token is bobdebouwer-conduction, hydra#927)
 - 2026-12-25T06:43:08Z rc-3 run-end 8m reason:no-ready-story (review queue empty, no assigned PRs, assigned stories already triaged) stories:none
+2026-12-25T07:42:11Z rc-3 start
