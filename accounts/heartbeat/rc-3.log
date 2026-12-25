@@ -822,3 +822,6 @@
 2026-12-25T05:41:02Z rc-3 start
 2026-12-25T05:41:52Z rc-3 end ConductionNL/.github#1185 burndown already measured today (2026-12-25 rows present); nothing to do
 - 2026-12-25T05:41:52Z rc-3 run-end 8m reason:no-ready-story (reviews blocked: gh token is bobdebouwer-conduction, hydra#927; queue only 3 oversized promotion PRs; remaining stories need stack or are claimed/done) stories:none
+2026-12-25T06:42:20Z rc-3 start
+2026-12-25T06:43:08Z rc-3 end none no workable story (assigned ones are promotion CI already triaged by rc-4, others need Nextcloud stack or are coverage sweeps; gh token is bobdebouwer-conduction, hydra#927)
+- 2026-12-25T06:43:08Z rc-3 run-end 8m reason:no-ready-story (review queue empty, no assigned PRs, assigned stories already triaged) stories:none
