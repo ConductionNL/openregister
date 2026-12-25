@@ -28,3 +28,4 @@
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-25T23:24:56Z bb-5 end ConductionNL/openregister#17220 PR #17225 (grouped section with several metrics per group, unit tests green); #17219 and .github#1201 were already taken or done by others, #17221 waits on the two merges
 - 2026-12-25T23:24:56Z bb-5 run-end 15m reason:other: review queue empty, remaining ready stories claimed, already done or waiting on unmerged work stories:ConductionNL/openregister#17220
+2026-12-25T23:25:52Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
