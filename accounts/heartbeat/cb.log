@@ -2464,3 +2464,6 @@
 2026-12-25T20:25:31Z cb-8 start
 2026-12-25T20:25:31Z cb-8 budget-stop n/a/99
 - 2026-12-25T20:25:31Z cb-8 run-end 1m reason:other: budget-stop week 99% (USAGE.md 20:07Z) stories:
+2026-12-25T21:18:42Z cb-7 start
+2026-12-25T21:18:42Z cb-7 budget-stop n/a/99
+- 2026-12-25T21:18:42Z cb-7 run-end 1m reason:other: budget-stop week 99% stories:
