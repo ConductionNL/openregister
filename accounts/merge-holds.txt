@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-25T06:22:35Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-25T06:55:54Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2539 not mergeable (CONFLICTING)
 buildiq#2598 not mergeable (CONFLICTING)
 buildiq#2600 not mergeable (CONFLICTING)
@@ -7,6 +7,7 @@ decidiq#3222 not mergeable (CONFLICTING)
 decidiq#3223 not mergeable (CONFLICTING)
 dossiq#10337 not mergeable (CONFLICTING)
 dossiq#10338 not mergeable (CONFLICTING)
+dossiq#10399 new red: check;
 filinq#3137 not mergeable (CONFLICTING)
 filinq#3145 not mergeable (CONFLICTING)
 filinq#3150 not mergeable (CONFLICTING)
@@ -29,32 +30,17 @@ nextcloud-vue#3666 new red: Frontend Tests (unit) Quality Report;
 nextcloud-vue#3670 new red: Frontend Tests (unit) Quality Report;
 openregister#16482 not mergeable (CONFLICTING)
 openregister#16505 not mergeable (CONFLICTING)
-openregister#16549 new red: Newman API Test Suite;
-openregister#16552 new red: Newman API Test Suite;
-openregister#16553 new red: Newman API Test Suite;
-openregister#16570 new red: Newman API Test Suite;
 openregister#16595 not mergeable (CONFLICTING)
 openregister#16606 not mergeable (CONFLICTING)
 openregister#16611 not mergeable (CONFLICTING)
 openregister#16612 not mergeable (CONFLICTING)
 openregister#16623 not mergeable (CONFLICTING)
 openregister#16630 not mergeable (CONFLICTING)
-openregister#16842 new red: Newman API Test Suite;
-openregister#16867 new red: Newman API Test Suite;
 openregister#16868 not mergeable (CONFLICTING)
 openregister#16882 not mergeable (CONFLICTING)
 openregister#16895 not mergeable (CONFLICTING)
-openregister#16900 new red: Newman API Test Suite;
-openregister#16904 new red: Newman API Test Suite;
-openregister#16910 new red: Newman API Test Suite;
 openregister#16922 not mergeable (CONFLICTING)
-openregister#16931 new red: Newman API Test Suite;
-openregister#16933 new red: Newman API Test Suite;
 openregister#16938 not mergeable (CONFLICTING)
-openregister#16947 new red: Newman API Test Suite;
-openregister#17053 new red: Newman API Test Suite;
-openregister#17070 new red: Newman API Test Suite;
-openregister#17073 new red: Newman API Test Suite;
 openregister#17077 not mergeable (CONFLICTING)
 pipelinq#5572 not mergeable (CONFLICTING)
 pipelinq#5575 not mergeable (CONFLICTING)
@@ -104,5 +90,6 @@ shillinq#4215 new red: PHP Quality (phpstan);
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
 stackiq#3012 not mergeable (CONFLICTING)
 thematiq#3738 not mergeable (CONFLICTING)
+thematiq#3776 not mergeable (CONFLICTING)
 versioniq#1194 not mergeable (CONFLICTING)
 versioniq#1215 not mergeable (CONFLICTING)
