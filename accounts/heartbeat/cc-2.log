@@ -226,3 +226,6 @@
 - 2026-12-25T03:48:19Z cc-2 run-end 6m reason:no-ready-story (assigned stories released by other cc workers: need live stack, wait on sibling lanes or too big; review queue and mine empty) stories:none
 2026-12-25T04:46:33Z cc-2 start
 - 2026-12-25T04:47:11Z cc-2 run-end 6m reason:no-ready-story (review queue holds only 3 coordinator promotion PRs of 200-1330 files, too big to review in full; assigned stories were released by sibling cc workers 1h ago as needing live stack or too big) stories:none
+2026-12-25T05:56:44Z cc-2 start
+2026-12-25T05:59:58Z cc-2 end ConductionNL/pipelinq#5625 PR #5626 opened, awaiting review
+- 2026-12-25T05:59:58Z cc-2 run-end 25m reason:other: context budget; review queue held only 1330/385/200-file promotion PRs too large to review in full stories:ConductionNL/pipelinq#5625
