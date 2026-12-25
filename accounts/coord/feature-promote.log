@@ -1252,3 +1252,17 @@
 2026-12-25T21:09:57Z hermiq feature/refactoring #2521 red told on hermiq#2594 (story #2632)
 2026-12-25T21:10:23Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
 2026-12-25T21:10:54Z versioniq feature/refactoring #1215 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T21:36:46Z dossiq feature/refactoring #10170 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T21:37:01Z pipelinq feature/performance #5624 held: needs-review: needs a reviewer (author coordinator, head e300d9f8)
+2026-12-25T21:37:14Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T21:37:51Z integriq feature/refactoring #5224 held: changes: changes requested by ag-7 on head ab5dedf9
+2026-12-25T21:38:25Z portaliq feature/test-coverage #4847 held: new red: Vue Quality (eslint) lint-check;
+2026-12-25T21:38:44Z thematiq feature/refactoring #3773 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T21:39:03Z filinq feature/test-coverage #3007 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T21:39:27Z buildiq feature/performance #2572 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T21:39:33Z buildiq feature/refactoring #2539 held: new red: PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T21:39:46Z hermiq feature/refactoring #2521 held: new red: PHP Quality (psalm) Vue Quality (eslint) lint-check;
+2026-12-25T21:39:55Z stackiq feature/refactoring #3009 held: new red: Hydra Gates;
+2026-12-25T21:39:58Z stackiq feature/refactoring #3009 red told on stackiq#3016 (story #3041)
+2026-12-25T21:40:15Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-25T21:40:42Z versioniq feature/refactoring #1215 held: needs a bypass (ruleset blocks a normal merge)
