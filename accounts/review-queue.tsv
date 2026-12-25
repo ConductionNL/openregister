@@ -1,16 +1,15 @@
-# Unreviewed PRs whose checks are green, at 2026-12-25T03:22:39Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+# Unreviewed PRs whose checks are green, at 2026-12-25T03:52:31Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+ConductionNL/dossiq#10170	25db25854ef176b5890add1a9469cccea3f150f0	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/keepiq#2360	7edeb94cbf72096e9b3d53eb283e3aba26690bd3	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/launchpad#4577	e8d413f884470ad717b1fd6b6134db195959b061	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/portaliq#4846	d1fadce48f4201a6a444b00b15dc2aed4fb933fb	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/launchpad#4577	2b9696d31f605f63fbc01eabdcbfc569acbf5c6a	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/shillinq#4166	8ff9e57b1cd593b6cfebb5a2692094a1f9fb947d	rubenvdlinde	2026-12-23	main<-feature/contract-billing-invoices	feat(billing): draft invoices of a signed contract
 ConductionNL/dossiq#10393	9b92732da05b7fbdf45532a0e11d6dc86f538cb0	cc-7	2026-12-24	main<-feature/10360/archive-dossiq-delivers-nothing	docs(openspec): archive dossiq-delivers-nothing and sync its specs
+ConductionNL/dossiq#10400	c546c618c938051822ec2dbfbe94fa83e0f357cc	jc-8	2026-12-25	main<-feature/10355/advice-portal-path	docs(openspec): specify the portal path for external advice (4.5b)
 ConductionNL/filinq#3134	35f133a0fdeab3aa759897a4ba033beb0d5f56f7	cb-5	2026-12-25	feature/refactoring<-feature/3109/gate-122-controllers-cb5	refactor(controller): batch anonymization checks within the maintainability ratc
-ConductionNL/filinq#3138	3fa49d6b3a04d77ce7f3d65649278fab6208c153	cb-8	2026-12-25	feature/refactoring<-feature/3117/units-a-o-cb8-batch3	refactor(service): 21 gate 122 findings in lib/Service subfolders A to O
-ConductionNL/humaniq#1760	2c6611d2e07d2a528b49e8941a91bb8fe97bf5a3	jc-8	2026-12-25	feature/refactoring<-feature/1749/units-batch-jc8	refactor(standards): split EuUsPayrollChecks seed units under the unit limit
-ConductionNL/humaniq#1761	6ddd5721822495ca1bdf628045dfd6a6b01e80a4	jc-7	2026-12-25	feature/refactoring<-feature/1750/promotion-psalm-baseline-phpcs	fix(ci): clear phpcs and psalm on the refactoring promotion
-ConductionNL/integriq#5218	40be2591260583067a7176ddfa1940c70b513205	rc-8	2026-12-25	main<-feature/857/hub-github-dossiq-twoway-sync-1219	feat(github-issues): a story issue keeps its structure on its case, ticks go bot
-ConductionNL/integriq#5221	9c9ac1d0590fba34d18689224ef0328aeb621a1d	jc-7	2026-12-25	feature/refactoring<-feature/5196/integriq-unit-size-jc7	refactor: move the fixed head nodes out of SynchronizationFlowGenerator::nodesFo
-ConductionNL/learniq#3623	923d58c6adbaba1f0768833b5715ba7237ccdea6	jc-6	2026-12-25	feature/performance<-feature/3621/promotion-green-2	fix(tests): list the collaboration and conference registrars as used by the list
+ConductionNL/filinq#3140	be112ba6d733cb06c55696f93869be0de564bb74	cb-7	2026-12-25	feature/refactoring<-feature/3117/units-a-o-cb7	refactor(detection,fieldfill): six gate 122 units under the parameter limit
+ConductionNL/hermiq#2635	8052b6cfc43bb9872c85ffb39954dc5d5474d50e	rc-1	2026-12-25	feature/refactoring<-feature/2605/rc1-engine-processmessage	refactor(engine): split processMessage under the NLOC threshold
+ConductionNL/integriq#5222	a1eed52429836d726ebedb99be6e0d58a13af0b3	jc-8	2026-12-25	feature/refactoring<-feature/5196/integriq-unit-size-jc8	refactor: five integriq units within the unit size
 ConductionNL/portaliq#5175	2b218dec6c76133d2c9dd123fcf94d1814b6c3b4	rc-6	2026-12-25	feature/refactoring<-feature/5143/cms-block-notes-grids	refactor(cms): bring PortalPageGrids units within the parameter threshold
-ConductionNL/shillinq#4259	0165c8b848c0d261ca979cfbea0c72801eab2a2c	ag-5	2026-12-25	feature/refactoring<-feature/4241/named-lines-args	fix(standards): name the lines() argument in InvoicingTailRateChecks
+ConductionNL/portaliq#5176	ab73d00d0d8a3cafec377de5f31bd6649cc88097	rc-8	2026-12-25	feature/refactoring<-feature/5143/plans-intake-units	refactor(plans): bring PlanViews and the plan end reminder within the unit bound
 ConductionNL/shillinq#4260	26839a77f1aa3b5ce56ef83161a5d0e9cfd6ea54	rc-3	2026-12-25	feature/refactoring<-feature/4235/rc3-units	refactor(sales): split invoiceFromOrder under the NLOC threshold
-ConductionNL/thematiq#3766	08348f3d5bf34a1a8734fef8b0158e393e587b85	jc-8	2026-12-25	feature/refactoring<-feature/3758/units-batch-jc8	refactor(converter): split the thematiq export result under the unit-size limit
+ConductionNL/thematiq#3769	226bebc464764b962756032b8c8ffa9ee7b2b90f	jc-2	2026-12-25	feature/refactoring<-feature/3758/font-store-jc2	refactor(font): split upload validation out of FontService::store
