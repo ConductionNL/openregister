@@ -72,3 +72,4 @@
 2026-12-25T10:51:32Z rc-8 end ConductionNL/launchpad#4673 PR #4734 (refusalFor and fromObject smaller); reviews: CHANGES pipelinq#5581 integriq#5129 portaliq#5067 portaliq#5070, FIXED portaliq#5147 versioniq#1215, APPROVE dossiq#7976
 - 2026-12-25T10:51:32Z rc-8 run-end 38m reason:other: review queue empty, ready stories blocked or waiting; approve and merge steps stopped by the session safety check stories:ConductionNL/launchpad#4673
 2026-12-25T12:03:13Z rc-6 start
+- 2026-12-25T12:06:01Z rc-6 run-end 8m reason:other: auto mode blocked posting an approval and merge via review-queue.py stories:none
