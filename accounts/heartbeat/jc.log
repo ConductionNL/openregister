@@ -116,3 +116,5 @@
 - 2026-12-25T19:51:03Z jc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16953
 2026-12-25T20:06:44Z jc-7 start
 2026-12-25T20:24:35Z jc-1 start
+2026-12-25T20:28:20Z jc-1 end openregister#17164 released: depends on open openregister#17163 and opencatalogi#3934; keepiq/decidiq gates stories already have PRs
+- 2026-12-25T20:28:20Z jc-1 run-end 20m reason:other: assigned story blocked on open dependencies, review queue empty, other priority-1 stories already have PRs stories:ConductionNL/openregister#17164
