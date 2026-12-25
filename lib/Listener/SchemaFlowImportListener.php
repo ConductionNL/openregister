@@ -39,7 +39,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
@@ -48,7 +47,6 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Imports `x-openregister-flows` declarations into the flow store.
@@ -66,18 +64,11 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 	public const ANNOTATION_KEY = 'x-openregister-flows';
 
 	/**
-	 * Shapes the stored flow for a declaration.
+	 * Imports each declaration.
 	 *
-	 * @var DeclaredFlowDraft
+	 * @var DeclaredFlowImporter
 	 */
-	private readonly DeclaredFlowDraft $draft;
-
-	/**
-	 * The node-rights guard, flow publishing and tenancy, resolved through the container.
-	 *
-	 * @var DeclaredFlowServices
-	 */
-	private readonly DeclaredFlowServices $services;
+	private readonly DeclaredFlowImporter $importer;
 
 	/**
 	 * Constructor.
@@ -91,12 +82,14 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 	 *                                           which is logged rather than silent.
 	 */
 	public function __construct(
-		private readonly FlowMapperInterface $flows,
-		private readonly LoggerInterface $logger,
+		FlowMapperInterface $flows,
+		LoggerInterface $logger,
 		?ContainerInterface $container = null,
 	) {
-		$this->draft = new DeclaredFlowDraft(flows: $flows);
-		$this->services = new DeclaredFlowServices(container: $container, logger: $logger);
+		$this->importer = new DeclaredFlowImporter(
+			flows: $flows,
+			parts: new DeclaredFlowParts(logger: $logger, container: $container)
+		);
 
 	}//end __construct()
 
@@ -154,110 +147,7 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 			return;
 		}
 
-		$schemaSlug = (string)$schema->getSlug();
-		foreach (array_filter($declared, 'is_array') as $declaration) {
-			$this->importOne(declaration: $declaration, schemaSlug: $schemaSlug);
-		}
+		$this->importer->importAll(declared: $declared, schemaSlug: (string)$schema->getSlug());
 
 	}//end importFor()
-
-	/**
-	 * Import one declaration; a failure is logged and the declaration skipped.
-	 *
-	 * @param array<string, mixed> $declaration The declared flow.
-	 * @param string $schemaSlug The declaring schema's slug.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
-	 */
-	private function importOne(array $declaration, string $schemaSlug): void {
-		try {
-			$this->upsert(declaration: $declaration, schemaSlug: $schemaSlug);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[SchemaFlowImport] Could not import a declared flow on schema "'
-					. $schemaSlug . '": ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end importOne()
-
-	/**
-	 * Create or update the stored flow for one declaration.
-	 *
-	 * Identity is (app, name, trigger schema). A register re-import must UPDATE
-	 * the flow it shipped last time rather than adding a second copy — the
-	 * declaration has no uuid to match on, because the app author does not mint
-	 * one and two instances importing the same register must not collide on it.
-	 *
-	 * `enabled` and `owner` are NOT taken from the declaration on update, so an
-	 * app upgrade cannot silently re-enable a flow an administrator switched
-	 * off, nor re-point whose identity it runs as.
-	 *
-	 * @param array<string, mixed> $declaration The declared flow.
-	 * @param string $schemaSlug The declaring schema's slug.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
-	 */
-	private function upsert(array $declaration, string $schemaSlug): void {
-		$run = $this->draft->runFor(declaration: $declaration, schemaSlug: $schemaSlug);
-		$existing = $this->draft->findDeclared(run: $run);
-		$flow = ($existing ?? $this->draft->newFlow(run: $run, organisation: $this->services->organisation()));
-		$stored = null;
-		if ($existing !== null) {
-			$stored = self::documentOf(flow: $existing);
-		}
-
-		$this->draft->applyDeclaration(flow: $flow, declaration: $declaration);
-
-		// A schema's manage groups may save its configuration, so a declared
-		// graph is held to the same node rights as one saved through the flow
-		// editor. An unchanged graph re-imports as before; a refusal skips this
-		// declaration (importOne() logs it).
-		$document = self::documentOf(flow: $flow);
-		if ($stored === null || json_encode($stored) !== json_encode($document)) {
-			$this->services->assertMayAuthor(document: $document, stored: $stored);
-		}
-
-		if ($existing === null) {
-			$this->insertDeclared(flow: $flow);
-			return;
-		}
-
-		$this->flows->update($flow);
-		$this->services->publishShippedUpdate(flow: $flow);
-
-	}//end upsert()
-
-	/**
-	 * A flow's graph as a document.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return array{nodes: array, edges: array}
-	 */
-	private static function documentOf(Flow $flow): array {
-		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
-	}//end documentOf()
-
-	/**
-	 * Store a first-imported flow, publish its version 1 and say so.
-	 *
-	 * @param Flow $flow The new flow.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
-	 */
-	private function insertDeclared(Flow $flow): void {
-		$stored = $this->flows->insert($flow);
-		$this->services->publishVersionOne(flow: $stored);
-		$this->logger->info(
-			message: '[SchemaFlowImport] Imported declared flow "' . $flow->getName() . '" for schema "'
-				. $flow->getTriggerSchema() . '" (disabled until adopted).'
-		);
-	}//end insertDeclared()
 }//end class
