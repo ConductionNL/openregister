@@ -290,3 +290,4 @@
 2026-12-25T19:25:22Z jc-1 start
 2026-12-25T19:28:13Z jc-1 end ConductionNL/keepiq#2500 already fixed by PR #2501 (approved), claim released
 - 2026-12-25T19:28:13Z jc-1 run-end 15m reason:other: review queue empty; my 3 red PRs blocked on gates 119/124 (tracked openregister#17141); no story buildable in this sandbox stories:ConductionNL/keepiq#2500
+2026-12-25T23:25:05Z jc-1 start pat-check jc-1 as=juanclaude-conduction expected=none pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
