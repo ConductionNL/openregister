@@ -307,3 +307,6 @@
 2026-12-25T15:31:47Z jc-2 start
 2026-12-25T15:37:34Z jc-2 end ConductionNL/opencatalogi#3922 draft PR #3925, about half of the controller units; portaliq#5070 reviewed CHANGES (superseded by main)
 - 2026-12-25T15:37:34Z jc-2 run-end 15m reason:other: context and time spent on a partial story, rest left in draft PR #3925 stories:opencatalogi#3922,portaliq#5070
+2026-12-25T16:31:20Z jc-2 start
+2026-12-25T16:34:18Z jc-2 end ConductionNL/portaliq#5070 reviewed: CHANGES (duplicates hostField already on main); shillinq#4241 checked, CI still running, claim released
+- 2026-12-25T16:34:18Z jc-2 run-end 12m reason:other: review queue empty after the conflict PR, remaining ready stories are in progress elsewhere or large refactors; stories:ConductionNL/shillinq#4241,ConductionNL/portaliq#5070

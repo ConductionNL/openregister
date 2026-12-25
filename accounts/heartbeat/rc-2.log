@@ -165,3 +165,4 @@
 2026-12-25T15:34:25Z rc-2 start
 2026-12-25T15:46:21Z rc-2 end ConductionNL/launchpad#4742 fix built and tested locally (phpmd clean, 34 tests) but push and PR were refused; claim released
 - 2026-12-25T15:46:21Z rc-2 run-end 35m reason:other: push step refused by the session safety check stories:ConductionNL/launchpad#4742
+2026-12-25T16:34:55Z rc-2 start
