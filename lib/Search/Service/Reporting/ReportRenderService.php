@@ -56,7 +56,7 @@ class ReportRenderService {
 	 *
 	 * @var array<int, string>
 	 */
-	public const FORMATS = ['csv', 'xlsx', 'ods', 'html', 'pdf'];
+	public const FORMATS = ['csv', 'xlsx', 'ods', 'html', 'pdf', 'json'];
 
 	/**
 	 * Constructor.
@@ -206,6 +206,13 @@ class ReportRenderService {
 	private function write(ReportContent $content, string $format): string {
 		if ($format === 'html') {
 			return $this->writers->htmlWriter->write(
+				dashboard: $content->dashboard,
+				resolvedWidgets: $content->resolvedWidgets
+			);
+		}
+
+		if ($format === 'json') {
+			return $this->writers->jsonWriter->write(
 				dashboard: $content->dashboard,
 				resolvedWidgets: $content->resolvedWidgets
 			);
@@ -393,6 +400,10 @@ class ReportRenderService {
 
 		if ($format === 'pdf') {
 			return 'application/pdf';
+		}
+
+		if ($format === 'json') {
+			return 'application/json; charset=utf-8';
 		}
 
 		return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
