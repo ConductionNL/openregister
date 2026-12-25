@@ -4411,6 +4411,7 @@ Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
 Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
@@ -6652,3 +6653,4 @@ Listener/DeclaredFlowDraft.php,,Listener,,,,,Processes
 Listener/DeclaredFlowServices.php,,Listener,,,,,Processes
 Service/Integration/BuiltinProviders/LinkedTaskCreation.php,,Service,,,,,Integrations
 Files/Service/NoteExternalId.php,,Files,,,,,Files
+Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core

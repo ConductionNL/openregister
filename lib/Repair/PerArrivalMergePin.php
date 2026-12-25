@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Repair;
 /**
  * Writes `merge: "each"` on the merges of one stored flow.
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 final class PerArrivalMergePin {
 
@@ -47,7 +47,7 @@ final class PerArrivalMergePin {
 	 *
 	 * @return array|null The rewritten nodes, or null when nothing changes.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function pinned(array $nodes, array $edges): ?array {
 		$incoming = self::incomingCounts(edges: $edges);
