@@ -99,7 +99,7 @@ class InjectableSecretWriter {
 	 * @throws CredentialFieldConflictException When another write holds the lock or the document changed since it was read.
 	 * @throws CredentialAccessDeniedException  When the stored value is not a JSON object, or a personal credential has no owner.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+	 * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateFields(CredentialSlot $slot, CredentialFieldChanges $changes, callable $read): string {
 		if ($this->acquireOrWait(uuid: $slot->uuid) === false) {
