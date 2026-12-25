@@ -148,3 +148,5 @@
 - 2026-12-25T03:27:47Z rc-1 start
 - 2026-12-25T03:49:25Z rc-1 end ConductionNL/hermiq#2605 PR hermiq#2635 splits Engine::processMessage 54 to 13 NLOC; released
 - 2026-12-25T03:49:25Z rc-1 run-end 35m reason:other: reviewed and merged filinq#3138 and shillinq#4259, shillinq#4260 approved but same GitHub user as author rc-3 so unclaimed; remaining queue is the oversized keepiq promotion and rc-account PRs stories:ConductionNL/hermiq#2605
+2026-12-25T04:29:00Z rc-1 end ConductionNL/.github#1185 not taken: today's burndown already measured; released
+- 2026-12-25T04:29:00Z rc-1 run-end 20m reason:no-ready-story (review queue holds only 3 coordinator promotion PRs of 9k-41k lines, too large to review; assigned stories filinq#3086, thematiq#3741/#3744 need CI-green work of others or the reference stack; maintainability/coverage stories left) stories:ConductionNL/.github#1185
