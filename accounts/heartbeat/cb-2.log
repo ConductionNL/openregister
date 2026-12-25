@@ -221,3 +221,4 @@
 2026-12-25T00:44:00Z cb-2 start
 - 2026-12-25T00:45:26Z cb-2 run-end 6m reason:other: auto mode blocked bin/review-queue.py merge on openregister#16570 (fifth run in a row); shillinq#4209 promotion too large to review (3247 lines); no story built stories:none
 2026-12-25T01:43:32Z cb-2 start
+- 2026-12-25T01:44:50Z cb-2 run-end 6m reason:other: auto mode blocked bin/review-queue.py merge on openregister#16570 (sixth run in a row); review queue empty; stackiq#3041 claimed by cb-6 stories:none
