@@ -82,3 +82,4 @@
 2026-12-25T13:10:43Z rc-7 start
 2026-12-25T13:22:47Z rc-5 end review-queue: approved 26 dependabot PRs; promotions buildiq#2572 and opencatalogi#3857 left (Hydra Gates red, not red on main); last batch blocked by auto mode
 - 2026-12-25T13:22:47Z rc-5 run-end 35m reason:other: auto mode blocked the last approval batch (versioniq#1205, learniq#3609, pipelinq#5606, stackiq#3019, launchpad#4676, launchpad#4677); no stories built stories:none
+2026-12-25T13:57:02Z rc-5 start
