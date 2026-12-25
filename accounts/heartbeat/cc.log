@@ -36,3 +36,6 @@
 2026-12-25T02:56:45Z cc-3 end none review of hermiq#2634 read in full but post/merge blocked by auto mode classifier; claim released; assigned stories already found blocked by cc-1
 - 2026-12-25T02:56:45Z cc-3 run-end 8m reason:other: review post and merge denied by auto mode, no story built stories:none
 2026-12-25T03:22:12Z cc-7 start
+2026-12-25T03:40:58Z cc-1 start
+2026-12-25T03:45:46Z cc-7 end ConductionNL/openregister#17043 ratchet fixed on #16900 (f7ec0b17); dossiq#10356 4.2 lib removal as draft dossiq#10401; humaniq#1760 APPROVE posted, merge and integriq#5221 review post refused by auto mode
+- 2026-12-25T03:45:46Z cc-7 run-end 23m reason:other: two stories advanced; the review merge and a second review post were refused by auto mode stories:ConductionNL/openregister#17043,ConductionNL/dossiq#10356
