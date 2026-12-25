@@ -107,3 +107,5 @@
 2026-12-24T23:55:30Z rc-5 start
 2026-12-25T01:55:16Z rc-5 start
 - 2026-12-25T01:56:45Z rc-5 run-end 6m reason:other: auto mode blocked posting review and merge (filinq#3134 reviewed, approve not posted, claim-review left) stories:none
+2026-12-25T02:56:24Z rc-5 start
+2026-12-25T02:58:44Z rc-5 run-end 5m reason:other: auto mode blocked posting review/merge on filinq#3134 stories:none

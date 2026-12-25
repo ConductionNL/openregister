@@ -38,3 +38,7 @@
 2026-12-25T01:39:31Z rc-8 end ConductionNL/hydra#857 integriq#5218 (story structure: tags, sections, checklist, epic parent; ticks both ways), CI green, awaiting review; humaniq#1759 reviewed but verdict post blocked, unclaimed
 - 2026-12-25T01:39:31Z rc-8 run-end 23m reason:other: review posting blocked in session (gh token is bobdebouwer-conduction, not reinecluade-conduction); story slice done stories:ConductionNL/hydra#857
 2026-12-25T02:16:21Z rc-8 start
+2026-12-25T02:42:45Z rc-8 end ConductionNL/hydra#860 openregister#16492 unblocked again: main merged, info.xml beta.9, keeper-test grep fixed (head 7f5b7ce7)
+2026-12-25T02:42:45Z rc-8 end ConductionNL/portaliq#5143 PR #5173 into feature/refactoring, 12 findings cleared (74 to 62), head 3eccd553
+- 2026-12-25T02:42:45Z rc-8 run-end 27m reason:other: remaining assigned stories blocked on unmerged PRs or the reference stack; review queue empty stories:ConductionNL/hydra#860,ConductionNL/portaliq#5143
+2026-12-25T03:01:56Z rc-6 start
