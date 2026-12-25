@@ -92,10 +92,11 @@ class ReportSectionQuery {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
 
-		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
-		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
+		$metrics = self::metricsList(section: $section);
+		$layout  = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']], metrics: $metrics);
+		$groups  = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []), metrics: $metrics);
 	}//end aggregateGroups()
 
 	/**
@@ -247,6 +248,22 @@ class ReportSectionQuery {
 	private function query(string $metric, ?string $field, array $filter, ?AggregationLayout $layout): AggregationQuery {
 		return AggregationQuery::create(metric: $metric, field: $field, filter: $filter, layout: $layout);
 	}//end query()
+
+	/**
+	 * The `metrics` a grouped section lists: one value per metric for each group, in the listed order.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<int, array<string, mixed>>|null The list, null when the section names none.
+	 */
+	public static function metricsList(array $section): ?array {
+		$metrics = ($section['metrics'] ?? null);
+		if (is_array($metrics) === false || $metrics === []) {
+			return null;
+		}
+
+		return array_values($metrics);
+	}//end metricsList()
 
 	/**
 	 * The field a metric reads; count reads none.

@@ -89,6 +89,20 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([2, 0], array_column($data['groups'], 'value'));
 	}//end testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows()
 
+	public function testAGroupedSectionWithSeveralMetricsSendsThemInOrderAndKeepsOneValuePerMetric(): void {
+		$metrics = [['metric' => 'count'], ['metric' => 'avg', 'field' => 'duur'], ['metric' => 'sum', 'field' => 'bedrag']];
+		$answer = ['groups' => [['key' => 'mail', 'values' => ['count' => 3, 'avg_duur' => 2.5, 'sum_bedrag' => 90]]]];
+		$data = $this->query($answer)->data(
+			self::source(),
+			['groupBy' => 'kanaal', 'metrics' => $metrics, 'rows' => ['mail', 'telefoon']],
+			self::period()
+		);
+
+		$this->assertSame(['count', 'avg', 'sum'], array_column($this->sent[0][2]->getMetrics(), 'metric'));
+		$this->assertSame(['count' => 3, 'avg_duur' => 2.5, 'sum_bedrag' => 90], $data['groups'][0]['values']);
+		$this->assertSame(['key' => 'telefoon', 'values' => ['count' => 0, 'avg_duur' => 0, 'sum_bedrag' => 0]], $data['groups'][1]);
+	}//end testAGroupedSectionWithSeveralMetricsSendsThemInOrderAndKeepsOneValuePerMetric()
+
 	public function testAMetricSectionRoundsToItsDecimalsAndNamesItsUnit(): void {
 		$data = $this->query(['count' => 3])->data(
 			self::source(),
