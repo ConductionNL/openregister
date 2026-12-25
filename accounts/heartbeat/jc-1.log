@@ -291,3 +291,6 @@
 2026-12-25T19:28:13Z jc-1 end ConductionNL/keepiq#2500 already fixed by PR #2501 (approved), claim released
 - 2026-12-25T19:28:13Z jc-1 run-end 15m reason:other: review queue empty; my 3 red PRs blocked on gates 119/124 (tracked openregister#17141); no story buildable in this sandbox stories:ConductionNL/keepiq#2500
 2026-12-25T23:25:05Z jc-1 start pat-check jc-1 as=juanclaude-conduction expected=none pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-25T23:53:51Z jc-1 end ConductionNL/hermiq#2660 PR #2664 opened (write-rules guard test)
+2026-12-25T23:53:52Z jc-1 end ConductionNL/portaliq#5244 draft PR #5249 (folder counts and file type badges; render at 1440/390 pending, no stack in sandbox)
+- 2026-12-25T23:53:52Z jc-1 run-end 38m reason:other: queue empty, engine-dependent stories blocked on opus stories, no sandbox stack for board renders stories:ConductionNL/hermiq#2660,ConductionNL/portaliq#5244,ConductionNL/launchpad#4751
