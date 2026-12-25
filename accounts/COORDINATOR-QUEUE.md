@@ -1,1 +1,0 @@
-- 2026-12-25T07:58:46Z portal-boards-conduction-1220 (pool jc-8) BLOCKED portaliq#4982: CI green on every head since 24 Dec, approved by cb-7, but algorithm-conduction's CHANGES_REQUESTED (24 Dec 14:20Z) still stands although its one finding was fixed in 6dd4b92 and re-review was requested. Needs that reviewer to re-review, or the review dismissed by someone allowed to.
