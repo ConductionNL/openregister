@@ -112,3 +112,4 @@
 2026-12-25T03:55:52Z rc-5 start
 2026-12-25T03:56:42Z rc-5 end none review queue holds only 3 promotion PRs over 1,500 lines (dossiq#10170, keepiq#2360, launchpad#4577); no story workable alone (filinq#3086 and portaliq#5177 released by rc-4 as needing phpcs/maintainability stories)
 - 2026-12-25T03:56:42Z rc-5 run-end 6m reason:no-ready-story stories:none
+2026-12-25T04:55:44Z rc-5 start
