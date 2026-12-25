@@ -1473,3 +1473,4 @@
 2026-12-25T11:58:38Z jc-6 start
 2026-12-25T12:01:23Z jc-6 run-end 8m reason:other: auto mode blocked review post/merge stories:none
 2026-12-25T12:59:11Z jc-6 start
+- 2026-12-25T13:03:20Z jc-6 run-end 8m reason:other: only dependabot bumps queued; could not verify pinned action SHA (upstream repo outside access), CI cancelled/queued, so no verdict posted; no ready story taken stories:none
