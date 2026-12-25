@@ -98,7 +98,7 @@ class ObjectTypes {
 
 		$this->scalars = (new GraphQLScalars())->all();
 		$this->names = new GraphQLNames();
-		$this->metadataFields = new ObjectMetadataFields(scalars: $this->scalars, userSession: $this->caller->session);
+		$this->metadataFields = new ObjectMetadataFields(scalars: $this->scalars, userSession: $caller->session);
 		$this->typeMapper = $this->newTypeMapper();
 		$this->compositionHandler = $this->newCompositionHandler();
 		$this->propertyFields = new ObjectPropertyFields(typeMapper: $this->typeMapper, names: $this->names);

@@ -2556,6 +2556,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		['name' => 'flowRun#objects', 'url' => '/api/flow-runs/{uuid}/objects', 'verb' => 'GET', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'flowRun#retry', 'url' => '/api/flow-runs/{uuid}/retry', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'flowRun#resume', 'url' => '/api/flow-runs/{uuid}/resume', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
+		// Cancel a queued or suspended run, a backfill paused between its slices among them (flow-iteration-slices).
+		['name' => 'flowRunCancel#cancel', 'url' => '/api/flow-runs/{uuid}/cancel', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
 			// Moving a run in flight onto another version of its flow
 			// (migrate-run-between-versions). Never automatic: publishing a
 			// version still moves nothing, and this needs a reason, a named

@@ -2357,19 +2357,12 @@ class MagicFacetHandler {
 	 */
 	private function columnExists(string $tableName, string $columnName): bool {
 		if ($this->tableColumns !== null) {
-			return isset(($this->tableColumns)($tableName)[strtolower($columnName)]);
+			$columns = ($this->tableColumns)($tableName);
+			return isset($columns[strtolower($columnName)]);
 		}
 
 		try {
-			// PostgreSQL stores unquoted identifiers in lowercase.
-			$fullTableNameLower = strtolower($this->prefixedTableName(tableName: $tableName));
-
-			// OPTIMIZATION: Check in-memory cache first.
-			if (isset($this->columnCache[$fullTableNameLower]) === false) {
-				$this->loadColumns(fullTableNameLower: $fullTableNameLower);
-			}
-
-			return isset($this->columnCache[$fullTableNameLower][strtolower($columnName)]);
+			$columns = $this->cachedColumns(tableName: $tableName);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicFacetHandler] Failed to check column existence',
@@ -2377,7 +2370,28 @@ class MagicFacetHandler {
 			);
 			return false;
 		}
+
+		return isset($columns[strtolower($columnName)]);
 	}//end columnExists()
+
+	/**
+	 * The column set of a table (lowercased name => true), read once and then served from memory.
+	 *
+	 * @param string $tableName The table name.
+	 *
+	 * @return array<string, bool> The columns.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function cachedColumns(string $tableName): array {
+		// PostgreSQL stores unquoted identifiers in lowercase.
+		$fullTableNameLower = strtolower($this->prefixedTableName(tableName: $tableName));
+		if (isset($this->columnCache[$fullTableNameLower]) === false) {
+			$this->loadColumns(fullTableNameLower: $fullTableNameLower);
+		}
+
+		return ($this->columnCache[$fullTableNameLower] ?? []);
+	}//end cachedColumns()
 
 	/**
 	 * A table name with the configured prefix.
