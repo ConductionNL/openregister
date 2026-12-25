@@ -2429,3 +2429,6 @@
 2026-12-25T15:19:23Z cb-7 start
 2026-12-25T15:19:23Z cb-7 budget-stop n/a/98
 - 2026-12-25T15:19:23Z cb-7 run-end 1m reason:other: budget-stop week 98% stories:
+2026-12-25T15:26:14Z cb-8 start
+2026-12-25T15:26:14Z cb-8 budget-stop n/a/98
+- 2026-12-25T15:26:14Z cb-8 run-end 1m reason:other: budget-stop week 98% stories:
