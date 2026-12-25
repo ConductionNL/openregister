@@ -110,3 +110,5 @@
 2026-12-25T18:58:30Z rc-2 end ConductionNL/portaliq#5200 PR #5210 clears 6 of 7 units; the intake status constructor is one line over, follow-up named on the story. Reviews approved: learniq#3640, keepiq#2501, opencatalogi#3930, opencatalogi#3931.
 - 2026-12-25T18:58:30Z rc-2 run-end 24m reason:story-done-next-taken stories:ConductionNL/portaliq#5200,ConductionNL/learniq#3639,ConductionNL/keepiq#2500,ConductionNL/opencatalogi#3923
 2026-12-25T19:17:05Z rc-8 start
+2026-12-25T19:51:02Z rc-8 end ConductionNL/hydra#866 status only: contract flow PRs unchanged since rc-7 (shillinq#4166 approved, pipelinq#5618 and portaliq#5030 wait on ACCEPT); released. Reviews: approved portaliq#5206, openregister#17149, larpinq#1472, openregister#17147, openregister#17148, openregister#17146; fixed portaliq#5209 and portaliq#5204 (new gate 122 findings, phpcs); changes openregister#17150 (new 3-parameter unit).
+- 2026-12-25T19:51:02Z rc-8 run-end 34m reason:other: review queue file stale, reviewed 9 fresh PRs; assigned stories all wait on merges stories:ConductionNL/hydra#866
