@@ -182,3 +182,5 @@
 2026-12-25T16:03:22Z rc-1 end ConductionNL/keepiq#2500 PR #2501 open, Hydra Gates green, waits for review
 - 2026-12-25T16:03:22Z rc-1 run-end 41m reason:other: story PR waits for review; remaining queue items are week-old openregister conflicts too large for the time left stories:ConductionNL/keepiq#2500
 2026-12-25T16:27:17Z rc-1 start
+2026-12-25T16:32:10Z rc-1 end ConductionNL/opencatalogi#3923 partial: PR #3927 clears one gate-122 finding; story released
+- 2026-12-25T16:32:10Z rc-1 run-end 10m reason:other: review queue held only a PR with 25 identical reviews; remaining ready stories need a full PHP install or reference stack stories:ConductionNL/opencatalogi#3923
