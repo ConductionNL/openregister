@@ -200,3 +200,4 @@
 2026-12-25T17:03:40Z ag-7 start
 2026-12-25T17:32:39Z ag-7 end ConductionNL/integriq#5245 draft PR #5258: OpenSpec change jira-attachments plus the attachment sub-flow and rule; volume, media rewrite and backfill remain
 - 2026-12-25T17:32:39Z ag-7 run-end 36m reason:other: story progressed to a draft PR and released (needs a stack and Jira credentials next); review queue empty; claimlock fetch in a shallow clone pulled full history twice stories:ConductionNL/integriq#5245
+2026-12-25T18:03:22Z ag-7 start
