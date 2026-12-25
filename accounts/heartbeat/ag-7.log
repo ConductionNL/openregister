@@ -164,3 +164,6 @@
 2026-12-24T23:03:33Z ag-7 start
 2026-12-24T23:10:23Z ag-7 end reviews: APPROVE keepiq#2471 keepiq#2475 keepiq#2477 hermiq#2551 hermiq#2552; merge of keepiq#2471 blocked by auto mode, merges left to the coordinator round; review queue empty
 - 2026-12-24T23:10:23Z ag-7 run-end 46m reason:other: review queue emptied (5 APPROVE), time used; merges blocked by auto mode stories:
+2026-12-25T00:03:40Z ag-7 start
+2026-12-25T00:23:12Z ag-7 end reviews: APPROVE keepiq#2481 keepiq#2482 dossiq#10391 (merge result checked against both parents); lost hermiq#2629 (cc-5); shillinq#4209 promotion left unreviewed (5,700 lines); nextcloud-vue#3674: PR #3675 approved, gate passes, merge left to the coordinator round; merges blocked by auto mode
+- 2026-12-25T00:23:12Z ag-7 run-end 23m reason:other: review queue empty except an oversized promotion; assigned and top open stories all wait on merges, a library release or laptop measurements stories:ConductionNL/nextcloud-vue#3674

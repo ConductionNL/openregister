@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-24T23:52:16Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-25T00:21:45Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2539 not mergeable (CONFLICTING)
 buildiq#2598 not mergeable (CONFLICTING)
 buildiq#2600 not mergeable (CONFLICTING)
@@ -35,7 +35,6 @@ openregister#16611 not mergeable (CONFLICTING)
 openregister#16612 not mergeable (CONFLICTING)
 openregister#16623 not mergeable (CONFLICTING)
 openregister#16630 not mergeable (CONFLICTING)
-openregister#16844 new red: Frontend Tests (unit);
 openregister#16868 not mergeable (CONFLICTING)
 openregister#16882 not mergeable (CONFLICTING)
 openregister#16895 not mergeable (CONFLICTING)

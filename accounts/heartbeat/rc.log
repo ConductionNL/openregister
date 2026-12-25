@@ -21,3 +21,7 @@
 2026-12-24T22:34:28Z rc-2 start
 2026-12-24T23:02:18Z rc-2 end ConductionNL/shillinq#4241 PR #4252 into feature/refactoring fixes gate 122 (16 units), awaiting review; reviewed filinq#3121 (FIXED, handed back)
 - 2026-12-24T23:02:18Z rc-2 run-end 50m reason:story-done-next-taken stories:ConductionNL/shillinq#4241
+2026-12-25T00:10:49Z rc-7 start
+2026-12-25T00:13:54Z rc-7 end none; review of keepiq#2483 done (approve, one yellow note) but posting it was refused by the sandbox (gh authenticates as bobdebouwer-conduction, not reinecluade-conduction); unclaimed it. thematiq#3742 re-measured: item 1 (login logo tokens) is already on main; items 2-4 still open, need a rendered stack
+- 2026-12-25T00:13:54Z rc-7 run-end 20m reason:other: review post refused (gh identity is bobdebouwer-conduction, not rc's login); stopped stories:
+2026-12-25T00:17:16Z rc-8 start
