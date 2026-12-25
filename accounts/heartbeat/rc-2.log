@@ -131,3 +131,4 @@
 - 2026-12-25T02:35:30Z rc-2 run-end 6m reason:no-ready-story (review queue empty; assigned stories blocked or done: filinq#3086 reds belong to other stories, dossiq#10351 waits on #10352, burndown already measured 00:23Z; rest are large 40/50-priority stories left for fresh runs) stories:none
 2026-12-25T03:35:16Z rc-2 start
 - 2026-12-25T03:35:59Z rc-2 run-end 6m reason:other: GH_TOKEN authenticates as bobdebouwer-conduction (rn), not reinecluade-conduction (rc); no claims, reviews or merges made under a mismatched identity. Review queue has 3 PRs (keepiq#2360, integriq#5218, shillinq#4260) stories:none
+2026-12-25T04:34:13Z rc-2 start
