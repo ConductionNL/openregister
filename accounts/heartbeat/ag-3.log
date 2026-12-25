@@ -187,3 +187,5 @@
 2026-12-25T07:39:47Z ag-3 end ConductionNL/launchpad#4672 PlacedWidget unit test, PR #4720
 - 2026-12-25T07:39:47Z ag-3 run-end 20m reason:other: no buildable ready story (others done, blocked or need a ref stack); one small coverage batch stories:ConductionNL/launchpad#4672
 2026-12-25T08:36:04Z ag-3 start
+2026-12-25T08:39:57Z ag-3 end ConductionNL/stackiq#3028 PR #3059 split ModerationService::decide
+- 2026-12-25T08:39:57Z ag-3 run-end 30m reason:context-full stories:ConductionNL/stackiq#3028
