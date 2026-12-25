@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ConditionMatcher;
@@ -154,7 +155,7 @@ class MagicRbacRowPredicatePagingTest extends TestCase {
 			['read' => ['instructors', ['group' => 'authenticated', 'match' => ['learnerId' => '$userId']]]]
 		);
 
-		$predicate = $this->handlerFor('learner-a', ['students'])->buildRbacRowPredicateSql(new RbacAccessCall(schema: $schema));
+		$predicate = (new RbacRowPredicate(rbac: $this->handlerFor('learner-a', ['students'])))->forCall(call: new RbacAccessCall(schema: $schema));
 		$this->assertNotNull($predicate, 'a caller narrowed by a rule gets a predicate');
 
 		return (string) $predicate;
