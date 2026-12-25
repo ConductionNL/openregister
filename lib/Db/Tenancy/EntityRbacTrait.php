@@ -134,10 +134,8 @@ trait EntityRbacTrait {
 			return true;
 		}
 
-		$this->recordAnonymousRefusal(
-			evaluator: $evaluator,
-			refusal: ['entityType' => $entityType, 'action' => $action, 'ruleExists' => empty($rule) === false]
-		);
+		$refusal = ['entityType' => $entityType, 'action' => $action, 'ruleExists' => empty($rule) === false];
+		$this->recordAnonymousRefusal(evaluator: $evaluator, refusal: $refusal);
 		return false;
 	}//end publicPolicyAllows()
 
