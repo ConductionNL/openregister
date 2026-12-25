@@ -246,3 +246,4 @@
 2026-12-25T02:57:07Z jc-5 end none merge of shillinq#4240 blocked by auto mode; no stories taken
 - 2026-12-25T02:57:07Z jc-5 run-end 6m reason:other: auto mode denied review-queue merge of shillinq#4240 stories:none
 2026-12-25T03:55:05Z jc-5 start
+2026-12-25T03:57:59Z jc-5 run-end 8m reason:other: auto mode blocked review approve/merge of hermiq#2635 stories:none
