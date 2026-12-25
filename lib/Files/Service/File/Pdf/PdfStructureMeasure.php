@@ -71,45 +71,37 @@ class PdfStructureMeasure {
 	}//end __construct()
 
 	/**
-	 * Take the structure count of a loaded document before it is mutated.
+	 * Measure the structure tree, run the mutation, and measure again.
 	 *
-	 * Measures on this same loaded $doc, so no second parse (REQ-ORTPR-001).
-	 *
-	 * @param PDFDoc    $doc       The loaded document, not yet mutated.
-	 * @param bool|null $rawOption Caller-supplied tri-state structure option.
-	 *
-	 * @return array{option: bool|null, count: int} The option and the count before.
-	 *
-	 * @spec openspec/specs/tag-preserving-redaction/spec.md
-	 */
-	public function before(PDFDoc $doc, ?bool $rawOption): array {
-		return ['option' => $rawOption, 'count' => $this->inspector->countStructElements(doc: $doc)];
-	}//end before()
-
-	/**
-	 * Measure the same document again after the mutation and build the measurement.
-	 *
-	 * `replace_text_in_document` mutates content streams only; the
+	 * Measures BEFORE any mutation, on this same loaded $doc (no second parse,
+	 * REQ-ORTPR-001), and again AFTER it on the SAME in-memory $doc
+	 * (`replace_text_in_document` mutates content streams only; the
 	 * structure-tree objects are not content streams, so this reflects what
-	 * `to_pdf_file_s(rebuild: true)` will serialise. Never a silent flatten:
+	 * `to_pdf_file_s(rebuild: true)` will serialise). Never a silent flatten:
 	 * any loss surfaces via the structure report regardless of the option
 	 * (REQ-ORTPR-002).
 	 *
-	 * @param PDFDoc                              $doc    The mutated document.
-	 * @param array{option: bool|null, count: int} $before The result of {@see before()}.
+	 * @param PDFDoc    $doc       The loaded document; mutated by $mutate.
+	 * @param bool|null $rawOption Caller-supplied tri-state structure option.
+	 * @param callable  $mutate    The replacement step; returns its stats.
 	 *
-	 * @return StructureMeasurement The measurement to attest.
+	 * @return array{0: StructureMeasurement, 1: array<string, mixed>} The measurement and the stats.
 	 *
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 */
-	public function after(PDFDoc $doc, array $before): StructureMeasurement {
-		return new StructureMeasurement(
-			rawOption: $before['option'],
-			tagCountBefore: $before['count'],
+	public function around(PDFDoc $doc, ?bool $rawOption, callable $mutate): array {
+		$tagCountBefore = $this->inspector->countStructElements(doc: $doc);
+		$stats          = $mutate();
+
+		$measurement = new StructureMeasurement(
+			rawOption: $rawOption,
+			tagCountBefore: $tagCountBefore,
 			tagCountAfter: $this->inspector->countStructElements(doc: $doc),
 			structureIntactAfter: $this->inspector->isTagged(doc: $doc)
 		);
-	}//end after()
+
+		return [$measurement, $stats];
+	}//end around()
 
 	/**
 	 * Build the `structurePreservation` block for the empty-substitutions
