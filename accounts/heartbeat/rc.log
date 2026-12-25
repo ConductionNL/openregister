@@ -73,3 +73,4 @@
 - 2026-12-25T10:51:32Z rc-8 run-end 38m reason:other: review queue empty, ready stories blocked or waiting; approve and merge steps stopped by the session safety check stories:ConductionNL/launchpad#4673
 2026-12-25T12:03:13Z rc-6 start
 - 2026-12-25T12:06:01Z rc-6 run-end 8m reason:other: auto mode blocked posting an approval and merge via review-queue.py stories:none
+2026-12-25T12:17:08Z rc-8 start
