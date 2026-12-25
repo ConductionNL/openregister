@@ -288,3 +288,5 @@
 2026-12-25T07:32:58Z jc-2 end ConductionNL/shillinq#4264 review claimed, diff read, no problems found; APPROVE post+merge stopped by auto mode classifier, not posted
 - 2026-12-25T07:32:58Z jc-2 run-end 6m reason:other: auto mode blocked review post/merge stories:none
 2026-12-25T09:31:14Z jc-2 start
+2026-12-25T09:33:40Z jc-2 end ConductionNL/shillinq#4268 reviewed in full, APPROVE posted; merge stopped by auto mode classifier, left for coordinator round. openregister#16868 accepted, merge left for round (checks running)
+- 2026-12-25T09:33:40Z jc-2 run-end 12m reason:other: auto mode blocked review-queue merge stories:ConductionNL/shillinq#4268,ConductionNL/openregister#16868
