@@ -2,27 +2,39 @@
 
 ## MODIFIED Requirements
 
-### Requirement: `@id` MUST be the canonical object URI
+### Requirement: `@id` MUST be the object's thing IRI, distinct from its document IRI
 
-Each serialized object MUST carry `@id` set to the object's canonical URI (`ObjectEntity.uri`). When `uri` is unset, `@id` MUST fall back to the absolute URL of the object's `objects#show` route. The object's URN (per `urn-resource-addressing`) MUST be exposed as the `or:urn` term, not as `@id`. The `@id` IRI, the class and property IRIs of the derived context and the register IRI (`/api/ld/{register}`) MUST be stable across the RDF syntaxes of `rdf-serialisation`: the same object has the same `@id` in JSON-LD, Turtle, N-Triples, N-Quads, TriG and RDF/XML, and no syntax mints a different identifier.
+Each serialized object MUST carry `@id` set to the thing IRI `{doc}#this`, where `{doc}` is the object's canonical document URI (`ObjectEntity.uri`, else the absolute URL of the object's `objects#show` route). The document `{doc}` MUST appear as its own node typed `foaf:Document` and `or:ObjectDocument`, carrying `foaf:primaryTopic` to the thing and the record metadata that `@self` held as `or:` terms (`or:register`, `or:schema`, `or:version`, `or:published`, `or:urn`, ...); the thing MUST carry `foaf:isPrimaryTopicOf` to the document and MUST NOT carry `or:` record metadata. The URN MUST remain the literal of `or:urn` on the document node, never an `@id`. When the app config `openregister.ld_legacy_ids` is `true` the serializer MUST emit the single-node output with `@id = {doc}` that shipped before this change; the switch is deprecated on arrival and removed one release later. The thing IRI MUST be the same in every RDF syntax of `rdf-serialisation`.
 
-#### Scenario: Canonical URI as @id
+#### Scenario: Thing and document nodes
 - GIVEN an object with `uri = 'https://nc.example.org/index.php/apps/openregister/api/objects/personen/persoon/550e8400'`
 - WHEN it is serialized as JSON-LD
-- THEN `@id` equals that URI
-- AND `or:urn` carries the object's URN
-- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testSingleObjectHappyPath
+- THEN `@graph` holds a node with `@id` equal to that URI plus `#this` carrying the data properties and `@type`
+- AND a node with `@id` equal to that URI, typed `foaf:Document` and `or:ObjectDocument`, carrying `foaf:primaryTopic` to the thing and `or:urn`
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testThingAndDocumentNodes
 
-#### Scenario: Fallback @id from the show route
+#### Scenario: Fallback document IRI from the show route
 - GIVEN an object whose `uri` field is empty
 - WHEN it is serialized as JSON-LD
-- THEN `@id` is the absolute `objects#show` URL for its register, schema, and UUID
+- THEN the document IRI is the absolute `objects#show` URL for its register, schema, and UUID and the thing IRI is that URL plus `#this`
 - @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testMissingUriFallsBackToShowRoute
+
+#### Scenario: Relations point at things
+- GIVEN a relation property holding the UUID of a local object
+- WHEN the object is serialized
+- THEN the relation value is the related object's document URL plus `#this`
+- @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testRelationRendersThingIri
+
+#### Scenario: Legacy switch restores the old shape
+- GIVEN `openregister.ld_legacy_ids = true`
+- WHEN an object is serialized
+- THEN the output is byte for byte the single-node shape with `@id = {doc}` that shipped before this change
+- @e2e exclude a compatibility rule with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testLegacySwitchKeepsOldOutput
 
 #### Scenario: The same IRI in every syntax
 - GIVEN the same object
 - WHEN it is requested as JSON-LD and as Turtle
-- THEN the Turtle subject IRI equals the JSON-LD `@id`
+- THEN the Turtle thing subject equals the JSON-LD `@id` and the Turtle document subject equals `{doc}`
 - @e2e exclude a serialisation invariant with no screen; asserted by phpunit:Service\Rdf\RdfIsomorphismGoldenTest::testSubjectIriIsStableAcrossFormats
 
 ### Requirement: JSON-LD write support MUST be the RDF ingest path

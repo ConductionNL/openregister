@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Serve register objects and collections in Turtle, N-Triples, N-Quads, TriG, RDF/XML and JSON-LD from the existing object read routes, derived from the JSON-LD the instance already produces, under the same access control, with stable IRIs, caching headers and a streaming dump for whole registers. Everything runs inside the PHP app; no sidecar.
+Serve register objects and collections in Turtle, N-Triples, N-Quads, TriG, RDF/XML and JSON-LD from the existing object read routes, derived from the JSON-LD the instance already produces, under the same access control, with stable thing and document IRIs, caching headers and a streaming dump for whole registers. The serialisers are adapters on the magic engine: they read what the engine renders and decide no right of their own. Everything runs inside the PHP app; no sidecar.
 
 ## ADDED Requirements
 
@@ -14,7 +14,7 @@ Serve register objects and collections in Turtle, N-Triples, N-Quads, TriG, RDF/
 - GIVEN an object the user may read
 - WHEN the user requests it with `Accept: text/turtle`
 - THEN the status is 200 with `Content-Type: text/turtle; charset=utf-8` and `Vary: Accept`
-- AND the body parses as Turtle and contains a triple `<objectIri> rdf:type <classIri>` where `<objectIri>` equals the object's JSON-LD `@id` and `<classIri>` its `@type`
+- AND the body parses as Turtle and contains `<{doc}#this> rdf:type <classIri>` and `<{doc}> foaf:primaryTopic <{doc}#this>`, where `{doc}` is the request URL
 - @e2e exclude content negotiation with no screen of its own; asserted by phpunit:Controller\ObjectsControllerRdfTest::testShowServesTurtleByAccept and Newman tests/integration/openregister-rdf.postman_collection.json
 
 #### Scenario: Object as N-Triples by `_format`
@@ -36,19 +36,24 @@ Serve register objects and collections in Turtle, N-Triples, N-Quads, TriG, RDF/
 
 ### Requirement: Every syntax MUST carry the same triples as the JSON-LD
 
-The RDF of an object in any syntax MUST be derived from the object's JSON-LD document with the schema context inlined, and the quads obtained by parsing the Turtle, N-Triples, N-Quads, TriG or RDF/XML response MUST be isomorphic to the quads of the JSON-LD response, blank node labels aside. Relation values MUST be IRI objects: a UUID of a local object becomes that object's IRI, an absolute URL stays as is, a local URN resolves to the object IRI, an unresolvable URN becomes a blank node carrying `or:urn` and `or:unresolved true`. A file attached to the object MUST be a `schema:MediaObject` node whose IRI is the file's download URL. A property configured as a language map MUST serialise as language-tagged literals. `or:` metadata terms MUST be emitted unless `_meta=false` is given.
+The RDF of an object in any syntax MUST be derived from the object's JSON-LD document with the schema context inlined, and the quads obtained by parsing the Turtle, N-Triples, N-Quads, TriG or RDF/XML response MUST be isomorphic to the quads of the JSON-LD response, blank node labels aside. The output MUST hold two nodes per object: the thing `{doc}#this` with `rdf:type` and the data properties, and the document `{doc}` with `foaf:primaryTopic`, `foaf:Document`, `or:ObjectDocument` and the `or:` record metadata. Relation values MUST be thing IRIs: a UUID of a local object becomes `{related doc}#this`, an absolute URL stays as is, a local URN resolves to the thing IRI, an unresolvable URN becomes a blank node carrying `or:urn` and `or:unresolved true`. A file attached to the object MUST be a `schema:MediaObject` node whose IRI is the file's download URL. A property configured as a language map MUST serialise as language-tagged literals. `or:` metadata MUST be emitted unless `_meta=false` is given; the default is the same for every schema; the two `foaf:` links MUST stay with `_meta=false`.
 
 #### Scenario: Turtle and JSON-LD are isomorphic
 - GIVEN an object with a string, a date, a relation to a local object and a file
 - WHEN it is serialised as JSON-LD and as Turtle, and both are parsed to quads
 - THEN the two quad sets are isomorphic
-- AND the relation's object is the related object's IRI and the file is a `schema:MediaObject` node
+- AND the relation's object is the related object's thing IRI and the file is a `schema:MediaObject` node
 - @e2e exclude a serialisation invariant with no screen; asserted by phpunit:Service\Rdf\RdfIsomorphismGoldenTest::testEveryFormatMatchesJsonLd
+
+#### Scenario: Metadata is on the document, data on the thing
+- WHEN the object is serialised as N-Triples
+- THEN every `https://openregister.app/ns#` predicate has `{doc}` as subject and every schema property has `{doc}#this` as subject
+- @e2e exclude a serialisation rule with no screen; asserted by phpunit:Service\Rdf\QuadsFromJsonLdTest::testMetadataOnDocumentDataOnThing
 
 #### Scenario: Metadata can be left out
 - WHEN the object is requested with `?_format=turtle&_meta=false`
 - THEN no triple has a predicate in the `https://openregister.app/ns#` namespace
-- AND the data triples are unchanged
+- AND the data triples and the two `foaf:` links are unchanged
 - @e2e exclude a serialisation option with no screen; asserted by phpunit:Service\Rdf\QuadsFromJsonLdTest::testMetaFalseStripsOrTerms
 
 #### Scenario: Language map
@@ -59,7 +64,7 @@ The RDF of an object in any syntax MUST be derived from the object's JSON-LD doc
 
 ### Requirement: Access control MUST be identical across every syntax
 
-The RDF serialisers MUST consume the rendered object after RBAC, multitenancy, the published predicate and property-level security, and MUST NOT read objects through any other path. A property the caller may not read MUST be absent from every syntax. An object the caller may not read MUST answer the same error in RDF as in JSON.
+The RDF serialisers MUST consume the rendered object after RBAC, multitenancy, the published predicate and property-level security, and MUST NOT read objects through any other path. No class under `lib/Service/Rdf/` MUST reference a user id, a group or an authorization rule. A property the caller may not read MUST be absent from every syntax. An object the caller may not read MUST answer the same error in RDF as in JSON.
 
 #### Scenario: Hidden property absent in Turtle
 - GIVEN a property hidden from the caller by property-level RBAC
@@ -73,14 +78,19 @@ The RDF serialisers MUST consume the rendered object after RBAC, multitenancy, t
 - THEN the status and error slug equal those of the plain JSON request
 - @e2e exclude an access rule with no screen; asserted by phpunit:Controller\ObjectsControllerRdfTest::testForbiddenIsTheSameInRdf
 
-### Requirement: Collections MUST serialise as a graph with a pagination node
+#### Scenario: No own RBAC in the adapter
+- WHEN the classes under `lib/Service/Rdf/` are scanned
+- THEN none references `IUserSession`, `IGroupManager`, an authorization rule class or a user id parameter
+- @e2e exclude an architecture rule with no screen; asserted by phpunit:Service\Rdf\NoOwnRbacTest::testAdapterAsksTheEngine
 
-A page of `objects#index` in an RDF syntax MUST contain every object of the page as nodes and one pagination node whose IRI is the request URL, typed `hydra:PartialCollectionView`, with `hydra:totalItems` and, when present, `hydra:next`, `hydra:previous`, `hydra:first` and `hydra:last`. In N-Quads and TriG every triple MUST be in the named graph whose IRI is the register IRI (`/api/ld/{register}`). The JSON-LD page keeps its `or:total`, `or:page` and `or:next` terms.
+### Requirement: Collections MUST serialise as a container with a pagination node
+
+A page of `objects#index` in an RDF syntax MUST contain every object of the page as thing and document nodes, the collection node (the collection URL) typed `ldp:BasicContainer` and `hydra:Collection` with `ldp:contains` each document IRI on the page, and one pagination node whose IRI is the request URL, typed `hydra:PartialCollectionView`, with `hydra:totalItems` and, when present, `hydra:next`, `hydra:previous`, `hydra:first` and `hydra:last`. In N-Quads and TriG every triple MUST be in the named graph whose IRI is the register IRI (`/api/ld/{register}`). The JSON-LD page keeps its `or:total`, `or:page` and `or:next` terms.
 
 #### Scenario: Page as TriG
 - GIVEN a schema with 250 readable objects and `_limit=100`
 - WHEN the first page is requested with `Accept: application/trig`
-- THEN the body holds one graph block named by the register IRI with 100 object nodes
+- THEN the body holds one graph block named by the register IRI with 100 thing nodes, 100 document nodes and 100 `ldp:contains` triples
 - AND the pagination node has `hydra:totalItems 250` and a `hydra:next` IRI with `_page=2`
 - @e2e exclude a serialisation rule with no screen; asserted by phpunit:Controller\ObjectsControllerRdfTest::testIndexAsTrigHasRegisterGraphAndNextLink
 
@@ -100,9 +110,9 @@ Every RDF response of `objects#show` MUST carry a weak `ETag` derived from the o
 - THEN the status is 200 with a new `ETag`
 - @e2e exclude an HTTP caching rule with no screen; asserted by phpunit:Controller\ObjectsControllerRdfTest::testSchemaChangeChangesEtag
 
-### Requirement: A register dump MUST stream in bounded memory
+### Requirement: A register dump MUST stream in bounded memory and be closed to anonymous callers by default
 
-`GET /api/ld/{register}/dump` MUST stream every object of the register the caller may read, filtered as `objects#index` filters (including `schema=` and property filters), in N-Quads (default), TriG, N-Triples or Turtle, page by page with one writer, so that peak memory does not grow with the number of objects. It MUST set `Content-Disposition: attachment` and no `Content-Length`. `jsonld` and `rdfxml` MUST be refused with `400 format_not_streamable`. The signed-in export `GET /api/objects/{register}/{schema}/export?format=turtle|ntriples|nquads|trig` MUST write through the same streamer and record the export as today. Anonymous callers MUST receive published objects only, and `404` for a register with no published schema.
+`GET /api/ld/{register}/dump` MUST stream every object of the register the engine lets the caller read, filtered as `objects#index` filters (including `schema=` and property filters), in N-Quads (default), TriG, N-Triples or Turtle, page by page with one writer, so that peak memory does not grow with the number of objects. It MUST set `Content-Disposition: attachment` and no `Content-Length`. `jsonld` and `rdfxml` MUST be refused with `400 format_not_streamable`. The signed-in export `GET /api/objects/{register}/{schema}/export?format=turtle|ntriples|nquads|trig` MUST write through the same streamer and record the export as today. An anonymous caller MUST receive `404` unless the register's `configuration.linkedData.anonymousDump` is `true` (default `false`), and then published objects only.
 
 #### Scenario: Ten thousand objects stream
 - GIVEN a register with 10,000 readable objects
@@ -115,6 +125,24 @@ Every RDF response of `objects#show` MUST carry a weak `ETag` derived from the o
 - WHEN the dump is requested with `_format=rdfxml`
 - THEN the status is 400 with `error: format_not_streamable` and the list `nquads, trig, ntriples, turtle`
 - @e2e exclude an HTTP error contract with no screen; asserted by phpunit:Controller\LinkedDataControllerTest::testDumpRefusesRdfXml
+
+#### Scenario: Anonymous dump is off by default
+- GIVEN a register with published objects and no `linkedData.anonymousDump` setting
+- WHEN an anonymous client requests the dump
+- THEN the status is 404
+- @e2e exclude an access rule with no screen; asserted by phpunit:Controller\LinkedDataControllerTest::testAnonymousDumpIs404ByDefault
+
+#### Scenario: Anonymous dump switched on
+- GIVEN the same register with `linkedData.anonymousDump = true`
+- WHEN an anonymous client requests the dump
+- THEN the status is 200 and only published objects are in the stream
+- @e2e exclude an access rule with no screen; asserted by phpunit:Controller\LinkedDataControllerTest::testAnonymousDumpServesPublishedOnlyWhenOn
+
+#### Scenario: Register settings switch
+- GIVEN a signed-in user who may edit a register
+- WHEN they open the register settings
+- THEN they see "Allow anonymous linked-data dump", off, and turning it on saves `linkedData.anonymousDump = true`
+- @e2e tests/e2e/register-anonymous-dump-switch.spec.ts
 
 #### Scenario: Export menu offers RDF
 - GIVEN a signed-in user on an object list

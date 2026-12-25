@@ -75,13 +75,14 @@ A vocabulary exported as Turtle from a schema MUST, when imported through the `r
 
 ### Requirement: GGM schemas MUST serialise GGM-conformant RDF
 
-An object of a schema whose `importSource.provider` is `ggm` MUST serialise with the GGM class IRI as `@type`, the GGM property IRI for every property the importer mapped, `dcterms:conformsTo` the release IRI, no `or:` triples unless `_meta=true` is given, and every locally added property under the schema's own hash IRI (marked `rdfs:isDefinedBy` the schema vocabulary in the vocabulary document). The GGM importer MUST write a `jsonld.properties` entry for every property it maps.
+An object of a schema whose `importSource.provider` is `ggm` MUST serialise with the GGM class IRI as `@type`, the GGM property IRI for every property the importer mapped, `dcterms:conformsTo` the release IRI on the thing node, `or:` record metadata on the document node only (the default `_meta` is the same for every schema; `_meta=false` removes it), and every locally added property under the schema's own hash IRI (marked `rdfs:isDefinedBy` the schema vocabulary in the vocabulary document). The GGM importer MUST write a `jsonld.properties` entry for every property it maps.
 
 #### Scenario: GGM object in Turtle
 - GIVEN a schema imported from a GGM release diagram and an object of it
 - WHEN the object is requested as Turtle
-- THEN every predicate is a GGM IRI, `dcterms:conformsTo` or `rdf:type`
+- THEN every predicate whose subject is the thing node is a GGM IRI, `dcterms:conformsTo`, `foaf:isPrimaryTopicOf` or `rdf:type`
 - AND `@type` is the GGM class IRI
+- AND with `_meta=false` no `https://openregister.app/ns#` predicate remains
 - @e2e exclude a serialisation profile with no screen; asserted by phpunit:Service\Rdf\GgmProfileTest::testGgmObjectUsesOnlyGgmTerms (fixture: one real GGM v3 diagram)
 
 #### Scenario: Local extension is visible
