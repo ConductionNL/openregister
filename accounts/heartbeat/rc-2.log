@@ -171,3 +171,4 @@
 2026-12-25T17:34:37Z rc-2 start
 2026-12-25T17:35:45Z rc-2 end ConductionNL/opencatalogi#3923 no new work: PR #3929 and .github#1200 await merge round; review queue only has portaliq#5070 conflict (author intent needed); remaining stories need a Nextcloud stack or wait on merges
 - 2026-12-25T17:35:45Z rc-2 run-end 12m reason:no-ready-story stories:ConductionNL/opencatalogi#3923
+2026-12-25T19:34:22Z rc-2 start
