@@ -244,3 +244,5 @@
 2026-12-25T03:54:22Z cb-3 end ConductionNL/stackiq#3041 PR #3048 fixes gate 16; gate 122 (94 units) remains
 - 2026-12-25T03:54:22Z cb-3 run-end 25m reason:other: context-limited; one story advanced stories:ConductionNL/stackiq#3041
 2026-12-25T04:51:43Z cb-3 start
+2026-12-25T04:55:24Z cb-3 end ConductionNL/versioniq#1208 PR #1214 splits two units; ~19 findings remain
+- 2026-12-25T04:55:24Z cb-3 run-end 14m reason:context-full stories:ConductionNL/versioniq#1208
