@@ -321,8 +321,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		$this->assertGrantRequest(request: $request);
 
 		$permissions = $this->withoutReshare(permissions: $request->terms->permissions);
-		$shareType = self::GRANTABLE_TYPES[$request->type];
-		$ask = new FolderShareAsk(object: $object, shareType: $shareType, permissions: $permissions, admittedAs: $admittedAs);
+		$ask = new FolderShareAsk(object: $object, shareType: self::GRANTABLE_TYPES[$request->type], permissions: $permissions, admittedAs: $admittedAs);
 		$share = $this->shareOnFolder(ask: $ask);
 		$share->setSharedWith(trim($request->shareWith));
 		$share->setPermissions($permissions);
