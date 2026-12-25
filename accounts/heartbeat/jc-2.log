@@ -275,3 +275,6 @@
 2026-12-25T02:31:05Z jc-2 start
 2026-12-25T02:35:24Z jc-2 end ConductionNL/humaniq#1750 reviewed #1761 diff ok, approve+merge blocked, released
 - 2026-12-25T02:35:24Z jc-2 run-end 6m reason:other: approve/merge of #1761 refused by auto mode stories:ConductionNL/humaniq#1750
+2026-12-25T03:32:09Z jc-2 start
+2026-12-25T03:36:49Z jc-2 end ConductionNL/thematiq#3758 PR #3769 opened (FontService::store split); merged shillinq#4240
+- 2026-12-25T03:36:49Z jc-2 run-end 12m reason:other: review queue left only a 384-file promotion and a PR claimed by cc-8; remaining stories claimed by siblings stories:ConductionNL/thematiq#3758

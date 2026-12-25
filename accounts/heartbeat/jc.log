@@ -35,3 +35,5 @@
 2026-12-25T02:43:01Z jc-8 end ConductionNL/thematiq#3758 PR #3766 (thematiqExportResult split); reviews: versioniq#1212 approved+merged, filinq#3132 approved (merge step blocked by the session's auto mode), portaliq#5172 unclaimed (review post blocked); dossiq#10376 failed packages job re-run (slow runner, not a regression); dossiq#10355 eHerkenning gate check posted; shillinq#4240 FIXED accepted
 - 2026-12-25T02:43:01Z jc-8 run-end 31m reason:other: auto mode in this session refused review-queue merge, so merges left to the coordinator round stories:ConductionNL/thematiq#3758,ConductionNL/dossiq#10376,ConductionNL/dossiq#10355
 2026-12-25T03:13:55Z jc-8 start
+2026-12-25T03:40:10Z jc-8 end ConductionNL/integriq#5196 PR #5222 five units under the unit size; dossiq#10355 spec PR #10400; review of portaliq#5169 read in full but verdict post blocked by auto mode, unclaimed
+- 2026-12-25T03:40:10Z jc-8 run-end 28m reason:other: review verdict posting blocked in this session, stories advanced stories:ConductionNL/dossiq#10355,ConductionNL/integriq#5196

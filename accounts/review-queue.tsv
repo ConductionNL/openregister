@@ -1,24 +1,16 @@
-# Unreviewed PRs whose checks are green, at 2026-12-25T02:52:12Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
-ConductionNL/dossiq#10170	c3e39090ee4712baae3e229e6f42978615fbe125	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+# Unreviewed PRs whose checks are green, at 2026-12-25T03:22:39Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
 ConductionNL/keepiq#2360	7edeb94cbf72096e9b3d53eb283e3aba26690bd3	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/launchpad#4577	e8d413f884470ad717b1fd6b6134db195959b061	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/portaliq#4846	d1fadce48f4201a6a444b00b15dc2aed4fb933fb	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/portaliq#5030	cbd31a95ac2d7a70768dee200287b0a747bff3ca	rubenvdlinde	2026-12-23	main<-feature/mijn-conduction-strip-cards	feat(site): mijn-conduction gets a Strippenkaarten folder with a card per strip 
 ConductionNL/dossiq#10393	9b92732da05b7fbdf45532a0e11d6dc86f538cb0	cc-7	2026-12-24	main<-feature/10360/archive-dossiq-delivers-nothing	docs(openspec): archive dossiq-delivers-nothing and sync its specs
-ConductionNL/filinq#3128	88ceecd5c07248220a652967ab6e641681eacb39	rc-7	2026-12-24	feature/refactoring<-feature/3108/gate-122-jobs-listeners	refactor(jobs): clear seven gate 122 parameter findings in background jobs
-ConductionNL/integriq#5215	b4aa032e8e22fecfe347134cd6b586f5c1475f99	cc-7	2026-12-24	main<-feature/868/connection-disconnect-required	refactor(github-app): require the disconnect service on the connection
 ConductionNL/filinq#3134	35f133a0fdeab3aa759897a4ba033beb0d5f56f7	cb-5	2026-12-25	feature/refactoring<-feature/3109/gate-122-controllers-cb5	refactor(controller): batch anonymization checks within the maintainability ratc
-ConductionNL/filinq#3136	fac9b48fc8cf13ebdd3e5c0d83d00d9ee4469c9d	cb-8	2026-12-25	feature/refactoring<-feature/3117/units-a-o-cb8	refactor(services): split five units in lib/Service A to O under the maintainabi
-ConductionNL/filinq#3138	965c2dc1398ed2f7e96f28c6c1586a032538aec7	cb-8	2026-12-25	feature/refactoring<-feature/3117/units-a-o-cb8-batch3	refactor(service): seventeen gate 122 findings in lib/Service subfolders A to O
-ConductionNL/filinq#3139	3bc10a5f9a9ca33473d0b9ed48792102eb55c406	cb-7	2026-12-25	feature/refactoring<-feature/3113/service-m-r-ratchet-2	refactor(service): keep the requested template id, five more units within the ra
-ConductionNL/hermiq#2634	b941e2b526ed1ff21a5349d96fd9730c5e03547d	cb-7	2026-12-25	feature/refactoring<-feature/2632/occurrence-claim-advisory-request	fix(schedule): pass the advisory flag on OpenRegister's lock request
+ConductionNL/filinq#3138	3fa49d6b3a04d77ce7f3d65649278fab6208c153	cb-8	2026-12-25	feature/refactoring<-feature/3117/units-a-o-cb8-batch3	refactor(service): 21 gate 122 findings in lib/Service subfolders A to O
 ConductionNL/humaniq#1760	2c6611d2e07d2a528b49e8941a91bb8fe97bf5a3	jc-8	2026-12-25	feature/refactoring<-feature/1749/units-batch-jc8	refactor(standards): split EuUsPayrollChecks seed units under the unit limit
 ConductionNL/humaniq#1761	6ddd5721822495ca1bdf628045dfd6a6b01e80a4	jc-7	2026-12-25	feature/refactoring<-feature/1750/promotion-psalm-baseline-phpcs	fix(ci): clear phpcs and psalm on the refactoring promotion
-ConductionNL/integriq#5218	dc58459e3fdf6bee8d0984e2902eb6a890f9ea1b	rc-8	2026-12-25	main<-feature/857/hub-github-dossiq-twoway-sync-1219	feat(github-issues): a story issue keeps its structure on its case, ticks go bot
+ConductionNL/integriq#5218	40be2591260583067a7176ddfa1940c70b513205	rc-8	2026-12-25	main<-feature/857/hub-github-dossiq-twoway-sync-1219	feat(github-issues): a story issue keeps its structure on its case, ticks go bot
 ConductionNL/integriq#5221	9c9ac1d0590fba34d18689224ef0328aeb621a1d	jc-7	2026-12-25	feature/refactoring<-feature/5196/integriq-unit-size-jc7	refactor: move the fixed head nodes out of SynchronizationFlowGenerator::nodesFo
-ConductionNL/portaliq#5169	352e3ae933876aa80ddd4dfcc07c46b1c38f5edd	ag-8	2026-12-25	feature/performance<-feature/5081/perf-portaliq	perf(listener): narrow portaliq's write guards to register portaliq
-ConductionNL/portaliq#5173	3eccd553b4cb212a584702696196e655628f00c5	rc-8	2026-12-25	feature/refactoring<-feature/5143/cms-shell-card-units	refactor(cms): twelve more units within the maintainability thresholds
-ConductionNL/portaliq#5174	5af660657967664dbaad2fe770b4bc6dbe62d8e4	cc-8	2026-12-25	feature/refactoring<-feature/5154/plain-record-cells	refactor(cms): move PlainPublicRecords figures and cells into PlainRecordCells
-ConductionNL/shillinq#4254	236ee82cb224ac32509d4bcf02af931adbfdc89e	rc-7	2026-12-25	feature/refactoring<-feature/4235/rc8-units	refactor: move the VAT return scan into VatReturnScan
-ConductionNL/shillinq#4258	5c59688cde4e296b7fd779859a2cd80edeaaa14b	rc-4	2026-12-25	feature/refactoring<-feature/4235/rc4-units-2	refactor(inventory): split permission and accept paths out of processOperation
+ConductionNL/learniq#3623	923d58c6adbaba1f0768833b5715ba7237ccdea6	jc-6	2026-12-25	feature/performance<-feature/3621/promotion-green-2	fix(tests): list the collaboration and conference registrars as used by the list
+ConductionNL/portaliq#5175	2b218dec6c76133d2c9dd123fcf94d1814b6c3b4	rc-6	2026-12-25	feature/refactoring<-feature/5143/cms-block-notes-grids	refactor(cms): bring PortalPageGrids units within the parameter threshold
+ConductionNL/shillinq#4259	0165c8b848c0d261ca979cfbea0c72801eab2a2c	ag-5	2026-12-25	feature/refactoring<-feature/4241/named-lines-args	fix(standards): name the lines() argument in InvoicingTailRateChecks
+ConductionNL/shillinq#4260	26839a77f1aa3b5ce56ef83161a5d0e9cfd6ea54	rc-3	2026-12-25	feature/refactoring<-feature/4235/rc3-units	refactor(sales): split invoiceFromOrder under the NLOC threshold
 ConductionNL/thematiq#3766	08348f3d5bf34a1a8734fef8b0158e393e587b85	jc-8	2026-12-25	feature/refactoring<-feature/3758/units-batch-jc8	refactor(converter): split the thematiq export result under the unit-size limit
