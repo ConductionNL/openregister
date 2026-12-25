@@ -35,13 +35,13 @@ final class FolderShareAsk {
 	 * Constructor.
 	 *
 	 * @param ObjectEntity $object      The object, which the caller may share.
-	 * @param int          $shareType   Core share type.
+	 * @param int          $type        Core share type.
 	 * @param int          $permissions The core permissions the share will carry.
 	 * @param string       $admittedAs  How the caller was admitted (GrantManageGuard::AS_OWNER or AS_HOLDER).
 	 */
 	public function __construct(
 		public readonly ObjectEntity $object,
-		public readonly int $shareType,
+		public readonly int $type,
 		public readonly int $permissions,
 		public readonly string $admittedAs = GrantManageGuard::AS_OWNER,
 	) {

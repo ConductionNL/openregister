@@ -321,7 +321,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		$this->assertGrantRequest(request: $request);
 
 		$permissions = $this->withoutReshare(permissions: $request->terms->permissions);
-		$ask = new FolderShareAsk(object: $object, shareType: self::GRANTABLE_TYPES[$request->type], permissions: $permissions, admittedAs: $admittedAs);
+		$ask = new FolderShareAsk(object: $object, type: self::GRANTABLE_TYPES[$request->type], permissions: $permissions, admittedAs: $admittedAs);
 		$share = $this->shareOnFolder(ask: $ask);
 		$share->setSharedWith(trim($request->shareWith));
 		$share->setPermissions($permissions);
@@ -594,7 +594,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		$this->requireOwnerOrAdmin(object: $object);
 
 		$permissions = $this->withoutReshare(permissions: $invitation->permissions);
-		$share = $this->shareOnFolder(ask: new FolderShareAsk(object: $object, shareType: $invitation->shareType(), permissions: $permissions));
+		$share = $this->shareOnFolder(ask: new FolderShareAsk(object: $object, type: $invitation->shareType(), permissions: $permissions));
 		$share->setPermissions($permissions);
 		if ($invitation->recipient !== null) {
 			$share->setSharedWith(trim($invitation->recipient));
@@ -657,7 +657,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 			$this->shares->sharerAccess->ensureFor(object: $ask->object, folder: $folder, uid: $uid, permissions: $ask->permissions);
 		}
 
-		return $this->newFolderShare(shareType: $ask->shareType, by: new FolderSharer(folder: $folder, uid: $uid, sharer: $sharer));
+		return $this->newFolderShare(shareType: $ask->type, by: new FolderSharer(folder: $folder, uid: $uid, sharer: $sharer));
 	}//end shareOnFolder()
 
 	/**
