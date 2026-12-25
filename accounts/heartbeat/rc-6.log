@@ -142,3 +142,5 @@
 2026-12-25T15:03:56Z rc-6 end review queue empty (integriq#5129 already reviewed at its head by rc-4); no story buildable in this sandbox (assigned ones need reference stack or sweep, refactoring slices touch hub classes needing full vendor and suite)
 - 2026-12-25T15:03:56Z rc-6 run-end 12m reason:other: no buildable ready story, nothing claimed stories:none
 2026-12-25T16:04:46Z rc-6 start
+2026-12-25T16:18:00Z rc-6 end ConductionNL/launchpad#4742 PR #4743 opened (phpmd complexity fix)
+- 2026-12-25T16:18:00Z rc-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/launchpad#4742
