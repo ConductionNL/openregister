@@ -35,3 +35,5 @@
 - 2026-12-25T01:23:21Z rc-5 end ConductionNL/filinq#3108 two gate-122 params findings fixed on PR #3128; reviewed+merged portaliq#5168; closed portaliq#5157
 - 2026-12-25T01:23:21Z rc-5 run-end 45m reason:other: time used, story filinq#3108 left progress comment stories:ConductionNL/filinq#3108,ConductionNL/portaliq#5157
 2026-12-25T01:16:28Z rc-8 start
+2026-12-25T01:39:31Z rc-8 end ConductionNL/hydra#857 integriq#5218 (story structure: tags, sections, checklist, epic parent; ticks both ways), CI green, awaiting review; humaniq#1759 reviewed but verdict post blocked, unclaimed
+- 2026-12-25T01:39:31Z rc-8 run-end 23m reason:other: review posting blocked in session (gh token is bobdebouwer-conduction, not reinecluade-conduction); story slice done stories:ConductionNL/hydra#857
