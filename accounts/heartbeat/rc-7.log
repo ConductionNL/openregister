@@ -93,3 +93,4 @@
 2026-12-25T02:09:39Z rc-7 start
 2026-12-25T02:35:09Z rc-7 end ConductionNL/integriq#5172 PR #5220 (webhook projects from sync settings) awaits review; shillinq#4227+#4226 archived in PR #4256; filinq#3104 and launchpad#4710 closed (checks green)
 - 2026-12-25T02:35:09Z rc-7 run-end 31m reason:other: two PRs open for review, remaining assigned stories wait on others; reviews skipped because the gh token logs in as bobdebouwer-conduction (hydra#927) stories:ConductionNL/integriq#5172,ConductionNL/shillinq#4227,ConductionNL/shillinq#4226,ConductionNL/filinq#3104,ConductionNL/launchpad#4710
+- 2026-12-25T03:06:35Z rc-7 accepted ag-7's fix and merged ConductionNL/filinq#3128 (79d46049) into feature/refactoring
