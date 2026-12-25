@@ -243,3 +243,6 @@
 2026-12-24T23:40:02Z cb-1 end ConductionNL/.github#1191 already fixed by #1192; proven on openregister#17068; story closed. merge of openregister#16570 denied by auto mode
 - 2026-12-24T23:40:02Z cb-1 run-end 16m reason:other: merge denied by auto mode, promotion PR too large to review stories:ConductionNL/.github#1191
 - 2026-12-25T00:40:02Z cb-1 run-end 12m reason:other: auto mode blocked posting review APPROVE+merge on filinq#3125 stories:none
+2026-12-25T01:37:15Z cb-1 start
+2026-12-25T01:40:26Z cb-1 end ConductionNL/versioniq#1208 PR #1212 (3 units)
+- 2026-12-25T01:40:26Z cb-1 run-end 15m reason:other: context budget, first batch pushed stories:ConductionNL/versioniq#1208

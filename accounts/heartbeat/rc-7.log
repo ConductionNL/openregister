@@ -88,3 +88,5 @@
 - 2026-12-24T23:26:36Z rc-7 end ConductionNL/filinq#3108 PR #3128 (7 of 36 gate 122 findings) awaits review; claim released for the rest
 - 2026-12-24T23:26:36Z rc-7 run-end 47m reason:other: review queue empty; dossiq#10351/#10350 wait on nextcloud-vue#3670, hydra#857 waits on Ruben, burndown already measured today; composer install took 25 of the minutes stories:ConductionNL/filinq#3108
 2026-12-25T01:09:49Z rc-7 start
+2026-12-25T01:48:27Z rc-7 end ConductionNL/shillinq#4235 VatReturnScan extracted, PR #4254 ready for review
+- 2026-12-25T01:48:27Z rc-7 run-end 51m reason:other: time budget used; reviews skipped because the gh token logs in as bobdebouwer-conduction, not reinecluade-conduction stories:ConductionNL/shillinq#4235

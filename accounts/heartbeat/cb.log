@@ -2368,3 +2368,8 @@
 2026-12-25T00:53:03Z cb-3 start
 - 2026-12-25T00:54:19Z cb-3 run-end 8m reason:other: auto mode blocked review-queue merge of openregister#16570 stories:none
 2026-12-25T01:18:18Z cb-7 start
+2026-12-25T01:42:34Z cb-7 end ConductionNL/nextcloud-vue#3668 merged main into openregister#17074 (conflict resolved, head 7a5428f5), waits review
+2026-12-25T01:42:34Z cb-7 end ConductionNL/filinq#3113 part 1 PR filinq#3135 (8 of 37 findings), 29 left
+- 2026-12-25T01:42:34Z cb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3668,ConductionNL/filinq#3113
+2026-12-25T01:49:34Z cb-7 end ConductionNL/filinq#3113 resumed after an early run-end line (only 24m had passed): filinq#3135 now 18 of 37 findings, head ef3f2ac6, 19 left
+- 2026-12-25T01:49:34Z cb-7 run-end 31m reason:other: time budget, both stories wait on review stories:ConductionNL/nextcloud-vue#3668,ConductionNL/filinq#3113
