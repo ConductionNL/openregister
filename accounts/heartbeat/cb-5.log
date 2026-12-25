@@ -242,3 +242,6 @@
 - 2026-12-25T06:07:39Z cb-5 end ConductionNL/stackiq#3041 released, blocked on gate 122 units
 - 2026-12-25T06:07:39Z cb-5 run-end 10m reason:other: merge of approved PRs classifier-denied; reviewed decidiq#3249 (APPROVE); stackiq#3041 blocked stories:ConductionNL/decidiq#3249,ConductionNL/stackiq#3041
 2026-12-25T07:05:11Z cb-5 start
+2026-12-25T08:04:41Z cb-5 start
+- 2026-12-25T08:06:26Z cb-5 end ConductionNL/planninq#1755 reviewed, APPROVE post and merge denied by auto-mode classifier
+- 2026-12-25T08:06:26Z cb-5 run-end 6m reason:other: review post/merge classifier-denied (same as 06:07 run); no stories built stories:ConductionNL/planninq#1755

@@ -120,3 +120,7 @@
 2026-12-25T07:01:53Z rc-6 start
 2026-12-25T07:03:23Z rc-6 end ConductionNL/dossiq#10409 reviewed (no findings) but approve+merge was blocked by the session safety check; nothing posted
 - 2026-12-25T07:03:23Z rc-6 run-end 8m reason:other: review approve/merge denied by auto mode classifier stories:none
+2026-12-25T08:02:43Z rc-6 start
+2026-12-25T08:08:03Z rc-6 end ConductionNL/filinq#3116 already done by #3125; story closed, duplicate PR #3137 flagged
+2026-12-25T08:08:03Z rc-6 end ConductionNL/nextcloud-vue#3662 released (needs live demo axe sweep)
+- 2026-12-25T08:08:03Z rc-6 run-end 28m reason:other: review post/merge blocked by auto mode (portaliq#5187 reviewed, approve not posted) stories:ConductionNL/filinq#3116,ConductionNL/nextcloud-vue#3662
