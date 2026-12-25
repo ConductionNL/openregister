@@ -1449,3 +1449,5 @@
 2026-12-25T03:02:57Z jc-6 end ConductionNL/learniq#3621 PR #3623 opened (risky-test @uses fix)
 - 2026-12-25T03:02:57Z jc-6 run-end 12m reason:other: worker merges refused by auto mode, review queue holds only >1500-line promotion PRs, maintainability stories too large for remaining value stories:ConductionNL/learniq#3621,ConductionNL/humaniq#1750
 2026-12-25T03:59:12Z jc-6 start
+2026-12-25T04:05:21Z jc-6 end ConductionNL/humaniq#1750 PR #1762 into feature/refactoring (5 of 21 gate 122 units); reviews APPROVED filinq#3134, filinq#3140; merge left to the coordinator round (auto mode blocks merge)
+- 2026-12-25T04:05:21Z jc-6 run-end 32m reason:other: review queue holds only large promotions, story PR open for review, merge blocked by auto mode stories:ConductionNL/humaniq#1750
