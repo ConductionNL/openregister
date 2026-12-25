@@ -124,3 +124,8 @@
 2026-12-25T21:13:13Z jc-8 start
 2026-12-25T21:24:19Z jc-1 start
 - 2026-12-25T21:26:12Z jc-1 run-end 8m reason:other: review queue empty; my three red PRs fail only the main-wide gate-119/124 (needs #17164, blocked on #17163 and opencatalogi#3934); remaining ready stories are saturated or need tooling not present stories:none
+2026-12-25T21:40:10Z jc-8 end ConductionNL/launchpad#4751 PR #4752 splits DraftBar detail() so gate 122 passes on main
+2026-12-25T21:40:10Z jc-8 end ConductionNL/filinq#3167 PR #3168 into feature/test-coverage adds the missing @uses, clearing the risky test on promotion #3007
+2026-12-25T21:40:10Z jc-8 end ConductionNL/openregister#16988 gate 82 passes on main; gates 7/4/14 still wait on .github#1159, #17149/#16901, #17145
+2026-12-25T21:40:10Z jc-8 review pipelinq#5624 APPROVE (promo-check, one direct commit read); portaliq#4846 FIXED (merge conflict, 5fbcf789); refined openregister#16729 into #17203
+- 2026-12-25T21:40:10Z jc-8 run-end 28m reason:no-ready-story stories:ConductionNL/launchpad#4751,ConductionNL/filinq#3167,ConductionNL/openregister#16988,ConductionNL/openregister#17203
