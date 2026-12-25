@@ -1494,3 +1494,5 @@
 pat-check jc-6 as=juanclaude-conduction expected=none pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-25T23:23:23Z jc-6 end openregister#17169,#17166,#17165,#17172 four report-engine stories built (PRs #17217, #17222, #17223, #17224, ready for review); stackiq#3086 and portaliq#5219 approved; openregister#16895 conflict fixed and handed back
 - 2026-12-25T23:23:23Z jc-6 run-end 30m reason:other: review queue empty and no Sonnet story left that fits the minutes (17173 needs a design decision, noted on the story) stories:ConductionNL/openregister#17169,ConductionNL/openregister#17166,ConductionNL/openregister#17165,ConductionNL/openregister#17172
+- 2026-12-25T23:36:49Z jc-6 end note: PRs #17222, #17223, #17224 on hold for gate 122 (split units next run); #17217 green on the ratchet
+- 2026-12-25T23:36:49Z jc-6 run-end 43m reason:time used (45 minute run) stories:ConductionNL/openregister#17169,ConductionNL/openregister#17166,ConductionNL/openregister#17165,ConductionNL/openregister#17172
