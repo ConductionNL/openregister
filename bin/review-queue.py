@@ -2,7 +2,8 @@
 """Peer review between pool workers (accounts/WORKER.md, "Review"; Ruben, 24 Dec 2026).
 
   bin/review-queue.py list   --worker <name> [--limit 3] [--repos r1 r2 ...] [--live]
-  bin/review-queue.py claim  <owner/repo#n> --worker <name>
+  bin/review-queue.py claim  <owner/repo#n> --worker <name> --login <your login>   # assign yourself, no comment
+  bin/review-queue.py unclaim <owner/repo#n> --worker <name> --login <your login>
   bin/review-queue.py post   <owner/repo#n> --worker <name> --head <sha> --verdict APPROVE|CHANGES|FIXED --body-file <f> [--comments-file <json>]
   bin/review-queue.py accept <owner/repo#n> --worker <name> [--body-file <f>]   # the author takes the reviewer's fix
   bin/review-queue.py merge  <owner/repo#n>        # exit 0 merged; 5 left for the merge round; 1 not approved
@@ -28,11 +29,12 @@ import argparse
 import json
 import os
 import re
-import secrets
 import subprocess
 import sys
-import time
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claimlock  # noqa: E402
 
 ORG = "ConductionNL"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,8 +50,10 @@ REVIEWER_LINE = re.compile(r"^Reviewer:\s*(\S+)", re.M | re.I)
 WORKER_LINE = re.compile(r"^Worker:\s*`?([A-Za-z0-9_.-]+)`?", re.M | re.I)
 VERDICT = re.compile(r"^\s*REVIEW:\s*(APPROVE|CHANGES|FIXED)\b")
 ACCEPT = re.compile(r"^\s*ACCEPT\b")
-CLAIM = re.compile(r"^claim-review (\S+) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) ([0-9a-f]{8})", re.M)
-UNCLAIM = re.compile(r"^unclaim-review (\S+)", re.M)
+# Readable forms (Ruben, 25 Dec 2026): the first line says the verdict, the last line who reviewed which commit.
+OPENING = {"Approved.": "APPROVE", "Changes requested.": "CHANGES", "Fixed and handed back.": "FIXED"}
+SIGNED = re.compile(r"^(Reviewed|Accepted) by (\S+) at ([0-9a-f]{7,40})\.?\s*$", re.M)
+FOOTER = re.compile(r"Generated (with|by) .*Claude Code", re.I)
 STORY_CLAIM = re.compile(r"^claim (\S+) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) ([0-9a-f]{8})", re.M)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)/([\w.-]+))?#(\d+)", re.I)
 BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|gm)-?([1-8])(?:-|$)")  # feature/cov-scenarios-cb6-1224
@@ -101,6 +105,40 @@ def login_short():
 
 def ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def read_verdict(body):
+    """(verdict, worker, sha) from a review or comment body, readable or legacy form; None when it is not one."""
+    body = body or ""
+    first = body.strip().splitlines()[0].strip() if body.strip() else ""
+    sig = SIGNED.search(body)
+    if sig and sig.group(1) == "Accepted":
+        return "ACCEPT", sig.group(2), sig.group(3)
+    if first in OPENING and sig:
+        return OPENING[first], sig.group(2), sig.group(3)
+    v, h, w, aw = VERDICT.search(body), HEAD_LINE.search(body), REVIEWER_LINE.search(body), WORKER_LINE.search(body)
+    if ACCEPT.search(body) and h and aw:
+        return "ACCEPT", aw.group(1), h.group(1)
+    if v and h and w:
+        return v.group(1), w.group(1), h.group(1)
+    return None
+
+
+def plain(text):
+    """Text without a "Generated with Claude Code" line and the rule above it."""
+    out = [l for l in (text or "").splitlines() if not FOOTER.search(l)]
+    while out and out[-1].strip() in ("", "---", "___", "***"):
+        out.pop()
+    return "\n".join(out).strip()
+
+
+def taken(pr, login, worker):
+    """Is this PR claimed by someone else: assigned to another agent account, or locked by another worker of yours."""
+    agents = {l.lower() for l in login_short()}
+    if any(x["login"].lower() in agents and x["login"].lower() != (login or "").lower() for x in pr.get("assignees") or []):
+        return True
+    h = claimlock.holder(f"{ORG}/{pr['base']['repo']['name']}#{pr['number']}", CLAIM_HOURS)
+    return bool(h and h[0] != worker)
 
 
 def parse(ref):
@@ -198,30 +236,23 @@ def reviews(o, r, pr):
         st, login = rv.get("state"), (rv.get("user") or {}).get("login", "")
         if st not in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED") or login not in trusted or not rv.get("commit_id"):
             continue
-        if st == "DISMISSED" and not VERDICT.search(rv.get("body") or ""):
+        said = read_verdict(rv.get("body"))
+        if st == "DISMISSED" and not said:
             continue  # a dismissed review counts only when its body still says what it decided (stale dismissal on push)
-        said = VERDICT.search(rv.get("body") or "")
-        verdict = VERDICT.search(rv["body"]).group(1) if st == "DISMISSED" else "CHANGES" if st == "CHANGES_REQUESTED" \
-            else "FIXED" if said and said.group(1) == "FIXED" else "APPROVE"
-        m = REVIEWER_LINE.search(rv.get("body") or "")
-        out.append(dict(verdict=verdict, worker=m.group(1) if m else short.get(login.lower(), login), login=login,
+        verdict = said[0] if st == "DISMISSED" else "CHANGES" if st == "CHANGES_REQUESTED" \
+            else "FIXED" if said and said[0] == "FIXED" else "APPROVE"
+        out.append(dict(verdict=verdict, worker=said[1] if said else short.get(login.lower(), login), login=login,
                         sha=rv["commit_id"], at=ts(rv["submitted_at"]), kind="review"))
     for c in gh(f"repos/{o}/{r}/issues/{n}/comments?per_page=100", paginate=True):
-        body, login = c.get("body") or "", c["user"]["login"]
-        h, aw = HEAD_LINE.search(body), WORKER_LINE.search(body)
-        if ACCEPT.search(body) and h and aw and login in trusted:
-            out.append(dict(verdict="ACCEPT", worker=aw.group(1), login=login, sha=h.group(1), at=ts(c["created_at"]),
-                            kind="comment"))
-            continue
-        v, w = VERDICT.search(body), REVIEWER_LINE.search(body)
-        if not (v and h and w) or login not in trusted:
+        login, said = c["user"]["login"], read_verdict(c.get("body"))
+        if not said or login not in trusted:
             continue
         if ts(c["updated_at"]) - ts(c["created_at"]) > timedelta(seconds=60):
-            continue  # an edited verdict is not trusted: post a new review instead
+            continue  # an edited verdict is not trusted: post a new one instead
         own = short.get(login.lower())
-        if own and not same_worker(w.group(1), own):
+        if said[0] != "ACCEPT" and own and not same_worker(said[1], own):
             continue  # a worker with its own login can only sign as one of its own workers
-        out.append(dict(verdict=v.group(1), worker=w.group(1), login=login, sha=h.group(1), at=ts(c["created_at"]),
+        out.append(dict(verdict=said[0], worker=said[1], login=login, sha=said[2], at=ts(c["created_at"]),
                         kind="comment"))
     return sorted(out, key=lambda x: x["at"])
 
@@ -261,30 +292,6 @@ def verdict(o, r, pr, author=None):
             return "approved", f"fixed by {last['worker']}, accepted by {author} (head {last['sha'][:8]})", valid
         return "handed-back", f"fixed by {last['worker']}, waits for {author} to accept (head {last['sha'][:8]})", valid
     return "approved", f"approved by {last['worker']} ({last['kind']}, head {last['sha'][:8]})", valid
-
-
-def live_claims(o, r, n, since):
-    cutoff = max(datetime.now(timezone.utc) - timedelta(hours=CLAIM_HOURS), since)
-    claims, released = [], {}
-    for c in gh(f"repos/{o}/{r}/issues/{n}/comments?per_page=100", paginate=True):
-        if c["user"]["login"] not in authors():
-            continue
-        body, at = c.get("body") or "", ts(c["created_at"])
-        u = UNCLAIM.search(body)
-        if u:
-            released[u.group(1)] = at
-        m = CLAIM.search(body)
-        if m and at >= cutoff:
-            claims.append((at, m.group(1), m.group(3)))
-    return sorted(c for c in claims if c[1] not in released or c[0] > released[c[1]])
-
-
-def head_time(o, r, pr):
-    try:
-        c = gh(f"repos/{o}/{r}/commits/{pr['head']['sha']}")
-        return ts(c["commit"]["committer"]["date"])
-    except (RuntimeError, KeyError):
-        return datetime.now(timezone.utc) - timedelta(hours=CLAIM_HOURS)
 
 
 def green(o, r, pr):
@@ -368,8 +375,7 @@ def cmd_list(a):
             state, why, valid = verdict(ORG, r, pr, author)
             if state != "needs-review" or valid:
                 continue  # cost guard: one review per head
-        claims = live_claims(ORG, r, pr["number"], head_time(ORG, r, pr))
-        if claims and not same_worker(claims[0][1], a.worker):
+        if taken(pr, a.login, a.worker):
             continue
         if fast is None and not green(ORG, r, pr)[0]:
             continue
@@ -379,23 +385,29 @@ def cmd_list(a):
 
 
 def cmd_claim(a):
+    """Claim a review: assign your login to the PR (visible on GitHub) and take the state-branch lock (decides between
+    the workers of your account). No comment. Exit 0 the review is yours, 3 someone else has it."""
     o, r, n = parse(a.ref)
     pr = gh(f"repos/{o}/{r}/pulls/{n}")
     if same_worker(a.worker, author_worker(o, r, pr)):
         print("lost: you wrote this PR")
         sys.exit(3)
-    tag = secrets.token_hex(4)
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST",
-       data={"body": f"claim-review {a.worker} {now} {tag}\nHead: {pr['head']['sha']}"})
-    time.sleep(20)
-    claims = live_claims(o, r, n, head_time(o, r, pr))
-    if claims and claims[0][2] == tag:
-        print(f"claimed review of {a.ref} as {a.worker} ({tag}), head {pr['head']['sha']}")
-        return
-    gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST", data={"body": f"unclaim-review {a.worker} {now}"})
-    print(f"lost: earliest live review claim is {claims[0][1] if claims else 'none'}")
-    sys.exit(3)
+    if taken(pr, a.login, a.worker) or not claimlock.claim(f"{o}/{r}#{n}", a.worker, CLAIM_HOURS):
+        print("lost: another worker has this review")
+        sys.exit(3)
+    gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "POST", data={"assignees": [a.login]})
+    print(f"claimed review of {a.ref} as {a.worker} ({a.login}), head {pr['head']['sha']}")
+
+
+def cmd_unclaim(a):
+    """Give a review back without a verdict: drop your assignment and your lock."""
+    o, r, n = parse(a.ref)
+    try:
+        gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "DELETE", data={"assignees": [a.login]})
+    except RuntimeError:
+        pass
+    claimlock.release(f"{o}/{r}#{n}", a.worker)
+    print(f"released review of {a.ref}")
 
 
 def cmd_post(a):
@@ -407,10 +419,12 @@ def cmd_post(a):
         sys.exit(4)
     if same_worker(a.worker, author_worker(o, r, pr)):
         sys.exit("refused: you wrote this PR")
-    findings = open(a.body_file).read().strip()
+    findings = plain(open(a.body_file).read())
+    opening = {v: k for k, v in OPENING.items()}[a.verdict]
+    signed = f"Reviewed by {a.worker} at {head[:12]}."
     me = gh("user").get("login", "")
     if me != pr["user"]["login"]:
-        body = f"REVIEW: {a.verdict}\nReviewer: {a.worker}\nHead: {head}\n\n{findings}"
+        body = f"{opening}\n\n{findings}\n\n{signed}"
         data = {"commit_id": head, "event": "REQUEST_CHANGES" if a.verdict == "CHANGES" else "APPROVE", "body": body}
         if a.comments_file:
             data["comments"] = json.load(open(a.comments_file))
@@ -420,11 +434,17 @@ def cmd_post(a):
         extra = ""
         if a.comments_file:
             extra = "\n\n" + "\n".join(f"- `{c['path']}:{c.get('line', '')}` {c['body']}" for c in json.load(open(a.comments_file)))
-        body = f"REVIEW: {a.verdict}\nReviewer: {a.worker}\nHead: {head}\n\n{findings}{extra}"
+        body = f"{opening}\n\n{findings}{extra}\n\n{signed}"
         res = gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST", data={"body": body})
         print(f"posted review comment {res.get('id')} ({a.verdict}) on {a.ref} head {head[:8]}")
     if a.verdict in ("FIXED", "CHANGES"):
         hand_back(o, r, pr, me)
+    elif me:
+        try:
+            gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "DELETE", data={"assignees": [me]})
+        except RuntimeError:
+            pass
+    claimlock.release(f"{o}/{r}#{n}", a.worker)
 
 
 def author_login(o, r, pr):
@@ -455,8 +475,9 @@ def cmd_accept(a):
     if not same_worker(a.worker, author_worker(o, r, pr)):
         sys.exit("refused: only the PR's author worker accepts a reviewer's fix")
     head = pr["head"]["sha"]
+    why = plain(open(a.body_file).read()) if a.body_file else "I checked the reviewer's commits and agree with them."
     gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST",
-       data={"body": f"ACCEPT\nWorker: {a.worker}\nHead: {head}\n\n{open(a.body_file).read().strip() if a.body_file else ''}"})
+       data={"body": f"{why}\n\nAccepted by {a.worker} at {head[:12]}."})
     print(f"accepted {a.ref} head {head[:8]}")
 
 
@@ -517,11 +538,13 @@ def cmd_red(a):
     if not who or who == "dependabot[bot]":
         print(f"{a.ref}: no worker account to hand back to")
         return
-    seen = any(f"RED: head {head}" in (c.get("body") or "") for c in gh(f"repos/{o}/{r}/issues/{n}/comments?per_page=100", paginate=True))
+    mark = f"(commit {head[:12]})"
+    seen = any(mark in (c.get("body") or "") or f"RED: head {head}" in (c.get("body") or "")
+               for c in gh(f"repos/{o}/{r}/issues/{n}/comments?per_page=100", paginate=True))
     if not seen:
         gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST", data={"body": (
-            f"RED: head {head}\nNew red against {pr['base']['ref']}: {a.why}\nAssigned back to {who} "
-            f"(author {author_worker(o, r, pr)}) to fix on this branch (accounts/WORKER.md step 1a).")})
+            f"These checks fail on this pull request but not on {pr['base']['ref']}: {a.why}.\n\n"
+            f"Assigned back to {author_worker(o, r, pr)} to fix on this branch {mark}.")})
     if who not in [x["login"] for x in pr.get("assignees", [])]:
         gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "POST", data={"assignees": [who]})
     print(f"{a.ref}: handed back to {who}{'' if not seen else ' (already told for this head)'}")
@@ -561,7 +584,7 @@ def cmd_author(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine", "promo-check", "red"])
+    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine", "promo-check", "red", "unclaim"])
     ap.add_argument("ref", nargs="?")
     ap.add_argument("--worker", default=os.environ.get("WORKER", ""))
     ap.add_argument("--login", default="", help="your GitHub login, to skip PRs you opened as your own user")
@@ -574,16 +597,18 @@ def main():
     ap.add_argument("--comments-file")
     ap.add_argument("--why", default="", help="red: the checks that are red")
     a = ap.parse_args()
-    if a.cmd in ("list", "claim", "post", "accept") and not a.worker:
+    if a.cmd in ("list", "claim", "unclaim", "post", "accept") and not a.worker:
         sys.exit("--worker (or $WORKER) is required")
-    if a.cmd in ("claim", "post", "gate", "author", "accept", "merge", "promo-check", "red") and not a.ref:
+    if a.cmd in ("claim", "unclaim") and not a.login:
+        sys.exit("claim and unclaim need --login (your account's GitHub login)")
+    if a.cmd in ("claim", "unclaim", "post", "gate", "author", "accept", "merge", "promo-check", "red") and not a.ref:
         sys.exit("a PR ref owner/repo#n is required")
     if a.cmd == "mine" and not a.login:
         sys.exit("mine needs --login")
     if a.cmd == "post" and not (a.head and a.verdict and a.body_file):
         sys.exit("post needs --head, --verdict and --body-file")
     {"list": cmd_list, "claim": cmd_claim, "post": cmd_post, "gate": cmd_gate, "author": cmd_author,
-     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine, "promo-check": cmd_promo_check, "red": cmd_red}[a.cmd](a)
+     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine, "promo-check": cmd_promo_check, "red": cmd_red, "unclaim": cmd_unclaim}[a.cmd](a)
 
 
 if __name__ == "__main__":
