@@ -2204,3 +2204,5 @@
 2026-12-25T04:48:52Z ag-4 end ConductionNL/stackiq#3028 PR #3050 accept split
 - 2026-12-25T04:48:52Z ag-4 run-end 22m reason:other: reviews all oversized promotion PRs; stories perf/demo unbuildable, ncvue#3676 built by ag-7, one stackiq unit refactored stories:ConductionNL/stackiq#3028
 2026-12-25T05:10:44Z ag-8 start
+2026-12-25T05:15:59Z ag-8 end - reviewed+merged hermiq#2636, humaniq#1763; integriq#5223 reviewed but post/merge blocked by session permission, unclaimed
+- 2026-12-25T05:15:59Z ag-8 run-end 22m reason:other: review post+merge blocked by sandbox permission guard stories:ConductionNL/hermiq#2605,ConductionNL/humaniq#1750
