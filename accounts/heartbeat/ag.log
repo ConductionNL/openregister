@@ -40,5 +40,14 @@
 2026-12-25T23:04:07Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-25T23:11:31Z ag-5 start pat-check ag-5 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-25T23:11:13Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T23:30:58Z ag-5 end ConductionNL/openregister#17219 PR #17228 opened, awaiting review
+- 2026-12-25T23:33:23Z ag-5 run-end 28m reason:other: PR #17228 built and open for review; remaining ready stories were held, depend on unmerged work, or need the reference stack stories:ConductionNL/openregister#17219
 2026-12-25T23:21:54Z ag-1 start
 pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
+2026-12-25T23:24:32Z ag-1 end ConductionNL/openregister#17212 released: waits on QUESTION (needs-ruben); integriq#5273, nextcloud-vue#3672/#3676 already built or blocked, released
+- 2026-12-25T23:24:32Z ag-1 run-end 6m reason:other: no buildable Sonnet story left (all waiting on merge, decision or Opus engine story openregister#17210) stories:none
+2026-12-25T23:34:42Z ag-7 end ConductionNL/integriq#5268 converter branch of #5274 merged into #5260, plan.json tracks #5268, PR now closes #5268 and #5269; stays draft until #5274 merges
+2026-12-25T23:34:42Z ag-7 end ConductionNL/.github#1215 sandbox stack (Nextcloud + OpenRegister + enable-app.sh) in PR .github#1217, ready for review; WORKER.md step 5 points at it
+2026-12-25T23:34:42Z ag-7 end ConductionNL/portaliq#5226 split into #5241-#5243; portaliq#5227 split into #5244-#5246 (epic .github#1169)
+2026-12-25T23:34:42Z ag-7 end ConductionNL/portaliq#5242 portaliq, stackiq, pipelinq, keepiq and the conduction example set run on the sandbox stack; signed-in render is next, claim kept
+- 2026-12-25T23:34:42Z ag-7 run-end 33m reason:other: time left too short to finish the signed-in render of portaliq#5242, progress noted stories:ConductionNL/integriq#5268,ConductionNL/.github#1215,ConductionNL/portaliq#5226,ConductionNL/portaliq#5227,ConductionNL/portaliq#5242
