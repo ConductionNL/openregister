@@ -106,11 +106,11 @@ class ReportConditionCount {
 	public function groupCounts(ReportReadScope $scope, ReportCondition $condition): array {
 		$counts = [];
 		foreach ($this->rowsOf(scope: $scope, fields: $condition->fields()) as $row) {
-			if ($condition->matches(row: $row, today: $scope->today) === false) {
+			if ($condition->matches(row: $row, today: $scope->today()) === false) {
 				continue;
 			}
 
-			$key = self::groupKey(row: $row, groupBy: $scope->groupBy);
+			$key = self::groupKey(row: $row, groupBy: $scope->groupBy());
 			$counts[$key] = (($counts[$key] ?? 0) + 1);
 		}
 
@@ -132,13 +132,13 @@ class ReportConditionCount {
 	 */
 	public function labelCounts(ReportReadScope $scope, ReportClassifier $classifier): array {
 		$counts = [];
-		if ($scope->groupBy === null) {
+		if ($scope->groupBy() === null) {
 			$counts[''] = [];
 		}
 
 		foreach ($this->rowsOf(scope: $scope, fields: $classifier->fields()) as $row) {
-			$key = self::groupKey(row: $row, groupBy: $scope->groupBy);
-			$label = $classifier->labelOf(row: $row, today: $scope->today);
+			$key = self::groupKey(row: $row, groupBy: $scope->groupBy());
+			$label = $classifier->labelOf(row: $row, today: $scope->today());
 			$counts[$key][$label] = (($counts[$key][$label] ?? 0) + 1);
 		}
 
@@ -156,7 +156,7 @@ class ReportConditionCount {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function rowTable(ReportReadScope $scope, ReportRowList $list): array {
-		return $list->table(rows: $this->rowsOf(scope: $scope->groupedBy(groupBy: null), fields: $list->fields()), today: $scope->today);
+		return $list->table(rows: $this->rowsOf(scope: $scope->groupedBy(groupBy: null), fields: $list->fields()), today: $scope->today());
 	}//end rowTable()
 
 	/**
@@ -169,11 +169,11 @@ class ReportConditionCount {
 	 */
 	private function rowsOf(ReportReadScope $scope, array $fields): Generator {
 		[$register, $schema] = $this->reader->pair(registerRef: $scope->source->register, schemaRef: $scope->source->schema);
-		if ($scope->groupBy !== null) {
-			$fields[] = $scope->groupBy;
+		if ($scope->groupBy() !== null) {
+			$fields[] = $scope->groupBy();
 		}
 
-		return $this->reader->rows(register: $register, schema: $schema, filter: $scope->filter, fields: $fields);
+		return $this->reader->rows(register: $register, schema: $schema, filter: $scope->filter(), fields: $fields);
 	}//end rowsOf()
 
 	/**

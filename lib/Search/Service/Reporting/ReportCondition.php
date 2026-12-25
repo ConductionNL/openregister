@@ -170,8 +170,7 @@ final class ReportCondition {
 		}
 
 		$pair = new ReportValuePair(
-			left: $left,
-			right: self::operandValue(operand: $node['right'], subject: $subject),
+			values: [$left, self::operandValue(operand: $node['right'], subject: $subject)],
 			byDay: $this->values->comparesDays(node: $node)
 		);
 		return $this->values->compareValues(pair: $pair, operator: $node['op']);

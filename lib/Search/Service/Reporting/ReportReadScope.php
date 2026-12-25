@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use DateTimeImmutable;
 
 /**
- * The data source, its filter narrowed to the period, the render date and the field to group by.
+ * The data source, its filter narrowed to the period with the render date, and the field to group by.
  *
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
@@ -37,25 +37,28 @@ use DateTimeImmutable;
 final class ReportReadScope {
 
 	/**
+	 * The field to group by, or null for one group.
+	 *
+	 * @var string|null
+	 */
+	private ?string $groupBy = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ReportSectionSource  $source  The section's data source.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param DateTimeImmutable    $today   The render date.
-	 * @param string|null          $groupBy The field to group by, or null for one group.
+	 * @param ReportSectionSource $source The section's data source.
+	 * @param ReportReadWindow    $window The narrowed filter and the render date.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		public readonly ReportSectionSource $source,
-		public readonly array $filter,
-		public readonly DateTimeImmutable $today,
-		public readonly ?string $groupBy=null
+		public readonly ReportReadWindow $window
 	) {
 	}//end __construct()
 
 	/**
-	 * The same scope, grouped by another field.
+	 * The same scope, grouped by a field.
 	 *
 	 * @param string|null $groupBy The field to group by, or null for one group.
 	 *
@@ -64,6 +67,41 @@ final class ReportReadScope {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function groupedBy(?string $groupBy): self {
-		return new self(source: $this->source, filter: $this->filter, today: $this->today, groupBy: $groupBy);
+		$scope = new self(source: $this->source, window: $this->window);
+		$scope->groupBy = $groupBy;
+		return $scope;
 	}//end groupedBy()
+
+	/**
+	 * The field to group by, or null for one group.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function groupBy(): ?string {
+		return $this->groupBy;
+	}//end groupBy()
+
+	/**
+	 * The source filter, narrowed to the period.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function filter(): array {
+		return $this->window->filter;
+	}//end filter()
+
+	/**
+	 * The render date.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function today(): DateTimeImmutable {
+		return $this->window->today;
+	}//end today()
 }//end class

@@ -136,11 +136,11 @@ class ReportRowSections {
 			throw new InvalidArgumentException('Conditions, classify and rows sections are not available here');
 		}
 
-		$scope = new ReportReadScope(
-			source: $source,
+		$window = new ReportReadWindow(
 			filter: $period->narrow(filter: $source->filter, field: $source->dateField),
 			today: ($today ?? $this->today())
 		);
+		$scope = new ReportReadScope(source: $source, window: $window);
 
 		return match ((string)($section['type'] ?? 'grouped')) {
 			'rows' => $this->rowsData(section: $section, scope: $scope),
@@ -164,17 +164,7 @@ class ReportRowSections {
 	private function conditionData(array $section, ReportReadScope $scope): array {
 		$condition = new ReportCondition(condition: (string)$section['condition']);
 		if ((string)$section['type'] === 'metric') {
-			$value = $this->counts->count(scope: $scope, condition: $condition);
-			$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-			$metric = [
-				'value' => $value,
-				'decimals' => 0,
-				'unit' => (string)($section['unit'] ?? ''),
-				'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
-				'thresholds' => $thresholds,
-			];
-
-			return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
+			return self::metricData(section: $section, value: $this->counts->count(scope: $scope, condition: $condition));
 		}
 
 		$groupBy = (string)($section['groupBy'] ?? '');
@@ -186,6 +176,27 @@ class ReportRowSections {
 
 		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []))];
 	}//end conditionData()
+
+	/**
+	 * A metric section's data for a counted value: one group, and the metric with its level.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param integer              $value   The number of objects meeting the condition.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function metricData(array $section, int $value): array {
+		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+		$metric = [
+			'value' => $value,
+			'decimals' => 0,
+			'unit' => (string)($section['unit'] ?? ''),
+			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
+			'thresholds' => $thresholds,
+		];
+
+		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
+	}//end metricData()
 
 	/**
 	 * A `classify` section: the label counts, per group when it names a `groupBy`.

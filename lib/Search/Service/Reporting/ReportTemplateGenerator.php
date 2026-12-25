@@ -92,10 +92,9 @@ class ReportTemplateGenerator {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
-		$sections = $this->sections(template: $template);
 		$resolved = [];
 		$today = $this->sectionQuery->today();
-		foreach ($sections as $section) {
+		foreach ($this->sections(template: $template) as $section) {
 			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period, today: $today);
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
 				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear(), today: $today);

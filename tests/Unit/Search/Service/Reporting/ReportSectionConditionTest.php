@@ -79,9 +79,9 @@ class ReportSectionConditionTest extends TestCase {
 		$counter = $this->createMock(ReportConditionCount::class);
 		$counter->expects($this->once())->method('count')->willReturnCallback(
 			function (ReportReadScope $scope, ReportCondition $condition) use ($today): int {
-				$this->assertSame(['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']], $scope->filter);
+				$this->assertSame(['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']], $scope->filter());
 				$this->assertSame(['doneAt', 'deadline'], $condition->fields());
-				$this->assertSame($today, $scope->today);
+				$this->assertSame($today, $scope->today());
 				return 7;
 			}
 		);

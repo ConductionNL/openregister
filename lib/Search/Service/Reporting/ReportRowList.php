@@ -265,11 +265,7 @@ final class ReportRowList {
 		}
 
 		$field = $this->sortField;
-		$sign = 1;
-		if ($this->descending === true) {
-			$sign = -1;
-		}
-
+		$sign = $this->sign();
 		usort(
 			$objects,
 			static fn (array $left, array $right): int => self::compareRows(
@@ -280,6 +276,19 @@ final class ReportRowList {
 
 		return $objects;
 	}//end sorted()
+
+	/**
+	 * The sort sign: 1 ascending, -1 descending.
+	 *
+	 * @return integer
+	 */
+	private function sign(): int {
+		if ($this->descending === true) {
+			return -1;
+		}
+
+		return 1;
+	}//end sign()
 
 	/**
 	 * The sort order of two objects' values; an empty value sorts last.

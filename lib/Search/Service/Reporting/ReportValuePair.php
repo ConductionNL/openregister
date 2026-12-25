@@ -35,20 +35,30 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 final class ReportValuePair {
 
 	/**
+	 * The left value.
+	 *
+	 * @var mixed
+	 */
+	public readonly mixed $left;
+
+	/**
+	 * The right value.
+	 *
+	 * @var mixed
+	 */
+	public readonly mixed $right;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param mixed   $left  The left value.
-	 * @param mixed   $right The right value.
-	 * @param boolean $byDay Whether to compare calendar days (a side is `TODAY`).
+	 * @param array{0: mixed, 1: mixed} $values The left and the right value.
+	 * @param boolean                   $byDay  Whether to compare calendar days (a side is `TODAY`).
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: the flag is a named readonly field.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function __construct(
-		public readonly mixed $left,
-		public readonly mixed $right,
-		public readonly bool $byDay=false
-	) {
+	public function __construct(array $values, public readonly bool $byDay=false) {
+		[$this->left, $this->right] = $values;
 	}//end __construct()
 }//end class
