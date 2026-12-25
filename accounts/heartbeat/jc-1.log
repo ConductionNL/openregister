@@ -273,3 +273,5 @@
 - 2026-12-25T13:55:50Z jc-1 end ConductionNL/openregister#17091 reviewed 8 PRs (all APPROVE); state-branch fetch stalled
 - 2026-12-25T13:55:50Z jc-1 run-end 37m reason:other: state-branch fetch hung on a huge pack after the 8th review; 8 reviews posted, no story built stories:none
 2026-12-25T14:24:04Z jc-1 start
+2026-12-25T14:26:28Z jc-1 end ConductionNL/opencatalogi#3919 released, diagnosed gates 16/49/122
+- 2026-12-25T14:26:28Z jc-1 run-end 20m reason:other: no reviewable PR (only conflicting promotions/dependabot lockfile), main-red story too large for one run stories:ConductionNL/opencatalogi#3919
