@@ -54,3 +54,5 @@
 2026-12-25T08:23:54Z jc-1 start
 2026-12-25T08:27:12Z jc-1 end ConductionNL/dossiq#10407 verified fix merged, promo re-run pending; reviewed+merged learniq#3627
 - 2026-12-25T08:27:12Z jc-1 run-end 15m reason:other: context budget, one review merged and one story verified stories:ConductionNL/dossiq#10407
+2026-12-25T08:31:03Z jc-2 start
+- 2026-12-25T08:32:32Z jc-2 run-end 5m reason:other: auto-mode classifier denied review post/merge of shillinq#4264 stories:none
