@@ -23,3 +23,5 @@
 2026-12-25T00:15:10Z jc-8 start
 2026-12-25T00:29:28Z jc-8 end ConductionNL/nextcloud-vue#3663 live check: rowCheck/undo pass, menu misses board items in Launchpad WidgetWrapper; reviewed+merged portaliq#5167; drafted launchpad#4713
 - 2026-12-25T00:29:28Z jc-8 run-end 15m reason:other: remaining priority-1 stories wait on reviews by other accounts, review queue holds only oversized promotions stories:ConductionNL/nextcloud-vue#3663,ConductionNL/portaliq#5167
+2026-12-25T00:31:12Z jc-7 end ConductionNL/filinq#3131 reviewed in full (no red findings) but APPROVE+merge was blocked by this session's auto mode; posted unclaim-review. The earlier jc-7 run-end line was premature
+- 2026-12-25T00:31:12Z jc-7 run-end 22m reason:other: review approve step blocked by session permissions stories:ConductionNL/planninq#1742,ConductionNL/keepiq#2460,ConductionNL/hermiq#2620
