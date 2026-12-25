@@ -109,3 +109,4 @@
 2026-12-25T07:10:21Z rc-7 start
 2026-12-25T07:39:52Z rc-7 end ConductionNL/planninq#1742 PR #1756 (BoardExportMapper split); ConductionNL/hermiq#2605 PR #2642 (SessionController::update 49->21); ConductionNL/buildiq#2606 PR #2616 (installFromTemplateArray 51->34); ConductionNL/decidiq#3243 PR #3253 (applyConfigurations 43->9)
 - 2026-12-25T07:39:52Z rc-7 run-end 30m reason:other: one PR per repo on all four assigned maintainability stories; the other assigned stories wait on reviews, a release or a stack with the apps; reviews skipped (gh token is bobdebouwer-conduction, hydra#927) stories:ConductionNL/planninq#1742,ConductionNL/hermiq#2605,ConductionNL/buildiq#2606,ConductionNL/decidiq#3243
+2026-12-25T11:09:42Z rc-7 start
