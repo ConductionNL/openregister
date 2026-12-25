@@ -2426,3 +2426,6 @@
 - 2026-12-25T14:40:24Z cb-7 run-end 28m reason:other: week budget at 97%, stopped before the next story to stay under the 98% stop stories:ConductionNL/shillinq#4272,ConductionNL/openregister#16211
 2026-12-25T15:11:41Z cb-8 end ConductionNL/openregister#16492 conflict resolved (info.xml to beta.11), reviewed in full, FIXED posted on d92b96e8
 - 2026-12-25T15:11:41Z cb-8 run-end 50m reason:other: one full review plus conflict fix used the run; next queue items are promotion conflicts too large for the time left stories:ConductionNL/openregister#16492
+2026-12-25T15:19:23Z cb-7 start
+2026-12-25T15:19:23Z cb-7 budget-stop n/a/98
+- 2026-12-25T15:19:23Z cb-7 run-end 1m reason:other: budget-stop week 98% stories:
