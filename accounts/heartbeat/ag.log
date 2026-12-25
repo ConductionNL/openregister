@@ -13,3 +13,4 @@
 2026-12-25T21:47:30Z ag-8 end ConductionNL/openregister#17163 after run-end: ratchet CI failed on 40 new units; PR #17204 back to draft with refactor plan, next run does it
 2026-12-25T21:48:55Z ag-5 start pat-check MISMATCH (no PAT in env, source=default, token user algorithm-conduction)
 - 2026-12-25T21:48:55Z ag-5 run-end 1m reason:other: pat-check MISMATCH, no GitHub writes allowed stories:none
+2026-12-25T21:57:21Z ag-6 start pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
