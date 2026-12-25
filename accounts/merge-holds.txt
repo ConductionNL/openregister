@@ -1,27 +1,30 @@
-# PRs the pool merge held at 2026-12-25T15:06:13Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
-buildiq#2622 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-25T15:35:12Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 dossiq#7975 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
 dossiq#7976 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
 dossiq#7980 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
-filinq#3156 not mergeable (CONFLICTING)
-integriq#5129 not mergeable (CONFLICTING)
+hermiq#2343 not mergeable (CONFLICTING)
+hermiq#2551 not mergeable (CONFLICTING)
+hermiq#2607 not mergeable (CONFLICTING)
+hermiq#2609 not mergeable (CONFLICTING)
+integriq#5031 not mergeable (CONFLICTING)
+integriq#5035 not mergeable (CONFLICTING)
+integriq#5037 not mergeable (CONFLICTING)
 larpinq#1469 not mergeable (CONFLICTING)
-launchpad#4678 not mergeable (CONFLICTING)
-launchpad#4683 not mergeable (CONFLICTING)
-openregister#16595 not mergeable (CONFLICTING)
-openregister#16606 not mergeable (CONFLICTING)
-openregister#16886 new red: Hydra Gates Newman API Test Suite;
-openregister#16933 new red: Hydra Gates Newman API Test Suite;
-openregister#16934 not mergeable (CONFLICTING)
-openregister#17018 not mergeable (CONFLICTING)
-openregister#17052 new red: Hydra Gates Newman API Test Suite;
-openregister#17074 new red: Hydra Gates Newman API Test Suite;
-openregister#17081 new red: Newman API Test Suite;
-openregister#17096 new red: Newman API Test Suite;
-pipelinq#5624 new red: Frontend Tests (unit);
-pipelinq#5644 not mergeable (CONFLICTING)
-portaliq#4324 not mergeable (CONFLICTING)
-portaliq#4329 not mergeable (CONFLICTING)
-portaliq#5044 not mergeable (CONFLICTING)
+launchpad#4467 not mergeable (CONFLICTING)
+openregister#16502 not mergeable (CONFLICTING)
+openregister#16553 not mergeable (CONFLICTING)
+openregister#16570 not mergeable (CONFLICTING)
+openregister#16612 not mergeable (CONFLICTING)
+openregister#16886 new red: Hydra Gates;
+openregister#16895 not mergeable (CONFLICTING)
+openregister#16912 not mergeable (CONFLICTING)
+openregister#16913 not mergeable (CONFLICTING)
+openregister#16914 not mergeable (CONFLICTING)
+openregister#16915 not mergeable (CONFLICTING)
+openregister#16921 not mergeable (CONFLICTING)
+openregister#16933 new red: Hydra Gates;
+openregister#17052 new red: Hydra Gates;
+openregister#17074 new red: Hydra Gates;
+openregister#17081 not mergeable (CONFLICTING)
 portaliq#5070 not mergeable (CONFLICTING)
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
