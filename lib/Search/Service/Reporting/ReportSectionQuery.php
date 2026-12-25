@@ -274,7 +274,7 @@ class ReportSectionQuery {
 	 *
 	 * @throws InvalidArgumentException When an entry is malformed or names an unknown metric.
 	 */
-	public static function assertMetrics(array $section): void {
+	public function assertMetrics(array $section): void {
 		if (array_key_exists('metrics', $section) === false) {
 			return;
 		}

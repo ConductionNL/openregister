@@ -157,7 +157,7 @@ class ReportTemplateGenerator {
 
 		if ($type === 'grouped') {
 			// Each entry is checked up front, so an unknown metric is named in a 400 rather than half a report.
-			ReportSectionQuery::assertMetrics(section: $section);
+			$this->sectionQuery->assertMetrics(section: $section);
 		}
 
 		if ($type === 'metric') {
