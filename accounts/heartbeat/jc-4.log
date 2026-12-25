@@ -406,3 +406,6 @@
 2026-12-25T12:44:55Z jc-4 start
 2026-12-25T13:08:26Z jc-4 end reviews: planninq#1716 APPROVE, decidiq#3171 APPROVE, design-system#1590/#1591 APPROVE, dossiq#10244 CHANGES (PHPUnit 13 red), dossiq#10245 unclaimed (CI cancelled)
 - 2026-12-25T13:08:26Z jc-4 run-end 25m reason:reviews only, claims slow stories:none
+2026-12-25T13:46:05Z jc-4 start
+2026-12-25T13:52:55Z jc-4 end ConductionNL/humaniq#1750 PR #1776 opened, sig ratchet 0 findings locally
+- 2026-12-25T13:52:55Z jc-4 run-end 30m reason:time-and-quiet-queue stories:ConductionNL/humaniq#1750
