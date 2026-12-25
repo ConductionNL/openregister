@@ -42,7 +42,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
-use OCA\OpenRegister\Service\Object\NewDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\AppFramework\Http\JSONResponse;
@@ -83,7 +83,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Exception\ValidationException
  * @uses \OCA\OpenRegister\Exception\CustomValidationException
  * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
- * @uses   \OCA\OpenRegister\Service\Object\NewDraft
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NewDraft
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class VersionsControllerTest extends TestCase {
