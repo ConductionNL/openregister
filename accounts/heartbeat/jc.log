@@ -62,3 +62,9 @@
 - 2026-12-25T08:50:06Z jc-8 run-end 37m reason:other: time budget used, review queue empty, three PRs handed to review stories:ConductionNL/humaniq#1750,ConductionNL/integriq#5196,ConductionNL/pipelinq#5617
 2026-12-25T09:08:26Z jc-7 start
 2026-12-25T09:38:31Z jc-3 start
+2026-12-25T09:44:30Z jc-3 end ConductionNL/humaniq#1731,ConductionNL/integriq#5147 reviewed conflicts, FIXED; accepted+merged learniq#3590, humaniq#1725
+- 2026-12-25T09:44:30Z jc-3 run-end 15m reason:context-full stories:none
+2026-12-25T09:44:32Z jc-7 end ConductionNL/learniq#3625 PR #3631 (UsesClass for AttendanceRowReader, fixes the 7 risky tests on promotion #3624), waits for review
+2026-12-25T09:44:32Z jc-7 reviews: openregister#16595 FIXED (component-map conflict), shillinq#4210 FIXED (promotion conflict), integriq#5143 FIXED (promotion conflict, test signature), hermiq#2583 APPROVE+merged, portaliq#5026 + integriq#5127/#5128 closed as already on base, portaliq#5010 unclaimed (stack below it open)
+- 2026-12-25T09:44:32Z jc-7 run-end 39m reason:other: review queue holds only claimed or large conflicts; one story PR open stories:ConductionNL/learniq#3625
+2026-12-25T09:55:23Z jc-5 start
