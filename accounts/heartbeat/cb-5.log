@@ -266,3 +266,5 @@
 2026-12-25T17:05:44Z cb-5 budget-stop n/a/99%
 - 2026-12-25T17:05:44Z cb-5 run-end 0m reason:other: budget-stop week 99% stories:none
 2026-12-25T18:05:15Z cb-5 start
+2026-12-25T18:09:52Z cb-5 end reviewed integriq#5031 (approve), pipelinq#5504 (approve)
+- 2026-12-25T18:09:52Z cb-5 run-end 12m reason:other: account week usage at 99% at last reading, stopped after two reviews stories:none
