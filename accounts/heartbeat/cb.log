@@ -2389,3 +2389,5 @@
 - 2026-12-25T07:32:54Z cb-8 run-end 22m reason:other: auto mode blocked review approve+merge, stopped reviewing stories:ConductionNL/hermiq#2632,ConductionNL/integriq#5225
 2026-12-25T08:19:45Z cb-7 start
 2026-12-25T08:50:56Z cb-3 start
+2026-12-25T08:54:25Z cb-3 end ConductionNL/nextcloud-vue#3674 already fixed by PR #3675, claim released
+- 2026-12-25T08:54:25Z cb-3 run-end 8m reason:other: merge of openregister#16570 blocked by auto mode; remaining stories already have open PRs stories:ConductionNL/nextcloud-vue#3674
