@@ -806,3 +806,5 @@
 2026-12-24T23:43:49Z rc-3 end ConductionNL/.github#1185 already measured today, released; dossiq#10351 blocked on #10352, released; shillinq#4209 too large to review (5775 lines), unclaimed
 - 2026-12-24T23:43:49Z rc-3 run-end 10m reason:other: remaining ready stories too large or blocked for this run, effort-limited stories:ConductionNL/dossiq#10351,ConductionNL/.github#1185
 2026-12-25T00:41:53Z rc-3 start
+2026-12-25T00:44:48Z rc-3 end ConductionNL/filinq#3108 six private methods reduced to 2 params, pushed 0778175b to PR #3128, php -l only, released
+- 2026-12-25T00:44:48Z rc-3 run-end 10m reason:other: no vendor in sandbox so unverifiable refactors stopped after one batch; remaining ready stories too large stories:ConductionNL/filinq#3108
