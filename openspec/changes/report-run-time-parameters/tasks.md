@@ -4,4 +4,4 @@
 - [x] Bind parameters into filters without string concatenation (`ReportParameters::bind`)
 - [x] Accept parameters on the render endpoint and in schedules
 - [x] Unit tests for every scenario
-- [ ] Update the template documentation with an example
+- [x] Update the template documentation with an example (docs/Features/report-template-parameters.md)
