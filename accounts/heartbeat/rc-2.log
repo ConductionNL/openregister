@@ -143,3 +143,4 @@
 2026-12-25T07:34:14Z rc-2 start
 2026-12-25T07:49:06Z rc-2 end ConductionNL/hermiq#2605 PR #2643 killswitch units; reviewed+merged filinq#3151
 - 2026-12-25T07:49:06Z rc-2 run-end 22m reason:other: remaining stories need the reference stack or composer install, which time out here stories:ConductionNL/hermiq#2605
+- 2026-12-25T08:34:44Z rc-2 start
