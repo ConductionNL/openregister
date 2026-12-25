@@ -139,17 +139,7 @@ final class FlowTaskWiring {
 	 * @return TaskService
 	 */
 	private static function buildTaskService(ContainerInterface $container): TaskService {
-			// The write-back gate is resolved lazily and best-effort: without
-			// it a PROJECTED VTODO's update is refused (fail closed), and
-			// standalone VTODOs are unaffected either way.
-			$gate = null;
-			try {
-				$gate = $container->get(\OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate::class);
-			} catch (\Throwable $e) {
-				$container->get('Psr\Log\LoggerInterface')->debug(
-					'[Application] TaskVtodoWriteBackGate unavailable for TaskService: ' . $e->getMessage()
-				);
-			}
+			$gate = self::buildWriteBackGate(container: $container);
 
 			return new TaskService(
 				calDavBackend: $container->get('OCA\DAV\CalDAV\CalDavBackend'),
@@ -160,4 +150,25 @@ final class FlowTaskWiring {
 				userManager: $container->get('OCP\IUserManager')
 			);
 	}//end buildTaskService()
+
+	/**
+	 * Resolve the VTODO write-back gate for TaskService, or null when the container cannot build it.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return \OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate|null
+	 */
+	private static function buildWriteBackGate(ContainerInterface $container): ?\OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate {
+		// Resolved lazily and best-effort: without the gate a PROJECTED
+		// VTODO's update is refused (fail closed), and standalone VTODOs are
+		// unaffected either way.
+		try {
+			return $container->get(\OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate::class);
+		} catch (\Throwable $e) {
+			$container->get('Psr\Log\LoggerInterface')->debug(
+				'[Application] TaskVtodoWriteBackGate unavailable for TaskService: ' . $e->getMessage()
+			);
+			return null;
+		}
+	}//end buildWriteBackGate()
 }//end class
