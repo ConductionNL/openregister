@@ -2414,3 +2414,5 @@
 2026-12-25T13:19:34Z cb-7 start
 2026-12-25T13:25:33Z cb-8 start
 2026-12-25T13:36:11Z cb-1 start
+- 2026-12-25T13:55:26Z cb-1 end ConductionNL/larpinq#1465 PR larpinq#1469 opened; reviewed thematiq#3785 (approved)
+- 2026-12-25T13:55:26Z cb-1 run-end 40m reason:tool-limit stories:ConductionNL/larpinq#1465
