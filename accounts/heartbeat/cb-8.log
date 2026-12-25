@@ -249,3 +249,4 @@
 2026-12-25T06:28:33Z cb-8 start
 - 2026-12-25T06:53:45Z cb-8 end ConductionNL/integriq#5225 phpstan, phpmd and PHPUnit fixes for promotion #5224 in PR integriq#5227 into feature/refactoring (head e8e4d29a; phpmd 3.0.0, phpcs, psalm and touched tests pass locally, phpstan not run). Review: APPROVE dossiq#10399 (archive of e2e-citation-integrity; only the stale issue-keywords run is red). openregister#16570 merge refused by auto mode, left to the coordinator round. Review queue empty; the other assigned and top ready stories wait on merges, deploys or upstream
 - 2026-12-25T06:53:45Z cb-8 run-end 27m reason:other: review queue empty, remaining ready stories wait on merges, deploys or upstream stories:ConductionNL/integriq#5225
+2026-12-25T08:26:31Z cb-8 start
