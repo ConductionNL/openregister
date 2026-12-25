@@ -850,3 +850,4 @@
 2026-12-25T15:53:41Z rc-3 end ConductionNL/versioniq#1219 PR #1223 psalm and phpunit fixes for the refactoring promotion
 - 2026-12-25T15:53:41Z rc-3 run-end 40m reason:other: review queue held by other workers; one story worked, next run picks the next stories:ConductionNL/versioniq#1219
 2026-12-25T17:41:36Z rc-3 start
+2026-12-25T18:41:22Z rc-3 start
