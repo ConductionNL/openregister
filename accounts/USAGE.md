@@ -1,4 +1,4 @@
-# Account usage (2026-12-25T21:16Z, from /usage on the laptop, hourly)
+# Account usage (2026-12-25T21:31Z, from /usage on the laptop, hourly)
 
 | short | 5h window % | 5h resets | week % | week resets |
 |---|---|---|---|---|
