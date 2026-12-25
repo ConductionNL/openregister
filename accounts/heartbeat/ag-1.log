@@ -174,3 +174,6 @@
 2026-12-25T02:21:25Z ag-1 start
 - 2026-12-25T02:25:02Z ag-1 end no-story-taken every ready story in flight or needs a live demo
 - 2026-12-25T02:25:02Z ag-1 run-end 3m reason:no-ready-story stories:none
+2026-12-25T03:22:14Z ag-1 start
+- 2026-12-25T03:24:55Z ag-1 end ConductionNL/openregister#16989 released, spec-gate PRs already open
+- 2026-12-25T03:24:55Z ag-1 run-end 5m reason:other: only review-queue items were promotion PRs above 1500 lines (unclaimed), humaniq#1760 taken by cc-7, assigned story has open PRs stories:openregister#16989
