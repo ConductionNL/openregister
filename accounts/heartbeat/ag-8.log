@@ -238,3 +238,4 @@
 2026-12-25T02:10:25Z ag-8 start
 - 2026-12-25T02:15:34Z ag-8 end ConductionNL/openregister#16989 nothing to build (every spec gate has an open PR), released; learniq#3613 cause traced to stat-grid cell conditions, draft story nextcloud-vue#3676; review of portaliq#5170 read in full but auto mode blocked posting APPROVE+merge, unclaimed
 - 2026-12-25T02:15:34Z ag-8 run-end 42m reason:other: reviews blocked by auto mode, assigned stories wait on review or a reference stack stories:ConductionNL/openregister#16989,ConductionNL/learniq#3613
+2026-12-25T03:10:36Z ag-8 start
