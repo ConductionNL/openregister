@@ -1,22 +1,33 @@
-# PRs the pool merge held at 2026-12-25T11:22:58Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-25T13:09:48Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2364 not mergeable (CONFLICTING)
 buildiq#2539 not mergeable (CONFLICTING)
+decidiq#3223 not mergeable (CONFLICTING)
 design-system#19 not mergeable (CONFLICTING)
 design-system#28 not mergeable (CONFLICTING)
 dossiq#10170 not mergeable (CONFLICTING)
+dossiq#10424 merge refused (clean): gh: Merge already in progress (HTTP 405) 
+dossiq#7975 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit);
+dossiq#7976 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit);
+dossiq#7980 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit);
 hermiq#2551 new red: Hydra Gates;
 hermiq#2552 new red: Hydra Gates;
 integriq#5129 not mergeable (CONFLICTING)
 integriq#5194 not mergeable (CONFLICTING)
 launchpad#3706 not mergeable (CONFLICTING)
 launchpad#3708 not mergeable (CONFLICTING)
-nextcloud-vue#3666 new red: Frontend Tests (unit) Quality Report;
+launchpad#4577 not mergeable (CONFLICTING)
+launchpad#4718 new red: check;
+nextcloud-vue#3670 not mergeable (CONFLICTING)
+nextcloud-vue#3673 not mergeable (CONFLICTING)
 openregister#16211 not mergeable (CONFLICTING)
 openregister#16492 not mergeable (CONFLICTING)
 openregister#16886 new red: Hydra Gates;
-openregister#17052 new red: Hydra Gates;
-openregister#17082 new red: Frontend Tests (unit);
+openregister#17068 not mergeable (CONFLICTING)
+openregister#17074 new red: Hydra Gates;
 pipelinq#5286 not mergeable (CONFLICTING)
+pipelinq#5575 not mergeable (CONFLICTING)
+pipelinq#5581 not mergeable (CONFLICTING)
+pipelinq#5587 not mergeable (CONFLICTING)
 pipelinq#5589 not mergeable (CONFLICTING)
 planninq#1528 not mergeable (CONFLICTING)
 portaliq#4324 not mergeable (CONFLICTING)
