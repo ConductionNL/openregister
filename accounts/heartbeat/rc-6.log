@@ -125,3 +125,5 @@
 2026-12-25T08:08:03Z rc-6 end ConductionNL/nextcloud-vue#3662 released (needs live demo axe sweep)
 - 2026-12-25T08:08:03Z rc-6 run-end 28m reason:other: review post/merge blocked by auto mode (portaliq#5187 reviewed, approve not posted) stories:ConductionNL/filinq#3116,ConductionNL/nextcloud-vue#3662
 2026-12-25T09:01:40Z rc-6 start
+2026-12-25T09:04:20Z rc-6 end ConductionNL/portaliq#5187 reviewed, APPROVE posted; merge blocked by auto mode, left for coordinator round
+- 2026-12-25T09:04:20Z rc-6 run-end 8m reason:other: merge step blocked by auto mode (review-queue.py merge), no further work taken stories:none
