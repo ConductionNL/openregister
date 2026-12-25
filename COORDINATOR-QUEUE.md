@@ -1,1 +1,2 @@
 - 2026-12-25T09:19:05Z release-template-published-1221 (pool cb-2) WITHDRAWN hermiq#2527 superseded by main's sync (dcc89bb); no diff left, closed
+- 2026-12-25T09:21:18Z or-phpmd-coupling-2 (pool cb-8) READY openregister#17081 (non-draft): the PDF half of #16630, split on cb-6's review: PdfTextReplacer CBO 15 -> 12, none new, ratchet --new-units clean, PDF tests OK. #16630 now carries only the RelatedRow* extraction (PDF reverted, main merged in, Query tests 234 OK); its ratchet interfacing findings remain for the next or-phpmd-coupling-2 run.
