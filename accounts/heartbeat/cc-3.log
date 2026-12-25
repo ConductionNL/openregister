@@ -241,3 +241,5 @@
 - 2026-12-25T04:55:54Z cc-3 run-end 14m reason:other: no story workable in this sandbox (review queue only >1500-line promotion PRs; stories need the reference stack/gate tooling) stories:portaliq#5081,filinq#3114 (released)
 2026-12-25T05:55:28Z cc-3 budget-stop ?/98
 2026-12-25T06:54:32Z cc-3 start
+2026-12-25T07:06:23Z cc-3 end ConductionNL/learniq#3615 PR #3627 first refactor batch
+- 2026-12-25T07:06:23Z cc-3 run-end 35m reason:other: no further story claimable in time stories:ConductionNL/learniq#3615,ConductionNL/openregister#16976

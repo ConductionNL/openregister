@@ -247,3 +247,6 @@
 2026-12-25T06:00:30Z cc-4 start
 2026-12-25T06:03:00Z cc-4 end none no buildable story: review queue holds only 3 oversized promotion PRs; assigned stories need gate/PHPUnit/Nextcloud stack that this sandbox lacks (cc-3 released filinq#3114 for the same reason)
 - 2026-12-25T06:03:00Z cc-4 run-end 3m reason:no-ready-story stories:none
+2026-12-25T07:01:19Z cc-4 start
+2026-12-25T07:03:28Z cc-4 end none review of humaniq#1768 prepared but the approve/merge command was blocked by the session safety check
+- 2026-12-25T07:03:28Z cc-4 run-end 15m reason:other: review post/merge blocked by auto mode classifier stories:none
