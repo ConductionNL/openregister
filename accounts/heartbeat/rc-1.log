@@ -169,3 +169,4 @@
 2026-12-25T11:27:38Z rc-1 start
 2026-12-25T11:34:50Z rc-1 end reviews: APPROVE decidiq#2761 portaliq#4102 pipelinq#4979 pipelinq#4981 pipelinq#4982 versioniq#1013; merge stopped by session safety check
 - 2026-12-25T11:34:50Z rc-1 run-end 20m reason:other: review queue not empty (dependabot bumps), merge step stopped by the session safety check stories:none
+2026-12-25T12:27:32Z rc-1 start
