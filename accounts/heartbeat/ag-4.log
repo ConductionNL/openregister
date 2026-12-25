@@ -168,3 +168,7 @@
 - 2026-12-25T03:43:31Z ag-4 run-end 10m reason:no-ready-story (assigned story fully covered by open PRs; only review item is an 11k-line promotion PR keepiq#2360, too large) stories:ConductionNL/openregister#16989
 2026-12-25T05:42:39Z ag-4 start
 2026-12-25T05:43:33Z ag-4 run-end 6m reason:no-ready-story (assigned perf stories need the reference stack or are covered by open PR nextcloud-vue#3678; review queue holds only 9k-41k line promotion PRs, too large) stories:none
+2026-12-25T06:43:18Z ag-4 start
+2026-12-25T06:45:36Z ag-4 end ConductionNL/dossiq#10373 released: needs refstack + nextcloud-vue lever, not built
+2026-12-25T06:45:36Z ag-4 end ConductionNL/workspace-demo#388 released: start condition unmet (sibling demo lanes not done)
+- 2026-12-25T06:45:36Z ag-4 run-end 17m reason:no-ready-story stories:none

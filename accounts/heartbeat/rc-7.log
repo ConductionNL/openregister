@@ -104,3 +104,5 @@
 2026-12-25T05:29:01Z rc-7 end ConductionNL/buildiq#2606 PR #2614 (4 AppOverrideService units split); ConductionNL/hermiq#2605 PR #2638 (sendFeedback 62->44)
 - 2026-12-25T05:29:01Z rc-7 run-end 21m reason:other: assigned stories wait on reviews/Ruben/stack, reviews skipped (gh token is bobdebouwer-conduction, hydra#927); memory hydra#928 stories:ConductionNL/buildiq#2606,ConductionNL/hermiq#2605
 2026-12-25T06:10:46Z rc-7 start
+2026-12-25T06:36:24Z rc-7 end ConductionNL/decidiq#3243 PR #3250 (raise + copyAnswers split); ConductionNL/buildiq#2606 PR #2615 (mapActionToRuleAction split); ConductionNL/hermiq#2605 PR #2640 (CaptureUsageRecorder)
+- 2026-12-25T06:36:24Z rc-7 run-end 27m reason:other: one PR per repo done on all three assigned maintainability stories, the rest of the assigned stories wait on reviews, a release or Ruben; reviews skipped (gh token is bobdebouwer-conduction, hydra#927) stories:ConductionNL/decidiq#3243,ConductionNL/buildiq#2606,ConductionNL/hermiq#2605
