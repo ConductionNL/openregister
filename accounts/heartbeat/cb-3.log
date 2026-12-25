@@ -258,3 +258,5 @@
 2026-12-25T10:05:40Z cb-3 end ConductionNL/filinq#3109 closed (all PRs merged, no lib/Controller finding left); reviewed openregister#17077 (FIXED, conflict), versioniq#1215 (CHANGES, 15-file conflict)
 - 2026-12-25T10:05:40Z cb-3 run-end 25m reason:other: review queue empty (versioniq#1215 handed back with CHANGES), remaining stories need larger runs and cb week 92% stories:ConductionNL/filinq#3109,ConductionNL/nextcloud-vue#3672
 2026-12-25T10:50:57Z cb-3 start
+2026-12-25T10:53:30Z cb-3 end ConductionNL/design-system#30 review ready (approve) but posting blocked by auto mode, unclaimed
+- 2026-12-25T10:53:30Z cb-3 run-end 6m reason:other: review post and merge denied by auto mode classifier, no story built stories:none
