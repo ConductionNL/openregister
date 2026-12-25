@@ -1446,3 +1446,5 @@
 - 2026-12-25T01:01:03Z jc-6 run-end 8m reason:other: auto mode blocked posting review/merge of launchpad#4714 stories:none
 2026-12-25T02:00:43Z jc-6 start
 2026-12-25T02:59:24Z jc-6 start
+2026-12-25T03:02:57Z jc-6 end ConductionNL/learniq#3621 PR #3623 opened (risky-test @uses fix)
+- 2026-12-25T03:02:57Z jc-6 run-end 12m reason:other: worker merges refused by auto mode, review queue holds only >1500-line promotion PRs, maintainability stories too large for remaining value stories:ConductionNL/learniq#3621,ConductionNL/humaniq#1750
