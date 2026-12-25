@@ -83,7 +83,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @param mixed $options The submitted options.
 	 *
-	 * @return array{templateId: string, period: string, format: string} The options.
+	 * @return array{templateId: string, period: string, format: string, parameters?: array<string, mixed>} The options.
 	 *
 	 * @throws InvalidArgumentException When they are not valid.
 	 *
@@ -94,11 +94,19 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 			throw new InvalidArgumentException('A report-template report needs options with a templateId.');
 		}
 
-		return [
+		$normalised = [
 			'templateId' => self::templateIdOf(options: $options),
 			'period'     => self::periodOf(options: $options),
 			'format'     => self::formatOf(options: $options),
 		];
+
+		// Stored only when the schedule names values, so existing schedules keep their shape.
+		$parameters = self::parametersOf(options: $options);
+		if ($parameters !== []) {
+			$normalised['parameters'] = $parameters;
+		}
+
+		return $normalised;
 	}//end options()
 
 	/**
@@ -138,6 +146,24 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	}//end periodOf()
 
 	/**
+	 * The stored parameter values of the options, none when not given.
+	 *
+	 * @param array<string, mixed> $options The report's options.
+	 *
+	 * @return array<string, mixed> The parameter values by name.
+	 *
+	 * @throws InvalidArgumentException When they are not a map.
+	 */
+	private static function parametersOf(array $options): array {
+		$parameters = ($options['parameters'] ?? []);
+		if (is_array($parameters) === false) {
+			throw new InvalidArgumentException('options.parameters must be a map of parameter name to value.');
+		}
+
+		return $parameters;
+	}//end parametersOf()
+
+	/**
 	 * The format of the options, lower-cased, the default when none is given.
 	 *
 	 * @param array<string, mixed> $options The report's options.
@@ -160,7 +186,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @param mixed $options The submitted options.
 	 *
-	 * @return array{templateId: string, period: string, format: string} The options.
+	 * @return array{templateId: string, period: string, format: string, parameters?: array<string, mixed>} The options.
 	 *
 	 * @throws InvalidArgumentException When they are not valid.
 	 *
@@ -294,7 +320,8 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 		$rendered = $this->generator->generate(
 			template: $template,
 			period: self::periodFor(period: $options['period'], now: $now),
-			format: $options['format']
+			format: $options['format'],
+			parameters: ($options['parameters'] ?? [])
 		);
 
 		return ['bytes' => $rendered['bytes'], 'rowCount' => 0, 'extension' => $options['format']];

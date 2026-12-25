@@ -94,7 +94,8 @@ class ReportTemplateController extends Controller {
 			$rendered = $this->generator->generate(
 				template: $template,
 				period: $period,
-				format: strtolower((string)$this->request->getParam(key: 'format', default: 'pdf'))
+				format: strtolower((string)$this->request->getParam(key: 'format', default: 'pdf')),
+				parameters: $this->parameters()
 			);
 		} catch (\Throwable $e) {
 			return $this->failures->response(templateId: $templateId, error: $e);
@@ -102,6 +103,22 @@ class ReportTemplateController extends Controller {
 
 		return new DataDownloadResponse(data: $rendered['bytes'], filename: $rendered['filename'], contentType: $rendered['mime']);
 	}//end generate()
+
+	/**
+	 * The values of the template's declared parameters, if any were sent.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When `parameters` is not a map.
+	 */
+	private function parameters(): array {
+		$values = $this->request->getParam(key: 'parameters', default: []);
+		if (is_array($values) === false) {
+			throw new InvalidArgumentException('`parameters` MUST be a map of parameter name to value');
+		}
+
+		return $values;
+	}//end parameters()
 
 	/**
 	 * The requested period: `dateRange.from`/`to`, else the calendar `year`.
