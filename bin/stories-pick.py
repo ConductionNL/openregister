@@ -2,32 +2,33 @@
 """Pick, claim, release and finish pool stories (accounts/WORKER.md).
 
   bin/stories-pick.py list  [--model sonnet|opus] [--login <your login>] [--limit 20]
-  bin/stories-pick.py claim <owner/repo#n> --worker <name> [--assignee <login>]
-  bin/stories-pick.py release <owner/repo#n> --worker <name> [--stale]
+  bin/stories-pick.py claim <owner/repo#n> --worker <name> --assignee <your login>
+  bin/stories-pick.py release <owner/repo#n> --worker <name> [--assignee <login> --stale|--unassign]
   bin/stories-pick.py stale [--hours 2]           # claimed stories with no comment for 2 h
 
 REST only. `list` searches open `story` issues labelled `status:ready` and
 not `status:claimed` across the organisation (hydra included when the token
 can read it), ordered by priority:N, then oldest: first those assigned to
---login (bin/stories-assign.py), then unassigned ones. `claim` writes the claim
-comment, adds status:claimed (and the assignee once a worker has its own
-GitHub account), waits 20 s and checks that its claim is the earliest live
-one; it exits 0 when the story is ours and 3 when another worker won.
+--login (bin/stories-assign.py), then unassigned ones. `claim` assigns your
+account's login and adds status:claimed, with no comment; a lock file on the
+state branch (bin/claimlock.py) decides between the workers of one account. It
+exits 0 when the story is ours and 3 when another worker has it.
 """
 import argparse
 import json
 import os
 import re
-import secrets
 import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claimlock  # noqa: E402
+
 ORG = "ConductionNL"
 HERE = os.path.dirname(os.path.abspath(__file__))
-CLAIM = re.compile(r"^claim (\S+) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) ([0-9a-f]{8})", re.M)
-RELEASE = re.compile(r"^release\b", re.M)
+CLAIM_HOURS = 2
 
 
 def gh(*args, data=None):
@@ -38,14 +39,6 @@ def gh(*args, data=None):
     if out.returncode != 0:
         raise RuntimeError(out.stderr.strip()[:400])
     return json.loads(out.stdout) if out.stdout.strip() else {}
-
-
-def authors():
-    p = os.path.join(os.path.dirname(HERE), "accounts/fleet-authors.txt")
-    try:
-        return [l.strip() for l in open(p) if l.strip() and not l.startswith("#")]
-    except OSError:
-        return ["rubenvdlinde"]
 
 
 def prio(issue):
@@ -97,58 +90,37 @@ def parse(r):
     return m.group(1), m.group(2), int(m.group(3))
 
 
-def live_claims(o, r, n):
-    comments = gh(f"repos/{o}/{r}/issues/{n}/comments?per_page=100")
-    allowed = set(authors())
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=2)
-    claims, last_release = [], None
-    for c in comments:
-        body, at = c["body"] or "", datetime.fromisoformat(c["created_at"].replace("Z", "+00:00"))
-        if c["user"]["login"] not in allowed:
-            continue
-        if RELEASE.search(body):
-            last_release = at
-        m = CLAIM.search(body)
-        if m and at >= cutoff:
-            claims.append((at, m.group(1), m.group(3)))
-    return sorted(c for c in claims if not last_release or c[0] > last_release)
-
-
 def cmd_claim(a):
+    """Claim a story: assign your account's login (visible on GitHub) and take the state-branch lock (decides between
+    the workers of one account). No comment. Exit 0 the story is yours, 3 someone else has it."""
     o, r, n = parse(a.story)
-    tag = secrets.token_hex(4)
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST", data={"body": f"claim {a.worker} {now} {tag}"})
-    gh(f"repos/{o}/{r}/issues/{n}/labels", "-X", "POST", data={"labels": ["status:claimed"]})
-    if a.assignee:
-        gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "POST", data={"assignees": [a.assignee]})
-    time.sleep(20)
-    claims = live_claims(o, r, n)
     issue = gh(f"repos/{o}/{r}/issues/{n}")
-    others = [x["login"] for x in issue.get("assignees", []) if x["login"] != a.assignee]
-    if a.assignee and others:
+    others = [x["login"] for x in issue.get("assignees", []) if x["login"].lower() != a.assignee.lower()]
+    if others:
         print(f"lost: assigned to {others}")
         sys.exit(3)
-    if claims and claims[0][2] == tag:
-        print(f"claimed {a.story} as {a.worker} ({tag})")
-        return
-    print(f"lost: earliest live claim is {claims[0][1] if claims else 'none'}")
-    sys.exit(3)
+    if not claimlock.claim(f"{o}/{r}#{n}", a.worker, CLAIM_HOURS):
+        print(f"lost: {claimlock.holder(f'{o}/{r}#{n}', CLAIM_HOURS)[0]} of your account has it")
+        sys.exit(3)
+    gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "POST", data={"assignees": [a.assignee]})
+    gh(f"repos/{o}/{r}/issues/{n}/labels", "-X", "POST", data={"labels": ["status:claimed"]})
+    print(f"claimed {a.story} as {a.worker} ({a.assignee})")
 
 
 def cmd_release(a):
+    """Give a story back: drop status:claimed and your lock. The account assignment stays (the coordinator assigned it),
+    unless --stale or --unassign."""
     o, r, n = parse(a.story)
-    gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST",
-       data={"body": f"release {'stale ' if a.stale else ''}{a.worker} {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}"})
     try:
         gh(f"repos/{o}/{r}/issues/{n}/labels/status:claimed", "-X", "DELETE")
     except RuntimeError:
         pass
-    if a.assignee:
+    if a.assignee and (a.stale or a.unassign):
         try:
             gh(f"repos/{o}/{r}/issues/{n}/assignees", "-X", "DELETE", data={"assignees": [a.assignee]})
         except RuntimeError:
             pass
+    claimlock.release(f"{o}/{r}#{n}", a.worker)
     print("released")
 
 
@@ -173,6 +145,7 @@ def main():
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--hours", type=float, default=2)
     ap.add_argument("--stale", action="store_true")
+    ap.add_argument("--unassign", action="store_true", help="release: also remove your account's assignment")
     a = ap.parse_args()
     {"list": cmd_list, "claim": cmd_claim, "release": cmd_release, "stale": cmd_stale}[a.cmd](a)
 

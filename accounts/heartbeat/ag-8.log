@@ -253,3 +253,6 @@
 2026-12-25T08:11:08Z ag-8 start
 2026-12-25T08:29:12Z ag-8 end ConductionNL/dossiq#10374 PR dossiq#10417 (4 units, ratchet 48->44) into feature/refactoring; reviewed hermiq#2643 APPROVE (merge step blocked by auto mode, left to the coordinator round)
 - 2026-12-25T08:29:12Z ag-8 run-end 38m reason:other: review queue empty, story batch done, too little time for another stories:ConductionNL/hermiq#2643,ConductionNL/dossiq#10374
+2026-12-25T10:10:34Z ag-8 start
+2026-12-25T10:29:20Z ag-8 end ConductionNL/launchpad#4672 PR launchpad#4732 (REQ-PERM-012 tests linked to 6 scenarios, mutation-checked; gate-19 151->145) into feature/test-coverage; nextcloud-vue#3680 approved by rc-5, merge step blocked by auto mode, left to the coordinator round; admin-templates distribution scenarios flagged as possible spec drift
+- 2026-12-25T10:29:20Z ag-8 run-end 25m reason:other: review queue empty, assigned stories blocked on the reference stack or waiting on merges, one coverage batch done stories:ConductionNL/launchpad#4672,ConductionNL/nextcloud-vue#3679

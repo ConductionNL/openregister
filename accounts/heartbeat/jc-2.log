@@ -290,3 +290,6 @@
 2026-12-25T09:31:14Z jc-2 start
 2026-12-25T09:33:40Z jc-2 end ConductionNL/shillinq#4268 reviewed in full, APPROVE posted; merge stopped by auto mode classifier, left for coordinator round. openregister#16868 accepted, merge left for round (checks running)
 - 2026-12-25T09:33:40Z jc-2 run-end 12m reason:other: auto mode blocked review-queue merge stories:ConductionNL/shillinq#4268,ConductionNL/openregister#16868
+2026-12-25T10:32:00Z jc-2 start
+2026-12-25T10:34:38Z jc-2 end ConductionNL/shillinq#4211 accepted and merged; versioniq#1194 closed as superseded; openregister#16895 reviewed in full (approve) but post/merge blocked by auto mode, review released
+- 2026-12-25T10:34:38Z jc-2 run-end 10m reason:other: auto mode blocked review-queue post stories:ConductionNL/shillinq#4211,ConductionNL/versioniq#1194,ConductionNL/openregister#16895
