@@ -110,11 +110,11 @@
   {
     "slug": "schema-import",
     "title": "Schema import",
-    "summary": "You import Schema.org, OpenAPI, or GGM models with automatic dialect detection.",
+    "summary": "You import schemas live from schema providers (DON, GGM, schema.org, JSON Schema URLs and GitHub folders, OpenAPI documents, Objecttypen API instances) and from Turtle and JSON-LD files with SHACL shapes.",
     "status": "stable",
-    "docsUrl": "openspec/specs/schema-import/spec.md",
+    "docsUrl": "docs/Features/schema-import.md",
     "title_nl": "Schema importeren",
-    "summary_nl": "Je importeert Schema.org-, OpenAPI- of GGM-modellen met automatische dialectherkenning."
+    "summary_nl": "Je importeert schema's live via schemaproviders (DON, GGM, schema.org, JSON Schema-URL's en GitHub-mappen, OpenAPI-documenten, Objecttypen API-instanties) en uit Turtle- en JSON-LD-bestanden met SHACL-shapes."
   },
   {
     "slug": "oas-generation",

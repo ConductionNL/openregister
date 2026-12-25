@@ -1,7 +1,7 @@
 ---
 title: Schema Import from Standards
 sidebar_position: 31
-description: Import register schemas from external standards — Schema.org types and GGM objecttypes — with datatype mapping, pre-filled JSON-LD vocabulary, import provenance, and guarded update-from-source.
+description: Import register schemas live from schema providers (DON, GGM, schema.org and your own), with a reference plan, import provenance, guarded update from source and a nightly check.
 keywords:
   - Open Register
   - Schema Import
@@ -11,19 +11,108 @@ keywords:
   - JSON-LD
 ---
 
-# Schema Import from Standards
+# Schema import from external sources
 
-Open Register can build a register schema **from an external standard**
-instead of hand-writing JSON Schema. Two dialects ship today —
-[Schema.org](https://schema.org/) types and **GGM** (the VNG
-*Gemeentelijk Gegevensmodel*) objecttypes — and the importer interface is
-pluggable, so DCAT/SKOS/ZGW dialects are follow-up additions.
+OpenRegister builds a register schema from an external source instead of
+you writing JSON Schema by hand. Sources are **schema providers**: OpenRegister
+reads them live, over the network, when you browse, preview or import. A
+schema keeps a record of where it came from, so you can check the source later
+and pull in changes without losing local work.
 
-Both vocabularies ship as **bundled, versioned snapshots** inside the app
-(`lib/Resources/schemaorg/`, `lib/Resources/ggm/`). Imports are therefore
-deterministic and require **no network egress** at import time.
+Schema import only brings in **schemas**, never object data.
 
-## Schema.org import
+## Schema providers
+
+A provider says where a source lives and how to read it. Three presets ship
+with the app, declared in code so a release can correct their URLs:
+
+| Preset id | Source | Kind |
+|---|---|---|
+| `don` | Developer Overheid (DON) schema register | `json-schema-tree` |
+| `ggm` | Gemeentelijk Gegevensmodel v3.0.0 (Gemeente Delft) | `ggm-release` |
+| `schemaorg` | Schema.org, current JSON-LD vocabulary | `rdf-vocabulary` |
+
+For a preset only the enabled state and its credential are stored. An
+administrator can add **custom providers** of these kinds: `json-schema-url`,
+`json-schema-tree` (a GitHub folder), `openapi-document`, `objecttypen-api`
+and `rdf-vocabulary`.
+
+A provider can hold a **credential** (stored in a secret, never returned by
+the API). It is sent only to the provider's own hosts, as a bearer token unless
+the provider sets `secretHeader`. Reading is open to users; creating, changing
+and deleting providers is for administrators.
+
+```bash
+GET    /api/schema-providers                   # list
+POST   /api/schema-providers                   # add a custom provider
+PUT    /api/schema-providers/{id}              # change, enable or disable
+DELETE /api/schema-providers/{id}
+POST   /api/schema-providers/{id}/probe        # is the source reachable?
+GET    /api/schema-providers/{id}/browse?q=person
+POST   /api/schema-providers/{id}/preview      # what would an import create?
+POST   /api/schema-providers/{id}/import
+```
+
+Errors use one model with a code: `provider_not_found` (404),
+`invalid_provider` (422), `reference_not_found` (422), `forbidden` (403),
+`reference_plan_required` (409) and `slug_collision` (409).
+
+```bash
+# Import the Person type from the schema.org preset
+POST /api/schema-providers/schemaorg/import
+{ "reference": "Person", "targetRegister": 42 }
+```
+
+## The reference plan
+
+A source schema often points at other schemas. Before it writes anything,
+the import lists every such reference. You decide per reference whether to
+import it too, link it to a schema you already have, or leave it out.
+While a reference is undecided the import answers `409 reference_plan_required`
+and nothing is written. Send your choices as `referencePlan` in the import
+body.
+
+## Limits and the drop report
+
+The importer keeps what OpenRegister's schema validator accepts. A schema or
+property it cannot keep is listed under `dropped` in the result. When nothing
+landed the answer is 422, when only part landed it is 207. The result also
+lists what was `created`, `updated` and `skipped`.
+
+## Provenance and update from source
+
+Every imported schema records in `configuration.importSource` where it came
+from, the source version, the import time, the provider licence and the
+**imported baseline** of its properties. Updating from the source uses a
+three-way merge that never silently destroys local work:
+
+- `POST /api/schemas/{id}/reimport` returns a **diff preview** (added,
+  removed, changed, kept local, conflicts);
+- pass `apply: true` to write it;
+- properties you added locally, and properties you changed locally while the
+  source did not, are kept;
+- a property changed both locally and in the source is a **conflict**. It is
+  not overwritten until you decide per property: `resolveConflicts: ["name"]`
+  takes the source version, `keptConflicts: ["name"]` keeps your local one;
+- the write goes through the normal schema update, so schema versioning and
+  the breaking-change check apply as for any other change.
+
+Applying an update always needs a person. Nothing is applied on its own.
+
+## The nightly check
+
+A background job checks every provider-linked schema against its source once a
+night and records the result in the schema's `importSource.lastCheck`. It only
+looks: it never applies an update. A disabled or deleted provider is skipped.
+An administrator switches the job off with the app setting
+`schema_import_nightly_check` set to `false`. The last run's counts are kept
+in `schema_import_nightly_summary`.
+
+## Bundled dialect endpoints
+
+The earlier endpoints stay for the schema.org and GGM dialects:
+
+### Schema.org import
 
 Reference a type by IRI (`https://schema.org/Person`) or bare name
 (`Person`). The importer:
@@ -68,7 +157,7 @@ POST /api/schema-import/schema.org
 
 An unknown type reference returns **404** naming the reference.
 
-## GGM import
+### GGM import
 
 Reference a GGM objecttype by id or Dutch name. The importer preserves
 the Dutch metadata verbatim (objecttype name/definition → schema
@@ -88,11 +177,10 @@ as **single reference properties** (never recursive imports).
 | relatie | `string` / `format: uri` (reference) |
 
 GGM can also be imported from an **uploaded GGM export** (admin-only),
-normalised through the same intermediate that the bundled snapshot uses;
-provenance then points at the upload. The bundled snapshot is produced by
-`tools/generate-ggm-snapshot.php` from a published GGM release.
+normalised through the same intermediate as a provider import;
+provenance then points at the upload.
 
-## Dialect detection on upload
+### Dialect detection on upload
 
 The existing `POST /api/schemas/upload` (and `PUT /api/schemas/{id}/upload`)
 ingestion path accepts an optional `dialect` parameter
@@ -109,25 +197,23 @@ with HTTP 422** (listing the supported dialects) instead of being
 silently mis-ingested as JSON Schema. Existing JSON Schema and OpenAPI
 uploads behave exactly as before.
 
-## Provenance and update-from-source
 
-Every standards-imported schema records, in
-`configuration.importSource`, the dialect, source identifier, snapshot
-version, import timestamp, and the **imported baseline** property
-definitions. Re-importing the same source updates the schema with a
-three-way merge that never silently destroys local work:
+## What schema import does not do
 
-- `POST /api/schemas/{id}/reimport` returns a **diff preview**
-  (added / removed / changed / kept-local / conflicts) by default;
-- pass `apply: true` to persist;
-- **locally added** properties are kept; **locally modified** properties
-  whose source is unchanged are kept; a property changed **both** locally
-  and in the source is reported as a **conflict** and is not overwritten
-  until confirmed per-property via `resolveConflicts: ["name", ...]`;
-- the apply flows through the standard schema-update path, so the
-  [schema versioning](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/schema-migration/spec.md)
-  version bump / changelog / breaking-change gate apply as for any other
-  update.
+- It imports **schemas**, not object data.
+- SHACL shapes are read as an import mapping. They are not used to validate objects.
+- There is no SPARQL.
+- There is no RDF output other than the existing JSON-LD read side (see [JSON-LD output](./json-ld.md)).
+- Applying an update from the source always needs a person.
+
+## Coming
+
+These parts are in open stories and are not described as available yet:
+the import wizard and admin section in the UI, JSON Schema and DON reading
+details, OpenAPI documents, Objecttypen API instances, Turtle and JSON-LD
+files with SHACL shapes, and GGM relations and inheritance. The provider kinds
+for them can already be stored; this page will describe each one when its
+story is merged.
 
 ## Authorization
 
