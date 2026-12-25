@@ -317,3 +317,4 @@
 - 2026-12-25T09:47:28Z cb-7 note reviews: portaliq#5005 FIXED (conflict + partial-zip bound), portaliq#5039 FIXED (conflict), portaliq#5050 FIXED (conflict), pipelinq#5584 CHANGES (superseded by #5586), pipelinq#5588 APPROVE; portaliq#5051 read clean but unclaimed (approve blocked by auto mode after my base merge); merge of pipelinq#5588 and openregister#16570 left for the coordinator round
 2026-12-25T09:47:28Z cb-7 end - review-only run, queue worked down, no story built
 - 2026-12-25T09:47:28Z cb-7 run-end 31m reason:other: review queue first, five reviews posted, auto mode blocked two approve/merge steps stories:
+2026-12-25T10:19:38Z cb-7 start
