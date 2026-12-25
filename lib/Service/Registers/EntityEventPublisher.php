@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Registers;
 
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
-use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
+use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
@@ -37,33 +37,34 @@ use OCP\EventDispatcher\IEventDispatcher;
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
  */
 final class EntityEventPublisher implements EntityEventsInterface {
-	/**
-	 * Application, configuration and organisation events.
-	 *
-	 * @var AppEntityEventPublisher
-	 */
-	private readonly AppEntityEventPublisher $app;
 
 	/**
-	 * Register and schema events.
+	 * The application and configuration events the mappers announce.
 	 *
-	 * @var RegisterSchemaEventPublisher
+	 * @var ApplicationConfigurationEvents
 	 */
-	private readonly RegisterSchemaEventPublisher $registerSchema;
+	private readonly ApplicationConfigurationEvents $appConfigEvents;
 
 	/**
-	 * Source events.
+	 * The organisation and source events the mappers announce.
 	 *
-	 * @var SourceEventPublisher
+	 * @var OrganisationSourceEvents
 	 */
-	private readonly SourceEventPublisher $source;
+	private readonly OrganisationSourceEvents $organisationSource;
 
 	/**
-	 * Relation decision and flow run events.
+	 * The register and schema events the mappers announce.
 	 *
-	 * @var RecordEventPublisher
+	 * @var RegisterSchemaEvents
 	 */
-	private readonly RecordEventPublisher $record;
+	private readonly RegisterSchemaEvents $registerSchema;
+
+	/**
+	 * The relation-decision and terminal flow-run events.
+	 *
+	 * @var RelationFlowEvents
+	 */
+	private readonly RelationFlowEvents $relationFlow;
 
 	/**
 	 * Constructor.
@@ -72,11 +73,13 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
-	public function __construct(IEventDispatcher $dispatcher) {
-		$this->app            = new AppEntityEventPublisher(dispatcher: $dispatcher);
-		$this->registerSchema = new RegisterSchemaEventPublisher(dispatcher: $dispatcher);
-		$this->source         = new SourceEventPublisher(dispatcher: $dispatcher);
-		$this->record         = new RecordEventPublisher(dispatcher: $dispatcher);
+	public function __construct(
+		IEventDispatcher $dispatcher,
+	) {
+		$this->appConfigEvents          = new ApplicationConfigurationEvents(dispatcher: $dispatcher);
+		$this->organisationSource       = new OrganisationSourceEvents(dispatcher: $dispatcher);
+		$this->registerSchema           = new RegisterSchemaEvents(dispatcher: $dispatcher);
+		$this->relationFlow             = new RelationFlowEvents(dispatcher: $dispatcher);
 	}//end __construct()
 
 	/**
@@ -90,7 +93,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function applicationCreated(Entity $application): void {
-		$this->app->applicationCreated(application: $application);
+		$this->appConfigEvents->applicationCreated(application: $application);
 	}//end applicationCreated()
 
 	/**
@@ -105,7 +108,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function applicationUpdated(Entity $newApplication, Entity $oldApplication): void {
-		$this->app->applicationUpdated(newApplication: $newApplication, oldApplication: $oldApplication);
+		$this->appConfigEvents->applicationUpdated(newApplication: $newApplication, oldApplication: $oldApplication);
 	}//end applicationUpdated()
 
 	/**
@@ -119,7 +122,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function applicationDeleted(Entity $application): void {
-		$this->app->applicationDeleted(application: $application);
+		$this->appConfigEvents->applicationDeleted(application: $application);
 	}//end applicationDeleted()
 
 	/**
@@ -133,7 +136,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function configurationCreated(Entity $configuration): void {
-		$this->app->configurationCreated(configuration: $configuration);
+		$this->appConfigEvents->configurationCreated(configuration: $configuration);
 	}//end configurationCreated()
 
 	/**
@@ -148,7 +151,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function configurationUpdated(Entity $newConfiguration, Entity $oldConfiguration): void {
-		$this->app->configurationUpdated(newConfiguration: $newConfiguration, oldConfiguration: $oldConfiguration);
+		$this->appConfigEvents->configurationUpdated(newConfiguration: $newConfiguration, oldConfiguration: $oldConfiguration);
 	}//end configurationUpdated()
 
 	/**
@@ -162,7 +165,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function configurationDeleted(Entity $configuration): void {
-		$this->app->configurationDeleted(configuration: $configuration);
+		$this->appConfigEvents->configurationDeleted(configuration: $configuration);
 	}//end configurationDeleted()
 
 	/**
@@ -176,7 +179,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function organisationCreated(Entity $organisation): void {
-		$this->app->organisationCreated(organisation: $organisation);
+		$this->organisationSource->organisationCreated(organisation: $organisation);
 	}//end organisationCreated()
 
 	/**
@@ -191,7 +194,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function organisationUpdated(Entity $newOrganisation, Entity $oldOrganisation): void {
-		$this->app->organisationUpdated(newOrganisation: $newOrganisation, oldOrganisation: $oldOrganisation);
+		$this->organisationSource->organisationUpdated(newOrganisation: $newOrganisation, oldOrganisation: $oldOrganisation);
 	}//end organisationUpdated()
 
 	/**
@@ -205,7 +208,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function organisationDeleted(Entity $organisation): void {
-		$this->app->organisationDeleted(organisation: $organisation);
+		$this->organisationSource->organisationDeleted(organisation: $organisation);
 	}//end organisationDeleted()
 
 	/**
@@ -305,7 +308,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function sourceCreated(Entity $source): void {
-		$this->source->sourceCreated(source: $source);
+		$this->organisationSource->sourceCreated(source: $source);
 	}//end sourceCreated()
 
 	/**
@@ -320,7 +323,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function sourceUpdated(Entity $newSource, Entity $oldSource): void {
-		$this->source->sourceUpdated(newSource: $newSource, oldSource: $oldSource);
+		$this->organisationSource->sourceUpdated(newSource: $newSource, oldSource: $oldSource);
 	}//end sourceUpdated()
 
 	/**
@@ -334,7 +337,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function sourceDeleted(Entity $source): void {
-		$this->source->sourceDeleted(source: $source);
+		$this->organisationSource->sourceDeleted(source: $source);
 	}//end sourceDeleted()
 
 	/**
@@ -349,7 +352,7 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function entityRelationDecisionUpdated(RelationDecisionUpdate $update): void {
-		$this->record->entityRelationDecisionUpdated(update: $update);
+		$this->relationFlow->entityRelationDecisionUpdated(update: $update);
 	}//end entityRelationDecisionUpdated()
 
 	/**
@@ -363,6 +366,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 */
 	#[\Override]
 	public function flowRunTerminal(FlowRunEnding $ending): void {
-		$this->record->flowRunTerminal(ending: $ending);
+		$this->relationFlow->flowRunTerminal(ending: $ending);
 	}//end flowRunTerminal()
 }//end class

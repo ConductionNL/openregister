@@ -28,9 +28,7 @@ use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailLinkActions;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailsControllerServices;
-use OCA\OpenRegister\Notifications\Service\EmailService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Notifications\Service\ReplyThreadService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -44,25 +42,11 @@ use OCP\IRequest;
 class EmailsController extends Controller {
 
 	/**
-	 * Email service.
+	 * The email, object-access and platform services of this API.
 	 *
-	 * @var EmailService
+	 * @var EmailsControllerServices
 	 */
-	private readonly EmailService $emailService;
-
-	/**
-	 * Logger.
-	 *
-	 * @var \Psr\Log\LoggerInterface
-	 */
-	private readonly \Psr\Log\LoggerInterface $logger;
-
-	/**
-	 * Resolves reply headers onto objects, when available.
-	 *
-	 * @var ReplyThreadService|null
-	 */
-	private readonly ?ReplyThreadService $replyThreads;
+	private readonly EmailsControllerServices $services;
 
 	/**
 	 * Listing, linking and unlinking the emails of one object.
@@ -85,10 +69,8 @@ class EmailsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->emailService = $services->domain->emailService;
+		$this->services = $services;
 		$this->links = new EmailLinkActions(request: $request, services: $services);
-		$this->logger = $services->platform->logger;
-		$this->replyThreads = $services->replyThreads;
 	}//end __construct()
 
 	/**
@@ -153,7 +135,7 @@ class EmailsController extends Controller {
 	 * @return JSONResponse|null The refusal, or null when mail is available.
 	 */
 	private function mailUnavailable(): ?JSONResponse {
-		if ($this->emailService->isMailAvailable() === false) {
+		if ($this->services->domain->emailService->isMailAvailable() === false) {
 			return new JSONResponse(
 				['error' => 'Nextcloud Mail app is not installed', 'code' => 'APP_NOT_AVAILABLE'],
 				501
@@ -230,7 +212,7 @@ class EmailsController extends Controller {
 				return new JSONResponse(['error' => 'sender parameter is required'], 400);
 			}
 
-			$results = $this->emailService->searchBySender($sender);
+			$results = $this->services->domain->emailService->searchBySender($sender);
 
 			return new JSONResponse(['results' => $results, 'total' => count($results)]);
 		} catch (Exception $e) {
@@ -253,12 +235,12 @@ class EmailsController extends Controller {
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function resolve(): JSONResponse {
-		if ($this->replyThreads === null) {
+		if ($this->services->replyThreads === null) {
 			return new JSONResponse(['error' => 'Reply threading is not available'], 501);
 		}
 
 		return new JSONResponse(
-			$this->replyThreads->resolve(
+			$this->services->replyThreads->resolve(
 				headers: [
 					'In-Reply-To' => $this->request->getParam('inReplyTo', ''),
 					'References' => $this->request->getParam('references', ''),
@@ -289,10 +271,10 @@ class EmailsController extends Controller {
 		}
 
 		try {
-			$result = $this->emailService->searchBySender($sender);
+			$result = $this->services->domain->emailService->searchBySender($sender);
 			return new JSONResponse($result);
 		} catch (\Exception $e) {
-			$this->logger->error('Failed to find objects by sender: {error}', ['error' => $e->getMessage()]);
+			$this->services->platform->logger->error('Failed to find objects by sender: {error}', ['error' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Internal server error'], 500);
 		}
 	}//end bySender()

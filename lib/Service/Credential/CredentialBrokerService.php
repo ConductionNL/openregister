@@ -719,7 +719,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @throws CredentialFieldConflictException When another write holds the lock or the document changed since it was read.
 	 * @throws CredentialAccessDeniedException  When a guard refuses or the credential does not hold a JSON object.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+	 * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
 		$result = 'updated';
