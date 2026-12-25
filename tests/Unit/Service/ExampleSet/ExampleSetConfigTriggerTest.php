@@ -333,6 +333,23 @@ class ExampleSetConfigTriggerTest extends TestCase {
 		$this->assertCount(1, $this->started);
 	}
 
+	/**
+	 * A skip recorded by the release before skips carried their apps has no
+	 * `apps`. It is retried once an enabled app ships the set, as a new skip is.
+	 */
+	public function testASkipRecordedWithoutAppsIsQueuedOnceAnAppShipsIt(): void {
+		$this->system = ['nope' => []];
+		$this->appValues[ExampleSetConfigTrigger::APPLIED_KEY] = json_encode(
+			['nope' => ['fingerprint' => ExampleSetConfigTrigger::fingerprint(entry: []), 'state' => 'skipped', 'at' => 1]]
+		);
+		$this->runs['nope']     = null;
+		$this->loaded['nope']   = false;
+		$this->shipping['nope'] = ['dossiq'];
+
+		$this->trigger->tick();
+		$this->assertCount(1, $this->started);
+	}
+
 	public function testASkippedSetThatIsInstalledIsNotQueuedAgain(): void {
 		$this->system = ['nope' => []];
 		$this->trigger->tick();

@@ -344,7 +344,8 @@ class ExampleSetConfigTrigger {
 	 * A skip records the apps that shipped the set then. A skip in the middle of an upgrade, when the
 	 * shipping app is disabled or not migrated yet, records none, so the set is queued once the app is
 	 * back (zuiddrecht-prod, 24 Dec 2026). A skip because queueing threw or was refused, with the apps
-	 * unchanged, stays quiet until the config line changes.
+	 * unchanged, stays quiet until the config line changes. A skip recorded by an older release has no
+	 * apps and counts as one that recorded none, so a set skipped before this fix is retried too.
 	 *
 	 * @param string               $set     The set id.
 	 * @param array<string, mixed> $applied Its applied record.
@@ -352,6 +353,11 @@ class ExampleSetConfigTrigger {
 	 * @return bool
 	 */
 	private function retriesRefusal(string $set, array $applied): bool {
+		// A skip recorded before skips carried their apps (the release before 25 Dec 2026) shipped none we know of.
+		if (($applied['state'] ?? '') === 'skipped' && array_key_exists('apps', $applied) === false) {
+			$applied['apps'] = [];
+		}
+
 		if (in_array(($applied['state'] ?? ''), ['refused', 'skipped'], true) === false || is_array($applied['apps'] ?? null) === false) {
 			return false;
 		}
