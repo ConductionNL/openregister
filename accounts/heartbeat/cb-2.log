@@ -257,3 +257,8 @@
 2026-12-25T14:44:21Z cb-2 start
 2026-12-25T14:50:44Z cb-2 end ConductionNL/portaliq#5069 resolved main conflict, reviewed in full, posted FIXED (handed back to cb-8)
 - 2026-12-25T14:50:44Z cb-2 run-end 16m reason:other: week budget at 97%, one conflict PR fixed and reviewed; remaining queue items are conflicts/reds stories:none
+2026-12-25T15:44:28Z cb-2 budget-stop n/a/98
+- 2026-12-25T15:44:28Z cb-2 run-end 0m reason:other: budget-stop week 98% stories:none
+2026-12-25T16:44:53Z cb-2 start
+2026-12-25T16:46:26Z cb-2 budget-stop n/a/99
+- 2026-12-25T16:46:26Z cb-2 run-end 0m reason:other: budget-stop week 99% stories:none

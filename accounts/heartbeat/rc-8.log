@@ -88,3 +88,10 @@
 2026-12-25T13:56:34Z rc-8 end reviews: 16 approvals posted (portaliq#5010, versioniq#1205, hermiq#2609 #2611 #2612 #2613 #2616, buildiq#2612 #2613, pipelinq#5624 promotion, nextcloud-vue#3666 #3660, integriq#5149); launchpad#3706 #3708 and thematiq#3219 marked superseded with hold; decidiq#3198 already approved by rc
 - 2026-12-25T13:56:34Z rc-8 run-end 40m reason:other: review queue empty apart from conflicts, too little time left for a story stories:
 - 2026-12-25T13:57:45Z rc-8 correction: the end line above should say 13 approvals, not 16 (the list it gives is right)
+2026-12-25T15:17:15Z rc-8 start
+2026-12-25T15:54:18Z rc-8 end reviews: FIXED openregister#17018 (conflict with main's archive), portaliq#5044 (conflict + DigiD way-in wording), launchpad#4683 (lockfile conflict); APPROVE portaliq#4329; CHANGES portaliq#5070 (superseded by main's hostField); story ConductionNL/hydra#857 task 2.3 built as integriq#5254
+- 2026-12-25T15:54:18Z rc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/hydra#857
+2026-12-25T16:17:29Z rc-8 start
+2026-12-25T16:52:02Z rc-8 end reviews: FIXED thematiq#3715 (lock conflict + PHPUnit 13 arg in a test from main), portaliq#5021 (version conflict), planninq#1583 (two headers from main); APPROVE portaliq#5196, shillinq#4277, stackiq#3073; built portaliq#5197 (PtStart Opslag as 92%, story portaliq#5086) and pipelinq#5649 (story pipelinq#5647); refined pipelinq#1298, #1300, #1323 into #5647, #5648, #5650 and marked nine built tracking issues
+- 2026-12-25T16:52:02Z rc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/portaliq#5086,ConductionNL/pipelinq#5647
+2026-12-25T17:17:14Z rc-8 start

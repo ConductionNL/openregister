@@ -160,3 +160,11 @@
 2026-12-25T13:59:32Z rc-2 end ConductionNL/pipelinq#5638,thematiq#3785 reviewed and approved
 - 2026-12-25T13:59:32Z rc-2 run-end 30m reason:other: review queue empty except dependabot conflicts; ready stories are promotions or wait on open PRs; shallow-clone fetch hang cost ~15m stories:none
 2026-12-25T14:34:29Z rc-2 start
+2026-12-25T15:03:43Z rc-2 end ConductionNL/pipelinq#5587 closed as delivered via #5588; ConductionNL/buildiq#2539 main merged into feature/refactoring (2ec09eea), back for review
+- 2026-12-25T15:03:43Z rc-2 run-end 35m reason:other: state-branch fetch for the review claim hung, integriq#5129 conflict left unclaimed stories:none
+2026-12-25T15:34:25Z rc-2 start
+2026-12-25T15:46:21Z rc-2 end ConductionNL/launchpad#4742 fix built and tested locally (phpmd clean, 34 tests) but push and PR were refused; claim released
+- 2026-12-25T15:46:21Z rc-2 run-end 35m reason:other: push step refused by the session safety check stories:ConductionNL/launchpad#4742
+2026-12-25T16:34:55Z rc-2 start
+2026-12-25T17:05:10Z rc-2 end ConductionNL/opencatalogi#3923 PR #3929 opened (15 service units within gate 122); reviewed design-system#27, buildiq#2364, planninq#1660, launchpad#4467, hermiq#2654 (approved), portaliq#5070 (changes: competing hostField on main)
+- 2026-12-25T17:05:10Z rc-2 run-end 31m reason:no-ready-story-time-left stories:ConductionNL/opencatalogi#3923
