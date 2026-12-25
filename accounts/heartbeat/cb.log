@@ -2373,3 +2373,4 @@
 - 2026-12-25T01:42:34Z cb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3668,ConductionNL/filinq#3113
 2026-12-25T01:49:34Z cb-7 end ConductionNL/filinq#3113 resumed after an early run-end line (only 24m had passed): filinq#3135 now 18 of 37 findings, head ef3f2ac6, 19 left
 - 2026-12-25T01:49:34Z cb-7 run-end 31m reason:other: time budget, both stories wait on review stories:ConductionNL/nextcloud-vue#3668,ConductionNL/filinq#3113
+2026-12-25T03:26:10Z cb-8 start
