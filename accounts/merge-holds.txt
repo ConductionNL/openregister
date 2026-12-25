@@ -1,17 +1,17 @@
-# PRs the pool merge held at 2026-12-25T07:53:15Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-25T08:52:15Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2539 not mergeable (CONFLICTING)
 buildiq#2598 not mergeable (CONFLICTING)
 buildiq#2600 not mergeable (CONFLICTING)
 decidiq#3218 not mergeable (CONFLICTING)
 decidiq#3222 not mergeable (CONFLICTING)
 decidiq#3223 not mergeable (CONFLICTING)
+decidiq#3252 merge refused (clean): gh: Pull Request has merge conflicts (HTTP 405) 
 dossiq#10170 not mergeable (CONFLICTING)
 dossiq#10337 not mergeable (CONFLICTING)
 dossiq#10338 not mergeable (CONFLICTING)
 dossiq#10399 new red: check;
 filinq#3137 not mergeable (CONFLICTING)
 filinq#3145 not mergeable (CONFLICTING)
-filinq#3150 not mergeable (CONFLICTING)
 hermiq#2527 not mergeable (CONFLICTING)
 hermiq#2583 not mergeable (CONFLICTING)
 humaniq#1725 not mergeable (CONFLICTING)
