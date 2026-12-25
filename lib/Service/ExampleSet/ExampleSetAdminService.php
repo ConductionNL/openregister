@@ -271,6 +271,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-finished-run-records-the-memory-it-used
 	 */
 	#[\Override]
 	public function runQueued(string $set): void {
@@ -298,6 +299,9 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$run['finishedAt'] = $this->runtime->time->getTime();
+		// What the run cost, so an operator can compare it with the cron memory_limit.
+		$run['peakMemory']  = memory_get_peak_usage(true);
+		$run['memoryLimit'] = (string) ini_get('memory_limit');
 		$this->writeRun(run: $run);
 	}//end runQueued()
 

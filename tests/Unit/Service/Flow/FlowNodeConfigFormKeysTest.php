@@ -66,6 +66,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode
@@ -218,6 +219,9 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'maxIterations' => ['number', false, null],
 				'onLimit' => ['text', false, null],
 				'paging' => ['text', false, null],
+				'passesPerRun' => ['number', false, null],
+				'maxSecondsPerRun' => ['number', false, null],
+				'collect' => ['boolean', false, null],
 			]],
 			'sub-flow picks a flow' => [$nodes . 'SubFlowNode', [
 				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],
