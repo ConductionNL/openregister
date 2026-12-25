@@ -136,3 +136,5 @@
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-25T22:43:24Z jc-3 end ConductionNL/learniq#3645 PR 3646 opens phpstan fix into feature/performance
 - 2026-12-25T22:43:24Z jc-3 run-end 5m reason:other: remaining stories blocked on open dependencies or need a signed-in render stack; stopped early stories:ConductionNL/learniq#3645
+2026-12-25T22:45:41Z jc-1 end integriq#5266 PR 5276 (gates 46 and 26 fixed, independence 83.2 to 87.9%); thematiq#3793 PR 3794
+- 2026-12-25T22:45:41Z jc-1 run-end 32m reason:other: remaining ready stories need the report engine (openregister#17163), a signed-in render stack or a reference stack; two PRs opened stories:ConductionNL/integriq#5266,ConductionNL/thematiq#3793,ConductionNL/openregister#17088
