@@ -96,3 +96,4 @@
 - 2026-12-25T15:35:57Z jc-7 run-end 30m reason:other: review queue empty, assigned stories wait on CI or need more than one run stories:ConductionNL/shillinq#4241,ConductionNL/opencatalogi#3919,ConductionNL/openregister#16952
 2026-12-25T15:47:47Z jc-8 end ConductionNL/hydra#865 tasks 5/8.3/8.4 complete, tick PR shillinq#4277; 8.5/8.6 wait on #4190/#4191. Reviews: openregister#16595 FIXED (conflict), #16553 FIXED (conflict), launchpad#4467 FIXED (lock conflict), portaliq#5070 CHANGES (superseded by main's hostField), planninq#1733 APPROVE (promo), learniq#3636 APPROVE. stackiq#3041 split into #3070-#3072.
 - 2026-12-25T15:47:47Z jc-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/hydra#865,ConductionNL/shillinq#4241,ConductionNL/stackiq#3041,ConductionNL/openregister#17078,ConductionNL/opencatalogi#3919
+2026-12-25T16:00:20Z jc-6 start
