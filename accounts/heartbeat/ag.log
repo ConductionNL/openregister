@@ -28,3 +28,5 @@
 2026-12-25T22:40:03Z ag-7 end ConductionNL/openregister#17212 opened (red-main unit failures); QUESTION posted on AnonRateLimit vs the 13 Dec no-limit decision, status:needs-ruben; route snapshot part fixed in hotfix PR #17211
 2026-12-25T22:40:03Z ag-7 end ConductionNL/hermiq#2657 blocked on new engine story openregister#17210
 - 2026-12-25T22:40:03Z ag-7 run-end 37m reason:other: remaining stories in review or claimed by other workers; red-main item needs a decision stories:ConductionNL/integriq#5240,ConductionNL/openregister#17175,ConductionNL/buildiq#2621,ConductionNL/openregister#17212,ConductionNL/hermiq#2657
+- 2026-12-25T22:33:15Z ag-2 end ConductionNL/portaliq#5229 team page head PR #5231; also reviewed nothing (queue empty), openregister#17072 and integriq#5273 released (need refstack / depend on draft #5260)
+- 2026-12-25T22:33:15Z ag-2 run-end 16m reason:other: no buildable Sonnet story left that was not blocked on opus engine stories or a ref stack stories:ConductionNL/portaliq#5229
