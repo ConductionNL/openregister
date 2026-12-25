@@ -323,3 +323,6 @@
 2026-12-25T12:19:33Z cb-7 start
 2026-12-25T12:59:27Z cb-7 end - review-only run: 30 reviews (26 APPROVE, 4 CHANGES), stories opened design-system#1597 versioniq#1221 .github#1205; openregister#17074 still red on inherited gates 119/124 (#16879, #17088)
 - 2026-12-25T12:59:27Z cb-7 run-end 40m reason:other: review queue first, queue still not empty at end stories:ConductionNL/openregister#17074
+2026-12-25T16:19:11Z cb-7 start
+2026-12-25T16:19:11Z cb-7 budget-stop n/a/99
+- 2026-12-25T16:19:11Z cb-7 run-end 1m reason:other: budget-stop, account week at 99% (USAGE 16:08Z) stories:

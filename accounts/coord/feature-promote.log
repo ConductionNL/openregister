@@ -1111,3 +1111,43 @@
 2026-12-25T15:10:42Z larpinq feature/refactoring #1443 held: new red: PHP Quality (phpmd);
 2026-12-25T15:10:57Z versioniq feature/refactoring #1215 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
 2026-12-25T15:11:00Z versioniq feature/refactoring #1215 red told on versioniq#1206 (story #1219)
+2026-12-25T15:36:23Z dossiq feature/performance #10406 held: needs-review: needs a reviewer (author coordinator, head 3603859e)
+2026-12-25T15:36:28Z dossiq feature/refactoring #10170 held: new red: Install packages on a clean instance;
+2026-12-25T15:36:35Z pipelinq feature/performance #5624 held: new red: Frontend Tests (unit);
+2026-12-25T15:36:40Z pipelinq feature/performance #5624 red told on pipelinq#5601 (story #5645)
+2026-12-25T15:36:45Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T15:36:47Z pipelinq feature/refactoring #5589 red told on pipelinq#5601 (story #5643)
+2026-12-25T15:37:13Z integriq feature/refactoring #5224 held: new red: PHP Quality (phpmd);
+2026-12-25T15:37:20Z integriq feature/test-coverage #5143 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T15:37:45Z learniq feature/refactoring #3624 held: needs-review: needs a reviewer (author coordinator, head bde547ef)
+2026-12-25T15:37:58Z learniq feature/test-coverage PROMOTED #3598
+2026-12-25T15:38:17Z portaliq feature/refactoring #4846 held: new red: Hydra Gates;
+2026-12-25T15:38:20Z portaliq feature/refactoring #4846 red told on portaliq#5080 (story #5185)
+2026-12-25T15:38:34Z thematiq feature/refactoring #3773 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T15:38:37Z thematiq feature/refactoring #3773 red told on thematiq#3740 (story #3774)
+2026-12-25T15:39:24Z buildiq feature/refactoring #2539 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T15:39:27Z buildiq feature/refactoring #2539 red told on buildiq#2601 (story #2621)
+2026-12-25T15:39:47Z hermiq feature/refactoring #2521 held: new red: PHP Quality (phpstan) PHP Quality (psalm);
+2026-12-25T15:39:54Z hermiq feature/test-coverage #2552 held: new red: PHP Quality (phpcs);
+2026-12-25T15:39:56Z hermiq feature/test-coverage #2552 red told on hermiq#2594 (story #2649)
+2026-12-25T15:40:03Z stackiq feature/refactoring #3009 held: new red: Hydra Gates;
+2026-12-25T15:40:18Z launchpad feature/refactoring #4577 held: new red: PHP Quality (phpmd);
+2026-12-25T15:40:24Z launchpad feature/refactoring #4577 red told on launchpad#4654 (story #4742)
+2026-12-25T15:40:37Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-25T15:40:49Z larpinq feature/refactoring #1443 held: new red: PHP Quality (phpmd);
+2026-12-25T15:41:12Z versioniq feature/refactoring #1215 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2026-12-25T16:06:03Z dossiq feature/refactoring #10170 held: new red: Install packages on a clean instance;
+2026-12-25T16:06:09Z pipelinq feature/performance #5624 held: new red: Frontend Tests (unit);
+2026-12-25T16:06:18Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T16:06:32Z shillinq feature/test-coverage #4210 held: new red: Hydra Gates;
+2026-12-25T16:06:35Z shillinq feature/test-coverage #4210 red told on shillinq#4219 (story #4272)
+2026-12-25T16:06:48Z integriq feature/refactoring #5224 held: new red: PHP Quality (phpmd);
+2026-12-25T16:06:54Z integriq feature/test-coverage #5143 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T16:07:21Z portaliq feature/refactoring #4846 held: new red: Hydra Gates;
+2026-12-25T16:08:20Z buildiq feature/refactoring #2539 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T16:08:33Z hermiq feature/refactoring #2521 held: new red: PHP Quality (phpstan) PHP Quality (psalm);
+2026-12-25T16:08:39Z hermiq feature/test-coverage #2552 held: new red: PHP Quality (phpcs);
+2026-12-25T16:08:46Z stackiq feature/refactoring #3009 held: new red: Hydra Gates;
+2026-12-25T16:08:54Z launchpad feature/refactoring #4577 held: new red: PHP Quality (phpmd);
+2026-12-25T16:09:17Z larpinq feature/refactoring #1443 held: new red: PHP Quality (phpmd);
+2026-12-25T16:09:33Z versioniq feature/refactoring #1215 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;

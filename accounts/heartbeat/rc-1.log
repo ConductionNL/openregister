@@ -179,3 +179,6 @@
 2026-12-25T14:51:41Z rc-1 end review: buildiq#2539 CHANGES, launchpad#4577 FIXED, pipelinq#5587 FIXED+approved (diff empty, already in main); versioniq#1219 claimed and released (done, waits for promotion #1215 checks)
 - 2026-12-25T14:51:41Z rc-1 run-end 25m reason:tool-limit stories:ConductionNL/versioniq#1219
 2026-12-25T15:27:53Z rc-1 start
+2026-12-25T16:03:22Z rc-1 end ConductionNL/keepiq#2500 PR #2501 open, Hydra Gates green, waits for review
+- 2026-12-25T16:03:22Z rc-1 run-end 41m reason:other: story PR waits for review; remaining queue items are week-old openregister conflicts too large for the time left stories:ConductionNL/keepiq#2500
+2026-12-25T16:27:17Z rc-1 start
