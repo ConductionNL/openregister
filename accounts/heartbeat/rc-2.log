@@ -138,3 +138,5 @@
 2026-12-25T05:37:47Z rc-2 end ConductionNL/.github#1185 burndown re-measured 302 open changes, 6/20 main green; PR queue too large to review in full; filinq#3086 released (nothing to do)
 - 2026-12-25T05:37:47Z rc-2 run-end 8m reason:other: review queue holds only promotion PRs above 1500 lines, remaining stories need a full Nextcloud stack stories:ConductionNL/.github#1185
 2026-12-25T06:34:30Z rc-2 start
+2026-12-25T06:37:10Z rc-2 end ConductionNL/planninq#1742 PR #1755 removeColumn split; released
+- 2026-12-25T06:37:10Z rc-2 run-end 22m reason:other: stopped after one unit, session guard stalls stories:ConductionNL/planninq#1742
