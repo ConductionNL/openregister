@@ -36,6 +36,9 @@ class ExampleSetConfigTriggerTest extends TestCase {
 	/** @var string The outcome start() answers. */
 	private string $startOutcome = 'queued';
 
+	/** @var array<int, string> Outcomes start() answers first, one per call, before $startOutcome. */
+	private array $startOutcomes = [];
+
 	/** @var array<string, array<string, mixed>|null> The last run per set, as sets() reports it. */
 	private array $runs = [];
 
@@ -77,7 +80,7 @@ class ExampleSetConfigTriggerTest extends TestCase {
 				return ['outcome' => 'unknown-set', 'message' => 'No enabled app ships an example set "nope".', 'run' => null];
 			}
 
-			return ['outcome' => $this->startOutcome, 'message' => '', 'run' => null];
+			return ['outcome' => (array_shift($this->startOutcomes) ?? $this->startOutcome), 'message' => '', 'run' => null];
 		});
 		$service->method('activeRun')->willReturnCallback(fn (string $set): ?array => (($this->active[$set] ?? false) === true ? (['state' => 'running'] + ($this->activeSince[$set] ?? [])) : null));
 		$service->method('sets')->willReturnCallback(function (): array {
@@ -124,6 +127,34 @@ class ExampleSetConfigTriggerTest extends TestCase {
 		$this->assertSame('failed', json_decode($this->appValues['example_set_run_zuiddrecht'], true)['state']);
 		$this->assertSame(['zuiddrecht' => 'queued'], $report);
 		$this->assertCount(2, $this->started);
+	}
+
+	public function testARunDeadForFortyFiveMinutesIsRetriedNotLeftForTwoHours(): void {
+		$this->system = ['zuiddrecht' => ['daily' => true]];
+		$this->trigger->tick();
+		$this->active['zuiddrecht']      = true;
+		$this->activeSince['zuiddrecht'] = ['startedAt' => (time() - 2700)];
+		$this->runs['zuiddrecht']        = ['state' => 'running'];
+
+		$report = $this->trigger->tick();
+
+		$run = json_decode($this->appValues['example_set_run_zuiddrecht'], true);
+		$this->assertSame('failed', $run['state']);
+		$this->assertStringContainsString('memory_limit', $run['error']);
+		$this->assertSame(['zuiddrecht' => 'queued'], $report);
+		$this->assertLessThanOrEqual(1800, ExampleSetConfigTrigger::ABANDONED_AFTER);
+	}
+
+	public function testARunStartedTwentyMinutesAgoIsStillWaitedFor(): void {
+		$this->system = ['zuiddrecht' => ['daily' => true]];
+		$this->trigger->tick();
+		$this->active['zuiddrecht']      = true;
+		$this->activeSince['zuiddrecht'] = ['startedAt' => (time() - 1200)];
+
+		$this->trigger->tick();
+
+		$this->assertArrayNotHasKey('example_set_run_zuiddrecht', $this->appValues);
+		$this->assertCount(1, $this->started);
 	}
 
 	public function testARecentlyStartedRunIsLeftAlone(): void {
@@ -229,6 +260,32 @@ class ExampleSetConfigTriggerTest extends TestCase {
 
 		$this->assertSame('queued', $report['zuiddrecht']);
 		$this->assertCount(2, $this->started);
+	}
+
+	public function testAnAbandonedRunUnderAClearedAppliedRecordIsMarkedFailedAndQueued(): void {
+		// The prod state: the applied record no longer says queued (cleared by hand or an older release), the run says running for hours.
+		$this->system                    = ['zuiddrecht' => ['daily' => true]];
+		$this->active['zuiddrecht']      = true;
+		$this->activeSince['zuiddrecht'] = ['startedAt' => (time() - 36000)];
+		$this->startOutcomes             = ['busy'];
+
+		$report = $this->trigger->tick();
+
+		$this->assertSame('failed', json_decode($this->appValues['example_set_run_zuiddrecht'], true)['state']);
+		$this->assertSame(['zuiddrecht' => 'queued'], $report);
+		$this->assertCount(2, $this->started);
+		$this->assertSame('queued', $this->applied()['zuiddrecht']['state']);
+	}
+
+	public function testABusyAnswerFromALiveRunIsLeftAlone(): void {
+		$this->system                    = ['zuiddrecht' => []];
+		$this->active['zuiddrecht']      = true;
+		$this->activeSince['zuiddrecht'] = ['startedAt' => (time() - 600)];
+		$this->startOutcome              = 'busy';
+
+		$this->assertSame(['zuiddrecht' => 'busy'], $this->trigger->tick());
+		$this->assertArrayNotHasKey('example_set_run_zuiddrecht', $this->appValues);
+		$this->assertCount(1, $this->started);
 	}
 
 	public function testABusySetIsTriedOnTheNextTick(): void {
