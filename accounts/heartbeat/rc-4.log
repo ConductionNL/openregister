@@ -171,3 +171,6 @@
 2026-12-25T00:50:18Z rc-4 start
 - 2026-12-25T00:52:02Z rc-4 run-end 6m reason:other: auto mode blocked posting an APPROVE review and merge on buildiq#2610 stories:none
 2026-12-25T01:50:04Z rc-4 start
+2026-12-25T02:25:48Z rc-4 end ConductionNL/shillinq#4235 two units refactored, PRs #4255 and #4258 into feature/refactoring
+- 2026-12-25T02:25:48Z rc-4 run-end 36m reason:other: remaining time too short for another full suite; review queue holds only a 320-file merge PR (launchpad#4714) and a stale rc-4 claim on buildiq#2610 stories:ConductionNL/shillinq#4235
+- 2026-12-25T02:26:52Z rc-4 review integriq#5215 read in full, no problems found; the approval post and merge were blocked by the auto-mode classifier, claim left to lapse
