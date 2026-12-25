@@ -1,34 +1,16 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-25T20:38:04Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
-ConductionNL/portaliq#4494	654857969a8e6f4730b32852c7fbccfe00248f35	dependabot[bot]	2026-12-13	main<-dependabot/github_actions/docker/build-push-action-7	chore(deps): bump docker/build-push-action from 6 to 7
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-25T21:05:24Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
 ConductionNL/openregister#16502	d50dbfe81d230cd2f64bf1ad5f6413a4ae8dcbec	-	2026-12-20	main<-feature/fix-main-green-openregister-phpmd-coupling-20261220-dd4	Reduce CouplingBetweenObjects in eight classes (phpmd, main green)	conflict
-ConductionNL/dossiq#10170	982059d2896ea897fce7bcd5477ce71c09cceacb	needs-review: fixed by ag-8; a second worker reviews the fix (promotion)	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/hermiq#2521	1fcf3fce3fe7b856cd85245f63631a9ee655fa25	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
-ConductionNL/portaliq#4846	28e58cfa1a572e85c8c96d517ba3e368236bdfd0	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
-ConductionNL/portaliq#4847	1191d136893a98ef79c1c4704d43f4a7f45c8173	needs-review: fixed by ag-5; a second worker reviews the fix (promotion)	2026-12-21	main<-feature/test-coverage	feat: promote feature/test-coverage
-ConductionNL/pipelinq#5511	408f5d348763b1b908e3f88de2720edd94547de7	dependabot[bot]	2026-12-22	main<-dependabot/npm_and_yarn/pinia-4.1.1	chore(deps): bump pinia from 4.1.0 to 4.1.1
-ConductionNL/hermiq#2551	750c5dcfe7965170fb1037fa4039adb9043d5038	-	2026-12-23	main<-feature/performance	feat: promote feature/performance	conflict
-ConductionNL/hermiq#2554	45fb4862a8c7b6f83d5c4a45842876aa85546fcf	-	2026-12-23	main<-feature/wizard-dataset-copy	fix(setup): demo-data step copy matches the checkbox and footer Load step	conflict
-ConductionNL/portaliq#4984	713cf30a2ec2b854b90e0e111801c20168b39c0b	-	2026-12-23	main<-feature/ticket-post-attachments	feat(site): a message names the files it came with as chips (PtTicket)	conflict
-ConductionNL/portaliq#4998	dce16c307f84b6d4cf09a51d01fa84249925d78c	-	2026-12-23	main<-feature/menu-child-descriptions	feat(site): a menu dropdown item may carry a one-line description (PtChrome)	conflict
-ConductionNL/portaliq#5039	35fd746d039663ab6dbbe188c1eb3fa8e50135ac	-	2026-12-23	main<-feature/form-presentation	feat(site): a form block may lay its form out in steps, on one page or compact (	conflict
-ConductionNL/hermiq#2618	9bfd7b81ffa55f322e2e07782b140e78eea2aabc	-	2026-12-24	main<-feature/contract-flag-args-lock-20261221	refactor(schedule): the occurrence claim sets advisory on LockRequest	conflict
+ConductionNL/openregister#16521	5ebeb470697dcc292b4887cd9ed9d6b8cddc62be	-	2026-12-20	main<-feature/fix-main-green-openregister-phpmd-coupling-20261220-cb7	refactor: four classes under the phpmd coupling bound (DocumentExtractor, FlowSt	conflict
+ConductionNL/portaliq#4846	9b740f2f3862efbcbe589b083ceb3643d0ad7992	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
+ConductionNL/openregister#16879	85fee61801b745cc883d56d9df22773ee08c5cd0	-	2026-12-23	main<-feature/or-gates-spec-cb5b-1223	refactor(reporting): rename the four Woo-named report classes (gate 119)	conflict
 ConductionNL/openregister#16913	85164e54de4bd2d89fac14aa6e9858a30b5f89d5	-	2026-12-24	main<-feature/fix-main-green-openregister-phpmd-emails-20261223-cc3	refactor(emails): split ObjectEmailLinks out of EmailsController (phpmd coupling	conflict
 ConductionNL/openregister#16938	873b10943a63bbb3d83fe17840e90cb858cf7667	cc-8	2026-12-24	main<-feature/fix-main-green-openregister-phpmd-flow-cbo-20261224-cc8	fix(flow): split five Flow classes under the phpmd coupling limit
-ConductionNL/portaliq#5044	ae84322b3b28e3b5ff4c2ae32864ab14aa2e0793	rubenvdlinde	2026-12-24	main<-feature/mijn-conduction-account-security	feat(site): the account page shows how your own sign-in is protected (PtAccount)
 ConductionNL/stackiq#3012	468bbb97d17f25bbbfbe1d76600db89eabe0041b	cc-8	2026-12-24	main<-feature/view-enrichment-meta-cc8-0624	feat(views): enriched view answers carry _meta and _enrichment metadata
-ConductionNL/buildiq#2625	4a87df17dd4ca9203acf7cc62f218bc2ce6e015f	jc-5	2026-12-25	feature/performance<-feature/2624/eslint-copyright-header	style(utils): legal comment format on the whenLibraryTranslated header
 ConductionNL/hermiq#2633	24a4aca69fdbcea640eb0236c5001672e597840b	-	2026-12-25	main<-feature/2624/occurrence-claim-main	fix(schedule): take the advisory claim through OpenRegister's published LockRequ	conflict
-ConductionNL/integriq#5224	06b9fd9dfef13ff166d7a0549e6cf082de9e16f5	coordinator	2026-12-25	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/keepiq#2501	c225642814cab33fbba67193fd131e526ee164d7	rc-1	2026-12-25	main<-feature/2500/hydra-gates-green-main	fix: bring quality / Hydra Gates back to green on main
+ConductionNL/integriq#5224	ab5dedf90eaf4c1407c6bdd99867d03fe6ae63f0	coordinator	2026-12-25	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/larpinq#1469	807e631d37790e45fd94eca4359aee8119ac631c	-	2026-12-25	feature/refactoring<-feature/1465/class-complexity-under-limit	refactor(phpmd): two classes under the complexity limit	conflict
-ConductionNL/learniq#3640	066eb7bf9e861b6c68f6a8fea2d59b1d6357f9ac	rc-1	2026-12-25	main<-feature/3639/apphost-prelude-gate	fix(apphost): bind the openregister app id so the prelude gate passes
-ConductionNL/nextcloud-vue#3686	f4a7ddcb1196a1b82660565506efb87e725957e7	rc-6	2026-12-25	development<-feature/3685/stat-widget-variant-field	feat(stat-widget): a stat widget takes its colour from a field of its data
-ConductionNL/opencatalogi#3932	5057aad4d7e7ab14385394c99578c4068e57a556	ag-7	2026-12-25	main<-feature/3922/controller-units-maintainability	refactor(controllers): controller units within the maintainability thresholds
 ConductionNL/openregister#17081	2885ed835bae8c0dd37162980a9c883c924c0b2d	-	2026-12-25	main<-feature/fix-main-green-openregister-phpmd-coupling-2-20261225-cb8-pdf	refactor(files): PdfTextReplacer residual check and structure measurement as col	conflict
-ConductionNL/openregister#17150	acf9ece1baf4a129d0e49d0dbfe1e8a02a74f6b6	jc-7	2026-12-25	feature/refactoring<-feature/16956/params-jc7-b	refactor: ClientCredentialsExchange::exchanged and CodeNode::limit down to two p
-ConductionNL/openregister#17152	e59b45005d67b486458a397f9d724a4d2accd166	jc-8	2026-12-25	feature/refactoring<-feature/16953/example-set-perform-split-jc8	refactor(example-sets): split ExampleSetAdminService::perform under 30 NLOC
-ConductionNL/openregister#17155	02dd9b145dde58025be591dcd3078f5ca984f34b	ag-4	2026-12-25	feature/refactoring<-feature/16954/unit-lane-u02-size-other-ag4	refactor(units): three more units outside services within the size bound
-ConductionNL/pipelinq#5624	79437ffc9f08b8360a151cb3323a065bc995a85e	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
-ConductionNL/portaliq#5210	502f6e385027b96a5d93dc41e6b573c1f5e85097	rc-2	2026-12-25	feature/refactoring<-feature/5200/controller-command-units	refactor(portal): bring the command and controller units within the maintainabil
-ConductionNL/portaliq#5212	2346389153fbd944a4dbfc8b5382072d7188a4d3	jc-5	2026-12-25	feature/refactoring<-feature/5202/remaining-unit-parameters	refactor(identity,intake): last three units on #5202 within the parameter thresh
-ConductionNL/stackiq#3078	144d6756922646b7d6c858f47bb12cbe39055338	rc-6	2026-12-25	feature/refactoring<-feature/3041/status-change-error-spec	docs(organizations): tag statusChangeError with its spec
+ConductionNL/pipelinq#5624	4ceece77dbdda15db96bc99c908b80563b952664	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
+ConductionNL/portaliq#5215	2a467779b55c6464d019658778a62bf8fee29b99	rc-7	2026-12-25	main<-feature/5086/figure-state-first	feat(site): a figures block may open each figure with its state
+ConductionNL/portaliq#5217	baacf3a13026c6a328f898575a1fe22e3fa1744c	jc-7	2026-12-25	main<-feature/5085/latest-changes-without-text	fix(site): mijn-conduction keeps its thirteenth note and reads as its board (PtE
+ConductionNL/shillinq#4309	6888637f88eca4dc81449342e9239fe95bbdc8f1	ag-8	2026-12-25	main<-feature/4307/register-notification-channels	fix(notifications): use nc-notification instead of the unknown in-app channel
