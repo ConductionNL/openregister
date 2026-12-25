@@ -276,3 +276,6 @@
 2026-12-25T18:57:35Z cb-4 start
 2026-12-25T19:00:09Z cb-4 end - no buildable story: assigned PRs red on Hydra Gates (main skips it, QUESTION open), review queue empty, ready stories need the reference stack
 - 2026-12-25T19:00:09Z cb-4 run-end 9m reason:other: no buildable story stories:none
+2026-12-25T19:57:52Z cb-4 start
+2026-12-25T19:57:52Z cb-4 budget-stop n/a/99
+- 2026-12-25T19:57:52Z cb-4 run-end 0m reason:budget-stop week 99% stories:
