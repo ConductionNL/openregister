@@ -1,0 +1,1 @@
+- 2026-12-25T13:14:20Z ag-7 NOTE main-red: shillinq main fails Frontend Check (check:schema-l10n) at 12004 uncovered vs baseline 12003 since #4177 (8c036e21): it reworded the VatCode ledgerHint description without its catalogue key. Fixed on #4191 (4314540a, en+nl key follows the new text); if #4191 waits long, port that one-key change into a feature/fix-main-green-shillinq-* PR.
