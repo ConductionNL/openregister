@@ -1,32 +1,30 @@
-# Unreviewed PRs whose checks are green, at 2026-12-25T05:22:26Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
+# Unreviewed PRs whose checks are green, at 2026-12-25T05:52:52Z: ref, head, author worker, created, base<-head, title. Rewritten every merge round.
 ConductionNL/dossiq#10170	ab1e641b4746a5bf58bd505174d676e3116d7ae3	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/keepiq#2360	7edeb94cbf72096e9b3d53eb283e3aba26690bd3	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/keepiq#2360	f77263e07e6cb46a9196521d9073ecb55a5e897a	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/launchpad#4577	2b9696d31f605f63fbc01eabdcbfc569acbf5c6a	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/portaliq#4846	306ee2319eb804fe1d6b44b8fc9db56043ae3a53	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/learniq#3559	4ae3f211c6b3096e70e1a35605f4a37bc2f911c0	coordinator	2026-12-22	main<-feature/performance	feat: promote feature/performance
-ConductionNL/planninq#1732	8264183f4b5975e0ba92bbce28f31f31d7bd7a45	coordinator	2026-12-23	main<-feature/performance	feat: promote feature/performance
-ConductionNL/dossiq#10393	9b92732da05b7fbdf45532a0e11d6dc86f538cb0	cc-7	2026-12-24	main<-feature/10360/archive-dossiq-delivers-nothing	docs(openspec): archive dossiq-delivers-nothing and sync its specs
-ConductionNL/decidiq#3247	59c515ce4cb7ce1ef65ad814cc91f6a644323de5	rc-4	2026-12-25	feature/refactoring<-feature/3243/rc4-publish-summary	refactor: split publishSummary into persist and route steps
-ConductionNL/dossiq#10405	6f0426ec67c3b741bdbedd600ecf7985b8061847	cc-8	2026-12-25	main<-feature/10356/ask-person-onto-the-user-task-node	feat(flow): retire the dossiq.askPerson node onto openregister.user-task
-ConductionNL/filinq#3141	e9662fd602e03707a4047a6d68d97e4ab4b497b3	cb-4	2026-12-25	feature/refactoring<-feature/3109/controller-units-cb4	refactor(scan-intake): takeBatch within the unit bounds
+ConductionNL/buildiq#2614	4b5ddeb303ce6db37719c8e6a8a782062e9940f2	rc-7	2026-12-25	feature/refactoring<-feature/2606/rc7-list-user-deltas	refactor(overrides): split four AppOverrideService units
+ConductionNL/decidiq#3249	b94d7437235d4e75849dfb8afbe537ce83bca652	rc-8	2026-12-25	feature/refactoring<-feature/3243/rc8-create-decision	refactor: split createDecision and migrateAll, name the extracted classes in the
 ConductionNL/filinq#3144	d1d245ad40c7266c2d074f92e5be62b0a209192d	cb-8	2026-12-25	feature/refactoring<-feature/3117/units-a-o-cb8-batch5	refactor(service): twelve gate 122 units under the parameter limit
+ConductionNL/filinq#3147	7bee2323293a5393ca16ea83d4fab8c754fd4db3	rc-8	2026-12-25	feature/refactoring<-feature/3086/phpunit-share-order	test: name the extracted helper classes and follow the new share record key orde
+ConductionNL/filinq#3148	b1a35e7bcb4582ce127f33a3890247b8c6953195	cb-7	2026-12-25	feature/refactoring<-feature/3109/portal-signing-units-cb7	refactor(portal-signing): bring the receiver controller's units within the ratch
+ConductionNL/filinq#3149	c98c38f26ead56627cba7b88a76e8ec54ebbfba5	jc-8	2026-12-25	feature/performance<-feature/3146/spec-when-library-translated	fix(gates): name the spec whenLibraryTranslated serves
 ConductionNL/hermiq#2637	df744f3d290088efed4397c3e5799d0991548e3b	cb-5	2026-12-25	feature/refactoring<-feature/2632/uses-class-for-extracted-classes	test: declare the extracted classes the tests use
+ConductionNL/hermiq#2638	2c8e2de6570dcd5bd5f198158efc61f4df4550c7	rc-7	2026-12-25	feature/refactoring<-feature/2605/rc7-chat-send-feedback	refactor(chat): split ChatController::sendFeedback (62 -> 44 NLOC)
+ConductionNL/hermiq#2639	12fd9f7f850d1e1a9b6ca2c3cd89b27340613ee8	rc-8	2026-12-25	feature/refactoring<-feature/2605/rc8-flow-agent-run	refactor(flow-agent): move the owner run and result write out of runAgentAndWrit
 ConductionNL/humaniq#1764	881a4f0f1cf1f85f39c3e06af02eb36cc62570e7	jc-8	2026-12-25	feature/refactoring<-feature/1749/payslip-heads-jc8	refactor: share the sample payslip head in EuUsPayrollChecks
-ConductionNL/humaniq#1765	77b7a36b8794ebf88db5bf55a0dec1929089704d	jc-6	2026-12-25	feature/refactoring<-feature/1750/phpcs-param-comments-2	fix(controller): put param comments on the param line for phpcs
-ConductionNL/integriq#5223	f3bcad7944672ea6ecec31863f0108a786d0bca1	jc-2	2026-12-25	feature/refactoring<-feature/5196/integriq-unit-size-jc2	refactor(directory): bring four units under 15 lines
-ConductionNL/keepiq#2490	4cb1280649b164e45a02cdba1f7f9a9a2f4e0109	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
-ConductionNL/larpinq#1460	25c0f2f5d6076d40b074bbc646a97e33aa813280	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
-ConductionNL/launchpad#4719	f0e06131a6068c94ae130a6bf97e2103edc70933	jc-7	2026-12-25	main<-feature/3663/archive-widget-menu-board-order	docs(spec): archive widget-menu-board-order with REQ-WDG-050 aligned to every ca
-ConductionNL/nextcloud-vue#3678	3081b4963afc6eef021ceec5a41b745508f8a87e	ag-7	2026-12-25	development<-feature/3676/condition-reads-reuse-endpoint-cache	perf(stat-grid): cell conditions on the grid's url read the grid's answer
-ConductionNL/opencatalogi#3913	1e7ca2485e6697bb6714d342efd9ba05ae89dd18	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
+ConductionNL/humaniq#1766	3adbb8be597f50707468bea699234b4faf89052d	jc-8	2026-12-25	feature/refactoring<-feature/1749/loonbeslag-units-jc8	refactor(loonbeslag): split withdraw and transition under the unit size limit
+ConductionNL/humaniq#1767	290207f29a2c4b15118a7d089416188f5bf685b6	jc-3	2026-12-25	feature/refactoring<-feature/1750/phpmd-static-access	fix: phpmd static access in asset dialect migration
+ConductionNL/larpinq#1460	8140dac9636385f8744e9980517e191d559dd68f	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
+ConductionNL/learniq#3626	6808555175947c212fc7163b7720cc8402d5936d	jc-2	2026-12-25	feature/refactoring<-feature/3625/phpstan-reports-keyed-by-pupil	fix(learniq): FirstTodayReader::reportsOfCohort return type is keyed by pupil
 ConductionNL/pipelinq#5623	f8bf08b6cc99befbedff2135429f742eebadd73d	jc-5	2026-12-25	feature/refactoring<-feature/5617/units-batch-jc5	refactor: split three flagged units below the maintainability thresholds
-ConductionNL/planninq#1753	240070b07c07fe2ce22808c55e9682be6d5744eb	jc-8	2026-12-25	feature/refactoring<-feature/1742/units-batch-jc8	refactor: split three planninq units under the unit size bound
-ConductionNL/shillinq#4260	26839a77f1aa3b5ce56ef83161a5d0e9cfd6ea54	rc-3	2026-12-25	feature/refactoring<-feature/4235/rc3-units	refactor(sales): split invoiceFromOrder under the NLOC threshold
-ConductionNL/shillinq#4261	2a41b4d4958e5ca2026a45891bf07b2e7b0c6682	cc-7	2026-12-25	main<-feature/865/ar-invoice-journal-declaration	feat(ledger): book an issued ARInvoice through the booking journal
-ConductionNL/shillinq#4262	32d74b6428354299e16d6e005f98753ac8208714	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
-ConductionNL/stackiq#3051	cf1a1711f4f81ad4977ed36d165f42db45a98df5	ag-5	2026-12-25	feature/refactoring<-feature/3028/units-batch-ag5	refactor(environment): split EnvironmentProbeImport::wanted
-ConductionNL/stackiq#3052	311bb98f0fd48a6503b102746130ed4d0ce6c324	coordinator	2026-12-25	main<-feature/performance	feat: promote feature/performance
+ConductionNL/planninq#1754	3954a710ad021023cccadc1bef3a6d5b6f1885f5	jc-7	2026-12-25	feature/refactoring<-feature/1742/units-batch-jc7	refactor: split six planninq units under the unit bounds
+ConductionNL/shillinq#4260	911000c0ea1e1789d0a7ed44f9497a7723cd1f1e	rc-3	2026-12-25	feature/refactoring<-feature/4235/rc3-units	refactor(sales): split invoiceFromOrder under the NLOC threshold
+ConductionNL/shillinq#4263	0a72bcc884366bac8744e3d60282bcd97984d197	ag-3	2026-12-25	feature/refactoring<-feature/4241/risky-tests-and-units	fix: make the refactoring promotion green (risky tests, unit sizes)
+ConductionNL/stackiq#3053	135eb0e9d622e1f9193fdeedc3a2d701036946eb	ag-7	2026-12-25	feature/refactoring<-feature/3028/units-batch-ag7	refactor(environment): AvailabilityDayWriter units within the gate 122 bounds
 ConductionNL/thematiq#3770	c726f0e87c13927b8ff885f9d2379eb6274a85c6	rc-7	2026-12-25	main<-feature/3744/core-apps-scroll-clip	fix(core-apps): measure a control in a scroll container against that container
 ConductionNL/thematiq#3771	16b71ef1c51c1ba4a8acc9dd8d35f2dbee4f8bc6	jc-7	2026-12-25	feature/refactoring<-feature/3758/custom-token-set-store-jc7	refactor(token-sets): build a new set's manifest entry in its own helper
-ConductionNL/thematiq#3772	104ecf19004ee12f04b4e872737a0103cdd71c07	jc-3	2026-12-25	feature/refactoring<-feature/3758/dark-css-render-jc3	refactor(dark-palette): render the dark CSS declaration lines in one helper
+ConductionNL/thematiq#3775	aadc2f80e1574c13a83b83e314634c139e2c3974	jc-8	2026-12-25	feature/refactoring<-feature/3758/config-bundle-units-jc8	refactor(config-bundle): split import and the footer validation under the unit s
+ConductionNL/thematiq#3776	446ba8eeb6c912dd9ac76d003843355e074d8759	jc-8	2026-12-25	feature/refactoring<-feature/3774/phpmd-class-limits	fix(quality): bring three services back under the phpmd class limits
 ConductionNL/versioniq#1214	6b46021dacbdf0f78939d3690cb881975c1415cc	cb-3	2026-12-25	feature/refactoring<-feature/1208/units-batch-cb3	refactor: split InstanceSettings::endpoints and AuditEntryMapper::pageConditions

@@ -22,9 +22,9 @@
   },
   {
    "app": "integriq",
-   "open_changes": 45,
-   "main": "red",
-   "red_jobs": "Frontend Check, Integration Tests, Hydra Gates, E2E Tests",
+   "open_changes": 46,
+   "main": "green",
+   "red_jobs": "",
    "maintainability": 3.79,
    "unit_line_coverage": 99.4,
    "e2e_scenarios_covered": 2916,
@@ -52,7 +52,7 @@
   },
   {
    "app": "launchpad",
-   "open_changes": 14,
+   "open_changes": 15,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.21,
@@ -83,8 +83,8 @@
   {
    "app": "dossiq",
    "open_changes": 18,
-   "main": "red",
-   "red_jobs": "Integration Tests, PHPUnit, E2E Tests",
+   "main": "green",
+   "red_jobs": "",
    "maintainability": 3.81,
    "unit_line_coverage": 99.7,
    "e2e_scenarios_covered": 4414,
