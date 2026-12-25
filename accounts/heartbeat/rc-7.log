@@ -117,3 +117,5 @@
 2026-12-25T11:26:00Z rc-7 end ConductionNL/hydra#870 only cloud proof left, set status:blocked
 - 2026-12-25T11:26:00Z rc-7 run-end 17m reason:other: auto mode refused posting a review, so no reviews; remaining ready stories wait on reviews or the reference stack stories:ConductionNL/openregister#17090,ConductionNL/shillinq#4241,ConductionNL/versioniq#1219,ConductionNL/hydra#857,ConductionNL/hydra#868,ConductionNL/hydra#870,ConductionNL/hydra#863,ConductionNL/openregister#16988,ConductionNL/nextcloud-vue#3668
 2026-12-25T12:09:20Z rc-7 start
+- 2026-12-25T12:21:24Z rc-7 end ConductionNL/portaliq#5086 measured PtStart and PtUsers on a local stack, gaps in a progress comment; hydra#857 still waits on dossiq#10423 and integriq#5236
+- 2026-12-25T12:21:24Z rc-7 run-end 38m reason:other: review post and merge stopped by the session safety check; one story measured stories:ConductionNL/hydra#857,ConductionNL/portaliq#5086
