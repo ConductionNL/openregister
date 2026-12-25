@@ -163,3 +163,5 @@
 2026-12-25T16:47:55Z jc-8 end ConductionNL/stackiq#3072 24 gate 122 units within the thresholds in PR #3075 (91 -> 67 locally); released umbrella stackiq#3041 (already split); approved launchpad#4743
 - 2026-12-25T16:47:55Z jc-8 run-end 36m reason:other: review queue empty, too little time left for another story stories:ConductionNL/stackiq#3072
 2026-12-25T18:14:01Z jc-8 start
+2026-12-25T18:37:31Z jc-8 end ConductionNL/openregister#16988 gate 4: merged main into #16901 (870b8acd, CI rerun); gate 14 split into #17145 with a QUESTION (two handlers for the archival classification endpoint); verified #16879 (gate 119 Woo rename) on main-merged tree, 0 procedure files, tests green; review queue empty
+- 2026-12-25T18:37:31Z jc-8 run-end 30m reason:other: review queue empty, remaining stories claimed or waiting on CI/Ruben, too little time for another story stories:ConductionNL/openregister#16988,ConductionNL/openregister#17145
