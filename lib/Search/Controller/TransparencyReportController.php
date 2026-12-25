@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister WooReportController
+ * OpenRegister TransparencyReportController
  *
  * `GET /api/reports/woo-compliance`: Woo publication timeliness over one
  * register/schema and year, with the caller's rights. `format` picks the
@@ -35,9 +35,9 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
-use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
-use OCA\OpenRegister\Search\Service\Reporting\WooReportFields;
-use OCA\OpenRegister\Search\Service\Reporting\WooReportRequest;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
-class WooReportController extends Controller {
+class TransparencyReportController extends Controller {
 	/**
 	 * The annual report formats, through the report writers.
 	 *
@@ -69,14 +69,14 @@ class WooReportController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest            $request The current request.
-	 * @param WooComplianceReport $report  Judges the documents and builds the answers.
+	 * @param TransparencyComplianceReport $report  Judges the documents and builds the answers.
 	 * @param ReportRenderService $render  Writes the annual report.
 	 * @param IURLGenerator       $urls    Builds each document's reference.
 	 * @param LoggerInterface     $logger  Logs an unexpected failure.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly WooComplianceReport $report,
+		private readonly TransparencyComplianceReport $report,
 		private readonly ReportRenderService $render,
 		private readonly IURLGenerator $urls,
 		LoggerInterface $logger,
@@ -110,8 +110,8 @@ class WooReportController extends Controller {
 				throw new InvalidArgumentException('`register` and `year` (YYYY) are required');
 			}
 
-			$fields = WooReportFields::fromParams(params: $this->request->getParams());
-			$report = new WooReportRequest(
+			$fields = TransparencyReportFields::fromParams(params: $this->request->getParams());
+			$report = new TransparencyReportRequest(
 				registerRef: $register,
 				schemaRef: $schema,
 				year: (int)$year,
@@ -127,14 +127,14 @@ class WooReportController extends Controller {
 	/**
 	 * The answer in the asked format.
 	 *
-	 * @param WooReportRequest $request The register, schema, year, field names and today.
+	 * @param TransparencyReportRequest $request The register, schema, year, field names and today.
 	 * @param string           $format  The format.
 	 *
 	 * @return JSONResponse|DataDownloadResponse
 	 *
 	 * @throws InvalidArgumentException On an unknown format.
 	 */
-	private function answer(WooReportRequest $request, string $format): JSONResponse|DataDownloadResponse {
+	private function answer(TransparencyReportRequest $request, string $format): JSONResponse|DataDownloadResponse {
 		if ($format === 'json') {
 			return new JSONResponse($this->report->compliance(request: $request));
 		}
