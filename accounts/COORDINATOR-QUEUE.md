@@ -1,0 +1,1 @@
+- 2026-12-25T20:11:56Z (pool jc-8) portaliq MAIN RED since #5150 (f00232c0): Spec Validation check:site-schema-valid, mijn-conduction.json portal.blockNotes has 13 items, schema maxItems 12. Reds every open portaliq PR's validate (seen on #5044).

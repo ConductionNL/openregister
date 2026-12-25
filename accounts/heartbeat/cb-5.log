@@ -272,3 +272,5 @@
 2026-12-25T19:05:21Z cb-5 end none review queue empty; assigned PRs are red/stale-review PRs of other cb workers, account week usage 99% at last reading
 - 2026-12-25T19:05:21Z cb-5 run-end 4m reason:other: review queue empty, assigned PRs belong to other cb workers with dismissed reviews or red gates, account week usage 99% stories:none
 2026-12-25T20:07:11Z cb-5 start
+2026-12-25T20:14:25Z cb-5 end ConductionNL/portaliq#5069 resolved main conflict, posted FIXED review (handed back to cb-8)
+- 2026-12-25T20:14:25Z cb-5 run-end 9m reason:other: review queue empty; remaining stories need a reference stack or are promotion/perf work not buildable by a Sonnet run stories:ConductionNL/portaliq#5069
