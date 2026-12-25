@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-25T02:21:34Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-25T02:52:12Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2539 not mergeable (CONFLICTING)
 buildiq#2598 not mergeable (CONFLICTING)
 buildiq#2600 not mergeable (CONFLICTING)
@@ -59,7 +59,6 @@ portaliq#5010 not mergeable (CONFLICTING)
 portaliq#5021 not mergeable (CONFLICTING)
 portaliq#5023 not mergeable (CONFLICTING)
 portaliq#5026 not mergeable (CONFLICTING)
-portaliq#5030 not mergeable (CONFLICTING)
 portaliq#5032 new red: check;
 portaliq#5033 new red: check;
 portaliq#5036 new red: check;
@@ -86,7 +85,6 @@ shillinq#4210 not mergeable (CONFLICTING)
 shillinq#4211 not mergeable (CONFLICTING)
 shillinq#4213 new red: PHP Quality (phpstan) PHP Quality (psalm);
 shillinq#4215 new red: PHP Quality (phpstan);
-shillinq#4240 not mergeable (CONFLICTING)
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
 stackiq#3012 not mergeable (CONFLICTING)
 thematiq#3738 not mergeable (CONFLICTING)
