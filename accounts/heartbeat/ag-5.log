@@ -188,3 +188,5 @@
 2026-12-25T07:53:09Z ag-5 end ConductionNL/launchpad#4672 StoreDescriptorBuilderTest PR #4721; portaliq#5185 already built by ag-8 (#5186, approved); dossiq#10373 released (needs refstack)
 - 2026-12-25T07:53:09Z ag-5 run-end 14m reason:other: remaining stories need reference stack or phpunit vendor, ending early stories:ConductionNL/launchpad#4672
 2026-12-25T08:48:49Z ag-5 start
+2026-12-25T08:51:28Z ag-5 end ConductionNL/nextcloud-vue#3676 PR #3678 approved by cb-8, merge step blocked by auto mode, claim released; portaliq#5185 fix is PR #5186 (nothing to build)
+- 2026-12-25T08:51:28Z ag-5 run-end 8m reason:other: auto mode blocked review-queue merge stories:ConductionNL/nextcloud-vue#3676,ConductionNL/portaliq#5185
