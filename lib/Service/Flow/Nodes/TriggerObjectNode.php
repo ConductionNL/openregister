@@ -207,36 +207,55 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 */
 	private function filterFields(): array {
 		return [
-			[
-				'key' => 'scope',
-				'label' => $this->l10n->t('Scope'),
-				'type' => 'object',
-				'help' => $this->l10n->t('Which objects of the schema the flow is about, as {"property": "status", "value": "open"}. '
-					. 'It is recorded for the overview of rules and does not narrow what starts the flow.'),
-			],
-			[
-				'key' => 'changedFields',
-				'label' => $this->l10n->t('Changed fields'),
-				'type' => 'list',
-				'help' => $this->l10n->t('For "object updated": start only when one of these properties changed. '
-					. 'Leave empty for every update.'),
-			],
-			[
-				'key' => 'transition',
-				'label' => $this->l10n->t('Transition'),
-				'type' => 'object',
-				'help' => $this->l10n->t('For "object transitioned": lists of names, as {"actions": [..], "from": [..], "to": [..]}. '
-					. 'Leave empty for every transition.'),
-			],
-			[
-				'key' => 'ignoreWritesFrom',
-				'label' => $this->l10n->t('Ignore writes from'),
-				'type' => 'list',
-				'help' => $this->l10n->t('Flows whose own writes do not start this one, by slug or id, '
-					. 'so two flows cannot keep starting each other.'),
-			],
+			$this->filterField(
+				key: 'scope',
+				label: $this->l10n->t('Scope'),
+				type: 'object',
+				help: $this->l10n->t('Which objects of the schema the flow is about, as {"property": "status", "value": "open"}. '
+					. 'It is recorded for the overview of rules and does not narrow what starts the flow.')
+			),
+			$this->filterField(
+				key: 'changedFields',
+				label: $this->l10n->t('Changed fields'),
+				type: 'list',
+				help: $this->l10n->t('For "object updated": start only when one of these properties changed. '
+					. 'Leave empty for every update.')
+			),
+			$this->filterField(
+				key: 'transition',
+				label: $this->l10n->t('Transition'),
+				type: 'object',
+				help: $this->l10n->t('For "object transitioned": lists of names, as {"actions": [..], "from": [..], "to": [..]}. '
+					. 'Leave empty for every transition.')
+			),
+			$this->filterField(
+				key: 'ignoreWritesFrom',
+				label: $this->l10n->t('Ignore writes from'),
+				type: 'list',
+				help: $this->l10n->t('Flows whose own writes do not start this one, by slug or id, '
+					. 'so two flows cannot keep starting each other.')
+			),
 		];
 	}//end filterFields()
+
+	/**
+	 * One optional filter field of the form.
+	 *
+	 * @param string $key   The config key.
+	 * @param string $label The translated label.
+	 * @param string $type  The field type, `list` or `object`.
+	 * @param string $help  The translated help text.
+	 *
+	 * @return array<string, string> The field description.
+	 */
+	private function filterField(string $key, string $label, string $type, string $help): array {
+		return [
+			'key'   => $key,
+			'label' => $label,
+			'type'  => $type,
+			'help'  => $help,
+		];
+	}//end filterField()
 
 	/**
 	 * The `event` field of the form.
