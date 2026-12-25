@@ -1,11 +1,11 @@
-# PRs the pool merge held at 2026-12-25T21:05:24Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-25T21:35:11Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 dossiq#7975 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
 dossiq#7976 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
 dossiq#7980 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n);
 hermiq#2633 not mergeable (CONFLICTING)
 larpinq#1469 not mergeable (CONFLICTING)
+learniq#3559 not mergeable (CONFLICTING)
 openregister#16502 not mergeable (CONFLICTING)
-openregister#16521 not mergeable (CONFLICTING)
 openregister#16549 new red: Hydra Gates;
 openregister#16570 new red: Hydra Gates;
 openregister#16611 new red: Hydra Gates;
@@ -14,6 +14,7 @@ openregister#16868 new red: Hydra Gates;
 openregister#16879 not mergeable (CONFLICTING)
 openregister#16882 new red: Hydra Gates;
 openregister#16883 new red: Hydra Gates;
+openregister#16886 new red: Hydra Gates;
 openregister#16895 new red: Hydra Gates;
 openregister#16912 new red: Hydra Gates;
 openregister#16913 not mergeable (CONFLICTING)
@@ -30,4 +31,5 @@ openregister#17091 new red: Hydra Gates;
 openregister#17096 new red: Hydra Gates;
 openregister#17149 new red: Hydra Gates;
 portaliq#4846 not mergeable (CONFLICTING)
+portaliq#5013 not mergeable (CONFLICTING)
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
