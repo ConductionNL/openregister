@@ -148,3 +148,5 @@
 2026-12-25T17:04:56Z rc-6 end none no story built: dossiq#10351 blocked on draft #10352, openregister#16989 and .github#1199/#1201 already have open PRs
 - 2026-12-25T17:04:56Z rc-6 run-end 15m reason:other: every pickable story was already built or blocked, review queue empty stories:ConductionNL/dossiq#10351,ConductionNL/openregister#16989,ConductionNL/.github#1199,ConductionNL/.github#1201
 2026-12-25T18:02:32Z rc-6 start
+2026-12-25T18:16:22Z rc-6 end ConductionNL/learniq#3639 fixed gate 64 in PR #3640, gate 122 still open
+- 2026-12-25T18:16:22Z rc-6 run-end 19m reason:other: reviews done (queue empty), remaining ready stories are waiting on merges or need splitting stories:ConductionNL/learniq#3639,ConductionNL/portaliq#5198
