@@ -250,3 +250,5 @@
 2026-12-25T02:42:46Z cb-1 end ConductionNL/nextcloud-vue#3674 already fixed by PR 3675; released
 - 2026-12-25T02:42:46Z cb-1 run-end 12m reason:other: stackiq#3041 waits on #3028/#3039, nextcloud-vue#3674 already had PR 3675; review queue empty stories:ConductionNL/stackiq#3041,ConductionNL/nextcloud-vue#3674
 2026-12-25T03:39:00Z cb-1 start
+2026-12-25T03:40:18Z cb-1 end ConductionNL/openregister#16570 approved+gated, merge blocked by auto mode; keepiq#2360 too large to review
+- 2026-12-25T03:40:18Z cb-1 run-end 9m reason:other: merge of openregister#16570 denied by auto mode; review queue only keepiq#2360 (384 files) stories:none
