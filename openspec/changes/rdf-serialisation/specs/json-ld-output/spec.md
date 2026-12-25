@@ -4,7 +4,7 @@
 
 ### Requirement: `@id` MUST be the object's thing IRI, distinct from its document IRI
 
-Each serialized object MUST carry `@id` set to the thing IRI `{doc}#this`, where `{doc}` is the object's canonical document URI (`ObjectEntity.uri`, else the absolute URL of the object's `objects#show` route). The document `{doc}` MUST appear as its own node typed `foaf:Document` and `or:ObjectDocument`, carrying `foaf:primaryTopic` to the thing and the record metadata that `@self` held as `or:` terms (`or:register`, `or:schema`, `or:version`, `or:published`, `or:urn`, ...); the thing MUST carry `foaf:isPrimaryTopicOf` to the document and MUST NOT carry `or:` record metadata. The URN MUST remain the literal of `or:urn` on the document node, never an `@id`. When the app config `openregister.ld_legacy_ids` is `true` the serializer MUST emit the single-node output with `@id = {doc}` that shipped before this change; the switch is deprecated on arrival and removed one release later. The thing IRI MUST be the same in every RDF syntax of `rdf-serialisation`.
+Each serialized object MUST carry `@id` set to the thing IRI `{doc}#this`, where `{doc}` is the object's canonical document URI (`ObjectEntity.uri`, else the absolute URL of the object's `objects#show` route). The document `{doc}` MUST appear as its own node typed `foaf:Document` and `or:ObjectDocument`, carrying `foaf:primaryTopic` to the thing and the record metadata that `@self` held as `or:` terms (`or:register`, `or:schema`, `or:version`, `or:published`, `or:urn`, ...); the thing MUST carry `foaf:isPrimaryTopicOf` to the document and MUST NOT carry `or:` record metadata. The URN MUST remain the literal of `or:urn` on the document node, never an `@id`. There MUST be no configuration that restores the single-node output; `{doc}` and `{doc}#this` MUST both be accepted as the same object on input. The release notes of the release that ships this requirement and `docs/Features/json-ld.md` MUST call the `@id` change out as breaking for consumers that compare `@id` values, with a before and after example. The thing IRI MUST be the same in every RDF syntax of `rdf-serialisation`.
 
 #### Scenario: Thing and document nodes
 - GIVEN an object with `uri = 'https://nc.example.org/index.php/apps/openregister/api/objects/personen/persoon/550e8400'`
@@ -25,11 +25,17 @@ Each serialized object MUST carry `@id` set to the thing IRI `{doc}#this`, where
 - THEN the relation value is the related object's document URL plus `#this`
 - @e2e exclude a machine-readable representation with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testRelationRendersThingIri
 
-#### Scenario: Legacy switch restores the old shape
-- GIVEN `openregister.ld_legacy_ids = true`
-- WHEN an object is serialized
-- THEN the output is byte for byte the single-node shape with `@id = {doc}` that shipped before this change
-- @e2e exclude a compatibility rule with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\JsonLd\JsonLdSerializerTest::testLegacySwitchKeepsOldOutput
+#### Scenario: The break is written down
+- GIVEN the release that ships the thing and document split
+- WHEN its release notes and `docs/Features/json-ld.md` are read
+- THEN both carry a "Breaking" paragraph naming the `#this` suffix, the stripped-fragment fetch that still works, and the new document node, with a before and after example
+- @e2e exclude a documentation rule with no screen; asserted by phpunit:Docs\JsonLdBreakingNoteTest::testReleaseNotesAndDocsCarryTheBreakingParagraph (string presence)
+
+#### Scenario: Old IRI form accepted on input
+- GIVEN a PUT body whose subject is `{doc}` without `#this`
+- WHEN it reaches the objects API
+- THEN it updates that object
+- @e2e exclude a compatibility rule with no screen; asserted by phpunit:Service\Rdf\TypeDispatcherTest::testDocumentIriAndThingIriAreTheSameObject
 
 #### Scenario: The same IRI in every syntax
 - GIVEN the same object

@@ -134,7 +134,7 @@ Every RDF response carries `Content-Type` with `charset=utf-8`, `Vary: Accept`, 
 
 Datatypes follow the context's coercions: `xsd:date`, `xsd:dateTime`, `xsd:boolean`, `xsd:integer`, `xsd:decimal` as the context already declares, `@id` for relations. A JSON number without a coercion becomes `xsd:integer` or `xsd:double` per the JSON-LD algorithm. `_meta=false` strips the `or:` triples of the document node before serialisation; the default is `_meta=true` for every schema (Ruben, 25 Dec 2026: one default everywhere, GGM users pass `_meta=false`).
 
-The class takes a JSON-LD array and returns quads. It knows nothing of registers or entities, so the SPARQL design can call it on the rows a magic query returns.
+The class takes a JSON-LD array and returns quads. It knows nothing of registers or entities, so the SPARQL design (`sparql-endpoint`, PR #17093) calls it on the rows a magic query returns: its `SparqlResultMapper` materialises CONSTRUCT and DESCRIBE results by rendering each matched object through `JsonLdSerializer` and `QuadsFromJsonLd`, then writes them with the `RdfSerialiserRegistry` of this change, so a DESCRIBE of an object and a GET of the same object in Turtle are isomorphic. Nested nodes that SPARQL needs to address get skolem IRIs on the document, `{doc}#this/{propertyPath}` (for example `{doc}#this/adres`), because a second `#` after `{doc}#this` would not be a valid IRI; `QuadsFromJsonLd` emits those IRIs for nested `type: object` values instead of blank nodes so both changes name a nested node the same way.
 
 Per-page cost: one `toRdf()` over a document of at most `_limit` nodes (the API caps `_limit`; ADR-058 default 100). Lane L2 measures a 100-object page in Turtle against the same page as JSON and reports the ratio; the budget is a factor of 3 or less and under 500 ms added at p95 on the reference instance.
 
@@ -317,7 +317,7 @@ Quads are grouped by subject. A subject that is a document IRI (`{doc}` without 
 - Relation terms (`"@type": "@id"` in the context) are reduced to UUIDs when they match the own pattern (with or without `#this`), else kept as URL strings.
 - A term the context does not know (a predicate IRI that compacted to a full IRI or a foreign prefix) is a **dropped** row: `{subject, predicate, value, reason: "no property maps to this predicate"}`. This is the trap in the brief: OpenRegister drops undeclared properties on save without a word, so the mapper must say it first.
 - A literal whose datatype the property's type cannot hold (`xsd:dateTime` into an `integer`) is passed through to the engine's validation, which answers with the JSON validation error, so the mapper does not duplicate the validator. A literal with a datatype the context does not coerce is passed as its lexical string.
-- Nested `type: object` properties absorb a blank node whose predicates compact to the nested properties; an array property with `@set` or several values collects every value in order of appearance (RDF has no order; a `rdf:List` is unrolled in list order, and the report says `list order used`).
+- Nested `type: object` properties absorb a blank node, or a skolem node `{doc}#this/{property}` (section 4.3), whose predicates compact to the nested properties; an array property with `@set` or several values collects every value in order of appearance (RDF has no order; a `rdf:List` is unrolled in list order, and the report says `list order used`).
 
 ### 8.4 Language tags
 
@@ -405,7 +405,7 @@ Nothing stored changes. Relation properties hold UUIDs, URLs or URNs; `ObjectEnt
 
 - **Redirects:** none needed. The old `@id` is the document URL and keeps answering `200`. No URL disappears.
 - **Both forms accepted on input.** The reverse mapper and the relation reducer treat `{doc}` and `{doc}#this` as the same object (section 3.4), so a document written against the old output imports unchanged, and a stored URL relation to `{doc}` still renders as a relation.
-- **Legacy output switch for one release.** `openregister.ld_legacy_ids` (app config, default `false`) restores the single-node, `@id = {doc}` output for a consumer that cannot update in time. It is announced as deprecated in the changelog of the release that ships L0 and removed in the next. The switch changes `JsonLdSerializer::resolveId()` and `buildNode()` only; every RDF syntax follows because they derive from the JSON-LD.
+- **No legacy switch.** Ruben (25 Dec 2026): the split ships at once, with no configuration that restores the old shape. The release notes of the release that ships L0 open with a "Breaking" entry that says, in one paragraph: `@id` now ends in `#this`; a consumer that compares stored `@id` values to new output must strip or add the fragment; the URL itself still answers; a document node appears beside each object. `docs/Features/json-ld.md` carries the same paragraph under "Identity" with a before and after example.
 - **Re-emitting references.** Nothing to re-emit: references are stored as UUIDs and rendered at read time, so the day L0 ships every relation renders as a thing IRI.
 
 ### 12.4 Contexts and provenance
@@ -433,7 +433,7 @@ Small, inside existing screens; see `screens.md`. Export dialog: the RDF formats
 | GGM importer writes fewer property IRIs than this profile needs | L3 asserts and completes the importer's term map; the test fixture is a real GGM diagram file. |
 | A municipality's Turtle uses predicates GGM defines but the schema does not declare | Reported as `dropped` with the predicate IRI, visible in the dry run, never silent. `strict=true` for pipelines that must not lose data. |
 | Partial success on bulk ingest confuses clients | `207` when any subject failed, `200` only when none did; the report is the body in both cases. |
-| A JSON-LD consumer breaks on `#this` | Compatibility window of section 12.3; both forms accepted on input for good. |
+| A JSON-LD consumer breaks on `#this` | Called out as breaking in the release notes and the docs (section 12.3); both IRI forms accepted on input for good; no fleet consumer found on 25 Dec 2026. |
 | An LDP client expects complete containment | The docs sentence of 7.1 and the `hydra:` paging links; a client that follows `hydra:next` sees everything. |
 | `createRelated` across registers writes where the caller did not expect | Opt-in, the dry run names every target register and schema, and the engine decides each create. |
 
@@ -454,10 +454,10 @@ Small, inside existing screens; see `screens.md`. Export dialog: the RDF formats
 13. `207` on partial bulk success.
 14. `or:sameAs` for foreign subject IRIs.
 
+15. The fragment is `#this`.
+16. `If-Match` on PUT is honoured, not required.
+17. No legacy switch: the thing and document split ships at once; both IRI forms stay accepted on input; the release notes and the docs call the `@id` change out as breaking for consumers that compare `@id` values (section 12.3).
+
 Overriding rule: RDF output and ingest are adapters on the magic engine, no own store, no own RBAC (section 2, invariant 3).
 
-### Still open
-
-- **Fragment name.** `#this` is proposed. `#it` and `#id` are the alternatives; the choice is cosmetic but permanent. Recommendation: `#this`.
-- **`If-Match` required on PUT?** LDP lets a server require it. This design accepts a PUT without it, as the JSON API does. Requiring it would make LDP clients safer and JSON clients fail. Recommendation: not required; revisit if two clients ask.
-- **Legacy switch lifetime.** One release is proposed. Recommendation: one release, removed in the next, unless a named consumer asks for more.
+Nothing is open.
