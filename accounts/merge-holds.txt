@@ -1,47 +1,28 @@
-# PRs the pool merge held at 2026-12-25T10:48:16Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-25T11:22:58Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2364 not mergeable (CONFLICTING)
 buildiq#2539 not mergeable (CONFLICTING)
 design-system#19 not mergeable (CONFLICTING)
-design-system#27 not mergeable (CONFLICTING)
 design-system#28 not mergeable (CONFLICTING)
 dossiq#10170 not mergeable (CONFLICTING)
-dossiq#10399 new red: check;
 hermiq#2551 new red: Hydra Gates;
 hermiq#2552 new red: Hydra Gates;
 integriq#5129 not mergeable (CONFLICTING)
-integriq#5149 new red: Security (composer);
 integriq#5194 not mergeable (CONFLICTING)
 launchpad#3706 not mergeable (CONFLICTING)
 launchpad#3708 not mergeable (CONFLICTING)
-nextcloud-vue#3660 new red: Frontend Tests (unit) Quality Report;
 nextcloud-vue#3666 new red: Frontend Tests (unit) Quality Report;
-nextcloud-vue#3670 new red: Frontend Tests (unit) Quality Report;
 openregister#16211 not mergeable (CONFLICTING)
 openregister#16492 not mergeable (CONFLICTING)
-openregister#16883 new red: Hydra Gates;
 openregister#16886 new red: Hydra Gates;
 openregister#17052 new red: Hydra Gates;
-openregister#17074 new red: Hydra Gates;
 openregister#17082 new red: Frontend Tests (unit);
 pipelinq#5286 not mergeable (CONFLICTING)
 pipelinq#5589 not mergeable (CONFLICTING)
 planninq#1528 not mergeable (CONFLICTING)
 portaliq#4324 not mergeable (CONFLICTING)
-portaliq#5003 new red: check;
-portaliq#5007 new red: check;
-portaliq#5032 new red: check;
-portaliq#5033 new red: check;
-portaliq#5036 new red: check;
-portaliq#5038 new red: check;
-portaliq#5049 new red: check;
-portaliq#5054 new red: check;
 portaliq#5070 not mergeable (CONFLICTING)
-portaliq#5072 new red: check;
-portaliq#5073 new red: check;
-portaliq#5142 new red: check;
-portaliq#5150 new red: check;
+portaliq#5193 not mergeable (CONFLICTING)
 shillinq#4213 new red: PHP Quality (phpstan);
-shillinq#4215 new red: PHP Quality (phpstan);
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
 thematiq#3219 not mergeable (CONFLICTING)
 thematiq#3221 not mergeable (CONFLICTING)
