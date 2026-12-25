@@ -991,3 +991,7 @@
 2026-12-25T09:26:16Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
 2026-12-25T09:26:23Z planninq feature/refactoring #1733 held: new red: Hydra Gates Quality Report;
 2026-12-25T09:26:25Z planninq feature/refactoring #1733 red told on planninq#1740 (story #1749)
+2026-12-25T10:52:21Z openregister feature/performance #17077 held: new red: Frontend Tests (unit);
+2026-12-25T10:52:29Z openregister feature/performance #17077 red told on openregister#16949 (story #17090)
+2026-12-25T10:52:47Z openregister feature/test-coverage #16934 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T10:53:06Z dossiq feature/performance #10406 held: new red: Frontend Tests (unit);
