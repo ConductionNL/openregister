@@ -107,6 +107,16 @@ use OCP\AppFramework\Db\Entity;
 class FlowRun extends Entity implements JsonSerializable {
 
 	/**
+	 * The context key of the steps' resume slots ({@see \OCA\OpenRegister\Service\Flow\FlowResumeState}).
+	 */
+	public const RESUME_STATE_KEY = 'resumeState';
+
+	/**
+	 * The resume slot key of the progress a step that runs in slices keeps.
+	 */
+	public const PROGRESS_KEY = 'progress';
+
+	/**
 	 * Statuses a run can hold.
 	 *
 	 * `suspended` is the one the engine did not previously have: the run is
