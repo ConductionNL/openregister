@@ -236,3 +236,6 @@
 2026-12-24T23:56:28Z jc-5 start
 2026-12-24T23:59:19Z jc-5 end ConductionNL/dossiq#10396 reviewed, approved and merged (3630944e); integriq#5085 reviewed but post/merge blocked by auto-mode classifier, claim left to expire
 - 2026-12-24T23:59:19Z jc-5 run-end 12m reason:other: auto mode blocked approving/merging a promotion PR into main stories:none
+2026-12-25T00:55:44Z jc-5 start
+2026-12-25T00:57:57Z jc-5 end ConductionNL/integriq#5085 review read in full, APPROVE+merge blocked by auto mode
+- 2026-12-25T00:57:57Z jc-5 run-end 12m reason:other: auto mode blocked posting review/merge stories:none

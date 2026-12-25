@@ -31,3 +31,4 @@
 2026-12-25T00:34:28Z rc-2 start
 2026-12-25T00:38:32Z rc-2 end ConductionNL/filinq#3108 DocumentEventTranslator cleared (e83a8138f), tests not run (no vendor)
 - 2026-12-25T00:38:32Z rc-2 run-end 25m reason:other: time budget, review queue only held an oversized promotion stories:ConductionNL/filinq#3108,ConductionNL/dossiq#10351
+2026-12-25T00:56:09Z rc-5 start
