@@ -41,3 +41,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-25T23:50:01Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-25T23:52:49Z bb-2 end ConductionNL/openregister#16965 PR #17237 two units to two params
+- 2026-12-25T23:52:49Z bb-2 run-end 25m reason:other: little buildable work (queue empty, most stories already have PRs awaiting review) stories:ConductionNL/openregister#16965
