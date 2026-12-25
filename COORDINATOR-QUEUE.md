@@ -1,0 +1,1 @@
+- 2026-12-25T09:58:34Z app-stackiq (pool cc-8) READY stackiq#3012 head 468bbb9: CI green; ag-3's approval (34f39ed) dismissed by the gate-122 split of currentOrganisationSummary (ag-3's override fix had pushed it to 19 NLOC / McCabe 6); needs a re-review
