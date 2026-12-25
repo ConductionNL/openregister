@@ -51,6 +51,8 @@ final class NearDuplicateSearch {
 	 * @param float|null $threshold A caller-supplied score cut-off, or null for the configured one.
 	 *
 	 * @return JSONResponse `groups` and `notCompared`; 400 for a bad scope, 401 without a user, 503 without a scope service.
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function groups(?float $threshold): JSONResponse {
 		$refusal = $this->refusal();
