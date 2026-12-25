@@ -232,3 +232,6 @@
 2026-12-25T01:01:12Z cc-4 start
 2026-12-25T01:03:00Z cc-4 end ConductionNL/portaliq#5154 promotion checks still running, claim released
 - 2026-12-25T01:03:00Z cc-4 run-end 8m reason:other: review queue holds only >1500-line promotion PRs; story waits on CI stories:ConductionNL/portaliq#5154
+2026-12-25T02:00:42Z cc-4 start
+2026-12-25T02:01:59Z cc-4 end ConductionNL/humaniq#1760 reviewed in full, no findings; APPROVE post and merge refused by auto mode, not retried
+- 2026-12-25T02:01:59Z cc-4 run-end 8m reason:other: auto mode refused the review post and merge stories:none
