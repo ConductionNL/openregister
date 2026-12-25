@@ -832,3 +832,5 @@
 2026-12-25T08:50:19Z rc-3 end ConductionNL/opencatalogi#3896 PR #3915 importOf refactor
 - 2026-12-25T08:50:19Z rc-3 run-end 25m reason:tool-limit stories:ConductionNL/opencatalogi#3896
 2026-12-25T09:41:00Z rc-3 start
+2026-12-25T10:01:07Z rc-3 end ConductionNL/nextcloud-vue#3675 reviewed+approved (merge left for round); ConductionNL/openregister#16482 conflicts resolved, FIXED posted
+- 2026-12-25T10:01:07Z rc-3 run-end 35m reason:other: review queue held only conflict PRs, two reviewed, story builds too big for the time left stories:none
