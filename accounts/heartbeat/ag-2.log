@@ -223,3 +223,5 @@
 2026-12-25T19:42:33Z ag-2 end ConductionNL/opencatalogi#3932 review not posted (blocked by auto mode), claim released; larpinq#1472 approved
 - 2026-12-25T19:42:33Z ag-2 run-end 25m reason:other: review post of opencatalogi#3932 blocked by auto mode stories:ConductionNL/larpinq#1472,ConductionNL/opencatalogi#3932
 2026-12-25T20:28:55Z ag-2 start
+2026-12-25T20:32:14Z ag-2 end ConductionNL/larpinq#1465 closed after promotion #1443 merged
+- 2026-12-25T20:32:14Z ag-2 run-end 14m reason:no-ready-story (every ready story already has a PR in flight or waits on review/merge) stories:ConductionNL/larpinq#1465
