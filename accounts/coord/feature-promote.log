@@ -803,3 +803,26 @@
 2026-12-25T05:28:12Z launchpad feature/performance #4619 held: needs a bypass (ruleset blocks a normal merge)
 2026-12-25T05:28:17Z launchpad feature/refactoring #4577 held: needs-review: needs a reviewer (author coordinator, head 2b9696d3)
 2026-12-25T05:28:32Z planninq feature/performance #1732 held: needs-review: needs a reviewer (author coordinator, head 8264183f)
+2026-12-25T06:00:14Z openregister feature/test-coverage #16934 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T06:00:24Z dossiq feature/performance #10406 held: new red: l10n coverage (en.json);
+2026-12-25T06:00:37Z pipelinq feature/performance #5624 held: new red: Hydra Gates;
+2026-12-25T06:00:45Z shillinq feature/refactoring #4209 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T06:00:59Z integriq feature/performance #5085 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T06:01:02Z integriq feature/refactoring #5224 held: new red: PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T06:01:05Z integriq feature/refactoring #5224 red told on integriq#5155 (story #5225)
+2026-12-25T06:01:22Z learniq feature/performance #3559 held: needs-review: needs a reviewer (author coordinator, head 4ae3f211)
+2026-12-25T06:01:29Z learniq feature/test-coverage #3598 held: changes: changes requested by ag-8 on head 59d2c4ca
+2026-12-25T06:01:31Z portaliq feature/performance #5179 held: new red: Hydra Gates;
+2026-12-25T06:01:39Z portaliq feature/refactoring #4846 held: needs-review: needs a reviewer (author coordinator, head 306ee231)
+2026-12-25T06:01:44Z portaliq feature/test-coverage #4847 held: changes: changes requested by ag-7 on head 4573b771
+2026-12-25T06:02:02Z filinq feature/test-coverage #3007 held: changes: changes requested by ag-8 on head cf9e8716
+2026-12-25T06:02:15Z decidiq feature/performance #3198 held: handed-back: fixed by ag-8, waits for coordinator to accept (head 487b00c0)
+2026-12-25T06:02:23Z keepiq feature/performance #2490 held: handed-back: fixed by cb-8, waits for coordinator to accept (head 163633da)
+2026-12-25T06:02:39Z keepiq feature/refactoring #2360 held: needs-review: needs a reviewer (author coordinator, head f77263e0)
+2026-12-25T06:03:06Z buildiq feature/performance #2572 held: handed-back: fixed by cc-7, waits for coordinator to accept (head 4fe92b09)
+2026-12-25T06:03:24Z hermiq feature/performance #2551 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T06:03:33Z hermiq feature/test-coverage #2552 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T06:03:50Z launchpad feature/performance #4619 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T06:04:01Z larpinq feature/performance #1460 held: needs-review: needs a reviewer (author coordinator, head 8140dac9)
+2026-12-25T06:04:12Z planninq feature/refactoring #1733 held: new red: PHP Quality (phpstan) PHP Quality (psalm) Quality Report;
+2026-12-25T06:04:14Z planninq feature/refactoring #1733 red told on planninq#1740 (story #1749)

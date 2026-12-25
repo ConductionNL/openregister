@@ -240,3 +240,5 @@
 2026-12-25T04:58:39Z cb-4 start
 2026-12-25T05:01:00Z cb-4 end none no story built: 3672/3674 already have PRs (own account), 10349 needs memcache stack, 3113 covered by cb-7
 - 2026-12-25T05:01:00Z cb-4 run-end 17m reason:other: review queue holds only oversize promotion PRs and PRs by own account; ready stories already have PRs or need a bench stack stories:none
+- 2026-12-25T06:04:39Z cb-4 end ConductionNL/nextcloud-vue#3674 duplicate of #3675, released; merge of openregister#16570 denied by auto mode
+- 2026-12-25T06:04:39Z cb-4 run-end 12m reason:other: merge denied by auto mode, story already had a PR stories:ConductionNL/nextcloud-vue#3674
