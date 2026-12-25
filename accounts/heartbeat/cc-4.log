@@ -242,3 +242,5 @@
 2026-12-25T04:02:47Z cc-4 end ConductionNL/hermiq#2624 already fixed by PR #2625 (c52454f), PHPUnit green on #2633; story closed
 - 2026-12-25T04:02:47Z cc-4 run-end 14m reason:other: no reviewable PR (3 promotion PRs over 1500 lines); closed hermiq#2624 (already done); refactor stories too large for remaining time stories:ConductionNL/hermiq#2624
 2026-12-25T05:01:22Z cc-4 start
+2026-12-25T05:02:52Z cc-4 end ConductionNL/portaliq#5081 released: needs reference stack (cc-1 and cc-3 released it earlier)
+- 2026-12-25T05:02:52Z cc-4 run-end 6m reason:other: no buildable story (review queue holds only 3 promotion PRs above 1500 lines; assigned stories need the reference stack or a Nextcloud stack) stories:none
