@@ -1196,3 +1196,20 @@
 2026-12-25T17:40:35Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
 2026-12-25T17:40:47Z larpinq feature/refactoring #1443 held: new red: PHP Quality (phpmd);
 2026-12-25T17:40:58Z versioniq feature/refactoring #1215 held: new red: Hydra Gates Quality Report;
+2026-12-25T18:05:37Z dossiq feature/refactoring #10170 held: new red: Install packages on a clean instance;
+2026-12-25T18:05:52Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T18:06:39Z portaliq feature/refactoring #4846 held: new red: Hydra Gates;
+2026-12-25T18:06:44Z portaliq feature/refactoring #4846 red told on portaliq#5080 (story #5198)
+2026-12-25T18:06:50Z portaliq feature/test-coverage #4847 held: new red: validate;
+2026-12-25T18:07:06Z thematiq feature/refactoring #3773 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T18:07:26Z filinq feature/refactoring PROMOTED #2988
+2026-12-25T18:08:03Z buildiq feature/refactoring #2539 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T18:08:09Z hermiq feature/performance #2551 held: new red: Vue Quality (eslint) lint-check;
+2026-12-25T18:08:16Z hermiq feature/refactoring #2521 held: new red: PHP Quality (phpstan) PHP Quality (psalm) Vue Quality (eslint) lint-check;
+2026-12-25T18:08:19Z hermiq feature/refactoring #2521 red told on hermiq#2594 (story #2632)
+2026-12-25T18:08:32Z hermiq feature/test-coverage #2552 held: needs-review: needs a reviewer (author coordinator, head 50952692)
+2026-12-25T18:08:38Z stackiq feature/refactoring #3009 held: new red: PHP Quality (psalm);
+2026-12-25T18:08:40Z stackiq feature/refactoring #3009 red told on stackiq#3016 (story #3041)
+2026-12-25T18:09:02Z launchpad feature/refactoring PROMOTED #4577
+2026-12-25T18:09:20Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-25T18:09:41Z versioniq feature/refactoring #1215 held: new red: Hydra Gates Quality Report;
