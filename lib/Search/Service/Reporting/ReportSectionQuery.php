@@ -255,6 +255,8 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $section The section.
 	 *
 	 * @return array<int, array<string, mixed>>|null The list, null when the section names none.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public static function metricsList(array $section): ?array {
 		$metrics = ($section['metrics'] ?? null);
@@ -273,14 +275,20 @@ class ReportSectionQuery {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When an entry is malformed or names an unknown metric.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertMetrics(array $section): void {
 		if (array_key_exists('metrics', $section) === false) {
 			return;
 		}
 
-		$metrics = (is_array($section['metrics']) === true ? $section['metrics'] : []);
-		$layout  = new AggregationLayout(groupBy: ['field' => (string)($section['groupBy'] ?? '')], metrics: $metrics);
+		$metrics = [];
+		if (is_array($section['metrics']) === true) {
+			$metrics = $section['metrics'];
+		}
+
+		$layout = new AggregationLayout(groupBy: ['field' => (string)($section['groupBy'] ?? '')], metrics: $metrics);
 		AggregationQuery::create(metric: AggregationQuery::METRIC_COUNT, field: null, filter: [], layout: $layout);
 	}//end assertMetrics()
 
