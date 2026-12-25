@@ -288,6 +288,9 @@ def verdict(o, r, pr, author=None):
     if last["verdict"] == "CHANGES":
         return "changes", f"changes requested by {last['worker']} on head {last['sha'][:8]}", valid
     if last["verdict"] == "FIXED":
+        if author == "coordinator":
+            # A promotion has no author worker to accept a fix: a second worker reviews the fixed head instead.
+            return "needs-review", f"fixed by {last['worker']}; a second worker reviews the fix (promotion)", []
         if any(x["at"] > last["at"] for x in accepts):
             return "approved", f"fixed by {last['worker']}, accepted by {author} (head {last['sha'][:8]})", valid
         return "handed-back", f"fixed by {last['worker']}, waits for {author} to accept (head {last['sha'][:8]})", valid
