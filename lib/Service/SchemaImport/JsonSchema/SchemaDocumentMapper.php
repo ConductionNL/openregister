@@ -106,7 +106,7 @@ class SchemaDocumentMapper
      *
      * @return array<string, mixed> The schema with `properties` and `required` merged.
      */
-    private function flatten(array $document, array $scope, ?array &$warnings = null, int $depth = 0): array
+    private function flatten(array $document, array $scope, array &$warnings, int $depth = 0): array
     {
         $document += ['properties' => (array) ($document['properties'] ?? []), 'required' => (array) ($document['required'] ?? [])];
         foreach ((array) ($document['allOf'] ?? []) as $member) {
