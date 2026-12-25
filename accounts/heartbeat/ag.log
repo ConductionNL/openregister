@@ -27,3 +27,5 @@
 - 2026-12-25T16:18:41Z ag-7 run-end 16m reason:other: review queue down to conflicts, assigned stories all waiting on merges or reviews, run stopped while the sandbox clock was unreliable stories:ConductionNL/openregister#16991,ConductionNL/hydra#854,ConductionNL/dossiq#10351,ConductionNL/learniq#3625,ConductionNL/integriq#5244,ConductionNL/.github#1199,ConductionNL/.github#1185,ConductionNL/hermiq#2649
 2026-12-25T16:37:40Z ag-3 start
 2026-12-25T17:21:48Z ag-1 start
+2026-12-25T17:25:21Z ag-1 end ConductionNL/openregister#16978 split one interface, PR opened
+- 2026-12-25T17:25:21Z ag-1 run-end 25m reason:other: remaining ready stories already have PRs awaiting review/merge or need a reference stack stories:ConductionNL/openregister#16978

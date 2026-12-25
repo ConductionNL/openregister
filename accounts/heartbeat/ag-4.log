@@ -194,3 +194,6 @@
 2026-12-25T16:42:48Z ag-4 start
 2026-12-25T17:20:53Z ag-4 end ConductionNL/learniq#3625 PR #3637 clears gates 64 and 122 on the learniq promotion (also #3638); PRs: dossiq#10429, larpinq#1471; reviews: integriq#5255, opencatalogi#3926, design-system#27, shillinq#4277, portaliq#4324 and integriq#5037, #5031 fixed, portaliq#5070 changes
 - 2026-12-25T17:20:53Z ag-4 run-end 40m reason:story-done-next-taken stories:ConductionNL/learniq#3625,ConductionNL/learniq#3638,ConductionNL/dossiq#10407,ConductionNL/larpinq#1465
+2026-12-25T17:42:01Z ag-4 start
+2026-12-25T17:46:36Z ag-4 end ConductionNL/hermiq#2649 fixed lint errors on feature/test-coverage (5095269), promotion #2552 needs fresh review
+- 2026-12-25T17:46:36Z ag-4 run-end 25m reason:other: context budget, nothing more fit stories:ConductionNL/hermiq#2649
