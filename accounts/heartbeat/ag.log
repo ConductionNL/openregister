@@ -2208,3 +2208,5 @@
 - 2026-12-25T05:15:59Z ag-8 run-end 22m reason:other: review post+merge blocked by sandbox permission guard stories:ConductionNL/hermiq#2605,ConductionNL/humaniq#1750
 2026-12-25T05:20:55Z ag-1 start
 - 2026-12-25T05:22:46Z ag-1 run-end 8m reason:other: auto mode blocked posting review/merge on thematiq#3771; no story built stories:
+2026-12-25T05:57:10Z ag-6 start
+2026-12-25T06:02:52Z ag-7 start
