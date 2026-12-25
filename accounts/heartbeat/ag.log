@@ -11,3 +11,5 @@
 2026-12-25T21:45:11Z ag-8 end ConductionNL/openregister#17163 conditions, classify and rows sections built; ready PR openregister#17204 (head b3c4ad34) awaits review
 - 2026-12-25T21:45:11Z ag-8 run-end 34m reason:story-done-next-taken stories:ConductionNL/openregister#17163
 2026-12-25T21:47:30Z ag-8 end ConductionNL/openregister#17163 after run-end: ratchet CI failed on 40 new units; PR #17204 back to draft with refactor plan, next run does it
+2026-12-25T21:48:55Z ag-5 start pat-check MISMATCH (no PAT in env, source=default, token user algorithm-conduction)
+- 2026-12-25T21:48:55Z ag-5 run-end 1m reason:other: pat-check MISMATCH, no GitHub writes allowed stories:none
