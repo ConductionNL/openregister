@@ -1237,3 +1237,18 @@
 2026-12-25T20:44:16Z hermiq feature/refactoring #2521 held: new red: PHP Quality (phpstan) PHP Quality (psalm) Vue Quality (eslint) lint-check;
 2026-12-25T20:44:28Z stackiq feature/refactoring #3009 held: new red: Hydra Gates;
 2026-12-25T20:44:33Z stackiq feature/refactoring #3009 red told on stackiq#3016 (story #3041)
+2026-12-25T21:07:08Z dossiq feature/refactoring #10170 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T21:07:22Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T21:07:44Z shillinq feature/refactoring #4209 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-25T21:08:00Z integriq feature/refactoring #5224 held: needs-review: needs a reviewer (author coordinator, head ab5dedf9)
+2026-12-25T21:08:25Z portaliq feature/test-coverage #4847 held: new red: Vue Quality (eslint) lint-check;
+2026-12-25T21:08:28Z portaliq feature/test-coverage #4847 red told on portaliq#5080 (story #5194)
+2026-12-25T21:08:46Z thematiq feature/refactoring #3773 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T21:09:04Z filinq feature/test-coverage #3007 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T21:09:25Z buildiq feature/refactoring #2539 held: new red: PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-25T21:09:43Z hermiq feature/performance #2551 held: new red: Vue Quality (eslint) lint-check;
+2026-12-25T21:09:47Z hermiq feature/performance #2551 red told on hermiq#2594 (story #2656)
+2026-12-25T21:09:54Z hermiq feature/refactoring #2521 held: new red: PHP Quality (psalm) Vue Quality (eslint) lint-check;
+2026-12-25T21:09:57Z hermiq feature/refactoring #2521 red told on hermiq#2594 (story #2632)
+2026-12-25T21:10:23Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-25T21:10:54Z versioniq feature/refactoring #1215 held: needs a bypass (ruleset blocks a normal merge)
