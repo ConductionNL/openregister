@@ -267,3 +267,5 @@
 2026-12-25T12:58:42Z cb-3 end ConductionNL/integriq#5238 PR integriq#5243 opened (eslint copyright header)
 - 2026-12-25T12:58:42Z cb-3 run-end 12m reason:one story done, review queue only dependabot, state push contention stories:ConductionNL/integriq#5238
 2026-12-25T13:53:23Z cb-3 start
+2026-12-25T13:54:47Z cb-3 end - no story built; promotion stories already have PRs awaiting merge
+- 2026-12-25T13:54:47Z cb-3 run-end 8m reason:other: week budget at 97%, review queue empty, top stories already have PRs awaiting merge stories:none
