@@ -219,3 +219,5 @@
 2026-12-25T18:55:37Z rc-4 end ConductionNL/versioniq#1219 PR #1224 opened (seven gate 122 units); opencatalogi#3923, integriq#5238/#5251, launchpad#4742, keepiq#2500 already covered by open or merged PRs, claims released
 - 2026-12-25T18:55:37Z rc-4 run-end 20m reason:story-done-next-taken stories:ConductionNL/versioniq#1219
 2026-12-25T19:51:14Z rc-4 start
+2026-12-25T19:55:40Z rc-4 end ConductionNL/keepiq#2501 approved (gate 7 exemptions and gate 122 refactors checked); learniq#3639 covered by PR #3640 awaiting CI, openregister#17087 lost to another account, stackiq#3041 blocked on gate 122 work in #3028/#3039/#3047, claims released
+- 2026-12-25T19:55:40Z rc-4 run-end 25m reason:other: no pickable story left (covered, taken or blocked) stories:ConductionNL/keepiq#2501
