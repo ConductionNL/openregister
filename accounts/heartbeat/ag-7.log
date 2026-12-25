@@ -206,3 +206,4 @@
 2026-12-25T20:04:57Z ag-7 start
 2026-12-25T20:25:47Z ag-7 end ConductionNL/integriq#5240 draft PR #5260 head d6277472: case description written back as ADF (new markdown to adf converter), echo guard test; assignee waits on openregister#17175 (opened, draft), conflict rule and Tempo notes in the story
 - 2026-12-25T20:25:47Z ag-7 run-end 23m reason:other: story progressed, claim kept; remaining parts need a user e-mail lookup (openregister#17175) or a conflict design; review queue empty three times, no other ready story free (17141 and 17087 already in PRs by ag-6/ag-5, 16991 waits on #16928, integriq#5263 claimed) stories:ConductionNL/integriq#5240
+2026-12-25T21:03:34Z ag-7 start

@@ -279,3 +279,5 @@
 2026-12-25T19:57:52Z cb-4 start
 2026-12-25T19:57:52Z cb-4 budget-stop n/a/99
 - 2026-12-25T19:57:52Z cb-4 run-end 0m reason:budget-stop week 99% stories:
+2026-12-25T20:58:36Z cb-4 start
+- 2026-12-25T21:00:40Z cb-4 run-end 6m reason:other: account week usage 99% (USAGE row 51 min old, so ignorable by the letter, but the account is almost out); assigned PRs checked, their reds are inherited from main and tracked in #17141/#17088; review queue empty stories:
