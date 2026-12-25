@@ -378,7 +378,11 @@ class ExampleSetConfigTrigger {
 	 */
 	private static function recordedApps(array $applied): ?array {
 		$apps = (array) ($applied['apps'] ?? []);
-		$open = ['skipped' => $apps, 'refused' => (isset($applied['apps']) === true ? $apps : null)];
+		$open = ['skipped' => $apps];
+		if (isset($applied['apps']) === true) {
+			$open['refused'] = $apps;
+		}
+
 		return ($open[$applied['state'] ?? ''] ?? null);
 	}//end recordedApps()
 
