@@ -1490,3 +1490,5 @@
 2026-12-25T20:59:23Z jc-6 start
 - 2026-12-25T21:03:57Z jc-6 end decidiq#3260,shillinq#4272 closed after merge; keepiq#2500 waits for merge round; openregister#17164 blocked on #17163/opencatalogi#3934
 - 2026-12-25T21:03:57Z jc-6 run-end 25m reason:no-ready-story (assigned left are blocked or 40-point U-slices needing opus) stories:ConductionNL/shillinq#4272,ConductionNL/decidiq#3260,ConductionNL/keepiq#2500
+2026-12-25T22:59:17Z jc-6 start
+pat-check jc-6 as=juanclaude-conduction expected=none pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
