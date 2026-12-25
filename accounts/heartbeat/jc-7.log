@@ -243,3 +243,5 @@
 2026-12-25T19:42:11Z jc-7 end openregister#16988 #17149 fixes the full-tree psalm error that held #16901 (gate 4); openregister#16956 #17150 two units to three parameters; openregister#4010 shown fixed by #14272 (comment)
 - 2026-12-25T19:42:11Z jc-7 run-end 37m reason:other: queue empty, two PRs opened, live queue check ran past the time budget stories:ConductionNL/openregister#16988,ConductionNL/openregister#16956
 2026-12-25T21:06:14Z jc-7 start
+2026-12-25T21:33:17Z jc-7 end ConductionNL/hermiq#2656 PR #2662 fixes the one eslint error on promotion #2551; reviews: integriq#5224 APPROVE (promo), portaliq#5215 APPROVE, shillinq#4309 APPROVE, openregister#16879 CHANGES (superseded by #17157), openregister#16521 FIXED (conflict with the TransparencyReport rename); openregister#16953 PR #17202; keepiq#2500 closed (done by #2501)
+- 2026-12-25T21:33:17Z jc-7 run-end 30m reason:other: review queue empty and too little time left for another story stories:ConductionNL/hermiq#2656,ConductionNL/openregister#16953,ConductionNL/keepiq#2500
