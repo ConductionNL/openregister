@@ -183,9 +183,9 @@ class MatchResolver {
 		);
 
 		return new MatchLookupFailedException(
-			'The match key could not be resolved: '.$exception->getMessage(),
-			0,
-			$exception
+			message: 'The match key could not be resolved: '.$exception->getMessage(),
+			code: 0,
+			previous: $exception
 		);
 	}//end lookupFailed()
 
