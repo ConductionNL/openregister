@@ -1,0 +1,4 @@
+- 2026-12-25T15:10:31Z ag-6 (pool) WITHDRAWN openregister#16912 superseded by main (b61329831e DuplicatePairDismissals + a591f60fdf already split DuplicateController CBO 20 -> 12)
+- 2026-12-25T15:10:31Z ag-6 (pool) WITHDRAWN openregister#16914 superseded by main (cf952a57f9 EmailsController CBO 18 -> 12 via the services bundle)
+- 2026-12-25T15:10:31Z ag-6 (pool) WITHDRAWN openregister#16915 superseded by main (42fd2360e6 EntityEventPublisher CBO 34 -> 9, one publisher per entity family)
+- 2026-12-25T15:10:31Z ag-6 (pool) WITHDRAWN openregister#16921 superseded by main (ddbb26313b FlowRunAdvancer CBO 16 -> 11 via FlowRunPassResolver, same class name)
