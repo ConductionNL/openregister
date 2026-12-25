@@ -1471,3 +1471,4 @@
 2026-12-25T11:03:59Z jc-6 end none no story built; review approve+merge of dossiq#7980 blocked by auto mode, core-apps story needs a full NC35 stack with Talk/Tables
 - 2026-12-25T11:03:59Z jc-6 run-end 10m reason:other: auto mode blocked review approve/merge; remaining stories need stacks stories:none
 2026-12-25T11:58:38Z jc-6 start
+2026-12-25T12:01:23Z jc-6 run-end 8m reason:other: auto mode blocked review post/merge stories:none
