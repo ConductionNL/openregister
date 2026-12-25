@@ -54,3 +54,7 @@
 2026-12-25T06:50:08Z rc-8 end ConductionNL/.github#1199 PR .github#1200 (diff-scoped phpstan sees traits; also .github#1201 psalm dead-code baseline), decidiq#3251 for decidiq#3248 (psalm green on full run); reviewed dossiq#10170 dossiq#10408 pipelinq#5626 (APPROVE, merges blocked by auto mode, left to the coordinator)
 - 2026-12-25T06:50:08Z rc-8 run-end 36m reason:other: time budget near, review queue empty stories:ConductionNL/.github#1199,ConductionNL/.github#1201,ConductionNL/decidiq#3248
 2026-12-25T08:10:12Z rc-7 start
+2026-12-25T08:26:52Z rc-7 end ConductionNL/hydra#857 integriq#5228 draft: status label outbound, tests not run (composer timeout)
+- 2026-12-25T08:26:52Z rc-7 run-end 47m reason:other: run budget reached stories:ConductionNL/hydra#857
+2026-12-25T08:16:42Z rc-8 start
+2026-12-25T08:27:44Z rc-1 start
