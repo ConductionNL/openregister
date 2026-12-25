@@ -131,18 +131,27 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 		try {
 			return $this->fireIfDue(candidate: $candidate, now: $now);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowSchedule] Skipping due flow — firing it failed: ' . $e->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'flow' => (string)($candidate['id'] ?? ''),
-					'exception' => $e,
-				]
-			);
+			$this->reportFailure(uuid: (string)($candidate['id'] ?? ''), failure: $e);
 			return false;
 		}
 	}//end fireCandidate()
+
+	/**
+	 * Report a due flow whose firing failed in a way no refusal covers.
+	 *
+	 * @param string    $uuid    The flow that failed.
+	 * @param Throwable $failure What it threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function reportFailure(string $uuid, Throwable $failure): void {
+		$this->logger->error(
+			message: '[FlowSchedule] Skipping due flow — firing it failed: ' . $failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid, 'exception' => $failure]
+		);
+	}//end reportFailure()
 
 	/**
 	 * The next run of every enabled scheduled flow, read without firing or recording anything.
@@ -328,35 +337,54 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 			$this->reportRefusedDelegation(uuid: $uuid, refusal: $e);
 			return false;
 		} catch (FlowDeadEnd $e) {
-			// The refusal already recorded status/status_message on the
-			// flow itself, so the author can see why without reading logs.
-			$this->logger->warning(
-				message: '[FlowSchedule] Skipping due flow — it is not runnable: ' . $e->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'flow' => $uuid,
-					'nodes' => $e->getNodeIds(),
-				]
-			);
+			$this->reportDeadEnd(uuid: $uuid, refusal: $e);
 			return false;
 		} catch (FlowLifecycleRefused $e) {
 			// No published version: the last fire is not recorded, so the flow
 			// fires on the first tick after one is published.
-			$this->logger->warning(
-				message: '[FlowSchedule] Skipping due flow — ' . $e->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'flow' => $uuid,
-					'reason' => $e->getReason(),
-				]
-			);
+			$this->reportUnpublished(uuid: $uuid, refusal: $e);
 			return false;
 		}//end try
 
 		return true;
 	}//end tryFire()
+
+	/**
+	 * Report a due flow with a node its token cannot leave.
+	 *
+	 * The refusal already recorded status/status_message on the flow itself,
+	 * so the author can see why without reading logs.
+	 *
+	 * @param string      $uuid    The flow that was refused.
+	 * @param FlowDeadEnd $refusal The refusal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function reportDeadEnd(string $uuid, FlowDeadEnd $refusal): void {
+		$this->logger->warning(
+			message: '[FlowSchedule] Skipping due flow — it is not runnable: ' . $refusal->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid, 'nodes' => $refusal->getNodeIds()]
+		);
+	}//end reportDeadEnd()
+
+	/**
+	 * Report a due flow refused by its lifecycle, such as one with no published version.
+	 *
+	 * @param string               $uuid    The flow that was refused.
+	 * @param FlowLifecycleRefused $refusal The refusal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function reportUnpublished(string $uuid, FlowLifecycleRefused $refusal): void {
+		$this->logger->warning(
+			message: '[FlowSchedule] Skipping due flow — ' . $refusal->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid, 'reason' => $refusal->getReason()]
+		);
+	}//end reportUnpublished()
 
 	/**
 	 * Report a due flow that named no acting identity.

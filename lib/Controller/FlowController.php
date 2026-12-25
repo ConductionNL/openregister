@@ -51,7 +51,6 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowAdoptionRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
-use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAuthorizationInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSummaryReader;
@@ -122,6 +121,22 @@ use OCA\OpenRegister\Service\Flow\FlowPublishOptions;
  */
 class FlowController extends Controller {
 	use FlowLifecycleRefusalTrait;
+
+	/**
+	 * The save warning for an enabled scheduled flow without a published version.
+	 *
+	 * Its reason is the one the scheduler's refusal carries (`no-published-version`).
+	 *
+	 * @var array<string, string>
+	 */
+	private const UNPUBLISHED_SCHEDULE_WARNING = [
+		'type' => '',
+		'app' => '',
+		'step' => '',
+		'reason' => 'no-published-version',
+		'detail' => 'This scheduled flow is enabled but has no published version, so it will not fire. '
+			. 'Publish a version to start the schedule.',
+	];
 
 	/**
 	 * The trigger catalog, the step types, the state a flow keeps between runs,
@@ -1199,23 +1214,31 @@ class FlowController extends Controller {
 			return [];
 		}
 
-		foreach ($this->flowVersionService->versionsOf(flowUuid: (string)$flow->getUuid()) as $version) {
+		if ($this->hasPublishedVersion(flowId: (string)$flow->getUuid()) === true) {
+			return [];
+		}
+
+		return [self::UNPUBLISHED_SCHEDULE_WARNING];
+	}//end unpublishedScheduleWarnings()
+
+	/**
+	 * Whether any version of the flow is published.
+	 *
+	 * @param string $flowId The flow uuid.
+	 *
+	 * @return bool True when a published version exists.
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function hasPublishedVersion(string $flowId): bool {
+		foreach ($this->flowVersionService->versionsOf(flowUuid: $flowId) as $version) {
 			if ($version->isPublished() === true) {
-				return [];
+				return true;
 			}
 		}
 
-		return [
-			[
-				'type' => '',
-				'app' => '',
-				'step' => '',
-				'reason' => FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION,
-				'detail' => 'This scheduled flow is enabled but has no published version, so it will not fire. '
-					. 'Publish a version to start the schedule.',
-			],
-		];
-	}//end unpublishedScheduleWarnings()
+		return false;
+	}//end hasPublishedVersion()
 
 	/**
 	 * Update a flow.
