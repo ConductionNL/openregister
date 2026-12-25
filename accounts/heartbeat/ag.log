@@ -53,3 +53,5 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 - 2026-12-25T23:34:42Z ag-7 run-end 33m reason:other: time left too short to finish the signed-in render of portaliq#5242, progress noted stories:ConductionNL/integriq#5268,ConductionNL/.github#1215,ConductionNL/portaliq#5226,ConductionNL/portaliq#5227,ConductionNL/portaliq#5242
 2026-12-25T23:37:35Z ag-3 start pat-check ag-3 as=algorithm-conduction pat=absent graphql=blocked write=WRITE
 2026-12-25T23:43:06Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T23:52:19Z ag-4 end ConductionNL/openregister#17212 PR #17236 opened
+- 2026-12-25T23:52:19Z ag-4 run-end 20m reason:other: story built and PR open, run shortened by session limits stories:ConductionNL/openregister#17212
