@@ -240,3 +240,5 @@
 2026-12-25T00:57:57Z jc-5 end ConductionNL/integriq#5085 review read in full, APPROVE+merge blocked by auto mode
 - 2026-12-25T00:57:57Z jc-5 run-end 12m reason:other: auto mode blocked posting review/merge stories:none
 2026-12-25T01:55:29Z jc-5 start
+2026-12-25T01:57:55Z jc-5 end ConductionNL/filinq#3135 review APPROVE posted, merge blocked by auto mode (left to coordinator round)
+- 2026-12-25T01:57:55Z jc-5 run-end 22m reason:other: auto mode blocked review-queue merge of filinq#3135 stories:none
