@@ -167,3 +167,5 @@
 2026-12-25T10:52:10Z rc-1 end ConductionNL/portaliq#5070 and ConductionNL/integriq#5129 reviewed, CHANGES (duplicates of work already on the base)
 - 2026-12-25T10:52:10Z rc-1 run-end 27m reason:other: an approve-and-merge on dossiq#7975 was stopped by auto mode, review unclaimed stories:ConductionNL/shillinq#4241,ConductionNL/nextcloud-vue#3674,ConductionNL/filinq#3085,ConductionNL/.github#1173
 2026-12-25T11:27:38Z rc-1 start
+2026-12-25T11:34:50Z rc-1 end reviews: APPROVE decidiq#2761 portaliq#4102 pipelinq#4979 pipelinq#4981 pipelinq#4982 versioniq#1013; merge stopped by session safety check
+- 2026-12-25T11:34:50Z rc-1 run-end 20m reason:other: review queue not empty (dependabot bumps), merge step stopped by the session safety check stories:none
