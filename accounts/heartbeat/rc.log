@@ -129,3 +129,4 @@
 2026-12-25T21:46:31Z rc-8 end ConductionNL/openregister#16965 PR #17205 (ObjectSharingService folder-share units to <=2 params, head baad0bd6); closed learniq#3639 (main green after #3640 merged); review queue empty; other assigned stories wait on reviews, merges or credentials
 - 2026-12-25T21:46:31Z rc-8 run-end 34m reason:other: review queue empty, assigned stories wait on reviews/merges/credentials, one PR per repo stories:ConductionNL/learniq#3639,ConductionNL/openregister#16965
 2026-12-25T22:34:18Z rc-2 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-25T22:34:46Z rc-2 run-end 1m reason:other: token identity mismatch (as=bobdebouwer-conduction, expected Rubenclaude-conduction), no GitHub writes per rules stories:none
