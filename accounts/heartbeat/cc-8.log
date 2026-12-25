@@ -285,3 +285,5 @@
 2026-12-25T02:40:36Z cc-8 end ConductionNL/portaliq#5154 phpstan green on #4846; new phpmd red (PlainPublicRecords complexity 53) fixed in portaliq#5174 into feature/refactoring; claim released
 - 2026-12-25T02:40:36Z cc-8 run-end 19m reason:other: review queue empty; other assigned stories wait on reviews of own-account PRs, a live stack or signed-in renders; account week near its budget stories:ConductionNL/portaliq#5154
 2026-12-25T03:28:09Z cc-8 start
+2026-12-25T03:54:39Z cc-8 end reviews: approved+merged integriq#5221, learniq#3623, thematiq#3766; approved decidiq#3223, decidiq#3222, decidiq#3218 (merge into main left to the coordinator round); integriq#5218 reviewed but posting was blocked in this sandbox, review claim released (unclaim-review)
+- 2026-12-25T03:54:39Z cc-8 run-end 27m reason:other: review queue left holds only promotions and PRs above the full-review size for the time left; no story started stories:
