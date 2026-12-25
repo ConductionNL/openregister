@@ -276,3 +276,5 @@
 2026-12-25T15:51:03Z cb-3 budget-stop n/a/98
 - 2026-12-25T15:51:03Z cb-3 run-end 0m reason:other: budget-stop, week 98% stories:none
 2026-12-25T19:51:42Z cb-3 start
+2026-12-25T19:53:30Z cb-3 budget-stop n/a/99
+- 2026-12-25T19:53:30Z cb-3 run-end 1m reason:other: budget-stop week 99% stories:none
