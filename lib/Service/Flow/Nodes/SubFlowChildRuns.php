@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Runs a sub-flow step's child: queues it and, when the step waits, runs it and reads its items.
+ * The child run of a sub-flow step: queued against the parent's subject, run when the step waits.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/flow-nodes/spec.md
+ * @spec openspec/specs/flow-sub-flow/spec.md
  */
 
 declare(strict_types=1);
@@ -32,11 +32,11 @@ use RuntimeException;
 use stdClass;
 
 /**
- * The child runs of a sub-flow step.
+ * Queues and, when the step waits, executes one child run of a sub-flow step.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::normalise() is the stateless item helper every node uses.
+ * @spec openspec/specs/flow-nodes/spec.md
  */
-class SubFlowChildRuns {
+final class SubFlowChildRuns {
 
 	/**
 	 * Constructor.
@@ -93,7 +93,7 @@ class SubFlowChildRuns {
 	 * after the child finished, instead of whatever the child returns, such as one
 	 * item per follower of a fanned-out upsert.
 	 *
-	 * @param SubFlowRun                                   $run   The step's call.
+	 * @param SubFlowRun                                         $run   The step's call.
 	 * @param array{in: array<int,array>, out: array<int,array>} $items The input and the child's output.
 	 *
 	 * @return array<int, array> The step's output items.
@@ -187,8 +187,7 @@ class SubFlowChildRuns {
 	 * @return array<int, array> The sub-run's output items.
 	 *
 	 * @throws RuntimeException When the sub-run did not complete.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+
 	 */
 	private function itemsFrom(FlowRun $run, string $flowId): array {
 		// `stopped` is a SUCCESS terminal state, not a failure: it is what an

@@ -90,7 +90,7 @@ class SubFlowNode extends LogicNodeBase implements
 	private readonly FlowLocator $resolvers;
 
 	/**
-	 * Queues and executes the child runs.
+	 * Queues and executes the sub-run.
 	 *
 	 * @var SubFlowChildRuns
 	 */
@@ -262,7 +262,9 @@ class SubFlowNode extends LogicNodeBase implements
 			return $items;
 		}
 
-		return $this->dispatch(run: new SubFlowRun(target: $target, config: $config, context: $context), items: $items);
+		$run = new SubFlowRun(target: $target, config: $config, context: $context);
+
+		return $this->dispatch(run: $run, items: $run->seedItems(items: $items));
 	}//end execute()
 
 	/**
@@ -353,10 +355,6 @@ class SubFlowNode extends LogicNodeBase implements
 		return $out;
 	}//end fanOut()
 
-
-
-
-
 	/**
 	 * Refuse a sub-flow that would recurse, and return the stack it should push.
 	 *
@@ -387,8 +385,6 @@ class SubFlowNode extends LogicNodeBase implements
 
 		return $stack;
 	}//end guardRecursion()
-
-
 
 	/**
 	 * Read the configured flow reference, accepting `flowId` or `flow`: a flow uuid, or a slug of a flow in this flow's organisation.
