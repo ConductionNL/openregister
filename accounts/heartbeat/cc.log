@@ -14,3 +14,5 @@
 2026-12-25T00:03:20Z cc-4 end ConductionNL/integriq#5216 reviewed APPROVE, hold label until openregister#17075 merges
 - 2026-12-25T00:03:20Z cc-4 run-end 25m reason:other: week budget 95%, remaining queue PRs too large for a full review in the time left stories:none (reviewed integriq#5216)
 2026-12-25T00:29:01Z cc-8 start
+2026-12-25T00:41:25Z cc-8 end ConductionNL/portaliq#5154 risky-test fix opened as portaliq#5168 into feature/refactoring; review of launchpad#4711 done but posting APPROVE/merge blocked by auto mode, unclaimed
+- 2026-12-25T00:41:25Z cc-8 run-end 13m reason:other: review approval blocked by auto mode, week budget 95% stories:ConductionNL/portaliq#5154

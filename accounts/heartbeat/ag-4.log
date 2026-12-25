@@ -154,3 +154,6 @@
 - 2026-12-24T23:15:12Z ag-4 end ConductionNL/nextcloud-vue#3664 launchpad Phase B done (launchpad#4709); openregister left as QUESTION (status:needs-ruben); released
 - 2026-12-24T23:15:12Z ag-4 end ConductionNL/launchpad#4656 PHPUnit 13 branch already existed; reopened as launchpad#4711; released
 - 2026-12-24T23:15:12Z ag-4 run-end 39m reason:other: review queue empty, remaining stories too large for the time left stories:ConductionNL/nextcloud-vue#3664,ConductionNL/launchpad#4656
+2026-12-25T00:42:29Z ag-4 start
+2026-12-25T00:43:33Z ag-4 end ConductionNL/planninq#1744 already handled by ag-3/ag-8 (PR #1747 approved); ConductionNL/nextcloud-vue#3674 already has PR #3675 approved
+- 2026-12-25T00:43:33Z ag-4 run-end 5m reason:other: review queue holds only the 210-file promotion PR shillinq#4209 (too large for one review), assigned stories already done or 8 points stories:none
