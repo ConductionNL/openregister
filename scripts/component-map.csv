@@ -317,6 +317,7 @@ Controller/FlowDryRunController.php,57,Controller,Flows,Flows/Controller/FlowDry
 Controller/FlowLinksController.php,103,Controller,Flows,Flows/Controller/FlowLinksController.php,0,,Integrations
 Controller/FlowNodeRunController.php,211,Controller,Flows,Flows/Controller/FlowNodeRunController.php,0,,Processes
 Controller/FlowPrincipalController.php,21,Controller,Flows,Flows/Controller/FlowPrincipalController.php,0,,Processes
+Controller/FlowRunCancelController.php,90,Controller,Flows,Flows/Controller/FlowRunCancelController.php,0,,Processes
 Controller/FlowRunController.php,443,Controller,Flows,Flows/Controller/FlowRunController.php,0,,Processes
 Controller/FlowRunMigrationController.php,118,Controller,Flows,Flows/Controller/FlowRunMigrationController.php,0,,Processes
 Controller/FlowCodeTestController.php,190,Controller,Flows,Flows/Controller/FlowCodeTestController.php,0,,Processes
@@ -4410,6 +4411,7 @@ Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
 Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
@@ -6647,3 +6649,4 @@ Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
+Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core

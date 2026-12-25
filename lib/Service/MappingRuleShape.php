@@ -36,7 +36,7 @@ use Twig\Token;
  * variable path (`a`, `a.b`, `a['b']`) or a function call whose closing
  * parenthesis ends the expression. Anything else renders as text.
  *
- * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+ * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
  */
 final class MappingRuleShape {
 
@@ -55,7 +55,7 @@ final class MappingRuleShape {
 	 *
 	 * @return string|null The expression source, or null when the rule renders as text.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function expressionOf(Environment $twig, string $template): ?string {
 		$key = hash('sha256', $template);

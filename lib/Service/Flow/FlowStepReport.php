@@ -110,6 +110,19 @@ class FlowStepReport {
 	}//end put()
 
 	/**
+	 * The detail recorded under a name for the current step so far, or null.
+	 *
+	 * @param string $key The detail's name within the entry's `report` map.
+	 *
+	 * @return mixed The detail.
+	 *
+	 * @spec openspec/changes/dry-run-sub-flow-outcomes/specs/flow-run-outcome-summary/spec.md
+	 */
+	public function value(string $key): mixed {
+		return ($this->detail[$key] ?? null);
+	}//end value()
+
+	/**
 	 * Record one timestamped line for the current step, under `report.lines`.
 	 *
 	 * What a person reads in a run view: "looked up the account", "no

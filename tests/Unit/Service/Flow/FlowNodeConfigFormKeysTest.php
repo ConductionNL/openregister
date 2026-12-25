@@ -219,11 +219,15 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'maxIterations' => ['number', false, null],
 				'onLimit' => ['text', false, null],
 				'paging' => ['text', false, null],
+				'passesPerRun' => ['number', false, null],
+				'maxSecondsPerRun' => ['number', false, null],
+				'collect' => ['boolean', false, null],
 			]],
 			'sub-flow picks a flow' => [$nodes . 'SubFlowNode', [
 				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],
 				'wait' => ['boolean', false, null],
 				'fanOut' => ['boolean', false, null],
+				'keepItems' => ['boolean', false, null],
 			]],
 			'edit fields keeps its field maps in the JSON pane' => [$nodes . 'SetFieldsNode', [
 				'keepOnlySet' => ['boolean', false, null],
