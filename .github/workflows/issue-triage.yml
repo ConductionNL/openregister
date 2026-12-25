@@ -18,7 +18,7 @@ jobs:
     permissions:
       issues: write
       contents: read
-    uses: ConductionNL/.github/.github/workflows/issue-triage.yml@main
+    uses: ConductionNL/.github/.github/workflows/issue-triage.yml@464f55641581a6f7451ad203f2a627884f563089 # main 2026-12-25
     with:
       app-name: openregister
       backlog-existing: ${{ github.event_name == 'workflow_dispatch' && inputs.backlog-existing || false }}
