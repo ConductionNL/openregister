@@ -1147,3 +1147,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-26T22:54:09Z dd-1 run-end 41m reason:other: five slices built and handed to review, one review approved, run time used stories:ConductionNL/openregister#16958,ConductionNL/openregister#16962,ConductionNL/openregister#16983,ConductionNL/openregister#16959,ConductionNL/openregister#16982
 2026-12-26T22:49:06Z dd-6 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
