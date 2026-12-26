@@ -7214,6 +7214,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteContext[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteEditing[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteExternalId[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
@@ -7235,6 +7237,8 @@ deptrac:
           value: 'lib/Files/Service/NoteSyncGuard[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteSyncOrder[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteSyncWrites[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteSyncing[.]php$'
         - type: directory
