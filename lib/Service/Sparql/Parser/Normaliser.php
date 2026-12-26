@@ -72,14 +72,8 @@ final class Normaliser {
 	 */
 	public function normalise(array $parsed): array {
 		$this->fresh = 0;
-		foreach (($parsed['operations'] ?? []) as $index => $operation) {
-			if (in_array($operation['op'], self::REFUSED_UPDATES, true) === true) {
-				throw new UnsupportedFeatureException(feature: strtoupper($operation['op']));
-			}
-
-			if (isset($operation['pattern']) === true) {
-				$parsed['operations'][$index]['pattern'] = $this->node(node: $operation['pattern']);
-			}
+		if (isset($parsed['operations']) === true) {
+			$parsed['operations'] = $this->operations(operations: $parsed['operations']);
 		}
 
 		if (isset($parsed['algebra']) === true) {
@@ -89,6 +83,29 @@ final class Normaliser {
 		$parsed['patternCount'] = self::count(value: ($parsed['algebra'] ?? ($parsed['operations'] ?? [])));
 		return $parsed;
 	}//end normalise()
+
+	/**
+	 * Update operations: LOAD, ADD, MOVE and COPY refused, every WHERE pattern normalised.
+	 *
+	 * @param list<array<string,mixed>> $operations The operations.
+	 *
+	 * @return list<array<string,mixed>>
+	 *
+	 * @throws UnsupportedFeatureException On a refused operation.
+	 */
+	private function operations(array $operations): array {
+		foreach ($operations as $index => $operation) {
+			if (in_array($operation['op'], self::REFUSED_UPDATES, true) === true) {
+				throw new UnsupportedFeatureException(feature: strtoupper($operation['op']));
+			}
+
+			if (isset($operation['pattern']) === true) {
+				$operations[$index]['pattern'] = $this->node(node: $operation['pattern']);
+			}
+		}
+
+		return $operations;
+	}//end operations()
 
 	/**
 	 * One algebra node, normalised bottom-up.
@@ -102,18 +119,28 @@ final class Normaliser {
 			$node = $this->children(node: $node, key: $key);
 		}
 
-		foreach (['expr', 'conditions', 'by'] as $key) {
-			if (isset($node[$key]) === true) {
-				$this->checkExpressions(value: $node[$key]);
-			}
-		}
-
+		$this->checkNodeExpressions(node: $node);
 		return match ($node['op']) {
 			'path' => $this->expandPath(node: $node),
 			'filter' => $this->placeFilter(node: $node),
 			default => $node,
 		};
 	}//end node()
+
+	/**
+	 * Check the expressions a node carries for unsupported features.
+	 *
+	 * @param array<string,mixed> $node The node.
+	 *
+	 * @return void
+	 */
+	private function checkNodeExpressions(array $node): void {
+		foreach (['expr', 'conditions', 'by'] as $key) {
+			if (isset($node[$key]) === true) {
+				$this->checkExpressions(value: $node[$key]);
+			}
+		}
+	}//end checkNodeExpressions()
 
 	/**
 	 * A node with its algebra children under one key normalised.
@@ -133,14 +160,26 @@ final class Normaliser {
 			return $node;
 		}
 
-		foreach ($node[$key] as $index => $child) {
+		$node[$key] = $this->childList(children: $node[$key]);
+		return $node;
+	}//end children()
+
+	/**
+	 * A list of children, each algebra node in it normalised.
+	 *
+	 * @param array<int|string,mixed> $children The list.
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	private function childList(array $children): array {
+		foreach ($children as $index => $child) {
 			if (is_array($child) === true && isset($child['op']) === true && isset($child['type']) === false) {
-				$node[$key][$index] = $this->node(node: $child);
+				$children[$index] = $this->node(node: $child);
 			}
 		}
 
-		return $node;
-	}//end children()
+		return $children;
+	}//end childList()
 
 	/**
 	 * A fixed-length path as triple patterns on fresh variables; any other path as it is.
@@ -178,12 +217,9 @@ final class Normaliser {
 	 * @return list<array{iri: string, inverse: bool}>|null
 	 */
 	private static function fixedSteps(array $path): ?array {
-		if ($path['op'] === 'link') {
-			return [['iri' => $path['iri'], 'inverse' => false]];
-		}
-
-		if ($path['op'] === 'inv' && $path['args'][0]['op'] === 'link') {
-			return [['iri' => $path['args'][0]['iri'], 'inverse' => true]];
+		$single = self::singleStep(path: $path);
+		if ($single !== null) {
+			return [$single];
 		}
 
 		if ($path['op'] !== 'seq') {
@@ -198,6 +234,25 @@ final class Normaliser {
 
 		return array_merge($left, $right);
 	}//end fixedSteps()
+
+	/**
+	 * An IRI or the inverse of one as a single step, else null.
+	 *
+	 * @param array<string,mixed> $path The path expression.
+	 *
+	 * @return array{iri: string, inverse: bool}|null
+	 */
+	private static function singleStep(array $path): ?array {
+		if ($path['op'] === 'link') {
+			return ['iri' => $path['iri'], 'inverse' => false];
+		}
+
+		if ($path['op'] === 'inv' && $path['args'][0]['op'] === 'link') {
+			return ['iri' => $path['args'][0]['iri'], 'inverse' => true];
+		}
+
+		return null;
+	}//end singleStep()
 
 	/**
 	 * One step of a path as a triple pattern, subject and object swapped for an inverse.
@@ -231,7 +286,7 @@ final class Normaliser {
 
 		$kept = [];
 		foreach (self::conjuncts(expression: $node['expr']) as $part) {
-			if (self::placeable(expression: $part) === false || $this->pushInto(join: $node['pattern'], part: $part) === false) {
+			if ($this->placed(join: $node['pattern'], part: $part) === false) {
 				$kept[] = $part;
 			}
 		}
@@ -240,13 +295,37 @@ final class Normaliser {
 			return $node['pattern'];
 		}
 
-		$node['expr'] = array_shift($kept);
-		foreach ($kept as $part) {
-			$node['expr'] = ['op' => '&&', 'args' => [$node['expr'], $part]];
-		}
-
+		$node['expr'] = self::conjunctionOf(parts: $kept);
 		return $node;
 	}//end placeFilter()
+
+	/**
+	 * Place a filter part on the join when it may move and a BGP binds it.
+	 *
+	 * @param array<string,mixed> $join The join, changed in place.
+	 * @param array<string,mixed> $part The filter part.
+	 *
+	 * @return bool Whether it was placed.
+	 */
+	private function placed(array &$join, array $part): bool {
+		return (self::placeable(expression: $part) === true && $this->pushInto(join: $join, part: $part) === true);
+	}//end placed()
+
+	/**
+	 * Filter parts joined back into one `&&` expression.
+	 *
+	 * @param list<array<string,mixed>> $parts At least one part.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function conjunctionOf(array $parts): array {
+		$expression = array_shift($parts);
+		foreach ($parts as $part) {
+			$expression = ['op' => '&&', 'args' => [$expression, $part]];
+		}
+
+		return $expression;
+	}//end conjunctionOf()
 
 	/**
 	 * Wrap the first BGP operand of the join that binds every variable of the part in a filter.
@@ -343,18 +422,45 @@ final class Normaliser {
 			return;
 		}
 
-		if (($value['op'] ?? '') === 'function' && str_starts_with($value['iri'], self::XSD) === false) {
-			throw new UnsupportedFeatureException(feature: $value['iri']);
-		}
-
-		if (($value['op'] ?? '') === 'call' && $value['name'] === 'REGEX' && $this->regexSupported === false) {
-			throw new UnsupportedFeatureException(feature: 'REGEX');
+		$feature = $this->refusedFeature(call: $value);
+		if ($feature !== null) {
+			throw new UnsupportedFeatureException(feature: $feature);
 		}
 
 		foreach ($value as $child) {
 			$this->checkExpressions(value: $child);
 		}
 	}//end checkExpressions()
+
+	/**
+	 * The feature a call uses that the endpoint does not run, or null.
+	 *
+	 * @param array<int|string,mixed> $call An expression node.
+	 *
+	 * @return string|null
+	 */
+	private function refusedFeature(array $call): ?string {
+		if (self::isCustomFunction(call: $call) === true) {
+			return $call['iri'];
+		}
+
+		if ($this->regexSupported === false && ($call['op'] ?? '') === 'call' && $call['name'] === 'REGEX') {
+			return 'REGEX';
+		}
+
+		return null;
+	}//end refusedFeature()
+
+	/**
+	 * Whether a node calls a function IRI outside the XSD casts.
+	 *
+	 * @param array<int|string,mixed> $call An expression node.
+	 *
+	 * @return bool
+	 */
+	private static function isCustomFunction(array $call): bool {
+		return (($call['op'] ?? '') === 'function' && str_starts_with($call['iri'], self::XSD) === false);
+	}//end isCustomFunction()
 
 	/**
 	 * The triple patterns and path nodes under a value.
@@ -368,17 +474,28 @@ final class Normaliser {
 			return 0;
 		}
 
-		$own = match ($value['op'] ?? '') {
-			'bgp' => count($value['triples']),
-			'path' => 1,
-			default => 0,
-		};
+		$total = self::ownCount(node: $value);
 		foreach ($value as $key => $child) {
 			if ($key !== 'triples') {
-				$own += self::count(value: $child);
+				$total += self::count(value: $child);
 			}
 		}
 
-		return $own;
+		return $total;
 	}//end count()
+
+	/**
+	 * The patterns a node holds itself: its triples for a BGP, one for a path.
+	 *
+	 * @param array<int|string,mixed> $node The node.
+	 *
+	 * @return int
+	 */
+	private static function ownCount(array $node): int {
+		return match ($node['op'] ?? '') {
+			'bgp' => count($node['triples']),
+			'path' => 1,
+			default => 0,
+		};
+	}//end ownCount()
 }//end class
