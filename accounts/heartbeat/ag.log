@@ -277,3 +277,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T09:34:38Z ag-1 end review approvals: openregister#17365,#17362,#17363,#17278 planninq#1772
 2026-12-26T09:37:33Z ag-1 end ConductionNL/openregister#16910 answered the split request in a comment; approved openregister#17365, #17362, #17363, #17278 and planninq#1772, #1771
 - 2026-12-26T09:37:33Z ag-1 run-end 25m reason:other: every ready story already has an open PR or waits on another story, and the review queue was claimed by other workers stories:ConductionNL/openregister#16910
+2026-12-26T09:42:59Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
