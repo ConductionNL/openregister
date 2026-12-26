@@ -1159,6 +1159,87 @@ function resolveExtractionMode(settings, modes) {
 }
 
 /**
+ * Copy the stored file settings into the form state.
+ *
+ * @param {object} vm The component.
+ * @param {object} settings The stored file settings.
+ */
+function applyFileSettings(vm, settings) {
+	applySelectedOptions(vm, settings)
+	applyPlainSettings(vm.fileSettings, settings)
+	applyEnabledFileTypes(vm.fileTypes, settings)
+	applyPatternSets(vm.fileSettings, settings)
+	applyRequireReview(vm.fileSettings, settings)
+}
+
+/**
+ * The password to send: only when it was typed, so a save keeps the stored one otherwise.
+ *
+ * @param {object} vm The component.
+ * @return {object} The password field, or an empty object.
+ */
+function passwordField(vm) {
+	return vm.openAnonymiserPasswordChanged
+		? { openAnonymiserPassword: vm.openAnonymiserPassword }
+		: {}
+}
+
+/**
+ * The error shown under a disclosure row whose retention is not valid.
+ *
+ * @return {string} The translated error.
+ */
+function retentionError() {
+	return t(
+		'openregister',
+		'Retention is none, unknown or an ISO 8601 duration such as P30D.',
+	)
+}
+
+/**
+ * The error shown under a disclosure row that could not be saved.
+ *
+ * @return {string} The translated error.
+ */
+function saveError() {
+	return t('openregister', 'The statement could not be saved.')
+}
+
+/**
+ * Say how a connection test went.
+ *
+ * @param {string} service The service name shown in the message.
+ * @param {object} response The store's test response.
+ * @return {{message: string, type: string}} The message and its type.
+ */
+function connectionOutcome(service, response) {
+	return response.success
+		? { message: `${service} connection successful!`, type: 'success' }
+		: { message: `Connection failed: ${response.error}`, type: 'error' }
+}
+
+/**
+ * Say how a backend probe went.
+ *
+ * @param {object|null} probe The probe result.
+ * @return {{message: string, type: string}} The message and its type.
+ */
+function probeOutcome(probe) {
+	if (probe && probe.reachable) {
+		return {
+			message: t('openregister', 'Connection successful'),
+			type: 'success',
+		}
+	}
+	return {
+		message: t('openregister', 'Connection failed: {error}', {
+			error: probe?.error || 'unknown',
+		}),
+		type: 'error',
+	}
+}
+
+/**
  * Build the feedback for a bulk file action.
  *
  * @param {string} text The text when nothing failed.
@@ -2055,42 +2136,65 @@ export default {
 		 */
 		async saveStatement(row) {
 			const draft = this.statementDraft(row)
-			if (!isRetention(draft.retention)) {
-				this.statementErrors = {
-					...this.statementErrors,
-					[row.name]: t(
-						'openregister',
-						'Retention is none, unknown or an ISO 8601 duration such as P30D.',
-					),
-				}
+			if (!this.retentionIsValid(row, draft)) {
 				return
 			}
-			this.statementErrors = { ...this.statementErrors, [row.name]: '' }
 			this.savingStatement = row.name
 			try {
-				await this.settingsStore.saveFileSettings({
-					...this.fileSettingsPayload(),
-					anonymisation: {
-						statements: statementsPayload(this.backendState, {
-							name: row.name,
-							statement: draft,
-						}),
-					},
-				})
-				const { [row.name]: saved, ...rest } = this.statementDrafts
-				this.statementDrafts = rest
-				await this.loadBackendState()
+				await this.persistStatement(row, draft)
 			} catch {
-				this.statementErrors = {
-					...this.statementErrors,
-					[row.name]: t(
-						'openregister',
-						'The statement could not be saved.',
-					),
-				}
+				this.setStatementError(row.name, saveError())
 			} finally {
 				this.savingStatement = null
 			}
+		},
+
+		/**
+		 * Check a statement's retention and show or clear the error under its row.
+		 *
+		 * @param {object} row A disclosure row.
+		 * @param {object} draft The statement being saved.
+		 * @spec exclude UI plumbing — per-row validation message.
+		 * @return {boolean} Whether the retention is valid.
+		 */
+		retentionIsValid(row, draft) {
+			const valid = isRetention(draft.retention)
+			this.setStatementError(row.name, valid ? '' : retentionError())
+			return valid
+		},
+
+		/**
+		 * Set (or clear with an empty string) the error shown under one disclosure row.
+		 *
+		 * @param {string} name The backend name of the row.
+		 * @param {string} message The error, or an empty string.
+		 * @spec exclude UI plumbing — per-row error state.
+		 */
+		setStatementError(name, message) {
+			this.statementErrors = { ...this.statementErrors, [name]: message }
+		},
+
+		/**
+		 * Save one disclosure statement, drop its draft and reload the backend state.
+		 *
+		 * @param {object} row A disclosure row.
+		 * @param {object} draft The statement to save.
+		 * @spec exclude UI plumbing — store-delegated save of a disclosure statement.
+		 * @return {Promise<void>}
+		 */
+		async persistStatement(row, draft) {
+			await this.settingsStore.saveFileSettings({
+				...this.fileSettingsPayload(),
+				anonymisation: {
+					statements: statementsPayload(this.backendState, {
+						name: row.name,
+						statement: draft,
+					}),
+				},
+			})
+			const { [row.name]: saved, ...rest } = this.statementDrafts
+			this.statementDrafts = rest
+			await this.loadBackendState()
 		},
 
 		/**
@@ -2120,11 +2224,7 @@ export default {
 				const objectSettings = this.loadObjectSettings()
 				const settings = await this.settingsStore.getFileSettings()
 				if (settings) {
-					applySelectedOptions(this, settings)
-					applyPlainSettings(this.fileSettings, settings)
-					applyEnabledFileTypes(this.fileTypes, settings)
-					applyPatternSets(this.fileSettings, settings)
-					applyRequireReview(this.fileSettings, settings)
+					applyFileSettings(this, settings)
 				}
 				await objectSettings
 			} catch (error) {
@@ -2246,26 +2346,56 @@ export default {
 		async testBackend(method) {
 			try {
 				this.testingBackendMethod = method
-				const probe =
-					await this.settingsStore.testAnonymisationBackend(method)
-				if (method === 'openanonymiser') {
-					this.openAnonymiserError = probe?.error || null
-				}
-				this.reportProbe(method, probe)
-				// Refresh the resolved state so availability indicators reflect the probe.
-				const state = await this.settingsStore.getAnonymisationBackendState()
-				if (state) {
-					this.backendState = state
-				}
+				this.reportProbe(method, await this.probeBackend(method))
+				await this.refreshBackendState()
 			} catch (error) {
-				console.error('Failed to probe backend:', error)
-				this.recordBackendTest(method, 'error')
-				this.showSaveMessage(
-					t('openregister', 'Connection test failed'),
-					'error',
-				)
+				this.failBackendProbe(method, error)
 			} finally {
 				this.testingBackendMethod = ''
+			}
+		},
+
+		/**
+		 * Record and announce a backend probe that threw.
+		 *
+		 * @param {string} method The probed backend method.
+		 * @param {Error} error What the probe threw.
+		 * @spec exclude UI plumbing — failed probe message.
+		 */
+		failBackendProbe(method, error) {
+			console.error('Failed to probe backend:', error)
+			this.recordBackendTest(method, 'error')
+			this.showSaveMessage(
+				t('openregister', 'Connection test failed'),
+				'error',
+			)
+		},
+
+		/**
+		 * Probe a backend and keep the OpenAnonymiser error for its install hint.
+		 *
+		 * @param {string} method The backend method to probe.
+		 * @spec exclude UI plumbing — thin store-delegated probe.
+		 * @return {Promise<object|null>} The probe result.
+		 */
+		async probeBackend(method) {
+			const probe = await this.settingsStore.testAnonymisationBackend(method)
+			if (method === 'openanonymiser') {
+				this.openAnonymiserError = probe?.error || null
+			}
+			return probe
+		},
+
+		/**
+		 * Refresh the resolved backend state so availability indicators reflect a probe.
+		 *
+		 * @spec exclude UI plumbing — store-delegated state refresh.
+		 * @return {Promise<void>}
+		 */
+		async refreshBackendState() {
+			const state = await this.settingsStore.getAnonymisationBackendState()
+			if (state) {
+				this.backendState = state
 			}
 		},
 
@@ -2277,21 +2407,9 @@ export default {
 		 * @spec exclude UI plumbing — formats a probe outcome message.
 		 */
 		reportProbe(method, probe) {
-			const reachable = Boolean(probe && probe.reachable)
-			this.recordBackendTest(method, reachable ? 'success' : 'error')
-			if (reachable) {
-				this.showSaveMessage(
-					t('openregister', 'Connection successful'),
-					'success',
-				)
-				return
-			}
-			this.showSaveMessage(
-				t('openregister', 'Connection failed: {error}', {
-					error: probe?.error || 'unknown',
-				}),
-				'error',
-			)
+			const { message, type } = probeOutcome(probe)
+			this.recordBackendTest(method, type)
+			this.showSaveMessage(message, type)
 		},
 
 		/**
@@ -2364,11 +2482,8 @@ export default {
 		 * @spec exclude UI plumbing — builds the file settings payload.
 		 */
 		fileSettingsPayload() {
-			const passwordField = this.openAnonymiserPasswordChanged
-				? { openAnonymiserPassword: this.openAnonymiserPassword }
-				: {}
 			return {
-				...passwordField,
+				...passwordField(this),
 				...extractionFields(this.fileSettings),
 				...recognitionFields(this.fileSettings),
 				...openAnonymiserFields(this.fileSettings),
@@ -2512,16 +2627,9 @@ export default {
 		 */
 		async runConnectionTest(service, request) {
 			try {
-				const response = await request()
-				if (response.success) {
-					this.showSaveMessage(
-						`${service} connection successful!`,
-						'success',
-					)
-					return 'success'
-				}
-				this.showSaveMessage(`Connection failed: ${response.error}`, 'error')
-				return 'error'
+				const { message, type } = connectionOutcome(service, await request())
+				this.showSaveMessage(message, type)
+				return type
 			} catch (error) {
 				console.error(`Failed to test ${service} connection:`, error)
 				this.showSaveMessage('Connection test failed', 'error')
