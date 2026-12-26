@@ -344,17 +344,24 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 			return true;
 		}
 
-		$dialect = $config[self::DIALECT_KEY] ?? null;
-		if (is_array($dialect) === true) {
-			$attribution = ($dialect['attribution'] ?? null);
-			if (is_array($attribution) === true) {
-				$default = ($attribution['default'] ?? null);
-				return is_string($default) === true && $default !== '';
-			}
+		return self::dialectHasAttribution(dialect: $config[self::DIALECT_KEY] ?? null);
+	}//end configHasAttribution()
+
+	/**
+	 * Whether the notification dialect names a default attribution.
+	 *
+	 * @param mixed $dialect The dialect section of the config, or null.
+	 *
+	 * @return bool True when `attribution.default` is a non-empty string.
+	 */
+	private static function dialectHasAttribution(mixed $dialect): bool {
+		if (is_array($dialect) === false || is_array($dialect['attribution'] ?? null) === false) {
+			return false;
 		}
 
-		return false;
-	}//end configHasAttribution()
+		$default = ($dialect['attribution']['default'] ?? null);
+		return is_string($default) === true && $default !== '';
+	}//end dialectHasAttribution()
 
 	/**
 	 * Best-effort title lookup for an issue row. Returns empty string on miss.
