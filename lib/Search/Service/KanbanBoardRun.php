@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service;
 
+
 /**
  * One kanban board build: the grouping field, the configured column order and
  * the per-column page. Built by ViewPresentationService::getKanbanBoard and

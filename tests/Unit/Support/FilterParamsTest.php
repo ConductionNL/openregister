@@ -398,10 +398,11 @@ class FilterParamsTest extends TestCase {
 	}//end testAQueryLosesTheKeysOnlyTheSearchHandlerSets()
 
 	public function testAStoredViewFilterCannotNameAnotherReader(): void {
-		$service = (new \ReflectionClass(\OCA\OpenRegister\Search\Service\ViewPresentationService::class))->newInstanceWithoutConstructor();
-		$build = new \ReflectionMethod($service, 'buildBaseObjectQuery');
-
-		$query = $build->invoke($service, ['filters' => ['status' => 'open', '_unreadFor' => 'alice'], 'sort' => ['title' => 'asc']]);
+		$query = (new \OCA\OpenRegister\Search\Service\ViewPresentationParts(
+			schemaMapper: $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class),
+			propertyRbac: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)
+		))
+			->baseQuery(query: ['filters' => ['status' => 'open', '_unreadFor' => 'alice'], 'sort' => ['title' => 'asc']]);
 
 		$this->assertSame(['status' => 'open', '_order' => ['title' => 'asc']], $query);
 	}//end testAStoredViewFilterCannotNameAnotherReader()
