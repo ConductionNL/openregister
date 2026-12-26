@@ -293,13 +293,12 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function parse(array $configuration, array $lifecycle = []): array {
-		$definitions = [];
-		foreach (self::declarations(configuration: $configuration) as $key => $definition) {
-			$refusals = ObjectActionShape::refusals(
-				action: new ObjectActionEntry(key: $key, definition: $definition),
-				rules: new SchemaRules(lifecycle: $lifecycle, authorization: null)
-			);
-			if ($refusals !== []) {
+		$declarations = self::declarations(configuration: $configuration);
+		$rules        = ObjectActionShape::rulesFor(lifecycle: $lifecycle, authorization: null);
+		$refusals     = ObjectActionShape::refusalsIn(declarations: $declarations, rules: $rules);
+		$definitions  = [];
+		foreach ($declarations as $key => $definition) {
+			if ($refusals[$key] !== []) {
 				continue;
 			}
 
@@ -325,11 +324,9 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 			$lifecycle = [];
 		}
 
-		$rules    = new SchemaRules(lifecycle: $lifecycle, authorization: ($authorization ?? []));
-		$refusals = [];
-		foreach (self::declarations(configuration: $configuration) as $key => $definition) {
-			$refusals = array_merge($refusals, ObjectActionShape::refusals(action: new ObjectActionEntry(key: $key, definition: $definition), rules: $rules));
-		}
+		$rules    = ObjectActionShape::rulesFor(lifecycle: $lifecycle, authorization: ($authorization ?? []));
+		$byAction = ObjectActionShape::refusalsIn(declarations: self::declarations(configuration: $configuration), rules: $rules);
+		$refusals = array_merge([], ...array_values($byAction));
 
 		return $refusals;
 	}//end refusals()
