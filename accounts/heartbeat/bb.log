@@ -563,3 +563,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T23:08:24Z bb-8 end ConductionNL/portaliq#5104 PR #5474 links six scenarios, drops unused DocumentFolders; pipelinq#5850 reply takes 50 MB (story #5849); pipelinq#5851 links seven nav-ia-cleanup scenarios (#5604, released); accepted fix on portaliq#5420; filed pipelinq#5852
 - 2026-12-26T23:08:24Z bb-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/portaliq#5104,ConductionNL/pipelinq#5849,ConductionNL/pipelinq#5604
 2026-12-26T23:04:50Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T23:25:33Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
