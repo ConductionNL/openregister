@@ -1087,3 +1087,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T20:56:59Z dd-1 end ConductionNL/openregister#16978 PR #17758 into feature/refactoring: person-detection sources split out of RedactionSettingsInterface (10 -> 5 own methods), claim released
 - 2026-12-26T20:56:59Z dd-1 run-end 43m reason:other: one interface slice built and handed to review, run time used stories:ConductionNL/openregister#16978
 - 2026-12-26T21:03:04Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T21:09:58Z dd-4 end ConductionNL/openregister#16973 Y20 built as #17776 (7 Configuration-to-Core edges gone), Y21 slice 1 as #17779 (3 Platform-to-Processes edges gone), both ready for review; unassigned keepiq#2449 and keepiq#2503 (status:needs-ruben)
+- 2026-12-26T21:09:58Z dd-4 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16973,ConductionNL/keepiq#2449,ConductionNL/keepiq#2503
