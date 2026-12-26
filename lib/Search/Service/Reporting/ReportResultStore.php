@@ -65,22 +65,34 @@ final class ReportResultStore {
 		}
 
 		$result = $template['result'];
-		$source = ($template['dataSource'] ?? []);
-		$register = '';
-		if (is_array($source) === true) {
-			$register = (string)($source['register'] ?? '');
-		}
-
-		if (is_array($result) === true && is_string($result['register'] ?? null) === true) {
-			$register = $result['register'];
-		}
-
+		$register = self::registerOf(template: $template);
 		if (is_array($result) === false || is_string($result['schema'] ?? null) === false || trim($result['schema']) === '' || trim($register) === '') {
 			throw new InvalidArgumentException('A report template\'s `result` MUST name a `schema` (and a `register` when the data source has none).');
 		}
 
 		return ['register' => $register, 'schema' => $result['schema']];
 	}//end target()
+
+	/**
+	 * The register of the result: the `result` block's own, else the data source's.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return string The register reference, empty when neither names one.
+	 */
+	private static function registerOf(array $template): string {
+		$result = $template['result'];
+		if (is_array($result) === true && is_string($result['register'] ?? null) === true) {
+			return $result['register'];
+		}
+
+		$source = ($template['dataSource'] ?? []);
+		if (is_array($source) === true) {
+			return (string)($source['register'] ?? '');
+		}
+
+		return '';
+	}//end registerOf()
 
 	/**
 	 * Store one run's figures when the template asks for it.
