@@ -108,7 +108,9 @@ class ReportDistinctCountTest extends TestCase {
 			$this->users[$role] = $user;
 		}
 
-		// Sign the reader in before any service is built, so every collaborator sees the same caller.
+		// The test runs from the command line, where Nextcloud can run incognito and then
+		// answers no user at all; the read gate must see the reader, so leave incognito mode.
+		\OC_User::setIncognitoMode(false);
 		\OC::$server->get(IUserSession::class)->setUser($this->users['reader']);
 	}//end setUp()
 
