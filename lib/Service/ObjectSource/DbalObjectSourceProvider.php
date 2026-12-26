@@ -42,7 +42,6 @@ use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
-use OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
@@ -70,11 +69,11 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private readonly DbalAggregator $aggregator;
 
 	/**
-	 * Runs a query-backed read read-only with a statement timeout (design D-2).
+	 * Runs the find, list and count reads and counts their outcome on the breaker.
 	 *
-	 * @var ReadOnlyReadScope
+	 * @var DbalRowReader
 	 */
-	private readonly ReadOnlyReadScope $readScope;
+	private readonly DbalRowReader $reader;
 
 	/**
 	 * Builds the find, list and count SELECTs and the FROM of a table or query-backed schema.
@@ -142,8 +141,14 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->rowWriter    = new DbalRowWriter(config: $this->sourceConfig, payload: $this->writePayload);
 		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
 		$this->aggregator  = new DbalAggregator(logger: $logger);
-		$this->readScope   = $guards->readScope;
 		$this->selects     = new DbalSelectStatements(config: $this->sourceConfig, queryGuard: $guards->queryGuard);
+		$this->reader      = new DbalRowReader(
+			selects: $this->selects,
+			connector: $this->connector,
+			config: $this->sourceConfig,
+			readScope: $guards->readScope,
+			logger: $logger
+		);
 	}//end __construct()
 
 	/**
@@ -231,7 +236,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
-		$row = $this->findRow(target: $target);
+		$row = $this->reader->findRow(target: $target);
 		if ($row === false) {
 			return null;
 		}
@@ -300,42 +305,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	}//end connectForFind()
 
 	/**
-	 * Read the one row whose key matches the reference's object id.
-	 *
-	 * @param DbalTarget $target The opened table; its reference carries the id
-	 *                           (composite ids are separator-joined).
-	 *
-	 * @return array<string, mixed>|false The row, or false when none matches.
-	 *
-	 * @throws DbalObjectSourceException When the query fails (502).
-	 */
-	private function findRow(DbalTarget $target): array|false {
-		try {
-			$qb = $this->selects->findStatement(target: $target);
-			$row = $this->readThrough(target: $target, read: static fn (): array|false => $qb->executeQuery()->fetchAssociative());
-		} catch (DbalException $e) {
-			$this->connector->countOutcome(connection: $target->connection, failed: true);
-			$this->logger->warning('[ObjectSource:dbal-source] query failed for find: ' . $e->getMessage());
-			throw new DbalObjectSourceException('The external database returned an error.', 502, $e);
-		}
-
-		$this->connector->countOutcome(connection: $target->connection, failed: false);
-		return $row;
-	}//end findRow()
-
-	/**
-	 * Run one read on an opened table, inside the read-only scope when it is query-backed.
-	 *
-	 * @param DbalTarget $target The opened table.
-	 * @param callable   $read   The read.
-	 *
-	 * @return mixed What the read returns.
-	 */
-	private function readThrough(DbalTarget $target, callable $read): mixed {
-		return $this->readOf(connection: $target->connection, config: $target->ref->config, read: $read);
-	}//end readThrough()
-
-	/**
 	 * {@inheritDoc}
 	 *
 	 * Applies filters/`_search`/sort as bound parameters and limit/offset in SQL.
@@ -375,7 +344,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return [];
 		}
 
-		$rows = $this->listRows(target: new DbalTarget(connection: $connection, ref: $ref, columns: $columns), query: $query);
+		$rows = $this->reader->listRows(target: new DbalTarget(connection: $connection, ref: $ref, columns: $columns), query: $query);
 
 		return $this->toObjectEntities(ref: $ref, rows: $rows);
 	}//end listObjects()
@@ -420,30 +389,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	}//end connectForList()
 
 	/**
-	 * Read one page of filtered, sorted rows.
-	 *
-	 * @param DbalTarget           $target The opened table.
-	 * @param array<string, mixed> $query  Query (filters/search/sort/limit/offset).
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 *
-	 * @throws DbalObjectSourceException When the query fails (502).
-	 */
-	private function listRows(DbalTarget $target, array $query): array {
-		try {
-			$qb = $this->selects->listStatement(target: $target, query: $query);
-			$rows = $this->readThrough(target: $target, read: static fn (): array => $qb->executeQuery()->fetchAllAssociative());
-		} catch (DbalException $e) {
-			$this->connector->countOutcome(connection: $target->connection, failed: true);
-			$this->logger->warning('[ObjectSource:dbal-source] query failed for findAll: ' . $e->getMessage());
-			throw new DbalObjectSourceException('The external database returned an error.', 502, $e);
-		}
-
-		$this->connector->countOutcome(connection: $target->connection, failed: false);
-		return $rows;
-	}//end listRows()
-
-	/**
 	 * {@inheritDoc}
 	 *
 	 * Issues `SELECT COUNT(*)` with the same WHERE predicate as findAll(), so the
@@ -484,32 +429,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return 0;
 		}
 
-		return $this->countRows(target: new DbalTarget(connection: $connection, ref: $ref, columns: $columns), query: $query);
+		return $this->reader->countRows(target: new DbalTarget(connection: $connection, ref: $ref, columns: $columns), query: $query);
 	}//end countObjects()
-
-	/**
-	 * `SELECT COUNT(*)` with the list's WHERE predicate.
-	 *
-	 * @param DbalTarget           $target The opened table.
-	 * @param array<string, mixed> $query  Query (filters/search).
-	 *
-	 * @return int The number of matching rows.
-	 *
-	 * @throws DbalObjectSourceException When the query fails (502).
-	 */
-	private function countRows(DbalTarget $target, array $query): int {
-		try {
-			$qb = $this->selects->countStatement(target: $target, query: $query);
-			$total = $this->readThrough(target: $target, read: static fn (): mixed => $qb->executeQuery()->fetchOne());
-		} catch (DbalException $e) {
-			$this->connector->countOutcome(connection: $target->connection, failed: true);
-			$this->logger->warning('[ObjectSource:dbal-source] query failed for count: ' . $e->getMessage());
-			throw new DbalObjectSourceException('The external database returned an error.', 502, $e);
-		}
-
-		$this->connector->countOutcome(connection: $target->connection, failed: false);
-		return (int)$total;
-	}//end countRows()
 
 	/**
 	 * Compute one metric live against the external table a reference's schema projects.
@@ -550,7 +471,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$target = new DbalTarget(connection: $connection, ref: $ref, columns: $context[1]);
 		$query  = $this->aggregationQuery(target: $target, aggregation: $aggregation);
 
-		return $this->readThrough(target: $target, read: fn (): ?array => $this->aggregator->run(query: $query, shape: $request->shape));
+		return $this->reader->readThrough(target: $target, read: fn (): ?array => $this->aggregator->run(query: $query, shape: $request->shape));
 	}//end aggregateMetric()
 
 	/**
@@ -717,26 +638,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		return $entity;
 	}//end toObjectEntity()
-
-	/**
-	 * Run a read; a query-backed schema's read runs read-only with a statement
-	 * timeout and is rolled back (design D-2).
-	 *
-	 * @param Connection           $connection The connection the read uses.
-	 * @param array<string, mixed> $config     The object-source config block.
-	 * @param callable             $read       The read.
-	 *
-	 * @return mixed What the read returned.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function readOf(Connection $connection, array $config, callable $read): mixed {
-		if ($this->sourceConfig->isQueryBacked(config: $config) === false) {
-			return $read();
-		}
-
-		return $this->readScope->run(connection: $connection, read: $read);
-	}//end readOf()
 
 	/**
 	 * {@inheritDoc}
