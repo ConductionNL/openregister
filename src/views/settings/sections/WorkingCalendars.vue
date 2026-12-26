@@ -331,20 +331,33 @@ export default {
 		async remove(calendar) {
 			this.busy = calendar.slug
 			this.outcome = null
-
 			try {
 				await axios.delete(calendarUrl(calendar))
-				this.outcome = { ok: true, message: this.t('openregister', 'The calendar was deleted.') }
+				const deleted = this.t('openregister', 'The calendar was deleted.')
+				this.outcome = { ok: true, message: deleted }
 				await this.load()
 			} catch (error) {
-				// The refusal names the timers that keep this calendar alive.
-				// Replacing it with "could not delete" would remove the only
-				// information the reader needs to act.
-				const message = error.response?.data?.error || this.t('openregister', 'The calendar could not be deleted.')
-				this.outcome = { ok: false, message }
+				this.outcome = { ok: false, message: this.deleteRefusal(error) }
 			} finally {
 				this.busy = ''
 			}
+		},
+
+		/**
+		 * Why a delete failed. The refusal names the timers that keep the
+		 * calendar alive; replacing it with "could not delete" would remove the
+		 * only information the reader needs to act.
+		 *
+		 * @param {Error} error The failed request.
+		 * @return {string} The message to show.
+		 *
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+		 */
+		deleteRefusal(error) {
+			return (
+				error.response?.data?.error
+				|| this.t('openregister', 'The calendar could not be deleted.')
+			)
 		},
 	},
 }

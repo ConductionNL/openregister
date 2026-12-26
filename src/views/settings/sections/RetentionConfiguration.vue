@@ -249,6 +249,29 @@ const RETENTION_ROWS = [
 	},
 ]
 
+/**
+ * A period in the largest unit of which it holds at least one.
+ *
+ * @param {number} ms The period in milliseconds.
+ * @return {Array} The amount in that unit, and the unit's name.
+ */
+function largestUnit(ms) {
+	const seconds = ms / 1000
+	const minutes = seconds / 60
+	const hours = minutes / 60
+	const days = hours / 24
+	// Average month length; the year accounts for leap years.
+	const amounts = [
+		[days / 365.25, 'year'],
+		[days / 30.44, 'month'],
+		[days / 7, 'week'],
+		[days, 'day'],
+		[hours, 'hour'],
+		[minutes, 'minute'],
+	]
+	return amounts.find(([value]) => value >= 1) || [seconds, 'second']
+}
+
 export default {
 	name: 'RetentionConfiguration',
 
@@ -467,14 +490,7 @@ export default {
 		 */
 		formatRetentionPeriod(ms) {
 			if (!ms) return 'Forever'
-
-			const seconds = ms / 1000
-			const minutes = seconds / 60
-			const hours = minutes / 60
-			const days = hours / 24
-			// Average month length; the year accounts for leap years.
-			const amounts = [[days / 365.25, 'year'], [days / 30.44, 'month'], [days / 7, 'week'], [days, 'day'], [hours, 'hour'], [minutes, 'minute']]
-			const [amount, unit] = amounts.find(([value]) => value >= 1) || [seconds, 'second']
+			const [amount, unit] = largestUnit(ms)
 			return `${amount.toFixed(1)} ${unit}${amount !== 1 ? 's' : ''}`
 		},
 	},

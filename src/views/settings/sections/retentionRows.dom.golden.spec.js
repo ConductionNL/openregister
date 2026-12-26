@@ -119,7 +119,8 @@ describe('retention table', () => {
 })
 
 describe('RetentionConfiguration period format', () => {
-	const format = (ms) => RetentionConfiguration.methods.formatRetentionPeriod.call({}, ms)
+	const format = (ms) =>
+		RetentionConfiguration.methods.formatRetentionPeriod.call({}, ms)
 	const DAY = 24 * 60 * 60 * 1000
 
 	it('says Forever for no period', () => {

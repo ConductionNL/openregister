@@ -529,7 +529,8 @@ export default {
 		 */
 		async touchResolvedObject() {
 			const register = objectField(this.object, 'register')
-			const schema = objectField(this.object, 'schema') ?? this.resolveEntityType()
+			const schema =
+				objectField(this.object, 'schema') ?? this.resolveEntityType()
 			if (register && schema) {
 				await qualityStore.touchObject({
 					register,

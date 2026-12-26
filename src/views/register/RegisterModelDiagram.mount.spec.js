@@ -357,7 +357,8 @@ describe('RegisterModelDiagram', () => {
 })
 
 describe('RegisterModelDiagram box titles', () => {
-	const title = (data, id = 'n-1') => RegisterModelDiagram.methods.nodeTitle.call({}, { id, data })
+	const title = (data, id = 'n-1') =>
+		RegisterModelDiagram.methods.nodeTitle.call({}, { id, data })
 
 	it('prefers the title, then the slug, then the id', () => {
 		expect(title({ title: 'Person', slug: 'person' })).toBe('Person')

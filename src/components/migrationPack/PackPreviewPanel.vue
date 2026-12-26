@@ -321,13 +321,11 @@ export default {
 		 */
 		async run() {
 			clearTimeout(this.timer)
-			if (!this.definition) {
-				return
-			}
+			if (!this.definition) return
 			const sequence = this.startRun()
 			try {
-				const rows = await previewPack(this.definition, [sampleRowFrom(this.columns, this.sample)])
-				this.showResult(sequence, rows)
+				const row = sampleRowFrom(this.columns, this.sample)
+				this.showResult(sequence, await previewPack(this.definition, [row]))
 			} catch (error) {
 				this.showRunError(sequence, error)
 			} finally {

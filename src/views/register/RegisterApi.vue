@@ -370,19 +370,34 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async run(operation) {
-			const body = operation.hasBody ? parseBody(this.bodies[operation.key]) : { ok: true, value: undefined }
-			this.bodyErrors = { ...this.bodyErrors, [operation.key]: !body.ok }
-			if (!body.ok || !this.canRun(operation)) {
-				return
-			}
-			this.running = { ...this.running, [operation.key]: true }
+			const body = this.checkedBody(operation)
+			if (!body.ok || !this.canRun(operation)) return
+			const key = operation.key
+			const request = apiRequest(operation, this.pathValues[key], body.value)
+			this.running = { ...this.running, [key]: true }
 			let result
 			try {
-				result = await sendRequest(apiRequest(operation, this.pathValues[operation.key], body.value))
+				result = await sendRequest(request)
 			} finally {
-				this.running = { ...this.running, [operation.key]: false }
+				this.running = { ...this.running, [key]: false }
 			}
-			this.results = { ...this.results, [operation.key]: result }
+			this.results = { ...this.results, [key]: result }
+		},
+
+		/**
+		 * Parse an operation's body, if it takes one, and mark the field when
+		 * the text is not valid JSON.
+		 *
+		 * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+		 * @param {object} operation The operation.
+		 * @return {{ok: boolean, value: *}} The parse result.
+		 */
+		checkedBody(operation) {
+			const body = operation.hasBody
+				? parseBody(this.bodies[operation.key])
+				: { ok: true, value: undefined }
+			this.bodyErrors = { ...this.bodyErrors, [operation.key]: !body.ok }
+			return body
 		},
 	},
 }

@@ -92,9 +92,11 @@ async function persistCell(cell, next) {
  * @spec openspec/specs/objects-crud/spec.md#requirement-req-rfce-002-a-cell-in-the-records-list-can-be-edited-in-place
  */
 function saveRefusal(e) {
-	return e?.response?.data?.message
+	return (
+		e?.response?.data?.message
 		|| e?.response?.data?.error
 		|| t('openregister', 'The value could not be saved')
+	)
 }
 
 /**

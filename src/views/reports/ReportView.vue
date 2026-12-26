@@ -428,9 +428,17 @@ async function jsonErrorBody(error) {
  * @type {Map<string, function(object): string>}
  */
 const CACHE_KEYS = new Map([
-	['aggregation', (ds) => `agg:${ds.register || ''}:${ds.schema || ''}:${ds.aggregation || ''}`],
+	[
+		'aggregation',
+		(ds) =>
+			`agg:${ds.register || ''}:${ds.schema || ''}:${ds.aggregation || ''}`,
+	],
 	['graphql', (ds) => `gql:${(ds.graphqlQuery || '').slice(0, 200)}`],
-	['statistics', (ds) => `stats:${ds.endpoint ? ds.endpoint + ':' : ''}${ds.register || ''}:${ds.schema || ''}`],
+	[
+		'statistics',
+		(ds) =>
+			`stats:${ds.endpoint ? ds.endpoint + ':' : ''}${ds.register || ''}:${ds.schema || ''}`,
+	],
 ])
 
 export default {

@@ -453,11 +453,22 @@ describe('ReportView widget cache key', () => {
 	const key = (dataSource) => ReportView.methods._cacheKey.call({}, { dataSource })
 
 	it('keys each data-source mode by what it reads', () => {
-		expect(key({ mode: 'aggregation', register: 'r', schema: 's', aggregation: 'count' })).toBe('agg:r:s:count')
+		expect(
+			key({
+				mode: 'aggregation',
+				register: 'r',
+				schema: 's',
+				aggregation: 'count',
+			}),
+		).toBe('agg:r:s:count')
 		expect(key({ mode: 'aggregation' })).toBe('agg:::')
-		expect(key({ mode: 'graphql', graphqlQuery: 'x'.repeat(250) })).toBe('gql:' + 'x'.repeat(200))
+		expect(key({ mode: 'graphql', graphqlQuery: 'x'.repeat(250) })).toBe(
+			'gql:' + 'x'.repeat(200),
+		)
 		expect(key({ mode: 'graphql' })).toBe('gql:')
-		expect(key({ mode: 'statistics', endpoint: 'e', register: 'r', schema: 's' })).toBe('stats:e:r:s')
+		expect(
+			key({ mode: 'statistics', endpoint: 'e', register: 'r', schema: 's' }),
+		).toBe('stats:e:r:s')
 		expect(key({ mode: 'statistics', register: 'r' })).toBe('stats:r:')
 	})
 

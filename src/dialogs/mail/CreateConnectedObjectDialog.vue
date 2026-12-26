@@ -550,6 +550,19 @@ function hasGroupField(schema, initialData) {
 }
 
 /**
+ * The autocomplete query that lists every group, up to 200.
+ *
+ * @type {object}
+ */
+const GROUP_SEARCH = {
+	search: '',
+	itemType: ' ',
+	itemId: ' ',
+	'shareTypes[]': 1,
+	limit: 200,
+}
+
+/**
  * The groups this instance offers, from the core autocomplete endpoint.
  *
  * @return {Promise<Array<object>>} The group entries; empty when the answer holds none.
@@ -557,12 +570,14 @@ function hasGroupField(schema, initialData) {
  */
 async function fetchGroups() {
 	const response = await axios.get(generateOcsUrl('core/autocomplete/get'), {
-		params: { search: '', itemType: ' ', itemId: ' ', 'shareTypes[]': 1, limit: 200 },
+		params: GROUP_SEARCH,
 		headers: { 'OCS-APIRequest': 'true' },
 	})
 	const data = response.data?.ocs?.data
 	if (!Array.isArray(data)) return []
-	return data.filter((entry) => entry.source === 'groups' || entry.source === undefined)
+	return data.filter(
+		(entry) => entry.source === 'groups' || entry.source === undefined,
+	)
 }
 
 export default {
