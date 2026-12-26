@@ -15,3 +15,5 @@
 - 2026-12-21T10:50:00Z dd-3 run-end 23m reason:context-full lanes:app-dossiq(dossiq#10194 44 units)
 2026-12-26T19:28:20Z dd-3 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:03:48Z dd-3 end ConductionNL/openregister#16978 slices 6+7 in PR #17721 (AppEntityEventsInterface into three roles, BulkJobMember reads into their own role); reviews: APPROVE #17683, APPROVE #17689, partial #17698 up to 80ed8425; #16983 analysed (only FlowRunMapper 14 left in lib/Db), claim released
+- 2026-12-26T20:03:48Z dd-3 run-end 37m reason:other: review queue empty and no free story in this session's repos with time left for a slice stories:ConductionNL/openregister#16978,ConductionNL/openregister#16983
