@@ -349,23 +349,48 @@ class BagBulkLoader {
 	 *
 	 * @return string
 	 */
-	private static function bucketFor(?array $stored, array $address): string {
-		if ($stored !== null && self::sameAddress(stored: $stored['data'], address: $address) === true) {
-			return 'unchanged';
+	private static function bucketFor(array|null $stored, array $address): string {
+		if ($stored !== null) {
+			return self::storedBucket(stored: $stored, address: $address);
 		}
 
-		$withdrawn    = $address['status'] === BagAddressRecord::WITHDRAWN;
-		$wasWithdrawn = $stored !== null && ($stored['data']['status'] ?? null) === BagAddressRecord::WITHDRAWN;
-		if ($withdrawn === true && $wasWithdrawn === false) {
+		if (self::isWithdrawn(record: $address) === true) {
 			return 'withdrawn';
 		}
 
-		if ($stored === null) {
-			return 'created';
+		return 'created';
+	}//end bucketFor()
+
+	/**
+	 * Which count an address with a stored copy falls in: unchanged, withdrawn (newly) or updated.
+	 *
+	 * @param array<string, mixed> $stored  The stored object (uuid and data).
+	 * @param array<string, mixed> $address The address from the extract.
+	 *
+	 * @return string
+	 */
+	private static function storedBucket(array $stored, array $address): string {
+		if (self::sameAddress(stored: $stored['data'], address: $address) === true) {
+			return 'unchanged';
+		}
+
+		if (self::isWithdrawn(record: $address) === true && self::isWithdrawn(record: $stored['data']) === false) {
+			return 'withdrawn';
 		}
 
 		return 'updated';
-	}//end bucketFor()
+	}//end storedBucket()
+
+	/**
+	 * Whether an address record carries the withdrawn status.
+	 *
+	 * @param array<string, mixed> $record The address data.
+	 *
+	 * @return bool
+	 */
+	private static function isWithdrawn(array $record): bool {
+		return ($record['status'] ?? null) === BagAddressRecord::WITHDRAWN;
+	}//end isWithdrawn()
 
 	/**
 	 * The stored addresses among the given ids, with their uuid.
