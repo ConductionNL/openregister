@@ -10911,7 +10911,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$stmt->execute([$fullTableNameLower]);
 
 		$columns = ['names' => [], 'types' => []];
-		while (($row = $stmt->fetch()) !== false) {
+		// Stop on anything that is not a row: a driver or double that answers
+		// null instead of false would otherwise loop for ever.
+		while (is_array($row = $stmt->fetch()) === true) {
 			$columns['names'][$row['col']] = true;
 			$columns['types'][$row['col']] = (string)($row['col_type'] ?? '');
 		}
