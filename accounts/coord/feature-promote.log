@@ -1395,3 +1395,13 @@
 2026-12-26T03:08:16Z buildiq feature/refactoring #2539 held: new red: PHP Quality (phpcs) PHP Quality (phpmd);
 2026-12-26T03:08:18Z buildiq feature/refactoring #2539 red told on buildiq#2601 (story #2621)
 2026-12-26T03:08:37Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-26T03:37:48Z dossiq feature/refactoring #10170 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T03:37:54Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T03:38:23Z integriq feature/refactoring #5224 held: changes: changes requested by ag-7 on head ab5dedf9
+2026-12-26T03:38:38Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T03:38:45Z portaliq feature/refactoring #4846 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T03:38:51Z portaliq feature/test-coverage #4847 held: new red: Vue Quality (eslint) lint-check validate;
+2026-12-26T03:39:00Z thematiq feature/refactoring #3773 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T03:39:20Z filinq feature/test-coverage #3007 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T03:39:41Z buildiq feature/refactoring #2539 held: new red: PHP Quality (phpcs) PHP Quality (phpmd);
+2026-12-26T03:40:00Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
