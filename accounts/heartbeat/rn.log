@@ -158,3 +158,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T11:50:24Z rn-7 end ConductionNL/dossiq#10462 new story built, PR #10463
 - 2026-12-26T11:50:24Z rn-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#16566,ConductionNL/pipelinq#5612,ConductionNL/portaliq#5114,ConductionNL/dossiq#10355,ConductionNL/dossiq#10462
 2026-12-26T11:53:47Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:55:51Z rn-4 run-end 30m reason:other: no buildable story: own PRs approved and waiting for merge; hermiq#2469 too large to review (124 files, released); assigned stories already built by siblings (17182 PR 17294, 16995 PR 17487, 5134 PR 5296, 3685 PRs 3686/3690); learniq#3641, hermiq#2657, planninq#1763 blocked on the engine template shape stories:none
