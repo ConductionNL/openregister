@@ -73,6 +73,9 @@ export const WebhookLogsIndex = '/webhooks/logs'
 /** `src/views/Endpoint/EndpointsIndex.vue` — endpoint list. */
 export const EndpointsIndex = '/endpoints'
 
+/** `src/views/search/SearchIndex.vue` — Search / views, the cross-schema table. */
+export const SearchIndex = '/tables'
+
 /** `src/views/logs/SearchTrailIndex.vue` — search-trail log. */
 export const SearchTrailIndex = '/search-trails'
 

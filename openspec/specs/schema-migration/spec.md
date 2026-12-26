@@ -177,6 +177,7 @@ validate against.
 - WHEN the first uncastable value is hit
 - THEN the run stops in state `failed`
 - AND the report identifies the failing object and how many objects were already migrated
+- @e2e exclude covered by tests/Unit/Service/Schema/SchemaMigrationServiceTest.php::testStopOnErrorReportsTheFailingObjectAndTheMigratedCount (phpunit)
 
 ### Requirement: Migration runs MUST be rollback-capable via content versioning
 
