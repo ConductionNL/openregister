@@ -89,6 +89,32 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([2, 0], array_column($data['groups'], 'value'));
 	}//end testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows()
 
+	/**
+	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 */
+	public function testAGroupedSectionMayCountDistinctValuesPerGroup(): void {
+		$data = $this->query(['groups' => [['key' => 'u1', 'value' => 1], ['key' => 'u2', 'value' => 3]]])->data(
+			self::source(),
+			['groupBy' => 'userId', 'metric' => 'count_distinct', 'field' => 'lessonSlug'],
+			self::period()
+		);
+
+		$sent = $this->sent[0][2];
+		$this->assertSame([AggregationQuery::METRIC_COUNT_DISTINCT, 'lessonSlug'], [$sent->metric, $sent->field]);
+		$this->assertSame(['field' => 'userId'], $sent->groupBy);
+		$this->assertSame([1, 3], array_column($data['groups'], 'value'));
+	}//end testAGroupedSectionMayCountDistinctValuesPerGroup()
+
+	public function testATotalMayCountDistinctValuesAndNeedsAField(): void {
+		$data = $this->query(['value' => 4])->data(self::source(), ['type' => 'total', 'metric' => 'count_distinct', 'field' => 'userId'], self::period());
+		$this->assertSame(4, $data['groups'][0]['value']);
+		$this->assertSame('count_distinct', $this->sent[0][2]->metric);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('aggregation metric "count_distinct" MUST specify a field');
+		$this->query([])->data(self::source(), ['type' => 'total', 'metric' => 'count_distinct'], self::period());
+	}//end testATotalMayCountDistinctValuesAndNeedsAField()
+
 	public function testAMetricSectionRoundsToItsDecimalsAndNamesItsUnit(): void {
 		$data = $this->query(['count' => 3])->data(
 			self::source(),
@@ -170,4 +196,48 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame('yellow', $data['metric']['level']);
 		$this->assertSame(['green', 'yellow', 'red'], array_column($data['metric']['thresholds'], 'level'));
 	}//end testAnEightyFivePercentSlaIsYellowAndCarriesItsThresholds()
+
+	/**
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function testTwoGroupingFieldsGiveACellPerPairAndATotalPerRowAndColumn(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->method('runAdhocByRef')->willReturnCallback(function (string $registerRef, string $schemaRef, AggregationQuery $query): array {
+			$this->sent[] = $query;
+			if ($query->getGroupByFields() === ['type', 'month']) {
+				return ['groups' => [
+					['keys' => ['type' => 'a', 'month' => '2026-01'], 'value' => 2],
+					['keys' => ['type' => 'a', 'month' => '2026-02'], 'value' => 1],
+					['keys' => ['type' => 'b', 'month' => '2026-01'], 'value' => 4],
+				]];
+			}
+			if ($query->getGroupByFields() === ['type']) {
+				return ['groups' => [['key' => 'a', 'value' => 3], ['key' => 'b', 'value' => 4]]];
+			}
+			return ['groups' => [['key' => '2026-01', 'value' => 6], ['key' => '2026-02', 'value' => 1]]];
+		});
+		$this->sent = [];
+		$sectionQuery = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)));
+
+		$data = $sectionQuery->data(self::source(), ['type' => 'grouped', 'groupBy' => 'type', 'columnBy' => 'month', 'rows' => ['c']], self::period());
+
+		$this->assertSame(['c', 'a', 'b'], $data['pivot']['rows']);
+		$this->assertSame(['2026-01', '2026-02'], $data['pivot']['columns']);
+		$this->assertSame(
+			[['row' => 'a', 'column' => '2026-01', 'value' => 2], ['row' => 'a', 'column' => '2026-02', 'value' => 1], ['row' => 'b', 'column' => '2026-01', 'value' => 4]],
+			$data['pivot']['cells']
+		);
+		$this->assertSame([['key' => 'c', 'value' => 0], ['key' => 'a', 'value' => 3], ['key' => 'b', 'value' => 4]], $data['groups']);
+		$this->assertSame([['key' => '2026-01', 'value' => 6], ['key' => '2026-02', 'value' => 1]], $data['pivot']['columnTotals']);
+	}//end testTwoGroupingFieldsGiveACellPerPairAndATotalPerRowAndColumn()
+
+	/**
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function testAGroupedSectionWithoutColumnByHasNoPivot(): void {
+		$data = $this->query(['groups' => [['key' => 'a', 'value' => 1]]])->data(self::source(), ['type' => 'grouped', 'groupBy' => 'type'], self::period());
+
+		$this->assertArrayNotHasKey('pivot', $data);
+		$this->assertCount(1, $this->sent);
+	}//end testAGroupedSectionWithoutColumnByHasNoPivot()
 }//end class
