@@ -57,11 +57,11 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	private array $running = [];
 
 	/**
-	 * What the writers inside each top-level step would write, added over every pass, by that step's id.
+	 * The previews of the writers inside each top-level step, one per pass, by that step's id.
 	 *
-	 * @var array<string, array<string, int>>
+	 * @var array<string, list<array<string, mixed>>>
 	 */
-	private array $nestedOutcomes = [];
+	private array $nestedPreviews = [];
 
 	/**
 	 * Constructor.
@@ -218,7 +218,7 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	}//end simulate()
 
 	/**
-	 * Add what a simulated writer would write to the top-level step that runs it, when it runs inside one.
+	 * Keep the preview of a simulated writer under the top-level step that runs it, when it runs inside one.
 	 *
 	 * @param array<string, mixed> $preview The writer's preview, with its outcome counts.
 	 *
@@ -227,13 +227,9 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
 	 */
 	private function countInsideLoop(array $preview): void {
-		$counts = ($preview[FlowWriteOutcomes::REPORT_KEY] ?? null);
-		if (count($this->running) < 2 || is_array($counts) === false) {
-			return;
+		if (count($this->running) > 1) {
+			$this->nestedPreviews[$this->running[0]][] = $preview;
 		}
-
-		$owner = $this->running[0];
-		$this->nestedOutcomes[$owner] = (new FlowWriteOutcomes())->sum(left: ($this->nestedOutcomes[$owner] ?? []), right: $counts);
 	}//end countInsideLoop()
 
 	/**
@@ -288,13 +284,13 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	}//end previews()
 
 	/**
-	 * What the writers inside each top-level step would write, added over every pass, by that step's id.
+	 * The previews of the writers inside each top-level step, one per pass, by that step's id.
 	 *
-	 * @return array<string, array<string, int>>
+	 * @return array<string, list<array<string, mixed>>>
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
 	 */
-	public function nestedOutcomes(): array {
-		return $this->nestedOutcomes;
-	}//end nestedOutcomes()
+	public function nestedPreviews(): array {
+		return $this->nestedPreviews;
+	}//end nestedPreviews()
 }//end class

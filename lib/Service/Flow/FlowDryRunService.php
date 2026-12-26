@@ -179,7 +179,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 		$answer = [
 			'status' => (string)($result['status'] ?? ''),
 			'steps' => $this->steps(log: $log, nodes: $this->nodeReports(document: $document, previews: $dispatcher->previews())),
-		] + (new FlowRunOutcomeSummary())->dryRunAnswer(log: $log, previews: $dispatcher->previews(), nested: $dispatcher->nestedOutcomes());
+		] + (new FlowRunOutcomeSummary())->dryRunAnswer(log: $log, previews: $dispatcher->previews(), nested: $dispatcher->nestedPreviews());
 		if (isset($result['error']) === true) {
 			$answer['error'] = (string)$result['error'];
 		}

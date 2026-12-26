@@ -101,7 +101,7 @@ final class FlowRunOutcomeSummary {
 	 *
 	 * @param array $log The walk's step entries.
 	 * @param array<string, array<string, mixed>> $previews The dry-run dispatcher's previews by node id.
-	 * @param array<string, array<string, int>> $nested What the writers inside a top-level step (a loop body) would write, by that step's node id.
+	 * @param array<string, list<array<string, mixed>>> $nested The previews of the writers inside a top-level step (a loop body), by that step's node id.
 	 *
 	 * @return array{mode: string, summary: array}
 	 *
@@ -124,18 +124,24 @@ final class FlowRunOutcomeSummary {
 	 * The log with what the writers inside a step would write added to that step's own counts.
 	 *
 	 * @param array $log The walk's step entries.
-	 * @param array<string, array<string, int>> $nested The counts by the top-level step that runs the writers.
+	 * @param array<string, list<array<string, mixed>>> $nested The writers' previews by the top-level step that runs them.
 	 *
 	 * @return array The log.
 	 */
 	private function withNested(array $log, array $nested): array {
 		$outcomes = new FlowWriteOutcomes();
 		foreach ($log as $index => $entry) {
-			$counts = ($nested[(string)($entry['transition'] ?? '')] ?? null);
-			if (is_array($entry) === true && is_array($counts) === true) {
-				$own = (array)(((array)($entry['report'] ?? []))[FlowWriteOutcomes::REPORT_KEY] ?? []);
-				$log[$index]['report'][FlowWriteOutcomes::REPORT_KEY] = $outcomes->sum(left: $own, right: $counts);
+			$previews = ($nested[(string)($entry['transition'] ?? '')] ?? null);
+			if (is_array($entry) === false || is_array($previews) === false) {
+				continue;
 			}
+
+			$total = (array)(((array)($entry['report'] ?? []))[FlowWriteOutcomes::REPORT_KEY] ?? []);
+			foreach ($previews as $preview) {
+				$total = $outcomes->sum(left: $total, right: (array)($preview[FlowWriteOutcomes::REPORT_KEY] ?? []));
+			}
+
+			$log[$index]['report'][FlowWriteOutcomes::REPORT_KEY] = $total;
 		}
 
 		return $log;
