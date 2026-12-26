@@ -1,0 +1,81 @@
+{
+  "change": "virtual-schema-semantic-providers",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17028,
+  "feature_branch": "feature/17028/virtual-schema-semantic-providers",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Make implemented-types union in `allOf` ancestors: resolve each `allOf`",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Unit-test: a schema `allOf`-extending a `schema:Person` schema resolves",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.1 Add a `NcEntitySemanticMap` constant (user→Person/user-directory-source,",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.2 A Repair/seed step materialises one virtual register + schema per row",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.1 `UserDirectoryObjectSourceProvider implements ObjectSourceProvider` —",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "3.2 `GroupObjectSourceProvider` — `IGroupManager` backed, same shape (gid,",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "3.3 Register both via `registerObjectSourceProviders` /",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "3.4 Seed the `directory` virtual register (`application: openregister`) with",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "4.1 `GET /api/schemas/resolve-by-implements?uri=https://schema.org/Organization`",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "4.2 `GET /api/objects/directory/nc-group` lists live NC groups via the",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "4.3 App-enabled gate: `directory` (application openregister) never degrades.",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "4.4 Provider + seed unit tests; strict gates (phpstan/psalm/phpcs) green",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "5.1 Contacts/Calendar/Files/Deck/Talk/Tasks object-source providers (reuse",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "5.2 Physical dedup of leaf `organization`/`Payee` copies behind the stable",
+      "status": "pending"
+    }
+  ]
+}

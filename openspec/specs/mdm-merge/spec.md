@@ -52,6 +52,7 @@ runtime audit log, populated only by `executeMerge`. Rows SHALL be written throu
 #### Scenario: A merge appends one operation row
 - **WHEN** `executeMerge` completes for a from/into pair
 - **THEN** exactly one `mergeOperation` row MUST be persisted, carrying `mergedIntoUuid`, `mergedFromUuids`, `reason`, a non-empty `preMergeSnapshot`, `reversible: true`, and `mergedAt`
+- @e2e exclude covered by tests/Unit/Service/Merge/MergeServiceTest.php::testExecuteMergeRelinksRecomputesLogsAndDispatches (phpunit)
 
 ### Requirement: Entity-type-agnostic merge preview
 
@@ -122,6 +123,7 @@ marked as a reversal so downstream consumers can undo their propagation.
 - **WHEN** `reverseMerge` is called for a reversible operation whose `mergedAt` is within `reversalWindowDays`
 - **THEN** both objects MUST be restored to their `preMergeSnapshot` state (golden record, provenance, status, source links)
 - **AND** the operation MUST be marked `reversible: false` with `reversedAt` and `reversedBy` set
+- @e2e exclude covered by tests/Unit/Service/Merge/MergeServiceTest.php::testReverseMergeRestoresSnapshotWithinWindow (phpunit)
 
 #### Scenario: Reversal outside the window is rejected
 - **WHEN** `reverseMerge` is called for an operation whose `mergedAt` is older than `reversalWindowDays`, or that is already `reversible: false`
