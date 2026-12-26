@@ -68,9 +68,8 @@ final class CrashedSliceResume {
 		private readonly array $context,
 		private readonly string $node,
 	) {
-		$slots = ($context[FlowRun::RESUME_STATE_KEY] ?? []);
-		$slot  = (is_array($slots) === true ? ($slots[$node] ?? []) : []);
-		$this->slot = (is_array($slot) === true ? $slot : []);
+		$slots = self::arrayOf(value: ($context[FlowRun::RESUME_STATE_KEY] ?? []));
+		$this->slot = self::arrayOf(value: ($slots[$node] ?? []));
 	}//end __construct()
 
 	/**
@@ -81,7 +80,10 @@ final class CrashedSliceResume {
 	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function applies(): bool {
-		$config = (is_array($this->step['config'] ?? null) === true ? $this->step['config'] : $this->step);
+		$config = $this->step;
+		if (is_array($this->step['config'] ?? null) === true) {
+			$config = $this->step['config'];
+		}
 
 		return IterationSliceConfig::replaySafe(config: $config) === true && $this->finishedSlices() >= 1;
 	}//end applies()
@@ -112,7 +114,7 @@ final class CrashedSliceResume {
 	 * @return int The count.
 	 */
 	public function crashes(): int {
-		$recorded = (is_array($this->slot[self::CRASHES_KEY] ?? null) === true ? $this->slot[self::CRASHES_KEY] : []);
+		$recorded = self::arrayOf(value: ($this->slot[self::CRASHES_KEY] ?? []));
 		if ((int)($recorded['index'] ?? -1) !== $this->index()) {
 			return 1;
 		}
@@ -167,8 +169,23 @@ final class CrashedSliceResume {
 	 * @return int The count.
 	 */
 	private function finishedSlices(): int {
-		$progress = $this->slot[FlowRun::PROGRESS_KEY] ?? [];
+		$progress = self::arrayOf(value: ($this->slot[FlowRun::PROGRESS_KEY] ?? []));
 
-		return (int)((is_array($progress) === true ? $progress : [])['slices'] ?? 0);
+		return (int)($progress['slices'] ?? 0);
 	}//end finishedSlices()
+
+	/**
+	 * A stored value as an array, or [] when it is not one.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return array<string, mixed> The array.
+	 */
+	private static function arrayOf(mixed $value): array {
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return $value;
+	}//end arrayOf()
 }//end class

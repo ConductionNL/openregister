@@ -161,7 +161,11 @@ final class CrashedSliceRecovery {
 
 		$stream->setStatus($status);
 		$stream->setError($error);
-		$stream->setResumeAt($status === FlowRun::STATUS_SUSPENDED ? clone $abandoned->now : null);
+		$stream->setResumeAt(null);
+		if ($status === FlowRun::STATUS_SUSPENDED) {
+			$stream->setResumeAt(clone $abandoned->now);
+		}
+
 		$stream->setUpdated($abandoned->now);
 		$this->streams->update($stream);
 	}//end writeStream()

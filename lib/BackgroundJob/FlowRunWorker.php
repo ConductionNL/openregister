@@ -463,7 +463,13 @@ class FlowRunWorker extends TimedJob {
 
 		$this->logger->warning(
 			message: '[FlowRunWorker] Released an abandoned place claim at a replay-safe sliced step',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $abandoned->runUuid, 'stream' => $abandoned->branch, 'transition' => $abandoned->transition]
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'run' => $abandoned->runUuid,
+				'stream' => $abandoned->branch,
+				'transition' => $abandoned->transition,
+			]
 		);
 		return true;
 	}//end recoveredSlice()
