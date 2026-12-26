@@ -32,3 +32,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T15:16:30Z rn-6 end ConductionNL/larpinq#1453 two coverage slices (#1483, #1484); reviewed keepiq#2514, dossiq#10468, decidiq#3278 (all approved)
 - 2026-12-26T15:16:30Z rn-6 run-end 21m reason:other: review queue emptied, one coverage story sliced, no time-limit but context kept short stories:ConductionNL/larpinq#1453
 2026-12-26T15:23:23Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:31:58Z rn-8 end ConductionNL/learniq#3613 People page now one batched read and one count; Dashboard duplicate today/counts waits on nextcloud-vue#3678; closed pipelinq#5608 (PRs merged)
+- 2026-12-26T15:31:58Z rn-8 run-end 43m reason:other: time used, story put right and released stories:ConductionNL/pipelinq#5608,ConductionNL/learniq#3613
+2026-12-26T15:33:56Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:33:33Z rn-7 end ConductionNL/larpinq#1453 slice PR #1485 (rulebook-in-portal exclude); relabelled portaliq#5295 in-review, portaliq#5261 needs-ruben, openregister#16988 blocked (Depends on), hydra#863 ready label removed
+- 2026-12-26T15:33:33Z rn-7 run-end 17m reason:other: review queue empty; assigned stories were all waiting on merges or Ruben, so I put their labels right, then did one coverage slice stories:ConductionNL/larpinq#1453,ConductionNL/portaliq#5295,ConductionNL/portaliq#5261,ConductionNL/openregister#16988,ConductionNL/hydra#863
