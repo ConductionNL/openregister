@@ -90,6 +90,10 @@ final class CredentialNamesTest extends TestCase {
 		self::assertSame('github-token', $uuid);
 	}
 
+	public function testAnUnknownNameLeavesTheReferenceUnchanged(): void {
+		self::assertSame('github-token', $this->names([$this->entity(self::UUID_A, 'other-token')])->uuidOf(ref: 'github-token', multitenancy: true, admits: static fn (): bool => true));
+	}
+
 	public function testASearchThatAnswersACountLeavesTheReferenceUnchanged(): void {
 		self::assertSame('github-token', $this->names(3)->uuidOf(ref: 'github-token', multitenancy: true, admits: static fn (): bool => true));
 	}

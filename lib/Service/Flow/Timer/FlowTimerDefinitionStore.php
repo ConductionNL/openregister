@@ -165,13 +165,50 @@ class FlowTimerDefinitionStore {
 	 * @return array<string, array<string, mixed>> Definitions keyed by slug; empty when the register is absent.
 	 */
 	private function fromRegister(string $schema): array {
-		$rows = $this->registerRows(schema: $schema);
-		if (is_array($rows) === false) {
+		try {
+			$result = $this->seeded(schema: $schema);
+		} catch (Throwable $failure) {
+			$this->logger->debug(
+				'[FlowTimerDefinitionStore] Register read failed, falling back to the shipped descriptor: ' . $failure->getMessage(),
+				['schema' => $schema]
+			);
+
 			return [];
 		}
 
+		if (is_array($result) === false) {
+			return [];
+		}
+
+		return self::bySlug(entities: $result);
+	}//end fromRegister()
+
+	/**
+	 * Read the seeded objects of a schema from the register, without RBAC or multitenancy.
+	 *
+	 * @param string $schema The schema slug.
+	 *
+	 * @return mixed The search result: a list of entities when the register is present.
+	 */
+	private function seeded(string $schema): mixed {
+		return $this->objects()->searchObjectsBySlug(
+			target: new RegisterSchemaSlugs(register: self::REGISTER, schema: $schema),
+			filters: [],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end seeded()
+
+	/**
+	 * Key the entities' data by their slug; an entity without a slug is left out.
+	 *
+	 * @param array<int|string, mixed> $entities The stored objects.
+	 *
+	 * @return array<string, array<string, mixed>> Definitions keyed by slug.
+	 */
+	private static function bySlug(array $entities): array {
 		$definitions = [];
-		foreach ($rows as $entity) {
+		foreach ($entities as $entity) {
 			$data = $entity->getObject();
 			$slug = trim((string)($data['slug'] ?? ''));
 			if ($slug !== '') {
@@ -180,29 +217,7 @@ class FlowTimerDefinitionStore {
 		}
 
 		return $definitions;
-	}//end fromRegister()
-
-	/**
-	 * The register's answer for one schema; empty when the read fails, which is logged.
-	 *
-	 * @param string $schema The schema slug inside the procedures register.
-	 *
-	 * @return array<int, mixed>|int The object entities, or a count.
-	 */
-	private function registerRows(string $schema): array|int {
-		try {
-			return $this->objects()->searchObjectsBySlug(
-				target: new RegisterSchemaSlugs(register: self::REGISTER, schema: $schema),
-				filters: [], _rbac: false, _multitenancy: false
-			);
-		} catch (Throwable $failure) {
-			$this->logger->debug(
-				'[FlowTimerDefinitionStore] Register read failed, falling back to the shipped descriptor: ' . $failure->getMessage(),
-				['schema' => $schema]
-			);
-			return [];
-		}
-	}//end registerRows()
+	}//end bySlug()
 
 	/**
 	 * The shipped defaults, read from the descriptor the repair step imports.

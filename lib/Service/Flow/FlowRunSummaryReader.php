@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\FlowActivityWindow;
+use OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary;
 use OCA\OpenRegister\Db\FlowRunActivityInterface;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCP\IGroupManager;
@@ -111,7 +112,8 @@ class FlowRunSummaryReader {
 			return [];
 		}
 
-		return $this->mapper->summarizeByFlow(
+		$summaries = new FlowRunActivitySummary(runs: $this->mapper);
+		return $summaries->summarize(
 			window: new FlowActivityWindow(flowIds: $ids, since: $since),
 			viewer: $viewer
 		);

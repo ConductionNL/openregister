@@ -153,7 +153,7 @@ final class WorkingCalendarDefinition {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
-	public function withPersonalDays(?array $weekdays, ?float $hours, array $absences): self {
+	public function withPersonalDays(array|null $weekdays, float|null $hours, array $absences): self {
 		$raw = $this->raw;
 		if ($weekdays !== null) {
 			$raw['workingWeekdays'] = $weekdays;

@@ -134,16 +134,28 @@ final class NoteReplies {
 			throw new InvalidNoteParentException();
 		}
 
-		if ($parent->getObjectType() !== self::OBJECT_TYPE || $parent->getObjectId() !== $draft->objectUuid) {
-			throw new InvalidNoteParentException();
-		}
-
-		if ($draft->readable !== null && $this->visibilityOf(comment: $parent) !== $this->visibility->normalise(value: $draft->readable)) {
+		if ($this->canReplyTo(parent: $parent, draft: $draft) === false) {
 			throw new InvalidNoteParentException();
 		}
 
 		return $parent;
 	}//end parentOf()
+
+	/**
+	 * Whether a reply may hang under this parent: a note on the same object, read by the same audience.
+	 *
+	 * @param IComment  $parent The parent note.
+	 * @param NoteDraft $draft  The reply.
+	 *
+	 * @return bool True when the parent fits the reply.
+	 */
+	private function canReplyTo(IComment $parent, NoteDraft $draft): bool {
+		if ($parent->getObjectType() !== self::OBJECT_TYPE || $parent->getObjectId() !== $draft->objectUuid) {
+			return false;
+		}
+
+		return $draft->readable === null || $this->visibilityOf(comment: $parent) === $this->visibility->normalise(value: $draft->readable);
+	}//end canReplyTo()
 
 	/**
 	 * A note's visibility, as NoteService stores it in the comment's metadata.

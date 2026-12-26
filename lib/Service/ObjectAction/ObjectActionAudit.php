@@ -92,22 +92,25 @@ class ObjectActionAudit {
 		ObjectActionRunOutcome $outcome,
 		string $inputsDigest,
 	): void {
-		$context = $this->runContext(definition: $definition, outcome: $outcome);
+		$context = self::runContext(definition: $definition, outcome: $outcome);
 		$context['inputsDigest'] = $inputsDigest;
-		$actorId = $this->gate->userId();
-		$this->write(entry: new ObjectAuditEntry(object: $object, action: self::ACTION_RUN, context: $context, actorId: $actorId));
+		try {
+			$entry = new ObjectAuditEntry(object: $object, action: self::ACTION_RUN, context: $context, actorId: $this->gate->userId());
+			$this->auditTrail->writeObjectEvent(entry: $entry);
+		} catch (Throwable $e) {
+			$this->logFailure(failure: $e, context: $context);
+		}
 	}//end record()
 
 	/**
-	 * The run's audit context in its fixed key order; the inputs digest is filled in by the caller.
+	 * The audit context of a run, with `inputsDigest` in its place for the caller to fill in.
 	 *
 	 * @param ObjectActionDefinition $definition The declared action: its key and kind.
 	 * @param ObjectActionRunOutcome $outcome    The run's uuid, its changes and its outcome.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The context.
 	 */
-	private function runContext(ObjectActionDefinition $definition, ObjectActionRunOutcome $outcome): array
-	{
+	private static function runContext(ObjectActionDefinition $definition, ObjectActionRunOutcome $outcome): array {
 		return [
 			'declaredAction' => $definition->key,
 			'kind' => (string)$definition->kind,
@@ -119,22 +122,17 @@ class ObjectActionAudit {
 	}//end runContext()
 
 	/**
-	 * Write one entry to the audit trail; a failed write is logged, never thrown.
+	 * Log that the entry of a run could not be written.
 	 *
-	 * @param ObjectAuditEntry $entry The entry, whose context names the action and the run.
+	 * @param Throwable            $failure Why the write failed.
+	 * @param array<string, mixed> $context The run's audit context.
 	 *
 	 * @return void
 	 */
-	private function write(ObjectAuditEntry $entry): void
-	{
-		$action = $entry->context['declaredAction'];
-		try {
-			$this->auditTrail->writeObjectEvent(entry: $entry);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[ObjectActionAudit] Could not write the audit entry for action "' . $action . '": ' . $e->getMessage(),
-				context: ['action' => $action, 'run' => $entry->context['run']]
-			);
-		}
-	}//end write()
+	private function logFailure(Throwable $failure, array $context): void {
+		$this->logger->error(
+			message: '[ObjectActionAudit] Could not write the audit entry for action "' . $context['declaredAction'] . '": ' . $failure->getMessage(),
+			context: ['action' => $context['declaredAction'], 'run' => $context['run']]
+		);
+	}//end logFailure()
 }//end class

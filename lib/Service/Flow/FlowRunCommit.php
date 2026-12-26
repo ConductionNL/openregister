@@ -557,17 +557,32 @@ class FlowRunCommit {
 	 *
 	 * @return DateTime|null
 	 */
-	private static function earliestWake(array $streams): ?DateTime {
+	private static function earliestWake(array $streams): DateTime|null {
 		$earliest = null;
 		foreach ($streams as $stream) {
-			$wake = $stream->getResumeAt();
-			if ($stream->getStatus() === FlowRun::STATUS_SUSPENDED && $wake !== null && ($earliest === null || $wake < $earliest)) {
+			$wake = self::parkedWake(stream: $stream);
+			if ($wake !== null && ($earliest === null || $wake < $earliest)) {
 				$earliest = $wake;
 			}
 		}
 
 		return $earliest;
 	}//end earliestWake()
+
+	/**
+	 * The wake time of a parked stream; null for a stream that is not parked or waits on a signal.
+	 *
+	 * @param FlowStream $stream The stream.
+	 *
+	 * @return DateTime|null
+	 */
+	private static function parkedWake(FlowStream $stream): DateTime|null {
+		if ($stream->getStatus() !== FlowRun::STATUS_SUSPENDED) {
+			return null;
+		}
+
+		return $stream->getResumeAt();
+	}//end parkedWake()
 
 	/**
 	 * The most severe terminal status among the streams; completed when none is terminal.

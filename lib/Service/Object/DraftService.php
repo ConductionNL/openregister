@@ -193,7 +193,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
 	 */
-	public function visibleAmong(array $drafts, ?ObjectEntity $object, Schema $schema, ?string $caller): array {
+	public function visibleAmong(array $drafts, ObjectEntity|null $object, Schema $schema, string|null $caller): array {
 		if ($caller === null || $drafts === []) {
 			return [];
 		}

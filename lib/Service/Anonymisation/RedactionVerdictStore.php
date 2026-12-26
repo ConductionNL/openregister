@@ -197,24 +197,24 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 			return;
 		}
 
-		$verdict = $this->readForPublication(file: $file);
+		$verdict = $this->storedVerdict(file: $file);
 		if ($verdict === null || $verdict['mayBePublished'] === true) {
 			return;
 		}
 
-		throw $this->refusal(verdict: $verdict);
+		throw self::refusal(verdict: $verdict);
 	}//end assertMayBePublished()
 
 	/**
-	 * The file's stored verdict; a verdict that cannot be read refuses publication as unverifiable.
+	 * The verdict kept for a file, refusing publication when it cannot be read.
 	 *
 	 * @param File $file The anonymised copy.
 	 *
-	 * @return array<string, mixed>|null The verdict, or null when none is stored.
+	 * @return array<string, mixed>|null The verdict, or null for a copy written before verdicts were kept.
 	 *
-	 * @throws RedactionNotPublishableException When the verdict cannot be read.
+	 * @throws RedactionNotPublishableException When the metadata store cannot be read.
 	 */
-	private function readForPublication(File $file): ?array {
+	private function storedVerdict(File $file): ?array {
 		try {
 			return $this->read(fileId: (int)$file->getId());
 		} catch (Throwable $error) {
@@ -224,16 +224,16 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 				routes: []
 			);
 		}
-	}//end readForPublication()
+	}//end storedVerdict()
 
 	/**
-	 * The refusal for a verdict that does not allow publication, naming the verdict and its routes.
+	 * The refusal for a verdict that is not clean, naming the routes its findings leak through.
 	 *
-	 * @param array<string, mixed> $verdict The stored verdict.
+	 * @param array<string, mixed> $verdict The verdict.
 	 *
-	 * @return RedactionNotPublishableException
+	 * @return RedactionNotPublishableException The refusal.
 	 */
-	private function refusal(array $verdict): RedactionNotPublishableException {
+	private static function refusal(array $verdict): RedactionNotPublishableException {
 		$routes = array_values(array_unique(array_map(static fn (array $f): string => $f['route'], $verdict['findings'])));
 		$message = sprintf('This anonymised copy cannot be published: its redaction verdict is %s', $verdict['verdict']);
 		if ($routes !== []) {

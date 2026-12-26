@@ -125,7 +125,7 @@ class ExternalLinkResolver implements ExternalLinkResolverInterface {
 	 *
 	 * @return array<string, string>|null The link, or null.
 	 */
-	private function resolveOne(array $declaration, array $object): ?array {
+	private function resolveOne(array $declaration, array $object): array|null {
 		$title = trim((string)($declaration['title'] ?? ''));
 		$template = trim((string)($declaration['url'] ?? ''));
 		if ($title === '' || $template === '') {

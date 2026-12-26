@@ -105,8 +105,8 @@ class WorkingPatternProviders {
 		}
 
 		$this->load();
-		foreach ($this->providers as $appId => $provider) {
-			$pattern = $this->askOne(appId: $appId, provider: $provider, userId: $userId);
+		foreach (array_keys($this->providers) as $appId) {
+			$pattern = $this->askOne(appId: (string)$appId, userId: $userId);
 			if ($pattern !== null) {
 				return $pattern;
 			}
@@ -118,15 +118,14 @@ class WorkingPatternProviders {
 	/**
 	 * One provider's normalised answer, or null when it has none, throws or answers malformed.
 	 *
-	 * @param string                          $appId    The provider's app.
-	 * @param WorkingPatternProviderInterface $provider The provider.
-	 * @param string                          $userId   The user.
+	 * @param string $appId  The provider's app, a key of the loaded providers.
+	 * @param string $userId The user.
 	 *
 	 * @return array<string, mixed>|null `{source, workingWeekdays: int[]|null, hoursPerWorkingDay: float|null, absences: {date, name}[]}`, or null.
 	 */
-	private function askOne(string $appId, WorkingPatternProviderInterface $provider, string $userId): ?array {
+	private function askOne(string $appId, string $userId): ?array {
 		try {
-			$answer = $provider->patternFor(userId: $userId);
+			$answer = $this->providers[$appId]->patternFor(userId: $userId);
 			if ($answer === null) {
 				return null;
 			}

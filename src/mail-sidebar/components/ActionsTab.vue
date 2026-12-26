@@ -120,6 +120,329 @@ function connectState() {
 	}
 }
 
+// The keys an object may carry its display name under, most specific first.
+const NAME_KEYS = ['_name', 'title', 'name', 'naam']
+
+/**
+ * The name to show for an object.
+ *
+ * @param {object} obj The object.
+ * @return {string} Its name, or its id.
+ */
+function nameOf(obj) {
+	return (
+		obj['@self']?.name
+		|| NAME_KEYS.map((key) => obj[key]).find(Boolean)
+		|| obj.id
+	)
+}
+
+/**
+ * Load the mail-linked schemas, then only the registers that hold them: with
+ * no mail schema there is no register read at all.
+ *
+ * @param {object} vm The component.
+ * @return {Promise<Array<object>>} The mail-linked schemas.
+ */
+async function loadMailSchemas(vm) {
+	const mailSchemas = (await vm.fetchAllSchemas()).filter(isMailLinked)
+	if (mailSchemas.length > 0) {
+		const regResponse = await fetchRegisters(mailSchemas)
+		vm.cacheRegisters(regResponse.data?.results || regResponse.data || [])
+	}
+	return mailSchemas
+}
+
+/**
+ * Fetch one page of mail-linked schemas.
+ *
+ * @param {number} page The page number.
+ * @param {number} limit The page size.
+ * @return {Promise<Array<object>>} The schemas on that page.
+ */
+async function fetchSchemaPage(page, limit) {
+	const response = await axios.get(
+		generateUrl('/apps/openregister/api/v1/schemas'),
+		{
+			params: { linkedType: 'mail', _limit: limit, _page: page },
+			timeout: 15000,
+		},
+	)
+	return response.data?.results || response.data || []
+}
+
+/**
+ * Search one schema; a failing search shows nothing.
+ *
+ * @param {object} vm The component.
+ * @param {object} schema The schema.
+ * @param {string} words The typed words.
+ * @return {Promise<Array<object>>} The matches.
+ */
+function searchOne(vm, schema, words) {
+	return vm
+		.fetchResults(vm.registerCache[schema.id], schema, words)
+		.catch((err) => {
+			console.error('[ActionsTab] Search failed for', schema.title, err)
+			return []
+		})
+}
+
+/**
+ * Search every searchable schema in parallel.
+ *
+ * @param {object} vm The component.
+ * @param {string} words The typed words.
+ * @return {Promise<{searchable: Array<object>, answers: Array<Array<object>>}>} What was searched and what came back.
+ */
+async function searchSchemas(vm, words) {
+	const searchable = vm.schemas.filter((schema) => vm.registerCache[schema.id])
+	const answers = await Promise.all(
+		searchable.map((schema) => searchOne(vm, schema, words)),
+	)
+	return { searchable, answers }
+}
+
+/**
+ * Group the first matches of each schema under the schema's id.
+ *
+ * @param {Array<object>} searchable The searched schemas.
+ * @param {Array<Array<object>>} answers The matches, in the same order.
+ * @return {object} The matches by schema id.
+ */
+function groupResults(searchable, answers) {
+	const results = {}
+	searchable.forEach((schema, i) => {
+		results[schema.id] = answers[i].slice(0, PER_KIND)
+	})
+	return results
+}
+
+/**
+ * A plain-text preview of an email body.
+ *
+ * @param {object} envelope The email.
+ * @return {string} The first 600 characters of the text.
+ */
+function previewOf(envelope) {
+	const body = envelope.body || ''
+	const text = envelope.hasHtmlBody
+		? new DOMParser().parseFromString(body, 'text/html').body.textContent || ''
+		: body
+	return text.trim().slice(0, 600)
+}
+
+/**
+ * The placeholders that describe the sender of an email.
+ *
+ * @param {object} envelope The email.
+ * @return {object} sender and senderName.
+ */
+function senderPlaceholders(envelope) {
+	const from = (envelope.from || [])[0] || {}
+	const email = from.email || ''
+	return { sender: email, senderName: from.label || email }
+}
+
+/**
+ * The placeholders that describe the sender and the content of an email.
+ *
+ * @param {object} envelope The email.
+ * @return {object} subject, sender, senderName and preview.
+ */
+function contentPlaceholders(envelope) {
+	return {
+		subject: envelope.subject || '',
+		...senderPlaceholders(envelope),
+		preview: previewOf(envelope),
+	}
+}
+
+/**
+ * The placeholders that describe when an email was sent and when it falls due.
+ *
+ * @param {object} envelope The email.
+ * @return {object} date, date30 and datetime.
+ */
+function datePlaceholders(envelope) {
+	const sentAt = envelope.dateInt ? new Date(envelope.dateInt * 1000) : new Date()
+	const due = new Date(sentAt.getTime() + 30 * 24 * 60 * 60 * 1000)
+	const isoDate = (d) => d.toISOString().slice(0, 10)
+	return {
+		date: isoDate(sentAt),
+		date30: isoDate(due),
+		datetime: sentAt.toISOString(),
+	}
+}
+
+/**
+ * The uuid an object is known by.
+ *
+ * @param {object} obj The object.
+ * @return {string|undefined} Its id, uuid or _uuid.
+ */
+function uuidOf(obj) {
+	return obj.id || obj.uuid || obj._uuid
+}
+
+/**
+ * Whether a create from the open email may start for a schema.
+ *
+ * @param {object} vm The component.
+ * @param {object} schema The schema.
+ * @return {boolean} False when there is no mail open, a create is running or the schema has no register yet.
+ */
+function canOpenCreate(vm, schema) {
+	return Boolean(
+		vm.accountId
+		&& vm.messageId
+		&& !vm.creating[schema.id]
+		&& vm.registerCache[schema.id],
+	)
+}
+
+/**
+ * The create data: the schema's mail template filled from the open email.
+ *
+ * @param {object} vm The component.
+ * @param {object} schema The schema.
+ * @return {Promise<object>} The prefilled data.
+ */
+async function prefilledData(vm, schema) {
+	const envelope = await vm.fetchEnvelope()
+	return vm.applyTemplate(
+		schema.configuration.mailObjectTemplate,
+		vm.buildPlaceholders(envelope),
+	)
+}
+
+/**
+ * Create through the schema's own app when it offers a dialog, else show ours.
+ *
+ * @param {object} vm The component.
+ * @param {object} schema The schema.
+ * @param {object} data The prefilled data.
+ * @return {Promise<void>}
+ */
+async function launchCreate(vm, schema, data) {
+	const offered = createDialogFor(vm.registerCache[schema.id], schema)
+	if (offered) {
+		vm.creating[schema.id] = false
+		await vm.createWithOfferedDialog(offered, schema, data)
+		return
+	}
+	vm.createDialog = { show: true, schema, data }
+}
+
+/**
+ * Say that an email could not be read and log why.
+ *
+ * @param {Error} err What went wrong.
+ * @return {void}
+ */
+function reportOpenCreateFailure(err) {
+	showError(t('openregister', 'Could not read this email'))
+	console.error('[ActionsTab] Open create failed:', err)
+}
+
+/**
+ * The message for a create from an email that failed.
+ *
+ * @param {object} vm The component.
+ * @param {object} schema The schema.
+ * @return {string} The translated message.
+ */
+function createFailedMessage(vm, schema) {
+	return t('openregister', 'Failed to create {name} from email', {
+		name: itemName(schema, vm.offeredDialog(schema)),
+	})
+}
+
+/**
+ * Create through the dialog the schema's own app offers.
+ *
+ * @param {object} vm The component.
+ * @param {object} offered The app's entry, with `open`.
+ * @param {object} schema The schema to create.
+ * @param {object} data The mail template filled from the open mail.
+ * @return {Promise<object>} What the dialog created, if anything.
+ */
+function openOfferedDialog(vm, offered, schema, data) {
+	return offered.open({
+		initialData: data,
+		register: vm.registerCache[schema.id],
+		schema,
+		mail: { accountId: vm.accountId, messageId: vm.messageId },
+	})
+}
+
+/**
+ * Post the new object to its register.
+ *
+ * @param {object} vm The component.
+ * @param {object} register The register.
+ * @param {object} schema The schema.
+ * @param {object} data The object data.
+ * @return {Promise<object>} The created object.
+ */
+async function postCreated(vm, register, schema, data) {
+	const response = await axios.post(vm.objectsUrl(register, schema), data, {
+		timeout: 15000,
+	})
+	return response.data
+}
+
+/**
+ * Say that a create from an email failed and log why.
+ *
+ * @param {object} vm The component.
+ * @param {object} schema The schema.
+ * @param {Error} err What went wrong.
+ * @return {void}
+ */
+function reportCreateFailure(vm, schema, err) {
+	const detail = err.response?.data?.error || err.response?.data || ''
+	showError(createFailedMessage(vm, schema))
+	console.error('[ActionsTab] Create from email failed:', detail, err)
+}
+
+/**
+ * Connect an email to an object in the link store.
+ *
+ * @param {object} vm The component.
+ * @param {string} objectUuid The object's uuid.
+ * @return {Promise<void>}
+ */
+async function postMailLink(vm, objectUuid) {
+	const url = generateUrl(
+		'/apps/openregister/api/v1/objects/{uuid}/_linked/mail',
+		{ uuid: objectUuid },
+	)
+	await axios.post(url, { id: `${vm.accountId}/${vm.messageId}` })
+}
+
+/**
+ * Say an email is connected, clear the search and tell the panel.
+ *
+ * @param {object} vm The component.
+ * @param {object} schema The schema of the object.
+ * @param {object} obj The connected object.
+ * @return {void}
+ */
+function announceLinked(vm, schema, obj) {
+	showSuccess(
+		t('openregister', 'Connected to {name}', { name: vm.objectName(obj) }),
+	)
+	vm.term = ''
+	vm.searchResults = {}
+	vm.searchedTerm = ''
+	vm.$emit('linked', {
+		schema,
+		object: obj,
+		name: itemName(schema, vm.offeredDialog(schema)),
+	})
+}
+
 export default {
 	name: 'ActionsTab',
 	components: {
@@ -263,14 +586,7 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		objectName(obj) {
-			return (
-				obj['@self']?.name
-				|| obj._name
-				|| obj.title
-				|| obj.name
-				|| obj.naam
-				|| obj.id
-			)
+			return nameOf(obj)
 		},
 
 		/**
@@ -279,20 +595,7 @@ export default {
 		async loadSchemas() {
 			this.loading = true
 			try {
-				// Load the mail-linked schemas (paged, as before: the server
-				// narrows the list to linkedType=mail, so one page holds them),
-				// then only the registers that hold them. No mail schema: no
-				// register read at all.
-				const mailSchemas = (await this.fetchAllSchemas()).filter(
-					isMailLinked,
-				)
-				if (mailSchemas.length > 0) {
-					const regResponse = await fetchRegisters(mailSchemas)
-					this.cacheRegisters(
-						regResponse.data?.results || regResponse.data || [],
-					)
-				}
-				this.showMailSchemas(mailSchemas)
+				this.showMailSchemas(await loadMailSchemas(this))
 			} catch (err) {
 				console.error('[ActionsTab] Failed to load schemas:', err)
 			} finally {
@@ -412,31 +715,9 @@ export default {
 			if (words === '') return
 			const run = ++this.searchRun
 			this.searchingAll = true
-			const searchable = this.schemas.filter(
-				(schema) => this.registerCache[schema.id],
-			)
-			const answers = await Promise.all(
-				searchable.map((schema) =>
-					this.fetchResults(
-						this.registerCache[schema.id],
-						schema,
-						words,
-					).catch((err) => {
-						console.error(
-							'[ActionsTab] Search failed for',
-							schema.title,
-							err,
-						)
-						return []
-					}),
-				),
-			)
+			const { searchable, answers } = await searchSchemas(this, words)
 			if (run !== this.searchRun) return
-			const results = {}
-			searchable.forEach((schema, i) => {
-				results[schema.id] = answers[i].slice(0, PER_KIND)
-			})
-			this.searchResults = results
+			this.searchResults = groupResults(searchable, answers)
 			this.resolveNames(answers.flat())
 			this.searchedTerm = words
 			this.searchingAll = false
@@ -452,14 +733,7 @@ export default {
 			const limit = 500
 			const all = []
 			for (let page = 1; page <= 10; page++) {
-				const response = await axios.get(
-					generateUrl('/apps/openregister/api/v1/schemas'),
-					{
-						params: { linkedType: 'mail', _limit: limit, _page: page },
-						timeout: 15000,
-					},
-				)
-				const results = response.data?.results || response.data || []
+				const results = await fetchSchemaPage(page, limit)
 				all.push(...results)
 				if (results.length < limit) break
 			}
@@ -501,27 +775,9 @@ export default {
 		 * @spec openspec/specs/integration-email/spec.md
 		 */
 		buildPlaceholders(envelope) {
-			const from = (envelope.from || [])[0] || {}
-			const sentAt = envelope.dateInt
-				? new Date(envelope.dateInt * 1000)
-				: new Date()
-			const due = new Date(sentAt.getTime() + 30 * 24 * 60 * 60 * 1000)
-			const isoDate = (d) => d.toISOString().slice(0, 10)
-			let preview = envelope.body || ''
-			if (envelope.hasHtmlBody) {
-				preview =
-					new DOMParser().parseFromString(preview, 'text/html').body
-						.textContent || ''
-			}
-			preview = preview.trim().slice(0, 600)
 			return {
-				subject: envelope.subject || '',
-				sender: from.email || '',
-				senderName: from.label || from.email || '',
-				date: isoDate(sentAt),
-				date30: isoDate(due),
-				datetime: sentAt.toISOString(),
-				preview,
+				...contentPlaceholders(envelope),
+				...datePlaceholders(envelope),
 				messageId: String(this.messageId),
 				mailRef: `${this.accountId}/${this.messageId}`,
 			}
@@ -557,30 +813,13 @@ export default {
 		 * @spec openspec/specs/integration-email/spec.md
 		 */
 		async openCreate(schema) {
-			if (!this.accountId || !this.messageId || this.creating[schema.id])
-				return
-			if (!this.registerCache[schema.id]) return
+			if (!canOpenCreate(this, schema)) return
 
 			this.creating[schema.id] = true
 			try {
-				const envelope = await this.fetchEnvelope()
-				const data = this.applyTemplate(
-					schema.configuration.mailObjectTemplate,
-					this.buildPlaceholders(envelope),
-				)
-				const offered = createDialogFor(
-					this.registerCache[schema.id],
-					schema,
-				)
-				if (offered) {
-					this.creating[schema.id] = false
-					await this.createWithOfferedDialog(offered, schema, data)
-					return
-				}
-				this.createDialog = { show: true, schema, data }
+				await launchCreate(this, schema, await prefilledData(this, schema))
 			} catch (err) {
-				showError(t('openregister', 'Could not read this email'))
-				console.error('[ActionsTab] Open create failed:', err)
+				reportOpenCreateFailure(err)
 			} finally {
 				this.creating[schema.id] = false
 			}
@@ -598,18 +837,9 @@ export default {
 		async createWithOfferedDialog(offered, schema, data) {
 			let created
 			try {
-				created = await offered.open({
-					initialData: data,
-					register: this.registerCache[schema.id],
-					schema,
-					mail: { accountId: this.accountId, messageId: this.messageId },
-				})
+				created = await openOfferedDialog(this, offered, schema, data)
 			} catch {
-				showError(
-					t('openregister', 'Failed to create {name} from email', {
-						name: itemName(schema, this.offeredDialog(schema)),
-					}),
-				)
+				showError(createFailedMessage(this, schema))
 				return
 			}
 			if (created && (created.id || created.uuid)) {
@@ -636,27 +866,16 @@ export default {
 		 */
 		async submitCreate(data) {
 			const schema = this.createDialog.schema
-			if (!schema) return
-			const register = this.registerCache[schema.id]
+			const register = schema && this.registerCache[schema.id]
 			if (!register) return
 
 			this.createSaving = true
 			try {
-				const response = await axios.post(
-					this.objectsUrl(register, schema),
-					data,
-					{ timeout: 15000 },
-				)
-				await this.linkObject(schema, response.data)
+				const created = await postCreated(this, register, schema, data)
+				await this.linkObject(schema, created)
 				this.createDialog = { show: false, schema: null, data: {} }
 			} catch (err) {
-				const detail = err.response?.data?.error || err.response?.data || ''
-				showError(
-					t('openregister', 'Failed to create {name} from email', {
-						name: itemName(schema, this.offeredDialog(schema)),
-					}),
-				)
-				console.error('[ActionsTab] Create from email failed:', detail, err)
+				reportCreateFailure(this, schema, err)
 			} finally {
 				this.createSaving = false
 			}
@@ -690,37 +909,15 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md#requirement-link-and-unlink-actions-from-the-sidebar
 		 */
 		async linkObject(schema, obj) {
-			const objectUuid = obj.id || obj.uuid || obj._uuid
+			const objectUuid = uuidOf(obj)
 			if (!objectUuid || !this.accountId || !this.messageId) return
 
-			const mailRef = `${this.accountId}/${this.messageId}`
 			// The picked object itself, so the row shows it while connecting.
 			this.linking = obj
 			try {
-				const url = generateUrl(
-					'/apps/openregister/api/v1/objects/{uuid}/_linked/mail',
-					{
-						uuid: objectUuid,
-					},
-				)
-				await axios.post(url, { id: mailRef })
+				await postMailLink(this, objectUuid)
 				await this.recordEmailLink(schema, objectUuid)
-				showSuccess(
-					t('openregister', 'Connected to {name}', {
-						name: this.objectName(obj),
-					}),
-				)
-
-				// Clear the field and the matches.
-				this.term = ''
-				this.searchResults = {}
-				this.searchedTerm = ''
-
-				this.$emit('linked', {
-					schema,
-					object: obj,
-					name: itemName(schema, this.offeredDialog(schema)),
-				})
+				announceLinked(this, schema, obj)
 			} catch (err) {
 				showError(t('openregister', 'Failed to connect'))
 				console.error('[ActionsTab] Link failed:', err)

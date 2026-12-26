@@ -33,8 +33,8 @@ use OCA\OpenRegister\Exception\RecordTemplateRefused;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
-use OCA\OpenRegister\Service\Rbac\ViewShareResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewShareRulesInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
 
@@ -56,13 +56,6 @@ use Throwable;
 class RecordTemplateService implements RecordTemplateStoreInterface {
 
 	/**
-	 * Reads the shares the way a saved view does.
-	 *
-	 * @var ViewShareResolver
-	 */
-	private readonly ViewShareResolver $shares;
-
-	/**
 	 * Checks and applies the writable fields.
 	 *
 	 * @var RecordTemplateInput
@@ -79,18 +72,19 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param RecordTemplateCollaborators $store The template rows, the schema lookups and the log.
+	 * @param RecordTemplateCollaborators $store       The template rows, the schema lookups and the log.
 	 * @param PermissionCheckInterface    $permissions Answers whether a caller may create in a schema.
-	 * @param ViewerReachResolver  $viewers     Validates shares against existing groups.
+	 * @param ViewerReachInterface        $viewers     Validates shares against existing groups.
+	 * @param ViewShareRulesInterface     $shares      Reads the shares the way a saved view does.
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function __construct(
 		private readonly RecordTemplateCollaborators $store,
 		private readonly PermissionCheckInterface $permissions,
-		private readonly ViewerReachResolver $viewers,
+		private readonly ViewerReachInterface $viewers,
+		private readonly ViewShareRulesInterface $shares,
 	) {
-		$this->shares = new ViewShareResolver();
 		$this->input = new RecordTemplateInput(shareFindings: $this->viewers->shareFindings(...));
 	}//end __construct()
 
@@ -156,7 +150,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 		$template->setOwner($reach->userId);
 
 		$stored = $this->store->mapper->insert(entity: $template);
-		$stored->setAccess(ViewShareResolver::ACCESS_OWNER);
+		$stored->setAccess(ViewShareRulesInterface::ACCESS_OWNER);
 
 		return $stored;
 	}//end create()
@@ -216,7 +210,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	private function resolveUse(RecordTemplate $template, ViewerReach $reach): bool {
 		$access = $this->shares->accessOf(view: $template->jsonSerialize(), reach: $reach);
 		if ($access === null && $reach->isAdmin === true) {
-			$access = ViewShareResolver::ACCESS_WRITE;
+			$access = ViewShareRulesInterface::ACCESS_WRITE;
 		}
 
 		if ($access === null || $this->mayCreateIn(schema: (string)$template->getSchema(), reach: $reach) === false) {

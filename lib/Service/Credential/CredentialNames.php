@@ -90,34 +90,12 @@ final class CredentialNames {
 	 * @return list<string>
 	 */
 	private function uuidsNamed(string $name, bool $multitenancy): array {
-		$uuids = [];
-		foreach ($this->credentialsNamed(name: $name, multitenancy: $multitenancy) as $object) {
-			if ($object instanceof ObjectEntity === false) {
-				continue;
-			}
-
-			$data = $object->getObject();
-			if (($data['name'] ?? null) === $name && (string) $object->getUuid() !== '') {
-				$uuids[] = (string) $object->getUuid();
-			}
-		}
-
-		return array_values(array_unique($uuids));
-	}//end uuidsNamed()
-
-	/**
-	 * The broker register's rows filtered on a name; empty when the search fails or answers no list.
-	 *
-	 * @param string $name         The credential name searched for.
-	 * @param bool   $multitenancy Whether the search is scoped to the caller's organisation.
-	 *
-	 * @return array<int, mixed> The rows the search answered.
-	 */
-	private function credentialsNamed(string $name, bool $multitenancy): array {
 		try {
 			$found = $this->objectService->searchObjectsBySlug(
 				target: new RegisterSchemaSlugs(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
-				filters: ['name' => $name], _rbac: false, _multitenancy: $multitenancy
+				filters: ['name' => $name],
+				_rbac: false,
+				_multitenancy: $multitenancy
 			);
 		} catch (Throwable) {
 			return [];
@@ -127,6 +105,35 @@ final class CredentialNames {
 			return [];
 		}
 
-		return $found;
-	}//end credentialsNamed()
+		$uuids = [];
+		foreach ($found as $object) {
+			$uuid = self::uuidIfNamed(object: $object, name: $name);
+			if ($uuid !== null) {
+				$uuids[] = $uuid;
+			}
+		}
+
+		return array_values(array_unique($uuids));
+	}//end uuidsNamed()
+
+	/**
+	 * The uuid of a found credential whose name is exactly the given one.
+	 *
+	 * @param mixed  $object One search result.
+	 * @param string $name   The name.
+	 *
+	 * @return string|null The uuid, or null for another kind of result, another name or a blank uuid.
+	 */
+	private static function uuidIfNamed(mixed $object, string $name): string|null {
+		if ($object instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		$uuid = (string) $object->getUuid();
+		if (($object->getObject()['name'] ?? null) !== $name || $uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end uuidIfNamed()
 }//end class

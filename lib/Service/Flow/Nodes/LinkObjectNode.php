@@ -258,8 +258,25 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
+		$this->assertHandoffOrTarget(config: $config);
+
+		if (array_key_exists('data', $config) === true && is_array($config['data']) === false) {
+			throw new UnexpectedValueException($this->l10n->t('"data" must be an object.'));
+		}
+	}//end validateConfig()
+
+	/**
+	 * A link step names exactly one of a handoff, or a register and schema to create the object in.
+	 *
+	 * @param array<string, mixed> $config The step config.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When it names both or neither.
+	 */
+	private function assertHandoffOrTarget(array $config): void {
 		$handoff = trim((string)($config['handoff'] ?? ''));
-		$target = (trim((string)($config['register'] ?? '')) !== '' && trim((string)($config['schema'] ?? '')) !== '');
+		$target  = self::namesTarget(config: $config);
 
 		if ($handoff !== '' && $target === true) {
 			throw new UnexpectedValueException($this->l10n->t('Name either a "handoff" or a "register" and "schema", not both.'));
@@ -268,11 +285,18 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 		if ($handoff === '' && $target === false) {
 			throw new UnexpectedValueException($this->l10n->t('Name a "handoff", or the "register" and "schema" to create the object in.'));
 		}
+	}//end assertHandoffOrTarget()
 
-		if (array_key_exists('data', $config) === true && is_array($config['data']) === false) {
-			throw new UnexpectedValueException($this->l10n->t('"data" must be an object.'));
-		}
-	}//end validateConfig()
+	/**
+	 * Whether the config names both a register and a schema.
+	 *
+	 * @param array<string, mixed> $config The step config.
+	 *
+	 * @return bool True when both are non-blank.
+	 */
+	private static function namesTarget(array $config): bool {
+		return trim((string)($config['register'] ?? '')) !== '' && trim((string)($config['schema'] ?? '')) !== '';
+	}//end namesTarget()
 
 	/**
 	 * Create and link, or hand over, once per item.

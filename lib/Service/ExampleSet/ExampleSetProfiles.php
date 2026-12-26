@@ -348,7 +348,7 @@ class ExampleSetProfiles {
 	 *
 	 * @return string
 	 */
-	private function writeStatus(string $uid, ?array $status): string {
+	private function writeStatus(string $uid, array|null $status): string {
 		if ($status === null) {
 			return '';
 		}

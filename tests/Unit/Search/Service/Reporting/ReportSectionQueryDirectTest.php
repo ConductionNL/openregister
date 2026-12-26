@@ -276,4 +276,10 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertArrayNotHasKey('pivot', $data);
 		$this->assertCount(1, $this->sent);
 	}//end testAGroupedSectionWithoutColumnByHasNoPivot()
+	public function testAStatusHistorySectionWithoutAHistoryReaderIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('A status history section is not available here');
+
+		$this->query([])->data(self::source(['statusHistory' => 'status']), ['type' => 'grouped'], self::period());
+	}//end testAStatusHistorySectionWithoutAHistoryReaderIsRefused()
 }//end class

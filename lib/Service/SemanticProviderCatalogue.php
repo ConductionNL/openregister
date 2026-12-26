@@ -236,26 +236,39 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 	 *
 	 * @return string|null One of the REASON_* constants, or null.
 	 */
-	private function unavailableReason(?string $appId): ?string {
+	private function unavailableReason(string|null $appId): string|null {
 		if ($appId === null || $appId === 'openregister') {
 			return null;
 		}
 
 		try {
-			if ($this->appManager->isEnabledForUser($appId) === true) {
-				return null;
-			}
-
-			if ($this->appManager->isInstalled($appId) === true) {
-				return self::REASON_APP_DISABLED;
-			}
-
-			return self::REASON_APP_NOT_INSTALLED;
+			return $this->appStateReason(appId: $appId);
 		} catch (Throwable) {
 			// Same fallback as the resolver: an app check that cannot run does not hide a provider.
 			return null;
 		}
 	}//end unavailableReason()
+
+	/**
+	 * Why an app's provider is unavailable to the user: disabled, not installed, or null when it is enabled.
+	 *
+	 * @param string $appId The app id.
+	 *
+	 * @return string|null The reason.
+	 *
+	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+	 */
+	private function appStateReason(string $appId): string|null {
+		if ($this->appManager->isEnabledForUser($appId) === true) {
+			return null;
+		}
+
+		if ($this->appManager->isInstalled($appId) === true) {
+			return self::REASON_APP_DISABLED;
+		}
+
+		return self::REASON_APP_NOT_INSTALLED;
+	}//end appStateReason()
 
 	/**
 	 * The cache key for the current user; the schema list is RBAC-scoped per user.

@@ -103,34 +103,51 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 	#[\Override]
 	public function userMayActOnDeletedObject(ObjectEntity $object, string $action): bool {
 		$user = $this->caller->userSession->getUser();
-		if ($user === null) {
-			return false;
+		// No caller is refused; an admin always passes.
+		if ($user === null || $this->isCurrentUserAdmin() === true) {
+			return $user !== null;
 		}
 
-		// Admin bypass.
-		if ($this->isCurrentUserAdmin() === true) {
-			return true;
-		}
-
-		$schema = $this->resolveSchema(object: $object);
+		$schema = $this->schemaOf(object: $object);
 		if ($schema === null) {
-			// Fail-closed: cannot resolve schema, refuse.
 			return false;
 		}
 
-		$ask = (new PermissionAsk(schema: $schema, action: $action))->about(object: $object, register: null);
-		return $this->permits(ask: $ask->askedBy(userId: $user->getUID(), objectOwner: $object->getOwner()));
+		return $this->permits(
+			ask: (new PermissionAsk(schema: $schema, action: $action))
+				->askedBy(userId: $user->getUID(), objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
+		);
 	}//end userMayActOnDeletedObject()
 
 	/**
-	 * Whether the RBAC check grants the ask; a failing check refuses (fail-closed).
+	 * The schema of an object, or null when it names none or the schema cannot be read (fail-closed).
 	 *
-	 * @param PermissionAsk $ask The schema, action, caller and object asked about.
+	 * @param ObjectEntity $object The object.
 	 *
-	 * @return bool
+	 * @return Schema|null The schema.
 	 */
-	private function permits(PermissionAsk $ask): bool
-	{
+	private function schemaOf(ObjectEntity $object): ?Schema {
+		$schemaId = $object->getSchema();
+		if ($schemaId === null || $schemaId === '') {
+			return null;
+		}
+
+		try {
+			return $this->schemaMapper->find((int)$schemaId);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end schemaOf()
+
+	/**
+	 * Whether the schema's RBAC grants the ask; a failure to decide refuses it (fail-closed).
+	 *
+	 * @param PermissionAsk $ask The ask: schema, action, caller and object.
+	 *
+	 * @return bool True when granted.
+	 */
+	private function permits(PermissionAsk $ask): bool {
 		try {
 			return $this->permissionHandler->hasPermission(ask: $ask, _rbac: true);
 		} catch (\Throwable $e) {

@@ -59,12 +59,12 @@ final class OdtHouseStyle {
 	 * @param OdtFont|null $bodyFont       The embedded body font, or null for the default font.
 	 */
 	public function __construct(
-		public readonly ?string $headBackground = null,
-		public readonly ?string $headText = null,
+		public readonly string|null $headBackground = null,
+		public readonly string|null $headText = null,
 		public readonly array $footerLines = [],
-		public readonly ?OdtLogo $logo = null,
-		public readonly ?OdtFont $headingFont = null,
-		public readonly ?OdtFont $bodyFont = null,
+		public readonly OdtLogo|null $logo = null,
+		public readonly OdtFont|null $headingFont = null,
+		public readonly OdtFont|null $bodyFont = null,
 	) {
 	}//end __construct()
 
