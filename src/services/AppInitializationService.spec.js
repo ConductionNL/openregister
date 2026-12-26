@@ -153,6 +153,11 @@ describe('AppInitializationService', () => {
 				'[AppInit] ✗ Error during initialization:',
 				boom,
 			)
+			// The other loads were still requested: one failing store does not abort startup.
+			expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
+			expect(organisationStore.refreshOrganisationList).toHaveBeenCalledTimes(
+				1,
+			)
 		})
 	})
 

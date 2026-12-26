@@ -123,6 +123,22 @@ class FlowController extends Controller {
 	use FlowLifecycleRefusalTrait;
 
 	/**
+	 * The save warning for an enabled scheduled flow without a published version.
+	 *
+	 * Its reason is the one the scheduler's refusal carries (`no-published-version`).
+	 *
+	 * @var array<string, string>
+	 */
+	private const UNPUBLISHED_SCHEDULE_WARNING = [
+		'type' => '',
+		'app' => '',
+		'step' => '',
+		'reason' => 'no-published-version',
+		'detail' => 'This scheduled flow is enabled but has no published version, so it will not fire. '
+			. 'Publish a version to start the schedule.',
+	];
+
+	/**
 	 * The trigger catalog, the step types, the state a flow keeps between runs,
 	 * the step-type preflight and BPMN 2.0 interchange.
 	 *
@@ -1168,7 +1184,7 @@ class FlowController extends Controller {
 			]
 		);
 
-		$body['warnings'] = $report['warnings'];
+		$body['warnings'] = array_merge($report['warnings'], $this->unpublishedScheduleWarnings(flow: $flow));
 
 		// Shown once: the secret of an incoming-webhook trigger the save just
 		// generated or rotated. No later read of the flow carries it.
@@ -1179,6 +1195,50 @@ class FlowController extends Controller {
 
 		return $body;
 	}//end savedBody()
+
+	/**
+	 * The warning that an enabled scheduled flow will not fire while it has no published version.
+	 *
+	 * Enabling does not publish: enabling answers "may it run", publishing
+	 * answers "which graph". The scheduler refuses a flow without a published
+	 * version on every tick, so the author is told at save time instead.
+	 *
+	 * @param Flow $flow The stored flow.
+	 *
+	 * @return array<int, array<string, string>> One warning, or none.
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function unpublishedScheduleWarnings(Flow $flow): array {
+		if ($flow->getEnabled() !== true || $flow->getTrigger() !== Flow::TRIGGER_SCHEDULE) {
+			return [];
+		}
+
+		if ($this->hasPublishedVersion(flowId: (string)$flow->getUuid()) === true) {
+			return [];
+		}
+
+		return [self::UNPUBLISHED_SCHEDULE_WARNING];
+	}//end unpublishedScheduleWarnings()
+
+	/**
+	 * Whether any version of the flow is published.
+	 *
+	 * @param string $flowId The flow uuid.
+	 *
+	 * @return bool True when a published version exists.
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function hasPublishedVersion(string $flowId): bool {
+		foreach ($this->flowVersionService->versionsOf(flowUuid: $flowId) as $version) {
+			if ($version->isPublished() === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasPublishedVersion()
 
 	/**
 	 * Update a flow.
