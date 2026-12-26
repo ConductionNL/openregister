@@ -86,6 +86,41 @@ final class FlowRunCancellationAndProgressTest extends TestCase {
 	}//end testARunningOrFinishedRunIsNotCancelled()
 
 	/**
+	 * A running run nothing has touched for the stale window lost its process and is cancelled.
+	 *
+	 * @return void
+	 */
+	public function testARunningRunWhoseProcessIsGoneIsCancelled(): void {
+		$mapper = $this->createMock(FlowRunMapperInterface::class);
+		$mapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$run = self::runIn(status: FlowRun::STATUS_RUNNING);
+		$run->setUpdated(new DateTime('-16 minutes'));
+
+		$cancelled = (new FlowRunCancellation(mapper: $mapper, goneMinutes: 15))->cancel(run: $run, actor: 'ruth');
+
+		$this->assertSame(FlowRun::STATUS_STOPPED, $cancelled?->getStatus());
+		$this->assertStringContainsString('over 15 minutes', (string)$cancelled?->getError());
+	}//end testARunningRunWhoseProcessIsGoneIsCancelled()
+
+	/**
+	 * A running run touched within the stale window may still be walking and is left alone, and so is
+	 * every running run when the window is off.
+	 *
+	 * @return void
+	 */
+	public function testARunningRunTouchedRecentlyIsNotCancelled(): void {
+		$mapper = $this->createMock(FlowRunMapperInterface::class);
+		$mapper->expects($this->never())->method('update');
+		$recent = self::runIn(status: FlowRun::STATUS_RUNNING);
+		$recent->setUpdated(new DateTime('-14 minutes'));
+		$old = self::runIn(status: FlowRun::STATUS_RUNNING);
+		$old->setUpdated(new DateTime('-2 days'));
+
+		$this->assertNull((new FlowRunCancellation(mapper: $mapper, goneMinutes: 15))->cancel(run: $recent, actor: 'ruth'));
+		$this->assertNull((new FlowRunCancellation(mapper: $mapper, goneMinutes: 0))->cancel(run: $old, actor: 'ruth'));
+	}//end testARunningRunTouchedRecentlyIsNotCancelled()
+
+	/**
 	 * A suspended run's list row shows the progress its sliced steps keep, and only theirs.
 	 *
 	 * @return void

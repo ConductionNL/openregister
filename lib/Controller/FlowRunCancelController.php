@@ -57,7 +57,8 @@ class FlowRunCancelController extends Controller {
 	}//end __construct()
 
 	/**
-	 * Cancel a queued or suspended run. Who may run the flow may cancel its run, the same guard a resume passes.
+	 * Cancel a queued or suspended run, or a running run nothing has touched for the stale window.
+	 * Who may run the flow may cancel its run, the same guard a resume passes.
 	 *
 	 * @param string $uuid The run.
 	 *
@@ -75,7 +76,7 @@ class FlowRunCancelController extends Controller {
 		$cancelled = $this->services->runs->runner->cancel(run: $run, cancelledBy: $this->callerUid());
 		if ($cancelled === null) {
 			return new JSONResponse(
-				['error' => 'Only a queued or suspended run can be cancelled; this one is ' . $run->getStatus() . '.'],
+				['error' => 'Only a queued or suspended run, or a running run whose process is gone, can be cancelled; this one is ' . $run->getStatus() . '.'],
 				Http::STATUS_CONFLICT
 			);
 		}
