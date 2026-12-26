@@ -200,3 +200,10 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent so
 2026-12-26T05:49:06Z ag-5 start
 2026-12-26T05:49:14Z ag-5 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 - 2026-12-26T05:51:36Z ag-5 run-end 8m reason:other: no buildable story (ready stories only wait on signed-in demo access or Ruben; own PRs waiting for review) stories:ConductionNL/portaliq#5139
+2026-12-26T05:57:19Z ag-6 start
+pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T06:00:01Z ag-6 end ConductionNL/openregister#16914 merged main into the branch (177 behind, stale red checks), commented
+- 2026-12-26T06:00:01Z ag-6 run-end 20m reason:other: review queue empty; every ready story already built and in review or waiting on a signed-in cloud session; PAT absent in env stories:ConductionNL/openregister#16914
+2026-12-26T06:11:13Z ag-8 start
+pat-check ag-8 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T06:29:30Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT

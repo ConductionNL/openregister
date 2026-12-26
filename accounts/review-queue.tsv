@@ -1,33 +1,33 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-26T05:35:44Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-26T06:05:45Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
 ConductionNL/openregister#16502	3f8dad4fb96d69b6147f057b62c277b10b3bb103	-	2026-12-20	main<-feature/fix-main-green-openregister-phpmd-coupling-20261220-dd4	Reduce CouplingBetweenObjects in eight classes (phpmd, main green)	conflict
-ConductionNL/buildiq#2539	7a9b3447206306bb317bf21d83568c7c00370948	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/dossiq#10170	678a6bbbe232a1d345101459a5a8d6fa7724f062	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
 ConductionNL/portaliq#4846	1bd20d06b81f10d2ede48134119317c2c9295a8f	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
 ConductionNL/openregister#16630	5a5bf4aa0aeeb8b44a21e396d4cf8051eb7d6968	cb-8	2026-12-22	main<-feature/fix-main-green-openregister-phpmd-coupling-2-20261222-cb8	refactor(query): split RelatedRowQueryApplier into collaborators (phpmd CBO)
 ConductionNL/openregister#16875	25df9f63b492c7c90363db32df6b1c2b58f532cc	cb-1	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-8-20261223-cb1	refactor(example-sets): ExampleSetRemover and ExampleSetAccessLinks under the ph
 ConductionNL/portaliq#5005	ec8c25de170fb1e8d7e8056f522bb7ea4e8fde85	-	2026-12-23	main<-feature/table-foot-documents-zip	feat(site): a table foot downloads the documents of its rows as one zip (PtInvoi	conflict
+ConductionNL/portaliq#5030	6a3b234a0920024c18e66d2627f31a53c0b3b964	-	2026-12-23	main<-feature/mijn-conduction-strip-cards	feat(site): mijn-conduction gets a Strippenkaarten folder with a card per strip 	conflict
 ConductionNL/openregister#16913	85164e54de4bd2d89fac14aa6e9858a30b5f89d5	-	2026-12-24	main<-feature/fix-main-green-openregister-phpmd-emails-20261223-cc3	refactor(emails): split ObjectEmailLinks out of EmailsController (phpmd coupling	conflict
+ConductionNL/openregister#17053	da0364ec99148fb7e6b97aef291f019fddd7399f	-	2026-12-24	main<-feature/schema-import-external-sources-l7	feat(schema-import): admin section for schema providers (L7)	conflict
+ConductionNL/portaliq#5050	b3526df30887341b8d7853fea5b097f727ff95de	-	2026-12-24	main<-feature/documents-contract-papers	feat(documents): a table source may list the papers of its collection's rows by 	conflict
+ConductionNL/portaliq#5146	c1fc76b0a353277a15187b3b06404898e54d2143	-	2026-12-24	main<-feature/documents-folder-counts	feat(site): each documents folder counts its documents (PtDocuments)	conflict
+ConductionNL/portaliq#5147	e6f05808f2be130574e0ab1ec7cb130f2146105b	-	2026-12-24	main<-feature/documents-kind-badge	feat(site): each document row names its file type (PtDocuments)	conflict
+ConductionNL/portaliq#5148	7b5f2e0dcaea4c061cdf9e80081fd71bb219a282	-	2026-12-24	main<-feature/documents-row-download	feat(site): a document row downloads its file from the table (PtDocuments)	conflict
 ConductionNL/stackiq#3012	468bbb97d17f25bbbfbe1d76600db89eabe0041b	cc-8	2026-12-24	main<-feature/view-enrichment-meta-cc8-0624	feat(views): enriched view answers carry _meta and _enrichment metadata
 ConductionNL/hermiq#2633	1db948c9e85548c426073d38d8592f2c8910116b	cc-6	2026-12-25	main<-feature/2624/occurrence-claim-main	fix(schedule): take the advisory claim through OpenRegister's published LockRequ
-ConductionNL/openregister#17223	ff3e6c95917de6821071919a9b8646cf874bd693	-	2026-12-25	main<-feature/17165/report-json-output	feat(reports): a report template renders as json	conflict
-ConductionNL/dossiq#10445	182192387185e397885529816724d6fbda3eb9ac	coordinator	2026-12-26	main<-feature/performance	feat: promote feature/performance
-ConductionNL/dossiq#10446	91077963d4a7950e0cc7a949c7c0dc649f2bcead	ag-3	2026-12-26	feature/refactoring<-feature/10374/units-ag3	refactor(dossiq): split CaseRelatedFacts::describe
-ConductionNL/filinq#3170	6370caf93f1d22e03e11da6d33eaab20e4a32776	coordinator	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/humaniq#1788	dfb9573763e1092fc4cf7926a176f3368350b0e3	jc-3	2026-12-26	main<-feature/1744/archive-time-entry-request-upsert	chore(openspec): archive time-entry-request-upsert
-ConductionNL/humaniq#1790	3b73b1f01aef185b4b94af499643d65328061675	jc-6	2026-12-26	main<-feature/1744/time-entry-request-upsert-archive	docs(openspec): archive time-entry-request-upsert into the time-entry-capture sp
-ConductionNL/keepiq#2509	678662487f69e34b5031ef0ca8f4ff51e5be6125	coordinator	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/larpinq#1475	bcb3aaed10793e4ab97f7590400aeac40b60646d	coordinator	2026-12-26	main<-feature/test-coverage	feat: promote feature/test-coverage
-ConductionNL/launchpad#4754	952bf817d74bfbb357584b3bf533743398162a12	bb-7	2026-12-26	feature/refactoring<-feature/4673/refactor-bb7	refactor: seven more Launchpad units within the thresholds
-ConductionNL/launchpad#4755	43e7f43451e3f6c4fae834bd1c8582cf901caf25	coordinator	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/learniq#3648	51d794a5f0cb40a7d6da03b14caa964fecdd45fb	-	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring	conflict
-ConductionNL/opencatalogi#3942	73aba726ae29099bba5a2dde46aa2ecc3e41d687	coordinator	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/humaniq#1786	b0eb18132b472869404bb10b62bc8b800e012de7	bb-7	2026-12-26	main<-feature/1745/time-entry-source-ref	docs(openspec): archive time-entry-source-ref and sync its spec
+ConductionNL/nextcloud-vue#3690	ec6ff070acdb912a2a074fdf1484c8f7b71379cf	ag-7	2026-12-26	development<-feature/3685/stat-widget-variant-form	feat(stat-widget): set the colour from a data field in the widget form
 ConductionNL/openregister#17278	56f9dcddd58e43d022ed58747fa987a2c698af0c	bb-5	2026-12-26	feature/refactoring<-feature/16957/frontend-unit-token-grant	refactor(frontend): bring five frontend units under the maintainability floor
-ConductionNL/openregister#17281	f4e3951682208751ba8332f97799a681188fc668	ag-8	2026-12-26	main<-feature/17276/resume-crashed-sliced-run	feat(flow): a replay-safe sliced run resumes from its last finished slice after 
-ConductionNL/openregister#17283	08a5405c5a714d3c4d6cd0e213d2cc8d0ee62833	bb-1	2026-12-26	main<-feature/17203/own-id-newman	test(objects): Newman case for a schema with its own id property
 ConductionNL/openregister#17288	13837e31324d494f79a92f41376b4eda83e96263	bb-3	2026-12-26	feature/refactoring<-feature/16960/unit-lane-u08-size-other	refactor(mcp): shrink ContextChatSubmissionListener::submitContentItem (unit siz
-ConductionNL/openregister#17307	06ac3f950c2a108d27bf0e7a5da651d0b8b1083d	-	2026-12-26	feature/refactoring<-feature/16969/modularity-builder-b2	refactor(modularity): Integrations reaches Core through ports (Y50, slices 1 and	conflict
-ConductionNL/openregister#17325	de39522f1092370d64e2481ccfe8ecbea86cec9d	cx-1	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y80	refactor(modularity): Y80 1/2, PipelineSteps and AnonymiserCall count to Kernel
-ConductionNL/openregister#17327	a1b19ab6f538f8a3d60dca4bfff8fdf65827ae4a	cx-1	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y80-2	refactor(modularity): Y80 2/2, GdprEntity and its mapper interface count to Kern
-ConductionNL/openregister#17346	c611ef48ac89f7c0a69dc26d1c07dae10207ae7c	cx-6	2026-12-26	feature/refactoring<-cloud/mod-Y51-registrar-kernel-aliases	refactor(architecture): Integrations reaches the mapper bindings, eight small fi
-ConductionNL/openregister#17347	a16f7392a17404fa89cb4bcf66d5cb3998f0eda5	cx-7	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y13-2	refactor(modularity): Y13, SettingsAuditTrail takes the settings auditor through
-ConductionNL/stackiq#3095	f7636b670a59499af32a285958dc0a8a62b70bcf	ag-3	2026-12-26	feature/refactoring<-feature/3028/units-ag3	refactor(stackiq): split EnvironmentHealthService::newest and isValidApp
+ConductionNL/openregister#17307	910ec03329dadb7321c3e03d1360941ca86de0cd	-	2026-12-26	feature/refactoring<-feature/16969/modularity-builder-b2	refactor(modularity): Integrations reaches Core through ports (Y50, slices 1 and	conflict
+ConductionNL/openregister#17327	66d8373c3e4fe227c4a3b617c89fb165bb775cf4	cx-1	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y80-2	refactor(modularity): Y80 2/2, GdprEntity and its mapper interface count to Kern
+ConductionNL/openregister#17349	efc2d60f1c791bed7d5f56fb0b0f981afdcf17ba	cx-7	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y13-3	refactor(modularity): Y13, ReferenceCardDeclaration counts to Kernel
+ConductionNL/openregister#17350	78854dbe9065c9eb54fd19530fa6335c285f2f35	cx-7	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y13-4	refactor(modularity): Y13, McpCatalogSummaries reads the catalog through the Ker
+ConductionNL/openregister#17351	f46862c64c0fc6352f5d6562adaf6a7933846094	cx-7	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y13-5	refactor(modularity): Y13, ImportHandler takes the catalog through the Kernel po
+ConductionNL/openregister#17352	cf812ec139ec974ec34fa35818a52ef2f7e2cb04	cx-2	2026-12-26	feature/refactoring<-feature/16968/modularity-builder-b1	refactor(modularity): Integrations reaches Core's token grant and schema catalog
+ConductionNL/openregister#17353	7456e79f3760083eb78e1a83643fc1aab1f3f0e4	cx-3	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y68-1	refactor(modularity): Compliance callers stop reaching into Core (Y68)
+ConductionNL/openregister#17355	8940f740d85c6d5dd61068e4e1ba1f9da6e9efe9	cx-4	2026-12-26	feature/refactoring<-feature/16969/modularity-builder-b2-y67	refactor(modularity): Search reaches the schema catalogue through the Kernel por
+ConductionNL/pipelinq#5695	7081b3092325863c0759d3619f29846cb303d691	coordinator	2026-12-26	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/portaliq#5278	92279e33628d058746faf68c4d9809ebc94967e9	ag-8	2026-12-26	main<-feature/5224/overview-column-heading	feat(site): the overview's Open tickets heads its first column Ticket
+ConductionNL/portaliq#5281	e75f9cc449f758b93689be11646f09022a42baf8	jc-3	2026-12-26	main<-feature/5128/portal-declared-overview-greeting-task	docs(openspec): tick the greeting band task of portal-declared-overview
+ConductionNL/portaliq#5282	13560a6ef6fdc3841595b6da8c8b7108002f2ae0	bb-3	2026-12-26	main<-feature/5132/record-head-value-labels	docs(openspec): archive record-head-value-labels
+ConductionNL/portaliq#5285	c059982bb976a21750ef38786a2dd6df0adb1132	jc-2	2026-12-26	feature/refactoring<-feature/5198/main-into-refactoring	chore: merge main into feature/refactoring
+ConductionNL/shillinq#4318	b5f109997fa2bea4828c99080742fe885fd2713d	bb-7	2026-12-26	main<-feature/4316/submission-approval-evidence	fix(guard): an approval lets a VAT return or BCF claim above the threshold be su
