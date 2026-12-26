@@ -198,6 +198,7 @@ use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
@@ -4910,7 +4911,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end prepareObjectDataForTable()
 
 	/**
-	 * The property data of an object as it is stored: share principals recomputed, flagged properties enveloped.
+	 * The property data of an object as it is stored: an injected uuid dropped, share principals recomputed, flagged properties enveloped.
 	 *
 	 * An encrypted property is written only as an envelope, whichever path got here
 	 * (see MagicFlaggedEncryption). A share list's derived principal lists are
@@ -4920,11 +4921,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param \OCA\OpenRegister\Db\Schema $schema     The schema of the table.
 	 *
 	 * @return array The data to turn into property columns.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OwnIdProperty is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function storedPropertyData(array $objectData, \OCA\OpenRegister\Db\Schema $schema): array {
-		unset($objectData['@self']);
+		$data = OwnIdProperty::withoutInjectedUuid(data: $objectData, schema: $schema);
+		unset($data['@self']);
 
-		$data = (new MagicSharePrincipals(container: $this->container))->forObject(data: $objectData, schema: $schema);
+		$data = (new MagicSharePrincipals(container: $this->container))->forObject(data: $data, schema: $schema);
 
 		return (new MagicFlaggedEncryption(container: $this->container))->forObject(data: $data, schema: $schema);
 	}//end storedPropertyData()

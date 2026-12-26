@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
+use OCA\OpenRegister\Service\Flow\IFlowNodeConfigAdvice;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
@@ -55,7 +56,7 @@ use UnexpectedValueException;
  * @spec openspec/specs/flow-nodes/spec.md
  */
 class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterface, IFlowNodeConfigKeys,
-	IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowSideEffectFree
+	IFlowNodeConfigForm, IFlowNodeConfigAdvice, IFlowNodeTaxonomy, IFlowSideEffectFree
 {
 	/**
 	 * The step type.
@@ -172,6 +173,31 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 		}
 
 	}//end validateConfig()
+
+	/**
+	 * Point a step that keeps the whole source record at the `keep` option.
+	 *
+	 * With the default `keepRecord` and no `keep`, every item carries a full copy of
+	 * the record it came from. That is correct, but a large record split into many
+	 * items costs its size once per item, so the step should keep only the fields
+	 * later steps read.
+	 *
+	 * @param array $config The step config.
+	 *
+	 * @return array<int, string> The advice lines.
+	 *
+	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function configAdvice(array $config): array {
+		if (($config['keepRecord'] ?? true) === false || (array)($config['keep'] ?? []) !== []) {
+			return [];
+		}
+
+		return [
+			$this->l10n->t('Every item keeps a full copy of the record it came from. Set "keep" to the fields later steps read, or turn off "keepRecord".'),
+		];
+	}//end configAdvice()
 
 	/**
 	 * Emit one item per element of the named list.
