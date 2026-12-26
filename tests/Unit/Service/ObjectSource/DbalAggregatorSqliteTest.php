@@ -92,7 +92,7 @@ class DbalAggregatorSqliteTest extends TestCase {
 	/**
 	 * The count_distinct metric counts each non-null value once, in total and per group.
 	 *
-	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
 	 *
 	 * @return void
 	 */
