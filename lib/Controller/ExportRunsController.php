@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCP\AppFramework\Controller;
@@ -179,19 +180,28 @@ class ExportRunsController extends Controller {
 	 * @return JSONResponse The runs, with the requested page and filters echoed
 	 */
 	private function runPage(IUser $user, array $filters): JSONResponse {
-		$limit = (int)($this->request->getParam(key: 'limit') ?? 50);
-		$offset = (int)($this->request->getParam(key: 'offset') ?? 0);
-
-		$results = $this->runs->listFor(
+		$results = $this->runs->listVisibleTo(
 			actor: $user->getUID(),
-			isAdmin: $this->rights->seesEveryExportRun(userId: $user->getUID()),
-			filters: array_merge($filters, $this->period(filters: $filters)),
-			limit: max(1, min($limit, 200)),
-			offset: max(0, $offset)
+			seesEveryRun: $this->rights->seesEveryExportRun(userId: $user->getUID()),
+			query: $this->pageQuery(filters: array_merge($filters, $this->period(filters: $filters)))
 		);
 
 		return $this->pageResponse(results: $results, filters: $filters);
 	}//end runPage()
+
+	/**
+	 * The requested page with its size clamped to 1-200 and its offset to 0 or more.
+	 *
+	 * @param array<string, mixed> $filters The filters to apply, period bounds as dates
+	 *
+	 * @return ListQuery The page and filters
+	 */
+	private function pageQuery(array $filters): ListQuery {
+		$limit = (int)($this->request->getParam(key: 'limit') ?? 50);
+		$offset = (int)($this->request->getParam(key: 'offset') ?? 0);
+
+		return new ListQuery(limit: max(1, min($limit, 200)), offset: max(0, $offset), filters: $filters);
+	}//end pageQuery()
 
 	/**
 	 * The period bounds of the filters as dates.
