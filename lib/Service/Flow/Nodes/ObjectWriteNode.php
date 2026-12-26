@@ -145,7 +145,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\IFlowWriteSimulation;
-use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -989,7 +988,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private function saveObject(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
 		$this->resolveItem(plan: $plan, item: $item);
 		if ($item->outcome === FlowWriteOutcomes::UNCHANGED && $item->matched !== null) {
-			return $this->owners->apply(record: $this->ownedRecord(plan: $plan, object: $item->matched), item: $item);
+			return $this->owners->apply(target: $this->owners->target(plan: $plan, object: $item->matched), item: $item);
 		}
 
 		$saved = $this->persist(plan: $plan, item: $item);
@@ -999,20 +998,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 
 		// After the write and outside its lifecycle scope: the owner moves through the
 		// ownership service, as the run identity, with its own audit entry.
-		return $this->owners->apply(record: $this->ownedRecord(plan: $plan, object: $saved), item: $item);
+		return $this->owners->apply(target: $this->owners->target(plan: $plan, object: $saved), item: $item);
 	}//end saveObject()
-
-	/**
-	 * An object of the step's register and schema, as a record whose owner may change.
-	 *
-	 * @param ObjectWritePlan $plan   The step's resolved plan.
-	 * @param ObjectEntity    $object The object.
-	 *
-	 * @return OwnedRecord The record.
-	 */
-	private function ownedRecord(ObjectWritePlan $plan, ObjectEntity $object): OwnedRecord {
-		return new OwnedRecord(register: $plan->register, schema: $plan->schema, object: $object);
-	}//end ownedRecord()
 
 	/**
 	 * Build one item's payload, find the object it lands on and decide the outcome, without writing.

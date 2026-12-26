@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(ReportTemplateGenerator::class)]
 #[CoversClass(ReportPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFiscalYear::class)]
 #[CoversClass(ReportSectionRows::class)]
 #[CoversClass(ReportSectionQuery::class)]
 #[CoversClass(ReportSectionSource::class)]
@@ -182,6 +183,55 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame('Jaarcijfers 2026', $report['title']);
 		$this->assertSame('Gemeente Voorbeeld', $report['organisation']);
 	}//end testACompareSectionIsFollowedByTheSameSectionAYearEarlier()
+
+	/**
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function testAPreviousPeriodSectionIsFollowedByTheQuarterBefore(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'total', 'title' => 'Totaal', 'type' => 'total', 'compareWithPreviousPeriod' => true]];
+		$report = $this->generatedWidgets($template, '2026-04-01', '2026-06-30');
+
+		$this->assertCount(2, $report['widgets']);
+		$this->assertSame('2026-04-01/2026-06-30', $report['widgets'][0]['widget']['subtitle']);
+		$this->assertSame('2026-01-01/2026-03-31', $report['widgets'][1]['widget']['subtitle']);
+		$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->runs[1]['query']->filter['publicationDate']);
+	}//end testAPreviousPeriodSectionIsFollowedByTheQuarterBefore()
+
+	/**
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function testAYearsSectionShowsEachYearOldestFirst(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			['key' => 'per-category', 'type' => 'grouped', 'groupBy' => 'category', 'years' => 5],
+			['key' => 'total', 'type' => 'total'],
+		];
+		$report = $this->generatedWidgets($template);
+
+		$this->assertSame(
+			['2022', '2023', '2024', '2025', '2026', '2026'],
+			array_map(static fn (array $entry): string => $entry['widget']['subtitle'], $report['widgets'])
+		);
+		$this->assertSame(['gte' => '2022-01-01', 'lt' => '2023-01-01'], $this->runs[1]['query']->filter['publicationDate']);
+		$this->assertSame('total', $report['widgets'][5]['widget']['type']);
+	}//end testAYearsSectionShowsEachYearOldestFirst()
+
+	public function testAYearsValueOutsideOneToTwentyIsRefused(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'total', 'type' => 'total', 'years' => 21]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testAYearsValueOutsideOneToTwentyIsRefused()
+
+	public function testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod(): void {
+		$template = $this->template();
+		$template['fiscalYearStart'] = 13;
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod()
 
 	public function testATotalSectionIsOneNumber(): void {
 		$report = $this->generatedWidgets($this->template());

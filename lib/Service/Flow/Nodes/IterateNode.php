@@ -174,7 +174,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['source', 'body', 'maxIterations', 'onLimit', 'paging', 'passesPerRun', 'maxSecondsPerRun', 'collect'];
+		return ['source', 'body', 'maxIterations', 'onLimit', 'paging', 'passesPerRun', 'maxSecondsPerRun', 'collect', 'replaySafe'];
 	}//end configKeys()
 
 	/**

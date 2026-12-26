@@ -148,6 +148,7 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 - @e2e exclude covered by tests/Unit/Controller/ObjectExportControllerTest.php::testExportReturnsOdsWithTheSameSheetAsExcel (phpunit)
 
 #### Scenario: Export entire register to multi-sheet Excel
+<!-- @e2e exclude covered by PHPUnit ExportServiceTest::testExportToExcelWithRegisterExportsAllSchemas (one sheet per schema, titled with the slug) and ::testExportToCsvThrowsForMultipleSchemas (CSV refuses a multi-schema export). DRIFT: there is no ODS exporter, so the ODS clause is not asserted (phpunit). -->
 - **GIVEN** register `gemeente-register` with schemas `personen` (500 objects) and `adressen` (800 objects)
 - **WHEN** the user exports the register without specifying a schema
 - **THEN** `ExportService::exportToExcel()` SHALL create one sheet per schema (per existing `populateSheet()`)
@@ -344,6 +345,7 @@ The system MUST generate audit reports from the existing `AuditTrailMapper` data
 - **WHEN** the audit report includes a summary section
 - **THEN** the summary MUST include action distribution as already computed by `DashboardService::getAuditTrailActionDistribution()`
 - **AND** the most active objects list as computed by `DashboardService::getMostActiveObjects()`
+- @e2e exclude covered by tests/Unit/Service/Audit/AuditReportTest.php::testTheSummaryCountsActionsAndTheMostActiveObjectsFromTheListedRows (phpunit)
 
 #### Scenario: User activity audit report
 @e2e exclude an HTTP contract (userId-filtered entries and summary from GET /api/reports/audit) with no screen of its own; asserted by PHPUnit
@@ -620,6 +622,24 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **THEN** the mapper's standard RBAC and multi-tenancy filters MUST apply on every load
 - **AND** the loader MUST NOT bypass those filters (preventing cross-tenant render exfiltration by guessing identifiers)
 - @e2e exclude {a load rule with no screen of its own; asserted by phpunit:Search\Controller\ReportsControllerTest::testTheDashboardIsLoadedWithRbacAndMultitenancyOn (render and preview both call MagicMapper::find with _rbac and _multitenancy true; mutation: _multitenancy false turns it red), plus testRenderLoadsNumericIdAsIntAndLowercasesTheFormat / testRenderLoadsAUuidAsAString for the id and uuid forms}
+
+### Requirement: Report templates MUST accept run-time parameters bound into their filters
+A template MAY declare `parameters` (`name`, `type` of string, integer, number, boolean or date, `required`, `default`). A filter value of the form `{"$param": "<name>"}` in the data source or in a section is replaced by the typed value at render time. A value MUST NOT be spliced into text.
+
+#### Scenario: Parameter bound into a filter
+- GIVEN a template with parameter `caseType` used in its data source filter
+- WHEN it renders with `caseType=X`
+- THEN only objects of case type X are counted
+
+#### Scenario: Missing or invalid parameter
+- GIVEN a required parameter
+- WHEN a render omits it or passes a value of the wrong type
+- THEN the render is refused with a message naming the parameter
+
+#### Scenario: Scheduled run with parameters
+- GIVEN a scheduled run of the template
+- WHEN the schedule stores parameter values
+- THEN each run uses them
 
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
