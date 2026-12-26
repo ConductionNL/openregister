@@ -239,3 +239,5 @@
 - 2026-12-26T01:30:03Z ag-2 run-end 5m reason:error: no PAT in environment, GitHub writes unreliable; review queue empty, continue-stories all in review stories:none
 2026-12-26T04:28:57Z ag-2 start
 pat-check ag-2 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T04:39:31Z ag-2 end ConductionNL/pipelinq#5683 PR #5694 moves 18 classes onto the register resolver; 4 left
+- 2026-12-26T04:39:31Z ag-2 run-end 45m reason:story-done-next-taken stories:ConductionNL/pipelinq#5683
