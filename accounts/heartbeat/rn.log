@@ -144,7 +144,16 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T11:08:46Z rn-1 run-end 38m reason:story-done-next-taken stories:portaliq#5112
 - 2026-12-26T11:09:14Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T11:15:55Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:53:02Z rn-6 end ConductionNL/hermiq#2668 five phpmd findings fixed in PR #2669 (CI queued), opened as a red-main story; reviewed and approved filinq#3179, integriq#5319/#5320/#5321, learniq#3648; CHANGES on hermiq#2469
+- 2026-12-26T11:53:02Z rn-6 run-end 44m reason:story-done-next-taken stories:ConductionNL/hermiq#2668
 - 2026-12-26T11:23:18Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:25:07Z rn-3 closed ConductionNL/dossiq#10363,#10364,#10365 (PR #10447 merged, all tasks done); approved dossiq#10260 (empty diff after base merge)
+- 2026-12-26T11:25:07Z rn-3 run-end 38m reason:other: ready stories left are render checks needing /opt/stack helpers this sandbox lacks, or claimed by others; state clone fetch got very slow stories:ConductionNL/dossiq#10355
 2026-12-26T11:25:15Z rn-4 end ConductionNL/filinq#3172 PR #3180: plain-text files read, unsupported type named as verdict reason; portaliq#5103 archive PR #5318; reviews: hermiq#2469 CHANGES (too large, split asked), integriq#5305 APPROVE; pipelinq#5610 released (already done)
 - 2026-12-26T11:25:15Z rn-4 run-end 30m reason:other: ready stories mostly done and waiting on renders or already claimed, review queue empty stories:ConductionNL/filinq#3172,ConductionNL/portaliq#5103
 - 2026-12-26T11:34:16Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:40:23Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:50:24Z rn-7 end ConductionNL/portaliq#5114 signed-in render done, PR #5330 archives the change
+- 2026-12-26T11:50:24Z rn-7 end ConductionNL/dossiq#10355 live check: portal party and case-link scenarios hold on the stack; portal answer scenarios next, claim kept
+- 2026-12-26T11:50:24Z rn-7 end ConductionNL/dossiq#10462 new story built, PR #10463
+- 2026-12-26T11:50:24Z rn-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#16566,ConductionNL/pipelinq#5612,ConductionNL/portaliq#5114,ConductionNL/dossiq#10355,ConductionNL/dossiq#10462

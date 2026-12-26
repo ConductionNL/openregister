@@ -303,8 +303,15 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T11:23:15Z ag-5 end ConductionNL/keepiq#2512 PR #2513 ready (phpmd split)
 2026-12-26T11:19:58Z ag-7 end ConductionNL/nextcloud-vue#3668 measured on refstack, PERF-HANDOFF line ticked; hermiq#2469 CHANGES (split); keepiq#2499 duplicate fix reverted (waits on #2511)
 2026-12-26T11:21:49Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:52:06Z ag-1 end ConductionNL/shillinq#4279 findAll rows fixes pushed (67e7e3666), 4 failing test groups left
+- 2026-12-26T11:52:06Z ag-1 run-end 46m reason:story-done-next-taken stories:ConductionNL/shillinq#4279,ConductionNL/hermiq#2469(review)
 - 2026-12-26T11:26:09Z ag-5 run-end 36m reason:other: queue empty, the remaining ready stories were already built and waiting for review, next stories too big for the time left stories:ConductionNL/buildiq#2632,ConductionNL/keepiq#2512
 - 2026-12-26T11:28:06Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T11:29:46Z ag-7 end ConductionNL/portaliq#5098 split into #5324-#5329; portaliq#5328 QUESTION (figures vs tiles); filinq#732 refined into filinq#3181 (security)
 - 2026-12-26T11:29:46Z ag-7 run-end 27m reason:context-full stories:ConductionNL/nextcloud-vue#3668,ConductionNL/portaliq#5098,ConductionNL/portaliq#5328,ConductionNL/filinq#3181
 2026-12-26T11:36:49Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:42:32Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:42:39Z ag-3 end ConductionNL/portaliq#5325 checked, blocked on in-flight #5283; reviewed launchpad#4759 (approve), hermiq#2469 (changes: too large)
+- 2026-12-26T11:42:39Z ag-3 run-end 20m reason:context-full stories:ConductionNL/portaliq#5325,ConductionNL/launchpad#4759,ConductionNL/hermiq#2469
+2026-12-26T11:47:23Z ag-4 end ConductionNL/planninq#1763 read, released with a progress note (engine template shape unclear)
+- 2026-12-26T11:47:23Z ag-4 run-end 25m reason:other: review queue empty for my account; the ready stories were already built and waiting for review or blocked on engine questions stories:ConductionNL/planninq#1763

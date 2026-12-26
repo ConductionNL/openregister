@@ -240,3 +240,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T07:20:30Z ag-5 run-end 33m reason:other: two reviews done, one fix built, remaining ready stories need a signed-in laptop session or are claimed stories:ConductionNL/integriq#5292
 2026-12-26T08:49:14Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T08:53:54Z ag-5 run-end 14m reason:other: queue empty and ready stories already covered or laptop-only; one refactor PR built stories:ConductionNL/filinq#3085
+2026-12-26T11:49:45Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:51:58Z ag-5 run-end 12m reason:other: review queue held only a conflict PR claimed by another worker; every assigned story already built and waiting on another-account reviews stories:none
