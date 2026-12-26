@@ -133,19 +133,37 @@ final class ReportSectionWithin {
 		}
 
 		$state[$position] = 'busy';
-		$named = self::namedPosition(walk: $walk, position: $position);
-		$leading = [];
-		if ($named !== null) {
-			$leading = [$named];
-		}
-
-		foreach (array_merge($leading, self::expressionPositions(walk: $walk, position: $position)) as $first) {
+		foreach (self::firstPositions(walk: $walk, position: $position) as $first) {
 			self::visit(walk: $walk, position: $first, state: $state, order: $order);
 		}
 
 		$state[$position] = 'done';
 		$order[] = $position;
 	}//end visit()
+
+	/**
+	 * The positions of the sections a section is computed after.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section.
+	 *
+	 * @return list<int> The positions.
+	 *
+	 * @throws InvalidArgumentException When a `within`, expression or `keep` cannot be met.
+	 */
+	private static function firstPositions(array $walk, int $position): array {
+		$named   = self::namedPosition(walk: $walk, position: $position);
+		$leading = [];
+		if ($named !== null) {
+			$leading = [$named];
+		}
+
+		return array_merge(
+			$leading,
+			self::expressionPositions(walk: $walk, position: $position),
+			self::keepPositions(walk: $walk, position: $position)
+		);
+	}//end firstPositions()
 
 	/**
 	 * The position of the section a section's `within` names, or null without one.
@@ -214,6 +232,32 @@ final class ReportSectionWithin {
 
 		return $positions;
 	}//end expressionPositions()
+
+	/**
+	 * The positions of the `total` sections a section's `keep` names.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section.
+	 *
+	 * @return list<int> The named sections' positions.
+	 *
+	 * @throws InvalidArgumentException When `keep` names a key that is not a `total` section.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionKeep::namedKeys reads the section alone.
+	 */
+	private static function keepPositions(array $walk, int $position): array {
+		$positions = [];
+		foreach (ReportSectionKeep::namedKeys(section: $walk['sections'][$position]) as $key) {
+			$at = ($walk['byKey'][$key] ?? null);
+			if ($at === null || (string)($walk['sections'][$at]['type'] ?? '') !== 'total') {
+				throw new InvalidArgumentException(sprintf('Section %d names "%s" in `keep`, which MUST be the key of a `total` section', $position, $key));
+			}
+
+			$positions[] = $at;
+		}
+
+		return $positions;
+	}//end keepPositions()
 
 	/**
 	 * Whether a section is grouped.
