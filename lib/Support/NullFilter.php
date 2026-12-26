@@ -161,33 +161,15 @@ final class NullFilter {
 	public static function conditionsFor(mixed $criterion, string $column, callable $build, ?\Closure $postgres = null): array {
 		[$criterion, $inOrEmpty] = self::splitInOrEmpty(criterion: $criterion);
 		[$criterion, $orNull]    = self::splitOrNull(criterion: $criterion);
+		$own = ['criterion' => $criterion, 'column' => $column, 'orNull' => $orNull, 'buildEmpty' => ($inOrEmpty === null && $orNull === false)];
+		$conditions = self::ownConditions(own: $own, build: $build);
 		if ($inOrEmpty === null) {
-			if ($orNull === false) {
-				return $build($criterion);
-			}
-
-			if ($criterion === []) {
-				return [];
-			}
-
-			return self::admitNull(conditions: $build($criterion), column: $column);
+			return $conditions;
 		}
 
-		$conditions = [];
-		if ($criterion !== []) {
-			$conditions = $build($criterion);
-			if ($orNull === true) {
-				$conditions = self::admitNull(conditions: $conditions, column: $column);
-			}
-		}
-
-		$matches = [];
-		if ($inOrEmpty !== []) {
-			// A plain list is the form every path reads as "one of these": IN on a
-			// scalar column, any-of containment on an array column.
-			$matches = $build($inOrEmpty);
-		}
-
+		// A plain list is the form every path reads as "one of these": IN on a
+		// scalar column, any-of containment on an array column.
+		$matches = ($inOrEmpty !== []) ? $build($inOrEmpty) : [];
 		$conditions[] = self::valueOrEmpty(
 			matches: $matches,
 			empty: self::emptyTest(column: $column, postgres: ($postgres !== null && $postgres() === true))
@@ -195,6 +177,32 @@ final class NullFilter {
 
 		return $conditions;
 	}//end conditionsFor()
+
+	/**
+	 * The conditions of the criterion's own operators, admitting NULL when `orNull` was asked.
+	 *
+	 * An empty criterion builds nothing, except when it is the whole filter and
+	 * nothing was asked for: then the path's builder answers for it, as before.
+	 *
+	 * @param array{criterion: mixed, column: string, orNull: bool, buildEmpty: bool} $own The criterion without its modifiers and what to do with it.
+	 * @param callable $build fn(mixed $criterion): list<string|\Stringable>.
+	 *
+	 * @return list<string|\Stringable> The conditions.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function ownConditions(array $own, callable $build): array {
+		if ($own['criterion'] === [] && $own['buildEmpty'] === false) {
+			return [];
+		}
+
+		$conditions = $build($own['criterion']);
+		if ($own['orNull'] === true) {
+			$conditions = self::admitNull(conditions: $conditions, column: $own['column']);
+		}
+
+		return $conditions;
+	}//end ownConditions()
 
 	/**
 	 * Take an `inOrEmpty` operator out of a criterion.
