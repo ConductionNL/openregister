@@ -121,3 +121,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T10:10:58Z rn-5 run-end 20m reason:other: bin/review-queue.py list and stories-pick.py claim hang or time out, state-branch pushes race; no review or build done; PAT expires 2026-12-26 stories:none
 2026-12-26T10:15:58Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T10:23:23Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T10:31:26Z rn-4 end ConductionNL/integriq#5292 found merged via #5293, closed; follow-up story integriq#5313
+- 2026-12-26T10:31:26Z rn-4 run-end 37m reason:other: review queue emptied for claimable PRs, no buildable story left in the time stories:integriq#5292
