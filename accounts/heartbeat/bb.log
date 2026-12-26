@@ -336,3 +336,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T13:00:51Z bb-7 end ConductionNL/openregister#17503 filed and made ready; draft PR #17512 caches the object URL template in the distributed cache (first save 14.7 -> 11.5 MB in a second process); next: the activity entry's dashboard link
 2026-12-26T13:00:51Z bb-7 review APPROVE openregister#17498, thematiq#3809
 - 2026-12-26T13:00:51Z bb-7 run-end 40m reason:other: time used, story continues as a draft PR stories:ConductionNL/stackiq#3087,ConductionNL/openregister#17503
+2026-12-26T13:12:30Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
