@@ -127,7 +127,7 @@ class WebhookProfileVerifierTest extends TestCase {
 	/**
 	 * An alternative credential admits a call the profile's own credential cannot.
 	 *
-	 * @spec openspec/changes/webhook-verification-alternatives/specs/flow-webhook-delivery/spec.md#scenario-the-app-credential-admits-a-delivery
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-the-app-credential-admits-a-delivery
 	 */
 	public function testAnAlternativeCredentialAdmitsTheCall(): void {
 		$signed  = ['x-sig' => hash_hmac('sha256', self::BODY, HmacBrokerFixture::SECRET)];
@@ -145,7 +145,7 @@ class WebhookProfileVerifierTest extends TestCase {
 	/**
 	 * The profile's own credential still admits when alternatives are declared.
 	 *
-	 * @spec openspec/changes/webhook-verification-alternatives/specs/flow-webhook-delivery/spec.md#scenario-the-plain-secret-still-admits-a-delivery
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-the-plain-secret-still-admits-a-delivery
 	 */
 	public function testTheProfilesOwnCredentialStillAdmits(): void {
 		$signed = ['x-sig' => hash_hmac('sha256', self::BODY, HmacBrokerFixture::SECRET)];
@@ -157,7 +157,7 @@ class WebhookProfileVerifierTest extends TestCase {
 	/**
 	 * Alternatives that are not a list of objects are refused at save time and fail closed.
 	 *
-	 * @spec openspec/changes/webhook-verification-alternatives/specs/flow-webhook-delivery/spec.md#scenario-malformed-alternatives-are-refused
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-malformed-alternatives-are-refused
 	 */
 	public function testMalformedAlternativesAreRefused(): void {
 		$signed = ['x-sig' => hash_hmac('sha256', self::BODY, HmacBrokerFixture::SECRET)];

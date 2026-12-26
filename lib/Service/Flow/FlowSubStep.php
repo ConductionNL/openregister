@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+ * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
  */
 
 declare(strict_types=1);
@@ -120,7 +120,7 @@ final class FlowSubStep {
 	 *
 	 * @param string $name What this part is, in plain words ("Page 3").
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function __construct(public readonly string $name) {
 		$this->startedAt = microtime(true);
@@ -133,7 +133,7 @@ final class FlowSubStep {
 	 *
 	 * @return self The sub-step.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function input(array $input): self {
 		$this->input = $input;
@@ -148,7 +148,7 @@ final class FlowSubStep {
 	 *
 	 * @return self The sub-step.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function output(array $output): self {
 		$this->output = $output;
@@ -164,7 +164,7 @@ final class FlowSubStep {
 	 *
 	 * @return self The sub-step.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function count(string $key, int $value): self {
 		$this->counts[$key] = $value;
@@ -177,7 +177,7 @@ final class FlowSubStep {
 	 *
 	 * @return self The sub-step.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function succeeded(): self {
 		return $this->finish(status: self::STATUS_COMPLETED, error: null);
@@ -190,7 +190,7 @@ final class FlowSubStep {
 	 *
 	 * @return self The sub-step.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function failed(string $error): self {
 		return $this->finish(status: self::STATUS_FAILED, error: $error);
@@ -203,7 +203,7 @@ final class FlowSubStep {
 	 *
 	 * @return self The sub-step.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function skipped(?string $reason=null): self {
 		return $this->finish(status: self::STATUS_SKIPPED, error: $reason);
@@ -214,7 +214,7 @@ final class FlowSubStep {
 	 *
 	 * @return bool True when it failed.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-sub-steps-of-a-step-are-bounded-req-frsp-002
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-sub-steps-of-a-step-are-bounded-req-frsp-002
 	 */
 	public function isFailed(): bool {
 		return $this->status === self::STATUS_FAILED;
@@ -227,7 +227,7 @@ final class FlowSubStep {
 	 *
 	 * @return array<string, mixed> The log form.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function toArray(): array {
 		$entry = [

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-sub-steps-of-a-step-are-bounded-req-frsp-002
+ * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-sub-steps-of-a-step-are-bounded-req-frsp-002
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ final class FlowSubStepLog {
 	/**
 	 * Start empty.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-sub-steps-of-a-step-are-bounded-req-frsp-002
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-sub-steps-of-a-step-are-bounded-req-frsp-002
 	 */
 	public function __construct() {
 		$this->levels = [self::level(step: null)];
@@ -76,7 +76,7 @@ final class FlowSubStepLog {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-sub-steps-of-a-step-are-bounded-req-frsp-002
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-sub-steps-of-a-step-are-bounded-req-frsp-002
 	 */
 	public function add(FlowSubStep $step): void {
 		$this->append(entry: $step->toArray(), failed: $step->isFailed());
@@ -89,7 +89,7 @@ final class FlowSubStepLog {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
 	 */
 	public function begin(FlowSubStep $step): void {
 		$this->levels[] = self::level(step: $step);
@@ -102,7 +102,7 @@ final class FlowSubStepLog {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
 	 */
 	public function end(): void {
 		if (count($this->levels) < 2) {
@@ -126,7 +126,7 @@ final class FlowSubStepLog {
 	 *
 	 * @return array<string, mixed> `substeps` and, when some were left out, `substepsOmitted`; empty when none.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
+	 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-a-step-records-its-sub-steps-req-frsp-001
 	 */
 	public function take(): array {
 		for ($open = (count($this->levels) - 1); $open > 0; $open--) {

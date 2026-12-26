@@ -130,7 +130,7 @@ class ExplodeNodeBehaviourTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 * @spec openspec/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
 	 */
 	public function testTheListIsNotCopiedOntoEveryElement(): void {
 		$comments = array_map(static fn (int $n): array => ['id' => $n], range(1, 300));
@@ -152,7 +152,7 @@ class ExplodeNodeBehaviourTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 * @spec openspec/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
 	 */
 	public function testKeepNamesTheFieldsThatComeAlong(): void {
 		$out = $this->node()->execute(new FlowNodeCall(
