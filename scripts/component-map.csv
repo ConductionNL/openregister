@@ -506,7 +506,7 @@ Controller/Support/DestructionListApproval.php,38,Controller,Compliance,Complian
 Controller/Support/DsarCaseCases.php,16,Controller,Compliance,Compliance/Controller/Support/DsarCaseCases.php,0,,Compliance
 Controller/Support/DsarCaseControllerServices.php,12,Controller,Compliance,Compliance/Controller/Support/DsarCaseControllerServices.php,0,,Compliance
 Controller/Support/DsarCaseDisclosure.php,16,Controller,Compliance,Compliance/Controller/Support/DsarCaseDisclosure.php,0,,Compliance
-Controller/Support/DsarCasePlatform.php,10,Controller,Compliance,Compliance/Controller/Support/DsarCasePlatform.php,0,,Core
+Controller/Support/DsarCasePlatform.php,10,Controller,Compliance,Compliance/Controller/Support/DsarCasePlatform.php,0,,Processes
 Controller/Support/DsarCaseRegistries.php,12,Controller,Compliance,Compliance/Controller/Support/DsarCaseRegistries.php,0,,Compliance
 Controller/Support/DsarControllerServices.php,,Controller,,,,,Compliance
 Controller/Support/EdepotSettingsControllerServices.php,10,Controller,Compliance,Compliance/Controller/Support/EdepotSettingsControllerServices.php,0,,Configuration
@@ -4100,7 +4100,7 @@ Repair/Support/,,Repair,,,,,Platform
 Repair/Support/ApprovalTaskStores.php,,Repair,,,,,Processes
 Repair/Support/ChainMigrationRun.php,,Repair,,,,,Processes
 Repair/Support/EveryFlow.php,,Repair,,,,,Processes
-Repair/Support/RepairPlatform.php,,Repair,,,,,Core
+Repair/Support/RepairPlatform.php,,Repair,,,,,Processes
 Search/,,Search,,,,,Search
 Sections/,,Sections,,,,,Platform
 Service/Aggregation/,,Service,,,,,Core
@@ -4312,7 +4312,7 @@ Support/,,Support,,,,,Kernel
 Support/RouteUrlTemplate.php,120,Support,Support,Support/RouteUrlTemplate.php,0,,Kernel
 Twig/,,Twig,,,,,Integrations
 WorkflowEngine/,,WorkflowEngine,,,,,Processes
-BackgroundJob/AbstractRetentionJob.php,,BackgroundJob,,,,,Core
+BackgroundJob/AbstractRetentionJob.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/AuditExportDelivery.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/AuditExportSource.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/CalendarLinkBackfillRun.php,,BackgroundJob,,,,,Integrations
@@ -6685,3 +6685,10 @@ Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
 Service/Configuration/DescriptorConfigIdsInterface.php,,Service,,,,,Kernel
 Controller/Support/AdministratorOnlyGate.php,,Controller,,,,,Kernel
+Controller/Support/ConfigurationWriteData.php,,Controller,,,,,Configuration
+Controller/Support/ObjectActionSelectionAnswers.php,,Controller,,,,,Processes
+Controller/Support/PreferencesControllerServices.php,,Controller,,,,,Configuration
+Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
+Controller/Support/SetupControllerServices.php,,Controller,,,,,Configuration
+Listener/Support/NotifyPushPlatform.php,,Listener,,,,,Platform
+Listener/Support/PushSlugResolver.php,,Listener,,,,,Platform
