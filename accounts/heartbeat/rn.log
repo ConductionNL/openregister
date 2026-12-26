@@ -102,3 +102,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T18:37:54Z rn-1 end ConductionNL/larpinq#1453 slice PR #1489 (phone sheet scenario tagged and strengthened)
 - 2026-12-26T18:37:54Z rn-1 run-end 25m reason:other: context and tool limits, slice done, review queue empty stories:ConductionNL/larpinq#1453
 2026-12-26T18:41:09Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T18:43:28Z rn-3 end pipelinq#5643 main merged into feature/refactoring on #5741 (phpmd fix added, suite green); planninq#1787 CaseHandoverService tests; openregister#17160 narrowed, #17673 opened
+- 2026-12-26T18:43:28Z rn-3 run-end 55m reason:other: review queue empty and no free story fit the time left; reviews integriq#5355, portaliq#5406, shillinq#4401, portaliq#5299; state push hung 10m stories:ConductionNL/pipelinq#5643,ConductionNL/planninq#1741,ConductionNL/openregister#17160
