@@ -108,33 +108,6 @@ An administrator switches the job off with the app setting
 `schema_import_nightly_check` set to `false`. The last run's counts are kept
 in `schema_import_nightly_summary`.
 
-## Objecttypen API instances
-
-A provider of kind `objecttypen-api` points at an Objecttypen API (v2) instance.
-Set its base URL to the instance root; `/api/v2` is added when it is missing.
-
-- **Browse** lists the objecttypes, all list pages, searchable by name or
-  description. Each row carries its versions with number, status and URL, newest
-  first.
-- **Import** reads one version of an objecttype. The reference is the objecttype
-  UUID, or `<uuid>@<version>` to pin a version. Without a pin the highest
-  published version is used. A pinned version is imported whatever its status.
-  A version without a `jsonSchema`, or an objecttype with no published version,
-  cannot be imported.
-- The objecttype's name and description become the schema's title and
-  description. The `jsonSchema` of the version goes through the same reference
-  resolver as other JSON Schema sources, and `propertySubset` limits the
-  properties.
-- The version URL and number are stored as the upstream facts, so update from
-  source and the nightly check can tell when the instance changed. The nightly
-  check compares the list's ETag when the API sends one, else the number of
-  objecttypes.
-
-```bash
-POST /api/schema-providers/{id}/import
-{ "reference": "2c4a1f0e-8b7d-4c1e-9f3a-5d6e7f8a9b0c@3", "targetRegister": 42 }
-```
-
 ## Bundled dialect endpoints
 
 The earlier endpoints stay for the schema.org and GGM dialects:
@@ -225,6 +198,25 @@ silently mis-ingested as JSON Schema. Existing JSON Schema and OpenAPI
 uploads behave exactly as before.
 
 
+## Objecttypen API instances
+
+An `objecttypen-api` provider points at an Objecttypen API (version 2)
+instance. Set its `baseUrl` to the instance; `/api/v2` is added when it is
+not there yet. Browse lists every objecttype with its versions and the latest
+published version.
+
+An import reference is the objecttype's UUID. Without a version the importer
+takes the highest **published** version. Add `@<version>` to pin one, for
+example `<uuid>@3`; a pinned version is imported whatever its status. Any
+other reference is refused with 422. The schema's title and description come
+from the objecttype, its properties from the version's JSON Schema, and `$ref`
+links go through the reference plan like any other source.
+
+```bash
+POST /api/schema-providers/{id}/import
+{ "reference": "0b8d1c2e-5a4f-4e3b-9c6d-7a1f2e3d4c5b@3", "targetRegister": 42 }
+```
+
 ## What schema import does not do
 
 - It imports **schemas**, not object data.
@@ -237,10 +229,9 @@ uploads behave exactly as before.
 
 These parts are in open stories and are not described as available yet:
 the import wizard and admin section in the UI, JSON Schema and DON reading
-details, OpenAPI documents, Turtle and JSON-LD
-files with SHACL shapes, and GGM relations and inheritance. The provider kinds
-for them can already be stored; this page will describe each one when its
-story is merged.
+details, OpenAPI documents, Turtle and JSON-LD files with SHACL shapes, and
+GGM relations and inheritance. This page will describe each one when its story
+is merged.
 
 ## Authorization
 
