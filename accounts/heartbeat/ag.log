@@ -99,3 +99,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T17:58:21Z ag-1 end ConductionNL/portaliq#5264 PR #5410 (download/share column, card option); claim kept
 2026-12-26T17:58:21Z ag-1 end ConductionNL/filinq#3189 PR #3204 (OcrScanPositions, OcrPage, OfficeBlockItems tests); claim released
 - 2026-12-26T17:58:21Z ag-1 run-end 38m reason:other: stopped early after a slow composer install and a clobbered test file cost time; two slices open stories:ConductionNL/portaliq#5264,ConductionNL/filinq#3189
+2026-12-26T18:10:56Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
