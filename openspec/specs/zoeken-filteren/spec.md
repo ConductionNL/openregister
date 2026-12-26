@@ -227,6 +227,7 @@ The system MUST support filtering on `type: array` (JSONB array columns) using P
 - **GIVEN** schema `meldingen` with property `melder` of `type: object` containing `{ "value": "uuid-123", "label": "Jan" }`
 - **WHEN** the user filters with `?melder=uuid-123`
 - **THEN** `MagicSearchHandler.applyJsonObjectFilter()` MUST extract the `value` key from the JSONB column and compare it
+- @e2e exclude a query-building rule with no screen of its own (the comparison now lives in `MagicSearchHandler::objectValueMatch()`); covered by tests/Unit/Db/MagicSearchHandlerNestedPathFilterTest.php::testAUuidFilterMatchesTheValueKeyOfAStoredObject (the filter matches a plain uuid and the `"value": "<uuid>"` key of a stored object) (phpunit)
 
 ### Requirement: Metadata filtering via @self namespace
 The system MUST support filtering on object metadata fields (register, schema, uuid, organisation, owner, application, created, updated, deleted) through the `@self` namespace in the query structure. These map to underscore-prefixed columns in the dynamic tables (`_register`, `_schema`, `_uuid`, etc.).
@@ -1564,6 +1565,7 @@ naming the property, rather than returning an empty result.
 - **GIVEN** a case the caller has no read access to that was once in the filtered state
 - **WHEN** the caller runs the history filter
 - **THEN** the case is absent from the result and from the count
+- @e2e exclude the history filter only hands candidate ids to the ordinary access-filtered search, with no screen of its own; covered by tests/Unit/Service/Object/QueryHandlerPaginatedDatabaseTest.php::testThePaginatedSearchAnswersAsRecorded (case "history narrows to some": the narrowed ids go into the one searchObjectsPaginated call that pages and counts, with RBAC on; mutation: turning RBAC off when history narrows turns it red) and tests/Unit/Service/Search/HistoryNarrowingIntersectionTest.php::testTheExistingIdSetIsNarrowedAndNeverWidened (history only removes ids) (phpunit)
 
 #### Scenario: a property with no history is refused, not silently empty
 
