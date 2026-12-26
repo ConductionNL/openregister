@@ -142,13 +142,25 @@ final class McpScope {
 
 		$offered = [];
 		foreach ($authorization as $action => $rules) {
-			if (is_array($rules) === true && is_string($action) === true && self::hasScopeEntry(rules: $rules) === true) {
+			if (self::offersAction(action: $action, rules: $rules) === true) {
 				$offered[] = $action;
 			}
 		}
 
 		return $offered;
 	}//end offeredActions()
+
+	/**
+	 * Whether one authorization entry is a named action whose rules carry a scope entry.
+	 *
+	 * @param int|string $action The action key.
+	 * @param mixed      $rules  Its rules.
+	 *
+	 * @return bool True when the action is offered.
+	 */
+	private static function offersAction(int|string $action, mixed $rules): bool {
+		return is_array($rules) === true && is_string($action) === true && self::hasScopeEntry(rules: $rules) === true;
+	}//end offersAction()
 
 	/**
 	 * Whether any entry of an action's rules is a scope entry.
