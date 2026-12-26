@@ -1514,3 +1514,7 @@ pat-check jc-6 as=juanclaude-conduction expected=none pat=present source=PAT typ
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T14:17:25Z jc-6 end ConductionNL/openregister#17159 no code; progress comment with CI findings, claim released
 - 2026-12-26T14:17:25Z jc-6 run-end 25m reason:other: review queue emptied (9 approvals: pipelinq#5700 thematiq#3805 hermiq#2664 launchpad#4762 integriq#5331 humaniq#1797 decidiq#3277 buildiq#2539 openregister#17570); remaining stories need CI or a demo stack stories:openregister#17159
+2026-12-26T15:59:40Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:14:59Z jc-6 end ConductionNL/pipelinq#5729 PR #5730 opened, unit suite green
+- 2026-12-26T16:14:59Z jc-6 run-end 17m reason:other: one story built; session ending after first story stories:ConductionNL/pipelinq#5729
