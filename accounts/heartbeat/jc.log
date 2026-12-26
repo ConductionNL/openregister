@@ -546,3 +546,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T21:16:38Z jc-3 end ConductionNL/decidiq#3237 slice PR #3294 (setup wizard manifest spec), story #3295 opened
 2026-12-26T21:16:38Z jc-3 end ConductionNL/portaliq#5269 fixed failing environment-notes test on draft #5422, claim kept
 - 2026-12-26T21:16:38Z jc-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/shillinq#4411,ConductionNL/stackiq#3027,ConductionNL/decidiq#3237,ConductionNL/portaliq#5269
+2026-12-26T21:24:57Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:36:13Z jc-1 end ConductionNL/dossiq#10354 slice PR dossiq#10482 (result type vitest, 2 scenario annotations)
+- 2026-12-26T21:36:13Z jc-1 run-end 22m reason:other: 20 minutes of work then stopped early, one coverage slice done, review queue empty stories:ConductionNL/dossiq#10354
