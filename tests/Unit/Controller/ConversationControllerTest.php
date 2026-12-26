@@ -18,6 +18,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -451,12 +452,11 @@ class ConversationControllerTest extends TestCase {
 	/**
 	 * A string agent id without a title (a form post) gets the default title, read for agent 7 as an int, and 201.
 	 *
-	 * @dataProvider agentIdForms
-	 *
 	 * @param int|string $agentId The agent id as the client sends it.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('agentIdForms')]
 	public function testAnAgentIdAsTextOrNumberGetsTheDefaultTitle(int|string $agentId): void {
 		$this->request->method('getParams')->willReturn(['agentId' => $agentId]);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
