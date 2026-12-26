@@ -1344,6 +1344,7 @@ condition. PHP callers SHALL pass the same tree through
 - **GIVEN** the tree of the first scenario
 - **WHEN** the caller asks the count and the `industry` facet with the same `_where`
 - **THEN** the count is 7 and the facet holds horeca 4 and detailhandel 3
+- @e2e exclude a query contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\MagicFacetConditionGroupAgreementTest::testTheCountAndTheIndustryFacetAgreeWithTheList (on a real SQLite table the facet's conditions give the list 7 rows, the count 7 and the facet horeca 4 and detailhandel 3) and ::testTheFacetKeepsTheConditionGroupOfTheList (the facet request keeps the list's `_where`)
 
 ### Requirement: A condition group OpenRegister cannot answer is refused
 

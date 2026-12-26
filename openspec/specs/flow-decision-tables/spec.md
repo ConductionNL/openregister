@@ -246,6 +246,7 @@ The `openregister.decision-table` step MUST accept `tableRef` as an alternative 
 - **WHEN** the draft is published
 - **THEN** the publish MUST be refused with reason `blocking-findings`, naming the step
 - **AND** the draft MUST stay saved as it was
+- @e2e exclude a publish refusal with no screen of its own; asserted by phpunit:Service\Flow\FlowVersionPublishGoldenTest::testADraftWithAnUnknownTableReferenceIsRefusedAndStaysAsItWas (refused with blocking-findings naming step decide, no transaction and no version write, the draft head and the published version unchanged), phpunit:Service\Flow\FlowLifecycleGuardTest::testPublishingAGraphWithABlockingFindingIsRefused and phpunit:Service\Flow\Nodes\DecisionTableNodeStoredTableTest::testAnUnknownReferenceIsRefusedAtSave (the node rejects `tableRef: nope`, which the preflight reports as blocking)
 
 #### Scenario: A flow decides with a stored table
 - **GIVEN** a stored table with key `parcel-carrier`
