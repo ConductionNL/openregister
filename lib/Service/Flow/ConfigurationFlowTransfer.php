@@ -80,6 +80,16 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	];
 
 	/**
+	 * The server-written delegation stamp on a trigger node's config.
+	 *
+	 * Equal to FlowTriggerValidator::CONFIG_DECLARED_BY; spelled out here so
+	 * this class depends only on the validator's interface.
+	 *
+	 * @var string
+	 */
+	private const DECLARED_BY = 'runAsDeclaredBy';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowMapperInterface     $flowMapper         Resolves, inserts and updates flows.
@@ -241,12 +251,12 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		$stripped = false;
 		foreach ($nodes as $index => $node) {
 			if (is_array($node) === false || is_array($node['config'] ?? null) === false
-				|| array_key_exists(FlowTriggerValidator::CONFIG_DECLARED_BY, $node['config']) === false
+				|| array_key_exists(self::DECLARED_BY, $node['config']) === false
 			) {
 				continue;
 			}
 
-			unset($nodes[$index]['config'][FlowTriggerValidator::CONFIG_DECLARED_BY]);
+			unset($nodes[$index]['config'][self::DECLARED_BY]);
 			$stripped = true;
 		}
 
