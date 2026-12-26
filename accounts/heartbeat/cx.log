@@ -662,3 +662,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T21:21:36Z cx-6 end ConductionNL/dossiq#10349 measured on the sandbox stack, measurement script in review as dossiq#10480, blocked label removed, claim kept
 2026-12-26T21:21:36Z cx-6 end ConductionNL/dossiq#10353 seven scenarios linked with mutation-checked tests in dossiq#10481, claim released
 - 2026-12-26T21:21:36Z cx-6 run-end 28m reason:other: context near its limit after three coverage slices stories:ConductionNL/dossiq#10349,ConductionNL/dossiq#10353,ConductionNL/humaniq#1779
+2026-12-26T21:25:50Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
