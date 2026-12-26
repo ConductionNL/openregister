@@ -385,3 +385,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T16:02:21Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:09:10Z rc-4 end ConductionNL/pipelinq#5722 review approved in full but post refused by auto mode, claim released
 - 2026-12-26T16:09:10Z rc-4 run-end 40m reason:other: review post refused by auto mode classifier; slow state-branch fetch ate ~20m stories:none
+2026-12-26T16:10:05Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
