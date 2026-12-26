@@ -136,6 +136,20 @@ import AuditActionBadge from './AuditActionBadge.vue'
 import auditTrailModal from '../../services/auditTrailModal.js'
 import { printableValue } from './auditValues.js'
 
+/**
+ * A JSON string re-indented for display; the string as it is when it is not JSON.
+ *
+ * @param {string} text - The string to format
+ * @return {string} The formatted JSON, or the text
+ */
+function reindentedJson(text) {
+	try {
+		return JSON.stringify(JSON.parse(text), null, 2)
+	} catch {
+		return text
+	}
+}
+
 export default {
 	name: 'AuditTrailDetails',
 	components: {
@@ -187,12 +201,7 @@ export default {
 			try {
 				if (typeof data === 'string') {
 					// Try to parse if it's a JSON string
-					try {
-						const parsed = JSON.parse(data)
-						return JSON.stringify(parsed, null, 2)
-					} catch {
-						return data
-					}
+					return reindentedJson(data)
 				}
 
 				return JSON.stringify(data, null, 2)
