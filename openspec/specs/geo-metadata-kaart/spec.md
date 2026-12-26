@@ -509,6 +509,7 @@ When OpenRegister is configured with Solr or Elasticsearch as a search backend, 
 - **THEN** the system MUST use application-level Haversine distance calculations for radius queries
 - **AND** bounding box queries MUST use simple coordinate range comparisons on the JSON column
 - **AND** polygon containment queries MUST use a ray-casting algorithm implementation
+- @e2e exclude the database fallback has no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSpatialEvaluatorTest::testTheRadiusTestIsAccurateToTheMetre, phpunit:Search\Service\Geo\GeoSpatialEvaluatorTest::testBboxExcludesPointOutside and phpunit:Search\Service\Geo\GeoSpatialEvaluatorTest::testWithinAConcavePolygonExcludesThePointInItsNotch, applied to listing rows by phpunit:Search\Service\Geo\GeoFilterApplierTest::testBboxFilterKeepsOnlyMatchingRows
 
 ### Requirement: REQ-GEO-013 -- Map drawing and geometry editing
 The map component MUST support interactive geometry creation and editing for objects with geo properties. Users MUST be able to draw points, lines, and polygons directly on the map when creating or editing objects.
