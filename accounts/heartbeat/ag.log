@@ -67,6 +67,8 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 - 2026-12-26T00:03:42Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-26T00:11:11Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 - 2026-12-26T00:23:29Z ag-8 end ConductionNL/integriq#5267 PR #5274 merged; next: archive openspec/changes/markdown-to-adf in a small follow-up PR
+2026-12-26T00:45:09Z ag-8 end ConductionNL/portaliq#5021 conflict resolved and FIXED (71b426dc); openregister#17237 approved; openregister#17163 rows cut waits on #17213, progress noted
+- 2026-12-26T00:45:09Z ag-8 run-end 40m reason:other: run time used stories:ConductionNL/portaliq#5021,ConductionNL/openregister#17237,ConductionNL/openregister#17163
 2026-12-26T00:42:43Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 - 2026-12-26T00:45:22Z ag-7 end ConductionNL/openregister#17232 PR #17247 ready for review (paged temporal sweep with resume cursor; 10k rows 73.8 MB whole vs 2.9 MB paged in a unit test); also closed superseded openregister#16904 and approved stackiq#3088
 - 2026-12-26T00:45:22Z ag-7 run-end 44m reason:story-done-next-taken stories:ConductionNL/openregister#17232

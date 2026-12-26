@@ -170,3 +170,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T00:31:30Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T00:38:03Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T00:45:41Z jc-3 end ConductionNL/thematiq#3793 draft PR 3795 (fill under picture dropped, vitest guard; e2e check next)
+- 2026-12-26T00:45:41Z jc-3 run-end 20m reason:other: reviews and handed-back PRs not mine; one small story advanced, rest needed a stack stories:ConductionNL/thematiq#3793,ConductionNL/learniq#3645
