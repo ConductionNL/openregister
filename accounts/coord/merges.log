@@ -81,3 +81,4 @@
 2026-12-26T13:06:10Z pool-merge merged 1 skipped 421: filinq#3180@74d0b966 
 2026-12-26T13:38:12Z pool-merge merged 9 skipped 445: buildiq#2648@5e5b917d keepiq#2499@8be8de18 larpinq#1480@e50eb36b openregister#17498@2685da45 openregister#17497@23464d15 openregister#17506@262f41bc planninq#1773@a83853b3 stackiq#3103@1c3324d7 versioniq#1248@8e6bbc52 
 2026-12-26T14:05:18Z pool-merge merged 2 skipped 333: launchpad#4761@45ab3195 openregister#17525@a34fef2d 
+2026-12-26T14:38:00Z pool-merge merged 7 skipped 460: decidiq#3277@e58df655 humaniq#1797@5a710d5c integriq#5331@4c9b6252 launchpad#4762@d9c5f541 openregister#17535@a57faa46 openregister#17570@3e6f25a1 stackiq#3105@896641c5 

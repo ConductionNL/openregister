@@ -400,7 +400,11 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T13:51:02Z jc-4 run-end 16m reason:other: no actionable item: review queue only a superseded 124-file conflict PR (hermiq#2469, replaced by #2669); every ready or continue story is already built and waiting on review or upstream .github fixes (#1250, #1164) stories:none
 - 2026-12-26T14:06:39Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T14:14:46Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:38:58Z jc-8 end ConductionNL/dossiq#10355 portal advice path proven live, PR dossiq#10470; closed pipelinq#5607 after #5701 merged; new draft stories dossiq#10471 #10472
+- 2026-12-26T14:38:58Z jc-8 run-end 30m reason:story-done-next-taken stories:ConductionNL/dossiq#10355,ConductionNL/pipelinq#5607
 - 2026-12-26T14:21:30Z jc-7 end ConductionNL/portaliq#5115 render check started, stack and client account set up, portal sign-in gives a blank page; progress comment posted, claim released
 - 2026-12-26T14:21:30Z jc-7 run-end 40m reason:other: run time used stories:ConductionNL/portaliq#5115
 2026-12-26T14:32:48Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:45:56Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
