@@ -282,3 +282,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T07:41:41Z jc-7 run-end 37m reason:other: run time nearly used, portaliq#5267 continues next run (gap 4 needs pipelinq column translations) stories:ConductionNL/pipelinq#5613,ConductionNL/portaliq#5134,ConductionNL/portaliq#5267
 2026-12-26T07:55:39Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T07:59:59Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T08:23:52Z jc-6 end openregister#16981 PR #17413 (task form writers under coupling bound); reviewed #16886 (approved)
+- 2026-12-26T08:23:52Z jc-6 run-end 38m reason:other: no unbuilt ready story found (most listed stories were already built by earlier workers), cleanup slice done stories:ConductionNL/openregister#16981
