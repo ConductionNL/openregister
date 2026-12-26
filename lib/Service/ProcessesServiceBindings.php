@@ -40,7 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
-use OCA\OpenRegister\Search\Service\Reporting\ReportWorkdaysInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReportWorkdaysInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;

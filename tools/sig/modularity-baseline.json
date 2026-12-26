@@ -852,6 +852,7 @@
   "lib/Kernel/Contracts/RemoteRecipientDenialInterface.php",
   "lib/Kernel/Contracts/RenderSelection.php",
   "lib/Kernel/Contracts/ReportCaller.php",
+  "lib/Kernel/Contracts/ReportWorkdaysInterface.php",
   "lib/Kernel/Contracts/RequestMetricsInterface.php",
   "lib/Kernel/Contracts/ReviewPolicyInterface.php",
   "lib/Kernel/Contracts/RunRecordsInterface.php",
@@ -1319,10 +1320,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17272,
+  "Core": 17275,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14135,
+  "Kernel": 14153,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -1870,6 +1871,7 @@
   "lib/Kernel/Contracts/RemoteRecipientDenialInterface.php",
   "lib/Kernel/Contracts/RenderSelection.php",
   "lib/Kernel/Contracts/ReportCaller.php",
+  "lib/Kernel/Contracts/ReportWorkdaysInterface.php",
   "lib/Kernel/Contracts/RequestMetricsInterface.php",
   "lib/Kernel/Contracts/ReviewPolicyInterface.php",
   "lib/Kernel/Contracts/RunRecordsInterface.php",
@@ -2129,7 +2131,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16980,
- "total_loc": 595661,
+ "kernel_loc": 16998,
+ "total_loc": 597656,
  "violation_degree": 0.0018
 }

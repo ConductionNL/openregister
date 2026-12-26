@@ -198,7 +198,7 @@ final class ReportDateDifferenceTest extends TestCase {
 			],
 		]);
 		$asked = [];
-		$workdays = new class($asked) implements \OCA\OpenRegister\Search\Service\Reporting\ReportWorkdaysInterface {
+		$workdays = new class($asked) implements \OCA\OpenRegister\Kernel\Contracts\ReportWorkdaysInterface {
 			public function __construct(private array &$asked) {
 			}
 

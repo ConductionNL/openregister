@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Flow\Timer;
 
 use Closure;
 use DateTimeInterface;
-use OCA\OpenRegister\Search\Service\Reporting\ReportWorkdaysInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReportWorkdaysInterface;
 
 /**
  * Answers the report engine's working-day count from the instance's working calendars.

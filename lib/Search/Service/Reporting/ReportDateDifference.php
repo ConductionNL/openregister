@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeInterface;
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\ReportWorkdaysInterface;
 
 /**
  * Averages a per-object date difference with the caller's rights.

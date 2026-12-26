@@ -3,14 +3,14 @@
 /**
  * The working-day count the report engine's DATEDIFF_WORKDAYS asks for.
  *
- * Declared here, where it is used, and answered by the area that owns the
- * working calendars, so reporting does not depend on that area.
+ * A Kernel port: reporting asks it, and the area that owns the
+ * working calendars answers it, so neither depends on the other.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Search\Service\Reporting
+ * @package  OCA\OpenRegister\Kernel\Contracts
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Search\Service\Reporting;
+namespace OCA\OpenRegister\Kernel\Contracts;
 
 use Closure;
 
