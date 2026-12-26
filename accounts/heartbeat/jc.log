@@ -268,3 +268,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T06:59:40Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T07:03:11Z jc-6 run-end 8m reason:other: review queue empty, my PRs all approved, every assigned/ready story checked is already built and waiting for review or blocked on sapp access; released claims stories:none
 - 2026-12-26T07:06:41Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:28:49Z jc-7 end ConductionNL/pipelinq#5613 code already on main; PR #5698 archives ticket-links-known-sender into the living spec
+- 2026-12-26T07:28:49Z jc-7 end ConductionNL/portaliq#5134 PtStart rendered signed in on the sandbox stack, both scenarios match; PR #5296 archives sentence-relative-day
+- 2026-12-26T07:28:49Z jc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/pipelinq#5613,ConductionNL/portaliq#5134
