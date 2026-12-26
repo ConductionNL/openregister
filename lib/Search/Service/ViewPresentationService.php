@@ -388,7 +388,7 @@ class ViewPresentationService {
 	 *
 	 * @return array<int, mixed>|null The ordered column values, or null when none are declared
 	 */
-	private function declaredColumnValues(?array $columnOrder, mixed $enum): ?array {
+	private function declaredColumnValues(array|null $columnOrder, mixed $enum): array|null {
 		if ($columnOrder !== null && empty($columnOrder) === false) {
 			return array_values($columnOrder);
 		}
