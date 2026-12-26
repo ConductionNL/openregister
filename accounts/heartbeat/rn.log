@@ -114,3 +114,18 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T19:14:08Z rn-3 end ConductionNL/openregister#16963 5 complexity refactor PRs (#17692 #17693 #17695 #17696 #17697), 2 reviews approved (integriq#5359, thematiq#3822)
 - 2026-12-26T19:14:08Z rn-3 run-end 28m reason:other: no stack for tests, review queue empty, remaining stories already built or in review stories:ConductionNL/openregister#16963,ConductionNL/planninq#1741
+2026-12-26T18:53:18Z rn-2 end review 9 reviews: openregister#17667,#17671,#17670 filinq#3205 thematiq#3824,#3827,#3825 shillinq#4405 approved; humaniq#1806 conflict fixed and handed back
+- 2026-12-26T18:53:18Z rn-2 run-end 20m reason:context-full stories:none (review-only run)
+2026-12-26T18:53:14Z rn-8 end ConductionNL/portaliq#5266 signed-in render of mijn-commonground; PR #5424 keeps the usage and facts headings when empty, English contract heading, support line per language; closed duplicate pipelinq#5742 (kept #5741)
+- 2026-12-26T18:53:14Z rn-8 run-end 38m reason:other: last slice (hermiq#2604 replay gate refusal needs a new test) did not fit the minutes left stories:ConductionNL/portaliq#5266,ConductionNL/pipelinq#5643
+2026-12-26T18:55:09Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T19:00:28Z rn-4 run-end 15m reason:other: tool-limit, review prompts repeated; stories:larpinq#1453,decidiq#3280,openregister#16963
+- 2026-12-26T19:02:38Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T19:05:58Z rn-5 end ConductionNL/hermiq#2604 PR #2679 temperature scenario links
+- 2026-12-26T19:05:58Z rn-5 run-end 25m reason:other: reviews empty, coverage slice built, state limited stories:ConductionNL/hermiq#2604,ConductionNL/larpinq#1453
+2026-12-26T19:08:51Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T19:11:57Z rn-6 end ConductionNL/openregister#16963 PR 17699 refactor slice
+- 2026-12-26T19:11:57Z rn-6 run-end 25m reason:other: sandbox cannot run PHPUnit (no vendor, rate limit pressure); one refactor slice and one red PR re-run done stories:ConductionNL/openregister#16963
