@@ -182,39 +182,65 @@ final class SettingsDomainMap {
 	 */
 	public function project(string $domain, array $payload): array {
 		$projected = [];
-
 		foreach ((self::DOMAINS[$domain] ?? []) as $entry) {
-			$section = ($entry['section'] ?? null);
-			$field = ($entry['field'] ?? null);
-
-			if ($section === null) {
-				$projected[] = ['key' => (string)$entry['key'], 'value' => $payload, 'merge' => true];
-				continue;
+			$item = $this->projectEntry(entry: $entry, payload: $payload);
+			if ($item !== null) {
+				$projected[] = $item;
 			}
-
-			if (array_key_exists($section, $payload) === false || is_array($payload[$section]) === false) {
-				continue;
-			}
-
-			if ($field === null) {
-				$projected[] = ['key' => (string)$entry['key'], 'value' => $payload[$section], 'merge' => true];
-				continue;
-			}
-
-			if (array_key_exists($field, $payload[$section]) === false) {
-				continue;
-			}
-
-			$projected[] = [
-				'key' => (string)$entry['key'],
-				'value' => $this->cast(raw: $payload[$section][$field], cast: (string)($entry['cast'] ?? 'string')),
-				'merge' => false,
-			];
-		}//end foreach
+		}
 
 		return $projected;
-
 	}//end project()
+
+	/**
+	 * Project one declared key: the whole payload, a whole section, or one field of a section.
+	 *
+	 * @param array<string, mixed> $entry   The declared key: `key`, and optionally `section`, `field` and `cast`.
+	 * @param array<string, mixed> $payload The data handed to the facade.
+	 *
+	 * @return array<string, mixed>|null The entry with `key`, `value` and `merge`, or null when the payload does not carry it.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md
+	 */
+	private function projectEntry(array $entry, array $payload): ?array {
+		$section = ($entry['section'] ?? null);
+		if ($section === null) {
+			return ['key' => (string)$entry['key'], 'value' => $payload, 'merge' => true];
+		}
+
+		if (array_key_exists($section, $payload) === false || is_array($payload[$section]) === false) {
+			return null;
+		}
+
+		return $this->projectField(entry: $entry, section: $payload[$section]);
+	}//end projectEntry()
+
+	/**
+	 * Project a key that lives in a section: the whole section, or one field of it cast to its declared shape.
+	 *
+	 * @param array<string, mixed> $entry   The declared key: `key`, and optionally `field` and `cast`.
+	 * @param array<string, mixed> $section The section's data from the payload.
+	 *
+	 * @return array<string, mixed>|null The entry with `key`, `value` and `merge`, or null when the section lacks the field.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md
+	 */
+	private function projectField(array $entry, array $section): ?array {
+		$field = ($entry['field'] ?? null);
+		if ($field === null) {
+			return ['key' => (string)$entry['key'], 'value' => $section, 'merge' => true];
+		}
+
+		if (array_key_exists($field, $section) === false) {
+			return null;
+		}
+
+		return [
+			'key' => (string)$entry['key'],
+			'value' => $this->cast(raw: $section[$field], cast: (string)($entry['cast'] ?? 'string')),
+			'merge' => false,
+		];
+	}//end projectField()
 
 	/**
 	 * Put a loose scalar in the shape its key is declared as.

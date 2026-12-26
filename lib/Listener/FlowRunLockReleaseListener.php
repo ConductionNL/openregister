@@ -43,7 +43,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -59,11 +59,11 @@ class FlowRunLockReleaseListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectWriterInterface $locks The Core object writes, for the run-lock release.
+	 * @param ObjectRunLocksInterface $locks The Core run-lock role, for the run-lock release.
 	 * @param LoggerInterface $logger Failure reporting.
 	 */
 	public function __construct(
-		private readonly ObjectWriterInterface $locks,
+		private readonly ObjectRunLocksInterface $locks,
 		private readonly LoggerInterface $logger,
 	) {
 

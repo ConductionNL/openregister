@@ -422,6 +422,25 @@ async function jsonErrorBody(error) {
 	}
 }
 
+/**
+ * The cache key of a widget data source, per data-source mode.
+ *
+ * @type {Map<string, function(object): string>}
+ */
+const CACHE_KEYS = new Map([
+	[
+		'aggregation',
+		(ds) =>
+			`agg:${ds.register || ''}:${ds.schema || ''}:${ds.aggregation || ''}`,
+	],
+	['graphql', (ds) => `gql:${(ds.graphqlQuery || '').slice(0, 200)}`],
+	[
+		'statistics',
+		(ds) =>
+			`stats:${ds.endpoint ? ds.endpoint + ':' : ''}${ds.register || ''}:${ds.schema || ''}`,
+	],
+])
+
 export default {
 	name: 'ReportView',
 
@@ -679,13 +698,8 @@ export default {
 		_cacheKey(widget) {
 			const ds = widget?.dataSource
 			if (!ds) return ''
-			if (ds.mode === 'aggregation')
-				return `agg:${ds.register || ''}:${ds.schema || ''}:${ds.aggregation || ''}`
-			if (ds.mode === 'graphql')
-				return `gql:${(ds.graphqlQuery || '').slice(0, 200)}`
-			if (ds.mode === 'statistics')
-				return `stats:${ds.endpoint ? ds.endpoint + ':' : ''}${ds.register || ''}:${ds.schema || ''}`
-			return `unknown:${ds.mode}`
+			const key = CACHE_KEYS.get(ds.mode)
+			return key ? key(ds) : `unknown:${ds.mode}`
 		},
 
 		/**
