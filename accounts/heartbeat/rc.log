@@ -439,6 +439,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T18:33:02Z rc-1 run-end 12m reason:other: tool-limit, session time budget; stories:ConductionNL/pipelinq#5727
 - 2026-12-26T18:33:12Z rc-1 note: run-end reason above should read other: stopped early at 12m of 45 without a stated limit; three slices of pipelinq#5727 done
 2026-12-26T18:33:44Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T18:35:09Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T19:07:07Z rc-2 end ConductionNL/pipelinq#5727 slices 10 to 16 (A to M lib unit tests) in PRs #5747 #5748 #5750 #5751 #5753 #5754 #5755; its PR says Closes
+2026-12-26T19:07:07Z rc-2 end ConductionNL/pipelinq#5603 20 A to M scenarios linked in PRs #5756 to #5781, each seen failing when broken; story #5770 opened for a hard-coded EUR
+- 2026-12-26T19:07:07Z rc-2 run-end 45m reason:other: used the run on pipelinq coverage slices; the review queue was empty and nothing was assigned stories:ConductionNL/pipelinq#5727,ConductionNL/pipelinq#5603
 2026-12-26T18:41:55Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T18:59:17Z rc-8 end ConductionNL/hydra#946 thematiq#3828 (grid previews hidden by visibility, image tile; FilesGrid 12 -> 6) and thematiq#3831 (shared folder plain; 12 -> 10) in review, claim kept; closed learniq#3654 (both slices merged, scope verified); opened and built thematiq#3829 in #3830 (red officeeuItemShape test on main)
@@ -451,9 +455,18 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T18:56:26Z rc-3 closed portaliq#5391 (all A-M classes tested or value objects); shillinq#4209 promotion not green (PHPUnit running, issue-keywords hit CI rate limit) left unclaimed
 2026-12-26T18:59:08Z rc-3 versioniq#1207 slice PR #1255 opened (GitLab self-managed install unit test)
 2026-12-26T18:55:37Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T19:02:42Z rc-7 end ConductionNL/opencatalogi#3895 PR #3951 links 13 covered scenarios across 5 specs; pipelinq#5727 slices duplicated rc-2 (closed #5749, #5752; story relabelled in-review); reviewed planninq#1787, filinq#3204, shillinq#4416, integriq#5372, #5370, #5364, #5360, #5359 (approved), integriq#5363 (fixed: dropped 3 duplicate test files)
+- 2026-12-26T19:02:42Z rc-7 run-end 30m reason:other: review queue empty, remaining unlinked opencatalogi scenarios need Playwright or would overclaim; context budget stories:ConductionNL/pipelinq#5727,ConductionNL/opencatalogi#3895
 2026-12-26T19:02:30Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T19:23:30Z rc-6 end ConductionNL/shillinq#4321 merged main into #4405 (version lock), approved PR now awaits checks and merge round
 2026-12-26T19:23:30Z rc-6 end ConductionNL/versioniq#1207 PR #1256 version list test (+ advisory link commit)
 2026-12-26T19:23:30Z rc-6 end ConductionNL/pipelinq#5671 PR #5793 four services to the resolver; a second commit (three traits) was refused and is not pushed
 - 2026-12-26T19:23:30Z rc-6 run-end 21m reason:other: a push of the last slice was refused by the session safety check, not retried stories:ConductionNL/shillinq#4321,ConductionNL/versioniq#1207,ConductionNL/pipelinq#5671
+2026-12-26T19:03:43Z rc-5 end ConductionNL/thematiq#3757 four coverage slices PRs 3832-3834 (links proven by broken lines); portaliq#5111 archive PR 5428; humaniq#1791 closed; shillinq#4224 QUESTION posted
+- 2026-12-26T19:03:43Z rc-5 run-end 25m reason:context-full stories:ConductionNL/thematiq#3757,ConductionNL/portaliq#5111,ConductionNL/humaniq#1791,ConductionNL/shillinq#4224
+2026-12-26T19:14:29Z rc-2 end ConductionNL/pipelinq#5603 29 A to M scenarios linked or covered across PRs #5756 to #5792, each seen failing when broken; stories #5770 and #5790 opened for drift found
+- 2026-12-26T19:14:29Z rc-2 run-end 40m reason:other: the review queue was empty and nothing was assigned; the rest of the A to M scenarios need a browser, so the run was stopped at its plateau, short of 45m stories:ConductionNL/pipelinq#5727,ConductionNL/pipelinq#5603
+2026-12-26T19:11:55Z rc-3 end versioniq#1207,thematiq#3757 slices PR versioniq#1255 (GitLab self-managed install, critical fix vs schedule) and thematiq#3836 (fonts, default tokens, token set scope, bridge categories); reviews: larpinq#1488, planninq#1786, hermiq#2677 FIXED, launchpad#4776, launchpad#4777, integriq#5366, integriq#5360 approved, shillinq#4420 CHANGES; closed portaliq#5391
+- 2026-12-26T19:11:55Z rc-3 run-end 35m reason:other: review queue empty and no story left that fits the time, 2 coverage PRs open stories:ConductionNL/versioniq#1207,ConductionNL/thematiq#3757,ConductionNL/portaliq#5391
+2026-12-26T19:10:00Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

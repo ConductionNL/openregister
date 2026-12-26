@@ -2,10 +2,12 @@
 # st-push.sh: push the committed state-branch work in this clone, merging what others pushed meanwhile.
 # Every fetch and push has a time limit, so a stalled network call costs a minute, not a run (26 Dec 2026: workers
 # lost 12 to 25 minutes to a hung fetch of the state branch in a shallow clone). Append conflicts keep both sides.
+# The fetch is shallow (--depth 50): an unbounded fetch pulled openregister's whole history (2.7M objects), and the
+# timeout killed git fetch but left its index-pack running at full CPU (26 Dec 2026, jc-7).
 # Exit 0 pushed, 1 gave up after 60 tries, 2 a conflict outside the append-only .log and .tsv files.
 cd "$(dirname "$0")/.." || exit 1
 for i in $(seq 1 60); do
-  if ! timeout 90 git fetch -q --no-tags origin sig-pipeline/state; then sleep 3; continue; fi
+  if ! timeout 90 git fetch -q --depth 50 --no-tags origin sig-pipeline/state; then sleep 3; continue; fi
   if ! git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1; then
     for f in $(git diff --name-only --diff-filter=U); do
       case "$f" in
