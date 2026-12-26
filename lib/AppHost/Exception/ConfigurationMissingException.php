@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Raised when an app's register/schema configuration is empty or missing.
  *
- * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+ * @spec openspec/specs/apphost-settings-plane/spec.md
  *   — Requirement: Register configuration resolution (Scenario: Empty configuration fails closed)
  */
 class ConfigurationMissingException extends RuntimeException implements ServiceUnavailableExceptionInterface {
