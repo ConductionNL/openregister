@@ -301,3 +301,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T11:25:39Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T11:35:39Z bb-4 end ConductionNL/integriq#5220 approved; portaliq#5141 claim hung
 - 2026-12-26T11:35:39Z bb-4 run-end 25m reason:tool-limit stories:integriq#5220
+2026-12-26T11:43:45Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:54:08Z bb-1 end ConductionNL/portaliq#5266 PR #5333 heading labels per language; rest of story still open
+- 2026-12-26T11:54:08Z bb-1 run-end 40m reason:other: context-limited after one PR, story continues stories:ConductionNL/portaliq#5266
