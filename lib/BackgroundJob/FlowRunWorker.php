@@ -40,6 +40,7 @@ use OCA\OpenRegister\BackgroundJob\Support\FlowReapRun;
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunQueueExpirerInterface;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
@@ -184,6 +185,13 @@ class FlowRunWorker extends TimedJob {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Fails the runs that waited in the queue past their cut-off.
+	 *
+	 * @var FlowRunQueueExpirerInterface
+	 */
+	private readonly FlowRunQueueExpirerInterface $expirer;
+
+	/**
 	 * Place claims, for the abandoned-claim reaper.
 	 *
 	 * @var FlowClaimMapperInterface|null
@@ -233,6 +241,7 @@ class FlowRunWorker extends TimedJob {
 		$this->advancer = $services->advancer;
 		$this->appConfig = $services->appConfig;
 		$this->logger = $services->logger;
+		$this->expirer = $services->expirer;
 		$this->claims = $recovery->claims;
 		$this->streams = $recovery->streams;
 		$this->flows = $recovery->flows;
@@ -625,7 +634,7 @@ class FlowRunWorker extends TimedJob {
 		}
 
 		try {
-			$expired = $this->mapper->expireQueuedBefore(expiry: $this->queuedExpiry(now: $now, hours: $hours));
+			$expired = $this->expirer->expireQueuedBefore(expiry: $this->queuedExpiry(now: $now, hours: $hours));
 			$this->logExpiredQueued(expired: $expired, hours: $hours);
 		} catch (Throwable $e) {
 			// Expiry is housekeeping; it must never cost the pass its ability

@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport;
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -66,20 +65,19 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db The database connection.
-	 * @param RecordEventsInterface|null $entityEvents Publishes run terminality
-	 *                                                (FlowRunTerminalEvent).
-	 *                                          Nullable so the mapper stays
-	 *                                          constructible without a
-	 *                                          container; absent, terminality
-	 *                                          simply goes unannounced.
+	 * @param IDBConnection             $db      The database connection.
+	 * @param FlowRunMapperSupport|null $support Terminal handling, filter narrowing and row folding,
+	 *                                           including the publisher of run terminality
+	 *                                           (FlowRunTerminalEvent). Null builds one without a
+	 *                                           publisher, so the mapper stays constructible without
+	 *                                           a container; terminality then goes unannounced.
 	 */
 	public function __construct(
 		IDBConnection $db,
-		?RecordEventsInterface $entityEvents = null,
+		?FlowRunMapperSupport $support = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_flow_runs', entityClass: FlowRun::class);
-		$this->support = new FlowRunMapperSupport(entityEvents: $entityEvents);
+		$this->support = $support ?? new FlowRunMapperSupport();
 
 	}//end __construct()
 
@@ -978,7 +976,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * STARVED in the queue reads as "still going", so the guard refuses every
 	 * later tick of that flow and the whole schedule stops. That is a real
 	 * failure, not a hypothetical — it is why queued runs now expire
-	 * ({@see expireQueuedBefore}) rather than waiting indefinitely.
+	 * ({@see FlowRunQueueExpirer::expireQueuedBefore()}) rather than waiting indefinitely.
 	 *
 	 * @param string $flowId The flow's uuid.
 	 *
@@ -1511,80 +1509,20 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	}//end queuedForFlow()
 
 	/**
-	 * Abandon runs that have waited in `queued` past their sell-by date.
-	 *
-	 * A queued run is an intention to do something NOW. Running a schedule tick
-	 * from last Tuesday does not catch the flow up, it replays a decision
-	 * against a world that has moved on — and a poll, a reminder or a sync that
-	 * fires days late is usually worse than one that never fired, because
-	 * nothing downstream expects it any more.
-	 *
-	 * FAILED rather than deleted, and failed one row at a time in capped
-	 * batches rather than in a single sweeping statement. The status carries an
-	 * explanation, the run stays visible on every surface that lists runs, and
-	 * the existing retry endpoint turns it back into work if a person decides
-	 * the tick still matters. That is the same call `reapStale()` makes for
-	 * abandoned `running` rows, for the same reason: a cron job may say "this
-	 * did not happen", never "this should happen anyway".
-	 *
-	 * This also unwedges the SCHEDULER. `hasActiveRun()` counts `queued`, so a
-	 * starved run makes the singleton guard refuse every later tick of its own
-	 * flow ({@see FlowScheduleService}) — one stuck run silently stops the
-	 * whole schedule. Expiring it lets the next tick fire.
-	 *
-	 * @param FlowRunQueueExpiry $expiry The cut-off, the recorded reason and the batch cap.
-	 *
-	 * @return array<int, FlowRun> The runs that were expired.
-	 *
-	 * @spec openspec/specs/flow-queue-fairness/spec.md
-	 */
-	#[\Override]
-	public function expireQueuedBefore(FlowRunQueueExpiry $expiry): array {
-		if ($expiry->limit < 1) {
-			return [];
-		}
-
-		return $this->expireStillQueued(runs: $this->queuedBefore(expiry: $expiry), reason: $expiry->reason);
-	}//end expireQueuedBefore()
-
-	/**
-	 * Fail every run of a list that is still queued, all at one moment.
-	 *
-	 * @param array<int, FlowRun> $runs   The queued runs read for expiry.
-	 * @param string              $reason Written to each expired run's error.
-	 *
-	 * @return array<int, FlowRun> The runs that were expired.
-	 */
-	private function expireStillQueued(array $runs, string $reason): array {
-		$expired = [];
-		$now = new DateTime();
-
-		foreach ($runs as $run) {
-			// Re-checked rather than assumed: the row was read outside a
-			// transaction and a worker pass may have started it since.
-			if ($run->getStatus() !== FlowRun::STATUS_QUEUED) {
-				continue;
-			}
-
-			$run->setStatus(FlowRun::STATUS_FAILED);
-			$run->setError($reason);
-			$run->setUpdated($now);
-			$expired[] = $this->update(entity: $run);
-		}
-
-		return $expired;
-	}//end expireStillQueued()
-
-	/**
 	 * Queued runs created before a cut-off, oldest first.
 	 *
-	 * @param FlowRunQueueExpiry $expiry The cut-off and the batch cap.
+	 * The read half of the queued-run expiry; {@see FlowRunQueueExpirer} fails
+	 * the runs it returns that are still queued.
+	 *
+	 * @param DateTime $before Runs created before this moment are returned.
+	 * @param integer  $limit  The most runs to read.
 	 *
 	 * @return array<int, FlowRun> The runs.
 	 *
 	 * @spec openspec/specs/flow-queue-fairness/spec.md
 	 */
-	protected function queuedBefore(FlowRunQueueExpiry $expiry): array {
+	#[\Override]
+	public function queuedBefore(DateTime $before, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
@@ -1592,11 +1530,11 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 			->andWhere(
 				$qb->expr()->lt(
 					'created',
-					$qb->createNamedParameter($expiry->before, IQueryBuilder::PARAM_DATETIME_MUTABLE)
+					$qb->createNamedParameter($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)
 				)
 			)
 			->orderBy('id', 'ASC')
-			->setMaxResults($expiry->limit);
+			->setMaxResults($limit);
 
 		return $this->findEntities(query: $qb);
 	}//end queuedBefore()

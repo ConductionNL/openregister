@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\FlowClaim;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Db\FlowClaimMapper;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Db\FlowRunStepMapper;
@@ -90,7 +91,7 @@ class InMemoryFlowRunMapper extends FlowRunMapper {
 		IEventDispatcher $dispatcher,
 		private readonly FlowRun $row,
 	) {
-		parent::__construct(db: $db, entityEvents: new EntityEventPublisher(dispatcher: $dispatcher));
+		parent::__construct(db: $db, support: new FlowRunMapperSupport(entityEvents: new EntityEventPublisher(dispatcher: $dispatcher)));
 	}
 
 	/**

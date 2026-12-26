@@ -23,6 +23,7 @@ use InvalidArgumentException;
 use LogicException;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
+use OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapper;
@@ -154,7 +155,7 @@ class TaskSideMappersTest extends TestCase {
 				$announced[] = $event->getRunUuid() . ':' . $event->getStatus();
 			}
 		);
-		$mapper = new FlowRunMapper(db: $this->connectionWith(), entityEvents: new EntityEventPublisher(dispatcher: $dispatcher));
+		$mapper = new FlowRunMapper(db: $this->connectionWith(), support: new FlowRunMapperSupport(entityEvents: new EntityEventPublisher(dispatcher: $dispatcher)));
 
 		$done = new FlowRun();
 		$done->setId(1);
@@ -192,7 +193,7 @@ class TaskSideMappersTest extends TestCase {
 				$announced[] = $event->getStatus() . ':' . $event->getFailedWrites();
 			}
 		);
-		$mapper = new FlowRunMapper(db: $this->connectionWith(), entityEvents: new EntityEventPublisher(dispatcher: $dispatcher));
+		$mapper = new FlowRunMapper(db: $this->connectionWith(), support: new FlowRunMapperSupport(entityEvents: new EntityEventPublisher(dispatcher: $dispatcher)));
 
 		$run = new FlowRun();
 		$run->setId(3);

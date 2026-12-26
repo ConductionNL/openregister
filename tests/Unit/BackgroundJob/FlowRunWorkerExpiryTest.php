@@ -35,6 +35,7 @@ use OCA\OpenRegister\BackgroundJob\FlowRunWorker;
 use OCA\OpenRegister\BackgroundJob\FlowRunWorkerServices;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
+use OCA\OpenRegister\Db\FlowRunQueueExpirerInterface;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -51,6 +52,8 @@ class FlowRunWorkerExpiryTest extends TestCase {
 
 	private FlowRunAdvancer&MockObject $advancer;
 
+	private FlowRunQueueExpirerInterface&MockObject $expirer;
+
 	private IAppConfig&MockObject $appConfig;
 
 	private FlowRunWorker $worker;
@@ -60,6 +63,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 
 		$this->mapper = $this->createMock(FlowRunMapper::class);
 		$this->advancer = $this->createMock(FlowRunAdvancer::class);
+		$this->expirer = $this->createMock(FlowRunQueueExpirerInterface::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 
 		// findStale/findDue/findQueued all declare `: array`, so an unstubbed
@@ -68,7 +72,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 		// neutralise the ordering test below.
 		$this->worker = new FlowRunWorker(
 			$this->createMock(ITimeFactory::class),
-			new FlowRunWorkerServices($this->mapper, $this->advancer, $this->appConfig, new NullLogger()),
+			new FlowRunWorkerServices($this->mapper, $this->advancer, $this->appConfig, new NullLogger(), $this->expirer),
 			new FlowRunRecoveryServices()
 		);
 	}
@@ -102,7 +106,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 	public function testAStaleQueuedRunIsExpiredWithAReadableReason(): void {
 		$this->config(['flow_run_retention_days' => '0', 'flow_run_stale_minutes' => '0']);
 
-		$this->mapper->expects($this->once())->method('expireQueuedBefore')
+		$this->expirer->expects($this->once())->method('expireQueuedBefore')
 			->with(
 				$this->callback(static function (FlowRunQueueExpiry $expiry): bool {
 					return str_contains($expiry->reason, 'Expired')
@@ -120,7 +124,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 	 */
 	public function testExpiringARunExecutesNothing(): void {
 		$this->config(['flow_run_retention_days' => '0', 'flow_run_stale_minutes' => '0']);
-		$this->mapper->method('expireQueuedBefore')->willReturn([$this->expiredRun()]);
+		$this->expirer->method('expireQueuedBefore')->willReturn([$this->expiredRun()]);
 
 		// `FlowRunAdvancer::advance()` is now the worker's ONLY execution
 		// path (FlowRunWorker::advance() -> advancer->advance()), so asserting
@@ -142,7 +146,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 			'flow_run_queued_ttl_hours' => '72',
 		]);
 
-		$this->mapper->expects($this->once())->method('expireQueuedBefore')
+		$this->expirer->expects($this->once())->method('expireQueuedBefore')
 			->with(
 				$this->callback(static function (FlowRunQueueExpiry $expiry): bool {
 					$hoursAgo = ((time() - $expiry->before->getTimestamp()) / 3600);
@@ -161,7 +165,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 	public function testTheDefaultTtlIsTwentyFourHours(): void {
 		$this->config(['flow_run_retention_days' => '0', 'flow_run_stale_minutes' => '0']);
 
-		$this->mapper->expects($this->once())->method('expireQueuedBefore')
+		$this->expirer->expects($this->once())->method('expireQueuedBefore')
 			->with(
 				$this->callback(static function (FlowRunQueueExpiry $expiry): bool {
 					$hoursAgo = ((time() - $expiry->before->getTimestamp()) / 3600);
@@ -184,7 +188,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 			'flow_run_queued_ttl_hours' => '0',
 		]);
 
-		$this->mapper->expects($this->never())->method('expireQueuedBefore');
+		$this->expirer->expects($this->never())->method('expireQueuedBefore');
 
 		$this->pass();
 	}
@@ -196,7 +200,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 	public function testExpiryIsCappedPerPass(): void {
 		$this->config(['flow_run_retention_days' => '0', 'flow_run_stale_minutes' => '0']);
 
-		$this->mapper->expects($this->once())->method('expireQueuedBefore')
+		$this->expirer->expects($this->once())->method('expireQueuedBefore')
 			->with(
 				$this->callback(static fn (FlowRunQueueExpiry $expiry): bool => $expiry->limit > 0 && $expiry->limit <= 1000)
 			)
@@ -211,7 +215,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 	public function testAFailingExpiryStillDrainsTheQueue(): void {
 		$this->config(['flow_run_retention_days' => '0', 'flow_run_stale_minutes' => '0']);
 
-		$this->mapper->method('expireQueuedBefore')
+		$this->expirer->method('expireQueuedBefore')
 			->willThrowException(new RuntimeException('database went away'));
 
 		// findQueued is stubbed empty in setUp; what matters is that the pass
@@ -228,7 +232,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 	 */
 	public function testAFailingExpiryIsLoggedAndTheQueueIsStillClaimed(): void {
 		$this->config(['flow_run_retention_days' => '0', 'flow_run_stale_minutes' => '0']);
-		$this->mapper->method('expireQueuedBefore')
+		$this->expirer->method('expireQueuedBefore')
 			->willThrowException(new RuntimeException('database went away'));
 		$this->mapper->expects($this->once())->method('findQueued');
 
@@ -241,7 +245,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 		);
 		$this->worker = new FlowRunWorker(
 			$this->createMock(ITimeFactory::class),
-			new FlowRunWorkerServices($this->mapper, $this->advancer, $this->appConfig, $logger),
+			new FlowRunWorkerServices($this->mapper, $this->advancer, $this->appConfig, $logger, $this->expirer),
 			new FlowRunRecoveryServices()
 		);
 
@@ -258,7 +262,7 @@ class FlowRunWorkerExpiryTest extends TestCase {
 		$this->config(['flow_run_retention_days' => '0', 'flow_run_stale_minutes' => '0']);
 
 		$order = [];
-		$this->mapper->method('expireQueuedBefore')->willReturnCallback(
+		$this->expirer->method('expireQueuedBefore')->willReturnCallback(
 			static function () use (&$order): array {
 				$order[] = 'expire';
 				return [];

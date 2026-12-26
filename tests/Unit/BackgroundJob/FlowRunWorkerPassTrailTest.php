@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\FlowClaim;
 use OCA\OpenRegister\Db\FlowClaimMapper;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
+use OCA\OpenRegister\Db\FlowRunQueueExpirerInterface;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapper;
@@ -97,7 +98,8 @@ class FlowRunWorkerPassTrailTest extends TestCase {
 				return [$signal];
 			}
 		);
-		$mapper->method('expireQueuedBefore')->willReturnCallback(
+		$expirer = $this->createMock(FlowRunQueueExpirerInterface::class);
+		$expirer->method('expireQueuedBefore')->willReturnCallback(
 			function (FlowRunQueueExpiry $expiry) use (&$cutoffs, $now) {
 				$cutoffs[] = ['queued', $this->minutesBefore($now, $expiry->before), $expiry->limit, $expiry->reason];
 				return ['a', 'b'];
@@ -175,7 +177,7 @@ class FlowRunWorkerPassTrailTest extends TestCase {
 
 		$worker = new FlowRunWorker(
 			$this->createMock(ITimeFactory::class),
-			new FlowRunWorkerServices($mapper, $this->createMock(FlowRunAdvancer::class), $appConfig, $logger),
+			new FlowRunWorkerServices($mapper, $this->createMock(FlowRunAdvancer::class), $appConfig, $logger, $expirer),
 			new FlowRunRecoveryServices($claims, $streams, $flows),
 			null
 		);

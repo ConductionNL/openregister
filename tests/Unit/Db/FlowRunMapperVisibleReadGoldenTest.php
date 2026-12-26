@@ -30,6 +30,8 @@ use DateTimeZone;
 use OCA\OpenRegister\Db\FlowActivityWindow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
+use OCA\OpenRegister\Db\FlowRunQueueExpirer;
+use OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
@@ -44,6 +46,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\FlowActivityWindow
  * @uses \OCA\OpenRegister\Db\FlowRun
  * @uses \OCA\OpenRegister\Db\FlowRunQueueExpiry
+ * @uses \OCA\OpenRegister\Db\FlowRunQueueExpirer
+ * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport
  * @uses \OCA\OpenRegister\Db\FlowRunSubjectScope
  * @uses \OCA\OpenRegister\Db\FlowRunViewer
  * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
@@ -144,11 +148,13 @@ final class FlowRunMapperVisibleReadGoldenTest extends TestCase {
 
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
-		$mapper = new FlowRunMapper($db, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)));
+		$mapper = new FlowRunMapper($db, new FlowRunMapperSupport(entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))));
 
 		$outcome = [];
 		try {
-			$outcome['result'] = $this->render(value: $mapper->$method(...$this->valueObjectArgs(method: $method, args: $args)));
+			// The queued-run expiry lives beside the mapper; it is driven over the same mapper.
+			$target = $method === 'expireQueuedBefore' ? new FlowRunQueueExpirer(runs: $mapper) : $mapper;
+			$outcome['result'] = $this->render(value: $target->$method(...$this->valueObjectArgs(method: $method, args: $args)));
 		} catch (\Throwable $e) {
 			$outcome['thrown'] = get_class($e) . ': ' . $e->getMessage();
 		}

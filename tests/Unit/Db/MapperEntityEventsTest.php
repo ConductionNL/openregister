@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
+use OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -259,7 +260,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}
 
 	public function testAFinishedTopLevelRunIsStoredWithASampleOfItsItemsAndHandedBackWhole(): void {
-		$mapper = new FlowRunMapper($this->connection(), $this->entityEvents());
+		$mapper = new FlowRunMapper($this->connection(), new FlowRunMapperSupport(entityEvents: $this->entityEvents()));
 		$items = array_map(static fn (int $i): array => ['n' => $i], range(1, 20));
 		$run = $this->given(new FlowRun(), ['id' => 15, 'uuid' => 'run-4', 'status' => FlowRun::STATUS_COMPLETED, 'items' => $items]);
 
@@ -275,7 +276,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}
 
 	public function testFlowRunMapperAnnouncesATerminalRunOnly(): void {
-		$mapper = new FlowRunMapper($this->connection(), $this->entityEvents());
+		$mapper = new FlowRunMapper($this->connection(), new FlowRunMapperSupport(entityEvents: $this->entityEvents()));
 
 		$mapper->update($this->given(new FlowRun(), ['id' => 12, 'uuid' => 'run-1', 'status' => FlowRun::STATUS_COMPLETED]));
 		$mapper->update($this->given(new FlowRun(), ['id' => 13, 'uuid' => 'run-2', 'status' => 'running']));

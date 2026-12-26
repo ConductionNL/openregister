@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Harness;
 
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -37,7 +38,7 @@ class HarnessRunMapper extends FlowRunMapper {
 		IEventDispatcher $dispatcher,
 		private FlowRun $row,
 	) {
-		parent::__construct(db: $db, entityEvents: new EntityEventPublisher(dispatcher: $dispatcher));
+		parent::__construct(db: $db, support: new FlowRunMapperSupport(entityEvents: new EntityEventPublisher(dispatcher: $dispatcher)));
 		$this->row = clone $row;
 	}//end __construct()
 
