@@ -262,6 +262,7 @@ All reporting operations MUST enforce the same RBAC rules as the standard object
 - **THEN** the aggregation MUST include only `meldingen` objects
 - **AND** `vertrouwelijk` objects MUST be excluded from all counts, sums, and averages
 - **AND** no error MUST be returned (transparent RBAC filtering)
+- @e2e exclude an aggregate whose RBAC is decided per register and schema below the endpoint, with no screen of its own; covered by tests/Unit/Search/Service/Aggregation/CrossRegisterReportTest.php::testARegisterTheCallerMayNotReadIsLeftOutSilently (an unreadable schema adds nothing to the count and no error is returned) and ::testASchemaTheCallerMayNotReadIsLeftOutOfASumToo (the same for a sum); an average across registers is refused by design, the caller asks for sum and count (phpunit)
 
 #### Scenario: Property-level RBAC on report columns
 - **GIVEN** schema `personen` has property `bsn` with authorization restricting read access to group `privacy-officers`
