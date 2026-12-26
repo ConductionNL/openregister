@@ -19,9 +19,9 @@ import type { APIRequestContext } from '@playwright/test'
  * Principals: `e2e-owner` and `e2e-other` (who is in `e2e-grantees`), seeded
  * by `tests/e2e/ci/seed.sh`, and the administrator as the control.
  */
+import { expect, request as pwRequest, test } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
-import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()
