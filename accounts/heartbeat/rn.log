@@ -60,3 +60,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T16:38:30Z rn-1 start
 - 2026-12-26T16:40:37Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:47:32Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:14:48Z rn-3 end ConductionNL/launchpad#4758 PR #4775 splits the two gate-122 units; shillinq#4391 PR #4408, pipelinq#5728 PR #5739, integriq#5350 PR #5358 coverage slices; reviewed launchpad#4755 (APPROVE), openregister#17599 (FIXED)
+- 2026-12-26T17:14:48Z rn-3 run-end 27m reason:tool-limit stories:ConductionNL/launchpad#4758,ConductionNL/shillinq#4391,ConductionNL/pipelinq#5728,ConductionNL/integriq#5350
