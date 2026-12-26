@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Object CRUD performance harness — create / read / search / update / delete.
+# Object CRUD performance harness — create / read / list / search / update / delete.
 #
 # `object-create.sh` measures the write path only. This covers the rest of the
 # object API, because a read that is slower than a write is worth knowing about
@@ -22,6 +22,7 @@
 #
 # Usage:
 #   NC_AUTH="admin:<app-token>" tests/perf/object-crud.sh [-n RUNS] [-r REGISTER] [-s SCHEMA]
+#   CRUD_JSON=<file> [CRUD_COMMIT=<sha>] also writes the figures as JSON.
 #
 # SPDX-License-Identifier: EUPL-1.2
 # SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -107,7 +108,7 @@ done
 # ---------------------------------------------------------------------------
 # READ one, SEARCH, UPDATE, DELETE
 # ---------------------------------------------------------------------------
-: > "$WORK/read"; : > "$WORK/search"; : > "$WORK/update"; : > "$WORK/delete"
+: > "$WORK/read"; : > "$WORK/list"; : > "$WORK/search"; : > "$WORK/update"; : > "$WORK/delete"
 
 while read -r uuid; do
     [ -n "$uuid" ] || continue
@@ -115,7 +116,11 @@ while read -r uuid; do
 done < "$WORK/uuids"
 
 for _ in $(seq 1 "$RUNS"); do
-    timed "$API?limit=20" "${HDR[@]}" >> "$WORK/search"; echo >> "$WORK/search"
+    timed "$API?limit=20" "${HDR[@]}" >> "$WORK/list"; echo >> "$WORK/list"
+done
+
+for _ in $(seq 1 "$RUNS"); do
+    timed "$API?_search=crud&limit=20" "${HDR[@]}" >> "$WORK/search"; echo >> "$WORK/search"
 done
 
 while read -r uuid; do
@@ -131,12 +136,21 @@ done < "$WORK/uuids"
 
 printf '%-12s %6s %6s %6s   %s\n' "operation" "min" "med" "p95" "minus floor (med)"
 printf '%-12s %6s %6s %6s\n' "----------" "-----" "-----" "-----"
-for op in create read search update delete; do
+JSON_OPS=""
+for op in create read list search update delete; do
     line="$(stats "$WORK/$op")"
     med=$(echo "$line" | awk '{print $2}')
     delta=$(awk -v m="$med" -v f="$FLOOR" 'BEGIN{d=m-f; if(d<0)d=0; printf "%.0f", d}')
     printf '%-12s %s   %sms\n' "$op" "$line" "$delta"
+    JSON_OPS="$JSON_OPS$(echo "$line" | awk -v op="$op" -v f="$FLOOR" \
+        '{d=$3-f; if(d<0)d=0; printf "%s\"%s\":{\"min\":%.0f,\"median\":%.0f,\"p95\":%.0f,\"p95MinusFloor\":%.0f}", (NR>0?",":""), op, $1, $2, $3, d}')"
 done
+
+# CRUD_JSON=<file>: the same figures as JSON, for a run that keeps them (object-api-speed.yml).
+if [ -n "${CRUD_JSON:-}" ]; then
+    printf '{"commit":"%s","runs":%s,"floor":%s,"operations":{%s}}\n' \
+        "${CRUD_COMMIT:-unknown}" "$RUNS" "$FLOOR" "${JSON_OPS#,}" > "$CRUD_JSON"
+fi
 echo
 echo "[crud] instance floor (median): ${FLOOR}ms"
 echo "[crud] 'minus floor' is the operation's OWN cost; wall includes app boot."

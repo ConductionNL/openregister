@@ -1,0 +1,160 @@
+##
+# object-api-speed.yml: the object API's speed, measured every day.
+#
+# ConductionNL/.github#1172. Every app lists, searches, reads and creates
+# objects through this API, so a slowdown here is a slowdown everywhere. Once
+# a day this job installs Nextcloud on PostgreSQL, seeds the same register as
+# object-write-budget.yml (tests/perf/seed-budget.sh), and runs
+# tests/perf/object-crud.sh with an app token: create, read, list, search,
+# update and delete, each as wall time and as wall time minus the instance
+# floor measured in the same run.
+#
+# The figures are kept as the artifact `object-api-speed` (90 days) and
+# compared with the previous successful scheduled run's artifact by
+# tests/perf/compare-previous.sh. The run is red when an operation's p95 minus
+# the floor grew by more than 25% and more than 20 ms; the job summary names
+# the operation, both figures and both commits. Without a previous artifact
+# the run is green and its figures are the baseline.
+##
+
+name: Object API speed
+
+permissions:
+  contents: read
+  actions: read
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: object-api-speed
+  cancel-in-progress: false
+
+jobs:
+  speed:
+    name: "Object API speed, compared with the day before"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: nextcloud
+          POSTGRES_PASSWORD: nextcloud
+          POSTGRES_DB: nextcloud
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U nextcloud"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout Nextcloud server
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: nextcloud/server
+          ref: stable34
+          path: server
+
+      - name: Checkout server submodules
+        run: git -C server submodule update --init 3rdparty
+
+      - name: Checkout app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: server/apps/openregister
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pgsql, pdo_pgsql, zip, gd, curl, xml, json
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache composer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/composer
+          key: ${{ runner.os }}-composer-budget-${{ hashFiles('server/apps/openregister/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-budget-
+
+      - name: Install Nextcloud
+        working-directory: server
+        run: |
+          php occ maintenance:install \
+            --database pgsql \
+            --database-host 127.0.0.1 \
+            --database-port 5432 \
+            --database-name nextcloud \
+            --database-user nextcloud \
+            --database-pass nextcloud \
+            --admin-user admin \
+            --admin-pass admin
+          php occ config:system:set appstoreenabled --value=false --type=boolean
+
+      - name: Install app dependencies and enable app
+        run: |
+          cd server/apps/openregister
+          composer install --no-dev --no-progress --prefer-dist --optimize-autoloader
+          cd ../..
+          php occ app:enable openregister
+
+      - name: Serve Nextcloud
+        working-directory: server
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 nohup php -d opcache.enable_cli=1 -S localhost:8080 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/status.php)" = 200 ] && exit 0
+            sleep 1
+          done
+          echo "Nextcloud did not answer on :8080"; cat "$RUNNER_TEMP/serve.log"; exit 1
+
+      - name: Seed the measured register
+        working-directory: server/apps/openregister
+        run: NC_AUTH=admin:admin tests/perf/seed-budget.sh
+      - name: Measure the object API
+        working-directory: server/apps/openregister
+        env:
+          CRUD_JSON: ${{ runner.temp }}/object-api-speed.json
+          CRUD_COMMIT: ${{ github.sha }}
+        run: |
+          # An app token, never the account password (see tests/perf/object-crud.sh).
+          token=$(OC_PASS=admin php ../../occ user:add-app-password admin --password-from-env | grep -oE '[A-Za-z0-9]{29,}' | tail -1)
+          NC_AUTH="admin:$token" tests/perf/object-crud.sh -n 30 -r perf-budget -s perf-budget-plain
+
+      - name: Keep the figures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: object-api-speed
+          path: ${{ runner.temp }}/object-api-speed.json
+          retention-days: 90
+
+      - name: Fetch the previous run's figures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/previous"
+          WF=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .workflow_id) || exit 0
+          PREV=$(gh api "repos/$REPO/actions/workflows/$WF/runs?event=schedule&status=success&per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != $RUN_ID)] | first | .id // empty") || exit 0
+          [ -n "$PREV" ] || { echo "No earlier successful scheduled run."; exit 0; }
+          ART=$(gh api "repos/$REPO/actions/runs/$PREV/artifacts" --jq '[.artifacts[] | select(.name == "object-api-speed" and .expired == false)] | first | .id // empty') || exit 0
+          [ -n "$ART" ] || { echo "Run $PREV kept no figures (expired or missing)."; exit 0; }
+          gh api "repos/$REPO/actions/artifacts/$ART/zip" > "$RUNNER_TEMP/previous.zip" && unzip -o -q "$RUNNER_TEMP/previous.zip" -d "$RUNNER_TEMP/previous" || true
+
+      - name: Compare with the previous run
+        working-directory: server/apps/openregister
+        run: |
+          set -o pipefail
+          tests/perf/compare-previous.sh "$RUNNER_TEMP/previous/object-api-speed.json" "$RUNNER_TEMP/object-api-speed.json" | tee -a "$GITHUB_STEP_SUMMARY"
