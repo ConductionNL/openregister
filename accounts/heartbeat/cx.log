@@ -562,5 +562,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T17:48:06Z cx-7 fixed own red PRs: openregister#17296 (merged main, conflict in ReportTemplateGenerator resolved, 0276876f) and #17294 (main merged, phpmd StaticAccess reason, 4a7f6f6d)
 2026-12-26T17:48:06Z cx-7 end ConductionNL/openregister#17612 PR #17664 into feature/test-coverage, unit tests for 13 untested A-M classes (90 tests, each mutation-checked); claim released for the next slice
 - 2026-12-26T17:48:06Z cx-7 run-end 39m reason:other: time used, slice pushed and claim released stories:ConductionNL/openregister#17612,ConductionNL/openregister#17180,ConductionNL/openregister#17182
+2026-12-26T17:54:00Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T17:53:37Z cx-2 end ConductionNL/openregister#17037 PR #17667 into feature/test-coverage: unit tests for ten untested classes (64 tests, mutation-checked)
 - 2026-12-26T17:53:37Z cx-2 run-end 22m reason:other: context near full after two slices on one PR stories:ConductionNL/openregister#17037,ConductionNL/openregister#16968
