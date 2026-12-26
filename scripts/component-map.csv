@@ -832,7 +832,7 @@ Db/FlowVersionMapper.php,75,Db,Flows,Flows/Db/FlowVersionMapper.php,3,,Processes
 Db/FormLink.php,48,Db,Integrations,Integrations/Db/FormLink.php,0,,Integrations
 Db/FormLinkMapper.php,34,Db,Integrations,Integrations/Db/FormLinkMapper.php,0,341,Integrations
 Db/FormSubmissionRef.php,10,Db,Integrations,Integrations/Db/FormSubmissionRef.php,0,,Integrations
-Db/GdprEntity.php,52,Db,Compliance,Compliance/Db/GdprEntity.php,9,372,Compliance
+Db/GdprEntity.php,52,Db,Compliance,Compliance/Db/GdprEntity.php,9,372,Kernel
 Db/GdprEntityMapper.php,55,Db,Compliance,Compliance/Db/GdprEntityMapper.php,10,370,Compliance
 Db/HandoffQueueEntry.php,62,Db,Integrations,Integrations/Db/HandoffQueueEntry.php,0,,Integrations
 Db/HandoffQueueEntryMapper.php,48,Db,Integrations,Integrations/Db/HandoffQueueEntryMapper.php,0,,Integrations
@@ -4427,7 +4427,7 @@ Db/FlowTriggerMapperInterface.php,,Db,,,,,Processes
 Db/FlowVersionMapperInterface.php,,Db,,,,,Processes
 Db/FormLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FreezeTerms.php,,Db,,,,,Kernel
-Db/GdprEntityMapperInterface.php,,Db,,,,,Compliance
+Db/GdprEntityMapperInterface.php,,Db,,,,,Kernel
 Db/HandoffQueueEntryMapperInterface.php,,Db,,,,,Integrations
 Db/ImportPreviewFinderInterface.php,,Db,,,,,Configuration
 Db/ImportPreviewMapperInterface.php,,Db,,,,,Configuration
