@@ -76,7 +76,7 @@ class ReportSectionQuery {
 	}//end data()
 
 	/**
-	 * Refuse a grouped section's ordering options it cannot take, before anything is read.
+	 * Refuse a grouped section without `groupBy`, or with ordering options it cannot take, before anything is read.
 	 *
 	 * @param array<string, mixed> $section The section.
 	 * @param int|string           $index   Its position, for the message.
@@ -88,6 +88,10 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertGrouped(array $section, int|string $index): void {
+		if (is_string($section['groupBy'] ?? null) === false) {
+			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		}
+
 		(new ReportSectionRows())->assertRanking(section: $section, index: $index);
 	}//end assertGrouped()
 

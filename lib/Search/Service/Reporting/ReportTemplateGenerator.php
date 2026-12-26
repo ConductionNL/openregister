@@ -158,10 +158,6 @@ class ReportTemplateGenerator {
 			);
 		}
 
-		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
-			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
-		}
-
 		if ($type === 'grouped') {
 			$this->sectionQuery->assertGrouped(section: $section, index: $index);
 		}
