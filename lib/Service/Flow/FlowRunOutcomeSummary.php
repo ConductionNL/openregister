@@ -101,7 +101,7 @@ final class FlowRunOutcomeSummary {
 	 *
 	 * @param array $log The walk's step entries.
 	 * @param array<string, array<string, mixed>> $previews The dry-run dispatcher's previews by node id.
-	 * @param array<string, list<array<string, mixed>>> $nested The previews of the writers inside a top-level step (a loop body), by that step's node id.
+	 * @param array<string, list<array<string, mixed>>> $nested The previews of the writers inside a top-level step (a loop body), by its node id.
 	 *
 	 * @return array{mode: string, summary: array}
 	 *
