@@ -3528,6 +3528,7 @@ components:
       - ".*/lib/Mcp/Service/Mcp/[^/]*"
       - ".*/lib/Mcp/Tool/[^/]*"
       - ".*/lib/Notifications/Controller/EmailsController[.]php"
+      - ".*/lib/Notifications/Controller/Support/EmailLinkActions[.]php"
       - ".*/lib/Notifications/Controller/Support/EmailsControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/EmailsDomain[.]php"
       - ".*/lib/Notifications/Controller/Support/EmailsObjectAccess[.]php"
