@@ -75,3 +75,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T01:08:25Z bb-1 end ConductionNL/openregister#16989 gate run documented, all spec gates already have PRs; humaniq#1784 and nextcloud-vue#3685 already have PRs awaiting review
 - 2026-12-26T01:08:25Z bb-1 run-end 30m reason:other: no buildable story left that was not already built or blocked; stories:openregister#16989,humaniq#1784
 2026-12-26T01:18:25Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T01:25:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
