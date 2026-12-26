@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use InvalidArgumentException;
 
@@ -140,12 +139,12 @@ class ReportSectionQuery {
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
 		if ((string)($section['type'] ?? 'grouped') === 'total') {
-			$result = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: null));
+			$result = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, groupBy: null));
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
 
-		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
-		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
+		$groupBy = ['field' => (string)$section['groupBy']];
+		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, groupBy: $groupBy))['groups'] ?? []);
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
 	}//end aggregateGroups()
@@ -202,7 +201,7 @@ class ReportSectionQuery {
 				}
 
 				return $this->scalar(
-					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
+					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), groupBy: null))
 				);
 			}
 		);
@@ -318,15 +317,15 @@ class ReportSectionQuery {
 	 * @param string                 $metric The metric.
 	 * @param string|null            $field  The field it reads, null for count.
 	 * @param array<string, mixed>   $filter The filter map.
-	 * @param AggregationLayout|null $layout The grouping, null for one number.
+	 * @param array<string, mixed>|null $groupBy The grouping, null for one number.
 	 *
 	 * @return AggregationQuery
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery::create() is the engine's fail-fast static
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery::grouped() is the engine's fail-fast static
 	 *   factory (mirrors AggregationRunner's own usage); no instance alternative exists.
 	 */
-	private function query(string $metric, ?string $field, array $filter, ?AggregationLayout $layout): AggregationQuery {
-		return AggregationQuery::create(metric: $metric, field: $field, filter: $filter, layout: $layout);
+	private function query(string $metric, ?string $field, array $filter, ?array $groupBy): AggregationQuery {
+		return AggregationQuery::grouped(metric: $metric, field: $field, filter: $filter, groupBy: $groupBy);
 	}//end query()
 
 	/**
