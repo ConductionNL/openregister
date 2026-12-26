@@ -57,3 +57,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T16:22:26Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T16:27:45Z rn-4 end ConductionNL/openregister#17621,#17620,#17619,#17623 + pipelinq#5643: four spec-only coverage/scenario PRs (#17628, #17630, #17633, #17635), pipelinq phpmd fixes in #5731, one review (openregister#17371, FIXED)
 - 2026-12-26T16:27:45Z rn-4 run-end 38m reason:other: ladder worked down to the cleanup stories; remaining time too short for the launchpad gate-122 reproduction, left as a progress comment stories:ConductionNL/openregister#17621,ConductionNL/openregister#17620,ConductionNL/openregister#17619,ConductionNL/openregister#17623,ConductionNL/pipelinq#5643
+2026-12-26T16:38:30Z rn-1 start
