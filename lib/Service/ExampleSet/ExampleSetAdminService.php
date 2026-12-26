@@ -227,36 +227,64 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 */
 	private function queue(array $request, ExampleSetRunOptions $options): array {
-		$action = (string) $request['action'];
-		$set    = (string) $request['set'];
-		$held   = $this->readRun(set: $set);
-		if ($held !== null && in_array(($held['state'] ?? ''), self::ACTIVE, true) === true) {
-			return [
-				'outcome' => 'busy',
-				'message' => 'A '.$held['action'].' of set "'.$set.'" is '.$held['state'].', so this one was not started.',
-				'run'     => $this->runRecord->forCaller(run: $held),
-			];
+		$held = $this->heldAnswer(set: (string) $request['set']);
+		if ($held !== null) {
+			return $held;
 		}
 
-		$run = [
-			'set'      => $set,
-			'action'   => $action,
-			'state'    => 'queued',
-			'adopt'    => array_values(array_filter(array_map('strval', (array) $request['adopt']), static fn (string $uid): bool => $uid !== '')),
-			'refresh'  => ($request['refresh'] === true),
-			'queuedAt' => $this->runtime->time->getTime(),
-			'daily'     => $options->daily,
-			'hardening' => $options->hardening,
-		];
+		$run = $this->queuedRun(request: $request, options: $options);
 		if ($options->password !== '') {
 			$run['password'] = $this->runtime->crypto->encrypt($options->password);
 		}
 
 		$this->writeRun(run: $run);
-		$this->runtime->jobs->add(ExampleSetRunJob::class, ['set' => $set]);
+		$this->runtime->jobs->add(ExampleSetRunJob::class, ['set' => $run['set']]);
 
-		return ['outcome' => 'queued', 'message' => 'The '.$action.' of set "'.$set.'" is queued.', 'run' => $this->runRecord->forCaller(run: $run)];
+		$message = 'The '.$run['action'].' of set "'.$run['set'].'" is queued.';
+
+		return ['outcome' => 'queued', 'message' => $message, 'run' => $this->runRecord->forCaller(run: $run)];
 	}//end queue()
+
+	/**
+	 * The busy answer when a run of the set is still active, else null.
+	 *
+	 * @param string $set The set.
+	 *
+	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}|null
+	 */
+	private function heldAnswer(string $set): ?array {
+		$held = $this->readRun(set: $set);
+		if ($held === null || in_array(($held['state'] ?? ''), self::ACTIVE, true) === false) {
+			return null;
+		}
+
+		return [
+			'outcome' => 'busy',
+			'message' => 'A '.$held['action'].' of set "'.$set.'" is '.$held['state'].', so this one was not started.',
+			'run'     => $this->runRecord->forCaller(run: $held),
+		];
+	}//end heldAnswer()
+
+	/**
+	 * The queued run record, without the password.
+	 *
+	 * @param array<string, mixed> $request The run, as begin() takes it.
+	 * @param ExampleSetRunOptions $options The daily mark and hardening.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function queuedRun(array $request, ExampleSetRunOptions $options): array {
+		return [
+			'set'       => (string) $request['set'],
+			'action'    => (string) $request['action'],
+			'state'     => 'queued',
+			'adopt'     => array_values(array_filter(array_map('strval', (array) $request['adopt']), static fn (string $uid): bool => $uid !== '')),
+			'refresh'   => ($request['refresh'] === true),
+			'queuedAt'  => $this->runtime->time->getTime(),
+			'daily'     => $options->daily,
+			'hardening' => $options->hardening,
+		];
+	}//end queuedRun()
 
 	/**
 	 * The last run of a set; the first read after an install hands out its new passwords and forgets them.
