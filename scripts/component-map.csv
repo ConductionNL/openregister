@@ -6683,6 +6683,10 @@ Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Files/Service/NoteComments.php,,Files,,,,,Files
+Files/Service/NoteStore.php,,Files,,,,,Files
+Files/Service/NoteContext.php,,Files,,,,,Files
+Files/Service/NoteReading.php,,Files,,,,,Files
 Service/Rbac/RecordOwnerAssignment.php,29,Service,Access,Access/Service/Rbac/RecordOwnerAssignment.php,0,,Core
 Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
