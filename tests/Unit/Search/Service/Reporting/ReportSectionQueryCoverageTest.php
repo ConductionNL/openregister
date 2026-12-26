@@ -99,7 +99,7 @@ final class ReportSectionQueryCoverageTest extends TestCase {
 			)
 			->willReturn(4.256);
 
-		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $dates);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics($dates, $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class)));
 		$data = $query->data(self::source(), ['type' => 'metric', 'title' => 'Doorlooptijd', 'expression' => "DATEDIFF(@self.updated, @self.created, 'days')", 'decimals' => 2], self::period());
 
 		$this->assertSame([['key' => 'Doorlooptijd', 'value' => 4.26]], $data['groups']);
@@ -109,7 +109,7 @@ final class ReportSectionQueryCoverageTest extends TestCase {
 	public function testADateDifferenceWithNoMatchingObjectsIsNull(): void {
 		$dates = $this->createMock(ReportDateDifference::class);
 		$dates->method('average')->willReturn(null);
-		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), $dates);
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics($dates, $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class)));
 
 		$data = $query->data(self::source(), ['type' => 'metric', 'expression' => "DATEDIFF(@self.updated, @self.created, 'days')"], self::period());
 
