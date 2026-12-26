@@ -88,3 +88,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T01:56:55Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T02:07:17Z bb-3 end ConductionNL/nextcloud-vue#3664 closed: all 18 apps merged into feature/performance
 - 2026-12-26T02:07:17Z bb-3 run-end 17m reason:other: review queue empty, every ready story already has a PR awaiting review stories:ConductionNL/nextcloud-vue#3664
+- 2026-12-26T02:04:49Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T02:05:59Z bb-2 end openregister#16989 released: only open PRs remain (gate 14 etc), nothing new to build
+- 2026-12-26T02:05:59Z bb-2 run-end 36m reason:other: queue empty, ready stories blocked on open PRs or claimed by others stories:ConductionNL/openregister#16989,ConductionNL/nextcloud-vue#3685

@@ -104,3 +104,6 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 2026-12-26T01:56:53Z ag-6 start pat-check ag as=algorithm-conduction verdict=NO-PAT
 2026-12-26T01:59:04Z ag-6 end none no buildable story: own PRs approved, review queue empty, assigned and open stories all blocked or already have PRs
 - 2026-12-26T01:59:04Z ag-6 run-end 15m reason:other: no-ready-story (every ready story has a PR or waits on an unmerged PR; refactoring slices need a gate tool not available here) stories:none
+2026-12-26T02:03:42Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T02:05:39Z ag-3 correction: the run-end line above was written early and its reason was wrong; the run continued after it. Final line follows.
+- 2026-12-26T02:05:39Z ag-3 run-end 30m reason:other: review queue empty and the ready stories needed unmerged dependencies or another worker's live claim; used the time on refactoring stories, one PR per repo after the first openregister batches stories:ConductionNL/planninq#1766,ConductionNL/openregister#16954,ConductionNL/versioniq#1208,ConductionNL/keepiq#2459,ConductionNL/shillinq#4310
