@@ -290,6 +290,7 @@ class ReportTemplateGenerator {
 		return [
 			'widget' => [
 				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
+				'key' => (string)($section['key'] ?? ''),
 				'subtitle' => $period->label(),
 				'type' => (string)($section['type'] ?? 'grouped'),
 				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],

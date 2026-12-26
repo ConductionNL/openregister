@@ -96,13 +96,14 @@ final class JsonReportWriter {
 	/**
 	 * One section as the document holds it.
 	 *
-	 * @param array<string, mixed>      $widget The section's widget: title, subtitle (the period), type.
+	 * @param array<string, mixed>      $widget The section's widget: key, title, subtitle (the period), type.
 	 * @param array<string, mixed>|null $data   The section's data: groups, and a table or a metric when it has one.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function section(array $widget, ?array $data): array {
 		$section = [
+			'key'    => (string)($widget['key'] ?? ''),
 			'title'  => (string)($widget['title'] ?? ''),
 			'period' => (string)($widget['subtitle'] ?? ''),
 			'type'   => (string)($widget['type'] ?? ''),
