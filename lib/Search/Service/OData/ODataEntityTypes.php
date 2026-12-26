@@ -79,15 +79,26 @@ final class ODataEntityTypes {
 			}
 		}
 
-		// A metadata column is declared unless a property of the same name already is or shadows it.
+		return $xml.self::metaProperties(schema: $schema).'</EntityType>';
+	}//end entityType()
+
+	/**
+	 * The metadata column declarations: each one unless a property of the same name already is or shadows it.
+	 *
+	 * @param Schema $schema The schema of the entity set.
+	 *
+	 * @return string The `Property` elements.
+	 */
+	private static function metaProperties(Schema $schema): string {
+		$xml = '';
 		foreach (self::META_TYPES as $meta => $type) {
 			if (array_key_exists($meta, $schema->getProperties()) === false) {
 				$xml .= '<Property Name="'.$meta.'" Type="'.$type.'"/>';
 			}
 		}
 
-		return $xml.'</EntityType>';
-	}//end entityType()
+		return $xml;
+	}//end metaProperties()
 
 	/**
 	 * The EDM type a property is declared with, or null when it is not declared: not scalar, not a
