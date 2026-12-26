@@ -187,6 +187,7 @@ The system MUST accept an optional `#noapproval` fragment at the end of a grant 
 - **GIVEN** an agent owned by the acting user
 - **WHEN** the owner persists a grant list containing an entry ending in `#noapproval`
 - **THEN** reading the agent's grants back MUST return that entry with the fragment intact
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantWaiverRoundTripTest.php::testAWaiverSurvivesAPersistAndReadBack (phpunit)
 @e2e Playwright: seed an agent, PUT a grant list containing a `#noapproval` entry through the tool-grants API, then GET it back and assert the fragment is preserved verbatim.
 
 ### Requirement: The waiver suppresses the approval gate and nothing else
