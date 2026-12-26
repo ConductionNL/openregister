@@ -52,6 +52,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProfiles
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccounts
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReferences
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountDirectory
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount

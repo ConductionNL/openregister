@@ -6676,3 +6676,6 @@ Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Service/Credential/CredentialAccessChecks.php,,Service,Integrations,Integrations/Service/Credential/CredentialAccessChecks.php,0,,Integrations
+Service/ExampleSet/ExampleSetReferences.php,,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetReferences.php,0,,Configuration
+Service/Notification/ReferencedValueReader.php,,Service,Service,Service/Notification/ReferencedValueReader.php,0,,Notifications

@@ -8573,6 +8573,8 @@ deptrac:
           value: 'lib/Service/Notification/ReferencedAddressNotifier[.]php$'
         - type: directory
           value: 'lib/Service/Notification/ReferencedAddressNotifierInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Notification/ReferencedValueReader[.]php$'
     - name: Platform
       collectors:
         - type: directory
