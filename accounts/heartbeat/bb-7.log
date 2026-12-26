@@ -8,3 +8,5 @@
 - 2026-12-26T09:57:12Z bb-7 end ConductionNL/openregister#17276 reviewed and approved PR #17281 (follow-up integriq#5312); pipelinq#5614 archive PR #5707; portaliq#5125 render check passed, archive PR #5308; portaliq#5224 renders posted, PtTicketNew split into portaliq#5310
 - 2026-12-26T09:57:12Z bb-7 run-end 31m reason:other: review queue empty, stack-render work done and handed over in progress comments stories:ConductionNL/openregister#17276,ConductionNL/pipelinq#5614,ConductionNL/portaliq#5125,ConductionNL/portaliq#5224
 2026-12-26T16:26:05Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:48:24Z bb-7 end ConductionNL/openregister#17172 PR #17650 lists a report template only to its audience (schema authorization block, 5 tests); portaliq#5295 eslint green on promotion #4847, set status:in-review; review queue empty; openregister#17625 held by bb-6
+- 2026-12-26T16:48:24Z bb-7 run-end 49m reason:story-done-next-taken stories:ConductionNL/openregister#17172,ConductionNL/portaliq#5295
