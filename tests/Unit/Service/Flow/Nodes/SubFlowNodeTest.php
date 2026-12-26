@@ -120,7 +120,7 @@ class SubFlowNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sub-flow-keep-items/specs/flow-sub-flow/spec.md#scenario-a-fanned-out-upsert-hands-on-one-item-per-record
+	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#scenario-a-fanned-out-upsert-hands-on-one-item-per-record
 	 */
 	public function testKeepItemsCarriesOnWithTheStepsOwnItems(): void {
 		$this->resolvers->method('resolveFlow')->with('child')->willReturn(['id' => 'child', 'edges' => []]);
@@ -141,7 +141,7 @@ class SubFlowNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
+	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
 	 */
 	public function testKeepItemsStillRaisesOnAFailedChild(): void {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'child', 'edges' => []]);
@@ -151,6 +151,25 @@ class SubFlowNodeTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['a' => 1])], config: ['flowId' => 'child', 'keepItems' => true], context: []));
 	}//end testKeepItemsStillRaisesOnAFailedChild()
+
+	/**
+	 * The node form offers keepItems as a switch, after the per-item switch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
+	 */
+	public function testTheFormOffersKeepItemsAsASwitch(): void {
+		$fields = $this->node->configForm();
+		$keys = array_column($fields, 'key');
+
+		$this->assertSame(['flowId', 'wait', 'fanOut', 'keepItems'], $keys);
+		$field = $fields[3];
+		$this->assertSame('boolean', $field['type']);
+		$this->assertSame('Keep this step\'s own items', $field['label']);
+		$this->assertStringContainsString('instead of the flow\'s result', $field['help']);
+		$this->assertContains('keepItems', $this->node->configKeys());
+	}//end testTheFormOffersKeepItemsAsASwitch()
 
 	public function testFireAndForgetQueuesAndPassesItemsThrough(): void {
 		$input = [FlowItems::item(json: ['in' => 1])];
