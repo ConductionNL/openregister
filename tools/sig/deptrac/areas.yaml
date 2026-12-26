@@ -105,6 +105,10 @@ deptrac:
             - type: directory
               value: 'lib/Db/MagicMapper/LinkedEntityRef[.]php$'
             - type: directory
+              value: 'lib/Db/MagicMapper/MagicColumnDrift[.]php$'
+            - type: directory
+              value: 'lib/Db/MagicMapper/MagicColumnNameTrait[.]php$'
+            - type: directory
               value: 'lib/Db/MagicMapper/MagicListRequest[.]php$'
             - type: directory
               value: 'lib/Db/MagicMapper/MagicObjectFinderInterface[.]php$'
@@ -1012,15 +1016,11 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnDefaults[.]php$'
         - type: directory
-          value: 'lib/Db/MagicMapper/MagicColumnDrift[.]php$'
-        - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnDriftInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnDriftRetry[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnNameClaims[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/MagicColumnNameTrait[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnNullability[.]php$'
         - type: directory
@@ -7794,6 +7794,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/ObjectsProviderOutput[.]php$'
         - type: directory
+          value: 'lib/Search/ObjectsSchemaTarget[.]php$'
+        - type: directory
           value: 'lib/Search/ObjectsSearchWindow[.]php$'
         - type: directory
           value: 'lib/Search/SearchProviderIdentities[.]php$'
@@ -7811,6 +7813,8 @@ deptrac:
           value: 'lib/Search/SearchScopes[.]php$'
         - type: directory
           value: 'lib/Search/SearchWiring[.]php$'
+        - type: directory
+          value: 'lib/Search/SearchableSchemaIds[.]php$'
         - type: directory
           value: 'lib/Search/BackgroundJob/[^/]*$'
         - type: directory
