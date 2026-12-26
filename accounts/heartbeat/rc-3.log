@@ -859,3 +859,5 @@
 2026-12-25T20:41:25Z rc-3 start
 2026-12-25T20:51:20Z rc-3 end review-round 5 approvals (pipelinq#5511, portaliq#5044, opencatalogi#3932, openregister#17152, portaliq#5212), CHANGES on hermiq#2633 (conflict with main's OccurrenceClaim refactor)
 - 2026-12-25T20:51:20Z rc-3 run-end 17m reason:other: review queue empty after 6 reviews; every assigned or ready story already has an open PR or needs a full-tree gate run stories:none
+2026-12-26T09:41:05Z rc-3 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T09:41:10Z rc-3 run-end 3m reason:other: PAT in env is bobdebouwer-conduction (account bb), not Rubenclaude-conduction; no GitHub writes per step 1 stories:none
