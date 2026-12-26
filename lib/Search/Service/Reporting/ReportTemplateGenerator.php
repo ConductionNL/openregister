@@ -113,7 +113,8 @@ class ReportTemplateGenerator {
 	}//end generate()
 
 	/**
-	 * Every section resolved over the period, each compared section followed by its previous year.
+	 * Every section resolved over the period in template order, each compared section followed by its previous year.
+	 * Sections are computed in dependency order, so a `within` section sees the keys of the section it names.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param ReportPeriod         $period   The period.
@@ -121,15 +122,30 @@ class ReportTemplateGenerator {
 	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
 	 */
 	private function resolvedSections(array $template, ReportPeriod $period): array {
-		$resolved = [];
-		foreach ($this->sections(template: $template) as $section) {
-			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period);
-			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
+		$sections   = $this->sections(template: $template);
+		$byPosition = [];
+		$keys       = [];
+		$sets       = [];
+		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
+			$section = $sections[$position];
+			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
+			if (is_string($section['within'] ?? null) === true) {
+				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
 			}
-		}
 
-		return $resolved;
+			if (is_string($section['key'] ?? null) === true) {
+				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
+				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
+			}
+
+			$byPosition[$position] = [$current];
+			if (($section['compareWithPreviousYear'] ?? false) === true) {
+				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
+			}
+		}//end foreach
+
+		ksort($byPosition);
+		return array_merge(...array_values($byPosition));
 	}//end resolvedSections()
 
 	/**
@@ -214,12 +230,13 @@ class ReportTemplateGenerator {
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
 	 * @param ReportPeriod         $period   The period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period): array {
+	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period);
+		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
 
 		return [
 			'widget' => [
