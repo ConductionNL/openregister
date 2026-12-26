@@ -7,3 +7,4 @@
 - 2026-12-26T13:59:24Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T14:00:58Z ag-7 end ConductionNL/openregister#17232 PR #17316 closed as duplicate of #17247 (merged 9e5bec74); measurement noted on the story
+2026-12-26T14:03:30Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
