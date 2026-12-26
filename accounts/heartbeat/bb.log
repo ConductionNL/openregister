@@ -268,6 +268,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T10:14:58Z bb-2 run-end 27m reason:other: context budget, queue file stale and live list slow stories:ConductionNL/stackiq#3097
 2026-12-26T10:17:53Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:30:05Z bb-6 end ConductionNL/stackiq#3087 fix already on main; no new code, finding commented
+- 2026-12-26T10:30:05Z bb-6 run-end 45m reason:other: no buildable change without a reference stack stories:ConductionNL/stackiq#3087
 2026-12-26T10:25:00Z bb-7 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T10:30:52Z bb-5 end ConductionNL/openregister#17218 approved; ConductionNL/shillinq#4191 changes requested (too large to review, split asked)
