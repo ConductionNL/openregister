@@ -30,30 +30,22 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\DeletedStatistics;
 use OCA\OpenRegister\Controller\Support\DeletedDestructionSteps;
 use OCA\OpenRegister\Controller\Support\DeletedRestoreSteps;
+use OCA\OpenRegister\Controller\Support\DeletedPurge;
+use OCA\OpenRegister\Controller\Support\DeletedRestore;
 use OCA\OpenRegister\Controller\Support\DeletedListing;
 use OCA\OpenRegister\Controller\Support\DeletedListParams;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\BatchOutcome;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
-use OCA\OpenRegister\Controller\Support\PurgeRequest;
 use OCA\OpenRegister\Controller\Support\SyncWatermark;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
-use OCA\OpenRegister\Service\Deletion\CascadeRestoreResult;
-use OCA\OpenRegister\Service\Deletion\DeletionServiceBundle;
-use OCA\OpenRegister\Service\Deletion\DeletionWindowInterface;
-use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Service\Deletion\DeletionWindowQuery;
 
 /**
  * Class DeletedController
@@ -235,105 +227,11 @@ class DeletedController extends Controller {
 		}
 
 		try {
-			return $this->restoreFound(object: $this->services->store->objectEntityMapper->find($id, null, null, true));
+			return $this->restorer()->restoreFound(object: $this->services->store->objectEntityMapper->find($id, null, null, true));
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to restore object');
 		}//end try
 	}//end restore()
-
-	/**
-	 * Restore one soft-deleted object, the caller's update right in front, and record it.
-	 *
-	 * @param ObjectEntity $object The full stored row.
-	 *
-	 * @return JSONResponse The outcome: 200, or 400 when not deleted, 403 without the right
-	 *                      (on the object or on one of its cascade), 409 over the cascade cap.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	private function restoreFound(ObjectEntity $object): JSONResponse {
-		$refusal = $this->restoreRefusal(object: $object);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$window = $this->windowOfObject(object: $object);
-
-		$result = $this->restoreSteps()->runRestore(object: $object);
-		if ($result instanceof JSONResponse) {
-			return $result;
-		}
-
-		// A restore is one act, and it is recorded with its actor. Without
-		// this the trail shows an object deleted and then, without
-		// explanation, present again.
-		$this->restoreSteps()->recordRestore(object: $object, window: $window, extra: $this->restoreSteps()->restoreCounts(result: $result));
-		$this->restoreSteps()->recordDependantRestores(object: $object, result: $result);
-
-		return new JSONResponse(data: self::restoredData(window: $window, result: $result));
-	}//end restoreFound()
-
-	/**
-	 * The recovery window of a stored row, under its own schema.
-	 *
-	 * @param ObjectEntity $object The stored row.
-	 *
-	 * @return DeletionWindowInterface|null The window, or null when none applies.
-	 */
-	private function windowOfObject(ObjectEntity $object): ?DeletionWindowInterface {
-		return $this->services->store->deletion->window->windowOf(
-			query: new DeletionWindowQuery(object: $object, schema: $this->services->access->authorizer->resolveSchema(object: $object))
-		);
-	}//end windowOfObject()
-
-	/**
-	 * Why this object may not be restored by the caller, or null when it may:
-	 * 400 when it is not deleted, 403 without the update right (restoring is a write).
-	 *
-	 * @param ObjectEntity $object The stored row.
-	 *
-	 * @return JSONResponse|null The refusal, or null.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	private function restoreRefusal(ObjectEntity $object): ?JSONResponse {
-		if ($object->isSoftDeleted() === false) {
-			return new JSONResponse(data: ['error' => 'Object is not deleted'], statusCode: 400);
-		}
-
-		if ($this->services->access->authorizer->userMayActOnDeletedObject(object: $object, action: 'update') === false) {
-			return new JSONResponse(data: ['error' => 'User does not have permission to restore this object'], statusCode: 403);
-		}
-
-		return null;
-	}//end restoreRefusal()
-
-	/**
-	 * The body of a successful restore: the window it was restored within and the cascade outcome.
-	 *
-	 * @param DeletionWindowInterface|null $window The deletion window, when known.
-	 * @param CascadeRestoreResult|null    $result The cascade outcome, null when restored alone.
-	 *
-	 * @return array<string, mixed> The body.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	private static function restoredData(?DeletionWindowInterface $window, ?CascadeRestoreResult $result): array {
-		$data = [
-			'success' => true,
-			'message' => 'Object restored successfully',
-		];
-		if ($window !== null) {
-			$data['restoredWithin'] = $window->toArray();
-		}
-
-		if ($result !== null) {
-			$data += $result->toArray();
-		}
-
-		return $data;
-	}//end restoredData()
 
 	/**
 	 * Preview what restoring a deleted object with its cascade would bring back.
@@ -361,7 +259,7 @@ class DeletedController extends Controller {
 		try {
 			$object = $this->services->store->objectEntityMapper->find(identifier: $id, register: null, schema: null, includeDeleted: true);
 
-			return $this->previewFound(object: $object);
+			return $this->restorer()->previewFound(object: $object);
 		} catch (CascadeRestoreRefusedException $refusal) {
 			return new JSONResponse(data: ['error' => $refusal->getMessage()] + $refusal->details, statusCode: $refusal->status);
 		} catch (DoesNotExistException $e) {
@@ -384,31 +282,6 @@ class DeletedController extends Controller {
 			statusCode: 500
 		);
 	}//end previewFailed()
-
-	/**
-	 * The restore preview of one stored row, or why the caller may not restore it.
-	 *
-	 * @param ObjectEntity $object The stored row.
-	 *
-	 * @return JSONResponse The plan, `cascadeKnown: false` without the cascade service, or the refusal.
-	 *
-	 * @throws CascadeRestoreRefusedException Over the cascade cap.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	private function previewFound(ObjectEntity $object): JSONResponse {
-		$refusal = $this->restoreRefusal(object: $object);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$cascadeRestore = $this->services->store->deletion->cascadeRestore;
-		if ($cascadeRestore === null) {
-			return new JSONResponse(data: ['root' => (string)$object->getUuid(), 'cascadeKnown' => false]);
-		}
-
-		return new JSONResponse(data: $cascadeRestore->preview(root: $object)->toArray());
-	}//end previewFound()
 
 	/**
 	 * Restore multiple deleted objects
@@ -461,47 +334,12 @@ class DeletedController extends Controller {
 			includeDeleted: true
 		);
 
-		$restored = $this->restoreEach(objects: $objects);
+		$restored = $this->restorer()->restoreEach(objects: $objects);
 		$notFound = $this->notFoundCount(ids: $ids, objects: $objects);
 		$outcome  = new BatchOutcome(done: $restored, failed: count($objects) - $restored + $notFound, notFound: $notFound);
 
 		return $this->batchResponse(outcome: $outcome, doneKey: 'restored');
 	}//end restoreFoundBatch()
-
-	/**
-	 * Restore each found row of a bulk restore.
-	 *
-	 * @param ObjectEntity[] $objects The slim rows the lookup found.
-	 *
-	 * @return integer How many were restored; every other row failed.
-	 */
-	private function restoreEach(array $objects): int {
-		$restored = 0;
-		foreach ($objects as $object) {
-			if ($this->restoredInBatch(object: $object) === true) {
-				$restored++;
-			}
-		}
-
-		return $restored;
-	}//end restoreEach()
-
-	/**
-	 * Restore one row of a bulk restore, the way the single route does.
-	 *
-	 * The lookup's rows are slim: each is read in full and restored as the single route does.
-	 *
-	 * @param ObjectEntity $object The slim row the lookup found.
-	 *
-	 * @return boolean Whether it was restored; a failure of any kind counts as not.
-	 */
-	private function restoredInBatch(ObjectEntity $object): bool {
-		try {
-			return $this->restoreFound(object: $this->fullDeletedRow(uuid: (string)$object->getUuid()))->getStatus() === 200;
-		} catch (\Exception $e) {
-			return false;
-		}
-	}//end restoredInBatch()
 
 	/**
 	 * Permanently delete an object
@@ -525,208 +363,11 @@ class DeletedController extends Controller {
 		}
 
 		try {
-			return $this->destroyFound(object: $this->fullDeletedRow(uuid: $id));
+			return $this->purger()->destroyFound(object: $this->purger()->fullDeletedRow(uuid: $id));
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to permanently delete object');
 		}//end try
 	}//end destroy()
-
-	/**
-	 * Destroy one soft-deleted object, every refusal in front, and record it; `force` waives the open window.
-	 *
-	 * @param ObjectEntity $object The full stored row.
-	 *
-	 * @return JSONResponse The destruction record, or the refusal naming its rule.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	private function destroyFound(ObjectEntity $object): JSONResponse {
-		// An archival record is refused BEFORE the trash check, so a caller
-		// holding a live archival record is told the record is immutable
-		// rather than "not deleted yet". Then a purge only empties the
-		// trash, never a live object.
-		$refusal = $this->refuseUndestroyable(object: $object);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$purge = $this->purgeRequestFor(object: $object);
-
-		// The right, both retention clocks and the open recovery window each
-		// refuse in turn, naming the rule that refused.
-		$refusal = $this->refuseDestruction(purge: $purge);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->performDestruction(purge: $purge);
-	}//end destroyFound()
-
-	/**
-	 * The purge of one stored row: its schema, its recovery window and the caller's `force` waiver.
-	 *
-	 * @param ObjectEntity $object The full stored row.
-	 *
-	 * @return PurgeRequest The purge to judge and perform.
-	 */
-	private function purgeRequestFor(ObjectEntity $object): PurgeRequest {
-		$schema = $this->services->access->authorizer->resolveSchema(object: $object);
-
-		return new PurgeRequest(
-			object: $object,
-			schema: $schema,
-			window: $this->services->store->deletion->window->windowOf(query: new DeletionWindowQuery(object: $object, schema: $schema)),
-			force: filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN)
-		);
-	}//end purgeRequestFor()
-
-	/**
-	 * The stored row of an object, deleted or not, with every column.
-	 *
-	 * @param string $uuid The id or uuid.
-	 *
-	 * @return ObjectEntity
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	private function fullDeletedRow(string $uuid): ObjectEntity {
-		return $this->services->store->objectEntityMapper->find(identifier: $uuid, register: null, schema: null, includeDeleted: true);
-	}//end fullDeletedRow()
-
-	/**
-	 * Refuse a purge of an object that is not a destroyable trash row.
-	 *
-	 * Two refusals, in order: an archival record is immutable, and a purge only
-	 * empties the trash so a row that is not soft-deleted is never destroyed.
-	 * `getDeleted() === null` never answered the trash question — the property
-	 * defaults to `[]` and a live row keeps that default — so the check goes
-	 * through ObjectEntity::isSoftDeleted().
-	 *
-	 * @param ObjectEntity $object The object being purged.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the purge may proceed.
-	 *
-	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
-	 */
-	private function refuseUndestroyable(ObjectEntity $object): ?JSONResponse {
-		$refusal = $this->services->access->authorizer->archivalRefusal(object: $object);
-		if ($refusal !== null) {
-			return new JSONResponse(
-				data: $refusal->toResponseBody(),
-				statusCode: 403
-			);
-		}
-
-		if ($object->isSoftDeleted() === false) {
-			return self::notDeletedRefusal();
-		}
-
-		return null;
-	}//end refuseUndestroyable()
-
-	/**
-	 * The 400 refusal of a purge of an object that is not in the trash.
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private static function notDeletedRefusal(): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'error' => 'Object is not deleted',
-			],
-			statusCode: 400
-		);
-	}//end notDeletedRefusal()
-
-	/**
-	 * Refuse a destruction that the right, the clocks or the window forbid.
-	 *
-	 * Three refusals, in order: DESTROYING IS A RIGHT, NOT AN ADMIN CHECK, so a
-	 * caller lacking it is refused with the rule named; A HOLD OUTRANKS BOTH
-	 * CLOCKS, and two clocks that disagree refuse rather than pick a winner in
-	 * silence; and THE WINDOW IS A REFUSAL, NOT DECORATION — inside it the
-	 * object can still come back, so destroying it needs the window waived
-	 * explicitly and the refusal says how long is left.
-	 *
-	 * @param PurgeRequest $purge The object, its schema, its recovery window and the caller's waiver.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the destruction may proceed.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	private function refuseDestruction(PurgeRequest $purge): ?JSONResponse {
-		$object = $purge->object;
-		$refusal = $this->services->store->deletion->destroyRight->refusalFor(object: $object, schema: $purge->schema);
-		if ($refusal !== null) {
-			return $this->destructionRefused(refusal: $refusal);
-		}
-
-		$clockRefusal = $this->services->store->deletion->clock->refusalFor(object: $object);
-		if ($clockRefusal !== null) {
-			return $this->destructionRefused(refusal: $clockRefusal);
-		}
-
-		if ($purge->windowRefuses() === true) {
-			return self::windowOpenRefusal(purge: $purge);
-		}
-
-		return null;
-	}//end refuseDestruction()
-
-	/**
-	 * The 409 refusal of a destruction inside the open recovery window, naming how long is left.
-	 *
-	 * @param PurgeRequest $purge The purge whose window refuses.
-	 *
-	 * @return JSONResponse The refusal with the window.
-	 */
-	private static function windowOpenRefusal(PurgeRequest $purge): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'error' => 'DESTRUCTION_REFUSED',
-				'rule' => 'recovery-window-open',
-				'message' => 'This object can still be restored until '
-					. $purge->window->destroyableFrom()->format('Y-m-d') . '. Destroying it before then '
-					. 'requires the window to be waived explicitly.',
-				'deletionWindow' => $purge->window->toArray(),
-			],
-			statusCode: 409
-		);
-	}//end windowOpenRefusal()
-
-	/**
-	 * Preview the scope, record the destruction, then carry it out.
-	 *
-	 * The record is written before the object is deleted, so a crash between
-	 * them leaves an over-recorded destruction rather than an unrecorded one. A
-	 * scope this instance cannot honour refuses before anything is touched.
-	 *
-	 * @param PurgeRequest $purge The object, its schema, its recovery window and the caller's waiver.
-	 *
-	 * @return JSONResponse The destruction record, or the scope refusal.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	private function performDestruction(PurgeRequest $purge): JSONResponse {
-		try {
-			$record = $this->destructionSteps()->scopeAndRecordDestruction(purge: $purge);
-		} catch (DestructionRefusedException $e) {
-			return $this->destructionRefused(refusal: $e);
-		}
-
-		// Permanently delete the object. The record above is already
-		// written, so a crash here leaves an over-recorded destruction
-		// rather than an unrecorded one.
-		$this->services->store->objectEntityMapper->delete($purge->object);
-
-		return new JSONResponse(
-			data: [
-				'success' => true,
-				'message' => 'Object permanently deleted',
-				'destruction' => $record,
-			]
-		);
-	}//end performDestruction()
 
 	/**
 	 * Preview what a destruction would take with the object.
@@ -775,7 +416,7 @@ class DeletedController extends Controller {
 
 		$refusal = $this->services->store->deletion->destroyRight->refusalFor(object: $object, schema: $schema);
 		if ($refusal !== null) {
-			return $this->destructionRefused(refusal: $refusal);
+			return $this->purger()->destructionRefused(refusal: $refusal);
 		}
 
 		return $this->destructionSteps()->destructionPreviewResponse(object: $object, schema: $schema);
@@ -867,52 +508,12 @@ class DeletedController extends Controller {
 			includeDeleted: true
 		);
 
-		$deleted  = $this->destroyEach(objects: $objects);
+		$deleted  = $this->purger()->destroyEach(objects: $objects);
 		$notFound = $this->notFoundCount(ids: $ids, objects: $objects);
 		$outcome  = new BatchOutcome(done: $deleted, failed: count($objects) - $deleted + $notFound, notFound: $notFound);
 
 		return $this->batchResponse(outcome: $outcome, doneKey: 'deleted');
 	}//end destroyFoundBatch()
-
-	/**
-	 * Permanently delete each found row of a bulk destroy.
-	 *
-	 * @param ObjectEntity[] $objects The slim rows the lookup found.
-	 *
-	 * @return integer How many were deleted; every other row failed.
-	 */
-	private function destroyEach(array $objects): int {
-		$deleted = 0;
-		foreach ($objects as $object) {
-			if ($this->destroyedInBatch(object: $object) === true) {
-				$deleted++;
-			}
-		}
-
-		return $deleted;
-	}//end destroyEach()
-
-	/**
-	 * Destroy one row of a bulk destroy: the delete right, then every refusal of the single route.
-	 *
-	 * The lookup's rows are slim: each is read in full first.
-	 *
-	 * @param ObjectEntity $object The slim row the lookup found.
-	 *
-	 * @return boolean Whether it was deleted; a refusal or failure of any kind counts as not.
-	 */
-	private function destroyedInBatch(ObjectEntity $object): bool {
-		try {
-			$full = $this->fullDeletedRow(uuid: (string)$object->getUuid());
-			if ($this->services->access->authorizer->userMayActOnDeletedObject(object: $full, action: 'delete') === false) {
-				return false;
-			}
-
-			return $this->destroyFound(object: $full)->getStatus() === 200;
-		} catch (\Exception $e) {
-			return false;
-		}
-	}//end destroyedInBatch()
 
 	/**
 	 * How many requested uuids the lookup did not find.
@@ -950,20 +551,6 @@ class DeletedController extends Controller {
 			]
 		);
 	}//end batchResponse()
-
-	/**
-	 * The answer to a destruction the rules refuse: the refusal's body under its status.
-	 *
-	 * @param DestructionRefusedException $refusal The refusal.
-	 *
-	 * @return JSONResponse
-	 */
-	private function destructionRefused(DestructionRefusedException $refusal): JSONResponse {
-		return new JSONResponse(
-			data: $refusal->toResponseBody(),
-			statusCode: $refusal->getStatusCode()
-		);
-	}//end destructionRefused()
 
 	/**
 	 * The destruction record steps.
@@ -1008,5 +595,23 @@ class DeletedController extends Controller {
 			statusCode: 400
 		);
 	}//end noObjectIdsProvided()
+
+	/**
+	 * The purge pipeline for this request.
+	 *
+	 * @return DeletedPurge The purge pipeline.
+	 */
+	private function purger(): DeletedPurge {
+		return new DeletedPurge(services: $this->services, request: $this->request);
+	}//end purger()
+
+	/**
+	 * The restore pipeline for this request.
+	 *
+	 * @return DeletedRestore The restore pipeline.
+	 */
+	private function restorer(): DeletedRestore {
+		return new DeletedRestore(services: $this->services, steps: $this->restoreSteps());
+	}//end restorer()
 
 }//end class
