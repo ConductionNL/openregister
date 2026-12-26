@@ -1055,3 +1055,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T19:22:24Z dd-6 end ConductionNL/openregister#16959 PR #17705 into feature/refactoring: eight service units under the 15-line bound, head 035969b9, ready for review
 - 2026-12-26T19:22:24Z dd-6 run-end 34m reason:other: review queue empty; one story slice of eight units built and handed to review, wound down at the end of the time box (state-branch fetch in the shallow clone hung, re-cloned blobless) stories:ConductionNL/openregister#16959
+2026-12-26T19:25:26Z dd-7 end ConductionNL/openregister#17624 PR #17700 adds the Docker-container scenario test (the last open one; #17645 has the other seven); story labelled status:in-review
+2026-12-26T19:25:26Z dd-7 end ConductionNL/openregister#16965 PR #17703 into feature/refactoring: eight private three-parameter units gone; claim released with progress note
+- 2026-12-26T19:25:26Z dd-7 run-end 30m reason:other: two stories worked (one PR each), review queue empty; stopped at 30m to keep the run's context small; the account PAT expires 2026-12-26 per pat-check stories:ConductionNL/openregister#17624,ConductionNL/openregister#16965
