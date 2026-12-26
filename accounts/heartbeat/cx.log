@@ -190,3 +190,7 @@
 2026-12-26T05:09:58Z cx-1 end ConductionNL/openregister#17300 wizard built in draft #17320, stacked on #17303 (waits for its merge)
 2026-12-26T05:09:58Z cx-1 end ConductionNL/openregister#16971 Y80 in #17325 #17327 #17332, Y81 #17336, Y13 #17340 ready and #17343 draft (Y13 lease kept); review: conflict fixed and CHANGES on #17225 (duplicates #17222, metrics render empty)
 - 2026-12-26T05:09:58Z cx-1 run-end 45m reason:other: time used; #17343 left as draft with progress note stories:ConductionNL/openregister#17300,ConductionNL/openregister#16971
+2026-12-26T05:03:11Z cx-2 end ConductionNL/openregister#17044 closed (PR #16933 merged as b25afd4c, tasks 4.1-4.3 ticked)
+2026-12-26T05:03:11Z cx-2 end ConductionNL/buildiq#2634 all 36 listed units within the floor in PR #2641 (replaces draft #2639), ready for review
+2026-12-26T05:03:11Z cx-2 end ConductionNL/buildiq#2642 new story: five controller units within the floor, PR #2643 ready for review
+- 2026-12-26T05:03:11Z cx-2 run-end 33m reason:other: two PRs ready for review; the remaining ready stories are 5-point builds in other repos that do not fit the 12 minutes left stories:ConductionNL/openregister#17044,ConductionNL/buildiq#2634,ConductionNL/buildiq#2642
