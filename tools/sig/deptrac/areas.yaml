@@ -898,7 +898,7 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Trait/ResolvesRegisterAndSchemaTrait[.]php$'
         - type: directory
-          value: 'lib/Db/(AbstractObjectMapper|AccessLink|AccessLinkMapper|AccessLinkMapperInterface|AuditTrailMapperInterface|AuthorizationRulesTrait|CatalogueScope|DbRegistrar|DecisionMetadataEdit|DelegationGrant|DelegationGrantMapper|DelegationGrantMapperInterface|DocumentMove|DocumentMoveMapper|DraftVersionMapper|EmptyPropertyClaim|EntityChangeDetector|EntityRelation|ForeignIdentifier|ForeignIdentifierMapper|IdentifierArms|IdentifierSchemeRun|IdentifierSchemeRunMapper|LazySchemaCatalog|LikeOperator|LikeOperatorInterface|LikeOperators|MagicMapper|MagicMapperInterface|MapperRegistrar|MapperWiring|MultiTenancyTrait|ObjectHandling|ObjectIndexBackfill|ObjectIndexEntry|ObjectIndexMapper|ObjectIndexProbe|ObjectIndexQueries|ObjectIndexRowSet|ObjectIndexRows|ObjectReadState|ObjectReadStateMapper|ObjectReadStateMapperInterface|ObjectRelation|ObjectRelationMapper|ObjectRelationMapperInterface|Organisation|OrganisationActiveSelection|OrganisationHierarchy|OrganisationHierarchyInterface|OrganisationListingInterface|OrganisationLookupInterface|OrganisationMapper|OrganisationMapperInterface|OrganisationMembershipInterface|OrganisationMergeChain|OrganisationReadCache|OrganisationSaveChecks|OrganisationWritesInterface|PartialObjectEntity|RegisterActionStepGuard|RegisterDeleteGuard|RegisterIdentifierLookup|RegisterLinkedSchemas|RegisterLookup|RegisterMapper|RegisterMapperHelper|RegisterMapperServices|RegisterMissDiagnostics|RegisterWriteRules|RegistrySubscription|RegistrySubscriptionMapper|RegistrySubscriptionMapperInterface|RequestIdentityMap|RunObjectLockMapperInterface|SchemaCatalog|SchemaCatalogInterface|SchemaChangelog|SchemaChangelogMapper|SchemaChangelogMapperInterface|SchemaFollower|SchemaFollowerMapper|SchemaMapper|SchemaPropertyInheritance|SchemaRun|SchemaRunEntry|SchemaRunEntryMapper|SchemaRunEntryMapperInterface|SchemaRunMapper|SchemaRunMapperInterface|SchemaRunStoreInterface|SlugIdLookupTrait|StateChangePeriod|StateHistory|StateHistoryMapper|StateHistoryMapperInterface|TenantUsage|TenantUsageMapper|TenantUsageMapperInterface|TextSignature|TextSignatureMapper|Translation|TranslationBackfillScope|TranslationEdit|TranslationFilter|TranslationMapper|TranslationMapperInterface|TranslationSourceLanguageBackfill|UsageMeasurement)[.]php$'
+          value: 'lib/Db/(AbstractObjectMapper|AccessLink|AccessLinkMapper|AccessLinkMapperInterface|AuditTrailMapperInterface|AuthorizationRulesTrait|CatalogueScope|DbRegistrar|DecisionMetadataEdit|DelegationGrant|DelegationGrantMapper|DelegationGrantMapperInterface|DocumentMove|DocumentMoveMapper|DraftVersionMapper|EmptyPropertyClaim|EntityChangeDetector|EntityRelation|ForeignIdentifier|ForeignIdentifierMapper|IdentifierArms|IdentifierSchemeRun|IdentifierSchemeRunMapper|LazySchemaCatalog|LikeOperator|LikeOperatorInterface|LikeOperators|MagicMapper|MagicMapperInterface|MagicMapperWiring|MapperRegistrar|MapperWiring|MultiTenancyTrait|ObjectHandling|ObjectIndexBackfill|ObjectIndexEntry|ObjectIndexMapper|ObjectIndexProbe|ObjectIndexQueries|ObjectIndexRowSet|ObjectIndexRows|ObjectReadState|ObjectReadStateMapper|ObjectReadStateMapperInterface|ObjectRelation|ObjectRelationMapper|ObjectRelationMapperInterface|Organisation|OrganisationActiveSelection|OrganisationHierarchy|OrganisationHierarchyInterface|OrganisationListingInterface|OrganisationLookupInterface|OrganisationMapper|OrganisationMapperInterface|OrganisationMembershipInterface|OrganisationMergeChain|OrganisationReadCache|OrganisationSaveChecks|OrganisationWritesInterface|PartialObjectEntity|RegisterActionStepGuard|RegisterDeleteGuard|RegisterIdentifierLookup|RegisterLinkedSchemas|RegisterLookup|RegisterMapper|RegisterMapperHelper|RegisterMapperServices|RegisterMissDiagnostics|RegisterWriteRules|RegistrySubscription|RegistrySubscriptionMapper|RegistrySubscriptionMapperInterface|RequestIdentityMap|RunObjectLockMapperInterface|SchemaCatalog|SchemaCatalogInterface|SchemaChangelog|SchemaChangelogMapper|SchemaChangelogMapperInterface|SchemaFollower|SchemaFollowerMapper|SchemaMapper|SchemaPropertyInheritance|SchemaRun|SchemaRunEntry|SchemaRunEntryMapper|SchemaRunEntryMapperInterface|SchemaRunMapper|SchemaRunMapperInterface|SchemaRunStoreInterface|SlugIdLookupTrait|StateChangePeriod|StateHistory|StateHistoryMapper|StateHistoryMapperInterface|TenantUsage|TenantUsageMapper|TenantUsageMapperInterface|TextSignature|TextSignatureMapper|Translation|TranslationBackfillScope|TranslationEdit|TranslationFilter|TranslationMapper|TranslationMapperInterface|TranslationSourceLanguageBackfill|UsageMeasurement)[.]php$'
         - type: directory
           value: 'lib/Db/AccessLink/[^/]*$'
         - type: directory
@@ -3920,6 +3920,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schema/SchemaPopulationRuns[.]php$'
         - type: directory
+          value: 'lib/Service/Schema/SchemaPopulationRunsFactory[.]php$'
+        - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationCount[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationService[.]php$'
@@ -4177,6 +4179,8 @@ deptrac:
           value: 'lib/Service/Sharing/ObjectAccessLinks[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/PlatformShareGate[.]php$'
+        - type: directory
+          value: 'lib/Service/Sharing/PlatformShareObjects[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/PlatformSharePermissions[.]php$'
         - type: directory
@@ -6594,11 +6598,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/Correction[.]php$'
         - type: directory
+          value: 'lib/Service/Object/CorrectionAuditRecorder[.]php$'
+        - type: directory
           value: 'lib/Service/Object/CorrectionAuditing[.]php$'
         - type: directory
           value: 'lib/Service/Object/CorrectionService[.]php$'
         - type: directory
           value: 'lib/Service/Object/CorrectionServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/CorrectionWrite[.]php$'
         - type: directory
           value: 'lib/Service/Quality/QualityAuditEvaluator[.]php$'
         - type: directory
@@ -6659,6 +6667,8 @@ deptrac:
           value: 'lib/AppHost/Observability/MetricDescriptor[.]php$'
         - type: directory
           value: 'lib/AppHost/Observability/MetricSourceInterface[.]php$'
+        - type: directory
+          value: 'lib/AppHost/Observability/MetricSourceShape[.]php$'
         - type: directory
           value: 'lib/AppHost/Observability/MetricSources[.]php$'
         - type: directory
@@ -6775,6 +6785,8 @@ deptrac:
           value: 'lib/Controller/Support/CredentialDeletion[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialListing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialManagementGuard[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialMints[.]php$'
         - type: directory
@@ -8005,6 +8017,8 @@ deptrac:
           value: 'lib/Search/Service/Vectorization/Handlers/ReciprocalRankFusion[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/StoredVector[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/Handlers/StoredVectorFactory[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/VectorChunkPosition[.]php$'
         - type: directory

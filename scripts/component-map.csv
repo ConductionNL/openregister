@@ -4470,6 +4470,7 @@ Db/MailMessageKey.php,,Db,,,,,Integrations
 Db/ManagedByConfigurationTrait.php,,Db,,,,,Kernel
 Db/MapLinkMapperInterface.php,,Db,,,,,Integrations
 Db/MapperWiring.php,,Db,,,,,Core
+Db/MagicMapperWiring.php,,Db,,,,,Core
 Db/MappingMapperInterface.php,,Db,,,,,Integrations
 Db/MigrationPackMapperInterface.php,,Db,,,,,Configuration
 Db/NewRowStamps.php,,Db,,,,,Compliance
@@ -5707,6 +5708,8 @@ Service/Object/CorrectionServiceInterface.php,,Service,,,,,Compliance
 Controller/Support/CorrectionsControllerServices.php,,Controller,,,,,Compliance
 Service/Object/Correction.php,,Service,,,,,Compliance
 Service/Object/CorrectionAuditing.php,,Service,,,,,Compliance
+Service/Object/CorrectionWrite.php,,Service,,,,,Compliance
+Service/Object/CorrectionAuditRecorder.php,,Service,,,,,Compliance
 Service/ApiCaller/RouteCallers.php,,Service,,,,,Platform
 Service/Notification/AddressDeliveryServices.php,,Service,,,,,Notifications
 Service/Notification/ClearedMailing.php,,Service,,,,,Notifications
@@ -6709,3 +6712,5 @@ Listener/Support/PushSlugResolver.php,,Listener,,,,,Platform
 Db/SchemaMapper/DepartmentMatrixSaveCheck.php,,Db,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
 Kernel/Contracts/Core/ObjectOwnerAssignInterface.php,,Kernel,,,,,Kernel
+AppHost/Observability/MetricSourceShape.php,,AppHost,Platform,Platform/AppHost/Observability/MetricSourceShape.php,0,,Integrations
+Controller/Support/CredentialManagementGuard.php,,Controller,,,,,Integrations
