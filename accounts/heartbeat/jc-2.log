@@ -359,3 +359,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T16:41:14Z jc-2 run-end 12m reason:tool-failing (stories-pick release hung; ran short) stories:ConductionNL/openregister#16978
 2026-12-26T19:31:50Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T19:35:42Z jc-2 end openregister#16964 slice PR 17713 (background broker call value objects)
+- 2026-12-26T19:35:42Z jc-2 run-end 25m reason:other: one slice built, tools slow, no PHPUnit vendor stories:ConductionNL/openregister#16964,ConductionNL/portaliq#5295
