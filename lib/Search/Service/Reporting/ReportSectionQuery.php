@@ -40,10 +40,12 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
+	 * @param ReportFieldProduct|null       $products Answers SUMPRODUCT in a calculated metric; without it SUMPRODUCT is refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportDateDifference $dates = null,
+		private readonly ?ReportFieldProduct $products = null,
 	) {
 	}//end __construct()
 
@@ -141,6 +143,10 @@ class ReportSectionQuery {
 					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
 				}
 
+				if ($metric === ReportMetricExpression::SUMPRODUCT) {
+					return $this->fieldProduct(source: $source, filter: $filter, factors: $dates['factors']);
+				}
+
 				return $this->scalar(
 					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
 				);
@@ -188,6 +194,27 @@ class ReportSectionQuery {
 
 		return $this->dates->average(source: $source, filter: $filter, dates: $dates);
 	}//end dateDifference()
+
+	/**
+	 * The SUMPRODUCT of a calculated metric, with the caller's rights.
+	 *
+	 * @param ReportSectionSource        $source  Where the section counts.
+	 * @param array<string, mixed>       $filter  The source filter, narrowed to the period.
+	 * @param array{0: string, 1: string} $factors The two number fields.
+	 *
+	 * @return float|null
+	 *
+	 * @throws \InvalidArgumentException When no product reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function fieldProduct(ReportSectionSource $source, array $filter, array $factors): ?float {
+		if ($this->products === null) {
+			throw new InvalidArgumentException('SUMPRODUCT is not available here');
+		}
+
+		return $this->products->sum(source: $source, filter: $filter, factors: $factors);
+	}//end fieldProduct()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.

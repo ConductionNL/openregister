@@ -12,6 +12,7 @@
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
+ *             | SUMPRODUCT "(" field "," field ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
  *
@@ -25,6 +26,11 @@
  * source's objects, of the first date minus the second, in `days` (the
  * default), `weeks`, `hours`, `minutes` or `seconds`: the average handling
  * time. An object missing either date does not count.
+ *
+ * `SUMPRODUCT(position, impressions)` is the sum, over the source's objects,
+ * of the first field times the second. Divided by `SUM(impressions)` it is the
+ * impressions-weighted mean position. An object missing either number adds
+ * nothing.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -64,6 +70,11 @@ final class ReportMetricExpression {
 	 * The metric name of a DATEDIFF call, as `evaluate()` hands it to the aggregator.
 	 */
 	public const DATEDIFF = 'datediff';
+
+	/**
+	 * The metric name of a SUMPRODUCT call, as `evaluate()` hands it to the aggregator.
+	 */
+	public const SUMPRODUCT = 'sumproduct';
 
 	/**
 	 * The units of DATEDIFF, in seconds.
@@ -130,7 +141,7 @@ final class ReportMetricExpression {
 	 *
 	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter, array $dates): int|float|null`,
 	 *                            one aggregation over the data source; `$dates` is `{later, earlier, unit}` for
-	 *                            DATEDIFF and empty otherwise.
+	 *                            DATEDIFF, `{factors: [field, field]}` for SUMPRODUCT and empty otherwise.
 	 *
 	 * @return float|null The value, or null when it divides by zero or an aggregation has no value.
 	 *
@@ -360,6 +371,10 @@ final class ReportMetricExpression {
 			return $this->parseDateDiff();
 		}
 
+		if (strtoupper($name) === 'SUMPRODUCT') {
+			return $this->parseSumProduct();
+		}
+
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -384,7 +399,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -431,6 +446,23 @@ final class ReportMetricExpression {
 			'dates' => ['later' => $later, 'earlier' => $earlier, 'unit' => $unit],
 		];
 	}//end parseDateDiff()
+
+	/**
+	 * The arguments of SUMPRODUCT: two number fields.
+	 *
+	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{factors: array{0: string, 1: string}}}
+	 *
+	 * @throws InvalidArgumentException When a field is missing or not a field.
+	 */
+	private function parseSumProduct(): array {
+		$this->expect(operator: '(');
+		$first = $this->take(kinds: ['name'], message: 'SUMPRODUCT needs two number fields');
+		$this->expect(operator: ',');
+		$second = $this->take(kinds: ['name'], message: 'SUMPRODUCT needs two number fields');
+		$this->expect(operator: ')');
+
+		return ['metric' => self::SUMPRODUCT, 'field' => null, 'filter' => [], 'dates' => ['factors' => [$first, $second]]];
+	}//end parseSumProduct()
 
 	/**
 	 * The optional quoted unit of DATEDIFF, `days` when none is given.
