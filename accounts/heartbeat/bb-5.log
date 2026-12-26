@@ -2,3 +2,5 @@
 pat-check bb-5 as=bobdebouwer-conduction pat=present graphql=blocked write=WRITE verdict=MISMATCH(report only)
 2026-12-26T01:17:24Z bb-5 end ConductionNL/openregister#17255 PR #17257 opened (live DSN password quoting); 4 reviews approved (buildiq#2629, openregister#17249, #17251, #17252)
 - 2026-12-26T01:17:24Z bb-5 run-end 15m reason:other: review queue empty, one story built (PHPUnit not installable here); remaining ready stories need a full stack, a locale pass or an unbuilt dependency stories:ConductionNL/openregister#17255
+2026-12-26T16:11:15Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
