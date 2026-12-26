@@ -235,3 +235,5 @@
 2026-12-26T00:35:34Z ag-2 end ConductionNL/openregister#17236 approved; ConductionNL/openregister#17153 fixed and handed back (docs claimed unmerged features)
 - 2026-12-26T00:35:34Z ag-2 run-end 10m reason:other: remaining stories need a live Nextcloud stack and an app not in this sandbox; stopped early stories:openregister#17236,openregister#17153
 2026-12-26T01:28:43Z ag-2 start pat-check ag-2 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T01:30:03Z ag-2 end none no actionable story: PAT absent (pat-check MISMATCH, token rejected), review queue empty, top stories already in review
+- 2026-12-26T01:30:03Z ag-2 run-end 5m reason:error: no PAT in environment, GitHub writes unreliable; review queue empty, continue-stories all in review stories:none
