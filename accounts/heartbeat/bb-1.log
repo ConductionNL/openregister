@@ -13,3 +13,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T13:46:07Z bb-1 run-end 8m reason:other: auto mode blocked a git fetch/merge in a clone of shillinq for #4358; no work built stories:ConductionNL/shillinq#4358
 2026-12-26T14:43:30Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:51:31Z bb-1 end ConductionNL/planninq#1741 slices 1-3 as PRs 1780-1782; reviewed versioniq#1249, portaliq#5332
+- 2026-12-26T14:51:31Z bb-1 run-end 10m reason:other: tool-limit (auto mode blocked repeated bash calls); stories:ConductionNL/planninq#1741
