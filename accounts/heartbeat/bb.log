@@ -552,3 +552,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T22:58:21Z bb-1 run-end 25m reason:other: live review list hung 12+ min on network and the claim was lost, one coverage slice built stories:ConductionNL/buildiq#2605
 2026-12-26T22:57:08Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:02:18Z bb-1 end ConductionNL/thematiq#3757 two scenario-link slices, PRs #3843 and #3844
+- 2026-12-26T23:02:18Z bb-1 run-end 25m reason:other: two coverage stories sliced, review list hung on network stories:ConductionNL/buildiq#2605,ConductionNL/thematiq#3757
