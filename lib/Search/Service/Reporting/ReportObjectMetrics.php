@@ -37,11 +37,13 @@ class ReportObjectMetrics {
 	 * Constructor.
 	 *
 	 * @param ReportDateDifference $dates    Answers DATEDIFF.
-	 * @param ReportFieldProduct   $products Answers SUMPRODUCT.
+	 * @param ReportFieldProduct   $products    Answers SUMPRODUCT.
+	 * @param ReportExpressionSum|null $expressions Answers SUMEXPR; without it SUMEXPR is refused.
 	 */
 	public function __construct(
 		private readonly ReportDateDifference $dates,
 		private readonly ReportFieldProduct $products,
+		private readonly ?ReportExpressionSum $expressions = null,
 	) {
 	}//end __construct()
 
@@ -50,7 +52,7 @@ class ReportObjectMetrics {
 	 *
 	 * The call names ReportMetricExpression::DATEDIFF or ::SUMPRODUCT, the section filter
 	 * narrowed to the period, and its arguments: `{later, earlier, unit}` for DATEDIFF,
-	 * `{factors}` for SUMPRODUCT.
+	 * `{factors}` for SUMPRODUCT, `{expression}` for SUMEXPR, and for SUMEXPR the `period`.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.
 	 * @param array<string, mixed> $call   `{metric, filter, args}`.
@@ -63,6 +65,14 @@ class ReportObjectMetrics {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function answer(ReportSectionSource $source, array $call): ?float {
+		if ($call['metric'] === ReportMetricExpression::SUMEXPR) {
+			if ($this->expressions === null) {
+				throw new \InvalidArgumentException('SUMEXPR is not available here');
+			}
+
+			return $this->expressions->sum(source: $source, call: $call);
+		}
+
 		if ($call['metric'] === ReportMetricExpression::SUMPRODUCT) {
 			return $this->products->sum(source: $source, call: $call);
 		}

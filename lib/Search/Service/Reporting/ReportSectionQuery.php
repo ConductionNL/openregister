@@ -39,7 +39,7 @@ class ReportSectionQuery {
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF and SUMPRODUCT in a calculated metric; without it both are refused.
+	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT and SUMEXPR in a calculated metric; without it they are refused.
 	 * @param ReportStatusHistory|null      $history  Answers a section over a status history; without it such a section is refused.
 	 */
 	public function __construct(
@@ -75,7 +75,7 @@ class ReportSectionQuery {
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
 
-		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
+		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets, period: $period);
 	}//end data()
 
 	/**
@@ -85,13 +85,14 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $section The section.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
+	 * @param ReportPeriod|null    $period  The period, for SUMEXPR's MONTHS_IN_PERIOD.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets): array {
+	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets, ?ReportPeriod $period=null): array {
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'metric') {
-			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets);
+			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets, period: $period);
 		}
 
 		if ($type === 'grouped' && is_string($section['columnBy'] ?? null) === true) {
@@ -155,13 +156,14 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $section The section.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
+	 * @param ReportPeriod|null    $period  The period, for SUMEXPR's MONTHS_IN_PERIOD.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function metricData(ReportSectionSource $source, array $section, array $filter, array $sets=[]): array {
-		$value = $this->metricValue(source: $source, section: $section, filter: $filter, sets: $sets);
+	private function metricData(ReportSectionSource $source, array $section, array $filter, array $sets=[], ?ReportPeriod $period=null): array {
+		$value = $this->metricValue(source: $source, section: $section, filter: $filter, sets: $sets, period: $period);
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		if ($value !== null) {
 			$value = round($value, $decimals);
@@ -179,19 +181,20 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $section The section, for its expression.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
+	 * @param ReportPeriod|null    $period  The period, for SUMEXPR's MONTHS_IN_PERIOD.
 	 *
 	 * @return float|null The value, or null when the expression has none.
 	 */
-	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
+	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[], ?ReportPeriod $period=null): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
-			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter, $sets): int|float|null {
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter, $sets, $period): int|float|null {
 				if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
 					return ($sets[(string)$field][$metric] ?? null);
 				}
 
-				if ($metric === ReportMetricExpression::DATEDIFF || $metric === ReportMetricExpression::SUMPRODUCT) {
-					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates]);
+				if (in_array($metric, [ReportMetricExpression::DATEDIFF, ReportMetricExpression::SUMPRODUCT, ReportMetricExpression::SUMEXPR], true) === true) {
+					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'period' => $period]);
 				}
 
 				return $this->scalar(
@@ -222,7 +225,7 @@ class ReportSectionQuery {
 	}//end metricBlock()
 
 	/**
-	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.
+	 * The DATEDIFF, SUMPRODUCT or SUMEXPR of a calculated metric, with the caller's rights.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.
 	 * @param array<string, mixed> $call   `{metric, filter, args}`: the call, the source filter narrowed to the period, and its arguments.

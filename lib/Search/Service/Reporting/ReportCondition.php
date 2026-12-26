@@ -31,11 +31,13 @@ use InvalidArgumentException;
  * A condition over one object, such as `doneAt IS NULL AND deadline < TODAY`.
  *
  * Accepts the comparisons `<`, `<=`, `>`, `>=`, `=` and `!=` between two operands
- * (a field, `TODAY`, a number or a quoted string), `IS NULL` and `IS NOT NULL`
+ * (a field, `TODAY`, `PERIOD_START`, `PERIOD_END`, a number or a quoted string), `IS NULL` and `IS NOT NULL`
  * on a field, and `AND` and `OR` with brackets; `AND` binds tighter than `OR`.
  * A comparison with an empty side is false, as in SQL: only `IS NULL` matches an
  * empty field. A comparison against `TODAY` compares calendar days in the time
- * zone of the render date. The condition is parsed once and evaluated per row.
+ * zone of the render date. `PERIOD_START` and `PERIOD_END` are the first and last
+ * day of the report period, compared as calendar days too; without a period a
+ * comparison with them is false. The condition is parsed once and evaluated per row.
  *
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
@@ -57,6 +59,17 @@ final class ReportCondition {
 	 * @var array<int, string>
 	 */
 	private const COMPARISONS = ['<', '<=', '>', '>=', '=', '!='];
+
+	/**
+	 * The names that stand for a value of the render rather than a field.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const NAMED_OPERANDS = [
+		'TODAY'        => ['today' => true],
+		'PERIOD_START' => ['period' => 'from'],
+		'PERIOD_END'   => ['period' => 'to'],
+	];
 
 	/**
 	 * The parsed tree.
@@ -127,14 +140,15 @@ final class ReportCondition {
 	 * Whether one object meets the condition.
 	 *
 	 * @param array<string, mixed> $row   The object, as the row reader gives it.
-	 * @param DateTimeImmutable    $today The render date; `TODAY` is its calendar day.
+	 * @param DateTimeImmutable    $today  The render date; `TODAY` is its calendar day.
+	 * @param ReportPeriod|null    $period The report period; `PERIOD_START` and `PERIOD_END` are its first and last day.
 	 *
 	 * @return boolean
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function matches(array $row, DateTimeImmutable $today): bool {
-		return $this->evaluate(node: $this->tree, subject: new ReportConditionSubject(row: $row, today: $today));
+	public function matches(array $row, DateTimeImmutable $today, ?ReportPeriod $period=null): bool {
+		return $this->evaluate(node: $this->tree, subject: new ReportConditionSubject(row: $row, today: $today, period: $period));
 	}//end matches()
 
 	/**
@@ -189,11 +203,11 @@ final class ReportCondition {
 			return ReportRowFields::valueOf(row: $subject->row, field: $operand['field']);
 		}
 
-		if (array_key_exists('today', $operand) === true) {
-			return $subject->today;
+		if (array_key_exists('value', $operand) === true) {
+			return $operand['value'];
 		}
 
-		return $operand['value'];
+		return $subject->named(operand: $operand);
 	}//end operandValue()
 
 	/**
@@ -388,7 +402,7 @@ final class ReportCondition {
 	}//end parseNullTest()
 
 	/**
-	 * A field, `TODAY`, a number or a quoted string.
+	 * A field, `TODAY`, `PERIOD_START`, `PERIOD_END`, a number or a quoted string.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -410,7 +424,7 @@ final class ReportCondition {
 	}//end parseOperand()
 
 	/**
-	 * A bare name as an operand: `TODAY`, or a field the condition reads.
+	 * A bare name as an operand: `TODAY`, `PERIOD_START`, `PERIOD_END`, or a field the condition reads.
 	 *
 	 * @param string $name The name as written.
 	 *
@@ -420,8 +434,8 @@ final class ReportCondition {
 	 */
 	private function nameOperand(string $name): array {
 		$upper = strtoupper($name);
-		if ($upper === 'TODAY') {
-			return ['today' => true];
+		if (array_key_exists($upper, self::NAMED_OPERANDS) === true) {
+			return self::NAMED_OPERANDS[$upper];
 		}
 
 		if (in_array($upper, ['AND', 'OR', 'IS', 'NOT', 'NULL'], true) === true) {
