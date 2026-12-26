@@ -1643,7 +1643,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 
 		// Ensure id is always accessible at top level (not just in @self).
 		// This ensures consistency between single object and collection API responses.
-		if (($this->uuid ?? null) !== null) {
+		// A schema's own `id` property is data and stays; it is never the identifier.
+		if (($this->uuid ?? null) !== null && array_key_exists('id', $object) === false) {
 			$object['id'] = $this->uuid;
 		}
 
