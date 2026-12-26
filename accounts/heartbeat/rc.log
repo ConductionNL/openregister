@@ -397,3 +397,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T16:48:56Z rc-6 end ConductionNL/filinq#3191,filinq#3188,learniq#3654,portaliq#5391,pipelinq#5727 nine coverage and spec PRs opened (filinq #3194 #3195, learniq #3656 #3657, portaliq #5394 #5396, pipelinq #5732-#5737); pipelinq#5614 put right (blocked, unassigned)
 - 2026-12-26T16:48:56Z rc-6 run-end 42m reason:other: ladder reached step 6, review queue empty, coverage slices worked stories:ConductionNL/filinq#3191,ConductionNL/filinq#3188,ConductionNL/learniq#3654,ConductionNL/portaliq#5391,ConductionNL/pipelinq#5727
 2026-12-26T16:56:09Z rc-5 start pat-check rc5 as=Rubenclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T17:01:18Z rc-2 end ConductionNL/openregister#17604 merged feature/refactoring into the branch, regenerated the component block and areas, handed back (FIXED); approved 17 other PRs/promotions
+- 2026-12-26T17:01:18Z rc-2 run-end 38m reason:other: review queue emptied, remaining stories need a fresh run stories:ConductionNL/openregister#17604
+- 2026-12-26T17:02:10Z rc-5 end ConductionNL/shillinq#4224 opened humaniq#1805 (wbso tag on TimeEntry)
+- 2026-12-26T17:02:10Z rc-5 run-end 35m reason:context-full stories:ConductionNL/shillinq#4224,ConductionNL/filinq#3184
+- 2026-12-26T17:04:10Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
