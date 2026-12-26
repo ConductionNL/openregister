@@ -71,23 +71,36 @@ final class MagicColumnDefaults {
 	 */
 	public function apply(TableStructureSync $sync): array {
 		$changed = [];
-		foreach ($sync->columns->shared() as [$columnName, $columnDef]) {
-			if ($this->concerns(sync: $sync, columnName: $columnName, columnDef: $columnDef) === false) {
-				continue;
-			}
-
-			$wanted = ($columnDef['default'] ?? null);
-			if ($this->matches(wanted: $wanted, live: $this->liveDefault(raw: $sync->columns->current[$columnName]['default'] ?? null)) === true) {
-				continue;
-			}
-
-			if ($this->change(sync: $sync, columnName: $columnName, wanted: $wanted) === true) {
-				$changed[] = $columnName;
+		foreach ($sync->columns->shared() as $column) {
+			if ($this->alignColumn(sync: $sync, column: $column) === true) {
+				$changed[] = $column[0];
 			}
 		}
 
 		return $changed;
 	}//end apply()
+
+	/**
+	 * Change one column's default when this step manages it and it differs from the schema.
+	 *
+	 * @param TableStructureSync $sync   The table sync.
+	 * @param array              $column Pair of column name and schema definition.
+	 *
+	 * @return bool Whether the default changed.
+	 */
+	private function alignColumn(TableStructureSync $sync, array $column): bool {
+		[$columnName, $columnDef] = $column;
+		if ($this->concerns(sync: $sync, columnName: $columnName, columnDef: $columnDef) === false) {
+			return false;
+		}
+
+		$wanted = ($columnDef['default'] ?? null);
+		if ($this->matches(wanted: $wanted, live: $this->liveDefault(raw: $sync->columns->current[$columnName]['default'] ?? null)) === true) {
+			return false;
+		}
+
+		return $this->change(sync: $sync, columnName: $columnName, wanted: $wanted);
+	}//end alignColumn()
 
 	/**
 	 * Whether a column is one this step manages.

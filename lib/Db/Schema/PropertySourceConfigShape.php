@@ -71,14 +71,7 @@ final class PropertySourceConfigShape {
 	 * @return array<mixed>
 	 */
 	private function shapedProperty(array $property): array {
-		$annotation = self::ANNOTATION;
-		if (is_array($property[$annotation] ?? null) === true
-			&& array_key_exists('config', $property[$annotation]) === true
-			&& $property[$annotation]['config'] === []
-		) {
-			$property[$annotation]['config'] = new stdClass();
-		}
-
+		$property = self::withObjectConfig(property: $property);
 		if (is_array($property['properties'] ?? null) === true) {
 			$property['properties'] = $this->forOutput(properties: $property['properties']);
 		}
@@ -89,4 +82,23 @@ final class PropertySourceConfigShape {
 
 		return $property;
 	}//end shapedProperty()
+
+	/**
+	 * The property with an empty annotation `config` written as an object, not a list.
+	 *
+	 * @param array<mixed> $property The property.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function withObjectConfig(array $property): array {
+		$annotation = self::ANNOTATION;
+		if (is_array($property[$annotation] ?? null) === true
+			&& array_key_exists('config', $property[$annotation]) === true
+			&& $property[$annotation]['config'] === []
+		) {
+			$property[$annotation]['config'] = new stdClass();
+		}
+
+		return $property;
+	}//end withObjectConfig()
 }//end class

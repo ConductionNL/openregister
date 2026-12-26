@@ -40,6 +40,7 @@ use RuntimeException;
  * Edge tests for CopyObject.
  *
  * @covers \OCA\OpenRegister\Service\Object\CopyObject
+ * @uses   \OCA\OpenRegister\Service\Object\ObjectCopyIncoming
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\ObjectRelation
  * @uses   \OCA\OpenRegister\Db\Schema

@@ -4,7 +4,7 @@
  * OpenRegister FederatedShareMapper.
  *
  * Persistence for {@see FederatedShare} rows in `openregister_federated_shares`.
- * Organisation scoping is applied via {@see MultiTenancyTrait} so a share is
+ * Organisation scoping is applied via Core's tenancy port ({@see MapperTenancyInterface}) so a share is
  * only listed for the organisation that owns it; the cross-instance ACCESS
  * decision itself is enforced separately by the scoped share token at the
  * federation serving endpoint.
@@ -26,16 +26,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * The FederatedShareMapper class.
@@ -43,60 +40,28 @@ use Psr\Log\LoggerInterface;
  * @template-extends QBMapper<FederatedShare>
  */
 class FederatedShareMapper extends QBMapper implements FederatedShareMapperInterface {
-	use MultiTenancyTrait;
-
 	/**
-	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 * The organisation filter and organisation stamping, bound to this table (Core's port).
 	 *
-	 * @var LoggerInterface|null
+	 * @var MapperTenancyInterface
 	 */
-	protected ?LoggerInterface $logger = null;
-
-	/**
-	 * Organisation mapper (required by MultiTenancyTrait).
-	 *
-	 * @var OrganisationMapperInterface
-	 */
-	protected OrganisationMapperInterface $organisationMapper;
-
-	/**
-	 * User session (required by MultiTenancyTrait).
-	 *
-	 * @var IUserSession
-	 */
-	protected IUserSession $userSession;
-
-	/**
-	 * Group manager (required by MultiTenancyTrait).
-	 *
-	 * @var IGroupManager
-	 */
-	protected IGroupManager $groupManager;
-
-	/**
-	 * App configuration (required by MultiTenancyTrait).
-	 *
-	 * @var IAppConfig
-	 */
-	protected IAppConfig $appConfig;
+	private MapperTenancyInterface $tenancy;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
-	 * @param TenancyServices $tenancy Organisation mapper, user session and group manager (MultiTenancyTrait).
-	 * @param IAppConfig $appConfig App configuration.
+	 * @param IDBConnection          $db        Database connection.
+	 * @param MapperTenancyInterface $tenancy   Multi-tenancy checks (Core's port).
+	 * @param IAppConfig             $appConfig App configuration, for the multitenancy settings.
 	 */
 	public function __construct(
 		IDBConnection $db,
-		TenancyServices $tenancy,
+		MapperTenancyInterface $tenancy,
 		IAppConfig $appConfig,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_federated_shares', entityClass: FederatedShare::class);
-		$this->organisationMapper = $tenancy->organisationMapper;
-		$this->userSession = $tenancy->userSession;
-		$this->groupManager = $tenancy->groupManager;
-		$this->appConfig = $appConfig;
+		// No logger: this mapper never handed the trait one, so the port gets none either.
+		$this->tenancy = $tenancy->forTable(tableName: 'openregister_federated_shares', appConfig: $appConfig);
 	}//end __construct()
 
 	/**
@@ -114,7 +79,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 			->from('openregister_federated_shares')
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
 
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationFilter(qb: $qb);
 
 		return $this->findEntity(query: $qb);
 	}//end find()
@@ -196,7 +161,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
 		}
 
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationFilter(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
@@ -238,7 +203,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 			$entity->stampCreated();
 		}
 
-		$this->setOrganisationOnCreate(entity: $entity);
+		$this->tenancy->setOrganisationOnCreate(entity: $entity);
 
 		return parent::insert(entity: $entity);
 	}//end insert()

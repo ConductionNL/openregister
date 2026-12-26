@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Consent\ConsentDeclarationException;
-use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
+use OCA\OpenRegister\Service\Schemas\SchemaLinkAndConsentValidators;
 
 /**
  * Save-time checks of declarations about consent, ownership of a review and inbound writes.
@@ -58,7 +58,7 @@ final class SubjectDeclarationRefusals {
 			return;
 		}
 
-		$errors = SchemaDeclarationValidators::consent()->validate(['properties' => $properties]);
+		$errors = SchemaLinkAndConsentValidators::consent()->validate(['properties' => $properties]);
 		if ($errors !== []) {
 			throw new ConsentDeclarationException(errors: $errors);
 		}
@@ -84,7 +84,7 @@ final class SubjectDeclarationRefusals {
 	public function checkRegistry(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-registry');
 		if ($annotation->isBlock() === true) {
-			$annotation->faults()->refuseCoded(errors: SchemaDeclarationValidators::registry()->validate($annotation->shape()));
+			$annotation->faults()->refuseCoded(errors: SchemaLinkAndConsentValidators::registry()->validate($annotation->shape()));
 		}
 	}//end checkRegistry()
 }//end class
