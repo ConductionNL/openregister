@@ -230,3 +230,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T07:35:50Z ag-7 end ConductionNL/openregister#17278 reviewed and approved (bb-5 frontend floor batch)
 - 2026-12-26T07:36:30Z ag-7 run-end 32m reason:other: review queue empty, the open stories left wait on merges, releases or questions, and the remaining triage needs more measuring than the minutes left stories:ConductionNL/dossiq#10366,ConductionNL/dossiq#10449,ConductionNL/dossiq#10450,ConductionNL/openregister#17375,ConductionNL/shillinq#1104
 2026-12-26T07:37:39Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:48:09Z ag-8 end ConductionNL/learniq#3615 PR #3649 splits ExamProgress, ExamProgressRestamp, KeuzedeelStore and KeuzedeelRules units; reviewed and approved pipelinq#5685 and #5688
+- 2026-12-26T07:48:09Z ag-8 run-end 41m reason:other: two reviews then one refactor batch, queue empty stories:pipelinq#5680,pipelinq#5677,learniq#3615
