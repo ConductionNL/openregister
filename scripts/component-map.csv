@@ -5035,7 +5035,8 @@ Service/Authorization/MachineCredentialService.php,,Service,,,,,Core
 Service/Authorization/ServiceAccountRequest.php,,Service,,,,,Core
 Service/Anonymisation/TextDisclosureSource.php,,Service,,,,,Files
 Service/Anonymisation/TextDisclosureRecorder.php,,Service,,,,,Files
-Service/Anonymisation/PipelineSteps.php,,Service,,,,,Compliance
+Service/Anonymisation/PipelineSteps.php,,Service,,,,,Kernel
+Service/Anonymisation/AnonymiserCall.php,,Service,,,,,Kernel
 Service/Anonymisation/ContentPipelineReport.php,,Service,,,,,Compliance
 Controller/AnonymisationPipelineController.php,,Controller,,,,,Compliance
 Controller/FileDisclosuresController.php,,Controller,,,,,Files
