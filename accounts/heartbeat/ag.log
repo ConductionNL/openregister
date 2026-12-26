@@ -158,3 +158,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T21:28:05Z ag-1 run-end 12m reason:other: context kept short; two coverage slices opened stories:ConductionNL/decidiq#3238
 - 2026-12-26T21:28:51Z ag-1 run-end 15m reason:other: three decidiq coverage slices opened (#3296, #3297 and the goals pages one); stopped early to keep context short stories:ConductionNL/decidiq#3238
 2026-12-26T21:29:20Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:37:42Z ag-2 end ConductionNL/decidiq#3238, ConductionNL/keepiq#2458 two coverage slices (PRs decidiq#3299, keepiq#2536); humaniq#1741 sent to needs-ruben (IPTO spec)
+- 2026-12-26T21:37:42Z ag-2 run-end 12m reason:other: ladder worked, then stopped early on request flow (reminders) stories:ConductionNL/decidiq#3238,ConductionNL/keepiq#2458,ConductionNL/humaniq#1741
