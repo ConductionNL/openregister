@@ -260,6 +260,73 @@
                 "title": "Organisation"
               }
             }
+          },
+          "audience": {
+            "type": "object",
+            "title": "Audience",
+            "description": "Who may see and render the template: the Nextcloud groups it is meant for, and the organisations it is switched off for. Leave it out to open the template to everyone in the organisation.",
+            "properties": {
+              "groups": {
+                "type": "array",
+                "title": "Groups",
+                "description": "Nextcloud group ids that may see and render the template.",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "disabledFor": {
+                "type": "array",
+                "title": "Switched off for",
+                "description": "Organisation uuids for which the template is not offered.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "authorization": {
+          "read": [
+            {
+              "group": "public",
+              "match": {
+                "_organisation": "$organisation",
+                "audience.groups": {
+                  "$exists": false
+                }
+              }
+            },
+            {
+              "group": "public",
+              "match": {
+                "_organisation": "$organisation",
+                "audience.groups": {
+                  "$contains": "$user.groups"
+                }
+              }
+            }
+          ],
+          "create": [
+            "admin"
+          ],
+          "update": [
+            "admin"
+          ],
+          "delete": [
+            "admin"
+          ],
+          "deny": {
+            "read": [
+              {
+                "group": "public",
+                "match": {
+                  "audience.disabledFor": {
+                    "$contains": "$organisation"
+                  }
+                }
+              }
+            ]
           }
         }
       }
