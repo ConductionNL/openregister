@@ -377,6 +377,8 @@ class RetentionController extends Controller {
 	 * @param string $uuid The object uuid
 	 *
 	 * @return void
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the object does not exist; DestructionListReview::extendArchiveDate() logs it
 	 */
 	private function extendObject(string $uuid): void {
 		$object = $this->objectMapper->find($uuid, null, null, false, false, false);
