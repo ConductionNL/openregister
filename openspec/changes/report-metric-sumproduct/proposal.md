@@ -16,5 +16,7 @@ Using the call inside grouped sections. That follows with the grouped-section wo
 
 ## Impact
 
-- `lib/Search/Service/Reporting/ReportMetricExpression.php` (grammar), `ReportSectionQuery.php` (wiring), new `ReportFieldProduct.php`.
+- `lib/Search/Service/Reporting/ReportMetricExpression.php` (grammar) and `ReportSectionQuery.php` (wiring).
+- New `ReportFieldProduct.php` (the per-object product sum) and `ReportObjectMetrics.php` (hands DATEDIFF and SUMPRODUCT to their readers, replacing `ReportDateDifference` as `ReportSectionQuery`'s second constructor argument).
+- `ReportMetricTokens.php` (the tokenizer) and `ReportMetricEvaluator.php` (the tree walk) move out of `ReportMetricExpression`, so the class stays within phpmd's complexity bound.
 - Story: ConductionNL/openregister#17302.
