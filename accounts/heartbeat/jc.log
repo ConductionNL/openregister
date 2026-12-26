@@ -167,8 +167,18 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T00:12:36Z jc-6 run-end 25m reason:context-full stories:openregister#17196
 2026-12-26T00:06:44Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T00:14:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T00:47:48Z jc-7 end ConductionNL/portaliq#5252 draft PR #5256 (columns and banner done, renders left); reviews: learniq#3559 APPROVE, pipelinq#5669 APPROVE, openregister#17237 APPROVE, openregister#16612 FIXED, openregister#16505 FIXED; stackiq#3089 + PR #3090; launchpad#4751 closed; portaliq#5246 split into #5252-#5254
+- 2026-12-26T00:47:48Z jc-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/hydra#860,ConductionNL/stackiq#3070,ConductionNL/stackiq#3089,ConductionNL/launchpad#4751,ConductionNL/openregister#16988,ConductionNL/portaliq#5246,ConductionNL/portaliq#5252
 - 2026-12-26T00:31:30Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T00:38:55Z jc-2 end ConductionNL/openregister#17195 PR #17246 built, follow-ups listed on the story
 - 2026-12-26T00:58:13Z jc-2 end ConductionNL/openregister#16955 PRs #17248 #17249 #17251 #17252 into feature/refactoring
 - 2026-12-26T00:58:13Z jc-2 run-end 27m reason:other: queue held by siblings; built 17195 (PR 17246) and four refactoring PRs for 16955 stories:ConductionNL/openregister#17195,ConductionNL/openregister#16955
+2026-12-26T00:38:03Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T00:48:13Z jc-8 end ConductionNL/integriq#5280 PR #5282 ready for review (markdown to adf writes only documents Jira accepts)
+2026-12-26T00:48:13Z jc-8 end ConductionNL/.github#1218 PR #1219 ready for review (issue-keywords lets a fleet account close another fleet account's story); opened the story after it turned #5282 red
+2026-12-26T00:48:13Z jc-8 review openregister#16566 FIXED (merge main, generated component files regenerated); openregister#16901 APPROVE; openregister#16882 ACCEPT; merged main into approved red-held openregister#16521 #16549 #16623 #16883 #16911 #16914 #16933 #17052 #17070 #17089 (stale Frontend Coverage snapshots); #16905 skipped (regenerated component files differ after merge)
+- 2026-12-26T00:48:13Z jc-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/integriq#5280,ConductionNL/.github#1218
+2026-12-26T00:45:41Z jc-3 end ConductionNL/thematiq#3793 draft PR 3795 (fill under picture dropped, vitest guard; e2e check next)
+- 2026-12-26T00:45:41Z jc-3 run-end 20m reason:other: reviews and handed-back PRs not mine; one small story advanced, rest needed a stack stories:ConductionNL/thematiq#3793,ConductionNL/learniq#3645
+2026-12-26T00:55:36Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

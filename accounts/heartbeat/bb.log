@@ -60,3 +60,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T00:20:43Z bb-6 end ConductionNL/openregister#17241 no build: story held by bb-4; portaliq#5194, humaniq#1784, .github#1199 already have PRs awaiting review/merge; humaniq#1779 and openregister#17199 wait on unmerged openregister#17166 and #17243; claims released
 - 2026-12-26T00:20:43Z bb-6 run-end 20m reason:other: queues empty, every ready story already has a PR waiting on review/merge or a blocking dependency stories:none
 2026-12-26T00:24:32Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T00:43:24Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T00:50:30Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T00:52:21Z bb-2 end ConductionNL/stackiq#3041 PR #3091 opened (PHPUnit risky test fix)
+- 2026-12-26T00:52:21Z bb-2 run-end 12m reason:context-full stories:ConductionNL/stackiq#3041
+2026-12-26T00:56:24Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T00:57:30Z bb-3 end ConductionNL/hermiq#2632 closed, PHPUnit leg green on promotion #2521
+- 2026-12-26T00:57:30Z bb-3 run-end 8m reason:other: stories picked were mostly assigned/too large to start in this run; only hermiq#2632 closed stories:ConductionNL/hermiq#2632
