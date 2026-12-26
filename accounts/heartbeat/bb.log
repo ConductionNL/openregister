@@ -78,3 +78,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T01:25:14Z bb-6 end ConductionNL/openregister#17179 already built by bb-2 in #17218 (awaiting review by another account); claim released
 - 2026-12-26T01:25:14Z bb-6 run-end 8m reason:other: review and own-PR queues empty; ready stories were already built (17179 in #17218), dependent on unbuilt opus stories (pipelinq#5654), or being worked by jc-2 (refactoring slices); I did not start a build stories:openregister#17179
 2026-12-26T01:26:11Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T01:32:27Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
