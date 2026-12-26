@@ -2082,6 +2082,8 @@ components:
       - ".*/lib/BackgroundJob/(AbstractTextExtractionJob|AnnotationNotificationDispatchJob|AutoTransitionJob|AutomationRecordRetentionJob|BulkJobRunner|CalendarRecomputeJobInterface|CasePlanTimerRearmJob|FileExtractionQueue|FileTextExtractionJob|FlowCalendarWorker|FlowRunRecoveryServices|FlowRunRetentionJob|FlowRunWorker|FlowRunWorkerServices|FlowScheduleWorker|FlowTimerWorker|FormUploadPurgeJob|ObjectTextExtractionJob|OpenTimerPages|ProcessesJobHandlesInterface|RecomputeTimersForCalendarJob|RecomputeTimersForCalendarJobServices|RuleRunRetentionJob|SourceRecordRecomputeJob|TaskSubstitutionJob|TemporalCalculationSweepJob|TranslationProjectionJob)[.]php"
       - ".*/lib/BackgroundJob/Support/AbandonedFlowClaim[.]php"
       - ".*/lib/BackgroundJob/Support/AutoTransitionServices[.]php"
+      - ".*/lib/BackgroundJob/Support/CrashedSliceRecovery[.]php"
+      - ".*/lib/BackgroundJob/Support/CrashedSliceResume[.]php"
       - ".*/lib/BackgroundJob/Support/BulkJobServices[.]php"
       - ".*/lib/BackgroundJob/Support/FlowReapRun[.]php"
       - ".*/lib/BackgroundJob/Support/FlowRunRetentionServices[.]php"
