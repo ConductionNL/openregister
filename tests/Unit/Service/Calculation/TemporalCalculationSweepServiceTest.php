@@ -47,8 +47,10 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalObjectRefresher;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaScan;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSweepCursor;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
+use OCP\IAppConfig;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -76,6 +78,13 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	private CalculationPayloadBuilder $payloadBuilder;
 
 	private TemporalCalculationSweepService $service;
+
+	/**
+	 * App-config values the sweep cursor stored.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $stored = [];
 
 	protected function setUp(): void {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
@@ -124,6 +133,7 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 				logger: $logger
 			),
 			objectMapper: $this->objectMapper,
+			cursor: $this->cursor(),
 		);
 
 	}//end setUp()
@@ -375,6 +385,89 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 		);
 
 	}//end testTemporalExpressionDetection()
+
+	/**
+	 * A table larger than one run's page budget stops there and stores where.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 */
+	public function testALargeTableStopsAtThePageBudgetAndStoresTheCursor(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->dsarSchema()]);
+		$this->registerMapper->method('findAll')->willReturn([$this->register()]);
+		$closed = $this->caseObject(uuid: 'case-closed', status: 'closed', dueInDays: -30, storedTier: 'on-track', storedDaysRemaining: 12);
+		$offsets = [];
+		$this->objectMapper->method('findAllInRegisterSchemaTable')->willReturnCallback(
+			static function ($table, $listing) use ($closed, &$offsets): array {
+				$offsets[] = $listing->offset;
+				return array_fill(0, (int)$listing->limitOrNull(), $closed);
+			}
+		);
+
+		$summary = $this->service->runSweep();
+
+		$this->assertCount(TemporalCalculationSweepService::PAGES_PER_RUN, $offsets);
+		$this->assertSame(0, $offsets[0]);
+		$this->assertSame('12:' . (TemporalCalculationSweepService::PAGES_PER_RUN * TemporalSchemaSweeper::PAGE_SIZE), $this->stored[TemporalSweepCursor::CONFIG_KEY]);
+		$this->assertSame(0, $summary['errors']);
+
+	}//end testALargeTableStopsAtThePageBudgetAndStoresTheCursor()
+
+	/**
+	 * The next run starts at the stored offset and clears the cursor once the table is done.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 */
+	public function testTheNextRunContinuesWhereTheLastStopped(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->dsarSchema()]);
+		$this->registerMapper->method('findAll')->willReturn([$this->register()]);
+		$this->stored[TemporalSweepCursor::CONFIG_KEY] = '12:10000';
+		$crossing = $this->caseObject(uuid: 'case-crossing', status: 'in-progress', dueInDays: 5, storedTier: 'on-track', storedDaysRemaining: 12);
+		$offsets = [];
+		$this->objectMapper->method('findAllInRegisterSchemaTable')->willReturnCallback(
+			static function ($table, $listing) use ($crossing, &$offsets): array {
+				$offsets[] = $listing->offset;
+				return [$crossing];
+			}
+		);
+		$this->objectService->method('saveObject')->willReturn(new ObjectEntity());
+
+		$summary = $this->service->runSweep();
+
+		$this->assertSame([10000], $offsets);
+		$this->assertSame(1, $summary['objectsRewritten']);
+		$this->assertArrayNotHasKey(TemporalSweepCursor::CONFIG_KEY, $this->stored);
+
+	}//end testTheNextRunContinuesWhereTheLastStopped()
+
+	/**
+	 * A sweep cursor kept in memory instead of app config.
+	 *
+	 * @return TemporalSweepCursor
+	 */
+	private function cursor(): TemporalSweepCursor {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->stored[$key] ?? $default)
+		);
+		$config->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value): bool {
+				$this->stored[$key] = $value;
+				return true;
+			}
+		);
+		$config->method('deleteKey')->willReturnCallback(
+			function (string $app, string $key): void {
+				unset($this->stored[$key]);
+			}
+		);
+
+		return new TemporalSweepCursor(appConfig: $config);
+
+	}//end cursor()
 
 	/**
 	 * Recompute an object's materialised calculations exactly like the sweep
