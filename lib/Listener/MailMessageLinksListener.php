@@ -102,12 +102,28 @@ class MailMessageLinksListener implements IEventListener {
 			return;
 		}
 
-		if ($tally !== null && ($tally['repointed'] > 0 || $tally['removed'] > 0)) {
-			$this->logger->info(
-				'[MailMessageLinks] account ' . $accountId . ': ' . $tally['repointed'] . ' email links repointed, ' . $tally['removed'] . ' removed'
-			);
-		}
+		$this->logTally(accountId: $accountId, tally: $tally);
 	}//end handle()
+
+	/**
+	 * Log what a reconcile changed, when it changed anything.
+	 *
+	 * @param int                                                    $accountId The account id.
+	 * @param array{kept: int, repointed: int, removed: int}|null $tally     What happened, or null when nothing was done.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-email/spec.md
+	 */
+	private function logTally(int $accountId, ?array $tally): void {
+		if ($tally === null || ($tally['repointed'] <= 0 && $tally['removed'] <= 0)) {
+			return;
+		}
+
+		$this->logger->info(
+			'[MailMessageLinks] account ' . $accountId . ': ' . $tally['repointed'] . ' email links repointed, ' . $tally['removed'] . ' removed'
+		);
+	}//end logTally()
 
 	/**
 	 * Reconcile for one event: a delete from the trash releases that message, any other event repoints.
@@ -126,12 +142,26 @@ class MailMessageLinksListener implements IEventListener {
 		$mailboxId = $this->call(subject: $this->call(subject: $event, method: 'getMailbox'), method: 'getId');
 		$trashId = $this->call(subject: $this->call(subject: $account, method: 'getMailAccount'), method: 'getTrashMailboxId');
 		$uid = $this->call(subject: $event, method: 'getUid');
-		if (is_int($mailboxId) === false || $mailboxId !== $trashId || is_int($uid) === false) {
+		if ($this->isTrashMailbox(mailboxId: $mailboxId, trashId: $trashId) === false || is_int($uid) === false) {
 			return null;
 		}
 
 		return $this->reconciler->releaseMessage(mailAccountId: $accountId, mailboxId: $mailboxId, uid: $uid);
 	}//end reconcile()
+
+	/**
+	 * Whether the message was deleted from the account's trash mailbox.
+	 *
+	 * @param mixed $mailboxId The id of the mailbox it was deleted from.
+	 * @param mixed $trashId   The id of the account's trash mailbox.
+	 *
+	 * @return bool True when the mailbox id is known and is the trash.
+	 *
+	 * @spec openspec/specs/integration-email/spec.md
+	 */
+	private function isTrashMailbox(mixed $mailboxId, mixed $trashId): bool {
+		return is_int($mailboxId) === true && $mailboxId === $trashId;
+	}//end isTrashMailbox()
 
 	/**
 	 * Call a getter on a value when it has one.
