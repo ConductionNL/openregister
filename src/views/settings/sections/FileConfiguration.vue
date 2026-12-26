@@ -1139,6 +1139,40 @@ import {
 } from './anonymisationDisclosure.js'
 import { saveMessageMethods } from './saveMessage.js'
 
+// The index of the extraction mode used when the stored one is unknown.
+const DEFAULT_EXTRACTION_MODE_INDEX = 1
+
+/**
+ * Resolve the stored extraction mode (an id or an object) to a selectable mode.
+ *
+ * @param {object|null} settings The object settings from the store.
+ * @param {Array} modes The selectable extraction modes.
+ * @return {object|null} The mode to select, or null when none is stored.
+ */
+function resolveExtractionMode(settings, modes) {
+	const stored = settings?.objectExtractionMode
+	if (!stored) {
+		return null
+	}
+	const modeId = typeof stored === 'string' ? stored : stored.id
+	return modes.find((m) => m.id === modeId) || modes[DEFAULT_EXTRACTION_MODE_INDEX]
+}
+
+/**
+ * Build the feedback for a bulk file action.
+ *
+ * @param {string} text The text when nothing failed.
+ * @param {number} failed How many items failed.
+ * @param {string} failedSuffix What follows the failed count.
+ * @return {{message: string, type: string}} The message and its type.
+ */
+function bulkActionFeedback(text, failed, failedSuffix) {
+	return {
+		message: failed > 0 ? `${text}, ${failed} ${failedSuffix}` : text,
+		type: failed > 0 ? 'error' : 'success',
+	}
+}
+
 /**
  * File configuration settings component for managing file upload and text extraction.
  * Allows users to control when and how text extraction occurs.
@@ -2135,14 +2169,9 @@ export default {
 		async loadObjectSettings() {
 			try {
 				const settings = await this.settingsStore.getObjectSettings()
-				if (settings && settings.objectExtractionMode) {
-					const modeId =
-						typeof settings.objectExtractionMode === 'string'
-							? settings.objectExtractionMode
-							: settings.objectExtractionMode.id
-					this.objectSettings.extractionMode =
-						this.extractionModes.find((m) => m.id === modeId)
-						|| this.extractionModes[1] // default to 'background'
+				const mode = resolveExtractionMode(settings, this.extractionModes)
+				if (mode) {
+					this.objectSettings.extractionMode = mode
 				}
 			} catch (error) {
 				console.error('Failed to load object settings:', error)
@@ -2517,33 +2546,47 @@ export default {
 		},
 
 		/**
+		 * Run a bulk file action: toggle its busy flag, say what happened and refresh the stats.
+		 *
+		 * @param {string} busyFlag The data flag that marks the action as running.
+		 * @param {() => Promise<object>} request The store call that runs the action.
+		 * @param {(data: object) => {message: string, type: string}} describe Builds the feedback from the result data.
+		 * @param {{log: string, message: string}} failure The log label and the message when the call throws.
+		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
+		 * @return {Promise<void>}
+		 */
+		async runBulkAction(busyFlag, request, describe, failure) {
+			this[busyFlag] = true
+			try {
+				const result = await request()
+				const { message, type } = describe(result?.data || {})
+				this.showSaveMessage(message, type)
+				await this.loadExtractionStats()
+			} catch (error) {
+				console.error(`Failed to ${failure.log}:`, error)
+				this.showSaveMessage(failure.message, 'error')
+			} finally {
+				this[busyFlag] = false
+			}
+		},
+
+		/**
 		 * Discover files in Nextcloud that aren't tracked yet
 		 *
 		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
 		 */
 		async discoverFiles() {
-			this.discoveringFiles = true
-			try {
-				const result = await this.settingsStore.discoverFiles()
-
-				// Show detailed feedback about what happened
-				const data = result?.data || {}
-				const discovered = data.discovered || 0
-				const failed = data.failed || 0
-
-				let message = `Discovered ${discovered} new files`
-				if (failed > 0) {
-					message += `, ${failed} failed to stage`
-				}
-
-				this.showSaveMessage(message, failed > 0 ? 'error' : 'success')
-				await this.loadExtractionStats()
-			} catch (error) {
-				console.error('Failed to discover files:', error)
-				this.showSaveMessage('Failed to discover files', 'error')
-			} finally {
-				this.discoveringFiles = false
-			}
+			await this.runBulkAction(
+				'discoveringFiles',
+				() => this.settingsStore.discoverFiles(),
+				(data) =>
+					bulkActionFeedback(
+						`Discovered ${data.discovered || 0} new files`,
+						data.failed || 0,
+						'failed to stage',
+					),
+				{ log: 'discover files', message: 'Failed to discover files' },
+			)
 		},
 
 		/**
@@ -2552,29 +2595,17 @@ export default {
 		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
 		 */
 		async extractAllPendingFiles() {
-			this.extractingFiles = true
-			try {
-				const result =
-					await this.settingsStore.triggerFileExtraction('pending')
-
-				// Show detailed feedback about what happened
-				const data = result?.data || {}
-				const processed = data.processed || 0
-				const failed = data.failed || 0
-
-				let message = `Processed ${processed} pending files`
-				if (failed > 0) {
-					message += `, ${failed} failed`
-				}
-
-				this.showSaveMessage(message, failed > 0 ? 'error' : 'success')
-				await this.loadExtractionStats()
-			} catch (error) {
-				console.error('Failed to process files:', error)
-				this.showSaveMessage('Failed to extract files', 'error')
-			} finally {
-				this.extractingFiles = false
-			}
+			await this.runBulkAction(
+				'extractingFiles',
+				() => this.settingsStore.triggerFileExtraction('pending'),
+				(data) =>
+					bulkActionFeedback(
+						`Processed ${data.processed || 0} pending files`,
+						data.failed || 0,
+						'failed',
+					),
+				{ log: 'process files', message: 'Failed to extract files' },
+			)
 		},
 
 		/**
@@ -2583,29 +2614,17 @@ export default {
 		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
 		 */
 		async reprocessFailedFiles() {
-			this.retryingFiles = true
-			try {
-				const result =
-					await this.settingsStore.triggerFileExtraction('failed')
-
-				// Show detailed feedback about what happened
-				const data = result?.data || {}
-				const retried = data.retried || 0
-				const failed = data.failed || 0
-
-				let message = `Retried ${retried} failed extractions`
-				if (failed > 0) {
-					message += `, ${failed} failed again`
-				}
-
-				this.showSaveMessage(message, failed > 0 ? 'error' : 'success')
-				await this.loadExtractionStats()
-			} catch (error) {
-				console.error('Failed to reprocess files:', error)
-				this.showSaveMessage('Failed to retry extractions', 'error')
-			} finally {
-				this.retryingFiles = false
-			}
+			await this.runBulkAction(
+				'retryingFiles',
+				() => this.settingsStore.triggerFileExtraction('failed'),
+				(data) =>
+					bulkActionFeedback(
+						`Retried ${data.retried || 0} failed extractions`,
+						data.failed || 0,
+						'failed again',
+					),
+				{ log: 'reprocess files', message: 'Failed to retry extractions' },
+			)
 		},
 
 		/**
