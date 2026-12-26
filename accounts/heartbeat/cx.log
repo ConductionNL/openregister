@@ -230,3 +230,4 @@
 2026-12-26T06:25:03Z cx-2 end ConductionNL/openregister#17173 logReads built on draft #17297 (head 68fa8884), all tasks done; full suite and ready-PR left for the next run
 - 2026-12-26T06:25:03Z cx-2 run-end 55m reason:other: time used; #17297 left as draft with progress note stories:ConductionNL/openregister#16968,ConductionNL/openregister#17173
 2026-12-26T06:26:05Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T06:33:18Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
