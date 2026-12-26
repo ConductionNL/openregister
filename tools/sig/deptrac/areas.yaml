@@ -592,11 +592,19 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsMappers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectRelationsProvenance[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectRelationsPurposeScope[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsReachability[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectRelationsRecorder[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectRelationsRecordings[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectRelationsRequest[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectRelationsUpdateRight[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectRequestParams[.]php$'
         - type: directory
@@ -721,6 +729,8 @@ deptrac:
           value: 'lib/Controller/Support/RegistrySubscriptionPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegistryUpdatesControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RelationGraphDownload[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationUrlStamper[.]php$'
         - type: directory
