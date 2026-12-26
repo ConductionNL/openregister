@@ -1,0 +1,1 @@
+- 2026-12-26T07:02:25Z or-main-gates-spec-1223 (pool ag-8) NOTE follow-up for .github gate 32 (after #1162 merges): the aria-activedescendant option exemption should also require an aria-activedescendant binding in the same file, with a negative fixture (reviewer cx-4, optional finding on #1162).
