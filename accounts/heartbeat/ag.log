@@ -340,3 +340,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T13:04:26Z ag-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/filinq#3181,ConductionNL/shillinq#4327
 2026-12-26T13:06:17Z ag-3 end ConductionNL/shillinq#4327 PR #4364 ready (reporting year from config, admin field, tests)
 - 2026-12-26T13:06:17Z ag-3 run-end 30m reason:story-done-next-taken stories:ConductionNL/filinq#3181,ConductionNL/shillinq#4327
+2026-12-26T13:10:21Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
