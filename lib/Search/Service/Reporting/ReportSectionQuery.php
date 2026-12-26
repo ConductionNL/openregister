@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use Closure;
 use InvalidArgumentException;
 
 /**
@@ -114,7 +115,7 @@ class ReportSectionQuery {
 	 */
 	private function metricData(ReportSectionSource $source, array $section, array $filter): array {
 		if (is_string($section['groupBy'] ?? null) === true) {
-			return $this->metricGroups(source: $source, section: $section, filter: $filter);
+			return $this->metricGroups(run: $this->groupedRun(source: $source, filter: $filter), section: $section);
 		}
 
 		$value = $this->metricValue(source: $source, section: $section, filter: $filter);
@@ -131,26 +132,40 @@ class ReportSectionQuery {
 	/**
 	 * A calculated metric per value of `groupBy`, each aggregation run once, grouped.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param Closure              $run     The grouped runner of groupedRun().
 	 * @param array<string, mixed> $section The section, for its expression, `groupBy` and decimals.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function metricGroups(ReportSectionSource $source, array $section, array $filter): array {
-		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
-		$run = fn (string $metric, ?string $field, array $extra): mixed => ($this->run(
-			source: $source,
-			query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: $layout)
-		)['groups'] ?? []);
+	private function metricGroups(Closure $run, array $section): array {
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		$groups = (new ReportMetricGroups(run: $run))->values(expression: $expression, decimals: $decimals);
+		$groups = (new ReportMetricGroups(run: $run, groupBy: (string)$section['groupBy']))->values(expression: $expression, decimals: $decimals);
 
 		return ['groups' => $groups, 'metric' => self::metricBlock(section: $section, value: null, decimals: $decimals)];
 	}//end metricGroups()
+
+	/**
+	 * One aggregation over the section's source and period, grouped on a field, with the caller's rights.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $filter The source filter, narrowed to the period.
+	 *
+	 * @return Closure `fn(string $metric, ?string $field, array $extraFilter, string $groupBy): mixed`, the run's groups.
+	 */
+	private function groupedRun(ReportSectionSource $source, array $filter): Closure {
+		return fn (string $metric, ?string $field, array $extra, string $groupBy): mixed => ($this->run(
+			source: $source,
+			query: $this->query(
+				metric: $metric,
+				field: $field,
+				filter: array_merge($filter, $extra),
+				layout: new AggregationLayout(groupBy: ['field' => $groupBy])
+			)
+		)['groups'] ?? []);
+	}//end groupedRun()
 
 	/**
 	 * The unrounded value of a calculated metric's expression.

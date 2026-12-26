@@ -44,10 +44,12 @@ final class ReportMetricGroups {
 	/**
 	 * Constructor.
 	 *
-	 * @param \Closure $run `fn(string $metric, ?string $field, array $extraFilter): array`, the grouped run's `groups`.
+	 * @param \Closure $run     `fn(string $metric, ?string $field, array $extraFilter, string $groupBy): mixed`, the grouped run's `groups`.
+	 * @param string   $groupBy The field the groups are on.
 	 */
 	public function __construct(
 		private readonly \Closure $run,
+		private readonly string $groupBy,
 	) {
 	}//end __construct()
 
@@ -64,14 +66,11 @@ final class ReportMetricGroups {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function values(ReportMetricExpression $expression, int $decimals): array {
-		$expression->evaluate(aggregate: $this->collect(...));
+		$expression->evaluate(aggregate: fn (mixed ...$call): int => $this->collect(call: $call));
 		$groups = [];
 		foreach ($this->keys() as $key) {
 			$value = $expression->evaluate(
-				aggregate: fn (string $metric, ?string $field, array $extra): int|float => $this->answer(
-					signature: self::signature(metric: $metric, field: $field, extra: $extra),
-					key: $key
-				)
+				aggregate: fn (mixed ...$call): int|float => $this->answer(signature: self::signature(call: $call), key: $key)
 			);
 			$groups[] = ['key' => $key, 'value' => self::rounded(value: $value, decimals: $decimals)];
 		}
@@ -82,21 +81,19 @@ final class ReportMetricGroups {
 	/**
 	 * Run one aggregation grouped, once; the first pass of values().
 	 *
-	 * @param string               $metric The aggregation.
-	 * @param string|null          $field  Its field.
-	 * @param array<string, mixed> $extra  Its own condition.
+	 * @param array<int, mixed> $call The aggregation: metric, field, its own condition, and for DATEDIFF the dates.
 	 *
 	 * @return int Always 0: the first pass only collects.
 	 *
 	 * @throws InvalidArgumentException For DATEDIFF, which has no grouped form.
 	 */
-	private function collect(string $metric, ?string $field, array $extra): int {
+	private function collect(array $call): int {
+		[$metric, $field, $extra] = $call;
 		if ($metric === ReportMetricExpression::DATEDIFF) {
 			throw new InvalidArgumentException('DATEDIFF cannot be grouped; leave out groupBy');
 		}
 
-		$signature = self::signature(metric: $metric, field: $field, extra: $extra);
-		$this->answers[$signature] ??= self::byKey(groups: ($this->run)($metric, $field, $extra));
+		$this->answers[self::signature(call: $call)] ??= self::byKey(groups: ($this->run)($metric, $field, $extra, $this->groupBy));
 
 		return 0;
 	}//end collect()
@@ -128,16 +125,14 @@ final class ReportMetricGroups {
 	}//end answer()
 
 	/**
-	 * The signature of one aggregation.
+	 * The signature of one aggregation: its metric, field and own condition.
 	 *
-	 * @param string               $metric The aggregation.
-	 * @param string|null          $field  Its field.
-	 * @param array<string, mixed> $extra  Its own condition.
+	 * @param array<int, mixed> $call The aggregation as the expression hands it over.
 	 *
 	 * @return string
 	 */
-	private static function signature(string $metric, ?string $field, array $extra): string {
-		return (string)json_encode([$metric, $field, $extra]);
+	private static function signature(array $call): string {
+		return (string)json_encode(array_slice($call, 0, 3));
 	}//end signature()
 
 	/**

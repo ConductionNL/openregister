@@ -86,6 +86,13 @@ final class ReportMetricExpression {
 	public const ANNUALISE_PERIODS = ['month' => 12, 'quarter' => 4, 'week' => 52];
 
 	/**
+	 * The functions with their own argument shape, by upper-case name, and the method that parses each.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SPECIAL_CALLS = ['DATEDIFF' => 'parseDateDiff', 'ANNUALISE' => 'parseAnnualise'];
+
+	/**
 	 * One token: a number, a quoted string, a name or an operator, each in its own group.
 	 *
 	 * @var string
@@ -369,12 +376,9 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For an unknown function or bad arguments.
 	 */
 	private function parseCall(string $name): array {
-		if (strtoupper($name) === 'DATEDIFF') {
-			return $this->parseDateDiff();
-		}
-
-		if (strtoupper($name) === 'ANNUALISE') {
-			return $this->parseAnnualise();
+		$special = (self::SPECIAL_CALLS[strtoupper($name)] ?? null);
+		if ($special !== null) {
+			return $this->$special();
 		}
 
 		$metric = self::aggregateOf(name: $name);
