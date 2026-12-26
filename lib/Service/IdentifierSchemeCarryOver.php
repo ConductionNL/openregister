@@ -36,6 +36,12 @@ use OCP\IConfig;
 final class IdentifierSchemeCarryOver {
 
 	/**
+	 * The issuer of a previous value: this instance, by its instance id.
+	 */
+	public const ISSUER_PREFIX = 'openregister:';
+
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ForeignIdentifierRegistry $foreignIds Keeps each previous value findable.
@@ -50,4 +56,23 @@ final class IdentifierSchemeCarryOver {
 		public readonly IConfig $config,
 	) {
 	}//end __construct()
+
+	/**
+	 * The issuer under which this instance keeps previous values.
+	 *
+	 * Look an old number up with
+	 * `ForeignIdentifierRegistry::resolve(issuer: previousIssuer(), value: ...)`.
+	 *
+	 * @return string The issuer name.
+	 *
+	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 */
+	public function previousIssuer(): string {
+		$instance = trim($this->config->getSystemValueString('instanceid', ''));
+		if ($instance === '') {
+			$instance = 'local';
+		}
+
+		return self::ISSUER_PREFIX.$instance;
+	}//end previousIssuer()
 }//end class
