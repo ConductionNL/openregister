@@ -1,13 +1,12 @@
-# PRs the pool merge held at 2026-12-26T18:39:06Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-26T19:40:25Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 dossiq#10170 new red: Install packages on a clean instance;
 dossiq#10251 not mergeable (CONFLICTING)
 dossiq#10253 not mergeable (CONFLICTING)
 dossiq#10418 new red: Frontend Tests (unit);
-humaniq#1806 not mergeable (CONFLICTING)
 integriq#5031 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 integriq#5037 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
-integriq#5354 merge refused (clean): gh: Pull Request has merge conflicts (HTTP 405) 
 openregister#16482 not mergeable (CONFLICTING)
+openregister#16492 not mergeable (CONFLICTING)
 openregister#16638 not mergeable (CONFLICTING)
 openregister#16649 not mergeable (CONFLICTING)
 openregister#16913 not mergeable (CONFLICTING)
@@ -15,19 +14,35 @@ openregister#16938 not mergeable (CONFLICTING)
 openregister#17057 new red: Frontend Coverage Newman API Test Suite;
 openregister#17073 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#17143 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+openregister#17218 not mergeable (CONFLICTING)
+openregister#17230 new red: Newman API Test Suite;
+openregister#17296 not mergeable (CONFLICTING)
 openregister#17324 not mergeable (CONFLICTING)
 openregister#17366 not mergeable (CONFLICTING)
+openregister#17371 not mergeable (CONFLICTING)
 openregister#17400 not mergeable (CONFLICTING)
 openregister#17405 new red: Hydra Gates Newman API Test Suite;
 openregister#17422 not mergeable (CONFLICTING)
-openregister#17629 not mergeable (CONFLICTING)
-openregister#17634 not mergeable (CONFLICTING)
-openregister#17655 not mergeable (CONFLICTING)
+openregister#17444 new red: Hydra Gates Newman API Test Suite;
+openregister#17477 not mergeable (CONFLICTING)
+openregister#17486 not mergeable (CONFLICTING)
+openregister#17492 not mergeable (CONFLICTING)
+openregister#17493 not mergeable (CONFLICTING)
+openregister#17529 not mergeable (CONFLICTING)
+openregister#17686 not mergeable (CONFLICTING)
 pipelinq#5589 not mergeable (CONFLICTING)
-pipelinq#5740 merge refused (clean): gh: Pull Request has merge conflicts (HTTP 405) 
+pipelinq#5740 not mergeable (CONFLICTING)
 portaliq#5005 not mergeable (CONFLICTING)
+portaliq#5312 not mergeable (CONFLICTING)
 portaliq#5317 not mergeable (CONFLICTING)
+portaliq#5351 not mergeable (CONFLICTING)
+portaliq#5373 not mergeable (CONFLICTING)
 portaliq#5375 not mergeable (CONFLICTING)
-shillinq#4209 not mergeable (CONFLICTING)
-shillinq#4408 not mergeable (CONFLICTING)
+portaliq#5384 not mergeable (CONFLICTING)
+shillinq#4396 not mergeable (CONFLICTING)
+shillinq#4404 not mergeable (CONFLICTING)
+shillinq#4409 not mergeable (CONFLICTING)
+shillinq#4411 not mergeable (CONFLICTING)
+shillinq#4415 not mergeable (CONFLICTING)
+shillinq#4420 not mergeable (CONFLICTING)
 thematiq#3697 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
