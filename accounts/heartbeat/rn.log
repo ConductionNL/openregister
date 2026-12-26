@@ -13,3 +13,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T14:48:39Z rn-1 run-end 12m reason:other: the depth-50 state clone made fetch hang for 8m; the stories claimed (portaliq#5088, #5134) had only review or live checks left stories:ConductionNL/portaliq#5088,ConductionNL/portaliq#5134
 2026-12-26T14:53:58Z rn-3 end ConductionNL/larpinq#1453,ConductionNL/hermiq#2604 two slices of scenario coverage opened as larpinq#1481 and hermiq#2672
 - 2026-12-26T14:53:58Z rn-3 run-end 6m reason:other: clock-limited, worker stopped after two coverage slices stories:ConductionNL/larpinq#1453,ConductionNL/hermiq#2604
+- 2026-12-26T14:55:03Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
