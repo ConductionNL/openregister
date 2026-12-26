@@ -4364,6 +4364,7 @@ Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Kernel
 Db/BookmarkLinkMapperInterface.php,,Db,,,,,Integrations
 Db/BulkJobMapperInterface.php,,Db,,,,,Processes
 Db/BulkJobMemberMapperInterface.php,,Db,,,,,Processes
+Db/BulkJobMemberReaderInterface.php,,Db,,,,,Processes
 Db/CalendarFeedTokenMapperInterface.php,,Db,,,,,Processes
 Db/CalendarLinkMapperInterface.php,,Db,,,,,Integrations
 Db/CaseItemAuditMapperInterface.php,,Db,,,,,Processes
