@@ -196,6 +196,8 @@ class ExampleSetEventIcs {
 	 * @param string $text The text.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
 	public function parameterValue(string $text): string {
 		return (string) preg_replace('/["\x00-\x08\x0A-\x1F\x7F]/', '', $text);
