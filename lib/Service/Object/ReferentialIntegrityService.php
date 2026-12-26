@@ -47,7 +47,7 @@ use OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
+use OCA\OpenRegister\Db\SqliteCatalogueReader;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Exception\HookStoppedException;
@@ -858,12 +858,9 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function magicTableNames(): array {
-		if (SqliteCatalogue::appliesTo(db: $this->storage->db) === true) {
-			$prefix = $this->storage->db->getPrefix();
-			$names  = array_column(
-				(new SqliteCatalogue(db: $this->storage->db))->tablesLike(pattern: $prefix.'openregister_table_%'),
-				'table_name'
-			);
+		$sqlite = new SqliteCatalogueReader(db: $this->storage->db);
+		if ($sqlite->applies() === true) {
+			$names = $sqlite->tableNamesLike(pattern: $this->storage->db->getPrefix().'openregister_table_%');
 
 			return array_map(
 				static fn (string $name): string => (string) strstr($name, 'openregister_table_'),
