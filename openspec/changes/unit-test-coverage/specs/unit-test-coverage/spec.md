@@ -184,6 +184,7 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - **GIVEN** `CreateFileHandler`, `DeleteFileHandler`, `ReadFileHandler`, `UpdateFileHandler`, `FileCrudHandler`, `FileValidationHandler`, `FolderManagementHandler`, `TaggingHandler`, `FileOwnershipHandler`, `FileSharingHandler`, `FilePublishingHandler`, `DocumentProcessingHandler`, `FileFormattingHandler`
 - **WHEN** file operations are requested
 - **THEN** tests SHALL cover file found vs not found, valid vs rejected file type, folder exists vs needs creation, user-owned vs shared vs system file, and file with/without tags
+- @e2e exclude covered by tests/Unit/Service/File/FileOwnershipHandlerTest.php::testAReadOnlyFileOwnedByTheCallerIsReownedAndSharedBack (phpunit; system-account lookup and creation, user-owned vs already-writable vs foreign file, folder share-back; the other handlers have their own tests in tests/Unit/Service/File)
 
 #### Scenario: GraphQL service tested for schema generation and query resolution
 - **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UploadType`, `UriType`, `UuidType`)
