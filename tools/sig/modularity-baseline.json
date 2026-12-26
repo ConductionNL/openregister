@@ -642,6 +642,7 @@
   "lib/Kernel/Contracts/Core/ViewObjectQueryInterface.php",
   "lib/Kernel/Contracts/Core/ViewerReach.php",
   "lib/Kernel/Contracts/Core/ViewerReachInterface.php",
+  "lib/Kernel/Contracts/Core/VocabularyLabelsInterface.php",
   "lib/Kernel/Contracts/Core/WriteElevationInterface.php",
   "lib/Kernel/Contracts/CreateCandidate.php",
   "lib/Kernel/Contracts/CreateGuardInterface.php",
@@ -1323,10 +1324,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17327,
+  "Core": 17344,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14146,
+  "Kernel": 14147,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2133,7 +2134,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16991,
- "total_loc": 597067,
+ "kernel_loc": 16992,
+ "total_loc": 598899,
  "violation_degree": 0.0018
 }
