@@ -134,8 +134,8 @@ final class ReportSectionWithin {
 
 		$state[$position] = 'busy';
 		$named = self::namedPosition(walk: $walk, position: $position);
-		if ($named !== null) {
-			self::visit(walk: $walk, position: $named, state: $state, order: $order);
+		foreach (array_merge(($named === null) ? [] : [$named], self::expressionPositions(walk: $walk, position: $position)) as $first) {
+			self::visit(walk: $walk, position: $first, state: $state, order: $order);
 		}
 
 		$state[$position] = 'done';
@@ -171,6 +171,34 @@ final class ReportSectionWithin {
 
 		return $named;
 	}//end namedPosition()
+
+	/**
+	 * The positions of the sections a metric section's expression names with WITHIN or GROUPS.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section.
+	 *
+	 * @return list<int> The named sections' positions.
+	 *
+	 * @throws InvalidArgumentException When the expression names a key no section has.
+	 */
+	private static function expressionPositions(array $walk, int $position): array {
+		$expression = (string)($walk['sections'][$position]['expression'] ?? '');
+		if (preg_match_all('/\b(?:WITHIN|GROUPS)\s*\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)/i', $expression, $matches) === 0) {
+			return [];
+		}
+
+		$positions = [];
+		foreach (array_unique($matches[1]) as $key) {
+			if (isset($walk['byKey'][$key]) === false) {
+				throw new InvalidArgumentException(sprintf('Section %d names section "%s" in its expression, which no section has as its key', $position, $key));
+			}
+
+			$positions[] = $walk['byKey'][$key];
+		}
+
+		return $positions;
+	}//end expressionPositions()
 
 	/**
 	 * Whether a section is grouped.

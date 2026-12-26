@@ -12,6 +12,7 @@
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
+ *             | (WITHIN | GROUPS) "(" section key ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
  *
@@ -64,6 +65,20 @@ final class ReportMetricExpression {
 	 * The metric name of a DATEDIFF call, as `evaluate()` hands it to the aggregator.
 	 */
 	public const DATEDIFF = 'datediff';
+
+	/**
+	 * The metric name of a WITHIN call: the size of a named section's key set.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	public const WITHIN = 'within';
+
+	/**
+	 * The metric name of a GROUPS call: the number of groups a named section kept.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	public const GROUPS = 'groups';
 
 	/**
 	 * The units of DATEDIFF, in seconds.
@@ -360,6 +375,10 @@ final class ReportMetricExpression {
 			return $this->parseDateDiff();
 		}
 
+		if (in_array(strtoupper($name), ['WITHIN', 'GROUPS'], true) === true) {
+			return $this->parseSectionCall(name: $name);
+		}
+
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -384,7 +403,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -408,6 +427,26 @@ final class ReportMetricExpression {
 
 		return $this->parseCountCondition(field: $field);
 	}//end parseCountArguments()
+
+	/**
+	 * A WITHIN or GROUPS call: the key of another section of the template.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array{metric: string, field: string, filter: array<string, mixed>}
+	 *
+	 * @throws InvalidArgumentException When the key is missing.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	private function parseSectionCall(string $name): array {
+		$this->expect(operator: '(');
+		$key = $this->take(kinds: ['name'], message: sprintf('%s needs the key of a section', strtoupper($name)));
+		$this->expect(operator: ')');
+
+		$metric = (strtoupper($name) === 'WITHIN') ? self::WITHIN : self::GROUPS;
+		return ['metric' => $metric, 'field' => $key, 'filter' => []];
+	}//end parseSectionCall()
 
 	/**
 	 * The arguments of DATEDIFF: two date fields and an optional unit.

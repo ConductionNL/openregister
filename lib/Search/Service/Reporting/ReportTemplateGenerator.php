@@ -93,15 +93,17 @@ class ReportTemplateGenerator {
 		$sections = $this->sections(template: $template);
 		$byPosition = [];
 		$keys       = [];
+		$sets       = [];
 		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
 			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period);
+			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
 			if (is_string($section['within'] ?? null) === true) {
 				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
 			}
 
 			if (is_string($section['key'] ?? null) === true) {
 				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
+				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
 			}
 
 			$byPosition[$position] = [$current];
@@ -182,12 +184,13 @@ class ReportTemplateGenerator {
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
 	 * @param ReportPeriod         $period   The period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period): array {
+	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period);
+		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
 
 		return [
 			'widget' => [

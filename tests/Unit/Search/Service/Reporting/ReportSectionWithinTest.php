@@ -33,6 +33,20 @@ final class ReportSectionWithinTest extends TestCase {
 		$this->assertSame([0, 1], ReportSectionWithin::computingOrder([['type' => 'total'], ['groupBy' => 'status']]), 'without within the order is the template order');
 	}//end testANamedSectionIsComputedFirstAndTheRestKeepTheirOrder()
 
+	public function testAMetricSectionComesAfterTheSectionsItsExpressionNames(): void {
+		$sections = [
+			['key' => 'status', 'type' => 'metric', 'expression' => 'GROUPS(complete) / within(recentUsers) * 100'],
+			['key' => 'complete', 'groupBy' => 'userId', 'within' => 'recentUsers'],
+			['key' => 'recentUsers', 'groupBy' => 'userId'],
+		];
+
+		$this->assertSame([2, 1, 0], ReportSectionWithin::computingOrder($sections));
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('names section "nobody" in its expression');
+		ReportSectionWithin::computingOrder([['type' => 'metric', 'expression' => 'WITHIN(nobody)']]);
+	}//end testAMetricSectionComesAfterTheSectionsItsExpressionNames()
+
 	public function testOnlyTheMembersOfTheNamedSectionAppearWithTheSizeOfTheSet(): void {
 		$recent   = ['groups' => [['key' => 'anna', 'value' => 3], ['key' => 'bram', 'value' => 1]]];
 		$complete = ['groups' => [['key' => 'anna', 'value' => 5], ['key' => 'cees', 'value' => 5]], 'metric' => 'count'];
