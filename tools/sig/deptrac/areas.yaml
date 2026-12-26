@@ -1262,6 +1262,10 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PatternedTermRun[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMap[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMapBuilder[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PropertyReadTypeTrait[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PurposeBoundTables[.]php$'
