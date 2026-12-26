@@ -7,3 +7,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T12:18:54Z bb-2 end ConductionNL/portaliq#5253 contract page done and rendered at 1440 and 390; PR #5341 (replaces draft #5284) and pipelinq#5709 wait for review
 - 2026-12-26T12:18:54Z bb-2 run-end 30m reason:story-done-next-taken stories:filinq#3175,portaliq#5253
 - 2026-12-26T16:09:35Z bb-2 note shallow clone fetch hung 25m; re-cloned blob:none and continuing
+- 2026-12-26T16:15:41Z bb-2 end ConductionNL/portaliq#5225 checked the archived tab in code (not hidden by the widget), progress comment posted, claim released
+- 2026-12-26T16:15:41Z bb-2 run-end 25m reason:other: 25m lost to a hung shallow-clone fetch of the state branch; reviewed portaliq#5346 and pipelinq#5722 (both approved); no build story finished stories:portaliq#5225
