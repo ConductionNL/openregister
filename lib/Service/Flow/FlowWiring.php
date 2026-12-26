@@ -169,6 +169,7 @@ final class FlowWiring {
 		CurrentFlowRunInterface::class => FlowRunContext::class,
 		ScheduleFlowStoreInterface::class => ScheduleFlowStore::class,
 		ScheduleRefusalReportInterface::class => ScheduleRefusals::class,
+		\OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalsInterface::class => ScheduleRefusals::class,
 		SequenceServiceInterface::class => SequenceService::class,
 		NodeRightsMapInterface::class => FlowNodeRightsGuard::class,
 		ProcessingReadsInterface::class => ReadHistoryService::class,
