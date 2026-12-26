@@ -6161,6 +6161,7 @@ Kernel/Contracts/Core/ObjectAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/PropertyAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectGrantsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ViewerReachInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ViewShareRulesInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RevealInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RequestSecurityInterface.php,,Kernel,,,,,Core
 Service/Rbac/ObjectGrants.php,,Service,,,,,Core
