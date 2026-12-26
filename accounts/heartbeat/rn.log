@@ -183,3 +183,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T22:22:04Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:28:07Z rn-6 end ConductionNL/opencatalogi#3895 4 PRs (#3952, #3953, #3957 open; 3 redundant ones closed), duplicate openregister#17699 closed, story #3958 opened
 - 2026-12-26T22:28:07Z rn-6 run-end 22m reason:other: review queue file was 2.5h stale and every PR I tried was already claimed; slices left need Playwright or were already linked from the test side stories:ConductionNL/opencatalogi#3895,ConductionNL/openregister#17622
+2026-12-26T22:47:25Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:02:23Z rn-3 end ConductionNL/learniq#3655 PupilNames unit test PR #3668
+- 2026-12-26T23:02:23Z rn-3 run-end 45m reason:story-done-next-taken stories:ConductionNL/learniq#3655
