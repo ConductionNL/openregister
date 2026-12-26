@@ -342,7 +342,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return $this->runRecord->finished(run: $run, result: ['refusals' => $hooks], ok: false);
 		}
 
-		return $this->performInstall(run: $run, plan: $plan, password: $password);
+		return $this->performInstall(run: $run, install: ['plan' => $plan, 'password' => $password]);
 	}//end perform()
 
 	/**
@@ -364,13 +364,13 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	/**
 	 * Install the set, run the hooks an unrefused install asks for and hand out the made passwords.
 	 *
-	 * @param array<string, mixed> $run      The running record.
-	 * @param array<string, mixed> $plan     The gathered set.
-	 * @param string               $password The run password, '' for one per new account.
+	 * @param array<string, mixed>                        $run     The running record.
+	 * @param array{plan: array<string, mixed>, password: string} $install The gathered set, and the run password ('' for one per new account).
 	 *
 	 * @return array<string, mixed> The finished record.
 	 */
-	private function performInstall(array $run, array $plan, string $password): array {
+	private function performInstall(array $run, array $install): array {
+		['plan' => $plan, 'password' => $password] = $install;
 		$this->hardening?->recordPlatformAdmins();
 		$plan['refresh'] = (($run['refresh'] ?? false) === true);
 		$adopt           = (array) ($run['adopt'] ?? []);
@@ -383,11 +383,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
-		if ($password !== '') {
-			return $run;
-		}
-
-		return $this->withNewAccounts(run: $run, passwords: $passwords);
+		return ($password !== '') ? $run : $this->withNewAccounts(run: $run, passwords: $passwords);
 	}//end performInstall()
 
 	/**
