@@ -3352,6 +3352,7 @@ components:
       - ".*/lib/AppHost/Observability/ManifestLoader[.]php"
       - ".*/lib/AppHost/Observability/ManifestLookup[.]php"
       - ".*/lib/AppHost/Observability/MetricDescriptor[.]php"
+      - ".*/lib/AppHost/Observability/MetricSampleCache[.]php"
       - ".*/lib/AppHost/Observability/MetricSourceInterface[.]php"
       - ".*/lib/AppHost/Observability/MetricSourceShape[.]php"
       - ".*/lib/AppHost/Observability/MetricSources[.]php"
