@@ -39,7 +39,7 @@ class ReportSectionQuery {
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF and SUMPRODUCT in a calculated metric and status history sections; without it they are refused.
+	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT and status history sections; without it they are refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
@@ -117,7 +117,9 @@ class ReportSectionQuery {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		return $this->objects->statusHistory(source: $source, section: $section, filter: $period->narrow(filter: $source->filter, field: $source->dateField));
+		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+
+		return $this->objects->statusHistory(source: $source, section: $section, filter: $filter);
 	}//end statusHistoryGroups()
 
 	/**
