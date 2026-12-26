@@ -1620,3 +1620,17 @@
 2026-12-26T14:44:48Z planninq feature/refactoring #1769 red told on planninq#1740 (story #1779)
 2026-12-26T14:44:54Z versioniq feature/refactoring #1246 held: new red: Hydra Gates Quality Report;
 2026-12-26T14:44:56Z versioniq feature/refactoring #1246 red told on versioniq#1206 (story #1247)
+2026-12-26T15:42:11Z dossiq feature/refactoring #10170 held: new red: Install packages on a clean instance;
+2026-12-26T15:42:26Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T15:43:08Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T15:43:19Z learniq feature/refactoring #3648 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T15:43:42Z humaniq feature/refactoring #1789 held: new red: Hydra Gates Quality Report;
+2026-12-26T15:43:46Z humaniq feature/refactoring #1789 red told on humaniq#1737 (story #1791)
+2026-12-26T15:44:15Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpstan);
+2026-12-26T15:44:30Z keepiq feature/refactoring #2509 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T15:45:07Z buildiq feature/refactoring #2539 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T15:45:21Z hermiq feature/refactoring #2666 held: new red: PHP Quality (psalm);
+2026-12-26T15:45:38Z stackiq feature/refactoring #3094 held: new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T15:46:12Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-26T15:46:30Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T15:46:45Z planninq feature/refactoring #1769 held: new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
