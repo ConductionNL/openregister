@@ -226,8 +226,8 @@ The system MUST support filtering on `type: array` (JSONB array columns) using P
 #### Scenario: Filter on object property with UUID value
 - **GIVEN** schema `meldingen` with property `melder` of `type: object` containing `{ "value": "uuid-123", "label": "Jan" }`
 - **WHEN** the user filters with `?melder=uuid-123`
-- **THEN** `MagicSearchHandler.applyJsonObjectFilter()` MUST extract the `value` key from the JSONB column and compare it
-- @e2e exclude a query-building rule with no screen of its own (the comparison now lives in `MagicSearchHandler::objectValueMatch()`); covered by tests/Unit/Db/MagicSearchHandlerNestedPathFilterTest.php::testAUuidFilterMatchesTheValueKeyOfAStoredObject (the filter matches a plain uuid and the `"value": "<uuid>"` key of a stored object) (phpunit)
+- **THEN** `MagicSearchHandler::objectValueMatch()` MUST match both a plain uuid and the `"value": "<uuid>"` key of a stored object
+- @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicSearchHandlerNestedPathFilterTest.php::testAUuidFilterMatchesTheValueKeyOfAStoredObject (the filter matches a plain uuid and the `"value": "<uuid>"` key of a stored object) (phpunit)
 
 ### Requirement: Metadata filtering via @self namespace
 The system MUST support filtering on object metadata fields (register, schema, uuid, organisation, owner, application, created, updated, deleted) through the `@self` namespace in the query structure. These map to underscore-prefixed columns in the dynamic tables (`_register`, `_schema`, `_uuid`, etc.).
