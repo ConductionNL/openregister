@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Contract\ObjectFileReaderInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -45,6 +46,7 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
+use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenImporter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -78,6 +80,7 @@ final class ServiceRegistrar {
 		self::registerSeams(context: $context);
 		self::registerUserAndOrganisation(context: $context);
 		self::registerObjectServices(context: $context);
+		SchemaServiceRegistrar::register(context: $context);
 		DeferredFileAccessRegistrar::register(context: $context);
 	}//end register()
 
@@ -353,12 +356,17 @@ final class ServiceRegistrar {
 	/**
 	 * Build the SchemaImportService service.
 	 *
+	 * @param ContainerInterface $container The container, for the live importers.
+	 *
 	 * @return SchemaImportService
 	 */
-	private static function buildSchemaImportService(): SchemaImportService {
-		return new SchemaImportService(
+	private static function buildSchemaImportService(ContainerInterface $container): SchemaImportService {
+		$service = new SchemaImportService(
 			detector: new DialectDetector(),
 			merge: new ThreeWayMerge()
 		);
+		$service->register(importer: $container->get(ObjecttypenImporter::class));
+
+		return $service;
 	}//end buildSchemaImportService()
 }//end class

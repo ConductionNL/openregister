@@ -30,15 +30,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\DraftConflictException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IGroupManager;
 use Throwable;
 
@@ -89,36 +85,66 @@ class DraftPromoter {
 	 */
 	public function promote(DraftVersion $draft, DraftAccess $access, bool $force=false): ObjectEntity {
 		$this->requireMayPromote(access: $access, force: $force);
-		$object = $access->object;
-		$schema = $access->schema;
-
+		$object    = $access->object;
 		$live      = self::dataOf(object: $object);
 		$conflicts = self::conflicts(delta: ($draft->getDelta() ?? []), base: $this->baseData(object: $object, draft: $draft), live: $live);
-		if ($conflicts !== [] && $force === false) {
-			throw new DraftConflictException(conflicts: $conflicts);
-		}
+		self::requireNoConflicts(conflicts: $conflicts, force: $force);
 
 		return $this->inTransaction(
-			work: function () use ($draft, $object, $schema, $live, $conflicts): ObjectEntity {
-				$saved = $this->writes->objects->saveObject(
-					object: $this->drafts->merged(object: $object, draft: $draft),
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $object->getRegister(), schema: $schema),
-						uuid: (string)$object->getUuid()
-					)
-				);
-				$this->writes->auditTrails->recordObjectEvent(
-					event: new ObjectAuditEvent(
-						object: $saved,
-						action: self::AUDIT_ACTION,
-						context: self::auditContext(draft: $draft, live: $live, conflicts: $conflicts)
-					)
-				);
+			work: function () use ($draft, $access, $live, $conflicts): ObjectEntity {
+				$saved = $this->saveMerged(draft: $draft, access: $access);
+				$this->recordPromotion(saved: $saved, context: self::auditContext(draft: $draft, live: $live, conflicts: $conflicts));
 				$this->writes->draftVersions->delete(entity: $draft);
 				return $saved;
 			}
 		);
 	}//end promote()
+
+	/**
+	 * Refuse a promotion over conflicting changes unless it is forced.
+	 *
+	 * @param array<int, array{field: string, draft: mixed, live: mixed}> $conflicts The conflicting fields.
+	 * @param bool                                                        $force     Whether the caller promotes over conflicts.
+	 *
+	 * @return void
+	 *
+	 * @throws DraftConflictException When there are conflicts and the promotion is not forced.
+	 */
+	private static function requireNoConflicts(array $conflicts, bool $force): void {
+		if ($conflicts !== [] && $force === false) {
+			throw new DraftConflictException(conflicts: $conflicts);
+		}
+	}//end requireNoConflicts()
+
+	/**
+	 * Save the published object with the draft's changes merged in, through the normal save path.
+	 *
+	 * @param DraftVersion $draft  The draft.
+	 * @param DraftAccess  $access The published object and its schema.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws Throwable What the save refuses with (validation, hooks).
+	 */
+	private function saveMerged(DraftVersion $draft, DraftAccess $access): ObjectEntity {
+		return $this->writes->saveMerged(
+			merged: $this->drafts->merged(object: $access->object, draft: $draft),
+			published: $access->object,
+			schema: $access->schema
+		);
+	}//end saveMerged()
+
+	/**
+	 * Write the promotion's audit trail row on the saved object.
+	 *
+	 * @param ObjectEntity         $saved   The saved object.
+	 * @param array<string, mixed> $context The audit context of the promotion.
+	 *
+	 * @return void
+	 */
+	private function recordPromotion(ObjectEntity $saved, array $context): void {
+		$this->writes->recordPromotion(saved: $saved, action: self::AUDIT_ACTION, context: $context);
+	}//end recordPromotion()
 
 	/**
 	 * Refuse a caller who may not change the object, or who forces without being an administrator.
@@ -258,12 +284,8 @@ class DraftPromoter {
 	 * @return array<string, mixed>|null
 	 */
 	private function dataAtVersion(ObjectEntity $object, string $version): ?array {
-		try {
-			$atBase = $this->writes->auditTrails->revertObjectWith(
-				identifier: clone $object,
-				options: new RevertOptions(until: $version, overwriteVersion: true)
-			);
-		} catch (Throwable) {
+		$atBase = $this->writes->objectAtVersion(object: $object, version: $version);
+		if ($atBase === null) {
 			return null;
 		}
 

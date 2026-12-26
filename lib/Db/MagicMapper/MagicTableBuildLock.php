@@ -125,6 +125,27 @@ final class MagicTableBuildLock {
 	 * @throws MagicTableBusyException When the lock is not free within the wait.
 	 */
 	private function holdShared(IMemcache $locks, string $table, callable $work): mixed {
+		[$name, $token] = $this->acquireShared(locks: $locks, table: $table);
+
+		try {
+			return $work();
+		} finally {
+			// Only our own lock: one that expired and was taken by another builder stays theirs.
+			$locks->cad($name, $token);
+		}
+	}//end holdShared()
+
+	/**
+	 * Take the shared-cache lock for a table, waiting until it is free.
+	 *
+	 * @param IMemcache $locks The shared cache.
+	 * @param string    $table The table name.
+	 *
+	 * @return array{0: string, 1: string} The lock name and this request's token.
+	 *
+	 * @throws MagicTableBusyException When the lock is not free within the wait.
+	 */
+	private function acquireShared(IMemcache $locks, string $table): array {
 		$name     = $this->lockName(table: $table);
 		$token    = bin2hex(random_bytes(8));
 		$deadline = microtime(true) + $this->wait;
@@ -136,13 +157,8 @@ final class MagicTableBuildLock {
 			usleep(self::POLL_MICROSECONDS);
 		}
 
-		try {
-			return $work();
-		} finally {
-			// Only our own lock: one that expired and was taken by another builder stays theirs.
-			$locks->cad($name, $token);
-		}
-	}//end holdShared()
+		return [$name, $token];
+	}//end acquireShared()
 
 	/**
 	 * Run the work under a PostgreSQL advisory lock.

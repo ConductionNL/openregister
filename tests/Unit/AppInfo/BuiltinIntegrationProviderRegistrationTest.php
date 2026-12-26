@@ -52,7 +52,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface',
 			'OCA\OpenRegister\Db\RegisterMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\ObjectService',
+			'OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface',
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\BuiltinProviders\TagsProvider' => [
@@ -281,13 +281,8 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		],
 		'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner' => [
 		],
-		'OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder' => [
-			'OCA\OpenRegister\Db\SchemaChangelogMapperInterface',
-			'OCP\IUserSession',
-			'Psr\Log\LoggerInterface',
-		],
 		'OCA\OpenRegister\Service\Schema\SchemaVersioningService' => [
-			'OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder',
+			'OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface',
 			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
 			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',

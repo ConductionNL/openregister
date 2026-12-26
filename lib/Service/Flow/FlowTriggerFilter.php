@@ -118,9 +118,7 @@ final class FlowTriggerFilter {
 			return false;
 		}
 
-		if (is_array($config['visibility'] ?? null) === true
-			&& in_array((string)($context['visibility'] ?? ''), $config['visibility'], true) === false
-		) {
+		if ($this->visibilityAccepts(config: $config, context: $context) === false) {
 			return false;
 		}
 
@@ -136,6 +134,22 @@ final class FlowTriggerFilter {
 
 		return true;
 	}//end triggerAccepts()
+
+	/**
+	 * Whether the trigger's `visibility` filter, when it has one, lists the firing's visibility.
+	 *
+	 * @param array<string, mixed> $config  The trigger config.
+	 * @param array<string, mixed> $context The firing's context.
+	 *
+	 * @return bool True when there is no filter or the visibility is listed.
+	 */
+	private function visibilityAccepts(array $config, array $context): bool {
+		if (is_array($config['visibility'] ?? null) === false) {
+			return true;
+		}
+
+		return in_array((string)($context['visibility'] ?? ''), $config['visibility'], true);
+	}//end visibilityAccepts()
 
 	/**
 	 * Whether the change was written by a run of a flow the trigger ignores.

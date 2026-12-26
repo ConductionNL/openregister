@@ -31,8 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
-use Exception;
+use OCA\OpenRegister\Controller\Support\ExportRunFilters;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
@@ -50,21 +49,6 @@ use OCP\IUserSession;
  * Lists the produced exports.
  */
 class ExportRunsController extends Controller {
-	/**
-	 * The query parameters that narrow the listing, in the order they are passed on.
-	 *
-	 * @var array<int, string>
-	 */
-	private const FILTER_KEYS = ['register', 'schema', 'profile', 'source', 'status', 'format', 'actor', 'from', 'until'];
-
-	/**
-	 * The filters that bound the period the export was produced in; they must parse as dates.
-	 *
-	 * @var array<int, string>
-	 */
-	private const PERIOD_KEYS = ['from', 'until'];
-
-
 	/**
 	 * Constructor.
 	 *
@@ -109,68 +93,14 @@ class ExportRunsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$filters = $this->requestedFilters();
-		$refusal = $this->periodRefusal(filters: $filters);
+		$filters = (new ExportRunFilters(request: $this->request))->requested();
+		$refusal = (new ExportRunFilters(request: $this->request))->periodRefusal(filters: $filters);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		return $this->runPage(user: $user, filters: $filters);
 	}//end index()
-
-	/**
-	 * The non-blank filter parameters of the request, as text.
-	 *
-	 * @return array<string, string> The filters, in the order of FILTER_KEYS
-	 */
-	private function requestedFilters(): array {
-		$filters = [];
-		foreach (self::FILTER_KEYS as $key) {
-			$value = $this->request->getParam(key: $key);
-			if ($value !== null && $value !== '') {
-				$filters[$key] = (string)$value;
-			}
-		}
-
-		return $filters;
-	}//end requestedFilters()
-
-	/**
-	 * Refuse a period bound that is not a date: dropping it would widen the list.
-	 *
-	 * @param array<string, string> $filters The requested filters
-	 *
-	 * @return JSONResponse|null A 400 naming the first bound that does not parse, or null
-	 */
-	private function periodRefusal(array $filters): ?JSONResponse {
-		foreach (self::PERIOD_KEYS as $key) {
-			if (isset($filters[$key]) === true && $this->isDate(value: $filters[$key]) === false) {
-				return new JSONResponse(
-					data: ['error' => sprintf('The %s date "%s" is not a date.', $key, $filters[$key])],
-					statusCode: Http::STATUS_BAD_REQUEST
-				);
-			}
-		}
-
-		return null;
-	}//end periodRefusal()
-
-	/**
-	 * Whether a period bound parses as a date.
-	 *
-	 * @param string $value The bound as given
-	 *
-	 * @return bool True when it parses
-	 */
-	private function isDate(string $value): bool {
-		try {
-			new DateTime($value);
-		} catch (Exception) {
-			return false;
-		}
-
-		return true;
-	}//end isDate()
 
 	/**
 	 * List one page of the export runs the caller may see.
@@ -189,7 +119,7 @@ class ExportRunsController extends Controller {
 			query: new ListQuery(
 				limit: max(1, min($limit, 200)),
 				offset: max(0, $offset),
-				filters: array_merge($filters, $this->period(filters: $filters))
+				filters: array_merge($filters, (new ExportRunFilters(request: $this->request))->period(filters: $filters))
 			)
 		);
 
@@ -209,24 +139,6 @@ class ExportRunsController extends Controller {
 			seesEveryRun: $this->rights->seesEveryExportRun(userId: $user->getUID())
 		);
 	}//end viewerOf()
-
-	/**
-	 * The period bounds of the filters as dates.
-	 *
-	 * @param array<string, string> $filters The requested filters, period bounds already checked
-	 *
-	 * @return array<string, DateTime> The bounds present
-	 */
-	private function period(array $filters): array {
-		$period = [];
-		foreach (self::PERIOD_KEYS as $key) {
-			if (isset($filters[$key]) === true) {
-				$period[$key] = new DateTime($filters[$key]);
-			}
-		}
-
-		return $period;
-	}//end period()
 
 	/**
 	 * The listing answer: the runs, the requested page and the filters as given.

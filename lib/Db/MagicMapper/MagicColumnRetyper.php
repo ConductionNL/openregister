@@ -86,6 +86,17 @@ final class MagicColumnRetyper {
 			return [];
 		}
 
+		return $this->orderedJsonbToJson(sync: $sync);
+	}//end orderedJson()
+
+	/**
+	 * On PostgreSQL, retype every ordered-JSON column still stored as jsonb to json.
+	 *
+	 * @param TableStructureSync $sync The table sync.
+	 *
+	 * @return array<string> The column names retyped.
+	 */
+	private function orderedJsonbToJson(TableStructureSync $sync): array {
 		$retyped = [];
 		foreach ($sync->columns->storedAs(declaredType: 'json_ordered', liveTypes: ['jsonb']) as $columnName) {
 			if ($this->retypeToJson(sync: $sync, columnName: $columnName) === true) {
@@ -95,7 +106,7 @@ final class MagicColumnRetyper {
 		}
 
 		return $retyped;
-	}//end orderedJson()
+	}//end orderedJsonbToJson()
 
 	/**
 	 * Move MySQL JSON columns of object-typed properties to checked text.

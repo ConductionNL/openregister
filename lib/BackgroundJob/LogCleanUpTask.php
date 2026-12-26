@@ -21,7 +21,7 @@
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailCleanupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StateHistoryPruningInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
@@ -78,9 +78,9 @@ class LogCleanUpTask extends TimedJob {
 	/**
 	 * The audit trail mapper for database operations
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var AuditTrailMapper
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly AuditTrailMapper $auditTrailMapper;
 
 	/**
 	 * The search trail mapper for database operations
