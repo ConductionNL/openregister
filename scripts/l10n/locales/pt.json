@@ -49,7 +49,9 @@
 		"{property} - {other}": "Two placeholders and a separating dash; nothing translatable.",
 		"Normal": "Same spelling and meaning in Portuguese (normal).",
 		"Token": "Established loan; Portuguese security and API writing uses 'o token' unchanged, and this bundle already writes 'Criar novo token'.",
-		"Monumental": "Same spelling and meaning in Portuguese as an adjective (here: listed as a monument)."
+		"Monumental": "Same spelling and meaning in Portuguese as an adjective (here: listed as a monument).",
+		"beta": "Release-stage label spelled 'beta' in this language.",
+		"Objecttypen API": "Proper name of the Dutch Objecttypen API standard, not translatable."
 	},
 	"corrections": {
 		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",

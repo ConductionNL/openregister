@@ -73,6 +73,10 @@ class ReportSectionQuery {
 			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets);
 		}
 
+		if ($type === 'grouped' && is_string($section['columnBy'] ?? null) === true) {
+			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
+		}
+
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end data()
 

@@ -45,17 +45,20 @@ final class OwnershipPreviousOwnerNotice {
 	 * Tell the previous owner that their record changed hands, and who took it.
 	 *
 	 * Nobody is told when there was no previous owner, when the record was held
-	 * by the system, or when the previous owner is the one who took it.
+	 * by the system, when the previous owner is the one who took it, or when the
+	 * handover is marked quiet for its caller and the previous owner is that caller.
 	 *
-	 * @param OwnedRecord $record   The record, with who held it.
-	 * @param string      $newOwner Who holds it now.
+	 * @param OwnedRecord       $record   The record, with who held it.
+	 * @param OwnershipHandover $handover Who holds it now, and whether the caller is told.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	public function tell(OwnedRecord $record, string $newOwner): void {
-		if ($this->shouldNotify(previousOwner: $record->previousOwner, newOwner: $newOwner) === true) {
+	public function tell(OwnedRecord $record, OwnershipHandover $handover): void {
+		$newOwner = $handover->newOwner;
+		$quiet    = ($handover->quietForCaller === true && $record->previousOwner === $this->caller->uid());
+		if ($quiet === false && $this->shouldNotify(previousOwner: $record->previousOwner, newOwner: $newOwner) === true) {
 			$this->notifier->notifyPreviousOwner(record: $record, subject: $this->handoverSubject(record: $record, newOwner: $newOwner));
 		}
 	}//end tell()
