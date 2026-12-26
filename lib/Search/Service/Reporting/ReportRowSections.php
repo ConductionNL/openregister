@@ -97,29 +97,8 @@ class ReportRowSections {
 			new ReportRowList(section: $section);
 		}
 
-		self::assertMetric(section: $section);
+		ReportMetricLevel::assertMetricSection(section: $section);
 	}//end assertConfig()
-
-	/**
-	 * Parse a metric section's expression and thresholds; a metric with a condition has no expression.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When one of them is malformed.
-	 */
-	private static function assertMetric(array $section): void {
-		if (($section['type'] ?? null) !== 'metric') {
-			return;
-		}
-
-		if (is_string($section['condition'] ?? null) === false) {
-			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		}
-
-		ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-	}//end assertMetric()
 
 	/**
 	 * The render date `TODAY` reads, in the instance time zone; now in UTC without a counter.
@@ -147,7 +126,7 @@ class ReportRowSections {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function scopeFor(ReportSectionSource $source, ReportPeriod $period): ReportReadScope {
-		return (new ReportReadWindow(period: $period, today: $this->today()))->scopeFor(source: $source);
+		return $period->readWindow(today: $this->today())->scopeFor(source: $source);
 	}//end scopeFor()
 
 	/**
