@@ -5620,8 +5620,8 @@
     "evidence": "objectSharing#createShare appinfo/routes.php:103 (lib/Service/Rbac/ObjectSharingService.php); Shares tab src/views/object/ObjectDetails.vue:438 CnObjectAccessTab, rendered by ObjectsIndex.vue:31",
     "change": "object-level-sharing-and-private-scope",
     "requirement": [
-     "openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md :: Access can be granted on a single object",
-     "openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md :: A grant carries a permission, and the verb is enforced where the action happens"
+     "openspec/specs/object-level-sharing/spec.md :: Access can be granted on a single object",
+     "openspec/specs/object-level-sharing/spec.md :: A grant carries a permission, and the verb is enforced where the action happens"
     ],
     "plan": [
      "grants-that-follow-a-slot-a-relation-or-a-reason",

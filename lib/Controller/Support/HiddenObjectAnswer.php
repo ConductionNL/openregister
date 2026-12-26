@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Builds the 404 for an object the caller cannot read.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class HiddenObjectAnswer {
 
@@ -40,7 +40,7 @@ final class HiddenObjectAnswer {
 	 *
 	 * @return JSONResponse A 404.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public static function notFound(): JSONResponse {
 		return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
