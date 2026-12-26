@@ -540,6 +540,7 @@ final class CoreServiceBindings {
 		MoveObjectInterface::class => MoveObject::class,
 		ObjectCacheInvalidationInterface::class => CacheHandler::class,
 		ObjectCacheMaintenanceInterface::class => CacheHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectCacheAdminInterface::class => CacheHandler::class,
 		ObjectEntityCacheInterface::class => CacheHandler::class,
 		ObjectEventGateInterface::class => ObjectEventGate::class,
 		ObjectNameWriterInterface::class => CacheHandler::class,

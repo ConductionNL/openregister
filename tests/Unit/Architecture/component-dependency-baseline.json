@@ -582,7 +582,6 @@
   "lib/Service/ScheduledReportService.php -> lib/Notifications/Db/ScheduledReportMapperInterface.php",
   "lib/Service/ScheduledReportService.php -> lib/Service/Connection/ConnectionReportKind.php",
   "lib/Service/ScheduledReportStores.php -> lib/Notifications/Db/ScheduledReportMapperInterface.php",
-  "lib/Service/Settings/CacheSettingsHandler.php -> lib/Service/Object/ObjectCacheMaintenanceInterface.php",
   "lib/Service/Settings/OwnSettingsChangeRecorder.php -> lib/Service/Rbac/SettingsChangeAuditor.php",
   "lib/Service/SettingsService.php -> lib/Service/SettingsServiceInterface.php",
   "lib/Service/Survey/SurveyRecords.php -> lib/Db/SchemaCatalogInterface.php",
