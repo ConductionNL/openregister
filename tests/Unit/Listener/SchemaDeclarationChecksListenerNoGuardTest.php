@@ -42,6 +42,10 @@ use RuntimeException;
  * unit tests run on the command line, so the changed steps pass.
  *
  * @covers \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\PartyAnnotationRule
+ * @uses \OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck
+ * @uses \OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks
+ * @uses \OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations
