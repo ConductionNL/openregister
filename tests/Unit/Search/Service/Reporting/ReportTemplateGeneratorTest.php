@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(ReportTemplateGenerator::class)]
 #[CoversClass(ReportPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFiscalYear::class)]
 #[CoversClass(ReportSectionRows::class)]
 #[CoversClass(ReportSectionQuery::class)]
 #[CoversClass(ReportSectionSource::class)]
@@ -223,6 +224,14 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
 	}//end testAYearsValueOutsideOneToTwentyIsRefused()
+
+	public function testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod(): void {
+		$template = $this->template();
+		$template['fiscalYearStart'] = 13;
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod()
 
 	public function testATotalSectionIsOneNumber(): void {
 		$report = $this->generatedWidgets($this->template());

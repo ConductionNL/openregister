@@ -105,6 +105,10 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
+		if (array_key_exists('fiscalYearStart', $template) === true) {
+			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
+		}
+
 		$sections = $this->sections(template: $template);
 		$byPosition = [];
 		$keys       = [];
@@ -121,15 +125,7 @@ class ReportTemplateGenerator {
 				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
 			}
 
-			$byPosition[$position] = [];
-			foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
-				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
-			}
-
-			$byPosition[$position][] = $current;
-			foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
-				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $compared);
-			}
+			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
 		}
 
 		ksort($byPosition);
@@ -306,6 +302,30 @@ class ReportTemplateGenerator {
 
 
 
+
+	/**
+	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
+	 *
+	 * @param array<string, mixed>                                        $template The template.
+	 * @param array<string, mixed>                                        $section  The section.
+	 * @param ReportPeriod                                                $period   The requested period.
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current  The section over the requested period.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 */
+	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
+		$blocks = [];
+		foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
+			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+		}
+
+		$blocks[] = $current;
+		foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
+			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
+		}
+
+		return $blocks;
+	}//end periodBlocks()
 
 	/**
 	 * The years before the period a `years` section shows ahead of it, oldest first.
