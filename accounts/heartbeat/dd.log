@@ -1122,3 +1122,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 =======
 2026-12-26T22:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 >>>>>>> 335ec470b5a94fd5ff362304aab889ec808e6afe
+2026-12-26T22:14:06Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
