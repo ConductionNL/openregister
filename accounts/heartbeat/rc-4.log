@@ -231,3 +231,8 @@
 - 2026-12-26T05:50:39Z rc-4 run-end 1m reason:other: PAT belongs to bobdebouwer-conduction (bb), not rc; no GitHub writes allowed stories:none
 2026-12-26T07:50:32Z rc-4 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction verdict=MISMATCH
 - 2026-12-26T07:50:32Z rc-4 run-end 1m reason:other: PAT belongs to bobdebouwer-conduction (bb), not rc; no GitHub writes allowed stories:none
+2026-12-26T21:49:51Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:15:21Z rc-4 end ConductionNL/dossiq#10450 PR dossiq#10484 ready for review
+2026-12-26T22:15:21Z rc-4 end ConductionNL/pipelinq#5650 slice PR pipelinq#5835 (lifecycle test), claim released
+- 2026-12-26T22:15:21Z rc-4 run-end 30m reason:other: tool-limit, review-queue list timed out at 150s and stories were mostly locked by other workers stories:ConductionNL/dossiq#10450,ConductionNL/pipelinq#5650

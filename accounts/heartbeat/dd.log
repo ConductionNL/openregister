@@ -1089,6 +1089,11 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-26T21:03:04Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T21:09:58Z dd-4 end ConductionNL/openregister#16973 Y20 built as #17776 (7 Configuration-to-Core edges gone), Y21 slice 1 as #17779 (3 Platform-to-Processes edges gone), both ready for review; unassigned keepiq#2449 and keepiq#2503 (status:needs-ruben)
 - 2026-12-26T21:09:58Z dd-4 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16973,ConductionNL/keepiq#2449,ConductionNL/keepiq#2503
+- 2026-12-26T21:26:19Z dd-6 end ConductionNL/openregister#17686 conflict resolved (baseline) and FIXED review posted; opened #17764 and built it in #17765 (TextDisclosureRecorderTest on feature/refactoring)
+- 2026-12-26T21:26:19Z dd-6 end ConductionNL/openregister#16959 #17778: 15 service units under the size bound, claim released
+- 2026-12-26T21:26:19Z dd-6 end ConductionNL/openregister#16965 #17783: 3 private units down to two parameters, claim released
+- 2026-12-26T21:26:19Z dd-6 end ConductionNL/openregister#16982 draft #17784: EntityRelationsController write check split, phpmd clean, dependency-rule edges open, claim kept
+- 2026-12-26T21:26:19Z dd-6 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#17686,ConductionNL/openregister#17764,ConductionNL/openregister#16959,ConductionNL/openregister#16965,ConductionNL/openregister#16982
 - 2026-12-26T21:14:04Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:14:44Z dd-3 end ConductionNL/openregister#16983 PR #17773: FlowRunMapper under the phpmd coupling limit (queued-run expiry moved out), ready for review, claim released
 - 2026-12-26T21:14:44Z dd-3 run-end 47m reason:other: 45-minute budget used after one slice; review queue empty stories:ConductionNL/openregister#16983
@@ -1110,3 +1115,13 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T21:49:02Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T21:50:56Z dd-1 end ConductionNL/openregister#16959 PR #17789 into feature/refactoring: 45 service units under the unit size bound (AggregationRunner 33, ExampleSetInstaller 5, FlowRunMigrationService 4, ReferentialIntegrityService 3), claim released
 - 2026-12-26T21:50:56Z dd-1 run-end 37m reason:other: one slice built and handed to review, run time used stories:ConductionNL/openregister#16959
+2026-12-26T21:56:05Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:01:09Z dd-2 end ConductionNL/openregister#16962 PR #17799 ready for review: 196 units under McCabe 5 (152 nullable signatures, 44 splits)
+- 2026-12-26T22:01:09Z dd-2 run-end 41m reason:other: 45-minute budget used after one large slice; review queue had only larger PRs or claimed ones stories:ConductionNL/openregister#16962
+<<<<<<< HEAD
+=======
+2026-12-26T22:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+>>>>>>> 335ec470b5a94fd5ff362304aab889ec808e6afe
+2026-12-26T22:14:06Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:20:01Z dd-5 end review-queue 34 openregister reviews posted (33 APPROVE, 1 FIXED on #17735 with a corrected test link); flagged duplicate PRs #17572/#17591 on story #16994; other repos not reachable from this session (scope openregister and .github only)
+- 2026-12-26T22:20:01Z dd-5 run-end 38m reason:other: review queue for reachable repos worked down to its larger test-coverage PRs; stories:ConductionNL/openregister#16994
