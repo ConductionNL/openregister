@@ -558,3 +558,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:55:54Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:59:18Z jc-8 end ConductionNL/integriq#5162 archive PR integriq#5388 ready for review; claim kept until merge
+2026-12-26T21:59:18Z jc-8 end ConductionNL/launchpad#4661 QUESTION posted (archive and split leftovers), status:needs-ruben, released
+2026-12-26T21:59:18Z jc-8 end ConductionNL/nextcloud-vue#3662 pipelinq swept, two contrast fixes in pipelinq#5834; dossiq clean at 1440; released
+- 2026-12-26T21:59:18Z jc-8 run-end 46m reason:other: time used, review queue empty stories:ConductionNL/integriq#5162,ConductionNL/launchpad#4661,ConductionNL/nextcloud-vue#3662
