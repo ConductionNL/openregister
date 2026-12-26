@@ -626,3 +626,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T20:23:48Z cx-6 end ConductionNL/openregister#17742 PR #17743 into main: superseded approval-chain requirement removed from workflow-operations, scenarios mapped to flow-approval-consolidation; archive follows the merge
 2026-12-26T20:23:48Z cx-6 end ConductionNL/openregister#17738 QUESTION posted (status:needs-ruben): hash-chain part settled by ADR-003, five other scenarios need build-or-drop decision
 - 2026-12-26T20:23:48Z cx-6 run-end 31m reason:other: corrects the 26m line above; review queue empty all run; four PRs opened (#17729, #17736, #17741, #17743), three stories filed (#17738, #17739, #17742) stories:ConductionNL/openregister#17612,ConductionNL/openregister#17037,ConductionNL/openregister#17739,ConductionNL/openregister#17742,ConductionNL/openregister#17738
+2026-12-26T20:25:57Z cx-1 start
+pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
