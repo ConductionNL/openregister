@@ -133,6 +133,20 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 2026-12-26T03:19:36Z ag-6 end ConductionNL/keepiq#2459 PR #2505 five flagged units split, awaiting review
 - 2026-12-26T03:19:36Z ag-6 run-end 27m reason:other: context getting long after a slow start; no ready story was buildable in one run except keepiq#2459 stories:ConductionNL/keepiq#2459
 - 2026-12-26T03:22:04Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T03:25:03Z ag-1 end ConductionNL/openregister#17267 released: depends on unmerged #17265 and #17271, progress comment posted
+- 2026-12-26T03:25:03Z ag-1 run-end 28m reason:other: no buildable story left in one run (review queue empty, my claimed stories are done or waiting on others, #17267 blocked on open PRs) stories:ConductionNL/openregister#17267
+2026-12-26T03:28:41Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T03:31:15Z ag-2 end none no new PR: nextcloud-vue#3685 (PR #3686 approved), stackiq#3087, portaliq#5224, openregister#17267 were already done or blocked; versioniq#1208 needs gate 122 output, not available here
+- 2026-12-26T03:31:15Z ag-2 run-end 8m reason:other: no buildable unclaimed story; every candidate was already built, blocked on unmerged PRs or needed the live instance stories:none
+2026-12-26T03:38:51Z ag-8 end ConductionNL/versioniq#1235 review CHANGES: psalm 7 bump reports ~284 errors where psalm 6 on main reports none
+2026-12-26T03:38:51Z ag-8 end ConductionNL/buildiq#2621 PR #2640 clears the promotion's phpcs and phpmd findings (head 60e20777)
+2026-12-26T03:38:51Z ag-8 end ConductionNL/buildiq#2633 last two bootstrap floor units in PR #2640
+2026-12-26T03:38:51Z ag-8 end ConductionNL/versioniq#1219 closed: promotion #1215 merged (d1e68ff6)
+- 2026-12-26T03:38:51Z ag-8 run-end 35m reason:other: review queue empty, remaining stories claimed by live workers or waiting on review/merge, too little time for a new story stories:ConductionNL/versioniq#1235,ConductionNL/buildiq#2621,ConductionNL/buildiq#2633,ConductionNL/versioniq#1219
+2026-12-26T03:38:20Z ag-3 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T03:43:14Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-26T03:44:20Z ag-7 end ConductionNL/thematiq#3792 PR #3800 ready for review: footer spacing fixed, order and icon already fixed on main by 571bb920, Playwright check added
 2026-12-26T03:44:20Z ag-7 end ConductionNL/.github#1220 loopback verified on the stack from #1221 (8 workers 0.98s, 1 worker timeout); #1221 waits for review
 2026-12-26T03:44:20Z ag-7 end ConductionNL/openregister#17232 draft PR #17292: paged sweep plus resume cursor; measurement and check:strict next
