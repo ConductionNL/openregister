@@ -40,7 +40,7 @@ final class ReportSectionQueryCurrentValueTest extends TestCase {
 			$this->createMock(TimeseriesRequestValidator::class)
 		);
 
-		return new ReportSectionQuery($services, null, $filter);
+		return new ReportSectionQuery($services, null, null, $filter);
 	}//end query()
 
 	private function filter(): ReportCurrentValueFilter {

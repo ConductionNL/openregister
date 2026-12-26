@@ -30,6 +30,7 @@ that returns all cached chart/statistic/register state to its initial shape.
 - **WHEN** `preload()` is called twice in succession
 - **THEN** the parallel fetch set MUST execute only on the first call
 - **AND** `isInitialized` MUST be set to `true` after the first successful run
+- @e2e exclude {the store state has no screen of its own; asserted by jest:src/store/modules/dashboard.preload.spec.js 'a preload after initialisation sends nothing' and 'two concurrent preloads share one set of requests' (one request per source, isInitialized true)}
 
 #### Scenario: Reset returns cached state to its initial shape
 
@@ -146,6 +147,7 @@ MUST be rejected as a no-op (with a warning) rather than partially applied.
 - **WHEN** `applyView(view, searchStore)` is called
 - **THEN** each corresponding `searchStore.set*` setter SHALL be invoked with the configuration value
 - **AND** `setActiveView(view)` SHALL be called so the view becomes the active view
+- @e2e exclude {the store state has no screen of its own; asserted by jest:src/store/modules/viewsSearchState.scenarios.spec.js 'applying a complete saved view calls every setter with its value and makes it active'}
 
 #### Scenario: Partial configuration applies only present facets
 
@@ -153,6 +155,7 @@ MUST be rejected as a no-op (with a warning) rather than partially applied.
 - **WHEN** `applyView` is called
 - **THEN** only `setSelectedRegisters` and `setSearchTerms` SHALL be invoked
 - **AND** the other search-store facets SHALL be left untouched
+- @e2e exclude {the store state has no screen of its own; asserted by jest:src/store/modules/viewsSearchState.scenarios.spec.js 'a partial configuration applies only the facets it carries' (only setSelectedRegisters and setSearchTerms are called)}
 
 #### Scenario: View without configuration is a guarded no-op
 
@@ -177,6 +180,7 @@ defaults to `'auto'`, pagination to `{ page: 1, limit: 20 }`).
 - **WHEN** `createViewFromSearchState(searchStore, 'My view', 'desc', false, true)` is called
 - **THEN** the returned object SHALL carry `name: 'My view'`, `description: 'desc'`, `isDefault: false`, `isPublic: true`
 - **AND** its `configuration` SHALL mirror the search store's current registers, schemas, source, searchTerms, facetFilters, enabledFacets, advancedFilters, pagination, sorting, and columns
+- @e2e exclude {the store state has no screen of its own; asserted by jest:src/store/modules/viewsSearchState.scenarios.spec.js 'capturing the current search state carries the metadata and mirrors every selector' (metadata is passed as one details object since the signature change)}
 
 #### Scenario: Empty selectors fall back to defaults
 
@@ -185,6 +189,7 @@ defaults to `'auto'`, pagination to `{ page: 1, limit: 20 }`).
 - **THEN** the returned `configuration.source` SHALL be `'auto'`
 - **AND** `configuration.pagination` SHALL be `{ page: 1, limit: 20 }`
 - **AND** array selectors SHALL default to `[]` and object selectors to `{}`
+- @e2e exclude {the store state has no screen of its own; asserted by jest:src/store/modules/viewsSearchState.scenarios.spec.js 'empty selectors fall back to auto, the first page of 20, empty lists and empty objects'}
 
 ### Requirement: Views are loaded via route-level code splitting
 
