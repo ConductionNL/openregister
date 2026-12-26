@@ -14,7 +14,7 @@
  * @version GIT: <git_id>
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Throwable;
 /**
  * Loads a record and its schema for a record category write.
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 final class RecordWithSchemaReader {
 
@@ -40,7 +40,7 @@ final class RecordWithSchemaReader {
 	 * @param ObjectReaderInterface $reader       Loads the record.
 	 * @param SchemaMapperInterface $schemaMapper Loads the record's schema.
 	 *
-	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectReaderInterface $reader,
@@ -55,7 +55,7 @@ final class RecordWithSchemaReader {
 	 *
 	 * @return array{0: ObjectEntity, 1: Schema}|null The record and its schema.
 	 *
-	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function find(string $id): ?array {
 		try {
