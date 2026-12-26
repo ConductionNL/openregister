@@ -274,3 +274,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T11:36:21Z rc-1 end ConductionNL/portaliq#5107 stack built, spec check green, render check seeded-portal still open (claim kept)
 - 2026-12-26T11:36:21Z rc-1 run-end 40m reason:other: context spent on stack setup, hermiq#2469 sent back for split stories:ConductionNL/portaliq#5107
+2026-12-26T11:36:52Z rc-7 end ConductionNL/integriq#5281 PR #5324 brings tempo-leave v2 (settings before the explode, keep leaveRow) into the package; 512 MB measurement and settings-driven slice size still open
+2026-12-26T11:36:52Z rc-7 end ConductionNL/decidiq#3270 phpstan red is diff-scope trait false positive; fix in ConductionNL/.github#1244 (story .github#1243); re-run #3269 after merge
+2026-12-26T11:36:52Z rc-7 reviews APPROVE integriq#5318 #5319 #5320 #5321 openregister#17394 (conflict resolved, identical to author's merge)
+- 2026-12-26T11:36:52Z rc-7 run-end 40m reason:other: run time used, review queue empty stories:ConductionNL/integriq#5281,ConductionNL/decidiq#3270,ConductionNL/.github#1243
