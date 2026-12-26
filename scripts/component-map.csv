@@ -3412,6 +3412,7 @@ Service/ObjectSource/DbalRowWriter.php,,Service,,,,,Core
 Service/ObjectSource/DbalSourceConnector.php,,Service,,,,,Core
 Service/ObjectSource/DbalSelectStatements.php,,Service,,,,,Core
 Service/ObjectSource/DbalRowReader.php,,Service,,,,,Core
+Service/ObjectSource/DbalSourceResolver.php,,Service,,,,,Core
 Service/ObjectSource/DbalStatement.php,20,Service,Service,Service/ObjectSource/DbalStatement.php,0,,Core
 Service/ObjectSource/DbalWriteException.php,32,Service,Service,Service/ObjectSource/DbalWriteException.php,0,437,Core
 Service/ObjectSource/DeckObjectSourceProvider.php,126,Service,Service,Service/ObjectSource/DeckObjectSourceProvider.php,0,,Core

@@ -46,7 +46,6 @@ use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 
 /**
  * Read-only object-source provider backed by an external SQL database.
@@ -67,6 +66,13 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @var DbalAggregator
 	 */
 	private readonly DbalAggregator $aggregator;
+
+	/**
+	 * Resolves a schema's configured database source and its scalar columns.
+	 *
+	 * @var DbalSourceResolver
+	 */
+	private readonly DbalSourceResolver $resolver;
 
 	/**
 	 * Runs the find, list and count reads and counts their outcome on the breaker.
@@ -141,6 +147,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->rowWriter    = new DbalRowWriter(config: $this->sourceConfig, payload: $this->writePayload);
 		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
 		$this->aggregator  = new DbalAggregator(logger: $logger);
+		$this->resolver    = new DbalSourceResolver(sources: $sources, config: $this->sourceConfig, logger: $logger);
 		$this->selects     = new DbalSelectStatements(config: $this->sourceConfig, queryGuard: $guards->queryGuard);
 		$this->reader      = new DbalRowReader(
 			selects: $this->selects,
@@ -273,7 +280,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return DbalTarget|null The opened table, or null when unresolvable/unreachable.
 	 */
 	private function openForFind(DbalObjectRef $ref): ?DbalTarget {
-		$context = $this->resolveContext(config: $ref->config, schema: $ref->schema);
+		$context = $this->resolver->resolveContext(config: $ref->config, schema: $ref->schema);
 		if ($context === null) {
 			return null;
 		}
@@ -332,7 +339,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return ObjectEntity[] The matching virtual objects (possibly empty).
 	 */
 	private function listObjects(DbalObjectRef $ref, array $query): array {
-		$context = $this->resolveContext(config: $ref->config, schema: $ref->schema);
+		$context = $this->resolver->resolveContext(config: $ref->config, schema: $ref->schema);
 		if ($context === null) {
 			return [];
 		}
@@ -417,7 +424,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DbalObjectSourceException On an unreachable DB (503) or query error (502).
 	 */
 	private function countObjects(DbalObjectRef $ref, array $query): int {
-		$context = $this->resolveContext(config: $ref->config, schema: $ref->schema);
+		$context = $this->resolver->resolveContext(config: $ref->config, schema: $ref->schema);
 		if ($context === null) {
 			return 0;
 		}
@@ -487,7 +494,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
-		return $this->resolveContext(config: $ref->config, schema: $ref->schema);
+		return $this->resolver->resolveContext(config: $ref->config, schema: $ref->schema);
 	}//end aggregationContext()
 
 	/**
@@ -524,90 +531,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		return $this->connector->connectUnlessDriverMissing(source: $source);
 	}//end aggregationConnection()
-
-	/**
-	 * Resolve the backing source and the allowlisted scalar column set.
-	 *
-	 * @param array<string, mixed> $config The object-source config block.
-	 * @param Schema $schema The sourced schema.
-	 *
-	 * @return array{0: SourceInterface, 1: array<int, string>}|null [source, columns] or null when unresolvable.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function resolveContext(array $config, Schema $schema): ?array {
-		$source = $this->resolveSource(config: $config);
-		if ($source === null) {
-			$this->logger->warning('[ObjectSource:dbal-source] no source resolved for schema ' . (string)$schema->getSlug());
-			return null;
-		}
-
-		return [$source, $this->sourceConfig->scalarColumns(schema: $schema)];
-	}//end resolveContext()
-
-	/**
-	 * Load the backing database source referenced by the config `sourceId`.
-	 *
-	 * A `Source` referenced this way is a SYSTEM capability lookup, not a
-	 * tenant-owned read: `sourceId` names shared infrastructure config (a
-	 * database connection) that a schema's own `x-openregister-object-source`
-	 * declares, and the schema's read RBAC is already enforced by
-	 * `ObjectService::paginateObjectSource()` before this provider ever runs.
-	 * Resolving the Source row itself via `ConnectedSourcesInterface::forSystem()`
-	 * deliberately skips the caller's active-organisation filter — scoping the
-	 * Source row by the reader's org adds no isolation (the caller never sees
-	 * the Source, only the objects it serves for a schema they were already
-	 * cleared to read) and previously broke every dbal-backed schema whose
-	 * Source lived in a different organisation, most visibly under
-	 * `saasMode: true` (openregister#2089).
-	 *
-	 * @param array<string, mixed> $config The object-source config block.
-	 *
-	 * @return SourceInterface|null The source, or null when not found / not a database source.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/specs/dbal-source-resolution-system-context/spec.md
-	 */
-	private function resolveSource(array $config): ?SourceInterface {
-		$sourceId = (string)($config['sourceId'] ?? '');
-		if ($sourceId === '') {
-			return null;
-		}
-
-		$source = $this->loadSource(sourceId: $sourceId);
-		if (self::isDatabaseSource(source: $source) === false) {
-			return null;
-		}
-
-		return $source;
-	}//end resolveSource()
-
-	/**
-	 * Load a source by id in system context; a source that cannot be loaded is logged and answers null.
-	 *
-	 * @param string $sourceId The source id.
-	 *
-	 * @return SourceInterface|null The source, or null when it cannot be loaded.
-	 */
-	private function loadSource(string $sourceId): ?SourceInterface {
-		try {
-			return $this->sources->forSystem(sourceId: $sourceId);
-		} catch (Throwable $e) {
-			$this->logger->warning('[ObjectSource:dbal-source] could not load source "' . $sourceId . '": ' . $e->getMessage());
-			return null;
-		}
-	}//end loadSource()
-
-	/**
-	 * Whether a loaded source is a database source.
-	 *
-	 * @param SourceInterface|null $source The loaded source.
-	 *
-	 * @return bool
-	 */
-	private static function isDatabaseSource(?SourceInterface $source): bool {
-		return $source !== null && (string)$source->getType() === 'database';
-	}//end isDatabaseSource()
 
 	/**
 	 * Map a fetched row onto a non-persisted virtual ObjectEntity.
@@ -885,7 +808,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws \RuntimeException When the source is missing or not writable (read-only rejection).
 	 */
 	private function writableSource(DbalObjectRef $ref): SourceInterface {
-		$source = $this->resolveSource(config: $ref->config);
+		$source = $this->resolver->resolveSource(config: $ref->config);
 		if ($source === null) {
 			// Fail closed: an unresolvable source can never authorize a write.
 			throw new RuntimeException($this->readOnlyError(schema: $ref->schema));
