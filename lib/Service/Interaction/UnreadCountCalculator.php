@@ -273,10 +273,32 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 			return null;
 		}
 
-		if (is_int($value) === true || (is_string($value) === true && ctype_digit($value) === true)) {
+		if (self::isTimestamp(value: $value) === true) {
 			return (new DateTime())->setTimestamp((int)$value);
 		}
 
+		return self::parsed(value: $value);
+	}//end toMoment()
+
+	/**
+	 * Whether a stored moment is a unix timestamp: an integer or a string of digits.
+	 *
+	 * @param mixed $value The entry's moment.
+	 *
+	 * @return bool
+	 */
+	private static function isTimestamp(mixed $value): bool {
+		return is_int($value) === true || (is_string($value) === true && ctype_digit($value) === true);
+	}//end isTimestamp()
+
+	/**
+	 * An ISO or other date string as a moment, null when it is not a string or does not parse.
+	 *
+	 * @param mixed $value The entry's moment.
+	 *
+	 * @return DateTime|null
+	 */
+	private static function parsed(mixed $value): ?DateTime {
 		if (is_string($value) === false) {
 			return null;
 		}
@@ -286,7 +308,6 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 		} catch (\Throwable $e) {
 			return null;
 		}
-
-	}//end toMoment()
+	}//end parsed()
 
 }//end class

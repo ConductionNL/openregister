@@ -75,20 +75,34 @@ final class MagicColumnNullability {
 	 * @return bool Whether the statement succeeded.
 	 */
 	private function changeColumn(MagicNullabilityChange $change, array $column): bool {
-		[$columnName, $columnDef] = $column;
+		$columnName = $column[0];
 		$this->logger->debug(
 			message: $change->announcement(),
 			context: ['tableName' => $change->sync->tableName, 'columnName' => $columnName]
 		);
-		$sql = $change->sync->columnSql();
 
 		return $this->ddl->attempt(
-			sql: $change->statement(
-				columnName: $columnName,
-				sqlType: $sql->type(type: $columnDef['type'], column: $columnDef),
-				check: $sql->check(type: $columnDef['type'], name: $columnName)
-			),
+			sql: $this->statementFor(change: $change, column: $column),
 			failure: new MagicDdlFailure(message: $change->failureMessage(), context: ['columnName' => $columnName])
 		);
 	}//end changeColumn()
+
+	/**
+	 * The ALTER statement that changes one column's nullability.
+	 *
+	 * @param MagicNullabilityChange $change The change.
+	 * @param array                  $column Pair of column name and required definition.
+	 *
+	 * @return string The SQL.
+	 */
+	private function statementFor(MagicNullabilityChange $change, array $column): string {
+		[$columnName, $columnDef] = $column;
+		$sql = $change->sync->columnSql();
+
+		return $change->statement(
+			columnName: $columnName,
+			sqlType: $sql->type(type: $columnDef['type'], column: $columnDef),
+			check: $sql->check(type: $columnDef['type'], name: $columnName)
+		);
+	}//end statementFor()
 }//end class

@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\BulkTranslationService
+ * @uses \OCA\OpenRegister\Service\PropertyTranslator
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\TranslationEdit

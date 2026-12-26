@@ -26,8 +26,8 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -36,8 +36,6 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -69,34 +67,13 @@ use Symfony\Component\Uid\Uuid;
 class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 	use ColumnFiltersTrait;
-	use MultiTenancyTrait;
 
 	/**
-	 * Organisation mapper for multi-tenancy
+	 * Multi-tenancy and RBAC checks, bound to this table (Core's port).
 	 *
-	 * Used to get active organisation and apply organisation filters.
-	 *
-	 * @var OrganisationMapperInterface Organisation mapper instance
+	 * @var MapperTenancyInterface
 	 */
-	protected OrganisationMapperInterface $organisationMapper;
-
-	/**
-	 * User session for current user
-	 *
-	 * Used to determine current user context for RBAC filtering.
-	 *
-	 * @var IUserSession User session instance
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Group manager for RBAC
-	 *
-	 * Used to check user group memberships for access control.
-	 *
-	 * @var IGroupManager Group manager instance
-	 */
-	private readonly IGroupManager $groupManager;
+	private MapperTenancyInterface $tenancy;
 
 	/**
 	 * Enabled webhooks per organisation-filtered query, each with the time it expires.
@@ -129,8 +106,8 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * Calls parent constructor to set up base mapper functionality.
 	 *
 	 * @param IDBConnection                          $db                Database connection
-	 * @param TenancyServices                        $tenancy           Organisation mapper, user session and groups for multi-tenancy and RBAC
-	 * @param IAppConfig                             $appConfig         App configuration for multitenancy settings, read by MultiTenancyTrait
+	 * @param MapperTenancyInterface                 $tenancy           Multi-tenancy and RBAC checks (Core's port)
+	 * @param IAppConfig                             $appConfig         App configuration for the multitenancy settings, handed to the port
 	 * @param WebhookInterceptionCacheInterface|null $interceptionCache Interception-flag cache invalidated on webhook CRUD;
 	 *                                                                  null skips invalidation (no cache backend)
 	 * @param SecretAtRest|null                      $secrets           Encrypts the signing secret at rest; null stores it as given
@@ -139,15 +116,14 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 */
 	public function __construct(
 		IDBConnection $db,
-		TenancyServices $tenancy,
-		protected IAppConfig $appConfig,
+		MapperTenancyInterface $tenancy,
+		IAppConfig $appConfig,
 		private readonly ?WebhookInterceptionCacheInterface $interceptionCache = null,
 		private readonly ?SecretAtRest $secrets = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_webhooks', entityClass: Webhook::class);
-		$this->organisationMapper = $tenancy->organisationMapper;
-		$this->userSession = $tenancy->userSession;
-		$this->groupManager = $tenancy->groupManager;
+		// No logger: this mapper never handed the trait one, so the port gets none either.
+		$this->tenancy = $tenancy->forTable(tableName: 'openregister_webhooks', appConfig: $appConfig);
 	}//end __construct()
 
 	/**
@@ -190,7 +166,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		$this->applyColumnFilters(qb: $qb, filters: $filters);
 
 		// Users only see webhooks from their organisation.
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationFilter(qb: $qb);
 
 		return $qb;
 	}//end listQuery()
@@ -225,7 +201,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 		// Step 3: Apply organisation filter for multi-tenancy.
 		// This ensures users can only access webhooks from their organisation.
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationFilter(qb: $qb);
 
 		// Step 4: Execute query and return single entity.
 		return $this->findEntity(query: $qb);
@@ -274,7 +250,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			->where($qb->expr()->eq('enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)));
 
 		// Apply organisation filter.
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationFilter(qb: $qb);
 
 		return $qb;
 	}//end enabledQuery()
@@ -341,7 +317,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			->where($qb->expr()->eq('owner', $qb->createNamedParameter($uid)))
 			->orderBy('id', 'ASC');
 
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationFilter(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findOwnedBy()
@@ -444,14 +420,14 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	#[\Override]
 	public function insert(Entity $entity): Entity {
 		// Verify RBAC permission to create.
-		$this->verifyRbacPermission(action: 'create', entityType: 'webhook');
+		$this->tenancy->verifyRbacPermission(action: 'create', entityType: 'webhook');
 
 		if ($entity instanceof Webhook) {
 			self::stampNew(webhook: $entity);
 		}
 
 		// Auto-set organisation from active session.
-		$this->setOrganisationOnCreate(entity: $entity);
+		$this->tenancy->setOrganisationOnCreate(entity: $entity);
 
 		$this->sealSecret(entity: $entity);
 		try {
@@ -503,10 +479,10 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	#[\Override]
 	public function update(Entity $entity): Entity {
 		// Verify RBAC permission to update.
-		$this->verifyRbacPermission(action: 'update', entityType: 'webhook');
+		$this->tenancy->verifyRbacPermission(action: 'update', entityType: 'webhook');
 
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		if ($entity instanceof Webhook) {
 			$entity->setUpdated(new DateTime());
@@ -582,10 +558,10 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	#[\Override]
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete.
-		$this->verifyRbacPermission(action: 'delete', entityType: 'webhook');
+		$this->tenancy->verifyRbacPermission(action: 'delete', entityType: 'webhook');
 
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		$deleted = parent::delete(entity: $entity);
 
