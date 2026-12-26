@@ -33,6 +33,11 @@ use InvalidArgumentException;
 
 /**
  * Runs one template section with the caller's rights and shapes its groups.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The dispatcher over every section type; each type's
+ *   own work already lives in its own class (pivot, metric level, date difference, relation groups).
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 class ReportSectionQuery {
 	/**
@@ -40,10 +45,12 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
+	 * @param ReportRelationGroups|null     $relationGroups Counts a section grouped by a relation path; without it such a section is refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportDateDifference $dates = null,
+		private readonly ?ReportRelationGroups $relationGroups = null,
 	) {
 	}//end __construct()
 
@@ -88,6 +95,8 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
@@ -97,11 +106,37 @@ class ReportSectionQuery {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
 
+		if (ReportRelationGroups::groupsBy(groupBy: (string)$section['groupBy']) === true) {
+			$relationGroups = $this->relationGroups(section: $section, source: $source, filter: $filter);
+			return (new ReportSectionRows())->withListedRows(groups: $relationGroups, rows: ($section['rows'] ?? []));
+		}
+
 		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
 		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
 	}//end aggregateGroups()
+
+	/**
+	 * The groups of a section grouped by a relation path.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return list<array{key: string, value: int}>
+	 *
+	 * @throws InvalidArgumentException When no relation reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function relationGroups(array $section, ReportSectionSource $source, array $filter): array {
+		if ($this->relationGroups === null) {
+			throw new InvalidArgumentException('Grouping by a relation path is not available here');
+		}
+
+		return $this->relationGroups->groups(source: $source, section: $section, filter: $filter);
+	}//end relationGroups()
 
 	/**
 	 * A calculated metric: the expression's value over the period, rounded, with its level.

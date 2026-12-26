@@ -1,0 +1,228 @@
+<?php
+
+/**
+ * OpenRegister ReportRelationPaths
+ *
+ * Reads a field of a related object for a report: `<relation>.<field>`.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\Reporting;
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
+
+/**
+ * Fills relation paths on report rows, one batched read per relation.
+ *
+ * A relation path is `<relation>.<field>`: the first segment is a property of
+ * the source schema that references another schema, the rest a field of the
+ * related object. Related objects are read with the caller's rights. An empty
+ * relation, a missing related object or one the caller may not read gives
+ * null, so no field of an unreadable object reaches the row.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ */
+class ReportRelationPaths {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ReportRowReader $reader Reads the related objects with the caller's rights.
+	 */
+	public function __construct(
+		private readonly ReportRowReader $reader,
+	) {
+	}//end __construct()
+
+	/**
+	 * The relation and the related field of a path, or null for a plain field.
+	 *
+	 * Metadata (`@self.x`, `_x`) and names without a dot are not relation paths.
+	 *
+	 * @param string $field The field as a section names it.
+	 *
+	 * @return array{relation: string, field: string}|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public static function split(string $field): ?array {
+		if (str_starts_with($field, '@self.') === true || str_starts_with($field, '_') === true) {
+			return null;
+		}
+
+		$dot = strpos($field, '.');
+		if ($dot === false || $dot === 0 || $dot === strlen($field) - 1) {
+			return null;
+		}
+
+		return ['relation' => substr($field, 0, $dot), 'field' => substr($field, $dot + 1)];
+	}//end split()
+
+	/**
+	 * The fields a section reads on its own source: a path reads its relation.
+	 *
+	 * @param list<string> $fields The fields as the section names them.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function sourceFields(array $fields): array {
+		$own = [];
+		foreach ($fields as $field) {
+			$path = self::split(field: $field);
+			$own[] = ($path['relation'] ?? $field);
+		}
+
+		return array_values(array_unique($own));
+	}//end sourceFields()
+
+	/**
+	 * The rows with every relation path among the fields set, keyed by the path.
+	 *
+	 * @param Register                         $register The source register.
+	 * @param Schema                           $schema   The source schema.
+	 * @param list<array<string, mixed>>       $rows     The source objects.
+	 * @param list<string>                     $fields   The fields the section reads; plain ones are left alone.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When a path's first segment is not a relation of the schema.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function fill(Register $register, Schema $schema, array $rows, array $fields): array {
+		$byRelation = [];
+		foreach ($fields as $field) {
+			$path = self::split(field: $field);
+			if ($path !== null) {
+				$byRelation[$path['relation']][$field] = $path['field'];
+			}
+		}
+
+		foreach ($byRelation as $relation => $paths) {
+			$related = $this->related(register: $register, schema: $schema, rows: $rows, request: ['relation' => $relation, 'fields' => array_values($paths)]);
+			foreach ($rows as $index => $row) {
+				$target = ($related[(string)self::relatedId(value: ($row[$relation] ?? null))] ?? null);
+				foreach ($paths as $path => $relatedField) {
+					$rows[$index][$path] = null;
+					if ($target !== null) {
+						$rows[$index][$path] = ReportRowFields::valueOf(row: $target, field: $relatedField);
+					}
+				}
+			}
+		}
+
+		return $rows;
+	}//end fill()
+
+	/**
+	 * The readable related objects of one relation, by id, in one read.
+	 *
+	 * @param Register                   $register The source register.
+	 * @param Schema                     $schema   The source schema.
+	 * @param list<array<string, mixed>> $rows     The source objects.
+	 * @param array{relation: string, fields: list<string>} $request The relation and the related fields read.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When the relation is not a relation of the schema.
+	 */
+	private function related(Register $register, Schema $schema, array $rows, array $request): array {
+		$targetRef = self::targetRef(schema: $schema, relation: $request['relation']);
+		$ids = [];
+		foreach ($rows as $row) {
+			$id = self::relatedId(value: ($row[$request['relation']] ?? null));
+			if ($id !== null) {
+				$ids[$id] = true;
+			}
+		}
+
+		if ($ids === []) {
+			return [];
+		}
+
+		[$targetRegister, $target] = $this->reader->pair(registerRef: (string)$register->getId(), schemaRef: $targetRef);
+		$byId = [];
+		try {
+			$found = $this->reader->rows(register: $targetRegister, schema: $target, filter: ['_ids' => array_keys($ids)], fields: $request['fields']);
+			foreach ($found as $object) {
+				$uuid = ($object['@self']['uuid'] ?? $object['@self']['id'] ?? $object['id'] ?? null);
+				if (is_string($uuid) === true && isset($ids[$uuid]) === true) {
+					$byId[$uuid] = $object;
+				}
+			}
+		} catch (NotAuthorizedException) {
+			// The caller may not read the related schema or field: every path stays empty.
+			return [];
+		}
+
+		return $byId;
+	}//end related()
+
+	/**
+	 * The schema reference a relation property points at.
+	 *
+	 * @param Schema $schema   The source schema.
+	 * @param string $relation The relation property.
+	 *
+	 * @return string The referenced schema's slug or id.
+	 *
+	 * @throws InvalidArgumentException When the property does not exist or references no schema.
+	 */
+	private static function targetRef(Schema $schema, string $relation): string {
+		$definition = ($schema->getProperties()[$relation] ?? null);
+		$ref = null;
+		if (is_array($definition) === true) {
+			$ref = ($definition['$ref'] ?? null);
+		}
+
+		if (is_string($ref) === false || trim($ref) === '') {
+			throw new InvalidArgumentException('"'.$relation.'" is not a relation of this schema, so "'.$relation.'.<field>" cannot be read');
+		}
+
+		$slash = strrpos($ref, '/');
+		if ($slash !== false) {
+			$ref = substr($ref, $slash + 1);
+		}
+
+		return $ref;
+	}//end targetRef()
+
+	/**
+	 * The id a relation value holds: a uuid string, or an object with `id` or `uuid`.
+	 *
+	 * @param mixed $value The relation property's value.
+	 *
+	 * @return string|null
+	 */
+	private static function relatedId(mixed $value): ?string {
+		if (is_array($value) === true) {
+			$value = ($value['id'] ?? $value['uuid'] ?? null);
+		}
+
+		if (is_string($value) === false || $value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end relatedId()
+}//end class
