@@ -3,7 +3,7 @@
 ## Where it lives
 
 - `ReportTemplateGenerator::sections()` already validates every section before anything is read. It also resolves the render order: a section with `within` comes after the section it names. A missing name, a non-grouped target or a cycle is an `InvalidArgumentException`, which the controller answers with 400.
-- `ReportTemplateGenerator` keeps the data of each rendered section by `key` for the length of one render. `resolvedSection()` hands the named section's group keys to `ReportSectionRows`, which drops the groups whose key is not among them and adds `withinCount`.
+- `ReportTemplateGenerator` keeps the data of each rendered section by `key` for the length of one render. `resolvedSection()` hands the named section's group keys to `ReportSectionWithin::limited`, which drops the groups whose key is not among them and adds `withinCount`.
 - The output order of the sections stays the template's order; only the computing order changes.
 
 ## Calculated metrics
