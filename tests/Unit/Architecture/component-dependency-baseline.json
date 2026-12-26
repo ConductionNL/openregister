@@ -677,7 +677,7 @@
   "lib/Files/Service/FileSidebarEntityStore.php -> lib/Db/GdprEntityMapperInterface.php",
   "lib/Files/Service/FileSidebarService.php -> lib/Db/GdprEntity.php",
   "lib/Files/Service/FileSidebarService.php -> lib/Db/GdprEntityMapperInterface.php",
-  "lib/Files/Service/NoteService.php -> lib/Db/StoredEntity.php",
+  "lib/Files/Service/NoteReading.php -> lib/Db/StoredEntity.php",
   "lib/Files/Service/Sharing/AccessLinkReaderSources.php -> lib/Service/Sharing/AccessLinkSubjectInterface.php",
   "lib/Files/Service/TextExtraction/EntityRecognitionHandler.php -> lib/Db/EntityRelation.php",
   "lib/Files/Service/TextExtraction/EntityRecognitionHandler.php -> lib/Db/GdprEntity.php",

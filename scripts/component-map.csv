@@ -6676,3 +6676,7 @@ Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Files/Service/NoteComments.php,,Files,,,,,Files
+Files/Service/NoteStore.php,,Files,,,,,Files
+Files/Service/NoteContext.php,,Files,,,,,Files
+Files/Service/NoteReading.php,,Files,,,,,Files
