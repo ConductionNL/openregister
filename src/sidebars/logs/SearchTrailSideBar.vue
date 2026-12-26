@@ -978,10 +978,7 @@ export default {
 			this.dateFrom = routeDate(q.dateFrom)
 			this.dateTo = routeDate(q.dateTo)
 			this.applyRangeFilters(q)
-			const period = this.activityPeriodOptions.find(
-				(option) => option.value === q.period,
-			)
-			if (period) this.selectedActivityPeriod = period
+			this.applyPeriodFromRoute(q.period)
 			// Apply store filters once selection ready
 			applyRouteScope(q, () => {
 				this.applyFilters()
@@ -993,6 +990,19 @@ export default {
 					this.loadActivityData()
 				}
 			})
+		},
+
+		/**
+		 * Select the activity period a route names, when it names a known one.
+		 *
+		 * @param {string|undefined} value The route's period.
+		 * @return {void}
+		 */
+		applyPeriodFromRoute(value) {
+			const period = this.activityPeriodOptions.find(
+				(option) => option.value === value,
+			)
+			if (period) this.selectedActivityPeriod = period
 		},
 
 		/**

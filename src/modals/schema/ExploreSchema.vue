@@ -1475,14 +1475,26 @@ export default {
 				delete this.selectedPropertiesConfig[propertyName]
 			} else {
 				this.selectedProperties.push(propertyName)
-				if (!this.selectedPropertiesConfig[propertyName]) {
-					const suggestion = this.explorationData.suggestions.find(
-						(s) => s.property_name === propertyName,
-					)
-					this.selectedPropertiesConfig[propertyName] =
-						selectedPropertyConfig(propertyName, suggestion)
-				}
+				this.configureSelected(propertyName)
 			}
+		},
+
+		/**
+		 * Give a newly selected property its configuration from the
+		 * exploration's suggestion, unless it already has one.
+		 *
+		 * @param {string} propertyName The property.
+		 * @return {void}
+		 */
+		configureSelected(propertyName) {
+			if (this.selectedPropertiesConfig[propertyName]) return
+			const suggestion = this.explorationData.suggestions.find(
+				(s) => s.property_name === propertyName,
+			)
+			this.selectedPropertiesConfig[propertyName] = selectedPropertyConfig(
+				propertyName,
+				suggestion,
+			)
 		},
 
 		isPropertySelected(propertyName) {
@@ -1523,19 +1535,29 @@ export default {
 		async updateSchema() {
 			this.loading = true
 			this.error = null
-
 			try {
 				this.applyUpdatedSchema(
 					await postPropertyUpdates(this.selectedPropertyUpdates()),
 				)
 			} catch (error) {
 				console.error('Schema update failed:', error)
-				this.error =
-					error.message
-					|| this.t('openregister', 'Failed to update schema properties')
+				this.error = this.updateFailure(error)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Why the schema update failed, as the modal shows it.
+		 *
+		 * @param {Error} error The failure.
+		 * @return {string} The message.
+		 */
+		updateFailure(error) {
+			return (
+				error.message
+				|| this.t('openregister', 'Failed to update schema properties')
+			)
 		},
 
 		/**

@@ -412,6 +412,32 @@ function objectColumns() {
 }
 
 /**
+ * The view-details entry of a row's action menu.
+ *
+ * @param {() => void} run The handler
+ * @return {object} The ActionMenu entry
+ */
+function viewDetailsAction(run) {
+	return { label: t('openregister', 'View details'), icon: Eye, run }
+}
+
+/**
+ * The view-changes entry of a row's action menu.
+ *
+ * @param {() => void} run The handler
+ * @param {boolean} hidden Whether the row records no change
+ * @return {object} The ActionMenu entry
+ */
+function viewChangesAction(run, hidden) {
+	return {
+		label: t('openregister', 'View changes'),
+		icon: CompareHorizontal,
+		run,
+		hidden,
+	}
+}
+
+/**
  * The copy entry of a row's action menu.
  *
  * @param {boolean} copied Whether the row was just copied
@@ -665,17 +691,11 @@ export default {
 		 */
 		auditTrailActions(row) {
 			return [
-				{
-					label: t('openregister', 'View details'),
-					icon: Eye,
-					run: () => this.viewDetails(row),
-				},
-				{
-					label: t('openregister', 'View changes'),
-					icon: CompareHorizontal,
-					run: () => this.viewChanges(row),
-					hidden: !this.hasChanges(row),
-				},
+				viewDetailsAction(() => this.viewDetails(row)),
+				viewChangesAction(
+					() => this.viewChanges(row),
+					!this.hasChanges(row),
+				),
 				copyAction(this.copyStates[row.id], () => this.copyData(row)),
 			]
 		},

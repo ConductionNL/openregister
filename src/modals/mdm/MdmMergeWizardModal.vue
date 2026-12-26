@@ -185,21 +185,35 @@ function cleanupReasons() {
  */
 function schemaLabel(schema) {
 	const wanted = String(schema ?? '')
-	const known = [
+	const match = knownSchemas().find((item) => isSchema(item, wanted))
+	return match?.title || match?.name || wanted
+}
+
+/**
+ * The schemas the quality store holds: the selected register's, and those each
+ * loaded register extends with.
+ *
+ * @return {Array<object>} The schemas
+ */
+function knownSchemas() {
+	return [
 		...(qualityStore.schemas || []),
 		...(qualityStore.registers || []).flatMap(
 			(register) => register?.schemas || [],
 		),
 	]
-	const match = known.find(
-		(item) =>
-			item
-			&& typeof item === 'object'
-			&& (String(item.id) === wanted
-				|| item.uuid === wanted
-				|| item.slug === wanted),
-	)
-	return match?.title || match?.name || wanted
+}
+
+/**
+ * Whether a store entry is the schema with this id, uuid or slug.
+ *
+ * @param {object} item A store entry
+ * @param {string} wanted The id, uuid or slug
+ * @return {boolean} True when it matches
+ */
+function isSchema(item, wanted) {
+	if (!item || typeof item !== 'object') return false
+	return String(item.id) === wanted || item.uuid === wanted || item.slug === wanted
 }
 
 /**
