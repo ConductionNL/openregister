@@ -731,3 +731,9 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T23:26:07Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T23:28:22Z cx-7 end ConductionNL/openregister#17037 PR #17842 links 18 scenarios across 8 specs; stories #17844 and #17845 opened for unmet scenarios
 - 2026-12-26T23:28:22Z cx-7 run-end 19m reason:other: slice done and claim released, context large after 18 mutation-checked links stories:ConductionNL/openregister#17037,ConductionNL/openregister#17844,ConductionNL/openregister#17845
+2026-12-26T23:29:27Z cx-6 end ConductionNL/openregister#16595 merged main in (component-map conflict), reviewed in full, FIXED posted
+2026-12-26T23:29:27Z cx-6 end ConductionNL/dossiq#10349 measured on PostgreSQL; no safe app-side fix left; depends on new openregister#17840, released
+2026-12-26T23:29:27Z cx-6 end ConductionNL/dossiq#10353 dossiq#10485 into feature/test-coverage links six A-M scenarios, released
+- 2026-12-26T23:29:27Z cx-6 run-end 38m reason:other: queue empty, story blocked on openregister#17840, coverage slices pushed stories:ConductionNL/openregister#16595,ConductionNL/dossiq#10349,ConductionNL/dossiq#10353,ConductionNL/openregister#17840
+2026-12-26T23:32:48Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:39:56Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
