@@ -356,3 +356,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T13:57:30Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T14:01:31Z bb-8 end ConductionNL/portaliq#5225 signed-in inbox rendered and compared with PtMessages; portaliq#5374 (lede once) and pipelinq#5721 (reply in thread) ready for review; closed dossiq#10356; hold on hermiq#2469
 - 2026-12-26T14:01:31Z bb-8 run-end 37m reason:other: time nearly used, story continues (claim kept) stories:ConductionNL/portaliq#5225,ConductionNL/dossiq#10356
+2026-12-26T14:05:36Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
