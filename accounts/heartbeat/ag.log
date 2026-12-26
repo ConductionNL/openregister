@@ -115,3 +115,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T18:39:44Z ag-7 run-end 40m reason:other: time used; review queue empty, two coverage slices opened, shillinq#4231 to needs-ruben, openregister#17236 hold lifted after DECIDED stories:ConductionNL/shillinq#4231,ConductionNL/openregister#17212,ConductionNL/filinq#3189,ConductionNL/integriq#5351
 2026-12-26T18:49:09Z ag-5 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:11:28Z ag-8 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
