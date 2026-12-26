@@ -118,6 +118,7 @@ key material outside the server boundary.
   response body, headers, or logs
 - **AND** the rotation endpoint (if exposed) SHALL return only the
   metadata array (`tenant_id`, `rotated_at`, `retired_key_id`)
+- @e2e exclude covered by tests/Unit/Architecture/TenantKeyNotExposedTest.php::testNoRestEndpointSurfacesThePlaintextKey and tests/Unit/Service/TenantKeyServiceTest.php::testRotationReturnsMetadataOnlyAndNewKeyDiffers (phpunit)
 
 ### Requirement: A register or schema may be shared master data across organisations (REQ-SLE-001)
 
