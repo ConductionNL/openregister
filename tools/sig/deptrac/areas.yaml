@@ -2714,8 +2714,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ValidationSchemaSource[.]php$'
         - type: directory
-          value: 'lib/Service/Import/ImportFileHistoryProbe[.]php$'
-        - type: directory
           value: 'lib/Service/Object/VerbListing[.]php$'
         - type: directory
           value: 'lib/Service/Object/ViewBoundIds[.]php$'
@@ -5867,6 +5865,8 @@ deptrac:
           value: 'lib/Service/Import/ImportErrorsCsv[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportFailedRowsCsv[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/ImportFileHistoryProbe[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportJobTracker[.]php$'
         - type: directory
