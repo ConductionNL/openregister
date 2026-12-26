@@ -91,7 +91,8 @@ class ReportSectionQuery {
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
 		if (isset($section['currentValue']) === true) {
-			return $this->currentValueGroups(source: $source, section: $section, filter: $filter);
+			$rule = new ReportCurrentValueRule(declaration: $section['currentValue'], context: ['section' => $section, 'filter' => $filter]);
+			return $this->currentValueGroups(source: $source, rule: $rule);
 		}
 
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
@@ -110,9 +111,10 @@ class ReportSectionQuery {
 	/**
 	 * A total or grouped count over the rows that meet a related object's current value.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section, with its `currentValue`.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * Always a count of rows: a `metric` or `field` on the section is not read.
+	 *
+	 * @param ReportSectionSource    $source Where the section counts.
+	 * @param ReportCurrentValueRule $rule   The section's `currentValue`, with the section and its filter.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
 	 *
@@ -120,19 +122,36 @@ class ReportSectionQuery {
 	 *
 	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
 	 */
-	private function currentValueGroups(ReportSectionSource $source, array $section, array $filter): array {
+	private function currentValueGroups(ReportSectionSource $source, ReportCurrentValueRule $rule): array {
 		if ($this->current === null) {
 			throw new InvalidArgumentException('`currentValue` is not available here');
 		}
 
-		$rows = $this->current->rows(source: $source, filter: $filter, rule: $section['currentValue']);
+		$rows = $this->current->rows(source: $source, rule: $rule);
+		$section = $rule->section();
 		if ((string)($section['type'] ?? 'grouped') === 'total') {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => count($rows)]];
 		}
 
+		$groups = self::counted(rows: $rows, groupBy: (string)$section['groupBy']);
+
+		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+	}//end currentValueGroups()
+
+	/**
+	 * The rows counted per value of the group field, as groups.
+	 *
+	 * @param list<array<string, mixed>> $rows    The rows that count.
+	 * @param string                     $groupBy The group field.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
+	 */
+	private static function counted(array $rows, string $groupBy): array {
 		$counts = [];
 		foreach ($rows as $row) {
-			$key = (string)ReportRowFields::valueOf(row: $row, field: (string)$section['groupBy']);
+			$key = (string)ReportRowFields::valueOf(row: $row, field: $groupBy);
 			$counts[$key] = (($counts[$key] ?? 0) + 1);
 		}
 
@@ -141,8 +160,8 @@ class ReportSectionQuery {
 			$groups[] = ['key' => (string)$key, 'value' => $count];
 		}
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
-	}//end currentValueGroups()
+		return $groups;
+	}//end counted()
 
 	/**
 	 * A calculated metric: the expression's value over the period, rounded, with its level.

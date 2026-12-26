@@ -21,6 +21,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCurrentValueFilter;
+use OCA\OpenRegister\Search\Service\Reporting\ReportCurrentValueRule;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +60,10 @@ final class ReportCurrentValueFilterTest extends TestCase {
 		return new ReportCurrentValueFilter($reader);
 	}//end filter()
 
+	private static function rule(array $declaration): ReportCurrentValueRule {
+		return new ReportCurrentValueRule($declaration, ['section' => [], 'filter' => []]);
+	}//end rule()
+
 	private static function source(): ReportSectionSource {
 		return new ReportSectionSource(['dataSource' => ['register' => 'learning', 'schema' => 'completion']], []);
 	}//end source()
@@ -71,7 +76,7 @@ final class ReportCurrentValueFilterTest extends TestCase {
 			['lessonSlug' => 'b', 'locale' => 'nl', 'lessonVersion' => 4],
 		];
 
-		$rows = $this->filter($completions, $lessons)->rows(self::source(), [], self::RULE);
+		$rows = $this->filter($completions, $lessons)->rows(self::source(), self::rule(self::RULE));
 
 		$this->assertSame([$completions[0], $completions[2]], $rows);
 	}//end testACompletionOfAnOutdatedLessonVersionIsLeftOut()
@@ -83,7 +88,7 @@ final class ReportCurrentValueFilterTest extends TestCase {
 			['lessonSlug' => 'a', 'locale' => 'en', 'lessonVersion' => 9],
 		];
 
-		$this->assertSame([], $this->filter($completions, $lessons)->rows(self::source(), [], self::RULE));
+		$this->assertSame([], $this->filter($completions, $lessons)->rows(self::source(), self::rule(self::RULE)));
 	}//end testACompletionWhoseLessonNoLongerExistsIsLeftOut()
 
 	public function testEqualityKeepsOnlyTheCurrentVersion(): void {
@@ -95,18 +100,18 @@ final class ReportCurrentValueFilterTest extends TestCase {
 			['lessonSlug' => 'a', 'locale' => 'nl', 'lessonVersion' => 4],
 		];
 
-		$this->assertSame([$completions[0]], $this->filter($completions, $lessons)->rows(self::source(), [], $rule));
+		$this->assertSame([$completions[0]], $this->filter($completions, $lessons)->rows(self::source(), self::rule($rule)));
 	}//end testEqualityKeepsOnlyTheCurrentVersion()
 
 	public function testAMalformedDeclarationIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
-		ReportCurrentValueFilter::parse(['schema' => 'lesson']);
+		self::rule(['schema' => 'lesson']);
 	}//end testAMalformedDeclarationIsRefused()
 
 	public function testAnUnknownComparisonIsRefused(): void {
 		$rule = self::RULE;
 		$rule['compare']['operator'] = '<>';
 		$this->expectException(InvalidArgumentException::class);
-		ReportCurrentValueFilter::parse($rule);
+		self::rule($rule);
 	}//end testAnUnknownComparisonIsRefused()
 }//end class

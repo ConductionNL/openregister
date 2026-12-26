@@ -2,7 +2,7 @@
 
 ### Requirement: A report section MAY count a row only when it meets a related object's current value
 
-A `total` or `grouped` section that declares `currentValue` SHALL count a row only when the related object it matches exists and the row's `compare.field` meets that object's `compare.relatedField` by `compare.operator` (`>=` or `=`). The related objects SHALL be read once per render. Both schemas SHALL be read with the caller's rights through the report read guard, and a malformed declaration SHALL be refused before anything is read.
+A `total` or `grouped` section that declares `currentValue` SHALL count a row only when the related object it matches exists and the row's `compare.field` meets that object's `compare.relatedField` by `compare.operator` (`>=` or `=`). The section SHALL count rows; a `metric` or `field` on it SHALL NOT be read. The related objects SHALL be read once per render. Both schemas SHALL be read with the caller's rights through the report read guard, and a malformed declaration SHALL be refused before anything is read.
 
 #### Scenario: A row counts only when it meets the related object's current value
 @e2e exclude report rendering has no UI; covered by tests/Unit/Search/Service/Reporting/ReportCurrentValueFilterTest.php

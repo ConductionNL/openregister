@@ -9,8 +9,9 @@ A report section counts rows of one schema. An app such as hermiq's literacy rep
 - A `total` or `grouped` section may carry `currentValue`: the related `schema` (and optional `register`), the `match` of key fields (section field to related field), and the `compare` of `field`, `relatedField` and `operator` (`>=` or `=`).
 - A row counts only when its related object exists and the row's value meets the related object's value.
 - The related objects are read once per render, and both schemas go through the same read guard as every other section row.
+- A section with `currentValue` always counts rows: a `metric` or `field` on it is not read.
 - A section without `currentValue` is unchanged.
 
 ## Impact
 
-`ReportCurrentValueFilter` (new), `ReportSectionQuery` (counts the kept rows), `ReportTemplateGenerator` (validates the declaration). No schema or data change.
+`ReportCurrentValueRule` and `ReportCurrentValueFilter` (new), `ReportSectionQuery` (counts the kept rows). No schema or data change.
