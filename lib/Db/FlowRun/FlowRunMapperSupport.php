@@ -42,7 +42,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
  * @spec openspec/specs/flow-runs/spec.md
  * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-that-has-become-moot-is-terminated-not-orphaned
  */
-class FlowRunMapperSupport {
+class FlowRunMapperSupport extends FlowRunConditions {
 	use StoredMomentTrait;
 
 	/**
