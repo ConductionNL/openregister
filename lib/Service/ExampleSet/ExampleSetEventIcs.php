@@ -123,7 +123,7 @@ class ExampleSetEventIcs {
 			return [];
 		}
 
-		return ['ORGANIZER;CN="'.$this->escape(text: (string) $account?->getDisplayName()).'":mailto:'.$email];
+		return ['ORGANIZER;CN="'.$this->parameterValue(text: (string) $account?->getDisplayName()).'":mailto:'.$email];
 	}//end organizerLines()
 
 	/**
@@ -138,7 +138,7 @@ class ExampleSetEventIcs {
 		foreach ($attendees as $attendee) {
 			$attendee = (array) $attendee;
 			$state    = ExampleSetAppointments::STATES[(string) ($attendee['status'] ?? 'invited')];
-			$name     = $this->escape(text: (string) ($attendee['name'] ?? $attendee['email']));
+			$name     = $this->parameterValue(text: (string) ($attendee['name'] ?? $attendee['email']));
 			$lines[]  = 'ATTENDEE;CN="'.$name.'";ROLE=REQ-PARTICIPANT;PARTSTAT='.$state.':mailto:'.(string) $attendee['email'];
 		}
 
@@ -185,4 +185,19 @@ class ExampleSetEventIcs {
 	public function escape(string $text): string {
 		return str_replace(['\\', ';', ',', "\n"], ['\\\\', '\\;', '\\,', '\\n'], $text);
 	}//end escape()
+
+	/**
+	 * Text for a quoted iCalendar parameter value, such as a CN.
+	 *
+	 * RFC 5545 section 3.2: a quoted parameter value takes no backslash escapes, so a comma or a
+	 * semicolon stays as it is, and it may not hold a double quote or a control character, so
+	 * those are left out.
+	 *
+	 * @param string $text The text.
+	 *
+	 * @return string
+	 */
+	public function parameterValue(string $text): string {
+		return (string) preg_replace('/["\x00-\x08\x0A-\x1F\x7F]/', '', $text);
+	}//end parameterValue()
 }//end class
