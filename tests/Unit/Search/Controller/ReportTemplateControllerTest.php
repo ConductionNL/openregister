@@ -78,6 +78,10 @@ class ReportTemplateControllerTest extends TestCase {
 			$generator->method('generate')->willReturnCallback(
 				static function (array $template, ReportPeriod $period, string $format) use (&$seen): array {
 					$seen = ['template' => $template, 'from' => $period->from, 'to' => $period->to, 'format' => $format];
+					if ($format === 'json') {
+						return ['mime' => 'application/json', 'filename' => 'jaarcijfers.json', 'bytes' => '{"version":1,"sections":[]}'];
+					}
+
 					return ['mime' => 'application/pdf', 'filename' => 'jaarcijfers.pdf', 'bytes' => '%PDF'];
 				}
 			);
@@ -98,6 +102,13 @@ class ReportTemplateControllerTest extends TestCase {
 		$this->assertSame(['2026-01-01', '2026-12-31', 'pdf'], [$seen['from'], $seen['to'], $seen['format']]);
 		$this->assertSame('Jaarcijfers', $seen['template']['name']);
 	}//end testAYearRendersTheTemplateOverThatCalendarYear()
+
+	public function testJsonIsAnsweredAsTheResponseBodyForAScreenOrWidgetToRead(): void {
+		$response = $this->controller(['templateId' => 'abc', 'year' => '2026', 'format' => 'json'])->generate();
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(['version' => 1, 'sections' => []], $response->getData());
+	}//end testJsonIsAnsweredAsTheResponseBodyForAScreenOrWidgetToRead()
 
 	public function testADateRangeIsTakenAsGiven(): void {
 		$seen = null;

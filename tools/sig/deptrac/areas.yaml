@@ -2404,6 +2404,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory
+          value: 'lib/Service/Object/OwnIdProperty[.]php$'
+        - type: directory
           value: 'lib/Service/Object/PageRender[.]php$'
         - type: directory
           value: 'lib/Service/Object/PaginationLinks[.]php$'
@@ -3625,6 +3627,8 @@ deptrac:
           value: 'lib/Service/Rbac/ReadRuleTenancy[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RecordMetadataConditions[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/RecordOwnerAssignment[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RecordVerbsInterface[.]php$'
         - type: directory

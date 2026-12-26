@@ -24,6 +24,7 @@ Dutch-specific field (no BSN, no AP complaint reference, no FG/DPO naming).
 - **WHEN** a request is created with a `subjectId`, a `type` of `access`, and a `receivedAt`
 - **THEN** its `status` MUST be `received`
 - **AND** its `dueAt` MUST equal `receivedAt` plus one month
+- @e2e exclude covered by tests/Unit/Settings/DsarDeadlineTrackingCalculationsTest.php::testANewDataSubjectRequestStartsInTheReceivedState and tests/Unit/Controller/DsarCaseControllerActionsTest.php::testCreateStampsTheBaseDeadlineOneMonthAfterReceipt (phpunit)
 
 #### Scenario: The lifecycle annotation governs allowed status transitions
 - **GIVEN** a `dataSubjectRequest` in status `received`
