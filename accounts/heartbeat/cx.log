@@ -150,3 +150,5 @@
 2026-12-26T03:47:16Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T03:48:38Z cx-7 end openregister#17294/#17296 CI fixes: unit ratchet (split units, ReportOutput bundle) and issue-keywords (Refs, stories opened by Ruben); heads 5112c701 / 43114a56
 2026-12-26T03:53:13Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T03:53:59Z cx-8 end ConductionNL/openregister#17290 built in #17304 (share field list, ready for review); refined #2708 into #17290 under new epic #17291 (#16949 hit 100 sub-issues); #4009 confirmed fixed on main, asked reporter to close
+- 2026-12-26T03:53:59Z cx-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#17290,ConductionNL/openregister#2708,ConductionNL/openregister#4009
