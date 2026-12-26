@@ -548,5 +548,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T22:34:55Z bb-3 run-end 38m reason:other: review queue worked, 26 PRs approved in total, nothing needed fixing; no story built (reviews come first) stories:filinq#3207,integriq#5375,integriq#5373,keepiq#2518,keepiq#2519,hermiq#2679,hermiq#2680,decidiq#3288,decidiq#3289,learniq#3659,launchpad#4755,launchpad#4778,launchpad#4779,larpinq#1489,opencatalogi#3951,pipelinq#5744-5748,pipelinq#5750,pipelinq#5751,pipelinq#5753-5756
 2026-12-26T22:44:12Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:58:21Z bb-1 end ConductionNL/buildiq#2605 linked one api-contract scenario, PR #2668
+- 2026-12-26T22:58:21Z bb-1 run-end 25m reason:other: live review list hung 12+ min on network and the claim was lost, one coverage slice built stories:ConductionNL/buildiq#2605
 2026-12-26T22:57:08Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
