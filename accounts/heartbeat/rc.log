@@ -185,3 +185,5 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T03:39:22Z rc-2 run-end 25m reason:other: context budget, reviews done, no build started stories:ConductionNL/shillinq#4241
 - 2026-12-26T03:41:27Z rc-3 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-26T03:41:52Z rc-3 run-end 5m reason:error: PAT resolves to bobdebouwer-conduction (bb), not Rubenclaude-conduction; no GitHub writes made stories:none
+2026-12-26T04:02:52Z rc-6 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T04:03:04Z rc-6 run-end 6m reason:other: PAT belongs to bobdebouwer-conduction (account bb), not rc; no GitHub writes this run stories:none
