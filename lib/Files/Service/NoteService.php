@@ -44,6 +44,15 @@ use OCP\Comments\ICommentsManager;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) A facade: each public method is
  * one of NoteServiceInterface's, a one-line delegation to a role class.
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Interim, during the four-step
+ * NoteService split (#17434 to #17437). main already reports these four on
+ * this class; each step lowers them, and step 4, where the constructor takes
+ * the role classes, removes this block.
+ * @SuppressWarnings(PHPMD.TooManyMethods) Interim, see above.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Interim, see above; step 4
+ * keeps one, since the facade implements every NoteServiceInterface method.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim, see above.
+ *
  * @category Service
  * @package  OCA\OpenRegister\Service
  *
