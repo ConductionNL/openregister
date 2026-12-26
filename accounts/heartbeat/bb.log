@@ -306,3 +306,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T11:54:08Z bb-1 run-end 40m reason:other: context-limited after one PR, story continues stories:ConductionNL/portaliq#5266
 2026-12-26T11:57:14Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:00:00Z bb-3 end portaliq#5141 closed after PR #5290 merged (also #5138, #5137); hermiq#2469 CHANGES (too large)
+- 2026-12-26T12:00:00Z bb-3 run-end 14m reason:other: remaining stories blocked on reviews, merges or Ruben; used less than 45m stories:portaliq#5141,portaliq#5138,portaliq#5137
