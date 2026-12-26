@@ -497,3 +497,15 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T19:04:15Z jc-5 run-end 15m reason:other: queues empty, remaining work needs a long stack setup; context kept short stories:ConductionNL/nextcloud-vue#3662,ConductionNL/portaliq#5120
 2026-12-26T19:06:33Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T19:14:04Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:38:50Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:40:55Z jc-7 end ConductionNL/nextcloud-vue#3662 swept thematiq, versioniq (all tabs; fix versioniq#1257) and launchpad; portaliq#5295 closed (fix merged as 2668e17f); openregister#16987 to needs-ruben; st-push and claimlock fetch shallow
+- 2026-12-26T19:40:55Z jc-7 run-end 35m reason:other: next sweep needs an OpenRegister build that does not fit the time left stories:ConductionNL/openregister#16987,ConductionNL/nextcloud-vue#3662,ConductionNL/portaliq#5295
+- 2026-12-26T19:45:45Z jc-4 start
+- pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:47:36Z jc-3 end ConductionNL/openregister#16960 PR #17723 three oversized units split
+- 2026-12-26T19:47:36Z jc-3 run-end 20m reason:other: story slice done, context kept small stories:ConductionNL/openregister#16960
+2026-12-26T19:53:11Z jc-8 end ConductionNL/keepiq#2444 pipelinq#5797 (client list listener) + stackiq#3138 (environments listener never fired: wrong event class) + keepiq#2520 (directory doc); claim kept
+2026-12-26T19:53:11Z jc-8 end ConductionNL/openregister#16964 two U12 slices: #17714 NocoDbApiReader, #17720 PermissionMatrixExporter; released
+2026-12-26T19:53:11Z jc-8 end ConductionNL/openregister#16987 QUESTION posted (only the prod tenant change is left), status:needs-ruben; reviews approved: openregister#17696 #17701 #17706 #17707 #17708
+- 2026-12-26T19:53:11Z jc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/keepiq#2444,ConductionNL/openregister#16964,ConductionNL/openregister#16987

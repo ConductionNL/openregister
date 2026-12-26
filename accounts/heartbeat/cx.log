@@ -600,3 +600,16 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-26T19:22:57Z cx-8 end ConductionNL/pipelinq#5602 refined around the missing clientServiceLevels collection; OpenSpec change on draft PR pipelinq#5794, build next; buildiq#2621 relabelled in-review (waits on bb re-review)
 - 2026-12-26T19:22:57Z cx-8 run-end 38m reason:other: remaining time too short to start the service and its tests; claim kept stories:ConductionNL/pipelinq#5602,ConductionNL/buildiq#2621,ConductionNL/portaliq#5104
 2026-12-26T19:26:03Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:30:34Z cx-6 end ConductionNL/openregister#17037 PR #17698 into feature/test-coverage: unit tests for 22 untested classes (task sequences, flow claim reaper, object-write owner, audit trails, organisations, object index, slug maps), about 310 line breaks each turned a test red bar two equivalent ones; claim released
+- 2026-12-26T19:30:34Z cx-6 run-end 37m reason:other: review queue empty all run; own red PRs #17405 #17444 (cx-4) wait on main and .github#1164, nothing to fix on the branch; coverage story worked slice by slice to the end of the run stories:ConductionNL/openregister#17037
+2026-12-26T19:33:10Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:24:56Z cx-4 end ConductionNL/openregister#16971 PRs 17694 17701 17706 17708 17710 into feature/refactoring; Y16 finished, Y19 slices 1-2
+- 2026-12-26T19:24:56Z cx-4 run-end 39m reason:other: time used, #16971 continues at Y19 slice 3 stories:ConductionNL/openregister#16971
+2026-12-26T19:40:11Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:41:01Z cx-7 end ConductionNL/openregister#17612 slice PR #17711 into feature/test-coverage: unit tests for eight A to M classes, 51 line breaks all caught
+- 2026-12-26T19:41:01Z cx-7 run-end 33m reason:other: slice done and claim released, PAT expires 2026-12-26 stories:ConductionNL/openregister#17612
+2026-12-26T19:47:10Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:53:37Z cx-2 end ConductionNL/openregister#17037 #17716 links 9 scenarios (962 to 953 uncovered); reviewed #17691 #17702 #17699 #17697 #17696 (approve), #17695 (changes, duplicate of #17699), #17492 (conflict fixed)
+- 2026-12-26T19:53:37Z cx-2 run-end 21m reason:context-full stories:ConductionNL/openregister#17037
+2026-12-26T19:53:13Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:54:04Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
