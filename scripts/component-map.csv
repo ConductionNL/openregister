@@ -2061,6 +2061,9 @@ Search/Service/Reporting/HtmlReportWriter.php,154,Search,Search,Search/Service/R
 Search/Service/Reporting/PdfReportWriter.php,21,Search,Search,Search/Service/Reporting/PdfReportWriter.php,0,,Search
 Search/Service/Reporting/ReportRenderService.php,153,Search,Search,Search/Service/Reporting/ReportRenderService.php,0,,Search
 Search/Service/Reporting/ReportPeriod.php,40,Search,Search,Search/Service/Reporting/ReportPeriod.php,0,,Search
+Search/Service/Reporting/ReportAuditTrailCounts.php,110,Search,Search,Search/Service/Reporting/ReportAuditTrailCounts.php,0,,Search
+Search/Service/Reporting/ReportAuditTrailScope.php,30,Search,Search,Search/Service/Reporting/ReportAuditTrailScope.php,0,,Search
+Search/Service/Reporting/ReportSectionRun.php,25,Search,Search,Search/Service/Reporting/ReportSectionRun.php,0,,Search
 Search/Service/Reporting/ReportSectionRows.php,20,Search,Search,Search/Service/Reporting/ReportSectionRows.php,0,,Search
 Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/Reporting/ReportSectionQuery.php,0,,Search
 Search/Service/Reporting/ReportSectionSource.php,25,Search,Search,Search/Service/Reporting/ReportSectionSource.php,0,,Search
@@ -2195,6 +2198,7 @@ Service/Audit/PurposeRegistry.php,97,Service,Compliance,Compliance/Service/Audit
 Service/Audit/ReadEventVisibility.php,58,Service,Compliance,Compliance/Service/Audit/ReadEventVisibility.php,0,360,Compliance
 Service/Audit/StoredGroupIds.php,,Service,,,,,Compliance
 Service/Audit/ReadableAuditCursor.php,39,Service,Compliance,Compliance/Service/Audit/ReadableAuditCursor.php,0,,Compliance
+Service/Audit/ReadableAuditTrailEntries.php,30,Service,Compliance,Compliance/Service/Audit/ReadableAuditTrailEntries.php,0,,Compliance
 Service/Audit/ReadableAuditTrailLister.php,166,Service,Compliance,Compliance/Service/Audit/ReadableAuditTrailLister.php,0,157,Compliance
 Service/Audit/ReadableTrailBatch.php,,Service,,,,,Compliance
 Service/Audit/SecuritySettingAnnouncer.php,144,Service,Configuration,Configuration/Service/Audit/SecuritySettingAnnouncer.php,0,,Compliance

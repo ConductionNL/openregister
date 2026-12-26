@@ -6448,6 +6448,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/ReadableAuditCursor[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/ReadableAuditTrailEntries[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/ReadableAuditTrailLister[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadableAuditTrailListerInterface[.]php$'

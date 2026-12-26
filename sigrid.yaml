@@ -3243,6 +3243,7 @@ components:
       - ".*/lib/Service/Audit/PurposeRegistryInterface[.]php"
       - ".*/lib/Service/Audit/ReadEventVisibility[.]php"
       - ".*/lib/Service/Audit/ReadableAuditCursor[.]php"
+      - ".*/lib/Service/Audit/ReadableAuditTrailEntries[.]php"
       - ".*/lib/Service/Audit/ReadableAuditTrailLister[.]php"
       - ".*/lib/Service/Audit/ReadableAuditTrailListerInterface[.]php"
       - ".*/lib/Service/Audit/ReadableObject[.]php"

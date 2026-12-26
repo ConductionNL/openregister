@@ -431,4 +431,35 @@ class ReportTemplateGeneratorTest extends TestCase {
 
 		$this->assertSame([], $this->runs);
 	}//end testAMetricSectionWithABadExpressionIsRefusedBeforeAnythingIsRead()
-}//end class
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	public function testAnAuditTrailTemplateIsCountedByTheTrailNotTheObjectQuery(): void {
+		$template = ['name' => 'Changes', 'dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'grouped', 'groupBy' => 'action']]];
+		$objects = $this->createMock(ReportSectionQuery::class);
+		$objects->expects($this->never())->method('data');
+		$trail = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class);
+		$trail->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'update', 'value' => 4]]]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (\OCA\OpenRegister\Search\Service\Reporting\ReportContent $content, string $format): array {
+				$this->assertSame([['key' => 'update', 'value' => 4]], $content->resolvedWidgets[0]['data']['groups']);
+				return ['mime' => 'text/csv', 'filename' => 'changes.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator($objects, $render, null, $trail))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	public function testAnAuditTrailTemplateWithoutTheTrailCounterIsRefused(): void {
+		$template = ['dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'total']]];
+		$generator = new ReportTemplateGenerator($this->createMock(ReportSectionQuery::class), $this->createMock(ReportRenderService::class));
+
+		$this->expectException(InvalidArgumentException::class);
+		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+}

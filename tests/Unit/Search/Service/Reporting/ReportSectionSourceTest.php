@@ -63,4 +63,24 @@ class ReportSectionSourceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		new ReportSectionSource(template: ['dataSource' => 'zaken/meldingen'], section: []);
 	}
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	public function testAnAuditTrailSourceNeedsNoRegisterOrSchemaAndObjectsIsTheDefault(): void {
+		$trail = new ReportSectionSource(template: ['dataSource' => ['type' => 'auditTrail', 'filters' => ['action' => 'delete']]], section: []);
+		$this->assertSame(['auditTrail', '', '', ['action' => 'delete']], [$trail->type, $trail->register, $trail->schema, $trail->filter]);
+
+		$objects = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen']], section: []);
+		$this->assertSame('objects', $objects->type);
+	}
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	public function testAnUnknownDataSourceTypeIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('dataSource.type');
+		new ReportSectionSource(template: ['dataSource' => ['type' => 'logins', 'register' => 'zaken', 'schema' => 'meldingen']], section: []);
+	}
 }

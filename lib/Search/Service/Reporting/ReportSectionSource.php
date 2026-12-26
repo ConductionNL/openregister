@@ -30,6 +30,20 @@ use InvalidArgumentException;
  */
 final class ReportSectionSource {
 	/**
+	 * The kinds of data a template counts: stored objects, or the audit trail.
+	 *
+	 * @var array<int, string>
+	 */
+	public const TYPES = ['objects', 'auditTrail'];
+
+	/**
+	 * What the section counts: `objects` or `auditTrail`.
+	 *
+	 * @var string
+	 */
+	public readonly string $type;
+
+	/**
 	 * Register slug, uuid or id.
 	 *
 	 * @var string
@@ -63,7 +77,7 @@ final class ReportSectionSource {
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
 	 *
-	 * @throws InvalidArgumentException When no register or schema is named.
+	 * @throws InvalidArgumentException When the type is unknown, or an object source names no register or schema.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
@@ -73,11 +87,10 @@ final class ReportSectionSource {
 			$dataSource = [];
 		}
 
+		$this->type = self::typeOf(dataSource: $dataSource);
 		$this->register = (string)($section['register'] ?? $dataSource['register'] ?? '');
 		$this->schema = (string)($section['schema'] ?? $dataSource['schema'] ?? '');
-		if ($this->register === '' || $this->schema === '') {
-			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
-		}
+		$this->assertScope();
 
 		// A section that names its own register or schema counts elsewhere, so the
 		// template's filters (written for the template's schema) do not apply to it.
@@ -89,6 +102,38 @@ final class ReportSectionSource {
 		$this->filter = array_merge($inherited, self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = (string)($section['dateField'] ?? $template['dateField'] ?? ReportTemplateGenerator::DEFAULT_DATE_FIELD);
 	}//end __construct()
+
+	/**
+	 * The data source's type, `objects` when it names none.
+	 *
+	 * @param array<string, mixed> $dataSource The template's data source.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the type is not one of TYPES.
+	 */
+	private static function typeOf(array $dataSource): string {
+		$type = (string)($dataSource['type'] ?? 'objects');
+		if (in_array(needle: $type, haystack: self::TYPES, strict: true) === false) {
+			throw new InvalidArgumentException(sprintf('A report `dataSource.type` MUST be one of: %s', implode(', ', self::TYPES)));
+		}
+
+		return $type;
+	}//end typeOf()
+
+	/**
+	 * Refuse an object source without a register or a schema; the audit trail
+	 * may be counted over every register and schema the caller can read.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an object source names no register or schema.
+	 */
+	private function assertScope(): void {
+		if ($this->type === 'objects' && ($this->register === '' || $this->schema === '')) {
+			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
+		}
+	}//end assertScope()
 
 	/**
 	 * A filter value as a map; anything else is no filter.
