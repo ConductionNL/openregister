@@ -554,3 +554,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T21:36:13Z jc-1 run-end 22m reason:other: 20 minutes of work then stopped early, one coverage slice done, review queue empty stories:ConductionNL/dossiq#10354
 2026-12-26T21:33:34Z jc-7 end ConductionNL/shillinq#4441 PR #4442 ready for review: client audience reads its own subscription limits, Zuiddrecht seed; portaliq#5242 set to in-review (PR #5419); openregister#16887/#16888 brought up to main after an infra-flaky Newman run
 - 2026-12-26T21:33:34Z jc-7 run-end 26m reason:other: next items (nextcloud-vue#3662 held by jc-8, triage buildiq#310/#311 already checked) needed a fresh stack setup longer than the time left stories:ConductionNL/shillinq#4441,ConductionNL/portaliq#5242,ConductionNL/openregister#16887,ConductionNL/openregister#16888
+2026-12-26T21:46:21Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
