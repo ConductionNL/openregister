@@ -116,3 +116,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T18:53:18Z rn-2 run-end 20m reason:context-full stories:none (review-only run)
 2026-12-26T18:53:14Z rn-8 end ConductionNL/portaliq#5266 signed-in render of mijn-commonground; PR #5424 keeps the usage and facts headings when empty, English contract heading, support line per language; closed duplicate pipelinq#5742 (kept #5741)
 - 2026-12-26T18:53:14Z rn-8 run-end 38m reason:other: last slice (hermiq#2604 replay gate refusal needs a new test) did not fit the minutes left stories:ConductionNL/portaliq#5266,ConductionNL/pipelinq#5643
+2026-12-26T18:55:09Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
