@@ -429,6 +429,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T17:51:15Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T17:57:19Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T18:09:46Z bb-3 end ConductionNL/portaliq#5390 PR 5420 ready, render checked; reviewed openregister#17642 (FIXED)
+- 2026-12-26T18:09:46Z bb-3 run-end 30m reason:story-done-next-taken stories:ConductionNL/portaliq#5390
 2026-12-26T18:02:01Z bb-7 review APPROVE openregister#17655, #17652, #17648, #17647, #17649, shillinq#4412, #4397, pipelinq#5733, #5736, #5739, #5737, portaliq#5376; FIXED shillinq#4409 (named ledger must carry the line's account number, 847dc541)
 2026-12-26T18:02:01Z bb-7 end ConductionNL/portaliq#5117 signed-in render done (blank page was the single-worker PHP server); archive PR portaliq#5414; evidence on .github#1220; portaliq#5198 checks still queued
 - 2026-12-26T18:02:01Z bb-7 run-end 37m reason:other: review queue empty for this worker near the end of the run stories:ConductionNL/portaliq#5117,ConductionNL/portaliq#5198,ConductionNL/.github#1220
