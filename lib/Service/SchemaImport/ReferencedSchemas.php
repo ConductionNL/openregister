@@ -30,8 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport;
 
-use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Ref\BatchRequest;
+use OCA\OpenRegister\Service\SchemaImport\Ref\BatchRun;
 use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefContext;
 use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceBatch;
@@ -58,30 +58,26 @@ class ReferencedSchemas {
 	/**
 	 * Plan the references of a root schema.
 	 *
-	 * @param SchemaProvider                   $provider   The provider the root came from.
-	 * @param array<int, array<string, mixed>> $references The root's references as the importer reported them.
-	 * @param ReferencePlan                    $plan       The decided plan.
-	 * @param array{url: string, slug: string}  $root       The root's upstream URL and slug.
+	 * @param ProviderImportRequest $request The provider reference and the options with the decided plan.
+	 * @param array<string, mixed>  $draft   The root's guarded draft: references, slug and upstream.
 	 *
-	 * @return array<string, array<mixed>> properties (the root's reference properties), schemas, skipped and warnings:
-	 *         the root's reference properties, the referenced schemas to create (deepest first, each guarded),
-	 *         the references left out and the batch warnings.
+	 * @return array<string, array<mixed>> properties (the root's reference properties), schemas (the referenced
+	 *         schemas to create, deepest first, each guarded), skipped (the references left out) and warnings.
 	 *
 	 * @throws \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException When a referenced document cannot be fetched.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
-	public function plan(SchemaProvider $provider, array $references, ReferencePlan $plan, array $root): array {
-		$located = array_values(array_filter($references, static fn (array $reference): bool => self::located(reference: $reference)));
-		$other   = array_values(array_filter($references, static fn (array $reference): bool => self::located(reference: $reference) === false));
-		$placed  = (new ReferencePlacement())->place(references: $other, plan: $plan);
+	public function plan(ProviderImportRequest $request, array $draft): array {
+		$references = (array) $draft['references'];
+		$located    = array_values(array_filter($references, static fn (array $reference): bool => self::located(reference: $reference)));
+		$other      = array_values(array_filter($references, static fn (array $reference): bool => self::located(reference: $reference) === false));
+		$placed     = (new ReferencePlacement())->place(references: $other, plan: $this->decided(request: $request));
 		if ($located === []) {
 			return $placed + ['schemas' => [], 'warnings' => []];
 		}
 
-		$request = new BatchRequest(context: new RefContext(provider: $provider, bound: $this->bound), plan: $plan);
-		$run     = $this->batch->around(references: $located, root: $root, request: $request);
-
+		$run = $this->batch->around(references: $located, run: $this->run(request: $request, draft: $draft));
 		return [
 			'properties' => array_merge($placed['properties'], $run->root),
 			'schemas' => $this->guarded(schemas: $run->schemas),
@@ -89,6 +85,32 @@ class ReferencedSchemas {
 			'warnings' => $run->warnings,
 		];
 	}//end plan()
+
+	/**
+	 * The decided reference plan of the request.
+	 *
+	 * @param ProviderImportRequest $request The provider reference and the options.
+	 *
+	 * @return ReferencePlan The plan.
+	 */
+	private function decided(ProviderImportRequest $request): ReferencePlan {
+		return new ReferencePlan(plan: $request->options->referencePlan);
+	}//end decided()
+
+	/**
+	 * A new batch run in which a reference back to the root binds to the root's slug.
+	 *
+	 * @param ProviderImportRequest $request The provider reference and the options.
+	 * @param array<string, mixed>  $draft   The root's draft: slug and upstream.
+	 *
+	 * @return BatchRun The run.
+	 */
+	private function run(ProviderImportRequest $request, array $draft): BatchRun {
+		$context = new RefContext(provider: $request->source->provider, bound: $this->bound);
+		$run     = new BatchRun(request: new BatchRequest(context: $context, plan: $this->decided(request: $request)));
+		$run->visited[(string) ($draft['upstream']['url'] ?? '')] = (string) $draft['slug'];
+		return $run;
+	}//end run()
 
 	/**
 	 * Whether the importer resolved a reference to a document URL the batch can fetch.
@@ -110,40 +132,31 @@ class ReferencedSchemas {
 	 */
 	private function guarded(array $schemas): array {
 		usort($schemas, static fn (array $one, array $two): int => ($two['depth'] <=> $one['depth']));
-		$mapper  = new OpenRegisterMapper();
-		$guarded = [];
-		foreach ($schemas as $schema) {
-			$properties = (array) $schema['properties'];
-			$required   = array_values(array_unique(array_merge((array) ($schema['required'] ?? []), self::requiredOf(properties: $properties))));
-			$checked    = $mapper->guard(properties: $properties, required: $required);
-			$guarded[]  = [
-				'url' => (string) $schema['url'],
-				'slug' => (string) $schema['slug'],
-				'depth' => (int) $schema['depth'],
-				'title' => self::titleOf(schema: $schema),
-				'properties' => $checked->properties,
-				'required' => $checked->required,
-				'warnings' => $checked->warnings,
-			];
-		}
-
-		return $guarded;
+		return array_map(fn (array $schema): array => $this->guardedOne(schema: $schema), $schemas);
 	}//end guarded()
 
 	/**
-	 * The names of the properties marked required on the property itself.
+	 * One referenced schema through the mapper's guard rails.
 	 *
-	 * @param array<string, mixed> $properties The resolved properties.
+	 * @param array<string, mixed> $schema The batch schema: url, slug, depth, title, required, properties.
 	 *
-	 * @return array<int, string> The required property names.
+	 * @return array<string, mixed> url, slug, depth, title, properties, required, warnings.
 	 */
-	private static function requiredOf(array $properties): array {
-		$marked = array_filter(
-			$properties,
-			static fn (mixed $definition): bool => is_array($definition) === true && ($definition['required'] ?? false) === true
-		);
-		return array_map('strval', array_keys($marked));
-	}//end requiredOf()
+	private function guardedOne(array $schema): array {
+		$properties = (array) $schema['properties'];
+		$mapper     = new OpenRegisterMapper();
+		$required   = array_merge((array) ($schema['required'] ?? []), $mapper->requiredNames(properties: $properties));
+		$checked    = $mapper->guard(properties: $properties, required: array_values(array_unique($required)));
+		return [
+			'url' => (string) $schema['url'],
+			'slug' => (string) $schema['slug'],
+			'depth' => (int) $schema['depth'],
+			'title' => self::titleOf(schema: $schema),
+			'properties' => $checked->properties,
+			'required' => $checked->required,
+			'warnings' => $checked->warnings,
+		];
+	}//end guardedOne()
 
 	/**
 	 * A referenced schema's title: the reference's title, else the last segment of its URL.
@@ -158,7 +171,6 @@ class ReferencedSchemas {
 			return $title;
 		}
 
-		$path = (string) parse_url((string) $schema['url'], PHP_URL_PATH);
-		return basename($path);
+		return basename((string) parse_url((string) $schema['url'], PHP_URL_PATH));
 	}//end titleOf()
 }//end class

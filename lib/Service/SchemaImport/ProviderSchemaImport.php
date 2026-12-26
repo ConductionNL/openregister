@@ -81,39 +81,33 @@ class ProviderSchemaImport {
 		$draft = $this->preview->draft(source: $request->source, options: $request->options);
 		$plan  = new ReferencePlan(plan: $request->options->referencePlan);
 		$plan->assertDecided(references: $draft['references']);
-		$root   = ['url' => (string) ($draft['upstream']['url'] ?? ''), 'slug' => (string) $draft['slug']];
-		$placed = $this->referenced->plan(provider: $request->source->provider, references: $draft['references'], plan: $plan, root: $root);
-		$this->assertSlugFree(slug: $root['slug']);
-		foreach ($placed['schemas'] as $schema) {
+		$placed = $this->referenced->plan(request: $request, draft: $draft);
+		foreach (array_merge([$draft], $placed['schemas']) as $schema) {
 			$this->assertSlugFree(slug: (string) $schema['slug']);
 		}
 
 		$draft['properties'] = array_merge($draft['properties'], $placed['properties']);
 		$draft['skipped']    = $placed['skipped'];
+		$draft['referenced'] = $placed['schemas'];
 		$draft['importedBy'] = $userId;
 
-		return $this->persist(draft: $draft, referenced: $placed['schemas'], request: $request);
+		return $this->persist(draft: $draft, request: $request);
 	}//end import()
 
 	/**
 	 * Create the referenced schemas, deepest first, then the root, and answer the batch result;
 	 * a refused schema is listed as dropped and the others are still created.
 	 *
-	 * @param array<string, mixed>             $draft      The guarded draft with the placed relations, skipped references and importedBy.
-	 * @param array<int, array<string, mixed>> $referenced The referenced schemas of the batch, guarded, deepest first.
-	 * @param ProviderImportRequest            $request    The provider reference and the options.
+	 * @param array<string, mixed>  $draft   The guarded draft with the placed relations, skipped references,
+	 *                                       the referenced schemas and importedBy.
+	 * @param ProviderImportRequest $request The provider reference and the options.
 	 *
 	 * @return ImportBatchResult The result of this batch.
 	 */
-	private function persist(array $draft, array $referenced, ProviderImportRequest $request): ImportBatchResult {
-		$result = ['requested' => (1 + count($referenced) + count($draft['skipped'])), 'created' => [], 'skipped' => $draft['skipped'], 'dropped' => []];
-		$writes = [];
-		foreach ($referenced as $schema) {
-			$writes[] = ['reference' => (string) $schema['url'], 'schema' => $this->referencedArray(schema: $schema, draft: $draft, request: $request)];
-		}
-
-		$writes[] = ['reference' => $request->source->reference, 'schema' => $this->schemaArray(draft: $draft, request: $request)];
-		foreach ($writes as $write) {
+	private function persist(array $draft, ProviderImportRequest $request): ImportBatchResult {
+		$result = ['requested' => (1 + count($draft['referenced']) + count($draft['skipped'])), 'skipped' => $draft['skipped']];
+		$result += ['created' => [], 'dropped' => []];
+		foreach ($this->writes(draft: $draft, request: $request) as $write) {
 			try {
 				$created = $this->writer->write(schema: $write['schema'], registerId: $request->options->targetRegister);
 			} catch (\Exception $e) {
@@ -128,21 +122,40 @@ class ProviderSchemaImport {
 	}//end persist()
 
 	/**
+	 * The schema arrays to create, in order: the referenced schemas deepest first, then the root.
+	 *
+	 * @param array<string, mixed>  $draft   The guarded draft with the referenced schemas and importedBy.
+	 * @param ProviderImportRequest $request The provider reference and the options.
+	 *
+	 * @return array<int, array{reference: string, schema: array<string, mixed>}> The writes.
+	 */
+	private function writes(array $draft, ProviderImportRequest $request): array {
+		$writes = [];
+		foreach ($draft['referenced'] as $schema) {
+			$schema  += ['rootUpstream' => (array) $draft['upstream'], 'importedBy' => $draft['importedBy']];
+			$writes[] = ['reference' => (string) $schema['url'], 'schema' => $this->referencedArray(schema: $schema, request: $request)];
+		}
+
+		$writes[] = ['reference' => $request->source->reference, 'schema' => $this->schemaArray(draft: $draft, request: $request)];
+		return $writes;
+	}//end writes()
+
+	/**
 	 * The schema array of a referenced schema: its guarded properties and its own provenance block.
 	 *
-	 * @param array<string, mixed>  $schema  The referenced schema: url, slug, title, properties, required.
-	 * @param array<string, mixed>  $draft   The root's draft, for the upstream version and importedBy.
+	 * @param array<string, mixed>  $schema  The referenced schema: url, slug, title, properties, required,
+	 *                                       and the root's upstream block and importedBy.
 	 * @param ProviderImportRequest $request The provider reference and the options.
 	 *
 	 * @return array<string, mixed> title, slug, properties, required, configuration and source.
 	 */
-	private function referencedArray(array $schema, array $draft, ProviderImportRequest $request): array {
-		$upstream = ['url' => (string) $schema['url']] + array_diff_key((array) $draft['upstream'], array_flip(['url', 'iri', 'etag']));
+	private function referencedArray(array $schema, ProviderImportRequest $request): array {
+		$upstream = ['url' => (string) $schema['url']] + array_diff_key($schema['rootUpstream'], array_flip(['url', 'iri', 'etag']));
 		$facts    = [
 			'reference' => (string) $schema['url'],
 			'upstream' => $upstream,
 			'importedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-			'importedBy' => $draft['importedBy'],
+			'importedBy' => $schema['importedBy'],
 			'baseline' => $schema['properties'],
 		];
 		$provenance   = new ProvenanceBlock();

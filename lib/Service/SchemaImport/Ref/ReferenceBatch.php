@@ -54,16 +54,13 @@ class ReferenceBatch {
 	 * and a reference back to the root binds to the root's slug.
 	 *
 	 * @param array<int, array<string, mixed>> $references The root's references, each with a resolvedUrl.
-	 * @param array{url: string, slug: string}  $root       The root's resolved URL and slug.
-	 * @param BatchRequest                      $request    Context and plan.
+	 * @param BatchRun                         $run        A new run whose `visited` maps the root's URL to its slug.
 	 *
 	 * @return BatchRun The run: the root's reference properties in `root`, the referenced schemas in `schemas`.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
-	public function around(array $references, array $root, BatchRequest $request): BatchRun {
-		$run = new BatchRun(request: $request);
-		$run->visited[$root['url']] = $root['slug'];
+	public function around(array $references, BatchRun $run): BatchRun {
 		foreach ($references as $reference) {
 			$run->root[(string) $reference['property']] = $this->decide(reference: $reference + ['depth' => 0], run: $run);
 		}
