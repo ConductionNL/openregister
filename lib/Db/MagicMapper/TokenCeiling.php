@@ -74,7 +74,7 @@ final class TokenCeiling {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
-	public function predicate(RbacAccessCall $call): ?string {
+	public function predicate(RbacAccessCall $call): string|null {
 		if ($this->markerPermits(call: $call) === false) {
 			return self::NONE;
 		}
@@ -140,7 +140,7 @@ final class TokenCeiling {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
-	private function objectRefused(?array $authorization, ?array $objectData): bool {
+	private function objectRefused(array|null $authorization, array|null $objectData): bool {
 		$match = $this->narrower->markerMatch(authorization: $authorization);
 		if ($match === null || $objectData === null) {
 			return false;

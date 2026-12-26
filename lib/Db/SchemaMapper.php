@@ -1052,7 +1052,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	#[\Override]
-	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema {
+	public function findByFormerSlugInIds(string $slug, array $schemaIds): Schema|null {
 		$ids = self::positiveIds(candidates: $schemaIds);
 		if ($ids === [] || trim($slug) === '') {
 			return null;
@@ -1348,7 +1348,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
-	private function heldByPrimaryKey(string|int $id, array $ids): ?Schema {
+	private function heldByPrimaryKey(string|int $id, array $ids): Schema|null {
 		$primaryKey = self::primaryKeyOf(id: $id);
 		if ($primaryKey === null || in_array($primaryKey, $ids, true) === false) {
 			return null;
