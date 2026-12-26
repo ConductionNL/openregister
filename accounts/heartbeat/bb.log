@@ -208,3 +208,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T07:18:50Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T07:24:48Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T07:32:07Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:55:59Z bb-6 end ConductionNL/openregister#16963 5 refactor PRs (#17387 #17388 #17390 #17391 #17392 #17396) into feature/refactoring; reviewed shillinq#4318, openregister#17278, #17305 (approved); closed humaniq#1745
+- 2026-12-26T07:55:59Z bb-6 run-end 40m reason:other: time used stories:ConductionNL/openregister#16963,ConductionNL/openregister#16967,ConductionNL/portaliq#5137,ConductionNL/nextcloud-vue#3672,ConductionNL/humaniq#1745
