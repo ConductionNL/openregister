@@ -46,7 +46,7 @@ Acceptance: the whole Core manifest set passes except the reasoned skip list.
 
 Depends on: nothing. Small on purpose: it changes the engine and should land before the adapter.
 
-- [ ] 4.1 Kernel contract `ObjectWriteValidatorInterface::validate(ObjectWriteContext): WriteValidationOutcome`; `ObjectWriteContext` (object to store, stored version, schema, register, draft flag, excused properties, principal); `WriteValidationOutcome` (entries, `refuse`, metadata block). REQ-SHV-017. 2 pt
+- [x] 4.1 Kernel contract `WriteValidatorInterface::validate(ObjectWriteContext): WriteValidationOutcome`; `ObjectWriteContext` (object to store, stored version, schema, register, draft flag, excused properties, principal); `WriteValidationOutcome` (entries, `refuse`, metadata block). REQ-SHV-017. 2 pt
 - [ ] 4.2 `ObjectService::saveObject()` calls every registered validator after JSON Schema accepts, merges outcomes, refuses on any `refuse` with a `WriteValidationException` translated to 422 per ADR-105, writes the metadata into `ObjectEntity::$validation`; registration through the container (tagged services). REQ-SHV-017, REQ-SHV-003. 2 pt
 - [ ] 4.3 Unit tests: pipeline order, merge, refuse, metadata written, a second test adapter beside a stub (REQ-SHV-017 scenario); the `WriteValidatorPipelineTest`. 1 pt
 

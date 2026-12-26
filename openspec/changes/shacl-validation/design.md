@@ -45,7 +45,7 @@ pySHACL (Python, Apache-2.0, the reference-grade implementation), TopBraid SHACL
 
 ### 2.3 Decision
 
-**An own SHACL Core engine in PHP over EasyRdf graphs**, `lib/Service/Shacl/`, **packaged as an adapter of the magic engine**: `ShaclWriteValidator` implements a kernel port `ObjectWriteValidatorInterface` (`lib/Kernel/Contracts/Core/`), the magic engine's write path calls every registered write validator after JSON Schema, and the adapter reads related objects only through `ObjectServiceInterface` (`runAsSystem` where section 4.2 says so). The adapter owns no table, no SQL and no RBAC logic of its own.
+**An own SHACL Core engine in PHP over EasyRdf graphs**, `lib/Service/Shacl/`, **packaged as an adapter of the magic engine**: `ShaclWriteValidator` implements a kernel port `WriteValidatorInterface` (`lib/Kernel/Contracts/Core/`), the magic engine's write path calls every registered write validator after JSON Schema, and the adapter reads related objects only through `ObjectServiceInterface` (`runAsSystem` where section 4.2 says so). The adapter owns no table, no SQL and no RBAC logic of its own.
 
 Why this is a bounded task and not a research project:
 
@@ -135,7 +135,7 @@ The schema-wide SHACL run is a quality audit named "SHACL shapes of <schema>", p
 magic engine write path (ObjectService::saveObject)
   ├─ JSON Schema (ValidateObject, unchanged)
   ├─ write constraint validators (read-only, immutable: unchanged)
-  ├─ ► ObjectWriteValidatorInterface adapters (new port; the SHACL adapter is the first)
+  ├─ ► WriteValidatorInterface adapters (new port; the SHACL adapter is the first)
   │      ShaclWriteValidator::validate(ObjectWriteContext): WriteValidationOutcome
   │        ├─ CompiledShapes::for(schema)   cache: schema version + sha256 of slices + generator version
   │        ├─ DataGraphBuilder::fromObject(object, schema, register)   JSON-LD view ─► RDF (EasyRdf graph)
@@ -147,7 +147,7 @@ magic engine write path (ObjectService::saveObject)
 
 ### 4.1 The port
 
-`ObjectWriteValidatorInterface` (kernel contract) has one method, `validate(ObjectWriteContext $context): WriteValidationOutcome`. The context carries the object as it will be stored, the stored version when updating, the schema, the register, the draft flag, the excused properties (`notSupplied`, draft excusals) and the acting principal. The outcome carries a list of entries in the error model shape, a `refuse` flag and an optional metadata block the engine writes into `ObjectEntity::$validation`. The engine calls the adapters in registration order after JSON Schema has accepted, merges the outcomes, refuses on any `refuse`, and writes the metadata. Nothing in the engine knows SHACL; a later adapter (a DMN decision table, a consent check) uses the same port. `WriteConstraintValidatorInterface` is not folded into the port in this change; it stays where it is.
+`WriteValidatorInterface` (kernel contract) has one method, `validate(ObjectWriteContext $context): WriteValidationOutcome`. The context carries the object as it will be stored, the stored version when updating, the schema, the register, the draft flag, the excused properties (`notSupplied`, draft excusals) and the acting principal. The outcome carries a list of entries in the error model shape, a `refuse` flag and an optional metadata block the engine writes into `ObjectEntity::$validation`. The engine calls the adapters in registration order after JSON Schema has accepted, merges the outcomes, refuses on any `refuse`, and writes the metadata. Nothing in the engine knows SHACL; a later adapter (a DMN decision table, a consent check) uses the same port. `WriteConstraintValidatorInterface` is not folded into the port in this change; it stays where it is.
 
 ### 4.2 Compile once, validate often
 
