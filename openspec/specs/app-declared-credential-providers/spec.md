@@ -28,6 +28,7 @@ remains runtime-immutable and is never written by this capability.
 - **WHEN** any HTTP client attempts to create or modify a provider declaration
   through the OpenRegister API
 - **THEN** no such route exists and the request cannot succeed
+- @e2e exclude covered by tests/Unit/Service/Credential/DeclaredProviderRoutesTest.php::testNoRouteWritesAProviderDeclaration (phpunit)
 
 #### Scenario: A malformed declaration file contributes nothing
 
