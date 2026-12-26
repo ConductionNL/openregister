@@ -30,18 +30,27 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
  */
 final class ReportSectionRows {
 	/**
+	 * A listed row's make-up.
+	 *
+	 * @param array<int, array<string, mixed>>|null $metrics The section's metrics list, null for a single metric.
+	 */
+	public function __construct(
+		private readonly ?array $metrics = null,
+	) {
+	}//end __construct()
+
+	/**
 	 * The groups with every listed row present, in the listed order; keys
 	 * the data has but the list does not follow after it.
 	 *
 	 * @param array<int, mixed> $groups The runner's groups (`key`, `value`).
 	 * @param mixed             $rows   The section's listed row keys.
-	 * @param array<int, array<string, mixed>>|null $metrics The section's metrics list, null for a single metric.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function withListedRows(array $groups, mixed $rows, ?array $metrics = null): array {
+	public function withListedRows(array $groups, mixed $rows): array {
 		$byKey = [];
 		foreach ($groups as $group) {
 			if (is_array($group) === true) {
@@ -54,19 +63,29 @@ final class ReportSectionRows {
 			$listed = array_values(array_unique(array_map(static fn (mixed $row): string => (string)$row, $rows)));
 		}
 
-		$empty = ['key' => '', 'value' => 0];
-		if ($metrics !== null) {
-			$empty = ['key' => '', 'values' => $this->emptyValues(metrics: $metrics)];
-		}
-
 		$result = [];
 		foreach ($listed as $key) {
-			$result[] = ($byKey[$key] ?? array_merge($empty, ['key' => $key]));
+			$result[] = ($byKey[$key] ?? $this->emptyRow(key: $key));
 			unset($byKey[$key]);
 		}
 
 		return array_merge($result, array_values($byKey));
 	}//end withListedRows()
+
+	/**
+	 * The row of a listed key the data has nothing for: zero, or a zero per metric.
+	 *
+	 * @param string $key The listed key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function emptyRow(string $key): array {
+		if ($this->metrics === null) {
+			return ['key' => $key, 'value' => 0];
+		}
+
+		return ['key' => $key, 'values' => $this->emptyValues(metrics: $this->metrics)];
+	}//end emptyRow()
 
 	/**
 	 * A zero for each listed metric, under the key the runner answers it with.

@@ -151,12 +151,27 @@ class ReportTemplateGenerator {
 			);
 		}
 
+		$this->assertTypeFields(type: $type, section: $section, index: $index);
+	}//end assertSection()
+
+	/**
+	 * Refuse a section missing what its type needs, before anything is read.
+	 *
+	 * @param string               $type    The section's type.
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section's fields are malformed.
+	 */
+	private function assertTypeFields(string $type, array $section, int|string $index): void {
 		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
 		if ($type === 'grouped') {
-			// Each entry is checked up front, so an unknown metric is named in a 400 rather than half a report.
+			// An unknown metric is named in a 400 rather than half a report.
 			$this->sectionQuery->assertMetrics(section: $section);
 		}
 
@@ -165,7 +180,7 @@ class ReportTemplateGenerator {
 			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
-	}//end assertSection()
+	}//end assertTypeFields()
 
 	/**
 	 * One section as a widget and its data over a period.
