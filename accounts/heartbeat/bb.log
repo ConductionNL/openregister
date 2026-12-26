@@ -491,3 +491,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T20:50:47Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T21:04:06Z bb-7 end ConductionNL/shillinq#4428 PR #4435 builds the package catalogue as plans; portaliq#5271 and #5101 now name their dependency
+- 2026-12-26T21:04:06Z bb-7 run-end 38m reason:other: coverage and refactor stories all held by other workers, time short for a feature stories:ConductionNL/shillinq#4428,ConductionNL/portaliq#5271,ConductionNL/portaliq#5101,ConductionNL/portaliq#5392
