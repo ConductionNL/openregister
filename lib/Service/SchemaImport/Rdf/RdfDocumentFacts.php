@@ -53,21 +53,19 @@ class RdfDocumentFacts
     }//end __construct()
 
     /**
-     * The classes that match a search, labelled in the provider's language order.
+     * The class index of a provider, labelled in the provider's language order.
      *
-     * @param Graph          $graph    The parsed document.
      * @param SchemaProvider $provider The provider (its labelLanguages).
-     * @param string         $query    The search text, empty for every class.
      *
-     * @return array<int, array<string, mixed>> The rows.
+     * @return RdfClassIndex The index, to search a parsed document with.
      *
      * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
      */
-    public function classes(Graph $graph, SchemaProvider $provider, string $query): array
+    public function index(SchemaProvider $provider): RdfClassIndex
     {
         $labels = new RdfLabels(languages: (new RdfSchemaBuilder())->languagesOf(provider: $provider));
-        return (new RdfClassIndex(labels: $labels))->search(graph: $graph, query: $query);
-    }//end classes()
+        return new RdfClassIndex(labels: $labels);
+    }//end index()
 
     /**
      * The version the document names of itself, if any.

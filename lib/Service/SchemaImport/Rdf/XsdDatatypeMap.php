@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport\Rdf;
 
+use OCA\OpenRegister\Service\SchemaImport\SchemaOrgImporter;
+
 /**
  * Maps an RDF datatype IRI (sh:datatype, rdfs:range) to a JSON Schema type and format:
  * the XSD table of design.md 6b and schema.org's own datatypes.
@@ -71,20 +73,7 @@ class XsdDatatypeMap {
 	 *
 	 * @var array<string, array<string, string>>
 	 */
-	private const SCHEMA_ORG = [
-		'Text' => ['type' => 'string'],
-		'PronounceableText' => ['type' => 'string'],
-		'CssSelectorType' => ['type' => 'string'],
-		'XPathType' => ['type' => 'string'],
-		'Number' => ['type' => 'number'],
-		'Float' => ['type' => 'number'],
-		'Integer' => ['type' => 'integer'],
-		'Boolean' => ['type' => 'boolean'],
-		'Date' => ['type' => 'string', 'format' => 'date'],
-		'DateTime' => ['type' => 'string', 'format' => 'date-time'],
-		'Time' => ['type' => 'string', 'format' => 'time'],
-		'URL' => ['type' => 'string', 'format' => 'uri'],
-	];
+	private const SCHEMA_ORG = SchemaOrgImporter::DATATYPE_FRAGMENTS;
 
 	/**
 	 * The schema.org namespace, in both schemes.

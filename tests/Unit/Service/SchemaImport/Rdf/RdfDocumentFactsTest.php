@@ -80,7 +80,7 @@ class RdfDocumentFactsTest extends TestCase {
 		$body  = (string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees.ttl');
 		$graph = (new RdfDocumentParser())->parse($body);
 
-		$rows = (new RdfDocumentFacts())->classes($graph, (new SchemaProviderPresets())->get('schemaorg'), '');
+		$rows = (new RdfDocumentFacts())->index((new SchemaProviderPresets())->get('schemaorg'))->search($graph, '');
 
 		$this->assertCount(3, $rows);
 	}

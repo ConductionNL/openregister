@@ -45,9 +45,9 @@ class RdfSchemaBuilder
     /**
      * The imported schema of one class.
      *
-     * @param SourceReference      $source  The provider and class reference.
-     * @param ImportOptions        $options The options.
-     * @param array<string, mixed> $parsed  document (FetchedDocument), graph (Graph), shapes (Graph|null) and version (string).
+     * @param SourceReference      $source The provider and class reference.
+     * @param array<string, mixed> $parsed document (FetchedDocument), graph (Graph), shapes (Graph|null), version (string)
+     *                                     and options (ImportOptions).
      *
      * @return ImportedSchema The schema.
      *
@@ -55,11 +55,12 @@ class RdfSchemaBuilder
      *
      * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
      */
-    public function build(SourceReference $source, ImportOptions $options, array $parsed): ImportedSchema
+    public function build(SourceReference $source, array $parsed): ImportedSchema
     {
         $provider = $source->provider;
+        $options  = $parsed['options'];
         $iri      = (new RdfClassResolver())->resolve(graph: $parsed['graph'], reference: $source->reference);
-        $drafter  = new RdfClassDraft(options: $this->draftOptions(provider: $provider, options: $options, parsed: $parsed));
+        $drafter  = new RdfClassDraft(options: $this->draftOptions(provider: $provider, parsed: $parsed));
         $draft    = $drafter->draft(graph: $parsed['graph'], classIri: $iri);
 
         [$properties, $unknown] = $this->subset(properties: ($draft['properties'] ?? []), options: $options);
@@ -74,16 +75,17 @@ class RdfSchemaBuilder
     /**
      * The draft options a provider and the import options ask for.
      *
-     * @param SchemaProvider $provider The provider.
-     * @param ImportOptions  $options  The import options.
-     * @param array<string, mixed> $parsed   The parsed document; shapes is the parsed shapes graph, if the provider names one.
+     * @param SchemaProvider       $provider The provider.
+     * @param array<string, mixed> $parsed   The parsed document: shapes is the parsed shapes graph, if the provider names
+     *                                       one, and options the import options.
      *
      * @return RdfDraftOptions The draft options.
      *
      * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
      */
-    private function draftOptions(SchemaProvider $provider, ImportOptions $options, array $parsed): RdfDraftOptions
+    private function draftOptions(SchemaProvider $provider, array $parsed): RdfDraftOptions
     {
+        $options = $parsed['options'];
         return new RdfDraftOptions(
             record: [
                 'preferShapes'        => (($provider->config['preferShapes'] ?? true) !== false),

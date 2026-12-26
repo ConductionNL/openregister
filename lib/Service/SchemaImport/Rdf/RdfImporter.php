@@ -112,7 +112,7 @@ class RdfImporter implements SchemaDialectImporter
     public function probe(SchemaProvider $provider): ProbeResult
     {
         [$document, $graph] = $this->reader->load(provider: $provider);
-        $classes            = count($this->facts->classes(graph: $graph, provider: $provider, query: ''));
+        $classes            = count($this->facts->index(provider: $provider)->search(graph: $graph, query: ''));
 
         return new ProbeResult(
             record: [
@@ -140,7 +140,7 @@ class RdfImporter implements SchemaDialectImporter
     public function browse(SchemaProvider $provider, BrowseQuery $query): BrowseResult
     {
         [$document, $graph] = $this->reader->load(provider: $provider);
-        $rows               = $this->facts->classes(graph: $graph, provider: $provider, query: $query->query);
+        $rows               = $this->facts->index(provider: $provider)->search(graph: $graph, query: $query->query);
 
         return $query->pageOf(
             candidates: $rows,
@@ -167,11 +167,9 @@ class RdfImporter implements SchemaDialectImporter
         [$document, $graph] = $this->reader->load(provider: $provider);
         $version            = $this->versionOf(provider: $provider, loaded: [$document, $graph])->version;
 
-        return $this->builder->build(
-            source: $source,
-            options: $options,
-            parsed: ['document' => $document, 'graph' => $graph, 'shapes' => $this->reader->shapes(provider: $provider), 'version' => $version]
-        );
+        $parsed = ['document' => $document, 'graph' => $graph, 'shapes' => $this->reader->shapes(provider: $provider), 'version' => $version];
+
+        return $this->builder->build(source: $source, parsed: $parsed + ['options' => $options]);
     }//end import()
 
     /**
