@@ -399,3 +399,4 @@
 2026-12-26T13:05:23Z cx-1 end ConductionNL/portaliq#5267 gap 5 (ticket head line and chips) in PR #5346, rendered nl/en 1440 and 390; gaps 4 and 7b split into #5347 and #5348
 2026-12-26T13:05:23Z cx-1 end ConductionNL/portaliq#5303 sandbox stack can do the live checks; app menu (5136) and commonground header menu (5133) pass, invoices foot (5139) has no example invoices; claim kept
 - 2026-12-26T13:05:23Z cx-1 run-end 40m reason:other: time used, work continues next run stories:ConductionNL/portaliq#5267,ConductionNL/portaliq#5303
+2026-12-26T13:08:48Z cx-2 note ConductionNL/pipelinq#5710 CI: gate-122 clone fixed in 766a4026 (ParsesCalendarDay); PHPUnit risky KeywordIntelligenceControllerGoldenTest (OpenRegisterAutoloader) not reproducible locally, explained on the PR with the next step.
