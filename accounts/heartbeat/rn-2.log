@@ -141,3 +141,8 @@
 2026-12-21T18:40:25Z rn-2 budget-stop ?/99
 2026-12-26T13:40:51Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:16:59Z rn-2 end ConductionNL/portaliq#5090 archive PR #5369 (with 5092, 5093) open for review
+2026-12-26T14:17:00Z rn-2 end ConductionNL/launchpad#4664 archive PR #4764 open for review
+2026-12-26T14:17:00Z rn-2 end ConductionNL/thematiq#3750 archive PR #3811 open for review
+2026-12-26T14:17:00Z rn-2 end ConductionNL/shillinq#4282 parity test done, QUESTION posted (membership guard), claim released
+- 2026-12-26T14:17:00Z rn-2 run-end 36m reason:other: queue empty and every ready story built or in review; the ladder had no more work a worker could finish stories:ConductionNL/portaliq#5090,ConductionNL/portaliq#5092,ConductionNL/portaliq#5093,ConductionNL/launchpad#4664,ConductionNL/thematiq#3750,ConductionNL/filinq#3172,ConductionNL/dossiq#10421,ConductionNL/shillinq#4282
