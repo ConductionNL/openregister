@@ -399,16 +399,19 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a CSV file with headers matching a schema's properties
 - **WHEN** `ImportService::import()` is called
 - **THEN** objects SHALL be created for each valid row and the import summary SHALL report success count
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ImportServiceCsvOutcomeTest::testValidRowsAreAllCreated
 
 #### Scenario: Import with validation errors on some rows
 - **GIVEN** a CSV file where 3 of 10 rows fail schema validation
 - **WHEN** the import is processed
 - **THEN** valid rows SHALL be imported, invalid rows SHALL be collected as errors, and the summary SHALL report both counts
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ImportServiceCsvOutcomeTest::testRefusedRowsAreCollectedAndTheRestImported
 
 #### Scenario: Export to JSON produces valid output
 - **GIVEN** a register with 100 objects
 - **WHEN** `ExportService::export()` is called with format 'json'
 - **THEN** the output SHALL be valid JSON containing all objects serialized per their schema
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportJsonOutputTest::testAHundredObjectsExportAsValidJsonWithEveryObject
 
 ### Requirement: CI Integration with composer check:strict
 
