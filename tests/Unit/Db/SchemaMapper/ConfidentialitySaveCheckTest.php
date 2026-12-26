@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
+use OCA\OpenRegister\Db\SchemaMapper\FailClosedDeclarationChecks;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -18,7 +18,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Schema save keeps the confidentiality block and logs a faulty one at error level.
  *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
+ * @covers \OCA\OpenRegister\Db\SchemaMapper\FailClosedDeclarationChecks
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
@@ -51,7 +51,7 @@ final class ConfidentialitySaveCheckTest extends TestCase {
 	public function testAValidBlockLogsNothing(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
-		$checks = new AccessDeclarationChecks($logger);
+		$checks = new FailClosedDeclarationChecks($logger);
 		$checks->checkConfidentiality(self::schema(['tiers' => ['public', 'confidential'], 'tierProperty' => 'confidentialityTier', 'clearance' => ['confidential' => 'raadsleden']]));
 		$checks->checkConfidentiality(new Schema());
 	}
@@ -66,7 +66,7 @@ final class ConfidentialitySaveCheckTest extends TestCase {
 				$this->stringContains('clearance names tier "secret", which is not one of tiers')
 			)
 		);
-		(new AccessDeclarationChecks($logger))->checkConfidentiality(
+		(new FailClosedDeclarationChecks($logger))->checkConfidentiality(
 			self::schema(['tiers' => ['public', 'confidential'], 'tierProperty' => 'confidentialityTier', 'clearance' => ['secret' => 'college']])
 		);
 	}

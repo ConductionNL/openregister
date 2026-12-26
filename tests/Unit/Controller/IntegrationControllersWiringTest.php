@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Controller\IntegrationControllersWiring;
+use OCA\OpenRegister\Controller\IntegrationControllersRegistrar;
 use OCA\OpenRegister\Controller\IntegrationsController;
 use OCA\OpenRegister\Controller\ObjectIntegrationsController;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * Tests for IntegrationControllersWiring.
  *
  * @covers \OCA\OpenRegister\Controller\IntegrationControllersWiring
+ * @covers \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
  * @uses   \OCA\OpenRegister\Controller\IntegrationsController
  * @uses   \OCA\OpenRegister\Controller\ObjectIntegrationsController
  * @uses   \OCA\OpenRegister\Controller\Support\IntegrationsControllerServices
@@ -93,7 +94,7 @@ final class IntegrationControllersWiringTest extends TestCase {
 			}
 		);
 
-		IntegrationControllersWiring::register(context: $context);
+		IntegrationControllersRegistrar::register(context: $context);
 
 		return $factories;
 	}//end factories()

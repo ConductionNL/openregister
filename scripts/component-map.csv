@@ -6682,6 +6682,17 @@ Listener/DeclaredFlowParts.php,,Listener,,,,,Processes
 Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
+Mcp/ToolMethodSchema.php,,Mcp,,,,,Integrations
+Search/Service/Reporting/SpreadsheetBytes.php,,Search,,,,,Search
+Service/Edepot/SipPackageFiller.php,,Service,,,,,Compliance
+Service/ExampleSet/ExampleSetChangeTargets.php,,Service,,,,,Configuration
+Service/ExampleSet/ExampleSetAccountsTeardown.php,,Service,,,,,Configuration
+Service/Flow/FlowHopAuditEntry.php,,Service,,,,,Processes
+Service/Object/ObjectCopyReferrers.php,,Service,,,,,Core
+Service/Object/ObjectCopyRelationRows.php,,Service,,,,,Core
+Service/Object/SaveObject/EntityReferenceResolver.php,,Service,,,,,Core
+Listener/Support/PlatformShareObjects.php,,Listener,,,,,Core
+Middleware/Support/PortalStoredValues.php,,Middleware,,,,,Platform
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search

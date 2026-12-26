@@ -1404,6 +1404,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/SchemaMapper/FacetConfiguration[.]php$'
         - type: directory
+          value: 'lib/Db/SchemaMapper/FailClosedDeclarationChecks[.]php$'
+        - type: directory
           value: 'lib/Db/SchemaMapper/IdentityDeclarationCheck[.]php$'
         - type: directory
           value: 'lib/Db/SchemaMapper/PositionedDeclarationCheck[.]php$'
@@ -1479,6 +1481,8 @@ deptrac:
           value: 'lib/Listener/Support/EventSchemaLookup[.]php$'
         - type: directory
           value: 'lib/Listener/Support/HandlesObjectDeletion[.]php$'
+        - type: directory
+          value: 'lib/Listener/Support/PlatformShareObjects[.]php$'
         - type: directory
           value: 'lib/Listener/Support/SurvivorshipResolvers[.]php$'
         - type: directory
@@ -2312,6 +2316,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectCopyLinks[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectCopyReferrers[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ObjectCopyRelationRows[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectDateValues[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectDeleteRequest[.]php$'
@@ -2763,6 +2771,8 @@ deptrac:
           value: 'lib/Service/Object/SaveObject/EmptyValues[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/EntityLookup[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SaveObject/EntityReferenceResolver[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/FieldValue[.]php$'
         - type: directory
