@@ -80,6 +80,13 @@ class ExampleSetChanges {
 	private readonly ExampleSetPaths $paths;
 
 	/**
+	 * Decides which fields a refresh writes.
+	 *
+	 * @var ExampleSetRefreshPlan
+	 */
+	private readonly ExampleSetRefreshPlan $refreshPlan;
+
+	/**
 	 * Constructor. The path reader and the proof (whether a value read back
 	 * is the value written) are stateless and built here.
 	 *
@@ -93,10 +100,11 @@ class ExampleSetChanges {
 		private readonly ExampleSetValues $values,
 	) {
 		$this->paths    = new ExampleSetPaths();
-		$this->written  = new ExampleSetWrittenValue(proof: new ExampleSetProof());
+		$this->written  = new ExampleSetWrittenValue();
 		$this->fields   = new ExampleSetChangeFields(store: $store, paths: $this->paths);
 		$this->readBack = new ExampleSetChangeReadBack(store: $store, paths: $this->paths, fields: $this->fields, written: $this->written);
 		$this->follower = new ExampleSetChangeFollower(paths: $this->paths, fields: $this->fields, written: $this->written, store: $store);
+		$this->refreshPlan = new ExampleSetRefreshPlan(paths: $this->paths, fields: $this->fields, written: $this->written);
 	}//end __construct()
 
 	/**
@@ -459,9 +467,9 @@ class ExampleSetChanges {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-kept-object-follows-the-objects-it-references-req-exs-023
 	 */
 	public function refresh(array $object, array $row, array $values, array $written=[]): array {
-		$change = $this->refreshChange(object: $object, row: $row);
+		$change = $this->refreshPlan->change(object: $object, row: $row);
 		$row    = $this->paths->withJsonDecoded(row: $row, fields: $change['jsonFields']);
-		$plan   = $this->refreshPlan(row: $row, declared: ['values' => $values, 'written' => $written]);
+		$plan   = $this->refreshPlan->plan(row: $row, declared: ['values' => $values, 'written' => $written]);
 		$merged = $this->paths->withJsonText(row: array_merge($row, $plan['todo']), fields: $change['jsonFields']);
 
 		// Nothing to write (every field already holds its value, or was edited) makes apply() answer no entry.
@@ -469,74 +477,6 @@ class ExampleSetChanges {
 
 		return ($made + ['left' => $plan['left']]);
 	}//end refresh()
-
-	/**
-	 * The change a refresh makes on a declared object: its register and schema, and every field read as a structure.
-	 *
-	 * @param array<string, mixed> $object The declared object (`register`, `schema`, `jsonFields`).
-	 * @param array<string, mixed> $row    The object as stored.
-	 *
-	 * @return array{register: string, schema: string, jsonFields: array<int, string>}
-	 */
-	private function refreshChange(array $object, array $row): array {
-		$change = ['register' => (string) $object['register'], 'schema' => (string) $object['schema']];
-		$change['jsonFields'] = $this->fields->jsonFields(change: $object);
-		$change['jsonFields'] = $this->fields->textFields(change: $change, row: $row);
-
-		return $change;
-	}//end refreshChange()
-
-	/**
-	 * Which fields a refresh writes, and which it leaves because somebody changed them.
-	 *
-	 * @param array<string, mixed>                                              $row      The object, JSON text decoded.
-	 * @param array{values: array<string, mixed>, written: array<string, mixed>} $declared The resolved values and what
-	 *                                                                                    the set last wrote, by field.
-	 *
-	 * @return array{todo: array<string, mixed>, left: array<int, string>}
-	 */
-	private function refreshPlan(array $row, array $declared): array {
-		$plan = ['same' => [], 'write' => [], 'left' => []];
-		foreach ($declared['values'] as $field => $value) {
-			$held = $this->paths->atPath(row: $row, path: (string) $field);
-			$plan[$this->refreshVerdict(held: $held, field: ['name' => $field, 'value' => $value] + $declared)][$field] = $value;
-		}
-
-		return ['todo' => $plan['write'], 'left' => array_map('strval', array_keys($plan['left']))];
-	}//end refreshPlan()
-
-	/**
-	 * What a refresh does with one field: nothing (`same`), write it (`write`), or leave somebody's edit (`left`).
-	 *
-	 * @param array{found: bool, value: mixed} $held  The field as read back.
-	 * @param array<string, mixed>             $field The field's `name`, resolved `value` and the set's `written` values.
-	 *
-	 * @return string
-	 */
-	private function refreshVerdict(array $held, array $field): string {
-		if ($held['found'] === true && $this->written->sameAs(stored: $held['value'], value: $field['value']) === true) {
-			return 'same';
-		}
-
-		if ($this->holdsWritten(held: $held, field: $field) === true) {
-			return 'write';
-		}
-
-		return 'left';
-	}//end refreshVerdict()
-
-	/**
-	 * Whether a field still holds what the set last wrote into it.
-	 *
-	 * @param array{found: bool, value: mixed} $held  The field as read back.
-	 * @param array<string, mixed>             $field The field's `name` and the set's `written` values.
-	 *
-	 * @return bool
-	 */
-	private function holdsWritten(array $held, array $field): bool {
-		return $held['found'] === true && array_key_exists($field['name'], $field['written']) === true
-			&& $this->written->sameAs(stored: $held['value'], value: $field['written'][$field['name']]) === true;
-	}//end holdsWritten()
 
 	/**
 	 * The paths of a made change that the stored object does not hold.
