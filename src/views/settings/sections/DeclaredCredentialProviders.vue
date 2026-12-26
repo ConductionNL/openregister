@@ -114,6 +114,35 @@ const ACTIONS = {
 }
 
 /**
+ * Every declaration, as the declared-providers route lists them.
+ *
+ * @return {Promise<object[]>} The declarations, none when the answer holds no list
+ */
+async function fetchDeclarations() {
+	const response = await axios.get(
+		generateUrl('/apps/openregister/api/v1/credentials/providers/declared'),
+	)
+	const results = response.data?.results
+	return Array.isArray(results) ? results : []
+}
+
+/**
+ * Send one decision on a declaration to its approval route.
+ *
+ * @param {string} identifier The declaration's identifier
+ * @param {string} action approve, reject or revoke
+ * @return {Promise<object>} The route's answer
+ */
+function postDecision(identifier, action) {
+	return axios.post(
+		generateUrl(
+			'/apps/openregister/api/v1/credentials/providers/{identifier}/{action}',
+			{ identifier, action },
+		),
+	)
+}
+
+/**
  * The administrator's review of app-declared credential providers.
  *
  * Lists every declaration with its origin, status, host and full method+path
@@ -158,23 +187,27 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const url = generateUrl(
-					'/apps/openregister/api/v1/credentials/providers/declared',
-				)
-				const response = await axios.get(url)
-				const results = response.data?.results
-				this.providers = Array.isArray(results) ? results : []
+				this.providers = await fetchDeclarations()
 			} catch {
-				this.providers = []
-				showError(
-					this.t(
-						'openregister',
-						'The declared providers could not be loaded.',
-					),
-				)
+				this.showLoadFailure()
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Empty the list and say the declarations could not be read.
+		 *
+		 * @return {void}
+		 */
+		showLoadFailure() {
+			this.providers = []
+			showError(
+				this.t(
+					'openregister',
+					'The declared providers could not be loaded.',
+				),
+			)
 		},
 
 		/**
@@ -201,12 +234,7 @@ export default {
 		async decide(provider, action) {
 			this.busy = provider.identifier
 			try {
-				await axios.post(
-					generateUrl(
-						'/apps/openregister/api/v1/credentials/providers/{identifier}/{action}',
-						{ identifier: provider.identifier, action },
-					),
-				)
+				await postDecision(provider.identifier, action)
 				await this.load()
 			} catch {
 				showError(this.t('openregister', 'The decision could not be saved.'))
