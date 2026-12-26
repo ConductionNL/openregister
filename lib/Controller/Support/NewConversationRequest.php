@@ -68,10 +68,12 @@ final class NewConversationRequest {
 	 */
 	public function conversation(array $data, string $userId, ?string $organisationUuid): NewConversation {
 		$agentId = $this->requestedAgentId(data: $data);
-		$title   = $this->titleFor(data: $data, userId: $userId, agentId: $agentId);
 		if ($agentId !== null) {
+			// Cast before the title claim: TitleClaim takes an int, and this file is strict.
 			$agentId = (int) $agentId;
 		}
+
+		$title = $this->titleFor(data: $data, userId: $userId, agentId: $agentId);
 
 		if ($title !== null) {
 			$title = (string) $title;

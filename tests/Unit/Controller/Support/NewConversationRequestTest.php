@@ -106,6 +106,15 @@ class NewConversationRequestTest extends TestCase {
 		$this->assertSame('New Conversation (2)', $new->title);
 	}
 
+	public function testAStringAgentIdWithoutATitleGetsAUniqueDefaultTitle(): void {
+		$this->chatService->expects($this->once())->method('ensureUniqueTitle')
+			->with(new TitleClaim(baseTitle: 'New Conversation', userId: 'alice', agentId: 7))
+			->willReturn('New Conversation');
+		$new = $this->request->conversation(['agentId' => '7'], 'alice', null);
+		$this->assertSame(7, $new->agentId);
+		$this->assertSame('New Conversation', $new->title);
+	}
+
 	public function testARequestedTitleIsKeptWithAnAgent(): void {
 		$this->chatService->expects($this->never())->method('ensureUniqueTitle');
 		$new = $this->request->conversation(['agentId' => 3, 'title' => 42], 'alice', null);
