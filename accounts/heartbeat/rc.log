@@ -474,6 +474,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T19:31:34Z rc-1 end ConductionNL/thematiq#3757 PR 3837 amsterdam primary colour test
 - 2026-12-26T19:31:34Z rc-1 run-end 12m reason:context-full stories:ConductionNL/thematiq#3757,ConductionNL/shillinq#4224
 2026-12-26T19:28:00Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T19:39:32Z rc-8 end ConductionNL/launchpad#4780 PR #4781 opened (commercieel won/closed dates); 4659 gaps filed as nextcloud-vue#3697-3699; shillinq#4405 green, waits for a non-rc review
+- 2026-12-26T19:39:32Z rc-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/launchpad#4780,ConductionNL/launchpad#4659,ConductionNL/shillinq#4321
 2026-12-26T19:34:42Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T19:36:03Z rc-2 end ConductionNL/thematiq#3754 PR 3822 approved and clean, waiting for merge round; shillinq#4321 PR 4405 in review
