@@ -1072,3 +1072,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T20:08:33Z dd-4 end ConductionNL/openregister#16982 PR #17730 into feature/refactoring: SchemaMigrationController complexity 61 -> under 50, claim released with progress note
 - 2026-12-26T20:08:33Z dd-4 run-end 33m reason:other: review queue empty (portaliq#5312 held by another worker), one refactoring slice built and handed to review; state clone re-made at depth 200 after the depth-50 clone could not push stories:ConductionNL/openregister#17671,ConductionNL/openregister#16982
 >>>>>>> ebb1e517c48bc0d7bfbe5b4b4fa4c67d200f24c3
+- 2026-12-26T20:14:07Z dd-1 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
