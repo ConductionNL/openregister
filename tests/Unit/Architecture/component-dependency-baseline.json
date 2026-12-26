@@ -205,7 +205,6 @@
   "lib/Controller/ConversationController.php -> lib/Notifications/Db/MessageMapperInterface.php",
   "lib/Controller/EntityRelationsController.php -> lib/Controller/Trait/RequiresJsonBodyTrait.php",
   "lib/Controller/EntityRelationsController.php -> lib/Db/EntityRelation.php",
-  "lib/Controller/EntityRelationsController.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Controller/ExportRunsController.php -> lib/Controller/Support/ExportRunFilters.php",
   "lib/Controller/FlowNodeRunController.php -> lib/Service/Delegation/DelegationRefused.php",
   "lib/Controller/GdprEntitiesController.php -> lib/Db/GdprEntityMapperInterface.php",
