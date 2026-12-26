@@ -32,6 +32,13 @@ use OCA\OpenRegister\Db\Schema;
  * class stays its own.
  */
 interface JsonLdContextServiceInterface {
+	/**
+	 * The OpenRegister metadata namespace IRI. Used for the `or:` prefix that
+	 * carries `@self`-derived metadata terms in serialized objects.
+	 *
+	 * @var string
+	 */
+	public const OR_NAMESPACE = 'https://openregister.app/ns#';
 
 	/**
 	 * Build the register-wide context document: a merged term block covering
@@ -79,4 +86,15 @@ interface JsonLdContextServiceInterface {
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
 	public function validateMapping(array $jsonld): array;
+
+	/**
+	 * Resolve the class IRI used as a serialized object's `@type` for a schema.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return string The `@type` value (class IRI or schema-slug term).
+	 *
+	 * @spec openspec/specs/json-ld-output/spec.md
+	 */
+	public function getTypeForSchema(Schema $schema): string;
 }//end interface

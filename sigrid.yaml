@@ -647,6 +647,8 @@ components:
       - ".*/lib/Db/MagicMapper/OrganisationScopeTable[.]php"
       - ".*/lib/Db/MagicMapper/OrganisationlessAdmission[.]php"
       - ".*/lib/Db/MagicMapper/PatternedTermRun[.]php"
+      - ".*/lib/Db/MagicMapper/PredicateMap[.]php"
+      - ".*/lib/Db/MagicMapper/PredicateMapBuilder[.]php"
       - ".*/lib/Db/MagicMapper/PropertyReadTypeTrait[.]php"
       - ".*/lib/Db/MagicMapper/PurposeBoundTables[.]php"
       - ".*/lib/Db/MagicMapper/QuotedSqlColumn[.]php"

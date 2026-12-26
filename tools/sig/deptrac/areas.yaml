@@ -884,10 +884,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/ArrayElementFilter[.]php$'
         - type: directory
-          value: 'lib/Db/MagicMapper/PredicateMap[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/PredicateMapBuilder[.]php$'
-        - type: directory
           value: 'lib/Db/MagicMapper/BoundQueryColumn[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/BulkUpsertCommand[.]php$'
@@ -1265,6 +1261,10 @@ deptrac:
           value: 'lib/Db/MagicMapper/OrganisationlessAdmission[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PatternedTermRun[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMap[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMapBuilder[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PropertyReadTypeTrait[.]php$'
         - type: directory
