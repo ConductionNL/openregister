@@ -254,24 +254,14 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 */
 	#[\Override]
 	public function primeUnreadMarkers(array $objectUuids): void {
-		$uid = $this->callerUid();
-		$wanted = array_values(
-			array_filter(
-				array_unique($objectUuids),
-				fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedSeen) === false
-			)
-		);
+		$uid    = $this->callerUid();
+		$wanted = $this->unprimed(objectUuids: $objectUuids);
 		if ($uid === null || $uid === '' || $wanted === []) {
 			return;
 		}
 
-		try {
-			$unread = [];
-			foreach (array_chunk($wanted, 1000) as $chunk) {
-				$unread += array_fill_keys($this->mapper->unreadAmong(userId: $uid, objectUuids: $chunk), true);
-			}
-		} catch (\Throwable $e) {
-			$this->logger->warning(sprintf('[ReadStateService] read state for a page failed for "%s": %s', $uid, $e->getMessage()));
+		$unread = $this->unreadAmong(uid: $uid, wanted: $wanted);
+		if ($unread === null) {
 			return;
 		}
 
@@ -280,6 +270,50 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 		}
 
 	}//end primeUnreadMarkers()
+
+	/**
+	 * The distinct, non-empty uuids this request has not primed yet.
+	 *
+	 * @param list<string> $objectUuids The objects' uuids.
+	 *
+	 * @return list<string> The uuids still to ask about.
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	private function unprimed(array $objectUuids): array {
+		return array_values(
+			array_filter(
+				array_unique($objectUuids),
+				fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedSeen) === false
+			)
+		);
+
+	}//end unprimed()
+
+	/**
+	 * Which of the wanted uuids the caller has not seen, in one indexed query per 1000 uuids.
+	 *
+	 * @param string       $uid    The caller.
+	 * @param list<string> $wanted The uuids to ask about.
+	 *
+	 * @return array<string, true>|null The unread uuids as keys, or null when the lookup failed (logged).
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	private function unreadAmong(string $uid, array $wanted): ?array {
+		try {
+			$unread = [];
+			foreach (array_chunk($wanted, 1000) as $chunk) {
+				$unread += array_fill_keys($this->mapper->unreadAmong(userId: $uid, objectUuids: $chunk), true);
+			}
+
+			return $unread;
+		} catch (\Throwable $e) {
+			$this->logger->warning(sprintf('[ReadStateService] read state for a page failed for "%s": %s', $uid, $e->getMessage()));
+			return null;
+		}
+
+	}//end unreadAmong()
 
 	/**
 	 * How many entries of each sub-resource are unread for the calling user.
