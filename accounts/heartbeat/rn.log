@@ -163,3 +163,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T12:00:39Z rn-8 run-end 41m reason:other: story built and in review, too little time left for another item stories:ConductionNL/openregister#17181
 2026-12-26T12:00:46Z rn-1 end ConductionNL/portaliq#5294 tabs row rendered at 1440 and 390 in nl and en; count unverified (no handovers in example set); progress comment posted
 - 2026-12-26T12:00:46Z rn-1 run-end 45m reason:other: render check done except the handover count stories:ConductionNL/portaliq#5294
+2026-12-26T12:07:59Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
