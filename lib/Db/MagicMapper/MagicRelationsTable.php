@@ -115,7 +115,11 @@ final class MagicRelationsTable {
 		$row    = $result->fetch();
 		$result->closeCursor();
 
-		return is_array($row) === true ? $row : false;
+		if (is_array($row) === false) {
+			return false;
+		}
+
+		return $row;
 	}//end liveRow()
 
 	/**
