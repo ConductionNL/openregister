@@ -168,3 +168,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T12:07:59Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:14:32Z rn-6 end reviews: integriq#5325 approve, integriq#5326 approve, shillinq#4179 approve, portaliq#5317 fixed (restored truncated specs), portaliq#5147 changes (superseded by main); accepted openregister#17487
 - 2026-12-26T12:14:32Z rn-6 run-end 15m reason:context-full stories:none
+2026-12-26T12:22:16Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
