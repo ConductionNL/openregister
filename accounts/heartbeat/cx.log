@@ -463,3 +463,6 @@
 2026-12-26T15:10:16Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:10:27Z cx-6 end ConductionNL/openregister#17100 tasks 4.2 and 4.3 built (pipeline, 422 refusal, metadata listener, 6 tests); ready for review as #17602 (replaces draft #17502). Review queue empty; account red PRs #17360/#17404 already explained, #17321 being worked by another cx worker.
 - 2026-12-26T15:10:27Z cx-6 run-end 18m reason:story-done-next-taken stories:ConductionNL/openregister#17100
+2026-12-26T15:13:37Z cx-6 note the run-end at 18m above was written too early; the run went on and this is its real end.
+2026-12-26T15:13:37Z cx-6 end ConductionNL/.github#1172 refined (it waited on the archived coordinator queue) into a daily object-API speed workflow, then built it on openregister feature/1172/object-api-speed 5b9505521 (workflow, JSON output, compare script with 7 passing checks); PR next run
+- 2026-12-26T15:13:37Z cx-6 run-end 46m reason:other: time used; openregister#17602 in review, .github#1172 branch pushed and waits for its PR next run stories:ConductionNL/openregister#17100,ConductionNL/.github#1172
