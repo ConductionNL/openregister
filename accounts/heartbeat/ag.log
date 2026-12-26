@@ -18,3 +18,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T14:25:25Z ag-1 run-end 27m reason:other: one story partly built, rest needs a seeded stack stories:ConductionNL/portaliq#5325
 2026-12-26T14:31:45Z ag-1 end ConductionNL/hermiq#2660,openregister#17203,#17255,thematiq#3793 closed after merged PRs
 - 2026-12-26T14:31:45Z ag-1 run-end 20m reason:other: ladder produced one PR and four closed stories; remaining ready stories need Opus or a seeded stack stories:ConductionNL/portaliq#5325,openregister#17203,openregister#17255,hermiq#2660,thematiq#3793
+- 2026-12-26T14:31:04Z ag-8 review ConductionNL/larpinq#1474 APPROVE (promotion, by parts #1469 #1480)
