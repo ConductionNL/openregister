@@ -442,3 +442,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T18:19:01Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T18:26:17Z bb-7 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T18:58:27Z bb-7 end ConductionNL/openregister#17624 measured filter/PCOV/container scenarios, recommended a CI step, no code pushed
+- 2026-12-26T18:58:27Z bb-7 run-end 40m reason:other: time used on measuring 17624 (suite runs take 4-8 min each) stories:ConductionNL/openregister#17624
