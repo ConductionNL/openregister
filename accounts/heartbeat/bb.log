@@ -218,3 +218,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T07:57:31Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T08:05:50Z bb-3 end ConductionNL/portaliq#5090 verified chip tests, noted open render check
 - 2026-12-26T08:05:50Z bb-3 run-end 20m reason:other: all own PRs approved and waiting, review queue empty, remaining stories need a multi-app render stack stories:ConductionNL/portaliq#5090
+2026-12-26T08:03:48Z bb-7 end ConductionNL/stackiq#3097 sweep run on a current stack with data (1 aria finding, shared: opened nextcloud-vue#3692; contrast undecided behind the backdrop), dark-mode type badge fixed in draft stackiq#3098; render evidence for portaliq#5137 posted (bb-8 holds it); shillinq#4333 ticked, PR #4334 waits on review
+- 2026-12-26T08:03:48Z bb-7 run-end 40m reason:other: time used, stackiq#3097 continues next run stories:ConductionNL/stackiq#3097,ConductionNL/portaliq#5137,ConductionNL/shillinq#4333,ConductionNL/nextcloud-vue#3692
+2026-12-26T08:04:25Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
