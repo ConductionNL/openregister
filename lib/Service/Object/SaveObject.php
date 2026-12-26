@@ -141,8 +141,10 @@ use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\ICache;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use InvalidArgumentException;
@@ -391,6 +393,20 @@ class SaveObject implements SaveObjectInterface {
 	private readonly IURLGenerator $urlGenerator;
 
 	/**
+	 * Cache shared between processes for the object URL template, or null.
+	 *
+	 * @var ICache|null
+	 */
+	private readonly ?ICache $routeTemplates;
+
+	/**
+	 * Gives OpenRegister's version for the template's key, or null.
+	 *
+	 * @var IAppManager|null
+	 */
+	private readonly ?IAppManager $appManager;
+
+	/**
 	 * Tenancy collaborators (organisations, groups, app config), the services bundle's own group.
 	 *
 	 * @var SaveObjectTenancy
@@ -454,6 +470,8 @@ class SaveObject implements SaveObjectInterface {
 		$this->logger = $platform->logger;
 		$this->eventDispatcher = $platform->eventDispatcher;
 		$this->nestedSave = new NestedSaveTransaction(db: $platform->db);
+		$this->routeTemplates = $platform->cacheFactory?->createDistributed('openregister-route-templates');
+		$this->appManager     = $platform->appManager;
 
 		$this->versionHandler = new ObjectVersionHandler();
 		$slugLog = new ObjectSlugLog(logger: $this->logger);
@@ -4135,7 +4153,9 @@ class SaveObject implements SaveObjectInterface {
 						'register' => $objectEntity->getRegister(),
 						'schema' => $objectEntity->getSchema(),
 						'id' => $objectEntity->getUuid(),
-					]
+					],
+					templates: $this->routeTemplates,
+					scope: (string) ($this->appManager?->getAppVersion('openregister') ?? '')
 				)
 			)
 		);
