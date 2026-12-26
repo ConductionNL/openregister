@@ -235,6 +235,37 @@
               }
             }
           },
+          "parameters": {
+            "type": "array",
+            "title": "Parameters",
+            "description": "Run-time parameters of the template. A filter names one as {\"$param\": \"<name>\"}; a render supplies the values.",
+            "items": {
+              "type": "object",
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Name",
+                  "description": "The name a filter's marker and a render's values use."
+                },
+                "type": {
+                  "type": "string",
+                  "title": "Type",
+                  "description": "string, integer, number, boolean or date; string when empty.",
+                  "enum": ["string", "integer", "number", "boolean", "date"]
+                },
+                "required": {
+                  "type": "boolean",
+                  "title": "Required",
+                  "description": "Whether a render must supply a value when there is no default."
+                },
+                "default": {
+                  "title": "Default",
+                  "description": "The value used when a render supplies none."
+                }
+              }
+            }
+          },
           "formats": {
             "type": "array",
             "title": "Formats",
