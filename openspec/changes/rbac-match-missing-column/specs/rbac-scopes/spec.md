@@ -36,3 +36,10 @@ read SHALL NOT be cached.
 - **THEN** the columns SHALL be read again, and a successful read is what is cached
 - **AND** while the columns are unknown the rule SHALL be judged by the schema alone
 - @e2e exclude {a failed catalogue read cannot be provoked from the browser; covered by RuleOnAMissingColumnTest}
+
+#### Scenario: A scoped token's ceiling on a missing column reaches no row
+- **GIVEN** a scoped token whose bound grant `match` names a property, and a magic table of the schema without that column
+- **WHEN** the token lists objects over that table
+- **THEN** the ceiling SHALL be `1 = 0` for that table, so no row is reached and the query runs
+- **AND** on a table that has the column the ceiling SHALL narrow as before
+- @e2e exclude {statement shape has no screen of its own; covered by TokenCeilingTest}

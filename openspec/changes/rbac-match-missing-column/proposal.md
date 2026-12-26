@@ -27,9 +27,11 @@ facets over two such tables, one diverged table turned the page into a 500
   avoids the earlier attempt's fault, where every failed read was cached and
   every conditional rule granted nothing.
 
+- A scoped token's ceiling (`TokenCeiling`) reads the rule through the same
+  check, so a token whose grant narrows by a column the table lacks reaches no
+  row of that table (`1 = 0`) instead of failing the query (story
+  openregister#17445, found while building this).
+
 ## Out of scope
 
-- The token ceiling (`TokenCeiling`) keeps judging by the schema: there a key
-  it cannot compile lifts the ceiling, so a missing column must not be treated
-  as "not admitted" without its own decision.
 - The backport to `stable2.1` asked for in #11364 is release work.

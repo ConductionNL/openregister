@@ -2584,7 +2584,12 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * @return TokenCeiling The ceiling.
 	 */
 	private function tokenCeiling(): TokenCeiling {
-		return new TokenCeiling(narrower: new TokenGrantNarrower(), compiler: $this->matchSql(), matcher: $this->conditionMatcher);
+		return new TokenCeiling(
+			narrower: new TokenGrantNarrower(),
+			compiler: $this->matchSql(),
+			matcher: $this->conditionMatcher,
+			tableColumns: $this->tableColumns
+		);
 	}//end tokenCeiling()
 
 	/**

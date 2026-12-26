@@ -167,15 +167,18 @@ final class TokenCeilingTest extends TestCase {
 	/**
 	 * The ceiling under test.
 	 *
+	 * @param \Closure|null $tableColumns A table's columns by table name.
+	 *
 	 * @return TokenCeiling The ceiling.
 	 */
-	private function ceiling(): TokenCeiling {
+	private function ceiling(?\Closure $tableColumns = null): TokenCeiling {
 		$matcher = $this->matcher();
 
 		return new TokenCeiling(
 			narrower: new TokenGrantNarrower(),
 			compiler: new RbacMatchSql($matcher, new RbacSqlDialect($this->createMock(ContainerInterface::class), new NullLogger())),
-			matcher: $matcher
+			matcher: $matcher,
+			tableColumns: $tableColumns
 		);
 	}//end ceiling()
 
@@ -202,6 +205,25 @@ final class TokenCeilingTest extends TestCase {
 		$this->assertStringContainsString("'lev-42'", $predicate);
 		$this->assertNotSame(TokenCeiling::NONE, $predicate);
 	}//end testTheRowConditionBecomesThePredicate()
+
+	/**
+	 * A grant whose condition names a column the call's table lacks reaches no row there, without an error.
+	 *
+	 * @return void
+	 */
+	public function testAConditionOnAColumnTheQueriedTableLacksReachesNoRow(): void {
+		$columns = static fn (string $table): array => $table === 'openregister_table_1_3'
+			? ['_uuid' => true, 'status' => true]
+			: ['_uuid' => true, 'status' => true, 'leverancier' => true];
+		$ceiling = $this->ceiling(tableColumns: $columns);
+		$authorization = self::narrowed(grant: self::supplierGrant());
+
+		$this->assertSame(TokenCeiling::NONE, $ceiling->predicate(call: self::call(authorization: $authorization)->onTable(tableName: 'openregister_table_1_3')));
+
+		$having = $ceiling->predicate(call: self::call(authorization: $authorization)->onTable(tableName: 'openregister_table_2_3'));
+		$this->assertNotSame(TokenCeiling::NONE, $having);
+		$this->assertStringContainsString('leverancier', (string)$having);
+	}//end testAConditionOnAColumnTheQueriedTableLacksReachesNoRow()
 
 	public function testAVerbTheGrantLacksReachesNoRow(): void {
 		$this->assertSame(
