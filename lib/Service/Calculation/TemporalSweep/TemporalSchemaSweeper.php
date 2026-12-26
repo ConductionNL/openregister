@@ -65,95 +65,108 @@ final class TemporalSchemaSweeper {
 
 	/**
 	 * Recompute the materialised calculations for every object in a
-	 * non-terminal lifecycle state and rewrite only objects whose recomputed
-	 * values changed.
-	 *
-	 * The table is read PAGE_SIZE rows at a time, so a run holds one page of
-	 * objects in memory, not the whole table. With a page budget the sweep stops
-	 * when the budget is spent and leaves `$pages->complete` false with
-	 * `$pages->offset` at the first unread row.
+	 * non-terminal lifecycle state of the whole table, and rewrite only
+	 * objects whose recomputed values changed.
 	 *
 	 * @param SweepTarget                  $target The register, schema and calculations.
 	 * @param MagicTableRowReaderInterface $rows   Raw per-table object enumeration.
-	 * @param SweepPages|null              $pages  Start offset and page budget; null reads the whole table.
 	 *
 	 * @return array<string, int> The counters this target adds to the sweep summary.
 	 *
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Tier crossing notifies exactly once)
+	 */
+	public function sweep(SweepTarget $target, MagicTableRowReaderInterface $rows): array {
+		$pages = new SweepPages();
+		$pages->start(offset: 0);
+
+		return $this->sweepFrom(run: new SweepRun(target: $target, rows: $rows, pages: $pages));
+	}//end sweep()
+
+	/**
+	 * Sweep a table from the run's offset until its end or the end of the page budget.
+	 *
+	 * The table is read PAGE_SIZE rows at a time, so the sweep holds one page of
+	 * objects in memory, not the whole table. When the budget runs out first,
+	 * `$run->pages->complete` stays false and `$run->pages->offset` is the first unread row.
+	 *
+	 * @param SweepRun $run The table, the page position and the counters.
+	 *
+	 * @return array<string, int> The counters this target adds to the sweep summary.
+	 *
 	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
 	 */
-	public function sweep(SweepTarget $target, MagicTableRowReaderInterface $rows, ?SweepPages $pages=null): array {
-		if ($pages === null) {
-			$pages = new SweepPages();
-			$pages->start(offset: 0);
+	public function sweepFrom(SweepRun $run): array {
+		$run->terminals = $this->terminals->of(schema: $run->target->schema);
+		while ($run->pages->hasPageLeft() === true && $this->sweepPage(run: $run) === true) {
+			// Each pass reads and sweeps one page.
 		}
 
-		$counts    = [];
-		$terminals = $this->terminals->of(schema: $target->schema);
-		while ($pages->hasPageLeft() === true) {
-			$objects = $this->page(target: $target, rows: $rows, offset: $pages->offset);
-			if ($objects === null) {
-				$counts[TemporalObjectRefresher::FAILED] = (($counts[TemporalObjectRefresher::FAILED] ?? 0) + 1);
-				$pages->complete = true;
-				return $counts;
-			}
+		return $run->counts;
+	}//end sweepFrom()
 
-			$this->sweepObjects(objects: $objects, target: $target, terminals: $terminals, counts: $counts);
-			$pages->advance(rows: count($objects));
-			if (count($objects) < self::PAGE_SIZE) {
-				$pages->complete = true;
-				return $counts;
-			}
+	/**
+	 * Read and sweep one page.
+	 *
+	 * @param SweepRun $run The table, the page position and the counters.
+	 *
+	 * @return bool True when the page was full, so the table may hold more rows.
+	 */
+	private function sweepPage(SweepRun $run): bool {
+		$objects = $this->page(run: $run);
+		if ($objects === null) {
+			$run->count(counter: TemporalObjectRefresher::FAILED);
+			$run->pages->complete = true;
+			return false;
 		}
 
-		return $counts;
-	}//end sweep()
+		$this->sweepObjects(run: $run, objects: $objects);
+		$run->pages->advance(rows: count($objects));
+		$run->pages->complete = (count($objects) < self::PAGE_SIZE);
+		return $run->pages->complete === false;
+	}//end sweepPage()
 
 	/**
 	 * Refresh every object of one page outside a terminal lifecycle state.
 	 *
-	 * @param array<int, ObjectEntity> $objects   The page's objects.
-	 * @param SweepTarget              $target    The register, schema and calculations.
-	 * @param array                    $terminals The lifecycle field and its terminal states.
-	 * @param array<string, int>       $counts    The evaluated, rewritten and error counts, added to.
+	 * @param SweepRun                 $run     The table and its counters.
+	 * @param array<int, ObjectEntity> $objects The page's objects.
 	 *
 	 * @return void
 	 */
-	private function sweepObjects(array $objects, SweepTarget $target, array $terminals, array &$counts): void {
+	private function sweepObjects(SweepRun $run, array $objects): void {
 		foreach ($objects as $object) {
 			// Terminal cases are left alone (spec scenario) — their clock no
 			// longer matters and rewriting them would churn finalised dossiers.
-			if ($this->terminals->isTerminal(terminals: $terminals, data: ($object->getObject() ?? [])) === true) {
+			if ($this->terminals->isTerminal(terminals: $run->terminals, data: ($object->getObject() ?? [])) === true) {
 				continue;
 			}
 
-			$counts['objectsEvaluated'] = (($counts['objectsEvaluated'] ?? 0) + 1);
-			$counter = $this->refresher->refresh(object: $object, target: $target);
+			$run->count(counter: 'objectsEvaluated');
+			$counter = $this->refresher->refresh(object: $object, target: $run->target);
 			if ($counter !== null) {
-				$counts[$counter] = (($counts[$counter] ?? 0) + 1);
+				$run->count(counter: $counter);
 			}
 		}
 	}//end sweepObjects()
 
 	/**
-	 * One page of the target's objects, or null after logging a failed read.
+	 * The page at the run's offset, or null after logging a failed read.
 	 *
-	 * @param SweepTarget                  $target The register and schema.
-	 * @param MagicTableRowReaderInterface $rows   Raw per-table object enumeration.
-	 * @param int                          $offset The offset of the page's first row.
+	 * @param SweepRun $run The table and the page position.
 	 *
 	 * @return array<int, ObjectEntity>|null The objects, in primary-key order.
 	 */
-	private function page(SweepTarget $target, MagicTableRowReaderInterface $rows, int $offset): ?array {
+	private function page(SweepRun $run): ?array {
+		$schema = $run->target->schema;
 		try {
-			return $rows->findAllInRegisterSchemaTable(
-				table: new RegisterSchema(register: $target->register, schema: $target->schema),
-				listing: new ListQuery(limit: self::PAGE_SIZE, offset: $offset)
+			return $run->rows->findAllInRegisterSchemaTable(
+				table: new RegisterSchema(register: $run->target->register, schema: $schema),
+				listing: new ListQuery(limit: self::PAGE_SIZE, offset: $run->pages->offset)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				message: '[TemporalCalculationSweep] object enumeration failed for schema ' . (string)$target->schema->getSlug() . ': ' . $e->getMessage(),
+				message: '[TemporalCalculationSweep] object enumeration failed for schema ' . (string)$schema->getSlug() . ': ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 			return null;

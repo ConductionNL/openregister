@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\CalculationRecomputer;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\LifecycleTerminals;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepPages;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepRun;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepTarget;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalObjectRefresher;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
@@ -57,6 +58,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(TemporalSchemaSweeper::class)]
 #[CoversClass(SweepPages::class)]
+#[CoversClass(SweepRun::class)]
 #[CoversClass(TemporalSweepCursor::class)]
 #[UsesClass(TemporalObjectRefresher::class)]
 #[UsesClass(CalculationRecomputer::class)]
@@ -172,7 +174,7 @@ final class TemporalSweepPagingTest extends TestCase {
 		$pages    = new SweepPages(pagesLeft: 2);
 		$pages->start(offset: 0);
 
-		$counts = $this->sweeper()->sweep($this->target(), $this->table(1000, $listings), $pages);
+		$counts = $this->sweeper()->sweepFrom(new SweepRun($this->target(), $this->table(1000, $listings), $pages));
 
 		$this->assertSame([[200, 0], [200, 200]], $listings);
 		$this->assertSame(400, $counts['objectsEvaluated']);
@@ -185,7 +187,7 @@ final class TemporalSweepPagingTest extends TestCase {
 		$pages    = new SweepPages(pagesLeft: 10);
 		$pages->start(offset: 800);
 
-		$counts = $this->sweeper()->sweep($this->target(), $this->table(1000, $listings), $pages);
+		$counts = $this->sweeper()->sweepFrom(new SweepRun($this->target(), $this->table(1000, $listings), $pages));
 
 		$this->assertSame([[200, 800], [200, 1000]], $listings);
 		$this->assertSame(200, $counts['objectsEvaluated']);
@@ -199,7 +201,7 @@ final class TemporalSweepPagingTest extends TestCase {
 		$pages = new SweepPages(pagesLeft: 10);
 		$pages->start(offset: 0);
 
-		$this->assertSame([TemporalObjectRefresher::FAILED => 1], $this->sweeper()->sweep($this->target(), $rows, $pages));
+		$this->assertSame([TemporalObjectRefresher::FAILED => 1], $this->sweeper()->sweepFrom(new SweepRun($this->target(), $rows, $pages)));
 		$this->assertTrue($pages->complete);
 	}//end testAFailedPageIsCountedOnceAndEndsTheTable()
 

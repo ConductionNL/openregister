@@ -45,6 +45,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepPages;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepPass;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepRun;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepTarget;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaScan;
@@ -128,32 +130,78 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
 	 */
 	private function sweepAll(array $schemas, array &$summary): void {
-		$registers = $this->scan->registers();
 		[$first, $offset] = $this->cursor->position(schemas: $schemas);
-		$pages = new SweepPages(pagesLeft: self::PAGES_PER_RUN);
-		foreach (array_slice(array_values($schemas), $first) as $schema) {
-			$summary['schemasScanned']++;
-			$target = $this->targetFor(schema: $schema, registers: $registers);
-			if ($target === null) {
-				$offset = 0;
-				continue;
-			}
-
-			$summary['temporalSchemas']++;
-			$pages->start(offset: $offset);
-			$offset = 0;
-			foreach ($this->sweeper->sweep(target: $target, rows: $this->objectMapper, pages: $pages) as $counter => $count) {
-				$summary[$counter] += $count;
-			}
-
-			if ($pages->complete === false) {
-				$this->cursor->stopAt(schema: $schema, offset: $pages->offset);
-				return;
-			}
-		}//end foreach
+		$pass      = $this->newPass(offset: $offset, summary: $summary);
+		$stoppedIn = $this->sweepUntilBudgetEnds(schemas: array_slice(array_values($schemas), $first), pass: $pass);
+		$summary   = $pass->summary;
+		if ($stoppedIn !== null) {
+			$this->cursor->stopAt(schema: $stoppedIn, offset: $pass->pages->offset);
+			return;
+		}
 
 		$this->cursor->clear();
 	}//end sweepAll()
+
+	/**
+	 * A sweep run with this run's page budget, starting at a row offset.
+	 *
+	 * @param int                $offset  The row offset to start the first schema at.
+	 * @param array<string, int> $summary The summary counters so far.
+	 *
+	 * @return SweepPass
+	 */
+	private function newPass(int $offset, array $summary): SweepPass {
+		return new SweepPass(
+			registers: $this->scan->registers(),
+			pages: new SweepPages(pagesLeft: self::PAGES_PER_RUN),
+			offset: $offset,
+			summary: $summary
+		);
+	}//end newPass()
+
+	/**
+	 * Sweep the schemas in order until the page budget runs out.
+	 *
+	 * @param array<int, Schema> $schemas The schemas from the starting one on.
+	 * @param SweepPass          $pass    The run's registers, page budget and summary.
+	 *
+	 * @return Schema|null The schema whose table the budget ran out in; null when every table was read to its end.
+	 *
+	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 */
+	private function sweepUntilBudgetEnds(array $schemas, SweepPass $pass): ?Schema {
+		foreach ($schemas as $schema) {
+			if ($this->sweepSchema(schema: $schema, pass: $pass) === false) {
+				return $schema;
+			}
+		}
+
+		return null;
+	}//end sweepUntilBudgetEnds()
+
+	/**
+	 * Sweep one schema when it is temporal and a register holds it.
+	 *
+	 * @param Schema    $schema The schema.
+	 * @param SweepPass $pass   The run's registers, page budget and summary.
+	 *
+	 * @return bool False when the page budget ran out before the end of its table.
+	 *
+	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 */
+	private function sweepSchema(Schema $schema, SweepPass $pass): bool {
+		$pass->summary['schemasScanned']++;
+		$offset = $pass->takeOffset();
+		$target = $this->targetFor(schema: $schema, registers: $pass->registers);
+		if ($target === null) {
+			return true;
+		}
+
+		$pass->summary['temporalSchemas']++;
+		$pass->pages->start(offset: $offset);
+		$pass->add(counts: $this->sweeper->sweepFrom(run: new SweepRun(target: $target, rows: $this->objectMapper, pages: $pass->pages)));
+		return $pass->pages->complete;
+	}//end sweepSchema()
 
 	/**
 	 * Whether any materialised calculation references the evaluation clock.
