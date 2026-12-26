@@ -306,3 +306,19 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T11:54:08Z bb-1 run-end 40m reason:other: context-limited after one PR, story continues stories:ConductionNL/portaliq#5266
 2026-12-26T11:57:14Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:00:00Z bb-3 end portaliq#5141 closed after PR #5290 merged (also #5138, #5137); hermiq#2469 CHANGES (too large)
+- 2026-12-26T12:00:00Z bb-3 run-end 14m reason:other: remaining stories blocked on reviews, merges or Ruben; used less than 45m stories:portaliq#5141,portaliq#5138,portaliq#5137
+- 2026-12-26T12:03:13Z bb-7 end ConductionNL/openregister#17476 PR #17480 ready: an example-set change can carry lookups (optional change skipped when its lookup finds nothing); shillinq#4334 reworked onto an optional change, on hold until #17480 merges
+- 2026-12-26T12:03:13Z bb-7 end ConductionNL/openregister#17483 PR #17486 ready: report template renders as a JSON export package with a required-field check; #17171 split into #17483 and #17484
+- 2026-12-26T12:03:13Z bb-7 reviews openregister#17321 APPROVE, openregister#17487 FIXED (synced the unsynced spec delta), portaliq#5338 APPROVE, shillinq#4355 APPROVE, portaliq#5330 APPROVE
+- 2026-12-26T12:03:13Z bb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#17476,ConductionNL/shillinq#4333,ConductionNL/openregister#17483,ConductionNL/openregister#17171
+2026-12-26T12:04:21Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:06:20Z bb-4 end ConductionNL/openregister#17036 already built in #16873, waits on Ruben security review; claim released
+- 2026-12-26T12:06:20Z bb-4 run-end 12m reason:other: review queue held only a 124-file conflict PR (hermiq#2469, too big to review), ready stories were already built or waiting on others stories:openregister#17036
+2026-12-26T12:11:09Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:19:39Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:20:18Z bb-5 end ConductionNL/pipelinq#5688 merged main into the branch after a red Hydra gates run (all 42 applicable gates green locally); reviewed and fixed portaliq#5148 (conflict resolved, FIXED posted)
+- 2026-12-26T12:20:18Z bb-5 run-end 25m reason:other: review queue empty, own PRs waiting on reviewers, remaining ready stories need live checks or engine dependencies stories:ConductionNL/pipelinq#5688,ConductionNL/portaliq#5148
+2026-12-26T12:23:23Z bb-6 end none no buildable story: assigned stories are built and waiting on review, merge or Ruben; hermiq#2469 already has many CHANGES reviews and 124 files
+- 2026-12-26T12:23:23Z bb-6 run-end 22m reason:other: queue saturated, every assigned or ready story is built and waiting on a PR merge or Ruben stories:none
+2026-12-26T12:25:39Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
