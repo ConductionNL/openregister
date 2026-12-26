@@ -170,19 +170,14 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	private readonly ?DenyEnforcementModeInterface $denyEnforcementMode;
 
 	/**
-	 * Knows which metadata columns a table that could not be healed still lacks.
+	 * What the handler knows of a table's columns: which metadata columns a
+	 * table that could not be healed still lacks, and the columns a table has,
+	 * so a match rule on a column a diverged table lacks compiles to nothing
+	 * (openregister#11364).
 	 *
-	 * @var MagicMetadataColumnHealer|null
+	 * @var MagicRbacSettings
 	 */
-	private readonly ?MagicMetadataColumnHealer $metadataColumns;
-
-	/**
-	 * A table's columns (lowercased name => true) by table name, so a match
-	 * rule on a column a diverged table lacks compiles to nothing (openregister#11364).
-	 *
-	 * @var \Closure|null
-	 */
-	private readonly ?\Closure $tableColumns;
+	private readonly MagicRbacSettings $columnSettings;
 
 	/**
 	 * Shared PHP-side match evaluator (ADR-011; SQL emitter stays here).
@@ -223,8 +218,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		$this->groupManager = $identity->groupManager;
 		$this->appConfig = $settings->appConfig;
 		$this->denyEnforcementMode = $settings->denyEnforcementMode;
-		$this->metadataColumns = $settings->metadataColumns;
-		$this->tableColumns    = $settings->tableColumns;
+		$this->columnSettings = $settings;
 		$this->conditionMatcher = $support->conditionMatcher;
 		$this->container = $support->container;
 		$this->logger = $support->logger;
@@ -408,7 +402,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			'groups'            => $call->userGroups,
 			'userId'            => $call->userId,
 			'inheritFromPublic' => $this->authenticatedInheritsPublic(schema: $call->schema),
-			'columns'           => $call->columns(tableColumns: $this->tableColumns),
+			'columns'           => $call->columns(tableColumns: $this->columnSettings->tableColumns),
 		];
 	}//end ruleCaller()
 
@@ -629,11 +623,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-table-that-cannot-be-healed-degrades-quietly-req-mth-002
 	 */
 	private function statusColumnMissing(?string $tableName): bool {
-		if ($this->metadataColumns === null || $tableName === null || $tableName === '') {
+		if ($this->columnSettings->metadataColumns === null || $tableName === null || $tableName === '') {
 			return false;
 		}
 
-		return in_array('_status', $this->metadataColumns->missingFor(tableName: $tableName), true);
+		return in_array('_status', $this->columnSettings->metadataColumns->missingFor(tableName: $tableName), true);
 	}//end statusColumnMissing()
 
 	/**
@@ -750,7 +744,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * @return array<int, string>|false The negated predicates, or false when one will not compile.
 	 */
 	private function negatedConditionalDenials(RbacAccessCall $call, array $principals): array|false {
-		$columns = $call->columns(tableColumns: $this->tableColumns);
+		$columns = $call->columns(tableColumns: $this->columnSettings->tableColumns);
 		$negated = [];
 		foreach ($this->conditionalDenialsFor(call: $call, principals: $principals) as $denial) {
 			$compiled = $this->denialPredicateSql(rule: $denial['rule'], columns: $columns);
@@ -2588,7 +2582,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			narrower: new TokenGrantNarrower(),
 			compiler: $this->matchSql(),
 			matcher: $this->conditionMatcher,
-			tableColumns: $this->tableColumns
+			tableColumns: $this->columnSettings->tableColumns
 		);
 	}//end tokenCeiling()
 
