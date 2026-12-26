@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Refreshes and rotates OAuth2 token sets on behalf of the broker.
