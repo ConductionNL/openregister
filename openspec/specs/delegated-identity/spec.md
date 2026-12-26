@@ -123,6 +123,7 @@ An identity that no longer resolves to an enabled user MUST fail the work closed
 It MUST NOT fall back to the identity of whoever defined the work, to an
 administrator, or to no identity at all.
 
+<!-- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteResumedIdentityTest::testAnIdentityDisabledWhileSuspendedIsRefusedOnResume and ::testEveryWriteAppliesTheCurrentRights -->
 #### Scenario: A resumed unit of work re-resolves its identity
 
 - **WHEN** work suspended earlier resumes
@@ -191,3 +192,4 @@ believed.
 - **WHEN** the caller holds no grant for the declared identity
 - **THEN** the step runs with the caller's identity, or is refused
 - **AND** the declared identity is not adopted
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Flow\DelegatedIdentityCalleeDeclarationTest::testADeclaredIdentityWithoutAGrantIsNotAdopted

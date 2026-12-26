@@ -115,6 +115,45 @@ class DuplicateDetectionServiceTest extends TestCase {
 		$this->assertContains('name', $pairs[0]['matchedOn']);
 	}
 
+	/**
+	 * Pairs of differing strength come back strongest first, each naming both objects, its score and the matched fields.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-candidate-pairs-highest-score-first
+	 */
+	public function testCandidatePairsHighestScoreFirst(): void {
+		$this->objectService->method('findAll')->willReturn(
+			[
+				$this->makeObject('a', ['name' => 'Acme', 'email' => 'x@acme.test']),
+				$this->makeObject('c', ['name' => 'Acme', 'email' => 'other@acme.test']),
+				$this->makeObject('d', ['name' => 'Zeta', 'email' => 'x@acme.test']),
+				$this->makeObject('b', ['name' => 'Acme', 'email' => 'x@acme.test']),
+			]
+		);
+
+		$rules = [
+			['field' => 'email', 'method' => 'exact', 'weight' => 0.6],
+			['field' => 'name', 'method' => 'normalized', 'weight' => 0.4],
+		];
+
+		$pairs = $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: $rules, threshold: 0.3));
+
+		$scores = array_column($pairs, 'score');
+		$sorted = $scores;
+		rsort($sorted);
+		$this->assertSame($sorted, $scores, 'descending similarity score');
+		$this->assertGreaterThan(end($scores), $scores[0], 'the pairs differ in strength');
+		$this->assertSame(1.0, $scores[0]);
+		$strongest = [$pairs[0]['objectA'], $pairs[0]['objectB']];
+		sort($strongest);
+		$this->assertSame(['a', 'b'], $strongest, 'the identical pair leads');
+		foreach ($pairs as $pair) {
+			$this->assertNotSame('', (string)$pair['objectA']);
+			$this->assertNotSame('', (string)$pair['objectB']);
+			$this->assertIsArray($pair['matchedOn']);
+			$this->assertNotSame([], $pair['matchedOn']);
+		}
+	}
+
 	public function testBelowThresholdReturnsEmpty(): void {
 		$a = $this->makeObject('a', ['name' => 'Acme', 'email' => 'a@x.test']);
 		$b = $this->makeObject('b', ['name' => 'Globex', 'email' => 'b@y.test']);
