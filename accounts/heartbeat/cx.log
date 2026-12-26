@@ -655,3 +655,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T21:13:18Z cx-4 end ConductionNL/openregister#17771 opened and built, PR #17782 ready for review ($contains on SQLite)
 2026-12-26T21:13:18Z cx-4 end ConductionNL/openregister#17037 slice PR #17775 into feature/test-coverage, eight scenarios linked (962 to 954), claim released
 - 2026-12-26T21:13:18Z cx-4 run-end 27m reason:other: wrap-up after three PRs, next slice too large to verify in the time left stories:ConductionNL/openregister#17750,ConductionNL/openregister#17771,ConductionNL/openregister#17037
+2026-12-26T21:14:37Z cx-4 end ConductionNL/openregister#17037 third slice: PR #17775 now links nine scenarios (962 to 953), claim released
+- 2026-12-26T21:14:37Z cx-4 run-end 28m reason:other: three PRs open for review, next coverage slice (facet with _where) needs a real-table test that does not fit stories:ConductionNL/openregister#17750,ConductionNL/openregister#17771,ConductionNL/openregister#17037
