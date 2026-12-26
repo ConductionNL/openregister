@@ -1274,6 +1274,7 @@ Files/Controller/Settings/FileSettingsController.php,248,Files,Files,Files/Contr
 Files/Controller/Support/FileEditing.php,12,Files,Files,Files/Controller/Support/FileEditing.php,0,,Files
 Files/Controller/Support/FileGuards.php,16,Files,Files,Files/Controller/Support/FileGuards.php,0,,Files
 Files/Controller/Support/FilePlatform.php,16,Files,Files,Files/Controller/Support/FilePlatform.php,0,,Files
+Files/Controller/Support/ProvidedTextReader.php,,Files,Files,Files/Controller/Support/ProvidedTextReader.php,0,,Files
 Files/Controller/Support/FileStore.php,16,Files,Files,Files/Controller/Support/FileStore.php,0,,Files
 Files/Controller/Support/FileTransfer.php,47,Files,Files,Files/Controller/Support/FileTransfer.php,0,,Files
 Files/Controller/Support/FilesControllerServices.php,12,Files,Files,Files/Controller/Support/FilesControllerServices.php,0,,Files
