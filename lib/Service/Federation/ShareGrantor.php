@@ -157,7 +157,12 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 	 */
 	#[\Override]
 	public function federationRefusal(FederatedShareInterface $share): ?string {
+		$fields = $share->getFields();
 		if ($share->getScope() === 'register') {
+			if (empty($fields) === false) {
+				return 'A share that names its fields must be a share on one schema';
+			}
+
 			return $this->registerFederationRefusal(share: $share);
 		}
 
@@ -166,8 +171,33 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 			return 'This schema does not allow its objects to be shared with another instance';
 		}
 
-		return null;
+		return $this->fieldsRefusal(fields: $fields, properties: $schema->getProperties());
 	}//end federationRefusal()
+
+	/**
+	 * Why a share's field list may not be served, or null when the schema defines every named field.
+	 *
+	 * @param mixed                $fields     The share's field list, or null.
+	 * @param array<string, mixed> $properties The schema's properties, by name.
+	 *
+	 * @return string|null The refusal.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ShareFields is a stateless helper over its arguments.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 */
+	private function fieldsRefusal(mixed $fields, array $properties): ?string {
+		if (is_array($fields) === false || $fields === []) {
+			return null;
+		}
+
+		$unknown = ShareFields::unknown(fields: array_values($fields), properties: $properties);
+		if ($unknown !== null) {
+			return 'This schema has no field named ' . $unknown;
+		}
+
+		return null;
+	}//end fieldsRefusal()
 
 	/**
 	 * Why a whole register may not be federated, or null when every schema in it declares it may.

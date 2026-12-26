@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\Federation\ShareCrosses;
+use OCA\OpenRegister\Service\Federation\ShareFields;
 
 /**
  * The visibility filter and rendering of a federated share.
@@ -198,9 +199,10 @@ final class FederatedShareVisibility {
 	 *
 	 * @return array<string, mixed> The rendered object.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ShareCrosses is a stateless helper over its arguments; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ShareCrosses and ShareFields are stateless helpers over their arguments; there is nothing to inject.
 	 *
 	 * @spec openspec/specs/federation/spec.md
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	public function rendered(FederatedShare $share, ObjectEntity $object): array {
 		$rendered = $object->jsonSerialize();
@@ -208,7 +210,9 @@ final class FederatedShareVisibility {
 			$rendered = $this->creatorProperties->readable(share: $share, object: $object, rendered: $rendered);
 		}
 
-		// Only what the share declares crosses (REQ-PCF-002).
+		// Only the fields the share names (REQ-FSE-006), and only what it declares crosses (REQ-PCF-002).
+		$rendered = ShareFields::shape(rendered: $rendered, fields: ShareFields::of(share: $share));
+
 		return ShareCrosses::shape(rendered: $rendered, crosses: ShareCrosses::of(share: $share));
 	}//end rendered()
 
