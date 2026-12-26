@@ -2335,6 +2335,7 @@ Service/Configuration/GitHubHandler.php,1068,Service,Configuration,Configuration
 Service/Configuration/GitHubIssueQuery.php,88,Service,Configuration,Configuration/Service/Configuration/GitHubIssueQuery.php,0,,Configuration
 Service/Configuration/GitHubRequestValidator.php,73,Service,Configuration,Configuration/Service/Configuration/GitHubRequestValidator.php,0,,Configuration
 Service/Configuration/GitLabHandler.php,324,Service,Configuration,Configuration/Service/Configuration/GitLabHandler.php,0,,Configuration
+Service/Configuration/GitLabFileReaderInterface.php,,Configuration,,,,,Configuration
 Service/Configuration/ImportComponent.php,12,Service,Configuration,Configuration/Service/Configuration/ImportComponent.php,0,,Configuration
 Service/Configuration/ImportHandler.php,3334,Service,Configuration,Configuration/Service/Configuration/ImportHandler.php,1,,Configuration
 Service/Configuration/ImportHandlerServices.php,20,Service,Configuration,Configuration/Service/Configuration/ImportHandlerServices.php,0,,Configuration

@@ -55,6 +55,7 @@ use OCA\OpenRegister\Service\Config\Types\FlowShareableConfigTypeInterface;
 use OCA\OpenRegister\Service\Config\Types\RegisterSchemaShareableConfigType;
 use OCA\OpenRegister\Service\Config\Types\RegisterSchemaShareableConfigTypeInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitLabFileReaderInterface;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
 use OCA\OpenRegister\Service\Configuration\RegisterBundleBinding;
@@ -208,6 +209,7 @@ final class ContractBindings {
 			=> \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class,
 		\OCA\OpenRegister\Service\Configuration\RateLimiterServiceInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\RateLimiterService::class,
+		GitLabFileReaderInterface::class => GitLabHandler::class,
 		GitLabHandlerInterface::class => GitLabHandler::class,
 		ImportPreviewServiceInterface::class => ImportPreviewService::class,
 		JobAlertServiceInterface::class => JobAlertService::class,
