@@ -96,3 +96,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T02:11:43Z bb-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16965,ConductionNL/openregister#17225
 - 2026-12-26T02:19:41Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T02:21:11Z bb-6 run-end 12m reason:other: own PRs #17225/#17244/#3686 await review or a base merge, claimed story already built, pipelinq#5654 blocked on openregister#17166, portaliq#5199 only needs a signed-in render check stories:none
+2026-12-26T02:26:20Z bb-5 end ConductionNL/openregister#16957 PR #17278 (five frontend units under the floor, old/new compared identical); reviewed buildiq#2638 (APPROVE), openregister#16878 (FIXED), openregister#17077 (APPROVE); progress comments on #17241 (waits on #17185) and #17220 (PR #17225 awaits review)
+- 2026-12-26T02:26:20Z bb-5 run-end 35m reason:other: no ready story fits the time left and the sandbox has no composer/node dependencies; review queue empty stories:ConductionNL/openregister#16957,ConductionNL/openregister#17220,ConductionNL/openregister#17241
+- 2026-12-26T02:26:39Z bb-4 end ConductionNL/openregister#16989 gate 43 PR #17279; story stays open
+- 2026-12-26T02:26:39Z bb-4 run-end 45m reason:other: context and time used on gate runs stories:ConductionNL/openregister#16989
+2026-12-26T02:33:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T02:42:37Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

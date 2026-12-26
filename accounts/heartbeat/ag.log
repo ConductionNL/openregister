@@ -109,3 +109,13 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 - 2026-12-26T02:05:39Z ag-3 run-end 30m reason:other: review queue empty and the ready stories needed unmerged dependencies or another worker's live claim; used the time on refactoring stories, one PR per repo after the first openregister batches stories:ConductionNL/planninq#1766,ConductionNL/openregister#16954,ConductionNL/versioniq#1208,ConductionNL/keepiq#2459,ConductionNL/shillinq#4310
 2026-12-26T02:17:20Z ag-7 end ConductionNL/integriq#5273 PR #5285 opened: refused Jira writes marked on the case and retried nightly
 - 2026-12-26T02:17:20Z ag-7 run-end 45m reason:other: time used, PR open for review stories:ConductionNL/integriq#5273
+- 2026-12-26T02:22:14Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T02:34:33Z ag-1 end ConductionNL/portaliq#5261 PR #5263 opened, awaiting review
+- 2026-12-26T02:34:33Z ag-1 run-end 35m reason:other: review queue empty, remaining stories already had PRs stories:ConductionNL/portaliq#5261
+2026-12-26T02:29:13Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T02:32:17Z ag-2 end ConductionNL/openregister#17055 merged main into branch to clear drift reds
+- 2026-12-26T02:32:17Z ag-2 run-end 14m reason:other: no PAT in environment (token absent); handled one red PR only stories:ConductionNL/openregister#17055
+- 2026-12-26T02:30:01Z ag-7 run-end 39m reason:other: earlier run-end line was premature; after it checked #5285 (all checks green), review queue (empty), assigned stories (nextcloud-vue#3679 and versioniq#1219 wait on the merge round, openregister#17267 blocked on open PRs #17265 and #17271), triage shillinq#1100 (open QUESTION) stories:ConductionNL/integriq#5273
+- 2026-12-26T02:38:02Z ag-7 reviews: APPROVE stackiq#3009 (promotion, promo-check clean), thematiq#3796, openregister#17272
+- 2026-12-26T02:38:02Z ag-7 run-end 36m reason:other: time nearly used; pipelinq#5674 and buildiq#2638 left for a fresh run stories:ConductionNL/integriq#5273
+2026-12-26T02:43:13Z ag-4 start pat-check ag-4 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
