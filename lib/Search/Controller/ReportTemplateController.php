@@ -7,7 +7,8 @@
  *   {"templateId": "<uuid>", "dateRange": {"from": "2026-01-01", "to": "2026-12-31"}, "format": "pdf"}
  *
  * `year` may stand in for `dateRange` (the calendar year). The response is
- * the rendered file as a download. The template is loaded with the caller's
+ * the rendered file as a download, or, for `format=json`, the report as the
+ * response body (the shape is in the rapportage-bi-export spec). The template is loaded with the caller's
  * rights and every section counts with them; a section the caller may not
  * read refuses the whole report (403) rather than leaving it out.
  *
@@ -91,14 +92,15 @@ class ReportTemplateController extends Controller {
 			return new JSONResponse(data: ['error' => '`templateId` is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		$format = strtolower((string)$this->request->getParam(key: 'format', default: 'pdf'));
 		try {
 			$period = $this->period();
 			$template = $this->boundTemplate(identifier: $templateId);
-			$rendered = $this->generator->generate(
-				template: $template,
-				period: $period,
-				format: strtolower((string)$this->request->getParam(key: 'format', default: 'pdf'))
-			);
+			$rendered = $this->generator->generate(template: $template, period: $period, format: $format);
+			if ($format === 'json') {
+				// A screen or a widget reads the figures straight from the body.
+				return new JSONResponse(data: json_decode($rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
+			}
 		} catch (\Throwable $e) {
 			return $this->failures->response(templateId: $templateId, error: $e);
 		}
