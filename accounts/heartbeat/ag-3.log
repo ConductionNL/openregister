@@ -227,3 +227,5 @@ pat-check ag-3 as=algorithm-conduction expected=none pat=absent source=default t
 - 2026-12-25T22:56:35Z ag-3 run-end 27m reason:no-ready-story stories:ConductionNL/openregister#17212,ConductionNL/portaliq#5224,ConductionNL/portaliq#5226,ConductionNL/portaliq#5227,ConductionNL/portaliq#5229
 2026-12-26T00:37:39Z ag-3 start
 pat-check ag-3 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T00:48:46Z ag-3 end ConductionNL/buildiq#2621 PR #2629 adds four UsesClass entries for the promotion's risky tests; reviewed stackiq#3090 and openregister#17153 (approved); shillinq#4313 keyword check stale, new head
+- 2026-12-26T00:48:46Z ag-3 run-end 15m reason:other: review queue empty, remaining stories need a stack or hold open questions stories:ConductionNL/buildiq#2621
