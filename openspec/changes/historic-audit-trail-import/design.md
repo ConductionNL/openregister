@@ -16,6 +16,6 @@ Option 2. Entries are marked `cause: "import"` with the import's `importJobId` (
 
 ## Reuse (ADR-008 / ADR-011)
 
-- Write path: `AuditTrailMapper::createAuditTrailEntry()` (hash chaining, `importJobId`, `cause`), not a new writer.
+- Write path: `AuditTrailMapper::recordImportedHistory()`, which builds the row with the mapper's own `actorEntry()` and writes it through the existing `insertHashChained()` (hash chaining, `importJobId`, `cause`), not a new writer. Core reaches it through `ImportedHistoryWriterInterface`.
 - Historic gate: the existing `historic` option and administrator check in `RegistersController` / `RegisterImportCall`, and `KeepLifecycleStatesScope`.
-- Timestamps: the importer's existing date parsing (`lib/Service/ImportService.php`), not a new parser.
+- Timestamps: `ImportedRowHistory` parses `at` with PHP's `DateTime` and normalises it to UTC; it accepts any string `DateTime` reads, relative ones included (a known follow-up).

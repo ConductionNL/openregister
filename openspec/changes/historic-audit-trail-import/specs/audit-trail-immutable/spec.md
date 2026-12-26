@@ -16,4 +16,4 @@ The `AuditTrail` entity SHALL have a nullable `occurredAt` timestamp, set only f
 
 #### Scenario: native rows are unchanged
 - **WHEN** an ordinary write produces an audit row
-- **THEN** its `occurredAt` is null and its JSON shows `occurredAt: null`
+- **THEN** its `occurredAt` is null and its JSON carries no `occurredAt` key, exactly as before (the field is sealed and serialised only when set)
