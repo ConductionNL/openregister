@@ -183,3 +183,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T00:45:41Z jc-3 run-end 20m reason:other: reviews and handed-back PRs not mine; one small story advanced, rest needed a stack stories:ConductionNL/thematiq#3793,ConductionNL/learniq#3645
 2026-12-26T00:55:36Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T00:59:06Z jc-6 start pat-check jc-6 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T01:02:53Z jc-6 end learniq#3645 closed (no-new-red green on promotion #3559); stackiq#3070, nextcloud-vue#3672, .github#1207 already built, waiting on merge round; openregister#16977 needs perf stack
+- 2026-12-26T01:02:53Z jc-6 run-end 25m reason:other: no buildable story left for this worker; review queue empty, own PRs approved and waiting on merge round, remaining ready stories claimed by other workers or need the perf stack stories:ConductionNL/learniq#3645
