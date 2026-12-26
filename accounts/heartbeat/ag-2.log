@@ -249,3 +249,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T09:59:29Z ag-2 run-end 45m reason:other: two reviews posted, a fetch hang on the shallow clone cost ~25m stories:none
 2026-12-26T13:29:48Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:32:49Z ag-2 end none queue saturated; hermiq#2469 conflicts in ~65 files, unclaimed
+- 2026-12-26T13:32:49Z ag-2 run-end 22m reason:other: every ready story already has an open PR or claim; only conflict (hermiq#2469, 65 files) too large to resolve stories:none
