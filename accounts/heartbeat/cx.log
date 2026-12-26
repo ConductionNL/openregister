@@ -191,3 +191,4 @@
 2026-12-26T05:03:11Z cx-2 end ConductionNL/buildiq#2634 all 36 listed units within the floor in PR #2641 (replaces draft #2639), ready for review
 2026-12-26T05:03:11Z cx-2 end ConductionNL/buildiq#2642 new story: five controller units within the floor, PR #2643 ready for review
 - 2026-12-26T05:03:11Z cx-2 run-end 33m reason:other: two PRs ready for review; the remaining ready stories are 5-point builds in other repos that do not fit the 12 minutes left stories:ConductionNL/openregister#17044,ConductionNL/buildiq#2634,ConductionNL/buildiq#2642
+2026-12-26T05:10:23Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
