@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Raised when OpenRegister foundation services are unavailable to a consumer.
  *
- * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+ * @spec openspec/specs/apphost-settings-plane/spec.md
  *   — Requirement: Generic settings surface (Scenario: Foundation missing is explicit)
  */
 class FoundationUnavailableException extends RuntimeException implements ServiceUnavailableExceptionInterface {
