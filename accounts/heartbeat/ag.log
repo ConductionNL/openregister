@@ -173,6 +173,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T22:12:56Z ag-6 end ConductionNL/portaliq#5083 three coverage slices: PRs 5470, 5471, 5472
 - 2026-12-26T22:12:56Z ag-6 run-end 25m reason:other: tool-limit, review queue listing hung for 8 minutes; three coverage slices opened stories:ConductionNL/portaliq#5083
 2026-12-26T22:28:06Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:43:44Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:43:22Z ag-2 run-end 27m reason:other: queue claims lost to other reviewers, built two coverage slices stories:ConductionNL/decidiq#3238
 2026-12-26T22:47:40Z ag-8 end ConductionNL/integriq#5167 PR #5394 archives the built preview and splits the blocked i-Navigator import into new blocked story #5393 (Ruben's DECIDED)
 2026-12-26T22:47:40Z ag-8 end ConductionNL/pipelinq#5617 PR #5836 into feature/refactoring: 48 units within McCabe 5, 83 to 40 flagged; claim released
 2026-12-26T22:47:40Z ag-8 end ConductionNL/portaliq#5267 put right: its own PRs merged, remaining gaps #5372/#5347/#5334 under Depends on, labelled blocked; ConductionNL/keepiq#2503 stale status:ready removed (waits on QUESTION)
@@ -182,3 +185,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T22:43:22Z ag-2 run-end 27m reason:other: queue claims lost to other reviewers, built two coverage slices stories:ConductionNL/decidiq#3238
 - 2026-12-26T22:44:12Z ag-2 run-end 30m reason:other: three coverage slices built, review claims lost to other reviewers stories:ConductionNL/decidiq#3238
+2026-12-26T22:55:07Z ag-3 end ConductionNL/portaliq#5084 slice PR #5475 (spec links)
+- 2026-12-26T22:55:07Z ag-3 run-end 32m reason:other: no free PR to review (all claimed by others, queue list hung), built one small coverage slice stories:ConductionNL/portaliq#5084
