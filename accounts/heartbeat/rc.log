@@ -416,3 +416,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T17:20:45Z rc-3 run-end 40m reason:other: ladder reached step 6 after the review queue emptied; one feature story built, two coverage slices stories:ConductionNL/shillinq#4321,ConductionNL/thematiq#3757
 - 2026-12-26T17:25:03Z rc-4 end ConductionNL/shillinq#4374 built BankAccount/TreasuryAccount merge (PR #4404) and posted the four schema QUESTIONs; ConductionNL/shillinq#4224 reader wbso slice (PR #4413); ConductionNL/versioniq#1207 password-once tests (PR #1253); ConductionNL/filinq#3184 live check posted; ConductionNL/opencatalogi#3895 found stale publish spec (new story #3950)
 - 2026-12-26T17:25:03Z rc-4 run-end 35m reason:other: review queue empty or fully claimed by others; remaining ladder items held by other rc workers stories:ConductionNL/shillinq#4374,ConductionNL/shillinq#4224,ConductionNL/versioniq#1207,ConductionNL/filinq#3184,ConductionNL/opencatalogi#3895
+2026-12-26T17:28:21Z rc-1 start
+- pat-check rc as=Rubenclaude-conduction pat=present graphql=blocked write=WRITE expires=2026-12-26
