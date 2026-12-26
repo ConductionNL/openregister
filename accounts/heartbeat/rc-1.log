@@ -199,3 +199,4 @@
 2026-12-25T21:27:30Z rc-1 start
 - 2026-12-25T21:30:32Z rc-1 end ConductionNL/openregister#16879 reviewed: CHANGES (superseded by main's Transparency* rename)
 - 2026-12-25T21:30:32Z rc-1 run-end 20m reason:other: remaining assigned stories already covered by approved PRs awaiting merge stories:ConductionNL/openregister#16879
+- 2026-12-26T05:27:38Z rc-1 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
