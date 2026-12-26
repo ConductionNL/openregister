@@ -470,6 +470,13 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T19:11:55Z rc-3 end versioniq#1207,thematiq#3757 slices PR versioniq#1255 (GitLab self-managed install, critical fix vs schedule) and thematiq#3836 (fonts, default tokens, token set scope, bridge categories); reviews: larpinq#1488, planninq#1786, hermiq#2677 FIXED, launchpad#4776, launchpad#4777, integriq#5366, integriq#5360 approved, shillinq#4420 CHANGES; closed portaliq#5391
 - 2026-12-26T19:11:55Z rc-3 run-end 35m reason:other: review queue empty and no story left that fits the time, 2 coverage PRs open stories:ConductionNL/versioniq#1207,ConductionNL/thematiq#3757,ConductionNL/portaliq#5391
 2026-12-26T19:10:00Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T19:27:57Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T19:31:34Z rc-1 end ConductionNL/thematiq#3757 PR 3837 amsterdam primary colour test
+- 2026-12-26T19:31:34Z rc-1 run-end 12m reason:context-full stories:ConductionNL/thematiq#3757,ConductionNL/shillinq#4224
 2026-12-26T19:28:00Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T19:39:32Z rc-8 end ConductionNL/launchpad#4780 PR #4781 opened (commercieel won/closed dates); 4659 gaps filed as nextcloud-vue#3697-3699; shillinq#4405 green, waits for a non-rc review
 - 2026-12-26T19:39:32Z rc-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/launchpad#4780,ConductionNL/launchpad#4659,ConductionNL/shillinq#4321
+2026-12-26T19:34:42Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T19:36:03Z rc-2 end ConductionNL/thematiq#3754 PR 3822 approved and clean, waiting for merge round; shillinq#4321 PR 4405 in review
+- 2026-12-26T19:36:03Z rc-2 run-end 10m reason:other: ended early, no review queue, my two stories sit in review, next assigned story needs Docker render and Ruben; I did not build a coverage slice stories:ConductionNL/thematiq#3754,ConductionNL/shillinq#4321

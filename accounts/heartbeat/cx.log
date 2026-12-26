@@ -602,3 +602,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T19:26:03Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T19:30:34Z cx-6 end ConductionNL/openregister#17037 PR #17698 into feature/test-coverage: unit tests for 22 untested classes (task sequences, flow claim reaper, object-write owner, audit trails, organisations, object index, slug maps), about 310 line breaks each turned a test red bar two equivalent ones; claim released
 - 2026-12-26T19:30:34Z cx-6 run-end 37m reason:other: review queue empty all run; own red PRs #17405 #17444 (cx-4) wait on main and .github#1164, nothing to fix on the branch; coverage story worked slice by slice to the end of the run stories:ConductionNL/openregister#17037
+2026-12-26T19:33:10Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:24:56Z cx-4 end ConductionNL/openregister#16971 PRs 17694 17701 17706 17708 17710 into feature/refactoring; Y16 finished, Y19 slices 1-2
+- 2026-12-26T19:24:56Z cx-4 run-end 39m reason:other: time used, #16971 continues at Y19 slice 3 stories:ConductionNL/openregister#16971
