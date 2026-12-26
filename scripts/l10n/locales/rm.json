@@ -1132,6 +1132,8 @@
 		"Browser notification client is still loading. Please try again in a moment.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"Calls the installed OpenAnonymiser ExApp directly through AppAPI, no endpoint needed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
-		"External images and content are blocked to protect your privacy.": "REGISTER: informal tia -> Vossa (#14269 slipped; rm prose is formal)"
+		"External images and content are blocked to protect your privacy.": "REGISTER: informal tia -> Vossa (#14269 slipped; rm prose is formal)",
+		"Choose a flow export file. You see what the import does before anything is written.": "Was informal (ti/Tscherna/publitgeschas) in a formal locale: the only two 2sg values among this bundle's formal prose, flagged by selfcheck. Rewritten with the polite Vus and the 2pl verb, and Datoteca capitalised as the bundle does. ag-7 23 Dec 2026.",
+		"New draft version {version}. The published version keeps running until you publish the draft.": "Was informal (ti/Tscherna/publitgeschas) in a formal locale: the only two 2sg values among this bundle's formal prose, flagged by selfcheck. Rewritten with the polite Vus and the 2pl verb, and Datoteca capitalised as the bundle does. ag-7 23 Dec 2026."
 	}
 }
