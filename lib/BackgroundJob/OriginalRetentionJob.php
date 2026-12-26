@@ -192,7 +192,7 @@ class OriginalRetentionJob extends TimedJob {
 	 *
 	 * @return string|null One of the HELD_ constants, or null.
 	 */
-	private function holdReason(?ObjectEntity $object): ?string {
+	private function holdReason(ObjectEntity|null $object): string|null {
 		if ($object === null) {
 			return self::HELD_OBJECT_UNREADABLE;
 		}

@@ -73,7 +73,7 @@ final class BaseAttachments {
 	 *
 	 * @return array{name: string, size: int, mime: string, url: string, entry: string}|null
 	 */
-	private static function attachmentOf(mixed $file, array $keys): ?array {
+	private static function attachmentOf(mixed $file, array $keys): array|null {
 		if (is_array($file) === false) {
 			return null;
 		}

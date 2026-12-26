@@ -441,7 +441,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	public function applyUpdate(ScheduledReportUpdate $update): ScheduledReport {
 		$report = $this->mapper->find(id: $update->id);
 		$this->assertMayAccess(report: $report, caller: $update->caller);
-		$this->assertMayChangeKind(report: $report, data: $update->data, caller: $update->caller);
+		$this->assertMayChangeKind(report: $report, update: $update);
 
 		$this->applyFields(report: $report, data: $update->data);
 		$report->setUpdatedAt(new DateTime());
@@ -452,9 +452,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Refuse a non-administrator a connection report, existing or asked for.
 	 *
-	 * @param ScheduledReport     $report The stored report.
-	 * @param array<string,mixed> $data   The update.
-	 * @param ReportCaller        $caller The caller.
+	 * @param ScheduledReport       $report The stored report.
+	 * @param ScheduledReportUpdate $update The fields to update and who asks.
 	 *
 	 * @return void
 	 *
@@ -462,12 +461,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
-	private function assertMayChangeKind(ScheduledReport $report, array $data, ReportCaller $caller): void {
-		if ($caller->isAdmin === true) {
+	private function assertMayChangeKind(ScheduledReport $report, ScheduledReportUpdate $update): void {
+		if ($update->caller->isAdmin === true) {
 			return;
 		}
 
-		$asked = ($data['kind'] ?? null);
+		$asked = ($update->data['kind'] ?? null);
 		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH || $asked === ConnectionReportKind::CONNECTION_HEALTH) {
 			throw new ConnectionReportForbiddenException();
 		}

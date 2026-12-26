@@ -143,7 +143,7 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 	 * @return Verwerkingsactiviteit[]
 	 */
 	#[\Override]
-	public function findAll(?string $organisationId = null, ?string $status = null): array {
+	public function findAll(string|null $organisationId = null, string|null $status = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName());
 

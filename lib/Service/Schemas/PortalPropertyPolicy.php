@@ -183,7 +183,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @return array<int, string> The refused property names.
 	 */
-	private function refusedAmong(array $candidates, array $properties, array $incoming, ?array $existing): array {
+	private function refusedAmong(array $candidates, array $properties, array $incoming, array|null $existing): array {
 		$stored = ($existing ?? []);
 
 		$refused = [];

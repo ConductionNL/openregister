@@ -44,10 +44,10 @@ final class CascadeSaves {
 	/**
 	 * Constructor.
 	 *
-	 * @param SaveObjectInterface $saveHandler Handler for saving objects.
+	 * @param SaveObjectWriterInterface $saveHandler Handler for saving objects.
 	 */
 	public function __construct(
-		private readonly SaveObjectInterface $saveHandler,
+		private readonly SaveObjectWriterInterface $saveHandler,
 	) {
 	}//end __construct()
 

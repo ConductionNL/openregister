@@ -130,6 +130,19 @@ final class OAuth2InstanceOrigin {
 			throw new InvalidArgumentException(message: 'instance base URL must use https');
 		}
 
+		self::assertNoExtras(parts: $parts);
+	}//end assertHttpsWithoutExtras()
+
+	/**
+	 * Refuse URL parts that carry userinfo, a query or a fragment.
+	 *
+	 * @param array<string, mixed> $parts What parse_url() returned.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the URL carries any of them.
+	 */
+	private static function assertNoExtras(array $parts): void {
 		if (isset($parts['user']) === true || isset($parts['pass']) === true) {
 			throw new InvalidArgumentException(message: 'instance base URL must carry no userinfo');
 		}
@@ -137,7 +150,7 @@ final class OAuth2InstanceOrigin {
 		if (isset($parts['query']) === true || isset($parts['fragment']) === true) {
 			throw new InvalidArgumentException(message: 'instance base URL must carry no query or fragment');
 		}
-	}//end assertHttpsWithoutExtras()
+	}//end assertNoExtras()
 
 	/**
 	 * Reject a host that is not a public, registrable domain name.

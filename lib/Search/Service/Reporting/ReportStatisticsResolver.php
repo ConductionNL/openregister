@@ -134,7 +134,7 @@ class ReportStatisticsResolver {
 	 *
 	 * @return int|null
 	 */
-	private static function idOrNull(mixed $value): ?int {
+	private static function idOrNull(mixed $value): int|null {
 		if (is_int($value) === true || (is_string($value) === true && ctype_digit($value) === true)) {
 			$id = (int)$value;
 			if ($id > 0) {

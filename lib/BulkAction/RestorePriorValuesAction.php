@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\BulkAction;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\BulkJobMember;
-use OCA\OpenRegister\Db\BulkJobMemberMapperInterface;
+use OCA\OpenRegister\Db\BulkJobMemberReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -77,11 +77,11 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	/**
 	 * Constructor.
 	 *
-	 * @param BulkJobMemberMapperInterface $memberMapper The original job's outcomes.
+	 * @param BulkJobMemberReaderInterface $memberMapper The original job's outcomes.
 	 * @param BulkObjectAccess             $access       The object write path and the log.
 	 */
 	public function __construct(
-		private readonly BulkJobMemberMapperInterface $memberMapper,
+		private readonly BulkJobMemberReaderInterface $memberMapper,
 		private readonly BulkObjectAccess $access,
 	) {
 	}//end __construct()

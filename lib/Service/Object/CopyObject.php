@@ -44,6 +44,7 @@ use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Copies the links a caller chose onto a copy and reports each one.
