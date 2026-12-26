@@ -63,6 +63,7 @@ use Exception;
 use stdClass;
 use RuntimeException;
 use ReflectionClass;
+use ReflectionProperty;
 use InvalidArgumentException;
 use JsonSerializable;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -3130,7 +3131,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function writeValidatorPipeline(): ?WriteValidatorPipeline
     {
         // A service built without its constructor (some unit tests do) has no container yet.
-        if ((new \ReflectionProperty(self::class, 'container'))->isInitialized($this) === false) {
+        if ((new ReflectionProperty(self::class, 'container'))->isInitialized($this) === false) {
             return null;
         }
 
