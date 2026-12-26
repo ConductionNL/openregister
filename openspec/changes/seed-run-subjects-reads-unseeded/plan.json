@@ -1,0 +1,11 @@
+{
+  "change": "seed-run-subjects-reads-unseeded",
+  "tracking_issue": 17446,
+  "feature_branch": "feature/17446/seed-run-subjects-reads-unseeded",
+  "tasks": [
+    {"id": "1.1", "title": "Mapper read for unseeded runs, keyset by id", "done": true},
+    {"id": "1.2", "title": "Repair step pages by the last id", "done": true},
+    {"id": "1.3", "title": "Unit tests for the three scenarios", "done": true},
+    {"id": "1.4", "title": "Spec delta under upgrade-performance", "done": true}
+  ]
+}
