@@ -130,18 +130,27 @@ class ChunkedUploadService {
 	 */
 	public function sessionFor(string $uploadId, UploadCaller $caller): UploadSession {
 		$session = $this->storage->sessions->findByUploadId(uploadId: $uploadId);
-		$objectIds = [(string) $caller->object->getUuid(), (string) $caller->object->getId()];
-		if ($session === null
-			|| $caller->userId === ''
-			|| hash_equals($session->getUserId(), $caller->userId) === false
-			|| in_array($session->getObjectUuid(), $objectIds, true) === false
-			|| $this->isExpired(session: $session) === true
-		) {
+		if ($session === null || self::belongsTo(session: $session, caller: $caller) === false || $this->isExpired(session: $session) === true) {
 			throw new FileActionRefusal(message: 'Upload session not found', code: 404);
 		}
 
 		return $session;
 	}//end sessionFor()
+
+	/**
+	 * Whether an upload session was opened by this signed-in caller on this object.
+	 *
+	 * @param UploadSession $session The stored session.
+	 * @param UploadCaller  $caller  The caller and the object.
+	 *
+	 * @return bool True when the user and the object both match.
+	 */
+	private static function belongsTo(UploadSession $session, UploadCaller $caller): bool {
+		$objectIds = [(string) $caller->object->getUuid(), (string) $caller->object->getId()];
+		return $caller->userId !== ''
+			&& hash_equals($session->getUserId(), $caller->userId) === true
+			&& in_array($session->getObjectUuid(), $objectIds, true) === true;
+	}//end belongsTo()
 
 	/**
 	 * Store part n; a part whose length differs from its range is refused and nothing is stored.

@@ -442,7 +442,7 @@ class CircuitBreaker {
 	 *
 	 * @return int|null The value.
 	 */
-	private function read(string $key, string $part): ?int {
+	private function read(string $key, string $part): int|null {
 		try {
 			$value = $this->cache?->get($this->cacheKey(key: $key, part: $part));
 		} catch (Throwable $e) {

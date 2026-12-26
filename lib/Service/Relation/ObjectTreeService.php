@@ -841,7 +841,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return string|null
 	 */
-	private static function declaredName(ObjectEntity $loaded, ?string $nameProperty): ?string {
+	private static function declaredName(ObjectEntity $loaded, string|null $nameProperty): string|null {
 		if ($nameProperty === null) {
 			return null;
 		}

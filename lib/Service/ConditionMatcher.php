@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  * Evaluates whether an object satisfies a set of match conditions,
  * including dynamic variable resolution and operator-based comparisons.
  */
-class ConditionMatcher {
+class ConditionMatcher implements ConditionMatcherInterface {
 
 	/**
 	 * Active organisation UUID, memoised PER SUBJECT.
@@ -91,17 +91,7 @@ class ConditionMatcher {
 		'groups',
 	];
 
-	/**
-	 * Match tokens that resolve to the caller's active organisation.
-	 *
-	 * @var string[]
-	 */
-	public const ORGANISATION_TOKENS = [
-		'$organisation',
-		'$activeOrganisation',
-		'$organisation.uuid',
-		'$activeOrganisation.uuid',
-	];
+	// ORGANISATION_TOKENS is declared on ConditionMatcherInterface.
 
 	/**
 	 * Supported `$organisation.<property>` dot-path tokens.

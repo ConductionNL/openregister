@@ -30,6 +30,7 @@ AppHost/Observability/MetricDescriptor.php,170,AppHost,Platform,Platform/AppHost
 AppHost/Observability/MetricSample.php,20,AppHost,Platform,Platform/AppHost/Observability/MetricSample.php,62,,Kernel
 AppHost/Observability/MetricSourceInterface.php,7,AppHost,Platform,Platform/AppHost/Observability/MetricSourceInterface.php,0,,Integrations
 AppHost/Observability/MetricsEngine.php,137,AppHost,Platform,Platform/AppHost/Observability/MetricsEngine.php,25,,Integrations
+AppHost/Observability/MetricSampleCache.php,,AppHost,,,,,Integrations
 AppHost/Observability/ObservabilityManifest.php,132,AppHost,Platform,Platform/AppHost/Observability/ObservabilityManifest.php,0,,Integrations
 AppHost/Observability/ObservabilityValidationException.php,5,AppHost,Platform,Platform/AppHost/Observability/ObservabilityValidationException.php,0,,Integrations
 AppHost/Observability/PrometheusRenderer.php,64,AppHost,Platform,Platform/AppHost/Observability/PrometheusRenderer.php,1,,Integrations
@@ -671,7 +672,7 @@ Controller/TimeTrackerLinksController.php,95,Controller,Integrations,Integration
 Controller/TmloController.php,186,Controller,Compliance,Compliance/Controller/TmloController.php,0,,Compliance
 Controller/Trait/HandlesExceptionsTrait.php,117,Controller,Service,Service/Controller/Trait/HandlesExceptionsTrait.php,0,237,Kernel
 Controller/Trait/ObjectLinkActionsTrait.php,66,Controller,Service,Service/Controller/Trait/ObjectLinkActionsTrait.php,0,,Integrations
-Controller/Trait/RequiresJsonBodyTrait.php,19,Controller,Service,Service/Controller/Trait/RequiresJsonBodyTrait.php,0,,Core
+Controller/Trait/RequiresJsonBodyTrait.php,19,Controller,Service,Service/Controller/Trait/RequiresJsonBodyTrait.php,0,,Kernel
 Controller/Trait/ChecksObjectUpdateRight.php,,Controller,,,,,Kernel
 Controller/Trait/ResolvesLinkedObjectTrait.php,14,Controller,Service,Service/Controller/Trait/ResolvesLinkedObjectTrait.php,0,,Integrations
 Controller/Trait/ResolvesRegisterAndSchemaTrait.php,41,Controller,Service,Service/Controller/Trait/ResolvesRegisterAndSchemaTrait.php,0,409,Core
@@ -1538,6 +1539,9 @@ Listener/LifecycleValidationListener.php,270,Listener,Flows,Flows/Listener/Lifec
 Listener/ListenerRegistrar.php,287,Listener,Flows,Flows/Listener/ListenerRegistrar.php,0,,Processes
 Listener/MailAppScriptListener.php,64,Listener,Flows,Flows/Listener/MailAppScriptListener.php,0,,Processes
 Listener/NativeFlowTriggerListener.php,128,Listener,Flows,Flows/Listener/NativeFlowTriggerListener.php,0,,Processes
+Listener/EventPayloadReader.php,,Listener,,,,,Processes
+Listener/NativeFlowEventDescriber.php,,Listener,,,,,Processes
+Listener/NativeShareTagDescriber.php,,Listener,,,,,Processes
 Listener/NotificationTrigger.php,13,Listener,Flows,Flows/Listener/NotificationTrigger.php,0,,Processes
 Listener/NotifyPushListener.php,251,Listener,Platform,Platform/Listener/NotifyPushListener.php,0,84,Platform
 Listener/ObjectChangeListener.php,162,Listener,Flows,Flows/Listener/ObjectChangeListener.php,0,,Processes
@@ -1799,14 +1803,14 @@ Notifications/Service/Notification/NotificationTriggerValidator.php,222,Notifica
 Notifications/Service/Notification/OptOutAuthority.php,161,Notifications,Notifications,Notifications/Service/Notification/OptOutAuthority.php,0,161,Notifications
 Notifications/Service/Notification/OptOutAuthorityInterface.php,11,Notifications,Notifications,Notifications/Service/Notification/OptOutAuthorityInterface.php,0,,Notifications
 Notifications/Service/Notification/OutboundTransportInterface.php,14,Notifications,Notifications,Notifications/Service/Notification/OutboundTransportInterface.php,0,,Notifications
-Notifications/Service/Notification/PreferenceLookup.php,28,Notifications,Notifications,Notifications/Service/Notification/PreferenceLookup.php,0,,Notifications
+Notifications/Service/Notification/PreferenceLookup.php,28,Notifications,Notifications,Notifications/Service/Notification/PreferenceLookup.php,0,,Kernel
 Notifications/Service/Notification/RateLimiter.php,182,Notifications,Notifications,Notifications/Service/Notification/RateLimiter.php,0,131,Notifications
 Notifications/Service/Notification/RateLimiterInterface.php,6,Notifications,Notifications,Notifications/Service/Notification/RateLimiterInterface.php,0,,Notifications
 Notifications/Service/Notification/ReadableRecipients.php,46,Notifications,Notifications,Notifications/Service/Notification/ReadableRecipients.php,0,,Notifications
 Notifications/Service/Notification/RecipientAudience.php,10,Notifications,Notifications,Notifications/Service/Notification/RecipientAudience.php,0,,Notifications
 Notifications/Service/Notification/RecipientDelivery.php,15,Notifications,Notifications,Notifications/Service/Notification/RecipientDelivery.php,0,,Notifications
 Notifications/Service/Notification/RecipientResolverInterface.php,7,Notifications,Notifications,Notifications/Service/Notification/RecipientResolverInterface.php,26,491,Kernel
-Notifications/Service/Notification/RecipientSource.php,13,Notifications,Notifications,Notifications/Service/Notification/RecipientSource.php,0,,Notifications
+Notifications/Service/Notification/RecipientSource.php,13,Notifications,Notifications,Notifications/Service/Notification/RecipientSource.php,0,,Kernel
 Notifications/Service/Notification/ReferrerRecipients.php,125,Notifications,Notifications,Notifications/Service/Notification/ReferrerRecipients.php,0,,Notifications
 Notifications/Service/Notification/ReferrersRecipientValidator.php,48,Notifications,Notifications,Notifications/Service/Notification/ReferrersRecipientValidator.php,0,,Notifications
 Notifications/Service/Notification/ReplyThreadResolver.php,99,Notifications,Notifications,Notifications/Service/Notification/ReplyThreadResolver.php,0,,Integrations
@@ -1836,7 +1840,7 @@ Notifications/Service/Notification/ScheduledMessageSweep.php,40,Notifications,No
 Notifications/Service/Notification/SystemEntityChange.php,70,Notifications,Notifications,Notifications/Service/Notification/SystemEntityChange.php,0,,Notifications
 Notifications/Service/Notification/SystemEntityObjectAdapter.php,39,Notifications,Notifications,Notifications/Service/Notification/SystemEntityObjectAdapter.php,0,,Notifications
 Notifications/Service/Notification/SystemSchemaRules.php,129,Notifications,Notifications,Notifications/Service/Notification/SystemSchemaRules.php,0,,Notifications
-Notifications/Service/Notification/TalkSendException.php,6,Notifications,Notifications,Notifications/Service/Notification/TalkSendException.php,0,490,Notifications
+Notifications/Service/Notification/TalkSendException.php,6,Notifications,Notifications,Notifications/Service/Notification/TalkSendException.php,0,490,Kernel
 Notifications/Service/Notification/TalkSender.php,102,Notifications,Notifications,Notifications/Service/Notification/TalkSender.php,0,269,Notifications
 Notifications/Service/Notification/TalkSenderInterface.php,7,Notifications,Notifications,Notifications/Service/Notification/TalkSenderInterface.php,0,,Notifications
 Notifications/Service/Notification/TaskNotificationRules.php,206,Notifications,Notifications,Notifications/Service/Notification/TaskNotificationRules.php,0,110,Notifications
@@ -2084,7 +2088,7 @@ Service/Aggregation/NativeAggregationQuery.php,35,Service,Service,Service/Aggreg
 Service/Aggregation/WidgetAnnotationValidator.php,118,Service,Service,Service/Aggregation/WidgetAnnotationValidator.php,0,,Core
 Service/AnalyticsLinkService.php,264,Service,Integrations,Integrations/Service/AnalyticsLinkService.php,0,,Integrations
 Service/AnalyticsSeriesService.php,111,Service,Integrations,Integrations/Service/AnalyticsSeriesService.php,1,,Integrations
-Service/Anonymisation/AnonymisationBackendService.php,388,Service,Compliance,Compliance/Service/Anonymisation/AnonymisationBackendService.php,4,55,Compliance
+Service/Anonymisation/AnonymisationBackendService.php,226,Service,Compliance,Compliance/Service/Anonymisation/AnonymisationBackendService.php,4,55,Compliance
 Service/Anonymisation/BackendInfo.php,23,Service,Compliance,Compliance/Service/Anonymisation/BackendInfo.php,2,,Compliance
 Service/Anonymisation/BackendState.php,38,Service,Compliance,Compliance/Service/Anonymisation/BackendState.php,13,415,Compliance
 Kernel/Contracts/DetectorRecordInterface.php,,Kernel,,,,,Kernel
@@ -4366,6 +4370,7 @@ Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Kernel
 Db/BookmarkLinkMapperInterface.php,,Db,,,,,Integrations
 Db/BulkJobMapperInterface.php,,Db,,,,,Processes
 Db/BulkJobMemberMapperInterface.php,,Db,,,,,Processes
+Db/BulkJobMemberReaderInterface.php,,Db,,,,,Processes
 Db/CalendarFeedTokenMapperInterface.php,,Db,,,,,Processes
 Db/CalendarLinkMapperInterface.php,,Db,,,,,Integrations
 Db/CaseItemAuditMapperInterface.php,,Db,,,,,Processes
@@ -5333,6 +5338,7 @@ Db/OriginalCustody.php,,Db,,,,,Files
 Db/OriginalCustodyMapper.php,,Db,,,,,Files
 Service/Anonymisation/OriginalCustodyService.php,,Service,,,,,Files
 Service/Anonymisation/AnonymisedCopyName.php,,Service,,,,,Files
+Service/Anonymisation/BackendMethodRule.php,27,Service,Compliance,Compliance/Service/Anonymisation/BackendMethodRule.php,0,,Compliance
 Controller/RedactionCustodyController.php,,Controller,,,,,Files
 BackgroundJob/OriginalRetentionJob.php,,BackgroundJob,,,,,Files
 BackgroundJob/OriginalRetentionReads.php,,BackgroundJob,,,,,Files
@@ -5967,6 +5973,18 @@ Service/Audit/AuditSealBacklogInterface.php,,Service,,,,,Compliance
 Service/Audit/AuditSealBacklogService.php,,Service,,,,,Compliance
 Service/Audit/AuditSealWindowInterface.php,,Service,,,,,Compliance
 Notifications/Service/Notification/RuleReachLedger.php,176,Notifications,Notifications,Notifications/Service/Notification/RuleReachLedger.php,0,,Notifications
+Notifications/Service/Notification/InAppNotice.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/MailAddressee.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/MailContent.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/NoticeContent.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/NoticeRule.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/OptOutQuestion.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/PlaceholderValues.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/PreferenceResolution.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/PreferenceTopic.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/PushRideAlong.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/TalkMessage.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/TransitionNotice.php,,Notifications,,,,,Kernel
 Notifications/Controller/NotificationRuleReachController.php,63,Notifications,Notifications,Notifications/Controller/NotificationRuleReachController.php,0,,Notifications
 Service/Audit/ReadRuleResolver.php,,Service,Core,,0,,Core
 Kernel/Contracts/ReadRuleMatch.php,,Kernel,,,,,Kernel
@@ -6147,6 +6165,7 @@ Kernel/Contracts/Core/ObjectAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/PropertyAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectGrantsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ViewerReachInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ViewShareRulesInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RevealInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RequestSecurityInterface.php,,Kernel,,,,,Core
 Service/Rbac/ObjectGrants.php,,Service,,,,,Core
@@ -6436,6 +6455,9 @@ Service/File/ChunkedUploadOutput.php,,Service,,,,,Files
 Search/Service/Quality/DedupRunSources.php,,Search,,,,,Search
 Search/Service/Quality/DedupTextSources.php,,Search,,,,,Search
 Service/Anonymisation/DetectorMeasurement.php,,Service,,,,,Compliance
+Service/Anonymisation/OpenAnonymiserConnectionReport.php,43,Service,Compliance,Compliance/Service/Anonymisation/OpenAnonymiserConnectionReport.php,0,,Compliance
+Service/Anonymisation/OpenAnonymiserExApp.php,119,Service,Compliance,Compliance/Service/Anonymisation/OpenAnonymiserExApp.php,0,,Compliance
+Service/Anonymisation/PresidioHealthProbe.php,51,Service,Compliance,Compliance/Service/Anonymisation/PresidioHealthProbe.php,0,,Compliance
 Dashboard/OperationsFigures.php,,Dashboard,,,,,Integrations
 Dashboard/OperationsViewer.php,,Dashboard,,,,,Integrations
 Service/Schema/SchemaChangeNoticeMessage.php,,Service,,,,,Core
@@ -6578,6 +6600,8 @@ Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
 Service/Lifecycle/LifecycleTransientInputs.php,,Service,,,,,Processes
 Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunQueueExpirer.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunActivitySummary.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunSharedValues.php,,Db,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel

@@ -224,7 +224,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	#[\Override]
-	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization = null): bool {
+	public function admitsUnconditionally(string|null $userId, array $userGroups, string|null $objectOwner, array|null $authorization = null): bool {
 		return $this->isAdministrator(userId: $userId, userGroups: $userGroups) === true
 			|| $this->admitsByGroup(userGroups: $userGroups, authorization: $authorization) === true
 			|| $this->isNamedOwner(userId: $userId, objectOwner: $objectOwner) === true;

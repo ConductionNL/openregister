@@ -358,16 +358,18 @@ final class ObservabilityManifest {
 			return true;
 		}
 
-		$openregister = $manifest['openregister'] ?? null;
-		if (is_array($openregister) === true && empty($openregister['registers']) === false) {
-			return true;
-		}
-
-		$config = $manifest['config'] ?? null;
-		if (is_array($config) === true && empty($config['registers']) === false) {
-			return true;
-		}
-
-		return false;
+		return self::sectionDeclaresRegisters(section: $manifest['openregister'] ?? null) === true
+			|| self::sectionDeclaresRegisters(section: $manifest['config'] ?? null) === true;
 	}//end declaresOpenRegisterRegisters()
+
+	/**
+	 * Whether a nested manifest section (`openregister` or `config`) lists registers.
+	 *
+	 * @param mixed $section The section, or null when absent.
+	 *
+	 * @return bool True when it is an array with a non-empty `registers`.
+	 */
+	private static function sectionDeclaresRegisters(mixed $section): bool {
+		return is_array($section) === true && empty($section['registers']) === false;
+	}//end sectionDeclaresRegisters()
 }//end class

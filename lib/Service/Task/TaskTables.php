@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
 use OCA\OpenRegister\Db\TaskCandidateMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Db\TaskRelationMapperInterface;
 
 /**
@@ -37,13 +37,13 @@ final class TaskTables {
 	/**
 	 * Bundle the tables.
 	 *
-	 * @param TaskMapper $tasks The task table.
+	 * @param TaskMapperInterface $tasks The task table.
 	 * @param TaskCandidateMapperInterface $candidates The candidate index rows.
 	 * @param TaskRelationMapperInterface $relations The typed relation rows.
 	 * @param TaskAuditMapperInterface $audits The append-only audit.
 	 */
 	public function __construct(
-		public readonly TaskMapper $tasks,
+		public readonly TaskMapperInterface $tasks,
 		public readonly TaskCandidateMapperInterface $candidates,
 		public readonly TaskRelationMapperInterface $relations,
 		public readonly TaskAuditMapperInterface $audits,

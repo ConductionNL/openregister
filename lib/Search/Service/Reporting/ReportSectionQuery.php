@@ -91,14 +91,14 @@ class ReportSectionQuery {
 	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets): array {
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'metric') {
-			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets);
+			return $this->metricData(section: $section, scope: new ReportSectionScope(source: $source, filter: $filter, sets: $sets));
 		}
 
 		if ($type === 'grouped' && is_string($section['columnBy'] ?? null) === true) {
 			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
 		}
 
-		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
+		return ['groups' => $this->aggregateGroups(section: $section, scope: new ReportSectionScope(source: $source, filter: $filter))];
 	}//end periodData()
 
 	/**
@@ -125,22 +125,21 @@ class ReportSectionQuery {
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportSectionScope   $scope   Where it counts, its filter narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
 	 */
-	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
+	private function aggregateGroups(array $section, ReportSectionScope $scope): array {
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
-		$field = $this->metricField(section: $section, metric: $metric);
+		$measure = ['metric' => $metric, 'field' => $this->metricField(section: $section, metric: $metric), 'filter' => $scope->filter];
 		if ((string)($section['type'] ?? 'grouped') === 'total') {
-			$result = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: null));
+			$result = $this->run(source: $scope->source, query: $this->query(measure: $measure));
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
 
 		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
-		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
+		$groups = ($this->run(source: $scope->source, query: $this->query(measure: $measure, layout: $layout))['groups'] ?? []);
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
 	}//end aggregateGroups()
@@ -151,17 +150,15 @@ class ReportSectionQuery {
 	 * Every aggregation in the expression runs with the caller's rights over the
 	 * section's source and period, narrowed further by its own condition.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
+	 * @param ReportSectionScope   $scope   Where it counts, the period filter and the rendered sections.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function metricData(ReportSectionSource $source, array $section, array $filter, array $sets=[]): array {
-		$value = $this->metricValue(source: $source, section: $section, filter: $filter, sets: $sets);
+	private function metricData(array $section, ReportSectionScope $scope): array {
+		$value = $this->metricValue(section: $section, scope: $scope);
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		if ($value !== null) {
 			$value = round($value, $decimals);
@@ -175,28 +172,25 @@ class ReportSectionQuery {
 	/**
 	 * The unrounded value of a calculated metric's expression.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section, for its expression.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
+	 * @param ReportSectionScope   $scope   Where it counts, the period filter and the rendered sections.
 	 *
 	 * @return float|null The value, or null when the expression has none.
 	 */
-	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
+	private function metricValue(array $section, ReportSectionScope $scope): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
-			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter, $sets): int|float|null {
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($scope): int|float|null {
 				if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
-					return ($sets[(string)$field][$metric] ?? null);
+					return $scope->setCount(key: (string)$field, metric: $metric);
 				}
 
 				if ($metric === ReportMetricExpression::DATEDIFF || $metric === ReportMetricExpression::SUMPRODUCT) {
-					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates]);
+					return $scope->objectMetric(reader: $this->objects, metric: $metric, args: $dates);
 				}
 
-				return $this->scalar(
-					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
-				);
+				$measure = ['metric' => $metric, 'field' => $field, 'filter' => $scope->filterWith(extra: $extra)];
+				return $this->scalar(result: $this->run(source: $scope->source, query: $this->query(measure: $measure)));
 			}
 		);
 	}//end metricValue()
@@ -220,26 +214,6 @@ class ReportSectionQuery {
 			'thresholds' => $thresholds,
 		];
 	}//end metricBlock()
-
-	/**
-	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.
-	 *
-	 * @param ReportSectionSource  $source Where the section counts.
-	 * @param array<string, mixed> $call   `{metric, filter, args}`: the call, the source filter narrowed to the period, and its arguments.
-	 *
-	 * @return float|null
-	 *
-	 * @throws \InvalidArgumentException When no per-object reader is wired.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
-	 */
-	private function objectMetric(ReportSectionSource $source, array $call): ?float {
-		if ($this->objects === null) {
-			throw new InvalidArgumentException(strtoupper($call['metric']).' is not available here');
-		}
-
-		return $this->objects->answer(source: $source, call: $call);
-	}//end objectMetric()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.
@@ -286,18 +260,17 @@ class ReportSectionQuery {
 	/**
 	 * The validated query of a total or grouped section.
 	 *
-	 * @param string                 $metric The metric.
-	 * @param string|null            $field  The field it reads, null for count.
-	 * @param array<string, mixed>   $filter The filter map.
-	 * @param AggregationLayout|null $layout The grouping, null for one number.
+	 * @param array{metric: string, field: string|null, filter: array<string, mixed>} $measure The metric, its field
+	 *                                                                                  (null for count) and the filter.
+	 * @param AggregationLayout|null                                                   $layout  The grouping, null for one number.
 	 *
 	 * @return AggregationQuery
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery::create() is the engine's fail-fast static
 	 *   factory (mirrors AggregationRunner's own usage); no instance alternative exists.
 	 */
-	private function query(string $metric, ?string $field, array $filter, ?AggregationLayout $layout): AggregationQuery {
-		return AggregationQuery::create(metric: $metric, field: $field, filter: $filter, layout: $layout);
+	private function query(array $measure, ?AggregationLayout $layout=null): AggregationQuery {
+		return AggregationQuery::create(metric: $measure['metric'], field: $measure['field'], filter: $measure['filter'], layout: $layout);
 	}//end query()
 
 	/**

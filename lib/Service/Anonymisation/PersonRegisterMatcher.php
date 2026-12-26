@@ -85,7 +85,7 @@ class PersonRegisterMatcher {
 	 *
 	 * @return array<string, true>
 	 */
-	private function normalisedNames(?array $source): array {
+	private function normalisedNames(array|null $source): array {
 		if ($source === null) {
 			return [];
 		}

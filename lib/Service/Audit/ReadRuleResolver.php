@@ -26,7 +26,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\McpScope;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -54,7 +54,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @param SchemaMapperInterface $schemas          Loads the object's schema.
 	 * @param ReadRuleCallers       $callers          The signed-in reader, their groups and administrator flag.
-	 * @param ConditionMatcher      $conditionMatcher The shared `match` evaluator.
+	 * @param ConditionMatcherInterface $conditionMatcher The shared `match` evaluator.
 	 * @param LoggerInterface       $logger           Logs a schema that could not be read.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
@@ -62,7 +62,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly ReadRuleCallers $callers,
-		private readonly ConditionMatcher $conditionMatcher,
+		private readonly ConditionMatcherInterface $conditionMatcher,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

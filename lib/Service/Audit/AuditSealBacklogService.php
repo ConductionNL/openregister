@@ -139,7 +139,7 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-the-scheduled-seal-job-shall-be-hard-bounded-per-invocation
 	 */
-	private function sealWindowsAfter(int $afterId, int $maxRows, ?int $deadline, ?callable $onWindow): array {
+	private function sealWindowsAfter(int $afterId, int $maxRows, int|null $deadline, callable|null $onWindow): array {
 		$counters = ['rowsSealed' => 0, 'windowsProcessed' => 0, 'windowsAbandoned' => 0, 'stoppedBy' => 'drained'];
 		while (true) {
 			if ($this->stopsHere(maxRows: $maxRows, deadline: $deadline, counters: $counters) === true) {
@@ -224,7 +224,7 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	 *
 	 * @return string|null `row-cap`, `time-cap`, or null to carry on.
 	 */
-	private function capReached(int $sealed, int $maxRows, ?int $deadline): ?string {
+	private function capReached(int $sealed, int $maxRows, int|null $deadline): string|null {
 		if ($sealed >= $maxRows) {
 			return 'row-cap';
 		}

@@ -70,7 +70,7 @@ use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
  *
  * @spec openspec/specs/text-extraction/spec.md#requirement-file-and-object-chunk-extraction-lifecycle
  */
-class EntityRecognitionHandler implements TextEntityDetectorInterface {
+class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVocabulary {
 
 	/**
 	 * The longest archive member path a relation keeps (the `archive_member` column's length).
@@ -79,39 +79,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 */
 	private const MEMBER_LENGTH = 1024;
 
-	/**
-	 * Entity type constants.
-	 */
-	public const ENTITY_TYPE_PERSON = 'PERSON';
-	public const ENTITY_TYPE_ORGANIZATION = 'ORGANIZATION';
-	public const ENTITY_TYPE_LOCATION = 'LOCATION';
-	public const ENTITY_TYPE_EMAIL = 'EMAIL';
-	public const ENTITY_TYPE_PHONE = 'PHONE';
-	public const ENTITY_TYPE_ADDRESS = 'ADDRESS';
-	public const ENTITY_TYPE_DATE = 'DATE';
-	public const ENTITY_TYPE_IBAN = 'IBAN';
-	public const ENTITY_TYPE_SSN = 'SSN';
-	public const ENTITY_TYPE_IP_ADDRESS = 'IP_ADDRESS';
-	public const ENTITY_TYPE_LICENSE_PLATE = 'LICENSE_PLATE';
-
-	/**
-	 * Detection method constants.
-	 */
-	public const METHOD_REGEX = 'regex';
-	public const METHOD_PRESIDIO = 'presidio';
-	public const METHOD_OPENANONYMISER = 'openanonymiser';
-	public const METHOD_LLM = 'llm';
-	public const METHOD_HYBRID = 'hybrid';
-	public const METHOD_MANUAL = 'manual';
-
-	/**
-	 * Category constants.
-	 */
-	public const CATEGORY_PERSONAL_DATA = 'personal_data';
-	public const CATEGORY_SENSITIVE_PII = 'sensitive_pii';
-	public const CATEGORY_BUSINESS_DATA = 'business_data';
-	public const CATEGORY_CONTEXTUAL_DATA = 'contextual_data';
-	public const CATEGORY_TEMPORAL_DATA = 'temporal_data';
+	// The ENTITY_TYPE_*, METHOD_* and CATEGORY_* constants are declared on EntityVocabulary.
 
 	/**
 	 * The enabled jurisdiction pattern set codes, once read.

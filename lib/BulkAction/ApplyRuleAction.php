@@ -152,10 +152,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 */
 	#[\Override]
 	public function validateParameters(array $parameters): void {
-		$schema = ($parameters['schema'] ?? null);
-		$ruleId = ($parameters['ruleId'] ?? null);
-
-		if (is_string($schema) === false || $schema === '' || is_string($ruleId) === false || $ruleId === '') {
+		if (self::isFilled(value: ($parameters['schema'] ?? null)) === false || self::isFilled(value: ($parameters['ruleId'] ?? null)) === false) {
 			throw new InvalidArgumentException(
 				'The action ' . self::ID . ' needs a "schema" and the "ruleId" of a rule that schema declares.'
 			);
@@ -163,10 +160,21 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 
 		if ($this->ruleFor(parameters: $parameters) === null) {
 			throw new InvalidArgumentException(
-				sprintf('Schema "%s" declares no rule "%s".', $schema, $ruleId)
+				sprintf('Schema "%s" declares no rule "%s".', $parameters['schema'], $parameters['ruleId'])
 			);
 		}
 	}//end validateParameters()
+
+	/**
+	 * Whether a parameter is a non-empty string.
+	 *
+	 * @param mixed $value The parameter.
+	 *
+	 * @return bool True for a non-empty string.
+	 */
+	private static function isFilled(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * Rehearse or make the write for one object.
