@@ -131,7 +131,7 @@ Schema. The objecttype's name, plural name and description become the
 schema's title and description, and the version number is recorded as the
 upstream version.
 
-#
+## Schema.org import (bundled)
 
 Reference a type by IRI (`https://schema.org/Person`) or bare name
 (`Person`). The importer:
