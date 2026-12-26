@@ -31,6 +31,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 BUDGET_MS = {"list": 300, "search": 300, "read": 300, "create": 500}
 RUNS = 5
+# Answers that ask the caller to retry: throttled (429), or a busy database (503, SQLite under concurrent writes).
+REFUSED = (429, 503)
 
 
 class Api:
@@ -108,14 +110,15 @@ def operations(register, schema, object_id):
 def median_at(api, operation, users):
     """Median milliseconds of RUNS rounds, each `users` requests at once, after one warm-up round.
 
-    Returns (median or None, throttled): answers with 429 are counted, not timed, because a
-    throttled request says nothing about how fast the API is. Any other error stops the run.
+    Returns (median or None, refused): answers that ask the caller to come back later (429 when
+    throttled, 503 when the database is busy, as SQLite answers concurrent writes) are counted,
+    not timed, because they say nothing about how fast the API is. Any other error stops the run.
     """
     _, method, path, body = operation
 
     def one(_):
         elapsed, status, _ = api.call(method, path, body)
-        if status >= 400 and status != 429:
+        if status >= 400 and status not in REFUSED:
             raise RuntimeError(f"{method} {path} answered {status}")
         return elapsed, status
 
@@ -124,7 +127,7 @@ def median_at(api, operation, users):
         list(pool.map(one, range(users)))
         for _ in range(RUNS):
             answers.extend(pool.map(one, range(users)))
-    timed = [elapsed for elapsed, status in answers if status != 429]
+    timed = [elapsed for elapsed, status in answers if status not in REFUSED]
     throttled = len(answers) - len(timed)
     if timed == []:
         return None, throttled
@@ -165,7 +168,7 @@ def main():
         throttled[name] = crowd_throttled
 
     baseline = results["baseline"]["1"]
-    print(f"{'operation':<10}{'1 user':>10}{str(args.users) + ' users':>12}{'throttled':>11}{'over baseline':>16}{'budget':>9}")
+    print(f"{'operation':<10}{'1 user':>10}{str(args.users) + ' users':>12}{'refused':>11}{'over baseline':>16}{'budget':>9}")
     for name, figures in results.items():
         budget = BUDGET_MS.get(name)
         over = "" if name == "baseline" else f"{figures['1'] - baseline} ms"
