@@ -300,3 +300,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T08:55:57Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:00:05Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:03:53Z jc-6 end portaliq#5108,#5110,#5093 verified built on main, progress comments posted; released openregister#17232 (already in PR #17316)
+- 2026-12-26T09:03:53Z jc-6 run-end 15m reason:other: context budget, remaining stories need live renders or archive steps stories:ConductionNL/portaliq#5108,ConductionNL/portaliq#5110,ConductionNL/portaliq#5093
