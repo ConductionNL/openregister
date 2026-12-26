@@ -73,7 +73,11 @@ def search(q, pages=10):
 def ready(extra, model="opus", pages=10):
     items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {extra}", pages)
     if model == "sonnet":
-        items = [i for i in items if not any(l["name"] == "model:opus" for l in i["labels"])]
+        # A Sonnet worker also takes small Opus stories, at most 3 points (Ruben, 26 Dec 2026).
+        def small(i):
+            pts = [int(l["name"].split(":")[1]) for l in i["labels"] if re.match(r"points:\d+$", l["name"])]
+            return bool(pts) and pts[0] <= 3
+        items = [i for i in items if not any(l["name"] == "model:opus" for l in i["labels"]) or small(i)]
     return sorted(items, key=lambda i: (prio(i), i["created_at"]))
 
 

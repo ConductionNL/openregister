@@ -224,3 +224,13 @@
 2026-12-26T06:17:13Z cx-3 end ConductionNL/openregister#16971 Y68 done in #17353 (14 Core edges gone); Y46 slices 1-2 on branch feature/16971/modularity-builder-b4-y46, PR next run
 2026-12-26T06:17:13Z cx-3 end ConductionNL/.github#1209 token list and tests in draft #1228; baselines need fleet access
 - 2026-12-26T06:17:13Z cx-3 run-end 38m reason:other: one PR per repo done, Y46 remainder too large for the time left stories:ConductionNL/openregister#16971,ConductionNL/.github#1209
+2026-12-26T06:24:31Z cx-6 end openregister#16970 Y51 slices 7-10 in PR #17356 into feature/refactoring (Rule 1 edges 678->671), ready for review; tenancy port split into story #17357
+- 2026-12-26T06:24:31Z cx-6 run-end 33m reason:other: time nearly used, review queue empty, rest of Y51 is #17357 and two smaller ports stories:ConductionNL/openregister#16970,ConductionNL/openregister#17357
+2026-12-26T06:25:03Z cx-2 end ConductionNL/openregister#16968 Y50 finished, verified and reopened ready as #17352 (replaces draft #17308), feature/refactoring merged in
+2026-12-26T06:25:03Z cx-2 end ConductionNL/openregister#17173 logReads built on draft #17297 (head 68fa8884), all tasks done; full suite and ready-PR left for the next run
+- 2026-12-26T06:25:03Z cx-2 run-end 55m reason:other: time used; #17297 left as draft with progress note stories:ConductionNL/openregister#16968,ConductionNL/openregister#17173
+2026-12-26T06:26:05Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T06:33:18Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:24:33Z cx-4 end ConductionNL/openregister#16969 Y67 slice 1 and Y85 in PR #17355 into feature/refactoring, ready for review (5 edges removed, none added); Y81 needs no PR because Y80 (#17325/#17327) covers it; review queue empty
+- 2026-12-26T06:24:33Z cx-4 run-end 38m reason:other: time nearly used after the PR, rest of Y67 left with claim kept stories:ConductionNL/openregister#16969
+2026-12-26T06:40:01Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
