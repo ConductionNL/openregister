@@ -335,3 +335,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T10:53:07Z jc-1 end ConductionNL/portaliq#5115 no build possible (render needs pipelinq and a seeded site); claim released with a progress comment
 - 2026-12-26T10:53:07Z jc-1 run-end 33m reason:other: review queue emptied (9 reviews and conflict fixes: openregister#17417, #17403, shillinq#4331, integriq#5303, portaliq#5309, #5146, #5039, dossiq#10260, launchpad#3708 closed) stories:ConductionNL/portaliq#5115
 2026-12-26T10:55:53Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:59:19Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:01:40Z jc-6 end ConductionNL/hermiq#2469 conflict fix not done: auto mode blocked the merge of main into the PR branch; review claim released
+- 2026-12-26T11:01:40Z jc-6 run-end 8m reason:other: auto-mode classifier blocked merging main into hermiq#2469 branch stories:none
+2026-12-26T11:06:44Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
