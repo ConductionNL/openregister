@@ -686,6 +686,7 @@ Controller/TmloController.php,186,Controller,Compliance,Compliance/Controller/Tm
 Controller/Trait/HandlesExceptionsTrait.php,117,Controller,Service,Service/Controller/Trait/HandlesExceptionsTrait.php,0,237,Kernel
 Controller/Trait/ObjectLinkActionsTrait.php,66,Controller,Service,Service/Controller/Trait/ObjectLinkActionsTrait.php,0,,Integrations
 Controller/Trait/RequiresJsonBodyTrait.php,19,Controller,Service,Service/Controller/Trait/RequiresJsonBodyTrait.php,0,,Core
+Controller/Trait/ChecksObjectUpdateRight.php,,Controller,,,,,Kernel
 Controller/Trait/ResolvesLinkedObjectTrait.php,14,Controller,Service,Service/Controller/Trait/ResolvesLinkedObjectTrait.php,0,,Integrations
 Controller/Trait/ResolvesRegisterAndSchemaTrait.php,41,Controller,Service,Service/Controller/Trait/ResolvesRegisterAndSchemaTrait.php,0,409,Core
 Controller/TransferController.php,150,Controller,Access,Access/Controller/TransferController.php,0,,Compliance
@@ -4699,7 +4700,7 @@ Service/CauseFrame.php,,Service,,,,,Kernel
 Service/CollectiveLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CollectivePageDraft.php,,Service,,,,,Integrations
 Service/ConditionUserResolvers.php,,Service,,,,,Core
-Service/ConfigLookup.php,,Service,,,,,Core
+Service/ConfigLookup.php,,Service,,,,,Kernel
 Service/ConfigurationTransferInterface.php,,Service,,,,,Configuration
 Service/ConfigurationUpdateNotice.php,,Service,,,,,Configuration
 Service/ContactCardRef.php,,Service,,,,,Integrations
