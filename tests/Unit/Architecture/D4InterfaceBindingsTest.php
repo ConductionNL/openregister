@@ -81,7 +81,7 @@ final class D4InterfaceBindingsTest extends TestCase {
 		MigrationService::class => [MigrationServiceInterface::class, ContractBindings::class],
 		NotificationService::class => [NotificationServiceInterface::class, ContractBindings::class],
 		OasService::class => [OasServiceInterface::class, CoreServiceBindings::class],
-		ObjectRelationCleanupService::class => [ObjectRelationCleanupServiceInterface::class, ContractBindings::class],
+		ObjectRelationCleanupService::class => [ObjectRelationCleanupServiceInterface::class, IntegrationWiring::class],
 		OpenProjectLinkService::class => [OpenProjectLinkServiceInterface::class, IntegrationWiring::class],
 		OperationsConsoleService::class => [OperationsConsoleServiceInterface::class, ContractBindings::class],
 	];
