@@ -99,7 +99,7 @@ final class OfficialsSource {
 	private static function groupsSource(array $value): array|null {
 		$groups = [];
 		foreach ((array) ($value['groups'] ?? []) as $gid => $capacity) {
-			if (is_string($gid) === true && trim($gid) !== '' && in_array($capacity, CapacityPolicy::CAPACITIES, true) === true) {
+			if (self::isGroupCapacity(gid: $gid, capacity: $capacity) === true) {
 				$groups[trim($gid)] = $capacity;
 			}
 		}
@@ -110,4 +110,16 @@ final class OfficialsSource {
 
 		return ['type' => self::GROUPS, 'groups' => $groups];
 	}//end groupsSource()
+
+	/**
+	 * Whether a groups entry pairs a non-blank group id with a known capacity.
+	 *
+	 * @param int|string $gid      The group id.
+	 * @param mixed      $capacity The capacity it maps to.
+	 *
+	 * @return bool True for a usable entry.
+	 */
+	private static function isGroupCapacity(int|string $gid, mixed $capacity): bool {
+		return is_string($gid) === true && trim($gid) !== '' && in_array($capacity, CapacityPolicy::CAPACITIES, true) === true;
+	}//end isGroupCapacity()
 }//end class

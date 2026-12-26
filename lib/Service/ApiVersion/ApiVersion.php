@@ -423,17 +423,30 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 			);
 		}
 
-		if ($this->status === self::STATUS_WITHDRAWN && $this->successor === null) {
+		if ($this->status === self::STATUS_WITHDRAWN) {
+			$this->requireUsableSuccessor();
+		}
+
+	}//end requireStatusIsComplete()
+
+	/**
+	 * A withdrawn version names a successor other than itself.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the successor is missing or the version itself.
+	 */
+	private function requireUsableSuccessor(): void {
+		if ($this->successor === null) {
 			throw new InvalidArgumentException(
 				'Version ' . $this->id . ' is withdrawn without a successor; a refusal that names no way forward is an outage.'
 			);
 		}
 
-		if ($this->status === self::STATUS_WITHDRAWN && $this->successor === $this->id) {
+		if ($this->successor === $this->id) {
 			throw new InvalidArgumentException('Version ' . $this->id . ' cannot succeed itself.');
 		}
-
-	}//end requireStatusIsComplete()
+	}//end requireUsableSuccessor()
 
 	/**
 	 * Validate a version identifier.
