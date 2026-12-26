@@ -25,6 +25,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:05:23Z rn-2 end ConductionNL/integriq#5170,#5163,#5174,#5166,#5165 archive PRs #5334,#5336,#5338,#5340,#5342 (and #5344 for #5164) opened; 7 reviews posted
 - 2026-12-26T15:05:23Z rn-2 run-end 31m reason:other: review queue empty and no buildable ready story; built six archive PRs for finished integriq changes, relabelled four built stories in-review, put two blocked stories to Ruben stories:ConductionNL/integriq#5170,ConductionNL/integriq#5163,ConductionNL/integriq#5174,ConductionNL/integriq#5166,ConductionNL/integriq#5165,ConductionNL/integriq#5164
+- 2026-12-26T15:36:05Z rn-2 note stacked archive PRs #5338,#5340,#5342,#5344 replaced by #5346,#5347,#5348,#5349
 2026-12-26T15:09:12Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:16:20Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:15:57Z rn-5 end ConductionNL/hermiq#2604 slice PR #2673 (dead-letter re-run test); reviewed pipelinq#5685 approve
@@ -34,5 +35,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T15:23:23Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:31:58Z rn-8 end ConductionNL/learniq#3613 People page now one batched read and one count; Dashboard duplicate today/counts waits on nextcloud-vue#3678; closed pipelinq#5608 (PRs merged)
 - 2026-12-26T15:31:58Z rn-8 run-end 43m reason:other: time used, story put right and released stories:ConductionNL/pipelinq#5608,ConductionNL/learniq#3613
+2026-12-26T15:33:56Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:33:33Z rn-7 end ConductionNL/larpinq#1453 slice PR #1485 (rulebook-in-portal exclude); relabelled portaliq#5295 in-review, portaliq#5261 needs-ruben, openregister#16988 blocked (Depends on), hydra#863 ready label removed
 - 2026-12-26T15:33:33Z rn-7 run-end 17m reason:other: review queue empty; assigned stories were all waiting on merges or Ruben, so I put their labels right, then did one coverage slice stories:ConductionNL/larpinq#1453,ConductionNL/portaliq#5295,ConductionNL/portaliq#5261,ConductionNL/openregister#16988,ConductionNL/hydra#863
+- 2026-12-26T15:40:29Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
