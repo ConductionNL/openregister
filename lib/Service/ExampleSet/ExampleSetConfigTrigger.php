@@ -38,11 +38,12 @@ use Throwable;
 /**
  * Compares the configured sets with what was applied and queues the changed ones.
  *
- * The applied record holds per set `{fingerprint, state, at}`. `queued` waits
+ * The applied record holds per set `{fingerprint, state, at, apps}`. `queued` waits
  * for the run to finish; a run that failed is forgotten so the next tick tries
- * again; a refusal or an unknown set keeps its fingerprint until the line changes,
- * except that a refused set that is not installed is queued again once the apps
- * that ship it change (an app the platform enables after the first tick).
+ * again; a refused or skipped set keeps its fingerprint until the line changes,
+ * except that such a set that is not installed is queued again once the apps
+ * that ship it change (an app the platform enables after the first tick, or the
+ * shipping app coming back after an upgrade).
  *
  * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
  */
@@ -73,6 +74,13 @@ class ExampleSetConfigTrigger {
 	public const ABANDONED_AFTER = 1800;
 
 	/**
+	 * Tells a live run from an abandoned one and marks the abandoned one failed.
+	 *
+	 * @var ExampleSetAbandonedRun
+	 */
+	private readonly ExampleSetAbandonedRun $abandoned;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IConfig                         $config    Reads the system config.
@@ -88,6 +96,7 @@ class ExampleSetConfigTrigger {
 		private readonly ExampleSetAdminServiceInterface $service,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->abandoned = new ExampleSetAbandonedRun(appConfig: $appConfig, service: $service);
 	}//end __construct()
 
 	/**
@@ -139,7 +148,7 @@ class ExampleSetConfigTrigger {
 	}//end configuredEntries()
 
 	/**
-	 * Queue one set when its entry changed (or a refusal may be retried), and record the attempt.
+	 * Queue one set when its entry changed (or a refused or skipped set may be retried), and record the attempt.
 	 *
 	 * @param string                              $set     The set id.
 	 * @param array<mixed>                        $entry   Its options.
@@ -149,17 +158,46 @@ class ExampleSetConfigTrigger {
 	 */
 	private function queueChanged(string $set, array $entry, array &$applied): ?string {
 		$fingerprint = self::fingerprint(entry: $entry);
-		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retriesRefusal(set: $set, applied: $applied[$set]) === false) {
+		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retriesUnchangedLine(set: $set, applied: $applied[$set]) === false) {
 			return null;
 		}
 
-		$outcome = $this->queue(set: $set, entry: $entry);
+		$outcome = $this->queueReclaiming(set: $set, entry: $entry);
 		if ($outcome !== 'busy') {
-			$applied[$set] = ['fingerprint' => $fingerprint, 'state' => $outcome, 'at' => time()];
+			$applied[$set] = ['fingerprint' => $fingerprint, 'state' => $outcome, 'at' => time(), 'apps' => $this->shippingApps(set: $set)];
 		}
 
 		return $outcome;
 	}//end queueChanged()
+
+	/**
+	 * Queue one set; a busy answer from an abandoned run marks that run failed and queues once more.
+	 *
+	 * A busy answer without an active run (another process holds the set's lock) is left for the next tick.
+	 *
+	 * Settling only looks at sets the applied record holds as queued. A run left
+	 * `running` by a dead process under any other record (the record was cleared by
+	 * hand, or written by an older release) answered busy on every tick for ever.
+	 *
+	 * @param string       $set   The set id.
+	 * @param array<mixed> $entry Its options.
+	 *
+	 * @return string `queued`, `busy` or `skipped`.
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-an-abandoned-run-does-not-block-the-config-line
+	 */
+	private function queueReclaiming(string $set, array $entry): string {
+		$outcome = $this->queue(set: $set, entry: $entry);
+		if ($outcome === 'busy' && $this->abandoned->reclaims(set: $set) === true) {
+			$this->logger->warning(
+				'[ExampleSetConfigTrigger] An abandoned example-set run was marked failed and is queued again',
+				['app' => AppIdentity::APP_ID, 'set' => $set]
+			);
+			$outcome = $this->queue(set: $set, entry: $entry);
+		}
+
+		return $outcome;
+	}//end queueReclaiming()
 
 	/**
 	 * A stable fingerprint of one entry; key order does not matter.
@@ -254,38 +292,6 @@ class ExampleSetConfigTrigger {
 	}//end outcomeOf()
 
 	/**
-	 * Whether a set's run is still active; a run active for longer than ABANDONED_AFTER is marked failed instead.
-	 *
-	 * @param string $set The set id.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-an-abandoned-run-does-not-block-the-config-line
-	 */
-	private function stillActive(string $set): bool {
-		$run = $this->service->activeRun(set: $set);
-		if ($run === null) {
-			return false;
-		}
-
-		$since = (int) ($run['startedAt'] ?? $run['queuedAt'] ?? 0);
-		if ($since === 0 || (time() - $since) < self::ABANDONED_AFTER) {
-			return true;
-		}
-
-		unset($run['passwordsWaiting']);
-		$run['state'] = 'failed';
-		$run['error'] = 'Abandoned: the run did not finish within '.self::ABANDONED_AFTER.' seconds; its process probably died'
-			.' (memory_limit '.ini_get('memory_limit').', a restart or an upgrade).';
-		$this->appConfig->setValueString(AppIdentity::APP_ID, ExampleSetAdminService::RUN_KEY_PREFIX.$set, json_encode($run, JSON_THROW_ON_ERROR));
-		$this->logger->warning(
-			'[ExampleSetConfigTrigger] An abandoned example-set run was marked failed and is queued again',
-			['app' => AppIdentity::APP_ID, 'set' => $set, 'since' => $since]
-		);
-		return false;
-	}//end stillActive()
-
-	/**
 	 * Fold the outcome of every finished queued run into the applied record.
 	 *
 	 * @param array<string, array<string, mixed>> $applied The applied record, updated in place.
@@ -296,7 +302,7 @@ class ExampleSetConfigTrigger {
 		$report = [];
 		$runs   = null;
 		foreach ($applied as $set => $entry) {
-			if (($entry['state'] ?? '') !== 'queued' || $this->stillActive(set: (string) $set) === true) {
+			if (($entry['state'] ?? '') !== 'queued' || $this->abandoned->stillActive(set: (string) $set) === true) {
 				continue;
 			}
 
@@ -334,15 +340,18 @@ class ExampleSetConfigTrigger {
 	}//end settleRun()
 
 	/**
-	 * Whether a refused, uninstalled set should be queued again: the apps that ship it changed since.
+	 * Whether an unchanged line should queue its refused or skipped, uninstalled set again: the apps that ship it changed since.
 	 *
 	 * @param string               $set     The set id.
 	 * @param array<string, mixed> $applied Its applied record.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-skipped-set-is-queued-again-when-the-apps-that-ship-it-change
 	 */
-	private function retriesRefusal(string $set, array $applied): bool {
-		if (($applied['state'] ?? '') !== 'refused' || is_array($applied['apps'] ?? null) === false) {
+	private function retriesUnchangedLine(string $set, array $applied): bool {
+		$recorded = self::recordedApps(applied: $applied);
+		if ($recorded === null) {
 			return false;
 		}
 
@@ -351,8 +360,31 @@ class ExampleSetConfigTrigger {
 			return false;
 		}
 
-		return $this->sortedApps(apps: $current['apps']) !== $applied['apps'];
-	}//end retriesRefusal()
+		return $this->sortedApps(apps: $current['apps']) !== $recorded;
+	}//end retriesUnchangedLine()
+
+	/**
+	 * The apps a refused or skipped record saw ship its set, or null for any other record.
+	 *
+	 * A skip records the apps that shipped the set then. A skip in the middle of an upgrade, when the
+	 * shipping app is disabled or not migrated yet, records none, so the set is queued once the app is
+	 * back (zuiddrecht-prod, 24 Dec 2026). A skip because queueing threw or was refused, with the apps
+	 * unchanged, stays quiet until the config line changes. A skip written by the release before
+	 * 25 Dec 2026 carries no apps and counts as one that recorded none.
+	 *
+	 * @param array<string, mixed> $applied The applied record of one set.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private static function recordedApps(array $applied): ?array {
+		$apps = (array) ($applied['apps'] ?? []);
+		$open = ['skipped' => $apps];
+		if (isset($applied['apps']) === true) {
+			$open['refused'] = $apps;
+		}
+
+		return ($open[$applied['state'] ?? ''] ?? null);
+	}//end recordedApps()
 
 	/**
 	 * The sorted ids of the apps that ship one set now.
