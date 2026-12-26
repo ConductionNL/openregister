@@ -161,3 +161,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent so
 - pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T04:14:01Z ag-6 end ConductionNL/openregister#17267 PR #17311 opened, awaiting review
 - 2026-12-26T04:14:01Z ag-6 run-end 25m reason:story-done-next-taken stories:ConductionNL/openregister#17267
+- 2026-12-26T04:03:26Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T04:10:32Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
