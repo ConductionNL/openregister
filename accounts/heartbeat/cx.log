@@ -472,3 +472,4 @@
 - 2026-12-26T15:19:38Z cx-4 run-end 34m reason:other: review queue empty, story work done, too little time left for the next 5-point refactor stories:ConductionNL/openregister#16971,ConductionNL/openregister#17571,ConductionNL/openregister#17605
 2026-12-26T15:14:28Z cx-8 follow-up ConductionNL/openregister#17394 merged; phpmd on it flagged OwnerHandoff bool flag and ObjectWriteOwner coupling 13, fixed in #17606 (ready for review)
 2026-12-26T15:15:12Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:26:04Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
