@@ -60,7 +60,7 @@
     {
       "id": 11,
       "title": "6.4 After ConductionNL/.github#832 is merged and a pipelinq beta is released: `GET /apps/openregister/api/manifest/pipelinq` on cloud.conduction.nl answers 200 and a \"Client changed\" notification opens the client. (live ",
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
