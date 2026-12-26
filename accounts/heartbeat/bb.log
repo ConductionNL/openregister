@@ -349,3 +349,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T13:28:49Z bb-3 end reviews approved: larpinq#1480, planninq#1773, buildiq#2648, shillinq#4350; CHANGES hermiq#2469 (62 conflicting files); decidiq#3272 closed
 - 2026-12-26T13:28:49Z bb-3 run-end 37m reason:context-full stories:ConductionNL/shillinq#4359,ConductionNL/shillinq#4360,ConductionNL/shillinq#4330,ConductionNL/shillinq#4372,ConductionNL/decidiq#3272
 2026-12-26T13:32:17Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:44:21Z bb-7 end ConductionNL/openregister#17503 ready for review as #17570: first save loads no controller class with a warm shared cache
+- 2026-12-26T13:44:21Z bb-7 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17503
