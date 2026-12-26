@@ -122,3 +122,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T19:11:47Z ag-5 run-end 40m reason:other: state-branch push contention made review claims take 8-12m each, no review fit stories:none
 2026-12-26T19:11:28Z ag-8 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:21:49Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:26:11Z ag-1 end ConductionNL/keepiq#2458 PR 2519 extension permission test
+2026-12-26T19:27:34Z ag-1 end ConductionNL/decidiq#3238 PR 3289 overdue step scenario link
+- 2026-12-26T19:27:34Z ag-1 run-end 40m reason:other: remaining coverage stories need a stack or are held by other workers stories:keepiq#2458,decidiq#3238,learniq#3655,integriq#5351
