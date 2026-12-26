@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair\Support;
 
 use Exception;
+use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -167,6 +168,10 @@ final class DutchColumnCatalogue {
 	 * @return array<int, string>
 	 */
 	private function openRegisterTableNames(): array {
+		if ($this->isSqlite() === true) {
+			return $this->sqliteTableNames();
+		}
+
 		try {
 			$stmt = $this->executed(
 				sql: 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
@@ -191,6 +196,10 @@ final class DutchColumnCatalogue {
 	 * @return array<int, string>
 	 */
 	public function columnsOf(string $table): array {
+		if ($this->isSqlite() === true) {
+			return $this->sqliteColumnsOf(table: $table);
+		}
+
 		try {
 			$stmt = $this->executed(
 				sql: 'SELECT column_name FROM information_schema.columns WHERE table_name = :table AND table_schema = ' . $this->currentSchemaFunction(),
@@ -206,6 +215,65 @@ final class DutchColumnCatalogue {
 
 		return self::namesIn(stmt: $stmt, column: 'column_name');
 	}//end columnsOf()
+
+	/**
+	 * Whether the connection is SQLite, which has no information_schema.
+	 *
+	 * @return bool
+	 */
+	private function isSqlite(): bool {
+		try {
+			return $this->db->getDatabasePlatform() instanceof SqlitePlatform;
+		} catch (\Throwable) {
+			return false;
+		}
+	}//end isSqlite()
+
+	/**
+	 * Every table name containing the shard marker, read from `sqlite_master`.
+	 *
+	 * @return array<int, string>
+	 */
+	private function sqliteTableNames(): array {
+		try {
+			$stmt = $this->executed(
+				sql: "SELECT name AS table_name FROM sqlite_master WHERE type = 'table' AND name LIKE :pattern ORDER BY name",
+				bindings: ['pattern' => '%openregister_table_%']
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'RenameDutchColumns: could not list tables; skipping.',
+				['exception' => $e->getMessage()]
+			);
+			return [];
+		}
+
+		return self::namesIn(stmt: $stmt, column: 'table_name');
+	}//end sqliteTableNames()
+
+	/**
+	 * The column names of a table, read from SQLite's own catalogue.
+	 *
+	 * @param string $table Table name.
+	 *
+	 * @return array<int, string>
+	 */
+	private function sqliteColumnsOf(string $table): array {
+		try {
+			$stmt = $this->executed(
+				sql: 'SELECT name AS column_name FROM pragma_table_info(:table)',
+				bindings: ['table' => $table]
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'RenameDutchColumns: could not read columns; skipping table.',
+				['table' => $table, 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+
+		return self::namesIn(stmt: $stmt, column: 'column_name');
+	}//end sqliteColumnsOf()
 
 	/**
 	 * Prepare a statement, bind its named values in order and execute it.
