@@ -1,0 +1,128 @@
+<?php
+
+/**
+ * Unit tests for ManagedFolderCheck, which says whether a folder id is mounted under the managed document root.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Service\File
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
+
+use Exception;
+use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
+use OCA\OpenRegister\Service\File\DocumentStore;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\ManagedFolderCheck;
+use OCA\OpenRegister\Service\File\ManagedFolderPaths;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\Config\ICachedMountFileInfo;
+use OCP\Files\Config\IUserMountCache;
+use OCP\Files\IRootFolder;
+use OCP\IGroupManager;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+
+/**
+ * A folder counts as managed when one of its mounts lies under the managed root; a non-numeric id or a failed lookup does not.
+ *
+ * @covers \OCA\OpenRegister\Service\File\ManagedFolderCheck
+ */
+final class ManagedFolderCheckTest extends TestCase {
+
+	/**
+	 * A folder with a mount under the managed root is managed; one with only other mounts is not.
+	 *
+	 * @return void
+	 */
+	public function testAFolderUnderTheManagedRootIsManaged(): void {
+		$root    = DocumentStore::DEFAULT_ROOT;
+		$managed = $this->check(mounts: ['/alice/files/Documents', '/openregister/files/'.$root.'/Register/Schema']);
+		$other   = $this->check(mounts: ['/alice/files/Documents', '/alice/files/'.$root.'-old']);
+
+		$this->assertTrue(condition: $managed->isManagedFolder(folderId: '42'));
+		$this->assertFalse(condition: $other->isManagedFolder(folderId: '42'));
+	}//end testAFolderUnderTheManagedRootIsManaged()
+
+	/**
+	 * A folder id that is not a whole number is never looked up.
+	 *
+	 * @return void
+	 */
+	public function testANonNumericIdIsNotLookedUp(): void {
+		$cache = $this->createMock(originalClassName: IUserMountCache::class);
+		$cache->expects($this->never())->method('getMountsForFileId');
+
+		$this->assertFalse(condition: $this->checkOver(cache: $cache)->isManagedFolder(folderId: '4a'));
+	}//end testANonNumericIdIsNotLookedUp()
+
+	/**
+	 * A lookup that fails counts as not managed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupIsNotManaged(): void {
+		$cache = $this->createMock(originalClassName: IUserMountCache::class);
+		$cache->method('getMountsForFileId')->willThrowException(new Exception('cache down'));
+
+		$this->assertFalse(condition: $this->checkOver(cache: $cache)->isManagedFolder(folderId: '42'));
+	}//end testAFailedLookupIsNotManaged()
+
+	/**
+	 * A check over a mount cache that holds mounts at the given paths for file 42.
+	 *
+	 * @param list<string> $mounts The mount paths.
+	 *
+	 * @return ManagedFolderCheck
+	 */
+	private function check(array $mounts): ManagedFolderCheck {
+		$infos = [];
+		foreach ($mounts as $path) {
+			$info = $this->createMock(originalClassName: ICachedMountFileInfo::class);
+			$info->method('getPath')->willReturn($path);
+			$infos[] = $info;
+		}
+
+		$cache = $this->createMock(originalClassName: IUserMountCache::class);
+		$cache->method('getMountsForFileId')->with(42)->willReturn($infos);
+
+		return $this->checkOver(cache: $cache);
+	}//end check()
+
+	/**
+	 * A check over the given mount cache with the default document root.
+	 *
+	 * @param IUserMountCache $cache The mount cache.
+	 *
+	 * @return ManagedFolderCheck
+	 */
+	private function checkOver(IUserMountCache $cache): ManagedFolderCheck {
+		$services = new FolderManagementHandlerServices(
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			objectEntityMapper: $this->createMock(originalClassName: MagicMapperInterface::class),
+			registerMapper: $this->createMock(originalClassName: RegisterMapperInterface::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			mountCache: $cache,
+			folderRecorder: $this->createMock(originalClassName: RegisterFolderRecordsInterface::class)
+		);
+
+		return new ManagedFolderCheck(services: $services, paths: new ManagedFolderPaths());
+	}//end checkOver()
+}//end class
