@@ -2865,6 +2865,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param JSONResponse $response The response of applying the draft.
 	 *
 	 * @return JSONResponse The stored schema without its draft, or the response as given.
+	 *
+	 * @throws DoesNotExistException When the schema the publish wrote cannot be found.
 	 */
 	private function withDraftCleared(JSONResponse $response): JSONResponse {
 		$data = $response->getData();
@@ -3435,6 +3437,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)  Uuid::v4 is a named constructor.
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 *
+	 * @throws DoesNotExistException When the schema to update does not exist.
 	 */
 	private function authorizedUploadTarget(?int $id): Schema|JSONResponse {
 		$schema = new Schema();
@@ -3946,6 +3950,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return array<int, Schema> The referenced schemas, once each.
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 *
+	 * @throws DoesNotExistException When the schema does not exist.
 	 */
 	private function outgoingSchemas(int|string $id): array {
 		// Stays global: /api/schemas/{id}/related names no register, and a schema is not owned by one.
@@ -4120,6 +4126,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param Schema $schema The schema.
 	 *
 	 * @return array<int, array{register: int, indexes: mixed}> One entry per register.
+	 *
+	 * @throws DoesNotExistException When a register that holds the schema does not exist.
 	 */
 	private function indexesPerRegister(Schema $schema): array {
 		$results = [];

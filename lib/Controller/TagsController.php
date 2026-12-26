@@ -250,6 +250,8 @@ class TagsController extends Controller {
 	 * @param ObjectLinkRoute $route The register slug or identifier, the schema slug or identifier and the object ID
 	 *
 	 * @return ObjectEntity|null The object, or null when it is not found.
+	 *
+	 * @throws DoesNotExistException When the register, schema or object the route names does not exist.
 	 */
 	private function selectObject(ObjectLinkRoute $route): ?ObjectEntity {
 		$this->objectService->setRegister($route->register);
