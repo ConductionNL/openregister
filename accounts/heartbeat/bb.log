@@ -105,3 +105,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T02:45:25Z bb-1 end ConductionNL/openregister#17203 Newman case PR #17283 opened; fix is #17240 in review
 - 2026-12-26T02:45:48Z bb-1 run-end 22m reason:other: one story advanced (Newman case PR), review queue empty, remaining ready stories claimed by others or opus-only stories:ConductionNL/openregister#17203
+2026-12-26T02:50:01Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
