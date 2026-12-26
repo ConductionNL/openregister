@@ -32,8 +32,19 @@ use Psr\Log\LoggerInterface;
  */
 class RetentionMagicSources {
 
+	/**
+	 * The magic tables' own id column. Magic tables prefix every metadata
+	 * column with an underscore, and `MagicMapper` keeps that prefix private.
+	 *
+	 * @var string
+	 */
 	private const MAGIC_ID_COLUMN = '_id';
 
+	/**
+	 * The magic tables' own retention column.
+	 *
+	 * @var string
+	 */
 	private const MAGIC_RETENTION_COLUMN = '_retention';
 
 	/**
@@ -80,7 +91,7 @@ class RetentionMagicSources {
 			}
 
 			// The first pair naming a table is the one scanned.
-			foreach ($this->magicSources->ofRegister(register: $register) as $source) {
+			foreach ($this->ofRegister(register: $register) as $source) {
 				$sources[$source['table']] ??= $source;
 			}
 		}
