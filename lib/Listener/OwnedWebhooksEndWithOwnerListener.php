@@ -96,7 +96,7 @@ class OwnedWebhooksEndWithOwnerListener implements IEventListener {
 	 *
 	 * @return IUser|null
 	 */
-	private function leavingUser(Event $event): ?IUser {
+	private function leavingUser(Event $event): IUser|null {
 		if ($event instanceof BeforeUserDeletedEvent) {
 			return $event->getUser();
 		}

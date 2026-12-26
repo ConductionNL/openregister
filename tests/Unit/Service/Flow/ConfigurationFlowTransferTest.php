@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Flow::class)]
 #[UsesClass(Configuration::class)]
 #[UsesClass(FlowLifecycleRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowImportRequest::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
