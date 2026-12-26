@@ -119,3 +119,5 @@
 2026-12-21T18:42:42Z rn-5 end or-phpmd-size-2 TalkLinkService TMM 26->ok #16614
 - 2026-12-21T18:42:42Z rn-5 run-end 42m reason:other: composer/vendor setup took ~25 of 42 minutes (phpstan dist 403), Architecture suite exceeded budget; one class done lanes:or-phpmd-size-2
 2026-12-21T19:01:15Z rn-5 budget-stop ?/99
+2026-12-26T12:02:12Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
