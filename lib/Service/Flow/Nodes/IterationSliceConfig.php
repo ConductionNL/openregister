@@ -155,20 +155,26 @@ final class IterationSliceConfig {
 	 */
 	private function assertPositive(array $config): void {
 		foreach (['passesPerRun', 'maxSecondsPerRun'] as $key) {
-			if (array_key_exists($key, $config) === false) {
-				continue;
-			}
-
-			$value = $config[$key];
-			if (is_string($value) === true && preg_match(self::WHOLE_PLACEHOLDER, $value) === 1) {
-				continue;
-			}
-
-			if (is_int($value) === false || $value < 1) {
+			if (array_key_exists($key, $config) === true && self::isSize(value: $config[$key]) === false) {
 				throw new UnexpectedValueException($this->l10n->t('The "%s" field must be a positive whole number.', [$key]));
 			}
 		}
 	}//end assertPositive()
+
+	/**
+	 * Whether a value is a positive whole number or one whole placeholder.
+	 *
+	 * @param mixed $value The configured value.
+	 *
+	 * @return bool True when it is.
+	 */
+	private static function isSize(mixed $value): bool {
+		if (is_string($value) === true) {
+			return preg_match(self::WHOLE_PLACEHOLDER, $value) === 1;
+		}
+
+		return is_int($value) === true && $value > 0;
+	}//end isSize()
 
 	/**
 	 * One form field.

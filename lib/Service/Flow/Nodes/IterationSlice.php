@@ -198,20 +198,47 @@ final class IterationSlice {
 			return $default;
 		}
 
-		if (is_string($value) === true) {
-			$value = FlowValueTemplate::render(value: $value, json: (array)($this->step->items[0]['json'] ?? []));
+		$size = self::wholeNumber(value: $this->resolved(value: $value));
+		if ($size === null) {
+			throw new UnexpectedValueException(sprintf('The "%s" field must resolve to a positive whole number on the item that enters the step.', $key));
 		}
 
+		return $size;
+	}//end size()
+
+	/**
+	 * A configured value, with a `{{ path }}` placeholder resolved on the step's first input item.
+	 *
+	 * @param mixed $value The configured value.
+	 *
+	 * @return mixed The resolved value.
+	 */
+	private function resolved(mixed $value): mixed {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		return FlowValueTemplate::render(value: $value, json: (array)($this->step->items[0]['json'] ?? []));
+	}//end resolved()
+
+	/**
+	 * A value as a positive whole number, or null when it is not one.
+	 *
+	 * @param mixed $value A number or a string of digits.
+	 *
+	 * @return int|null The number.
+	 */
+	private static function wholeNumber(mixed $value): ?int {
 		if (is_string($value) === true && ctype_digit($value) === true) {
 			$value = (int)$value;
 		}
 
-		if (is_int($value) === false || $value < 1) {
-			throw new UnexpectedValueException(sprintf('The "%s" field must resolve to a positive whole number on the item that enters the step.', $key));
+		if (is_int($value) === true && $value > 0) {
+			return $value;
 		}
 
-		return $value;
-	}//end size()
+		return null;
+	}//end wholeNumber()
 
 	/**
 	 * Pause the run, to resume at once in a new process from the pass kept in the slot.
