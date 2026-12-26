@@ -4116,6 +4116,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'
         - type: directory
+          value: 'lib/Service/Urn/[^/]*$'
+        - type: directory
           value: 'lib/Service/Vectorization/Strategies/[^/]*$'
         - type: directory
           value: 'lib/Service/View/[^/]*$'
@@ -7015,6 +7017,8 @@ deptrac:
           value: 'lib/Mcp/Tool/[^/]*$'
         - type: directory
           value: 'lib/Notifications/Controller/EmailsController[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/EmailLinkActions[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/EmailsControllerServices[.]php$'
         - type: directory
