@@ -332,3 +332,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T12:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:58:19Z bb-8 end ConductionNL/shillinq#4225 task 8.6a in PR #4358 (memorial booking); merged main into portaliq#5308
 - 2026-12-26T12:58:19Z bb-8 run-end 31m reason:other: no buildable story left that fits the time stories:ConductionNL/shillinq#4225,ConductionNL/portaliq#5125
+2026-12-26T13:00:51Z bb-7 end ConductionNL/stackiq#3087 measured: no per-run leak (0.1 MB/run); the warning is first-run warm-up (33 MB compiled code without CLI opcache, 14 MB first OR save, 3 MB first searches); QUESTION on opcache for cron, needs-ruben, claim released
+2026-12-26T13:00:51Z bb-7 end ConductionNL/openregister#17503 filed and made ready; draft PR #17512 caches the object URL template in the distributed cache (first save 14.7 -> 11.5 MB in a second process); next: the activity entry's dashboard link
+2026-12-26T13:00:51Z bb-7 review APPROVE openregister#17498, thematiq#3809
+- 2026-12-26T13:00:51Z bb-7 run-end 40m reason:other: time used, story continues as a draft PR stories:ConductionNL/stackiq#3087,ConductionNL/openregister#17503
