@@ -113,12 +113,12 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function metricData(ReportSectionSource $source, array $section, array $filter): array {
-		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		if (is_string($section['groupBy'] ?? null) === true) {
-			return $this->metricGroups(source: $source, section: $section, filter: $filter, decimals: $decimals);
+			return $this->metricGroups(source: $source, section: $section, filter: $filter);
 		}
 
 		$value = $this->metricValue(source: $source, section: $section, filter: $filter);
+		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		if ($value !== null) {
 			$value = round($value, $decimals);
 		}
@@ -129,91 +129,28 @@ class ReportSectionQuery {
 	}//end metricData()
 
 	/**
-	 * A calculated metric per group: the expression evaluated once for every
-	 * value of `groupBy`, each aggregation in it grouped on that field.
+	 * A calculated metric per value of `groupBy`, each aggregation run once, grouped.
 	 *
-	 * Every aggregation runs once, grouped; a group an aggregation has no row
-	 * for counts as 0 there, so `COUNT(status='won') / COUNT(*)` is 0 for a
-	 * group without wins and empty (null) for a group with no rows at all.
-	 * DATEDIFF has no grouped form and is refused here.
-	 *
-	 * @param ReportSectionSource  $source   Where the section counts.
-	 * @param array<string, mixed> $section  The section, for its expression and `groupBy`.
-	 * @param array<string, mixed> $filter   The source filter, narrowed to the period.
-	 * @param int                  $decimals The decimals to round to.
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section, for its expression, `groupBy` and decimals.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
 	 *
-	 * @throws InvalidArgumentException When the expression uses DATEDIFF.
-	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function metricGroups(ReportSectionSource $source, array $section, array $filter, int $decimals): array {
-		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+	private function metricGroups(ReportSectionSource $source, array $section, array $filter): array {
 		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
-		$answers = [];
-		$keys = [];
-		$collect = function (string $metric, ?string $field, array $extra) use ($source, $filter, $layout, &$answers, &$keys): int {
-			if ($metric === ReportMetricExpression::DATEDIFF) {
-				throw new InvalidArgumentException('DATEDIFF cannot be grouped; leave out groupBy');
-			}
-
-			$signature = json_encode([$metric, $field, $extra]);
-			if (array_key_exists($signature, $answers) === false) {
-				$run = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: $layout));
-				$answers[$signature] = self::byKey(groups: ($run['groups'] ?? []));
-				$keys = array_merge($keys, array_keys($answers[$signature]));
-			}
-
-			return 0;
-		};
-		$expression->evaluate(aggregate: $collect);
-
-		$groups = [];
-		foreach (array_values(array_unique(array_map('strval', $keys))) as $key) {
-			$value = $expression->evaluate(
-				aggregate: static function (string $metric, ?string $field, array $extra) use ($answers, $key): int|float {
-					return ($answers[json_encode([$metric, $field, $extra])][$key] ?? 0);
-				}
-			);
-			if ($value !== null) {
-				$value = round($value, $decimals);
-			}
-
-			$groups[] = ['key' => $key, 'value' => $value];
-		}
+		$run = fn (string $metric, ?string $field, array $extra): mixed => ($this->run(
+			source: $source,
+			query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: $layout)
+		)['groups'] ?? []);
+		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
+		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+		$groups = (new ReportMetricGroups(run: $run))->values(expression: $expression, decimals: $decimals);
 
 		return ['groups' => $groups, 'metric' => self::metricBlock(section: $section, value: null, decimals: $decimals)];
 	}//end metricGroups()
-
-	/**
-	 * The values of a grouped run by their group key.
-	 *
-	 * @param mixed $groups The run's groups, `[{key, value|count}]`.
-	 *
-	 * @return array<string, int|float>
-	 */
-	private static function byKey(mixed $groups): array {
-		$byKey = [];
-		if (is_array($groups) === false) {
-			return $byKey;
-		}
-
-		foreach ($groups as $group) {
-			if (is_array($group) === false) {
-				continue;
-			}
-
-			$value = ($group['value'] ?? $group['count'] ?? 0);
-			if (is_int($value) === false) {
-				$value = (float)$value;
-			}
-
-			$byKey[(string)($group['key'] ?? '')] = $value;
-		}
-
-		return $byKey;
-	}//end byKey()
 
 	/**
 	 * The unrounded value of a calculated metric's expression.
