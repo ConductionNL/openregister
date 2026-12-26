@@ -243,3 +243,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T09:00:16Z bb-7 end ConductionNL/decidiq#3272 PR #3273 repoints 513 lib/ and src/ spec anchors; tests/ next
 2026-12-26T09:00:16Z bb-7 end refinement: filinq#719,#720,#721,#722,#723,#724,#726,#727,#731, shillinq#1124, decidiq#832 refined; new stories filinq#3172,#3173,#3174,#3175, shillinq#4339, decidiq#3272
 - 2026-12-26T09:00:16Z bb-7 run-end 37m reason:other: queue empty and remaining stories wait on merges; next item (buildiq#315) would not fit before 45m stories:ConductionNL/openregister#17221,ConductionNL/filinq#3175,ConductionNL/decidiq#3272
+- 2026-12-26T09:02:45Z bb-1 end ConductionNL/portaliq#5125 render check blocked (blank page on single-threaded server), claim released
+- 2026-12-26T09:02:45Z bb-1 run-end 38m reason:other: review queue empty; ready stories claimed elsewhere or already built; render check blocked by single-threaded sandbox server stories:ConductionNL/portaliq#5125
+2026-12-26T09:03:55Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
