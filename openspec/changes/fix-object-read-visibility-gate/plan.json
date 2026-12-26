@@ -1,0 +1,6 @@
+{
+    "change": "fix-object-read-visibility-gate",
+    "tracking_issue": 17001,
+    "feature_branch": "feature/17001/fix-object-read-visibility-gate",
+    "tasks": []
+}

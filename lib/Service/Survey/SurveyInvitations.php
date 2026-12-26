@@ -118,7 +118,7 @@ class SurveyInvitations {
 
 		$reason = $this->fatigueRefusal(within: $within, respondent: $data['respondent'], now: $now);
 		if ($reason !== null) {
-			return $this->writeBlocked(table: $table, data: $data, reason: $reason);
+			return $this->writeBlocked(draft: new InvitationDraft(table: $table, data: $data), reason: $reason);
 		}
 
 		return $this->writeSent(
@@ -161,19 +161,19 @@ class SurveyInvitations {
 	/**
 	 * Write the invitation as blocked, with its reason, and send no link.
 	 *
-	 * @param RegisterSchema       $table  The invitation table.
-	 * @param array<string, mixed> $data   The invitation so far.
-	 * @param string               $reason Why it was blocked.
+	 * @param InvitationDraft $draft  The invitation table and the data so far.
+	 * @param string          $reason Why it was blocked.
 	 *
 	 * @return array{invitation: array<string, mixed>, blocked: bool, reason: string, anchor: string|null}
 	 *         The written invitation, blocked.
 	 */
-	private function writeBlocked(RegisterSchema $table, array $data, string $reason): array {
+	private function writeBlocked(InvitationDraft $draft, string $reason): array {
+		$data = $draft->data;
 		$data['state'] = SurveyRules::BLOCKED;
 		$data['blockedReason'] = $reason;
 
 		return [
-			'invitation' => $this->write(table: $table, data: $data, uuid: null),
+			'invitation' => $this->write(draft: new InvitationDraft(table: $draft->table, data: $data), uuid: null),
 			'blocked' => true,
 			'reason' => $reason,
 			'anchor' => null,
@@ -203,7 +203,7 @@ class SurveyInvitations {
 		$data['token'] = $link['uuid'];
 
 		return [
-			'invitation' => $this->write(table: $draft->table, data: $data, uuid: $uuid),
+			'invitation' => $this->write(draft: new InvitationDraft(table: $draft->table, data: $data), uuid: $uuid),
 			'blocked' => false,
 			'reason' => '',
 			'anchor' => $link['anchor'],
@@ -343,15 +343,15 @@ class SurveyInvitations {
 	/**
 	 * Write the invitation; the survey register's rules decide, not the caller's rights.
 	 *
-	 * @param RegisterSchema       $table The invitation table.
-	 * @param array<string, mixed> $data  The invitation.
-	 * @param string|null          $uuid  The uuid to write it under, or null for a new one.
+	 * @param InvitationDraft $draft The invitation table and the invitation.
+	 * @param string|null     $uuid  The uuid to write it under, or null for a new one.
 	 *
 	 * @return array<string, mixed> The written invitation, with its id.
 	 */
-	private function write(RegisterSchema $table, array $data, ?string $uuid): array {
+	private function write(InvitationDraft $draft, ?string $uuid): array {
+		$table = $draft->table;
 		$saved = $this->outlets->objects->saveObject(
-			object: $data,
+			object: $draft->data,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(
 					register: (string)$table->register->getId(),
