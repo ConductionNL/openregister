@@ -6596,11 +6596,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/Correction[.]php$'
         - type: directory
+          value: 'lib/Service/Object/CorrectionAuditRecorder[.]php$'
+        - type: directory
           value: 'lib/Service/Object/CorrectionAuditing[.]php$'
         - type: directory
           value: 'lib/Service/Object/CorrectionService[.]php$'
         - type: directory
           value: 'lib/Service/Object/CorrectionServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/CorrectionWrite[.]php$'
         - type: directory
           value: 'lib/Service/Quality/QualityAuditEvaluator[.]php$'
         - type: directory
