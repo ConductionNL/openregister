@@ -186,7 +186,8 @@ class UnitCoverageConfigurationTest extends TestCase {
 		unset($config->source->include->directory);
 		$config->source->include->addChild('file', $root.'/'.$sourceFile);
 
-		$path = sys_get_temp_dir().'/or-phpunit-coverage-'.getmypid().'.xml';
+		// Beside the source configuration, so its relative paths (a test file named by the CI run) still resolve.
+		$path = dirname(self::runningConfigurationFile()).'/.or-phpunit-coverage-'.getmypid().'.xml';
 		file_put_contents($path, $config->asXML());
 		return $path;
 	}//end configurationMeasuring()
