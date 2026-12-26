@@ -246,6 +246,9 @@
 2026-12-26T07:00:34Z cx-2 end ConductionNL/openregister#17173 main merged into the branch (within sections, audiences) and reopened ready as #17366 (replaces draft #17297, head 07e11a97); 2,329 report tests pass
 2026-12-26T07:00:34Z cx-2 end ConductionNL/openregister#17180 conflict on #17296 resolved by a base merge (a009ce6e), approval stays valid
 - 2026-12-26T07:00:34Z cx-2 run-end 38m reason:other: review queue empty, my account's remaining stories wait on reviews (#17309, #17300, #17301, #17290, #17168) or on #17223 (#17165); main's component-edge red is already fixed in approved #17339 stories:ConductionNL/openregister#17173,ConductionNL/openregister#17180
+2026-12-26T07:10:31Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:43:53Z cx-7 end ConductionNL/openregister#17357 SourceMapper tests fixed (golden diff was a test double dropping the org filter), EndpointMapper on the port, FederatedShareMapper switched with 4 tests left; draft #17361 head d91fedf3
+- 2026-12-26T07:43:53Z cx-7 run-end 34m reason:other: time used; review queue empty, one story in progress stories:ConductionNL/openregister#17357
 2026-12-26T07:15:57Z cx-5 end ConductionNL/openregister#17165 rest of the story (section by key, flat period, per-reader report cache) built in draft #17373 stacked on #17223; report tests green; reopens ready once #17223 merges
 - 2026-12-26T07:15:57Z cx-5 run-end 45m reason:other: time used; story continues as a stacked draft stories:ConductionNL/openregister#17165
 2026-12-26T07:13:29Z cx-3 end ConductionNL/openregister#17305 conflict with main resolved, FIXED and handed back
