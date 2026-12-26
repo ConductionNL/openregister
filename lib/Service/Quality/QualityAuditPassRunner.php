@@ -72,6 +72,8 @@ class QualityAuditPassRunner {
 	 * @param DateTimeImmutable $now   The moment of the run.
 	 *
 	 * @return array{evaluated: int, score: float, verdict: string, failed: int} The outcome.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function evaluated(QualityAudit $audit, QualityAuditRun $run, DateTimeImmutable $now): array {
 		$runId  = (int)$run->getId();
