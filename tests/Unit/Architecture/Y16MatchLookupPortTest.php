@@ -47,4 +47,15 @@ final class Y16MatchLookupPortTest extends TestCase {
 		$this->assertTrue(condition: $resolver->implementsInterface(interface: MatchLookupInterface::class));
 		$this->assertSame(expected: MatchResolver::class, actual: CoreServiceBindings::BINDINGS[MatchLookupInterface::class] ?? null);
 	}//end testCoreBindsThePortToMatchResolver()
+
+	/**
+	 * The preview normalises its match key through the Kernel, not through MatchResolver.
+	 *
+	 * @return void
+	 */
+	public function testThePreviewServiceNamesNoCoreMatchClass(): void {
+		$source = (string) file_get_contents(filename: __DIR__ . '/../../../lib/Service/Import/ImportPreviewService.php');
+		$this->assertStringNotContainsString(needle: 'MatchResolver', haystack: $source);
+		$this->assertStringContainsString(needle: 'MatchKey::normalise(', haystack: $source);
+	}//end testThePreviewServiceNamesNoCoreMatchClass()
 }//end class
