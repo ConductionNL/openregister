@@ -28,11 +28,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -49,11 +45,11 @@ class RelationSubjectWriteAccess {
 	private readonly UserFolderFile $userFiles;
 
 	/**
-	 * RBAC verdict for object-bound relations.
+	 * Whether the user may update an object, in its schema.
 	 *
-	 * @var ObjectAccessInterface
+	 * @var ObjectUpdateVerdict
 	 */
-	private readonly ObjectAccessInterface $permissionHandler;
+	private readonly ObjectUpdateVerdict $verdict;
 
 	/**
 	 * Finds the object an object-bound relation names.
@@ -61,13 +57,6 @@ class RelationSubjectWriteAccess {
 	 * @var RelationObjectResolver
 	 */
 	private readonly RelationObjectResolver $relationObjects;
-
-	/**
-	 * Schema and register loader.
-	 *
-	 * @var SchemaCatalogInterface
-	 */
-	private readonly SchemaCatalogInterface $catalog;
 
 	/**
 	 * Finds an email's parent object (for email-bound authz indirection).
@@ -97,8 +86,7 @@ class RelationSubjectWriteAccess {
 	 */
 	public function __construct(EntityRelationsControllerServices $services) {
 		$this->userFiles         = new UserFolderFile(rootFolder: $services->platform->rootFolder);
-		$this->permissionHandler = $services->domain->permissionHandler;
-		$this->catalog           = $services->mappers->catalog;
+		$this->verdict           = new ObjectUpdateVerdict(services: $services);
 		$this->relationObjects   = new RelationObjectResolver(services: $services);
 		$this->emailParents      = new EmailParentObjectResolver(services: $services);
 		$this->logger            = $services->platform->session->logger;
@@ -233,7 +221,7 @@ class RelationSubjectWriteAccess {
 			return false;
 		}
 
-		return $this->mayUpdate(
+		return $this->verdict->allows(
 			object: $object,
 			check: (new UpdateRightsCheck(userId: $userId, subjectId: $relation->getObjectId()))->inSchema(schemaId: $relation->getSchemaId())
 		);
@@ -259,7 +247,7 @@ class RelationSubjectWriteAccess {
 			return false;
 		}
 
-		return $this->mayUpdate(object: $object, check: new UpdateRightsCheck(userId: $userId, subjectId: $fileId));
+		return $this->verdict->allows(object: $object, check: new UpdateRightsCheck(userId: $userId, subjectId: $fileId));
 	}//end canUpdateFileObject()
 
 	/**
@@ -282,80 +270,6 @@ class RelationSubjectWriteAccess {
 	}//end owningObject()
 
 	/**
-	 * Whether the user holds `update` on the object, under its schema's rules.
-	 *
-	 * @param ObjectEntity      $object The object.
-	 * @param UpdateRightsCheck $check  Who asks, the schema id when the relation names one, and the subject for the log.
-	 *
-	 * @return bool
-	 */
-	private function mayUpdate(ObjectEntity $object, UpdateRightsCheck $check): bool {
-		$resolvedSchemaId = ($check->schemaId() ?? (string)$object->getSchema());
-		$resolvedSchema   = $this->loadSchemaOrDeny(
-			schemaId: $resolvedSchemaId,
-			warning: self::schemaDenial(schemaId: $resolvedSchemaId, subjectId: $check->subjectId)
-		);
-		if ($resolvedSchema === null) {
-			return false;
-		}
-
-		return $this->permissionHandler->hasPermission(
-			ask: $this->updateAsk(schema: $resolvedSchema, object: $object)->askedBy(userId: $check->userId, objectOwner: $object->getOwner())
-		);
-	}//end mayUpdate()
-
-	/**
-	 * The denial logged when an object-bound check cannot load the schema.
-	 *
-	 * @param string   $schemaId  The schema that could not be loaded.
-	 * @param int|null $subjectId The relation's object or file id.
-	 *
-	 * @return AuthDenialWarning
-	 */
-	private static function schemaDenial(string $schemaId, ?int $subjectId): AuthDenialWarning {
-		return new AuthDenialWarning(
-			message: '[EntityRelationsController] Object-bound auth check could not load schema, denying',
-			context: ['object_id' => $subjectId, 'schema_id' => $schemaId]
-		);
-	}//end schemaDenial()
-
-	/**
-	 * The `update` ask about one object; the caller adds who asks.
-	 *
-	 * @param Schema       $schema The object's schema.
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return PermissionAsk The ask.
-	 */
-	private function updateAsk(Schema $schema, ObjectEntity $object): PermissionAsk {
-		return (new PermissionAsk(schema: $schema, action: 'update'))->about(object: $object, register: null);
-	}//end updateAsk()
-
-	/**
-	 * Load the schema the permission verdict is taken against.
-	 *
-	 * @param string            $schemaId The schema identifier.
-	 * @param AuthDenialWarning $warning  The warning logged, with its subject keys, when it does not load.
-	 *
-	 * @return Schema|null The schema, or null (logged) when it does not load.
-	 */
-	private function loadSchemaOrDeny(string $schemaId, AuthDenialWarning $warning): ?Schema {
-		try {
-			return $this->catalog->schemas()->find($schemaId);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: $warning->message,
-				context: array_merge(
-					['file' => __FILE__, 'line' => __LINE__],
-					$warning->context,
-					['error' => $e->getMessage()]
-				)
-			);
-			return null;
-		}
-	}//end loadSchemaOrDeny()
-
-	/**
 	 * Email-bound authz: emails are linked to an ObjectEntity via
 	 * EmailLink, so the operator must hold `update` on the parent
 	 * object. Email links without a parent object cannot satisfy
@@ -372,28 +286,15 @@ class RelationSubjectWriteAccess {
 			return false;
 		}
 
-		$schema = $this->emailParentSchema(object: $object, emailId: $emailId);
-		return $schema !== null && $this->permissionHandler->hasPermission(
-			ask: $this->updateAsk(schema: $schema, object: $object)->askedBy(userId: $userId, objectOwner: $object->getOwner())
-		);
-	}//end canUpdateEmailParentObject()
-
-	/**
-	 * The schema of an email's parent object, or null (logged) when it cannot be loaded.
-	 *
-	 * @param ObjectEntity $object  The parent object.
-	 * @param int          $emailId EmailLink row id.
-	 *
-	 * @return Schema|null The schema.
-	 */
-	private function emailParentSchema(ObjectEntity $object, int $emailId): ?Schema {
-		return $this->loadSchemaOrDeny(
-			schemaId: (string)$object->getSchema(),
-			warning: new AuthDenialWarning(
-				message: '[EntityRelationsController] Email-bound auth check could not load parent schema, denying',
-				context: ['email_id' => $emailId, 'schema_id' => $object->getSchema()]
+		return $this->verdict->allows(
+			object: $object,
+			check: (new UpdateRightsCheck(userId: $userId, subjectId: null))->withDenial(
+				denial: new AuthDenialWarning(
+					message: '[EntityRelationsController] Email-bound auth check could not load parent schema, denying',
+					context: ['email_id' => $emailId, 'schema_id' => $object->getSchema()]
+				)
 			)
 		);
-	}//end emailParentSchema()
+	}//end canUpdateEmailParentObject()
 
 }//end class

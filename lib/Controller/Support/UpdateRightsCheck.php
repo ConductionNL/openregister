@@ -38,6 +38,13 @@ final class UpdateRightsCheck {
 	private ?string $schemaId = null;
 
 	/**
+	 * What to log when the schema does not load, or null for the object-bound default.
+	 *
+	 * @var AuthDenialWarning|null
+	 */
+	private ?AuthDenialWarning $denial = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string   $userId    The acting user's uid.
@@ -59,11 +66,38 @@ final class UpdateRightsCheck {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function inSchema(?string $schemaId): self {
-		$check           = new self(userId: $this->userId, subjectId: $this->subjectId);
+		$check           = clone $this;
 		$check->schemaId = $schemaId;
 
 		return $check;
 	}//end inSchema()
+
+	/**
+	 * The same check, logging this warning when the schema does not load.
+	 *
+	 * @param AuthDenialWarning $denial The warning.
+	 *
+	 * @return self The check with that warning.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function withDenial(AuthDenialWarning $denial): self {
+		$check         = clone $this;
+		$check->denial = $denial;
+
+		return $check;
+	}//end withDenial()
+
+	/**
+	 * What to log when the schema does not load, or null for the object-bound default.
+	 *
+	 * @return AuthDenialWarning|null The warning.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function denial(): ?AuthDenialWarning {
+		return $this->denial;
+	}//end denial()
 
 	/**
 	 * The schema id the relation names, or null for the object's own schema.

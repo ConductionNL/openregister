@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Controller\Support\AuthDenialWarning;
 use OCA\OpenRegister\Controller\Support\UpdateRightsCheck;
 use PHPUnit\Framework\TestCase;
 
@@ -47,5 +48,15 @@ final class UpdateRightsCheckTest extends TestCase {
 		$this->assertSame('alice', $inSixth->userId);
 		$this->assertSame(5, $inSixth->subjectId);
 		$this->assertNull($check->schemaId());
+	}
+
+	public function testWithDenialKeepsTheSchemaAndLeavesTheOriginal(): void {
+		$denial = new AuthDenialWarning(message: 'no schema', context: []);
+		$check  = (new UpdateRightsCheck(userId: 'alice', subjectId: 5))->inSchema(schemaId: '6');
+		$denied = $check->withDenial(denial: $denial);
+
+		$this->assertSame($denial, $denied->denial());
+		$this->assertSame('6', $denied->schemaId());
+		$this->assertNull($check->denial());
 	}
 }
