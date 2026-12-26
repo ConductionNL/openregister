@@ -80,11 +80,15 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
+	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ?ReportVocabularyRows $vocabulary = null,
+		private readonly ?ReportMultiValueGroups $multiValue = null,
 	) {
 	}//end __construct()
 
@@ -286,11 +290,20 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
+		if ($this->vocabulary !== null) {
+			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
+		}
+
+		$subtitle = $period->label();
+		if ($this->multiValue !== null && $this->multiValue->applies(source: $source, section: $section) === true) {
+			$data['note'] = ReportMultiValueGroups::NOTE;
+			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
+		}
 
 		return [
 			'widget' => [
 				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $period->label(),
+				'subtitle' => $subtitle,
 				'type' => (string)($section['type'] ?? 'grouped'),
 				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
 			],
