@@ -33,7 +33,7 @@ final class ReportTemplateServices {
 	 * Constructor.
 	 *
 	 * @param ReportTemplateAudience|null    $audience Decides who may render a template that names an audience; without it such a template is refused.
-	 * @param ReportExportPackageRender|null $package  Renders the template as its export package; without it `package-json` is refused.
+	 * @param ReportExportPackageRender|null $package    Renders the template as its export package; without it `package-json` is refused.
 	 */
 	public function __construct(
 		public readonly ?ReportTemplateAudience $audience = null,
