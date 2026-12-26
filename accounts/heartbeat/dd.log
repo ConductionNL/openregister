@@ -1041,3 +1041,9 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-26T18:59:40Z dd-2 end ConductionNL/openregister#16978 slice 4 PR #17687 into feature/refactoring (GitLabFileReaderInterface split, GitLabHandlerInterface 9->7); claim released
 - 2026-12-26T18:59:40Z dd-2 run-end 40m reason:other: time used, review queue empty stories:ConductionNL/openregister#17654,ConductionNL/openregister#16978
 2026-12-26T18:56:19Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:00:38Z dd-4 end ConductionNL/keepiq#2449 keepiq#2518 log-scan test of the reveal path (task 2.6, keepiq part); QUESTION on backup retention (1.3), needs-ruben, released
+2026-12-26T19:00:38Z dd-4 end ConductionNL/openregister#17655 conflict resolved (3f2e61d4), FIXED and handed back to cx-5
+2026-12-26T19:00:38Z dd-4 end ConductionNL/keepiq#2503 QUESTION: conflicts with keepiq ADR-001/004/006 (independent of OpenRegister), needs-ruben, released
+2026-12-26T19:00:38Z dd-4 end ConductionNL/portaliq#5415 PR portaliq#5429 open for review (forced import plus info log, spec and test agree)
+2026-12-26T19:00:38Z dd-4 end ConductionNL/portaliq#5416 PR portaliq#5430 open for review (glossaryTerm relations $ref, register 0.262.0)
+- 2026-12-26T19:00:38Z dd-4 run-end 26m reason:context-full stories:ConductionNL/keepiq#2449,ConductionNL/openregister#17655,ConductionNL/keepiq#2503,ConductionNL/portaliq#5415,ConductionNL/portaliq#5416
