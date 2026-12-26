@@ -107,7 +107,7 @@ class NoteService implements NoteServiceInterface {
 	 * Constructor.
 	 *
 	 * The lock rules of a note are built from the comments manager and the accounts (openregister#5146),
- * by NoteComments. Reads go to NoteReading, new notes to NotePosting; the rest of this class follows in the next steps of the split.
+	 * by NoteComments. Reads go to NoteReading, new notes to NotePosting; the rest of this class follows in the next steps of the split.
 	 *
 	 * @param ICommentsManager   $commentsManager Comments manager for CRUD operations
 	 * @param NoteAccounts       $accounts        User session and user manager
