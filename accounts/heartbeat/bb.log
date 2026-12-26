@@ -521,3 +521,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T21:56:57Z bb-1 end ConductionNL/stackiq#3027 two coverage slices (PR #3166, #3167)
 - 2026-12-26T21:56:57Z bb-1 run-end 40m reason:other: two coverage slices done, review queue empty, other ready stories need a stack stories:ConductionNL/stackiq#3027
 2026-12-26T21:57:31Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:01:31Z bb-7 end ConductionNL/pipelinq#5825 Noorderwaard contract carries the five PtInvoices papers, PR pipelinq#5826 for review
+2026-12-26T22:01:31Z bb-7 end ConductionNL/portaliq#5214 traffic totals as an engine template, draft PR #5459; rest depends on openregister#17182 and #17795 (opened), claim released
+2026-12-26T22:01:31Z bb-7 end ConductionNL/portaliq#4847 promotion: two no-PR commits reviewed, main merged in to clear two spec conflicts, FIXED posted at ce091be0
+2026-12-26T22:01:31Z bb-7 end ConductionNL/stackiq#3027 three coverage slices, PRs #3168 #3169 #3170 into feature/test-coverage
+- 2026-12-26T22:01:31Z bb-7 run-end 38m reason:other: wrapped up with the end lines after the fourth item stories:ConductionNL/portaliq#5268,ConductionNL/pipelinq#5825,ConductionNL/portaliq#5214,ConductionNL/portaliq#4847,ConductionNL/stackiq#3027
