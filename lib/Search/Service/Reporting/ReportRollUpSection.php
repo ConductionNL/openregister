@@ -81,6 +81,8 @@ class ReportRollUpSection {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the tree's schema or fields.
 	 *
 	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUp::rows() is a pure function over the tree and the amounts.
 	 */
 	public function rows(array $request): array {
 		$rollUp  = $request['rollUp'];
