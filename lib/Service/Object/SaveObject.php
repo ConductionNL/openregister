@@ -4082,16 +4082,35 @@ class SaveObject implements SaveObjectInterface {
 		// Populate TMLO archival metadata defaults if register has TMLO enabled.
 		$this->populateTmloDefaults(objectEntity: $objectEntity, schema: $schema);
 
+		$this->attributeNewObject(objectEntity: $objectEntity, creation: $creation);
+
+		// Update object relations.
+		$objectEntity->setRelations($this->preparedDataRelations(data: $preparedData, schema: $schema));
+
+		return $objectEntity;
+	}//end prepareObjectForCreation()
+
+	/**
+	 * Give a new object its owner and its organisation.
+	 *
+	 * @param ObjectEntity   $objectEntity The new object.
+	 * @param ObjectCreation $creation     The schema, the payload with its @self metadata and the save flags.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function attributeNewObject(ObjectEntity $objectEntity, ObjectCreation $creation): void {
 		// Set owner from the active user session, or fall back to the system
 		// identifier when no session is active. See applyOwnerAttribution()
 		// for the system-context contract (openregister#1617).
-		$this->applyOwnerAttribution(objectEntity: $objectEntity, flags: $flags);
+		$this->applyOwnerAttribution(objectEntity: $objectEntity, flags: $creation->flags);
 
 		// Take the organisation from the property the schema names, when it names
 		// one (object-organisation-from-a-property). Before the fallback below on
 		// purpose: for such a schema the property IS the organisation, and falling
 		// back to the caller's active one is the disagreement the annotation removes.
-		$this->organisationFromProperty()->apply(object: $objectEntity, schema: $schema, selfData: $selfData);
+		$this->organisationFromProperty()->apply(object: $objectEntity, schema: $creation->schema, selfData: $creation->payload->selfData);
 
 		// Set organisation from active organisation if not already set.
 		// setSelfMetadata() (called above) only accepted a client-supplied @self.organisation
@@ -4099,13 +4118,8 @@ class SaveObject implements SaveObjectInterface {
 		// If setOrganisation() was NOT called there (non-member caller, or no @self.organisation
 		// provided at all), stamp the caller's active organisation here as the authoritative value.
 		// An organisation from trusted server code (SaveActor::$organisation) wins over all of it.
-		$this->applyNewObjectOrganisation(objectEntity: $objectEntity, trusted: $flags->organisation);
-
-		// Update object relations.
-		$objectEntity->setRelations($this->preparedDataRelations(data: $preparedData, schema: $schema));
-
-		return $objectEntity;
-	}//end prepareObjectForCreation()
+		$this->applyNewObjectOrganisation(objectEntity: $objectEntity, trusted: $creation->flags->organisation);
+	}//end attributeNewObject()
 
 	/**
 	 * Give a new object its uuid (unless the caller set one) and its URI.
