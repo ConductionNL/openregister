@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use DateTimeZone;
-use OCA\OpenRegister\Db\FlowActivityWindow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
@@ -42,7 +41,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\FlowRunMapper
- * @uses \OCA\OpenRegister\Db\FlowActivityWindow
  * @uses \OCA\OpenRegister\Db\FlowRun
  * @uses \OCA\OpenRegister\Db\FlowRunQueueExpiry
  * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer
@@ -183,7 +181,7 @@ final class FlowRunMapperVisibleReadGoldenTest extends TestCase {
 		$scope = new FlowRunSubjectScope(organisation: ($args['organisation'] ?? null), subject: ($args['subject'] ?? null));
 		return match ($method) {
 			'findByUuidVisibleTo' => ['uuid' => $args['uuid'], 'viewer' => $viewer],
-			'countSinceByFlow' => ['window' => new FlowActivityWindow(flowIds: $args['flowIds'], since: $args['since']), 'viewer' => $viewer],
+			'countSinceByFlow' => ['flowIds' => $args['flowIds'], 'since' => $args['since'], 'viewer' => $viewer],
 			'latestRunsByFlow' => ['flowIds' => $args['flowIds'], 'viewer' => $viewer],
 			'findActive', 'findCompletedForSubject' => ['scope' => $scope, 'limit' => ($args['limit'] ?? 25)],
 			'expire' => ['expiry' => new FlowRunQueueExpiry(before: $args['before'], reason: $args['reason'], limit: ($args['limit'] ?? 500))],
