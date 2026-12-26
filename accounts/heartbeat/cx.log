@@ -318,3 +318,4 @@
 - 2026-12-26T09:39:56Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:41:56Z cx-7 end ConductionNL/openregister#17041 batch wiring of imported references in #17439 (ready for review); claim released, rest waits on L3/L5 and the update routes
 - 2026-12-26T09:41:56Z cx-7 run-end 33m reason:other: story piece done and in review; reviews not taken (this worker posts no approvals), no other in-scope story buildable in the time left stories:ConductionNL/openregister#17041
+2026-12-26T09:47:08Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
