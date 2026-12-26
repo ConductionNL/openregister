@@ -237,7 +237,7 @@ abstract class AbstractTool implements ToolInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	protected function getUserId(?string $explicitUserId = null): ?string {
+	protected function getUserId(string|null $explicitUserId = null): string|null {
 		// Use explicit user ID if provided.
 		if ($explicitUserId !== null) {
 			return $explicitUserId;

@@ -2239,10 +2239,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	public function renameAttachedFile(FileRename $rename): File {
 		$this->fileLockHandler->assertCanModify($rename->fileId);
 
-		$file = $this->readFileHandler->getFile(object: $rename->object, file: $rename->fileId);
-		if ($file === null) {
-			throw new FileActionRefusedException(message: 'File not found', httpStatus: FileActionRefusedException::NOT_FOUND);
-		}
+		$file = $this->fileToRename(rename: $rename);
 
 		$this->assertValidFileName(name: $rename->newName);
 		$parent = $file->getParent();
@@ -2258,6 +2255,26 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 
 		return $file;
 	}//end renameAttachedFile()
+
+	/**
+	 * The attached file a rename names, refused as not found when the object has no such file.
+	 *
+	 * @param FileRename $rename The rename.
+	 *
+	 * @return File The file.
+	 *
+	 * @throws FileActionRefusedException When the file is not found.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function fileToRename(FileRename $rename): File {
+		$file = $this->readFileHandler->getFile(object: $rename->object, file: $rename->fileId);
+		if ($file === null) {
+			throw new FileActionRefusedException(message: 'File not found', httpStatus: FileActionRefusedException::NOT_FOUND);
+		}
+
+		return $file;
+	}//end fileToRename()
 
 	/**
 	 * Refuse an empty file name or one with a path or reserved character.
