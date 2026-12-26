@@ -46,6 +46,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\CredentialRelinkRequiredEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\WriteCause;
@@ -482,7 +483,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	private function storedCredential(string $credentialId): ObjectEntity {
 		$stored = (new WriteCause())->asLookup(fn () => $this->stores->objectService->find(
 			id: $credentialId,
-			options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA, render: false),
+			options: new ObjectFindOptions(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA, render: false),
 			_rbac: false,
 			_multitenancy: false
 		));
@@ -537,7 +538,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 		$this->stores->objectService->saveObject(
 			object: array_merge($data, $metadata),
 			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
 				uuid: $existing->getUuid()
 			),
 			_rbac: false,

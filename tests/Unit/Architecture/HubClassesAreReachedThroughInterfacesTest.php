@@ -37,12 +37,14 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
@@ -84,6 +86,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		AuditTrailMapper::class => AuditTrailMapperInterface::class,
 		CalculationEvaluator::class => CalculationEvaluatorInterface::class,
 		ConfigurationService::class => ConfigurationServiceInterface::class,
+		CredentialBrokerService::class => CredentialBrokerInterface::class,
 		EntityRelationMapper::class => EntityRelationMapperInterface::class,
 		ExternalIntegrationRouter::class => ExternalIntegrationRouterInterface::class,
 		FileMapper::class => FileMapperInterface::class,
