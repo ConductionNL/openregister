@@ -87,12 +87,16 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
+	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
 	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ?ReportVocabularyRows $vocabulary = null,
+		private readonly ?ReportMultiValueGroups $multiValue = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
 		$this->within = new ReportSectionWithin();
@@ -296,11 +300,15 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
+		$subtitle = $period->label();
+		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
+			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
+		}
 
 		return [
 			'widget' => [
 				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $period->label(),
+				'subtitle' => $subtitle,
 				'type' => (string)($section['type'] ?? 'grouped'),
 				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
 			],
@@ -327,15 +335,32 @@ class ReportTemplateGenerator {
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
 		if ($run->source->type !== 'auditTrail') {
-			return $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
+			return $this->objectData(run: $run, sets: $sets);
 		}
 
-		if ($this->auditTrail === null) {
-			throw new InvalidArgumentException('The audit trail is not available as a report data source here');
-		}
-
-		return $this->auditTrail->data(run: $run);
+		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
 	}//end sectionData()
+
+	/**
+	 * A section counted over stored objects, its vocabulary rows labelled and a note when it counts an object under several values.
+	 *
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectData(ReportSectionRun $run, array $sets): array {
+		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
+		if ($this->vocabulary !== null) {
+			$data = $this->vocabulary->apply(source: $run->source, section: $run->section, data: $data);
+		}
+
+		if ($this->multiValue !== null && $this->multiValue->applies(source: $run->source, section: $run->section) === true) {
+			$data['note'] = ReportMultiValueGroups::NOTE;
+		}
+
+		return $data;
+	}//end objectData()
 
 	/**
 	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
