@@ -41,6 +41,13 @@ final class SchemaGrantEvaluator {
 	/**
 	 * Whether the authorization block grants the query.
 	 *
+	 * Fail-closed (rbac-default-deny): once a schema opts into authorization
+	 * (non-empty block), an action that is not explicitly listed is denied,
+	 * including the `public` pseudo-group. The empty-block open-default and the
+	 * admin/owner bypasses still apply. Kept consistent with the active
+	 * enforcement paths (PermissionHandlerInterface / MagicRbacHandler) even
+	 * though this entity-level helper currently has no lib/ enforcement callers.
+	 *
 	 * @param array|null $authorization The schema's authorization block.
 	 * @param GrantQuery $query         The question.
 	 *
@@ -56,12 +63,6 @@ final class SchemaGrantEvaluator {
 			return true;
 		}
 
-		// Fail-closed (rbac-default-deny): once a schema opts into authorization
-		// (non-empty block), an action that is not explicitly listed is denied —
-		// including the `public` pseudo-group. The empty-block open-default above
-		// and the admin/owner bypasses still apply. Kept consistent with the
-		// active enforcement paths (PermissionHandlerInterface / MagicRbacHandler) even
-		// though this entity-level helper currently has no lib/ enforcement callers.
 		if (empty($authorization[$query->action]) === true) {
 			return false;
 		}
