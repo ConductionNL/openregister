@@ -586,3 +586,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T18:55:06Z cx-8 note openregister#17654 was taken by dd at the same moment; released my lock. The state-branch push in bin/st-push.sh and the claim in stories-pick.py hung on an unbounded fetch; a fetch with --depth 50 took 1 second.
 2026-12-26T18:55:06Z cx-8 end ConductionNL/openregister#17579 opened #17686 into feature/refactoring: AnonymisationBackendService complexity 96 to 42 over four new classes with tests, baseline entry removed
 - 2026-12-26T18:55:06Z cx-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#17579
+- 2026-12-26T19:10:53Z cx-5 end ConductionNL/hermiq#2667 PR #2680 into feature/refactoring: SessionSerializer psalm baseline entries (stale on CI's diff run) replaced by reasoned suppressions; accepted dd-4's fix on #17655
+- 2026-12-26T19:10:53Z cx-5 run-end 17m reason:other: time used; accepted #17655, review queue empty, built the hermiq promotion psalm fix stories:ConductionNL/hermiq#2667,ConductionNL/openregister#17655
