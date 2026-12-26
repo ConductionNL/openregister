@@ -15,3 +15,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T22:57:24Z bb-2 end ConductionNL/buildiq#2605 slice PR #2667 (icon fallback tests) into feature/test-coverage
 - 2026-12-26T22:57:24Z bb-2 run-end 22m reason:other: the review queue was empty; one coverage slice built and the first minutes went to slow queries; stories:buildiq#2605
+2026-12-26T23:51:05Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
