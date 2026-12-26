@@ -231,7 +231,13 @@ class SpreadsheetReportWriter {
 
 		$groups = ($data['groups'] ?? null);
 		if (is_array($groups) === true && $groups !== []) {
-			return array_merge([['Key', 'Value']], array_map(fn (mixed $group): array => $this->groupRow(group: $group), array_values($groups)));
+			$rows = array_map(fn (mixed $group): array => $this->groupRow(group: $group), array_values($groups));
+			$note = (string)($data['forecast']['note'] ?? '');
+			if ($note !== '') {
+				$rows[] = ['Forecast', $note];
+			}
+
+			return array_merge([['Key', 'Value']], $rows);
 		}
 
 		$keys = array_filter(self::SCALAR_KEYS, static fn (string $key): bool => array_key_exists($key, $data) === true && $data[$key] !== null);
@@ -248,7 +254,7 @@ class SpreadsheetReportWriter {
 	 */
 	private function groupRow(mixed $group): array {
 		return [
-			(string)($group['key'] ?? $group['label'] ?? ''),
+			$this->rowLabel(group: (array)$group),
 			$this->numericOrString(value: ($group['value'] ?? $group['count'] ?? null)),
 		];
 	}//end groupRow()
@@ -389,4 +395,22 @@ class SpreadsheetReportWriter {
 
 		return (string)$value;
 	}//end numericOrString()
+
+	/**
+	 * A group's label as the report shows it: a projected bucket reads `<key> (forecast)`.
+	 *
+	 * @param array<string, mixed> $group One group.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function rowLabel(array $group): string {
+		$label = (string)($group['key'] ?? $group['label'] ?? '');
+		if (($group['forecast'] ?? false) === true) {
+			return $label . ' (forecast)';
+		}
+
+		return $label;
+	}//end rowLabel()
 }//end class

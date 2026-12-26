@@ -244,6 +244,24 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame('publicationDate', $this->runs[0]['query']->dateBucket['field'] ?? null);
 	}//end testASeriesSectionHasEveryMonthOfThePeriod()
 
+	public function testASeriesSectionWithAForecastAppendsTheNextPeriodsMarked(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'per-month', 'type' => 'series', 'interval' => 'MONTH', 'forecast' => ['method' => 'linear', 'periods' => 2]]];
+		// Twelve months on the line 2, 4, 6, ... 24.
+		$counts = static fn (AggregationQuery $query): array => array_map(
+			static fn (int $month): array => ['key' => sprintf('2026-%02d-01T00:00:00Z', $month), 'value' => 2 * $month],
+			range(1, 12)
+		);
+		$report = json_decode($this->generator($counts)->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf')['bytes'], true);
+
+		$data = $report['widgets'][0]['data'];
+		$this->assertCount(14, $data['groups']);
+		$this->assertSame(['2027-01', '2027-02'], array_column(array_slice($data['groups'], 12), 'key'));
+		$this->assertEquals([26, 28], array_column(array_slice($data['groups'], 12), 'value'));
+		$this->assertSame([true, true], array_column($data['groups'], 'forecast'));
+		$this->assertSame(['method' => 'linear', 'periods' => 2], $data['forecast']);
+	}//end testASeriesSectionWithAForecastAppendsTheNextPeriodsMarked()
+
 	public function testASectionTheCallerMayNotReadRefusesTheWholeReport(): void {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willThrowException(new NotAuthorizedException('no read'));
@@ -274,6 +292,15 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$template['sections'] = [['key' => 'x', 'type' => 'grouped']];
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
+
+	public function testAMalformedForecastIsRefusedBeforeAnythingIsRead(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`forecast.method`');
+		$template = $this->template();
+		$forecast = ['method' => 'arima', 'periods' => 3];
+		$template['sections'] = [['key' => 'x', 'type' => 'series', 'forecast' => $forecast]];
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}//end testAMalformedForecastIsRefusedBeforeAnythingIsRead()
 
 	public function testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused(): void {
 		foreach ([

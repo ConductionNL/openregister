@@ -32,6 +32,19 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
  */
 final class ReportPeriod {
 	/**
+	 * The length of one bucket per interval, as an amount and a date unit.
+	 */
+	private const GAP_UNITS = [
+		'minute' => [1, 'minutes'],
+		'hour' => [1, 'hours'],
+		'day' => [1, 'days'],
+		'week' => [7, 'days'],
+		'month' => [1, 'months'],
+		'quarter' => [3, 'months'],
+		'year' => [1, 'years'],
+	];
+
+	/**
 	 * First day, `Y-m-d`.
 	 *
 	 * @var string
@@ -147,6 +160,35 @@ final class ReportPeriod {
 
 		return $groups;
 	}//end labelledSeries()
+
+	/**
+	 * The labels of the buckets that follow this period's last bucket, for a forecast.
+	 *
+	 * @param string $gap   The interval: minute, hour, day, week, month, quarter or year.
+	 * @param int    $count How many following buckets.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function followingLabels(string $gap, int $count): array {
+		$range = ['from' => $this->from, 'to' => $this->exclusiveEnd()];
+		$starts = AggregateReportPeriods::fillGaps(groups: [], gap: $gap, range: $range, metric: AggregationQuery::METRIC_COUNT);
+		$last = (string)($starts[count($starts) - 1]['key'] ?? '');
+		if ($last === '' || strtotime($last) === false) {
+			return [];
+		}
+
+		// The buckets from the last one on, over a range one bucket longer than asked.
+		$unit = (self::GAP_UNITS[$gap] ?? [1, 'days']);
+		$end = (new DateTimeImmutable($last))->modify(sprintf('+%d %s', ($count + 1) * $unit[0], $unit[1]))->format('Y-m-d\TH:i:s\Z');
+		$next = AggregateReportPeriods::fillGaps(groups: [], gap: $gap, range: ['from' => $last, 'to' => $end], metric: AggregationQuery::METRIC_COUNT);
+
+		return array_map(
+			static fn (array $bucket): string => AggregateReportPeriods::label(key: (string)$bucket['key'], gap: $gap),
+			array_slice($next, 1, $count)
+		);
+	}//end followingLabels()
 
 	/**
 	 * A filter map narrowed to this period on a date property; a condition
