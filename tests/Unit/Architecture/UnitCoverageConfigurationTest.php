@@ -126,6 +126,30 @@ class UnitCoverageConfigurationTest extends TestCase {
 		}
 	}//end testDatabaseHandlersAndEntitiesAreMeasured()
 	/**
+	 * The configuration file this PHPUnit run was started with, else the default `phpunit.xml`.
+	 *
+	 * A child run must boot the way its parent does: the parent's bootstrap is the one that works
+	 * where the suite runs, which is not always the one `phpunit-unit.xml` names.
+	 *
+	 * @return string The path of the configuration file.
+	 */
+	private static function runningConfigurationFile(): string {
+		$root = dirname(__DIR__, 3);
+		$arguments = ($_SERVER['argv'] ?? []);
+		foreach ($arguments as $position => $argument) {
+			if (($argument === '-c' || $argument === '--configuration') && isset($arguments[($position + 1)]) === true) {
+				return (string)realpath($arguments[($position + 1)]);
+			}
+
+			if (str_starts_with((string)$argument, '--configuration=') === true) {
+				return (string)realpath(substr((string)$argument, strlen('--configuration=')));
+			}
+		}
+
+		return $root.'/phpunit.xml';
+	}//end runningConfigurationFile()
+
+	/**
 	 * Runs PHPUnit in a child process with the same PHP binary.
 	 *
 	 * @param list<string> $arguments The PHP options followed by the PHPUnit arguments.
@@ -154,7 +178,7 @@ class UnitCoverageConfigurationTest extends TestCase {
 	 */
 	private static function configurationMeasuring(string $testDirectory, string $sourceFile): string {
 		$root = dirname(__DIR__, 3);
-		$config = self::configuration();
+		$config = new SimpleXMLElement((string)file_get_contents(self::runningConfigurationFile()));
 		$config['bootstrap'] = $root.'/'.$config['bootstrap'];
 		$config['cacheDirectory'] = sys_get_temp_dir().'/or-coverage-cache-'.getmypid();
 		$config->testsuites->testsuite->directory = $root.'/'.$testDirectory;
