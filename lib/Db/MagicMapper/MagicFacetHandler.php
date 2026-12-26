@@ -2420,6 +2420,15 @@ class MagicFacetHandler {
 	 * @return void
 	 */
 	private function loadColumns(string $fullTableNameLower): void {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$this->columnCache[$fullTableNameLower] = [];
+			foreach ((new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableNameLower) as $column) {
+				$this->columnCache[$fullTableNameLower][strtolower($column['column_name'])] = true;
+			}
+
+			return;
+		}
+
 		// The table_name is compared as stored, so PostgreSQL can use the catalog index.
 		$sql = 'SELECT LOWER(column_name) as col FROM information_schema.columns
                     WHERE table_name = ? AND ' . (new CatalogueScope(db: $this->db))->condition();

@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\CatalogueScope;
+use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -304,6 +305,12 @@ class HierarchyTableReader {
 	 * @throws Throwable When the catalogue cannot be read.
 	 */
 	private function readTables(): array {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return (new SqliteCatalogue(db: $this->db))->columnNamesByTable(
+				pattern: '%' . MagicMapperInterface::TABLE_PREFIX . '%'
+			);
+		}
+
 		$sql = 'SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE ? AND '
 			. (new CatalogueScope(db: $this->db))->condition();
 		$rows = $this->db->prepare($sql)->execute(['%' . MagicMapperInterface::TABLE_PREFIX . '%'])->fetchAll();
