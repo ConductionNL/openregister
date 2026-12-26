@@ -165,6 +165,31 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 */
 	private function begin(array $request, ExampleSetRunOptions $options): array {
+		$set     = (string) $request['set'];
+		$refusal = $this->refusalOf(request: $request);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		if ($this->runtime->lock->hold(set: $set) === false) {
+			return $this->busyAnswer(set: $set);
+		}
+
+		try {
+			return $this->queue(request: $request, options: $options);
+		} finally {
+			$this->runtime->lock->release(set: $set);
+		}
+	}//end begin()
+
+	/**
+	 * The answer for a run that names no known action or no enabled set, or null when it is fine.
+	 *
+	 * @param array<string, mixed> $request The run, as begin() takes it.
+	 *
+	 * @return array{outcome: string, message: string, run: null}|null The refusal, or null.
+	 */
+	private function refusalOf(array $request): ?array {
 		$action = (string) $request['action'];
 		$set    = (string) $request['set'];
 		if (in_array($action, self::ACTIONS, true) === false) {
@@ -175,20 +200,23 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			return ['outcome' => 'unknown-set', 'message' => 'No enabled app ships an example set "'.$set.'".', 'run' => null];
 		}
 
-		if ($this->runtime->lock->hold(set: $set) === false) {
-			return [
-				'outcome' => 'busy',
-				'message' => $this->runtime->lock->busy(set: $set),
-				'run'     => $this->runRecord->forCaller(run: $this->readRun(set: $set)),
-			];
-		}
+		return null;
+	}//end refusalOf()
 
-		try {
-			return $this->queue(request: $request, options: $options);
-		} finally {
-			$this->runtime->lock->release(set: $set);
-		}
-	}//end begin()
+	/**
+	 * The answer for a set that another run holds.
+	 *
+	 * @param string $set The set.
+	 *
+	 * @return array{outcome: string, message: string, run: array<string, mixed>|null} The answer.
+	 */
+	private function busyAnswer(string $set): array {
+		return [
+			'outcome' => 'busy',
+			'message' => $this->runtime->lock->busy(set: $set),
+			'run'     => $this->runRecord->forCaller(run: $this->readRun(set: $set)),
+		];
+	}//end busyAnswer()
 
 	/**
 	 * Write the queued record and add the job, the set held.
