@@ -190,3 +190,6 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T04:09:55Z rc-7 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T04:10:10Z rc-7 end none token-mismatch: PAT in env is bobdebouwer-conduction (bb), expected Rubenclaude-conduction; no GitHub writes this run
 - 2026-12-26T04:10:10Z rc-7 run-end 2m reason:other: PAT belongs to another account (bb), no GitHub writes allowed stories:
+2026-12-26T04:16:48Z rc-8 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T04:16:48Z rc-8 end none token-mismatch: PAT in env is bobdebouwer-conduction (bb), expected Rubenclaude-conduction; no GitHub writes this run
+- 2026-12-26T04:16:48Z rc-8 run-end 6m reason:other: PAT belongs to another account (bb), no GitHub writes allowed stories:none
