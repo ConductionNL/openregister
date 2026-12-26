@@ -25,6 +25,7 @@ only and SHALL NEVER be a tenant discriminator.
 - **WHEN** an invited principal attempts to add another principal to the object's grants
 - **THEN** the request is refused
 - **AND** the grants are unchanged
+- @e2e exclude covered by tests/Unit/Listener/ObjectFolderReshareGuardTest.php::testAnotherUsersShareOfAnOpenRegisterFolderLosesTheShareBit (phpunit; a share another user makes of an OpenRegister folder loses the re-share bit, so a recipient cannot hand the grant on)
 
 #### Scenario: A grant cannot cross a tenant boundary
 
@@ -80,6 +81,7 @@ granted read-only who can see the object MUST still be refused the action.
 - **WHEN** a principal granted only read attempts an action their grant does not cover
 - **THEN** the action is refused
 - **AND** they can still read the object
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectGrantResolverGoldenTest::testAReadOnlyRecipientIsRefusedTheActionButStillReads
 
 ### Requirement: A caller can list what was shared with them
 

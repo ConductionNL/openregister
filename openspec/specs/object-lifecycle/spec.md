@@ -4322,6 +4322,7 @@ the date SHALL behave exactly as on an open object.
 - **WHEN** a user saves a change to one of its fields
 - **THEN** the write is refused and the message names the archive, Anna and that date
 - **AND** the object is unchanged
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectArchiveGuardTest.php::testWriteToAnArchivedObjectIsRefusedAndSaysWhy and tests/Unit/Exception/ObjectStateWriteExceptionGoldenTest.php::testArchivedWithAFullMarker (phpunit)
 
 #### Scenario: an archived object is not deleted
 

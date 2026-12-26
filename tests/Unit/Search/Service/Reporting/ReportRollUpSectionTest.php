@@ -81,8 +81,7 @@ final class ReportRollUpSectionTest extends TestCase {
 		return new ReportTemplateGenerator(
 			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
 			$this->render(),
-			null,
-			new ReportRollUpSection($reader)
+			rollUps: new ReportRollUpSection($reader)
 		);
 	}//end generator()
 

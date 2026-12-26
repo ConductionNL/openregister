@@ -260,7 +260,7 @@ HTML;
 	private function groupCells(array $group): string {
 		$level = ($group['level'] ?? null);
 		if (is_int($level) === false) {
-			return '<tr><td>' . $this->escape(value: (string)($group['key'] ?? $group['label'] ?? '')) . '</td>';
+			return '<tr><td>' . $this->escape(value: (string)($group['label'] ?? $group['key'] ?? '')) . '</td>';
 		}
 
 		$label = $this->escape(value: (string)($group['label'] ?? $group['key'] ?? ''));

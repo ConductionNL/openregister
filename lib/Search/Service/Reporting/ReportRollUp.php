@@ -105,7 +105,7 @@ final class ReportRollUp {
 	 */
 	public static function caption(array $group): string {
 		if (is_int($group['level'] ?? null) === false) {
-			return (string)($group['key'] ?? $group['label'] ?? '');
+			return (string)($group['label'] ?? $group['key'] ?? '');
 		}
 
 		return str_repeat('  ', max(0, ($group['level'] - 1))).(string)($group['label'] ?? $group['key'] ?? '');
