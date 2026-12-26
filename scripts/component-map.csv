@@ -2093,6 +2093,7 @@ Search/Service/ViewService.php,212,Search,Search,Search/Service/ViewService.php,
 Sections/OpenRegisterAdmin.php,25,Sections,Platform,Platform/Sections/OpenRegisterAdmin.php,0,,Platform
 Service/ActivityFilterService.php,211,Service,Integrations,Integrations/Service/ActivityFilterService.php,0,,Integrations
 Service/Aggregation/AggregationRunner.php,2313,Service,Service,Service/Aggregation/AggregationRunner.php,27,21,Core
+Service/Aggregation/FallbackRowValues.php,22,Service,Service,Service/Aggregation/FallbackRowValues.php,0,,Core
 Service/Aggregation/MetricExpressionEvaluator.php,175,Service,Service,Service/Aggregation/MetricExpressionEvaluator.php,0,,Core
 Service/Aggregation/MetricExpressionLexer.php,57,Service,Service,Service/Aggregation/MetricExpressionLexer.php,0,,Core
 Service/Aggregation/NamedAggregationRun.php,89,Service,Service,Service/Aggregation/NamedAggregationRun.php,0,,Core
