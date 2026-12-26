@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunVersionPin;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
+use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use RuntimeException;
 use UnexpectedValueException;
 
@@ -139,7 +141,7 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 		return $flow;
 	}
 
-	private function service(): FlowVersionService {
+	private function service(?FlowLifecycleGuard $guard = null): FlowVersionService {
 		$versions = $this->createMock(FlowVersionMapper::class);
 		$versions->method('findPublished')->willReturnCallback(
 			function (): ?FlowVersion {
@@ -183,7 +185,7 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 
 		return new FlowVersionService(
 			new FlowVersionRows($versions, $this->flows, $db, $this->logger),
-			new FlowVersionGraphs(new FlowDefinitionPin($this->definitions, $this->createMock(LoggerInterface::class)), $this->createMock(FlowLifecycleGuard::class), $triggers, new FlowSemanticVersion())
+			new FlowVersionGraphs(new FlowDefinitionPin($this->definitions, $this->createMock(LoggerInterface::class)), ($guard ?? $this->createMock(FlowLifecycleGuard::class)), $triggers, new FlowSemanticVersion())
 		);
 	}
 
@@ -328,6 +330,42 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 		}
 
 		$this->assertSame([], $this->tx);
+	}
+
+	/**
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-a-draft-with-an-unknown-table-reference-cannot-be-published
+	 */
+	public function testADraftWithAnUnknownTableReferenceIsRefusedAndStaysAsItWas(): void {
+		$preflight = $this->createMock(FlowNodePreflight::class);
+		$preflight->method('inspect')->willReturn([
+			'blocking' => [['reason' => FlowNodePreflight::REASON_CONFIG_REJECTED, 'step' => 'decide']],
+			'warnings' => [],
+		]);
+		$preflight->method('describe')->willReturn('step decide: no stored table named "nope".');
+		$flow = $this->flow(old: $this->oneStep(), head: [
+			'nodes' => [
+				['id' => 'start', 'type' => 'openregister.trigger-manual', 'config' => []],
+				['id' => 'decide', 'type' => 'openregister.decision-table', 'config' => ['tableRef' => 'nope']],
+			],
+			'edges' => [['id' => 'e1', 'from' => 'start', 'to' => 'decide']],
+		]);
+		$this->flows->expects($this->never())->method('update');
+
+		try {
+			$this->service(new FlowLifecycleGuard($preflight, new NullLogger()))->publish($flow, new FlowPublishOptions(publishedBy: 'alice'));
+			$this->fail('A draft with an unknown table reference was published.');
+		} catch (FlowLifecycleRefused $refused) {
+			$this->assertSame(FlowLifecycleRefused::REASON_BLOCKING_FINDINGS, $refused->getReason());
+			$this->assertStringContainsString('decide', $refused->getMessage());
+		}
+
+		// Nothing was written: the draft head and the published version are as they were.
+		$this->assertSame([], $this->tx);
+		$this->assertSame([], $this->writes);
+		$this->assertSame(FlowVersion::STATUS_DRAFT, $flow->getLifecycleStatus());
+		$this->assertSame(2, $flow->getVersion());
+		$this->assertSame('decide', $flow->getNodes()[1]['id']);
+		$this->assertSame(FlowVersion::STATUS_PUBLISHED, $this->rows[1]->getStatus());
 	}
 
 	public function testTheReleaseFormOfPublishRecordsThePublisher(): void {
