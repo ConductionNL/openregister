@@ -43,11 +43,10 @@ use DateTimeInterface;
 use DateTimeZone;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
-use OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission;
-use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
-use OCA\OpenRegister\Db\MagicMapper\ScanAccess;
+use OCA\OpenRegister\Db\MagicMapper\ScanAccessResolver;
 use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanRules;
+use OCA\OpenRegister\Db\MagicMapper\ScanSource;
 use OCA\OpenRegister\Db\MagicMapper\ScanSubject;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Db\Register;
@@ -107,14 +106,6 @@ use OCA\OpenRegister\Support\NumericValue;
  */
 class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationInterface {
 	use MagicColumnNameTrait;
-
-	/**
-	 * An organisation scope the native SQL cannot render: the boundary has a
-	 * branch for the caller's conditional `crossOrganisation` rules.
-	 *
-	 * @var string
-	 */
-	private const SCOPE_CROSS_ORGANISATION_BRANCH = 'cross-organisation-branch';
 
 	/**
 	 * Metrics a `join.select` entry may reduce the joined column with.
@@ -3272,9 +3263,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function buildNativeWhere(NativeAggregationQuery $query, NativeAggregationRequest $request): bool {
 		$table      = new ScanTable(name: $query->tableName, platform: $query->platform);
-		$access     = new ScanAccess(
-			organisationScope: $this->nativeOrganisationScope(request: $request),
-			rowPredicate: $this->nativeRowPredicate(request: $request)
+		$access     = (new ScanAccessResolver(tables: $this->magicMapper, scopes: $this->access->organizationHandler))->access(
+			source: new ScanSource(register: $request->register, schema: $request->schema),
+			rowRbac: $request->spec['rowRbac'] === true
 		);
 		$predicates = $this->scanRules()->predicates(subject: new ScanSubject(schema: $request->schema, table: $table), access: $access);
 		if ($predicates === null) {
@@ -3301,68 +3292,6 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			)
 		);
 	}//end scanRules()
-
-	/**
-	 * The caller's row-level read rule, when the request applies it.
-	 *
-	 * @param NativeAggregationRequest $request The register, the schema and whether the caller's read rule applies (`rowRbac`)
-	 *
-	 * @return string|null
-	 */
-	private function nativeRowPredicate(NativeAggregationRequest $request): ?string {
-		if ($request->spec['rowRbac'] !== true) {
-			return null;
-		}
-
-		return $this->magicMapper->rbacRowPredicateSql(schema: $request->schema, register: $request->register);
-	}//end nativeRowPredicate()
-
-	/**
-	 * The organisation scope the list path would apply to this register and schema.
-	 *
-	 * MagicOrganizationHandler decides; both paths render that decision. The
-	 * register+schema pair goes with the question because a shared master-data
-	 * declaration (REQ-SLE-001) widens the readable set for exactly that pair.
-	 * Like the list (MagicSearchHandler::multitenancyApplies()), the boundary is
-	 * waived when the caller reaches the rows through an RBAC rule, and widened
-	 * by the org-less rows for a grant from the register cascade; both only
-	 * together with the row predicate.
-	 *
-	 * @param NativeAggregationRequest $request The register, the schema and whether the caller's read rule applies (`rowRbac`)
-	 *
-	 * @return array{mode: string, uuids: array<int, string>}
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)        admitOrganisationless is a pure scope transformation
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 */
-	private function nativeOrganisationScope(NativeAggregationRequest $request): array {
-		$schema   = $request->schema;
-		$orgScope = $this->access->organizationHandler->resolveOrganizationScope(
-			registerId: $request->register->getId(),
-			schemaId: $schema->getId()
-		);
-		if ($request->spec['rowRbac'] === false) {
-			return $orgScope;
-		}
-
-		// The list widens the boundary by the rows of the caller's conditional
-		// `crossOrganisation` rules; this SQL cannot, so a mode it does not know sends the
-		// aggregation to the PHP path, which reads through the list.
-		if ($this->magicMapper->organisationBoundaryHasCrossOrganisationBranch(schema: $schema) === true) {
-			return ['mode' => self::SCOPE_CROSS_ORGANISATION_BRANCH, 'uuids' => []];
-		}
-
-		if ($this->magicMapper->organisationBoundaryWaivedByRbac(schema: $schema) === true) {
-			return ['mode' => OrganisationScopeResolverInterface::SCOPE_ALL, 'uuids' => []];
-		}
-
-		if ($this->magicMapper->organisationlessRowsAdmittedByRbac(schema: $schema) === true) {
-			return OrganisationlessAdmission::admit(scope: $orgScope);
-		}
-
-		return $orgScope;
-	}//end nativeOrganisationScope()
 
 	/**
 	 * A comma-separated list of `count` placeholders.
