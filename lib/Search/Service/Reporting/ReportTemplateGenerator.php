@@ -82,6 +82,7 @@ class ReportTemplateGenerator {
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
 	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
 	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
+	 * @param ReportRollUpSection|null    $rollUps  Rolls a grouped section up along its tree; without it a `rollUp` section is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
@@ -89,6 +90,7 @@ class ReportTemplateGenerator {
 		private readonly ?ReportTemplateAudience $audience = null,
 		private readonly ?ReportVocabularyRows $vocabulary = null,
 		private readonly ?ReportMultiValueGroups $multiValue = null,
+		private readonly ?ReportRollUpSection $rollUps = null,
 	) {
 	}//end __construct()
 
@@ -106,6 +108,8 @@ class ReportTemplateGenerator {
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin orders and limits the sections; it is a stateless helper.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
@@ -198,6 +202,8 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() is a stateless check of the section.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';
@@ -213,6 +219,10 @@ class ReportTemplateGenerator {
 
 		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		}
+
+		if ($type === 'grouped') {
+			ReportRollUpSection::config(section: $section);
 		}
 
 		if ($type === 'metric') {
@@ -286,11 +296,16 @@ class ReportTemplateGenerator {
 	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() is a stateless check of the section.
 	 */
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
-		if ($this->vocabulary !== null) {
+		$rollUp = ReportRollUpSection::config(section: $section);
+		if ($rollUp !== null) {
+			$data['groups'] = $this->rolledUp(request: ['source' => $source, 'rollUp' => $rollUp, 'groups' => ($data['groups'] ?? [])]);
+		} else if ($this->vocabulary !== null) {
 			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
 		}
 
@@ -310,6 +325,25 @@ class ReportTemplateGenerator {
 			'data' => $data,
 		];
 	}//end resolvedSection()
+
+	/**
+	 * A grouped section's groups rolled up along its tree.
+	 *
+	 * @param array<string, mixed> $request `source`, `rollUp` and `groups` of the section.
+	 *
+	 * @return list<array{key: string, label: string, level: int, value: float}> The roll-up rows.
+	 *
+	 * @throws InvalidArgumentException When no roll-up reader is wired.
+	 *
+	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+	 */
+	private function rolledUp(array $request): array {
+		if ($this->rollUps === null) {
+			throw new InvalidArgumentException('This report engine cannot roll a section up along a tree');
+		}
+
+		return $this->rollUps->rows(request: $request);
+	}//end rolledUp()
 
 
 

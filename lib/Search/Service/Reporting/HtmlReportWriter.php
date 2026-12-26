@@ -235,9 +235,8 @@ CSS;
 	private function renderGroupTable(array $groups, string $valueField): string {
 		$rows = '';
 		foreach ($groups as $group) {
-			$key = $this->escape(value: (string)($group['label'] ?? $group['key'] ?? ''));
 			$value = $group[$valueField] ?? $group['value'] ?? $group['count'] ?? '';
-			$rows .= '<tr><td>' . $key . '</td><td class="num">' . $this->escape(value: (string)$value) . '</td></tr>';
+			$rows .= $this->groupCells(group: $group) . '<td class="num">' . $this->escape(value: (string)$value) . '</td></tr>';
 		}
 
 		return <<<HTML
@@ -248,6 +247,29 @@ CSS;
 HTML;
 
 	}//end renderGroupTable()
+
+	/**
+	 * A group row's opening and its key cell: a roll-up row indented by its level, its total in bold.
+	 *
+	 * @param array<string, mixed> $group One group row.
+	 *
+	 * @return string The `<tr>` and the first `<td>`.
+	 *
+	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+	 */
+	private function groupCells(array $group): string {
+		$level = ($group['level'] ?? null);
+		if (is_int($level) === false) {
+			return '<tr><td>' . $this->escape(value: (string)($group['label'] ?? $group['key'] ?? '')) . '</td>';
+		}
+
+		$label = $this->escape(value: (string)($group['label'] ?? $group['key'] ?? ''));
+		if ($level === 0) {
+			return '<tr class="total"><td><strong>' . $label . '</strong></td>';
+		}
+
+		return '<tr><td style="padding-left: ' . number_format(num: (float)(($level - 1) * 3) / 2.0, decimals: 1) . 'em">' . $label . '</td>';
+	}//end groupCells()
 
 	/**
 	 * A table with named columns: `{columns: [...], rows: [[...], ...]}`.

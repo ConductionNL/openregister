@@ -245,10 +245,12 @@ class SpreadsheetReportWriter {
 	 * @param mixed $group One aggregation group.
 	 *
 	 * @return array{0: string, 1: mixed}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUp::caption() is a stateless formatter.
 	 */
 	private function groupRow(mixed $group): array {
 		return [
-			(string)($group['label'] ?? $group['key'] ?? ''),
+			ReportRollUp::caption(group: (array)$group),
 			$this->numericOrString(value: ($group['value'] ?? $group['count'] ?? null)),
 		];
 	}//end groupRow()
