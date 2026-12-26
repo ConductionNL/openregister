@@ -154,7 +154,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T04:58:12Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T05:00:27Z bb-3 end ConductionNL/portaliq#5132 archived change in PR #5282; render check 2.1 left open
 - 2026-12-26T05:00:27Z bb-3 run-end 12m reason:other: slow start, only a small archive step fit; no stack for render check stories:ConductionNL/portaliq#5132
+2026-12-26T05:11:50Z bb-8 end ConductionNL/openregister#17337 PR #17339 (hotfix, red main: Platform->Core edge routed through a Kernel port, modularity baseline recorded), ready for review; shillinq#1098 refined (both finding groups measure 0, recommended closing)
+- 2026-12-26T05:11:50Z bb-8 run-end 41m reason:other: assigned stories all wait on review or Ruben; fixed the unowned red-main failure and refined one triage issue stories:ConductionNL/openregister#17337,ConductionNL/shillinq#1098
 2026-12-26T05:01:07Z bb-7 end ConductionNL/openregister#16957 PR #17319 into feature/refactoring: eleven frontend units under the floor, ready for review
 2026-12-26T05:01:07Z bb-7 end ConductionNL/launchpad#4673 PR #4754 into feature/refactoring: seven units within the thresholds, ready for review
 2026-12-26T05:01:07Z bb-7 end reviews: APPROVE openregister#17298; portaliq#5265 conflict resolved (merge 4ddfb9eb), FIXED and handed back to jc-8
 - 2026-12-26T05:01:07Z bb-7 run-end 36m reason:other: review queue empty, both PRs ready, run wound down near its end stories:ConductionNL/openregister#16957,ConductionNL/launchpad#4673,ConductionNL/openregister#17298,ConductionNL/portaliq#5265
+2026-12-26T05:04:36Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T05:06:12Z bb-4 run-end 6m reason:other: auto mode refused posting the APPROVE review on shillinq#4318, review unclaimed, stopped stories:ConductionNL/shillinq#4318
+- 2026-12-26T05:12:03Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
