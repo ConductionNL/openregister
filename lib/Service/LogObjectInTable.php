@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
@@ -44,10 +44,10 @@ final class LogObjectInTable {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface $objectMapper The object mapper.
+	 * @param MagicTableRowReaderInterface $objectMapper The object mapper's table row reads.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly MagicTableRowReaderInterface $objectMapper,
 	) {
 	}//end __construct()
 

@@ -74,8 +74,8 @@ class ContextChatReindexCommand extends Command {
 	 * into a plain string and never autoloads — so naming the class here is
 	 * safe; only `get()`ing it is not, and that now happens at execute() time.
 	 *
-	 * @param ContainerInterface $container Container, for the lazy ContentProvider resolve.
-	 * @param RegisterSchemaCatalogInterface $catalog The register and schema mappers, for the `--register` and `--schema` options.
+	 * @param ContainerInterface             $container Container, for the lazy ContentProvider resolve.
+	 * @param RegisterSchemaCatalogInterface $catalog   The register and schema mappers, for the `--register` and `--schema` options.
 	 *
 	 * @return void
 	 *

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\BuiltInToolProvidersInterface;
@@ -217,7 +217,7 @@ class McpProviderDiscovery {
 	private function derivedServices(McpDiscoveryRun $run): SchemaDerivedToolServices {
 		return new SchemaDerivedToolServices(
 			objectService: $run->container->get(ObjectOperationsInterface::class),
-			auditTrailMapper: $run->container->get(AuditTrailMapperInterface::class),
+			auditTrailMapper: $run->container->get(ToolCallAuditInterface::class),
 			logger: $run->logger,
 		);
 	}//end derivedServices()
@@ -323,7 +323,7 @@ class McpProviderDiscovery {
 		return (new AttributeToolProvider(
 			appId: $appId,
 			entries: $entries,
-			auditTrailMapper: $run->container->get(AuditTrailMapperInterface::class),
+			auditTrailMapper: $run->container->get(ToolCallAuditInterface::class),
 			logger: $run->logger
 		))->translatedBy(appContainer: $app->container);
 	}//end attributeProviderFor()
