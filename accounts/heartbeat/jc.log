@@ -431,3 +431,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T15:51:37Z jc-8 end ConductionNL/stackiq#3027 settings-service slice, 7 scenarios linked (#3123)
 - 2026-12-26T15:51:37Z jc-8 run-end 39m reason:other: ladder worked through; red PRs openregister#16887/#16888 rebased on main, 8 reviews approved stories:ConductionNL/portaliq#5115,ConductionNL/stackiq#3027
 - 2026-12-26T15:56:08Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:06:20Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:14:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
