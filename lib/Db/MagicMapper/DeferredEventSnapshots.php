@@ -125,7 +125,7 @@ class DeferredEventSnapshots {
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
-	public function take(int $snapshotId): ?ObjectEntity {
+	public function take(int $snapshotId): ObjectEntity|null {
 		if ($snapshotId <= 0) {
 			return null;
 		}
