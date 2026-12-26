@@ -22,7 +22,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\CalculationRecomputeJob;
 use OCA\OpenRegister\BackgroundJob\RecordedJobRuntime;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\JobRunRecordingInterface;
+use OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface;
 use OCA\OpenRegister\Kernel\Contracts\JobRunProgressInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
