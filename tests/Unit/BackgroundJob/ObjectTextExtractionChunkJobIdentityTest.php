@@ -129,7 +129,6 @@ final class ObjectTextExtractionChunkJobIdentityTest extends TestCase {
 			),
 			config: $this->createMock(IAppConfig::class),
 			textExtractor: $extractor,
-			systemScope: new SystemOperationContext(),
 		);
 	}//end job()
 

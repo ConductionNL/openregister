@@ -27,7 +27,6 @@ use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IUserManager;
@@ -86,7 +85,6 @@ class ObjectTextExtractionChunkJobTest extends TestCase {
 			),
 			config: $config,
 			textExtractor: $extractor,
-			systemScope: new SystemOperationContext(),
 		);
 	}//end job()
 

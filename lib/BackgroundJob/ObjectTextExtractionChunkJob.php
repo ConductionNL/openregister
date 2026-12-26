@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use OCP\IUserSession;
 
 /**
  * Deferred object text extraction for a chunk of objects, under the forwarded actor.
@@ -52,29 +51,20 @@ use OCP\IUserSession;
  */
 class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 	/**
-	 * The session the extraction clears its user on, and restores afterwards.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $session;
-
-	/**
 	 * Wire the extraction collaborators on top of the actor plumbing.
 	 *
 	 * @param ITimeFactory                   $time          Time factory for the parent job class.
 	 * @param ActorForwardingServices        $actor         The identity plumbing the parent job runs the work as.
 	 * @param IAppConfig                     $config        App config holding objectManagement.objectExtractionMode.
 	 * @param TextExtractionServiceInterface $textExtractor Extracts the text of one object.
-	 * @param SystemOperationContextInterface $systemScope  The scope the objects are read in, as the system.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		ActorForwardingServices $actor,
+		private readonly ActorForwardingServices $actor,
 		private readonly IAppConfig $config,
 		private readonly TextExtractionServiceInterface $textExtractor,
-		private readonly SystemOperationContextInterface $systemScope,
 	) {
 		parent::__construct(
 			time: $time,
@@ -84,7 +74,6 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 			logger: $actor->logger,
 			entryStore: $actor->entryStore
 		);
-		$this->session = $actor->userSession;
 	}//end __construct()
 
 	/**
@@ -133,13 +122,15 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
 	private function asIndexer(callable $work): int {
-		$previous = $this->session->getUser();
-		$this->session->setUser(null);
+		$session  = $this->actor->userSession;
+		$previous = $session->getUser();
+		$session->setUser(null);
 
 		try {
-			return $this->systemScope->run($work);
+			// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+			return (new SystemOperationContext())->run($work);
 		} finally {
-			$this->session->setUser($previous);
+			$session->setUser($previous);
 		}
 	}//end asIndexer()
 
