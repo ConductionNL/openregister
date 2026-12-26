@@ -6,7 +6,7 @@ import platform
 import re
 import warnings
 from collections.abc import Mapping
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, Self
 
 import httpx
 

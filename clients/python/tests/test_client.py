@@ -13,9 +13,9 @@ from openregister_client import (
 VERSIONS = {"versions": [{"version": "1", "status": "supported"}]}
 
 
-def make(handler: "httpx.MockTransport | None" = None, answer: httpx.Response | None = None) -> tuple[
-    OpenRegisterClient, list[httpx.Request]
-]:
+def make(
+    handler: "httpx.MockTransport | None" = None, answer: httpx.Response | None = None
+) -> tuple[OpenRegisterClient, list[httpx.Request]]:
     seen: list[httpx.Request] = []
 
     def respond(request: httpx.Request) -> httpx.Response:
@@ -75,7 +75,9 @@ def test_withdrawn_names_successor() -> None:
 
 
 def test_unsupported_contract() -> None:
-    transport = httpx.MockTransport(lambda r: httpx.Response(200, json={"versions": [{"version": "2", "status": "supported"}]}))
+    transport = httpx.MockTransport(
+        lambda r: httpx.Response(200, json={"versions": [{"version": "2", "status": "supported"}]})
+    )
     client = OpenRegisterClient("https://x", token="t", transport=transport)
     with pytest.raises(UnsupportedContractVersion):
         client.objects.list("a", "b")

@@ -14,9 +14,11 @@ def generate_models(
     base_url: str, register: str, out: Path, *, username: str = "", password: str = "", token: str = ""
 ) -> None:
     url = f"{base_url.rstrip('/')}/index.php/apps/openregister/api/versions/{CONTRACT_VERSION}/oas"
-    headers = {"Authorization": f"Bearer {token}"} if token else {
-        "Authorization": "Basic " + base64.b64encode(f"{username}:{password}".encode()).decode()
-    }
+    headers = (
+        {"Authorization": f"Bearer {token}"}
+        if token
+        else {"Authorization": "Basic " + base64.b64encode(f"{username}:{password}".encode()).decode()}
+    )
     response = httpx.get(url, params={"register": register}, headers=headers)
     response.raise_for_status()
     from datamodel_code_generator import InputFileType, generate
