@@ -217,10 +217,16 @@ implements a kind, is described in
 
 ## Scope
 
-JSON-LD support is **read-side only**:
+JSON-LD output for objects is **read-side only**:
 
 - Write endpoints (`POST`/`PUT`/`PATCH`/`DELETE`) do not accept or
   interpret `application/ld+json` request bodies, and are unaffected by
   an `Accept: application/ld+json` header.
-- JSON-LD ingest, RDF stores, SPARQL, framing, signed credentials, and
+- JSON-LD ingest of **object data**, RDF stores, SPARQL, framing, signed credentials, and
   non-JSON-LD RDF serializations are out of scope.
+
+Schemas are a separate matter. Schema.org types can already be imported as
+schemas, see [Schema import](./schema-import.md), and importing Turtle and
+JSON-LD vocabularies (with SHACL shapes) as schema sources is being built.
+That reads vocabularies to create schemas. It does not change the object
+output above, which stays read-side JSON-LD.
