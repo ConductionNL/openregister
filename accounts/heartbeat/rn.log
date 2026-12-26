@@ -151,3 +151,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T11:25:15Z rn-4 run-end 30m reason:other: ready stories mostly done and waiting on renders or already claimed, review queue empty stories:ConductionNL/filinq#3172,ConductionNL/portaliq#5103
 - 2026-12-26T11:34:16Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T11:40:23Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:50:24Z rn-7 end ConductionNL/portaliq#5114 signed-in render done, PR #5330 archives the change
+- 2026-12-26T11:50:24Z rn-7 end ConductionNL/dossiq#10355 live check: portal party and case-link scenarios hold on the stack; portal answer scenarios next, claim kept
+- 2026-12-26T11:50:24Z rn-7 end ConductionNL/dossiq#10462 new story built, PR #10463
+- 2026-12-26T11:50:24Z rn-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#16566,ConductionNL/pipelinq#5612,ConductionNL/portaliq#5114,ConductionNL/dossiq#10355,ConductionNL/dossiq#10462
