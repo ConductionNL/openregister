@@ -141,25 +141,57 @@ export default {
 		}
 
 		if (qualityStore.selectedRegister) {
-			this.registerModel =
-				this.registerOptions.find(
-					(o) => String(o.id) === String(qualityStore.selectedRegister),
-				) || null
+			await this.restoreSelection()
+		}
+	},
+
+	methods: {
+		/**
+		 * Restore the shared store selection into the pickers and mirror it into the URL.
+		 *
+		 * @return {Promise<void>}
+		 * @spec exclude UI plumbing — restores the persisted picker selection on mount
+		 */
+		async restoreSelection() {
+			this.registerModel = this.registerOptionFor(
+				qualityStore.selectedRegister,
+			)
 			await qualityStore.fetchSchemasForRegister(qualityStore.selectedRegister)
 			if (qualityStore.selectedSchema) {
-				this.schemaModel =
-					this.schemaOptions.find(
-						(o) => String(o.id) === String(qualityStore.selectedSchema),
-					) || null
+				this.schemaModel = this.schemaOptionFor(qualityStore.selectedSchema)
 			}
 			this.syncRoute(
 				qualityStore.selectedRegister,
 				qualityStore.selectedSchema,
 			)
-		}
-	},
+		},
 
-	methods: {
+		/**
+		 * The register picker option with an id, or null.
+		 *
+		 * @param {string|number} id The register id.
+		 * @return {object|null}
+		 * @spec exclude UI plumbing — finds the NcSelect option of a register
+		 */
+		registerOptionFor(id) {
+			return (
+				this.registerOptions.find((o) => String(o.id) === String(id)) || null
+			)
+		},
+
+		/**
+		 * The schema picker option with an id, or null.
+		 *
+		 * @param {string|number} id The schema id.
+		 * @return {object|null}
+		 * @spec exclude UI plumbing — finds the NcSelect option of a schema
+		 */
+		schemaOptionFor(id) {
+			return (
+				this.schemaOptions.find((o) => String(o.id) === String(id)) || null
+			)
+		},
+
 		/**
 		 * Select the register and schema a deep link names, by id or slug.
 		 *
@@ -182,23 +214,29 @@ export default {
 				qualityStore.setSelection(null, null)
 				return
 			}
-			this.registerModel =
-				this.registerOptions.find(
-					(o) => String(o.id) === String(register.id),
-				) || null
+			this.registerModel = this.registerOptionFor(register.id)
 			qualityStore.setSelection(register.id, null)
 			await qualityStore.fetchSchemasForRegister(register.id)
-			if (!routeSchema) {
-				return
+			if (routeSchema) {
+				this.selectSchemaFromRoute(register, routeSchema)
 			}
+		},
+
+		/**
+		 * Select the schema a deep link names, in a register already selected.
+		 *
+		 * @param {object} register The selected register.
+		 * @param {string} routeSchema The `?schema=` value: an id or slug.
+		 * @return {void}
+		 * @spec openspec/specs/mdm-merge/spec.md#requirement-the-duplicates-page-opens-on-a-register-and-schema-from-a-link
+		 */
+		selectSchemaFromRoute(register, routeSchema) {
 			const schema = findByIdOrSlug(qualityStore.schemas, routeSchema)
 			if (!schema) {
 				this.unknownSchema = String(routeSchema)
 				return
 			}
-			this.schemaModel =
-				this.schemaOptions.find((o) => String(o.id) === String(schema.id))
-				|| null
+			this.schemaModel = this.schemaOptionFor(schema.id)
 			qualityStore.setSelection(register.id, schema.id)
 		},
 
