@@ -738,8 +738,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ReferenceOptionsSources[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/RegisterDescriptorControllerServices[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/RegisterDownloads[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterGitHubPublisher[.]php$'
@@ -5545,6 +5543,8 @@ deptrac:
           value: 'lib/Controller/Support/PublicObjectExport[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordTemplatesControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RegisterDescriptorControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RepositoryCallFailure[.]php$'
         - type: directory

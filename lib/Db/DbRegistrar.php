@@ -116,6 +116,8 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface::class => AuditTrailMapperInterface::class,
 		// One object's trail by uuid (the RBAC object-trail reader), the same shared mapper.
 		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\ObjectActionsInterface::class => AuditTrailMapperInterface::class,
+		// The batch insert of caller-built rows (the shipped-configuration guard), the same shared mapper.
+		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface::class => AuditTrailMapperInterface::class,
 		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
 		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,
