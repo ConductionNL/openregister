@@ -291,3 +291,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T10:54:39Z bb-1 end ConductionNL/dossiq#10359 checked, already merged on main, only blocked Phase 4 left; claim released
 - 2026-12-26T10:54:39Z bb-1 run-end 28m reason:other: no buildable story found (checked portaliq#5141, nextcloud-vue#3672 fixed by #3673 awaiting cb-3 accept, dossiq#10359 blocked on Q-dossiq-L6-4, portaliq#5116/5117 only need a docker render check) stories:ConductionNL/dossiq#10359
 2026-12-26T11:11:35Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:17:07Z bb-8 end ConductionNL/keepiq#2511 approved (after the run-end line: the live queue showed reviews the cached queue had missed)
+- 2026-12-26T11:17:07Z bb-8 run-end 45m reason:other: time used; the live queue still lists promotions and integriq#5314 to #5317 for the next run stories:keepiq#2511
