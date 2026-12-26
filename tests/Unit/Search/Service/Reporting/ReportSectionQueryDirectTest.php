@@ -162,7 +162,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		);
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
-		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $dates);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics($dates, $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class)));
 
 		$section = ['type' => 'metric', 'key' => 'doorlooptijd_dagen', 'expression' => "DATEDIFF(@self.updated, @self.created, 'days')", 'filters' => ['status' => 'afgehandeld']];
 		$data = $query->data(self::source($section), $section, self::period());
@@ -173,6 +173,40 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame('afgehandeld', $asked[0][0]['status']);
 		$this->assertSame(['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days'], $asked[0][1]);
 	}//end testTheAverageHandlingTimeIsTheSectionsSingleMetric()
+
+	public function testASumProductWithoutTheProductReaderIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('SUMPRODUCT is not available here');
+		$this->query([])->data(self::source(), ['type' => 'metric', 'expression' => 'SUMPRODUCT(position, impressions)'], self::period());
+	}//end testASumProductWithoutTheProductReaderIsRefused()
+
+	/**
+	 * The impressions-weighted mean position: SUMPRODUCT is read with the
+	 * section's filter, SUM(impressions) is one aggregation.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function testTheWeightedMeanPositionIsTheSectionsSingleMetric(): void {
+		$asked = [];
+		$products = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class);
+		$products->method('sum')->willReturnCallback(
+			static function (ReportSectionSource $source, array $call) use (&$asked): float {
+				$asked[] = [$call['filter'], $call['args']['factors']];
+				return 260.0;
+			}
+		);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->once())->method('runAdhocByRef')->willReturn(['value' => 40]);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics($this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class), $products));
+
+		$section = ['type' => 'metric', 'key' => 'positie', 'expression' => 'SUMPRODUCT(position, impressions) / SUM(impressions)', 'filters' => ['query' => 'nextcloud']];
+		$data = $query->data(self::source($section), $section, self::period());
+
+		$this->assertSame(6.5, $data['metric']['value']);
+		$this->assertCount(1, $asked);
+		$this->assertSame('nextcloud', $asked[0][0]['query']);
+		$this->assertSame(['position', 'impressions'], $asked[0][1]);
+	}//end testTheWeightedMeanPositionIsTheSectionsSingleMetric()
 
 	/**
 	 * An SLA compliance of 85% against green >= 90 and yellow >= 75 shows 85.0 in
