@@ -83,12 +83,18 @@ class RuleColumns {
 	/**
 	 * Constructor.
 	 *
-	 * @param Schema|null $schema The schema whose table is read; without one only metadata columns are known.
-	 * @param string      $prefix The table alias with its dot, empty when unaliased.
+	 * A table whose magic columns diverged from its schema, as when registers
+	 * share a schema, may lack a declared property's column; `$tableHas` then
+	 * says which columns the queried table really has (openregister#11364).
+	 *
+	 * @param Schema|null                $schema   The schema whose table is read; without one only metadata columns are known.
+	 * @param string                     $prefix   The table alias with its dot, empty when unaliased.
+	 * @param (\Closure(string): bool)|null $tableHas Whether the queried table has a column, by name; null judges by the schema alone.
 	 */
 	public function __construct(
 		private readonly ?Schema $schema = null,
 		public readonly string $prefix = '',
+		private readonly ?\Closure $tableHas = null,
 	) {
 	}//end __construct()
 
@@ -176,8 +182,21 @@ class RuleColumns {
 			return in_array($this->columnOf(key: $key), $this->metadataColumns(), true);
 		}
 
-		return $this->isDeclared(key: $key) && preg_match('/^[a-z0-9]/', $this->columnOf(key: $key)) === 1;
+		return $this->isDeclared(key: $key)
+			&& preg_match('/^[a-z0-9]/', $this->columnOf(key: $key)) === 1
+			&& $this->tableHasColumn(key: $key) === true;
 	}//end isKnown()
+
+	/**
+	 * Whether the queried table has the column a property key renders to.
+	 *
+	 * @param string $key The property key, or a nested path's root.
+	 *
+	 * @return bool True when it has, or when the table's columns are not known.
+	 */
+	private function tableHasColumn(string $key): bool {
+		return $this->tableHas === null || ($this->tableHas)($this->columnOf(key: $key)) === true;
+	}//end tableHasColumn()
 
 	/**
 	 * Whether a nested key and its condition may compile.
@@ -188,8 +207,11 @@ class RuleColumns {
 	 * @return bool True when the path reaches into an object property and the condition is supported.
 	 */
 	private function admitsNested(string $key, mixed $value): bool {
+		$path = NestedMatchPath::parse(key: $key);
+
 		return NestedMatchPath::supports(value: $value) === true
-			&& $this->reachesJson(path: NestedMatchPath::parse(key: $key)) === true;
+			&& $this->reachesJson(path: $path) === true
+			&& $this->tableHasColumn(key: $path->root) === true;
 	}//end admitsNested()
 
 	/**

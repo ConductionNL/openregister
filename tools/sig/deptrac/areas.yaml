@@ -1294,8 +1294,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/RbacSqlDialect[.]php$'
         - type: directory
-          value: 'lib/Db/MagicMapper/RbacTableColumns[.]php$'
-        - type: directory
           value: 'lib/Db/MagicMapper/ReadPosture[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RecentLensOrder[.]php$'

@@ -177,6 +177,14 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	private readonly ?MagicMetadataColumnHealer $metadataColumns;
 
 	/**
+	 * A table's columns (lowercased name => true) by table name, so a match
+	 * rule on a column a diverged table lacks compiles to nothing (openregister#11364).
+	 *
+	 * @var \Closure|null
+	 */
+	private readonly ?\Closure $tableColumns;
+
+	/**
 	 * Shared PHP-side match evaluator (ADR-011; SQL emitter stays here).
 	 *
 	 * @var ConditionMatcher
@@ -216,6 +224,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		$this->appConfig = $settings->appConfig;
 		$this->denyEnforcementMode = $settings->denyEnforcementMode;
 		$this->metadataColumns = $settings->metadataColumns;
+		$this->tableColumns    = $settings->tableColumns;
 		$this->conditionMatcher = $support->conditionMatcher;
 		$this->container = $support->container;
 		$this->logger = $support->logger;
@@ -399,7 +408,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			'groups'            => $call->userGroups,
 			'userId'            => $call->userId,
 			'inheritFromPublic' => $this->authenticatedInheritsPublic(schema: $call->schema),
-			'columns'           => $call->columns(),
+			'columns'           => $call->columns(tableColumns: $this->tableColumns),
 		];
 	}//end ruleCaller()
 
@@ -741,7 +750,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * @return array<int, string>|false The negated predicates, or false when one will not compile.
 	 */
 	private function negatedConditionalDenials(RbacAccessCall $call, array $principals): array|false {
-		$columns = $call->columns();
+		$columns = $call->columns(tableColumns: $this->tableColumns);
 		$negated = [];
 		foreach ($this->conditionalDenialsFor(call: $call, principals: $principals) as $denial) {
 			$compiled = $this->denialPredicateSql(rule: $denial['rule'], columns: $columns);

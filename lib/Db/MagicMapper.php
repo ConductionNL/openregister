@@ -896,7 +896,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			),
 			settings: new MagicRbacSettings(
 				appConfig: $this->appConfig,
-				metadataColumns: $this->metadataColumnHealer
+				metadataColumns: $this->metadataColumnHealer,
+				tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
 			),
 			support: new MagicRbacSupport(
 				conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
