@@ -1542,6 +1542,7 @@ components:
       - ".*/lib/Service/ObjectSource/DbalFromClause[.]php"
       - ".*/lib/Service/ObjectSource/DbalIdShape[.]php"
       - ".*/lib/Service/ObjectSource/DbalInserter[.]php"
+      - ".*/lib/Service/ObjectSource/DbalRowWriter[.]php"
       - ".*/lib/Service/ObjectSource/DbalListClauses[.]php"
       - ".*/lib/Service/ObjectSource/DbalMetricRequest[.]php"
       - ".*/lib/Service/ObjectSource/DbalObjectRef[.]php"

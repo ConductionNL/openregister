@@ -3408,6 +3408,7 @@ Service/ObjectSource/DbalObjectSourceProvider.php,760,Service,Service,Service/Ob
 Service/ObjectSource/DbalSourceConfig.php,,Service,,,,,Core
 Service/ObjectSource/DbalWritePayload.php,,Service,,,,,Core
 Service/ObjectSource/DbalInserter.php,,Service,,,,,Core
+Service/ObjectSource/DbalRowWriter.php,,Service,,,,,Core
 Service/ObjectSource/DbalStatement.php,20,Service,Service,Service/ObjectSource/DbalStatement.php,0,,Core
 Service/ObjectSource/DbalWriteException.php,32,Service,Service,Service/ObjectSource/DbalWriteException.php,0,437,Core
 Service/ObjectSource/DeckObjectSourceProvider.php,126,Service,Service,Service/ObjectSource/DeckObjectSourceProvider.php,0,,Core

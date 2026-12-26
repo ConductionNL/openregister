@@ -143,6 +143,13 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private readonly DbalInserter $inserter;
 
 	/**
+	 * Runs the key-predicated UPDATE and DELETE statements.
+	 *
+	 * @var DbalRowWriter
+	 */
+	private readonly DbalRowWriter $rowWriter;
+
+	/**
 	 * The dependency breakers; null leaves the sources unguarded.
 	 *
 	 * @var DependencyBreakerInterface|null
@@ -171,6 +178,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->sourceConfig = new DbalSourceConfig();
 		$this->writePayload = new DbalWritePayload();
 		$this->inserter     = new DbalInserter(config: $this->sourceConfig);
+		$this->rowWriter    = new DbalRowWriter(config: $this->sourceConfig, payload: $this->writePayload);
 		$this->aggregator  = new DbalAggregator(logger: $logger);
 		$this->readScope   = $guards->readScope;
 		$this->queryGuard  = $guards->queryGuard;
@@ -1165,8 +1173,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$id     = (string)$ref->id;
 		$target = $this->openForRowWrite(ref: $ref);
 
-		$values   = $this->updateValues(data: $data, target: $target);
-		$affected = $this->executeUpdate(target: $target, values: $values);
+		$values   = $this->rowWriter->updateValues(data: $data, target: $target);
+		$affected = $this->rowWriter->executeUpdate(target: $target, values: $values);
 
 		if ($affected === 0) {
 			throw new DoesNotExistException('No external row matches id ' . $id);
@@ -1179,72 +1187,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		return $this->toObjectEntity(ref: $ref, row: array_merge($values, ['id' => $id]));
 	}//end updateObject()
-
-	/**
-	 * The column values an update writes: the payload minus the key columns, never empty.
-	 *
-	 * @param array<string, mixed> $data   The validated object data.
-	 * @param DbalTarget           $target The opened table (scalar columns and key columns).
-	 *
-	 * @return array<string, mixed> The column => value map to write.
-	 *
-	 * @throws DbalWriteException When the payload names a non-column property or nothing writable (400).
-	 */
-	private function updateValues(array $data, DbalTarget $target): array {
-		$values = $this->writePayload->writeValues(data: $data, columns: $target->columns);
-
-		// Primary-key columns are the row's identity — never updatable.
-		foreach ($this->sourceConfig->idColumns(config: $target->ref->config) as $idColumn) {
-			unset($values[$idColumn]);
-		}
-
-		if ($values === []) {
-			throw new DbalWriteException('The update contains no writable columns.', 400);
-		}
-
-		return $values;
-	}//end updateValues()
-
-	/**
-	 * Execute the key-predicated UPDATE and return the affected row count.
-	 *
-	 * @param DbalTarget           $target The opened table; its reference carries the id.
-	 * @param array<string, mixed> $values The column => value map.
-	 *
-	 * @return int The affected row count.
-	 *
-	 * @throws DbalWriteException On a malformed composite id or a driver error.
-	 */
-	private function executeUpdate(DbalTarget $target, array $values): int {
-		$connection = $target->connection;
-		$config     = $target->ref->config;
-		try {
-			$qb = $connection->createQueryBuilder()->update($this->quote(connection: $connection, identifier: $this->sourceConfig->table(config: $config)));
-			foreach ($values as $column => $value) {
-				$qb->set($this->quote(connection: $connection, identifier: $column), $qb->createNamedParameter($value));
-			}
-
-			$this->whereRowId(qb: $qb, target: $target);
-			return (int)$qb->executeStatement();
-		} catch (DbalException $e) {
-			throw $this->writePayload->translateWriteError(exception: $e);
-		}
-	}//end executeUpdate()
-
-	/**
-	 * Restrict a write statement to the row its target's reference addresses.
-	 *
-	 * @param QueryBuilder $qb     The UPDATE or DELETE builder (mutated).
-	 * @param DbalTarget   $target The opened table; its reference carries the id.
-	 *
-	 * @return void
-	 *
-	 * @throws DbalWriteException When the id does not match the composite key shape (400).
-	 */
-	private function whereRowId(QueryBuilder $qb, DbalTarget $target): void {
-		$pairs = $this->writePayload->writeIdPairs(idColumns: $this->sourceConfig->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
-		(new DbalStatement(qb: $qb, connection: $target->connection))->andEquals(pairs: $pairs);
-	}//end whereRowId()
 
 	/**
 	 * {@inheritDoc}
@@ -1272,19 +1214,9 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return bool True when a row was deleted; false when no row matched.
 	 */
 	private function removeObject(DbalObjectRef $ref): bool {
-		$target     = $this->openForRowWrite(ref: $ref);
-		$connection = $target->connection;
+		$target = $this->openForRowWrite(ref: $ref);
 
-		try {
-			$table = $this->sourceConfig->table(config: $ref->config);
-			$qb    = $connection->createQueryBuilder()->delete($this->quote(connection: $connection, identifier: $table));
-			$this->whereRowId(qb: $qb, target: $target);
-			$affected = (int)$qb->executeStatement();
-		} catch (DbalException $e) {
-			throw $this->writePayload->translateWriteError(exception: $e);
-		}
-
-		return ($affected > 0);
+		return ($this->rowWriter->executeDelete(target: $target) > 0);
 	}//end removeObject()
 
 	/**
