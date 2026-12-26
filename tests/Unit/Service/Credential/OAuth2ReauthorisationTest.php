@@ -100,6 +100,11 @@ class OAuth2ReauthorisationTest extends TestCase {
 		$this->persists = [];
 	}
 
+	/**
+	 * A repair writes onto the credential it targets and mints no second one.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-re-authorisation-preserves-grants-and-identity
+	 */
 	public function testReauthorisingKeepsTheCredentialIdAndMintsNothingNew(): void {
 		$service = $this->makeService(existing: $this->existingCredential());
 
