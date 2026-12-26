@@ -84,8 +84,7 @@ class MalformedJsonBody {
 			return null;
 		}
 
-		json_decode($body);
-		if (json_last_error() === JSON_ERROR_NONE) {
+		if (json_validate($body) === true) {
 			return null;
 		}
 
