@@ -104,6 +104,19 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
+use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
+use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
+use OCA\OpenRegister\Db\MagicMapper\PlanScanResolver;
+use OCA\OpenRegister\Db\MagicMapper\ResolvedScan;
+use OCA\OpenRegister\Db\MagicMapper\ScanAccessResolver;
+use OCA\OpenRegister\Db\MagicMapper\ScanCompiler;
+use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
+use OCA\OpenRegister\Db\MagicMapper\ScanRules;
+use OCA\OpenRegister\Db\MagicMapper\ScanSource;
+use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
@@ -1571,6 +1584,60 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	public function getTableNameForRegisterSchema(Register $register, Schema $schema): string {
 		return $this->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $schema);
 	}//end getTableNameForRegisterSchema()
+
+	/**
+	 * Run a query plan as one SQL statement with the caller's access rules inside every scan.
+	 *
+	 * Every scan is resolved to its magic table, compiled with the list path's rules (lifecycle
+	 * defaults, lenses, organisation boundary and the row-level read rule) and the plan is
+	 * composed over the compiled scans. Null means the plan cannot run as one statement (a
+	 * scan the caller cannot resolve, or an organisation scope SQL cannot express), so the
+	 * caller falls back to the PHP path.
+	 *
+	 * @param MagicQueryPlan $plan The plan.
+	 *
+	 * @return list<array<string, mixed>>|null The rows, or null when the plan cannot run as one statement.
+	 *
+	 * @throws InvalidPlan When the plan names something the composer refuses.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
+	 */
+	public function executePlan(MagicQueryPlan $plan): ?array {
+		$platform = (string) $this->db->getDatabaseProvider();
+		$resolver = new PlanScanResolver(
+			lookup: fn (ScanTarget $target): ?ScanSource => $this->planSource(target: $target),
+			tableName: fn (Register $register, Schema $schema): string => $this->getTableNameForRegisterSchema(register: $register, schema: $schema),
+			access: new ScanAccessResolver(tables: $this, scopes: $this->organizationHandler),
+			platform: $platform
+		);
+		$lenses   = new ScanListLenses(healer: $this->getMetadataColumnHealer(), owner: $this->userSession->getUser()?->getUID());
+		$executor = new PlanExecutor(
+			resolve: static fn (Scan $scan): ?ResolvedScan => $resolver->resolve(scan: $scan),
+			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses)),
+			dialect: new ScanTable(name: '', platform: $platform),
+			run: fn (string $sql, array $bindings): array => $this->db->executeQuery($sql, $bindings)->fetchAll()
+		);
+
+		return $executor->execute(plan: $plan);
+	}//end executePlan()
+
+	/**
+	 * The register and schema a plan scan names, as the caller may read them, or null.
+	 *
+	 * @param ScanTarget $target The scan's register and schema.
+	 *
+	 * @return ScanSource|null The source, or null when either is unknown or not readable.
+	 */
+	private function planSource(ScanTarget $target): ?ScanSource {
+		try {
+			return new ScanSource(
+				register: $this->registerMapper->find(id: $target->register),
+				schema: $this->schemaMapper->find(id: $target->schema)
+			);
+		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
+			return null;
+		}
+	}//end planSource()
 
 	/**
 	 * Check if a specialized table exists for register+schema combination
