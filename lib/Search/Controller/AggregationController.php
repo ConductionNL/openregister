@@ -87,6 +87,10 @@ use RuntimeException;
  * `compare()` share `resolveFilter()`, the metric parsing and the runner
  * refusals with their siblings, and a second controller would have to copy
  * that private request grammar rather than read the same one.
+ *
+ * @SuppressWarnings(PHPMD.TooManyMethods) Already 33 methods before the period
+ * binding (aggregation-period-binding) touched `runNamed()`; the actions share
+ * one request grammar, so splitting the class would copy it.
  */
 class AggregationController extends Controller {
 	/**
