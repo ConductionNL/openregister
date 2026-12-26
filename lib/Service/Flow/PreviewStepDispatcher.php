@@ -105,7 +105,6 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		$nodeId = (string)($step['id'] ?? $type);
 
 		return $this->routeWithin(
-			node: $node,
 			step: $step,
 			dryRunStep: new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context)
 		);
@@ -114,7 +113,6 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	/**
 	 * Route a step while it counts as the one running, so a writer inside it knows which step owns it.
 	 *
-	 * @param IFlowNode  $node       The step's node.
 	 * @param array      $step       The step as the engine hands it.
 	 * @param DryRunStep $dryRunStep The node id, configuration, input items and run context.
 	 *
@@ -122,10 +120,10 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
 	 */
-	private function routeWithin(IFlowNode $node, array $step, DryRunStep $dryRunStep): array {
+	private function routeWithin(array $step, DryRunStep $dryRunStep): array {
 		$this->running[] = $dryRunStep->nodeId;
 		try {
-			return $this->route(node: $node, step: $step, dryRunStep: $dryRunStep);
+			return $this->route(node: $this->registry->get(type: trim((string)($step['type'] ?? ''))), step: $step, dryRunStep: $dryRunStep);
 		} finally {
 			array_pop($this->running);
 		}
