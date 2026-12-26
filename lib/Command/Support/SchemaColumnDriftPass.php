@@ -196,7 +196,6 @@ final class SchemaColumnDriftPass {
 		// Table not materialised yet — ensureTable will create it on apply.
 		$current = $this->magicMapper->getExistingTableColumns(tableName: $tableName);
 		$required = $this->magicMapper->buildTableColumnsFromSchema(schema: $schema);
-		$missing = $this->magicMapper->findMissingColumns(currentColumns: $current, requiredColumns: $required);
 		$narrow = $this->magicMapper->findDecimalColumnsNeedingWiden(currentColumns: $current, requiredColumns: $required);
 
 		return [
@@ -205,10 +204,25 @@ final class SchemaColumnDriftPass {
 			'table' => $tableName,
 			'current' => $current,
 			'required' => $required,
-			'missing' => array_diff_key($missing, array_flip($this->metadataNames)),
+			'missing' => $this->missingDataColumns(current: $current, required: $required),
 			'narrow' => $narrow,
 		];
 	}//end drift()
+
+	/**
+	 * The schema columns the table lacks, leaving out the metadata columns.
+	 *
+	 * @param array $current  The table's current columns
+	 * @param array $required The columns the schema needs
+	 *
+	 * @return array The missing data columns, keyed by name
+	 */
+	private function missingDataColumns(array $current, array $required): array {
+		$missing = $this->magicMapper->findMissingColumns(currentColumns: $current, requiredColumns: $required);
+
+		return array_diff_key($missing, array_flip($this->metadataNames));
+
+	}//end missingDataColumns()
 
 	/**
 	 * Print the missing and the too-narrow columns of one table.

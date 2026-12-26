@@ -50,6 +50,8 @@ use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Service\CauseFrame;
+use OCA\OpenRegister\Service\WriteCause;
 use RuntimeException;
 
 /**
@@ -219,9 +221,17 @@ class ReferentialIntegrityService {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Multiple action types require distinct handling paths
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public function applyDeletionActions(DeletionAnalysis $analysis, CascadeDeleteOrigin $origin): array {
-		return ['retained' => $this->applyInOrder(analysis: $analysis, origin: $origin)];
+		// Every write here is a consequence of the root delete: the audit names
+		// cause `cascade` and, as its run, the root object (REQ-RCN-001).
+		$retained = (new WriteCause())->runAs(
+			frame: new CauseFrame(cause: WriteCause::CASCADE, run: $origin->cascadeSource),
+			operation: fn (): array => $this->applyInOrder(analysis: $analysis, origin: $origin)
+		);
+
+		return ['retained' => $retained];
 	}//end applyDeletionActions()
 
 	/**

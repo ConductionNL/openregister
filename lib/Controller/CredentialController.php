@@ -51,7 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -240,7 +240,7 @@ class CredentialController extends Controller {
 
 		$data = $existing->getObject();
 		$valid = $this->services->tokens->shareDeriver->validEntries(
-			sharedWith: ($data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? null)
+			sharedWith: ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null)
 		);
 
 		return new JSONResponse($this->shareRequest()->sharePayload(sharedWith: $valid, data: $data));

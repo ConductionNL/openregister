@@ -332,23 +332,12 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 			$fields[self::FIELD_URL] = ['value' => $url, 'secret' => false];
 		}
 
-		$encrypted = [
-			self::FIELD_LOGIN => ['getter' => 'getLogin', 'secret' => false],
-			self::FIELD_KEY   => ['getter' => 'getKey', 'secret' => true],
-		];
-		foreach ($encrypted as $name => $spec) {
-			$ciphertext = DoriathRowFields::stringOf(row: $row, getter: $spec['getter']);
-			if ($ciphertext === '') {
-				continue;
-			}
-
-			$plain = $this->decryptCiphertext(ciphertext: $ciphertext, uuid: $uuid);
-			if ($plain === null) {
-				return null;
-			}
-
-			$fields[$name] = ['value' => $plain, 'secret' => $spec['secret']];
+		$encrypted = $this->decryptedColumns(row: $row, uuid: $uuid);
+		if ($encrypted === null) {
+			return null;
 		}
+
+		$fields += $encrypted;
 
 		$additional = DoriathRowFields::stringOf(row: $row, getter: 'getAdditionalFields');
 		if ($additional !== '') {
@@ -366,6 +355,37 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 
 		return $fields;
 	}//end rowFields()
+
+	/**
+	 * Decrypt the login and key columns of one Doriath row; null when either fails to decrypt.
+	 *
+	 * @param object $row  The Doriath secret entity.
+	 * @param string $uuid The credential UUID (secret-free logging only).
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The decrypted fields by name, or null (fail closed).
+	 */
+	private function decryptedColumns(object $row, string $uuid): ?array {
+		$encrypted = [
+			self::FIELD_LOGIN => ['getter' => 'getLogin', 'secret' => false],
+			self::FIELD_KEY   => ['getter' => 'getKey', 'secret' => true],
+		];
+		$fields    = [];
+		foreach ($encrypted as $name => $spec) {
+			$ciphertext = DoriathRowFields::stringOf(row: $row, getter: $spec['getter']);
+			if ($ciphertext === '') {
+				continue;
+			}
+
+			$plain = $this->decryptCiphertext(ciphertext: $ciphertext, uuid: $uuid);
+			if ($plain === null) {
+				return null;
+			}
+
+			$fields[$name] = ['value' => $plain, 'secret' => $spec['secret']];
+		}
+
+		return $fields;
+	}//end decryptedColumns()
 
 	/**
 	 * Delete the secret from Doriath and clear any residual vault row (idempotent).

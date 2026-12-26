@@ -22,17 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
-use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Service\Survey\SurveyInvitationRequest;
 use OCA\OpenRegister\Service\Survey\SurveyInvitations;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -67,12 +64,19 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	/**
 	 * How long an invitation can be answered when the step does not say.
 	 */
-	public const DEFAULT_EXPIRES_IN = '30 days';
+	public const DEFAULT_EXPIRES_IN = SurveyInviteRequest::DEFAULT_EXPIRES_IN;
 
 	/**
 	 * The config keys that are required.
 	 */
 	private const REQUIRED = ['register', 'survey', 'respondent'];
+
+	/**
+	 * Reads the step's config against a record and builds the invitation request.
+	 *
+	 * @var SurveyInviteRequest
+	 */
+	private readonly SurveyInviteRequest $requests;
 
 	/**
 	 * Constructor.
@@ -87,6 +91,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 		private readonly SurveyInvitations $invitations,
 	) {
 		parent::__construct(l10n: $l10n, urls: $urls);
+		$this->requests = new SurveyInviteRequest();
 	}//end __construct()
 
 	/**
@@ -199,7 +204,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 
 		foreach (['expiresIn', 'delay'] as $key) {
 			$duration = trim((string)($config[$key] ?? ''));
-			if ($duration !== '' && str_contains($duration, '{{') === false && self::after(duration: $duration) === null) {
+			if ($duration !== '' && str_contains($duration, '{{') === false && $this->requests->after(duration: $duration) === null) {
 				throw new UnexpectedValueException($this->l10n->t('"%s" is not a duration this flow can read.', [$duration]));
 			}
 		}
@@ -222,11 +227,11 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 		}
 
 		$first = self::record(item: (array)$call->items[array_key_first($call->items)]);
-		$this->waitOutTheDelay(config: $call->config, context: $call->context, first: $first);
+		$this->waitOutTheDelay(call: $call, first: $first);
 
 		$out = [];
 		foreach ($call->items as $item) {
-			$out[] = $this->withOutcome(item: (array)$item, config: $call->config, owner: (string)($call->context['triggeredBy'] ?? ''));
+			$out[] = $this->withOutcome(item: (array)$item, call: $call);
 		}
 
 		return $out;
@@ -262,28 +267,27 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 * A templated delay (`{{closureSurvey.delay}}`) is read from the first
 	 * item's record: the run waits once, for all its items.
 	 *
-	 * @param array<string, mixed> $config  The step config.
-	 * @param array<string, mixed> $context The run context.
-	 * @param array<string, mixed> $first   The first item's record.
+	 * @param FlowNodeCall         $call  The step config and the run context.
+	 * @param array<string, mixed> $first The first item's record.
 	 *
 	 * @return void
 	 *
 	 * @throws FlowSuspension While the delay runs.
 	 */
-	private function waitOutTheDelay(array $config, array $context, array $first): void {
-		$delay = self::rendered(key: 'delay', config: $config, json: $first);
-		if ($delay === '' || self::isResuming(context: $context) === true) {
+	private function waitOutTheDelay(FlowNodeCall $call, array $first): void {
+		$delay = $this->requests->rendered(template: ($call->config['delay'] ?? ''), json: $first);
+		if ($delay === '' || self::isResuming(context: $call->context) === true) {
 			return;
 		}
 
-		$resumeAt = self::after(duration: $delay);
+		$resumeAt = $this->requests->after(duration: $delay);
 		if ($resumeAt === null) {
 			// A delay that does not read is not a reason to never ask: the
 			// config gate refused it already, so this is a template gone wrong.
 			return;
 		}
 
-		$resume = ($context[FlowNodeResumeState::CONTEXT_KEY] ?? null);
+		$resume = ($call->context[FlowNodeResumeState::CONTEXT_KEY] ?? null);
 		if ($resume instanceof FlowNodeResumeState === true) {
 			$resume->set(key: 'waitingUntil', value: $resumeAt->format('c'));
 		}
@@ -294,17 +298,16 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	/**
 	 * One item with its invitation outcome.
 	 *
-	 * @param array<string, mixed> $item   The item.
-	 * @param array<string, mixed> $config The step config.
-	 * @param string               $owner  The run's owner.
+	 * @param array<string, mixed> $item The item.
+	 * @param FlowNodeCall         $call The step config and the run context, whose `triggeredBy` owns the run.
 	 *
 	 * @return array<string, mixed> The item.
 	 */
-	private function withOutcome(array $item, array $config, string $owner): array {
+	private function withOutcome(array $item, FlowNodeCall $call): array {
 		$wrapped = is_array($item[FlowItems::JSON] ?? null);
 		$json = self::record(item: $item);
 
-		$json[self::OUTPUT_KEY] = $this->invite(json: $json, config: $config, owner: $owner);
+		$json[self::OUTPUT_KEY] = $this->invite(json: $json, call: $call);
 		if ($wrapped === true) {
 			$item[FlowItems::JSON] = $json;
 			return $item;
@@ -316,14 +319,13 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	/**
 	 * Send one invitation for an item's record.
 	 *
-	 * @param array<string, mixed> $json   The item's record.
-	 * @param array<string, mixed> $config The step config.
-	 * @param string               $owner  The run's owner.
+	 * @param array<string, mixed> $json The item's record.
+	 * @param FlowNodeCall         $call The step config and the run context.
 	 *
 	 * @return array<string, mixed> The outcome: id, state, blocked, reason and url, or error.
 	 */
-	private function invite(array $json, array $config, string $owner): array {
-		$request = self::invitationRequest(json: $json, config: $config, owner: $owner);
+	private function invite(array $json, FlowNodeCall $call): array {
+		$request = $this->requests->forRecord(json: $json, call: $call);
 		try {
 			$sent = $this->invitations->invite(request: $request);
 		} catch (InvalidArgumentException $refused) {
@@ -332,58 +334,6 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 
 		return $this->outcome(sent: $sent);
 	}//end invite()
-
-	/**
-	 * The invitation request for one item's record, its config values rendered against it.
-	 *
-	 * @param array<string, mixed> $json   The item's record.
-	 * @param array<string, mixed> $config The step config.
-	 * @param string               $owner  The run's owner, who mints the link.
-	 *
-	 * @return SurveyInvitationRequest The request.
-	 */
-	private static function invitationRequest(array $json, array $config, string $owner): SurveyInvitationRequest {
-		$value = static fn (string $key): string => self::rendered(key: $key, config: $config, json: $json);
-		return new SurveyInvitationRequest(
-			register: $value('register'),
-			survey: $value('survey'),
-			subjectObject: self::subjectOf(rendered: $value('subject'), json: $json),
-			respondent: $value('respondent'),
-			expiresAt: self::expiresAt(rendered: $value('expiresIn')),
-			minter: $owner
-		);
-	}//end invitationRequest()
-
-	/**
-	 * The object the survey asks about: the configured one, else the record's own id.
-	 *
-	 * @param string               $rendered The rendered `subject` config value.
-	 * @param array<string, mixed> $json     The item's record.
-	 *
-	 * @return string The object id, or empty.
-	 */
-	private static function subjectOf(string $rendered, array $json): string {
-		if ($rendered !== '') {
-			return $rendered;
-		}
-
-		return (string)($json['id'] ?? $json['uuid'] ?? ($json['@self']['id'] ?? ''));
-	}//end subjectOf()
-
-	/**
-	 * When the invitation stops being answerable, as ISO 8601; empty when the duration does not read.
-	 *
-	 * @param string $rendered The rendered `expiresIn` config value; the default when empty.
-	 *
-	 * @return string The moment, or empty.
-	 */
-	private static function expiresAt(string $rendered): string {
-		if ($rendered === '') {
-			$rendered = self::DEFAULT_EXPIRES_IN;
-		}
-
-		return (self::after(duration: $rendered)?->format('c') ?? '');
-	}//end expiresAt()
 
 	/**
 	 * The outcome put on the item for one sent or blocked invitation.
@@ -405,19 +355,6 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 
 		return $outcome;
 	}//end outcome()
-
-	/**
-	 * One config value rendered against a record, trimmed.
-	 *
-	 * @param string               $key    The config key.
-	 * @param array<string, mixed> $config The step config.
-	 * @param array<string, mixed> $json   The record.
-	 *
-	 * @return string The value.
-	 */
-	private static function rendered(string $key, array $config, array $json): string {
-		return trim((string)FlowValueTemplate::render(value: (string)($config[$key] ?? ''), json: $json));
-	}//end rendered()
 
 	/**
 	 * An item's record, whether the item is wrapped or bare.
@@ -449,25 +386,4 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 
 		return (($context['resuming'] ?? false) === true);
 	}//end isResuming()
-
-	/**
-	 * The moment a duration after now, or null when it does not read.
-	 *
-	 * @param string $duration A duration like "3 days"; a bare number is seconds.
-	 *
-	 * @return DateTime|null The moment.
-	 */
-	private static function after(string $duration): ?DateTime {
-		$duration = trim($duration);
-		if (ctype_digit($duration) === true) {
-			return (new DateTime())->setTimestamp(time() + (int)$duration);
-		}
-
-		$timestamp = strtotime('+'.ltrim($duration, '+'));
-		if ($timestamp === false || $timestamp <= time()) {
-			return null;
-		}
-
-		return (new DateTime())->setTimestamp($timestamp);
-	}//end after()
 }//end class

@@ -19,20 +19,58 @@ const SAVES = {
 }
 
 /**
- * The endpoint store's state: the active item, the list and the view mode,
- * with their setters and getters.
+ * The options of a request that sends JSON, with the request token.
  *
- * @return The state refs, setters and getters
+ * @param method - The request method
+ * @param body - What to send, as JSON
+ * @return The fetch options
  */
-function useEndpointState() {
-	// state.
-	const endpointItem = ref<TEndpointItem | null>(null)
-	const endpointList = ref<TEndpointItem[]>([])
-	const viewMode = ref('cards')
+function jsonRequest(method: string, body: unknown) {
+	return withRequestToken({
+		method,
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify(body),
+	})
+}
 
-	// ################################
-	// ||    Setters and Getters     ||
-	// ################################
+/**
+ * The answer of a test request: its data, or the error the API names.
+ *
+ * @param response - The test request's response
+ * @return The answer's data
+ */
+function testAnswer(response: Response) {
+	return response.json().then((data) => {
+		if (!response.ok) {
+			throw new Error(data.error || data.message || 'Failed to test endpoint')
+		}
+		return data
+	})
+}
+
+/**
+ * The answer of a save request: its data, or an error naming the verb.
+ *
+ * @param response - The save request's response
+ * @param verb - What the save does, for the error ('create' or 'update')
+ * @return The saved endpoint
+ */
+function savedAnswer(response: Response, verb: string) {
+	if (!response.ok) {
+		throw new Error(`Failed to ${verb} endpoint`)
+	}
+	return response.json()
+}
+
+/**
+ * The active endpoint item, with its setter and getter.
+ *
+ * @return The item ref, setter and getter
+ */
+function useEndpointItemState() {
+	const endpointItem = ref<TEndpointItem | null>(null)
 
 	/**
 	 * Set the active endpoint item.
@@ -63,6 +101,17 @@ function useEndpointState() {
 	 */
 	const getEndpointItem = () => endpointItem.value
 
+	return { endpointItem, setEndpointItem, getEndpointItem }
+}
+
+/**
+ * The endpoint list, with its setter and getter.
+ *
+ * @return The list ref, setter and getter
+ */
+function useEndpointListState() {
+	const endpointList = ref<TEndpointItem[]>([])
+
 	/**
 	 * Set the active endpoint list.
 	 *
@@ -92,15 +141,19 @@ function useEndpointState() {
 	 */
 	const getEndpointList = () => endpointList.value
 
-	return {
-		endpointItem,
-		endpointList,
-		viewMode,
-		setEndpointItem,
-		getEndpointItem,
-		setEndpointList,
-		getEndpointList,
-	}
+	return { endpointList, setEndpointList, getEndpointList }
+}
+
+/**
+ * The endpoint store's state: the active item, the list and the view mode,
+ * with their setters and getters.
+ *
+ * @return The state refs, setters and getters
+ */
+function useEndpointState() {
+	const viewMode = ref('cards')
+
+	return { ...useEndpointItemState(), ...useEndpointListState(), viewMode }
 }
 
 type TEndpointState = ReturnType<typeof useEndpointState>
@@ -146,27 +199,9 @@ function useEndpointReads(state: TEndpointState) {
 
 		return fetch(
 			`${apiEndpoint}/${item.id}/test`,
-			withRequestToken({
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({ data: testData }),
-			}),
+			jsonRequest('POST', { data: testData }),
 		)
-			.then((response) => {
-				return response.json().then((data) => {
-					if (!response.ok) {
-						throw new Error(
-							data.error || data.message || 'Failed to test endpoint',
-						)
-					}
-					return data
-				})
-			})
-			.then((data) => {
-				return data
-			})
+			.then(testAnswer)
 			.catch((err) => {
 				console.error('Error testing endpoint:', err)
 				throw err
@@ -196,22 +231,8 @@ function useEndpointWrites(state: TEndpointState, refreshEndpointList: () => voi
 	 */
 	const saveEndpoint = (method: keyof typeof SAVES, item: TEndpointItem) => {
 		const save = SAVES[method]
-		return fetch(
-			save.url(item),
-			withRequestToken({
-				method,
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify(item),
-			}),
-		)
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error(`Failed to ${save.verb} endpoint`)
-				}
-				return response.json()
-			})
+		return fetch(save.url(item), jsonRequest(method, item))
+			.then((response) => savedAnswer(response, save.verb))
 			.then((data) => {
 				state.setEndpointItem(data)
 				refreshEndpointList()

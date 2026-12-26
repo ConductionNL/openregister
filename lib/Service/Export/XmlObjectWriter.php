@@ -176,23 +176,8 @@ final class XmlObjectWriter {
 	 * @return void
 	 */
 	private function writeValue(XMLWriter $xml, mixed $value): void {
-		if ($value === null) {
-			$xml->writeAttribute('xsi:nil', 'true');
-			return;
-		}
-
-		if ($value === true) {
-			$xml->text('true');
-			return;
-		}
-
-		if ($value === false) {
-			$xml->text('false');
-			return;
-		}
-
 		if (is_array($value) === false) {
-			$xml->text($this->text(value: (string)$value));
+			$this->writeScalar(xml: $xml, value: $value);
 			return;
 		}
 
@@ -209,6 +194,28 @@ final class XmlObjectWriter {
 			$this->writeProperty(xml: $xml, name: (string)$childName, value: $childValue);
 		}
 	}//end writeValue()
+
+	/**
+	 * Write a null, boolean or other scalar value.
+	 *
+	 * @param XMLWriter $xml   The writer.
+	 * @param mixed     $value The value, not an array.
+	 *
+	 * @return void
+	 */
+	private function writeScalar(XMLWriter $xml, mixed $value): void {
+		if ($value === null) {
+			$xml->writeAttribute('xsi:nil', 'true');
+			return;
+		}
+
+		if (is_bool($value) === true) {
+			$xml->text(var_export($value, true));
+			return;
+		}
+
+		$xml->text($this->text(value: (string)$value));
+	}//end writeScalar()
 
 	/**
 	 * Open the element for a property: its own name when valid, else `<property name="...">`.

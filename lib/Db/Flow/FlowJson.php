@@ -73,13 +73,24 @@ final class FlowJson {
 			'version' => (int)($values['version'] ?? 1),
 			'lifecycleStatus' => ($values['lifecycleStatus'] ?? FlowVersion::STATUS_DRAFT),
 			'executionMode' => ($values['executionMode'] ?? Flow::MODE_ASYNC),
-			'nodes' => ($values['nodes'] ?? []),
-			'edges' => ($values['edges'] ?? []),
-			'annotations' => ($values['annotations'] ?? []),
-			'pins' => ($values['pins'] ?? []),
-			'limits' => ($values['limits'] ?? []),
-			'sharedWith' => ($values['sharedWith'] ?? []),
+		] + $this->collections(values: $values) + [
 			'credentialIdentity' => ($values['credentialIdentity'] ?? Flow::CREDENTIAL_IDENTITY_RUNNER),
 		];
 	}//end defaults()
+
+	/**
+	 * The graph and sharing fields, each an empty list when unset.
+	 *
+	 * @param array<string, mixed> $values The flow's field values by name.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function collections(array $values): array {
+		$collections = [];
+		foreach (['nodes', 'edges', 'annotations', 'pins', 'limits', 'sharedWith'] as $name) {
+			$collections[$name] = ($values[$name] ?? []);
+		}
+
+		return $collections;
+	}//end collections()
 }//end class

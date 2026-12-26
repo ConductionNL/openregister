@@ -169,13 +169,17 @@ class MagicSearchHandlerObjectFiltersGoldenTest extends TestCase {
 
 		$db->method('getDatabasePlatform')->willReturn($platform);
 		$handler = new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(MagicRbacHandler::class),
-			$this->createMock(MagicOrganizationHandler::class),
-			new SchemaTypeConverter(),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 		$schema = new Schema();
 		$schema->setProperties(self::PROPERTIES);

@@ -24,9 +24,9 @@ use OCA\OpenRegister\Files\Controller\Support\FileExtractionStatsReader;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsEndpoints;
 use OCA\OpenRegister\Files\Controller\Support\ServiceConnectionChecks;
+use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
-use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -235,8 +235,8 @@ class FileSettingsController extends Controller {
 	 */
 	public function testOpenAnonymiserConnection(string $apiEndpoint = ''): JSONResponse {
 		try {
-			$service = $this->container->get(AnonymisationBackendServiceInterface::class);
-			$probe = $service->testConnection(method: BackendMethodsInterface::METHOD_OPENANONYMISER);
+			$service = $this->container->get(AnonymisationInterface::class);
+			$probe = $service->testConnection(method: AnonymisationMethodsInterface::METHOD_OPENANONYMISER);
 
 			return new JSONResponse(data: $this->checks->openAnonymiserResult(reachable: $probe->reachable, error: $probe->error));
 		} catch (Exception $e) {

@@ -18,7 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -40,7 +40,7 @@ class LogObjectInTableTest extends TestCase
     {
         $ref    = $this->ref();
         $object = new ObjectEntity();
-        $mapper = $this->createMock(MagicMapperInterface::class);
+        $mapper = $this->createMock(MagicTableRowReaderInterface::class);
         $mapper->expects($this->once())->method('findInRegisterSchemaTable')->with(
             'zaak-1',
             $ref->table->register,
@@ -56,7 +56,7 @@ class LogObjectInTableTest extends TestCase
     public function testAmbiguityFallsBackToTheSingleLiveHolder(): void
     {
         $live   = new ObjectEntity();
-        $mapper = $this->createMock(MagicMapperInterface::class);
+        $mapper = $this->createMock(MagicTableRowReaderInterface::class);
         $mapper->expects($this->exactly(2))->method('findInRegisterSchemaTable')->willReturnCallback(
             static function (...$args) use ($live): ObjectEntity {
                 if ($args[5] === true) {
@@ -73,7 +73,7 @@ class LogObjectInTableTest extends TestCase
     public function testNoLiveHolderRethrowsTheAmbiguity(): void
     {
         $ambiguous = new MultipleObjectsReturnedException('two deleted rows');
-        $mapper    = $this->createMock(MagicMapperInterface::class);
+        $mapper    = $this->createMock(MagicTableRowReaderInterface::class);
         $mapper->method('findInRegisterSchemaTable')->willReturnCallback(
             static function (...$args) use ($ambiguous): ObjectEntity {
                 if ($args[5] === true) {
@@ -94,7 +94,7 @@ class LogObjectInTableTest extends TestCase
 
     public function testNotFoundIsNotSwallowed(): void
     {
-        $mapper = $this->createMock(MagicMapperInterface::class);
+        $mapper = $this->createMock(MagicTableRowReaderInterface::class);
         $mapper->method('findInRegisterSchemaTable')->willThrowException(new DoesNotExistException('gone'));
 
         $this->expectException(DoesNotExistException::class);

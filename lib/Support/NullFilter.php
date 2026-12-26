@@ -161,30 +161,66 @@ final class NullFilter {
 	public static function conditionsFor(mixed $criterion, string $column, callable $build, ?\Closure $postgres = null): array {
 		[$criterion, $inOrEmpty] = self::splitInOrEmpty(criterion: $criterion);
 		[$criterion, $orNull]    = self::splitOrNull(criterion: $criterion);
+		$own = ['criterion' => $criterion, 'column' => $column, 'orNull' => $orNull, 'buildEmpty' => ($inOrEmpty === null && $orNull === false)];
+		$conditions = self::ownConditions(own: $own, build: $build);
 		if ($inOrEmpty === null) {
-			if ($orNull === false) {
-				return $build($criterion);
-			}
-
-			if ($criterion === []) {
-				return [];
-			}
-
-			return self::admitNull(conditions: $build($criterion), column: $column);
+			return $conditions;
 		}
 
-		$conditions = [];
-		if ($criterion !== []) {
-			$conditions = $build($criterion);
-			if ($orNull === true) {
-				$conditions = self::admitNull(conditions: $conditions, column: $column);
-			}
-		}
-
-		$conditions[] = self::valueOrEmpty(values: $inOrEmpty, column: $column, build: $build, postgres: ($postgres !== null && $postgres() === true));
+		$conditions[] = self::valueOrEmpty(
+			matches: self::listMatches(values: $inOrEmpty, build: $build),
+			empty: self::emptyTest(column: $column, postgres: ($postgres !== null && $postgres() === true))
+		);
 
 		return $conditions;
 	}//end conditionsFor()
+
+	/**
+	 * The conditions that match one of the listed values, none for an empty list.
+	 *
+	 * A plain list is the form every path reads as "one of these": IN on a
+	 * scalar column, any-of containment on an array column.
+	 *
+	 * @param list<mixed> $values The `inOrEmpty` values.
+	 * @param callable    $build  fn(mixed $criterion): list<string|\Stringable>.
+	 *
+	 * @return list<string|\Stringable> The conditions.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-list-filter-can-match-a-value-or-no-value-in-one-query
+	 */
+	private static function listMatches(array $values, callable $build): array {
+		if ($values === []) {
+			return [];
+		}
+
+		return $build($values);
+	}//end listMatches()
+
+	/**
+	 * The conditions of the criterion's own operators, admitting NULL when `orNull` was asked.
+	 *
+	 * An empty criterion builds nothing, except when it is the whole filter and
+	 * nothing was asked for: then the path's builder answers for it, as before.
+	 *
+	 * @param array{criterion: mixed, column: string, orNull: bool, buildEmpty: bool} $own The criterion without its modifiers and what to do with it.
+	 * @param callable $build fn(mixed $criterion): list<string|\Stringable>.
+	 *
+	 * @return list<string|\Stringable> The conditions.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function ownConditions(array $own, callable $build): array {
+		if ($own['criterion'] === [] && $own['buildEmpty'] === false) {
+			return [];
+		}
+
+		$conditions = $build($own['criterion']);
+		if ($own['orNull'] === true) {
+			$conditions = self::admitNull(conditions: $conditions, column: $own['column']);
+		}
+
+		return $conditions;
+	}//end ownConditions()
 
 	/**
 	 * Take an `inOrEmpty` operator out of a criterion.
@@ -210,37 +246,37 @@ final class NullFilter {
 	}//end splitInOrEmpty()
 
 	/**
-	 * One parenthesised group: one of the values (through the path's own builder), or no value.
+	 * The test for "no value": null (which a missing property is in a magic table),
+	 * an empty string, or an empty array.
 	 *
-	 * The values go to the path's builder as a plain list, the form each path
-	 * reads as "one of these".
+	 * The test casts the column to text, so it holds for a text and a JSON column
+	 * alike on both platforms.
 	 *
-	 * "No value" is null (which a missing property is in a magic table), an
-	 * empty string, or an empty array. The empty test casts the column to text,
-	 * so it holds for a text and a JSON column alike on both platforms. An
-	 * empty value list leaves only the "no value" half: the literal meaning.
+	 * @param string $column   The column reference.
+	 * @param bool   $postgres Whether the column is on PostgreSQL.
 	 *
-	 * @param list<mixed> $values   The listed values.
-	 * @param string      $column   The column reference.
-	 * @param callable    $build    The path's condition builder.
-	 * @param bool        $postgres Whether the column is on PostgreSQL.
-	 *
-	 * @return string The group.
+	 * @return string The predicate.
 	 */
-	private static function valueOrEmpty(array $values, string $column, callable $build, bool $postgres): string {
+	private static function emptyTest(string $column, bool $postgres): string {
 		$text = "CAST({$column} AS CHAR)";
 		if ($postgres === true) {
 			$text = "CAST({$column} AS TEXT)";
 		}
 
-		$empty = "{$column} IS NULL OR {$text} IN ('', '[]')";
-		if ($values === []) {
-			return '(' . $empty . ')';
-		}
+		return "{$column} IS NULL OR {$text} IN ('', '[]')";
+	}//end emptyTest()
 
-		// A plain list is the form every path reads as "one of these": IN on a
-		// scalar column, any-of containment on an array column.
-		$matches = $build($values);
+	/**
+	 * One parenthesised group: one of the values (through the path's own builder), or no value.
+	 *
+	 * An empty value list leaves only the "no value" half: the literal meaning.
+	 *
+	 * @param list<string|\Stringable> $matches The path's conditions for the listed values (none for an empty list).
+	 * @param string                   $empty   The "no value" predicate.
+	 *
+	 * @return string The group.
+	 */
+	private static function valueOrEmpty(array $matches, string $empty): string {
 		if ($matches === []) {
 			return '(' . $empty . ')';
 		}

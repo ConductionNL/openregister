@@ -68,27 +68,53 @@ final class ReportSectionSource {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(array $template, array $section) {
-		$dataSource = $template['dataSource'] ?? [];
-		if (is_array($dataSource) === false) {
-			$dataSource = [];
-		}
-
-		$this->register = (string)($section['register'] ?? $dataSource['register'] ?? '');
-		$this->schema = (string)($section['schema'] ?? $dataSource['schema'] ?? '');
+		$dataSource     = self::map(value: ($template['dataSource'] ?? []));
+		$this->register = self::firstText(key: 'register', sources: [$section, $dataSource]);
+		$this->schema   = self::firstText(key: 'schema', sources: [$section, $dataSource]);
 		if ($this->register === '' || $this->schema === '') {
 			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
 		}
 
-		// A section that names its own register or schema counts elsewhere, so the
-		// template's filters (written for the template's schema) do not apply to it.
-		$inherited = self::map(value: ($dataSource['filters'] ?? []));
-		if (isset($section['register']) === true || isset($section['schema']) === true) {
-			$inherited = [];
+		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
+		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
+	}//end __construct()
+
+	/**
+	 * The first non-null value of a key across the sources, as text.
+	 *
+	 * @param string                            $key     The key.
+	 * @param array<int, array<string, mixed>> $sources The sources, most specific first.
+	 *
+	 * @return string The value, or '' when no source has the key.
+	 */
+	private static function firstText(string $key, array $sources): string {
+		foreach ($sources as $source) {
+			if (isset($source[$key]) === true) {
+				return (string)$source[$key];
+			}
 		}
 
-		$this->filter = array_merge($inherited, self::map(value: ($section['filters'] ?? [])));
-		$this->dateField = (string)($section['dateField'] ?? $template['dateField'] ?? ReportTemplateGenerator::DEFAULT_DATE_FIELD);
-	}//end __construct()
+		return '';
+	}//end firstText()
+
+	/**
+	 * The template's filters, or none when the section names its own register or schema.
+	 *
+	 * A section that names its own register or schema counts elsewhere, so the
+	 * template's filters (written for the template's schema) do not apply to it.
+	 *
+	 * @param array<string, mixed> $section    The section.
+	 * @param array<string, mixed> $dataSource The template's data source.
+	 *
+	 * @return array<string, mixed> The inherited filters.
+	 */
+	private static function inheritedFilters(array $section, array $dataSource): array {
+		if (isset($section['register']) === true || isset($section['schema']) === true) {
+			return [];
+		}
+
+		return self::map(value: ($dataSource['filters'] ?? []));
+	}//end inheritedFilters()
 
 	/**
 	 * A filter value as a map; anything else is no filter.

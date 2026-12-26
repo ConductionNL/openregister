@@ -36,7 +36,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
@@ -91,7 +91,7 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settings,
-				anonymiser: $this->createMock(AnonymiserRequestInterface::class),
+				anonymiser: $this->createMock(AnonymisationInterface::class),
 				container: $container,
 				clientService: $clientService,
 				disclosureRecorder: $recorder

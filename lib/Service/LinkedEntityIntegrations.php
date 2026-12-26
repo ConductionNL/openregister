@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 
 /**
  * The integration registry, the deep-link registry and the permission handler of the linked entity service.
@@ -35,14 +35,14 @@ final class LinkedEntityIntegrations {
 	 * Bundle the collaborators.
 	 *
 	 * @param IntegrationIdIndexInterface     $integrationRegistry Integration registry, the authoritative type-id source
-	 * @param PermissionHandlerInterface       $permissionHandler   RBAC handler for write-permission checks (SEC-CTRL-4)
+	 * @param ObjectAccessInterface           $permissionHandler   RBAC handler for write-permission checks (SEC-CTRL-4)
 	 * @param DeepLinkRegistryService $deepLinkRegistry    Deep-link registry service for cross-app deep links
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	public function __construct(
 		public readonly IntegrationIdIndexInterface $integrationRegistry,
-		public readonly PermissionHandlerInterface $permissionHandler,
+		public readonly ObjectAccessInterface $permissionHandler,
 		public readonly DeepLinkRegistryService $deepLinkRegistry,
 	) {
 	}//end __construct()

@@ -93,6 +93,8 @@ final class DbRegistrar {
 		AccessLinkMapperInterface::class => AccessLinkMapper::class,
 		// The stored text signatures near-duplicate grouping (Search) compares.
 		\OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureRowsInterface::class => TextSignatureMapper::class,
+		// The tenancy checks mappers outside Core call (Y51): MultiTenancyTrait as a service.
+		\OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface::class => \OCA\OpenRegister\Db\Tenancy\MapperTenancy::class,
 		// Core's audit ports: the history is the audit trail mapper itself (its Core interface extends
 		// the port), the recorder a Core adapter over that interface. The mapper is bound by Compliance.
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface::class => AuditTrailMapperInterface::class,
@@ -114,6 +116,8 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface::class => AuditTrailMapperInterface::class,
 		// One object's trail by uuid (the RBAC object-trail reader), the same shared mapper.
 		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\ObjectActionsInterface::class => AuditTrailMapperInterface::class,
+		// The batch insert of caller-built rows (the shipped-configuration guard), the same shared mapper.
+		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface::class => AuditTrailMapperInterface::class,
 		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
 		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,
@@ -172,7 +176,9 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderTableFindInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderTranslatableInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface::class => MagicMapper::class,
 		ObjectReadStateMapperInterface::class => ObjectReadStateMapper::class,
 		ObjectRelationMapperInterface::class => ObjectRelationMapper::class,
 		OrganisationMapperInterface::class => OrganisationMapper::class,

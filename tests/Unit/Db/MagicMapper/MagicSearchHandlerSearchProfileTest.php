@@ -95,7 +95,7 @@ final class MagicSearchHandlerSearchProfileTest extends TestCase {
 	 */
 	private function conditions(?PropertySearchProfileInterface $profile): array {
 		$handler = (new ReflectionClass(MagicSearchHandler::class))->newInstanceWithoutConstructor();
-		(new ReflectionProperty(MagicSearchHandler::class, 'searchProfile'))->setValue($handler, $profile);
+		(new ReflectionProperty(MagicSearchHandler::class, 'columns'))->setValue($handler, new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(searchProfile: $profile));
 
 		$schema = new Schema();
 		$schema->setProperties(self::PROPERTIES);

@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCA\OpenRegister\Controller\Support\AuditObjectRef;
 use OCA\OpenRegister\Controller\Support\AuditTrailControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageServiceInterface;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
@@ -87,9 +87,9 @@ class AuditTrailController extends Controller {
 	/**
 	 * The audit trail mapper
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var AuditTrailMapper
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly AuditTrailMapper $auditTrailMapper;
 
 	/**
 	 * The audit hash chain service

@@ -22,15 +22,11 @@ namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use Exception;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
 use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator;
-use OCA\OpenRegister\Service\Rbac\ClassificationScale;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration;
 use Psr\Log\LoggerInterface;
 
@@ -102,19 +98,7 @@ final class AccessDeclarationChecks {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function checkDepartmentMatrix(Schema $schema): void {
-		$authorization = $schema->getAuthorization();
-		if (is_array($authorization) === false || array_key_exists(DepartmentMatrixCompiler::KEY, $authorization) === false) {
-			return;
-		}
-
-		$findings = (new DepartmentMatrixValidator(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration())))->validate(
-			properties: $schema->getProperties(),
-			authorization: $authorization
-		);
-		if (count($findings) > 0) {
-			$messages = array_map(static fn (array $finding) => $finding['message'], $findings);
-			throw new Exception('authorization.matrix: ' . implode(' ', $messages));
-		}
+		(new DepartmentMatrixSaveCheck())->check(schema: $schema);
 	}//end checkDepartmentMatrix()
 
 	/**
@@ -172,7 +156,7 @@ final class AccessDeclarationChecks {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 */
 	public function checkClassification(Schema $schema): void {
-		$annotation = new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION);
+		$annotation = new SchemaAnnotation(schema: $schema, key: ClassificationDeclarationValidator::ANNOTATION);
 		if ($annotation->hasValue() === false) {
 			return;
 		}
@@ -182,7 +166,7 @@ final class AccessDeclarationChecks {
 			properties: $schema->getProperties()
 		);
 		if ($errors !== []) {
-			throw new Exception(ClassificationScale::ANNOTATION . ': ' . implode('; ', $errors));
+			throw new Exception(ClassificationDeclarationValidator::ANNOTATION . ': ' . implode('; ', $errors));
 		}
 	}//end checkClassification()
 
@@ -302,6 +286,18 @@ final class AccessDeclarationChecks {
 			return;
 		}
 
+		$this->logConfidentialityFaults(schema: $schema, errors: $errors);
+	}//end checkConfidentiality()
+
+	/**
+	 * The error-level line for a faulty confidentiality block, naming the schema and each fault.
+	 *
+	 * @param Schema       $schema The schema being saved.
+	 * @param list<string> $errors The validator's faults.
+	 *
+	 * @return void
+	 */
+	private function logConfidentialityFaults(Schema $schema, array $errors): void {
 		$this->logger->error(
 			sprintf(
 				'[OpenRegister.SchemaMapper] %s on schema "%s" is invalid and fails closed (objects with a tier are hidden until fixed): %s.',
@@ -310,7 +306,7 @@ final class AccessDeclarationChecks {
 				implode('; ', $errors)
 			)
 		);
-	}//end checkConfidentiality()
+	}//end logConfidentialityFaults()
 
 	/**
 	 * The hierarchy with the schema's identities, as the validator reads it.

@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowQuery;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -117,10 +118,8 @@ final class DeletedListing {
 	 */
 	private function trashPage(array $params, DeletedFilter $filter, bool $scoped): array {
 		$deleted = $this->services->store->objectEntityMapper->findDeletedPageAcrossAllMagicTables(
-			limit: $params['limit'],
-			offset: $params['offset'],
-			_rbac: $scoped,
-			_multitenancy: $scoped,
+			page: new ListQuery(limit: ($params['limit'] ?? ListQuery::UNBOUNDED), offset: $params['offset']),
+			access: ['rbac' => $scoped, 'multitenancy' => $scoped],
 			filter: $filter
 		);
 

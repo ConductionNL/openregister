@@ -293,10 +293,7 @@ class TimelineEntryService {
 	public function listForObject(ObjectEntity $object, ListQuery $query = new ListQuery(limit: 50)): array {
 		return $this->records->entryMapper->findForObject(
 			objectUuid: (string)$object->getUuid(),
-			visibility: ($query->filters['visibility'] ?? null),
-			limit: $query->limit,
-			offset: ($query->offset ?? 0),
-			includeWithdrawn: (($query->filters['withdrawn'] ?? false) === true),
+			page: $query,
 			readerGroups: $this->audience->readerGroups()
 		);
 	}//end listForObject()

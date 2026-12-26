@@ -24,9 +24,9 @@ namespace OCA\OpenRegister\Service;
 
 use Exception;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeckPlacement;
 use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
@@ -142,13 +142,6 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @var LoggerInterface
 	 */
 	private LoggerInterface $logger;
-
-	/**
-	 * REMOVED: Object mapper (unused, caused circular dependency)
-	 *
-	 * @var MagicMapperInterface|null
-	 */
-	// Private ?MagicMapper $objectMapper;.
 
 	/**
 	 * This property holds the name of the application, which is used for identification and configuration purposes.
@@ -864,7 +857,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 		$this->assertValidMassValidation(request: $request);
 
 		$run = new MassValidationRun(
-			objectMapper: $this->container->get(MagicMapperInterface::class),
+			objectMapper: $this->container->get(ObjectTableScanInterface::class),
 			settings: $this,
 			logger: $this->logger,
 			container: $this->container

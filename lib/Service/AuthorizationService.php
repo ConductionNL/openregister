@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Consumer\ConsumerMapperSource;
@@ -112,7 +113,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 * @param UserDirectory $directory Nextcloud user session, user manager and group lookups for an
 	 *                                 endpoint's users/groups allow-list
 	 * @param ConsumerMapperInterface $consumerMapper Consumer database mapper
-	 * @param \OCA\OpenRegister\Service\Rbac\TokenGrantSource|null $tokenGrantSource What the calling token may do
+	 * @param ConsumerTokenGrantBinderInterface|null $tokenGrantSource What the calling token may do
 	 * @param TokenAttributionContextInterface|null $tokenContext Carries the calling token to the audit writer
 	 * @param ICacheFactory|null $cacheFactory Distributed cache for jti replay refusal
 	 * @param IRequest|null $request The current request (the OAuth Bearer guard)
@@ -125,7 +126,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 		// `tokenContext` carries who presented it to the audit writer. Keeping
 		// only one would have compiled, and quietly disabled the other's
 		// feature on an authorisation path.
-		private readonly ?\OCA\OpenRegister\Service\Rbac\TokenGrantSource $tokenGrantSource = null,
+		private readonly ?ConsumerTokenGrantBinderInterface $tokenGrantSource = null,
 		private readonly ?TokenAttributionContextInterface $tokenContext = null,
 		private readonly ?ICacheFactory $cacheFactory = null,
 		private readonly ?IRequest $request = null,
@@ -215,13 +216,13 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function bindConsumerGrant(ResolvedConsumer $consumer, string $fallbackId): void {
-		$grant = $this->tokenGrantSource?->bindFromConsumer(
+		// Bound, then counted against the grant's own rate limit, before acting as the user.
+		$this->tokenGrantSource?->bindConsumerGrant(
 			storedAuthorization: $consumer->configuration,
-			tokenId: (string)($consumer->uuid ?? $fallbackId)
+			tokenId: (string)($consumer->uuid ?? $fallbackId),
+			cacheFactory: $this->cacheFactory,
+			now: time()
 		);
-
-		// Counted against the grant's own rate limit, before acting as the user.
-		$this->tokenGrantSource?->refuseOverGrantLimit(grant: $grant, cacheFactory: $this->cacheFactory, now: time());
 	}//end bindConsumerGrant()
 
 	/**

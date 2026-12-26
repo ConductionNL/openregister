@@ -28,8 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\Flow\FlowSelection;
-use OCA\OpenRegister\Db\Flow\FlowShares;
-use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ReleasedArguments;
@@ -323,142 +321,10 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			->setMaxResults($query->limit)
 			->setFirstResult($query->offset ?? 0);
 
-		$this->applySelection(qb: $qb, selection: $selection);
+		$selection->restrict(qb: $qb, db: $this->db);
 
 		return $this->findEntities(query: $qb);
 	}//end findPage()
-
-	/**
-	 * Restrict a query to the selected flows: app, slug and organisation, then enabled.
-	 *
-	 * @param IQueryBuilder $qb        The query.
-	 * @param FlowSelection $selection Which flows.
-	 *
-	 * @return void
-	 */
-	private function applySelection(IQueryBuilder $qb, FlowSelection $selection): void {
-		foreach ($selection->columnValues() as $column => $value) {
-			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
-		}
-
-		if ($selection->enabled !== null) {
-			$qb->andWhere(
-				$qb->expr()->eq(
-					'enabled',
-					$qb->createNamedParameter($selection->enabled, IQueryBuilder::PARAM_BOOL)
-				)
-			);
-		}
-
-		$this->applyViewer(qb: $qb, selection: $selection);
-	}//end applySelection()
-
-	/**
-	 * Restrict a query to the flows one caller may see.
-	 *
-	 * The SQL form of {@see FlowViewer::sees()}: the caller's own flows, flows
-	 * whose `,a,b,` share columns name the caller or one of their groups, and,
-	 * for a caller who may adopt, flows nobody owns yet.
-	 *
-	 * No viewer on the selection leaves the query as it is; `sharedOnly` on the
-	 * selection leaves out the caller's own and the unowned flows.
-	 *
-	 * @param IQueryBuilder $qb        The query.
-	 * @param FlowSelection $selection Which flows, with the caller as its viewer.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
-	 */
-	private function applyViewer(IQueryBuilder $qb, FlowSelection $selection): void {
-		$viewer = $selection->viewer;
-		if ($viewer === null) {
-			return;
-		}
-
-		if ($selection->sharedOnly === true) {
-			$this->applySharedOnly(qb: $qb, viewer: $viewer);
-			return;
-		}
-
-		self::whereAny(qb: $qb, admits: $this->viewerAdmits(qb: $qb, viewer: $viewer));
-	}//end applyViewer()
-
-	/**
-	 * Restrict a query to the flows shared with the caller, leaving out the caller's own.
-	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param FlowViewer    $viewer The caller.
-	 *
-	 * @return void
-	 */
-	private function applySharedOnly(IQueryBuilder $qb, FlowViewer $viewer): void {
-		$admits = $this->sharedAdmits(qb: $qb, viewer: $viewer);
-		self::whereAny(qb: $qb, admits: $admits);
-		if ($admits !== []) {
-			$qb->andWhere($qb->expr()->neq('owner', $qb->createNamedParameter($viewer->uid)));
-		}
-	}//end applySharedOnly()
-
-	/**
-	 * The conditions that admit a flow the caller may see: shared with them, their own, and unowned when they may adopt.
-	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param FlowViewer    $viewer The caller.
-	 *
-	 * @return array<int, mixed> The conditions.
-	 */
-	private function viewerAdmits(IQueryBuilder $qb, FlowViewer $viewer): array {
-		$admits = $this->sharedAdmits(qb: $qb, viewer: $viewer);
-		if ($viewer->uid !== '') {
-			$admits[] = $qb->expr()->eq('owner', $qb->createNamedParameter($viewer->uid));
-		}
-
-		if ($viewer->seesUnowned === true) {
-			$admits[] = $qb->expr()->isNull('owner');
-			$admits[] = $qb->expr()->eq('owner', $qb->createNamedParameter(''));
-		}
-
-		return $admits;
-	}//end viewerAdmits()
-
-	/**
-	 * Admit the rows any of the conditions admit; no condition admits no row.
-	 *
-	 * @param IQueryBuilder     $qb     The query.
-	 * @param array<int, mixed> $admits The conditions.
-	 *
-	 * @return void
-	 */
-	private static function whereAny(IQueryBuilder $qb, array $admits): void {
-		if ($admits === []) {
-			$qb->andWhere('1 = 0');
-			return;
-		}
-
-		$qb->andWhere($qb->expr()->orX(...$admits));
-	}//end whereAny()
-
-	/**
-	 * The conditions that admit a flow shared with the caller: by name, or with one of their groups or everyone.
-	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param FlowViewer    $viewer The caller.
-	 *
-	 * @return array<int, mixed> The conditions; none for a caller without a uid.
-	 */
-	private function sharedAdmits(IQueryBuilder $qb, FlowViewer $viewer): array {
-		if ($viewer->uid === '') {
-			return [];
-		}
-
-		$admits = [$qb->expr()->like('shared_users', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($viewer->uid) . ',%'))];
-		foreach (FlowShares::withEveryone(groupIds: $viewer->groupIds) as $group) {
-			$admits[] = $qb->expr()->like('shared_groups', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($group) . ',%'));
-		}
-
-		return $admits;
-	}//end sharedAdmits()
 
 	/**
 	 * Count flows matching the same scoping as findAllFlows().
@@ -475,7 +341,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 		$qb->select($qb->func()->count('*', 'total'))
 			->from($this->getTableName());
 
-		$this->applySelection(qb: $qb, selection: $selection);
+		$selection->restrict(qb: $qb, db: $this->db);
 
 		$result = $qb->executeQuery();
 		$row = $result->fetch();
@@ -516,7 +382,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			);
 		}
 
-		$this->applySelection(qb: $qb, selection: new FlowSelection(organisation: $lookup->organisation));
+		(new FlowSelection(organisation: $lookup->organisation))->restrict(qb: $qb, db: $this->db);
 
 		return $this->sharedFlows(qb: $qb);
 	}//end findByTrigger()

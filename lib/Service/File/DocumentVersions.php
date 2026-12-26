@@ -104,17 +104,29 @@ class DocumentVersions {
 
 		// The versions app lists the current bytes as a version too (revision = the file's mtime); that one
 		// has no stored copy to read and is not an earlier version, so it is left out.
-		$current = (int)$file->getMTime();
-		$versions = [];
-		foreach ($manager->getVersionsForFile($account, $file) as $version) {
-			if (is_object($version) === true && (int)$version->getTimestamp() !== $current) {
-				$versions[] = $version;
-			}
-		}
-
+		$versions = self::earlierThan(versions: $manager->getVersionsForFile($account, $file), current: (int)$file->getMTime());
 		usort($versions, static fn (object $a, object $b): int => ((int)$a->getTimestamp() <=> (int)$b->getTimestamp()));
 		return $versions;
 	}//end versionsOf()
+
+	/**
+	 * The versions that are not the current bytes, in the order the versions app gave them.
+	 *
+	 * @param iterable<mixed> $versions The versions app's list for the file.
+	 * @param int             $current  The file's mtime, the revision of the current bytes.
+	 *
+	 * @return list<object>
+	 */
+	private static function earlierThan(iterable $versions, int $current): array {
+		$earlier = [];
+		foreach ($versions as $version) {
+			if (is_object($version) === true && (int)$version->getTimestamp() !== $current) {
+				$earlier[] = $version;
+			}
+		}
+
+		return $earlier;
+	}//end earlierThan()
 
 	/**
 	 * Open an earlier version's bytes.

@@ -396,6 +396,34 @@ class MagicSearchHandler {
 	private array $schemaColumnMapCache = [];
 
 	/**
+	 * The connection, logger and value converters.
+	 *
+	 * @var MagicSearchCore
+	 */
+	private readonly MagicSearchCore $core;
+
+	/**
+	 * What limits the search to the rows the caller may see.
+	 *
+	 * @var MagicSearchAccess
+	 */
+	private readonly MagicSearchAccess $access;
+
+	/**
+	 * Languages, metadata columns and the property search profile.
+	 *
+	 * @var MagicSearchColumns
+	 */
+	private readonly MagicSearchColumns $columns;
+
+	/**
+	 * Accent folding, stemmed text search and the probe cache.
+	 *
+	 * @var MagicSearchSettings
+	 */
+	private readonly MagicSearchSettings $settings;
+
+	/**
 	 * Parser for boolean search terms.
 	 *
 	 * Built here rather than injected: it is pure and dependency-free, and
@@ -430,48 +458,23 @@ class MagicSearchHandler {
 	/**
 	 * Constructor for MagicSearchHandler
 	 *
-	 * @param IDBConnection $db Database connection for queries
-	 * @param LoggerInterface $logger Logger for debugging and error reporting
-	 * @param MagicRbacQueryInterface $rbacHandler RBAC handler for access control
-	 * @param MagicOrganizationHandler $organizationHandler Organization handler for multi-tenancy
-	 * @param SchemaTypeConverterInterface $schemaTypeConverter Schema-driven type converter for row values
-	 * @param DateTimeNormalizerInterface $dateTimeNormalizer Normaliser for date/date-time property formats
-	 * @param RelatedRowQueryApplier $relatedRows Applies a filter that reaches through a reference into the
-	 *                                            related schema's own rows
-	 * @param RequestLanguagesInterface|null $languageService The request's languages, so a translatable property sorts by the
-	 *                                              value the response shows
-	 * @param MagicMetadataColumnHealer|null $metadataColumns Knows which metadata columns a table that could not
-	 *                                                        be healed still lacks, so the lifecycle predicates
-	 *                                                        leave them out
-	 * @param ExplicitRevealInterface|null $explicitReveal The request's reveal state; a filter or sort on an explicit-reveal
-	 *                                            property is refused unless the code is trusted
-	 * @param IAppConfig|null $appConfig Holds the administrator's accent folding choice; without it
-	 *                                   accents are folded wherever the database can
-	 * @param PropertySearchProfileInterface|null $searchProfile Search's rules for a property's match type and
-	 *                                                           free-text participation; MagicMapper always
-	 *                                                           passes it
-	 * @param TextSearchConfiguration|null $textSearch The configuration an operator-free `_search` is also matched with
-	 *                                                 on PostgreSQL (stemmed); none keeps the substring match alone
-	 * @param \OCP\ICache|null            $probeCache Keeps the catalogue probes' present answers across requests; null asks every request
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) All parameters are DI-injected dependencies
+	 * @param MagicSearchCore          $core     The connection, logger and value converters
+	 * @param MagicSearchAccess        $access   What limits the search to the rows the caller may see
+	 * @param MagicSearchColumns|null  $columns  Languages, metadata columns and the property search profile;
+	 *                                           none sorts and matches without them
+	 * @param MagicSearchSettings|null $settings Accent folding, stemmed text search and the probe cache;
+	 *                                           none folds wherever the database can and probes every request
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
-		private readonly MagicRbacQueryInterface $rbacHandler,
-		private readonly MagicOrganizationHandler $organizationHandler,
-		private readonly SchemaTypeConverterInterface $schemaTypeConverter,
-		private readonly DateTimeNormalizerInterface $dateTimeNormalizer,
-		private readonly RelatedRowQueryApplier $relatedRows,
-		private readonly ?RequestLanguagesInterface $languageService = null,
-		private readonly ?MagicMetadataColumnHealer $metadataColumns = null,
-		private readonly ?ExplicitRevealInterface $explicitReveal = null,
-		private readonly ?IAppConfig $appConfig = null,
-		private readonly ?PropertySearchProfileInterface $searchProfile = null,
-		private readonly ?TextSearchConfiguration $textSearch = null,
-		private readonly ?\OCP\ICache $probeCache = null,
+		MagicSearchCore $core,
+		MagicSearchAccess $access,
+		?MagicSearchColumns $columns = null,
+		?MagicSearchSettings $settings = null,
 	) {
+		$this->core     = $core;
+		$this->access   = $access;
+		$this->columns  = ($columns ?? new MagicSearchColumns());
+		$this->settings = ($settings ?? new MagicSearchSettings());
 		$this->termParser = SearchGrammar::termParser();
 		$this->termCompiler = SearchGrammar::termCompiler();
 		$this->columnRoles  = new MagicMetadataColumn();
@@ -487,7 +490,7 @@ class MagicSearchHandler {
 	 * @return bool True if pg_trgm is available, false otherwise.
 	 */
 	public function hasPgTrgmExtension(): bool {
-		$this->trgmProbe ??= new MagicPgTrgmProbe(db: $this->db, logger: $this->logger, cache: $this->probeCache);
+		$this->trgmProbe ??= new MagicPgTrgmProbe(db: $this->core->db, logger: $this->core->logger, cache: $this->settings->probeCache);
 
 		return $this->trgmProbe->available();
 	}//end hasPgTrgmExtension()
@@ -532,7 +535,7 @@ class MagicSearchHandler {
 			return null;
 		}
 
-		$this->unaccentProbe ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger, cache: $this->probeCache);
+		$this->unaccentProbe ??= new MagicUnaccentProbe(db: $this->core->db, logger: $this->core->logger, cache: $this->settings->probeCache);
 		$folding = $this->unaccentProbe->folding(wanted: true);
 		if ($folding->isFolded() === false) {
 			return null;
@@ -549,11 +552,11 @@ class MagicSearchHandler {
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	private function foldingWanted(): bool {
-		if ($this->appConfig === null) {
+		if ($this->settings->appConfig === null) {
 			return true;
 		}
 
-		return (new AccentFoldingSetting(appConfig: $this->appConfig))->enabled();
+		return (new AccentFoldingSetting(appConfig: $this->settings->appConfig))->enabled();
 	}//end foldingWanted()
 
 	/**
@@ -885,7 +888,7 @@ class MagicSearchHandler {
 		$context = array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT));
 		$keyed   = $context;
 		ksort($keyed);
-		$memoKey = json_encode([$scope->tableSearch->tableName, $scope->column, $keyed, $this->rbacHandler->getCurrentUserId()]);
+		$memoKey = json_encode([$scope->tableSearch->tableName, $scope->column, $keyed, $this->access->rbacHandler->getCurrentUserId()]);
 		$memoised = $this->memoisedHiddenParents(memoKey: $memoKey);
 		if ($memoised !== null) {
 			return $memoised;
@@ -926,7 +929,7 @@ class MagicSearchHandler {
 		try {
 			return $this->hiddenParentsOf(scope: $scope, query: $context);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
+			$this->core->logger->warning(
 				message: '[MagicSearchHandler] Hidden parents could not be read; the root page holds only records without a parent',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $scope->tableSearch->tableName, 'exception' => $e->getMessage()]
 			);
@@ -1195,7 +1198,7 @@ class MagicSearchHandler {
 		try {
 			return $count();
 		} catch (\Throwable $e) {
-			$this->logger->warning(
+			$this->core->logger->warning(
 				message: '[MagicSearchHandler] Child counts could not be read; the page is returned without them',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'exception' => $e->getMessage()]
 			);
@@ -1343,12 +1346,12 @@ class MagicSearchHandler {
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
 		$query = (new IdentifierFilterLift())->lift(query: $query, properties: $schema->getProperties());
 		// A filter or sort on a value that is only shown masked would read it without the reveal.
-		$this->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
+		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
 		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
 
 		$posture = $this->readPostureOf(query: $query, schema: $schema);
 
-		$queryBuilder = $this->db->getQueryBuilder();
+		$queryBuilder = $this->core->db->getQueryBuilder();
 		$queryBuilder->from((string) $table->tableName, 't');
 
 		// The register falls back to the query's reserved `register` key, for
@@ -1480,7 +1483,7 @@ class MagicSearchHandler {
 	private function arrayElementCondition(ObjectFilterRun $paths, array $block): ?string {
 		$root = $block['root'];
 		if (($paths->properties[$root]['type'] ?? null) !== 'array'
-			|| $this->relatedRows->mayReadProperty(schema: $paths->table->schema(), property: $root) === false
+			|| $this->access->relatedRows->mayReadProperty(schema: $paths->table->schema(), property: $root) === false
 		) {
 			return null;
 		}
@@ -1527,7 +1530,7 @@ class MagicSearchHandler {
 			);
 		}
 
-		$this->relatedRows->apply(
+		$this->access->relatedRows->apply(
 			target: new RelatedRowFilterTarget(
 				qb: $run->qb,
 				register: self::registerWithId(registerId: $registerId),
@@ -1601,7 +1604,7 @@ class MagicSearchHandler {
 	public function referenceFacetQuery(array $query, MagicReadTable $table, string $property, string $field): ?IQueryBuilder {
 		$registerId = $this->facetRegisterId(query: $query, table: $table);
 		$qb         = $this->buildFilteredQuery(query: $query, table: $table);
-		$expression = $this->relatedRows->joinReferenceForFacet(
+		$expression = $this->access->relatedRows->joinReferenceForFacet(
 			target: new RelatedRowFilterTarget(
 				qb: $qb,
 				register: self::registerWithId(registerId: $registerId),
@@ -1712,8 +1715,8 @@ class MagicSearchHandler {
 			return ['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []];
 		}
 
-		$scope = $this->organizationHandler->resolveOrganizationScope(
-			adminBypassEnabled: $this->organizationHandler->isAdminOverrideEnabled(),
+		$scope = $this->access->organizationHandler->resolveOrganizationScope(
+			adminBypassEnabled: $this->access->organizationHandler->isAdminOverrideEnabled(),
 			registerId: $related->registerId,
 			schemaId: $schema->getId()
 		);
@@ -1859,7 +1862,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	private function refuseUnreadablePropertyQuery(array $query, Schema $schema): void {
-		$this->relatedRows->refuseUnreadableFilterOrSort(
+		$this->access->relatedRows->refuseUnreadableFilterOrSort(
 			query: array_filter(
 				$query,
 				fn ($key): bool => str_starts_with((string)$key, '_') === true || $this->isObjectFieldFilterKey(key: (string)$key) === true,
@@ -1926,11 +1929,11 @@ class MagicSearchHandler {
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
 		$query = (new IdentifierFilterLift())->lift(query: $request->query, properties: $schema->getProperties());
 		$this->refuseRelatedRowFilters(query: $query);
-		$this->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
+		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
 		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
 
 		// Get connection for value quoting through QueryBuilder.
-		$qb = $this->db->getQueryBuilder();
+		$qb = $this->core->db->getQueryBuilder();
 		$connection = $qb->getConnection();
 		// Detect platform once and pass down (avoids per-UNION-arm DBAL lookups).
 		$isPostgres = $this->isPostgresPlatform();
@@ -2081,12 +2084,12 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function quotedDraftOwner(): ?string {
-		$userId = $this->rbacHandler->getCurrentUserId();
+		$userId = $this->access->rbacHandler->getCurrentUserId();
 		if ($userId === null || $userId === '') {
 			return null;
 		}
 
-		return (string)$this->db->getQueryBuilder()->getConnection()->quote($userId);
+		return (string)$this->core->db->getQueryBuilder()->getConnection()->quote($userId);
 	}//end quotedDraftOwner()
 
 	/**
@@ -2110,7 +2113,7 @@ class MagicSearchHandler {
 			listing: new PreservedListing(
 				mode: $lens->modeFor(query: $query),
 				schema: $schema,
-				platform: (string)$this->db->getDatabaseProvider(),
+				platform: (string)$this->core->db->getDatabaseProvider(),
 				columnMissing: $columns->lacks(column: PreservedListLens::COLUMN)
 			),
 			columnPrefix: $columns->prefix
@@ -2129,11 +2132,11 @@ class MagicSearchHandler {
 	 * @return string[] Missing metadata column names.
 	 */
 	private function missingMetadataColumns(?string $tableName): array {
-		if ($this->metadataColumns === null || $tableName === null || $tableName === '') {
+		if ($this->columns->metadataColumns === null || $tableName === null || $tableName === '') {
 			return [];
 		}
 
-		return $this->metadataColumns->missingFor(tableName: $tableName);
+		return $this->columns->metadataColumns->missingFor(tableName: $tableName);
 	}//end missingMetadataColumns()
 
 	/**
@@ -2250,7 +2253,7 @@ class MagicSearchHandler {
 		}
 
 		// A read that skips RBAC (an administrator's) still honours a scale that binds administrators.
-		$classification = $this->rbacHandler->administratorClassificationSql(
+		$classification = $this->access->rbacHandler->administratorClassificationSql(
 			call: (new RbacAccessCall(schema: $run->schema()))->onTable(tableName: $run->table->tableName)
 		);
 		if ($classification !== null) {
@@ -2367,8 +2370,8 @@ class MagicSearchHandler {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function crossOrganisationBranchSql(Schema $schema, ReadPosture $posture): ?string {
-		if ($posture->multitenancyExplicit === false && $this->rbacHandler->hasCrossOrganisationBranch(schema: $schema) === true) {
-			return $this->rbacHandler->getCrossOrganisationBranchSql(schema: $schema);
+		if ($posture->multitenancyExplicit === false && $this->access->rbacHandler->hasCrossOrganisationBranch(schema: $schema) === true) {
+			return $this->access->rbacHandler->getCrossOrganisationBranchSql(schema: $schema);
 		}
 
 		return null;
@@ -2450,7 +2453,7 @@ class MagicSearchHandler {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the request posture, mirrored.
 	 */
 	private function rbacKeepsOrganisationBoundary(Schema $schema, bool $multitenancyExplicit): bool {
-		$userHasRbacAccess = $this->rbacHandler->hasConditionalRulesBypassingMultitenancy(
+		$userHasRbacAccess = $this->access->rbacHandler->hasConditionalRulesBypassingMultitenancy(
 			schema: $schema,
 			action: 'read'
 		);
@@ -2460,7 +2463,7 @@ class MagicSearchHandler {
 		// whose conditional rules would otherwise SKIP the organisation filter a
 		// grant would become a cross-tenant hole. Reached rows through a grant:
 		// the tenant edge stands.
-		if ($this->rbacHandler->currentCallerHoldsObjectGrants() === true) {
+		if ($this->access->rbacHandler->currentCallerHoldsObjectGrants() === true) {
 			return true;
 		}
 
@@ -2481,7 +2484,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
-		return $this->rbacHandler->hasCrossOrganisationBranch(schema: $schema);
+		return $this->access->rbacHandler->hasCrossOrganisationBranch(schema: $schema);
 	}//end organisationBoundaryHasCrossOrganisationBranch()
 
 	/**
@@ -2553,7 +2556,7 @@ class MagicSearchHandler {
 			return false;
 		}
 
-		return $this->rbacHandler->admitsOrganisationlessRowsThroughCascade(schema: $schema, action: 'read');
+		return $this->access->rbacHandler->admitsOrganisationlessRowsThroughCascade(schema: $schema, action: 'read');
 	}//end organisationlessRowsAdmitted()
 
 	/**
@@ -2647,7 +2650,7 @@ class MagicSearchHandler {
 	 * @return string|null SQL condition or null if no RBAC filtering needed
 	 */
 	private function buildRbacConditionSql(Schema $schema, ?string $tableName = null): ?string {
-		$rbacResult = $this->rbacHandler->buildRbacConditionsSql(call: (new RbacAccessCall(schema: $schema))->onTable(tableName: $tableName));
+		$rbacResult = $this->access->rbacHandler->buildRbacConditionsSql(call: (new RbacAccessCall(schema: $schema))->onTable(tableName: $tableName));
 
 		if ($rbacResult['bypass'] === false) {
 			// User doesn't have unconditional access.
@@ -2747,7 +2750,7 @@ class MagicSearchHandler {
 			return null;
 		}
 
-		$config = $this->textSearch->configured();
+		$config = $this->settings->textSearch->configured();
 		if ($config === 'simple') {
 			return null;
 		}
@@ -2768,7 +2771,7 @@ class MagicSearchHandler {
 	 * @psalm-param array<string, mixed> $query
 	 */
 	private function stemmingSuppressed(bool $isPostgres, array $query): bool {
-		if ($isPostgres === false || $this->textSearch === null) {
+		if ($isPostgres === false || $this->settings->textSearch === null) {
 			return true;
 		}
 
@@ -2861,11 +2864,11 @@ class MagicSearchHandler {
 	 * @throws LogicException When the handler was built without one; MagicMapper always passes it.
 	 */
 	private function searchProfile(): PropertySearchProfileInterface {
-		if ($this->searchProfile === null) {
+		if ($this->columns->searchProfile === null) {
 			throw new LogicException('MagicSearchHandler needs the property search profile to search properties.');
 		}
 
-		return $this->searchProfile;
+		return $this->columns->searchProfile;
 	}//end searchProfile()
 
 	/**
@@ -2982,7 +2985,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-like-filter-matches-a-substring-ignoring-case
 	 */
 	private function likeCondition(BoundQueryColumn $column, mixed $value): ?string {
-		$like = new LikeOperator(databasePlatform: $this->db->getDatabasePlatform());
+		$like = new LikeOperator(databasePlatform: $this->core->db->getDatabasePlatform());
 		$placeholders = [];
 		foreach ($like->terms(value: $value) as $term) {
 			$placeholders[] = (string)$column->qb->createNamedParameter($like->pattern(term: $term));
@@ -3006,7 +3009,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-like-filter-matches-a-substring-ignoring-case
 	 */
 	private function likeConditionSql(QuotedSqlColumn $column, mixed $value): ?string {
-		$like = new LikeOperator(databasePlatform: $this->db->getDatabasePlatform());
+		$like = new LikeOperator(databasePlatform: $this->core->db->getDatabasePlatform());
 		$quoted = [];
 		foreach ($like->terms(value: $value) as $term) {
 			$quoted[] = $column->connection->quote($like->pattern(term: $term));
@@ -3318,7 +3321,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-filter-can-name-a-field-inside-an-object-property
 	 */
 	private function nestedPathConditionsSql(ConditionSqlRun $run, array $filter): array {
-		if ($this->relatedRows->mayReadProperty(schema: $run->schema(), property: $filter['root']) === false) {
+		if ($this->access->relatedRows->mayReadProperty(schema: $run->schema(), property: $filter['root']) === false) {
 			return ['1=0'];
 		}
 
@@ -3541,7 +3544,7 @@ class MagicSearchHandler {
 		$colRef   = $this->rawColumnRef(field: $field, value: $value);
 		$equality = "{$colRef} = ".$field->quote(value: $value);
 		if ($field->translatable === true && is_string($value) === true) {
-			$match = new TranslatableValueMatch(databasePlatform: $this->db->getDatabasePlatform());
+			$match = new TranslatableValueMatch(databasePlatform: $this->core->db->getDatabasePlatform());
 			$equality = $match->conditionSql(
 				column: $field->quotedCol,
 				equalitySql: $equality,
@@ -4284,7 +4287,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function boundDraftOwner(IQueryBuilder $qb): ?string {
-		$userId = $this->rbacHandler->getCurrentUserId();
+		$userId = $this->access->rbacHandler->getCurrentUserId();
 		if ($userId === null || $userId === '') {
 			return null;
 		}
@@ -4390,7 +4393,7 @@ class MagicSearchHandler {
 		$readGroups = ($schema->getAuthorization()['read'] ?? []);
 
 		return $this->hasPublicReadAccess(readRules: $readGroups) === true
-			&& $this->rbacHandler->publicReadLiftsOrganisationFilter(schema: $schema) === true;
+			&& $this->access->rbacHandler->publicReadLiftsOrganisationFilter(schema: $schema) === true;
 	}//end publicReadLiftsBoundary()
 
 	/**
@@ -4432,7 +4435,7 @@ class MagicSearchHandler {
 	 */
 	private function applyOrganisationBoundary(IQueryBuilder $qb, OrganisationBoundary $boundary): void {
 		if ($boundary->crossBranch === null) {
-			$this->organizationHandler->applyOrganizationFilter(qb: $qb, boundary: $boundary);
+			$this->access->organizationHandler->applyOrganizationFilter(qb: $qb, boundary: $boundary);
 			return;
 		}
 
@@ -4453,8 +4456,8 @@ class MagicSearchHandler {
 	 * @SuppressWarnings(PHPMD.StaticAccess) admitOrganisationless() is a pure transform of the decided scope.
 	 */
 	private function organisationScopeFor(OrganisationBoundary $boundary): array {
-		$scope = $this->organizationHandler->resolveOrganizationScope(
-			adminBypassEnabled: $this->organizationHandler->isAdminOverrideEnabled(),
+		$scope = $this->access->organizationHandler->resolveOrganizationScope(
+			adminBypassEnabled: $this->access->organizationHandler->isAdminOverrideEnabled(),
 			registerId: $boundary->registerId,
 			schemaId: $boundary->schemaId
 		);
@@ -4478,11 +4481,11 @@ class MagicSearchHandler {
 	 */
 	private function crossOrganisationBranch(TableFilterRun $run, ReadPosture $posture): mixed {
 		$schema = $run->schema();
-		if ($posture->multitenancyExplicit === true || $this->rbacHandler->hasCrossOrganisationBranch(schema: $schema) === false) {
+		if ($posture->multitenancyExplicit === true || $this->access->rbacHandler->hasCrossOrganisationBranch(schema: $schema) === false) {
 			return null;
 		}
 
-		return $this->rbacHandler->getCrossOrganisationBranch(qb: $run->qb, schema: $schema);
+		return $this->access->rbacHandler->getCrossOrganisationBranch(qb: $run->qb, schema: $schema);
 	}//end crossOrganisationBranch()
 
 	/**
@@ -4511,11 +4514,11 @@ class MagicSearchHandler {
 		// honours a classification scale that binds administrators.
 		$filter = (new RbacFilterCall(qb: $qb, schema: $schema))->onTable(tableName: $table->tableName);
 		if ($posture->rbac === true) {
-			$this->rbacHandler->applyRbacFilters(call: $filter);
+			$this->access->rbacHandler->applyRbacFilters(call: $filter);
 			return;
 		}
 
-		$this->rbacHandler->applyAdministratorClassification(call: $filter);
+		$this->access->rbacHandler->applyAdministratorClassification(call: $filter);
 	}//end applyAccessControlFilters()
 
 	/**
@@ -5161,7 +5164,7 @@ class MagicSearchHandler {
 			return $equality;
 		}
 
-		$match       = new TranslatableValueMatch(databasePlatform: $this->db->getDatabasePlatform());
+		$match       = new TranslatableValueMatch(databasePlatform: $this->core->db->getDatabasePlatform());
 		$patternSqls = [];
 		foreach ($match->patterns(value: $value) as $pattern) {
 			$patternSqls[] = $field->qb->createNamedParameter($pattern);
@@ -5498,7 +5501,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-filter-can-name-a-field-inside-an-object-property
 	 */
 	private function readableNestedPathTarget(ObjectFilterRun $paths, array $filter): ?NestedPathTarget {
-		if ($this->relatedRows->mayReadProperty(schema: $paths->table->schema(), property: $filter['root']) === false) {
+		if ($this->access->relatedRows->mayReadProperty(schema: $paths->table->schema(), property: $filter['root']) === false) {
 			return null;
 		}
 
@@ -5609,7 +5612,7 @@ class MagicSearchHandler {
 
 		$reader = $qb->createNamedParameter($userId);
 
-		$sub = $this->db->getQueryBuilder();
+		$sub = $this->core->db->getQueryBuilder();
 		$sub->select('rs.object_uuid')
 			->from(ObjectReadStateMapper::TABLE, 'rs')
 			->where($sub->expr()->eq('rs.user_id', $reader))
@@ -5683,7 +5686,7 @@ class MagicSearchHandler {
 
 		$owner = $qb->createNamedParameter($userId);
 
-		$sub = $this->db->getQueryBuilder();
+		$sub = $this->core->db->getQueryBuilder();
 		$sub->select('pl.object_uuid')
 			->from($table, 'pl')
 			->where($sub->expr()->eq('pl.user_id', $owner))
@@ -6300,15 +6303,15 @@ class MagicSearchHandler {
 	 */
 	private function isListSearchable(array $property): bool {
 		if (self::isListProperty(property: $property) === false
-			|| $this->searchProfile === null
+			|| $this->columns->searchProfile === null
 			|| self::declaresMatchType(property: $property) === false
-			|| $this->searchProfile->participatesInFreeText(property: $property) === false
+			|| $this->columns->searchProfile->participatesInFreeText(property: $property) === false
 		) {
 			return false;
 		}
 
 		return in_array(
-			$this->searchProfile->matchTypeFor(property: $property),
+			$this->columns->searchProfile->matchTypeFor(property: $property),
 			[PropertySearchProfileInterface::MATCH_EXACT, PropertySearchProfileInterface::MATCH_PREFIX, PropertySearchProfileInterface::MATCH_FULLTEXT],
 			true
 		);
@@ -6345,7 +6348,7 @@ class MagicSearchHandler {
 		$run         = $search->run;
 		$field       = $property->field;
 		$pattern     = $search->pattern;
-		$matchType   = $this->searchProfile?->matchTypeFor(property: $property->config) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
+		$matchType   = $this->columns->searchProfile?->matchTypeFor(property: $property->config) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
 		$listPattern = self::listElementPattern(matchType: $matchType, literal: mb_strtolower($run->term()));
 		if ($listPattern !== null) {
 			$pattern = $run->qb()->createNamedParameter($listPattern);
@@ -6380,11 +6383,11 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function substringColumnPattern(SearchTermRun $run, array $propertyConfig, IParameter|string $pattern): IParameter|string {
-		if ($this->searchProfile === null) {
+		if ($this->columns->searchProfile === null) {
 			return $pattern;
 		}
 
-		$matchType = $this->searchProfile->matchTypeFor(property: $propertyConfig);
+		$matchType = $this->columns->searchProfile->matchTypeFor(property: $propertyConfig);
 		if ($matchType !== PropertySearchProfileInterface::MATCH_EXACT
 			&& $matchType !== PropertySearchProfileInterface::MATCH_PREFIX
 		) {
@@ -6951,7 +6954,7 @@ class MagicSearchHandler {
 			)
 		);
 
-		return fn (string $property, string $field, string $alias): string => $this->relatedRows->joinReferenceForOrder(
+		return fn (string $property, string $field, string $alias): string => $this->access->relatedRows->joinReferenceForOrder(
 			target: $target,
 			reference: new ReferencedField(schema: $read->tableSearch->table->schema, property: $property, field: $field),
 			alias: $alias
@@ -7065,16 +7068,16 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
 	 */
 	private function requestLanguageChain(array $registerLanguages): array {
-		if ($this->languageService === null) {
+		if ($this->columns->languageService === null) {
 			return [];
 		}
 
 		$chain = [];
 		if ($registerLanguages === []) {
-			$chain[] = $this->languageService->getPreferredLanguage();
+			$chain[] = $this->columns->languageService->getPreferredLanguage();
 		}
 
-		foreach ($this->languageService->getAcceptedLanguages() as $accepted) {
+		foreach ($this->columns->languageService->getAcceptedLanguages() as $accepted) {
 			array_push($chain, ...$this->offeredCandidates(accepted: $accepted, offered: $registerLanguages));
 		}
 
@@ -7126,7 +7129,7 @@ class MagicSearchHandler {
 	 */
 	private function buildTranslatableSortSql(string $column, array $languages): string {
 		$codes    = $this->sortLanguageCodes(languages: $languages);
-		$platform = $this->db->getDatabasePlatform()::class;
+		$platform = $this->core->db->getDatabasePlatform()::class;
 		foreach (self::TRANSLATABLE_SORT_BUILDERS as $platformName => $builder) {
 			if (stripos($platform, $platformName) !== false) {
 				return $this->$builder(column: $column, codes: $codes);
@@ -7316,7 +7319,7 @@ class MagicSearchHandler {
 	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
 	 */
 	private function lowerSql(string $expression): string {
-		$platform = $this->db->getDatabasePlatform();
+		$platform = $this->core->db->getDatabasePlatform();
 		if (is_object($platform) === true && stripos($platform::class, 'PostgreSQL') !== false) {
 			return "LOWER(CAST({$expression} AS TEXT))";
 		}
@@ -7521,7 +7524,7 @@ class MagicSearchHandler {
 	 * @return void
 	 */
 	private function logUnconvertedRow(\Exception $e, array $context): void {
-		$this->logger->error(
+		$this->core->logger->error(
 			message: '[MagicSearchHandler] Failed to convert row to ObjectEntity',
 			context: [
 				'file' => __FILE__,
@@ -7588,7 +7591,7 @@ class MagicSearchHandler {
 	 */
 	private function convertRowValue(mixed $value, array $property): mixed {
 		$format = $property['format'];
-		$value  = $this->schemaTypeConverter->convertValue(value: $value, schemaType: $property['type']);
+		$value  = $this->core->schemaTypeConverter->convertValue(value: $value, schemaType: $property['type']);
 		if ($value === null || is_string($value) === false || $format === null) {
 			return $value;
 		}
@@ -7610,7 +7613,7 @@ class MagicSearchHandler {
 		}
 
 		if ($format === 'date-time') {
-			return $this->dateTimeNormalizer->formatDatabaseValueForIso8601($value);
+			return $this->core->dateTimeNormalizer->formatDatabaseValueForIso8601($value);
 		}
 
 		return $value;
@@ -7624,7 +7627,7 @@ class MagicSearchHandler {
 	 * @return string|null The date
 	 */
 	private function dateRowValue(string $value): ?string {
-		$normalised = $this->dateTimeNormalizer->normalize($value);
+		$normalised = $this->core->dateTimeNormalizer->normalize($value);
 		if ($normalised === null) {
 			return null;
 		}
@@ -7732,7 +7735,7 @@ class MagicSearchHandler {
 	 * @return bool True when the connection's platform class name contains 'PostgreSQL'.
 	 */
 	private function isPostgresPlatform(): bool {
-		return stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
+		return stripos($this->core->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 	}//end isPostgresPlatform()
 
 	/**

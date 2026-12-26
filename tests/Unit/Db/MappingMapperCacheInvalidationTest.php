@@ -46,7 +46,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -58,7 +58,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\OpenRegister\Db\MappingMapper
  * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
  * @uses \OCA\OpenRegister\Db\Mapping\MappingSlug
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
@@ -91,9 +91,11 @@ class MappingMapperCacheInvalidationTest extends TestCase {
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($this->cache);
 
+		$db           = $this->createMock(IDBConnection::class);
 		$this->mapper = new MappingMapper(
-			$this->createMock(IDBConnection::class),
-			new TenancyServices(
+			$db,
+			new MapperTenancy(
+				$db,
 				$this->createMock(OrganisationMapper::class),
 				$this->createMock(IUserSession::class),
 				$this->createMock(IGroupManager::class)

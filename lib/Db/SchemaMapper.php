@@ -2328,19 +2328,33 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$remembered = $this->findCache->all(multitenancy: $multitenancy);
 		if ($remembered === null) {
 			$this->readTrace()->record(method: 'findAllWith'.ucfirst($column).'Key');
-			$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED));
-			$qb->andWhere(
-				$qb->expr()->like(
-					$qb->expr()->castColumn(column: $column, type: IQueryBuilder::PARAM_STR),
-					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($key)) . '%', IQueryBuilder::PARAM_STR)
-				)
-			);
+			$qb = $this->mentioningQuery(mention: [$column, $key]);
 			$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
 			$remembered = $this->findEntities(query: $qb);
 		}
 
 		return array_values(array_filter($remembered, static fn ($schema): bool => $schema instanceof Schema));
 	}//end findAllMentioning()
+
+	/**
+	 * The listing query for schemas whose JSON column mentions a key.
+	 *
+	 * @param array{0: string, 1: string} $mention The column and the key it must mention.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function mentioningQuery(array $mention): IQueryBuilder {
+		[$column, $key] = $mention;
+		$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED));
+		$qb->andWhere(
+			$qb->expr()->like(
+				$qb->expr()->castColumn(column: $column, type: IQueryBuilder::PARAM_STR),
+				$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($key)) . '%', IQueryBuilder::PARAM_STR)
+			)
+		);
+
+		return $qb;
+	}//end mentioningQuery()
 
 	/**
 	 * Whether a list read asks for every row: no limit, offset, filter or search condition.

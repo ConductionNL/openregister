@@ -141,21 +141,41 @@ export function grantFromForm(form) {
 	const match = matchOf(form.match)
 	const rateLimit = rateLimitOf(form.rateLimit)
 
-	const errors = [
-		verbs.length === 0 ? 'verbs' : null,
-		/^\d{4}-\d{2}-\d{2}$/.test(date) ? null : 'expiresAt',
-		match === undefined ? 'match' : null,
-		rateLimit === undefined ? 'rateLimit' : null,
-	].filter((error) => error !== null)
+	const errors = formErrors({ verbs, date, match, rateLimit })
 	if (errors.length > 0) return { grant: null, errors }
 
-	const grant = { verbs, expiresAt: `${date}T23:59:59+00:00` }
-	const registers = slugs(form.registers)
-	const schemas = slugs(form.schemas)
-	if (registers !== null) grant.registers = registers
-	if (schemas !== null) grant.schemas = schemas
-	if (match !== null) grant.match = match
-	if (rateLimit !== null) grant.rateLimit = rateLimit
+	const base = { verbs, expiresAt: `${date}T23:59:59+00:00` }
+	return { grant: { ...base, ...optionalScope(form, { match, rateLimit }) }, errors: [] }
+}
 
-	return { grant, errors: [] }
+/**
+ * The error codes of a form's checked values, in the order the form shows them.
+ *
+ * @param {{verbs: string[], date: string, match: object|null|undefined, rateLimit: number|null|undefined}} values - the checked values
+ * @return {string[]} the error codes; empty when the form is valid
+ */
+function formErrors(values) {
+	return [
+		values.verbs.length === 0 ? 'verbs' : null,
+		/^\d{4}-\d{2}-\d{2}$/.test(values.date) ? null : 'expiresAt',
+		values.match === undefined ? 'match' : null,
+		values.rateLimit === undefined ? 'rateLimit' : null,
+	].filter((error) => error !== null)
+}
+
+/**
+ * The scope, row condition and rate limit a grant carries when the form set them.
+ *
+ * @param {object} form - the editor form
+ * @param {{match: object|null, rateLimit: number|null}} parsed - the parsed condition and limit
+ * @return {object} the optional grant fields that are set
+ */
+function optionalScope(form, parsed) {
+	const optional = {
+		registers: slugs(form.registers),
+		schemas: slugs(form.schemas),
+		match: parsed.match,
+		rateLimit: parsed.rateLimit,
+	}
+	return Object.fromEntries(Object.entries(optional).filter(([, value]) => value !== null))
 }

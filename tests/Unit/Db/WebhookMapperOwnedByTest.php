@@ -26,11 +26,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IAppConfig;
+use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Db\QueryPage
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Search\Db\ViewMapper
  * @uses \OCA\OpenRegister\Db\MappingMapper
@@ -70,7 +71,7 @@ class WebhookMapperOwnedByTest extends TestCase {
 
 		$this->mapper = new WebhookMapper(
 			$this->database->idbConnection(),
-			new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
+			new MapperTenancy($this->createMock(IDBConnection::class), $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
 			$appConfig
 		);
 

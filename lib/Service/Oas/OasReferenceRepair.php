@@ -55,12 +55,37 @@ class OasReferenceRepair {
 	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
 	 */
 	public function repairDocument(array &$oas): void {
+		$this->repairComponentSchemas(oas: $oas);
+		$this->repairPaths(oas: $oas);
+	}//end repairDocument()
+
+	/**
+	 * Repair every component schema of the document in place.
+	 *
+	 * @param array<string, mixed> $oas The document
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
+	 */
+	private function repairComponentSchemas(array &$oas): void {
 		foreach (array_keys($oas['components']['schemas'] ?? []) as $schemaName) {
 			if (is_array($oas['components']['schemas'][$schemaName]) === true) {
 				$this->repair(schema: $oas['components']['schemas'][$schemaName], context: 'components.schemas.' . $schemaName);
 			}
 		}
+	}//end repairComponentSchemas()
 
+	/**
+	 * Repair every operation of every path of the document in place.
+	 *
+	 * @param array<string, mixed> $oas The document
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
+	 */
+	private function repairPaths(array &$oas): void {
 		foreach (array_keys($oas['paths'] ?? []) as $pathName) {
 			if (is_array($oas['paths'][$pathName]) === false) {
 				continue;
@@ -70,7 +95,7 @@ class OasReferenceRepair {
 				$this->repairOperation(operation: $oas['paths'][$pathName][$method], context: 'paths.' . $pathName . '.' . $method);
 			}
 		}
-	}//end repairDocument()
+	}//end repairPaths()
 
 	/**
 	 * Repair the request-body and response schemas of one operation in place, for every media type.

@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\ICache;
@@ -41,7 +41,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  */
@@ -91,7 +91,8 @@ class MappingMapperDeleteTest extends TestCase {
 
 		return new MappingMapper(
 			$db,
-			new TenancyServices(
+			new MapperTenancy(
+				$db,
 				$this->createMock(OrganisationMapper::class),
 				$this->createMock(IUserSession::class),
 				$this->createMock(IGroupManager::class)

@@ -3543,6 +3543,10 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Handle update of existing object.
 	 *
+	 * The old state is captured BEFORE prepareObjectForUpdate modifies the
+	 * entity: event dispatching needs the old status. Not persisting means
+	 * nothing reached storage, so for a batching caller the row changed nothing.
+	 *
 	 * @param ObjectSaveCall $call           The save call: register, schema, data, `@self` data and flags.
 	 * @param ObjectEntity   $existingObject Existing object to update
 	 *
@@ -3553,54 +3557,92 @@ class SaveObject implements SaveObjectInterface {
 	private function handleObjectUpdate(ObjectSaveCall $call, ObjectEntity $existingObject): ObjectEntity {
 		self::refuseArchivedUpdate(existingObject: $existingObject);
 		$this->recordUpdateUniqueHints(call: $call, existingObject: $existingObject);
-
-		// Capture the old state BEFORE prepareObjectForUpdate modifies the entity:
-		// event dispatching needs the old status.
 		$oldObject = self::snapshotOf(object: $existingObject);
 		$oldObjectData = $oldObject->getObject();
-
 		$preparedObject = $this->prepareUpdatedObject(call: $call, existingObject: $existingObject);
-
-		// Decide the slug once, here: a stored one is frozen. updateObject() does
-		// not decide it again; `@self` is gone from the data there (#4037).
-		$sent = new ObjectPayload(data: $call->data, selfData: $call->selfData);
-		$this->decideSlug(
-			request: new SlugRequest(entity: $preparedObject, schema: $call->schema, clientSlug: $sent->clientSlug()),
-			stored: $oldObject->getSlug()
-		);
-
-		// A record that changes its own selectielijst category (DECISIONS row 48)
-		// is refused when that category has no row, re-derived while it is still
-		// active, and refused once it has been nominated.
-		$retentionService = $this->resolveRetentionService();
-		if ($retentionService !== null) {
-			$preparedObject = $retentionService->applyClassification(
-				update: new RecordUpdate(object: $preparedObject, schema: $call->schema, previousData: $oldObjectData)
-			);
-		}
-
-		// Not persisting: nothing reached storage, so for a batching caller the row changed nothing.
+		$this->decideUpdateSlug(call: $call, prepared: $preparedObject, stored: $oldObject);
+		$preparedObject = $this->classifiedForRetention(call: $call, prepared: $preparedObject, previousData: $oldObjectData);
 		if ($call->flags->persist === false) {
 			$this->recordUnpersistedOutcome(prepared: $preparedObject, stored: $oldObjectData);
 			return $preparedObject;
 		}
 
+		return $this->persistUpdate(call: $call, prepared: $preparedObject, oldObject: $oldObject);
+	}//end handleObjectUpdate()
+
+	/**
+	 * Decide the slug of an updated object once, here: a stored one is frozen.
+	 *
+	 * The update in updateObject() does not decide it again; `@self` is gone from the data there (#4037).
+	 *
+	 * @param ObjectSaveCall $call     The save call, for the sent data and schema.
+	 * @param ObjectEntity   $prepared The prepared object.
+	 * @param ObjectEntity   $stored   The snapshot of the stored object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function decideUpdateSlug(ObjectSaveCall $call, ObjectEntity $prepared, ObjectEntity $stored): void {
+		$sent = new ObjectPayload(data: $call->data, selfData: $call->selfData);
+		$this->decideSlug(
+			request: new SlugRequest(entity: $prepared, schema: $call->schema, clientSlug: $sent->clientSlug()),
+			stored: $stored->getSlug()
+		);
+	}//end decideUpdateSlug()
+
+	/**
+	 * The prepared object after its retention classification, when retention is available.
+	 *
+	 * A record that changes its own selectielijst category (DECISIONS row 48)
+	 * is refused when that category has no row, re-derived while it is still
+	 * active, and refused once it has been nominated.
+	 *
+	 * @param ObjectSaveCall       $call         The save call, for the schema.
+	 * @param ObjectEntity         $prepared     The prepared object.
+	 * @param array<string, mixed> $previousData The stored object's data.
+	 *
+	 * @return ObjectEntity The classified object.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function classifiedForRetention(ObjectSaveCall $call, ObjectEntity $prepared, array $previousData): ObjectEntity {
+		$retentionService = $this->resolveRetentionService();
+		if ($retentionService === null) {
+			return $prepared;
+		}
+
+		return $retentionService->applyClassification(
+			update: new RecordUpdate(object: $prepared, schema: $call->schema, previousData: $previousData)
+		);
+	}//end classifiedForRetention()
+
+	/**
+	 * Write the prepared update, settle orphans and record the save outcome.
+	 *
+	 * The outcome is recorded AFTER the write, so a cascade descendant saved inside
+	 * updateObject() cannot leave its outcome behind as this frame's answer. The
+	 * strict array comparison errs toward `updated` (a reordered property reads as
+	 * a change), never toward `unchanged`, the bucket a caller acts on by skipping work.
+	 *
+	 * @param ObjectSaveCall $call      The save call: register, schema, data and flags.
+	 * @param ObjectEntity   $prepared  The prepared object.
+	 * @param ObjectEntity   $oldObject The snapshot of the stored object.
+	 *
+	 * @return ObjectEntity The updated object.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function persistUpdate(ObjectSaveCall $call, ObjectEntity $prepared, ObjectEntity $oldObject): ObjectEntity {
 		$updatedObject = $this->updateObject(
-			update: new StoredObjectUpdate(register: $call->register, schema: $call->schema, data: $call->data, existingObject: $preparedObject),
+			update: new StoredObjectUpdate(register: $call->register, schema: $call->schema, data: $call->data, existingObject: $prepared),
 			options: new ObjectUpdateOptions(silent: $call->flags->silent, oldObject: $oldObject)
 		);
-
-		$this->settleOrphans(parent: (string)$preparedObject->getUuid());
-
-		// Recorded AFTER the write, so a cascade descendant saved inside
-		// updateObject() cannot leave its outcome behind as this frame's answer.
-		// The strict array comparison errs toward `updated` (a reordered property
-		// reads as a change), never toward `unchanged`, the bucket a caller acts
-		// on by skipping work.
+		$this->settleOrphans(parent: (string)$prepared->getUuid());
 		$this->lastSaveOutcome = self::updateOutcome(updated: $updatedObject, old: $oldObject);
 
 		return $updatedObject;
-	}//end handleObjectUpdate()
+	}//end persistUpdate()
 
 	/**
 	 * A copy of an object whose data array is copied too, so later changes
@@ -4039,59 +4081,112 @@ class SaveObject implements SaveObjectInterface {
 	 * over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectForCreation(ObjectEntity $objectEntity, ObjectCreation $creation): ObjectEntity {
-		$schema   = $creation->schema;
-		$payload  = $creation->payload;
-		$flags    = $creation->flags;
-		$data     = $payload->data;
-		$selfData = $payload->selfData;
+		$this->stampNewObjectSelf(objectEntity: $objectEntity, creation: $creation);
+		$preparedData = $this->fillNewObjectData(objectEntity: $objectEntity, creation: $creation);
+		$this->linkNewObject(objectEntity: $objectEntity, schema: $creation->schema);
+		$this->attributeNewObject(objectEntity: $objectEntity, creation: $creation);
+		$objectEntity->setRelations($this->preparedDataRelations(data: $preparedData, schema: $creation->schema));
 
-		// Set @self metadata properties.
-		$this->setSelfMetadata(objectEntity: $objectEntity, submission: new SelfSubmission(selfData: $selfData, actingUser: $flags->currentUser));
-		// An opted-in schema stores `@self.expires` (expired-object-sweep); this save already runs behind the update check.
-		ExpiryDeclaration::stampRequestedExpiry(schema: $schema, object: $objectEntity, selfData: $selfData);
+		return $objectEntity;
+	}//end prepareObjectForCreation()
 
-		// Start the object's version sequence. Nothing wrote this before, so on
-		// the magic tables (which carry no column default) every object read
-		// back a NULL version, and on the legacy table every object read back
-		// the same `0.0.1` forever. See ObjectVersionHandler.
+	/**
+	 * Set a new object's `@self` metadata, requested expiry, first version and identity.
+	 *
+	 * An opted-in schema stores `@self.expires` (expired-object-sweep); this save
+	 * already runs behind the update check. The version sequence starts here.
+	 * Nothing wrote it before, so on the magic tables (which carry no column
+	 * default) every object read back a NULL version, and on the legacy table
+	 * every object read back the same `0.0.1` forever. See ObjectVersionHandler.
+	 *
+	 * @param ObjectEntity   $objectEntity The new object.
+	 * @param ObjectCreation $creation     The creation: schema, payload and flags.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExpiryDeclaration is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function stampNewObjectSelf(ObjectEntity $objectEntity, ObjectCreation $creation): void {
+		$selfData = $creation->payload->selfData;
+		$this->setSelfMetadata(objectEntity: $objectEntity, submission: new SelfSubmission(selfData: $selfData, actingUser: $creation->flags->currentUser));
+		ExpiryDeclaration::stampRequestedExpiry(schema: $creation->schema, object: $objectEntity, selfData: $selfData);
 		$this->versionHandler->stampInitialVersion(entity: $objectEntity);
-
 		$this->stampNewIdentity(objectEntity: $objectEntity);
+	}//end stampNewObjectSelf()
 
-		// Prepare the data.
-		$preparedData = $this->prepareCascadeData(run: CascadeRun::forObject(parent: $objectEntity, data: $data), schema: $schema);
-
-		// Validate reference existence for properties with validateReference: true.
+	/**
+	 * Prepare a new object's data, check its references, set it and decide the name and slug.
+	 *
+	 * References are validated for properties with `validateReference: true`. The
+	 * name and description are hydrated from the schema configuration, and the slug
+	 * is decided after that, with the uuid known (#4037).
+	 *
+	 * @param ObjectEntity   $objectEntity The new object.
+	 * @param ObjectCreation $creation     The creation: schema, payload and flags.
+	 *
+	 * @return array The prepared data.
+	 *
+	 * @throws Exception If there is an error during preparation.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun and ReferencePropertyRun are stateless helpers over their arguments; there is nothing to inject.
+	 */
+	private function fillNewObjectData(ObjectEntity $objectEntity, ObjectCreation $creation): array {
+		$schema = $creation->schema;
+		$preparedData = $this->prepareCascadeData(run: CascadeRun::forObject(parent: $objectEntity, data: $creation->payload->data), schema: $schema);
 		$this->validateReferences(schema: $schema, run: ReferencePropertyRun::forSave(data: $preparedData, register: $objectEntity->getRegister()));
-
-		// Set the prepared data.
 		$objectEntity->setObject($preparedData);
-
-		// Hydrate name and description from schema configuration.
 		$this->hydrateNewObjectMetadata(objectEntity: $objectEntity, schema: $schema);
-
-		// Decide the slug after hydration, with the uuid known (#4037).
 		$this->decideSlug(
-			request: new SlugRequest(entity: $objectEntity, schema: $schema, clientSlug: $payload->clientSlug()),
+			request: new SlugRequest(entity: $objectEntity, schema: $schema, clientSlug: $creation->payload->clientSlug()),
 			stored: null
 		);
 
-		// Extract Nc* property references and populate linked entity metadata columns.
+		return $preparedData;
+	}//end fillNewObjectData()
+
+	/**
+	 * Fill a new object's linked entity columns and TMLO defaults.
+	 *
+	 * Nc* property references populate the linked entity metadata columns, and the
+	 * TMLO archival defaults apply when the register has TMLO enabled.
+	 *
+	 * @param ObjectEntity $objectEntity The new object.
+	 * @param Schema       $schema       The schema of the object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function linkNewObject(ObjectEntity $objectEntity, Schema $schema): void {
 		$this->properties->linkedEntityHandler->extractAndPopulate($objectEntity, $schema);
-
-		// Populate TMLO archival metadata defaults if register has TMLO enabled.
 		$this->populateTmloDefaults(objectEntity: $objectEntity, schema: $schema);
+	}//end linkNewObject()
 
+	/**
+	 * Give a new object its owner and its organisation.
+	 *
+	 * @param ObjectEntity   $objectEntity The new object.
+	 * @param ObjectCreation $creation     The schema, the payload with its @self metadata and the save flags.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function attributeNewObject(ObjectEntity $objectEntity, ObjectCreation $creation): void {
 		// Set owner from the active user session, or fall back to the system
 		// identifier when no session is active. See applyOwnerAttribution()
 		// for the system-context contract (openregister#1617).
-		$this->applyOwnerAttribution(objectEntity: $objectEntity, flags: $flags);
+		$this->applyOwnerAttribution(objectEntity: $objectEntity, flags: $creation->flags);
 
 		// Take the organisation from the property the schema names, when it names
 		// one (object-organisation-from-a-property). Before the fallback below on
 		// purpose: for such a schema the property IS the organisation, and falling
 		// back to the caller's active one is the disagreement the annotation removes.
-		$this->organisationFromProperty()->apply(object: $objectEntity, schema: $schema, selfData: $selfData);
+		$this->organisationFromProperty()->apply(object: $objectEntity, schema: $creation->schema, selfData: $creation->payload->selfData);
 
 		// Set organisation from active organisation if not already set.
 		// setSelfMetadata() (called above) only accepted a client-supplied @self.organisation
@@ -4099,13 +4194,8 @@ class SaveObject implements SaveObjectInterface {
 		// If setOrganisation() was NOT called there (non-member caller, or no @self.organisation
 		// provided at all), stamp the caller's active organisation here as the authoritative value.
 		// An organisation from trusted server code (SaveActor::$organisation) wins over all of it.
-		$this->applyNewObjectOrganisation(objectEntity: $objectEntity, trusted: $flags->organisation);
-
-		// Update object relations.
-		$objectEntity->setRelations($this->preparedDataRelations(data: $preparedData, schema: $schema));
-
-		return $objectEntity;
-	}//end prepareObjectForCreation()
+		$this->applyNewObjectOrganisation(objectEntity: $objectEntity, trusted: $creation->flags->organisation);
+	}//end attributeNewObject()
 
 	/**
 	 * Give a new object its uuid (unless the caller set one) and its URI.
@@ -4559,6 +4649,31 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Applies the client-writable @self fields that need no folder: owner refusal, status and organisation.
 	 *
+	 * The slug is not set here any more: ObjectSlugHandler::applyOnSave()
+	 * decides it after hydration, so the freeze and uniqueness rules see
+	 * the client slug and the stored one together (#4037).
+	 *
+	 * SECURITY (wave-7 CRITICAL C2): owner must NOT be set from the client-supplied
+	 * `@self` input. The sole authoritative setter is applyOwnerAttribution() which
+	 * stamps the session user's UID (or the configured system identifier for
+	 * background jobs) AFTER this method returns. Accepting an owner value here
+	 * would allow any caller to forge object ownership:
+	 * - For authenticated REST requests applyOwnerAttribution() would override it,
+	 * but the defence-in-depth is still worthwhile.
+	 * - For background / system contexts (no IUserSession user) applyOwnerAttribution
+	 * only fills in owner when it is empty, so a client-supplied value would
+	 * persist — that is the actual attack vector closed by this change.
+	 *
+	 * SILENTLY DROPPING IT IS NOT ENOUGH. A write that asks for an owner it
+	 * may not have was accepted with a 2xx and a different owner stored, so
+	 * the caller was told its request succeeded when the one thing it asked
+	 * for did not happen. It is now REFUSED, and the refusal names the
+	 * endpoint that does change an owner. See refuseOwnerClaim().
+	 *
+	 * Decision 180: `@self.status`. A client may create an object as a
+	 * draft and keep it one; it may not turn a saved object into a draft,
+	 * and only the form submit (after full validation) may leave draft.
+	 *
 	 * @param ObjectEntity $objectEntity The object entity to set metadata on.
 	 * @param array        $selfData     The @self metadata.
 	 *
@@ -4569,60 +4684,49 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function applyClientSelfData(ObjectEntity $objectEntity, array $selfData): void {
-		// The slug is not set here any more: ObjectSlugHandler::applyOnSave()
-		// decides it after hydration, so the freeze and uniqueness rules see
-		// the client slug and the stored one together (#4037).
-
-		// SECURITY (wave-7 CRITICAL C2): owner must NOT be set from client-supplied
-		// @self input. The sole authoritative setter is applyOwnerAttribution() which
-		// stamps the session user's UID (or the configured system identifier for
-		// background jobs) AFTER this method returns. Accepting an owner value here
-		// would allow any caller to forge object ownership:
-		// - For authenticated REST requests applyOwnerAttribution() would override it,
-		// but the defence-in-depth is still worthwhile.
-		// - For background / system contexts (no IUserSession user) applyOwnerAttribution
-		// only fills in owner when it is empty, so a client-supplied value would
-		// persist — that is the actual attack vector closed by this change.
-		//
-		// SILENTLY DROPPING IT IS NOT ENOUGH. A write that asks for an owner it
-		// may not have was accepted with a 2xx and a different owner stored, so
-		// the caller was told its request succeeded when the one thing it asked
-		// for did not happen. It is now REFUSED, and the refusal names the
-		// endpoint that does change an owner. See refuseOwnerClaim().
 		$this->refuseOwnerClaim(objectEntity: $objectEntity, selfData: $selfData);
-
-		// Decision 180: `@self.status`. A client may create an object as a
-		// draft and keep it one; it may not turn a saved object into a draft,
-		// and only the form submit (after full validation) may leave draft.
 		$objectEntity->setStatus((new DraftStatusPolicy())->resolveStatus(entity: $objectEntity, selfData: $selfData));
-
-		// SECURITY (wave-11 SB1 / wave-12 Fix 3): organisation must only be accepted from
-		// @self when the caller is an admin or has verified membership in that organisation.
-		// Blindly applying a client-supplied organisation UUID allows any authenticated
-		// user to plant data inside another tenant's view (cross-tenant data injection).
-		//
-		// Wave-12 closed SB1 with an admin-ONLY gate; this lineage later widened the
-		// allow-list to admins OR verified members of the requested organisation. That
-		// widening does not reopen SB1: hasAccessToOrganisation() verifies the caller
-		// actually belongs to the target organisation, so a caller can still never plant
-		// data in a tenant they are not a member of — which is the vector SB1 describes.
-		// The admin arm delegates to wave-12's callerIsAdmin() helper, which is the same
-		// session-user + IGroupManager check this lineage had inlined, additionally
-		// hardened against IGroupManager throwing.
-		if (array_key_exists('organisation', $selfData) === true
-			&& empty($selfData['organisation']) === false
-		) {
-			// Only allow admin, or callers who actually belong to the requested organisation.
-			if ($this->callerIsAdmin() === true
-				|| $this->tenancy->organisationService->hasAccessToOrganisation($selfData['organisation']) === true
-			) {
-				$objectEntity->setOrganisation($selfData['organisation']);
-			}
-
-			// Non-member callers silently fall through; prepareObjectForCreation() will
-			// stamp the caller's active organisation via getOrganisationForNewEntity().
-		}
+		$this->applyClientOrganisation(objectEntity: $objectEntity, selfData: $selfData);
 	}//end applyClientSelfData()
+
+	/**
+	 * Applies `@self.organisation` when the caller is an admin or a member of that organisation.
+	 *
+	 * SECURITY (wave-11 SB1 / wave-12 Fix 3): organisation must only be accepted from
+	 * `@self` when the caller is an admin or has verified membership in that organisation.
+	 * Blindly applying a client-supplied organisation UUID allows any authenticated
+	 * user to plant data inside another tenant's view (cross-tenant data injection).
+	 *
+	 * Wave-12 closed SB1 with an admin-ONLY gate; this lineage later widened the
+	 * allow-list to admins OR verified members of the requested organisation. That
+	 * widening does not reopen SB1: hasAccessToOrganisation() verifies the caller
+	 * actually belongs to the target organisation, so a caller can still never plant
+	 * data in a tenant they are not a member of — which is the vector SB1 describes.
+	 * The admin arm delegates to wave-12's callerIsAdmin() helper, which is the same
+	 * session-user + IGroupManager check this lineage had inlined, additionally
+	 * hardened against IGroupManager throwing.
+	 *
+	 * Non-member callers silently fall through; prepareObjectForCreation() will
+	 * stamp the caller's active organisation via getOrganisationForNewEntity().
+	 *
+	 * @param ObjectEntity $objectEntity The object entity to set the organisation on.
+	 * @param array        $selfData     The @self metadata.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function applyClientOrganisation(ObjectEntity $objectEntity, array $selfData): void {
+		if (empty($selfData['organisation']) === true) {
+			return;
+		}
+
+		if ($this->callerIsAdmin() === true
+			|| $this->tenancy->organisationService->hasAccessToOrganisation($selfData['organisation']) === true
+		) {
+			$objectEntity->setOrganisation($selfData['organisation']);
+		}
+	}//end applyClientOrganisation()
 
 	/**
 	 * Binds the folder @self asks for, after the access check when it names a folder id.
@@ -5294,6 +5398,12 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Prepares the run's object data by applying all necessary transformations.
 	 *
+	 * The name cache is filled with the parent object's name before cascading, so
+	 * that sub-objects (e.g., koppelingen) resolving relation fields (e.g.,
+	 * {{ moduleA }}) through the name template find the parent's name even though
+	 * the parent has not been persisted yet. Without this, cascaded sub-objects
+	 * fall back to showing the raw UUID as the name.
+	 *
 	 * @param CascadeRun $run    The pass: the object entity as parent, and the object data.
 	 * @param Schema     $schema The schema of the object.
 	 *
@@ -5302,63 +5412,105 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception If there is an error during preparation.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DefaultValueContext is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function prepareCascadeData(CascadeRun $run, Schema $schema): array {
 		$objectEntity = $run->parent;
-		// Sanitize empty strings after validation but before cascading operations.
-		// This prevents empty values from causing issues in downstream processing.
-		$data = $this->sanitizedForCascade(data: $run->data, schema: $schema);
+		$data = $this->incomingCascadeData(run: $run, schema: $schema);
+		$this->preCacheParentName(run: $run, schema: $schema);
+		$data = $this->cascadeAndWriteBack(run: $run, schema: $schema, data: $data);
 
-		// An image is stored in its object form, whichever form it was sent in.
+		return $this->finishedCascadeData(objectEntity: $objectEntity, schema: $schema, data: $data);
+	}//end prepareCascadeData()
+
+	/**
+	 * The run's incoming data, sanitized and with images in object form, set on the run.
+	 *
+	 * Empty strings are sanitized after validation but before cascading, so they
+	 * cause no issues downstream. An image is stored in its object form, whichever
+	 * form it was sent in. Removed references are only cleaned up when the schema
+	 * opts in; the stored data is read before the name pre-cache overwrites the
+	 * entity's data with the incoming data.
+	 *
+	 * @param CascadeRun $run    The pass: the object entity as parent, and the object data.
+	 * @param Schema     $schema The schema of the object.
+	 *
+	 * @return array The incoming data.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function incomingCascadeData(CascadeRun $run, Schema $schema): array {
+		$data = $this->sanitizedForCascade(data: $run->data, schema: $schema);
 		$data = (new ImageObjectForm())->apply(data: $data, properties: $schema->getProperties());
 
-		// Removed references are only cleaned up when the schema opts in. Read before
-		// the pre-cache below overwrites the entity's data with the incoming data.
 		$run->data = $data;
 		if (($schema->getConfiguration()['orphanCleanup'] ?? false) === true) {
-			$run->stored = $objectEntity->getObject();
+			$run->stored = $run->parent->getObject();
 		}
 
-		// Pre-populate the name cache with the parent object's name before cascading.
-		// This ensures that when sub-objects (e.g., koppelingen) resolve relation fields
-		// (e.g., {{ moduleA }}) via the name template, they can find the parent's name
-		// in the cache even though the parent hasn't been persisted to the database yet.
-		// Without this, cascaded sub-objects fall back to showing the raw UUID as the name.
-		$this->preCacheParentName(run: $run, schema: $schema);
+		return $data;
+	}//end incomingCascadeData()
 
-		// Apply cascading operations. Both write OTHER objects, so a dry run skips
-		// them and keeps the nested values as they were sent.
-		if ($this->previewing === false) {
-			$data = $this->cascadeObjects(run: $run, schema: $schema);
-			$writeBack = new CascadeRun();
-			$writeBack->parent = $objectEntity;
-			$writeBack->data = $data;
-			$data = $this->inverseWriteBack()->write(run: $writeBack, schema: $schema);
+	/**
+	 * The data after cascading its nested objects and writing inverse relations back.
+	 *
+	 * Both steps write OTHER objects, so a dry run skips them and keeps the nested
+	 * values as they were sent.
+	 *
+	 * @param CascadeRun $run    The pass, its data set to the incoming data.
+	 * @param Schema     $schema The schema of the object.
+	 * @param array      $data   The incoming data.
+	 *
+	 * @return array The data, with nested objects replaced by their references.
+	 *
+	 * @throws Exception If a cascaded save fails.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function cascadeAndWriteBack(CascadeRun $run, Schema $schema, array $data): array {
+		if ($this->previewing === true) {
+			return $data;
 		}
 
+		$writeBack = new CascadeRun();
+		$writeBack->parent = $run->parent;
+		$writeBack->data = $this->cascadeObjects(run: $run, schema: $schema);
+
+		return $this->inverseWriteBack()->write(run: $writeBack, schema: $schema);
+	}//end cascadeAndWriteBack()
+
+	/**
+	 * The data with defaults and computed values filled in and flagged properties encrypted.
+	 *
+	 * Properties flagged `x-openregister-encrypted: true` (field-level-object-encryption)
+	 * are encrypted LAST, before the entity is persisted: every transform before it
+	 * (cascading, defaults, computed fields) needs the plaintext value, and nothing
+	 * after it does. Relation scanning treats an opaque ciphertext string like any
+	 * other non-reference scalar, and the mapper insert/update writes exactly what it
+	 * is given. Schema validation already ran on plaintext upstream in
+	 * ObjectService::saveObject(), before this handler is ever invoked.
+	 *
+	 * @param ObjectEntity $objectEntity The object being saved.
+	 * @param Schema       $schema       The schema of the object.
+	 * @param array        $data         The cascaded data.
+	 *
+	 * @return array The finished data.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DefaultValueContext is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function finishedCascadeData(ObjectEntity $objectEntity, Schema $schema, array $data): array {
 		$data = $this->propertyDefaults()->forSave(
 			schema: $schema,
 			context: DefaultValueContext::ofSave(objectEntity: $objectEntity, data: $data)
 		);
-
 		$data = $this->computedOnSave(data: $data, schema: $schema);
-
-		// Encrypt properties flagged `x-openregister-encrypted: true` (field-level-
-		// object-encryption). This is the LAST step before the entity is persisted —
-		// every transform above (cascading, defaults, computed fields) needs the
-		// plaintext value to operate correctly, and nothing after this point needs
-		// it: relation scanning treats an opaque ciphertext string like any other
-		// non-reference scalar, and the mapper insert/update writes exactly what it
-		// is given. Schema validation already ran on plaintext upstream in
-		// ObjectService::saveObject(), before this handler is ever invoked.
 		if ($this->values->fieldEncryption !== null) {
 			$data = $this->values->fieldEncryption->encryptProperties(data: $data, schema: $schema);
 		}
 
 		return $data;
-	}//end prepareCascadeData()
+	}//end finishedCascadeData()
 
 	/**
 	 * The object data with empty values sanitized, before any cascading.

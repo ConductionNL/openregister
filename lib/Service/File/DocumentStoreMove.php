@@ -162,7 +162,7 @@ class DocumentStoreMove {
 		}
 
 		if ($target->options->dryRun === true) {
-			$this->survey(folder: $source, target: $target, outcome: $outcome);
+			$this->survey(folder: $source, dryRun: ['target' => $target, 'outcome' => $outcome]);
 			return $outcome;
 		}
 
@@ -862,23 +862,22 @@ class DocumentStoreMove {
 	/**
 	 * Count what a dry run would move and name what would stop it.
 	 *
-	 * @param Folder              $folder  A source folder.
-	 * @param DocumentMoveTarget  $target  Whether the target keeps earlier versions, and the run's switches.
-	 * @param DocumentMoveOutcome $outcome Counts and refusals.
+	 * @param Folder                                                          $folder A source folder.
+	 * @param array{target: DocumentMoveTarget, outcome: DocumentMoveOutcome} $dryRun The target and run switches; the counts and refusals.
 	 *
 	 * @return void
 	 */
-	private function survey(Folder $folder, DocumentMoveTarget $target, DocumentMoveOutcome $outcome): void {
-		$outcome->folders++;
-		$this->shareCarrier->surveyShares(node: $folder, outcome: $outcome);
+	private function survey(Folder $folder, array $dryRun): void {
+		$dryRun['outcome']->folders++;
+		$this->shareCarrier->surveyShares(node: $folder, outcome: $dryRun['outcome']);
 		foreach ($folder->getDirectoryListing() as $child) {
 			if ($child instanceof Folder === true) {
-				$this->survey(folder: $child, target: $target, outcome: $outcome);
+				$this->survey(folder: $child, dryRun: $dryRun);
 				continue;
 			}
 
 			if ($child instanceof File === true) {
-				$this->surveyFile(file: $child, target: $target, outcome: $outcome);
+				$this->surveyFile(file: $child, dryRun: $dryRun);
 			}
 		}
 	}//end survey()
@@ -886,13 +885,13 @@ class DocumentStoreMove {
 	/**
 	 * Count one file, its earlier versions and shares in a dry run, and name what would stop it.
 	 *
-	 * @param File                $file    The file.
-	 * @param DocumentMoveTarget  $target  Whether the target keeps earlier versions, and the run's switches.
-	 * @param DocumentMoveOutcome $outcome Counts and refusals.
+	 * @param File                                                            $file   The file.
+	 * @param array{target: DocumentMoveTarget, outcome: DocumentMoveOutcome} $dryRun The target and run switches; the counts and refusals.
 	 *
 	 * @return void
 	 */
-	private function surveyFile(File $file, DocumentMoveTarget $target, DocumentMoveOutcome $outcome): void {
+	private function surveyFile(File $file, array $dryRun): void {
+		['target' => $target, 'outcome' => $outcome] = $dryRun;
 		$outcome->files++;
 		$versions = $this->content->versions->versionsOf(file: $file);
 		$count = count($versions);

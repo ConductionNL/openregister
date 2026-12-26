@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -105,9 +106,7 @@ class AgentMapperWritePathTest extends TestCase {
 
 		return new AgentMapper(
 			new AgentMapperPlatform($db, $events),
-			$this->createMock(OrganisationMapperInterface::class),
-			$session,
-			$groups
+			new MapperTenancy($db, $this->createMock(OrganisationMapperInterface::class), $session, $groups)
 		);
 	}//end mapper()
 

@@ -475,8 +475,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 		// resolveMethod delegates unknown methods to AnonymisationBackendService.
 		// Return a BackendState that echoes the unknown method so detectEntities
 		// throws per chunk, which processSourceChunks catches and continues.
-		$this->anonymisationBackendService->method('getState')
-			->willReturn(new BackendState(false, 'unknown_method', 'unknown_method', []));
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('unknown_method');
 
 		$this->logger->expects($this->atLeastOnce())
 			->method('error');
@@ -564,6 +563,8 @@ class EntityRecognitionHandlerTest extends TestCase {
 	}
 
 	public function testExtractFromChunkWithUnknownMethodFallsBackToRegex(): void {
+		// The backend resolves an unknown method to the effective one, here regex.
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('regex');
 		// Since resolveMethod() was added, unknown methods fall back to regex
 		// instead of throwing. "Some text here" contains no PII patterns.
 		$chunk = $this->createChunk(1, 'Some text here');
@@ -578,8 +579,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 
 		// resolveMethod delegates unknown methods to AnonymisationBackendService.
 		// Return a BackendState that echoes the unknown method so detectEntities throws.
-		$this->anonymisationBackendService->method('getState')
-			->willReturn(new BackendState(false, 'nonexistent', 'nonexistent', []));
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('nonexistent');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Unknown detection method: nonexistent');
@@ -1040,6 +1040,8 @@ class EntityRecognitionHandlerTest extends TestCase {
 	// =========================================================================
 
 	public function testDetectEntitiesUnknownMethodFallsBackToRegex(): void {
+		// The backend resolves an unknown method to the effective one, here regex.
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('regex');
 		// Since resolveMethod() was added, unknown methods fall back to regex
 		// instead of throwing. "some text" contains no PII patterns.
 		$result = $this->invokePrivateMethod('detectEntities', [new EntityDetectionQuery('some text', null, 0.5), 'foobar']);
@@ -1050,8 +1052,7 @@ class EntityRecognitionHandlerTest extends TestCase {
 	public function testDetectEntitiesThrowsOnUnknownMethod(): void {
 		// resolveMethod delegates unknown methods to AnonymisationBackendService.
 		// Return a BackendState that echoes the unknown method so detectEntities throws.
-		$this->anonymisationBackendService->method('getState')
-			->willReturn(new BackendState(false, 'foobar', 'foobar', []));
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('foobar');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Unknown detection method: foobar');

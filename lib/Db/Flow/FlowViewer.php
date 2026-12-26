@@ -97,6 +97,17 @@ final readonly class FlowViewer {
 	}//end mayEdit()
 
 	/**
+	 * The groups a share may name to reach this caller: their own groups plus everyone.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function sharingGroups(): array {
+		return FlowShares::withEveryone(groupIds: $this->groupIds);
+	}//end sharingGroups()
+
+	/**
 	 * Whether the caller may run this flow: owner, or a `run` share.
 	 *
 	 * @param Flow $flow The flow.

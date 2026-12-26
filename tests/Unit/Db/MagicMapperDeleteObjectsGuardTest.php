@@ -90,4 +90,40 @@ class MagicMapperDeleteObjectsGuardTest extends TestCase {
 
 		$this->assertSame([['count' => 1, 'uuids' => ['free']]], $results);
 	}//end testAMissingRowIsStillSkipped()
+
+	/**
+	 * Objects of one register but two schemas are deleted per table, each table once.
+	 *
+	 * @return void
+	 */
+	public function testObjectsAreDeletedPerRegisterAndSchema(): void {
+		$register = new Register();
+		$register->setId(1);
+		$tasks = new Schema();
+		$tasks->setId(2);
+		$notes = new Schema();
+		$notes->setId(3);
+		$schemaOf = ['t1' => $tasks, 'n1' => $notes, 't2' => $tasks];
+
+		$mapper = $this->createPartialMock(MagicMapper::class, ['findAcrossAllSources', 'assertDeletable', 'deleteObjectsByUuids']);
+		$mapper->method('findAcrossAllSources')->willReturnCallback(
+			static function (string $identifier) use ($register, $schemaOf): array {
+				$object = new ObjectEntity();
+				$object->setUuid($identifier);
+				return ['object' => $object, 'register' => $register, 'schema' => $schemaOf[$identifier]];
+			}
+		);
+		$calls = [];
+		$mapper->method('deleteObjectsByUuids')->willReturnCallback(
+			static function (Register $register, Schema $schema, array $uuids, bool $hardDelete) use (&$calls): int {
+				$calls[] = [$schema->getId(), $uuids, $hardDelete];
+				return count($uuids);
+			}
+		);
+
+		$results = $mapper->deleteObjects(uuids: ['t1', 'n1', 't2'], hardDelete: true);
+
+		$this->assertSame([[2, ['t1', 't2'], true], [3, ['n1'], true]], $calls);
+		$this->assertSame([['count' => 2, 'uuids' => ['t1', 't2']], ['count' => 1, 'uuids' => ['n1']]], $results);
+	}//end testObjectsAreDeletedPerRegisterAndSchema()
 }//end class

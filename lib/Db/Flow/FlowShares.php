@@ -102,7 +102,6 @@ final class FlowShares {
 				$byPrincipal[$key] = $clean;
 			}
 		}
-
 		return array_values($byPrincipal);
 	}//end normalise()
 
@@ -135,15 +134,12 @@ final class FlowShares {
 		}
 
 		$type = self::entryType(entry: $entry, index: $index);
-
-		$id = ($entry['id'] ?? null);
+		$id   = ($entry['id'] ?? null);
 		if (self::isPrincipalName(value: $id) === false) {
 			throw new InvalidArgumentException(sprintf('Share entry %s: id must be a non-empty name without commas.', $index));
 		}
 
-		$permission = self::entryPermission(entry: $entry, index: $index);
-
-		return ['type' => $type, 'id' => trim($id), 'permission' => $permission];
+		return ['type' => $type, 'id' => trim($id), 'permission' => self::entryPermission(entry: $entry, index: $index)];
 	}//end entry()
 
 	/**
@@ -264,7 +260,7 @@ final class FlowShares {
 	 * @return bool True when the entry grants it.
 	 */
 	private static function entryGrants(mixed $entry, array $ask): bool {
-		if (is_array($entry) === false || self::names(entry: $entry, uid: $ask['uid'], groups: $ask['groups']) === false) {
+		if (is_array($entry) === false || self::names(entry: $entry, ask: $ask) === false) {
 			return false;
 		}
 
@@ -290,21 +286,20 @@ final class FlowShares {
 	/**
 	 * Whether one entry names the caller, directly or through a group.
 	 *
-	 * @param array              $entry  The entry.
-	 * @param string             $uid    The caller.
-	 * @param array<int, string> $groups The caller's groups, everyone included.
+	 * @param array                                                               $entry The entry.
+	 * @param array{uid: string, groups: array<int, string>, permission: string} $ask   The caller, their groups (everyone included) and the permission.
 	 *
 	 * @return bool
 	 */
-	private static function names(array $entry, string $uid, array $groups): bool {
+	private static function names(array $entry, array $ask): bool {
 		$id = ($entry['id'] ?? null);
 		if (is_string($id) === false || $id === '') {
 			return false;
 		}
 
 		return match ($entry['type'] ?? null) {
-			self::TYPE_USER => $id === $uid,
-			self::TYPE_GROUP => in_array($id, $groups, true),
+			self::TYPE_USER => $id === $ask['uid'],
+			self::TYPE_GROUP => in_array($id, $ask['groups'], true),
 			default => false,
 		};
 	}//end names()

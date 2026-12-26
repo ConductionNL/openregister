@@ -768,9 +768,7 @@ class CaseUnitsGoldenTest extends TestCase {
 		$out['system read none'] = self::attempt(static fn (): array => $service->getPlanAsSystem(objectUuid: self::THIRD, app: 'dossiq'));
 		$out['ensure'] = self::attempt(
 			static fn (): array => $service->ensureItems(
-				objectUuid: self::THIRD,
-				registerId: 1,
-				schemaId: 2,
+				anchor: new CaseAnchor(objectUuid: self::THIRD, registerId: 1, schemaId: 2),
 				definition: CasePlanEnsurerTest::migrated(),
 				history: [],
 				app: 'dossiq'
@@ -778,9 +776,7 @@ class CaseUnitsGoldenTest extends TestCase {
 		);
 		$out['ensure bad app'] = self::attempt(
 			static fn (): array => $service->ensureItems(
-				objectUuid: self::THIRD,
-				registerId: 1,
-				schemaId: 2,
+				anchor: new CaseAnchor(objectUuid: self::THIRD, registerId: 1, schemaId: 2),
 				definition: CasePlanEnsurerTest::migrated(),
 				history: [],
 				app: '9x'

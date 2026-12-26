@@ -35,8 +35,7 @@ use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
 use OCA\OpenRegister\Exception\TextDisclosureNotRecordedException;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
-use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
+use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
 use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
@@ -1224,20 +1223,20 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * Guards against the removed `auto` sentinel (which legacy installs may still
 	 * have stored) and any unknown/empty value by deferring to the single source
-	 * of truth — `AnonymisationBackendService::getState()->effectiveMethod` — which
+	 * of truth — `AnonymisationInterface::effectiveMethod()` — which
 	 * applies the availability/precedence rules. Concrete known methods pass through.
 	 *
 	 * @param string $method The requested method.
 	 *
-	 * @return string A concrete method from BackendMethodsInterface::METHODS.
+	 * @return string A concrete method from AnonymisationMethodsInterface::METHODS.
 	 */
 	private function resolveMethod(string $method): string {
-		if (in_array($method, BackendMethodsInterface::METHODS, true) === true) {
+		if (in_array($method, AnonymisationMethodsInterface::METHODS, true) === true) {
 			return $method;
 		}
 
 		try {
-			return $this->backends->anonymiser->getState()->effectiveMethod;
+			return $this->backends->anonymiser->effectiveMethod();
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[EntityRecognitionHandler] Could not resolve method "' . $method . '", falling back to regex: ' . $e->getMessage(),

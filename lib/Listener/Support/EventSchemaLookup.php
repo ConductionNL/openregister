@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Support;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -35,11 +35,11 @@ final class EventSchemaLookup {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and object-table mappers.
-	 * @param LoggerInterface        $logger  Where a lookup or handling failure is reported.
+	 * @param RegisterSchemaCatalogInterface $catalog The register, schema and object-table mappers.
+	 * @param LoggerInterface                $logger  Where a lookup or handling failure is reported.
 	 */
 	public function __construct(
-		public readonly SchemaCatalogInterface $catalog,
+		public readonly RegisterSchemaCatalogInterface $catalog,
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

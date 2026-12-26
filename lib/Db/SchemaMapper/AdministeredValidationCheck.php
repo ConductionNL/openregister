@@ -54,12 +54,8 @@ final class AdministeredValidationCheck {
 			return;
 		}
 
-		$declared = [];
-		foreach (array_keys($schema->getProperties()) as $property) {
-			$declared[] = (string)$property;
-		}
-
-		$refusal = (new AdministeredValidations())->refusalFor(annotation: $annotation, declaredProperties: $declared);
+		$declared = array_map('strval', array_keys($schema->getProperties()));
+		$refusal  = (new AdministeredValidations())->refusalFor(annotation: $annotation, declaredProperties: $declared);
 		if ($refusal !== null) {
 			// Same message AnnotationFaults::refuseWith() builds; thrown here so this Processes check names no Core helper.
 			throw new Exception(AdministeredValidations::ANNOTATION . ': ' . $refusal);

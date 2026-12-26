@@ -21,7 +21,6 @@ use OCA\OpenRegister\Controller\DsarCaseController;
 use OCA\OpenRegister\Controller\Support\DsarCaseCases;
 use OCA\OpenRegister\Controller\Support\DsarCaseControllerServices;
 use OCA\OpenRegister\Controller\Support\DsarCaseDisclosure;
-use OCA\OpenRegister\Controller\Support\DsarCasePlatform;
 use OCA\OpenRegister\Controller\Support\DsarCaseRegistries;
 use OCA\OpenRegister\Db\LockTerms;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -63,7 +62,6 @@ use RuntimeException;
 #[UsesClass(DsarCaseCases::class)]
 #[UsesClass(DsarCaseDisclosure::class)]
 #[UsesClass(DsarCaseRegistries::class)]
-#[UsesClass(DsarCasePlatform::class)]
 #[UsesClass(FieldRedaction::class)]
 #[UsesClass(ObjectSaveOptions::class)]
 #[UsesClass(ObjectFindTarget::class)]

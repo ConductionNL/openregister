@@ -78,9 +78,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 		$history = (array) ($definition['history'] ?? []);
 		unset($definition['history']);
 		$result = $this->plans->ensureItems(
-			objectUuid: $caseUuid,
-			registerId: (int) $object->getRegister(),
-			schemaId: (int) $object->getSchema(),
+			anchor: new CaseAnchor(objectUuid: $caseUuid, registerId: (int) $object->getRegister(), schemaId: (int) $object->getSchema()),
 			definition: $definition,
 			history: $history,
 			app: $app

@@ -75,11 +75,7 @@ final class TokenCeiling {
 	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
 	public function predicate(RbacAccessCall $call): ?string {
-		if (is_array(($call->authorization[TokenGrantNarrower::MARKER] ?? null)) === false) {
-			return self::NONE;
-		}
-
-		if ($this->narrower->markerPermits(authorization: $call->authorization, action: $call->action) === false) {
+		if ($this->markerPermits(call: $call) === false) {
 			return self::NONE;
 		}
 
@@ -94,6 +90,21 @@ final class TokenCeiling {
 
 		return ($this->compiler->matchConditions(block: $match, columnPrefix: $call->columnPrefix) ?? self::NONE);
 	}//end predicate()
+
+	/**
+	 * Whether the call carries a token grant marker that permits its action.
+	 *
+	 * @param RbacAccessCall $call The call, its authorization resolved.
+	 *
+	 * @return bool True when the marker is there and permits the action.
+	 */
+	private function markerPermits(RbacAccessCall $call): bool {
+		if (is_array(($call->authorization[TokenGrantNarrower::MARKER] ?? null)) === false) {
+			return false;
+		}
+
+		return $this->narrower->markerPermits(authorization: $call->authorization, action: $call->action);
+	}//end markerPermits()
 
 	/**
 	 * Whether the ceiling refuses one action on one object.

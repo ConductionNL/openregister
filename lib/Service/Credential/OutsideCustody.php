@@ -279,15 +279,7 @@ final class OutsideCustody {
 
 			$data = $stored->jsonSerialize();
 			unset($data['@self']);
-			$this->sources->objectService->saveObject(
-				object: array_merge($data, ['lastError' => self::READ_FAILED]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-					uuid: $stored->getUuid()
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->saveCredential(stored: $stored, data: array_merge($data, ['lastError' => self::READ_FAILED]));
 		} catch (Throwable $e) {
 			$this->logger->warning('[CredentialBroker] could not record the outside vault failure on ' . $credentialId);
 		}//end try
@@ -328,19 +320,31 @@ final class OutsideCustody {
 				unset($data['lastError']);
 			}
 
-			$this->sources->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-					uuid: $stored->getUuid()
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->saveCredential(stored: $stored, data: $data);
 		} catch (Throwable $e) {
 			$this->logger->warning('[CredentialBroker] could not record the outside vault read on ' . $credentialId);
 		}//end try
 	}//end recordRead()
+
+	/**
+	 * Write the credential's data back under its own uuid, outside RBAC and multitenancy.
+	 *
+	 * @param ObjectEntity         $stored The stored credential.
+	 * @param array<string, mixed> $data   Its data, without `@self`.
+	 *
+	 * @return void
+	 */
+	private function saveCredential(ObjectEntity $stored, array $data): void {
+		$this->sources->objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				uuid: $stored->getUuid()
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveCredential()
 
 	/**
 	 * Whether a stored `lastReadAt` is younger than {@see READ_STAMP_INTERVAL}.

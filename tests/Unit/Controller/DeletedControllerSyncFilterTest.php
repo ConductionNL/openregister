@@ -19,6 +19,7 @@ use OCA\OpenRegister\Controller\Support\DeletedAccess;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DeletedStore;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -76,9 +77,9 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		// The trash list reads its page and total in one walk; here that walk answers what this test's
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
-				'objects' => $this->objects->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
-				'total'   => $this->objects->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcrossAllMagicTables($page->limit, $page->offset, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
 		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
@@ -305,9 +306,9 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		// The trash list reads its page and total in one walk; here that walk answers what this test's
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
-				'objects' => $this->objects->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
-				'total'   => $this->objects->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcrossAllMagicTables($page->limit, $page->offset, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
 		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(

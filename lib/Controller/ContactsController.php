@@ -29,13 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\ContactDetails;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\PersonLinkChange;
-use OCA\OpenRegister\Service\PersonLinkRef;
-use OCA\OpenRegister\Service\PersonLinkTarget;
-use OCA\OpenRegister\Service\ContactPlacement;
-use OCA\OpenRegister\Service\ContactServiceInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\PersonLinkServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -50,20 +44,6 @@ use Psr\Log\LoggerInterface;
  * @package  OCA\OpenRegister\Controller
  */
 class ContactsController extends Controller {
-
-	/**
-	 * Contact service.
-	 *
-	 * @var ContactServiceInterface
-	 */
-	private readonly ContactServiceInterface $contactService;
-
-	/**
-	 * People on objects: the write surface for user and contact links.
-	 *
-	 * @var PersonLinkServiceInterface
-	 */
-	private readonly PersonLinkServiceInterface $personLinks;
 
 	/**
 	 * Object service.
@@ -94,8 +74,6 @@ class ContactsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 
-		$this->contactService = $services->domain->contactService;
-		$this->personLinks = $services->platform->personLinks;
 		$this->objectService = $services->domain->objectService;
 	}//end __construct()
 
@@ -116,7 +94,7 @@ class ContactsController extends Controller {
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->listing(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->contactsOf(object: $object));
+		return $this->listing(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->services->links()->listFor(object: $object));
 	}//end index()
 
 	/**
@@ -145,7 +123,10 @@ class ContactsController extends Controller {
 	public function create(string $register, string $schema, string $id): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->withWritableObject(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->linkedContact(object: $object));
+		return $this->withWritableObject(
+			ref: $ref,
+			handler: fn (ObjectEntity $object): JSONResponse => $this->services->links()->link(object: $object, data: $this->request->getParams())
+		);
 	}//end create()
 
 	/**
@@ -171,7 +152,10 @@ class ContactsController extends Controller {
 	public function createNew(string $register, string $schema, string $id): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->withWritableObject(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->newContact(object: $object));
+		return $this->withWritableObject(
+			ref: $ref,
+			handler: fn (ObjectEntity $object): JSONResponse => $this->services->links()->createNew(object: $object, data: $this->request->getParams())
+		);
 	}//end createNew()
 
 	/**
@@ -290,177 +274,6 @@ class ContactsController extends Controller {
 	}//end mayUpdate()
 
 	/**
-	 * The people linked to an object, grouped as the link service lists them.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return JSONResponse The listing.
-	 *
-	 * @spec openspec/specs/contacts-actions/spec.md
-	 */
-	private function contactsOf(ObjectEntity $object): JSONResponse {
-		return new JSONResponse(
-			$this->personLinks->listForObject(objectUuid: $object->getUuid(), schemaId: $this->resolveSchemaId(object: $object))
-		);
-	}//end contactsOf()
-
-	/**
-	 * Link the person a payload names, or create the new contact it names and link that.
-	 *
-	 * A payload naming a person (userId, or addressbookId plus contactUri)
-	 * links that person; one naming only a new contact (fullName or
-	 * displayName) creates it first. Naming neither, the link service
-	 * answers the 400.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return JSONResponse The link or the created contact, 201.
-	 *
-	 * @spec openspec/specs/contacts-actions/spec.md
-	 */
-	private function linkedContact(ObjectEntity $object): JSONResponse {
-		$data = $this->request->getParams();
-		$schemaId = $this->resolveSchemaId(object: $object);
-		if ($this->namesPerson(data: $data) === false && $this->namesNewContact(data: $data) === true) {
-			return $this->createdContact(object: $object, data: $data);
-		}
-
-		$link = $this->personLinks->linkPerson(
-			target: new PersonLinkTarget(objectUuid: $object->getUuid(), registerId: (int)$object->getRegister(), schemaId: $schemaId),
-			payload: $data
-		);
-
-		return new JSONResponse($link, 201);
-	}//end linkedContact()
-
-	/**
-	 * Create the contact a create-only payload describes and link it;
-	 * a payload naming an existing contact, or no display name, is a 400.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return JSONResponse The link, 201, or the 400.
-	 *
-	 * @spec openspec/specs/contacts-actions/spec.md
-	 */
-	private function newContact(ObjectEntity $object): JSONResponse {
-		$data = $this->request->getParams();
-		if (empty($data['contactUri']) === false) {
-			return new JSONResponse(['error' => 'Use POST /contacts to link an existing contact'], 400);
-		}
-
-		if (trim((string)($data['displayName'] ?? ($data['fullName'] ?? ''))) === '') {
-			return new JSONResponse(['error' => 'displayName is required'], 400);
-		}
-
-		return $this->createdContact(object: $object, data: $data);
-	}//end newContact()
-
-	/**
-	 * Create a contact from a payload and link it to the object, with the object's register and schema ids.
-	 *
-	 * @param ObjectEntity         $object The object.
-	 * @param array<string, mixed> $data   The payload.
-	 *
-	 * @return JSONResponse The created contact's link, 201.
-	 *
-	 * @spec openspec/specs/contacts-actions/spec.md
-	 */
-	private function createdContact(ObjectEntity $object, array $data): JSONResponse {
-		$placement = new ContactPlacement(
-			objectUuid: $object->getUuid(),
-			registerId: (int)$object->getRegister(),
-			schemaId: $this->resolveSchemaId(object: $object),
-			role: ($data['role'] ?? null)
-		);
-		$created   = $this->contactService->createAndLinkContact(placement: $placement, data: $data);
-
-		return new JSONResponse($created, 201);
-	}//end createdContact()
-
-	/**
-	 * Change the editable fields (role, validity, note) of a person's link to the object.
-	 *
-	 * @param ObjectEntity $object     The object.
-	 * @param string       $contactUid The contact UID.
-	 *
-	 * @return JSONResponse The updated link.
-	 *
-	 * @spec openspec/specs/contacts-actions/spec.md
-	 */
-	private function updatedLink(ObjectEntity $object, string $contactUid): JSONResponse {
-		$data = $this->request->getParams();
-
-		return new JSONResponse(
-			$this->personLinks->changeLink(
-				change: new PersonLinkChange(
-					ref: new PersonLinkRef(objectUuid: $object->getUuid(), contactUid: $contactUid, role: $this->optionalParam(name: 'currentRole')),
-					schemaId: $this->resolveSchemaId(object: $object),
-					changes: array_intersect_key($data, array_flip(['role', 'validFrom', 'validUntil', 'note']))
-				)
-			)
-		);
-	}//end updatedLink()
-
-	/**
-	 * Remove a person's links to the object: a numeric id is a legacy link
-	 * id limited to this object's links, anything else a contact uid whose
-	 * links (one role or all) are removed.
-	 *
-	 * @param ObjectEntity $object     The object.
-	 * @param string       $contactUid The contact UID, or a numeric link id.
-	 *
-	 * @return JSONResponse Success, with the number removed for a contact uid.
-	 *
-	 * @spec openspec/specs/contacts-actions/spec.md
-	 */
-	private function removedLink(ObjectEntity $object, string $contactUid): JSONResponse {
-		// An object without a uuid owns no links, and a null uuid would lift the object check.
-		$objectUuid = $object->getUuid();
-		if ($objectUuid === null || $objectUuid === '') {
-			return new JSONResponse(['error' => 'Contact link not found'], 404);
-		}
-
-		if (ctype_digit($contactUid) === true) {
-			$this->contactService->unlinkContact(linkId: (int)$contactUid, objectUuid: $objectUuid);
-
-			return new JSONResponse(['success' => true]);
-		}
-
-		$removed = $this->personLinks->removeLinks(
-			ref: new PersonLinkRef(objectUuid: $objectUuid, contactUid: $contactUid, role: $this->optionalParam(name: 'role'))
-		);
-
-		return new JSONResponse(['success' => true, 'removed' => $removed]);
-	}//end removedLink()
-
-	/**
-	 * Whether a payload names a person to link: a user, or a contact in an address book.
-	 *
-	 * @param array<string, mixed> $data The payload.
-	 *
-	 * @return bool True when it names one.
-	 */
-	private function namesPerson(array $data): bool {
-		if (empty($data['userId']) === false) {
-			return true;
-		}
-
-		return (empty($data['addressbookId']) === false && empty($data['contactUri']) === false);
-	}//end namesPerson()
-
-	/**
-	 * Whether a payload names a contact to create.
-	 *
-	 * @param array<string, mixed> $data The payload.
-	 *
-	 * @return bool True when it carries a name.
-	 */
-	private function namesNewContact(array $data): bool {
-		return (empty($data['fullName']) === false || empty($data['displayName']) === false);
-	}//end namesNewContact()
-
-	/**
 	 * A non-empty string request parameter, or null.
 	 *
 	 * @param string $name The parameter.
@@ -494,32 +307,6 @@ class ContactsController extends Controller {
 	}//end errorResponse()
 
 	/**
-	 * Resolve the object's schema id as an int (or null).
-	 *
-	 * `ObjectEntity::getSchema()` returns the schema id as a string;
-	 * the link table accepts a nullable int.
-	 *
-	 * @param ObjectEntity $object The object entity.
-	 *
-	 * @return int|null
-	 */
-	private function resolveSchemaId(ObjectEntity $object): ?int {
-		$schema = $object->getSchema();
-		if ($schema === null || $schema === '') {
-			return null;
-		}
-
-		// Non-numeric schema slugs map to null here — the link row keeps
-		// the register id only, and the consumer side falls back to
-		// resolving the schema from the URL.
-		if (is_numeric($schema) === false) {
-			return null;
-		}
-
-		return (int)$schema;
-	}//end resolveSchemaId()
-
-	/**
 	 * Update a contact link (role change).
 	 *
 	 * @param string $register The register slug
@@ -540,7 +327,12 @@ class ContactsController extends Controller {
 
 		return $this->withWritableObject(
 			ref: $ref,
-			handler: fn (ObjectEntity $object): JSONResponse => $this->updatedLink(object: $object, contactUid: $contactUid)
+			handler: fn (ObjectEntity $object): JSONResponse => $this->services->links()->change(
+				object: $object,
+				contactUid: $contactUid,
+				data: $this->request->getParams(),
+				currentRole: $this->optionalParam(name: 'currentRole')
+			)
 		);
 	}//end update()
 
@@ -570,7 +362,11 @@ class ContactsController extends Controller {
 
 		return $this->withWritableObject(
 			ref: $ref,
-			handler: fn (ObjectEntity $object): JSONResponse => $this->removedLink(object: $object, contactUid: $contactUid)
+			handler: fn (ObjectEntity $object): JSONResponse => $this->services->links()->remove(
+				object: $object,
+				contactUid: $contactUid,
+				role: $this->optionalParam(name: 'role')
+			)
 		);
 	}//end destroy()
 
@@ -620,7 +416,7 @@ class ContactsController extends Controller {
 	 */
 	public function objects(string $contactUid): JSONResponse {
 		try {
-			$results = $this->contactService->getObjectsForContact($contactUid);
+			$results = $this->services->links()->objectsOf(contactUid: $contactUid);
 
 			return new JSONResponse(['results' => $results, 'total' => count($results)]);
 		} catch (Exception $e) {

@@ -195,28 +195,65 @@ final class ArchivalDeclarationRefusals {
 
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-archival');
 		if ($inArchival === true && $inArchive === true) {
-			$annotation->faults()->refuseWith(
-				messages: [
-					'The anonymisation profile is declared in both x-openregister-archival.anonymisation and '
-					.'archive.anonymisation; declare it in one place only.',
-				]
-			);
+			$this->refuseDoubleProfile(annotation: $annotation);
 		}
 
 		if ($inArchival === false && $inArchive === false) {
 			return;
 		}
 
-		$block = $archive;
+		$this->refusePlan(annotation: $annotation, schema: $schema, block: self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival));
+	}//end checkAnonymisationProfile()
+
+	/**
+	 * The block that declares the profile: the archival annotation when it does, else the archive block.
+	 *
+	 * @param array<int, array<mixed>> $blocks     The archival annotation, then the archive block.
+	 * @param bool                     $inArchival Whether the archival annotation declares the profile.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function declaredBlock(array $blocks, bool $inArchival): array {
 		if ($inArchival === true) {
-			$block = $archival;
+			return $blocks[0];
 		}
 
+		return $blocks[1];
+	}//end declaredBlock()
+
+	/**
+	 * Refuse a profile that is declared in both places.
+	 *
+	 * @param SchemaAnnotation $annotation The annotation the fault is reported on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	private function refuseDoubleProfile(SchemaAnnotation $annotation): void {
+		$annotation->faults()->refuseWith(
+			messages: [
+				'The anonymisation profile is declared in both x-openregister-archival.anonymisation and '
+				.'archive.anonymisation; declare it in one place only.',
+			]
+		);
+	}//end refuseDoubleProfile()
+
+	/**
+	 * Refuse the faults the anonymisation planner finds in a declared profile.
+	 *
+	 * @param SchemaAnnotation $annotation The annotation the faults are reported on.
+	 * @param Schema           $schema     The schema.
+	 * @param array<string, mixed> $block      The block that declares the profile.
+	 *
+	 * @return void
+	 */
+	private function refusePlan(SchemaAnnotation $annotation, Schema $schema, array $block): void {
 		$annotation->faults()->refuseWith(
 			messages: (new AnonymisationPlanner())->refusals(
 				annotation: $block,
 				declaredProperties: array_keys($schema->getProperties())
 			)
 		);
-	}//end checkAnonymisationProfile()
+	}//end refusePlan()
 }//end class

@@ -53,14 +53,20 @@ class TrgmProbeAndAppConfigurationsDirectTest extends TestCase
     private function search(IDBConnection $db, LoggerInterface $logger): MagicSearchHandler
     {
         return new MagicSearchHandler(
-            db: $db,
-            logger: $logger,
-            rbacHandler: $this->createStub(MagicRbacHandler::class),
-            organizationHandler: $this->createStub(MagicOrganizationHandler::class),
-            schemaTypeConverter: new SchemaTypeConverter(),
-            dateTimeNormalizer: new DateTimeNormalizer(new NullLogger()),
-            relatedRows: $this->createStub(RelatedRowQueryApplier::class),
-            searchProfile: new PropertySearchProfile()
+        	core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+        		db: $db,
+        		logger: $logger,
+        		schemaTypeConverter: new SchemaTypeConverter(),
+        		dateTimeNormalizer: new DateTimeNormalizer(new NullLogger())
+        	),
+        	access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+        		rbacHandler: $this->createStub(MagicRbacHandler::class),
+        		organizationHandler: $this->createStub(MagicOrganizationHandler::class),
+        		relatedRows: $this->createStub(RelatedRowQueryApplier::class)
+        	),
+        	columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+        		searchProfile: new PropertySearchProfile()
+        	)
         );
     }
 

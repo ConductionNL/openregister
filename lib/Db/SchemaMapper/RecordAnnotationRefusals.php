@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolverInterface;
 use OCA\OpenRegister\Service\Search\SearchResultDeclaration;
-use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
+use OCA\OpenRegister\Service\Schemas\SchemaLinkAndConsentValidators;
 
 /**
  * Save-time checks of annotations whose faults are silent later, so the save refuses them.
@@ -58,7 +58,7 @@ final class RecordAnnotationRefusals {
 	public function checkExternalLinks(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ExternalLinkResolverInterface::ANNOTATION);
 		if ($annotation->hasValue() === true) {
-			$annotation->faults()->refuseWith(messages: SchemaDeclarationValidators::externalLinks()->validate($annotation->shape()));
+			$annotation->faults()->refuseWith(messages: SchemaLinkAndConsentValidators::externalLinks()->validate($annotation->shape()));
 		}
 	}//end checkExternalLinks()
 

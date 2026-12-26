@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -54,6 +56,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\Support\ConfigServices
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
  * @uses \OCA\OpenRegister\Search\Db\ViewMapper
  * @uses \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
@@ -180,6 +183,12 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 			$type = $param->getType();
 			if ($param->getName() === 'db') {
 				$args[] = $db;
+				continue;
+			}
+
+			if ($type instanceof ReflectionNamedType && $type->getName() === MapperTenancyInterface::class) {
+				// Core's tenancy port: a double would drop the organisation filter, so build the real one.
+				$args[] = $this->mapper(class: MapperTenancy::class, db: $db);
 				continue;
 			}
 

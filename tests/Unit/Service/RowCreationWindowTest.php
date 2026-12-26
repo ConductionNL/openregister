@@ -1,7 +1,7 @@
 <?php
 
 /**
- * AuditQueryService: entries without a creation date, and sorting on a field that is not supported.
+ * RowCreationWindow: entries without a creation date, and sorting on a field that is not supported.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -24,18 +24,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Service\AuditQueryService;
+use OCA\OpenRegister\Service\RowCreationWindow;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Driven directly: these two units read only the rows they are given.
  *
- * @covers \OCA\OpenRegister\Service\AuditQueryService
+ * @covers \OCA\OpenRegister\Service\RowCreationWindow
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  */
-class AuditQueryServiceRowsTest extends TestCase {
+class RowCreationWindowTest extends TestCase {
 
 	/**
 	 * A row around one audit entry.
@@ -55,7 +54,7 @@ class AuditQueryServiceRowsTest extends TestCase {
 	}//end row()
 
 	/**
-	 * Call a private method on a service built without collaborators.
+	 * Call a private method on the window.
 	 *
 	 * @param string            $method    The method.
 	 * @param array<int, mixed> $arguments The arguments.
@@ -63,9 +62,7 @@ class AuditQueryServiceRowsTest extends TestCase {
 	 * @return mixed The result.
 	 */
 	private function call(string $method, array $arguments): mixed {
-		$service = (new ReflectionClass(AuditQueryService::class))->newInstanceWithoutConstructor();
-
-		return (new ReflectionMethod(AuditQueryService::class, $method))->invokeArgs($service, $arguments);
+		return (new ReflectionMethod(RowCreationWindow::class, $method))->invokeArgs(new RowCreationWindow(), $arguments);
 	}//end call()
 
 	/**
@@ -86,10 +83,10 @@ class AuditQueryServiceRowsTest extends TestCase {
 	public function testAnyFieldSortsByCreation(): void {
 		$rows = [self::row('late', '2026-12-03'), self::row('early', '2026-12-01'), self::row('mid', '2026-12-02')];
 
-		$sorted = $this->call('sortRows', [$rows, ['sort' => 'action:asc']]);
+		$sorted = (new RowCreationWindow())->sorted(rows: $rows, filters: ['sort' => 'action:asc']);
 		$this->assertSame(['early', 'mid', 'late'], array_column($sorted, 'id'));
 
-		$undated = $this->call('sortRows', [[self::row('x', null), self::row('y', '2026-12-01')], ['sort' => 'created:desc']]);
+		$undated = (new RowCreationWindow())->sorted(rows: [self::row('x', null), self::row('y', '2026-12-01')], filters: ['sort' => 'created:desc']);
 		$this->assertSame(['x', 'y'], array_column($undated, 'id'));
 	}//end testAnyFieldSortsByCreation()
 
@@ -103,7 +100,7 @@ class AuditQueryServiceRowsTest extends TestCase {
 	public function testWithoutASortTheNewestEntryComesFirst(): void {
 		$rows = [self::row('mid', '2026-12-02'), self::row('early', '2026-12-01'), self::row('late', '2026-12-03')];
 
-		$sorted = $this->call('sortRows', [$rows, []]);
+		$sorted = (new RowCreationWindow())->sorted(rows: $rows, filters: []);
 		$this->assertSame(['late', 'mid', 'early'], array_column($sorted, 'id'));
 	}//end testWithoutASortTheNewestEntryComesFirst()
 }//end class

@@ -160,13 +160,14 @@ class TranslationHandler implements TranslationHandlerInterface {
 			return null;
 		}
 
-		return $this->namePicker->pick(
-			stored: $stored,
-			resolved: $resolved,
-			propNames: $this->propertiesToResolve(schema: $schema),
-			schema: $schema,
-			name: $name
+		$props = $this->propertiesToResolve(schema: $schema);
+		$keyed = array_combine($props, $props);
+		$source = new TranslatedNameSource(
+			maps: array_map(static fn (string $prop): mixed => ($stored[$prop] ?? null), $keyed),
+			texts: array_map(static fn (string $prop): mixed => ($resolved[$prop] ?? null), $keyed)
 		);
+
+		return $this->namePicker->pick(source: $source, schema: $schema, name: $name);
 	}//end translatedName()
 
 

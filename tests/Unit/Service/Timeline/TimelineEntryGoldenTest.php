@@ -96,8 +96,8 @@ class TimelineEntryGoldenTest extends TestCase {
 	public function testAListPassesTheVisibilityFilterAndThePageToTheRead(): void {
 		$mapper = $this->createMock(TimelineEntryMapper::class);
 		$mapper->expects($this->exactly(2))->method('findForObject')->willReturnCallback(
-			function (string $objectUuid, ?string $visibility, int $limit, int $offset): array {
-				$this->log[] = 'find '.json_encode([$objectUuid, $visibility, $limit, $offset]);
+			function (string $objectUuid, ListQuery $page): array {
+				$this->log[] = 'find '.json_encode([$objectUuid, ($page->filters['visibility'] ?? null), $page->limit, ($page->offset ?? 0)]);
 				return [];
 			}
 		);

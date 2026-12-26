@@ -2107,12 +2107,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return $object;
 		}
 
-		$config       = $this->foldBaseConfiguration(object: $object);
-		$vocabularies = [];
-		foreach ($present as $key) {
-			$vocabularies[$key] = $object[$key];
-			unset($object[$key]);
-		}
+		$config = $this->foldBaseConfiguration(object: $object);
+		[$object, $vocabularies] = self::splitVocabularies(object: $object, present: $present);
 
 		// An explicit configuration entry wins: `+` keeps the keys it already has.
 		if (is_array($config) === true) {
@@ -2121,6 +2117,24 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return $object;
 	}//end foldTopLevelVocabularies()
+
+	/**
+	 * Take the top-level vocabularies out of the object.
+	 *
+	 * @param array<string, mixed> $object  The object.
+	 * @param list<string>         $present The vocabulary keys it carries.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The object without them, and the vocabularies.
+	 */
+	private static function splitVocabularies(array $object, array $present): array {
+		$vocabularies = [];
+		foreach ($present as $key) {
+			$vocabularies[$key] = $object[$key];
+			unset($object[$key]);
+		}
+
+		return [$object, $vocabularies];
+	}//end splitVocabularies()
 
 	/**
 	 * The configuration a top-level fold writes into: the payload's, else the stored one, JSON decoded.

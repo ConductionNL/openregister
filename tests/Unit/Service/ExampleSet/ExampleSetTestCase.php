@@ -1007,7 +1007,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			return $entry;
 		});
 		$mapper->method('findForObject')->willReturnCallback(
-			fn (string $objectUuid, ?string $visibility = null, int $limit = 50, int $offset = 0): array => array_values(
+			fn (string $objectUuid): array => array_values(
 				array_filter($this->timelineEntries, static fn (TimelineEntry $row): bool => $row->getObjectUuid() === $objectUuid)
 			)
 		);
@@ -1238,7 +1238,8 @@ abstract class ExampleSetTestCase extends TestCase {
 	private function casePlans(): CasePlanService {
 		$service = $this->createMock(CasePlanService::class);
 		$service->method('ensureItems')->willReturnCallback(
-			function (string $objectUuid, ?int $registerId, ?int $schemaId, array $definition, array $history, string $app): array {
+			function (\OCA\OpenRegister\Service\Case\CaseAnchor $anchor, array $definition, array $history, string $app): array {
+				$objectUuid = $anchor->objectUuid;
 				$this->casePlanActors[] = $app;
 				$created = [];
 				$walk    = function (array $nodes) use (&$walk, &$created, $objectUuid): void {

@@ -70,6 +70,22 @@ class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 	 */
 	#[\Override]
 	public function diffsOfObject(string $objectUuid): array {
+		$diffs = [];
+		foreach ($this->rowsOfObject(objectUuid: $objectUuid) as $row) {
+			$diffs[(int)$row['id']] = self::decoded(changed: ($row['changed'] ?? null));
+		}
+
+		return $diffs;
+	}//end diffsOfObject()
+
+	/**
+	 * The audit rows of one record that still hold a diff, oldest first.
+	 *
+	 * @param string $objectUuid The record.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rowsOfObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id', 'changed')
 			->from(self::TABLE)
@@ -81,13 +97,8 @@ class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 		$rows   = $result->fetchAll();
 		$result->closeCursor();
 
-		$diffs = [];
-		foreach ($rows as $row) {
-			$diffs[(int)$row['id']] = self::decoded(changed: ($row['changed'] ?? null));
-		}
-
-		return $diffs;
-	}//end diffsOfObject()
+		return $rows;
+	}//end rowsOfObject()
 
 	/**
 	 * A stored diff as an array, whatever the driver handed back.
@@ -104,7 +115,6 @@ class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 		if (is_string($changed) === false || $changed === '') {
 			return [];
 		}
-
 		$decoded = json_decode($changed, true);
 		if (is_array($decoded) === false) {
 			return [];

@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\BuiltinProviders;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotImplementedException;
@@ -135,7 +136,7 @@ class FilesProviderBehaviourTest extends TestCase {
 	public function testAServiceWithoutFindIsSkippedForTheNextCandidate(): void {
 		$object = new ObjectEntity();
 		$this->services[MagicObjectFinderInterface::class] = new \stdClass();
-		$this->services['\OCA\OpenRegister\Db\MagicMapperInterface'] = self::finder($object);
+		$this->services[ObjectReaderFindInterface::class] = self::finder($object);
 		$this->files->method('getFilesForEntity')->willReturn([]);
 		$this->guard->method('readableNodes')->willReturn([]);
 
@@ -149,7 +150,7 @@ class FilesProviderBehaviourTest extends TestCase {
 	}//end testWhenNoMapperResolvesTheObjectNothingIsListed()
 
 	public function testAMapperFindingNothingListsNothing(): void {
-		$this->services['\OCA\OpenRegister\Db\AbstractObjectMapper'] = self::finder(null);
+		$this->services[ObjectReaderFindInterface::class] = self::finder(null);
 		$this->files->expects($this->never())->method('getFilesForEntity');
 
 		$this->assertSame([], $this->provider()->list(new ObjectRef(register: 'r', schema: 's', id: 'obj-1')));

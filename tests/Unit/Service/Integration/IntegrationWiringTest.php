@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\Integration\Providers\TimeProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Listener\CalendarObjectChangedListener;
 use OCA\OpenRegister\Listener\MailMessageLinksListener;
@@ -279,7 +279,7 @@ class IntegrationWiringTest extends TestCase {
 
 	public function testBootObjectSourcesAddsTheExternalRegisterProvider(): void {
 		$provider = $this->createMock(ObjectSourceProvider::class);
-		$registry = $this->createMock(ObjectSourceRegistry::class);
+		$registry = $this->createMock(ObjectSourceProvidersInterface::class);
 		$registry->expects($this->once())->method('addProvider')->with($provider)->willReturn(true);
 		$server = $this->createMock(ContainerInterface::class);
 		$asked  = [];
@@ -287,7 +287,7 @@ class IntegrationWiringTest extends TestCase {
 			static function (string $id) use (&$asked, $registry, $provider): mixed {
 				$asked[] = $id;
 				return match ($id) {
-					ObjectSourceRegistry::class => $registry,
+					ObjectSourceProvidersInterface::class => $registry,
 					default => $provider,
 				};
 			}
@@ -300,14 +300,14 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::bootObjectSources($server);
-		$this->assertSame([ObjectSourceRegistry::class], $asked, 'bootObjectSources() resolves no provider.');
+		$this->assertSame([ObjectSourceProvidersInterface::class], $asked, 'bootObjectSources() resolves no provider.');
 
 		$loader($registry);
-		$this->assertSame([ObjectSourceRegistry::class, OpenConnectorHttpProvider::class], $asked);
+		$this->assertSame([ObjectSourceProvidersInterface::class, OpenConnectorHttpProvider::class], $asked);
 	}//end testBootObjectSourcesAddsTheExternalRegisterProvider()
 
 	public function testBootObjectSourcesLogsAProviderThatCannotBeResolved(): void {
-		$registry = $this->createMock(ObjectSourceRegistry::class);
+		$registry = $this->createMock(ObjectSourceProvidersInterface::class);
 		$registry->expects($this->never())->method('addProvider');
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
@@ -316,7 +316,7 @@ class IntegrationWiringTest extends TestCase {
 		$server->method('get')->willReturnCallback(
 			static function (string $id) use ($registry, $logger): mixed {
 				return match ($id) {
-					ObjectSourceRegistry::class => $registry,
+					ObjectSourceProvidersInterface::class => $registry,
 					LoggerInterface::class => $logger,
 					default => throw new RuntimeException('openconnector missing'),
 				};
@@ -333,7 +333,7 @@ class IntegrationWiringTest extends TestCase {
 
 	public function testBootObjectSourcesSkipsQuietlyWithoutARegistry(): void {
 		$server = $this->createMock(ContainerInterface::class);
-		$server->expects($this->once())->method('get')->with(ObjectSourceRegistry::class)
+		$server->expects($this->once())->method('get')->with(ObjectSourceProvidersInterface::class)
 			->willThrowException(new RuntimeException('not bound'));
 
 		IntegrationWiring::bootObjectSources($server);

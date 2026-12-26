@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -49,7 +49,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses   \OCA\OpenRegister\Db\Mapping
  * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Search\Db\ViewMapper
@@ -103,7 +103,7 @@ final class MappingMapperListsTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		return new MappingMapper($this->database->idbConnection(), new TenancyServices($organisations, $session, $groups), $caches, new NullLogger());
+		return new MappingMapper($this->database->idbConnection(), new MapperTenancy($this->database->idbConnection(), $organisations, $session, $groups), $caches, new NullLogger());
 	}//end mapper()
 
 	public function testFindByRefReadsTheReferencesMappingsTheReaderSees(): void {

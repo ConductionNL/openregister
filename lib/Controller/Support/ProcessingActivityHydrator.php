@@ -80,17 +80,8 @@ final class ProcessingActivityHydrator {
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function hydrate(Verwerkingsactiviteit $entity, array $payload): Verwerkingsactiviteit {
-		foreach (self::STRING_FIELDS as $field => $setter) {
-			if (array_key_exists($field, $payload) === true) {
-				$entity->{$setter}($this->stringValue(value: $payload[$field]));
-			}
-		}
-
-		foreach (self::ARRAY_FIELDS as $field => $setter) {
-			if (array_key_exists($field, $payload) === true) {
-				$entity->{$setter}($this->arrayValue(value: $payload[$field]));
-			}
-		}
+		$this->hydrateStrings(entity: $entity, payload: $payload);
+		$this->hydrateArrays(entity: $entity, payload: $payload);
 
 		if (array_key_exists('specialCategories', $payload) === true) {
 			$entity->setSpecialCategories($this->flagValue(value: $payload['specialCategories']));
@@ -98,6 +89,42 @@ final class ProcessingActivityHydrator {
 
 		return $entity;
 	}//end hydrate()
+
+	/**
+	 * Write the string fields present in the payload.
+	 *
+	 * @param Verwerkingsactiviteit $entity  The entity to write onto.
+	 * @param array                 $payload Request body / query params.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function hydrateStrings(Verwerkingsactiviteit $entity, array $payload): void {
+		foreach (self::STRING_FIELDS as $field => $setter) {
+			if (array_key_exists($field, $payload) === true) {
+				$entity->{$setter}($this->stringValue(value: $payload[$field]));
+			}
+		}
+	}//end hydrateStrings()
+
+	/**
+	 * Write the array fields present in the payload.
+	 *
+	 * @param Verwerkingsactiviteit $entity  The entity to write onto.
+	 * @param array                 $payload Request body / query params.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function hydrateArrays(Verwerkingsactiviteit $entity, array $payload): void {
+		foreach (self::ARRAY_FIELDS as $field => $setter) {
+			if (array_key_exists($field, $payload) === true) {
+				$entity->{$setter}($this->arrayValue(value: $payload[$field]));
+			}
+		}
+	}//end hydrateArrays()
 
 	/**
 	 * A string field's value: null stays null, anything else is cast.

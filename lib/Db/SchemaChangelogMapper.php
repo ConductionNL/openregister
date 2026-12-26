@@ -247,19 +247,31 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 				return $hit;
 			}
 
-			$entry = $this->readLatestBreakingSince(schemaId: $schemaId, since: null);
-			$kept  = self::NONE;
-			if ($entry !== null) {
-				$kept = serialize($entry);
-			}
-
-			$this->newestBreaking->set((string)$schemaId, $kept, self::NEWEST_BREAKING_TTL);
-
-			return $entry;
+			return $this->readAndKeepNewestBreaking(schemaId: $schemaId, cache: $this->newestBreaking);
 		} catch (Throwable $e) {
 			return false;
 		}
 	}//end newestBreaking()
+
+	/**
+	 * Read a schema's newest breaking entry from the database and keep it, or a kept 'none'.
+	 *
+	 * @param int    $schemaId The schema.
+	 * @param ICache $cache    The cache that keeps it.
+	 *
+	 * @return SchemaChangelog|null The entry, null when there is none.
+	 */
+	private function readAndKeepNewestBreaking(int $schemaId, ICache $cache): ?SchemaChangelog {
+		$entry = $this->readLatestBreakingSince(schemaId: $schemaId, since: null);
+		$kept  = self::NONE;
+		if ($entry !== null) {
+			$kept = serialize($entry);
+		}
+
+		$cache->set((string)$schemaId, $kept, self::NEWEST_BREAKING_TTL);
+
+		return $entry;
+	}//end readAndKeepNewestBreaking()
 
 	/**
 	 * Decode a kept newest breaking entry.

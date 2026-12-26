@@ -92,10 +92,9 @@ class AuthorizationServiceOutcomeGoldenTest extends TestCase {
 		$mapper->method('findAll')->willReturnCallback(fn (): array => $this->consumers);
 
 		$grants = $this->createMock(TokenGrantSource::class);
-		$grants->method('bindFromConsumer')->willReturnCallback(
-			function (?array $storedAuthorization, string $tokenId) {
+		$grants->method('bindConsumerGrant')->willReturnCallback(
+			function (?array $storedAuthorization, string $tokenId): void {
 				$this->events[] = 'grant:' . $tokenId . ':' . json_encode($storedAuthorization);
-				return null;
 			}
 		);
 

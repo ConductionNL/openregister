@@ -265,6 +265,7 @@ on the named run.
 - **GIVEN** a delete that cascades to five referenced objects
 - **WHEN** the audit entry of one of the five is read
 - **THEN** its cause is `cascade` and it names the originating write
+- @e2e exclude behaviour with no screen of its own (the cause and run on an audit row); asserted by phpunit:Service\Object\ReferentialIntegrityArchivalCascadeTest::testACascadeWritesUnderCauseCascadeNamingTheRootWrite
 
 #### Scenario: a client cannot claim to be a migration
 

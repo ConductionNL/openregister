@@ -28,7 +28,7 @@ use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -64,11 +64,11 @@ class PreviewHandler {
 	/**
 	 * Constructor for PreviewHandler.
 	 *
-	 * @param SchemaCatalogInterface $catalog      The register, schema and object mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog      The register, schema and object mappers.
 	 * @param FetchHandler           $fetchHandler The fetch handler for remote data fetching.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly FetchHandler $fetchHandler,
 	) {
 	}//end __construct()

@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Kernel\Compat;
 
 use ReflectionMethod;
 use ReflectionNamedType;
+use ReflectionType;
 use ReflectionUnionType;
 
 /**
@@ -94,22 +95,41 @@ final class ImplementationForm {
 			return true;
 		}
 
+		return $this->typeAccepts(type: $type, parameterClass: $parameterClass);
+	}//end firstParameterAccepts()
+
+	/**
+	 * Whether a declared parameter type takes an object of the class.
+	 *
+	 * @param ReflectionType $type           The declared type.
+	 * @param class-string   $parameterClass The parameter object's class.
+	 *
+	 * @return bool True when one of the type's names takes the class.
+	 */
+	private function typeAccepts(ReflectionType $type, string $parameterClass): bool {
 		$named = [$type];
 		if ($type instanceof ReflectionUnionType) {
 			$named = $type->getTypes();
 		}
 
 		foreach ($named as $candidate) {
-			if ($candidate instanceof ReflectionNamedType === false) {
-				continue;
-			}
-
-			$name = $candidate->getName();
-			if ($name === 'mixed' || $name === 'object' || is_a($parameterClass, $name, true) === true) {
+			if ($candidate instanceof ReflectionNamedType && $this->nameAccepts(name: $candidate->getName(), parameterClass: $parameterClass) === true) {
 				return true;
 			}
 		}
 
 		return false;
-	}//end firstParameterAccepts()
+	}//end typeAccepts()
+
+	/**
+	 * Whether one type name takes an object of the class.
+	 *
+	 * @param string       $name           The type name.
+	 * @param class-string $parameterClass The parameter object's class.
+	 *
+	 * @return bool True for `mixed`, `object` or a parent of the class.
+	 */
+	private function nameAccepts(string $name, string $parameterClass): bool {
+		return $name === 'mixed' || $name === 'object' || is_a($parameterClass, $name, true) === true;
+	}//end nameAccepts()
 }//end class

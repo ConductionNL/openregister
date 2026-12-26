@@ -49,7 +49,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Exception\HookStoppedException;
@@ -487,10 +487,10 @@ class ImportHandler {
 	/**
 	 * Constructor for ImportHandler.
 	 *
-	 * @param SchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
-	 * @param ImportHandlerServices  $services The records, schema steps, object service, data path and logger.
+	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
+	 * @param ImportHandlerServices          $services The records, schema steps, object service, data path and logger.
 	 */
-	public function __construct(SchemaCatalogInterface $catalog, ImportHandlerServices $services) {
+	public function __construct(RegisterSchemaCatalogInterface $catalog, ImportHandlerServices $services) {
 		$logger      = $services->logger;
 		$records     = $services->records;
 		$schemaSteps = $services->schemaSteps;

@@ -107,12 +107,23 @@ function taskBody(form, mail) {
 	return {
 		summary: title,
 		...(reference ? { description: reference } : {}),
-		...filledFields(form, {
-			due: 'due',
-			assignee: 'assignee',
-			calendarId: 'calendarId',
-		}),
+		...taskOptionalFields(form),
 	}
+}
+
+/**
+ * The optional fields of a task the person filled in: due date, assignee
+ * and task list.
+ *
+ * @param {object} form What the person filled in.
+ * @return {object} The filled fields.
+ */
+function taskOptionalFields(form) {
+	return filledFields(form, {
+		due: 'due',
+		assignee: 'assignee',
+		calendarId: 'calendarId',
+	})
 }
 
 /**

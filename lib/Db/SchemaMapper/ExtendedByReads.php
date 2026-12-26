@@ -60,13 +60,7 @@ final class ExtendedByReads {
 	 * @spec exclude moved unchanged from SchemaMapper, which named no spec for it
 	 */
 	public function referencing(array $identifiers): array {
-		$wanted = [];
-		foreach ($identifiers as $identifier) {
-			if ($identifier !== null && $identifier !== '') {
-				$wanted[$identifier] = true;
-			}
-		}
-
+		$wanted = array_fill_keys(array_filter($identifiers, static fn (mixed $identifier): bool => $identifier !== null && $identifier !== ''), true);
 		if ($wanted === []) {
 			return [];
 		}

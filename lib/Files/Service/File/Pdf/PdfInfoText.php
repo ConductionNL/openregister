@@ -144,16 +144,46 @@ final class PdfInfoText {
 
 		// A backslash before a line end continues the line; before any
 		// other character it is ignored.
-		if ($next === "\r" && $pos + 1 < $length && $literal[$pos + 1] === "\n") {
-			return ['', ($pos + 1)];
-		}
+		return self::lineEndAt(literal: $literal, pos: $pos, length: $length) ?? [$next, $pos];
+	}//end escapeAt()
 
-		if ($next === "\n" || $next === "\r") {
+	/**
+	 * The empty escape of a line end after a backslash, and the position of its last character; null for any other character.
+	 *
+	 * @param string $literal The literal string body.
+	 * @param int    $pos     The position of the character after the backslash.
+	 * @param int    $length  The body's length.
+	 *
+	 * @return array{0: string, 1: int}|null
+	 */
+	private static function lineEndAt(string $literal, int $pos, int $length): ?array {
+		if ($literal[$pos] === "\n") {
 			return ['', $pos];
 		}
 
-		return [$next, $pos];
-	}//end escapeAt()
+		if ($literal[$pos] !== "\r") {
+			return null;
+		}
+
+		if (self::lineFeedFollows(literal: $literal, pos: $pos, length: $length) === true) {
+			return ['', ($pos + 1)];
+		}
+
+		return ['', $pos];
+	}//end lineEndAt()
+
+	/**
+	 * Whether a line feed comes right after the character at a position.
+	 *
+	 * @param string $literal The literal string body.
+	 * @param int    $pos     The position of the character before it.
+	 * @param int    $length  The body's length.
+	 *
+	 * @return bool
+	 */
+	private static function lineFeedFollows(string $literal, int $pos, int $length): bool {
+		return $pos + 1 < $length && $literal[$pos + 1] === "\n";
+	}//end lineFeedFollows()
 
 	/**
 	 * The byte an octal escape of one to three digits stands for, and the position of its last digit.

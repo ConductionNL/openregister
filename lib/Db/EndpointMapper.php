@@ -24,15 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 
 /**
  * EndpointMapper handles database operations for Endpoint entities
@@ -60,35 +58,12 @@ use OCP\IUserSession;
  * @template-extends QBMapper<Endpoint>
  */
 class EndpointMapper extends QBMapper implements EndpointMapperInterface {
-	use MultiTenancyTrait;
-
 	/**
-	 * User session for current user
+	 * The organisation filter, organisation checks and RBAC check, bound to this table (Core's port).
 	 *
-	 * Used to determine current user context for RBAC filtering.
-	 *
-	 * @var IUserSession User session instance
+	 * @var MapperTenancyInterface
 	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Organisation mapper for multi-tenancy and the entity RBAC check.
-	 *
-	 * Not `readonly`/`private`: MultiTenancyTrait reads it, and the trait's
-	 * contract says the using class must supply it.
-	 *
-	 * @var OrganisationMapperInterface Organisation mapper instance
-	 */
-	protected OrganisationMapperInterface $organisationMapper;
-
-	/**
-	 * Group manager for RBAC
-	 *
-	 * Used to check user group memberships for access control.
-	 *
-	 * @var IGroupManager Group manager instance
-	 */
-	private readonly IGroupManager $groupManager;
+	private MapperTenancyInterface $tenancy;
 
 	/**
 	 * EndpointMapper constructor
@@ -96,27 +71,23 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 * Initializes mapper with database connection and multi-tenancy/RBAC dependencies.
 	 * Calls parent constructor to set up base mapper functionality.
 	 *
-	 * @param IDBConnection $db Database connection
-	 * @param TenancyServices $tenancy Organisation mapper, user session and group manager for multi-tenancy and RBAC
+	 * @param IDBConnection          $db      Database connection
+	 * @param MapperTenancyInterface $tenancy Multi-tenancy and RBAC checks (Core's port)
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IDBConnection $db,
-		// The organisation mapper inside is a MAPPER, not a service — the removed
-		// dependency here was OrganisationService, and that removal stands.
-		// MultiTenancyTrait's RBAC check needs to resolve the active
-		// organisation's membership, and without this it can only fail closed
-		// and deny every non-admin write to endpoints. openregister#2833.
-		TenancyServices $tenancy,
+		// The port's RBAC check resolves the active organisation's membership;
+		// without it the check can only fail closed and deny every non-admin
+		// write to endpoints. openregister#2833.
+		MapperTenancyInterface $tenancy,
 	) {
 		// Call parent constructor to initialize base mapper with table name and entity class.
 		parent::__construct(db: $db, tableName: 'openregister_endpoints', entityClass: Endpoint::class);
 
-		// Store dependencies for use in mapper methods.
-		$this->organisationMapper = $tenancy->organisationMapper;
-		$this->userSession = $tenancy->userSession;
-		$this->groupManager = $tenancy->groupManager;
+		// No app config and no logger: this mapper never handed the trait either, so the port gets neither.
+		$this->tenancy = $tenancy->forTable(tableName: 'openregister_endpoints');
 	}//end __construct()
 
 	/**
@@ -143,7 +114,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 
 		// Step 3: Apply organisation filter for multi-tenancy.
 		// This ensures users only see endpoints from their organisation.
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationFilter(qb: $qb);
 
 		// Step 4: Apply pagination if limit specified.
 		if ($limit !== null) {
@@ -184,7 +155,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 
 		// Step 3: Apply organisation filter for multi-tenancy.
 		// This ensures users can only access endpoints from their organisation.
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationFilter(qb: $qb);
 
 		// Step 4: Execute query and return single entity.
 		return $this->findEntity(query: $qb);
@@ -203,7 +174,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	#[\Override]
 	public function createFromArray(array $data): Endpoint {
 		// Check RBAC permissions.
-		$this->verifyRbacPermission(action: 'create', entityType: 'endpoint');
+		$this->tenancy->verifyRbacPermission(action: 'create', entityType: 'endpoint');
 
 		$endpoint = new Endpoint();
 
@@ -214,7 +185,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 		$endpoint->stampNew();
 
 		// Set organisation from session.
-		$this->setOrganisationOnCreate(entity: $endpoint);
+		$this->tenancy->setOrganisationOnCreate(entity: $endpoint);
 
 		// Persist to database.
 		return $this->insert(entity: $endpoint);
@@ -236,13 +207,13 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	#[\Override]
 	public function updateFromArray(int $id, array $data): Endpoint {
 		// Check RBAC permissions.
-		$this->verifyRbacPermission(action: 'update', entityType: 'endpoint');
+		$this->tenancy->verifyRbacPermission(action: 'update', entityType: 'endpoint');
 
 		// Find the existing endpoint.
 		$endpoint = $this->find(id: $id);
 
 		// Verify organisation access.
-		$this->verifyOrganisationAccess(entity: $endpoint);
+		$this->tenancy->verifyOrganisationAccess(entity: $endpoint);
 
 		// Don't allow changing UUID or organisation.
 		unset($data['uuid'], $data['organisation'], $data['created']);
@@ -268,10 +239,10 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	#[\Override]
 	public function delete(Entity $entity): Endpoint {
 		// Check RBAC permissions.
-		$this->verifyRbacPermission(action: 'delete', entityType: 'endpoint');
+		$this->tenancy->verifyRbacPermission(action: 'delete', entityType: 'endpoint');
 
 		// Verify organisation access.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		return parent::delete(entity: $entity);
 	}//end delete()

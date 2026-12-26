@@ -386,6 +386,18 @@ export default {
 		},
 
 		/**
+		 * The label of the 'empty' default: a yes/no table stores false.
+		 *
+		 * @return {string} The label.
+		 * @spec exclude UI plumbing — the label of one default choice
+		 */
+		emptyDefaultLabel() {
+			return this.draft?.type === 'bool-map'
+				? t('openregister', 'Store false')
+				: t('openregister', 'Leave the field empty')
+		},
+
+		/**
 		 * The three ways to treat a value that is not in the table.
 		 *
 		 * A yes/no table stores every default as true or false, so its empty
@@ -401,13 +413,7 @@ export default {
 					value: 'none',
 					label: t('openregister', 'Report an error for the row'),
 				},
-				{
-					value: 'empty',
-					label:
-						this.draft?.type === 'bool-map'
-							? t('openregister', 'Store false')
-							: t('openregister', 'Leave the field empty'),
-				},
+				{ value: 'empty', label: this.emptyDefaultLabel },
 				{ value: 'value', label: t('openregister', 'Store this value') },
 			]
 		},

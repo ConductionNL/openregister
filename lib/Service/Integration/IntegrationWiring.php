@@ -26,11 +26,12 @@ use OCA\OpenRegister\Contract\EmailLinkReaderInterface;
 use OCA\OpenRegister\Contract\ReplyThreadResolutionInterface;
 use OCA\OpenRegister\Contract\ToolInvocationRecorderInterface;
 use OCA\OpenRegister\Controller\IntegrationControllersRegistrar;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AccountConsumerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface;
 use OCA\OpenRegister\Db\ConnectedSources;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessageDeliveryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\PageWidgetDeclarationInterface;
@@ -44,6 +45,8 @@ use OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationRecorder;
 use OCA\OpenRegister\Service\Consumer\AccountConsumerLookup;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
+use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\CredentialStoreResolver;
@@ -83,7 +86,7 @@ use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent;
 use OCA\OpenRegister\Service\Sync\SourceFetcherRegistry;
@@ -156,6 +159,8 @@ final class IntegrationWiring {
 		ConnectedSourcesInterface::class => ConnectedSources::class,
 		\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class => \OCA\OpenRegister\Service\AuthenticationService::class,
 		AppDeepLinksInterface::class => DeepLinkRegistryService::class,
+		DeepLinkRegistryServiceInterface::class => DeepLinkRegistryService::class,
+		DeepLinkResolverInterface::class => DeepLinkRegistryService::class,
 		CloudEventFormatterInterface::class => CloudEventFormatter::class,
 		ConnectionStatusReporterInterface::class => ConnectionReporter::class,
 		\OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface::class => ConnectionReporter::class,
@@ -185,6 +190,7 @@ final class IntegrationWiring {
 		PageWidgetRegistryInterface::class => IntegrationRegistry::class,
 		ScheduledMessageDeliveryInterface::class => ScheduledMessageDelivery::class,
 		ObjectTimelineLinksInterface::class => ObjectRelationCleanupService::class,
+		ObjectRelationCleanupServiceInterface::class => ObjectRelationCleanupService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => \OCA\OpenRegister\Service\ObjectLinkSeeds::class,
 		ToolInvocationRecorderInterface::class => ToolInvocationRecorder::class,
 		ToolReachLevels::class => ToolReachResolver::class,
@@ -757,7 +763,7 @@ final class IntegrationWiring {
 	}//end addBuiltinProviders()
 
 	/**
-	 * Add this component's object-source providers to the shared ObjectSourceRegistry.
+	 * Add this component's object-source providers to the shared object-source registry.
 	 *
 	 * Runs in boot() after ObjectSourceRegistrar::boot(), so these providers follow
 	 * the built-in ones in the registry. Like that step it installs a loader that
@@ -773,13 +779,13 @@ final class IntegrationWiring {
 	 */
 	public static function bootObjectSources($server): void {
 		try {
-			$registry = $server->get(ObjectSourceRegistry::class);
+			$registry = $server->get(ObjectSourceProvidersInterface::class);
 		} catch (\Throwable $e) {
 			return;
 		}
 
 		$registry->addLoader(
-			static function (ObjectSourceRegistry $registry) use ($server): void {
+			static function (ObjectSourceProvidersInterface $registry) use ($server): void {
 				self::addObjectSourceProviders(server: $server, registry: $registry);
 			}
 		);
@@ -788,12 +794,12 @@ final class IntegrationWiring {
 	/**
 	 * Resolve this component's object-source providers and add them to the registry; one that cannot be resolved is logged and skipped.
 	 *
-	 * @param mixed                $server   Server container.
-	 * @param ObjectSourceRegistry $registry The shared object source registry.
+	 * @param mixed                          $server   Server container.
+	 * @param ObjectSourceProvidersInterface $registry The shared object source registry.
 	 *
 	 * @return void
 	 */
-	private static function addObjectSourceProviders($server, ObjectSourceRegistry $registry): void {
+	private static function addObjectSourceProviders($server, ObjectSourceProvidersInterface $registry): void {
 		foreach (self::OBJECT_SOURCE_PROVIDERS as $providerClass) {
 			try {
 				$registry->addProvider($server->get($providerClass));

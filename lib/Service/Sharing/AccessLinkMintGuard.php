@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sharing;
 
+use Closure;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -242,30 +243,33 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 			return true;
 		}
 
-		$registers = ($viewQuery['registers'] ?? []);
-		if (is_array($registers) === true) {
-			foreach ($registers as $registerId) {
-				try {
-					$this->viewReaders->catalog->registers()->find($registerId);
-				} catch (Throwable $denied) {
-					unset($denied);
-					return false;
-				}
-			}
+		$catalog = $this->viewReaders->catalog;
+		return $this->readsEach(ids: ($viewQuery['registers'] ?? []), find: static fn (mixed $id): mixed => $catalog->registers()->find($id)) === true
+			&& $this->readsEach(ids: ($viewQuery['schemas'] ?? []), find: static fn (mixed $id): mixed => $catalog->schemas()->find($id)) === true;
+	}//end mayReadEverythingTheViewNames()
+
+	/**
+	 * Whether every id in a list can be looked up by this caller.
+	 *
+	 * @param mixed   $ids  The ids, ignored when not a list.
+	 * @param Closure $find Looks one id up; throws when this caller may not read it.
+	 *
+	 * @return bool True when every lookup succeeds.
+	 */
+	private function readsEach(mixed $ids, Closure $find): bool {
+		if (is_array($ids) === false) {
+			return true;
 		}
 
-		$schemas = ($viewQuery['schemas'] ?? []);
-		if (is_array($schemas) === true) {
-			foreach ($schemas as $schemaId) {
-				try {
-					$this->viewReaders->catalog->schemas()->find($schemaId);
-				} catch (Throwable $denied) {
-					unset($denied);
-					return false;
-				}
+		foreach ($ids as $id) {
+			try {
+				$find($id);
+			} catch (Throwable $denied) {
+				unset($denied);
+				return false;
 			}
 		}
 
 		return true;
-	}//end mayReadEverythingTheViewNames()
+	}//end readsEach()
 }//end class

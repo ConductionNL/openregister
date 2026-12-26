@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Notifications\Service;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
@@ -110,7 +111,7 @@ final class TimelineSeeds implements TimelineSeedInterface {
 	 */
 	private function earlierUuid(array $data): ?string {
 		$source = (string) ($data['source'] ?? '');
-		foreach ($this->entries->findForObject((string) $data['object'], null, 500) as $earlier) {
+		foreach ($this->entries->findForObject(objectUuid: (string) $data['object'], page: new ListQuery(limit: 500)) as $earlier) {
 			if ($earlier->getRawSource() === $source) {
 				return (string) $earlier->getUuid();
 			}

@@ -45,4 +45,18 @@ final class ContactsControllerServices {
 		public readonly ?ContactCasesReader $cases = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The link actions of the contacts API, built from the bundled services.
+	 *
+	 * @return ContactLinkActions The link actions.
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
+	 */
+	public function links(): ContactLinkActions {
+		return new ContactLinkActions(
+			contactService: $this->domain->contactService,
+			personLinks: $this->platform->personLinks
+		);
+	}//end links()
 }//end class

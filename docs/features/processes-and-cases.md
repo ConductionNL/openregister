@@ -31,6 +31,6 @@ Code in your own app that runs without a signed-in user (a listener, an `occ` co
 
 - `createPlanAsSystem(objectUuid, registerId, schemaId, definition, app)` starts a case plan.
 - `getPlanAsSystem(objectUuid, app)` reads it.
-- `ensureItems(objectUuid, registerId, schemaId, definition, history, app)` brings a plan over from another engine. It creates only the items the object does not have yet, keeps the state each item carries, and imports history marked as imported. Running it twice changes nothing the second time.
+- `ensureItems(anchor, definition, history, app)` (the anchor is a `CaseAnchor`: the object with its register and schema) brings a plan over from another engine. It creates only the items the object does not have yet, keeps the state each item carries, and imports history marked as imported. Running it twice changes nothing the second time.
 
 The audit names your app as `system:<app>`. These methods are not reachable over HTTP. Signed-in users keep using `/api/cases`.

@@ -74,9 +74,9 @@ final class SearchTrailQueryConfig {
 	 * @return array{limit: int, offset: int, page: int|float}
 	 */
 	private function paging(array $config): array {
-		$limit = $this->intOrNull(value: $config['limit'] ?? $config['_limit'] ?? null, minimum: 1) ?? 20;
-		$offset = $this->intOrNull(value: $config['offset'] ?? $config['_offset'] ?? null);
-		$page = $this->intOrNull(value: $config['page'] ?? $config['_page'] ?? null, minimum: 1);
+		$limit = $this->intOrNull(value: self::param(config: $config, key: 'limit'), minimum: 1) ?? 20;
+		$offset = $this->intOrNull(value: self::param(config: $config, key: 'offset'));
+		$page = $this->intOrNull(value: self::param(config: $config, key: 'page'), minimum: 1);
 
 		if ($page !== null && $offset === null) {
 			$offset = ($page - 1) * $limit;
@@ -88,6 +88,18 @@ final class SearchTrailQueryConfig {
 
 		return ['limit' => $limit, 'offset' => $offset ?? 0, 'page' => $page ?? 1];
 	}//end paging()
+
+	/**
+	 * A parameter by its name, else by its underscored alias; null when neither is set.
+	 *
+	 * @param array  $config Raw configuration parameters
+	 * @param string $key    The parameter name without the underscore.
+	 *
+	 * @return mixed
+	 */
+	private static function param(array $config, string $key): mixed {
+		return $config[$key] ?? $config['_' . $key] ?? null;
+	}//end param()
 
 	/**
 	 * Cast a given value to an integer of at least the minimum; null stays null.

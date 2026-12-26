@@ -164,7 +164,7 @@ class DsarCaseController extends Controller {
 		$this->accessor = $services->cases->accessor;
 		$this->accessControl = $services->cases->accessControl;
 		$this->transitionEngine = $services->cases->transitionEngine;
-		$this->userSession = $services->platform->userSession;
+		$this->userSession = $services->userSession;
 		$this->identityRegistry = $services->registries->identityRegistry;
 		$this->regulatorRegistry = $services->registries->regulatorRegistry;
 		$this->harvestService = $services->disclosure->harvestService;
