@@ -437,8 +437,10 @@ final class AggregateReportPeriods {
 	 * @param string            $gap    The bucket width.
 	 *
 	 * @return DateTimeImmutable
+	 *
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
-	private static function bucketStart(DateTimeImmutable $moment, string $gap): DateTimeImmutable {
+	public static function bucketStart(DateTimeImmutable $moment, string $gap): DateTimeImmutable {
 		$utc = $moment->setTimezone(new DateTimeZone('UTC'));
 		$year = (int)$utc->format('Y');
 		$month = (int)$utc->format('n');

@@ -71,11 +71,13 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
 	}//end __construct()
 
@@ -218,7 +220,7 @@ class ReportTemplateGenerator {
 	 */
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
+		$data = $this->sectionData(source: $source, section: $section, period: $period, sets: $sets);
 
 		return [
 			'widget' => [
@@ -235,6 +237,32 @@ class ReportTemplateGenerator {
 
 
 
+
+	/**
+	 * A section's data: counted over the audit trail or over stored objects, as its source says.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportPeriod         $period  The period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key; an object section reads them.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired.
+	 *
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	private function sectionData(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets): array {
+		if ($source->type !== 'auditTrail') {
+			return $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
+		}
+
+		if ($this->auditTrail === null) {
+			throw new InvalidArgumentException('The audit trail is not available as a report data source here');
+		}
+
+		return $this->auditTrail->data(source: $source, section: $section, period: $period);
+	}//end sectionData()
 
 	/**
 	 * The report's own payload as the writers read it.
