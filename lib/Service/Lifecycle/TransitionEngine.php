@@ -1390,24 +1390,36 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 				userId: $userId
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				sprintf(
-					'Lifecycle provider "%s" failed to list actions for object "%s": %s',
-					$tag,
-					(string)$object->getUuid(),
-					$e->getMessage()
-				),
-				['exception' => $e]
-			);
-			throw new LifecycleProviderException(
-				message: sprintf('Lifecycle provider "%s" could not list available actions.', $tag),
-				code: 0,
-				previous: $e
-			);
-		}//end try
+			throw $this->listingFailure(call: ['tag' => $tag, 'object' => $object], failure: $e);
+		}
 
 		return $this->publishProviderActions(entries: $entries);
 	}//end deriveProviderActions()
+
+	/**
+	 * Log a provider that failed to list the actions it offers on an object, and wrap what it threw.
+	 *
+	 * @param array{tag: string, object: ObjectEntity} $call    The provider's tag and the object it was asked about.
+	 * @param Throwable                                $failure What it threw.
+	 *
+	 * @return LifecycleProviderException The exception to throw, with the failure as its previous.
+	 */
+	private function listingFailure(array $call, Throwable $failure): LifecycleProviderException {
+		$this->logger->error(
+			sprintf(
+				'Lifecycle provider "%s" failed to list actions for object "%s": %s',
+				$call['tag'],
+				(string)$call['object']->getUuid(),
+				$failure->getMessage()
+			),
+			['exception' => $failure]
+		);
+
+		return new LifecycleProviderException(
+			message: sprintf('Lifecycle provider "%s" could not list available actions.', $call['tag']),
+			previous: $failure
+		);
+	}//end listingFailure()
 
 	/**
 	 * Normalise a provider's answer onto the published action contract.
@@ -2486,27 +2498,36 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		$match = $this->offeredGraphCandidate(request: $request, graph: $graph);
 
-		// The form's values and the move are written in ONE save; the
-		// move's own write comes last so it always wins.
-		$accepted = $this->graphMoves->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
+		return $this->saveGraphMatch(request: $request, match: ['field' => $field] + $match);
+	}//end applyGraphTransition()
+
+	/**
+	 * Save the offered graph move with the form's values and announce it.
+	 *
+	 * The form's values and the move are written in ONE save; the move's own
+	 * write comes last so it always wins.
+	 *
+	 * @param TransitionRequest    $request The object, the action and the payload.
+	 * @param array<string, mixed> $match   The offered candidate (`form`, `write`) plus the state `field`.
+	 *
+	 * @return ObjectEntity The saved object.
+	 */
+	private function saveGraphMatch(TransitionRequest $request, array $match): ObjectEntity {
+		$field      = $match['field'];
+		$accepted   = $this->graphMoves->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
 		$objectData = $request->object->getObject();
-		$from = (string)($objectData[$field] ?? '');
+		$from       = (string)($objectData[$field] ?? '');
 		$objectData = array_merge($objectData, $accepted, $match['write']);
-		$targetState = (string)($objectData[$field] ?? '');
 
 		$saved = $this->saveGraphMove(request: $request, objectData: $objectData);
 
 		$this->dispatchTransitioned(
 			object: $saved,
-			move: new TransitionMove(
-				action: $request->action,
-				from: $from,
-				to: $targetState
-			)
+			move: new TransitionMove(action: $request->action, from: $from, to: (string)($objectData[$field] ?? ''))
 		);
 
 		return $saved;
-	}//end applyGraphTransition()
+	}//end saveGraphMatch()
 
 	/**
 	 * The current graph candidate whose published action is the requested one.
