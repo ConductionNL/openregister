@@ -70,6 +70,24 @@ final class SchemaPopulationRuns {
 	}//end __construct()
 
 	/**
+	 * Bundle the run ledger and the population source from the container.
+	 *
+	 * @param ContainerInterface $container The container that holds the ledger and resolves the object service on first use.
+	 *
+	 * @return self The bundle.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public static function fromContainer(ContainerInterface $container): self {
+		return new self(
+			runMapper: $container->get(SchemaRunMapperInterface::class),
+			runEntryMapper: $container->get(SchemaRunEntryMapperInterface::class),
+			schemaMapper: $container->get(SchemaMapperInterface::class),
+			objectSource: $container
+		);
+	}//end fromContainer()
+
+	/**
 	 * The object read/save pipeline over the population.
 	 *
 	 * @return ObjectOperationsInterface The object service.

@@ -20,9 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schema;
 
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
-use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -81,11 +78,6 @@ final class SchemaServiceRegistrar {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/contracts/core.md
 	 */
 	private static function populationRuns(ContainerInterface $container): SchemaPopulationRuns {
-		return new SchemaPopulationRuns(
-			runMapper: $container->get(SchemaRunMapperInterface::class),
-			runEntryMapper: $container->get(SchemaRunEntryMapperInterface::class),
-			schemaMapper: $container->get(SchemaMapperInterface::class),
-			objectSource: $container
-		);
+		return SchemaPopulationRuns::fromContainer(container: $container);
 	}//end populationRuns()
 }//end class
