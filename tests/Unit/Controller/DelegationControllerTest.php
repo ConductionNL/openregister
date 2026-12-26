@@ -640,4 +640,50 @@ class DelegationControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->request()->getStatus());
 	}
+
+	/**
+	 * `standing: true` goes to the standing path with the session user as principal, and answers 201.
+	 *
+	 * @return void
+	 */
+	public function testAStandingRequestIsGrantedThroughTheStandingPath(): void {
+		$this->isAdmin  = true;
+		$this->accounts = ['alice', 'integriq-sync'];
+		$this->body     = ['actingAs' => 'integriq-sync', 'standing' => true, 'scope' => ['flow' => 'jira']];
+
+		$consent = $this->createMock(DelegationConsentService::class);
+		$consent->method('caller')->willReturnCallback(static fn (string $uid, bool $isAdmin): DelegationCaller => new DelegationCaller($uid, $isAdmin));
+		$consent->method('describe')->willReturn(['standing' => true]);
+		$consent->expects($this->never())->method('request');
+		$consent->expects($this->once())->method('grantStanding')->willReturnCallback(
+			function (\OCA\OpenRegister\Service\Delegation\ConsentRequest $ask, DelegationCaller $caller): DelegationGrant {
+				$this->assertSame('alice', $ask->principal);
+				$this->assertSame('integriq-sync', $ask->actingAs);
+				$this->assertTrue($caller->isAdmin);
+				return $this->pending();
+			}
+		);
+
+		$response = $this->controller($consent)->request();
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame([], $this->notified);
+	}
+
+	/**
+	 * A refused standing grant answers 403.
+	 *
+	 * @return void
+	 */
+	public function testARefusedStandingGrantIsForbidden(): void {
+		$this->body = ['actingAs' => 'mayor', 'standing' => true];
+
+		$consent = $this->createMock(DelegationConsentService::class);
+		$consent->method('caller')->willReturnCallback(static fn (string $uid, bool $isAdmin): DelegationCaller => new DelegationCaller($uid, $isAdmin));
+		$consent->method('grantStanding')->willThrowException(new \InvalidArgumentException('Only an administrator may give a standing grant.'));
+
+		$response = $this->controller($consent)->request();
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}
 }

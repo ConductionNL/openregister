@@ -50,6 +50,7 @@ use OCA\OpenRegister\Controller\Support\DelegationControllerServices;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\DelegationGrantMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Delegation\ConsentRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationConsentServiceInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationNotifierInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
@@ -268,8 +269,76 @@ class DelegationController extends Controller {
 			);
 		}
 
-		return $this->storedRequest(caller: $caller, actingAs: $actingAs);
+		return $this->askOrGrant(caller: $caller, actingAs: $actingAs);
 	}//end request()
+
+	/**
+	 * Store a consent request, or, when the body says `standing: true`, give a standing grant.
+	 *
+	 * @param string $caller   The signed-in user.
+	 * @param string $actingAs The identity asked for.
+	 *
+	 * @return JSONResponse The request, the grant, or the refusal.
+	 */
+	private function askOrGrant(string $caller, string $actingAs): JSONResponse {
+		if (($this->request->getParams()['standing'] ?? false) === true) {
+			return $this->standingGrant(caller: $caller, actingAs: $actingAs);
+		}
+
+		return $this->storedRequest(caller: $caller, actingAs: $actingAs);
+	}//end askOrGrant()
+
+	/**
+	 * Give a standing grant over a service account, as the signed-in administrator.
+	 *
+	 * The principal is the session user, as on every other path; the service
+	 * decides whether the caller is an administrator and the identity a service
+	 * account, and refuses with 403 otherwise.
+	 *
+	 * @param string $caller   The signed-in administrator, who also becomes the principal.
+	 * @param string $actingAs The service account.
+	 *
+	 * @return JSONResponse The stored grant, or the refusal.
+	 *
+	 * @spec openspec/changes/standing-service-account-grants/specs/delegation-grants/spec.md
+	 */
+	private function standingGrant(string $caller, string $actingAs): JSONResponse {
+		$body = $this->request->getParams();
+		$ask  = new ConsentRequest(principal: $caller, actingAs: $actingAs, scope: (array)($body['scope'] ?? []), reason: (string)($body['reason'] ?? ''));
+
+		try {
+			$grant = $this->consent->grantStanding(ask: $ask, caller: $this->consent->caller(uid: $caller, isAdmin: $this->isAdmin(uid: $caller)));
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+
+		$this->auditStanding(event: 'created', grant: $grant);
+
+		return new JSONResponse($this->consent->describe($grant), Http::STATUS_CREATED);
+	}//end standingGrant()
+
+	/**
+	 * Write a standing grant's creation or withdrawal to the audit log.
+	 *
+	 * The signed-in user is the one who did it.
+	 *
+	 * @param string          $event What happened: created or revoked.
+	 * @param DelegationGrant $grant The standing grant.
+	 *
+	 * @return void
+	 */
+	private function auditStanding(string $event, DelegationGrant $grant): void {
+		$this->logger->info(
+			message: '[DelegationController] Standing grant ' . $event,
+			context: [
+				'grant' => $grant->getUuid(),
+				'principal' => $grant->getPrincipal(),
+				'actingAs' => $grant->getActingAs(),
+				'grantedBy' => $grant->getGrantedBy(),
+				'by' => (string)$this->callerUid(),
+			]
+		);
+	}//end auditStanding()
 
 	/**
 	 * Store the delegation request with the body's scope and reason, then notify.
@@ -362,9 +431,15 @@ class DelegationController extends Controller {
 			return $grant;
 		}
 
-		return $this->settled(
+		$standing = ($grant->getStatus() === DelegationGrant::STATUS_GRANTED && $grant->getExpiresAt() === null);
+		$response = $this->settled(
 			act: fn (mixed $caller): DelegationGrant => $this->consent->revoke(grant: $grant, caller: $caller)
 		);
+		if ($standing === true && $response->getStatus() === Http::STATUS_OK) {
+			$this->auditStanding(event: 'revoked', grant: $grant);
+		}
+
+		return $response;
 	}//end revoke()
 
 	/**

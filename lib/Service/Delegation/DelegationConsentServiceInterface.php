@@ -119,4 +119,18 @@ interface DelegationConsentServiceInterface {
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
 	public function revoke(DelegationGrant $grant, DelegationCaller $caller): DelegationGrant;
+
+	/**
+	 * An administrator grants, without asking, a standing delegation over a service account.
+	 *
+	 * @param ConsentRequest   $ask    Who may act, as which service account, on what scope and why.
+	 * @param DelegationCaller $caller The administrator granting it.
+	 *
+	 * @return DelegationGrant The stored, granted delegation.
+	 *
+	 * @throws InvalidArgumentException When the caller or the identity does not qualify.
+	 *
+	 * @spec openspec/changes/standing-service-account-grants/specs/delegation-grants/spec.md
+	 */
+	public function grantStanding(ConsentRequest $ask, DelegationCaller $caller): DelegationGrant;
 }//end interface
