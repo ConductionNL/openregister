@@ -545,6 +545,7 @@
   "lib/Kernel/Contracts/Core/ObjectReaderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectRenderingInterface.php",
   "lib/Kernel/Contracts/Core/ObjectSourceProviderInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectSourceProvidersInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTablesInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTimelineLinksInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTrailReaderInterface.php",
@@ -1195,7 +1196,6 @@
   "lib/Service/ObjectService.php",
   "lib/Service/ObjectSource/CountsThroughFindAll.php",
   "lib/Service/ObjectSource/ObjectSourceRegistrar.php",
-  "lib/Service/ObjectSource/ObjectSourceRegistry.php",
   "lib/Service/ObjectSource/SourcedObjectBinding.php",
   "lib/Service/ObjectSource/SourcedTable.php",
   "lib/Service/ObjectSource/TablesCatalogueInterface.php",
@@ -1321,7 +1321,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17276,
+  "Core": 17214,
   "Files": 264,
   "Integrations": 2056,
   "Kernel": 14160,
@@ -2148,6 +2148,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17131,
- "total_loc": 597738,
+ "total_loc": 597747,
  "violation_degree": 0.0018
 }
