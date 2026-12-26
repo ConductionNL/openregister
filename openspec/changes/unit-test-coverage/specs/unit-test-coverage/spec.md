@@ -133,6 +133,7 @@ When a method accepts variable input and the test logic is the same but values d
 - **GIVEN** `BsnFormat` validates 9-digit BSN numbers with checksum
 - **WHEN** tests are written
 - **THEN** a DataProvider SHALL supply named cases: `'valid_bsn'`, `'invalid_checksum'`, `'too_short'`, `'too_long'`, `'non_numeric'`, `'empty_string'`, `'null_input'`
+- @e2e exclude covered by tests/Unit/Formats/BsnFormatNamedCasesTest.php::testNamedCase (phpunit; data provider with the seven named cases, only valid_bsn passes)
 
 #### Scenario: Entity field types tested across all entities
 - **GIVEN** multiple entities have similar getter/setter patterns
@@ -314,9 +315,10 @@ Names retired since this requirement was written, and what took their place: `Ca
 Custom exception classes (`ValidationException`, `LockedException`, `NotAuthorizedException`, `DatabaseConstraintException`, `RegisterNotFoundException`, `SchemaNotFoundException`, `CustomValidationException`, `ReferentialIntegrityException`, `AuthenticationException`, `HookStoppedException`) SHALL be tested for construction with message, code, and optional previous exception, correct inheritance hierarchy, and any custom methods (e.g., `getValidationErrors()` on `ValidationException`). Format validators (`BsnFormat`, `SemVerFormat`) SHALL be tested with DataProviders covering all valid and invalid input categories.
 
 #### Scenario: ValidationException carries structured validation errors
-- **GIVEN** a `ValidationException` constructed with a message and validation error array
-- **WHEN** `getValidationErrors()` is called
-- **THEN** it SHALL return the exact error array passed to the constructor
+- **GIVEN** a `ValidationException` constructed with a message and a structured validation error (`Opis\JsonSchema\Errors\ValidationError`)
+- **WHEN** `getErrors()` is called
+- **THEN** it SHALL return the exact error passed to the constructor, and null when none was passed
+- @e2e exclude covered by tests/Unit/Exception/ValidationExceptionTest.php::testCarriesTheStructuredErrors and ::testWithoutErrors (phpunit)
 
 #### Scenario: BSN format validates checksum algorithm correctly
 - **GIVEN** a DataProvider with BSN test cases
