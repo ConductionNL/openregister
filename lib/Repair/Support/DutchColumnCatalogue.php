@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair\Support;
 
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -167,6 +168,10 @@ final class DutchColumnCatalogue {
 	 * @return array<int, string>
 	 */
 	private function openRegisterTableNames(): array {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return $this->sqliteTableNames();
+		}
+
 		try {
 			$stmt = $this->executed(
 				sql: 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
@@ -191,6 +196,10 @@ final class DutchColumnCatalogue {
 	 * @return array<int, string>
 	 */
 	public function columnsOf(string $table): array {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return $this->sqliteColumnsOf(table: $table);
+		}
+
 		try {
 			$stmt = $this->executed(
 				sql: 'SELECT column_name FROM information_schema.columns WHERE table_name = :table AND table_schema = ' . $this->currentSchemaFunction(),
@@ -206,6 +215,36 @@ final class DutchColumnCatalogue {
 
 		return self::namesIn(stmt: $stmt, column: 'column_name');
 	}//end columnsOf()
+
+	/**
+	 * Every table name containing the shard marker, read from `sqlite_master`.
+	 *
+	 * @return array<int, string>
+	 */
+	private function sqliteTableNames(): array {
+		$names = [];
+		foreach ((new SqliteCatalogue(db: $this->db))->tablesLike(pattern: '%openregister_table_%') as $row) {
+			$names[] = $row['table_name'];
+		}
+
+		return $names;
+	}//end sqliteTableNames()
+
+	/**
+	 * The column names of a table, read from SQLite's own catalogue.
+	 *
+	 * @param string $table Table name.
+	 *
+	 * @return array<int, string>
+	 */
+	private function sqliteColumnsOf(string $table): array {
+		$names = [];
+		foreach ((new SqliteCatalogue(db: $this->db))->columns(fullTableName: $table) as $column) {
+			$names[] = $column['column_name'];
+		}
+
+		return $names;
+	}//end sqliteColumnsOf()
 
 	/**
 	 * Prepare a statement, bind its named values in order and execute it.
