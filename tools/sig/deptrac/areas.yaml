@@ -1526,6 +1526,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Aggregation/CrossSchemaAggregationRun[.]php$'
         - type: directory
+          value: 'lib/Service/Aggregation/FallbackRowValues[.]php$'
+        - type: directory
           value: 'lib/Service/Aggregation/JoinedAggregation[.]php$'
         - type: directory
           value: 'lib/Service/Aggregation/JoinedColumnProjection[.]php$'
