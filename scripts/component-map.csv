@@ -1537,7 +1537,10 @@ Listener/LifecycleInitialStateListener.php,196,Listener,Flows,Flows/Listener/Lif
 Listener/LifecycleValidationListener.php,270,Listener,Flows,Flows/Listener/LifecycleValidationListener.php,0,,Processes
 Listener/ListenerRegistrar.php,287,Listener,Flows,Flows/Listener/ListenerRegistrar.php,0,,Processes
 Listener/MailAppScriptListener.php,64,Listener,Flows,Flows/Listener/MailAppScriptListener.php,0,,Processes
+Listener/NativeFileUserEvents.php,70,Listener,Flows,Flows/Listener/NativeFileUserEvents.php,0,,Processes
 Listener/NativeFlowTriggerListener.php,128,Listener,Flows,Flows/Listener/NativeFlowTriggerListener.php,0,,Processes
+Listener/NativePayloadFields.php,25,Listener,Flows,Flows/Listener/NativePayloadFields.php,0,,Processes
+Listener/NativeShareTagEvents.php,95,Listener,Flows,Flows/Listener/NativeShareTagEvents.php,0,,Processes
 Listener/NotificationTrigger.php,13,Listener,Flows,Flows/Listener/NotificationTrigger.php,0,,Processes
 Listener/NotifyPushListener.php,251,Listener,Platform,Platform/Listener/NotifyPushListener.php,0,84,Platform
 Listener/ObjectChangeListener.php,162,Listener,Flows,Flows/Listener/ObjectChangeListener.php,0,,Processes
