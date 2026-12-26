@@ -52,8 +52,7 @@ final class ReportGroupSuppression {
 			throw new InvalidArgumentException('`minGroupSize` MUST be a whole number of 1 or more.');
 		}
 
-		$metric = (string)($section['metric'] ?? 'count');
-		if ((string)($section['type'] ?? 'grouped') !== 'grouped' || $metric !== 'count') {
+		if ($this->countsGroups(section: $section) === false) {
 			throw new InvalidArgumentException('`minGroupSize` is only valid on a grouped section that counts.');
 		}
 
@@ -75,27 +74,51 @@ final class ReportGroupSuppression {
 			return $groups;
 		}
 
-		$hidden = [];
-		foreach ($groups as $index => $group) {
-			$value = $group['value'] ?? 0;
-			if (is_numeric($value) === true && (float)$value > 0 && (float)$value < $min) {
-				$hidden[] = $index;
-			}
-		}
-
+		$hidden = $this->belowThreshold(groups: $groups, min: $min);
 		if (count($hidden) === 1) {
 			$hidden[] = $this->smallestOther(groups: $groups, hidden: $hidden[0]);
 		}
 
-		foreach ($hidden as $index) {
-			if ($index !== null) {
-				$groups[$index]['value']      = '< ' . $min;
-				$groups[$index]['suppressed'] = true;
-			}
+		foreach (array_filter($hidden, 'is_int') as $index) {
+			$groups[$index]['value']      = '< ' . $min;
+			$groups[$index]['suppressed'] = true;
 		}
 
 		return $groups;
 	}//end apply()
+
+	/**
+	 * Whether the section is a grouped section that counts.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 */
+	private function countsGroups(array $section): bool {
+		$grouped = (string)($section['type'] ?? 'grouped') === 'grouped';
+
+		return $grouped === true && (string)($section['metric'] ?? 'count') === 'count';
+	}//end countsGroups()
+
+	/**
+	 * The positions of the groups with a count above 0 and below the threshold.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The groups.
+	 * @param int                              $min    The threshold.
+	 *
+	 * @return array<int, int>
+	 */
+	private function belowThreshold(array $groups, int $min): array {
+		$hidden = [];
+		foreach ($groups as $index => $group) {
+			$count = $this->count(group: $group);
+			if ($count > 0 && $count < $min) {
+				$hidden[] = $index;
+			}
+		}
+
+		return $hidden;
+	}//end belowThreshold()
 
 	/**
 	 * The position of the smallest non-empty group other than the hidden one.
@@ -106,20 +129,36 @@ final class ReportGroupSuppression {
 	 * @return int|null Its position, null when no other group has a count.
 	 */
 	private function smallestOther(array $groups, int $hidden): ?int {
-		$found = null;
-		$least = null;
+		$counts = [];
 		foreach ($groups as $index => $group) {
-			$value = $group['value'] ?? 0;
-			if ($index === $hidden || is_numeric($value) === false || (float)$value <= 0) {
-				continue;
-			}
-
-			if ($least === null || (float)$value < $least) {
-				$least = (float)$value;
-				$found = $index;
+			if ($index !== $hidden && $this->count(group: $group) > 0) {
+				$counts[$index] = $this->count(group: $group);
 			}
 		}
 
-		return $found;
+		if ($counts === []) {
+			return null;
+		}
+
+		asort($counts);
+
+		return array_key_first($counts);
 	}//end smallestOther()
+
+	/**
+	 * A group's count, 0 when it has none.
+	 *
+	 * @param array<string, mixed> $group The group.
+	 *
+	 * @return float
+	 */
+	private function count(array $group): float {
+		$value = ($group['value'] ?? 0);
+
+		if (is_numeric($value) === false) {
+			return 0.0;
+		}
+
+		return (float)$value;
+	}//end count()
 }//end class
