@@ -172,6 +172,9 @@ class WriteFileNodeTest extends TestCase {
 		$this->assertSame([], $this->written, 'Every item is checked before the first write.');
 	}//end testNoContentFailsTheStepAndWritesNothing()
 
+	/**
+	 * @spec openspec/specs/flow-rule-parity/spec.md#scenario-an-unperformable-step-fails-rather-than-passes
+	 */
 	public function testAnItemWithoutAnObjectFailsTheStep(): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('names no object');

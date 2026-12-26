@@ -59,3 +59,4 @@ remove, and every node added under this change inherits the obligation.
 #### Scenario: An unperformable step fails rather than passes
 - **WHEN** any node added by this change cannot complete its work — a missing file, an unreachable source, an unresolvable reference
 - **THEN** the run records that step as failed with a reason, and does not record it as completed.
+- @e2e exclude a node failure has no screen of its own; asserted by phpunit:Service\Flow\Nodes\ExtendInputNodeTest::testAReferenceThatDoesNotResolveFailsTheStep, phpunit:Service\Flow\Nodes\WriteFileNodeTest::testAnItemWithoutAnObjectFailsTheStep, phpunit:Service\Flow\Nodes\AuditTrailNodeTest::testAMissingEntryFailsTheStepInsteadOfCompletingEmpty and phpunit:Service\Flow\FlowEngineTest::testOnErrorStopHaltsTheRunAndRecordsTheFailure

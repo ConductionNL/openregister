@@ -198,6 +198,9 @@ class AuditTrailNodeTest extends TestCase {
 		$this->assertArrayNotHasKey('auditTrail', $out[0][FlowItems::JSON]);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-rule-parity/spec.md#scenario-an-unperformable-step-fails-rather-than-passes
+	 */
 	public function testAMissingEntryFailsTheStepInsteadOfCompletingEmpty(): void {
 		$this->objects->method('findSilent')->willReturn($this->entity());
 		$this->objects->method('getLogs')->willReturn([]);
