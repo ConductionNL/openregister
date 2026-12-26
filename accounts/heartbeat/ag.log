@@ -222,8 +222,5 @@ pat-check ag-8 as=algorithm-conduction expected=none pat=absent source=default t
 2026-12-26T07:21:24Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T07:28:29Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
-2026-12-26T07:35:37Z ag-7 end ConductionNL/dossiq#10366 closed: step 5 split into dossiq#10449 (built, PR #10452 ready for review), #10450 (blocked on openregister#17375) and #10451 (the removal, blocked)
-2026-12-26T07:35:37Z ag-7 end ConductionNL/openregister#17375 new dependency story for dossiq#10450: example-set tasks carry template, answers, evidence, outcome and metadata; PR #17380 ready for review
-2026-12-26T07:35:37Z ag-7 end ConductionNL/shillinq#1104 refined into shillinq#4336, #4337, #4338 (drafts: wire WMO cost price, IFRS 16 transition, RGS mapping)
-2026-12-26T07:35:37Z ag-7 end ConductionNL/openregister#17278 reviewed and approved (bb-5 frontend floor batch)
-- 2026-12-26T07:35:37Z ag-7 run-end 32m reason:other: review queue empty, the open stories left wait on merges, releases or questions, and the remaining triage needs more measuring than the minutes left stories:ConductionNL/dossiq#10366,ConductionNL/dossiq#10449,ConductionNL/dossiq#10450,ConductionNL/openregister#17375,ConductionNL/shillinq#1104
+2026-12-26T07:35:38Z ag-2 end none no ready story to build: assigned and ready stories are all built and waiting on review or a signed-in demo check
+- 2026-12-26T07:35:38Z ag-2 run-end 22m reason:other: review queue empty, every ready story already built and awaiting review or a demo session stories:none
