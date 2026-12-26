@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Listener\PlatformShareRoutingListener;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
+use OCA\OpenRegister\Service\Sharing\PlatformShareObjects;
 use OCP\Constants;
 use OCP\EventDispatcher\Event;
 use OCP\Files\File;
@@ -123,8 +124,7 @@ final class PlatformShareRoutingListenerTest extends TestCase {
 
 		return new PlatformShareRoutingListener(
 			request: $request,
-			objects: $this->objects,
-			schemas: $schemas,
+			shareObjects: new PlatformShareObjects(objects: $this->objects, schemas: $schemas),
 			container: new OneServiceContainer(PlatformShareGate::class, new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class))),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -137,8 +137,7 @@ final class PlatformShareRoutingListenerTest extends TestCase {
 		$container->expects($this->never())->method('get');
 		$listener = new PlatformShareRoutingListener(
 			request: $request,
-			objects: $this->objects,
-			schemas: $this->createMock(SchemaMapperInterface::class),
+			shareObjects: new PlatformShareObjects(objects: $this->objects, schemas: $this->createMock(SchemaMapperInterface::class)),
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -155,8 +154,7 @@ final class PlatformShareRoutingListenerTest extends TestCase {
 		$container->expects($this->never())->method('get');
 		$listener = new PlatformShareRoutingListener(
 			request: $request,
-			objects: $this->objects,
-			schemas: $this->createMock(SchemaMapperInterface::class),
+			shareObjects: new PlatformShareObjects(objects: $this->objects, schemas: $this->createMock(SchemaMapperInterface::class)),
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class)
 		);
