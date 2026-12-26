@@ -45,6 +45,22 @@ final class ObjectFileMoveCountsCoverageTest extends TestCase {
 	}//end testSentenceMentionsChangedIds()
 
 	/**
+	 * Files an earlier run already moved are counted apart from the files moved now.
+	 *
+	 * @return void
+	 */
+	public function testSentenceMentionsFilesAlreadyMoved(): void {
+		$sentence = (new ObjectFileMoveCounts())->sentence(
+			tally: ['foldersMoved' => 0, 'filesMoved' => 1, 'sharesReowned' => 0, 'foldersLeft' => 0, 'alreadyMoved' => 2]
+		);
+
+		self::assertSame(
+			'0 folders moved, 1 files moved, 0 shares re-owned, 0 left where they are, 2 already moved by an earlier run (the copy left behind was removed)',
+			$sentence
+		);
+	}//end testSentenceMentionsFilesAlreadyMoved()
+
+	/**
 	 * A move without changed ids, or with zero, leaves that clause out.
 	 *
 	 * @return void
