@@ -63,7 +63,7 @@ class ReportDateDifference {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function average(ReportSectionSource $source, array $filter, array $dates): ?float {
+	public function average(ReportSectionSource $source, array $filter, array $dates): float|null {
 		$unitSeconds = (ReportMetricExpression::DATEDIFF_UNITS[$dates['unit']] ?? null);
 		if ($unitSeconds === null) {
 			throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$dates['unit'].'"');

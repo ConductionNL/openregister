@@ -328,7 +328,7 @@ class SpreadsheetReportWriter {
 	 *
 	 * @return string Headline value.
 	 */
-	private function headlineFor(array $widget, ?array $data): string {
+	private function headlineFor(array $widget, array|null $data): string {
 		if ($data === null) {
 			return '—';
 		}

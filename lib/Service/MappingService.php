@@ -1012,21 +1012,55 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	private function contributedFunctions(): array {
-		if ($this->events === null) {
+		$event = $this->collectContributedFunctions();
+		if ($event === null) {
 			return ['functions' => [], 'names' => []];
 		}
 
+		$this->warnAboutFunctionClashes(event: $event);
+
+		return [
+			'functions' => $event->getFunctions(),
+			'names' => $event->getAllowedNames(),
+		];
+	}//end contributedFunctions()
+
+	/**
+	 * Ask the other apps for their functions, or null when nobody can be asked or asking failed.
+	 *
+	 * A failure is logged as a warning and never stops mappings from evaluating.
+	 *
+	 * @return RegisterMappingFunctionsEvent|null The answered event, or null.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
+	 */
+	private function collectContributedFunctions(): ?RegisterMappingFunctionsEvent {
+		if ($this->events === null) {
+			return null;
+		}
+
 		try {
-			$event = $this->dispatchContributedFunctions(events: $this->events);
+			return $this->dispatchContributedFunctions(events: $this->events);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[MappingService] Could not collect contributed Twig functions: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 
-			return ['functions' => [], 'names' => []];
+			return null;
 		}//end try
+	}//end collectContributedFunctions()
 
+	/**
+	 * Log every function name that more than one owner registered; the first owner keeps it.
+	 *
+	 * @param RegisterMappingFunctionsEvent $event The answered event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
+	 */
+	private function warnAboutFunctionClashes(RegisterMappingFunctionsEvent $event): void {
 		foreach ($event->getClashes() as $name => $owners) {
 			$this->logger->warning(
 				message: sprintf(
@@ -1038,12 +1072,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 				context: ['function' => $name, 'owners' => $owners]
 			);
 		}
-
-		return [
-			'functions' => $event->getFunctions(),
-			'names' => $event->getAllowedNames(),
-		];
-	}//end contributedFunctions()
+	}//end warnAboutFunctionClashes()
 
 	/**
 	 * Ask other apps for their Twig functions.

@@ -412,7 +412,7 @@ final class NotificationContentValidator {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function undeclaredDefaultLocale(array $map): ?string {
+	public function undeclaredDefaultLocale(array $map): string|null {
 		if (isset($map['defaultLocale']) === false) {
 			return null;
 		}
