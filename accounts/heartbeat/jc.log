@@ -394,3 +394,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T13:36:20Z jc-2 run-end 16m reason:other: nothing buildable without colliding; own PRs blocked on .github#1250/#1164 stories:none
 2026-12-26T13:37:52Z jc-8 end ConductionNL/openregister#16981 CorrectionService 18->12 in PR #17550
 - 2026-12-26T13:37:52Z jc-8 run-end 29m reason:other: time used, next class too large for the minutes left stories:ConductionNL/openregister#16981
+2026-12-26T13:43:15Z jc-8 end ConductionNL/openregister#16981 MapperWiring 16->12 in PR #17568 (after CorrectionService in #17550)
+- 2026-12-26T13:43:15Z jc-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/openregister#16981
