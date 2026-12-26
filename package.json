@@ -138,7 +138,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.17",
     "@babel/plugin-transform-typescript": "^7.29.20",
-    "@babel/preset-env": "^7.29.17",
+    "@babel/preset-env": "^7.29.20",
     "@babel/preset-typescript": "^7.29.17",
     "@babel/traverse": "^7.29.20",
     "@cyclonedx/cyclonedx-npm": "^7.0.1",
