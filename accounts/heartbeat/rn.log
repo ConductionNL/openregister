@@ -124,3 +124,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T10:31:26Z rn-4 end ConductionNL/integriq#5292 found merged via #5293, closed; follow-up story integriq#5313
 - 2026-12-26T10:31:26Z rn-4 run-end 37m reason:other: review queue emptied for claimable PRs, no buildable story left in the time stories:integriq#5292
 2026-12-26T10:33:31Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:36:39Z rn-8 end ConductionNL/portaliq#5293 count now beside the card heading (draft portaliq#5311, head 1a0fea34); screenshots wait on a stack with OpenRegister (.github#1239); approved integriq#5311
+- 2026-12-26T10:36:39Z rn-8 run-end 42m reason:other: run time used (sandbox clock lags); story continues in draft portaliq#5311 stories:ConductionNL/portaliq#5293,ConductionNL/integriq#5311
