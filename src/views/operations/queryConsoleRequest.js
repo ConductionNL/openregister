@@ -48,23 +48,21 @@ function isPlainObject(value) {
  * @return {string} The message, empty when there is none
  */
 export function messageOf(payload) {
-	const first = firstError(payload)
-	if (first !== null) {
-		return String(first?.message ?? '')
+	if (hasErrors(payload)) {
+		return String(payload.errors[0]?.message ?? '')
 	}
 
 	return String(payload?.message ?? payload?.error ?? '')
 }
 
 /**
- * The first GraphQL error of a result, or null when it carries none.
+ * Whether a result carries at least one GraphQL error, even an empty one.
  *
  * @param {object|null} payload The response body or GraphQL result
- * @return {object|null|undefined} The first error, null when there is none
+ * @return {boolean} True when `errors` is a non-empty list
  */
-function firstError(payload) {
-	const errors = payload?.errors
-	return Array.isArray(errors) && errors.length > 0 ? errors[0] : null
+function hasErrors(payload) {
+	return Array.isArray(payload?.errors) && payload.errors.length > 0
 }
 
 /**
