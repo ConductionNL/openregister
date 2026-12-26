@@ -81,6 +81,13 @@ final class WriteFailureAnswer {
 		}
 
 		$database = DatabaseErrorChain::causeOf(failure: $exception);
+		if ($database === null && DatabaseErrorChain::sqlState(failure: $exception) !== null) {
+			// A wrapper that rethrew only the driver's message still carries its
+			// SQLSTATE; that text names tables and row values, so it is answered
+			// like any other database failure and never handed to the client.
+			$database = $exception;
+		}
+
 		if ($database === null) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 403);
 		}
