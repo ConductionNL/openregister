@@ -463,3 +463,13 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T17:35:04Z jc-8 run-end 44m reason:other: review queue empty, continued own story to its proof stories:ConductionNL/openregister#17159
 - 2026-12-26T17:18:30Z jc-5 end shillinq#4400 PR #4409 built (import lines name ledger by identity); shillinq#4222 slice PR #4412; openregister#17159 still waiting on queued CI
 - 2026-12-26T17:20:22Z jc-5 run-end 25m reason:other: stack-dependent stories left (no /opt/stack), Actions queue stalled for openregister#17159 stories:shillinq#4400,shillinq#4222,openregister#17159
+- 2026-12-26T17:31:55Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T17:37:16Z jc-2 end ConductionNL/openregister#16992 draft PR #17666: TS and Python clients built, publish and contract-test left
+- 2026-12-26T17:37:16Z jc-2 run-end 25m reason:other: story continues on draft PR, context budget stories:ConductionNL/openregister#16992
+2026-12-26T17:39:10Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T17:44:38Z jc-3 end portaliq#5269 gap analysis only, claim released; openregister#17221 relabelled in-review; stackiq coverage slice not pushed (shell step blocked)
+- 2026-12-26T17:44:38Z jc-3 run-end 45m reason:other: git push for a stackiq coverage slice was held by the session safety check and edits were reset; stories:ConductionNL/portaliq#5269,ConductionNL/openregister#17221
+- 2026-12-26T17:46:03Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:42:53Z jc-7 end ConductionNL/openregister#16992 draft PR 17665: TS and Python clients under clients/ with generate, builds, CI (tasks 2.1, 2.2, 3.1); portaliq#5295 fixed by PR 5408; shillinq#4241 promotion green, in-review; .github#1188 blocked on workflow sync; openregister#17159 mount check green, red proof planned
+- 2026-12-26T17:42:53Z jc-7 run-end 37m reason:other: context and time near the end after two stories built stories:ConductionNL/openregister#16992,ConductionNL/portaliq#5295,ConductionNL/shillinq#4241,ConductionNL/.github#1188,ConductionNL/openregister#17159

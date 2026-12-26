@@ -420,3 +420,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - pat-check rc as=Rubenclaude-conduction pat=present graphql=blocked write=WRITE expires=2026-12-26
 2026-12-26T17:35:19Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T17:47:44Z rc-7 end ConductionNL/shillinq#4399 built and opened #4415 (role accounts per administration's chart, payout and reserve roles, upgrade repair step); reviewed dossiq#10477 and stackiq#3128 (approved); humaniq#1791 and versioniq#1247 labelled in-review; shillinq#4374 left waiting on Ruben; shillinq#4223 slice checked, nothing missing
+- 2026-12-26T17:47:44Z rc-7 run-end 39m reason:other: story built and in review, the reviews left in the queue are 600 to 700 lines and do not fit the minutes left stories:ConductionNL/shillinq#4399,ConductionNL/humaniq#1791,ConductionNL/versioniq#1247,ConductionNL/shillinq#4374,ConductionNL/shillinq#4223
+2026-12-26T17:50:34Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
