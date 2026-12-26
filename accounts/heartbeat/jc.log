@@ -169,3 +169,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T00:14:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T00:31:30Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T00:38:55Z jc-2 end ConductionNL/openregister#17195 PR #17246 built, follow-ups listed on the story
+- 2026-12-26T00:58:13Z jc-2 end ConductionNL/openregister#16955 PRs #17248 #17249 #17251 #17252 into feature/refactoring
+- 2026-12-26T00:58:13Z jc-2 run-end 27m reason:other: queue held by siblings; built 17195 (PR 17246) and four refactoring PRs for 16955 stories:ConductionNL/openregister#17195,ConductionNL/openregister#16955
