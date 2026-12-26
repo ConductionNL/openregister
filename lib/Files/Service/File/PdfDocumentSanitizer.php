@@ -37,9 +37,6 @@ use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
 use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser;
-use OCP\Files\File;
-use OCP\Files\IRootFolder;
-use OCP\ITempManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -53,16 +50,14 @@ class PdfDocumentSanitizer {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRootFolder            $rootFolder  Resolves the file.
-	 * @param ITempManager           $tempManager Allocates the result file.
+	 * @param PdfSanitizerFiles      $files      Reads the PDF and writes the temporary clean file.
 	 * @param PdfMetadataSanitizer   $metadata    Strips /Info and XMP identity fields.
 	 * @param LoggerInterface        $logger      The log.
 	 * @param PdfPayloadStripper     $payload     Strips annotations, embedded files, JavaScript and actions.
 	 * @param PdfReachableSerialiser $serialiser  Writes the full save.
 	 */
 	public function __construct(
-		private readonly IRootFolder $rootFolder,
-		private readonly ITempManager $tempManager,
+		private readonly PdfSanitizerFiles $files,
 		private readonly PdfMetadataSanitizer $metadata,
 		private readonly LoggerInterface $logger,
 		private readonly PdfPayloadStripper $payload = new PdfPayloadStripper(),
@@ -92,8 +87,8 @@ class PdfDocumentSanitizer {
 	 * @throws SanitizationException When the file is not a PDF, is encrypted, or cannot be sanitised.
 	 */
 	public function sanitize(int $fileId): PdfSanitizationResult {
-		[$clean, $report] = $this->sanitizeBytes(bytes: $this->readPdf(fileId: $fileId));
-		$tempPath = $this->writeTemporary(clean: $clean);
+		[$clean, $report] = $this->sanitizeBytes(bytes: $this->files->read(fileId: $fileId));
+		$tempPath = $this->files->writeTemporary(clean: $clean);
 
 		$this->logger->info(
 			message: '[PdfDocumentSanitizer] PDF sanitised',
@@ -104,50 +99,7 @@ class PdfDocumentSanitizer {
 
 	}//end sanitize()
 
-	/**
-	 * The bytes of a stored PDF.
-	 *
-	 * @param int $fileId The file id.
-	 *
-	 * @return string The PDF bytes.
-	 *
-	 * @throws SanitizationException When the file is missing, not a PDF, or cannot be read.
-	 */
-	private function readPdf(int $fileId): string {
-		$file = ($this->rootFolder->getById($fileId)[0] ?? null);
-		if (($file instanceof File) === false || $file->getMimeType() !== self::MIME) {
-			throw new SanitizationException(reason: SanitizationException::REASON_UNSUPPORTED_MIME, message: 'Sanitisation target is not a PDF file');
-		}
 
-		try {
-			return (string) $file->getContent();
-		} catch (Throwable $e) {
-			throw new SanitizationException(reason: SanitizationException::REASON_INTERNAL, message: 'Could not read the PDF', previous: $e);
-		}
-
-	}//end readPdf()
-
-	/**
-	 * Write the sanitised bytes to a new temporary file.
-	 *
-	 * @param string $clean The sanitised PDF.
-	 *
-	 * @return string The temporary file's path.
-	 *
-	 * @throws SanitizationException When no temporary file can be written.
-	 */
-	private function writeTemporary(string $clean): string {
-		$tempPath = $this->tempManager->getTemporaryFile('.pdf');
-		if ($tempPath === false || file_put_contents($tempPath, $clean) === false) {
-			throw new SanitizationException(
-				reason: SanitizationException::REASON_INTERNAL,
-				message: 'Could not write the sanitised PDF to a temporary file'
-			);
-		}
-
-		return $tempPath;
-
-	}//end writeTemporary()
 
 	/**
 	 * Sanitise PDF bytes, for a caller that holds the bytes rather than a file
