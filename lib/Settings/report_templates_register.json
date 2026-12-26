@@ -28,6 +28,7 @@
     },
     "schemas": {
       "report-templates": {
+        "x-openregister-demo-data": "A report template names the register and schema its sections count; a generated template names none that exist, so it fails the moment anyone runs it.",
         "slug": "report-templates",
         "title": "Report template",
         "version": "1.0.0",

@@ -30,6 +30,7 @@
     },
     "schemas": {
       "bag-adres": {
+        "x-openregister-demo-data": "Served by an external object source and never stored, so there is no local list for demo objects to fill.",
         "slug": "bag-adres",
         "title": "BAG address",
         "version": "1.0.0",
@@ -94,6 +95,7 @@
         }
       },
       "brk-perceel": {
+        "x-openregister-demo-data": "Served by an external object source and never stored, so there is no local list for demo objects to fill.",
         "slug": "brk-perceel",
         "title": "BRK parcel",
         "version": "1.0.0",
@@ -144,6 +146,7 @@
         }
       },
       "woz-waarde": {
+        "x-openregister-demo-data": "Served by an external object source and never stored, so there is no local list for demo objects to fill.",
         "slug": "woz-waarde",
         "title": "WOZ value",
         "version": "1.0.0",
