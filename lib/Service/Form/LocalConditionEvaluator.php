@@ -50,6 +50,20 @@ class LocalConditionEvaluator {
 	private const REMOTE_MODES = ['endpoint', 'source', 'workspace', 'appInstalled'];
 
 	/**
+	 * Compares the values an operator reads.
+	 *
+	 * @var ConditionValueChecks
+	 */
+	private readonly ConditionValueChecks $values;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->values = new ConditionValueChecks();
+	}//end __construct()
+
+	/**
 	 * Whether the condition holds for the values.
 	 *
 	 * @param array<string, mixed> $condition The `visibleWhen` condition.
@@ -237,59 +251,16 @@ class LocalConditionEvaluator {
 	 */
 	private function compare(string $operator, mixed $actual, mixed $expected): bool {
 		return match ($operator) {
-			'eq' => $this->same(left: $actual, right: $expected),
-			'neq' => $this->same(left: $actual, right: $expected) === false,
+			'eq' => $this->values->same(left: $actual, right: $expected),
+			'neq' => $this->values->same(left: $actual, right: $expected) === false,
 			'gt', 'gte', 'lt', 'lte' => $this->ordered(operator: $operator, actual: $actual, expected: $expected),
-			'empty' => $this->isEmpty(value: $actual),
-			'notEmpty' => $this->isEmpty(value: $actual) === false,
-			'in' => $this->inList(actual: $actual, expected: $expected),
-			'anyOf' => $this->anyOf(actual: $actual, expected: $expected),
-			default => $this->contains(actual: $actual, expected: $expected),
+			'empty' => $this->values->isEmpty(value: $actual),
+			'notEmpty' => $this->values->isEmpty(value: $actual) === false,
+			'in' => $this->values->inList(actual: $actual, expected: $expected),
+			'anyOf' => $this->values->anyOf(actual: $actual, expected: $expected),
+			default => $this->values->contains(actual: $actual, expected: $expected),
 		};
 	}//end compare()
-
-	/**
-	 * Loose primitive equality: both sides normalised to a string, null to ''.
-	 *
-	 * @param mixed $left  One side.
-	 * @param mixed $right The other side.
-	 *
-	 * @return bool Whether they are equal.
-	 */
-	private function same(mixed $left, mixed $right): bool {
-		if (is_array($left) === true || is_array($right) === true) {
-			return $left === $right;
-		}
-
-		return $this->normalise(value: $left) === $this->normalise(value: $right);
-	}//end same()
-
-	/**
-	 * A primitive as the comparison string.
-	 *
-	 * @param mixed $value The primitive.
-	 *
-	 * @return string Its comparison form.
-	 */
-	private function normalise(mixed $value): string {
-		if ($value === null) {
-			return '';
-		}
-
-		if ($value === true) {
-			return 'true';
-		}
-
-		if ($value === false) {
-			return 'false';
-		}
-
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
-	}//end normalise()
 
 	/**
 	 * An ordering comparison; both sides must be numeric.
@@ -315,79 +286,4 @@ class LocalConditionEvaluator {
 			default => $left <= $right,
 		};
 	}//end ordered()
-
-	/**
-	 * Whether a value is empty: null, '' or an empty list, as the client treats them alike.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool Whether it is empty.
-	 */
-	private function isEmpty(mixed $value): bool {
-		if ($value === null || $value === []) {
-			return true;
-		}
-
-		return $value === '';
-	}//end isEmpty()
-
-	/**
-	 * Whether the value is one of the listed values.
-	 *
-	 * @param mixed $actual   The value read.
-	 * @param mixed $expected The list.
-	 *
-	 * @return bool Whether it is listed.
-	 */
-	private function inList(mixed $actual, mixed $expected): bool {
-		if (is_array($expected) === false) {
-			return false;
-		}
-
-		foreach ($expected as $candidate) {
-			if ($this->same(left: $actual, right: $candidate) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end inList()
-
-	/**
-	 * Whether the value, or any entry of a list value, is one of the listed values.
-	 *
-	 * @param mixed $actual   The value read.
-	 * @param mixed $expected The list.
-	 *
-	 * @return bool Whether one is listed.
-	 */
-	private function anyOf(mixed $actual, mixed $expected): bool {
-		$candidates = [$actual];
-		if (is_array($actual) === true) {
-			$candidates = $actual;
-		}
-		foreach ($candidates as $candidate) {
-			if ($this->inList(actual: $candidate, expected: $expected) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end anyOf()
-
-	/**
-	 * Whether a list value holds the sought value; a non-list never does.
-	 *
-	 * @param mixed $actual   The value read.
-	 * @param mixed $expected The sought value.
-	 *
-	 * @return bool Whether it is contained.
-	 */
-	private function contains(mixed $actual, mixed $expected): bool {
-		if (is_array($actual) === false) {
-			return false;
-		}
-
-		return $this->inList(actual: $expected, expected: $actual);
-	}//end contains()
 }//end class

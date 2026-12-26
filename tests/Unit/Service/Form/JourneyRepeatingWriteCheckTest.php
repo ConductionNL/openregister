@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @covers \OCA\OpenRegister\Service\Form\JourneyListField
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Form\ConditionValueChecks
  * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
  * @uses \OCA\OpenRegister\Service\Form\FormDestination
  * @uses \OCA\OpenRegister\Service\Form\FormFieldRules

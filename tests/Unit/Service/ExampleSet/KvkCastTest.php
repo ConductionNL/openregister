@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReferences
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
  * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun

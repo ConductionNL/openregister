@@ -40,6 +40,7 @@ use RuntimeException;
  * Edge tests for ReferencedAddressNotifier::resolveAddress.
  *
  * @covers \OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier
+ * @uses \OCA\OpenRegister\Service\Notification\ReferencedValueReader
  * @uses   \OCA\OpenRegister\Service\Notification\ReferenceLookupServices
  * @uses   \OCA\OpenRegister\Service\Notification\AddressDeliveryServices
  * @uses   \OCA\OpenRegister\Service\Notification\ReferenceOrigin

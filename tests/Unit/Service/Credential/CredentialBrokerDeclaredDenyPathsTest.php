@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderLoader
  * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals
  * @uses   \OCA\OpenRegister\Service\Credential\DeclarationValidator
+ * @uses   \OCA\OpenRegister\Service\Credential\CredentialAccessChecks
  * @uses   \OCA\OpenRegister\Service\Credential\ProviderCatalogue
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialSources
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialPrincipals

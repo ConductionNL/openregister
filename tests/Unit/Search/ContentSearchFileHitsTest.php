@@ -57,6 +57,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Search\FileHitSearch
  * @covers \OCA\OpenRegister\Search\ObjectsProvider
+ * @uses \OCA\OpenRegister\Search\ObjectsIdentityFilter
  * @uses   \OCA\OpenRegister\Search\ObjectsProviderOutput
  * @uses   \OCA\OpenRegister\Search\SearchScopes
  * @uses   \OCA\OpenRegister\Search\SearchScopeCatalog

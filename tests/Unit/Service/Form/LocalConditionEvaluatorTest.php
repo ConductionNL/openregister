@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * Every operator of `$defs.visibleWhen`, the all/any groups, and the modes it does not evaluate.
  *
  * @covers \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Form\ConditionValueChecks
  */
 class LocalConditionEvaluatorTest extends TestCase {
 

@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingPlatform
  * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingRecipients
  * @uses \OCA\OpenRegister\Service\Flow\FlowRecipientAddresses
+ * @uses \OCA\OpenRegister\Service\Flow\FlowAddressSplit
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageAudience
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageChannels
  */

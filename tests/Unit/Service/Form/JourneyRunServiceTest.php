@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\JourneyStepCommit
  * @uses \OCA\OpenRegister\Service\Form\JourneyListItem
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Form\ConditionValueChecks
  * @uses \OCA\OpenRegister\Service\Form\FormSubmission
  * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
  * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
