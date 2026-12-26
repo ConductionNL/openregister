@@ -290,3 +290,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T10:29:01Z ag-1 run-end 40m reason:other: queue empty, one dependency story built, rest waits on its review stories:ConductionNL/integriq#5273,ConductionNL/humaniq#1794
 - 2026-12-26T10:32:07Z ag-7 end ConductionNL/.github#1207 keepiq#2511 opened to clear the full-run psalm finding blocking pin PR keepiq#2499
 - 2026-12-26T10:32:07Z ag-7 run-end 27m reason:other: review queue taken by other workers, assigned story worked to a PR stories:ConductionNL/.github#1207
+- 2026-12-26T10:34:23Z ag-2 run-end 12m reason:other: auto mode blocked posting a review verdict stories:none
