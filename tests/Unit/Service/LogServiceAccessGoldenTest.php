@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -50,9 +50,9 @@ use RuntimeException;
 class LogServiceAccessGoldenTest extends TestCase {
 
 	/**
-	 * @var AuditTrailMapperInterface&MockObject
+	 * @var AuditTrailMapper&MockObject
 	 */
-	private AuditTrailMapperInterface&MockObject $auditTrailMapper;
+	private AuditTrailMapper&MockObject $auditTrailMapper;
 
 	/**
 	 * @var MagicMapperInterface&MockObject
@@ -88,7 +88,7 @@ class LogServiceAccessGoldenTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapperInterface::class);
+		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 		$this->objectMapper = $this->createMock(MagicMapperInterface::class);
 		$this->registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);

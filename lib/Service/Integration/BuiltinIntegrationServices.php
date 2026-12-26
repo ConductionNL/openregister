@@ -146,7 +146,7 @@ final class BuiltinIntegrationServices {
 					'taskService'    => \OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface::class,
 					'registerMapper' => \OCA\OpenRegister\Db\RegisterMapperInterface::class,
 					'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
-					'objectService'  => \OCA\OpenRegister\Service\ObjectService::class,
+					'objectService'  => \OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class,
 				],
 			],
 			'l10n'     => \OCP\IL10N::class,
