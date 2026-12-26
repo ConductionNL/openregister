@@ -130,3 +130,5 @@
 2026-12-21T18:54:59Z rn-4 budget-stop ?/99
 - 2026-12-26T16:55:28Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:59:26Z rn-4 end ConductionNL/launchpad#4758 gate 122 units not listed in log or artifacts; progress comment posted
+- 2026-12-26T16:59:26Z rn-4 run-end 35m reason:other: review queue empty, assigned PRs waiting on other workers; no time left to reproduce gate 122 locally stories:ConductionNL/launchpad#4758
