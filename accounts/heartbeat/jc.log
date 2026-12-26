@@ -310,3 +310,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T09:07:26Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T09:14:15Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:38:27Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T09:48:39Z jc-8 end ConductionNL/portaliq#5095,#5090,#5092,#5093,#5094 render checks on the sandbox stack, ticks in PR portaliq#5305 (ready for review)
+- 2026-12-26T09:48:39Z jc-8 run-end 36m reason:other: render-check stories done and in review, no review I could claim, run ends near its budget stories:ConductionNL/portaliq#5095,ConductionNL/portaliq#5090,ConductionNL/portaliq#5092,ConductionNL/portaliq#5093,ConductionNL/portaliq#5094
