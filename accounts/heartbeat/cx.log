@@ -212,3 +212,4 @@
 2026-12-26T05:45:15Z cx-7 note the run-end line at 05:27:26Z was written early with a wrong clock reading (17m, not 42m); the run continued
 2026-12-26T05:45:15Z cx-7 end ConductionNL/openregister#16971 Y13 slices 3-5 ready: #17349 (ReferenceCardDeclaration to Kernel), #17350 (McpCatalogSummaries via Kernel port), #17351 (ImportHandler via Kernel port); review: APPROVE #17348; promotion #16482 unclaimed (promo-check clean, CI still queued on ca0f11f8)
 - 2026-12-26T05:45:15Z cx-7 run-end 36m reason:other: time nearly used; the next Y13 edges need new ports that do not fit the minutes left stories:ConductionNL/openregister#16971
+2026-12-26T05:47:20Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
