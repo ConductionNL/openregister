@@ -89,16 +89,11 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		}
 
 		$nodeId = (string)($step['id'] ?? $type);
+		$config = (array)($step['config'] ?? []);
 
 		return $this->route(
 			node: $node,
-			dryRunStep: new DryRunStep(
-				nodeId: $nodeId,
-				config: (array)($step['config'] ?? []),
-				items: $items,
-				context: $context,
-				step: $step
-			)
+			dryRunStep: new DryRunStep(nodeId: $nodeId, config: $config, items: $items, context: $context, step: $step)
 		);
 	}//end dispatch()
 

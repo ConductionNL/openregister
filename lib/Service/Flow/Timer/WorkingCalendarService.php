@@ -131,9 +131,8 @@ class WorkingCalendarService {
 
 		$key = $slug . "\0" . $named . "\0" . $person;
 		if (array_key_exists($key, $this->personal) === false) {
-			$this->personal[$key] = $this->withPattern(
-				plain: new ResolvedWorkingCalendar(calendar: $this->bySlug(slug: $slug), scope: $named, person: $person)
-			);
+			$plain = new ResolvedWorkingCalendar(calendar: $this->bySlug(slug: $slug), scope: $named, person: $person);
+			$this->personal[$key] = $this->withPattern(plain: $plain);
 		}
 
 		return $this->personal[$key];
