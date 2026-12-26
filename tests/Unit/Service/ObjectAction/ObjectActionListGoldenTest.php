@@ -25,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionCatalogue;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitions;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionInputs;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionList;
@@ -78,7 +79,7 @@ class ObjectActionListGoldenTest extends TestCase {
 
 		return new ObjectActionList(
 			new ObjectActionCatalogue(new ObjectActionDefinitions($this->createMock(RegisterMapper::class)), new ObjectActionInputs(new OasRequestValidator())),
-			new ObjectActionGate($permissions, $session, $l10n, $this->createMock(ObjectActionElevationEntries::class)),
+			new ObjectActionGate($permissions, $session, $l10n, new ObjectActionElevator($this->createMock(ObjectActionElevationEntries::class), $session)),
 			$this->transitions,
 			$l10n
 		);
