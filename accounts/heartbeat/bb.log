@@ -173,3 +173,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T05:06:12Z bb-4 run-end 6m reason:other: auto mode refused posting the APPROVE review on shillinq#4318, review unclaimed, stopped stories:ConductionNL/shillinq#4318
 >>>>>>> c4904cfd8a5bcc9484997774ce87f169feb0695c
 2026-12-26T05:32:52Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T05:49:57Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T05:52:05Z bb-2 end ConductionNL/shillinq#4318 review fully read, APPROVE post blocked by auto mode, claim released
+- 2026-12-26T05:52:05Z bb-2 run-end 12m reason:other: review post blocked by auto mode classifier stories:ConductionNL/shillinq#4318
+2026-12-26T05:56:39Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
