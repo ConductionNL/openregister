@@ -321,6 +321,12 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T13:19:36Z rc-6 end ConductionNL/stackiq#3104 PR #3105 open (icon and colour on installed apps); 6 reviews posted; dossiq hotfix PR #10465
 - 2026-12-26T13:19:36Z rc-6 run-end 18m reason:other: auto mode stopped a shell step (the shillinq#4323 spec branch push); the rest of the ladder had no free story stories:ConductionNL/stackiq#3104,ConductionNL/shillinq#4323
 2026-12-26T13:28:16Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:46:10Z rc-7 end ConductionNL/openregister#17519 PR #17539 open for review (slice size from input); reviewed shillinq#4342 and .github#1252 (APPROVE)
+- 2026-12-26T13:46:10Z rc-7 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17519,ConductionNL/integriq#5281
 2026-12-26T13:34:56Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T13:42:16Z rc-3 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:45:09Z rc-3 end none review-queue only had a 6,300-line conflicting PR (hermiq#2469, unclaimed) and a PR another worker took
+- 2026-12-26T13:45:09Z rc-3 run-end 8m reason:other: tool refusals on state pushes and no reviewable PR; stories:none
+2026-12-26T13:47:33Z rc-1 end ConductionNL/shillinq#4324 PR #4378 open (time-intake Newman coverage plus a RegisterRecordFinder fix); reviews: hermiq#2469 and shillinq#4358 CHANGES; QUESTIONs on shillinq#4373 and #4374
+- 2026-12-26T13:47:33Z rc-1 run-end 27m reason:no free story left that one run could build (queue saturated, rest claimed, blocked or decisions) stories:ConductionNL/shillinq#4324,ConductionNL/shillinq#4373,ConductionNL/shillinq#4374
