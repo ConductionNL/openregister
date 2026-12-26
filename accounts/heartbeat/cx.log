@@ -392,3 +392,5 @@
 - 2026-12-26T12:38:54Z cx-8 run-end 46m reason:other: budget of about 45 minutes used; story 17100 continues from its draft PR stories:ConductionNL/openregister#16989,ConductionNL/openregister#17100
 2026-12-26T12:40:03Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:47:14Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:56:31Z cx-4 end ConductionNL/openregister#16971 Y16 slice 1/2 in PR #17507 into feature/refactoring (a6c0bc2e, 19 cross-area edges gone, none added); slice 2 (MagicMapper and MatchResolver ports) next; claim kept. Review queue empty; account's other continuing stories all wait on reviews by other accounts
+- 2026-12-26T12:56:31Z cx-4 run-end 35m reason:other: Y16 slice 1 opened; too little time left to build and verify slice 2 stories:ConductionNL/openregister#16971
