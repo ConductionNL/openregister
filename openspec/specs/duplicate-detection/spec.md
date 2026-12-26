@@ -45,10 +45,12 @@ empty result).
 #### Scenario: Fewer than two candidates returns empty
 - **WHEN** the register/schema contains zero or one object
 - **THEN** the result MUST be empty
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testEmptyWhenTheSchemaHoldsNoObjects (zero objects) and ::testEmptyWhenFewerThanTwoObjects (one object)
 
 #### Scenario: Match rules fall back to the schema annotation
 - **WHEN** `findDuplicates` is called with `matchRules` omitted and the schema declares `x-openregister-dedup` match rules
 - **THEN** the declared rules MUST be used to score candidates
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testRulesFromAnnotationWhenNoneSupplied (no caller rules: the schema's email rule pairs two objects whose names differ in case, score 1.0)
 
 #### Scenario: Blocking keys restrict comparison
 - **WHEN** the annotation declares a blocking key and two otherwise-matching objects have different blocking-key values
