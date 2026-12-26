@@ -164,3 +164,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T21:06:35Z rc-5 end ConductionNL/portaliq#5328 PR #5453 opened (figures link and unavailable text, both portals)
 2026-12-26T22:55:30Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T23:32:13Z rc-5 run-end 37m reason:other: review queue worked (6 approvals: pipelinq#5820, humaniq#1811, stackiq#3145, pipelinq#5808, planninq#1798, planninq#1800); remaining claims lost to other workers stories:ConductionNL/pipelinq#5820,ConductionNL/humaniq#1811,ConductionNL/stackiq#3145,ConductionNL/pipelinq#5808,ConductionNL/planninq#1798,ConductionNL/planninq#1800
