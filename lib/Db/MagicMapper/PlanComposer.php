@@ -88,6 +88,7 @@ final class PlanComposer {
 	 */
 	public function compose(PlanNode $plan): ?CompiledScan {
 		$layers = self::layers(plan: $plan);
+		self::assertSortable(layers: $layers);
 		$source = $this->source(node: $layers['scan']);
 		if ($source === null) {
 			return null;
@@ -121,6 +122,32 @@ final class PlanComposer {
 		$layers['scan'] = $plan;
 		return $layers;
 	}//end layers()
+
+	/**
+	 * Refuse a DISTINCT projection sorted by a column it does not select.
+	 *
+	 * Distinct rows have no single value of a column left out of the projection, so
+	 * PostgreSQL refuses that ORDER BY and the other platforms pick one arbitrarily.
+	 *
+	 * @param array<string, PlanNode|null> $layers The plan's layers.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidPlan When a sort column is not projected under Distinct.
+	 */
+	private static function assertSortable(array $layers): void {
+		$project = $layers[Project::class];
+		if ($layers[Distinct::class] === null || $layers[Sort::class] === null || $project === null || $project->columns === []) {
+			return;
+		}
+
+		$selected = array_map(static fn (ColumnRef $column): string => $column->name(), $project->columns);
+		foreach ($layers[Sort::class]->keys as [$column]) {
+			if (in_array($column->name(), $selected, true) === false) {
+				throw new InvalidPlan(message: 'A distinct projection cannot be sorted by a column it does not select: '.$column->name());
+			}
+		}
+	}//end assertSortable()
 
 	/**
 	 * The DISTINCT keyword when the plan asks for distinct rows.

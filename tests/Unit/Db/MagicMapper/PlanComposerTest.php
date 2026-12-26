@@ -236,4 +236,26 @@ class PlanComposerTest extends TestCase {
 
 		$this->composer()->compose(new Project(input: $this->scan(), columns: [new ColumnRef('z', '*')]));
 	}
+
+	/**
+	 * A distinct projection sorted by a column it does not select is refused; by one it selects, it runs.
+	 *
+	 * @return void
+	 */
+	public function testADistinctProjectionSortsOnlyByItsOwnColumns(): void {
+		$sorted = static fn (string $column): Distinct => new Distinct(
+			input: new Project(
+				input: new Sort(
+					input: new Scan(target: new ScanTarget(register: 'zaken', schema: 'zaak'), alias: 'z'),
+					keys: [[new ColumnRef('z', $column), false]]
+				),
+				columns: [new ColumnRef('z', 'tenant')]
+			)
+		);
+
+		$this->assertSame(['A'], $this->rows($this->composer()->compose($sorted('tenant'))));
+
+		$this->expectException(InvalidPlan::class);
+		$this->composer()->compose($sorted('rank'));
+	}
 }
