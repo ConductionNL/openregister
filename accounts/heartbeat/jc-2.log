@@ -334,3 +334,9 @@
 2026-12-26T03:31:58Z jc-2 start pat-check jc-2 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T03:45:41Z jc-2 end ConductionNL/stackiq#3041 closed (promotion #3009 merged); reviewed nextcloud-vue#3688, portaliq#5260, keepiq#2505, openregister#17030 (all approved); merged main into openregister#16886
 - 2026-12-26T03:45:41Z jc-2 run-end 20m reason:other: every ready story already built or claimed by another worker, review queue empty stories:ConductionNL/stackiq#3041
+2026-12-26T05:31:41Z jc-2 start
+2026-12-26T05:31:41Z jc-2 pat-check jc-2 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T05:56:44Z jc-2 end ConductionNL/portaliq#5253 draft PR #5284: contract head, In het kort, Het contract, Wie tekent; render and download button open
+2026-12-26T05:56:44Z jc-2 end ConductionNL/portaliq#5264 PR #5286 size column; finding on linked-client invoices commented
+2026-12-26T05:56:44Z jc-2 end ConductionNL/portaliq#5198 PR #5285 merges main into feature/refactoring (promotion conflict)
+- 2026-12-26T05:56:44Z jc-2 run-end 30m reason:other: ran out of buildable pieces without a render stack; claims 5253, 5264 kept stories:ConductionNL/portaliq#5253,ConductionNL/portaliq#5264,ConductionNL/portaliq#5198

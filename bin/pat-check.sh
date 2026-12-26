@@ -3,7 +3,7 @@
 # (Ruben, 25 Dec 2026: no Claude App badge, GraphQL for auto-merge). Prints, never the token itself:
 #   pat-check <short> as=<login> expected=<login> source=<PAT|default> type=<fine-grained|classic|app|?> graphql=<ok|fail>
 #   write=<WRITE|READ|...> expires=<date|none> verdict=<ok|MISMATCH|NO-PAT|NO-GRAPHQL|NO-WRITE>
-short=${1:?usage: pat-check.sh <short>}
+short=${1:?usage: pat-check.sh <short>}; short=${short%%-*}  # a worker name like ag-6 counts as its account ag
 # Use the account's own token when the environment has one (Ruben, 25 Dec 2026), as every pool script does.
 [ -n "${PAT:-}" ] && export GH_TOKEN="$PAT"
 st=$(cd "$(dirname "$0")/.." && pwd)

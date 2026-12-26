@@ -102,3 +102,5 @@
 - 2026-12-25T18:49:11Z rc-8 run-end 38m reason:other: story waits on reviews of its nine refreshed PRs; assigned red PR fixed stories:ConductionNL/openregister#16989,ConductionNL/opencatalogi#3930
 2026-12-25T22:16:25Z rc-8 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-25T22:16:25Z rc-8 run-end 2m reason:other: pat-check MISMATCH, token is bobdebouwer-conduction (account bb), no GitHub writes allowed stories:none
+2026-12-26T06:16:46Z rc-8 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T06:16:46Z rc-8 run-end 3m reason:other: pat-check MISMATCH, PAT is bobdebouwer-conduction (account bb), no GitHub writes allowed stories:none

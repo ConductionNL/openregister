@@ -231,3 +231,22 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T04:45:27Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T04:50:08Z jc-3 end ConductionNL/portaliq#5129 archive PR #5280 open; #5128 task 4.1 ticked (PR #5281); reviews: keepiq#2507 APPROVE, decidiq#3267 APPROVE, openregister#17294 FIXED (merge conflict resolved)
 - 2026-12-26T04:50:08Z jc-3 run-end 30m reason:other: review queue empty, remaining stories waiting on review or a signed-in render stories:ConductionNL/portaliq#5129,ConductionNL/portaliq#5128
+- 2026-12-26T05:06:55Z jc-4 end ConductionNL/portaliq#5267 tickets page rendered at 1440/390, recipe posted; also approved portaliq#5265, accepted openregister#17222, archived 17169 (#17333)
+- 2026-12-26T05:06:55Z jc-4 run-end 28m reason:other: every ready story already had a PR in review; stack set up and render recipe posted stories:ConductionNL/portaliq#5267,ConductionNL/openregister#17169
+2026-12-26T04:59:47Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T05:04:03Z jc-6 end ConductionNL/humaniq#1744 archive PR humaniq#1790 open; #1743 and #1744 acceptance ticked (code already on main); #17087 docs already in PR openregister#17153; portaliq#5252 needs signed-in render, left
+- 2026-12-26T05:04:03Z jc-6 run-end 25m reason:other: review queue empty, remaining stories need a live Jira/Tempo run, a signed-in render, or a multi-run engine migration stories:ConductionNL/humaniq#1744,ConductionNL/humaniq#1743
+2026-12-26T05:04:56Z jc-3 end ConductionNL/thematiq#3793 ready PR #3803 (Playwright check passed live); also .github#1225 PR #1226, openregister#17326 PR #17338, portaliq#5129 PR #5280, humaniq#1744 PR #1788; reviews: keepiq#2507, decidiq#3267 approved, openregister#17294 fixed
+- 2026-12-26T05:04:56Z jc-3 run-end 31m reason:other: review queue empty and every remaining ready story waits on a review or a signed-in portal render stories:ConductionNL/thematiq#3793,ConductionNL/.github#1225,ConductionNL/openregister#17326,ConductionNL/portaliq#5129,ConductionNL/humaniq#1744
+2026-12-26T05:13:30Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T05:24:39Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T05:34:21Z jc-8 end ConductionNL/portaliq#5128 rendered both client overviews on a sandbox stack, two possible defects noted, board comparison next; reviews: pipelinq#5694 approve, decidiq#3268 approve, openregister#17331 fixed (conflict)
+- 2026-12-26T05:34:21Z jc-8 run-end 41m reason:other: time used, story continues stories:ConductionNL/portaliq#5128
+2026-12-26T05:59:08Z jc-1 end ConductionNL/openregister#17087 docs PR #17153 waits for review; reviewed 13 PRs (approved), fixed conflict on #17223, closed versioniq#1231
+- 2026-12-26T05:59:08Z jc-1 run-end 35m reason:other: review queue emptied for this worker (rest claimed by others) stories:ConductionNL/openregister#17087,ConductionNL/openregister#17192,ConductionNL/hermiq#2660,ConductionNL/versioniq#1231
+2026-12-26T05:57:34Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:13:40Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:15:45Z jc-5 end ConductionNL/pipelinq#5682 17 of 20 classes through the resolver, PR #5696 ready; three deferred until #5685 and #5688 merge
+- 2026-12-26T06:15:45Z jc-5 run-end 50m reason:other: time used, story continues stories:ConductionNL/pipelinq#5682

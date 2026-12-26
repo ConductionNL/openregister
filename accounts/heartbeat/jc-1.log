@@ -303,3 +303,4 @@
 2026-12-26T02:25:19Z jc-1 start pat-check jc-1 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T02:29:12Z jc-1 end ConductionNL/openregister#17169 already built (PR #17217 in review); #1207, nextcloud-vue#3672, #17219, #17192 already built by others, released; #17221 lost to another account; accept of #16878 refused by auto mode
 - 2026-12-26T02:29:12Z jc-1 run-end 28m reason:other: every ready story already built or taken, review queue empty; one accept refused by safety check stories:openregister#17169
+2026-12-26T06:24:16Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
