@@ -109,8 +109,12 @@ class ProcessingLogAccessTest extends TestCase {
 		$this->assertSame(['error' => 'Privacy-officer or admin privileges required'], $result->getData());
 	}
 
-	public function testAnAdminReadsEveryOrganisation(): void {
-		$this->assertSame([true, null], $this->access(true, ['admin'])->resolve());
+	public function testAnAdminReadsEveryOrganisationButNotConfidentialEntries(): void {
+		$this->assertSame([false, null], $this->access(true, ['admin'])->resolve());
+	}
+
+	public function testAnAdminInTheOfficerGroupAlsoReadsConfidentialEntries(): void {
+		$this->assertSame([true, null], $this->access(true, ['admin', 'privacy-officer'])->resolve());
 	}
 
 	public function testAnOfficerIsScopedToTheirFirstOrganisationWithAUuid(): void {
