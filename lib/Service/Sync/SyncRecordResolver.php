@@ -131,23 +131,35 @@ class SyncRecordResolver {
 	 */
 	public function mappedOf(Source $source, SyncRecord $record): array {
 		try {
-			$mapping = null;
-			if ($source->getMappingId() !== null) {
-				$mapping = $this->import->mappingMapper->find($source->getMappingId());
-			}
-
-			return [
-				'mappedData' => $this->pipeline->writablePayload(
-					source: $source,
-					mapping: $mapping,
-					raw: ($record->getRawData() ?? []),
-					externalId: (string)$record->getExternalId()
-				),
-			];
+			return ['mappedData' => $this->writableOf(source: $source, record: $record)];
 		} catch (Throwable $e) {
 			return ['mappedData' => null, 'mappingError' => $e->getMessage()];
 		}
 	}//end mappedOf()
+
+	/**
+	 * The harvested item mapped through the source's mapping (if any) into the payload use-harvested writes.
+	 *
+	 * @param Source     $source The source, and its mapping id.
+	 * @param SyncRecord $record The record, with the harvested item and its external id.
+	 *
+	 * @return array<string, mixed> The writable payload.
+	 *
+	 * @throws Throwable When the mapping cannot be read or applied.
+	 */
+	private function writableOf(Source $source, SyncRecord $record): array {
+		$mapping = null;
+		if ($source->getMappingId() !== null) {
+			$mapping = $this->import->mappingMapper->find($source->getMappingId());
+		}
+
+		return $this->pipeline->writablePayload(
+			source: $source,
+			mapping: $mapping,
+			raw: ($record->getRawData() ?? []),
+			externalId: (string)$record->getExternalId()
+		);
+	}//end writableOf()
 
 	/**
 	 * Resolve one conflict as the caller.
@@ -166,20 +178,32 @@ class SyncRecordResolver {
 		$step   = $this->stepOf(conflict: $conflict, request: $ask->request);
 		$status = $this->apply(conflict: $conflict, step: $step);
 
-		$record->setResolutions([
-			...($record->getResolutions() ?? []),
-			[
-				'resolvedBy' => $ask->userId,
-				'resolvedAt' => (new DateTime())->format(DATE_ATOM),
-				'action' => $step->action,
-				'fields' => $step->fields,
-				'objectUuid' => $record->getObjectUuid(),
-				'bulk' => $ask->scope === ResolutionScope::BulkItem,
-			],
-		]);
+		// The object uuid is read after apply(): a use-harvested or merge sets it.
+		$entry = self::resolutionEntry(ask: $ask, step: $step);
+		$entry['objectUuid'] = $record->getObjectUuid();
+		$record->setResolutions([...($record->getResolutions() ?? []), $entry]);
 
 		return $this->records->transitionStatus(record: $record, newStatus: $status);
 	}//end resolve()
+
+	/**
+	 * The audit entry a resolution appends to the record, with its object uuid still to fill in.
+	 *
+	 * @param ResolutionAsk  $ask  The caller and whether it is part of a bulk resolution.
+	 * @param ResolutionStep $step The action and a merge's field choices.
+	 *
+	 * @return array<string, mixed> The entry, keys in their stored order.
+	 */
+	private static function resolutionEntry(ResolutionAsk $ask, ResolutionStep $step): array {
+		return [
+			'resolvedBy' => $ask->userId,
+			'resolvedAt' => (new DateTime())->format(DATE_ATOM),
+			'action' => $step->action,
+			'fields' => $step->fields,
+			'objectUuid' => null,
+			'bulk' => $ask->scope === ResolutionScope::BulkItem,
+		];
+	}//end resolutionEntry()
 
 	/**
 	 * Validate the request against the conflict and the caller's rights.
@@ -276,23 +300,49 @@ class SyncRecordResolver {
 			return SyncRecordStatus::REJECTED;
 		}
 
+		$saved = $this->saveResolved(conflict: $conflict, step: $step);
+		self::settleImported(record: $record, objectUuid: (string)($saved->getUuid() ?? $step->local?->getUuid()));
+
+		return SyncRecordStatus::IMPORTED;
+	}//end apply()
+
+	/**
+	 * Write what use-harvested or merge writes into the source's target, over the local object when there is one.
+	 *
+	 * @param ConflictCase   $conflict The source and the conflict.
+	 * @param ResolutionStep $step     The action, a merge's field choices and the local object.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws ResolutionRefused 422 when the harvested item cannot be mapped.
+	 */
+	private function saveResolved(ConflictCase $conflict, ResolutionStep $step): ObjectEntity {
 		$payload = $this->payloadOf(conflict: $conflict, step: $step);
 		$source  = $conflict->source;
-		$saved   = $this->import->objectService->saveObject(
+
+		return $this->import->objectService->saveObject(
 			object: $payload,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $source->getTargetRegister(), schema: $source->getTargetSchema()),
 				uuid: $step->local?->getUuid()
 			)
 		);
+	}//end saveResolved()
 
-		$record->setObjectUuid((string)($saved->getUuid() ?? $step->local?->getUuid()));
+	/**
+	 * Settle the record on the object it was written to: no conflict left and no harvested item kept.
+	 *
+	 * @param SyncRecord $record     The record.
+	 * @param string     $objectUuid The uuid of the written object.
+	 *
+	 * @return void
+	 */
+	private static function settleImported(SyncRecord $record, string $objectUuid): void {
+		$record->setObjectUuid($objectUuid);
 		$record->setLastAppliedAt(new DateTime());
 		$record->setConflictReason(null);
 		$record->setRawData(null);
-
-		return SyncRecordStatus::IMPORTED;
-	}//end apply()
+	}//end settleImported()
 
 	/**
 	 * What use-harvested or merge writes: the mapped item, or for a merge the local object with the harvested fields.
