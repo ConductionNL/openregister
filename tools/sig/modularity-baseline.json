@@ -456,6 +456,7 @@
   "lib/Kernel/Contracts/Core/Audit/EventRecorderInterface.php",
   "lib/Kernel/Contracts/Core/Audit/ObjectActionsInterface.php",
   "lib/Kernel/Contracts/Core/Audit/PartyQueryRefusal.php",
+  "lib/Kernel/Contracts/Core/Audit/ReadRecorderInterface.php",
   "lib/Kernel/Contracts/Core/Audit/TrailQueryInterface.php",
   "lib/Kernel/Contracts/Core/AuditActor.php",
   "lib/Kernel/Contracts/Core/AuditChange.php",
@@ -1319,10 +1320,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17272,
+  "Core": 17287,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14135,
+  "Kernel": 14146,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2129,7 +2130,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16980,
- "total_loc": 595661,
+ "kernel_loc": 16991,
+ "total_loc": 597765,
  "violation_degree": 0.0018
 }
