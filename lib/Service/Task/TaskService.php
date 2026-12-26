@@ -1681,23 +1681,25 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		$task = $this->openTaskFor(act: $act, uuid: $assignment->uuid);
 		$this->refuseBlank(value: $assignment->assignee, message: 'An assignment requires a non-empty assignee.');
 
-		return $this->transactional(mutation: fn (): Task => $this->assignedAndSubstituted(task: $task, assignee: $assignment->assignee, act: $act));
+		return $this->transactional(mutation: fn (): Task => $this->assignedAndSubstituted(
+			task: $this->assignedTo(task: $task, assignee: $assignment->assignee),
+			act: $act
+		));
 	}//end assignInternal()
 
 	/**
-	 * Assign, hand the task to the assignee's stand-in when they are away,
+	 * Hand a just-assigned task to the assignee's stand-in when they are away,
 	 * persist, and audit both.
 	 *
-	 * @param Task    $task     The task.
-	 * @param string  $assignee The new assignee.
-	 * @param TaskAct $act      The assign or reassign act.
+	 * @param Task    $task The task, its new assignee already set.
+	 * @param TaskAct $act  The assign or reassign act.
 	 *
 	 * @return Task The persisted task.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
-	private function assignedAndSubstituted(Task $task, string $assignee, TaskAct $act): Task {
-		$substitution = $this->substituted(task: $this->assignedTo(task: $task, assignee: $assignee));
+	private function assignedAndSubstituted(Task $task, TaskAct $act): Task {
+		$substitution = $this->substituted(task: $task);
 
 		return $this->withSubstitution(task: $this->settle(task: $task, act: $act), substitution: $substitution);
 	}//end assignedAndSubstituted()

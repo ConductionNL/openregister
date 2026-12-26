@@ -264,25 +264,36 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		$retargeted = $this->retargetTasks(migration: $migration);
 		$retargeted += $this->moveStreams(migration: $migration);
 
-		$this->logApplied(move: $move, timersSuperseded: $moved, retargeted: $retargeted);
+		$this->logApplied(move: $move, timersSuperseded: $moved);
+		$this->logRetargeted(migration: $migration, retargeted: $retargeted);
 	}//end apply()
 
 	/**
-	 * Log an applied migration, and how many open tasks and streams moved with it.
+	 * Log an applied migration and how many timers it superseded.
 	 *
 	 * @param FlowRunMigrationRun $move             The run and the migration applied.
 	 * @param int                 $timersSuperseded How many timers were superseded.
-	 * @param int                 $retargeted       How many open tasks and streams moved to a renamed node.
 	 *
 	 * @return void
 	 */
-	private function logApplied(FlowRunMigrationRun $move, int $timersSuperseded, int $retargeted): void {
+	private function logApplied(FlowRunMigrationRun $move, int $timersSuperseded): void {
 		$migration = $move->migration;
 		$this->logger->info(
 			message: '[FlowRunMigrationService] run ' . $migration->runUuid . ' migrated from version '
 				. (string)$move->from . ' to ' . $migration->targetVersion . ' by ' . $migration->actor,
 			context: ['file' => __FILE__, 'line' => __LINE__, 'timersSuperseded' => $timersSuperseded]
 		);
+	}//end logApplied()
+
+	/**
+	 * Log how many open tasks and streams moved with an applied migration, when any did.
+	 *
+	 * @param FlowRunMigration $migration  The migration applied.
+	 * @param int              $retargeted How many open tasks and streams moved to a renamed node.
+	 *
+	 * @return void
+	 */
+	private function logRetargeted(FlowRunMigration $migration, int $retargeted): void {
 		if ($retargeted > 0) {
 			$this->logger->info(
 				message: '[FlowRunMigrationService] run ' . $migration->runUuid . ': ' . $retargeted
@@ -290,7 +301,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end logApplied()
+	}//end logRetargeted()
 
 	/**
 	 * One migration answer: the defaults of a migration that did not happen, overridden by `$fields`.
