@@ -248,24 +248,34 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 */
 	private function validateImportedTriggers(Flow $flow): void {
 		$nodes = ($flow->getNodes() ?? []);
-		$stripped = false;
+		$stripped = [];
 		foreach ($nodes as $index => $node) {
-			if (is_array($node) === false || is_array($node['config'] ?? null) === false
-				|| array_key_exists(self::DECLARED_BY, $node['config']) === false
-			) {
-				continue;
-			}
-
-			unset($nodes[$index]['config'][self::DECLARED_BY]);
-			$stripped = true;
+			$stripped[$index] = $this->withoutDeclaredBy(node: $node);
 		}
 
-		if ($stripped === true) {
-			$flow->setNodes($nodes);
+		if ($stripped !== $nodes) {
+			$flow->setNodes($stripped);
 		}
 
 		$this->triggerValidator?->validate(flow: $flow);
 	}//end validateImportedTriggers()
+
+	/**
+	 * One imported node without a delegation stamp in its config.
+	 *
+	 * @param mixed $node The node as the bundle carried it.
+	 *
+	 * @return mixed The node, its config's `runAsDeclaredBy` removed.
+	 */
+	private function withoutDeclaredBy(mixed $node): mixed {
+		if (is_array($node) === false || is_array($node['config'] ?? null) === false) {
+			return $node;
+		}
+
+		unset($node['config'][self::DECLARED_BY]);
+
+		return $node;
+	}//end withoutDeclaredBy()
 
 	/**
 	 * The trimmed uuid of an imported flow, or null (logged) when it has none.
