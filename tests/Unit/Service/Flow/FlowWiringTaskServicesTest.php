@@ -30,6 +30,10 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowLifecycleWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
  * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass
  * @uses \OCA\OpenRegister\Service\Portal\PortalPartyResolver
  * @uses \OCA\OpenRegister\Service\TaskService
@@ -41,6 +45,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class FlowWiringTaskServicesTest extends TestCase {
 
