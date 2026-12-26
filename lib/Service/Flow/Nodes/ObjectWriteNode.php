@@ -988,7 +988,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private function saveObject(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
 		$this->resolveItem(plan: $plan, item: $item);
 		if ($item->outcome === FlowWriteOutcomes::UNCHANGED && $item->matched !== null) {
-			return $this->owners->apply(plan: $plan, object: $item->matched, item: $item);
+			return $this->owners->apply(target: $this->owners->target(plan: $plan, object: $item->matched), item: $item);
 		}
 
 		$saved = $this->persist(plan: $plan, item: $item);
@@ -998,7 +998,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 
 		// After the write and outside its lifecycle scope: the owner moves through the
 		// ownership service, as the run identity, with its own audit entry.
-		return $this->owners->apply(plan: $plan, object: $saved, item: $item);
+		return $this->owners->apply(target: $this->owners->target(plan: $plan, object: $saved), item: $item);
 	}//end saveObject()
 
 	/**

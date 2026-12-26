@@ -24,9 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
 
 /**
@@ -47,47 +46,44 @@ final class RecordOwnerAssignment implements RecordOwnerAssignmentInterface {
 	/**
 	 * Whether the current user may assign an owner to this object.
 	 *
-	 * @param Register     $register The object's register.
-	 * @param Schema       $schema   The object's schema.
-	 * @param ObjectEntity $object   The stored object, or the object a create would write.
+	 * @param OwnerTarget $target The object, with its register and schema.
 	 *
 	 * @return bool True when the user may assign it.
 	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	#[\Override]
-	public function mayAssignOwner(Register $register, Schema $schema, ObjectEntity $object): bool {
-		return $this->ownership->mayAssign(record: new OwnedRecord(register: $register, schema: $schema, object: $object));
+	public function mayAssignOwner(OwnerTarget $target): bool {
+		return $this->ownership->mayAssign(record: self::record(target: $target));
 	}//end mayAssignOwner()
 
 	/**
 	 * Hand the object, without its children, to a new owner, with its audit entry.
 	 *
-	 * @param Register     $register       The object's register.
-	 * @param Schema       $schema         The object's schema.
-	 * @param ObjectEntity $object         The stored object; its owner before the call is the previous owner.
-	 * @param string       $newOwner       The user id of the new owner.
-	 * @param bool         $quietForCaller True to send no notice when the previous owner is the caller.
+	 * @param OwnerTarget  $target  The stored object; its owner before the call is the previous owner.
+	 * @param OwnerHandoff $handoff The new owner, and whether a caller who was the owner hears of it.
 	 *
 	 * @return bool True when the owner changed.
 	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	#[\Override]
-	public function assignOwner(
-		Register $register,
-		Schema $schema,
-		ObjectEntity $object,
-		string $newOwner,
-		bool $quietForCaller
-	): bool {
-		$handover = new OwnershipHandover(newOwner: $newOwner, cascade: false);
-		$handover->quietForCaller = $quietForCaller;
-		$outcome = $this->ownership->assign(
-			record: new OwnedRecord(register: $register, schema: $schema, object: $object),
-			handover: $handover
-		);
+	public function assignOwner(OwnerTarget $target, OwnerHandoff $handoff): bool {
+		$handover = new OwnershipHandover(newOwner: $handoff->newOwner, cascade: false);
+		$handover->quietForCaller = $handoff->quietForCaller;
+		$outcome = $this->ownership->assign(record: self::record(target: $target), handover: $handover);
 
 		return (($outcome['changed'] ?? false) === true);
 	}//end assignOwner()
+
+	/**
+	 * The target as the ownership service's record; its previous owner is the object's owner now.
+	 *
+	 * @param OwnerTarget $target The object, with its register and schema.
+	 *
+	 * @return OwnedRecord The record.
+	 */
+	private static function record(OwnerTarget $target): OwnedRecord {
+		return new OwnedRecord(register: $target->scope->register, schema: $target->scope->schema, object: $target->object);
+	}//end record()
 }//end class

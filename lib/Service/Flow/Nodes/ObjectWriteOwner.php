@@ -39,6 +39,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
 use OCP\IL10N;
 use OCP\IUserManager;
@@ -185,9 +188,7 @@ final class ObjectWriteOwner {
 		$item->ownerFromRunIdentity = ($stored === $plan->owner->getUID());
 
 		$object = $this->objectToAssign(plan: $plan, item: $item);
-		if ($object !== null
-			&& $this->ownership?->mayAssignOwner(register: $plan->register, schema: $plan->schema, object: $object) === false
-		) {
+		if ($object !== null && $this->ownership?->mayAssignOwner(target: $this->target(plan: $plan, object: $object)) === false) {
 			throw new RuntimeException($this->refusal(plan: $plan));
 		}
 	}//end settle()
@@ -310,28 +311,38 @@ final class ObjectWriteOwner {
 	 *
 	 * A record the run identity held itself changes hands without a notice to it.
 	 *
-	 * @param ObjectWritePlan $plan   The step's resolved plan: the object's register and schema.
-	 * @param ObjectEntity    $object The object as written.
+	 * @param OwnerTarget     $target The object as written, with its register and schema.
 	 * @param ObjectWriteItem $item   The item, its owner resolved.
 	 *
 	 * @return ObjectEntity The object, carrying its new owner.
 	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
-	public function apply(ObjectWritePlan $plan, ObjectEntity $object, ObjectWriteItem $item): ObjectEntity {
+	public function apply(OwnerTarget $target, ObjectWriteItem $item): ObjectEntity {
 		$item->ownerChanged = false;
-		if ($item->owner === null || $this->ownership === null || $object->getOwner() === $item->owner) {
-			return $object;
+		if ($item->owner === null || $this->ownership === null || $target->object->getOwner() === $item->owner) {
+			return $target->object;
 		}
 
 		$item->ownerChanged = $this->ownership->assignOwner(
-			register: $plan->register,
-			schema: $plan->schema,
-			object: $object,
-			newOwner: $item->owner,
-			quietForCaller: $item->ownerFromRunIdentity
+			target: $target,
+			handoff: new OwnerHandoff(newOwner: $item->owner, quietForCaller: $item->ownerFromRunIdentity)
 		);
 
-		return $object;
+		return $target->object;
 	}//end apply()
+
+	/**
+	 * An object of the step's register and schema, as the ownership port takes it.
+	 *
+	 * @param ObjectWritePlan $plan   The step's resolved plan.
+	 * @param ObjectEntity    $object The object.
+	 *
+	 * @return OwnerTarget The target.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function target(ObjectWritePlan $plan, ObjectEntity $object): OwnerTarget {
+		return new OwnerTarget(scope: new RegisterSchema(register: $plan->register, schema: $plan->schema), object: $object);
+	}//end target()
 }//end class
