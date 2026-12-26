@@ -158,7 +158,7 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 	#[\Override]
 	public function federationRefusal(FederatedShareInterface $share): ?string {
 		if ($share->getScope() === 'register') {
-			return $this->registerFederationRefusal(share: $share);
+			return $this->registerShareRefusal(share: $share);
 		}
 
 		$schema = $this->targets->schema(share: $share);
@@ -177,8 +177,6 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 	 *
 	 * @return string|null The refusal.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ShareFields is a stateless helper over its arguments.
-	 *
 	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	private function fieldsRefusal(mixed $fields, array $properties): ?string {
@@ -186,13 +184,30 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 			return null;
 		}
 
-		$unknown = ShareFields::unknown(fields: array_values($fields), properties: $properties);
-		if ($unknown !== null) {
-			return 'This schema has no field named ' . $unknown;
+		$unknown = array_diff($fields, array_keys($properties));
+		if ($unknown !== []) {
+			return 'This schema has no field named ' . (string)reset($unknown);
 		}
 
 		return null;
 	}//end fieldsRefusal()
+
+	/**
+	 * Why a whole-register share may not be made: it names fields, which only a share on one schema can, or a schema refuses.
+	 *
+	 * @param FederatedShareInterface $share The register share to create.
+	 *
+	 * @return string|null The refusal.
+	 *
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 */
+	private function registerShareRefusal(FederatedShareInterface $share): ?string {
+		if (empty($share->getFields()) === false) {
+			return 'A share that names its fields must be a share on one schema';
+		}
+
+		return $this->registerFederationRefusal(share: $share);
+	}//end registerShareRefusal()
 
 	/**
 	 * Why a whole register may not be federated, or null when every schema in it declares it may.
@@ -204,10 +219,6 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	private function registerFederationRefusal(FederatedShareInterface $share): ?string {
-		if (empty($share->getFields()) === false) {
-			return 'A share that names its fields must be a share on one schema';
-		}
-
 		$schemas = $this->targets->registerSchemas(share: $share);
 		if ($schemas === null) {
 			return 'This register cannot be shared with another instance: it or one of its schemas could not be found';

@@ -97,26 +97,6 @@ final class ShareFields {
 	}//end isName()
 
 	/**
-	 * The first named field the schema does not define, or null when it defines them all.
-	 *
-	 * @param list<string>         $fields     The share's field list.
-	 * @param array<string, mixed> $properties The schema's properties, by name.
-	 *
-	 * @return string|null The unknown field.
-	 *
-	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
-	 */
-	public static function unknown(array $fields, array $properties): ?string {
-		foreach ($fields as $name) {
-			if (array_key_exists($name, $properties) === false) {
-				return $name;
-			}
-		}
-
-		return null;
-	}//end unknown()
-
-	/**
 	 * The field list of a stored share, or null when it serves every property.
 	 *
 	 * @param FederatedShare $share The share.

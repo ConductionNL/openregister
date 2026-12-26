@@ -93,12 +93,6 @@ final class ShareFieldsTest extends TestCase {
 		ShareFields::declared(requested: $requested, permissions: 'read');
 	}
 
-	public function testAFieldTheSchemaDoesNotDefineIsNamed(): void {
-		$properties = ['title' => ['type' => 'string'], 'status' => ['type' => 'string']];
-		$this->assertNull(ShareFields::unknown(fields: ['title', 'status'], properties: $properties));
-		$this->assertSame('phone', ShareFields::unknown(fields: ['title', 'phone'], properties: $properties));
-	}
-
 	public function testAStoredShareAnswersItsList(): void {
 		$share = new FederatedShare();
 		$this->assertNull(ShareFields::of(share: $share));
