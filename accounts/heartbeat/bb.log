@@ -54,3 +54,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T00:10:33Z bb-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#16991,ConductionNL/portaliq#5086
 - 2026-12-26T00:13:42Z bb-5 end ConductionNL/openregister#16566 not reviewed in full (2000-line refactor), unclaimed; conflict resolution (union of generated name lists in sigrid.*.yaml, deptrac areas.yaml) tested locally only, not pushed
 - 2026-12-26T00:13:42Z bb-5 run-end 12m reason:other: review queue held only large PRs, no full review possible, PAT expires 2026-12-26 stories:none
+2026-12-26T00:17:35Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
