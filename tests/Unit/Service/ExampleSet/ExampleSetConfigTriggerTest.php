@@ -312,6 +312,70 @@ class ExampleSetConfigTriggerTest extends TestCase {
 		$this->assertCount(2, $this->started);
 	}
 
+	/**
+	 * Mid-upgrade the app that ships the set is not enabled yet, so the tick
+	 * skips it. Once an enabled app ships it, the next tick queues it, though
+	 * the config line did not change.
+	 */
+	public function testASetSkippedWhileNoAppShippedItIsQueuedOnceAnAppShipsIt(): void {
+		$this->system = ['nope' => []];
+		$this->assertSame(['nope' => 'skipped'], $this->trigger->tick());
+		$this->assertSame([], $this->trigger->tick(), 'still not shipped: nothing to retry');
+
+		$this->runs['nope']     = null;
+		$this->loaded['nope']   = false;
+		$this->shipping['nope'] = ['dossiq'];
+		$this->started          = [];
+		$this->system           = ['nope' => []];
+		// The upgraded app now ships it; the stub still answers unknown-set for
+		// `nope`, so look at the attempt, not the outcome.
+		$this->trigger->tick();
+		$this->assertCount(1, $this->started);
+	}
+
+	/**
+	 * A skip recorded by the release before skips carried their apps has no
+	 * `apps`. It is retried once an enabled app ships the set, as a new skip is.
+	 */
+	public function testASkipRecordedWithoutAppsIsQueuedOnceAnAppShipsIt(): void {
+		$this->system = ['nope' => []];
+		$this->appValues[ExampleSetConfigTrigger::APPLIED_KEY] = json_encode(
+			['nope' => ['fingerprint' => ExampleSetConfigTrigger::fingerprint(entry: []), 'state' => 'skipped', 'at' => 1]]
+		);
+		$this->runs['nope']     = null;
+		$this->loaded['nope']   = false;
+		$this->shipping['nope'] = ['dossiq'];
+
+		$this->trigger->tick();
+		$this->assertCount(1, $this->started);
+	}
+
+	public function testASkippedSetThatIsInstalledIsNotQueuedAgain(): void {
+		$this->system = ['nope' => []];
+		$this->trigger->tick();
+		$this->runs['nope']   = null;
+		$this->loaded['nope'] = true;
+		$this->started        = [];
+
+		$this->assertSame([], $this->trigger->tick());
+		$this->assertSame([], $this->started);
+	}
+
+	/**
+	 * A shipped set whose queueing throws is not queued again on every tick:
+	 * the apps that ship it did not change.
+	 */
+	public function testASkipWhileTheSetShipsWaitsForAChangeInItsApps(): void {
+		$this->runs['boom']     = null;
+		$this->loaded['boom']   = false;
+		$this->shipping['boom'] = ['dossiq'];
+		$this->system           = ['boom' => []];
+		$this->logger->expects($this->once())->method('error');
+
+		$this->assertSame(['boom' => 'skipped'], $this->trigger->tick());
+		$this->assertSame([], $this->trigger->tick());
+	}
+
 	public function testNoConfigQueuesNothing(): void {
 		$this->system = 'garbage';
 
