@@ -65,8 +65,8 @@ final class PersonalTokenGrantUpdateRun {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function answer(IRequest $request, string $uid, string $tokenId): JSONResponse {
-		$now     = new DateTimeImmutable();
-		$grant   = $request->getParam(TokenGrant::KEY);
+		$now      = new DateTimeImmutable();
+		$grant    = $request->getParam(TokenGrant::KEY);
 		$refusals = new PersonalTokenGrantRefusals(services: $this->services, user: $this->user, ceiling: $this->ceiling);
 		$refusal  = $refusals->forGrant(grant: $grant, now: $now);
 		if ($refusal !== null) {

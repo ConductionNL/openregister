@@ -76,7 +76,7 @@ final class PersonalTokenGrantRefusals {
 		}
 
 		return $this->grantCeilingRefusal(grant: $grant);
-	}//end grantRefusal()
+	}//end forGrant()
 
 	/**
 	 * Refuse a token grant that names a verb on a schema the issuer does not hold there.
