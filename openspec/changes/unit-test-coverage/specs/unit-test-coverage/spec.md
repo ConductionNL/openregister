@@ -170,11 +170,6 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - **WHEN** operations are performed
 - **THEN** each handler SHALL be tested for: new object creation vs update, with/without file properties, with/without relation cascading, validation success and each validation failure rule, lock check (locked vs unlocked), and permission check (authorized vs unauthorized)
 
-#### Scenario: Index backend handlers tested for search and indexing
-- **GIVEN** `SolrBackend`, `ElasticsearchBackend` and their sub-handlers in `Backends/Solr/` and `Backends/Elasticsearch/`
-- **WHEN** index/search/facet operations are called
-- **THEN** tests SHALL cover successful indexing, connection failure (mock HTTP client throws), empty search results, faceted search with/without facet configuration, schema creation/update, and bulk indexing with partial failures
-
 #### Scenario: Configuration service handlers tested for fetch/import/export
 - **GIVEN** `FetchHandler`, `ImportHandler`, `ExportHandler`, `GitHubHandler`, `GitLabHandler`, `CacheHandler`, `PreviewHandler`, `UploadHandler`
 - **WHEN** configuration operations are performed
