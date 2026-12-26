@@ -110,3 +110,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T18:43:41Z rn-7 end ConductionNL/shillinq#4391 relabelled in-review (every slice in a PR)
 2026-12-26T18:43:41Z rn-7 review pipelinq#5686 FIXED (trait test), versioniq#1254 APPROVE, openregister#17669 APPROVE
 - 2026-12-26T18:43:41Z rn-7 run-end 28m reason:other: the reviews left in the queue are 1,400+ lines each and too much context is used to read one in full stories:ConductionNL/integriq#5350,ConductionNL/planninq#1741,ConductionNL/shillinq#4391
+2026-12-26T18:48:21Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
