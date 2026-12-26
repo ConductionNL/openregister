@@ -68,6 +68,8 @@ trait PropertyRbacWriteOnlyMethods {
 	 * @param array  $changed The change set.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	#[\Override]
 	public function stripWriteOnlyChanges(Schema $schema, array $changed): array {
@@ -81,6 +83,8 @@ trait PropertyRbacWriteOnlyMethods {
 	 * @param array  $changed The change set.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	#[\Override]
 	public function storedWriteOnlyChanges(Schema $schema, array $changed): array {
