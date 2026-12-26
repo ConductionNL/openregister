@@ -146,3 +146,5 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T00:09:35Z rc-7 run-end 4m reason:other: pat-check MISMATCH (PAT acts as bobdebouwer-conduction, not Rubenclaude-conduction); no GitHub writes per rule stories:none
 2026-12-26T00:16:42Z rc-8 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-26T00:16:42Z rc-8 run-end 3m reason:other: pat-check MISMATCH (PAT acts as bobdebouwer-conduction, not Rubenclaude-conduction); no GitHub writes per rule stories:none
+2026-12-26T00:27:33Z rc-1 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T00:27:41Z rc-1 run-end 3m reason:other: pat-check MISMATCH (PAT acts as bobdebouwer-conduction, not Rubenclaude-conduction); no GitHub writes per rule stories:none
