@@ -16,6 +16,7 @@ as a substantive change; where it declares none, a change to any
 non-computed property SHALL count.
 
 #### Scenario: a change makes an object unread for the other reader
+@e2e exclude covered by tests/Unit/Listener/ReadStateInvalidationListenerBehaviourTest.php::testASubstantiveChangeInvalidatesWithTheActorExcluded, tests/Unit/Service/Interaction/ReadStateServiceTest.php::testInvalidationSparesTheAuthor and tests/Unit/Db/ObjectReadStateMapperBehaviourTest.php::testInvalidateSparesTheEditor (phpunit)
 
 - **GIVEN** two users who have both opened the same object
 - **WHEN** one of them changes a declared property
@@ -36,6 +37,7 @@ non-computed property SHALL count.
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Interaction\SubstantiveChangeEvaluatorTest::testARepresentationOnlySaveIsNotSubstantive
 
 #### Scenario: marking back to unread works
+@e2e exclude covered by tests/Unit/Service/Interaction/ReadStateServiceTest.php::testMarkingUnreadRemovesOnlyTheCallersRow and tests/Unit/Db/ObjectReadStateMapperBehaviourTest.php::testMarkUnreadDeletesTheUsersRow (phpunit)
 
 - **GIVEN** an object a user has read
 - **WHEN** the user marks it unread
@@ -51,6 +53,7 @@ filter. An object read SHALL return unread counts per sub-resource as one
 map, so a page renders its tab badges without a call per tab.
 
 #### Scenario: an unread-only list pages correctly
+@e2e exclude covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerUnreadPagingTest.php::testAnUnreadOnlyListPagesCorrectly (phpunit)
 
 - **GIVEN** 120 objects of which 30 are unread for this user
 - **WHEN** the list is requested with the unread filter and a page size of 25

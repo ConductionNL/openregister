@@ -22,12 +22,14 @@ Every admin index view (`AgentsIndex`, `ApplicationsIndex`, `ConfigurationsIndex
 - **AND** no API call MUST be made
 
 #### Scenario: Clearing the header checkbox empties the selection set
+<!-- @e2e exclude Covered by jest src/views/configuration/ConfigurationsIndex.dom.golden.spec.js ('empties the selection from select all and leaves the store list as it was'). -->
 - **GIVEN** `selectedConfigurations` contains 5 ids
 - **WHEN** the column-header checkbox emits `toggleSelectAll(false)`
 - **THEN** `selectedConfigurations` MUST be `[]`
 - **AND** the underlying `configurationStore.configurationList` MUST be unchanged
 
 #### Scenario: Selection set is keyed off the same id property the per-row toggle uses
+<!-- @e2e exclude Covered by jest src/views/entities/entityPages.methods.spec.js ('keeps every id but the one a row unchecks after a select all'). -->
 - **GIVEN** `EntitiesIndex` exposes both `toggleSelectAll(checked)` and `toggleEntitySelection(entityId, checked)`
 - **WHEN** the header checkbox emits `toggleSelectAll(true)` then a single per-row checkbox emits `toggleEntitySelection(7, false)`
 - **THEN** the resulting `selectedEntities` array MUST contain every entity id from the list except `7`
@@ -149,6 +151,7 @@ menu SHALL be the same as before.
 - **GIVEN** a row whose menu is not mounted
 - **WHEN** the stand-in is activated
 - **THEN** the action menu SHALL open and its trigger SHALL have focus
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/shared/ActionMenu.spec.js 'opens the menu when the stand-in is activated directly' (entries shown, the menu toggle has focus)}
 
 ### Requirement: Register and schema cards mount their header action menu on demand
 
@@ -181,6 +184,7 @@ be the same as before.
 - **GIVEN** a card whose header menu is not mounted
 - **WHEN** the stand-in is activated
 - **THEN** the header action menu SHALL open and receive focus
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/cards/RegisterSchemaCard.render.spec.js 'opens the header menu when its stand-in is activated directly' (the header menu mounts and its trigger has focus)}
 
 ### Requirement: Admin index views with a detail sidebar MUST expose a `toggleSidebar()` method bound to `NcAppContent.show-details`
 
