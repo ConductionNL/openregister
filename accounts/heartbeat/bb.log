@@ -48,3 +48,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T00:05:05Z bb-8 refine pipelinq#1401 already guarded (refined); pipelinq#1400 QUESTION; shillinq#1102 already fixed (refined); shillinq#1105 refined into shillinq#4315; shillinq#1106 QUESTION; shillinq#1100 QUESTION; shillinq#1104 re-measured
 - 2026-12-26T00:05:05Z bb-8 run-end 32m reason:other: refinement after no buildable story was left (assigned ones waiting on merges or claimed by other accounts) stories:ConductionNL/shillinq#4310,ConductionNL/shillinq#4315
 - 2026-12-26T00:03:24Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T00:10:52Z bb-5 start pat-check bb-5 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
