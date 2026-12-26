@@ -252,6 +252,14 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
 
+	public function testAGroupedSectionWithABadLimitIsRefusedBeforeAnythingIsRead(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`limit`');
+		$template = $this->template();
+		$template['sections'] = [['key' => 'x', 'type' => 'grouped', 'groupBy' => 'status', 'limit' => 0]];
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}//end testAGroupedSectionWithABadLimitIsRefusedBeforeAnythingIsRead()
+
 	public function testASectionWithoutRegisterOrSchemaIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->generator()->generate(['name' => 'x', 'sections' => [['key' => 't', 'type' => 'total']]], new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');

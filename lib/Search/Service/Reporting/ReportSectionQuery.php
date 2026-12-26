@@ -76,7 +76,24 @@ class ReportSectionQuery {
 	}//end data()
 
 	/**
-	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
+	 * Refuse a grouped section's ordering options it cannot take, before anything is read.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an option has a value it cannot take.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function assertGrouped(array $section, int|string $index): void {
+		(new ReportSectionRows())->assertRanking(section: $section, index: $index);
+	}//end assertGrouped()
+
+	/**
+	 * A total or grouped section: one total row, or a row per group with the listed rows kept,
+	 * then ordered and cut after `limit` as the section asks.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
@@ -95,7 +112,9 @@ class ReportSectionQuery {
 		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
 		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+		$rows = new ReportSectionRows();
+
+		return $rows->ranked(groups: $rows->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
 	}//end aggregateGroups()
 
 	/**
