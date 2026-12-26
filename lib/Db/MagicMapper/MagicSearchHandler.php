@@ -1454,9 +1454,7 @@ class MagicSearchHandler {
 	 */
 	private function applyArrayElementBlock(ObjectFilterRun $paths, array $block): void {
 		$root = $block['root'];
-		if (($paths->properties[$root]['x-openregister-encrypted'] ?? false) === true) {
-			throw new EncryptedFieldFilterException(property: $root);
-		}
+		$this->refuseEncryptedElementRoot(paths: $paths, root: $root);
 
 		$qb        = $paths->table->qb;
 		$condition = $this->arrayElementCondition(paths: $paths, block: $block);
@@ -1482,9 +1480,7 @@ class MagicSearchHandler {
 	 */
 	private function arrayElementCondition(ObjectFilterRun $paths, array $block): ?string {
 		$root = $block['root'];
-		if (($paths->properties[$root]['type'] ?? null) !== 'array'
-			|| $this->access->relatedRows->mayReadProperty(schema: $paths->table->schema(), property: $root) === false
-		) {
+		if ($this->mayFilterElementsOf(paths: $paths, root: $root) === false) {
 			return null;
 		}
 
@@ -1496,6 +1492,35 @@ class MagicSearchHandler {
 		);
 		return (new ArrayElementFilter())->condition(column: $column, fields: $block['fields']);
 	}//end arrayElementCondition()
+
+	/**
+	 * Refuse a filter on elements of an encrypted property, which would read it without the reveal.
+	 *
+	 * @param ObjectFilterRun $paths The filter run.
+	 * @param string          $root  The root property of the `_element` block.
+	 *
+	 * @return void
+	 *
+	 * @throws EncryptedFieldFilterException When the property is encrypted.
+	 */
+	private function refuseEncryptedElementRoot(ObjectFilterRun $paths, string $root): void {
+		if (($paths->properties[$root]['x-openregister-encrypted'] ?? false) === true) {
+			throw new EncryptedFieldFilterException(property: $root);
+		}
+	}//end refuseEncryptedElementRoot()
+
+	/**
+	 * Whether the root is an array property the caller may read, so its elements can be filtered.
+	 *
+	 * @param ObjectFilterRun $paths The filter run.
+	 * @param string          $root  The root property of the `_element` block.
+	 *
+	 * @return bool True when elements of the property may be filtered.
+	 */
+	private function mayFilterElementsOf(ObjectFilterRun $paths, string $root): bool {
+		return ($paths->properties[$root]['type'] ?? null) === 'array'
+			&& $this->access->relatedRows->mayReadProperty(schema: $paths->table->schema(), property: $root) !== false;
+	}//end mayFilterElementsOf()
 
 	/**
 	 * Narrow the query by `_related`, `_referenced` and `_ref` blocks, or refuse it.
@@ -2332,12 +2357,24 @@ class MagicSearchHandler {
 			return [];
 		}
 
-		if ($crossBranch !== null) {
-			return ['(' . $orgCondition . ' OR ' . $crossBranch . ')'];
+		return [$this->orWithBranch(condition: $orgCondition, branch: $crossBranch)];
+	}//end scopedOrganisationConditionsSql()
+
+	/**
+	 * A condition OR-ed with a branch when there is one.
+	 *
+	 * @param string      $condition The condition.
+	 * @param string|null $branch    The branch to OR with, or null for none.
+	 *
+	 * @return string The condition, parenthesised with its branch when the branch exists.
+	 */
+	private function orWithBranch(string $condition, ?string $branch): string {
+		if ($branch === null) {
+			return $condition;
 		}
 
-		return [$orgCondition];
-	}//end scopedOrganisationConditionsSql()
+		return '(' . $condition . ' OR ' . $branch . ')';
+	}//end orWithBranch()
 
 	/**
 	 * The organisation boundary of a union-path read: its register, schema, and
@@ -3347,17 +3384,15 @@ class MagicSearchHandler {
 		$connection = $run->connection;
 		$isPostgres = $run->isPostgres;
 		$quote      = static fn (string $value): string => (string)$connection->quote($value);
-		$column     = new NestedPathTarget(
-			expression: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $filter['root']), isPostgres: $isPostgres),
-			bind: $quote,
-			isPostgres: $isPostgres
-		);
+		$target     = static fn (string $expression): NestedPathTarget => new NestedPathTarget(expression: $expression, bind: $quote, isPostgres: $isPostgres);
+		$column     = $target($this->quoteIdentifier(name: $this->sanitizeColumnName(name: $filter['root']), isPostgres: $isPostgres));
 		$expression = $this->nestedPaths->expression(column: $column, path: $filter['path']);
+
 		if ($expression === null) {
 			return null;
 		}
 
-		return new NestedPathTarget(expression: $expression, bind: $quote, isPostgres: $isPostgres);
+		return $target($expression);
 	}//end nestedPathTargetSql()
 
 	/**
@@ -4010,15 +4045,29 @@ class MagicSearchHandler {
 		}
 
 		if (isset($value['notIn']) === true) {
-			$quoted = $this->quoteMetadataValues(values: $value['notIn'], connection: $column->connection);
-			// An empty NOT IN () is a syntax error and means "exclude nothing".
-			if (empty($quoted) === false) {
-				$conditions[] = $column->name . ' NOT IN (' . implode(', ', $quoted) . ')';
-			}
+			array_push($conditions, ...$this->metadataNotInConditionSql(column: $column, values: $value['notIn']));
 		}
 
 		return $conditions;
 	}//end metadataListConditionsSql()
+
+	/**
+	 * The NOT IN condition of a metadata column, as a list of zero or one condition.
+	 *
+	 * @param QuotedSqlColumn $column The quoted column.
+	 * @param mixed           $values The values to exclude.
+	 *
+	 * @return array<int, string> The condition, or none when there is nothing to exclude.
+	 */
+	private function metadataNotInConditionSql(QuotedSqlColumn $column, mixed $values): array {
+		$quoted = $this->quoteMetadataValues(values: $values, connection: $column->connection);
+		// An empty NOT IN () is a syntax error and means "exclude nothing".
+		if (empty($quoted) === true) {
+			return [];
+		}
+
+		return [$column->name . ' NOT IN (' . implode(', ', $quoted) . ')'];
+	}//end metadataNotInConditionSql()
 
 	/**
 	 * The `isnull` operator
@@ -4510,16 +4559,28 @@ class MagicSearchHandler {
 		$schema = $table->schema;
 		$this->applyOrganisationBoundaryWhenDue(run: $run, posture: $posture);
 
-		// Apply RBAC filtering if enabled; a read that skips it (an administrator's) still
-		// honours a classification scale that binds administrators.
 		$filter = (new RbacFilterCall(qb: $qb, schema: $schema))->onTable(tableName: $table->tableName);
+		$this->applyRbacOrClassification(call: $filter, posture: $posture);
+	}//end applyAccessControlFilters()
+
+	/**
+	 * Apply RBAC filtering when the read asks for it.
+	 *
+	 * A read that skips RBAC (an administrator's) still honours a classification scale that binds administrators.
+	 *
+	 * @param RbacFilterCall $call    The filter call on the table.
+	 * @param ReadPosture    $posture The read posture of the query.
+	 *
+	 * @return void
+	 */
+	private function applyRbacOrClassification(RbacFilterCall $call, ReadPosture $posture): void {
 		if ($posture->rbac === true) {
-			$this->access->rbacHandler->applyRbacFilters(call: $filter);
+			$this->access->rbacHandler->applyRbacFilters(call: $call);
 			return;
 		}
 
-		$this->access->rbacHandler->applyAdministratorClassification(call: $filter);
-	}//end applyAccessControlFilters()
+		$this->access->rbacHandler->applyAdministratorClassification(call: $call);
+	}//end applyRbacOrClassification()
 
 	/**
 	 * Restrict the read to the caller's organisations when the organisation boundary applies.
@@ -4740,6 +4801,23 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function metadataComparisonPredicates(BoundQueryColumn $column, array $value): array {
+		return array_merge(
+			$this->metadataPlainComparisonPredicates(column: $column, value: $value),
+			$this->metadataInPredicates(column: $column, value: $value),
+			$this->metadataNotInPredicates(column: $column, value: $value),
+			$this->metadataIsNullPredicates(column: $column, value: $value)
+		);
+	}//end metadataComparisonPredicates()
+
+	/**
+	 * The predicates of the plain comparison operators (eq, gt, lt, ...) a metadata filter carries.
+	 *
+	 * @param BoundQueryColumn $column The column with its query builder.
+	 * @param array            $value  The operator bag of the filter.
+	 *
+	 * @return array<int, mixed> One predicate per operator present.
+	 */
+	private function metadataPlainComparisonPredicates(BoundQueryColumn $column, array $value): array {
 		$qb         = $column->qb;
 		$predicates = [];
 		foreach (self::METADATA_COMPARISON_METHODS as $operator => $method) {
@@ -4748,13 +4826,8 @@ class MagicSearchHandler {
 			}
 		}
 
-		return array_merge(
-			$predicates,
-			$this->metadataInPredicates(column: $column, value: $value),
-			$this->metadataNotInPredicates(column: $column, value: $value),
-			$this->metadataIsNullPredicates(column: $column, value: $value)
-		);
-	}//end metadataComparisonPredicates()
+		return $predicates;
+	}//end metadataPlainComparisonPredicates()
 
 	/**
 	 * The `in` predicate of a metadata operator bag, when it carries one
@@ -5915,12 +5988,12 @@ class MagicSearchHandler {
 	private function extractRelationFieldFilters(array $query): array {
 		$filters = [];
 		foreach ($query as $key => $value) {
-			$field = $this->relationFilterField(key: $key);
-			if ($field === '') {
-				continue;
+			$field       = $this->relationFilterField(key: $key);
+			$stringValue = null;
+			if ($field !== '') {
+				$stringValue = $this->relationFilterValue(value: $value);
 			}
 
-			$stringValue = $this->relationFilterValue(value: $value);
 			if ($stringValue !== null) {
 				$filters[$field] = $stringValue;
 			}
@@ -6388,9 +6461,7 @@ class MagicSearchHandler {
 		}
 
 		$matchType = $this->columns->searchProfile->matchTypeFor(property: $propertyConfig);
-		if ($matchType !== PropertySearchProfileInterface::MATCH_EXACT
-			&& $matchType !== PropertySearchProfileInterface::MATCH_PREFIX
-		) {
+		if (in_array($matchType, [PropertySearchProfileInterface::MATCH_EXACT, PropertySearchProfileInterface::MATCH_PREFIX], true) === false) {
 			return $pattern;
 		}
 
@@ -7068,21 +7139,35 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
 	 */
 	private function requestLanguageChain(array $registerLanguages): array {
-		if ($this->columns->languageService === null) {
+		$service = $this->columns->languageService;
+		if ($service === null) {
 			return [];
 		}
 
 		$chain = [];
 		if ($registerLanguages === []) {
-			$chain[] = $this->columns->languageService->getPreferredLanguage();
+			$chain[] = $service->getPreferredLanguage();
 		}
 
-		foreach ($this->columns->languageService->getAcceptedLanguages() as $accepted) {
-			array_push($chain, ...$this->offeredCandidates(accepted: $accepted, offered: $registerLanguages));
+		return array_merge($chain, $this->acceptedLanguageChain(service: $service, offered: $registerLanguages));
+	}//end requestLanguageChain()
+
+	/**
+	 * The candidates of every language the request accepts, in the order accepted.
+	 *
+	 * @param RequestLanguagesInterface $service The request's languages.
+	 * @param array                     $offered The languages the register offers.
+	 *
+	 * @return array The candidate languages.
+	 */
+	private function acceptedLanguageChain(RequestLanguagesInterface $service, array $offered): array {
+		$chain = [];
+		foreach ($service->getAcceptedLanguages() as $accepted) {
+			array_push($chain, ...$this->offeredCandidates(accepted: $accepted, offered: $offered));
 		}
 
 		return $chain;
-	}//end requestLanguageChain()
+	}//end acceptedLanguageChain()
 
 	/**
 	 * An accepted language in full and by its base, kept where the register offers it.
@@ -7791,11 +7876,7 @@ class MagicSearchHandler {
 	 */
 	private function buildFilterColumnRef(TypedColumnRef $column, mixed $value): string {
 		$columnRef = $column->ref;
-		if ($this->isNumericColumnType(propertyType: $column->propertyType) === false) {
-			return $columnRef;
-		}
-
-		if ($this->needsTextCast(value: $value) === false) {
+		if ($this->isNumericColumnType(propertyType: $column->propertyType) === false || $this->needsTextCast(value: $value) === false) {
 			return $columnRef;
 		}
 
