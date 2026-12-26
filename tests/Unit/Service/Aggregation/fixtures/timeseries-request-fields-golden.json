@@ -76,7 +76,7 @@
         "error": "`metricField` \"\" is not a declared property of the schema"
     },
     "metric numeric": {
-        "error": "aggregation metric MUST be one of: count, sum, avg, min, max (got: 5)"
+        "error": "aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: 5)"
     },
     "metrics not array": {
         "query": {

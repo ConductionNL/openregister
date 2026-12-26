@@ -96,13 +96,30 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
-		$resolved = [];
-		foreach ($this->sections(template: $template) as $section) {
-			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period);
+		$sections = $this->sections(template: $template);
+		$byPosition = [];
+		$keys       = [];
+		$sets       = [];
+		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
+			$section = $sections[$position];
+			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
+			if (is_string($section['within'] ?? null) === true) {
+				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
+			}
+
+			if (is_string($section['key'] ?? null) === true) {
+				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
+				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
+			}
+
+			$byPosition[$position] = [$current];
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
+				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
 			}
 		}
+
+		ksort($byPosition);
+		$resolved = array_merge(...array_values($byPosition));
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -151,6 +168,7 @@ class ReportTemplateGenerator {
 
 		foreach ($sections as $index => $section) {
 			$this->assertSection(section: $section, index: $index);
+			$this->assertColumnBy(section: $section, index: $index);
 		}
 
 		return array_values($sections);
@@ -195,17 +213,52 @@ class ReportTemplateGenerator {
 	}//end assertSection()
 
 	/**
+	 * Refuse a `columnBy` that is not a second field on a grouped section.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `columnBy` is misplaced, empty or equal to `groupBy`.
+	 */
+	private function assertColumnBy(array $section, int|string $index): void {
+		if (($section['columnBy'] ?? null) === null || $this->isSecondField(section: $section) === true) {
+			return;
+		}
+
+		throw new InvalidArgumentException(
+			sprintf('Section %s: `columnBy` MUST name a second field, other than `groupBy`, on a grouped section', (string)$index)
+		);
+	}//end assertColumnBy()
+
+	/**
+	 * Whether the section's `columnBy` is a field other than its `groupBy`, on a grouped section.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 */
+	private function isSecondField(array $section): bool {
+		$columnBy = $section['columnBy'];
+		$grouped = ((string)($section['type'] ?? 'grouped') === 'grouped');
+
+		return ($grouped === true && is_string($columnBy) === true && $columnBy !== '' && $columnBy !== ($section['groupBy'] ?? null));
+	}//end isSecondField()
+
+	/**
 	 * One section as a widget and its data over a period.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
 	 * @param ReportPeriod         $period   The period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period): array {
+	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period);
+		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
 
 		return [
 			'widget' => [
