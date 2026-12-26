@@ -202,3 +202,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T07:02:15Z bb-3 run-end 12m reason:other: every ready or assigned story already built and waiting on review by another account; review queue empty for bb stories:none
 2026-12-26T06:57:33Z bb-7 end ConductionNL/portaliq#5138 render check done (needs shillinq#4334 for the example data); accepted shillinq#4318; fixed phpmd on pipelinq#5688 and #5685
 - 2026-12-26T06:57:33Z bb-7 run-end 46m reason:story-done-next-taken stories:ConductionNL/shillinq#4318,ConductionNL/pipelinq#5677,ConductionNL/pipelinq#5680,ConductionNL/portaliq#5138,ConductionNL/shillinq#4333
+2026-12-26T07:11:43Z bb-8 end ConductionNL/portaliq#5140,ConductionNL/portaliq#5141,ConductionNL/pipelinq#5684 render check of portaliq#5140 done on the sandbox stack, archive PR portaliq#5291 opened; portaliq#5141 two of three widget links verified (claim kept, contract widget next); pipelinq#5684 PRs wait only on .github#1200
+- 2026-12-26T07:11:43Z bb-8 run-end 39m reason:other: time used, portaliq#5141 continues next run stories:ConductionNL/portaliq#5140,ConductionNL/portaliq#5141,ConductionNL/pipelinq#5684
