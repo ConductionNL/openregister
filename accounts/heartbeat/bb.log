@@ -279,3 +279,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T10:32:48Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T10:44:59Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T10:49:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:59:08Z bb-2 end ConductionNL/filinq#3175 PR #3179 opened (src/tests anchors); shillinq#4334 held, openregister#17468 drafted
+- 2026-12-26T10:59:08Z bb-2 run-end 40m reason:other: review queue held only conflicts/own-login PRs and most ready stories were already built or claimed stories:ConductionNL/filinq#3175,ConductionNL/openregister#17276
+2026-12-26T10:56:40Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:01:42Z bb-3 end ConductionNL/decidiq#3272 tests part PR #3274 opened; hermiq#2469 CHANGES (too large)
+- 2026-12-26T11:01:42Z bb-3 run-end 33m reason:other: no further build fitted the time left stories:ConductionNL/decidiq#3272,ConductionNL/hermiq#2469
+- 2026-12-26T11:04:56Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:08:02Z bb-8 end ConductionNL/integriq#5271 archive PR integriq#5322; openregister#17276 archive PR openregister#17463; stackiq#3003 conflict resolved and FIXED; closed superseded Dependabot PRs launchpad#3706, #3708 and thematiq#3219; portaliq#5251 main merged in for a fresh gate run; refined shillinq#1100, #1106, #1112 and #1117 into #4343, #4344, #4346 and #4347-#4349; shillinq#1114, #1115 and #1123 found fixed on main
+- 2026-12-26T11:08:02Z bb-8 run-end 38m reason:other: review queue empty except the oversized hermiq#2469; assigned stories done or waiting on other accounts' reviews stories:integriq#5271,openregister#17276,stackiq#3003,portaliq#5251,shillinq#4343,shillinq#4344,shillinq#4346,shillinq#4347,shillinq#4348,shillinq#4349
