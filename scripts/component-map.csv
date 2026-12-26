@@ -3941,6 +3941,9 @@ Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLink
 Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/ImportReport.php,0,,Platform
 Service/UserMigration/ImportTarget.php,43,Service,Service,Service/UserMigration/ImportTarget.php,0,,Platform
 Service/UserMigration/PersonalStateMigrator.php,177,Service,Service,Service/UserMigration/PersonalStateMigrator.php,0,,Platform
+Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStatePreferenceImport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateWatchImport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateReader.php,40,Service,Service,Service/UserMigration/PersonalStateReader.php,0,,Platform
 Service/UserMigration/PersonalStateStores.php,47,Service,Service,Service/UserMigration/PersonalStateStores.php,0,,Platform
 Service/UserMigration/PreferenceKey.php,76,Service,Service,Service/UserMigration/PreferenceKey.php,0,,Platform
