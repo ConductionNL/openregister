@@ -2457,9 +2457,9 @@ Service/Credential/VaultReference.php,25,Service,Integrations,Integrations/Servi
 Service/CrossRegisterExistenceService.php,166,Service,Service,Service/CrossRegisterExistenceService.php,0,,Core
 Service/DateTimeNormalizer.php,76,Service,Service,Service/DateTimeNormalizer.php,3,,Core
 Service/Dbal/DatabaseIntrospectionService.php,393,Service,Service,Service/Dbal/DatabaseIntrospectionService.php,0,,Core
-Service/Dbal/DbalConnectionException.php,6,Service,Service,Service/Dbal/DbalConnectionException.php,0,,Core
+Service/Dbal/DbalConnectionException.php,6,Service,Service,Service/Dbal/DbalConnectionException.php,0,,Kernel
 Service/Dbal/DbalConnectionFactory.php,116,Service,Service,Service/Dbal/DbalConnectionFactory.php,0,,Core
-Service/Dbal/QueryPreviewException.php,50,Service,Service,Service/Dbal/QueryPreviewException.php,0,,Core
+Service/Dbal/QueryPreviewException.php,50,Service,Service,Service/Dbal/QueryPreviewException.php,0,,Kernel
 Service/Dbal/QueryPreviewService.php,191,Service,Service,Service/Dbal/QueryPreviewService.php,0,,Core
 Service/Dbal/ReadOnlyQueryGuard.php,124,Service,Service,Service/Dbal/ReadOnlyQueryGuard.php,0,,Core
 Service/Dbal/ReadOnlyReadScope.php,198,Service,Service,Service/Dbal/ReadOnlyReadScope.php,0,,Core
@@ -3996,6 +3996,7 @@ ContextChat/,,ContextChat,,,,,Integrations
 Contract/,,Contract,,,,,Kernel
 Controller/Settings/,,Controller,,,,,Configuration
 Controller/Support/,,Controller,,,,,Core
+Controller/Support/ObjectShareLinkThrottle.php,,Controller,,,,,Kernel
 Controller/Support/ActionParameters.php,37,Controller,Flows,Flows/Controller/Support/ActionParameters.php,0,,Processes
 Controller/Support/AuthDenialWarning.php,10,Controller,Flows,Flows/Controller/Support/AuthDenialWarning.php,0,,Processes
 Controller/Support/CasePlanRequest.php,13,Controller,Work,Work/Controller/Support/CasePlanRequest.php,0,,Processes
@@ -4195,6 +4196,8 @@ Service/Object/,,Service,,,,,Core
 Service/Object/BatchOperationStatusInterface.php,,Service,,,,,Kernel
 Service/ObjectAction/,,Service,,,,,Processes
 Service/ObjectSource/,,Service,,,,,Core
+Service/ObjectSource/TablesCatalogueInterface.php,,Service,,,,,Kernel
+Service/ObjectSource/TablesSchemaReconcilerInterface.php,,Service,,,,,Kernel
 Service/Operations/,,Service,,,,,Configuration
 Service/Organisation/,,Service,,,,,Core
 Service/Outbound/,,Service,,,,,Integrations
@@ -4204,6 +4207,7 @@ Service/Quality/,,Service,,,,,Core
 Service/Query/,,Service,,,,,Core
 Service/Quota/,,Service,,,,,Processes
 Service/Rbac/,,Service,,,,,Core
+Service/Rbac/GrantLookup.php,,Service,,,,,Kernel
 Service/RecordTemplate/,,Service,,,,,Configuration
 Service/Reference/,,Service,,,,,Configuration
 Service/Registers/,,Service,,,,,Core
@@ -4287,6 +4291,7 @@ Service/Serializer/,,Service,,,,,Core
 Service/Settings/,,Service,,,,,Configuration
 Service/SharedSchema/,,Service,,,,,Configuration
 Service/Sharing/,,Service,,,,,Core
+Service/Sharing/ShareListCheck.php,,Service,,,,,Kernel
 Service/ShippedBaseline/,,Service,,,,,Configuration
 Service/ShippedBaseline/ShippedDivergenceReport.php,60,Service,Service,Service/ShippedBaseline/ShippedDivergenceReport.php,0,,Configuration
 Service/Survey/,,Service,,,,,Processes
@@ -4443,7 +4448,7 @@ Db/HandoffQueueEntryMapperInterface.php,,Db,,,,,Integrations
 Db/ImportPreviewFinderInterface.php,,Db,,,,,Configuration
 Db/ImportPreviewMapperInterface.php,,Db,,,,,Configuration
 Db/ImportPreviewRowMapperInterface.php,,Db,,,,,Configuration
-Db/Integration/IntegrationIdIndexInterface.php,,Db,,,,,Kernel
+Kernel/Contracts/Core/IntegrationIdIndexInterface.php,,Kernel,,,,,Core
 Db/JobRun/JobRunFieldTypes.php,,Db,,,,,Configuration
 Db/JobRunFilter.php,,Db,,,,,Configuration
 Db/JobRunCountsInterface.php,,Db,,,,,Configuration
@@ -4787,7 +4792,7 @@ Service/OasServiceInterface.php,,Service,,,,,Core
 Service/OasSources.php,,Service,,,,,Core
 Service/ObjectHandlerAccessInterface.php,,Service,,,,,Core
 Service/ObjectRelationCleanupLinks.php,,Service,,,,,Integrations
-Service/ObjectRelationCleanupServiceInterface.php,,Service,,,,,Core
+Service/ObjectRelationCleanupServiceInterface.php,,Service,,,,,Kernel
 Service/ObjectStreamingSaveInterface.php,,Service,,,,,Core
 Service/OpenProjectLinkServiceInterface.php,,Service,,,,,Integrations
 Service/OperationsConsoleJobs.php,,Service,,,,,Processes
@@ -5035,7 +5040,8 @@ Service/Authorization/MachineCredentialService.php,,Service,,,,,Core
 Service/Authorization/ServiceAccountRequest.php,,Service,,,,,Core
 Service/Anonymisation/TextDisclosureSource.php,,Service,,,,,Files
 Service/Anonymisation/TextDisclosureRecorder.php,,Service,,,,,Files
-Service/Anonymisation/PipelineSteps.php,,Service,,,,,Compliance
+Service/Anonymisation/PipelineSteps.php,,Service,,,,,Kernel
+Service/Anonymisation/AnonymiserCall.php,,Service,,,,,Kernel
 Service/Anonymisation/ContentPipelineReport.php,,Service,,,,,Compliance
 Controller/AnonymisationPipelineController.php,,Controller,,,,,Compliance
 Controller/FileDisclosuresController.php,,Controller,,,,,Files
@@ -6671,6 +6677,7 @@ Listener/DeclaredFlowParts.php,,Listener,,,,,Processes
 Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
+Controller/Support/ObjectShareLinkThrottle.php,,Controller,,,,,Kernel
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
