@@ -4460,6 +4460,7 @@ Db/ObjectLinkTypesTrait.php,,Db,,,,,Kernel
 Db/ObjectReadState/ReadStateScope.php,,Db,,,,,Core
 Db/ObjectReadStateMapperInterface.php,,Db,,,,,Core
 Db/ObjectRelationMapperInterface.php,,Db,,,,,Core
+Db/ObjectRelationReaderInterface.php,,Db,,,,,Core
 Db/OpenProjectLinkMapperInterface.php,,Db,,,,,Integrations
 Db/Organisation/OrganisationFieldTypes.php,,Db,,,,,Core
 Db/OrganisationFieldTrait.php,,Db,,,,,Kernel
