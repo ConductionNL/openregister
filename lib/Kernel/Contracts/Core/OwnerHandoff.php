@@ -28,14 +28,20 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 final class OwnerHandoff {
 
 	/**
+	 * True to send no notice when the previous owner is the caller.
+	 *
+	 * Set by a caller that hands over records it held itself, such as a flow
+	 * whose run identity owned them.
+	 *
+	 * @var boolean
+	 */
+	public bool $quietForCaller = false;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $newOwner       The user id of the new owner.
-	 * @param bool   $quietForCaller True to send no notice when the previous owner is the caller.
+	 * @param string $newOwner The user id of the new owner.
 	 */
-	public function __construct(
-		public readonly string $newOwner,
-		public readonly bool $quietForCaller = false,
-	) {
+	public function __construct(public readonly string $newOwner) {
 	}//end __construct()
 }//end class
