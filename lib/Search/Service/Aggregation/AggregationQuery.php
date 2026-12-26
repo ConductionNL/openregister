@@ -54,6 +54,13 @@ class AggregationQuery {
 	public const METRIC_MAX = 'max';
 
 	/**
+	 * The number of distinct non-null values of the field (a lesson completed twice counts once).
+	 *
+	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 */
+	public const METRIC_COUNT_DISTINCT = 'count_distinct';
+
+	/**
 	 * Constructor — use the static factory.
 	 *
 	 * The layout's properties are declared after it so the properties keep their order:

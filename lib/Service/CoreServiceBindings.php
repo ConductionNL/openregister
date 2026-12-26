@@ -256,6 +256,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface as Core
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReport;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
+use OCA\OpenRegister\Service\Rbac\RecordOwnerAssignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
@@ -592,6 +594,7 @@ final class CoreServiceBindings {
 		OrganisationServiceInterface::class => OrganisationService::class,
 		DefaultOrganisationInterface::class => OrganisationService::class,
 		ShellBootReadsInterface::class => ShellBootReads::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\EntryScriptChunksInterface::class => EntryScripts::class,
 		OrganisationUsageServiceInterface::class => OrganisationUsageService::class,
 		OrganisationObjectCountInterface::class => OrganisationUsageService::class,
 		PropertyRbacHandlerInterface::class => PropertyRbacHandler::class,
@@ -627,6 +630,7 @@ final class CoreServiceBindings {
 		CoreObjectGrantResolverInterface::class => ObjectGrantResolver::class,
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
+		RecordOwnerAssignmentInterface::class => RecordOwnerAssignment::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class
 			=> \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class,
