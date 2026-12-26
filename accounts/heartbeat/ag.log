@@ -264,3 +264,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T09:10:01Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:21:33Z ag-1 start
   pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:26:29Z ag-8 end ConductionNL/integriq#5277 merged main in to re-run the red issue-keywords check; reviewed thematiq#3729, opencatalogi#3930, thematiq#3773, integriq#5224 (all APPROVE)
+- 2026-12-26T09:26:29Z ag-8 run-end 44m reason:other: time used, reviews done stories:ConductionNL/integriq#5277,ConductionNL/thematiq#3729,ConductionNL/opencatalogi#3930,ConductionNL/thematiq#3773,ConductionNL/integriq#5224
