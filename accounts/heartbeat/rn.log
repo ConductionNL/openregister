@@ -21,3 +21,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T14:58:02Z rn-7 run-end 43m reason:other: time used; review of shillinq#4377 done but not posted, the state-branch fetch in the claim took the rest of the run (shallow clone refetched the full history) stories:ConductionNL/portaliq#5327
 - 2026-12-26T14:59:08Z rn-4 end ConductionNL/larpinq#1453 PR #1482 tour slice
 - 2026-12-26T14:59:08Z rn-4 run-end 14m reason:other: budget stop after one slice stories:ConductionNL/larpinq#1453
+2026-12-26T15:01:44Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
