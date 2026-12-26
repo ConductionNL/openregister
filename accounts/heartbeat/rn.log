@@ -49,3 +49,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T16:10:32Z rn-5 end ConductionNL/openregister#17619 slices PR 17631 and 17634
 2026-12-26T16:08:47Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T16:12:59Z rn-5 run-end 30m reason:context-full stories:ConductionNL/openregister#17622,ConductionNL/openregister#17619
+2026-12-26T16:14:50Z rn-3 end ConductionNL/shillinq#4391 slices PR #4394 (NationalExtraMandateRules) and #4395 (NationalExtraStatementRules); approved launchpad#4767 and portaliq#5344
+- 2026-12-26T16:14:50Z rn-3 run-end 27m reason:other: review queue empty, state fetch cost ~12 min; two coverage slices opened stories:ConductionNL/shillinq#4391,ConductionNL/launchpad#4767,ConductionNL/portaliq#5344
+2026-12-26T16:16:50Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:19:20Z rn-2 end ConductionNL/openregister#17622 linked the file handler scenario to its tests (PR #17637), claim released; opened story pipelinq#5729
+- 2026-12-26T16:19:20Z rn-2 run-end 39m reason:other: review queue empty, 15 PRs reviewed (14 approved, 1 conflict fixed and handed back), no ready story left that fit the time stories:ConductionNL/openregister#17622,ConductionNL/pipelinq#5729
+2026-12-26T16:22:26Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:27:45Z rn-4 end ConductionNL/openregister#17621,#17620,#17619,#17623 + pipelinq#5643: four spec-only coverage/scenario PRs (#17628, #17630, #17633, #17635), pipelinq phpmd fixes in #5731, one review (openregister#17371, FIXED)
+- 2026-12-26T16:27:45Z rn-4 run-end 38m reason:other: ladder worked down to the cleanup stories; remaining time too short for the launchpad gate-122 reproduction, left as a progress comment stories:ConductionNL/openregister#17621,ConductionNL/openregister#17620,ConductionNL/openregister#17619,ConductionNL/openregister#17623,ConductionNL/pipelinq#5643
