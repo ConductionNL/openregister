@@ -312,15 +312,12 @@ abstract class ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-record-lets-go-of-a-held-entry-the-set-no-longer-declares
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExampleSetRecord::letGoUndeclared() is a pure function of its arguments, shared by every part.
 	 */
 	public function installFragment(ExampleSetFragmentWrite $write, RecordLedger $ledger): bool {
 		$fragment = $write->fragment;
 		$install  = new ExampleSetRowInstall(rows: $this, refusal: $this->refusalIn(...), fill: $this->fillContext(...), values: $write->values);
 		$changed  = $install->fragment(write: $write, ledger: $ledger);
-		$part     = new ExampleSetRecordPart(part: $this->part(), noun: $this->noun());
-		if (ExampleSetRecord::letGoUndeclared(declaring: new FragmentPart(fragment: $fragment, part: $part), ledger: $ledger) === true) {
+		if ((new ExampleSetLetGo())->undeclared(fragment: $fragment, part: $this->part(), noun: $this->noun(), ledger: $ledger) === true) {
 			$changed = true;
 		}
 
