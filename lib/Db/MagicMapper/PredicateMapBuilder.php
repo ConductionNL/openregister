@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
+use OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\SchemaProperty;
@@ -121,8 +122,8 @@ class PredicateMapBuilder {
 		if (isset($this->cache[$key]) === false) {
 			$context = $this->contexts->buildSchemaContext($register, $schema);
 			$this->cache[$key] = new PredicateMap(
-				typeIri: $this->expand(value: $this->contexts->getTypeForSchema($schema), context: $context),
-				columns: $this->propertyPredicates(schema: $schema, context: $context) + $this->metadataPredicates()
+				typeIri: $this->expand(value: JsonLdRouteSlug::of(entity: $schema), context: $context),
+				columns: $this->propertyPredicates(schema: $schema, context: $context) + $this->metadataPredicates(context: $context)
 			);
 		}
 
@@ -157,12 +158,17 @@ class PredicateMapBuilder {
 	/**
 	 * Column by predicate IRI for the metadata allowlist.
 	 *
+	 * The `or:` prefix comes from the schema's own context, which always defines it.
+	 *
+	 * @param array<string, mixed> $context The schema's JSON-LD context.
+	 *
 	 * @return array<string, string> Column by predicate IRI.
 	 */
-	private function metadataPredicates(): array {
-		$columns = [];
+	private function metadataPredicates(array $context): array {
+		$namespace = (string) ($context['or'] ?? '');
+		$columns   = [];
 		foreach (self::METADATA as $term => $column) {
-			$columns[JsonLdContextServiceInterface::OR_NAMESPACE . $term] = $column;
+			$columns[$namespace . $term] = $column;
 		}
 
 		return $columns;

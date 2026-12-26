@@ -42,6 +42,14 @@ use OCP\IURLGenerator;
 class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIriCheckInterface {
 
 	/**
+	 * The OpenRegister metadata namespace IRI. Used for the `or:` prefix that
+	 * carries `@self`-derived metadata terms in serialized objects.
+	 *
+	 * @var string
+	 */
+	public const OR_NAMESPACE = 'https://openregister.app/ns#';
+
+	/**
 	 * The XML Schema datatypes namespace, used for `@type` coercions.
 	 *
 	 * @var string
@@ -98,7 +106,6 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
-	#[\Override]
 	public function getTypeForSchema(Schema $schema): string {
 		$jsonld = $this->jsonLdConfig(schema: $schema);
 		if (isset($jsonld['type']) === true && is_string($jsonld['type']) === true && $jsonld['type'] !== '') {
