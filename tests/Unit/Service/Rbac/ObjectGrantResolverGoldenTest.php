@@ -360,6 +360,25 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 	}//end testTheShareWalkGolden()
 
 	/**
+	 * A principal granted only read can read the object and is refused every other action.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#scenario-a-read-only-recipient-is-refused-the-action
+	 *
+	 * @return void
+	 */
+	public function testAReadOnlyRecipientIsRefusedTheActionButStillReads(): void {
+		$resolver = $this->resolver(
+			fn (int $type): array => $type === IShare::TYPE_USER ? [$this->share(self::UUID_A, Constants::PERMISSION_READ)] : []
+		);
+
+		$lookup = new GrantLookup('alice', self::UUID_A);
+
+		$this->assertFalse($resolver->isGranted($lookup, 'update'));
+		$this->assertFalse($resolver->isGranted($lookup, 'delete'));
+		$this->assertTrue($resolver->isGranted($lookup, 'read'));
+	}//end testAReadOnlyRecipientIsRefusedTheActionButStillReads()
+
+	/**
 	 * A full page reads the next; a short page stops; the bound is logged.
 	 *
 	 * @return void

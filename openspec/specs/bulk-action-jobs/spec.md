@@ -18,12 +18,14 @@ save with HTTP 422 naming the action.
 - **GIVEN** a status transition action declared reversible with a window of seven days
 - **WHEN** a job for it is previewed
 - **THEN** the preview reports the job as reversible and names the window
+- @e2e exclude covered by tests/Unit/Service/BulkJob/BulkJobServiceTest.php::testCreateNamesTheReversalWindowOfAReversibleAction (phpunit)
 
 #### Scenario: a destruction is not declarable as reversible
 
 - **GIVEN** a schema declaring a destruction action as reversible
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the action
+- @e2e exclude covered by tests/Unit/Db/SchemaMapper/ProcessDeclarationRefusalsTest.php::testAReversibleDestroyIsRefused and tests/Unit/Controller/SchemasControllerWriteGoldenTest.php (case 'create throws reversibility': 422 with the errors) (phpunit)
 
 ### Requirement: A reversible job records the prior value of every property it changes (REQ-UBA-002)
 

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
+use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\ClientWrite;
 use OCA\OpenRegister\Service\Object\SystemOwnedProperties;
@@ -3297,7 +3298,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function providedObjectId(array $object): ?string
     {
-        $providedId = ($object['@self']['id'] ?? $object['id'] ?? null);
+        $providedId = ($object['@self']['id'] ?? OwnIdProperty::identifierCandidate(object: $object, schema: $this->currentSchema));
         // A client can send any JSON type: a number is read as its text, an array or object is no id.
         if (is_int($providedId) === true || is_float($providedId) === true) {
             $providedId = (string) $providedId;
