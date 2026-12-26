@@ -1,18 +1,23 @@
 <?php
 
-declare(strict_types=1);
-
-/*
- * OrphanSharedDataCheck Unit Tests
+/**
+ * Unit tests for OrphanSharedDataCheck: a write to a register/schema pair checks both shared-data declarations.
  *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Object
- * @author   Conduction <info@conduction.nl>
- * @license  EUPL-1.2
- * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/referential-integrity/spec.md
  */
+
+declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
@@ -23,106 +28,118 @@ use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\OrphanSharedDataCheck;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\SharedMasterDataService;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use RuntimeException;
 
 /**
- * Orphan cleanup may only write when the caller's organisations hold both the register and the schema.
- *
- * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+ * Both rows are checked against the user's active organisations; a refusal on either stops the write.
  */
 class OrphanSharedDataCheckTest extends TestCase {
 
 	/**
-	 * A register and schema with ids.
+	 * The shared master data double.
 	 *
-	 * @return RegisterSchema
+	 * @var SharedMasterDataService&MockObject
+	 */
+	private SharedMasterDataService&MockObject $shared;
+
+	/**
+	 * The check under test.
+	 *
+	 * @var OrphanSharedDataCheck
+	 */
+	private OrphanSharedDataCheck $check;
+
+	/**
+	 * Wire the container with the shared data service and an organisation service with two active organisations.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->shared  = $this->createMock(originalClassName: SharedMasterDataService::class);
+		$organisations = $this->createMock(originalClassName: OrganisationServiceInterface::class);
+		$organisations->method('getUserActiveOrganisations')->willReturn(['org-a', 'org-b']);
+
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[
+				[SharedMasterDataService::class, $this->shared],
+				[OrganisationServiceInterface::class, $organisations],
+			]
+		);
+		$this->check = new OrphanSharedDataCheck(container: $container);
+	}//end setUp()
+
+	/**
+	 * Register 4 with schema 7.
+	 *
+	 * @return RegisterSchema The pair.
 	 */
 	private function table(): RegisterSchema {
 		$register = new Register();
-		$register->setId(11);
+		$register->setId(4);
 		$schema = new Schema();
-		$schema->setId(22);
+		$schema->setId(7);
 		return new RegisterSchema(register: $register, schema: $schema);
 	}//end table()
 
 	/**
-	 * A container serving the two services.
-	 *
-	 * @param SharedMasterDataService $shared        The shared master data service.
-	 * @param array                   $organisations The caller's active organisations.
-	 *
-	 * @return ContainerInterface
-	 */
-	private function container(SharedMasterDataService $shared, array $organisations): ContainerInterface {
-		$orgs = $this->createMock(OrganisationServiceInterface::class);
-		$orgs->method('getUserActiveOrganisations')->willReturn($organisations);
-
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnMap([
-			[SharedMasterDataService::class, $shared],
-			[OrganisationServiceInterface::class, $orgs],
-		]);
-		return $container;
-	}//end container()
-
-	/**
-	 * Both the register and the schema are checked with the caller's organisations, and passing both answers true.
+	 * The register row and then the schema row are checked with the active organisations, and the write may go ahead.
 	 *
 	 * @return void
 	 */
-	public function testBothTheRegisterAndTheSchemaAreCheckedAgainstTheCallersOrganisations(): void {
-		$checked = [];
-		$shared  = $this->createMock(SharedMasterDataService::class);
-		$shared->expects($this->exactly(2))->method('assertWritable')->willReturnCallback(
-			function (DeclaredRow $row, array $orgs) use (&$checked): void {
-				$checked[] = [$row->table, $row->id, $orgs];
+	public function testChecksRegisterThenSchema(): void {
+		$rows = [];
+		$this->shared->expects($this->exactly(count: 2))->method('assertWritable')->willReturnCallback(
+			static function (DeclaredRow $row, array $activeOrgUuids) use (&$rows): void {
+				$rows[] = [$row->table, $row->id, $activeOrgUuids];
 			}
 		);
 
-		$allowed = (new OrphanSharedDataCheck(container: $this->container($shared, ['org-1'])))->mayWrite($this->table());
-
-		$this->assertTrue($allowed);
+		$this->assertTrue(condition: $this->check->mayWrite(table: $this->table()));
 		$this->assertSame(
-			[
-				[SharedMasterDataService::REGISTERS, 11, ['org-1']],
-				[SharedMasterDataService::SCHEMAS, 22, ['org-1']],
+			expected: [
+				[SharedMasterDataService::REGISTERS, 4, ['org-a', 'org-b']],
+				[SharedMasterDataService::SCHEMAS, 7, ['org-a', 'org-b']],
 			],
-			$checked
+			actual: $rows
 		);
-	}//end testBothTheRegisterAndTheSchemaAreCheckedAgainstTheCallersOrganisations()
+	}//end testChecksRegisterThenSchema()
 
 	/**
-	 * A caller that only consumes the register is refused, and the schema is never asked.
+	 * A refusal on the register row stops the check before the schema row.
 	 *
 	 * @return void
 	 */
-	public function testAConsumerOfTheRegisterIsRefusedBeforeTheSchemaIsAsked(): void {
-		$shared = $this->createMock(SharedMasterDataService::class);
-		$shared->expects($this->once())->method('assertWritable')->willThrowException(new \RuntimeException('consumer only'));
+	public function testRegisterRefusalStopsTheWrite(): void {
+		$this->shared->expects($this->once())->method('assertWritable')->willThrowException(new RuntimeException('read-only shared register'));
 
-		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('consumer only');
-		(new OrphanSharedDataCheck(container: $this->container($shared, ['org-1'])))->mayWrite($this->table());
-	}//end testAConsumerOfTheRegisterIsRefusedBeforeTheSchemaIsAsked()
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'read-only shared register');
+
+		$this->check->mayWrite(table: $this->table());
+	}//end testRegisterRefusalStopsTheWrite()
 
 	/**
-	 * A caller that holds the register but only consumes the schema is refused too.
+	 * A caller that holds the register but only consumes the schema is refused at the schema row.
 	 *
 	 * @return void
 	 */
-	public function testAConsumerOfTheSchemaIsRefused(): void {
-		$calls  = 0;
-		$shared = $this->createMock(SharedMasterDataService::class);
-		$shared->method('assertWritable')->willReturnCallback(function () use (&$calls): void {
-			$calls++;
-			if ($calls === 2) {
-				throw new \RuntimeException('schema consumer');
+	public function testSchemaRefusalStopsTheWrite(): void {
+		$this->shared->expects($this->exactly(count: 2))->method('assertWritable')->willReturnCallback(
+			static function (DeclaredRow $row): void {
+				if ($row->table === SharedMasterDataService::SCHEMAS) {
+					throw new RuntimeException('schema consumer');
+				}
 			}
-		});
+		);
 
-		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('schema consumer');
-		(new OrphanSharedDataCheck(container: $this->container($shared, ['org-1'])))->mayWrite($this->table());
-	}//end testAConsumerOfTheSchemaIsRefused()
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'schema consumer');
+
+		$this->check->mayWrite(table: $this->table());
+	}//end testSchemaRefusalStopsTheWrite()
+
 }//end class
