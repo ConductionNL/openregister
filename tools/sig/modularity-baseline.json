@@ -486,6 +486,7 @@
   "lib/Kernel/Contracts/Core/DependentValueCheckInterface.php",
   "lib/Kernel/Contracts/Core/DocumentStoreInterface.php",
   "lib/Kernel/Contracts/Core/EntityFolderInterface.php",
+  "lib/Kernel/Contracts/Core/EntryScriptChunksInterface.php",
   "lib/Kernel/Contracts/Core/EnvelopedDefinitionControllerInterface.php",
   "lib/Kernel/Contracts/Core/ExplicitRevealTrailMaskerInterface.php",
   "lib/Kernel/Contracts/Core/ExportGuardInterface.php",
