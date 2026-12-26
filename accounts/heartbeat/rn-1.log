@@ -142,3 +142,5 @@
 2026-12-21T18:33:39Z rn-1 budget-stop ?/99
 - 2026-12-26T19:33:40Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T19:37:41Z rn-1 end ConductionNL/hermiq#2604 PR #2681, twelve scenarios linked
+- 2026-12-26T19:37:41Z rn-1 run-end 38m reason:other: own PRs waiting on review, review queue empty, took one coverage slice stories:ConductionNL/hermiq#2604
