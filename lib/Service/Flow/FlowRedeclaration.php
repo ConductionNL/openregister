@@ -82,14 +82,27 @@ class FlowRedeclaration {
 			return $refusal;
 		}
 
-		$old = $this->declarers(nodes: $nodes);
-		$flow->setNodes($this->stamped(nodes: $nodes, caller: $caller));
-		$flow->setUpdated(new DateTime());
-		$this->mapper->update($flow);
-		$this->audit(flow: $flow, change: ['newDeclarer' => $caller, 'oldDeclarers' => $old]);
+		$change = ['newDeclarer' => $caller, 'oldDeclarers' => $this->declarers(nodes: $nodes)];
+		$this->mapper->update($this->withNodes(flow: $flow, nodes: $this->stamped(nodes: $nodes, caller: $caller)));
+		$this->audit(flow: $flow, change: $change);
 
 		return ['status' => 'ok', 'reason' => null, 'detail' => null];
 	}//end redeclare()
+
+	/**
+	 * The flow carrying the given nodes, marked updated.
+	 *
+	 * @param Flow  $flow  The flow.
+	 * @param array $nodes The nodes to store.
+	 *
+	 * @return Flow The same flow.
+	 */
+	private function withNodes(Flow $flow, array $nodes): Flow {
+		$flow->setNodes($nodes);
+		$flow->setUpdated(new DateTime());
+
+		return $flow;
+	}//end withNodes()
 
 	/**
 	 * The first refusal among the delegating triggers, null when the caller may take over all of them.
