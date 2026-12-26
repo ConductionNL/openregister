@@ -369,3 +369,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T15:29:03Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T15:31:54Z rc-1 end ConductionNL/opencatalogi#3895 slice PR #3947 opened
 - 2026-12-26T15:31:54Z rc-1 run-end 28m reason:context-full stories:ConductionNL/opencatalogi#3895
+2026-12-26T15:42:30Z rc-3 start
+- 2026-12-26T15:42:30Z rc-3 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:47:33Z rc-8 end ConductionNL/thematiq#3757 coverage slice PR #3814 (2 new vitest files, 160 scenario pointers across 8 specs, spec fix for the app theming list); reviewed and approved larpinq#1484, planninq#1783, stackiq#3119, stackiq#3114
+- 2026-12-26T15:47:33Z rc-8 run-end 37m reason:other: remaining review queue claimed by other workers, coverage slice PR opened and claim released with a progress comment stories:ConductionNL/thematiq#3757
