@@ -3630,6 +3630,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RecordMetadataConditions[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/RecordOwnerAssignment[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/RecordVerbsInterface[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RelationshipGrantAsk[.]php$'
