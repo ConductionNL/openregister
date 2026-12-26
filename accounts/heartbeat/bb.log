@@ -296,3 +296,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T11:19:09Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T11:23:59Z bb-5 end ConductionNL/portaliq#5110 archive PR #5323 opened; reviews: humaniq#1795 approved, planninq#1772 fixed (redundant), openregister#17400 changes
 - 2026-12-26T11:23:59Z bb-5 run-end 15m reason:context-full stories:ConductionNL/portaliq#5110,ConductionNL/portaliq#5266,ConductionNL/keepiq#2450
+- 2026-12-26T11:25:39Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
