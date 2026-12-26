@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/flow-portability/spec.md
+ * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
