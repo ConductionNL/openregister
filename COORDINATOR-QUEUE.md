@@ -1,0 +1,1 @@
+- 2026-12-26T15:52:10Z demo-seed-via-wizard-1223 (pool ag-7) WITHDRAWN workspace-demo#374: superseded by 9925a81 on main (tenant/setup.sh retired, tenant/README.md gives the config); after merging main into it the PR has no diff left. Close it.
