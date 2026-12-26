@@ -266,3 +266,14 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T10:14:58Z bb-2 end ConductionNL/stackiq#3097 PR #3102 ready (two contrast fixes); reviewed openregister#17365, #17363, #17362 and planninq#1772 (approved)
 - 2026-12-26T10:14:58Z bb-2 run-end 27m reason:other: context budget, queue file stale and live list slow stories:ConductionNL/stackiq#3097
+2026-12-26T10:17:53Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:30:05Z bb-6 end ConductionNL/stackiq#3087 fix already on main; no new code, finding commented
+- 2026-12-26T10:30:05Z bb-6 run-end 45m reason:other: no buildable change without a reference stack stories:ConductionNL/stackiq#3087
+2026-12-26T10:25:00Z bb-7 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:30:52Z bb-5 end ConductionNL/openregister#17218 approved; ConductionNL/shillinq#4191 changes requested (too large to review, split asked)
+- 2026-12-26T10:30:52Z bb-5 run-end 25m reason:other: review queue empty, remaining ready stories are 5-point work or already have approved PRs; no story fit the time left stories:openregister#17218,shillinq#4191,.github#1220
+2026-12-26T10:31:14Z bb-7 end ConductionNL/portaliq#5308 merged main into the branch so issue-keywords re-runs on the corrected description; approved portaliq#5305, openregister#17378 and #17400; gave openregister#17403 back unreviewed (posting refused)
+- 2026-12-26T10:31:14Z bb-7 run-end 37m reason:other: next queued reviews too large for the time left stories:ConductionNL/portaliq#5125
+2026-12-26T10:32:48Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
