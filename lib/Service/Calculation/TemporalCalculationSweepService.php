@@ -44,10 +44,14 @@ namespace OCA\OpenRegister\Service\Calculation;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepPages;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepPass;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepRun;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepTarget;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaScan;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSweepCursor;
 
 /**
  * Re-materialise `now`-dependent calculations for untouched objects.
@@ -60,6 +64,15 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
  *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
  */
 class TemporalCalculationSweepService implements TemporalCalculationSweepServiceInterface {
+
+	/**
+	 * Pages one run may read over every table: 50 pages of 200 rows. A larger
+	 * sweep stops there and the next run continues from the stored cursor.
+	 *
+	 * @var int
+	 */
+	public const PAGES_PER_RUN = 50;
+
 	/**
 	 * Constructor.
 	 *
@@ -67,12 +80,14 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 * @param TemporalCalculations $calculations Materialised and `now`-dependent calculation detection.
 	 * @param TemporalSchemaSweeper $sweeper Sweeps the objects of one temporal schema.
 	 * @param MagicTableRowReaderInterface $objectMapper Raw per-table object enumeration.
+	 * @param TemporalSweepCursor $cursor Where a sweep that ran out of pages stopped.
 	 */
 	public function __construct(
 		private readonly TemporalSchemaScan $scan,
 		private readonly TemporalCalculations $calculations,
 		private readonly TemporalSchemaSweeper $sweeper,
 		private readonly MagicTableRowReaderInterface $objectMapper,
+		private readonly TemporalSweepCursor $cursor,
 	) {
 
 	}//end __construct()
@@ -101,28 +116,92 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	}//end runSweep()
 
 	/**
-	 * Sweep every temporal schema that a register holds.
+	 * Sweep every temporal schema that a register holds, from the stored cursor on.
+	 *
+	 * A run reads at most PAGES_PER_RUN pages. When they run out mid-table the
+	 * cursor keeps the schema and row offset, and the next run starts there.
+	 * A run that reaches the end of the last table clears the cursor.
 	 *
 	 * @param array<int, Schema> $schemas Every schema.
 	 * @param array<string, int> $summary Running summary counters (by reference).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
 	 */
 	private function sweepAll(array $schemas, array &$summary): void {
-		$registers = $this->scan->registers();
-		foreach ($schemas as $schema) {
-			$summary['schemasScanned']++;
-			$target = $this->targetFor(schema: $schema, registers: $registers);
-			if ($target === null) {
-				continue;
-			}
+		[$first, $offset] = $this->cursor->position(schemas: $schemas);
+		$pass      = $this->newPass(offset: $offset, summary: $summary);
+		$stoppedIn = $this->sweepUntilBudgetEnds(schemas: array_slice(array_values($schemas), $first), pass: $pass);
+		$summary   = $pass->summary;
+		if ($stoppedIn !== null) {
+			$this->cursor->stopAt(schema: $stoppedIn, offset: $pass->pages->offset);
+			return;
+		}
 
-			$summary['temporalSchemas']++;
-			foreach ($this->sweeper->sweep(target: $target, rows: $this->objectMapper) as $counter => $count) {
-				$summary[$counter] += $count;
+		$this->cursor->clear();
+	}//end sweepAll()
+
+	/**
+	 * A sweep run with this run's page budget, starting at a row offset.
+	 *
+	 * @param int                $offset  The row offset to start the first schema at.
+	 * @param array<string, int> $summary The summary counters so far.
+	 *
+	 * @return SweepPass
+	 */
+	private function newPass(int $offset, array $summary): SweepPass {
+		return new SweepPass(
+			registers: $this->scan->registers(),
+			pages: new SweepPages(pagesLeft: self::PAGES_PER_RUN),
+			offset: $offset,
+			summary: $summary
+		);
+	}//end newPass()
+
+	/**
+	 * Sweep the schemas in order until the page budget runs out.
+	 *
+	 * @param array<int, Schema> $schemas The schemas from the starting one on.
+	 * @param SweepPass          $pass    The run's registers, page budget and summary.
+	 *
+	 * @return Schema|null The schema whose table the budget ran out in; null when every table was read to its end.
+	 *
+	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 */
+	private function sweepUntilBudgetEnds(array $schemas, SweepPass $pass): ?Schema {
+		foreach ($schemas as $schema) {
+			if ($this->sweepSchema(schema: $schema, pass: $pass) === false) {
+				return $schema;
 			}
 		}
-	}//end sweepAll()
+
+		return null;
+	}//end sweepUntilBudgetEnds()
+
+	/**
+	 * Sweep one schema when it is temporal and a register holds it.
+	 *
+	 * @param Schema    $schema The schema.
+	 * @param SweepPass $pass   The run's registers, page budget and summary.
+	 *
+	 * @return bool False when the page budget ran out before the end of its table.
+	 *
+	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 */
+	private function sweepSchema(Schema $schema, SweepPass $pass): bool {
+		$pass->summary['schemasScanned']++;
+		$offset = $pass->takeOffset();
+		$target = $this->targetFor(schema: $schema, registers: $pass->registers);
+		if ($target === null) {
+			return true;
+		}
+
+		$pass->summary['temporalSchemas']++;
+		$pass->pages->start(offset: $offset);
+		$pass->add(counts: $this->sweeper->sweepFrom(run: new SweepRun(target: $target, rows: $this->objectMapper, pages: $pass->pages)));
+		return $pass->pages->complete;
+	}//end sweepSchema()
 
 	/**
 	 * Whether any materialised calculation references the evaluation clock.

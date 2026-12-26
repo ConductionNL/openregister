@@ -300,7 +300,7 @@ class PortalTaskDelivery extends Entity implements JsonSerializable {
 	 *
 	 * @return DateTime|null The newest requestedAt, or null when none carries one.
 	 */
-	private static function latestRequestAt(array $rows): ?DateTime {
+	private static function latestRequestAt(array $rows): DateTime|null {
 		$latest = null;
 		foreach ($rows as $row) {
 			$requestedAt = $row->getRequestedAt();

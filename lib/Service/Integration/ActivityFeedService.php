@@ -293,20 +293,35 @@ class ActivityFeedService {
 	 */
 	private function bounded(array $rows, array $criteria): array {
 		$includeReads = (($criteria['includeReads'] ?? false) === true);
-		$before = ($criteria['before'] ?? null);
-		$until = ($criteria['until'] ?? null);
 
 		$kept = array_filter(
 			$rows,
 			static fn (array $row): bool => ($includeReads === true || $row['action'] !== ActivityFeedMerge::READ_ACTION)
-				&& (is_int($before) === false || $row['timestamp'] < $before)
-				&& (is_int($until) === false || $row['timestamp'] <= $until)
+				&& self::withinTime(row: $row, criteria: $criteria)
 		);
 
 		// One row past the bound, so the merge can see that more rows exist and
 		// hands back a cursor; at exactly the bound a one-source feed never pages.
 		return array_slice(array_values($kept), 0, ($this->merge->boundPerSource(options: $criteria) + 1));
 	}//end bounded()
+
+	/**
+	 * Whether a row's timestamp lies before `before` and at or before `until`, where each is set.
+	 *
+	 * @param array<string, mixed> $row      The feed row.
+	 * @param array<string, mixed> $criteria The query criteria.
+	 *
+	 * @return bool True when the row is within the time bounds.
+	 *
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 */
+	private static function withinTime(array $row, array $criteria): bool {
+		$before = ($criteria['before'] ?? null);
+		$until  = ($criteria['until'] ?? null);
+
+		return (is_int($before) === false || $row['timestamp'] < $before)
+			&& (is_int($until) === false || $row['timestamp'] <= $until);
+	}//end withinTime()
 
 	/**
 	 * One line about what an audit entry did.
