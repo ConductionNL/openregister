@@ -102,7 +102,6 @@ final class FlowShares {
 				$byPrincipal[$key] = $clean;
 			}
 		}
-
 		return array_values($byPrincipal);
 	}//end normalise()
 
@@ -135,15 +134,12 @@ final class FlowShares {
 		}
 
 		$type = self::entryType(entry: $entry, index: $index);
-
-		$id = ($entry['id'] ?? null);
+		$id   = ($entry['id'] ?? null);
 		if (self::isPrincipalName(value: $id) === false) {
 			throw new InvalidArgumentException(sprintf('Share entry %s: id must be a non-empty name without commas.', $index));
 		}
 
-		$permission = self::entryPermission(entry: $entry, index: $index);
-
-		return ['type' => $type, 'id' => trim($id), 'permission' => $permission];
+		return ['type' => $type, 'id' => trim($id), 'permission' => self::entryPermission(entry: $entry, index: $index)];
 	}//end entry()
 
 	/**

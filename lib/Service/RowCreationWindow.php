@@ -123,7 +123,10 @@ class RowCreationWindow {
 		$sort  = (string)($filters['sort'] ?? 'created:desc');
 		$order = array_pad(explode(':', $sort, 2), 2, 'desc')[1];
 
-		$direction = (strtolower($order) === 'desc') ? -1 : 1;
+		$direction = 1;
+		if (strtolower($order) === 'desc') {
+			$direction = -1;
+		}
 
 		usort(
 			$rows,
