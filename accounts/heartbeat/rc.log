@@ -294,3 +294,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T12:30:37Z rc-1 end ConductionNL/openregister#17263 follow-up PR #17500 for the missed phpmd fix; other stories already built or awaiting review
 - 2026-12-26T12:30:37Z rc-1 run-end 3m reason:other: pool saturated, every assigned story built and waiting on review/merge; opened openregister#17500 stories:openregister#17263
 2026-12-26T12:34:36Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:43:31Z rc-2 end none no story needed building: shillinq#4209 green+approved, pipelinq#5613/portaliq#5105/#5128 built and waiting on merge, dossiq#10373 needs refstack+ncvue lever (released)
+- 2026-12-26T12:43:31Z rc-2 run-end 12m reason:other: pool saturated, every reachable story built and waiting on review/merge; released all claims stories:none
+2026-12-26T12:39:08Z rc-7 end ConductionNL/portaliq#5320 FIXED: merge conflict on client-environment-status spec plus stale @spec paths; portaliq#5333 FIXED: tasks.md conflict, archived @spec path, scenario synced to living spec; portaliq#4847 promotion: merged main into feature/test-coverage, fixed two stale specs and three lint errors (pushed 9122e22f), posting the review was blocked by auto mode so the review was unclaimed; pipelinq#5581 gate fixes pushed (spec-coverage, maintainability); dossiq#10373 progress comment (waits on nextcloud-vue#3677 release)
+- 2026-12-26T12:39:08Z rc-7 run-end 31m reason:other: review queue emptied and the gate fixes pushed; posting the FIXED review on portaliq#4847 was blocked, rest of the ready stories are built and waiting on merges stories:portaliq#5112,portaliq#5266,dossiq#10373
+2026-12-26T12:41:55Z rc-3 start
+- pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL write=WRITE expires=2026-12-26
