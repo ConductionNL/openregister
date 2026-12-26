@@ -530,6 +530,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/MagicMappedTable[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/MalformedJsonBody[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/McpControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MembershipChangeRun[.]php$'
