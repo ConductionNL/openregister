@@ -130,7 +130,7 @@ final class ObjectWriteOwner {
 	}//end guard()
 
 	/**
-	 * A new record of the step's schema owned by the run identity: what the guard asks about.
+	 * A new, unowned record of the step's schema: what the guard asks about.
 	 *
 	 * The question is whether the run identity may give such a record away.
 	 *
@@ -139,8 +139,10 @@ final class ObjectWriteOwner {
 	 * @return OwnedRecord The probe.
 	 */
 	private function probe(ObjectWritePlan $plan): OwnedRecord {
+		// Unowned on purpose: a record owned by the caller passes the rules of the
+		// authorization block as its owner, so the question would answer "yes" for
+		// every run identity as soon as the schema declares `assign` for anybody.
 		$object = new ObjectEntity();
-		$object->setOwner($plan->owner->getUID());
 		$object->setRegister((string)$plan->register->getId());
 		$object->setSchema((string)$plan->schema->getId());
 
