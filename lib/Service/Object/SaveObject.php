@@ -4081,56 +4081,90 @@ class SaveObject implements SaveObjectInterface {
 	 * over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectForCreation(ObjectEntity $objectEntity, ObjectCreation $creation): ObjectEntity {
-		$schema   = $creation->schema;
-		$payload  = $creation->payload;
-		$flags    = $creation->flags;
-		$data     = $payload->data;
-		$selfData = $payload->selfData;
-
-		// Set @self metadata properties.
-		$this->setSelfMetadata(objectEntity: $objectEntity, submission: new SelfSubmission(selfData: $selfData, actingUser: $flags->currentUser));
-		// An opted-in schema stores `@self.expires` (expired-object-sweep); this save already runs behind the update check.
-		ExpiryDeclaration::stampRequestedExpiry(schema: $schema, object: $objectEntity, selfData: $selfData);
-
-		// Start the object's version sequence. Nothing wrote this before, so on
-		// the magic tables (which carry no column default) every object read
-		// back a NULL version, and on the legacy table every object read back
-		// the same `0.0.1` forever. See ObjectVersionHandler.
-		$this->versionHandler->stampInitialVersion(entity: $objectEntity);
-
-		$this->stampNewIdentity(objectEntity: $objectEntity);
-
-		// Prepare the data.
-		$preparedData = $this->prepareCascadeData(run: CascadeRun::forObject(parent: $objectEntity, data: $data), schema: $schema);
-
-		// Validate reference existence for properties with validateReference: true.
-		$this->validateReferences(schema: $schema, run: ReferencePropertyRun::forSave(data: $preparedData, register: $objectEntity->getRegister()));
-
-		// Set the prepared data.
-		$objectEntity->setObject($preparedData);
-
-		// Hydrate name and description from schema configuration.
-		$this->hydrateNewObjectMetadata(objectEntity: $objectEntity, schema: $schema);
-
-		// Decide the slug after hydration, with the uuid known (#4037).
-		$this->decideSlug(
-			request: new SlugRequest(entity: $objectEntity, schema: $schema, clientSlug: $payload->clientSlug()),
-			stored: null
-		);
-
-		// Extract Nc* property references and populate linked entity metadata columns.
-		$this->properties->linkedEntityHandler->extractAndPopulate($objectEntity, $schema);
-
-		// Populate TMLO archival metadata defaults if register has TMLO enabled.
-		$this->populateTmloDefaults(objectEntity: $objectEntity, schema: $schema);
-
+		$this->stampNewObjectSelf(objectEntity: $objectEntity, creation: $creation);
+		$preparedData = $this->fillNewObjectData(objectEntity: $objectEntity, creation: $creation);
+		$this->linkNewObject(objectEntity: $objectEntity, schema: $creation->schema);
 		$this->attributeNewObject(objectEntity: $objectEntity, creation: $creation);
-
-		// Update object relations.
-		$objectEntity->setRelations($this->preparedDataRelations(data: $preparedData, schema: $schema));
+		$objectEntity->setRelations($this->preparedDataRelations(data: $preparedData, schema: $creation->schema));
 
 		return $objectEntity;
 	}//end prepareObjectForCreation()
+
+	/**
+	 * Set a new object's `@self` metadata, requested expiry, first version and identity.
+	 *
+	 * An opted-in schema stores `@self.expires` (expired-object-sweep); this save
+	 * already runs behind the update check. The version sequence starts here.
+	 * Nothing wrote it before, so on the magic tables (which carry no column
+	 * default) every object read back a NULL version, and on the legacy table
+	 * every object read back the same `0.0.1` forever. See ObjectVersionHandler.
+	 *
+	 * @param ObjectEntity   $objectEntity The new object.
+	 * @param ObjectCreation $creation     The creation: schema, payload and flags.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExpiryDeclaration is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function stampNewObjectSelf(ObjectEntity $objectEntity, ObjectCreation $creation): void {
+		$selfData = $creation->payload->selfData;
+		$this->setSelfMetadata(objectEntity: $objectEntity, submission: new SelfSubmission(selfData: $selfData, actingUser: $creation->flags->currentUser));
+		ExpiryDeclaration::stampRequestedExpiry(schema: $creation->schema, object: $objectEntity, selfData: $selfData);
+		$this->versionHandler->stampInitialVersion(entity: $objectEntity);
+		$this->stampNewIdentity(objectEntity: $objectEntity);
+	}//end stampNewObjectSelf()
+
+	/**
+	 * Prepare a new object's data, check its references, set it and decide the name and slug.
+	 *
+	 * References are validated for properties with `validateReference: true`. The
+	 * name and description are hydrated from the schema configuration, and the slug
+	 * is decided after that, with the uuid known (#4037).
+	 *
+	 * @param ObjectEntity   $objectEntity The new object.
+	 * @param ObjectCreation $creation     The creation: schema, payload and flags.
+	 *
+	 * @return array The prepared data.
+	 *
+	 * @throws Exception If there is an error during preparation.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun and ReferencePropertyRun are stateless helpers over their arguments; there is nothing to inject.
+	 */
+	private function fillNewObjectData(ObjectEntity $objectEntity, ObjectCreation $creation): array {
+		$schema = $creation->schema;
+		$preparedData = $this->prepareCascadeData(run: CascadeRun::forObject(parent: $objectEntity, data: $creation->payload->data), schema: $schema);
+		$this->validateReferences(schema: $schema, run: ReferencePropertyRun::forSave(data: $preparedData, register: $objectEntity->getRegister()));
+		$objectEntity->setObject($preparedData);
+		$this->hydrateNewObjectMetadata(objectEntity: $objectEntity, schema: $schema);
+		$this->decideSlug(
+			request: new SlugRequest(entity: $objectEntity, schema: $schema, clientSlug: $creation->payload->clientSlug()),
+			stored: null
+		);
+
+		return $preparedData;
+	}//end fillNewObjectData()
+
+	/**
+	 * Fill a new object's linked entity columns and TMLO defaults.
+	 *
+	 * Nc* property references populate the linked entity metadata columns, and the
+	 * TMLO archival defaults apply when the register has TMLO enabled.
+	 *
+	 * @param ObjectEntity $objectEntity The new object.
+	 * @param Schema       $schema       The schema of the object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function linkNewObject(ObjectEntity $objectEntity, Schema $schema): void {
+		$this->properties->linkedEntityHandler->extractAndPopulate($objectEntity, $schema);
+		$this->populateTmloDefaults(objectEntity: $objectEntity, schema: $schema);
+	}//end linkNewObject()
 
 	/**
 	 * Give a new object its owner and its organisation.
