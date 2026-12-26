@@ -145,3 +145,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T11:09:14Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T11:15:55Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T11:23:18Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:25:07Z rn-3 closed ConductionNL/dossiq#10363,#10364,#10365 (PR #10447 merged, all tasks done); approved dossiq#10260 (empty diff after base merge)
+- 2026-12-26T11:25:07Z rn-3 run-end 38m reason:other: ready stories left are render checks needing /opt/stack helpers this sandbox lacks, or claimed by others; state clone fetch got very slow stories:ConductionNL/dossiq#10355
