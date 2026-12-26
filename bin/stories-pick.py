@@ -6,7 +6,7 @@
   bin/stories-pick.py release <owner/repo#n> --worker <name> [--assignee <login> --stale|--unassign]
   bin/stories-pick.py stale [--hours 2]           # claimed stories with no comment for 2 h
 
-REST only. `list` searches open `story` issues labelled `status:ready` and
+REST only. `list` searches open `story` issues labelled `status:ready`, without `status:needs-ruben`,
 not `status:claimed` across the organisation (hydra included when the token
 can read it), ordered by priority:N, then oldest: first those assigned to
 --login (bin/stories-assign.py), then unassigned ones. `claim` assigns your
@@ -71,7 +71,7 @@ def search(q, pages=10):
 
 
 def ready(extra, model="opus", pages=10):
-    items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {extra}", pages)
+    items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed -label:status:needs-ruben {extra}", pages)
     if model == "sonnet":
         # A Sonnet worker also takes small Opus stories, at most 3 points (Ruben, 26 Dec 2026).
         def small(i):
