@@ -76,23 +76,6 @@ final class ReportSectionWithin {
 	}//end limited()
 
 	/**
-	 * The section's data with the groups its `keep` leaves out removed.
-	 *
-	 * @param array<string, mixed>     $section The section.
-	 * @param array<string, mixed>     $data    The section's data.
-	 * @param array<string, int|float> $totals  The value of each keyed `total` section computed so far.
-	 *
-	 * @return array<string, mixed> The data.
-	 *
-	 * @throws InvalidArgumentException When `keep` is malformed or names a section that is not a computed total.
-	 *
-	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
-	 */
-	public static function kept(array $section, array $data, array $totals): array {
-		return ReportSectionKeep::apply(section: $section, data: $data, totals: $totals);
-	}//end kept()
-
-	/**
 	 * The group keys of a section's data.
 	 *
 	 * @param array<string, mixed> $data The section's data.
@@ -150,20 +133,37 @@ final class ReportSectionWithin {
 		}
 
 		$state[$position] = 'busy';
-		$named = self::namedPosition(walk: $walk, position: $position);
-		$leading = [];
-		if ($named !== null) {
-			$leading = [$named];
-		}
-
-		$expressed = self::expressionPositions(walk: $walk, position: $position);
-		foreach (array_merge($leading, $expressed, self::keepPositions(walk: $walk, position: $position)) as $first) {
+		foreach (self::firstPositions(walk: $walk, position: $position) as $first) {
 			self::visit(walk: $walk, position: $first, state: $state, order: $order);
 		}
 
 		$state[$position] = 'done';
 		$order[] = $position;
 	}//end visit()
+
+	/**
+	 * The positions of the sections a section is computed after.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section.
+	 *
+	 * @return list<int> The positions.
+	 *
+	 * @throws InvalidArgumentException When a `within`, expression or `keep` cannot be met.
+	 */
+	private static function firstPositions(array $walk, int $position): array {
+		$named   = self::namedPosition(walk: $walk, position: $position);
+		$leading = [];
+		if ($named !== null) {
+			$leading = [$named];
+		}
+
+		return array_merge(
+			$leading,
+			self::expressionPositions(walk: $walk, position: $position),
+			self::keepPositions(walk: $walk, position: $position)
+		);
+	}//end firstPositions()
 
 	/**
 	 * The position of the section a section's `within` names, or null without one.

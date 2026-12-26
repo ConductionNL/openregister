@@ -40,95 +40,90 @@ final class ReportSectionKeep {
 	public const BOUNDS = ['atLeast', 'atMost'];
 
 	/**
+	 * The value of each keyed `total` section computed so far.
+	 *
+	 * @var array<string, int|float>
+	 */
+	private readonly array $totals;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param array<string, int|float> $totals The value of each keyed `total` section computed so far.
+	 */
+	public function __construct(array $totals=[]) {
+		$this->totals = $totals;
+	}//end __construct()
+
+	/**
 	 * The section keys a section's `keep` names.
 	 *
 	 * @param array<string, mixed> $section The section.
 	 *
 	 * @return list<string> The keys, empty without a `keep`.
 	 *
-	 * @throws InvalidArgumentException When the `keep` is malformed.
+	 * @throws InvalidArgumentException When the `keep` is malformed or on a section that is not grouped.
 	 */
 	public static function namedKeys(array $section): array {
-		$keys = [];
-		foreach (self::bounds(section: $section) as $bound) {
-			if (is_string($bound) === true) {
-				$keys[] = $bound;
-			}
-		}
-
-		return $keys;
+		return array_values(array_filter(self::bounds(section: $section), 'is_string'));
 	}//end namedKeys()
 
 	/**
-	 * The section's groups limited by its `keep`.
+	 * The section's data with the groups outside its `keep` removed.
 	 *
-	 * @param array<string, mixed>     $section The section.
-	 * @param array<string, mixed>     $data    The section's data.
-	 * @param array<string, int|float> $totals  The value of each keyed `total` section computed so far.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $data    The section's data.
 	 *
-	 * @return array<string, mixed> The data with the groups that meet the bounds.
+	 * @return array<string, mixed> The data.
 	 *
 	 * @throws InvalidArgumentException When a bound names a section that is not a computed total.
 	 */
-	public static function apply(array $section, array $data, array $totals): array {
+	public function apply(array $section, array $data): array {
 		$bounds = self::bounds(section: $section);
 		if ($bounds === []) {
 			return $data;
 		}
 
-		$limits = [];
-		foreach ($bounds as $name => $bound) {
-			$limits[$name] = self::limit(bound: $bound, totals: $totals);
-		}
-
-		$kept = array_filter(
+		$range = [$this->limit(bound: ($bounds['atLeast'] ?? -INF)), $this->limit(bound: ($bounds['atMost'] ?? INF))];
+		$kept  = array_filter(
 			(array)($data['groups'] ?? []),
-			static fn (mixed $group): bool => is_array($group) === true && self::meets(value: ($group['value'] ?? null), limits: $limits) === true
+			static fn (mixed $group): bool => is_array($group) === true && self::meets(value: ($group['value'] ?? null), range: $range) === true
 		);
 
 		return ['groups' => array_values($kept)] + $data;
 	}//end apply()
 
 	/**
-	 * Whether a group's figure is inside every limit.
+	 * Whether a group's figure is inside the range.
 	 *
-	 * @param mixed                    $value  The group's figure.
-	 * @param array<string, int|float> $limits The limits by bound name.
+	 * @param mixed                  $value The group's figure.
+	 * @param array{0: float, 1: float} $range The lowest and highest figure kept.
 	 *
 	 * @return bool
 	 */
-	private static function meets(mixed $value, array $limits): bool {
-		if (is_int($value) === false && is_float($value) === false) {
-			return false;
-		}
-
-		if (isset($limits['atLeast']) === true && $value < $limits['atLeast']) {
-			return false;
-		}
-
-		return isset($limits['atMost']) === false || $value <= $limits['atMost'];
+	private static function meets(mixed $value, array $range): bool {
+		return (is_int($value) === true || is_float($value) === true) && $value >= $range[0] && $value <= $range[1];
 	}//end meets()
 
 	/**
 	 * A bound as a number.
 	 *
-	 * @param int|float|string         $bound  A number or a section key.
-	 * @param array<string, int|float> $totals The computed totals by key.
+	 * @param int|float|string $bound A number or a section key.
 	 *
 	 * @return int|float The limit.
 	 *
 	 * @throws InvalidArgumentException When the key is not a computed total.
 	 */
-	private static function limit(int|float|string $bound, array $totals): int|float {
+	private function limit(int|float|string $bound): int|float {
 		if (is_string($bound) === false) {
 			return $bound;
 		}
 
-		if (isset($totals[$bound]) === false) {
+		if (isset($this->totals[$bound]) === false) {
 			throw new InvalidArgumentException(sprintf('`keep` names section "%s", which MUST be a keyed `total` section', $bound));
 		}
 
-		return $totals[$bound];
+		return $this->totals[$bound];
 	}//end limit()
 
 	/**
@@ -138,7 +133,7 @@ final class ReportSectionKeep {
 	 *
 	 * @return array<string, int|float|string> The bounds.
 	 *
-	 * @throws InvalidArgumentException When `keep` is not an object of known bounds, or a bound is neither a number nor a key.
+	 * @throws InvalidArgumentException When `keep` is malformed or on a section that is not grouped.
 	 */
 	private static function bounds(array $section): array {
 		$keep = ($section['keep'] ?? null);
@@ -146,18 +141,33 @@ final class ReportSectionKeep {
 			return [];
 		}
 
+		if ((string)($section['type'] ?? 'grouped') !== 'grouped') {
+			throw new InvalidArgumentException('`keep` is only for grouped sections');
+		}
+
+		self::assertBounds(keep: $keep);
+
+		return $keep;
+	}//end bounds()
+
+	/**
+	 * Refuse a `keep` that is not an object of known bounds that are numbers or section keys.
+	 *
+	 * @param mixed $keep The `keep` value.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it is malformed.
+	 */
+	private static function assertBounds(mixed $keep): void {
 		if (is_array($keep) === false || $keep === [] || array_diff(array_keys($keep), self::BOUNDS) !== []) {
 			throw new InvalidArgumentException('`keep` MUST be an object with `atLeast` and/or `atMost`');
 		}
 
-		foreach ($keep as $bound) {
-			if (self::isBound(bound: $bound) === false) {
-				throw new InvalidArgumentException('A `keep` bound MUST be a number or the key of a `total` section');
-			}
+		if (array_filter($keep, [self::class, 'isBound']) !== $keep) {
+			throw new InvalidArgumentException('A `keep` bound MUST be a number or the key of a `total` section');
 		}
-
-		return $keep;
-	}//end bounds()
+	}//end assertBounds()
 
 	/**
 	 * Whether a value is a number or a non-empty section key.
@@ -166,7 +176,7 @@ final class ReportSectionKeep {
 	 *
 	 * @return bool
 	 */
-	private static function isBound(mixed $bound): bool {
+	public static function isBound(mixed $bound): bool {
 		return is_int($bound) === true || is_float($bound) === true || (is_string($bound) === true && $bound !== '');
 	}//end isBound()
 }//end class

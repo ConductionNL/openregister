@@ -97,31 +97,10 @@ class ReportTemplateGenerator {
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
 		$sections = $this->sections(template: $template);
+		$run        = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
 		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
-		$totals     = [];
-		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			$current['data'] = ReportSectionWithin::kept(section: $section, data: $current['data'], totals: $totals);
-			if (is_string($section['key'] ?? null) === true && (string)($section['type'] ?? '') === 'total') {
-				$totals[$section['key']] = ($current['data']['groups'][0]['value'] ?? 0);
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = [$current];
-			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
-			}
+		foreach ($run['state']->order(sections: $sections) as $position) {
+			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
 		}
 
 		ksort($byPosition);
@@ -156,6 +135,25 @@ class ReportTemplateGenerator {
 
 		$this->audience->assertAllowed(template: $template);
 	}//end assertAudience()
+
+	/**
+	 * One section as its resolved widgets: itself, then last year's when it compares.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param array{template: array<string, mixed>, period: ReportPeriod, state: ReportRenderState} $run The render's template, period and state.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 */
+	private function renderedSection(array $section, array $run): array {
+		$current = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period'], sets: $run['state']->sets());
+		$current['data'] = $run['state']->settle(section: $section, data: $current['data']);
+		$rendered = [$current];
+		if (($section['compareWithPreviousYear'] ?? false) === true) {
+			$rendered[] = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period']->previousYear());
+		}
+
+		return $rendered;
+	}//end renderedSection()
 
 	/**
 	 * The template's sections, each checked before anything is read.

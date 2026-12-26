@@ -32,19 +32,19 @@ class ReportSectionKeepTest extends TestCase {
 	private const DATA = ['groups' => [['key' => 'anna', 'value' => 5], ['key' => 'bram', 'value' => 3]]];
 
 	public function testAtLeastKeepsTheGroupsThatReachTheFigure(): void {
-		$kept = ReportSectionKeep::apply(['keep' => ['atLeast' => 5]], self::DATA, []);
+		$kept = (new ReportSectionKeep())->apply(['keep' => ['atLeast' => 5]], self::DATA);
 
 		$this->assertSame([['key' => 'anna', 'value' => 5]], $kept['groups']);
 	}//end testAtLeastKeepsTheGroupsThatReachTheFigure()
 
 	public function testAtMostAndANamedTotalBothApply(): void {
-		$kept = ReportSectionKeep::apply(['keep' => ['atLeast' => 'floor', 'atMost' => 4]], self::DATA, ['floor' => 2]);
+		$kept = (new ReportSectionKeep(['floor' => 2]))->apply(['keep' => ['atLeast' => 'floor', 'atMost' => 4]], self::DATA);
 
 		$this->assertSame([['key' => 'bram', 'value' => 3]], $kept['groups']);
 	}//end testAtMostAndANamedTotalBothApply()
 
 	public function testASectionWithoutKeepIsUnchanged(): void {
-		$this->assertSame(self::DATA, ReportSectionKeep::apply([], self::DATA, []));
+		$this->assertSame(self::DATA, (new ReportSectionKeep())->apply([], self::DATA));
 	}//end testASectionWithoutKeepIsUnchanged()
 
 	public function testNamedKeysListsOnlyTheSectionKeys(): void {
@@ -56,8 +56,13 @@ class ReportSectionKeepTest extends TestCase {
 		ReportSectionKeep::namedKeys(['keep' => ['around' => 3]]);
 	}//end testAMalformedKeepIsRefused()
 
+	public function testAKeepOnASectionThatIsNotGroupedIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		ReportSectionKeep::namedKeys(['type' => 'total', 'keep' => ['atLeast' => 1]]);
+	}//end testAKeepOnASectionThatIsNotGroupedIsRefused()
+
 	public function testABoundThatIsNotAComputedTotalIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
-		ReportSectionKeep::apply(['keep' => ['atLeast' => 'lessons']], self::DATA, []);
+		(new ReportSectionKeep())->apply(['keep' => ['atLeast' => 'lessons']], self::DATA);
 	}//end testABoundThatIsNotAComputedTotalIsRefused()
 }//end class
