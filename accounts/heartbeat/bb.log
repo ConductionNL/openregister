@@ -178,3 +178,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T05:52:05Z bb-2 run-end 12m reason:other: review post blocked by auto mode classifier stories:ConductionNL/shillinq#4318
 2026-12-26T05:56:39Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T05:58:59Z bb-3 end ConductionNL/humaniq#1746 archive PR #1792 opened
+- 2026-12-26T05:58:59Z bb-3 run-end 20m reason:other: tool-limit after one PR stories:ConductionNL/humaniq#1746
