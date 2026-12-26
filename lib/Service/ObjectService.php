@@ -3129,7 +3129,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function writeValidatorPipeline(): ?WriteValidatorPipeline
     {
-        if (isset($this->container) === false) {
+        // A service built without its constructor (some unit tests do) has no container yet.
+        if ((new \ReflectionProperty(self::class, 'container'))->isInitialized($this) === false) {
             return null;
         }
 
