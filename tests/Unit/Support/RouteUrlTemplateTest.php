@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Support\RouteUrlTemplate;
+use OCP\ICache;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -157,5 +158,158 @@ class RouteUrlTemplateTest extends TestCase {
 		$urls->expects($this->once())->method('linkToRoute')->with('x.y', [])->willReturn('/apps/x');
 
 		$this->assertSame('/apps/x', RouteUrlTemplate::link(urls: $urls, route: 'x.y', params: []));
+	}
+
+	/**
+	 * An in-memory cache shared between "processes", standing in for Redis.
+	 *
+	 * @param array<string, mixed> $store The shared store, by reference.
+	 *
+	 * @return ICache&MockObject
+	 */
+	private function sharedCache(array &$store): ICache {
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static fn (string $key): mixed => $store[$key] ?? null);
+		$cache->method('set')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$store): bool {
+				$store[$key] = $value;
+				return true;
+			}
+		);
+
+		return $cache;
+	}
+
+	/**
+	 * A process that starts with an empty local cache still builds the URI without the router once another process kept the template.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 *
+	 * @return void
+	 */
+	public function testASecondProcessReadsTheTemplateFromTheSharedCache(): void {
+		$store = [];
+		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
+		$first = RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: '1.0.0');
+		$this->assertCount(1, $this->asked);
+
+		$this->asked = [];
+		$next = ['register' => 28, 'schema' => 44, 'id' => '0c766f17-618d-4fa4-b19d-06394d09db4f'];
+		$second = RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $next, templates: $this->sharedCache($store), scope: '1.0.0');
+
+		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/66d76305-4d71-4de4-9fa9-18beca4e853b', $first);
+		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/0c766f17-618d-4fa4-b19d-06394d09db4f', $second);
+		$this->assertSame([], $this->asked);
+	}
+
+	/**
+	 * Another app version (or base URL) never reuses an old template.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 *
+	 * @return void
+	 */
+	public function testAnotherScopeBuildsTheTemplateAgain(): void {
+		$store = [];
+		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
+		RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: '1.0.0');
+		RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: '1.0.1');
+
+		$this->assertCount(2, $this->asked);
+		$this->assertCount(2, $store);
+	}
+
+	/**
+	 * A cached template that lacks a placeholder is not used; the router builds the URL.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 *
+	 * @return void
+	 */
+	public function testABrokenCachedTemplateIsNotUsed(): void {
+		$store = [];
+		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
+		RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: 'v');
+		$key = array_key_first($store);
+		$store[$key] = '/index.php/apps/openregister/api/objects/broken';
+		$this->asked = [];
+
+		$url = RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: 'v');
+
+		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/66d76305-4d71-4de4-9fa9-18beca4e853b', $url);
+		$this->assertCount(1, $this->asked);
+	}
+
+	/**
+	 * A URL generator whose absolute dashboard link is counted.
+	 *
+	 * @param int $calls How often linkToRouteAbsolute() was called, by reference.
+	 *
+	 * @return IURLGenerator&MockObject
+	 */
+	private function absoluteUrls(int &$calls, string $base='https://cloud.example.org'): IURLGenerator {
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('getBaseUrl')->willReturn($base);
+		$urls->method('linkToRouteAbsolute')->willReturnCallback(
+			static function (string $route) use (&$calls, $base): string {
+				$calls++;
+				return $base.'/index.php/apps/openregister/';
+			}
+		);
+
+		return $urls;
+	}
+
+	/**
+	 * Without a shared cache the absolute URL is the router's, every time.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 *
+	 * @return void
+	 */
+	public function testAnAbsoluteUrlWithoutACacheIsTheRouters(): void {
+		$calls = 0;
+		$urls  = $this->absoluteUrls($calls);
+
+		$this->assertSame('https://cloud.example.org/index.php/apps/openregister/', RouteUrlTemplate::absolute(urls: $urls, route: 'openregister.dashboard.page'));
+		RouteUrlTemplate::absolute(urls: $urls, route: 'openregister.dashboard.page');
+		$this->assertSame(2, $calls);
+	}
+
+	/**
+	 * A second process reads the absolute URL from the shared cache without asking the router.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 *
+	 * @return void
+	 */
+	public function testASecondProcessReadsTheAbsoluteUrlFromTheSharedCache(): void {
+		$store = [];
+		$calls = 0;
+		$first = RouteUrlTemplate::absolute(urls: $this->absoluteUrls($calls), route: 'openregister.dashboard.page', templates: $this->sharedCache($store), scope: '1.0.0');
+		$second = RouteUrlTemplate::absolute(urls: $this->absoluteUrls($calls), route: 'openregister.dashboard.page', templates: $this->sharedCache($store), scope: '1.0.0');
+
+		$this->assertSame('https://cloud.example.org/index.php/apps/openregister/', $first);
+		$this->assertSame($first, $second);
+		$this->assertSame(1, $calls);
+	}
+
+	/**
+	 * Another base URL or app version builds the absolute URL again, under its own key.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 *
+	 * @return void
+	 */
+	public function testAnotherBaseUrlOrVersionBuildsTheAbsoluteUrlAgain(): void {
+		$store = [];
+		$calls = 0;
+		RouteUrlTemplate::absolute(urls: $this->absoluteUrls($calls), route: 'openregister.dashboard.page', templates: $this->sharedCache($store), scope: '1.0.0');
+		$other = RouteUrlTemplate::absolute(urls: $this->absoluteUrls($calls, 'https://other.example.org'), route: 'openregister.dashboard.page', templates: $this->sharedCache($store), scope: '1.0.0');
+		RouteUrlTemplate::absolute(urls: $this->absoluteUrls($calls), route: 'openregister.dashboard.page', templates: $this->sharedCache($store), scope: '1.0.1');
+
+		$this->assertSame('https://other.example.org/index.php/apps/openregister/', $other);
+		$this->assertSame(3, $calls);
+		$this->assertCount(3, $store);
 	}
 }
