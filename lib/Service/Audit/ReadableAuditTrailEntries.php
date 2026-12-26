@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use LengthException;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ReadableAuditTrailInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 
 /**
  * Walks the scoped audit list to its end, so a reader of the trail counts

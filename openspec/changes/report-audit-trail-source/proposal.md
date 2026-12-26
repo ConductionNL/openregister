@@ -12,7 +12,7 @@ Reports on who changed what (an audit report, change volumes per register, a use
 - Every writer renders these sections unchanged, because the sections answer in the same `{groups: [{key, value}]}` shape as an object source.
 
 ## Design
-- Search reaches the trail through a new Kernel port, `Kernel\Contracts\Compliance\ReadableAuditTrailInterface`, which Compliance answers with `ReadableAuditTrailEntries` over its existing `ReadableAuditTrailLister`. No new edge between Search and Compliance.
+- Search reaches the trail through a new Kernel port, `Kernel\Contracts\ReadableAuditTrailInterface`, which Compliance answers with `ReadableAuditTrailEntries` over its existing `ReadableAuditTrailLister`. No new edge between Search and Compliance.
 - A walk that needs more than 1000 pages of the scoped list is refused with a message to narrow the period or filters, rather than cut short: a partial count would look complete.
 
 ## Not in this change

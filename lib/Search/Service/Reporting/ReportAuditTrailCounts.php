@@ -28,7 +28,7 @@ use Exception;
 use InvalidArgumentException;
 use LengthException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ReadableAuditTrailInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
 use OCP\IUserSession;

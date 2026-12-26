@@ -114,7 +114,7 @@ use OCA\OpenRegister\Service\Audit\PurposeRegistryInterface;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailEntries;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ReadableAuditTrailInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Service\Audit\TokenAttribution;
 use OCA\OpenRegister\Service\Audit\TokenAttributionInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
