@@ -27,8 +27,8 @@ namespace OCA\OpenRegister\Service\Sparql;
 /**
  * One RDF term, as the SPARQL adapter binds it to a variable.
  *
- * An IRI term carries only its value. A literal carries its lexical form and
- * either a datatype IRI or a language tag (then the datatype is rdf:langString).
+ * `type` says what the term is: IRI for an IRI, `@` and a language tag for
+ * an rdf:langString, and otherwise the datatype IRI of a literal.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Sparql
@@ -37,26 +37,68 @@ namespace OCA\OpenRegister\Service\Sparql;
  */
 final class RdfTerm {
 
+	public const IRI = '@id';
+
 	public const XSD = 'http://www.w3.org/2001/XMLSchema#';
 
 	public const RDF_LANG_STRING = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString';
 
 	/**
-	 * Build a term. An IRI term carries only its value; a literal carries a
-	 * datatype IRI, or a language tag with datatype rdf:langString.
+	 * Build a term.
 	 *
-	 * @param bool        $isIri    Whether the term is an IRI.
-	 * @param string      $value    The IRI, or the literal's lexical form.
-	 * @param string|null $datatype The literal's datatype IRI.
-	 * @param string|null $lang     The literal's language tag, lower case.
+	 * @param string $value The IRI, or the literal's lexical form.
+	 * @param string $type  IRI, `@` and a language tag, or a datatype IRI.
 	 */
 	public function __construct(
-		public readonly bool $isIri,
 		public readonly string $value,
-		public readonly ?string $datatype=null,
-		public readonly ?string $lang=null,
+		public readonly string $type,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the term is an IRI.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.2
+	 */
+	public function isIri(): bool {
+		return $this->type === self::IRI;
+	}//end isIri()
+
+	/**
+	 * The language tag of an rdf:langString, else null.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.2
+	 */
+	public function lang(): ?string {
+		if ($this->isIri() === true || str_starts_with($this->type, '@') === false) {
+			return null;
+		}
+
+		return substr($this->type, 1);
+	}//end lang()
+
+	/**
+	 * The datatype IRI of a literal (rdf:langString for a language string), else null.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.2
+	 */
+	public function datatype(): ?string {
+		if ($this->isIri() === true) {
+			return null;
+		}
+
+		if ($this->lang() !== null) {
+			return self::RDF_LANG_STRING;
+		}
+
+		return $this->type;
+	}//end datatype()
 
 	/**
 	 * The term in Turtle notation, with XML Schema datatypes as `xsd:` names: `"1950"^^xsd:integer`, `"huis"@nl`, `<iri>`.
@@ -66,20 +108,19 @@ final class RdfTerm {
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.2
 	 */
 	public function toTurtle(): string {
-		if ($this->isIri === true) {
+		if ($this->isIri() === true) {
 			return '<' . $this->value . '>';
 		}
 
 		$quoted = '"' . addcslashes($this->value, "\\\"\n\r\t") . '"';
-		if ($this->lang !== null) {
-			return $quoted . '@' . $this->lang;
+		if ($this->lang() !== null) {
+			return $quoted . $this->type;
 		}
 
-		$datatype = (string)$this->datatype;
-		if (str_starts_with($datatype, self::XSD) === true) {
-			return $quoted . '^^xsd:' . substr($datatype, strlen(self::XSD));
+		if (str_starts_with($this->type, self::XSD) === true) {
+			return $quoted . '^^xsd:' . substr($this->type, strlen(self::XSD));
 		}
 
-		return $quoted . '^^<' . $datatype . '>';
+		return $quoted . '^^<' . $this->type . '>';
 	}//end toTurtle()
 }//end class

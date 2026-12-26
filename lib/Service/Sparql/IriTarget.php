@@ -3,7 +3,7 @@
 /**
  * OpenRegister IriTarget
  *
- * What an IRI of this instance names: an object, a node inside one, or a register.
+ * The object, or the node inside one, that an object IRI names.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Sparql;
 
 /**
- * The row an IRI resolves to.
+ * The object, or the node inside one, that an object IRI names.
  *
- * For an object (`thing`) and a nested node (`skolem`) it names the register,
- * schema and uuid of the row; a nested node adds the JSON pointer into that
- * row (`/adres`, `/contacten/0`). A `register` target names only the register.
+ * A thing IRI names the object and has an empty pointer; a skolem IRI adds
+ * the JSON pointer of the nested node (`/adres`, `/contacten/0`).
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Sparql
@@ -38,27 +37,26 @@ namespace OCA\OpenRegister\Service\Sparql;
  */
 final class IriTarget {
 
-	public const THING = 'thing';
-
-	public const SKOLEM = 'skolem';
-
-	public const REGISTER = 'register';
-
 	/**
-	 * Build a target.
+	 * Name the target.
 	 *
-	 * @param string $kind     One of THING, SKOLEM or REGISTER.
-	 * @param string $register The register slug or uuid.
-	 * @param string $schema   The schema slug or uuid; empty for a register.
-	 * @param string $uuid     The object uuid; empty for a register.
-	 * @param string $pointer  The JSON pointer of a nested node; empty otherwise.
+	 * @param ObjectRef $object  The object.
+	 * @param string    $pointer The JSON pointer of a nested node; empty for the object itself.
 	 */
 	public function __construct(
-		public readonly string $kind,
-		public readonly string $register,
-		public readonly string $schema='',
-		public readonly string $uuid='',
+		public readonly ObjectRef $object,
 		public readonly string $pointer='',
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the IRI names a node inside the object rather than the object.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.3
+	 */
+	public function isSkolem(): bool {
+		return $this->pointer !== '';
+	}//end isSkolem()
 }//end class

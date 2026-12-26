@@ -23,7 +23,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sparql;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Sparql\IriResolver;
+use OCA\OpenRegister\Service\Sparql\PropertyShape;
 use OCA\OpenRegister\Service\Sparql\RdfTerm;
+use OCA\OpenRegister\Service\Sparql\SchemaRef;
 use OCA\OpenRegister\Service\Sparql\TermRenderer;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Sparql\TermRenderer
  * @covers \OCA\OpenRegister\Service\Sparql\RdfTerm
+ * @covers \OCA\OpenRegister\Service\Sparql\PropertyShape
  */
 final class TermRendererTest extends TestCase {
 
@@ -60,7 +63,7 @@ final class TermRendererTest extends TestCase {
 	 * @return list<string>
 	 */
 	private function turtle(array $definition, mixed $value): array {
-		return array_map(static fn (RdfTerm $term): string => $term->toTurtle(), $this->renderer()->render($definition, $value));
+		return array_map(static fn (RdfTerm $term): string => $term->toTurtle(), $this->renderer()->render(new PropertyShape($definition), $value));
 	}//end turtle()
 
 	/**
@@ -110,6 +113,7 @@ final class TermRendererTest extends TestCase {
 			'null' => [['type' => 'string'], null, []],
 			'empty string' => [['type' => 'string'], '', []],
 			'nested object' => [['type' => 'object'], ['straat' => 'Dorpsstraat'], []],
+			'translatable without languages' => [['type' => 'string', 'translatable' => true], ['nl' => ''], []],
 		];
 	}//end typedValues()
 
@@ -119,11 +123,11 @@ final class TermRendererTest extends TestCase {
 	 * @return void
 	 */
 	public function testTranslatablePropertyGivesOneLangStringPerLanguage(): void {
-		$terms = $this->renderer()->render(['type' => 'string', 'translatable' => true], ['nl' => 'huis', 'EN' => 'house', 'de' => '']);
+		$terms = $this->renderer()->render(new PropertyShape(['type' => 'string', 'translatable' => true]), ['nl' => 'huis', 'EN' => 'house', 'de' => '']);
 
 		$this->assertSame(['"huis"@nl', '"house"@en'], array_map(static fn (RdfTerm $t): string => $t->toTurtle(), $terms));
-		$this->assertSame(RdfTerm::RDF_LANG_STRING, $terms[0]->datatype);
-		$this->assertSame('nl', $terms[0]->lang);
+		$this->assertSame(RdfTerm::RDF_LANG_STRING, $terms[0]->datatype());
+		$this->assertSame('nl', $terms[0]->lang());
 	}//end testTranslatablePropertyGivesOneLangStringPerLanguage()
 
 	/**
@@ -135,11 +139,11 @@ final class TermRendererTest extends TestCase {
 		$renderer = $this->renderer();
 		$definition = ['type' => 'string', '$ref' => '#/components/schemas/adres'];
 
-		$byUuid = $renderer->render($definition, 'u-1', ['register' => 'bag', 'schema' => 'adres']);
-		$byIri = $renderer->render($definition, 'https://elders.example/adres/9');
-		$unknown = $renderer->render($definition, 'u-1');
+		$byUuid = $renderer->render(new PropertyShape($definition, new SchemaRef('bag', 'adres')), 'u-1');
+		$byIri = $renderer->render(new PropertyShape($definition), 'https://elders.example/adres/9');
+		$unknown = $renderer->render(new PropertyShape($definition), 'u-1');
 
-		$this->assertTrue($byUuid[0]->isIri);
+		$this->assertTrue($byUuid[0]->isIri());
 		$this->assertSame('https://or.example/index.php/apps/openregister/api/objects/bag/adres/u-1' . IriResolver::THING_FRAGMENT, $byUuid[0]->value);
 		$this->assertSame('<https://elders.example/adres/9>', $byIri[0]->toTurtle());
 		$this->assertSame('"u-1"^^xsd:string', $unknown[0]->toTurtle());
@@ -152,7 +156,7 @@ final class TermRendererTest extends TestCase {
 	 */
 	public function testArrayOfRelationsRendersEachElement(): void {
 		$definition = ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'adres']];
-		$terms = $this->renderer()->render($definition, ['u-1', 'u-2'], ['register' => 'bag', 'schema' => 'adres']);
+		$terms = $this->renderer()->render(new PropertyShape($definition, new SchemaRef('bag', 'adres')), ['u-1', 'u-2']);
 
 		$this->assertCount(2, $terms);
 		$this->assertStringEndsWith('/bag/adres/u-2' . IriResolver::THING_FRAGMENT, $terms[1]->value);

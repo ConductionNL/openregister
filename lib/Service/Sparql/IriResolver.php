@@ -55,6 +55,8 @@ final class IriResolver {
 
 	private const REGISTER_PATH = '/api/ld/';
 
+	private const SKOLEM_PREFIX = 'this/';
+
 	/**
 	 * The app's absolute base URL, read once from the router.
 	 *
@@ -75,48 +77,43 @@ final class IriResolver {
 	/**
 	 * The document IRI of an object.
 	 *
-	 * @param string $register The register slug or uuid.
-	 * @param string $schema   The schema slug or uuid.
-	 * @param string $uuid     The object uuid.
+	 * @param ObjectRef $object The object.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.3
 	 */
-	public function documentIri(string $register, string $schema, string $uuid): string {
-		return $this->base() . self::OBJECTS_PATH . rawurlencode($register) . '/' . rawurlencode($schema) . '/' . rawurlencode($uuid);
+	public function documentIri(ObjectRef $object): string {
+		$path = [$object->table->register, $object->table->schema, $object->uuid];
+		return $this->base() . self::OBJECTS_PATH . implode('/', array_map('rawurlencode', $path));
 	}//end documentIri()
 
 	/**
 	 * The thing IRI of an object: the subject of its triples.
 	 *
-	 * @param string $register The register slug or uuid.
-	 * @param string $schema   The schema slug or uuid.
-	 * @param string $uuid     The object uuid.
+	 * @param ObjectRef $object The object.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.3
 	 */
-	public function thingIri(string $register, string $schema, string $uuid): string {
-		return $this->documentIri(register: $register, schema: $schema, uuid: $uuid) . self::THING_FRAGMENT;
+	public function thingIri(ObjectRef $object): string {
+		return $this->documentIri(object: $object) . self::THING_FRAGMENT;
 	}//end thingIri()
 
 	/**
 	 * The skolem IRI of a node inside an object, `{doc}#this/adres` for pointer `/adres`.
 	 *
-	 * @param string $register The register slug or uuid.
-	 * @param string $schema   The schema slug or uuid.
-	 * @param string $uuid     The object uuid.
-	 * @param string $pointer  The JSON pointer of the node (`/adres`, `/contacten/0`).
+	 * @param ObjectRef $object  The object.
+	 * @param string    $pointer The JSON pointer of the node (`/adres`, `/contacten/0`).
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.3
 	 */
-	public function skolemIri(string $register, string $schema, string $uuid, string $pointer): string {
+	public function skolemIri(ObjectRef $object, string $pointer): string {
 		$segments = array_map('rawurlencode', explode('/', ltrim($pointer, '/')));
-		return $this->documentIri(register: $register, schema: $schema, uuid: $uuid) . '#this/' . implode('/', $segments);
+		return $this->documentIri(object: $object) . '#' . self::SKOLEM_PREFIX . implode('/', $segments);
 	}//end skolemIri()
 
 	/**
@@ -133,7 +130,28 @@ final class IriResolver {
 	}//end registerIri()
 
 	/**
-	 * What an IRI names, or null when it is not an IRI of this instance in one of the forms above.
+	 * The register a register IRI names, or null for any other IRI.
+	 *
+	 * @param string $iri The IRI.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.3
+	 */
+	public function resolveRegister(string $iri): ?string {
+		$rest = $this->after(iri: $iri, path: self::REGISTER_PATH);
+		if ($rest === null || $rest === '' || strpbrk($rest, '/#?') !== false) {
+			return null;
+		}
+
+		return rawurldecode($rest);
+	}//end resolveRegister()
+
+	/**
+	 * The object or nested node an object IRI names, or null for any other IRI.
+	 *
+	 * Accepts `{doc}`, `{doc}#this` and `{doc}#this/{pointer}`; refuses another host or
+	 * path, a versioned document (`?`) and any other fragment.
 	 *
 	 * @param string $iri The IRI.
 	 *
@@ -141,56 +159,74 @@ final class IriResolver {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-B.3
 	 */
-	public function resolve(string $iri): ?IriTarget {
-		$base = $this->base();
-		if (str_starts_with($iri, $base . self::REGISTER_PATH) === true) {
-			$register = substr($iri, strlen($base . self::REGISTER_PATH));
-			if ($register === '' || strpbrk($register, '/#?') !== false) {
-				return null;
-			}
-
-			return new IriTarget(kind: IriTarget::REGISTER, register: rawurldecode($register));
-		}
-
-		if (str_starts_with($iri, $base . self::OBJECTS_PATH) === false) {
+	public function resolveObject(string $iri): ?IriTarget {
+		$rest = $this->after(iri: $iri, path: self::OBJECTS_PATH);
+		if ($rest === null) {
 			return null;
 		}
 
-		return $this->resolveObject(rest: substr($iri, strlen($base . self::OBJECTS_PATH)));
-	}//end resolve()
+		$parts = explode('#', $rest, 2);
+		$object = self::objectOf(path: $parts[0]);
+		$pointer = self::pointerOf(fragment: ($parts[1] ?? null));
+		if ($object === null || $pointer === null) {
+			return null;
+		}
+
+		return new IriTarget(object: $object, pointer: $pointer);
+	}//end resolveObject()
 
 	/**
-	 * Resolve the part of an object IRI after `/api/objects/`: `{register}/{schema}/{uuid}[#this[/{pointer}]]`.
+	 * The object a `{register}/{schema}/{uuid}` path names, or null when it has another shape.
 	 *
-	 * @param string $rest The IRI after the objects path.
+	 * @param string $path The path after `/api/objects/`.
 	 *
-	 * @return IriTarget|null
+	 * @return ObjectRef|null
 	 */
-	private function resolveObject(string $rest): ?IriTarget {
-		$fragment = null;
-		$hash = strpos($rest, '#');
-		if ($hash !== false) {
-			$fragment = substr($rest, $hash + 1);
-			$rest = substr($rest, 0, $hash);
-		}
-
-		$path = explode('/', $rest);
-		if (count($path) !== 3 || in_array('', $path, true) === true || strpbrk($rest, '?') !== false) {
+	private static function objectOf(string $path): ?ObjectRef {
+		$segments = explode('/', $path);
+		if (count($segments) !== 3 || in_array('', $segments, true) === true || str_contains($path, '?') === true) {
 			return null;
 		}
 
-		[$register, $schema, $uuid] = array_map('rawurldecode', $path);
-		if ($fragment === null || $fragment === 'this') {
-			return new IriTarget(kind: IriTarget::THING, register: $register, schema: $schema, uuid: $uuid);
+		[$register, $schema, $uuid] = array_map('rawurldecode', $segments);
+		return new ObjectRef(table: new SchemaRef(register: $register, schema: $schema), uuid: $uuid);
+	}//end objectOf()
+
+	/**
+	 * The JSON pointer a fragment names: empty for none or `this`, `/{path}` for `this/{path}`, null otherwise.
+	 *
+	 * @param string|null $fragment The fragment, without its `#`.
+	 *
+	 * @return string|null
+	 */
+	private static function pointerOf(?string $fragment): ?string {
+		if (in_array($fragment, [null, 'this'], true) === true) {
+			return '';
 		}
 
-		if (str_starts_with($fragment, 'this/') === false || strlen($fragment) === strlen('this/')) {
+		if (preg_match('#^' . self::SKOLEM_PREFIX . '(.+)$#', (string)$fragment, $match) !== 1) {
 			return null;
 		}
 
-		$segments = array_map('rawurldecode', explode('/', substr($fragment, strlen('this/'))));
-		return new IriTarget(kind: IriTarget::SKOLEM, register: $register, schema: $schema, uuid: $uuid, pointer: '/' . implode('/', $segments));
-	}//end resolveObject()
+		return '/' . implode('/', array_map('rawurldecode', explode('/', $match[1])));
+	}//end pointerOf()
+
+	/**
+	 * The part of an IRI after the base and a path, or null when the IRI does not start with them.
+	 *
+	 * @param string $iri  The IRI.
+	 * @param string $path The path after the base (`/api/objects/`, `/api/ld/`).
+	 *
+	 * @return string|null
+	 */
+	private function after(string $iri, string $path): ?string {
+		$prefix = $this->base() . $path;
+		if (str_starts_with($iri, $prefix) === false) {
+			return null;
+		}
+
+		return substr($iri, strlen($prefix));
+	}//end after()
 
 	/**
 	 * The app's absolute base URL (`https://host/index.php/apps/openregister`), cut from the `objects.show` route.

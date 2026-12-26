@@ -23,7 +23,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sparql;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Sparql\IriResolver;
-use OCA\OpenRegister\Service\Sparql\IriTarget;
+use OCA\OpenRegister\Service\Sparql\ObjectRef;
+use OCA\OpenRegister\Service\Sparql\SchemaRef;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,7 @@ final class IriResolverTest extends TestCase {
 	private const BASE = 'https://or.example/index.php/apps/openregister';
 
 	/**
-	 * A resolver whose router answers like Nextcloud's for `objects.show`.
+	 * A resolver whose router answers like the Nextcloud router for `objects.show`.
 	 *
 	 * @return IriResolver
 	 */
@@ -54,21 +55,34 @@ final class IriResolverTest extends TestCase {
 	}//end resolver()
 
 	/**
+	 * An object reference.
+	 *
+	 * @param string $register The register.
+	 * @param string $schema   The schema.
+	 * @param string $uuid     The uuid.
+	 *
+	 * @return ObjectRef
+	 */
+	private static function object(string $register, string $schema, string $uuid): ObjectRef {
+		return new ObjectRef(new SchemaRef($register, $schema), $uuid);
+	}//end object()
+
+	/**
 	 * Scenario "Skolem resolves to a nested node": `{doc}#this/adres` is the row of `{doc}#this` and pointer `/adres`.
 	 *
 	 * @return void
 	 */
 	public function testSkolemResolvesToTheRowAndPointer(): void {
 		$resolver = $this->resolver();
-		$doc = $resolver->documentIri('bag', 'persoon', 'a1b2');
+		$doc = $resolver->documentIri(self::object('bag', 'persoon', 'a1b2'));
 
-		$thing = $resolver->resolve($doc . '#this');
-		$node = $resolver->resolve($doc . '#this/adres');
+		$thing = $resolver->resolveObject($doc . '#this');
+		$node = $resolver->resolveObject($doc . '#this/adres');
 
-		$this->assertSame(IriTarget::THING, $thing?->kind);
-		$this->assertSame(IriTarget::SKOLEM, $node?->kind);
-		$this->assertSame(['bag', 'persoon', 'a1b2'], [$node->register, $node->schema, $node->uuid]);
-		$this->assertSame([$thing->register, $thing->schema, $thing->uuid], [$node->register, $node->schema, $node->uuid]);
+		$this->assertFalse($thing?->isSkolem());
+		$this->assertTrue($node?->isSkolem());
+		$this->assertEquals($thing->object, $node->object);
+		$this->assertSame(['bag', 'persoon', 'a1b2'], [$node->object->table->register, $node->object->table->schema, $node->object->uuid]);
 		$this->assertSame('/adres', $node->pointer);
 	}//end testSkolemResolvesToTheRowAndPointer()
 
@@ -79,10 +93,10 @@ final class IriResolverTest extends TestCase {
 	 */
 	public function testSkolemIriRoundTrips(): void {
 		$resolver = $this->resolver();
-		$iri = $resolver->skolemIri('bag', 'persoon', 'a1b2', '/contacten/0/e mail');
+		$iri = $resolver->skolemIri(self::object('bag', 'persoon', 'a1b2'), '/contacten/0/e mail');
 
 		$this->assertSame(self::BASE . '/api/objects/bag/persoon/a1b2#this/contacten/0/e%20mail', $iri);
-		$this->assertSame('/contacten/0/e mail', $resolver->resolve($iri)?->pointer);
+		$this->assertSame('/contacten/0/e mail', $resolver->resolveObject($iri)?->pointer);
 		$this->assertSame(1, substr_count($iri, '#'));
 	}//end testSkolemIriRoundTrips()
 
@@ -93,16 +107,17 @@ final class IriResolverTest extends TestCase {
 	 */
 	public function testThingIriRoundTrips(): void {
 		$resolver = $this->resolver();
-		$iri = $resolver->thingIri('bag', 'pand', '0363-uuid');
+		$object = self::object('bag', 'pand', '0363-uuid');
+		$iri = $resolver->thingIri($object);
 
 		$this->assertSame(self::BASE . '/api/objects/bag/pand/0363-uuid' . IriResolver::THING_FRAGMENT, $iri);
-		$target = $resolver->resolve($iri);
-		$this->assertSame(IriTarget::THING, $target?->kind);
-		$this->assertSame(['bag', 'pand', '0363-uuid', ''], [$target->register, $target->schema, $target->uuid, $target->pointer]);
+		$target = $resolver->resolveObject($iri);
+		$this->assertEquals($object, $target?->object);
+		$this->assertSame('', $target->pointer);
 	}//end testThingIriRoundTrips()
 
 	/**
-	 * A register IRI is `/api/ld/{register}` and resolves to that register.
+	 * A register IRI is `/api/ld/{register}` and resolves to that register, not to an object.
 	 *
 	 * @return void
 	 */
@@ -111,14 +126,12 @@ final class IriResolverTest extends TestCase {
 		$iri = $resolver->registerIri('bag');
 
 		$this->assertSame(self::BASE . '/api/ld/bag', $iri);
-		$target = $resolver->resolve($iri);
-		$this->assertSame(IriTarget::REGISTER, $target?->kind);
-		$this->assertSame('bag', $target->register);
-		$this->assertSame('', $target->uuid);
+		$this->assertSame('bag', $resolver->resolveRegister($iri));
+		$this->assertNull($resolver->resolveObject($iri));
 	}//end testRegisterIriRoundTrips()
 
 	/**
-	 * IRIs of other hosts, other paths or malformed object IRIs name nothing here.
+	 * IRIs of other hosts, other paths or malformed IRIs name nothing here.
 	 *
 	 * @param string $iri The IRI.
 	 *
@@ -126,7 +139,10 @@ final class IriResolverTest extends TestCase {
 	 */
 	#[DataProvider('foreignIris')]
 	public function testForeignOrMalformedIriResolvesToNull(string $iri): void {
-		$this->assertNull($this->resolver()->resolve($iri));
+		$resolver = $this->resolver();
+
+		$this->assertNull($resolver->resolveObject($iri));
+		$this->assertNull($resolver->resolveRegister($iri));
 	}//end testForeignOrMalformedIriResolvesToNull()
 
 	/**
