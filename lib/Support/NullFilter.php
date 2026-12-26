@@ -167,16 +167,34 @@ final class NullFilter {
 			return $conditions;
 		}
 
-		// A plain list is the form every path reads as "one of these": IN on a
-		// scalar column, any-of containment on an array column.
-		$matches = ($inOrEmpty !== []) ? $build($inOrEmpty) : [];
 		$conditions[] = self::valueOrEmpty(
-			matches: $matches,
+			matches: self::listMatches(values: $inOrEmpty, build: $build),
 			empty: self::emptyTest(column: $column, postgres: ($postgres !== null && $postgres() === true))
 		);
 
 		return $conditions;
 	}//end conditionsFor()
+
+	/**
+	 * The conditions that match one of the listed values, none for an empty list.
+	 *
+	 * A plain list is the form every path reads as "one of these": IN on a
+	 * scalar column, any-of containment on an array column.
+	 *
+	 * @param list<mixed> $values The `inOrEmpty` values.
+	 * @param callable    $build  fn(mixed $criterion): list<string|\Stringable>.
+	 *
+	 * @return list<string|\Stringable> The conditions.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-list-filter-can-match-a-value-or-no-value-in-one-query
+	 */
+	private static function listMatches(array $values, callable $build): array {
+		if ($values === []) {
+			return [];
+		}
+
+		return $build($values);
+	}//end listMatches()
 
 	/**
 	 * The conditions of the criterion's own operators, admitting NULL when `orNull` was asked.
