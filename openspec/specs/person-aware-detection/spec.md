@@ -32,6 +32,7 @@ A capacity suggestion SHALL NOT set `skipAnonymization` by itself. An occurrence
 - **GIVEN** a `public-office` suggestion nobody confirmed
 - **WHEN** the file is anonymised
 - **THEN** the name is replaced
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\CapacityDecisionTest::testAnUnconfirmedReleaseSuggestionIsAnonymised
 
 #### Scenario: the reviewer confirms and the file records which applied
 - **GIVEN** the same suggestion

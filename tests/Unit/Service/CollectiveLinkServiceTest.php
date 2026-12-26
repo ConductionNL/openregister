@@ -245,6 +245,32 @@ class CollectiveLinkServiceTest extends TestCase {
 		$this->assertSame('Ops', $rows[0]['collectiveName']);
 	}//end testGetLinkedPagesReturnsRows()
 
+	/**
+	 * @e2e generic-integrations::graceful-degradation-when-the-peer-app-is-uninstalled
+	 */
+	public function testAnUninstalledPeerAppReturnsCachedRowsUnchangedWithoutARefresh(): void {
+		$this->setupUser();
+		$this->appManager->method('isEnabledForUser')->with('collectives')->willReturn(false);
+
+		$link = new CollectiveLink();
+		$link->setObjectUuid('abc-123');
+		$link->setPageId(42);
+		$link->setPageTitle('Runbook');
+		$link->setCollectiveName('Ops');
+		$link->setUrl('/index.php/apps/collectives/?fileId=42');
+		// No linkedAt: the row is stale, so an available peer app would refresh it.
+
+		$this->mapper->method('findByObjectUuid')->with('abc-123')->willReturn([$link]);
+		$this->mapper->expects($this->never())->method('update');
+		$this->container->expects($this->never())->method('get');
+
+		$rows = $this->service->getLinkedPages('abc-123');
+
+		$this->assertSame('Runbook', $rows[0]['pageTitle']);
+		$this->assertSame('Ops', $rows[0]['collectiveName']);
+		$this->assertSame([], $this->service->getAvailablePages());
+	}//end testAnUninstalledPeerAppReturnsCachedRowsUnchangedWithoutARefresh()
+
 	public function testGetLinkedPagesEmpty(): void {
 		$this->setupUser();
 		$this->appManager->method('isEnabledForUser')->willReturn(false);
