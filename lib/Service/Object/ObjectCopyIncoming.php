@@ -260,7 +260,7 @@ final class ObjectCopyIncoming {
 	private function arrayReferences(array $data, string $uuid): array {
 		$properties = [];
 		foreach ($data as $property => $value) {
-			if ((string) $property === '@self' || is_array($value) === false || array_is_list($value) === false) {
+			if (self::isPropertyList(property: (string) $property, value: $value) === false) {
 				continue;
 			}
 
@@ -271,6 +271,18 @@ final class ObjectCopyIncoming {
 
 		return $properties;
 	}//end arrayReferences()
+
+	/**
+	 * Whether a field is a property holding a list: not the `@self` envelope, and a list array.
+	 *
+	 * @param string $property The field name.
+	 * @param mixed  $value    The field value.
+	 *
+	 * @return bool True for a property list.
+	 */
+	private static function isPropertyList(string $property, mixed $value): bool {
+		return $property !== '@self' && is_array($value) === true && array_is_list($value) === true;
+	}//end isPropertyList()
 
 	/**
 	 * Whether the caller may update an object.
