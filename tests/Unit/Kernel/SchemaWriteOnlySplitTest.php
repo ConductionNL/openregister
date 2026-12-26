@@ -36,7 +36,7 @@ final class SchemaWriteOnlySplitTest extends TestCase {
 
 	private const WRITE_ONLY_METHODS = ['hasWriteOnlyProperties', 'getWriteOnlyProperties', 'hasWriteOnlyPaths', 'getWriteOnlyPaths'];
 
-	public function testTheWriteOnlyInterfaceDeclaresTheFourRetentionSwitches(): void {
+	public function testTheWriteOnlyInterfaceDeclaresTheFourWriteOnlyRules(): void {
 		$declared = $this->declaredMethods(SchemaWriteOnlyInterface::class);
 
 		$this->assertEqualsCanonicalizing(self::WRITE_ONLY_METHODS, $declared);
