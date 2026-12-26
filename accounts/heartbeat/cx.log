@@ -294,3 +294,5 @@
 2026-12-26T08:42:21Z cx-7 end ConductionNL/hydra#857 integriq#5278 collection 40/40 on NC35+Postgres after fixing G.30 and second-run checks (head c879b2ea), status-label scenarios next; also merged main into openregister#17313 to clear a stale issue-keywords red
 - 2026-12-26T08:42:21Z cx-7 run-end 32m reason:other: time used, hydra#857 continues (claim kept) stories:ConductionNL/hydra#857,ConductionNL/openregister#17301
 2026-12-26T08:47:18Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:20:44Z cx-3 end ConductionNL/openregister#17357 Y51 done: all six mappers and the registrar on the Kernel tenancy port, 19 Rule 1 edges gone, ready PR #17433 into feature/refactoring (head 7e72c1e0); also merged main into openregister#17294 to clear its conflict (head 953820ff)
+- 2026-12-26T09:20:44Z cx-3 run-end 42m reason:other: time used, story done and in review stories:ConductionNL/openregister#17294,ConductionNL/openregister#17357
