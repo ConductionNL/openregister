@@ -41,11 +41,12 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface;
 
 /**
  * Registry of all ObjectSourceProviderInterface implementations on this NC instance.
  */
-class ObjectSourceRegistry {
+class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 
 	/**
 	 * Registered providers, keyed by id.
