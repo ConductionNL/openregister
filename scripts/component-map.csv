@@ -2335,6 +2335,7 @@ Service/Configuration/GitHubHandler.php,1068,Service,Configuration,Configuration
 Service/Configuration/GitHubIssueQuery.php,88,Service,Configuration,Configuration/Service/Configuration/GitHubIssueQuery.php,0,,Configuration
 Service/Configuration/GitHubRequestValidator.php,73,Service,Configuration,Configuration/Service/Configuration/GitHubRequestValidator.php,0,,Configuration
 Service/Configuration/GitLabHandler.php,324,Service,Configuration,Configuration/Service/Configuration/GitLabHandler.php,0,,Configuration
+Service/Configuration/GitLabFileReaderInterface.php,,Configuration,,,,,Configuration
 Service/Configuration/ImportComponent.php,12,Service,Configuration,Configuration/Service/Configuration/ImportComponent.php,0,,Configuration
 Service/Configuration/ImportHandler.php,3334,Service,Configuration,Configuration/Service/Configuration/ImportHandler.php,1,,Configuration
 Service/Configuration/ImportHandlerServices.php,20,Service,Configuration,Configuration/Service/Configuration/ImportHandlerServices.php,0,,Configuration
@@ -4071,7 +4072,6 @@ Listener/Registrar/,,Listener,,,,,Processes
 Listener/Support/,,Listener,,,,,Processes
 Listener/Support/ConflictVeto.php,10,Listener,,,0,,Core
 Listener/Support/SurvivorshipResolvers.php,14,Listener,,,0,,Core
-Listener/Support/EventSchemaLookup.php,,Listener,,,0,,Kernel
 Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Kernel
 Mcp/,,Mcp,,,,,Integrations
 Middleware/,,Middleware,,,,,Platform
@@ -4428,7 +4428,7 @@ Db/FlowTriggerMapperInterface.php,,Db,,,,,Processes
 Db/FlowVersionMapperInterface.php,,Db,,,,,Processes
 Db/FormLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FreezeTerms.php,,Db,,,,,Kernel
-Db/GdprEntityMapperInterface.php,,Db,,,,,Compliance
+Db/GdprEntityMapperInterface.php,,Db,,,,,Kernel
 Db/HandoffQueueEntryMapperInterface.php,,Db,,,,,Integrations
 Db/ImportPreviewFinderInterface.php,,Db,,,,,Configuration
 Db/ImportPreviewMapperInterface.php,,Db,,,,,Configuration
@@ -5546,6 +5546,9 @@ Controller/Support/HandoffControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/IntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsDomain.php,,Controller,,,,,Integrations
+Controller/Support/ContactLinkActions.php,,Controller,,,,,Integrations
+Controller/Support/ObjectIntegrationsServicesBuilder.php,,Controller,,,,,Integrations
+Controller/Support/PollDraftRequest.php,,Controller,,,,,Integrations
 Controller/Support/TalkLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/TalkRoomLinks.php,,Controller,,,,,Integrations
 Controller/Support/WellKnownControllerServices.php,,Controller,,,,,Integrations
@@ -6690,3 +6693,5 @@ Service/SchemaImport/Rdf/,,Service,,,,,Core
 Kernel/Contracts/Core/ObjectOwnerAssignInterface.php,,Kernel,,,,,Kernel
 AppHost/Observability/MetricSourceShape.php,,AppHost,Platform,Platform/AppHost/Observability/MetricSourceShape.php,0,,Integrations
 Controller/Support/CredentialManagementGuard.php,,Controller,,,,,Integrations
+Search/ObjectsSchemaTarget.php,,Search,,,,,Search
+Search/SearchableSchemaIds.php,,Search,,,,,Search
