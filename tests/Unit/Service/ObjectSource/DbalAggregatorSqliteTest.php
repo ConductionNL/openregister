@@ -90,6 +90,22 @@ class DbalAggregatorSqliteTest extends TestCase {
 	}//end testMinReadsTheSmallestValue()
 
 	/**
+	 * The count_distinct metric counts each non-null value once, in total and per group.
+	 *
+	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 *
+	 * @return void
+	 */
+	public function testCountDistinctCountsEachValueOnce(): void {
+		$total = new DbalAggregationShape(groupBy: null, dateBucket: null);
+		$this->assertEquals(['value' => 2], $this->aggregate(connection: $this->facts(), metric: 'count_distinct', field: 'status', shape: $total));
+		$this->assertEquals(['value' => 1], $this->aggregate(connection: $this->facts(), metric: 'count_distinct', field: 'note', shape: $total));
+
+		$answer = $this->aggregate(connection: $this->facts(), metric: 'count_distinct', field: 'amount', shape: new DbalAggregationShape(groupBy: ['field' => 'status'], dateBucket: null));
+		$this->assertEquals(['closed' => 1, 'open' => 2], array_column($answer['groups'], 'value', 'key') + []);
+	}//end testCountDistinctCountsEachValueOnce()
+
+	/**
 	 * A group whose value metric is NULL reads as a null value, not zero.
 	 *
 	 * @return void
