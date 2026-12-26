@@ -584,3 +584,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T13:36:49Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T13:39:17Z ag-3 run-end 25m reason:other: no buildable story, own PRs approved, only review item too large stories:ConductionNL/openregister#17203
 2026-12-26T14:36:43Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:00:33Z ag-3 end ConductionNL/shillinq#4329 vitest specs read the canonical dialect (3491 pass); tab-hosted widgets on 2 pages found, nextcloud-vue#3696 opened; portaliq#5347 render not reached, claim released
+- 2026-12-26T15:00:33Z ag-3 run-end 37m reason:other: stories need a signed-in render the sandbox stack did not give (shillinq wizard, portal sign-in) stories:ConductionNL/shillinq#4329,ConductionNL/portaliq#5347
