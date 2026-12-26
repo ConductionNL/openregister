@@ -537,3 +537,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T22:17:23Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:41:09Z rc-7 end ConductionNL/launchpad#4659 rendered commercieel against the board on a sandbox NC35; openregister#17819 built in PR 17823 (conduction staff read leads and invoices); hydra#857 waits on Ruben (QUESTION posted); launchpad#4791 closed as by design
 - 2026-12-26T22:41:09Z rc-7 run-end 31m reason:story-done-next-taken stories:ConductionNL/hydra#857,ConductionNL/launchpad#4659,ConductionNL/openregister#17819,ConductionNL/launchpad#4791
+2026-12-26T22:41:39Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:49:59Z rc-3 end ConductionNL/integriq#5175 archive PR #5395; learniq#3614 slice PR #3667
+- 2026-12-26T22:49:59Z rc-3 run-end 25m reason:other: pool lock/tool friction, two PRs opened stories:ConductionNL/integriq#5175,ConductionNL/learniq#3614
