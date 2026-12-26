@@ -6688,3 +6688,5 @@ Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/Tok
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
 Service/Sparql/Parser/TokenStream.php,138,Service,Service,Service/Sparql/Parser/TokenStream.php,0,,Core
 Service/Sparql/Parser/QueryParser.php,1109,Service,Service,Service/Sparql/Parser/QueryParser.php,0,,Core
+Service/Sparql/Parser/Normaliser.php,332,Service,Service,Service/Sparql/Parser/Normaliser.php,0,,Core
+Service/Sparql/Parser/UnsupportedFeatureException.php,40,Service,Service,Service/Sparql/Parser/UnsupportedFeatureException.php,0,,Core
