@@ -105,7 +105,12 @@ final class ReportMetricExpression {
 	 *
 	 * @var array<string, string>
 	 */
-	private const SPECIAL_CALLS = ['DATEDIFF' => 'parseDateDiff', 'ANNUALISE' => 'parseAnnualise'];
+	private const SPECIAL_CALLS = [
+		'DATEDIFF' => 'parseDateDiff',
+		'ANNUALISE' => 'parseAnnualise',
+		'WITHIN' => 'parseWithin',
+		'GROUPS' => 'parseGroups',
+	];
 
 	/**
 	 * One token: a number, a quoted string, a name or an operator, each in its own group.
@@ -396,10 +401,6 @@ final class ReportMetricExpression {
 			return $this->$special();
 		}
 
-		if (in_array(strtoupper($name), ['WITHIN', 'GROUPS'], true) === true) {
-			return $this->parseSectionCall(name: $name);
-		}
-
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -411,6 +412,24 @@ final class ReportMetricExpression {
 
 		return ['metric' => $metric, 'field' => $field, 'filter' => []];
 	}//end parseCall()
+
+	/**
+	 * The arguments of WITHIN, a reference to another section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function parseWithin(): array {
+		return $this->parseSectionCall(name: 'WITHIN');
+	}//end parseWithin()
+
+	/**
+	 * The arguments of GROUPS, a reference to another section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function parseGroups(): array {
+		return $this->parseSectionCall(name: 'GROUPS');
+	}//end parseGroups()
 
 	/**
 	 * The aggregate metric a function name calls.
