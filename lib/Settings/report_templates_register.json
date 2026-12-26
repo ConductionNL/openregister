@@ -3,7 +3,7 @@
   "info": {
     "title": "Report templates",
     "description": "Report templates: what a generated report counts and how it is laid out. A template names its data source (register, schema, filters), the date property a period narrows, and its sections. POST /api/reports/generate renders one over a period as PDF, ODS, XLSX, CSV or HTML, counting with the caller's rights. Materialised by the ImportReportTemplatesRegister repair step (ADR-037).",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "x-openregister": {
     "type": "core",
@@ -30,7 +30,7 @@
       "report-templates": {
         "slug": "report-templates",
         "title": "Report template",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "published": "2026-01-01T00:00:00+00:00",
         "summary": "What a generated report counts, per section, over a period.",
         "description": "A report template. dataSource names the register, schema and filters every section counts in unless the section names its own. dateField is the date property a period narrows (default _created). Each section is one aggregation in the period: total (one number), grouped (a metric per value of groupBy, with every key in rows present, 0 included) or series (a count per interval bucket of the date property). compareWithPreviousYear adds the same section one year earlier.",
@@ -38,6 +38,77 @@
           "name",
           "sections"
         ],
+        "authorization": {
+          "read": [
+            {
+              "group": "authenticated",
+              "match": {
+                "owner": {
+                  "$exists": false
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "owner": "$userId"
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "shared": "readers",
+                "readers": {
+                  "$contains": "$userId"
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "shared": "readers",
+                "readerGroups": {
+                  "$contains": "$user.groups"
+                }
+              }
+            }
+          ],
+          "create": [
+            "authenticated"
+          ],
+          "update": [
+            {
+              "group": "authenticated",
+              "match": {
+                "owner": {
+                  "$exists": false
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "owner": "$userId"
+              }
+            }
+          ],
+          "delete": [
+            {
+              "group": "authenticated",
+              "match": {
+                "owner": {
+                  "$exists": false
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "owner": "$userId"
+              }
+            }
+          ]
+        },
         "properties": {
           "name": {
             "type": "string",
@@ -259,6 +330,42 @@
                 "type": "string",
                 "title": "Organisation"
               }
+            }
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner",
+            "description": "The user the template belongs to. A template without an owner can be read by every signed-in user.",
+            "maxLength": 64,
+            "facetable": true
+          },
+          "shared": {
+            "type": "string",
+            "title": "Shared",
+            "description": "Whether its readers and reader groups may read the template too, or only its owner.",
+            "enum": [
+              "private",
+              "readers"
+            ],
+            "default": "private",
+            "facetable": true
+          },
+          "readers": {
+            "type": "array",
+            "title": "Readers",
+            "description": "Users who may read the template when it is shared with readers.",
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "readerGroups": {
+            "type": "array",
+            "title": "Reader groups",
+            "description": "Groups whose members may read the template when it is shared with readers.",
+            "items": {
+              "type": "string",
+              "maxLength": 64
             }
           }
         }
