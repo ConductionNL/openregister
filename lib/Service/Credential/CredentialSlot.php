@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+ * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Credential;
 /**
  * The vault key, scope and owner of one credential's secret.
  *
- * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+ * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
  */
 final class CredentialSlot {
 	/**

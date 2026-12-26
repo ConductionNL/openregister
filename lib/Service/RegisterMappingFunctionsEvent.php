@@ -103,7 +103,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @param array<int, string> $reservedNames The names the engine already has.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
 	public function __construct(array $reservedNames = []) {
 		parent::__construct();
@@ -124,7 +124,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @return bool True when the function was registered, false on a clash.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
 	public function registerFunction(TwigFunction $function, ?string $owner = null): bool {
 		$name  = $function->getName();
@@ -170,7 +170,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @return array<string, string> Name => owner.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
 	public function getOwners(): array {
 		return $this->owners;
@@ -181,7 +181,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @return array<string, array<int, string>> Name => every owner that registered it, the kept one first.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
 	public function getClashes(): array {
 		return $this->clashes;
