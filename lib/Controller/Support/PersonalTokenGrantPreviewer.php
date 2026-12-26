@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Controller\Support;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Flow\FlowScalarText;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -132,11 +131,11 @@ final class PersonalTokenGrantPreviewer {
 	 */
 	private function param(string $name): ?string {
 		$value = $this->request->getParam($name);
-		if (is_string($value) === false && is_int($value) === false) {
-			return null;
+		if ((is_string($value) === true || is_int($value) === true) && trim((string) $value) !== '') {
+			return trim((string) $value);
 		}
 
-		return FlowScalarText::orNull(value: $value);
+		return null;
 	}//end param()
 
 	/**
