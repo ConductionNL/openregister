@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\FlowRunViewer
+ * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport
  * @uses   \OCA\OpenRegister\Db\FlowRunMapper
  * @uses \OCA\OpenRegister\Db\FlowRunFilter
  * @uses \OCA\OpenRegister\Db\FlowRunListing
@@ -55,6 +56,11 @@ class FlowRunViewerScopeTest extends TestCase {
 		$this->assertSame([], $this->filtersFor(null, ['f1']));
 	}//end testWithoutARequesterEveryRunIsVisible()
 
+	/**
+	 * A recipient of a shared flow owns nothing, so the history is only the runs they triggered.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#scenario-recipient-sees-only-their-own-runs
+	 */
 	public function testARequesterSeesOnlyRunsTheyTriggered(): void {
 		$this->assertSame(["andWhere(orX(eq(triggered_by, 'ann')))"], $this->filtersFor('ann', []));
 	}//end testARequesterSeesOnlyRunsTheyTriggered()

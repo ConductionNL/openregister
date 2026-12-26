@@ -403,10 +403,8 @@ final class BuiltinIntegrationServices {
 		\OCA\OpenRegister\Service\Schema\SchemaDiffService::class => [],
 		\OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner::class => [],
 		\OCA\OpenRegister\Service\Schema\SchemaVersioningService::class => [
-			'changelogMapper' => \OCA\OpenRegister\Db\SchemaChangelogMapperInterface::class,
-			'runs'            => self::SCHEMA_POPULATION_RUNS,
-			'userSession'     => \OCP\IUserSession::class,
-			'logger'          => \Psr\Log\LoggerInterface::class,
+			'changelog' => \OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class,
+			'runs'      => self::SCHEMA_POPULATION_RUNS,
 		],
 		\OCA\OpenRegister\Service\Schema\SchemaRevalidationService::class => [
 			'runs'           => self::SCHEMA_POPULATION_RUNS,

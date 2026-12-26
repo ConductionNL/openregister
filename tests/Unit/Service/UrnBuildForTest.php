@@ -25,8 +25,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\UrnService
- * @uses \OCA\OpenRegister\Service\UrnInstanceSlug
- * @uses \OCA\OpenRegister\Service\UrnMoveTrail
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
 final class UrnBuildForTest extends TestCase {

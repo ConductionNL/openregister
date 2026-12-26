@@ -157,6 +157,7 @@ Schema. Existing JSON Schema and OpenAPI uploads MUST behave unchanged.
 - GIVEN a plain JSON Schema document
 - WHEN it is uploaded without a dialect parameter
 - THEN it is ingested exactly as before this change
+- @e2e exclude covered by tests/Unit/Service/SchemaImport/SchemaImportServiceTest.php::testAPlainJsonSchemaWithoutADialectResolvesToJsonSchema (phpunit; sniffed as json-schema) and tests/Unit/Controller/SchemasControllerReadAndDialectCharacterisationTest.php::testJsonSchemaAndOpenapiPassThrough (phpunit; the document returned unchanged, no import call)
 
 ### Requirement: Imported schemas MUST record provenance and support guarded update-from-source
 

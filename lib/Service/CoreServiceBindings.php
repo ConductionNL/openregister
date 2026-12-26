@@ -256,6 +256,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface as Core
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReport;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
+use OCA\OpenRegister\Service\Rbac\RecordOwnerAssignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
@@ -304,6 +306,12 @@ use OCA\OpenRegister\Service\Relation\RelationGraphService;
 use OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\NextcloudSchemaFetchTransport;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
+use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
+use OCA\OpenRegister\Service\SchemaImport\Ref\FetchedReferenceSource;
+use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
+use OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
 use OCA\OpenRegister\Service\Schema\PropertyConversionService;
@@ -405,6 +413,7 @@ final class CoreServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class => \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder::class,
 		\OCA\OpenRegister\Service\Organisation\PromotionServiceInterface::class => \OCA\OpenRegister\Service\Organisation\PromotionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface::class => \OCA\OpenRegister\Service\File\ObjectFileCarrier::class,
 		DocumentStoreRootInterface::class => File\DocumentStore::class,
@@ -585,6 +594,7 @@ final class CoreServiceBindings {
 		OrganisationServiceInterface::class => OrganisationService::class,
 		DefaultOrganisationInterface::class => OrganisationService::class,
 		ShellBootReadsInterface::class => ShellBootReads::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\EntryScriptChunksInterface::class => EntryScripts::class,
 		OrganisationUsageServiceInterface::class => OrganisationUsageService::class,
 		OrganisationObjectCountInterface::class => OrganisationUsageService::class,
 		PropertyRbacHandlerInterface::class => PropertyRbacHandler::class,
@@ -620,6 +630,7 @@ final class CoreServiceBindings {
 		CoreObjectGrantResolverInterface::class => ObjectGrantResolver::class,
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
+		RecordOwnerAssignmentInterface::class => RecordOwnerAssignment::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class
 			=> \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class,
@@ -655,6 +666,9 @@ final class CoreServiceBindings {
 		SchemaObjectReaderInterface::class => SchemaObjectReader::class,
 		SchemaRevalidatorInterface::class => SchemaRevalidationService::class,
 		SchemaImportServiceInterface::class => SchemaImportService::class,
+		SchemaFetchTransport::class => NextcloudSchemaFetchTransport::class,
+		ReferenceSource::class => FetchedReferenceSource::class,
+		BoundSchemaLookup::class => SchemaBoundLookup::class,
 		ExtendingFormDeclarationInterface::class => ExtendingFormDeclaration::class,
 		ExtendingFormValidatorInterface::class => ExtendingFormDeclaration::class,
 		FacetResultCacheClearerInterface::class => FacetResultCacheClearer::class,
@@ -736,6 +750,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\SearchResultOrderDateInterface::class => \OCA\OpenRegister\Service\Search\SearchResultDeclarations::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface::class => \OCA\OpenRegister\Service\Rbac\ObjectGrants::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface::class => ViewerReachResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface::class => AnonymousEnvelope::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,

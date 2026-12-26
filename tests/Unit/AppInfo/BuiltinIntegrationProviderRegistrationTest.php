@@ -282,12 +282,10 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner' => [
 		],
 		'OCA\OpenRegister\Service\Schema\SchemaVersioningService' => [
-			'OCA\OpenRegister\Db\SchemaChangelogMapperInterface',
+			'OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface',
 			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
 			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCP\IUserSession',
-			'Psr\Log\LoggerInterface',
 		],
 		'OCA\OpenRegister\Service\Schema\SchemaRevalidationService' => [
 			'OCA\OpenRegister\Db\SchemaRunMapperInterface',

@@ -201,7 +201,7 @@ class EnsureTaskKeyUniqueIndex implements IRepairStep {
 	 * @return ISchemaWrapper
 	 */
 	protected function schema(): ISchemaWrapper {
-		$this->change = TargetedSchemaChange::onTheServer();
+		$this->change = new TargetedSchemaChange(connection: $this->db);
 
 		return $this->change->wrapper();
 	}//end schema()

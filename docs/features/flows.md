@@ -445,6 +445,35 @@ none is a valid result, not an error.
 { "condition": { "==": [{ "var": "json.status" }, "open"] } }
 ```
 
+**`openregister.aggregate`** (Aggregate). Groups the items by one or more
+fields and reduces each group to one item. Keys: `groupBy` (optional, a list of
+field paths; empty means one group of all items) and `reducers` (required, an
+object of output field to `{"op": ..., "path": ...}`). `op` is `sum`, `min`,
+`max`, `count`, `collect` or `ranges`. `ranges` takes `dateField`, an optional
+`valueField` and `gapDays` (default 0), and merges days that lie at most
+`gapDays` apart into one range.
+
+```json
+{ "groupBy": ["author.accountId", "leaveType"],
+  "reducers": { "hours": { "op": "sum", "path": "hours" },
+                "periods": { "op": "ranges", "dateField": "day", "gapDays": 3 } } }
+```
+
+**`openregister.anti-join`** (Anti-join). Keeps the items of one side that have
+no match on the other side, such as records a source no longer has. Both sides
+arrive as one list, for example from a merge of two branches. Keys: `sideField`
+(optional, the field that names an item's side; empty means the branch it came
+from), `rightValue` (required, the side value of the right items; every other
+item is on the left), `leftKey` (required), `rightKey` (defaults to `leftKey`),
+`emit` (`unmatched`, the default, `matched` or `all`), `matchedField` (with
+`all`, the field set to true or false, default `matched`) and
+`refuseEmptyRight` (fail the step when no right item arrives, so an empty
+source read never marks every left item as missing).
+
+```json
+{ "sideField": "side", "rightValue": "source", "leftKey": "externalId", "refuseEmptyRight": true }
+```
+
 **`openregister.map`** (Map). Runs every item through a stored mapping. Keys:
 `mapping` (required, the mapping reference).
 
@@ -458,19 +487,22 @@ merges items that share the `key` value; the later branch wins a collision.
 `unique` drops later items whose `key` value was already seen. Put
 `"join": true` on the merge node when it must wait for every branch.
 
-**`openregister.aggregate`** (Aggregate). Groups the items by one or more fields and
-reduces each group to one item. Keys: `groupBy` (a list of fields; empty means one
-group of all items) and `reducers` (required: output field => `{"op", "path"}`, with
-`op` one of `sum`, `min`, `max`, `count`, `collect` or `ranges`). `ranges` takes
-`dateField`, an optional `valueField` and `gapDays`, and merges days at most
-`gapDays` apart, so per-day bookings become periods without a code step.
+**`openregister.aggregate`** (Aggregate). Groups the items and reduces each
+group to one item. Keys: `groupBy` (a list of fields; empty makes one group of
+all items) and `reducers` (required, output field => `{"op", "path"}`). `op` is
+`sum`, `min`, `max`, `count`, `collect` or `ranges`; `ranges` takes `dateField`,
+an optional `valueField` and `gapDays`, and merges days at most `gapDays` apart.
 
-**`openregister.anti-join`** (Anti-join). Compares two sets that arrive as one list,
-for example after a merge of two branches. Keys: `sideField` and `rightValue`
-(required: items whose side field holds that value are the right side, the rest the
-left), `leftKey` (required), `rightKey` (defaults to `leftKey`), `emit` (`unmatched`,
-the default: left items with no right match; `matched`; or `all`, every left item
-marked) and `matchedField` (the mark for `all`, default `matched`).
+```json
+{ "groupBy": ["author.accountId"], "reducers": { "hours": { "op": "sum", "path": "timeSpent" } } }
+```
+
+**`openregister.anti-join`** (Anti-join). Compares two sides that arrive as one
+list, for a reconcile. Keys: `rightValue` (required: items whose `sideField`, or
+branch, holds it are the right side; every other item is left), `leftKey`
+(required), `rightKey` (default `leftKey`), `sideField`, `emit` (`unmatched`,
+the default, `matched` or `all`), `matchedField` (with `all`, default
+`matched`) and `refuseEmptyRight` (fail when the right side is empty).
 
 **`openregister.decision-table`** (Evaluate a decision table). Applies a table of
 rules to each item and writes the outcome onto it. Keys: `table` (inline) or
@@ -609,12 +641,30 @@ step rather than leaving the raw reference in place.
 deletes one object per item. Keys: `register`, `schema`, `operation`, `fields`,
 `payloadFrom`, `match`, `replace`, `bulk`, `skipWhen`, `output`,
 `confirmDelete`, `permanent`, `maxWrites`, `onConflict`, `onMissing`,
-`onNoMatch`, `subjectRole`. `operation` is `create`, `update`, `upsert` or
+`onNoMatch`, `subjectRole`, `owner`. `operation` is `create`, `update`, `upsert` or
 `delete`; the last three need a `match`. Updates patch: a field you do not map
 is left alone, unless you set `"replace": true`. A delete needs a `match` that
 finds exactly one object and `"confirmDelete": true`, and is a soft delete
 unless `"permanent": true`. `bulk: true` writes a whole page in one call
 (create and upsert only).
+
+`owner` names who owns the written object: a uid or a template such as
+`"{{ case.behandelaar }}"`, or a list of them tried in order, where the first
+that names an existing account wins (`["{{ case.behandelaar }}",
+"{{ case.melder }}"]`). The account may be disabled; the owner is stored as the
+directory spells the uid. A new object is created with that owner, and an
+existing object moves to it, also when nothing else on it changed. When no
+candidate names an account, the owner stays as it is (on a new object, the run
+identity) and the item's `_write` reports `ownerUnresolved`; a resolved one
+reports `owner` and `ownerChanged`, in a dry run too, and the step report counts
+the objects that moved under `ownerChanged`. The run identity still writes the
+object. Before anything of an item is written, the step asks whether the run
+identity may assign that record (the stored one, or the one it is about to
+create): as an administrator, or where the record's authorization grants it
+`assign`. If not, the item fails with the reason and nothing of it is written.
+An owner change is an `ownership_handover` entry in the object's audit trail,
+and the previous owner is notified unless that is the run identity itself.
+`owner` cannot be combined with `delete` or `bulk`.
 
 ```json
 { "register": "zaken", "schema": "melding", "operation": "update",
@@ -628,6 +678,16 @@ each item. Keys: `uuid`, `message`, `visibility`, `externalId`, `dedupe`,
 `visibilityMap`, `adopt`, `adoptAuthor`, `sync`, `deleted` and `failFast` ([Synced notes](synced-notes.md)).
 Each item leaves with `_note: {outcome, noteId}`; a note that cannot be written
 fails its item, not the run, unless `failFast` is set.
+
+**`openregister.object-follow`** (Follow an object). Makes a user follow the
+object of each item, so they hear about its changes. Keys: `uuid` (optional, the
+object; empty means the item's own object), `userId` (required, the account
+that follows; placeholders such as `{{ watcher }}` are allowed) and `notify`
+(optional, true or false; unset keeps the default or an existing follow's
+choice). The step needs the right to update the object, and the follower must
+be an enabled account that may read it. Each item leaves with
+`_follow.outcome`: `followed`, `present` (an existing follow is kept) or
+`refused` with a reason. A refused follower does not fail the run.
 
 **`openregister.transition`** (Lifecycle transition). Moves the object through a
 declared lifecycle transition, with the same guards and audit as a direct move.
@@ -839,6 +899,7 @@ its own, separate from the right to create or change flows:
 | `flow.node.send-notification` | `openregister.send-notification` |
 | `flow.node.send-talk-message` | `openregister.send-talk-message` |
 | `flow.node.object-delete` | `openregister.object-write` with `delete` |
+| `flow.node.object-owner` | `openregister.object-write` with `owner` |
 
 Administrators always hold every right. Anyone else needs the right through a
 group. Without it, the step is marked `locked` for them in the node catalogue
@@ -858,7 +919,8 @@ by `GET` and `PUT /api/settings/action-rights` (administrators only), with
 unknown right is refused with a 400 that names it. `nodeRights` in the same
 body lets an administrator move a step type onto another right, or lift its
 requirement with `null`. The administrator's map wins over what the step
-declares. `GET /api/permissions` publishes the rights with their step types
+declares: an entry for `openregister.object-write` replaces both
+`flow.node.object-delete` and `flow.node.object-owner` for every such step. `GET /api/permissions` publishes the rights with their step types
 under `actions`, so other apps can read who may do what.
 
 ![The Action rights section of the Open Register admin settings](../screenshots/openregister-action-rights.png)

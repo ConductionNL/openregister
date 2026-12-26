@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-see
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,13 +26,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ActionCheckInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\Webhook\OwnedObjectReader;
 use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
@@ -56,7 +55,7 @@ use Throwable;
  *
  * Every failure refuses: an owned webhook never falls back to the full event.
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-see
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
  */
 class OwnedWebhookView {
 
@@ -120,7 +119,7 @@ class OwnedWebhookView {
 	 *
 	 * @return WebhookEvent|null The event to deliver, or null.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-see
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	public function view(Webhook $webhook, WebhookEvent $event): ?WebhookEvent {
 		$ownerId = trim((string)$webhook->getOwner());
@@ -168,7 +167,7 @@ class OwnedWebhookView {
 	 *
 	 * @return bool False for an owned webhook and an event it never delivers.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-see
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	public static function mayQueue(Webhook $webhook, string $eventName): bool {
 		if (trim((string)$webhook->getOwner()) === '') {
@@ -253,20 +252,10 @@ class OwnedWebhookView {
 			return $this->refuse(webhook: $webhook, reason: 'the event names no object');
 		}
 
-		try {
-			$objects = $this->container->get(ObjectOperationsInterface::class);
-			$read    = $objects->runAs(
-				$owner,
-				static fn () => $objects->find(
-					id: $uuid,
-					options: new ObjectFindOptions(register: ($payload['register'] ?? null), schema: ($payload['schema'] ?? null), audit: false),
-					_rbac: true,
-					_multitenancy: true
-				)
-			);
-		} catch (Throwable $e) {
-			$read = null;
-		}
+		$read = (new OwnedObjectReader(container: $this->container))->read(
+			owner: $owner,
+			target: ['id' => $uuid, 'register' => ($payload['register'] ?? null), 'schema' => ($payload['schema'] ?? null)]
+		);
 
 		if ($read === null) {
 			return $this->refuse(webhook: $webhook, reason: 'its owner may not read the object');
@@ -303,7 +292,7 @@ class OwnedWebhookView {
 	 *
 	 * @return null Always.
 	 */
-	private function refuse(Webhook $webhook, string $reason): mixed {
+	private function refuse(Webhook $webhook, string $reason): null {
 		$this->logger->info(message: '[OwnedWebhookView] Not delivered: ' . $reason, context: ['webhook_id' => $webhook->getId()]);
 
 		return null;

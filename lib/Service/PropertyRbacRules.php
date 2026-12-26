@@ -24,6 +24,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
+use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
+use Psr\Log\LoggerInterface;
 
 /**
  * The rule collaborators of PropertyRbacHandler, wired by DI autowiring.
@@ -31,6 +34,27 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
  * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
  */
 final class PropertyRbacRules {
+	/**
+	 * Reads the property authorization declarations of a schema.
+	 *
+	 * @var PropertyAuthorization
+	 */
+	public readonly PropertyAuthorization $authorizations;
+
+	/**
+	 * The write-only rules built for the last logger asked for.
+	 *
+	 * @var PropertyWriteOnlyRules|null
+	 */
+	private ?PropertyWriteOnlyRules $writeOnlyFor = null;
+
+	/**
+	 * The logger the cached write-only rules were built with.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $writeOnlyLogger = null;
+
 	/**
 	 * Bundle the services.
 	 *
@@ -41,5 +65,24 @@ final class PropertyRbacRules {
 		public readonly ConditionMatcher $conditionMatcher,
 		public readonly FieldRulesSourceInterface $stateFieldRules,
 	) {
+		$this->authorizations = new PropertyAuthorization();
 	}//end __construct()
+
+	/**
+	 * The write-only half of the rules, logging to the given logger.
+	 *
+	 * @param LoggerInterface $logger Logger for a stripped write-only property.
+	 *
+	 * @return PropertyWriteOnlyRules
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
+	 */
+	public function writeOnly(LoggerInterface $logger): PropertyWriteOnlyRules {
+		if ($this->writeOnlyFor === null || $this->writeOnlyLogger !== $logger) {
+			$this->writeOnlyLogger = $logger;
+			$this->writeOnlyFor    = new PropertyWriteOnlyRules(paths: new WriteOnlyPathWalker(logger: $logger), logger: $logger);
+		}
+
+		return $this->writeOnlyFor;
+	}//end writeOnly()
 }//end class
