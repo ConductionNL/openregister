@@ -673,3 +673,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T21:49:35Z cx-7 end ConductionNL/openregister#17294 red is main's Newman failure (same 14 tests), commented
 - 2026-12-26T21:49:35Z cx-7 run-end 40m reason:other: run time used, review-queue list timed out at the end stories:ConductionNL/pipelinq#5770,ConductionNL/pipelinq#5602,ConductionNL/buildiq#2606
 2026-12-26T21:47:20Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:52:13Z cx-8 end ConductionNL/stackiq#3156 built, PR stackiq#3163 ready for review
+2026-12-26T21:52:13Z cx-8 end ConductionNL/stackiq#3024 last task built in draft stackiq#3165, password hand-off next, claim kept
+- 2026-12-26T21:52:13Z cx-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/stackiq#3156,ConductionNL/stackiq#3024,ConductionNL/openregister#17294
