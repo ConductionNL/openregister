@@ -31,6 +31,9 @@ use PHPUnit\Framework\TestCase;
  * The person register settings.
  */
 #[CoversClass(FileSettingsHandler::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
 #[CoversClass(PersonRegisterSource::class)]
 #[UsesClass(CapacityPolicy::class)]
 #[UsesClass(OfficialsSource::class)]

@@ -47,6 +47,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
  * @covers \OCA\OpenRegister\Service\Anonymisation\BackendInfo
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators
  * @uses   \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform
  * @uses   \OCA\OpenRegister\Service\Anonymisation\BackendState
