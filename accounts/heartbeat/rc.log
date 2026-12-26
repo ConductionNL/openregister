@@ -310,3 +310,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T12:51:15Z rc-8 end ConductionNL/planninq#1770 PR #1773 into feature/refactoring clears the promotion's phpcs and phpmd findings
 2026-12-26T12:51:15Z rc-8 end ConductionNL/portaliq#5122 dependency story opened as stackiq#3104 (icon per app)
 - 2026-12-26T12:51:15Z rc-8 run-end 35m reason:other: assigned stories left all wait on reviews, real hosts, the laptop or a Ruben decision; PAT expires today stories:ConductionNL/larpinq#1476,ConductionNL/stackiq#3096,ConductionNL/planninq#1770,ConductionNL/portaliq#5030
+- 2026-12-26T12:53:20Z rc-4 run-end 35m reason:other: reviewed hermiq#2469 (CHANGES, too large); split portaliq#5348, opened pipelinq#5717 stories:ConductionNL/portaliq#5348,ConductionNL/pipelinq#5717
