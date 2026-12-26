@@ -67,3 +67,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T00:56:24Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T00:57:30Z bb-3 end ConductionNL/hermiq#2632 closed, PHPUnit leg green on promotion #2521
 - 2026-12-26T00:57:30Z bb-3 run-end 8m reason:other: stories picked were mostly assigned/too large to start in this run; only hermiq#2632 closed stories:ConductionNL/hermiq#2632
+2026-12-26T01:02:04Z bb-7 end ConductionNL/portaliq#5086 PR #5255 ready (greeting line facts, render matches PtStart, race fixed); reviewed .github#1217 APPROVE; shillinq#1101 refined into shillinq#4316, built, PR #4318 ready; new story .github#1220 (serve.sh workers)
+- 2026-12-26T01:02:04Z bb-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#5086,ConductionNL/.github#1217,ConductionNL/shillinq#4316,ConductionNL/.github#1220
