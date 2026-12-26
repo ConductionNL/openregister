@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 
@@ -45,7 +45,7 @@ use Symfony\Component\Workflow\Workflow;
 /**
  * Decides whether an enabled join step has to wait for tokens upstream.
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 final class FlowInclusiveJoin {
 
@@ -65,7 +65,7 @@ final class FlowInclusiveJoin {
 	 *
 	 * @return array<int, object> The transitions that may fire, in their order.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function ready(array $enabled, array $flow, Workflow $workflow, object $subject): array {
 		$joins = (new FlowMergeNodes())->waitingNodeIds(flow: $flow);
