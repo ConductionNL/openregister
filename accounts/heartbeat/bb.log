@@ -548,3 +548,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T22:34:55Z bb-3 run-end 38m reason:other: review queue worked, 26 PRs approved in total, nothing needed fixing; no story built (reviews come first) stories:filinq#3207,integriq#5375,integriq#5373,keepiq#2518,keepiq#2519,hermiq#2679,hermiq#2680,decidiq#3288,decidiq#3289,learniq#3659,launchpad#4755,launchpad#4778,launchpad#4779,larpinq#1489,opencatalogi#3951,pipelinq#5744-5748,pipelinq#5750,pipelinq#5751,pipelinq#5753-5756
 2026-12-26T22:44:12Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:02:21Z bb-7 end ConductionNL/shillinq#4396 merged main in, register conflict resolved as v0.7.7
+2026-12-26T23:02:21Z bb-7 end ConductionNL/portaliq#5104 PR #5476 paused-clock scenario test (bb-8 holds the story lock)
+2026-12-26T23:02:21Z bb-7 end ConductionNL/portaliq#5229 PRs #5478 and #5480 for two PtAccount gaps, claim kept
+- 2026-12-26T23:02:21Z bb-7 run-end 36m reason:other: next slice needs its behaviour verified first; progress noted on portaliq#5229 stories:ConductionNL/shillinq#4396,ConductionNL/portaliq#5104,ConductionNL/portaliq#5229
