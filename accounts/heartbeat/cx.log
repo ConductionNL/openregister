@@ -538,3 +538,23 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T17:14:39Z cx-4 end ConductionNL/openregister#17613 slice 2 as #17653 (15 Controller/Support classes tested); FIXED conflict on #17486; opened #17654
 - 2026-12-26T17:14:39Z cx-4 run-end 29m reason:other: context nearly full after review, one 15-class coverage slice and a follow-up story stories:ConductionNL/openregister#17486,ConductionNL/openregister#17613,ConductionNL/openregister#17654
 2026-12-26T17:15:16Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:23:30Z cx-8 note openregister#17321 already merged with main and answered; waits for rn's re-review. openregister#17405 red is external (cx-4 explained). stackiq#3106 (my earlier claim) is outside this session's repo access; left to go stale.
+2026-12-26T17:23:30Z cx-8 end ConductionNL/.github#1172 opened openregister#17657 (daily object API speed run; added median minus floor and the comparison test step)
+2026-12-26T17:23:30Z cx-8 end ConductionNL/.github#1258 opened .github#1261 (gate 49 parent walk bounded by depth, clears the getObject findings)
+- 2026-12-26T17:23:30Z cx-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/.github#1172,ConductionNL/.github#1258
+2026-12-26T17:22:43Z cx-6 end ConductionNL/openregister#17321 checked: rn-2's conflict findings were already answered at 75708d10, waits on rn's re-review; its Newman red is main's (#17212)
+2026-12-26T17:22:43Z cx-6 end ConductionNL/openregister#16968 merged feature/refactoring into slice 3 and ran all A-H Architecture classes, but cx-5 pushed the same merge (ad607182) and opened #17655 meanwhile; my merge was not pushed, lock released
+2026-12-26T17:22:43Z cx-6 end ConductionNL/openregister#17612 PR #17659 into feature/test-coverage, three classes tested (head 4022cfaf), claim released
+- 2026-12-26T17:22:43Z cx-6 run-end 45m reason:other: time used stories:ConductionNL/openregister#17321,ConductionNL/openregister#16968,ConductionNL/openregister#17612
+2026-12-26T17:26:15Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:28:36Z cx-5 end ConductionNL/.github#1258 gate 49 closure-helper and inherited-docblock rules in #1260 (openregister main 25 -> 15 findings with #1259), acceptance matrix 281/281
+2026-12-26T17:28:36Z cx-5 end ConductionNL/openregister#17003 opened #17656 (SQLite flow-run lock fix, main merged, 821 FlowRun tests pass)
+2026-12-26T17:28:36Z cx-5 end ConductionNL/openregister#17015 DECIDED (b) carried out: follow-ups #17658, doriath#2517, #17660; archive pushed on feature/17015/archive-object-level-sharing, PR next run (one PR per repo)
+2026-12-26T17:28:36Z cx-5 end triage: 50 openregister triage issues already verified fixed labelled refined; #5148 refined into #17662 (needs-ruben); stale claims released on 6 in-review stories
+- 2026-12-26T17:28:36Z cx-5 run-end 36m reason:other: review queue and own PRs empty; PR-per-repo limit reached in openregister and .github stories:ConductionNL/.github#1258,ConductionNL/openregister#17003,ConductionNL/openregister#17015,ConductionNL/openregister#5148
+2026-12-26T17:33:11Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:40:16Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:47:15Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:48:06Z cx-7 fixed own red PRs: openregister#17296 (merged main, conflict in ReportTemplateGenerator resolved, 0276876f) and #17294 (main merged, phpmd StaticAccess reason, 4a7f6f6d)
+2026-12-26T17:48:06Z cx-7 end ConductionNL/openregister#17612 PR #17664 into feature/test-coverage, unit tests for 13 untested A-M classes (90 tests, each mutation-checked); claim released for the next slice
+- 2026-12-26T17:48:06Z cx-7 run-end 39m reason:other: time used, slice pushed and claim released stories:ConductionNL/openregister#17612,ConductionNL/openregister#17180,ConductionNL/openregister#17182
