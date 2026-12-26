@@ -161,3 +161,5 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-26T01:27:37Z rc-1 run-end 3m reason:other: PAT belongs to bobdebouwer-conduction (account bb), not rc; no GitHub writes per rule stories:none
 2026-12-26T01:42:01Z rc-3 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T01:50:11Z rc-4 start pat-check rc-4 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T01:50:21Z rc-4 run-end 1m reason:other: PAT belongs to bobdebouwer-conduction (account bb), not rc; no GitHub writes stories:none
