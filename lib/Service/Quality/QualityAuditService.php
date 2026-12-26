@@ -32,7 +32,6 @@ namespace OCA\OpenRegister\Service\Quality;
 
 use DateTime;
 use DateTimeImmutable;
-use Generator;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Db\QualityAuditRun;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -53,13 +52,6 @@ class QualityAuditService {
 	 * @var int
 	 */
 	private const PAGE = 200;
-
-	/**
-	 * The failing records written per batch.
-	 *
-	 * @var int
-	 */
-	private const FAILURE_BATCH = 100;
 
 	/**
 	 * Who a scheduled run was started by.
@@ -92,6 +84,15 @@ class QualityAuditService {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The pass runner over this service's stores, evaluator and objects.
+	 *
+	 * @return QualityAuditPassRunner
+	 */
+	private function passes(): QualityAuditPassRunner {
+		return new QualityAuditPassRunner(evaluator: $this->evaluator, stores: $this->stores, objects: $this->objects);
+	}//end passes()
 
 	/**
 	 * Save an audit declaration, new or changed. A faulty one is refused naming each fault.
@@ -165,7 +166,7 @@ class QualityAuditService {
 		$run = $this->stores->runs->persist(run: $run);
 
 		try {
-			$result = $this->evaluated(audit: $audit, run: $run, now: $now);
+			$result = $this->passes()->evaluated(audit: $audit, run: $run, now: $now);
 		} catch (Throwable $e) {
 			$this->markFailed(run: $run);
 			throw $e;
@@ -230,52 +231,6 @@ class QualityAuditService {
 
 		return $this->stores->runs->persist(run: $run);
 	}//end finished()
-
-	/**
-	 * Evaluate the population into a stored run, writing its failures in batches.
-	 *
-	 * @param QualityAudit      $audit The audit.
-	 * @param QualityAuditRun   $run   The stored run.
-	 * @param DateTimeImmutable $now   The moment of the run.
-	 *
-	 * @return array{evaluated: int, score: float, verdict: string, failed: int} The outcome.
-	 */
-	private function evaluated(QualityAudit $audit, QualityAuditRun $run, DateTimeImmutable $now): array {
-		$runId  = (int)$run->getId();
-		$buffer = [];
-		$pass   = new QualityAuditPass(
-			audit: $audit->definition(),
-			now: $now,
-			startedBy: (string)$run->getStartedBy(),
-			onFailure: $this->failureSink(runId: $runId, buffer: $buffer)
-		);
-		$result = $this->evaluator->evaluate(pass: $pass, population: $this->population(audit: $audit));
-		if ($buffer !== []) {
-			$this->stores->runs->addFailures(runId: $runId, failures: $buffer);
-		}
-
-		return $result;
-	}//end evaluated()
-
-	/**
-	 * The failure callback of a pass: it buffers failing records and writes them a batch at a time.
-	 *
-	 * @param int                           $runId  The stored run's id.
-	 * @param array<int, array<mixed>>      $buffer The buffer, shared with the caller, which writes what is left.
-	 *
-	 * @return callable(array): void The callback.
-	 *
-	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
-	 */
-	private function failureSink(int $runId, array &$buffer): callable {
-		return function (array $failure) use (&$buffer, $runId): void {
-			$buffer[] = $failure;
-			if (count($buffer) >= self::FAILURE_BATCH) {
-				$this->stores->runs->addFailures(runId: $runId, failures: $buffer);
-				$buffer = [];
-			}
-		};
-	}//end failureSink()
 
 	/**
 	 * Run every scheduled audit that is due. One audit failing does not stop the rest.
@@ -466,48 +421,4 @@ class QualityAuditService {
 		return (string)$schedule;
 	}//end scheduleOf()
 
-	/**
-	 * The population of an audit, read a page at a time.
-	 *
-	 * The query runs without the caller's RBAC: an audit is declared and run
-	 * by an administrator over the whole population it names, and a scheduled
-	 * run has no caller at all. What it returns is identities and rule labels,
-	 * never the records' contents.
-	 *
-	 * @param QualityAudit $audit The audit.
-	 *
-	 * @return Generator<int, mixed> The members.
-	 *
-	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
-	 */
-	private function population(QualityAudit $audit): Generator {
-		$filters = self::populationFilters(audit: $audit);
-		$offset  = 0;
-		do {
-			$page = $this->objects->findAll(
-				config: ['filters' => $filters, 'limit' => self::PAGE, 'offset' => $offset],
-				_rbac: false,
-				_multitenancy: false
-			);
-			foreach ($page as $member) {
-				yield $member;
-			}
-
-			$offset += self::PAGE;
-		} while (count($page) === self::PAGE);
-	}//end population()
-
-	/**
-	 * The filters that select an audit's population: its own filters, narrowed to its register and schema.
-	 *
-	 * @param QualityAudit $audit The audit.
-	 *
-	 * @return array<string, mixed> The filters.
-	 */
-	private static function populationFilters(QualityAudit $audit): array {
-		return array_merge(
-			($audit->getFilters() ?? []),
-			['register' => $audit->getRegisterRef(), 'schema' => $audit->getSchemaRef()]
-		);
-	}//end populationFilters()
 }//end class
