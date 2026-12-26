@@ -65,11 +65,12 @@ class SourceUpdateCheckTest extends TestCase {
 	/**
 	 * The check over a preview that answers the given fresh properties.
 	 *
-	 * @param array<string, mixed> $fresh The fresh properties.
+	 * @param array<string, mixed> $fresh    The fresh properties.
+	 * @param array<string, string> $upstream The upstream facts the preview answers.
 	 *
 	 * @return SourceUpdateCheck The check.
 	 */
-	private function check(array $fresh): SourceUpdateCheck {
+	private function check(array $fresh, array $upstream=['version' => '2026-12-20', 'fetchedAt' => '2026-12-23T03:00:00+00:00', 'commit' => 'aaaaaaa']): SourceUpdateCheck {
 		$mapper = $this->createMock(SchemaMapperInterface::class);
 		$mapper->method('update')->willReturnCallback(function (Schema $schema): Schema {
 			$this->saved[] = $schema;
@@ -79,7 +80,7 @@ class SourceUpdateCheckTest extends TestCase {
 		$store->method('get')->willReturnCallback(static fn (string $id) => (new SchemaProviderPresets())->get($id));
 
 		$preview = $this->createMock(ProviderPreview::class);
-		$preview->method('draft')->willReturn(['properties' => $fresh, 'upstream' => ['version' => '2026-12-20', 'fetchedAt' => '2026-12-23T03:00:00+00:00', 'commit' => 'aaaaaaa']]);
+		$preview->method('draft')->willReturn(['properties' => $fresh, 'upstream' => $upstream]);
 
 		return new SourceUpdateCheck(new SourceCheckInputs($mapper, $store), $preview);
 	}//end check()
@@ -116,6 +117,24 @@ class SourceUpdateCheckTest extends TestCase {
 	}//end testARemovedPropertyIsBreaking()
 
 	/**
+	 * A format the source adds to an imported property tightens it, so the real classifier calls the update breaking.
+	 *
+	 * @return void
+	 */
+	public function testAnUpstreamFormatAdditionIsBreaking(): void {
+		$schema = new Schema();
+		$schema->setProperties(['postcode' => ['type' => 'string']]);
+		$schema->setConfiguration(['importSource' => ['provider' => 'don', 'reference' => 'api', 'baseline' => ['postcode' => ['type' => 'string']]]]);
+
+		$result = $this->check(['postcode' => ['type' => 'string', 'format' => 'regex']])->check($schema, new LastCheck('now'));
+
+		$this->assertSame(['postcode'], $result['diff']['changed']);
+		$this->assertSame('breaking', $result['classification']);
+		$this->assertSame(['postcode'], array_column($result['breaking'], 'property'));
+		$this->assertSame(['postcode' => ['type' => 'string']], $schema->getProperties());
+	}//end testAnUpstreamFormatAdditionIsBreaking()
+
+	/**
 	 * An unchanged source reports no change and leaves the mark off.
 	 *
 	 * @return void
@@ -144,4 +163,42 @@ class SourceUpdateCheckTest extends TestCase {
 
 		$this->assertSame([], $this->saved);
 	}//end testASchemaWithoutAProviderIsRefused()
+
+	/**
+	 * Scenario: Check for updates compares the migrated release to live.
+	 *
+	 * A schema the snapshot repair step migrated to `upstream.version` 27.01
+	 * keeps its baseline; the check against live 30.1 marks it changed and
+	 * diffs against that kept baseline, not against the local properties.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCheckForUpdatesComparesTheMigratedReleaseToLive(): void {
+		$schema = new Schema();
+		$schema->setProperties(['name' => ['type' => 'string'], 'birthDate' => ['type' => 'string']]);
+		$schema->setConfiguration(
+			[
+				'importSource' => [
+					'dialect' => 'schema.org',
+					'provider' => 'schemaorg',
+					'reference' => 'https://schema.org/Person',
+					'snapshotVersion' => 'schemaorg-current-https-27.01',
+					'upstream' => ['version' => '27.01'],
+					'baseline' => ['name' => ['type' => 'string'], 'birthDate' => ['type' => 'string']],
+				],
+			]
+		);
+
+		$fresh  = ['name' => ['type' => 'string'], 'birthDate' => ['type' => 'string'], 'pronouns' => ['type' => 'string']];
+		$result = $this->check(fresh: $fresh, upstream: ['version' => '30.1', 'fetchedAt' => '2026-12-24T03:00:00+00:00'])->check($schema, new LastCheck('now'));
+
+		$this->assertSame(['version' => '30.1', 'fetchedAt' => '2026-12-24T03:00:00+00:00', 'changed' => true], $result['upstream']);
+		$this->assertSame(['pronouns'], $result['diff']['added']);
+		$this->assertSame([], $result['diff']['removed']);
+		$this->assertSame('safe', $result['classification']);
+		$this->assertSame(['name' => ['type' => 'string'], 'birthDate' => ['type' => 'string']], $schema->getConfiguration()['importSource']['baseline']);
+		$this->assertSame(['at' => 'now', 'upstreamVersion' => '30.1', 'updateAvailable' => true], $schema->getConfiguration()['importSource']['lastCheck']);
+	}//end testCheckForUpdatesComparesTheMigratedReleaseToLive()
 }//end class

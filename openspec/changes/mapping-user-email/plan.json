@@ -1,0 +1,10 @@
+{
+    "change": "mapping-user-email",
+    "tracking_issue": 17175,
+    "feature_branch": "feature/17175/mapping-user-email",
+    "tasks": [
+        {"id": 1, "title": "Spec delta naming userEmail(id)", "done": true},
+        {"id": 2, "title": "userEmail(id) through IUserManager", "done": true},
+        {"id": 3, "title": "Unit tests for with, without and unknown e-mail", "done": true}
+    ]
+}

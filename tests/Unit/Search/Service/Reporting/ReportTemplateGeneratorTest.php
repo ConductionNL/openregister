@@ -190,6 +190,29 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertNull($this->runs[0]['query']->groupBy);
 	}//end testATotalSectionIsOneNumber()
 
+	/**
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	public function testASectionLimitedToAnotherSectionAndAShareOfItsSet(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			['key' => 'status', 'title' => 'Artikel 4', 'type' => 'metric', 'expression' => 'GROUPS(complete) / WITHIN(recentUsers) * 100'],
+			['key' => 'complete', 'type' => 'grouped', 'groupBy' => 'userId', 'filters' => ['kind' => 'completion'], 'within' => 'recentUsers'],
+			['key' => 'recentUsers', 'type' => 'grouped', 'groupBy' => 'userId', 'filters' => ['kind' => 'session']],
+		];
+		$groups = static fn (AggregationQuery $query): array => (($query->filter['kind'] ?? '') === 'session')
+			? [['key' => 'anna', 'value' => 3], ['key' => 'bram', 'value' => 1]]
+			: [['key' => 'anna', 'value' => 5], ['key' => 'cees', 'value' => 5]];
+
+		$rendered = $this->generator($groups)->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+		$report   = json_decode($rendered['bytes'], true);
+
+		$this->assertSame(['Artikel 4', 'complete', 'recentUsers'], array_column(array_column($report['widgets'], 'widget'), 'title'), 'the output keeps the template order');
+		$this->assertSame([['key' => 'anna', 'value' => 5]], $report['widgets'][1]['data']['groups']);
+		$this->assertSame(2, $report['widgets'][1]['data']['withinCount']);
+		$this->assertEquals(50.0, $report['widgets'][0]['data']['groups'][0]['value']);
+	}//end testASectionLimitedToAnotherSectionAndAShareOfItsSet()
+
 	public function testASectionNamesItsOwnSourceAndFilters(): void {
 		$template = $this->template();
 		$template['sections'] = [
@@ -251,6 +274,39 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$template['sections'] = [['key' => 'x', 'type' => 'grouped']];
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
+
+	public function testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused(): void {
+		foreach ([
+			['type' => 'grouped', 'groupBy' => 'category', 'columnBy' => 'category'],
+			['type' => 'grouped', 'groupBy' => 'category', 'columnBy' => ''],
+			['type' => 'total', 'columnBy' => 'month'],
+		] as $section) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'x'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+				$this->fail('columnBy should be refused');
+			} catch (InvalidArgumentException $exception) {
+				$this->assertStringContainsString('columnBy', $exception->getMessage());
+			}
+		}
+	}//end testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused()
+
+	public function testATemplateWithAnAudienceIsRefusedWhenNobodyCanDecideWhoIsInIt(): void {
+		$template = $this->template();
+		$template['audience'] = ['groups' => ['controllers']];
+
+		$this->expectException(\OCA\OpenRegister\Exception\NotAuthorizedException::class);
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}//end testATemplateWithAnAudienceIsRefusedWhenNobodyCanDecideWhoIsInIt()
+
+	public function testAMalformedFalsyAudienceIsRefusedNotIgnored(): void {
+		$template = $this->template();
+		$template['audience'] = false;
+
+		$this->expectException(\OCA\OpenRegister\Exception\NotAuthorizedException::class);
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}//end testAMalformedFalsyAudienceIsRefusedNotIgnored()
 
 	public function testASectionWithoutRegisterOrSchemaIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);

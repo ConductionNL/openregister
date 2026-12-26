@@ -493,8 +493,8 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * @throws MappingRejected When the template calls `fail(reason)`.
 	 * @throws Exception       When the template fails to render
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MappingRejected::foundIn() is a stateless lookup over the error chain.
 	 */

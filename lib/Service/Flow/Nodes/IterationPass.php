@@ -63,6 +63,18 @@ final class IterationPass {
 	}//end index()
 
 	/**
+	 * Whether the source of this pass runs against the items that entered the loop: on the first pass,
+	 * and on every pass when paging by cursor, so the source renders the same query on every page.
+	 *
+	 * @return bool True when it does.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	public function carriesInput(): bool {
+		return $this->cursor !== null || $this->index() === 0;
+	}//end carriesInput()
+
+	/**
 	 * The context the source runs in: paging by cursor, it alone gets the cursor.
 	 *
 	 * @return array<string, mixed> The source's context.

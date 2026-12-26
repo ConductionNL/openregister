@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Each test names the trap it closes; each failed on the engine before the fix.
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 class MappingServiceEngineTrapsTest extends TestCase {
 

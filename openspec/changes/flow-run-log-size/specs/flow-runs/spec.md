@@ -114,6 +114,7 @@ A step's trace entry (`input` and `output` in the run's `log`) samples at most f
 - THEN `input.items[0]` and `output.items[0]` are markers with `_logTruncated: true` and the item's byte size
 - AND `input.count` and `output.count` are 1
 - AND the entry takes less than 32 KB
+- @e2e exclude engine-internal trace entry; asserted by phpunit:Service\Flow\FlowWalkHopEntriesTest::testAPageSizedItemIsTracedAsAMarker
 
 #### Scenario: A normal item is traced whole
 - GIVEN a step whose items are each under 16 KB

@@ -57,8 +57,8 @@ final class FlowRunServiceRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(8, $declared);
+		$this->assertCount(9, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(8, (new ReflectionClass(FlowRunServiceInterface::class))->getMethods());
+		$this->assertCount(9, (new ReflectionClass(FlowRunServiceInterface::class))->getMethods());
 	}
 }

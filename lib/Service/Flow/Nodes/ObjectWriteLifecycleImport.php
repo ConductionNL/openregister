@@ -146,13 +146,38 @@ final class ObjectWriteLifecycleImport {
 			throw new RuntimeException($this->l10n->t('This object-write step imports lifecycle states, and this OpenRegister cannot.'));
 		}
 
-		$this->platform->lifecycleMove->moveOffTheEdges(
+		$this->platform->lifecycleMove->moveOffTheEdgesWith(
 			objectId: (string)$item->matched->getUuid(),
-			toState: $target,
-			app: self::APP,
-			reason: $this->reason(context: $plan->context)
+			move: [
+				'toState' => $target,
+				'app' => self::APP,
+				'reason' => $this->reason(context: $plan->context),
+				'with' => $this->edgeFields(plan: $plan, item: $item),
+			]
 		);
 	}//end beforeUpdate()
+
+	/**
+	 * The fields of the incoming payload that pick the object's lifecycle edges: the properties
+	 * `edges.match` reads and the `edges.pin` property.
+	 *
+	 * An import that changes a case's type must have the new state judged by the new type's
+	 * edges, so these fields move with the state.
+	 *
+	 * @param ObjectWritePlan $plan The write's plan: its schema's lifecycle.
+	 * @param ObjectWriteItem $item The item: its incoming payload.
+	 *
+	 * @return array<string, mixed> The fields, as the payload carries them.
+	 *
+	 * @spec openspec/changes/lifecycle-import-moves-with-its-fields/specs/object-lifecycle/spec.md
+	 */
+	private function edgeFields(ObjectWritePlan $plan, ObjectWriteItem $item): array {
+		$edges = (array)((($plan->schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? [])['edges'] ?? []);
+		$names = array_merge(array_values((array)($edges['match'] ?? [])), [(string)($edges['pin'] ?? '')]);
+		$names = array_filter(array_map('strval', $names), static fn (string $name): bool => $name !== '');
+
+		return array_intersect_key($item->payload, array_flip($names));
+	}//end edgeFields()
 
 	/**
 	 * The state the payload moves the matched object to, or null when the schema has no lifecycle or the state stays.

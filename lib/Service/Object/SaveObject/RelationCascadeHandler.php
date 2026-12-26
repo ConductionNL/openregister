@@ -26,8 +26,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -60,13 +58,6 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 	public const SYSTEM_SCOPE = ['_rbac' => false, '_multitenancy' => false];
 
 	/**
-	 * Object entity data mapper.
-	 *
-	 * @var MagicObjectFinderInterface
-	 */
-	private readonly MagicObjectFinderInterface $objectEntityMapper;
-
-	/**
 	 * Schema mapper for schema operations.
 	 *
 	 * @var SchemaMapperInterface
@@ -83,7 +74,7 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 	/**
 	 * Constructor for RelationCascadeHandler.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and object mappers.
+	 * @param SchemaCatalogInterface $catalog The register and schema mappers.
 	 * @param LoggerInterface        $logger  Logger interface for logging operations.
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
@@ -92,9 +83,8 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 		SchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->objectEntityMapper = $catalog->tables();
-		$this->schemaMapper       = $catalog->schemas();
-		$this->registerMapper     = $catalog->registers();
+		$this->schemaMapper   = $catalog->schemas();
+		$this->registerMapper = $catalog->registers();
 	}//end __construct()
 
 	/**
@@ -467,170 +457,6 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 			|| str_contains($value, '/api/') === true
 			|| (is_numeric($value) === true && (int)$value > 0);
 	}//end isReference()
-
-	/**
-	 * Updates object relations by resolving references to actual object UUIDs.
-	 *
-	 * This method walks through the object data and replaces references
-	 * (URLs, IDs) with the corresponding object UUIDs.
-	 *
-	 * @param ObjectEntity $objectEntity The object entity being updated.
-	 * @param RelationScan $scan         The object data containing relations, and the schema for validation.
-	 *
-	 * @return ObjectEntity The updated object entity.
-	 *
-	 * @spec openspec/specs/linked-entity-types/spec.md
-	 */
-	public function updateObjectRelations(ObjectEntity $objectEntity, RelationScan $scan): ObjectEntity {
-		// Scan for relations.
-		$relations = $this->scanForRelations(scan: $scan);
-
-		if (empty($relations) === true) {
-			return $objectEntity;
-		}
-
-		$objectData = $objectEntity->getObject();
-
-		// Resolve each relation.
-		foreach ($relations as $relationPath) {
-			$this->resolveRelationPath(objectData: $objectData, relationPath: $relationPath);
-		}
-
-		$objectEntity->setObject($objectData);
-
-		return $objectEntity;
-	}//end updateObjectRelations()
-
-	/**
-	 * Resolves a relation path in object data.
-	 *
-	 * @param array $objectData The object data (passed by reference).
-	 * @param string $relationPath The dot-notation path to the relation.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/linked-entity-types/spec.md
-	 */
-	private function resolveRelationPath(array &$objectData, string $relationPath): void {
-		$parts = explode('.', $relationPath);
-		$lastKey = array_pop($parts);
-		$current = &$objectData;
-
-		// Navigate to the parent of the target property.
-		foreach ($parts as $part) {
-			if (isset($current[$part]) === false) {
-				return;
-			}
-
-			$current = &$current[$part];
-		}
-
-		if (isset($current[$lastKey]) === true) {
-			$current[$lastKey] = $this->resolvedValue(value: $current[$lastKey]);
-		}
-	}//end resolveRelationPath()
-
-	/**
-	 * A value with its references resolved to UUIDs: a list keeps only what resolves, a string what resolves or
-	 * itself, anything else itself.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return mixed
-	 */
-	private function resolvedValue(mixed $value): mixed {
-		if (is_array($value) === true) {
-			return $this->resolvedList(references: $value);
-		}
-
-		if (is_string($value) === true) {
-			return $this->extractUuidFromReference(reference: $value) ?? $value;
-		}
-
-		return $value;
-	}//end resolvedValue()
-
-	/**
-	 * The UUIDs the string items of a list resolve to, in order; items that do not resolve are dropped.
-	 *
-	 * @param array $references The list items.
-	 *
-	 * @return list<string>
-	 */
-	private function resolvedList(array $references): array {
-		$resolved = [];
-		foreach ($references as $ref) {
-			if (is_string($ref) === false) {
-				continue;
-			}
-
-			$uuid = $this->extractUuidFromReference(reference: $ref);
-			if ($uuid !== null) {
-				$resolved[] = $uuid;
-			}
-		}
-
-		return $resolved;
-	}//end resolvedList()
-
-	/**
-	 * Extracts UUID from a reference string.
-	 *
-	 * @param string $reference The reference string.
-	 *
-	 * @return string|null The extracted UUID or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::isValid is standard Symfony UID pattern
-	 *
-	 * @spec openspec/specs/linked-entity-types/spec.md
-	 */
-	private function extractUuidFromReference(string $reference): ?string {
-		if (Uuid::isValid($reference) === true) {
-			return $reference;
-		}
-
-		if (is_numeric($reference) === true) {
-			return $this->uuidOfObjectId(id: (int)$reference);
-		}
-
-		$tail = $this->objectUrlTail(reference: $reference);
-		if (Uuid::isValid($tail) === true) {
-			return $tail;
-		}
-
-		return null;
-	}//end extractUuidFromReference()
-
-	/**
-	 * The UUID of the object with a numeric id, or null when there is none.
-	 *
-	 * @param int $id The object id.
-	 *
-	 * @return string|null
-	 */
-	private function uuidOfObjectId(int $id): ?string {
-		try {
-			return $this->objectEntityMapper->find($id)->getUuid();
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-	}//end uuidOfObjectId()
-
-	/**
-	 * What follows the single `/objects/` of a URL, without surrounding slashes; '' when there is not exactly one.
-	 *
-	 * @param string $reference The reference string.
-	 *
-	 * @return string
-	 */
-	private function objectUrlTail(string $reference): string {
-		$parts = explode('/objects/', $reference);
-		if (count($parts) !== 2) {
-			return '';
-		}
-
-		return trim($parts[1], '/');
-	}//end objectUrlTail()
 
 	/**
 	 * Cascades object creation for inversedBy properties.

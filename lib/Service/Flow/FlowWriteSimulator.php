@@ -50,14 +50,41 @@ final class FlowWriteSimulator {
 			return ['items' => null, 'preview' => [], 'error' => $error->getMessage()];
 		}
 
-		$counts = (new FlowWriteOutcomes())->countOwnItems(items: $items, inherited: $call->items);
-		$report = ($call->context[FlowStepReport::CONTEXT_KEY] ?? null);
-		if ($report instanceof FlowStepReport) {
-			$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: $counts);
-		}
+		$counts = $this->outcomes(call: $call, items: $items);
 
 		return ['items' => $items, 'preview' => $this->preview(node: $node, counts: $counts), 'error' => null];
 	}//end simulate()
+
+	/**
+	 * The outcomes of a simulated step, kept in its report.
+	 *
+	 * A step that reported outcomes of its own (a sub-flow adding up what its children
+	 * would write, a repeat step adding up its passes) keeps them; for any other step the
+	 * outcomes are counted from the write records its items gained.
+	 *
+	 * @param FlowNodeCall $call  The step's call.
+	 * @param array        $items The simulated items.
+	 *
+	 * @return array<string, int> The outcome counts.
+	 *
+	 * @spec openspec/changes/dry-run-sub-flow-outcomes/specs/flow-run-outcome-summary/spec.md
+	 */
+	private function outcomes(FlowNodeCall $call, array $items): array {
+		$report = ($call->context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if ($report instanceof FlowStepReport === false) {
+			$report = null;
+		}
+
+		$reported = $report?->value(key: FlowWriteOutcomes::REPORT_KEY);
+		if (is_array($reported) === true) {
+			return $reported;
+		}
+
+		$counts = (new FlowWriteOutcomes())->countOwnItems(items: $items, inherited: $call->items);
+		$report?->put(key: FlowWriteOutcomes::REPORT_KEY, value: $counts);
+
+		return $counts;
+	}//end outcomes()
 
 	/**
 	 * The preview of a simulated step.

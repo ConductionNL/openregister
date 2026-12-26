@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
  * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
  * @uses \OCA\OpenRegister\Service\PropertyRbacRules
+ * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
+ * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
  * @uses \OCA\OpenRegister\Service\Rbac\AggregateVisibility
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks

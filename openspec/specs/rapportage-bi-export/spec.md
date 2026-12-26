@@ -148,6 +148,7 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 - @e2e exclude covered by tests/Unit/Controller/ObjectExportControllerTest.php::testExportReturnsOdsWithTheSameSheetAsExcel (phpunit)
 
 #### Scenario: Export entire register to multi-sheet Excel
+<!-- @e2e exclude covered by PHPUnit ExportServiceTest::testExportToExcelWithRegisterExportsAllSchemas (one sheet per schema, titled with the slug) and ::testExportToCsvThrowsForMultipleSchemas (CSV refuses a multi-schema export). DRIFT: there is no ODS exporter, so the ODS clause is not asserted (phpunit). -->
 - **GIVEN** register `gemeente-register` with schemas `personen` (500 objects) and `adressen` (800 objects)
 - **WHEN** the user exports the register without specifying a schema
 - **THEN** `ExportService::exportToExcel()` SHALL create one sheet per schema (per existing `populateSheet()`)
@@ -344,6 +345,7 @@ The system MUST generate audit reports from the existing `AuditTrailMapper` data
 - **WHEN** the audit report includes a summary section
 - **THEN** the summary MUST include action distribution as already computed by `DashboardService::getAuditTrailActionDistribution()`
 - **AND** the most active objects list as computed by `DashboardService::getMostActiveObjects()`
+- @e2e exclude covered by tests/Unit/Service/Audit/AuditReportTest.php::testTheSummaryCountsActionsAndTheMostActiveObjectsFromTheListedRows (phpunit)
 
 #### Scenario: User activity audit report
 @e2e exclude an HTTP contract (userId-filtered entries and summary from GET /api/reports/audit) with no screen of its own; asserted by PHPUnit
@@ -621,6 +623,24 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **AND** the loader MUST NOT bypass those filters (preventing cross-tenant render exfiltration by guessing identifiers)
 - @e2e exclude {a load rule with no screen of its own; asserted by phpunit:Search\Controller\ReportsControllerTest::testTheDashboardIsLoadedWithRbacAndMultitenancyOn (render and preview both call MagicMapper::find with _rbac and _multitenancy true; mutation: _multitenancy false turns it red), plus testRenderLoadsNumericIdAsIntAndLowercasesTheFormat / testRenderLoadsAUuidAsAString for the id and uuid forms}
 
+### Requirement: Report templates MUST accept run-time parameters bound into their filters
+A template MAY declare `parameters` (`name`, `type` of string, integer, number, boolean or date, `required`, `default`). A filter value of the form `{"$param": "<name>"}` in the data source or in a section is replaced by the typed value at render time. A value MUST NOT be spliced into text.
+
+#### Scenario: Parameter bound into a filter
+- GIVEN a template with parameter `caseType` used in its data source filter
+- WHEN it renders with `caseType=X`
+- THEN only objects of case type X are counted
+
+#### Scenario: Missing or invalid parameter
+- GIVEN a required parameter
+- WHEN a render omits it or passes a value of the wrong type
+- THEN the render is refused with a message naming the parameter
+
+#### Scenario: Scheduled run with parameters
+- GIVEN a scheduled run of the template
+- WHEN the schedule stores parameter values
+- THEN each run uses them
+
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
 - **Cross-register reporting**: GraphQL API ([`lib/Service/GraphQL/`](../../../lib/Service/GraphQL/)) auto-generates a schema spanning every register, supports cross-register queries with filter operators (`gte`, `lte`, `eq`, `in`), pagination, RBAC, and multi-tenancy.
@@ -637,7 +657,7 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **OData v4**: [`ODataController`](../../../lib/Search/Controller/ODataController.php) over [`ODataService`](../../../lib/Search/Service/OData/ODataService.php) and [`ODataQueryTranslator`](../../../lib/Search/Service/OData/ODataQueryTranslator.php): `GET /api/odata` (service document), `/api/odata/$metadata` (CSDL) and `/api/odata/{register}/{schema}` (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`, `@odata.nextLink`), read through `searchObjectsPaginated()` with RBAC, multi-tenancy, property rules and doelbinding. GraphQL stays available beside it.
 - **Sync and BI options on the object list**: [`ListingSyncParams`](../../../lib/Controller/Support/ListingSyncParams.php): `_cursor` / `_nextCursor` keyset paging by UUID, the `If-Modified-Since` header, and `_format=jsonl` (`application/x-ndjson`, streamed 500 rows at a time).
 - **Calculated metrics**: report template sections of type `metric` evaluate [`ReportMetricExpression`](../../../lib/Search/Service/Reporting/ReportMetricExpression.php); `DATEDIFF` is answered by [`ReportDateDifference`](../../../lib/Search/Service/Reporting/ReportDateDifference.php) over rows read by [`ReportRowReader`](../../../lib/Search/Service/Reporting/ReportRowReader.php).
-- **Woo transparency**: [`WooReportController`](../../../lib/Search/Controller/WooReportController.php) over [`WooComplianceReport`](../../../lib/Search/Service/Reporting/WooComplianceReport.php): `GET /api/reports/woo-compliance` (figures per TOOI category, the annual report through the report writers, and the publication package).
+- **Woo transparency**: [`TransparencyReportController`](../../../lib/Search/Controller/TransparencyReportController.php) over [`TransparencyComplianceReport`](../../../lib/Search/Service/Reporting/TransparencyComplianceReport.php): `GET /api/reports/woo-compliance` (figures per TOOI category, the annual report through the report writers, and the publication package).
 
 ## Standards & References
 - **ISO 32000 (PDF specification)** — for PDF report generation

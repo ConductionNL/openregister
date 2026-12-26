@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 69221,
+	'jsonSize' => 69239,
 	'entries'  => [
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\ReportRenderJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\ReportRenderJob', 'eager' => false, 'service' => true],
@@ -220,7 +220,7 @@ return [
 		'OCA\\OpenRegister\\Controller\\AggregationController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\AggregationController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\ReportTemplateController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\ReportTemplateController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\CrossRegisterReportController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\CrossRegisterReportController', 'eager' => false, 'service' => true],
-		'OCA\\OpenRegister\\Controller\\WooReportController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\WooReportController', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Controller\\TransparencyReportController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\TransparencyReportController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\ODataController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\ODataController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\ContactSearchController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\ContactSearchController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\DashboardController' => ['class' => 'OCA\\OpenRegister\\Search\\Controller\\DashboardController', 'eager' => false, 'service' => true],
