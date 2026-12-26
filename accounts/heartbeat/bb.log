@@ -568,3 +568,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T23:36:39Z bb-3 run-end 40m reason:other: review queue list timed out after 13 reviews; no building started stories:none
 2026-12-26T23:44:38Z bb-4 end reviews: hermiq#2686 APPROVE, hermiq#2688 APPROVE, decidiq#3304 APPROVE, decidiq#3305 APPROVE, decidiq#3298 APPROVE, thematiq#3738 APPROVE, thematiq#3824 APPROVE, thematiq#3841 CHANGES, pipelinq#5797 APPROVE
 - 2026-12-26T23:44:38Z bb-4 run-end 46m reason:other: review queue worked, many reviews already claimed by other workers stories:none
+2026-12-26T23:47:20Z bb-5 end ConductionNL/portaliq#5268 no new work; story waits on review of portaliq#5013, #5386, #5437 and pipelinq#5826, #5833
+- 2026-12-26T23:47:20Z bb-5 run-end 40m reason:other: 9 reviews approved (stackiq#3159, thematiq#3839 and #3838, shillinq#4454, #4455, #4457, #4430, integriq#5378); the rest of the review queue was claimed by other workers, my stories wait on review stages stories:ConductionNL/portaliq#5268
