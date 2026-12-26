@@ -248,6 +248,10 @@ class SchemaProvidersControllerTest extends TestCase {
 		$this->assertSame(422, $bad->getStatus());
 		$this->assertSame('invalid_setting', $bad->getData()['error']);
 		$this->assertSame('true', $this->values['schema_import_nightly_check']);
+
+		$this->params = [];
+		$this->assertSame(422, $this->controller(admin: true)->nightlyCheck()->getStatus());
+		$this->assertSame('true', $this->values['schema_import_nightly_check']);
 	}//end testNightlyCheckSwitchWritesTheSetting()
 
 	/**

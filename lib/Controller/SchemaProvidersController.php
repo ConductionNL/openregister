@@ -161,7 +161,13 @@ class SchemaProvidersController extends Controller {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
 	 */
 	public function nightlyCheck(): JSONResponse {
-		$enabled = filter_var($this->body()['enabled'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		// A missing or empty value is refused too: filter_var() reads null and '' as false.
+		$raw     = $this->body()['enabled'] ?? null;
+		$enabled = null;
+		if ($raw !== null && $raw !== '') {
+			$enabled = filter_var($raw, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		}
+
 		if ($enabled === null) {
 			return $this->failure(error: ['invalid_setting', Http::STATUS_UNPROCESSABLE_ENTITY], message: 'enabled: use true or false');
 		}
