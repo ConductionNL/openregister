@@ -45,6 +45,8 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
+use OCA\OpenRegister\Db\MagicMapper\ScanLifecyclePredicate;
+use OCA\OpenRegister\Db\MagicMapper\ScanOrganisationPredicate;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -3298,15 +3300,12 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return void
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScanLifecyclePredicate is a stateless renderer of the shared scan defaults
 	 */
 	private function addLifecyclePredicates(NativeAggregationQuery $query, Schema $schema): void {
-		foreach (['_deleted', '_archived'] as $column) {
-			if ($query->isPostgres() === true) {
-				$query->where(predicate: "({$column} IS NULL OR {$column} = 'null'::jsonb)");
-				continue;
-			}
-
-			$query->where(predicate: "({$column} IS NULL OR {$column} = 'null' OR {$column} = '')");
+		foreach (ScanLifecyclePredicate::all(postgres: $query->isPostgres()) as $predicate) {
+			$query->where(predicate: $predicate->sql);
 		}
 
 		$this->addDraftPredicate(query: $query, schema: $schema);
@@ -3475,50 +3474,21 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return bool False for a mode this SQL cannot express, which the caller refuses
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScanOrganisationPredicate is a stateless renderer of the shared organisation boundary
 	 */
 	private static function addOrganisationPredicate(NativeAggregationQuery $query, array $orgScope): bool {
-		$orgColumn = $query->quoted(column: '_organisation');
-		return match ($orgScope['mode']) {
-			OrganisationScopeResolverInterface::SCOPE_ALL => true,
-			OrganisationScopeResolverInterface::SCOPE_NONE => self::addOrganisationWhere(query: $query, predicate: '1 = 0'),
-			OrganisationScopeResolverInterface::SCOPE_NULL_ONLY => self::addOrganisationWhere(query: $query, predicate: $orgColumn.' IS NULL'),
-			OrganisationScopeResolverInterface::SCOPE_IN,
-			OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL => self::addOrganisationInPredicate(query: $query, orgScope: $orgScope),
-			default => false,
-		};
-	}//end addOrganisationPredicate()
-
-	/**
-	 * Add an organisation predicate without bindings.
-	 *
-	 * @param NativeAggregationQuery $query     The query being built
-	 * @param string                 $predicate The predicate
-	 *
-	 * @return bool Always true: the mode is expressed
-	 */
-	private static function addOrganisationWhere(NativeAggregationQuery $query, string $predicate): bool {
-		$query->where(predicate: $predicate);
-		return true;
-	}//end addOrganisationWhere()
-
-	/**
-	 * Add the `IN` organisation predicate, with the org-less rows for SCOPE_IN_OR_NULL.
-	 *
-	 * @param NativeAggregationQuery                         $query    The query being built
-	 * @param array{mode: string, uuids: array<int, string>} $orgScope The organisation scope
-	 *
-	 * @return bool Always true: the mode is expressed
-	 */
-	private static function addOrganisationInPredicate(NativeAggregationQuery $query, array $orgScope): bool {
-		$orgColumn = $query->quoted(column: '_organisation');
-		$inClause  = $orgColumn.' IN ('.self::placeholders(count: count($orgScope['uuids'])).')';
-		if ($orgScope['mode'] === OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL) {
-			$inClause = '('.$inClause.' OR '.$orgColumn.' IS NULL)';
+		$predicate = ScanOrganisationPredicate::forScope(scope: $orgScope, column: $query->quoted(column: '_organisation'));
+		if ($predicate === null) {
+			return false;
 		}
 
-		$query->where(predicate: $inClause, bindings: array_values($orgScope['uuids']));
+		if ($predicate->sql !== '') {
+			$query->where(predicate: $predicate->sql, bindings: $predicate->bindings);
+		}
+
 		return true;
-	}//end addOrganisationInPredicate()
+	}//end addOrganisationPredicate()
 
 	/**
 	 * A comma-separated list of `count` placeholders.
