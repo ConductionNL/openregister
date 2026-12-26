@@ -392,3 +392,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T13:31:58Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T13:36:20Z jc-2 end ConductionNL/openregister#16887,#16888 still red on gate 53/101 faults; fixes are .github#1250 (author is account jc, needs another account's review) and #1164 (bot-authored, needs hand merge); no eligible review, stories checked were done or blocked on unmerged sparql PRs
 - 2026-12-26T13:36:20Z jc-2 run-end 16m reason:other: nothing buildable without colliding; own PRs blocked on .github#1250/#1164 stories:none
+2026-12-26T13:37:52Z jc-8 end ConductionNL/openregister#16981 CorrectionService 18->12 in PR #17550
+- 2026-12-26T13:37:52Z jc-8 run-end 29m reason:other: time used, next class too large for the minutes left stories:ConductionNL/openregister#16981
