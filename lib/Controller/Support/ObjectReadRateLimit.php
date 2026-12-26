@@ -82,7 +82,10 @@ final class ObjectReadRateLimit {
 	}//end refusal()
 
 	/**
-	 * The user rate limit ObjectsController::index() declares, or null.
+	 * The finite user rate limit ObjectsController::index() declares, or null.
+	 *
+	 * A PHP_INT_MAX limit only keeps a signed-in caller off the anonymous per-IP
+	 * bucket (core falls back to it), so it counts as no limit and nothing is counted.
 	 *
 	 * @return UserRateLimit|null The limit.
 	 *
@@ -94,6 +97,11 @@ final class ObjectReadRateLimit {
 			return null;
 		}
 
-		return $attributes[0]->newInstance();
+		$limit = $attributes[0]->newInstance();
+		if ($limit->getLimit() === PHP_INT_MAX) {
+			return null;
+		}
+
+		return $limit;
 	}//end indexUserRateLimit()
 }//end class

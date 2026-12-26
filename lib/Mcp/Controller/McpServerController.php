@@ -43,6 +43,7 @@ use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
@@ -376,6 +377,7 @@ class McpServerController extends Controller {
 	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
 	#[AnonRateLimit(limit: 60, period: 60)]
+	#[UserRateLimit(limit: PHP_INT_MAX, period: 60)]
 	public function protectedResource(): JSONResponse {
 		$document = $this->protectedResource?->document();
 		if ($document === null) {
