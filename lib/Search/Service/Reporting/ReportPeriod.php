@@ -67,6 +67,19 @@ final class ReportPeriod {
 	}//end __construct()
 
 	/**
+	 * This period read on a render date.
+	 *
+	 * @param DateTimeImmutable $today The render date `TODAY` reads.
+	 *
+	 * @return ReportReadWindow
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function readWindow(DateTimeImmutable $today): ReportReadWindow {
+		return new ReportReadWindow(period: $this, today: $today);
+	}//end readWindow()
+
+	/**
 	 * The same days one year earlier.
 	 *
 	 * @return self
