@@ -1582,3 +1582,21 @@
 2026-12-26T12:43:16Z larpinq feature/refactoring #1474 held: new red: PHP Quality (phpcs) PHP Quality (phpmd);
 2026-12-26T12:43:32Z planninq feature/refactoring #1769 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan);
 2026-12-26T12:43:44Z versioniq feature/refactoring #1246 held: new red: PHP Quality (psalm) Quality Report;
+2026-12-26T13:40:41Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T13:41:02Z integriq feature/refactoring #5224 held: new red: PHP Quality (phpcs);
+2026-12-26T13:41:08Z integriq feature/refactoring #5224 red told on integriq#5155 (story #5330)
+2026-12-26T13:41:24Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T13:41:43Z learniq feature/refactoring #3648 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T13:41:49Z portaliq feature/refactoring #4846 held: new red: Hydra Gates;
+2026-12-26T13:41:52Z portaliq feature/refactoring #4846 red told on portaliq#5080 (story #5198)
+2026-12-26T13:42:08Z humaniq feature/refactoring #1789 held: new red: PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2026-12-26T13:42:35Z filinq feature/test-coverage #3007 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T13:42:48Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpstan);
+2026-12-26T13:43:03Z keepiq feature/refactoring #2509 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T13:43:25Z opencatalogi feature/refactoring #3942 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T13:43:49Z buildiq feature/refactoring #2539 held: needs-review: needs a reviewer (author coordinator, head 5e5b917d)
+2026-12-26T13:44:02Z hermiq feature/refactoring #2666 held: new red: PHP Quality (psalm);
+2026-12-26T13:44:24Z launchpad feature/refactoring #4755 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T13:44:27Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
+2026-12-26T13:44:32Z launchpad feature/test-coverage #4756 held: new red: Vue Quality (eslint);
+2026-12-26T13:44:43Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
