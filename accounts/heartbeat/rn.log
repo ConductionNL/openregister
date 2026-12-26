@@ -112,3 +112,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T18:43:41Z rn-7 run-end 28m reason:other: the reviews left in the queue are 1,400+ lines each and too much context is used to read one in full stories:ConductionNL/integriq#5350,ConductionNL/planninq#1741,ConductionNL/shillinq#4391
 2026-12-26T18:48:21Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T18:53:18Z rn-2 end review 9 reviews: openregister#17667,#17671,#17670 filinq#3205 thematiq#3824,#3827,#3825 shillinq#4405 approved; humaniq#1806 conflict fixed and handed back
+- 2026-12-26T18:53:18Z rn-2 run-end 20m reason:context-full stories:none (review-only run)
