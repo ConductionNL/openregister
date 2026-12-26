@@ -284,3 +284,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T11:46:08Z rc-3 end ConductionNL/hermiq#2469 skipped review (about 10k changed lines, over the 1,500 limit); promo PRs openregister#16482 held by another reviewer, shillinq#4209 approved and waiting on queued CI
 - 2026-12-26T11:46:08Z rc-3 run-end 8m reason:context-budget-stop stories:none
 2026-12-26T11:50:01Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T12:18:08Z rc-4 run-end 30m reason:pr-approved stories:ConductionNL/versioniq#1247
