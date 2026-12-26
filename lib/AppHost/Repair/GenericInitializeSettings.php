@@ -293,7 +293,7 @@ class GenericInitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	protected function manifestDescription(): ?string {
+	protected function manifestDescription(): string|null {
 		$manifestPath = $this->readableManifestPath();
 		if ($manifestPath === null) {
 			return null;

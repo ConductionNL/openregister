@@ -365,4 +365,49 @@ class McpToolsServiceTest extends TestCase {
 		$this->assertSame(['ran' => true], $result['result']);
 
 	}//end testAddProviderToolBecomesCallable()
+
+	/**
+	 * A second provider class of the same app is kept next to the first.
+	 *
+	 * @spec openspec/changes/mcp-provider-per-class/specs/mcp-discovery/spec.md
+	 */
+	public function testAddProviderKeepsASecondProviderClassOfTheSameApp(): void {
+		$workspace = $this->stubProvider('pipelinq', [$this->descriptor('pipelinq.workspace_find')]);
+		$service = new McpToolsService([$workspace], $this->logger);
+
+		$crm = new class implements IMcpToolProvider {
+			public function getAppId(): string {
+				return 'pipelinq';
+			}
+
+			public function getTools(): array {
+				return [['id' => 'pipelinq.leads_find', 'name' => 'leads_find', 'description' => 'Find leads', 'inputSchema' => ['type' => 'object']]];
+			}
+
+			public function invokeTool(string $toolId, array $arguments): array {
+				return ['ran' => $toolId];
+			}
+		};
+		$service->addProvider($crm);
+
+		$this->assertCount(2, $service->getProviders());
+		$this->assertSame(
+			['pipelinq.workspace_find', 'pipelinq.leads_find'],
+			array_column($service->listTools()['tools'], 'id')
+		);
+	}//end testAddProviderKeepsASecondProviderClassOfTheSameApp()
+
+	/**
+	 * The same provider registered twice (event and the app's own boot) is kept once.
+	 *
+	 * @spec openspec/changes/mcp-provider-per-class/specs/mcp-discovery/spec.md
+	 */
+	public function testAddProviderKeepsTheSameProviderOnce(): void {
+		$provider = $this->stubProvider('pipelinq', [$this->descriptor('pipelinq.leads_find')]);
+		$service = new McpToolsService([$provider], $this->logger);
+
+		$service->addProvider($provider);
+
+		$this->assertCount(1, $service->getProviders());
+	}//end testAddProviderKeepsTheSameProviderOnce()
 }//end class

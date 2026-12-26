@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\FlowRun\FlowRunFieldTypes;
+use OCA\OpenRegister\Db\FlowRun\FlowRunSharedValues;
 use OCA\OpenRegister\Service\Flow\FlowRunMode;
 use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
@@ -426,6 +427,37 @@ class FlowRun extends Entity implements JsonSerializable {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
+
+	/**
+	 * Set a field; the place items keep equal large values once, however they arrived.
+	 *
+	 * Reading the row decodes `placeItems` from JSON, which would give every item
+	 * its own copy of a record an explode step kept for all of them. The stored
+	 * column holds such a value once ({@see FlowRunSharedValues::packed()}); a
+	 * string from the row is unpacked here.
+	 *
+	 * @param string $name The field.
+	 * @param array  $args The value, first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	protected function setter(string $name, array $args): void {
+		parent::setter(name: $name, args: $args);
+		if ($name !== 'placeItems' || is_array($this->placeItems) === false) {
+			return;
+		}
+
+		$values = new FlowRunSharedValues();
+		$placeItems = $this->placeItems;
+		if (is_string($args[0] ?? null) === true) {
+			$placeItems = $values->unpacked(placeItems: $placeItems);
+		}
+
+		$this->placeItems = $values->shared(placeItems: $placeItems);
+	}//end setter()
 
 	/**
 	 * Whether this run has finished for good.

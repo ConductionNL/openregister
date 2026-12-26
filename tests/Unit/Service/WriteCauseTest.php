@@ -285,4 +285,31 @@ final class WriteCauseTest extends TestCase {
 
 		self::assertSame(WriteCause::PERSON, (new WriteCause())->current()['cause']);
 	}
+
+	/**
+	 * Scenario: a cascade names the write that caused it.
+	 *
+	 * Five referenced objects cascaded from one delete each read `cascade` and
+	 * the same originating run id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function testEveryCascadedWriteNamesTheOriginatingWrite(): void {
+		$seen = [];
+		(new WriteCause())->runAs(
+			frame: new CauseFrame(cause: WriteCause::CASCADE, run: 'delete-9'),
+			operation: static function () use (&$seen): void {
+				for ($i = 0; $i < 5; $i++) {
+					$seen[] = (new WriteCause())->current();
+				}
+			}
+		);
+
+		self::assertCount(5, $seen);
+		foreach ($seen as $frame) {
+			self::assertSame(['cause' => WriteCause::CASCADE, 'run' => 'delete-9'], $frame);
+		}
+	}
 }//end class

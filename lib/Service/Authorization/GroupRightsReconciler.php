@@ -318,11 +318,7 @@ class GroupRightsReconciler {
 	 */
 	private function reconcileOwner(string $appId, array $owner, array $declaration): array {
 		$entity = $owner['entity'];
-		$repair = $this->repairBlock(
-			live: ($entity->getAuthorization() ?? []),
-			declared: $declaration['rights'][$owner['kind'] . 's'][$owner['slug']],
-			managed: $declaration['groups']
-		);
+		$repair = $this->repairOwner(owner: $owner, declaration: $declaration);
 		if ($repair['changes'] === []) {
 			return [];
 		}
@@ -330,15 +326,46 @@ class GroupRightsReconciler {
 		$entity->setAuthorization($repair['block']);
 		$this->mapperFor(kind: $owner['kind'])->update($entity);
 
-		$changes = [];
-		foreach ($repair['changes'] as $change) {
-			$change = ['app' => $appId, 'kind' => $owner['kind'], 'slug' => $owner['slug']] + $change;
+		return $this->auditChanges(
+			where: ['app' => $appId, 'kind' => $owner['kind'], 'slug' => $owner['slug']],
+			changes: $repair['changes']
+		);
+	}//end reconcileOwner()
+
+	/**
+	 * The repaired authorization block of one register or schema, against what the app declares for it.
+	 *
+	 * @param array{kind: string, slug: string, entity: Register|Schema}     $owner       The live register or schema.
+	 * @param array{groups: string[], rights: array<string, array<string, array<string, list<mixed>>>>} $declaration What the app declares.
+	 *
+	 * @return array{block: array<string, mixed>, changes: list<array{group: string, action: string, direction: string}>}
+	 */
+	private function repairOwner(array $owner, array $declaration): array {
+		return $this->repairBlock(
+			live: ($owner['entity']->getAuthorization() ?? []),
+			declared: $declaration['rights'][$owner['kind'] . 's'][$owner['slug']],
+			managed: $declaration['groups']
+		);
+	}//end repairOwner()
+
+	/**
+	 * Audit each change of one register or schema, named by its app, kind and slug.
+	 *
+	 * @param array{app: string, kind: string, slug: string}                     $where   The app and the register or schema.
+	 * @param list<array{group: string, action: string, direction: string}>       $changes The block's changes.
+	 *
+	 * @return list<array{app: string, kind: string, slug: string, group: string, action: string, direction: string}>
+	 */
+	private function auditChanges(array $where, array $changes): array {
+		$audited = [];
+		foreach ($changes as $change) {
+			$change = $where + $change;
 			$this->audit(change: $change);
-			$changes[] = $change;
+			$audited[] = $change;
 		}
 
-		return $changes;
-	}//end reconcileOwner()
+		return $audited;
+	}//end auditChanges()
 
 	/**
 	 * The live registers and schemas of an app that its declaration lists.
@@ -496,18 +523,29 @@ class GroupRightsReconciler {
 		$this->dispatcher->dispatchTyped(
 			new CriticalActionPerformedEvent(
 				'Product-owned group "%s": right %s %s on %s "%s", as declared by %s',
-				[
-					'group'     => $change['group'],
-					'action'    => $change['action'],
-					'direction' => $change['direction'],
-					'kind'      => $change['kind'],
-					'slug'      => $change['slug'],
-					'app'       => $change['app'],
-				]
+				self::auditParameters(change: $change)
 			)
 		);
 		$this->logger->warning(message: '[GroupRightsReconciler] product-owned group right ' . $change['direction'], context: $change);
 	}//end audit()
+
+	/**
+	 * The audit message's parameters, in the order its placeholders name them.
+	 *
+	 * @param array{app: string, kind: string, slug: string, group: string, action: string, direction: string} $change The change.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function auditParameters(array $change): array {
+		return [
+			'group'     => $change['group'],
+			'action'    => $change['action'],
+			'direction' => $change['direction'],
+			'kind'      => $change['kind'],
+			'slug'      => $change['slug'],
+			'app'       => $change['app'],
+		];
+	}//end auditParameters()
 
 	/**
 	 * The mapper that stores a register or a schema.
