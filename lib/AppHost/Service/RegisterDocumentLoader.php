@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCP\App\IAppManager;
 use Throwable;
 
@@ -101,6 +102,24 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 
 		return [$configData, self::versionOf(document: $configData, fragmentSig: $fragmentSig), $complete];
 	}//end load()
+
+	/**
+	 * The import of one app's register document, as the configuration service takes it.
+	 *
+	 * @param string $appId   The app.
+	 * @param array  $data    The merged register document.
+	 * @param string $version The document's version, with the fragment signature.
+	 * @param bool   $force   Import even when this version was imported before.
+	 *
+	 * @return AppImport The import.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the AppImport field it fills.
+	 *
+	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 */
+	public static function importOf(string $appId, array $data, string $version, bool $force): AppImport {
+		return new AppImport(appId: $appId, data: $data, version: $version, force: $force);
+	}//end importOf()
 
 	/**
 	 * The leaf app's install directory, or null when the app is unknown.
