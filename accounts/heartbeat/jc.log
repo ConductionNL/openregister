@@ -359,3 +359,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T12:01:11Z jc-3 end ConductionNL/thematiq#3806 PR #3809 (talk findings fixed); ConductionNL/portaliq#5113 PR #5338 (archive); reviewed portaliq#5321 approve
 - 2026-12-26T12:01:11Z jc-3 run-end 33m reason:other: a shell step (commit, push and PR for the thematiq#3746 archive) was refused by the session safety check twice, so that archive was not pushed; the claim is released stories:ConductionNL/thematiq#3806,ConductionNL/portaliq#5113
 2026-12-26T12:06:35Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:13:52Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
