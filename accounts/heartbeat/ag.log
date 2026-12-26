@@ -253,3 +253,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T08:36:20Z ag-7 end ConductionNL/stackiq#3028 PR #3100 (4 probe units)
 2026-12-26T08:36:20Z ag-7 end ConductionNL/dossiq#10374 PR #10455 (3 units); openregister#16914 (ag-6) shows a new red Newman check, left for the next run with time to investigate
 - 2026-12-26T08:36:20Z ag-7 run-end 38m reason:other: time left too short for the red Newman check on openregister#16914 stories:ConductionNL/opencatalogi#3896,ConductionNL/filinq#3085,ConductionNL/stackiq#3028,ConductionNL/dossiq#10374
+2026-12-26T08:43:18Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
