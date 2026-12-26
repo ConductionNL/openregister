@@ -31,8 +31,8 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Listener\StateDeleteGuardListener;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\EventDispatcher\Event;
@@ -50,7 +50,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Listener\Support\EventSchemaLookup
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup
  *
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-lifecycle-state-may-refuse-delete
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope

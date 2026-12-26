@@ -2435,12 +2435,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			$this->deny(reason: 'path must be a single-slash-rooted relative path', credentialId: '');
 		}
 
-		// Split at the raw path's first literal `?`, as the outbound URL is split.
-		$rawPathPart = $path;
-		$queryPos    = strpos($path, '?');
-		if ($queryPos !== false) {
-			$rawPathPart = substr($path, 0, $queryPos);
-		}
+		$rawPathPart = $this->rawPathPart(path: $path);
 
 		if (str_contains($rawPathPart, '#') === true || preg_match('/%(3f|23)/i', $rawPathPart) === 1) {
 			$this->deny(reason: 'path contains an encoded query or fragment separator', credentialId: '');
@@ -2468,14 +2463,28 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// A segment like `..b`, `a..b` or `...` is a literal name and never
 		// walks anywhere. Double-encoding is unaffected: `%252e%252e` single-
 		// decodes to `%2e%2e`, which is not `..`, exactly as before.
-		foreach (explode('/', $matchPath) as $segment) {
-			if ($segment === '..') {
-				$this->deny(reason: 'path contains traversal', credentialId: '');
-			}
+		if (in_array('..', explode('/', $matchPath), true) === true) {
+			$this->deny(reason: 'path contains traversal', credentialId: '');
 		}
 
 		return $matchPath;
 	}//end normalisePath()
+
+	/**
+	 * The part of a caller path before its first literal `?`, as the outbound URL is split.
+	 *
+	 * @param string $path The caller-supplied path.
+	 *
+	 * @return string The path without its query string.
+	 */
+	private function rawPathPart(string $path): string {
+		$queryPos = strpos($path, '?');
+		if ($queryPos === false) {
+			return $path;
+		}
+
+		return substr($path, 0, $queryPos);
+	}//end rawPathPart()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception.
