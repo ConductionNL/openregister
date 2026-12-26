@@ -1498,3 +1498,7 @@ pat-check jc-6 as=juanclaude-conduction expected=none pat=present source=default
 - 2026-12-25T23:36:49Z jc-6 run-end 43m reason:time used (45 minute run) stories:ConductionNL/openregister#17169,ConductionNL/openregister#17166,ConductionNL/openregister#17165,ConductionNL/openregister#17172
 - 2026-12-26T01:59:52Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T02:59:12Z jc-6 start
+pat-check jc-6 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T03:12:05Z jc-6 end ConductionNL/portaliq#5225 limits checked, sandbox sign-in recipe found, progress comment posted, claim kept
+- 2026-12-26T03:12:05Z jc-6 run-end 24m reason:other: nothing buildable left in the ready list for sonnet except in-flight stories; spent run on portaliq#5225 render setup stories:ConductionNL/portaliq#5225
