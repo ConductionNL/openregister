@@ -98,6 +98,13 @@ class AppHostSettingsService {
 	protected readonly LoggerInterface $logger;
 
 	/**
+	 * The feature toggles of this app.
+	 *
+	 * @var AppHostFeatures
+	 */
+	private readonly AppHostFeatures $features;
+
+	/**
 	 * Constructor.
 	 *
 	 * The group manager and user session decide the admin check, so they stay
@@ -118,6 +125,7 @@ class AppHostSettingsService {
 		$this->appManager = $services->appManager;
 		$this->container = $services->container;
 		$this->logger = $services->logger;
+		$this->features = new AppHostFeatures(appId: $appId, container: $this->container, logger: $this->logger);
 	}//end __construct()
 
 	/**
@@ -395,11 +403,8 @@ class AppHostSettingsService {
 	private function declaredFeatures(): array {
 		$declarations = [];
 		try {
-			[$data]   = $this->resolveRegisterConfiguration();
-			$declared = ($data[FeatureToggleService::DECLARATION_KEY] ?? null);
-			if (is_array($declared) === true) {
-				$declarations = array_values($declared);
-			}
+			[$data]       = $this->resolveRegisterConfiguration();
+			$declarations = $this->features->declaredIn(data: $data);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				sprintf('[AppHost:%s] feature declarations unreadable, no toggles offered: %s', $this->appId, $e->getMessage())
@@ -417,12 +422,7 @@ class AppHostSettingsService {
 	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function getFeatures(): array {
-		$toggles = $this->featureToggles();
-		if ($toggles === null) {
-			return [];
-		}
-
-		return $toggles->merged(app: $this->appId, declarations: $this->featureDeclarations());
+		return $this->features->merged(declarations: fn (): array => $this->featureDeclarations());
 	}//end getFeatures()
 
 	/**
@@ -441,25 +441,16 @@ class AppHostSettingsService {
 	/**
 	 * Set instance overrides for declared toggles.
 	 *
-	 * @param array<string, mixed> $overrides The submitted overrides.
+	 * A key that is not declared is refused; AppHostFeatures::update() documents the exception it throws.
 	 *
+	 * @param array<string, mixed> $overrides The submitted overrides.
 	 * @return array<string, bool> The toggles after the write.
 	 *
-	 * @throws \OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException When a key is not declared.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function updateFeatures(array $overrides): array {
-		$toggles = $this->featureToggles();
-		if ($toggles === null) {
-			return [];
-		}
-
-		return $toggles->update(
-			app: $this->appId,
-			declarations: $this->featureDeclarations(),
-			overrides: $overrides
-		);
+		return $this->features->update(declarations: fn (): array => $this->featureDeclarations(), overrides: $overrides);
 	}//end updateFeatures()
 
 	/**
@@ -478,35 +469,8 @@ class AppHostSettingsService {
 	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function isFeatureEnabled(string $key): bool {
-		$toggles = $this->featureToggles();
-		if ($toggles === null) {
-			return false;
-		}
-
-		return $toggles->isEnabled(app: $this->appId, key: $key, declarations: $this->featureDeclarations());
+		return $this->features->isEnabled(key: $key, declarations: fn (): array => $this->featureDeclarations());
 	}//end isFeatureEnabled()
-
-	/**
-	 * The toggle service, or null when it cannot be resolved.
-	 *
-	 * @return FeatureToggleService|null The service.
-	 */
-	private function featureToggles(): ?FeatureToggleService {
-		try {
-			$service = $this->container->get(FeatureToggleService::class);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[AppHost:%s] feature toggle service unavailable; every toggle reads off: %s', $this->appId, $e->getMessage())
-			);
-			return null;
-		}
-
-		if (($service instanceof FeatureToggleService) === false) {
-			return null;
-		}
-
-		return $service;
-	}//end featureToggles()
 
 	/**
 	 * The secret keys to mask: the hook's, plus those the register configuration declares.
