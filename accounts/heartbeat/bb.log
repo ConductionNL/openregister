@@ -531,6 +531,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T22:01:31Z bb-7 end ConductionNL/portaliq#4847 promotion: two no-PR commits reviewed, main merged in to clear two spec conflicts, FIXED posted at ce091be0
 2026-12-26T22:01:31Z bb-7 end ConductionNL/stackiq#3027 three coverage slices, PRs #3168 #3169 #3170 into feature/test-coverage
 - 2026-12-26T22:01:31Z bb-7 run-end 38m reason:other: wrapped up with the end lines after the fourth item stories:ConductionNL/portaliq#5268,ConductionNL/pipelinq#5825,ConductionNL/portaliq#5214,ConductionNL/portaliq#4847,ConductionNL/stackiq#3027
+<<<<<<< HEAD
+=======
 2026-12-26T22:03:36Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T22:06:27Z bb-2 run-end 36m reason:other: review queue claimed by other workers, one coverage slice built (stackiq#3171) stories:ConductionNL/stackiq#3027
+>>>>>>> 335ec470b5a94fd5ff362304aab889ec808e6afe
