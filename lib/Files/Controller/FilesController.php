@@ -459,6 +459,8 @@ class FilesController extends Controller {
 	 *
 	 * @return mixed What the object service finds.
 	 *
+	 * @throws Exception When the object is not found, as ObjectFinderInterface::find() declares; the actions that call ensureObjectAccess() catch it.
+	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function lookUpRouted(FileObjectRoute $route): mixed {
