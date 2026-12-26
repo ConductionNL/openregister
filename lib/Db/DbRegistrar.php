@@ -97,6 +97,8 @@ final class DbRegistrar {
 		// the port), the recorder a Core adapter over that interface. The mapper is bound by Compliance.
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface::class => AuditTrailMapperInterface::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class,
+		// One object's audit history as plain arrays (the report engine's status history), the same recorder.
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailPagesInterface::class => \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class,
 		// A caller-built row stamped with its retention expiry and inserted (file audit, entity-relation
 		// decisions), the same shared mapper (its Core interface extends the port).
 		\OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface::class => AuditTrailMapperInterface::class,

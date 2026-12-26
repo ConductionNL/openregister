@@ -58,6 +58,13 @@ final class ReportSectionSource {
 	public readonly string $dateField;
 
 	/**
+	 * The field whose audit history the section reads (`statusHistory`), null for the objects themselves.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $statusField;
+
+	/**
 	 * Resolve a section's source.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -88,7 +95,35 @@ final class ReportSectionSource {
 
 		$this->filter = array_merge($inherited, self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = (string)($section['dateField'] ?? $template['dateField'] ?? ReportTemplateGenerator::DEFAULT_DATE_FIELD);
+		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
 	}//end __construct()
+
+	/**
+	 * The field a `statusHistory` names, as a field name or `{field: <name>}`; null when none.
+	 *
+	 * @param mixed $value The raw `statusHistory`.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When `statusHistory` is given but names no field.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private static function statusFieldOf(mixed $value): ?string {
+		if ($value === null) {
+			return null;
+		}
+
+		if (is_array($value) === true) {
+			$value = ($value['field'] ?? null);
+		}
+
+		if (is_string($value) === false || $value === '') {
+			throw new InvalidArgumentException('`statusHistory` MUST name a field, as a string or as `{field: <name>}`.');
+		}
+
+		return $value;
+	}//end statusFieldOf()
 
 	/**
 	 * A filter value as a map; anything else is no filter.

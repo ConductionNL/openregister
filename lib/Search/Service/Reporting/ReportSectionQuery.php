@@ -40,10 +40,12 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
+	 * @param ReportStatusHistory|null      $history  Answers a section over a status history; without it such a section is refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportDateDifference $dates = null,
+		private readonly ?ReportStatusHistory $history = null,
 	) {
 	}//end __construct()
 
@@ -69,6 +71,10 @@ class ReportSectionQuery {
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		if ($source->statusField !== null) {
+			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, filter: $filter)];
+		}
+
 		if ($type === 'metric') {
 			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets);
 		}
@@ -79,6 +85,27 @@ class ReportSectionQuery {
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end data()
+
+	/**
+	 * A section over a status history: transitions and the time spent before each.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts, with its status field.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @throws InvalidArgumentException When no status history reader is wired or the section cannot be answered.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function statusHistoryGroups(ReportSectionSource $source, array $section, array $filter): array {
+		if ($this->history === null) {
+			throw new InvalidArgumentException('A status history section is not available here');
+		}
+
+		return $this->history->groups(source: $source, section: $section, filter: $filter);
+	}//end statusHistoryGroups()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
