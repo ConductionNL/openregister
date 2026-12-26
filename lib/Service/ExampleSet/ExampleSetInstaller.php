@@ -1847,7 +1847,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
 	 */
 	private static function configContext(array $context): array {
 		return $context + ['set' => (array) ($context['setValues'] ?? [])];
@@ -1861,7 +1861,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
 	 */
 	private function followRecordedSecret(ExampleSetInstallRun $run, ExampleSetConfigValue $target): void {
 		$name     = $target->app.'/'.$target->key;

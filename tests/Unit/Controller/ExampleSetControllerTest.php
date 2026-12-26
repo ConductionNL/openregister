@@ -94,7 +94,7 @@ class ExampleSetControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	public function testInstallPassesThePasswordAndDailyMarkAsRunOptions(): void {
 		$this->request->method('getParam')->willReturnMap([

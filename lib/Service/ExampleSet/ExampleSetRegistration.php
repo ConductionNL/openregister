@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IGroupManager;
 /**
  * Writes and restores the registration app's group and checks for one set.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
  */
 class ExampleSetRegistration {
 	/**
@@ -77,7 +77,7 @@ class ExampleSetRegistration {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
 	public function declared(array $plan): array {
 		foreach ((array) ($plan['fragments'] ?? []) as $fragment) {
@@ -97,7 +97,7 @@ class ExampleSetRegistration {
 	 *
 	 * @return string `written`, `skipped` (app not enabled) or `none` (nothing declared).
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
 	public function apply(string $set, array $block): string {
 		if ($block === []) {
@@ -170,7 +170,7 @@ class ExampleSetRegistration {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
 	public function revert(string $set): void {
 		foreach ($this->record(set: $set) as $key => $prior) {
