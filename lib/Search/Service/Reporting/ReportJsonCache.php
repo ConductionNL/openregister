@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/report-template-widget-source/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * is never handed to another. It also holds the template's bound content, so an
  * edited template or other parameter values miss. Entries live CACHE_TTL seconds.
  *
- * @spec openspec/changes/report-template-widget-source/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 class ReportJsonCache {
 	/**
@@ -82,6 +82,8 @@ class ReportJsonCache {
 	 * @return string
 	 *
 	 * @throws \JsonException When the template cannot be encoded.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function key(array $template, ReportPeriod $period): string {
 		$reader = $this->userSession->getUser()?->getUID() ?? '';
@@ -95,6 +97,8 @@ class ReportJsonCache {
 	 * @param string $key The render's key.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function get(string $key): ?array {
 		try {
@@ -109,7 +113,11 @@ class ReportJsonCache {
 
 		$document = json_decode($blob, true);
 
-		return is_array($document) === true ? $document : null;
+		if (is_array($document) === false) {
+			return null;
+		}
+
+		return $document;
 	}//end get()
 
 	/**
@@ -119,6 +127,8 @@ class ReportJsonCache {
 	 * @param array<string, mixed> $document The json document.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function set(string $key, array $document): void {
 		try {

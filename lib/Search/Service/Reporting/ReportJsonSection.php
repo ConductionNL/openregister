@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/report-template-widget-source/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
  * A key wins over a position. A section compared with the previous year appears
  * twice under the same key; the first one, the requested period, is picked.
  *
- * @spec openspec/changes/report-template-widget-source/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 final class ReportJsonSection {
 	/**
@@ -40,6 +40,8 @@ final class ReportJsonSection {
 	 * @param string               $wanted   A section key, or its position counted from 0.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public static function pick(array $document, string $wanted): ?array {
 		$sections = array_values(array_filter((array)($document['sections'] ?? []), 'is_array'));
