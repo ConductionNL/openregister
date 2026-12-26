@@ -31,13 +31,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunWriterInterface;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
-use Psr\Log\LoggerInterface;
-use stdClass;
 use Throwable;
 
 /**
@@ -47,25 +44,18 @@ use Throwable;
  */
 class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	/**
-	 * Executes the run.
+	 * Resolves the flow and its subject, executes the run and logs.
 	 *
-	 * @var FlowRunServiceInterface
+	 * @var FlowExecution
 	 */
-	private readonly FlowRunServiceInterface $runner;
+	private readonly FlowExecution $execution;
 
 	/**
-	 * Resolves the flow and its subject.
+	 * Resolves what a run walks.
 	 *
-	 * @var FlowLocator
+	 * @var FlowRunPassResolver
 	 */
-	private readonly FlowLocator $resolvers;
-
-	/**
-	 * Records failures.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
+	private readonly FlowRunPassResolver $passes;
 
 	/**
 	 * Constructor.
@@ -79,9 +69,8 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 		FlowExecution $execution,
 		private readonly ?ProcessRevealAuditInterface $processAudit = null,
 	) {
-		$this->runner    = $execution->runner;
-		$this->resolvers = $execution->resolvers;
-		$this->logger    = $execution->logger;
+		$this->execution = $execution;
+		$this->passes    = new FlowRunPassResolver(resolvers: $execution->resolvers);
 	}//end __construct()
 
 	/**
@@ -114,7 +103,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	#[\Override]
 	public function advance(FlowRun $run, bool $rethrow = false): FlowRun {
 		try {
-			$pass = $this->resolvedPass(run: $run);
+			$pass = $this->passes->resolvedPass(run: $run);
 			if (is_string($pass) === true) {
 				return $this->failRun(run: $run, error: $pass);
 			}
@@ -133,7 +122,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 
 			return $this->asRevealingProcess(
 				run: $run,
-				operation: fn (): FlowRun => $this->runner->executePass(pass: $pass, origin: new FlowRunOrigin(items: $seed))
+				operation: fn (): FlowRun => $this->execution->runner->executePass(pass: $pass, origin: new FlowRunOrigin(items: $seed))
 			);
 		} catch (Throwable $e) {
 			$this->logAdvanceFailure(run: $run, error: $e);
@@ -180,7 +169,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 */
 	private function payloadSeed(FlowRunPass $pass): ?array {
 		$payload = (array)(($pass->run->getContext() ?? [])['payload'] ?? []);
-		if ($payload === [] || $this->walksPayload(pass: $pass) === false) {
+		if ($payload === [] || $this->passes->walksPayload(pass: $pass) === false) {
 			return null;
 		}
 
@@ -196,7 +185,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 * @return void
 	 */
 	private function logAdvanceFailure(FlowRun $run, Throwable $error): void {
-		$this->logger->error(
+		$this->execution->logger->error(
 			message: '[FlowRunAdvancer] Failed to advance a run',
 			context: [
 				'file' => __FILE__,
@@ -233,7 +222,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
 	 */
 	public function advanceStream(FlowRun $run, string $streamId, int|string $budget): FlowRun {
-		$pass = $this->resolvedPass(run: $run);
+		$pass = $this->passes->resolvedPass(run: $run);
 		if (is_string($pass) === true) {
 			$run->setStatus(FlowRun::STATUS_FAILED);
 			$run->setError($pass);
@@ -244,7 +233,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 		// A resumed walk reads its items from the run, never from a seed.
 		return $this->asRevealingProcess(
 			run: $run,
-			operation: fn (): FlowRun => $this->runner->advanceBranch(
+			operation: fn (): FlowRun => $this->execution->runner->advanceBranch(
 				pass: $pass,
 				advance: new FlowStreamAdvance(streamId: $streamId, budget: $budget)
 			)
@@ -268,99 +257,5 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 
 		return $this->processAudit->run(run: new RevealingProcess(process: 'flow', runId: (string)$run->getUuid()), operation: $operation);
 	}//end asRevealingProcess()
-
-	/**
-	 * Whether the run names a subject object.
-	 *
-	 * A run may legitimately have none: a manual or webhook run is seeded from its payload.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return bool
-	 */
-	private function hasSubject(FlowRun $run): bool {
-		return trim((string)$run->getSubjectUuid()) !== '';
-	}//end hasSubject()
-
-	/**
-	 * Whether the pass walks the run's payload instead of an object.
-	 *
-	 * True for a subjectless run, and for an object.deleted run whose subject
-	 * could not be re-resolved and so walks a bare holder (see resolvedPass()).
-	 *
-	 * @param FlowRunPass $pass The pass.
-	 *
-	 * @return bool
-	 */
-	private function walksPayload(FlowRunPass $pass): bool {
-		if ($this->hasSubject(run: $pass->run) === false) {
-			return true;
-		}
-
-		return $pass->run->hasDeletedSubjectSnapshot() === true
-			&& $pass->subject instanceof stdClass
-			&& get_object_vars($pass->subject) === [];
-	}//end walksPayload()
-
-	/**
-	 * The run's flow and subject as a pass, or why the run cannot proceed.
-	 *
-	 * A subjectless run gets a bare holder as its subject, since the marking
-	 * store keeps the marking on the run itself ({@see FlowRunMarkingStore}).
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return FlowRunPass|string The pass, or the reason to fail the run with.
-	 */
-	private function resolvedPass(FlowRun $run): FlowRunPass|string {
-		$flow = $this->resolvers->resolveFlow((string)$run->getFlowId());
-		if ($flow === null) {
-			// No installed app owns this flow: it was deleted, or the app that
-			// stored it was removed. Fail the run rather than leave it queued forever.
-			return sprintf('No app provides flow "%s" (deleted, or its app removed?).', $run->getFlowId());
-		}
-
-		$subject = $this->resolvedSubject(run: $run);
-		if (is_string($subject) === true) {
-			return $subject;
-		}
-
-		return new FlowRunPass(run: $run, flow: $flow, subject: $subject);
-	}//end resolvedPass()
-
-	/**
-	 * The run's subject: the stored object, an empty object when the run has none
-	 * or walks a deleted subject's snapshot, or the reason to fail the run with.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return object|string The subject, or the reason to fail the run with.
-	 */
-	private function resolvedSubject(FlowRun $run): object|string {
-		if ($this->hasSubject(run: $run) === false) {
-			return new stdClass();
-		}
-
-		$subject = $this->resolvers->resolveObject(
-			ref: new ObjectRef(
-				register: (string)$run->getSubjectRegister(),
-				schema: (string)$run->getSubjectSchema(),
-				id: (string)$run->getSubjectUuid()
-			)
-		);
-
-		// An object.deleted run can never re-resolve its subject; it walks
-		// the snapshot under `payload` instead (see FlowRun::hasDeletedSubjectSnapshot()).
-		// Every other unresolved subject still fails the run.
-		if ($subject === null && $run->hasDeletedSubjectSnapshot() === true) {
-			return new stdClass();
-		}
-
-		if ($subject === null) {
-			return sprintf('Subject "%s" no longer exists.', $run->getSubjectUuid());
-		}
-
-		return $subject;
-	}//end resolvedSubject()
 
 }//end class
