@@ -26,12 +26,14 @@ The link services that connect Open Register objects to other Nextcloud apps kee
 | `requires-app-analytics` | analytics | `AnalyticsLinkServiceTest` |
 | `requires-app-timemanager` | timemanager | `TimeTrackerLinkServiceTest` |
 | `requires-app-photos` | photos | `PhotoLinkServiceTest` |
-| `requires-app-bookmarks` | bookmarks | `BookmarkLinkServiceTest` |
+| `requires-app-bookmarks` | bookmarks | none yet: `BookmarkLinkServiceTest` names the group but no test carries the tag |
 | `requires-app-spreed` | spreed (Talk) | `TalkLinkServiceTest` |
 | `requires-app-maps` | maps | `MapLinkServiceTest` |
 | `requires-app-collectives` | collectives | `CollectiveLinkServiceTest` |
 | `requires-app-workflowengine` | workflowengine, shipped with the server | `FlowLinkServiceTest` |
 | `requires-app-internal-api` | deck | `DeckCardServiceTest`, `TalkProviderTest` |
+
+The tags sit on single test methods, so a group holds a few tests of its class, not the whole class. The `spreed` and `workflowengine` groups each hold one end-to-end placeholder that skips itself until the live round trips exist.
 
 The daily job's summary shows one row per group with the number of tests that ran, passed, failed and were skipped. A group whose app cannot be installed on that Nextcloud is listed as **NOT RUN**, and the other groups still run.
 
