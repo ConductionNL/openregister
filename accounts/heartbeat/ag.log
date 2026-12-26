@@ -14,3 +14,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T14:21:54Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T14:25:33Z ag-8 end ConductionNL/portaliq#5094 checked task 2.2: resolve bars already on main, availability bar needs a cross-collection count, plan posted, claim released
 - 2026-12-26T14:25:33Z ag-8 run-end 35m reason:other: assigned stories all waiting on review or Ruben, review queue empty, one story scoped and released stories:ConductionNL/portaliq#5094,ConductionNL/.github#1188,ConductionNL/hermiq#2664
+2026-12-26T14:25:25Z ag-1 end ConductionNL/portaliq#5325 PR 5379 node spec for four scenarios, story kept open
+- 2026-12-26T14:25:25Z ag-1 run-end 27m reason:other: one story partly built, rest needs a seeded stack stories:ConductionNL/portaliq#5325
