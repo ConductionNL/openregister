@@ -172,7 +172,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 	}//end testAnEightyFivePercentSlaIsYellowAndCarriesItsThresholds()
 
 	/**
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#scenario-two-grouping-fields-give-one-result-per-pair
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testTwoGroupingFieldsGiveACellPerPairAndATotalPerRowAndColumn(): void {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
@@ -206,7 +206,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 	}//end testTwoGroupingFieldsGiveACellPerPairAndATotalPerRowAndColumn()
 
 	/**
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#scenario-one-grouping-field-behaves-as-before
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testAGroupedSectionWithoutColumnByHasNoPivot(): void {
 		$data = $this->query(['groups' => [['key' => 'a', 'value' => 1]]])->data(self::source(), ['type' => 'grouped', 'groupBy' => 'type'], self::period());

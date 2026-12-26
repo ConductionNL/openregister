@@ -61,63 +61,15 @@ final class ReportSectionRows {
 	}//end withListedRows()
 
 	/**
-	 * The pivot of a section.
+	 * A grouped section with a second field, as a cross table (see ReportPivotSection).
 	 *
-	 * @param array<int, mixed> $cells        The runner's groups for both fields (`keys`, `value`).
-	 * @param string            $rowField     The row field.
-	 * @param string            $columnField  The column field.
-	 * @param array<int, mixed> $rowTotals    The runner's groups for the row field alone.
-	 * @param array<int, mixed> $columnTotals The runner's groups for the column field alone.
-	 * @param mixed             $rows         The section's listed row keys, kept first and present even when empty.
+	 * @param array<string, mixed> $request The section's `source`, its `run` closure, the `section` and the period-narrowed `filter`.
 	 *
-	 * @return array{rows: array<int, string>, columns: array<int, string>, cells: array<int, array<string, mixed>>,
- *   rowTotals: array<int, array<string, mixed>>, columnTotals: array<int, array<string, mixed>>}
- *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @return array{groups: array<int, array<string, mixed>>, pivot: array<string, mixed>}
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) One input per query the pivot is made of.
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function pivot(array $cells, string $rowField, string $columnField, array $rowTotals, array $columnTotals, mixed $rows): array {
-		$pairs = [];
-		foreach ($cells as $cell) {
-			if (is_array($cell) === false || is_array($cell['keys'] ?? null) === false) {
-				continue;
-			}
-
-			$pairs[] = [
-				'row' => (string)($cell['keys'][$rowField] ?? ''),
-				'column' => (string)($cell['keys'][$columnField] ?? ''),
-				'value' => ($cell['value'] ?? 0),
-			];
-		}
-
-		$rowTotalGroups = $this->withListedRows(groups: $rowTotals, rows: $rows);
-		$columnTotalGroups = $this->keyed(groups: $columnTotals);
-
-		return [
-			'rows' => array_map(static fn (array $group): string => (string)$group['key'], $rowTotalGroups),
-			'columns' => array_map(static fn (array $group): string => (string)$group['key'], $columnTotalGroups),
-			'cells' => $pairs,
-			'rowTotals' => $rowTotalGroups,
-			'columnTotals' => $columnTotalGroups,
-		];
+	public function pivot(array $request): array {
+		return (new ReportPivotSection(source: $request['source'], run: $request['run']))->data(section: $request['section'], filter: $request['filter']);
 	}//end pivot()
-
-	/**
-	 * Groups with a string key, in the order given.
-	 *
-	 * @param array<int, mixed> $groups The runner's groups.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function keyed(array $groups): array {
-		$result = [];
-		foreach ($groups as $group) {
-			if (is_array($group) === true) {
-				$result[] = ['key' => (string)($group['key'] ?? ''), 'value' => ($group['value'] ?? 0)];
-			}
-		}
-
-		return $result;
-	}//end keyed()
 }//end class
