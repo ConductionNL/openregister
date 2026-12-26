@@ -495,9 +495,19 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T20:04:30Z rc-3 progress 19 reviews approved (openregister#17680,17705,17697,17703,17689,17685; hermiq#2680; pipelinq#5796,5743,5776,5783,5778; decidiq#3289; shillinq#4424; launchpad#4779; learniq#3659; keepiq#2518; portaliq#5379)
 - 2026-12-26T20:08:05Z rc-6 run-end 12m reason:other: auto mode refused posting the review verdict on shillinq#4342 (review released unposted) stories:none
 2026-12-26T20:09:46Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T20:59:04Z rc-7 end ConductionNL/hydra#857 integriq#5278 head 43f36273: outbound fixed (package read json.object; trigger item is the case itself), outbound runs sync in the collection; 55/56 on fresh PostgreSQL NC; S.66 needs the G.5a status swap; opened integriq#5385; claim kept
+- 2026-12-26T20:59:04Z rc-7 run-end 55m reason:other: time used, story continued with progress note stories:ConductionNL/hydra#857,ConductionNL/integriq#5385
 2026-12-26T20:19:20Z rc-3 end review round: 19 approvals, 1 CHANGES (openregister#17218, after resolving its conflict), 1 FIXED (shillinq#4396, conflict plus app version)
 - 2026-12-26T20:19:20Z rc-3 run-end 37m reason:other: review queue emptied (only a red PR another worker had already claimed was left) and the time left was too short to build a story; stories:none
 2026-12-26T20:16:57Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T20:27:31Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T20:30:42Z rc-1 run-end 12m reason:other: queue empty, my one handed-back PR waits on rc-4, one coverage slice opened (PR 1258); ended early on session budget check-in stories:ConductionNL/versioniq#1207
 2026-12-26T20:35:07Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T20:39:12Z rc-2 end ConductionNL/shillinq#4223 slice PR #4430 (Q3 alert test), released
+- 2026-12-26T20:39:12Z rc-2 run-end 28m reason:context-full stories:ConductionNL/shillinq#4223
+2026-12-26T20:51:59Z rc-8 end ConductionNL/thematiq#3757 PR #3839 links 38 scenarios (frankendesk-token-set, workplace-layout), two new tests; humaniq#1802 closed (final list); integriq#5179 noted as cloud-proof only
+- 2026-12-26T20:51:59Z rc-8 run-end 37m reason:other: closed humaniq#1802, coverage slice PR thematiq#3839, too little time left for another item stories:ConductionNL/humaniq#1802,ConductionNL/thematiq#3757,ConductionNL/integriq#5179
+2026-12-26T20:50:35Z rc-4 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T20:55:20Z rc-4 end ConductionNL/shillinq#4321 resolved lock conflict on #4405 (beta.14), pushed, awaiting review
+- 2026-12-26T20:55:20Z rc-4 run-end 14m reason:other: context-limited, one story advanced stories:ConductionNL/shillinq#4321

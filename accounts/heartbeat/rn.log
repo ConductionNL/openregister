@@ -146,3 +146,14 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T20:37:19Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:08:12Z rn-8 end ConductionNL/portaliq#5225 PR 5452 (participant chips); dropped a duplicate of #5443; hydra#947 header flags traced to thematiq main, measure run 52007476795 started
 - 2026-12-26T21:08:12Z rn-8 run-end 47m reason:other: time used, claims kept on portaliq#5225 and hydra#947 with progress comments stories:ConductionNL/portaliq#5225,ConductionNL/hydra#947
+2026-12-26T20:41:10Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T20:53:01Z rn-2 end ConductionNL/humaniq#1744 closed (integriq and humaniq sides already on main); hermiq#2604 slices #2689 #2690 #2691 opened
+- 2026-12-26T20:53:01Z rn-2 run-end 15m reason:other: coverage slices tagged, no further buildable item found cheaply stories:ConductionNL/humaniq#1744,ConductionNL/hermiq#2604
+2026-12-26T20:45:03Z rn-1 end ConductionNL/pipelinq#5800 PR #5811 outage report is a P1 (listener + tests); #17699 answered
+- 2026-12-26T20:45:03Z rn-1 run-end 33m reason:other: no more time budget used well; one story built, shillinq#4415 claim lost stories:ConductionNL/pipelinq#5800
+2026-12-26T20:52:53Z rn-7 end ConductionNL/stackiq#3020 task 3 (status flow, status job) added to PR #3141; closed pipelinq#5796 (superseded); pipelinq#5812 fixes promotion #5589's PHPUnit; keepiq#2527 handover badge; openregister#17755 (U11), #17760 (#17754); pipelinq#5810, launchpad#4790, shillinq#4431, filinq#3212; keepiq#2456/#2445 and portaliq#5082, larpinq#1453 put right
+- 2026-12-26T20:52:53Z rn-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/stackiq#3020,ConductionNL/pipelinq#5643,ConductionNL/keepiq#2456,ConductionNL/portaliq#5082,ConductionNL/keepiq#2445,ConductionNL/openregister#16963,ConductionNL/larpinq#1453,ConductionNL/pipelinq#5803,ConductionNL/launchpad#4786,ConductionNL/shillinq#4391,ConductionNL/filinq#3209,ConductionNL/openregister#17754
+2026-12-26T20:54:44Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T20:59:24Z rn-4 end ConductionNL/versioniq#1207 slice 1 (source-license-headers) PR #1259
+- 2026-12-26T20:59:24Z rn-4 run-end 20m reason:other: context/time, one slice done stories:ConductionNL/versioniq#1207
+2026-12-26T21:02:40Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
