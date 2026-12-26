@@ -168,3 +168,4 @@
 2026-12-26T04:25:39Z cx-5 end ConductionNL/openregister#16971 (continued after an early run-end line) Y53 slice 1 in #17317, ready for review; slice 2 waits on #17307
 - 2026-12-26T04:25:39Z cx-5 run-end 32m reason:other: Y53 slice 1 done, slice 2 waits on #17307 and the time is used stories:ConductionNL/openregister#16971
 2026-12-26T04:25:59Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T04:26:26Z cx-5 end ConductionNL/openregister#16971 #17317 now also counts OrganisationFieldTrait to Kernel (head 9ffd2587); Y53 left: LinkedEntityIntegrations after #17307
