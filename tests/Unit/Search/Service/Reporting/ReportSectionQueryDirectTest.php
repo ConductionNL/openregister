@@ -101,6 +101,32 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([7, 4, 3], array_column($data['groups'], 'value'));
 	}//end testAGroupedSectionWithALimitKeepsTheTopGroupsAndSumsTheRest()
 
+	/**
+	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 */
+	public function testAGroupedSectionMayCountDistinctValuesPerGroup(): void {
+		$data = $this->query(['groups' => [['key' => 'u1', 'value' => 1], ['key' => 'u2', 'value' => 3]]])->data(
+			self::source(),
+			['groupBy' => 'userId', 'metric' => 'count_distinct', 'field' => 'lessonSlug'],
+			self::period()
+		);
+
+		$sent = $this->sent[0][2];
+		$this->assertSame([AggregationQuery::METRIC_COUNT_DISTINCT, 'lessonSlug'], [$sent->metric, $sent->field]);
+		$this->assertSame(['field' => 'userId'], $sent->groupBy);
+		$this->assertSame([1, 3], array_column($data['groups'], 'value'));
+	}//end testAGroupedSectionMayCountDistinctValuesPerGroup()
+
+	public function testATotalMayCountDistinctValuesAndNeedsAField(): void {
+		$data = $this->query(['value' => 4])->data(self::source(), ['type' => 'total', 'metric' => 'count_distinct', 'field' => 'userId'], self::period());
+		$this->assertSame(4, $data['groups'][0]['value']);
+		$this->assertSame('count_distinct', $this->sent[0][2]->metric);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('aggregation metric "count_distinct" MUST specify a field');
+		$this->query([])->data(self::source(), ['type' => 'total', 'metric' => 'count_distinct'], self::period());
+	}//end testATotalMayCountDistinctValuesAndNeedsAField()
+
 	public function testAMetricSectionRoundsToItsDecimalsAndNamesItsUnit(): void {
 		$data = $this->query(['count' => 3])->data(
 			self::source(),
