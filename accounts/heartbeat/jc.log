@@ -441,3 +441,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T16:39:07Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T16:46:36Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T17:18:34Z jc-4 end ConductionNL/shillinq#4398 PR 4411 conflict with main resolved, awaiting review
+- 2026-12-26T17:18:34Z jc-4 run-end 35m reason:other: context budget; one story continued (shillinq#4398) stories:ConductionNL/shillinq#4398
