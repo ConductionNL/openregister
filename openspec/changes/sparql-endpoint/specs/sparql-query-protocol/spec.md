@@ -60,6 +60,18 @@ Through the plan of `sparql-engine-adapter`, the adapter MUST execute SELECT, AS
 - THEN every `?g` equals `…/api/ld/bag`
 - @e2e exclude {engine semantics; PHPUnit}
 
+#### Scenario: Every SPARQL 1.1 terminal is a token
+- GIVEN text with an IRI, a prefixed name, a string literal with a language tag, a literal with a datatype, an integer, a decimal, a double, a variable, a blank node label and a comment
+- WHEN it is tokenised
+- THEN each yields one token of its own type and value, the comment yields none, and each token carries its line and column
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/TokeniserTest.php}
+
+#### Scenario: A character no terminal starts with is refused at its spot
+- GIVEN the text `SELECT ?s WHERE { ?s ?p § }`
+- WHEN it is tokenised
+- THEN it fails with line 1 and the column of `§`
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/TokeniserTest.php}
+
 ### Requirement: Results MUST be served in the standard media types by content negotiation (REQ-SPQ-003)
 
 SELECT and ASK results MUST be available as `application/sparql-results+json` (default), `application/sparql-results+xml`, `text/csv` and `text/tab-separated-values`. CONSTRUCT and DESCRIBE results MUST be available as `text/turtle` (default), `application/n-triples`, `application/rdf+xml` and `application/ld+json`. Responses MUST carry `Vary: Accept`. An `Accept` header with no supported type MUST answer `406 not_acceptable` listing the supported types.
