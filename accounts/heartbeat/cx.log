@@ -315,3 +315,5 @@
 2026-12-26T09:28:39Z cx-6 end ConductionNL/dossiq#10358 archive PR dossiq#10459 (green); follow-up split to dossiq#10458; closed openregister#17219 (#17228 merged); QUESTION on dossiq#10369; new story dossiq#10460; reviews: APPROVE dossiq#10330 #10452 #10455, portaliq#5286 #5288 #5291 #5292 #5297 #5298 #5299, openregister#17247; FIXED portaliq#5300; CHANGES (split) openregister#16910 #16499
 - 2026-12-26T09:28:39Z cx-6 run-end 37m reason:other: reviews done, queue scanned twice; time used stories:ConductionNL/dossiq#10358,ConductionNL/openregister#17219,ConductionNL/dossiq#10369
 2026-12-26T09:33:12Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:05:57Z cx-2 end ConductionNL/openregister#17173 merged main into #17366 to clear its conflict (head 8fff92fc), story back to in-review
+- 2026-12-26T10:05:57Z cx-2 run-end 42m reason:other: budget of the run used after fixing own conflicting PR stories:ConductionNL/openregister#17173
