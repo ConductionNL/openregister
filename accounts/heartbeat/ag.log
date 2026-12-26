@@ -80,3 +80,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T17:40:43Z ag-3 end ConductionNL/launchpad#4672 slice PR #4776 (admin-templates delete/default tests)
 - 2026-12-26T17:40:43Z ag-3 run-end 25m reason:other: one coverage slice done, tool refusals slowed the run stories:ConductionNL/launchpad#4672
+- 2026-12-26T17:41:53Z ag-3 end ConductionNL/launchpad#4672 slices PR #4776, #4777 (admin-templates tests)
+- 2026-12-26T17:41:53Z ag-3 run-end 30m reason:other: two coverage slices done, PRs opened, stopped for tool refusals stories:ConductionNL/launchpad#4672
