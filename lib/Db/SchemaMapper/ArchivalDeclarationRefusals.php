@@ -202,12 +202,7 @@ final class ArchivalDeclarationRefusals {
 			return;
 		}
 
-		$block = $archive;
-		if ($inArchival === true) {
-			$block = $archival;
-		}
-
-		$this->refusePlan(annotation: $annotation, schema: $schema, block: $block);
+		$this->refusePlan(annotation: $annotation, schema: $schema, block: ($inArchival === true ? $archival : $archive));
 	}//end checkAnonymisationProfile()
 
 	/**
