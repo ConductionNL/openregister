@@ -55,6 +55,7 @@ final class RecordOwnerAssignment implements RecordOwnerAssignmentInterface {
 	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function mayAssignOwner(Register $register, Schema $schema, ObjectEntity $object): bool {
 		return $this->ownership->mayAssign(record: new OwnedRecord(register: $register, schema: $schema, object: $object));
 	}//end mayAssignOwner()
@@ -72,6 +73,7 @@ final class RecordOwnerAssignment implements RecordOwnerAssignmentInterface {
 	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function assignOwner(
 		Register $register,
 		Schema $schema,
