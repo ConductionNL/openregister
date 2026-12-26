@@ -69,10 +69,8 @@ class ReferencedSchemas {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
 	public function plan(ProviderImportRequest $request, array $draft): array {
-		$references = (array) $draft['references'];
-		$located    = array_values(array_filter($references, static fn (array $reference): bool => self::located(reference: $reference)));
-		$other      = array_values(array_filter($references, static fn (array $reference): bool => self::located(reference: $reference) === false));
-		$placed     = (new ReferencePlacement())->place(references: $other, plan: $this->decided(request: $request));
+		[$located, $other] = self::partition(references: (array) $draft['references']);
+		$placed = (new ReferencePlacement())->place(references: $other, plan: $this->decided(request: $request));
 		if ($located === []) {
 			return $placed + ['schemas' => [], 'warnings' => []];
 		}
@@ -111,6 +109,19 @@ class ReferencedSchemas {
 		$run->visited[(string) ($draft['upstream']['url'] ?? '')] = (string) $draft['slug'];
 		return $run;
 	}//end run()
+
+	/**
+	 * Split the references into those with a document URL the batch can fetch and the others.
+	 *
+	 * @param array<int, array<string, mixed>> $references The root's references.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>} Located, then the others.
+	 */
+	private static function partition(array $references): array {
+		$located = array_values(array_filter($references, static fn (array $reference): bool => self::located(reference: $reference)));
+		$other   = array_values(array_filter($references, static fn (array $reference): bool => self::located(reference: $reference) === false));
+		return [$located, $other];
+	}//end partition()
 
 	/**
 	 * Whether the importer resolved a reference to a document URL the batch can fetch.
