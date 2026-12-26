@@ -5,8 +5,9 @@ Usage: pick.py [EXCLUDED_IDS...]   prints `FIX <id>` (open PRs the lander skippe
 (dependencies done, not built yet) or `NONE`. EXCLUDED_IDS are packages another builder leases.
 Uses only the REST API (the GraphQL endpoint is refused in the cloud). A package is done when it
 is in wave5/lander/done-before.txt (everything done up to 11 Dec) or has a merged PR on a
-cloud/mod-<id>- branch (among the 300 most recently closed PRs, else found by the search API's
-`head:` prefix match, asked only for a candidate and its dependencies), and has no open PR. Run from an openregister checkout with origin/modularity/packages fetched.
+cloud/mod-<id>- branch, or on a pool worker's feature/<n>/modularity-builder-... branch whose body
+says `Package <id>` or whose title names `(<id>, 1/n)` (among the 300 most recently closed PRs, else
+found by the search API, asked only for a candidate and its dependencies), and has no open PR. Run from an openregister checkout with origin/modularity/packages fetched.
 """
 import json, re, subprocess, sys
 
@@ -28,8 +29,18 @@ def api(path, pages=10):
     return items
 
 
-def ident(ref):
-    m = re.match(r'cloud/mod-([XY]\d\d)-', ref or '')
+def ident(p):
+    """The package a PR builds: from a cloud/mod-<id>- branch, or, for a pool worker's
+    feature/<n>/modularity-builder-... branch, from the body's `Package <id>` or the title's
+    `(<id>, 1/n)` / `<id> 2/2`."""
+    ref = p['head']['ref'] or ''
+    m = re.match(r'cloud/mod-([XY]\d\d)-', ref)
+    if m:
+        return m.group(1)
+    if not re.match(r'feature/\d+/modularity-builder', ref):
+        return None
+    m = (re.search(r'^Package ([XY]\d\d)\b', p.get('body') or '', re.M)
+         or re.search(r'\b([XY]\d\d)(?:, | \d+(?:-\d+)?/)', p.get('title') or ''))
     return m.group(1) if m else None
 
 leased = set(sys.argv[1:])
@@ -47,11 +58,11 @@ for wave in ('wave5', 'wave6'):
 
 openprs = {}
 for p in api(f'repos/{REPO}/pulls?state=open&per_page=100'):
-    x = ident(p['head']['ref'])
+    x = ident(p)
     if x:
         openprs.setdefault(x, []).append(p['number'])
 for p in api(f'repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100', pages=3):
-    x = ident(p['head']['ref'])
+    x = ident(p)
     if x and p.get('merged_at'):
         done.add(x)
 done -= set(openprs)
@@ -66,9 +77,13 @@ def is_done(x):
     if x in openprs:
         return False
     if x not in searched:
-        out = sh('gh', 'api', '-X', 'GET', 'search/issues', '-f',
-                 f'q=repo:{REPO} is:pr is:merged head:cloud/mod-{x}-', '-q', '.total_count')
-        searched[x] = out.strip().isdigit() and int(out.strip()) > 0
+        searched[x] = False
+        for q in (f'head:cloud/mod-{x}-', f'head:feature/ {x} in:title'):
+            out = sh('gh', 'api', '-X', 'GET', 'search/issues', '-f',
+                     f'q=repo:{REPO} is:pr is:merged {q}', '-q', '.total_count')
+            if out.strip().isdigit() and int(out.strip()) > 0:
+                searched[x] = True
+                break
     return searched[x]
 
 skipped = set()
