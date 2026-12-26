@@ -36,9 +36,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowRunListing;
+use OCA\OpenRegister\Db\FlowRun\FlowRunUnseededSubjects;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjectsInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -111,13 +110,14 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			$runs = $this->container->get(FlowRunMapperInterface::class);
+			$runs    = $this->container->get(FlowRunMapperInterface::class);
+			$pending = $this->container->get(FlowRunUnseededSubjects::class);
 		} catch (Throwable $e) {
 			$output->info('Flow run trigger-subject seeding skipped: ' . $e->getMessage());
 			return;
 		}
 
-		$tally = $this->seedAll(runs: $runs);
+		$tally = $this->seedAll(runs: $runs, pending: $pending);
 
 		$output->info(
 			sprintf('Recorded a trigger subject on %d run(s); %d could not be read.', $tally['seeded'], $tally['skipped'])
@@ -128,16 +128,17 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	/**
 	 * Seed every run, counting the runs seeded and the runs that could not be read.
 	 *
-	 * @param FlowRunMapperInterface $runs The mapper.
+	 * @param FlowRunMapperInterface  $runs    The mapper, for the write.
+	 * @param FlowRunUnseededSubjects $pending The read of the runs still to seed.
 	 *
 	 * @return array{seeded: int, skipped: int} The counts.
 	 *
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
-	private function seedAll(FlowRunMapperInterface $runs): array {
+	private function seedAll(FlowRunMapperInterface $runs, FlowRunUnseededSubjects $pending): array {
 		$tally = ['seeded' => 0, 'skipped' => 0];
 
-		foreach ($this->everyRun(runs: $runs) as $run) {
+		foreach ($this->everyRun(pending: $pending) as $run) {
 			$outcome = $this->trySeed(run: $run, runs: $runs);
 			if ($outcome === null) {
 				$tally['skipped']++;
@@ -207,7 +208,7 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	}//end seedOne()
 
 	/**
-	 * Every run, paged.
+	 * Every run still to seed, paged by id.
 	 *
 	 * 🔴 A MAPPER'S DEFAULT LIMIT WOULD SILENTLY SEED THE FIRST PAGE and report
 	 * success — the shape that left 119 of 219 flows unversioned once already.
@@ -227,33 +228,36 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 * writeSubjects(): not update(), which re-fires a finished run's terminal
 	 * event and would see no `log` to count its failed writes from.
 	 *
-	 * @param FlowRunMapperInterface $runs The mapper.
+	 * 🔴 ONLY THE RUNS STILL TO SEED, BY ID. FlowRunUnseededSubjects filters in SQL on no
+	 * subjects and a subject uuid, so an instance seeded before reads no row on
+	 * every later update. Pages are keyset (`id > last id`), not offsets: a run
+	 * seeded on one page drops out of the filter, which would shift an offset
+	 * page past runs that were never read.
 	 *
-	 * @return iterable<int, FlowRun> Every run, one page at a time.
+	 * @param FlowRunUnseededSubjects $pending The read of the runs still to seed.
+	 *
+	 * @return iterable<int, FlowRun> Every run still to seed, one page at a time.
 	 *
 	 * @spec openspec/specs/flow-run-subjects/spec.md
+	 * @spec openspec/changes/seed-run-subjects-reads-unseeded/specs/upgrade-performance/spec.md
 	 */
-	private function everyRun(FlowRunMapperInterface $runs): iterable {
+	private function everyRun(FlowRunUnseededSubjects $pending): iterable {
 		$page = 500;
-		$offset = 0;
+		$after = 0;
 
 		while (true) {
-			// 🔴 `findAllRuns()`, NOT `findAll()`. The latter does not exist;
-			// writing it once already produced a repair that threw, reported
-			// itself skipped, and let the upgrade go green having done nothing.
-			$batch = $runs->findAllRuns(
-				listing: new FlowRunListing(limit: $page, offset: $offset, columns: self::COLUMNS),
-				viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
-			);
+			$from  = $after;
+			$batch = $pending->page(afterId: $from, limit: $page, columns: self::COLUMNS);
 			foreach ($batch as $run) {
+				$after = max($after, (int)$run->getId());
 				yield $run;
 			}
 
-			if (count($batch) < $page) {
+			// A short page is the last one; a page whose ids did not move on
+			// would be read again forever.
+			if (count($batch) < $page || $after === $from) {
 				return;
 			}
-
-			$offset += $page;
 		}
 
 	}//end everyRun()

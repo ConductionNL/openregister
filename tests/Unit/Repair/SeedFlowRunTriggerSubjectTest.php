@@ -29,9 +29,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowRunListing;
+use OCA\OpenRegister\Db\FlowRun\FlowRunUnseededSubjects;
 use OCA\OpenRegister\Db\FlowRunMapper;
-use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Repair\SeedFlowRunTriggerSubject;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
 use OCP\Migration\IOutput;
@@ -47,8 +46,6 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSubjects
  * @uses \OCA\OpenRegister\Db\FlowRun
  * @uses \OCA\OpenRegister\Db\FlowRunFilter
- * @uses \OCA\OpenRegister\Db\FlowRunListing
- * @uses \OCA\OpenRegister\Db\FlowRunViewer
  * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectClaim
  */
 final class SeedFlowRunTriggerSubjectTest extends TestCase {
@@ -89,6 +86,13 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 	private array $storedBeforePage = [];
 
 	/**
+	 * The id the next run made by aRun() gets, ascending as the table's ids do.
+	 *
+	 * @var integer
+	 */
+	private int $nextId = 1;
+
+	/**
 	 * A run that fired on an object.
 	 *
 	 * @param string $uuid     The run uuid.
@@ -100,6 +104,7 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 	 */
 	private function aRun(string $uuid, string $subject, string $register = '', string $schema = ''): FlowRun {
 		$run = new FlowRun();
+		$run->setId($this->nextId++);
 		$run->setUuid($uuid);
 		$run->setSubjectUuid($subject);
 		$run->setSubjectRegister($register);
@@ -126,21 +131,17 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 			$container->method('get')->willThrowException(new RuntimeException('no such table'));
 		} else {
 			$mapper = $this->createMock(FlowRunMapper::class);
-			// ⚠️ THE PAGE IS THE LISTING'S limit AND offset. Reading them from
-			// anywhere else pins the page index at 0 and loops forever — a
-			// hang, not a failure — so the double reads them from the listing.
-			$mapper->method('findAllRuns')->willReturnCallback(
-				function (FlowRunListing $listing, FlowRunViewer $viewer) use ($pages): array {
-					$this->assertNull($viewer->requesterUid);
-					$limit = $listing->limit;
-					$offset = $listing->offset;
-					$this->pages[] = [$limit, $offset];
-					$this->columns[] = $listing->columns;
+			// ⚠️ THE PAGE IS THE CALL, AND THE KEY IS THE LAST ID SEEN. The
+			// double serves its pages in order and records the id each page
+			// was asked after, so a step that does not move the key on shows.
+			$mapper->expects($this->never())->method('findAllRuns');
+			$pending = $this->createMock(FlowRunUnseededSubjects::class);
+			$pending->method('page')->willReturnCallback(
+				function (int $afterId, int $limit, array $columns) use ($pages): array {
+					$index = count($this->pages);
+					$this->pages[] = [$limit, $afterId];
+					$this->columns[] = $columns;
 					$this->storedBeforePage[] = count($this->stored);
-					$index = 0;
-					if ($limit > 0) {
-						$index = intdiv($offset, $limit);
-					}
 
 					return ($pages[$index] ?? []);
 				}
@@ -155,7 +156,9 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 			// 🔴 NEVER update(): it re-fires a finished run's terminal event.
 			$mapper->expects($this->never())->method('update');
 
-			$container->method('get')->willReturn($mapper);
+			$container->method('get')->willReturnCallback(
+				fn (string $id): object => ($id === FlowRunUnseededSubjects::class ? $pending : $mapper)
+			);
 		}
 
 		return new SeedFlowRunTriggerSubject(
@@ -261,6 +264,40 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 	}//end testEveryPageIsSeededNotJustTheFirst()
 
 	/**
+	 * An instance seeded before reads one empty page and seeds nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/seed-run-subjects-reads-unseeded/specs/upgrade-performance/spec.md
+	 */
+	public function testASeededInstanceReadsOneEmptyPageAndSeedsNothing(): void {
+		$this->step([[]])->run($this->upgradeOutput());
+
+		$this->assertSame([[500, 0]], $this->pages);
+		$this->assertSame([], $this->stored);
+		$this->assertStringContainsString('0 run(s)', $this->said[0]);
+	}//end testASeededInstanceReadsOneEmptyPageAndSeedsNothing()
+
+	/**
+	 * The next page is asked after the last id of the page before, not at an offset.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/seed-run-subjects-reads-unseeded/specs/upgrade-performance/spec.md
+	 */
+	public function testTheNextPageStartsAfterTheLastIdSeen(): void {
+		$this->nextId = 1001;
+		$first = [];
+		for ($i = 0; $i < 500; $i++) {
+			$first[] = $this->aRun('run-' . $i, 'obj-' . $i);
+		}
+
+		$this->step([$first, []])->run($this->upgradeOutput());
+
+		$this->assertSame([[500, 0], [500, 1500]], $this->pages);
+	}//end testTheNextPageStartsAfterTheLastIdSeen()
+
+	/**
 	 * 🔴 A PAGE IS SEEDED BEFORE THE NEXT ONE IS READ.
 	 *
 	 * Collecting every page first held the whole `flow_runs` table in memory
@@ -296,7 +333,8 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 		$bad->setSubjectUuid('obj-bad');
 
 		$mapperThrows = $this->createMock(FlowRunMapper::class);
-		$mapperThrows->method('findAllRuns')->willReturn([$bad, $this->aRun('run-ok', 'obj-ok')]);
+		$pending = $this->createMock(FlowRunUnseededSubjects::class);
+		$pending->method('page')->willReturn([$bad, $this->aRun('run-ok', 'obj-ok')]);
 		$mapperThrows->method('writeSubjects')->willReturnCallback(
 			function (FlowRun $run): bool {
 				if ((string)$run->getUuid() === 'run-bad') {
@@ -310,7 +348,9 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 		);
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($mapperThrows);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => ($id === FlowRunUnseededSubjects::class ? $pending : $mapperThrows)
+		);
 
 		(new SeedFlowRunTriggerSubject($container, $this->createMock(LoggerInterface::class), new FlowRunSubjects()))
 			->run($this->upgradeOutput());
