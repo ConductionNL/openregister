@@ -50,6 +50,20 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	private array $previews = [];
 
 	/**
+	 * The ids of the steps being dispatched, outermost first.
+	 *
+	 * @var list<string>
+	 */
+	private array $running = [];
+
+	/**
+	 * What the writers inside each top-level step would write, added over every pass, by that step's id.
+	 *
+	 * @var array<string, array<string, int>>
+	 */
+	private array $nestedOutcomes = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowNodeRegistryInterface $registry The node registry.
@@ -90,11 +104,16 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 
 		$nodeId = (string)($step['id'] ?? $type);
 
-		return $this->route(
-			node: $node,
-			step: $step,
-			dryRunStep: new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context)
-		);
+		$this->running[] = $nodeId;
+		try {
+			return $this->route(
+				node: $node,
+				step: $step,
+				dryRunStep: new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context)
+			);
+		} finally {
+			array_pop($this->running);
+		}
 	}//end dispatch()
 
 	/**
@@ -193,9 +212,29 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		}
 
 		$this->previews[$step->nodeId] = $simulation['preview'];
+		$this->countInsideLoop(preview: $simulation['preview']);
 
 		return $simulation['items'];
 	}//end simulate()
+
+	/**
+	 * Add what a simulated writer would write to the top-level step that runs it, when it runs inside one.
+	 *
+	 * @param array<string, mixed> $preview The writer's preview, with its outcome counts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
+	 */
+	private function countInsideLoop(array $preview): void {
+		$counts = ($preview[FlowWriteOutcomes::REPORT_KEY] ?? null);
+		if (count($this->running) < 2 || is_array($counts) === false) {
+			return;
+		}
+
+		$owner = $this->running[0];
+		$this->nestedOutcomes[$owner] = (new FlowWriteOutcomes())->sum(left: ($this->nestedOutcomes[$owner] ?? []), right: $counts);
+	}//end countInsideLoop()
 
 	/**
 	 * Validate and describe a step that is neither performed nor simulated.
@@ -247,4 +286,15 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	public function previews(): array {
 		return $this->previews;
 	}//end previews()
+
+	/**
+	 * What the writers inside each top-level step would write, added over every pass, by that step's id.
+	 *
+	 * @return array<string, array<string, int>>
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
+	 */
+	public function nestedOutcomes(): array {
+		return $this->nestedOutcomes;
+	}//end nestedOutcomes()
 }//end class

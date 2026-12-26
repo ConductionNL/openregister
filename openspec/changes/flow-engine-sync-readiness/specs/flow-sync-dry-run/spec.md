@@ -42,6 +42,20 @@ object-write SHALL implement it: it builds the payload, looks up the match as th
 - **THEN** the step is described, not performed, and the preview carries the reason
 - @e2e exclude PHPUnit PreviewStepDispatcherSyncTest::testAWriterThatCannotDecideIsDescribedInstead
 
+#### Scenario: outcomes of a step inside a loop body reach the preview summary
+
+- **GIVEN** a flow whose `openregister.iterate` step has a body with a writing step (a sub-flow or an object write)
+- **WHEN** a signed-in user posts to `POST /api/flows/{id}/dry-run`
+- **THEN** `summary.outcomes` holds the counts the body's writing steps would have, added over every pass, and `summary.steps` lists them under the loop step's node id
+- @e2e exclude PHPUnit PreviewStepDispatcherSyncTest::testWritersInsideALoopBodyAreCountedOnTheLoopStep
+
+#### Scenario: top-level writers are counted as before
+
+- **GIVEN** a flow whose writing step is at the top level
+- **WHEN** the user dry-runs it
+- **THEN** the summary is the same as before: the step's own counts, and nothing added by a loop
+- @e2e exclude PHPUnit PreviewStepDispatcherSyncTest::testWritersInsideALoopBodyAreCountedOnTheLoopStep
+
 #### Scenario: a sub-flow step runs its child as a dry run
 
 - **GIVEN** a flow with a sub-flow step

@@ -101,12 +101,13 @@ final class FlowRunOutcomeSummary {
 	 *
 	 * @param array $log The walk's step entries.
 	 * @param array<string, array<string, mixed>> $previews The dry-run dispatcher's previews by node id.
+	 * @param array<string, array<string, int>> $nested What the writers inside a top-level step (a loop body) would write, by that step's node id.
 	 *
 	 * @return array{mode: string, summary: array}
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
 	 */
-	public function dryRunAnswer(array $log, array $previews): array {
+	public function dryRunAnswer(array $log, array $previews, array $nested = []): array {
 		foreach ($log as $index => $entry) {
 			$counts = ($previews[(string)($entry['transition'] ?? '')][FlowWriteOutcomes::REPORT_KEY] ?? null);
 			if (is_array($entry) === true && is_array($counts) === true) {
@@ -114,8 +115,31 @@ final class FlowRunOutcomeSummary {
 			}
 		}
 
+		$log = $this->withNested(log: $log, nested: $nested);
+
 		return ['mode' => FlowRunMode::DRY_RUN, 'summary' => $this->summarize(log: $log)];
 	}//end dryRunAnswer()
+
+	/**
+	 * The log with what the writers inside a step would write added to that step's own counts.
+	 *
+	 * @param array $log The walk's step entries.
+	 * @param array<string, array<string, int>> $nested The counts by the top-level step that runs the writers.
+	 *
+	 * @return array The log.
+	 */
+	private function withNested(array $log, array $nested): array {
+		$outcomes = new FlowWriteOutcomes();
+		foreach ($log as $index => $entry) {
+			$counts = ($nested[(string)($entry['transition'] ?? '')] ?? null);
+			if (is_array($entry) === true && is_array($counts) === true) {
+				$own = (array)(((array)($entry['report'] ?? []))[FlowWriteOutcomes::REPORT_KEY] ?? []);
+				$log[$index]['report'][FlowWriteOutcomes::REPORT_KEY] = $outcomes->sum(left: $own, right: $counts);
+			}
+		}
+
+		return $log;
+	}//end withNested()
 
 	/**
 	 * The outcome counts one step entry reports, or null when it reports none.
