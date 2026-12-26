@@ -51,23 +51,39 @@ final class FallbackRowValues {
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	public function row(ObjectEntity $entity, array $filter): array {
-		$row      = $entity->getObject();
-		$metadata = null;
-		foreach (array_keys($filter) as $field) {
-			$field = (string) $field;
-			if (str_starts_with($field, '_') === false || array_key_exists($field, $row) === true) {
-				continue;
-			}
+		$row     = $entity->getObject();
+		$columns = self::metadataColumns(filter: $filter, row: $row);
+		if ($columns === []) {
+			return $row;
+		}
 
-			$metadata ??= $entity->getObjectArray();
-			$key = self::metadataKey(column: $field);
+		$metadata = $entity->getObjectArray();
+		foreach ($columns as $column) {
+			$key = self::metadataKey(column: $column);
 			if (array_key_exists($key, $metadata) === true) {
-				$row[$field] = $metadata[$key];
+				$row[$column] = $metadata[$key];
 			}
 		}
 
 		return $row;
 	}//end row()
+
+	/**
+	 * The filter's metadata columns (leading underscore) that the object's own data does not hold.
+	 *
+	 * @param array<string, mixed> $filter The resolved filter.
+	 * @param array<string, mixed> $row    The object's data.
+	 *
+	 * @return list<string>
+	 */
+	private static function metadataColumns(array $filter, array $row): array {
+		return array_values(
+			array_filter(
+				array_map('strval', array_keys($filter)),
+				static fn (string $field): bool => str_starts_with($field, '_') === true && array_key_exists($field, $row) === false
+			)
+		);
+	}//end metadataColumns()
 
 	/**
 	 * The `@self` key of a magic-table metadata column: `_schema_version` -> `schemaVersion`.
