@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * the document format, the listing query and the version and flow types in one place; splitting it moves the
  * coupling to a caller rather than removing it.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 class FlowPortability {
 
@@ -90,7 +90,7 @@ class FlowPortability {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a named flow does not exist or is not the caller's.
 	 * @throws InvalidArgumentException When neither flows nor a configuration is named.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
 	 */
 	public function export(array $uuids, ?string $configuration=null): array {
 		$configuration = trim((string)$configuration);
@@ -171,7 +171,7 @@ class FlowPortability {
 	 *
 	 * @throws InvalidArgumentException When the document is not a flow document.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 	 */
 	public function preview(mixed $document, ?string $configuration=null): array {
 		$report = [];
@@ -197,7 +197,7 @@ class FlowPortability {
 	 *
 	 * @throws InvalidArgumentException When the document is not a flow document.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-onto-a-published-flow-becomes-a-new-draft-version
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-import-onto-a-published-flow-becomes-a-new-draft-version
 	 */
 	public function import(mixed $document, ?string $configuration=null): array {
 		$report = [];
@@ -234,7 +234,7 @@ class FlowPortability {
 	 *
 	 * @return array{report: array<string, mixed>, flow: Flow|null}
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
 	 */
 	private function planned(int $index, array $entry): array {
 		$report = $this->initialReport(index: $index, entry: $entry);

@@ -146,7 +146,7 @@ final class MagicDroppedProperties {
 	 *
 	 * @return array<string>
 	 *
-	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
+	 * @spec openspec/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
 	 */
 	public static function undeclaredIn(array $data, array $declared): array {
 		$dropped = [];

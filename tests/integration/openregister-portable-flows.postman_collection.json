@@ -2,7 +2,7 @@
  "info": {
   "_postman_id": "or-portable-flows-2026-12-21",
   "name": "OpenRegister portable flows (export, preview, import onto another organisation)",
-  "description": "openspec/changes/portable-flows: an administrator exports flows through the API, previews the import in another organisation, imports them as disabled drafts, and imports a changed graph onto a published flow as a new draft version. Covers the settable uuid, the slug unique per app and organisation, configuration membership and the admin-only posture. Synthetic flows only.",
+  "description": "openspec/specs/flow-portability: an administrator exports flows through the API, previews the import in another organisation, imports them as disabled drafts, and imports a changed graph onto a published flow as a new draft version. Covers the settable uuid, the slug unique per app and organisation, configuration membership and the admin-only posture. Synthetic flows only.",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
  "auth": {

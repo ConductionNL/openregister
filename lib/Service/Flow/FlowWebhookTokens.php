@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 /**
  * Which nodes are webhook triggers, and their tokens taken off or carried over.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 final class FlowWebhookTokens {
 
@@ -54,7 +54,7 @@ final class FlowWebhookTokens {
 	 *
 	 * @return array<int, mixed> The nodes, webhook nodes without `config.token`.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
 	 */
 	public static function withoutTokens(array $nodes): array {
 		foreach ($nodes as $position => $node) {
@@ -76,7 +76,7 @@ final class FlowWebhookTokens {
 	 *
 	 * @return array<int, mixed> The incoming nodes, tokens carried over where the node is the same.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
 	 */
 	public static function carryTokens(array $nodes, array $stored): array {
 		$tokens = [];

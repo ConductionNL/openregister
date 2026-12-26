@@ -112,7 +112,7 @@ import { navigationStore } from '../../store/store.js'
  * @param {Error} error The failure.
  * @param {string} fallback The text when the server sent none.
  * @return {string} The text.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
  */
 function failureText(error, fallback) {
 	return error?.response?.data?.error || fallback
@@ -121,7 +121,7 @@ function failureText(error, fallback) {
 /**
  * Import flows from an export file, after a preview of what the import does.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
  */
 export default {
 	name: 'ImportFlows',
@@ -147,7 +147,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the previewed import would write anything.
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		canImport() {
 			return this.document !== null && hasWork(this.report)
@@ -155,7 +155,7 @@ export default {
 
 		/**
 		 * @return {string} What the import did, in words.
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		doneText() {
 			return t(
@@ -175,7 +175,7 @@ export default {
 		 *
 		 * @param {Event} event The change event of the file input.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		async onFile(event) {
 			const file = event?.target?.files?.[0]
@@ -198,7 +198,7 @@ export default {
 		 * Ask the server what the import would do.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		async runPreview() {
 			this.loading = true
@@ -219,7 +219,7 @@ export default {
 		 * Import the previewed document.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		async runImport() {
 			this.loading = true
@@ -241,7 +241,7 @@ export default {
 		 * Forget the previous file and its report.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		reset() {
 			this.document = null
@@ -254,7 +254,7 @@ export default {
 		 * Close the dialog.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		close() {
 			navigationStore.setModal(false)

@@ -124,7 +124,7 @@ class FlowLocator implements FlowLocatorInterface {
 	 *
 	 * @return string|null The uuid, or null when no single flow answers to it.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function resolveFlowReference(string $reference, ?string $fromFlowId): ?string {
 		return $this->stores->references()->resolveFrom(reference: $reference, fromFlowId: $fromFlowId);
