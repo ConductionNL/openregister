@@ -90,25 +90,55 @@ final class RelationAddressRewrite implements RelationAddressRewriteInterface {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	private function readdress(ObjectRelation $row, MovedObject $moved): bool {
+		$source = $this->readdressSource(row: $row, moved: $moved);
+		$target = $this->readdressTarget(row: $row, moved: $moved);
+
+		return ($source === true || $target === true);
+	}//end readdress()
+
+	/**
+	 * Point the source end of a row at the moved object's new address, when it is the moved object.
+	 *
+	 * @param ObjectRelation $row   The row.
+	 * @param MovedObject    $moved The moved object and its new address.
+	 *
+	 * @return bool Whether the row changed.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 */
+	private function readdressSource(ObjectRelation $row, MovedObject $moved): bool {
 		$register = $moved->to->register;
 		$schema   = $moved->to->schema;
-		$changed  = false;
-		if ($row->getSourceUuid() === $moved->uuid
-			&& ($row->getSourceRegister() !== $register || $row->getSourceSchema() !== $schema)
-		) {
-			$row->setSourceRegister($register);
-			$row->setSourceSchema($schema);
-			$changed = true;
+		if ($row->getSourceUuid() !== $moved->uuid || ($row->getSourceRegister() === $register && $row->getSourceSchema() === $schema)) {
+			return false;
 		}
 
-		if ($row->getTargetUuid() === $moved->uuid
-			&& ($row->getTargetRegister() !== $register || $row->getTargetSchema() !== $schema)
-		) {
-			$row->setTargetRegister($register);
-			$row->setTargetSchema($schema);
-			$changed = true;
+		$row->setSourceRegister($register);
+		$row->setSourceSchema($schema);
+
+		return true;
+	}//end readdressSource()
+
+	/**
+	 * Point the target end of a row at the moved object's new address, when it is the moved object.
+	 *
+	 * @param ObjectRelation $row   The row.
+	 * @param MovedObject    $moved The moved object and its new address.
+	 *
+	 * @return bool Whether the row changed.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 */
+	private function readdressTarget(ObjectRelation $row, MovedObject $moved): bool {
+		$register = $moved->to->register;
+		$schema   = $moved->to->schema;
+		if ($row->getTargetUuid() !== $moved->uuid || ($row->getTargetRegister() === $register && $row->getTargetSchema() === $schema)) {
+			return false;
 		}
 
-		return $changed;
-	}//end readdress()
+		$row->setTargetRegister($register);
+		$row->setTargetSchema($schema);
+
+		return true;
+	}//end readdressTarget()
 }//end class

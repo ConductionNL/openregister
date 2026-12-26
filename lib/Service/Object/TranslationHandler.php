@@ -167,11 +167,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 			texts: array_map(static fn (string $prop): mixed => ($resolved[$prop] ?? null), $keyed)
 		);
 
-		return $this->namePicker->pick(
-			source: $source,
-			schema: $schema,
-			name: $name
-		);
+		return $this->namePicker->pick(source: $source, schema: $schema, name: $name);
 	}//end translatedName()
 
 
