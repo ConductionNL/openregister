@@ -6694,7 +6694,7 @@ class ObjectsController extends Controller implements
 		try {
 			$done = $this->createCopyAndLinks(copy: $copy);
 			// A refused create undoes the transaction; a finished copy commits it.
-			($done instanceof JSONResponse) ? $db->rollBack() : $db->commit();
+			$this->settleCopy(db: $db, refused: $done instanceof JSONResponse);
 		} catch (\Throwable $e) {
 			$db->rollBack();
 			return $this->copyRolledBack(exception: $e);
@@ -6702,6 +6702,23 @@ class ObjectsController extends Controller implements
 
 		return $done;
 	}//end copyInTransaction()
+
+	/**
+	 * Roll the copy transaction back when the create was refused, else commit it.
+	 *
+	 * @param \OCP\IDBConnection $db      The connection holding the open transaction.
+	 * @param bool                $refused Whether the create was refused.
+	 *
+	 * @return void
+	 */
+	private function settleCopy(\OCP\IDBConnection $db, bool $refused): void {
+		if ($refused === true) {
+			$db->rollBack();
+			return;
+		}
+
+		$db->commit();
+	}//end settleCopy()
 
 	/**
 	 * Create the copy and write its links; the caller owns the transaction.
