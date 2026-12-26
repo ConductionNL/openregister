@@ -21,6 +21,18 @@ and a change to one item's field SHALL NOT change another item.
 - THEN every later step reads the same item values
 - @e2e exclude {engine behaviour with no screen of its own; PHPUnit FlowRunSharedValuesTest and the flow unit suite}
 
+#### Scenario: Packing never makes a stored run larger
+- GIVEN a run whose items each hold an equal array whose JSON is shorter than `FlowRunSharedValues::MIN_STRING_BYTES`
+- WHEN the run is written
+- THEN the stored `placeItems` column holds that array in each item with no marker, and the column is not larger than without packing
+- @e2e exclude {engine storage with no screen of its own; PHPUnit FlowRunSharedValuesTest::testASmallRepeatedArrayIsNotPacked}
+
+#### Scenario: The step row of a firing carries no items
+- GIVEN an explode step with `keepRecord` that fires
+- WHEN the firing commit writes its step row
+- THEN the row holds counts, a check id and the names of the produced keys only, so there is nothing in it to pack
+- @e2e exclude {engine storage with no screen of its own; PHPUnit FlowRunSharedValuesTest::testTheStepRowOfAFiringCarriesNoItems}
+
 ### Requirement: Preflight points a step that keeps the whole record at `keep`
 A flow node MAY implement `IFlowNodeConfigAdvice` to advise on a config it accepts. Preflight SHALL
 report each advice line as a warning with reason `node-config-advice`, naming the step, and SHALL
