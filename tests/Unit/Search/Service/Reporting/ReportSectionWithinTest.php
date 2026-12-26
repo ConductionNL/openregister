@@ -71,6 +71,8 @@ final class ReportSectionWithinTest extends TestCase {
 			'a cycle'            => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'b'], ['key' => 'b', 'groupBy' => 'x', 'within' => 'a']], 'remove the cycle'],
 			'itself'             => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'a']], 'remove the cycle'],
 			'previous year'      => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'b', 'compareWithPreviousYear' => true], ['key' => 'b', 'groupBy' => 'x']], 'compareWithPreviousYear'],
+			'previous period'    => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'b', 'compareWithPreviousPeriod' => true], ['key' => 'b', 'groupBy' => 'x']], 'compareWithPreviousPeriod'],
+			'several years'      => [[['key' => 'a', 'groupBy' => 'x', 'within' => 'b', 'years' => 3], ['key' => 'b', 'groupBy' => 'x']], '`years`'],
 		];
 	}//end unmet()
 

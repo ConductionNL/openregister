@@ -67,7 +67,7 @@ class ReportTemplateControllerTest extends TestCase {
 			$finder->method('find')->willThrowException($findError);
 		} else {
 			$entity = new ObjectEntity();
-			$entity->setObject(['name' => 'Jaarcijfers', 'sections' => [['key' => 't', 'type' => 'total']]]);
+			$entity->setObject(['name' => 'Jaarcijfers', 'fiscalYearStart' => 7, 'sections' => [['key' => 't', 'type' => 'total']]]);
 			$finder->method('find')->willReturn($entity);
 		}
 
@@ -116,6 +116,16 @@ class ReportTemplateControllerTest extends TestCase {
 
 		$this->assertSame(['2026-03-01', '2026-03-07', 'pdf'], [$seen['from'], $seen['to'], $seen['format']]);
 	}//end testADateRangeIsTakenAsGiven()
+
+	/**
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function testAFiscalYearRunsFromTheTemplatesStartMonthToTheDayBeforeItAYearLater(): void {
+		$seen = null;
+		$this->controller(['templateId' => 'abc', 'fiscalYear' => '2026'], null, null, $seen)->generate();
+
+		$this->assertSame(['2025-07-01', '2026-06-30'], [$seen['from'], $seen['to']]);
+	}//end testAFiscalYearRunsFromTheTemplatesStartMonthToTheDayBeforeItAYearLater()
 
 	public function testWithoutATemplateIdTheRequestIsRefused(): void {
 		$response = $this->controller(['year' => '2026'])->generate();
