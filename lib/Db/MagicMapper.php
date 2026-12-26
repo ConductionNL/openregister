@@ -113,6 +113,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules;
 use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
@@ -10084,13 +10085,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True when it does.
 	 *
-	 * @see MagicSearchHandler::organisationBoundaryHasCrossOrganisationBranch()
+	 * @see OrganisationBoundaryRules::organisationBoundaryHasCrossOrganisationBranch()
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-multi-tenancy-integration-with-scopes
 	 */
 	#[\Override]
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
-		return $this->searchHandler->organisationBoundaryHasCrossOrganisationBranch(schema: $schema);
+		return $this->searchHandler->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema);
 	}//end organisationBoundaryHasCrossOrganisationBranch()
 
 	/**
@@ -10101,13 +10102,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True when the list would not apply the organisation filter.
 	 *
-	 * @see MagicSearchHandler::organisationBoundaryWaivedByRbac()
+	 * @see OrganisationBoundaryRules::organisationBoundaryWaivedByRbac()
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	#[\Override]
 	public function organisationBoundaryWaivedByRbac(Schema $schema): bool {
-		return $this->searchHandler->organisationBoundaryWaivedByRbac(schema: $schema);
+		return $this->searchHandler->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema);
 	}//end organisationBoundaryWaivedByRbac()
 
 	/**
@@ -10119,13 +10120,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True when the list's organisation filter also admits org-less rows.
 	 *
-	 * @see MagicSearchHandler::organisationlessRowsAdmittedByRbac()
+	 * @see OrganisationBoundaryRules::organisationlessRowsAdmittedByRbac()
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-register-level-authorization-cascade
 	 */
 	#[\Override]
 	public function organisationlessRowsAdmittedByRbac(Schema $schema): bool {
-		return $this->searchHandler->organisationlessRowsAdmittedByRbac(schema: $schema);
+		return $this->searchHandler->getOrganisationBoundary()->organisationlessRowsAdmittedByRbac(schema: $schema);
 	}//end organisationlessRowsAdmittedByRbac()
 
 	/**
