@@ -276,3 +276,4 @@
 - 2026-12-26T07:54:51Z cx-8 run-end 52m reason:other: priority-1 main-red story built and in review; review queue had only a claimed conflict PR; time used stories:ConductionNL/openregister#17376
 2026-12-26T08:10:44Z cx-2 end ConductionNL/openregister#16970 two Y51 slices ready for review into feature/refactoring: #17400 (LinkedEntityService through Kernel ports LinkedObjectRowsInterface and OrganisationListInterface, edges 657 to 654) and #17408 (Core registers its own schema run services, edges 657 to 648); review queue empty
 - 2026-12-26T08:10:44Z cx-2 run-end 39m reason:other: time nearly used after two PRs, review queue empty, claim on #16970 kept stories:ConductionNL/openregister#16970
+2026-12-26T08:10:39Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
