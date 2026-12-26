@@ -135,3 +135,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T19:58:56Z rn-8 run-end 41m reason:other: time used, claim kept on portaliq#5225 with progress comments stories:ConductionNL/portaliq#5225,ConductionNL/portaliq#5440
 2026-12-26T20:01:25Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T20:09:34Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T20:10:33Z rn-4 end ConductionNL/openregister#17698 reviewed, FIXED (restored NoteSourceLinkingTest)
+- 2026-12-26T20:10:33Z rn-4 run-end 30m reason:context-full stories:openregister#17698
