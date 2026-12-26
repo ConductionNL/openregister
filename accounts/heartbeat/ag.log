@@ -214,3 +214,4 @@ pat-check ag-8 as=algorithm-conduction expected=none pat=absent source=default t
 - 2026-12-26T06:39:11Z ag-3 run-end 12m reason:all ready stories already built and waiting on review or merge, or need a release or a decision stories:none
 - 2026-12-26T06:57:11Z ag-8 end ConductionNL/openregister#17163 #17213 merged; merging main into #17204 conflicts with main's reworked ReportTemplateGenerator (audience, within, sets); plan in a PR comment, nothing pushed
 - 2026-12-26T06:57:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:04:29Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
