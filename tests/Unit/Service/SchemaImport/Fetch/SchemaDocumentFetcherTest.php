@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\RedirectFollower;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
+use OCA\OpenRegister\Service\SchemaImport\JsonSchema\GithubTreeListing;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 use OCP\ICache;
@@ -277,6 +278,7 @@ class SchemaDocumentFetcherTest extends TestCase {
 
 		try {
 			$this->fetcher->get($this->provider(), 'https://objects.example.org/a');
+			$this->fail('A rate-limited response must be refused.');
 		} catch (SchemaFetchException $e) {
 			$this->assertSame('provider_unreachable', $e->errorCode);
 			$this->assertStringContainsString('GitHub token', $e->getMessage());
@@ -284,6 +286,7 @@ class SchemaDocumentFetcherTest extends TestCase {
 
 		try {
 			$this->fetcher->get($this->provider(), 'https://objects.example.org/b');
+			$this->fail('A 401 must be refused.');
 		} catch (SchemaFetchException $e) {
 			$this->assertSame('provider_auth_failed', $e->errorCode);
 			$this->assertSame('Token', $e->detail['secretLabel']);
@@ -340,5 +343,41 @@ class SchemaDocumentFetcherTest extends TestCase {
 		$this->expectException(SchemaFetchException::class);
 		$this->fetcher->get($this->provider(), 'https://objects.example.org/r0');
 	}//end testTooManyRedirects()
+
+	/**
+	 * Browsing a GitHub tree provider while the trees API is rate limited answers
+	 * 502 provider_unreachable and names the GitHub limit and the API tokens setting.
+	 *
+	 * Scenario: A GitHub rate limit is reported as such (REQ-SIE-006).
+	 *
+	 * @return void
+	 */
+	public function testTreeBrowseReportsTheGitHubRateLimit(): void {
+		$trees = 'https://api.github.com/repos/example/schemas/git/trees/main?recursive=1';
+		$this->responses[$trees] = [new FetchResponse(['status' => 403, 'headers' => ['x-ratelimit-remaining' => '0'], 'body' => '{"message":"API rate limit exceeded"}'])];
+		$provider = new SchemaProvider(
+			[
+				'id' => 'tree',
+				'preset' => null,
+				'kind' => 'json-schema-tree',
+				'dialect' => 'json-schema',
+				'title' => 'Schemas on GitHub',
+				'enabled' => true,
+				'config' => ['repository' => 'example/schemas', 'ref' => 'main', 'path' => 'schemas'],
+				'license' => [],
+			]
+		);
+
+		try {
+			(new GithubTreeListing($this->fetcher))->files($provider);
+			$this->fail('A rate-limited trees call must be refused.');
+		} catch (SchemaFetchException $e) {
+			$this->assertSame('provider_unreachable', $e->errorCode);
+			$this->assertSame(502, $e->httpStatus);
+			$this->assertStringContainsString('GitHub rate limit', $e->getMessage());
+			$this->assertStringContainsString('GitHub token in the settings', $e->getMessage());
+			$this->assertStringNotContainsString('API rate limit exceeded', json_encode($e->toArray()));
+		}
+	}//end testTreeBrowseReportsTheGitHubRateLimit()
 
 }//end class

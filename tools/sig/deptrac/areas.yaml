@@ -3878,7 +3878,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/SchemaImport/Fetch/[^/]*$'
         - type: directory
+          value: 'lib/Service/SchemaImport/JsonSchema/[^/]*$'
+        - type: directory
           value: 'lib/Service/SchemaImport/Objecttypen/[^/]*$'
+        - type: directory
+          value: 'lib/Service/SchemaImport/OpenApi/[^/]*$'
         - type: directory
           value: 'lib/Service/SchemaImport/Provider/[^/]*$'
         - type: directory

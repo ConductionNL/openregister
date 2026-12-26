@@ -1,0 +1,191 @@
+<?php
+
+/**
+ * Tests for the JSON Schema importer over recorded-shape DON fixtures.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\SchemaImport\JsonSchema
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\JsonSchema;
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Exception\SchemaImportException;
+use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
+use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
+use OCA\OpenRegister\Service\SchemaImport\JsonSchema\GithubTreeListing;
+use OCA\OpenRegister\Service\SchemaImport\JsonSchema\JsonSchemaImporter;
+use OCA\OpenRegister\Service\SchemaImport\JsonSchema\SchemaDocumentMapper;
+use OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
+use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
+use OCA\OpenRegister\Service\SchemaImport\SourceReference;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-006
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+ */
+class JsonSchemaImporterTest extends TestCase {
+
+	private const STATIC = 'https://static.developer.overheid.nl/schemas/';
+
+	private const TREES = 'https://api.github.com/repos/developer-overheid-nl/don-static/git/trees/main?recursive=1';
+
+	private const COMMIT = 'https://api.github.com/repos/developer-overheid-nl/don-static/commits/main';
+
+	private ?string $boundSlug = null;
+
+	/** @var array<string, string> */
+	private array $bodies = [];
+
+	private function fixture(string $name): string {
+		return (string) file_get_contents(__DIR__ . '/../../../../fixtures/schema-import/' . $name);
+	}
+
+	private function don(): SchemaProvider {
+		$provider = (new SchemaProviderPresets())->get('don');
+		$this->assertNotNull($provider);
+		return $provider;
+	}
+
+	private function importer(): JsonSchemaImporter {
+		$this->bodies = [
+			self::TREES => $this->fixture('don/trees.json'),
+			self::COMMIT => $this->fixture('don/commit.json'),
+			self::STATIC . 'don/api.json' => $this->fixture('don/api.json'),
+		];
+		$serve   = function (string $url): FetchedDocument {
+			if (isset($this->bodies[$url]) === false) {
+				throw new SchemaFetchException(['errorCode' => 'provider_auth_failed', 'httpStatus' => 502, 'message' => 'rate limit', 'detail' => ['url' => $url]]);
+			}
+			return new FetchedDocument(['url' => $url, 'body' => $this->bodies[$url], 'contentType' => 'application/json', 'etag' => null, 'lastModified' => null, 'source' => 'live']);
+		};
+		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
+		$fetcher->method('get')->willReturnCallback(fn ($provider, string $url) => $serve($url));
+		$fetcher->method('fetch')->willReturnCallback(fn ($provider, $options) => $serve($options->url));
+		$guard   = new FetchUrlGuard(static function (string $url): void {
+			if (str_contains($url, '127.0.0.1') === true) {
+				throw new InvalidArgumentException('private');
+			}
+		});
+		$bound   = new class ($this) implements BoundSchemaLookup {
+
+			public function __construct(private readonly JsonSchemaImporterTest $test) {
+			}
+
+			public function slugForUpstreamUrl(string $url): ?string {
+				return $this->test->slugFor($url);
+			}
+		};
+		$mapper  = new SchemaDocumentMapper(new RefResolver(new RefUrl(), new RefHostPolicy($guard)), $bound);
+		return new JsonSchemaImporter($fetcher, $mapper, new GithubTreeListing($fetcher));
+	}
+
+	public function slugFor(string $url): ?string {
+		return (str_ends_with($url, '/don/organisation') === true) ? $this->boundSlug : null;
+	}
+
+	public function testDonApiPreviewHasTwoReferencesAndRequiredFlags(): void {
+		$result = $this->importer()->import(new SourceReference($this->don(), 'don/api.json'), ImportOptions::fromArray([]));
+
+		$this->assertSame('API', $result->title);
+		$this->assertSame(['id', 'title'], array_keys(array_filter($result->properties, static fn (array $p): bool => ($p['required'] ?? false) === true)));
+		$this->assertCount(2, $result->references);
+		$this->assertSame(['organisation', 'apilifecycle'], array_map(static fn (array $r): string => $r['ref'], $result->references));
+		$this->assertSame('imported', $result->references[0]['suggested']);
+		$this->assertSame(self::STATIC . 'don/organisation', $result->references[0]['resolvedUrl']);
+	}
+
+	public function testOrganisationIsBoundWhenALocalSchemaExists(): void {
+		$this->boundSlug = 'don-organisation';
+		$result          = $this->importer()->import(new SourceReference($this->don(), 'don/api.json'), ImportOptions::fromArray([]));
+
+		$this->assertSame('bound', $result->references[0]['suggested']);
+		$this->assertSame('don-organisation', $result->references[0]['boundTo']);
+		$this->assertSame('imported', $result->references[1]['suggested']);
+	}
+
+	public function testProvenanceUsesTheRewrittenIdAndTheCommit(): void {
+		$result = $this->importer()->import(new SourceReference($this->don(), 'don/api.json'), ImportOptions::fromArray([]));
+
+		$this->assertSame('json-schema', $result->importSource['dialect']);
+		$this->assertSame(self::STATIC . 'don/api', $result->importSource['upstream']['url']);
+		$this->assertSame('2026-12-20 abcdef0', $result->importSource['upstream']['version']);
+		$this->assertSame($this->don()->license, $result->license);
+	}
+
+	public function testTheGuardStillSeesTheUnionTypeSoItCanWarn(): void {
+		$result  = $this->importer()->import(new SourceReference($this->don(), 'don/api.json'), ImportOptions::fromArray([]));
+		$guarded = (new OpenRegisterMapper())->guard($result->properties);
+
+		$this->assertSame('string', $guarded->properties['description']['type']);
+		$this->assertContains(OpenRegisterMapper::NULLABLE_WARNING, array_column($guarded->warnings, 'message'));
+	}
+
+	public function testTreeBrowseListsFoldersThenFilesAndSearches(): void {
+		$importer = $this->importer();
+
+		$top = $importer->browse($this->don(), BrowseQuery::fromArray([]));
+		$this->assertSame(['adr', 'don'], array_column($top->items, 'label'));
+		$this->assertSame('folder', $top->items[0]['kind']);
+
+		$inFolder = $importer->browse($this->don(), BrowseQuery::fromArray(['path' => 'don']));
+		$this->assertSame(['api', 'apilifecycle', 'organisation'], array_column($inFolder->items, 'label'));
+		$this->assertSame('don/api.json', $inFolder->items[0]['id']);
+
+		$found = $importer->browse($this->don(), BrowseQuery::fromArray(['q' => 'problem']));
+		$this->assertSame(['adr/2.2/problemdetails.schema.json'], array_column($found->items, 'id'));
+		$this->assertSame('problemdetails', $found->items[0]['label']);
+		$this->assertSame('2026-12-20 abcdef0', $found->upstreamVersion->version);
+	}
+
+	public function testUpstreamVersionIsTheCommitDateAndSha(): void {
+		$version = $this->importer()->upstreamVersion($this->don());
+
+		$this->assertSame('2026-12-20 abcdef0', $version->version);
+		$this->assertSame('abcdef0123456789abcdef0123456789abcdef01', $version->commit);
+	}
+
+	public function testAnUnreachableProviderSurfacesItsFetchError(): void {
+		$importer = $this->importer();
+		$this->bodies = [];
+
+		$this->expectException(SchemaFetchException::class);
+		$importer->probe($this->don());
+	}
+
+	public function testAnUnknownPointerIsAReferenceError(): void {
+		$this->expectException(SchemaImportException::class);
+		$this->importer()->import(new SourceReference($this->don(), 'don/api.json#/$defs/Nope'), ImportOptions::fromArray([]));
+	}
+
+	public function testAUrlProviderOnlyAnswersItsOwnDocument(): void {
+		$provider = SchemaProvider::fromArray(['id' => 'doc', 'kind' => 'json-schema-url', 'title' => 'Doc', 'config' => ['url' => self::STATIC . 'don/api.json']]);
+
+		$this->expectException(SchemaImportException::class);
+		$this->importer()->import(new SourceReference($provider, 'https://example.com/other.json'), ImportOptions::fromArray([]));
+	}
+
+}

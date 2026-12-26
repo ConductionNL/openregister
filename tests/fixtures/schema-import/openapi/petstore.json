@@ -1,0 +1,23 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Petstore", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Pet": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "id": {"type": "integer", "format": "int64"},
+          "name": {"type": "string"},
+          "nickname": {"type": "string", "nullable": true},
+          "category": {"$ref": "#/components/schemas/Category"},
+          "status": {"$ref": "#/components/schemas/Status"}
+        }
+      },
+      "Category": {"type": "object", "title": "Category", "properties": {"id": {"type": "integer"}, "name": {"type": "string"}}},
+      "Status": {"type": "string", "enum": ["available", "sold"]},
+      "Dog": {"allOf": [{"$ref": "#/components/schemas/Pet"}, {"type": "object", "properties": {"bark": {"type": "boolean"}}}]}
+    }
+  }
+}
