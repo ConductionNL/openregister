@@ -93,6 +93,10 @@ final class ReportMetricGroups {
 			throw new InvalidArgumentException('DATEDIFF cannot be grouped; leave out groupBy');
 		}
 
+		if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
+			throw new InvalidArgumentException('WITHIN and GROUPS cannot be grouped; leave out groupBy');
+		}
+
 		$this->answers[self::signature(call: $call)] ??= self::byKey(groups: ($this->run)($metric, $field, $extra, $this->groupBy));
 
 		return 0;
