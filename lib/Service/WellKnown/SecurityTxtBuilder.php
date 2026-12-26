@@ -171,16 +171,12 @@ class SecurityTxtBuilder implements SecurityTxtBuilderInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
-	private function normaliseContact(?string $value): ?string {
+	private function normaliseContact(string|null $value): string|null {
 		if ($value === null) {
 			return null;
 		}
 
-		if (stripos($value, 'mailto:') === 0 || stripos($value, 'tel:') === 0) {
-			return $value;
-		}
-
-		if ($this->isHttpUrl(value: $value) === true) {
+		if ($this->isContactUri(value: $value) === true) {
 			return $value;
 		}
 
@@ -191,6 +187,19 @@ class SecurityTxtBuilder implements SecurityTxtBuilderInterface {
 		return null;
 
 	}//end normaliseContact()
+
+	/**
+	 * Whether a contact is already a URI security.txt accepts: mailto:, tel: or an http(s) URL.
+	 *
+	 * @param string $value The contact.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/api-surface-governance/spec.md
+	 */
+	private function isContactUri(string $value): bool {
+		return stripos($value, 'mailto:') === 0 || stripos($value, 'tel:') === 0 || $this->isHttpUrl(value: $value) === true;
+	}//end isContactUri()
 
 	/**
 	 * Whether a value is an http or https URL.
