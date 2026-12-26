@@ -1,11 +1,7 @@
 <?php
 
 /**
- * The evaluation of a parsed calculated-metric expression: numbers, operators
- * and aggregation nodes, each aggregation answered by the caller's callback.
- *
- * A division by zero, or an aggregation without a value, makes the whole
- * value null rather than an error.
+ * The value of a parsed calculated-metric expression.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -27,11 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 /**
- * Walks a parsed expression tree of ReportMetricExpression.
+ * Computes the tree ReportMetricExpression parses: numbers, aggregations the
+ * caller answers, and the four operators, with null for a division by zero or
+ * an aggregation without a value.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
-final class ReportMetricEvaluator {
+final class ReportMetricTree {
+
 	/**
 	 * The value of a node.
 	 *
@@ -42,7 +41,7 @@ final class ReportMetricEvaluator {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function value(array $node, callable $aggregate): ?float {
+	public static function valueOf(array $node, callable $aggregate): ?float {
 		if (array_key_exists('number', $node) === true) {
 			return (float)$node['number'];
 		}
@@ -51,8 +50,8 @@ final class ReportMetricEvaluator {
 			return self::aggregated(node: $node, aggregate: $aggregate);
 		}
 
-		return $this->combined(node: $node, aggregate: $aggregate);
-	}//end value()
+		return self::combined(node: $node, aggregate: $aggregate);
+	}//end valueOf()
 
 	/**
 	 * The value of an aggregation node, as the aggregator answers it.
@@ -79,9 +78,9 @@ final class ReportMetricEvaluator {
 	 *
 	 * @return float|null The value, or null when an operand has none or it divides by zero.
 	 */
-	private function combined(array $node, callable $aggregate): ?float {
-		$left = $this->value(node: $node['left'], aggregate: $aggregate);
-		$right = $this->value(node: $node['right'], aggregate: $aggregate);
+	private static function combined(array $node, callable $aggregate): ?float {
+		$left = self::valueOf(node: $node['left'], aggregate: $aggregate);
+		$right = self::valueOf(node: $node['right'], aggregate: $aggregate);
 		if ($left === null || $right === null) {
 			return null;
 		}
