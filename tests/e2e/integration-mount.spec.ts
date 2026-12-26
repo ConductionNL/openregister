@@ -46,6 +46,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *     tests/e2e/integration-mount.spec.ts --project=chromium
  */
 import { expect, test } from '@playwright/test'
+import * as path from 'path'
 import {
 	createObject,
 	deleteObject,
@@ -218,6 +219,13 @@ async function openObjectDetail(
 }
 
 test.describe('Integration tabs MOUNT on the object detail page (K3 / Phase-A regression guard)', () => {
+	// The signed-in session global-setup saved, with the first-visit tour and the
+	// setup wizard already dismissed; without it their overlay sits over the page
+	// and intercepts the click on the Integrations tab.
+	test.use({
+		storageState: path.resolve(__dirname, '.auth', 'admin.json'),
+	})
+
 	// 24 providers, each clicked + asserted; allow generous headroom for
 	// the first object load + registry flush.
 	test.setTimeout(180_000)
