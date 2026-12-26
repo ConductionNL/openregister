@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A background caller finds a flow in a named organisation, and only there.
  *
- * @spec openspec/changes/flow-lookup-without-session/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
+ * @spec openspec/changes/archive/2026-12-24-flow-lookup-without-session/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
  */
 class FlowOrganisationLookupTest extends TestCase {
 
