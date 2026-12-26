@@ -6682,6 +6682,7 @@ Listener/DeclaredFlowParts.php,,Listener,,,,,Processes
 Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
+Files/Controller/Support/ObjectFilesArchiveDownload.php,,Files,,,,,Files
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
