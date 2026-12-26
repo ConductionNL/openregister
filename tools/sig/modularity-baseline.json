@@ -601,7 +601,9 @@
   "lib/Kernel/Contracts/Core/SchemaAccessChangeLogInterface.php",
   "lib/Kernel/Contracts/Core/SchemaAuthorizationRulesInterface.php",
   "lib/Kernel/Contracts/Core/SchemaCacheHandlerInterface.php",
+  "lib/Kernel/Contracts/Core/SchemaChangeClassifierInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangeReportingControllerInterface.php",
+  "lib/Kernel/Contracts/Core/SchemaChangelogInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangelogRecorderInterface.php",
   "lib/Kernel/Contracts/Core/SchemaCheck.php",
   "lib/Kernel/Contracts/Core/SchemaDeclarationChecksInterface.php",
@@ -1319,7 +1321,7 @@
  "exposed_loc": {
   "Compliance": 537,
   "Configuration": 121,
-  "Core": 16562,
+  "Core": 16586,
   "Files": 264,
   "Integrations": 2056,
   "Kernel": 14742,
@@ -2170,6 +2172,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17713,
- "total_loc": 599010,
+ "total_loc": 599013,
  "violation_degree": 0.0019
 }
