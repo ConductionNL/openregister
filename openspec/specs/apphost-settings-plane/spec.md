@@ -37,6 +37,7 @@ be recorded with both values masked. Per-user preferences SHALL NOT be audited.
 - **GIVEN** a register configuration or fragment that cannot be read
 - **WHEN** any key changes
 - **THEN** the entry names the key and shows `***` for both values
+- @e2e exclude covered by tests/Unit/AppHost/AppHostSettingsSecretAuditTest.php::testAnUnreadableConfigurationRecordsTheChangeWithoutTheValue (phpunit)
 
 ### Requirement: The audit page lists settings changes
 

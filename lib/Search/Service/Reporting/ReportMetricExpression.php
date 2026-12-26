@@ -12,6 +12,7 @@
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (COUNT_DISTINCT | SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
+ *             | SUMPRODUCT "(" field "," field ")"
  *             | (WITHIN | GROUPS) "(" section key ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
@@ -26,6 +27,11 @@
  * source's objects, of the first date minus the second, in `days` (the
  * default), `weeks`, `hours`, `minutes` or `seconds`: the average handling
  * time. An object missing either date does not count.
+ *
+ * `SUMPRODUCT(position, impressions)` is the sum, over the source's objects,
+ * of the first field times the second. Divided by `SUM(impressions)` it is the
+ * impressions-weighted mean position. An object missing either number adds
+ * nothing.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -74,6 +80,11 @@ final class ReportMetricExpression {
 	public const DATEDIFF = 'datediff';
 
 	/**
+	 * The metric name of a SUMPRODUCT call, as `evaluate()` hands it to the aggregator.
+	 */
+	public const SUMPRODUCT = 'sumproduct';
+
+	/**
 	 * The metric name of a WITHIN call: the size of a named section's key set.
 	 *
 	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
@@ -93,20 +104,6 @@ final class ReportMetricExpression {
 	 * @var array<string, int>
 	 */
 	public const DATEDIFF_UNITS = ['seconds' => 1, 'minutes' => 60, 'hours' => 3600, 'days' => 86400, 'weeks' => 604800];
-
-	/**
-	 * One token: a number, a quoted string, a name or an operator, each in its own group.
-	 *
-	 * @var string
-	 */
-	private const TOKEN_PATTERN = '/\s*(?:(\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"|(@?[A-Za-z_][A-Za-z0-9_.]*)|(!=|[-+*\/()=,]))/A';
-
-	/**
-	 * The token kind of each group of TOKEN_PATTERN but the last (an operator).
-	 *
-	 * @var array<int, string>
-	 */
-	private const TOKEN_KINDS = [1 => 'number', 2 => 'string', 3 => 'string', 4 => 'name'];
 
 	/**
 	 * The parsed expression.
@@ -137,9 +134,11 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException When it does not parse.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricTokens is a stateless tokenizer over its argument; there is nothing to inject.
 	 */
 	public function __construct(string $expression) {
-		$this->tokens = self::tokenize(expression: $expression);
+		$this->tokens = ReportMetricTokens::of(expression: $expression);
 		$this->position = 0;
 		$this->tree = $this->parseExpression();
 		if ($this->position !== count($this->tokens)) {
@@ -152,7 +151,7 @@ final class ReportMetricExpression {
 	 *
 	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter, array $dates): int|float|null`,
 	 *                            one aggregation over the data source; `$dates` is `{later, earlier, unit}` for
-	 *                            DATEDIFF and empty otherwise.
+	 *                            DATEDIFF, `{factors: [field, field]}` for SUMPRODUCT and empty otherwise.
 	 *
 	 * @return float|null The value, or null when it divides by zero or an aggregation has no value.
 	 *
@@ -163,69 +162,6 @@ final class ReportMetricExpression {
 	public function evaluate(callable $aggregate): ?float {
 		return ReportMetricTree::valueOf(node: $this->tree, aggregate: $aggregate);
 	}//end evaluate()
-
-	/**
-	 * The expression as tokens: numbers, strings, names, operators.
-	 *
-	 * @param string $expression The expression.
-	 *
-	 * @return array<int, array{0: string, 1: string}> `[kind, text]` pairs.
-	 *
-	 * @throws InvalidArgumentException On a character outside the grammar.
-	 */
-	private static function tokenize(string $expression): array {
-		$tokens = [];
-		$offset = 0;
-		while (($match = self::nextMatch(expression: $expression, offset: $offset)) !== null) {
-			$offset  += strlen($match[0]);
-			$tokens[] = self::token(match: $match);
-		}
-
-		if ($tokens === []) {
-			throw new InvalidArgumentException('The metric expression is empty');
-		}
-
-		return $tokens;
-	}//end tokenize()
-
-	/**
-	 * The match of the next token at an offset, or null when only whitespace is left.
-	 *
-	 * @param string $expression The expression.
-	 * @param int    $offset     Where the next token starts.
-	 *
-	 * @return array<int, string|null>|null The match, or null at the end.
-	 *
-	 * @throws InvalidArgumentException On a character outside the grammar.
-	 */
-	private static function nextMatch(string $expression, int $offset): ?array {
-		if (trim(substr($expression, $offset)) === '') {
-			return null;
-		}
-
-		if (preg_match(self::TOKEN_PATTERN, $expression, $match, PREG_UNMATCHED_AS_NULL, $offset) !== 1) {
-			throw new InvalidArgumentException(sprintf('The metric expression cannot be read at "%s"', substr($expression, $offset, 10)));
-		}
-
-		return $match;
-	}//end nextMatch()
-
-	/**
-	 * One token from a match of the tokenizer pattern (unmatched groups are null).
-	 *
-	 * @param array<int, string|null> $match The match.
-	 *
-	 * @return array{0: string, 1: string}
-	 */
-	private static function token(array $match): array {
-		foreach (self::TOKEN_KINDS as $group => $kind) {
-			if ($match[$group] !== null) {
-				return [$kind, $match[$group]];
-			}
-		}
-
-		return ['op', (string)$match[5]];
-	}//end token()
 
 	/**
 	 * The next token, or null at the end.
@@ -380,14 +316,37 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For an unknown function or bad arguments.
 	 */
 	private function parseCall(string $name): array {
-		if (strtoupper($name) === 'DATEDIFF') {
-			return $this->parseDateDiff();
-		}
+		return ($this->parseNamedCall(name: $name) ?? $this->parseAggregateCall(name: $name));
+	}//end parseCall()
 
-		if (in_array(strtoupper($name), ['WITHIN', 'GROUPS'], true) === true) {
-			return $this->parseSectionCall(name: $name);
-		}
+	/**
+	 * Parse a call that is not an aggregate: DATEDIFF, SUMPRODUCT, WITHIN or GROUPS.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array<string, mixed>|null The call, or null when the name is none of these.
+	 *
+	 * @throws InvalidArgumentException For bad arguments.
+	 */
+	private function parseNamedCall(string $name): ?array {
+		return match (strtoupper($name)) {
+			'DATEDIFF' => $this->parseDateDiff(),
+			'SUMPRODUCT' => $this->parseSumProduct(),
+			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
+			default => null,
+		};
+	}//end parseNamedCall()
 
+	/**
+	 * Parse the arguments of an aggregate: COUNT, SUM, AVG, MIN or MAX.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException For an unknown function or bad arguments.
+	 */
+	private function parseAggregateCall(string $name): array {
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -398,7 +357,7 @@ final class ReportMetricExpression {
 		$this->expect(operator: ')');
 
 		return ['metric' => $metric, 'field' => $field, 'filter' => []];
-	}//end parseCall()
+	}//end parseAggregateCall()
 
 	/**
 	 * The aggregate metric a function name calls.
@@ -412,7 +371,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, WITHIN, GROUPS',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -482,6 +441,23 @@ final class ReportMetricExpression {
 			'dates' => ['later' => $later, 'earlier' => $earlier, 'unit' => $unit],
 		];
 	}//end parseDateDiff()
+
+	/**
+	 * The arguments of SUMPRODUCT: two number fields.
+	 *
+	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{factors: array{0: string, 1: string}}}
+	 *
+	 * @throws InvalidArgumentException When a field is missing or not a field.
+	 */
+	private function parseSumProduct(): array {
+		$this->expect(operator: '(');
+		$first = $this->take(kinds: ['name'], message: 'SUMPRODUCT needs two number fields');
+		$this->expect(operator: ',');
+		$second = $this->take(kinds: ['name'], message: 'SUMPRODUCT needs two number fields');
+		$this->expect(operator: ')');
+
+		return ['metric' => self::SUMPRODUCT, 'field' => null, 'filter' => [], 'dates' => ['factors' => [$first, $second]]];
+	}//end parseSumProduct()
 
 	/**
 	 * The optional quoted unit of DATEDIFF, `days` when none is given.

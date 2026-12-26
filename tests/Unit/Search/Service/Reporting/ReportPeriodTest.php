@@ -48,6 +48,49 @@ final class ReportPeriodTest extends TestCase {
 		$this->assertSame(['2024-02-01', '2024-02-28'], [$intoLeap->from, $intoLeap->to]);
 	}
 
+	/**
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function testThePreviousPeriodOfWholeMonthsStepsBackByWholeMonths(): void {
+		$quarter = (new ReportPeriod('2026-04-01', '2026-06-30'))->previousPeriod();
+		$this->assertSame(['2026-01-01', '2026-03-31'], [$quarter->from, $quarter->to]);
+
+		$firstQuarter = (new ReportPeriod('2026-01-01', '2026-03-31'))->previousPeriod();
+		$this->assertSame(['2025-10-01', '2025-12-31'], [$firstQuarter->from, $firstQuarter->to]);
+
+		$march = (new ReportPeriod('2024-03-01', '2024-03-31'))->previousPeriod();
+		$this->assertSame(['2024-02-01', '2024-02-29'], [$march->from, $march->to]);
+
+		$year = (new ReportPeriod('2026-01-01', '2026-12-31'))->previousPeriod();
+		$this->assertSame(['2025-01-01', '2025-12-31'], [$year->from, $year->to]);
+	}
+
+	/**
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function testThePreviousPeriodOfOtherDaysStepsBackByTheSameNumberOfDays(): void {
+		$week = (new ReportPeriod('2026-03-09', '2026-03-15'))->previousPeriod();
+		$this->assertSame(['2026-03-02', '2026-03-08'], [$week->from, $week->to]);
+
+		$day = (new ReportPeriod('2026-03-01', '2026-03-01'))->previousPeriod();
+		$this->assertSame(['2026-02-28', '2026-02-28'], [$day->from, $day->to]);
+	}
+
+	/**
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function testYearsListsThePeriodAndTheYearsBeforeItOldestFirst(): void {
+		$labels = array_map(
+			static fn (ReportPeriod $period): string => $period->label(),
+			(new ReportPeriod('2026-01-01', '2026-12-31'))->years(5)
+		);
+		$this->assertSame(['2022', '2023', '2024', '2025', '2026'], $labels);
+		$this->assertCount(1, (new ReportPeriod('2026-01-01', '2026-12-31'))->years(1));
+
+		$this->expectException(InvalidArgumentException::class);
+		(new ReportPeriod('2026-01-01', '2026-12-31'))->years(0);
+	}
+
 	public function testExclusiveEndAndLabel(): void {
 		$this->assertSame('2027-01-01', (new ReportPeriod('2026-01-01', '2026-12-31'))->exclusiveEnd());
 		$this->assertSame('2026', (new ReportPeriod('2026-01-01', '2026-12-31'))->label());
