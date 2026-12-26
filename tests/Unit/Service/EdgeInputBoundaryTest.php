@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Empty-input and loop-boundary cases for a collection-parsing service.
  *
@@ -20,6 +18,10 @@ declare(strict_types=1);
  *
  * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */
+
+declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
@@ -47,6 +49,10 @@ class EdgeInputBoundaryTest extends TestCase {
 	/**
 	 * Null-like and empty input falls back to an empty list.
 	 *
+	 * @param string $header The header value to rank.
+	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#scenario-null-and-empty-input-edge-cases-are-covered
 	 */
 	#[DataProvider('emptyHeaders')]
@@ -56,6 +62,8 @@ class EdgeInputBoundaryTest extends TestCase {
 
 	/**
 	 * A zero quality value is kept and sorted last, not dropped as "empty".
+	 *
+	 * @return void
 	 *
 	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#scenario-null-and-empty-input-edge-cases-are-covered
 	 */
@@ -80,7 +88,10 @@ class EdgeInputBoundaryTest extends TestCase {
 	/**
 	 * Zero, one and many items each produce the expected ranking.
 	 *
+	 * @param string             $header   The header value to rank.
 	 * @param array<int, string> $expected The languages in ranked order.
+	 *
+	 * @return void
 	 *
 	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#scenario-loop-boundary-conditions-are-tested
 	 */
