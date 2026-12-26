@@ -1870,6 +1870,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/IdentifierMatch/[^/]*$'
         - type: directory
+          value: 'lib/Service/Import/ImportFileHistoryProbe[.]php$'
+        - type: directory
           value: 'lib/Service/Import/MatchResolver[.]php$'
         - type: directory
           value: 'lib/Service/Import/RecordImport/[^/]*$'
@@ -5865,8 +5867,6 @@ deptrac:
           value: 'lib/Service/Import/ImportErrorsCsv[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportFailedRowsCsv[.]php$'
-        - type: directory
-          value: 'lib/Service/Import/ImportFileHistoryProbe[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportJobTracker[.]php$'
         - type: directory
