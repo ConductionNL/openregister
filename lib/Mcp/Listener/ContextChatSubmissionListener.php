@@ -494,8 +494,6 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return;
 		}
 
-		$lastModified = ($object->getUpdated() ?? $object->getCreated() ?? new DateTime());
-
 		// Resolve BEFORE touching ContentItem or ContentProvider below: both
 		// are unloadable on NC < 32 (ContentItem is OCP\ContextChat\*, and
 		// reading ContentProviderInterface::PROVIDER_ID loads a class whose header
@@ -505,21 +503,36 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return;
 		}
 
-		$item = new ContentItem(
+		$contentManager->submitContent(
+			ContentProviderInterface::APP_ID,
+			[$this->buildContentItem(candidate: $candidate, uuid: $uuid, audience: $audience)]
+		);
+	}//end submitContentItem()
+
+	/**
+	 * Build the `ContentItem` of an object for the given audience.
+	 *
+	 * @param ContextChatCandidate $candidate The object to submit and its schema.
+	 * @param string               $uuid      The object's uuid, used as the item id.
+	 * @param string[]             $audience  Non-empty list of user ids granted access.
+	 *
+	 * @return ContentItem The item to submit.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	private function buildContentItem(ContextChatCandidate $candidate, string $uuid, array $audience): ContentItem {
+		$object = $candidate->object;
+
+		return new ContentItem(
 			itemId: $uuid,
 			providerId: ContentProviderInterface::PROVIDER_ID,
 			title: $this->resolveTitle(object: $object),
 			content: $this->renderContent(candidate: $candidate),
 			documentType: 'text/plain',
-			lastModified: $lastModified,
+			lastModified: ($object->getUpdated() ?? $object->getCreated() ?? new DateTime()),
 			users: $audience
 		);
-
-		$contentManager->submitContent(
-			ContentProviderInterface::APP_ID,
-			[$item]
-		);
-	}//end submitContentItem()
+	}//end buildContentItem()
 
 	/**
 	 * Issue a content-removal call for an object.

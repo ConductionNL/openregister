@@ -146,7 +146,11 @@ final class C10InterfaceBindingsTest extends TestCase {
 	public function testAppHostResolvesConfigurationServiceByItsContract(): void {
 		$source = (string) file_get_contents(self::LIB . '/AppHost/Service/AppHostSettingsService.php');
 		$this->assertStringNotContainsString("'OCA\\OpenRegister\\Service\\ConfigurationService'", $source);
-		$this->assertStringContainsString("'OCA\\OpenRegister\\Service\\AppConfigurationImporterInterface'", $source);
+		$this->assertStringContainsString("'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AppConfigurationImportInterface'", $source);
+		$this->assertSame(
+			\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class,
+			\OCA\OpenRegister\Service\CoreServiceBindings::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class]
+		);
 		$this->assertSame(
 			\OCA\OpenRegister\Service\ConfigurationService::class,
 			ContractBindings::BINDINGS[\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class]

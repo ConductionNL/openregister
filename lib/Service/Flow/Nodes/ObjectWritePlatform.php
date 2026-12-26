@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnerAssignInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
@@ -42,6 +43,7 @@ final class ObjectWritePlatform {
 	 * @param LifecycleOffEdgeMoveInterface|null  $lifecycleMove   Moves a `lifecycle: import` update's state.
 	 * @param ObjectWriteValidationInterface|null $validator       Validates a dry run's simulated write as the real save does.
 	 * @param LifecycleTransientInputsInterface|null $transientInputs Carries an update's `inputs` to the lifecycle actions.
+	 * @param ObjectOwnerAssignInterface|null     $ownership       Decides who may assign an owner, and moves an existing object to one.
 	 */
 	public function __construct(
 		public readonly IUserManager $userManager,
@@ -50,6 +52,7 @@ final class ObjectWritePlatform {
 		public readonly ?LifecycleOffEdgeMoveInterface $lifecycleMove = null,
 		public readonly ?ObjectWriteValidationInterface $validator = null,
 		public readonly ?LifecycleTransientInputsInterface $transientInputs = null,
+		public readonly ?ObjectOwnerAssignInterface $ownership = null,
 	) {
 	}//end __construct()
 }//end class
