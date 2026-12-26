@@ -45,6 +45,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
+use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
@@ -91,6 +93,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 	private const HUBS = [
 		AuditTrailMapper::class => AuditTrailMapperInterface::class,
 		CalculationEvaluator::class => CalculationEvaluatorInterface::class,
+		ConditionMatcher::class => ConditionMatcherInterface::class,
 		ConfigurationService::class => ConfigurationServiceInterface::class,
 		CredentialBrokerService::class => CredentialBrokerInterface::class,
 		EntityRecognitionHandler::class => TextEntityDetectorInterface::class,
