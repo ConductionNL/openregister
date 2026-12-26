@@ -150,7 +150,7 @@ final class ReportMetricExpressionTest extends TestCase {
 			'count of a number'     => ['COUNT(5)', 'COUNT needs a field'],
 			'datediff of a number'  => ['DATEDIFF(@self.updated, 5)', 'DATEDIFF needs two date fields'],
 			'a string as a value'   => ["'open' + 1", 'The metric expression ends where a value was expected'],
-			'unknown function'      => ['STDDEV(x)', 'Unknown function "STDDEV" in the metric expression; use one of COUNT, SUM, AVG, MIN, MAX, DATEDIFF, MEDIAN, P<n>'],
+			'unknown function'      => ['STDDEV(x)', 'Unknown function "STDDEV" in the metric expression; use one of COUNT, SUM, AVG, MIN, MAX, DATEDIFF, MEDIAN, P<n>, WITHIN, GROUPS'],
 			'datediff bare unit'    => ['DATEDIFF(a, b, days)', "DATEDIFF takes its unit quoted, as 'days'"],
 			'datediff bad unit'     => ["DATEDIFF(a, b, 'Fortnights')", 'DATEDIFF counts in seconds, minutes, hours, days, weeks, not "fortnights"'],
 			'condition no value'    => ['COUNT(status = )', 'COUNT needs a quoted value after = or !='],
@@ -184,6 +184,24 @@ final class ReportMetricExpressionTest extends TestCase {
 			$calls
 		);
 	}//end testConditionValuesAndUnitsReachTheAggregatorAsWritten()
+
+	/**
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	public function testWithinAndGroupsNameASectionAndAnEmptySetHasNoValue(): void {
+		$calls = [];
+		$sets  = ['recentUsers' => ['within' => 4, 'groups' => 4], 'complete' => ['within' => 4, 'groups' => 3]];
+		$read  = static function (string $metric, ?string $field) use (&$calls, &$sets): ?int {
+			$calls[] = [$metric, $field];
+			return ($sets[(string)$field][$metric] ?? null);
+		};
+
+		$this->assertEqualsWithDelta(75.0, (new ReportMetricExpression('GROUPS(complete) / WITHIN(recentUsers) * 100'))->evaluate($read), 0.0001);
+		$this->assertSame([[ReportMetricExpression::GROUPS, 'complete'], [ReportMetricExpression::WITHIN, 'recentUsers']], $calls);
+
+		$sets = ['recentUsers' => ['within' => 0, 'groups' => 0], 'complete' => ['within' => 0, 'groups' => 0]];
+		$this->assertNull((new ReportMetricExpression('GROUPS(complete) / WITHIN(recentUsers) * 100'))->evaluate($read));
+	}//end testWithinAndGroupsNameASectionAndAnEmptySetHasNoValue()
 
 	#[DataProvider('refusalMessages')]
 	public function testARefusalSaysWhatIsMissing(string $expression, string $message): void {
