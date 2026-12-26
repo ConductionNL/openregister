@@ -451,3 +451,5 @@
 - 2026-12-26T10:45:30Z jc-4 start (pat-check: as=juanclaude-conduction, NO-GRAPHQL)
 - 2026-12-26T11:01:58Z jc-4 end ConductionNL/openregister#16981 four classes under the coupling bound: #17465 #17469 #17470 #17471 (#17087 was already done in #17153, released)
 - 2026-12-26T11:01:58Z jc-4 run-end 17m reason:context-full stories:ConductionNL/openregister#16981
+- 2026-12-26T10:55:34Z jc-4 end ConductionNL/openregister#16981 EngineRows coupling 17 to 13 in #17465
+- 2026-12-26T10:55:34Z jc-4 run-end 36m reason:context-full stories:ConductionNL/openregister#16981

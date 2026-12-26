@@ -138,3 +138,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T10:59:53Z rn-3 end ConductionNL/dossiq#10355 PR #10461 (failed-upload drop); hermiq#2469 CHANGES (too large); portaliq#5114 released (needs render helpers)
 - 2026-12-26T10:59:53Z rn-3 run-end 25m reason:other: remaining ready stories are 5-point stories needing render helpers or a live stack not in this sandbox; review queue empty stories:ConductionNL/dossiq#10355
 2026-12-26T11:01:19Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:03:32Z rn-5 end ConductionNL/shillinq#4231 only task 2.1 left, OECD XSD host blocked (403), commented
+- 2026-12-26T11:03:32Z rn-5 run-end 20m reason:other: ready stories checked were already built or waiting on helpers/hosts this sandbox lacks, no code written stories:ConductionNL/shillinq#4231
