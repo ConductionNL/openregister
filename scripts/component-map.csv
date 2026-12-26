@@ -3405,6 +3405,9 @@ Service/ObjectSource/DbalAggregationShape.php,10,Service,Service,Service/ObjectS
 Service/ObjectSource/DbalIdShape.php,68,Service,Service,Service/ObjectSource/DbalIdShape.php,0,,Core
 Service/ObjectSource/DbalObjectSourceException.php,15,Service,Service,Service/ObjectSource/DbalObjectSourceException.php,0,482,Core
 Service/ObjectSource/DbalObjectSourceProvider.php,760,Service,Service,Service/ObjectSource/DbalObjectSourceProvider.php,0,,Core
+Service/ObjectSource/DbalSourceConfig.php,,Service,,,,,Core
+Service/ObjectSource/DbalWritePayload.php,,Service,,,,,Core
+Service/ObjectSource/DbalInserter.php,,Service,,,,,Core
 Service/ObjectSource/DbalStatement.php,20,Service,Service,Service/ObjectSource/DbalStatement.php,0,,Core
 Service/ObjectSource/DbalWriteException.php,32,Service,Service,Service/ObjectSource/DbalWriteException.php,0,437,Core
 Service/ObjectSource/DeckObjectSourceProvider.php,126,Service,Service,Service/ObjectSource/DeckObjectSourceProvider.php,0,,Core
