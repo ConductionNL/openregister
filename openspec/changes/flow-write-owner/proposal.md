@@ -33,7 +33,8 @@ ADR-099 forbids impersonation by default, so naming an owner needs a real right,
 2. **At run time, the run identity, per item:** before anything of an item is written (and in a dry
    run) the step asks `ObjectOwnershipService::mayAssign()`, inside the step's `runAs()`, whether the
    run identity may assign that record: the stored record for an update, or the record about to be
-   created (its payload, register, schema and organisation, owned by the run identity) for a create.
+   created (its payload, register, schema and organisation, still unowned, so ownership cannot answer
+   yes) for a create.
    A rule that depends on the record's owner or data is therefore decided on the real record. That is the rule an administrator's handover already
    follows: an administrator may, anybody else only where the schema's (or object's) authorization
    declares `assign` and admits them. It is the narrowest existing right that means "may give

@@ -578,7 +578,7 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 		$this->assertSame(expected: FlowWriteOutcomes::FAILED, actual: $record['outcome']);
 
 		$this->assertSame(expected: 'Secret', actual: $asked->getObject()['title']);
-		$this->assertSame(expected: 'sync', actual: $asked->getOwner(), message: 'asked as the record the run identity would hold');
+		$this->assertNull(actual: $asked->getOwner(), message: 'asked about an unowned record, so ownership cannot answer yes');
 		$this->assertSame(expected: 'org-1', actual: $asked->getOrganisation());
 	}//end testACreateIsAskedAboutTheRecordItWouldCreate()
 

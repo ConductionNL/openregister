@@ -229,7 +229,11 @@ final class ObjectWriteOwner {
 	}//end recordToCreate()
 
 	/**
-	 * The object an insert would create, owned by the run identity: its payload, register, schema and organisation.
+	 * The object an insert would create, still unowned: its payload, register, schema and organisation.
+	 *
+	 * Unowned on purpose: a record owned by the caller passes the authorization
+	 * block's rules as its owner, so the question would answer "yes" for every
+	 * run identity as soon as the schema declares `assign` for anybody.
 	 *
 	 * @param ObjectWritePlan $plan The step's resolved plan.
 	 * @param ObjectWriteItem $item The item, its payload built.
@@ -239,7 +243,6 @@ final class ObjectWriteOwner {
 	private function draft(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
 		$object = new ObjectEntity();
 		$object->setObject($item->payload);
-		$object->setOwner($plan->owner->getUID());
 		$object->setRegister((string)$plan->register->getId());
 		$object->setSchema((string)$plan->schema->getId());
 		$organisation = ($item->payload['@self']['organisation'] ?? null);
