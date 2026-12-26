@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A new draft and a publish re-declare a flow's runAs for the acting user
-Creating a draft of a flow and publishing a flow SHALL run the same trigger validation as saving it, for the user performing the action.
+Creating a draft of a flow and publishing a flow from the flow editor SHALL run the same trigger validation as saving it, for the user performing the action.
 
 #### Scenario: The runAs user publishes
 - GIVEN a flow with `runAs: admin` and `runAsDeclaredBy: temp`
@@ -17,3 +17,8 @@ Creating a draft of a flow and publishing a flow SHALL run the same trigger vali
 - GIVEN a user without a grant to act as admin
 - WHEN they publish the flow
 - THEN the publish is refused with the same reason a save gives
+
+#### Scenario: Import and install paths are unchanged
+- GIVEN a configuration import or an example set that publishes a shipped flow whose `runAs` is a service account
+- WHEN an administrator runs it in a web request
+- THEN the flow is published as before; only the editor's draft and publish actions re-declare runAs

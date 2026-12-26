@@ -119,13 +119,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	private readonly ?FlowTriggerFieldsCheck $fields;
 
 	/**
-	 * The graph collaborators, which also re-declare each trigger's runAs for the acting user.
-	 *
-	 * @var FlowVersionGraphs
-	 */
-	private readonly FlowVersionGraphs $graphs;
-
-	/**
 	 * Wraps each transition in one transaction.
 	 *
 	 * @var IDBConnection
@@ -162,7 +155,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$this->triggers  = $graphs->triggers;
 		$this->semver    = $graphs->semver;
 		$this->fields    = $graphs->fields;
-		$this->graphs    = $graphs;
 		$this->published = new FlowPublishedState(pin: $this->pin, logger: $this->logger);
 	}//end __construct()
 
@@ -262,7 +254,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 			$options = new FlowPublishOptions(publishedBy: $publishedBy, bump: $bump);
 		}
 
-		$run = new FlowPublishRun(flow: $this->graphs->redeclared(flow: $flow), options: $options);
+		$run = new FlowPublishRun(flow: $flow, options: $options);
 		$run->graph = $this->graphOf(flow: $flow);
 		$run->hash = $this->pinPublishable(flow: $flow, graph: $run->graph);
 
@@ -449,8 +441,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 */
 	#[\Override]
 	public function createDraft(Flow $flow): FlowVersion {
-		$this->graphs->redeclared(flow: $flow);
-
 		return $this->transactional(
 			work: fn (): FlowVersion => $this->storeDraft(flow: $flow),
 			failure: ['action' => 'create a draft of', 'flow' => (string)$flow->getUuid()]

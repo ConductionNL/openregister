@@ -38,7 +38,6 @@ final class FlowVersionGraphs {
 	 * @param FlowTriggerIndex    $triggers The derived trigger rows.
 	 * @param FlowSemanticVersion $semver   What to call the version that results.
 	 * @param FlowTriggerFieldsCheck|null $fields The publish check of watched trigger fields.
-	 * @param FlowTriggerValidatorInterface|null $validator Re-declares each trigger's runAs for the acting user.
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
@@ -48,24 +47,6 @@ final class FlowVersionGraphs {
 		public readonly FlowTriggerIndex $triggers,
 		public readonly FlowSemanticVersion $semver,
 		public readonly ?FlowTriggerFieldsCheck $fields=null,
-		public readonly ?FlowTriggerValidatorInterface $validator=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * The flow with each trigger's runAs re-declared for the acting user.
-	 *
-	 * @param \OCA\OpenRegister\Db\Flow $flow The flow a draft or publish is made of.
-	 *
-	 * @throws \InvalidArgumentException When the acting user may not act as a trigger's runAs.
-	 *
-	 * @return \OCA\OpenRegister\Db\Flow The same flow, its delegation stamps corrected.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md
-	 */
-	public function redeclared(\OCA\OpenRegister\Db\Flow $flow): \OCA\OpenRegister\Db\Flow {
-		$this->validator?->validate(flow: $flow);
-
-		return $flow;
-	}//end redeclared()
 }//end class
