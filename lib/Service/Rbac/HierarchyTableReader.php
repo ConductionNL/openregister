@@ -311,6 +311,19 @@ class HierarchyTableReader {
 			return $sqlite->columnNamesByTable(pattern: $pattern);
 		}
 
+		return $this->readInformationSchema(pattern: $pattern);
+	}//end readTables()
+
+	/**
+	 * The tables matching a LIKE pattern with their lower-cased column names, from information_schema.
+	 *
+	 * @param string $pattern The LIKE pattern.
+	 *
+	 * @return array<string, string[]> Table name => lower-cased column names.
+	 *
+	 * @throws Throwable When the catalogue cannot be read.
+	 */
+	private function readInformationSchema(string $pattern): array {
 		$sql  = 'SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE ? AND '
 			. (new CatalogueScope(db: $this->db))->condition();
 		$rows = $this->db->prepare($sql)->execute([$pattern])->fetchAll();
@@ -325,5 +338,5 @@ class HierarchyTableReader {
 		}
 
 		return $tables;
-	}//end readTables()
+	}//end readInformationSchema()
 }//end class

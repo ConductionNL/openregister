@@ -863,6 +863,17 @@ class ReferentialIntegrityService {
 			return $this->withoutPrefix(names: $sqlite->tableNamesLike(pattern: '%openregister_table_%'));
 		}
 
+		return $this->informationSchemaTableNames();
+	}//end magicTableNames()
+
+	/**
+	 * The magic table names read from information_schema, without their table prefix.
+	 *
+	 * @return array<int, string> The table names.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function informationSchemaTableNames(): array {
 		$stmt = $this->storage->db->prepare(
 			"SELECT table_name FROM information_schema.tables WHERE table_name LIKE '*PREFIX*openregister_table_%' "
 			. "AND table_schema = {$this->currentSchemaFunction()}"
@@ -876,7 +887,7 @@ class ReferentialIntegrityService {
 		}
 
 		return $tables;
-	}//end magicTableNames()
+	}//end informationSchemaTableNames()
 
 	/**
 	 * The table names cut at `openregister_table_`, so the database prefix is gone.
