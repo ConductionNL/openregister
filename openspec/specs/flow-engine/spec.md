@@ -182,6 +182,7 @@ Running MUST be refused. The guard MUST sit in `FlowRunService::queue()`, which 
 The schedule sweep MUST catch the refusal PER FLOW, so one unrunnable flow does not stop later due flows from firing.
 
 #### Scenario: A dead-ended flow is stored, then refused at run time
+<!-- @e2e exclude covered by PHPUnit FlowNodePreflight golden fixtures (save carries node-dead-end), FlowRunVersionPinGoldenTest::testATestRunOfADeadEndedDraftIsRefused (refused before any run is queued, flow set to error naming the node), FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError and FlowControllerCrudRefusalsTest::testRunningADeadEndFlowNamesTheNodes (phpunit). -->
 - **GIVEN** a flow whose node `forgotten` is a dead end
 - **WHEN** it is saved
 - **THEN** the save MUST succeed and the response MUST carry a `node-dead-end` warning naming `forgotten`
