@@ -44,11 +44,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) A facade: each public method is
  * one of NoteServiceInterface's, a one-line delegation to a role class.
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Interim (17), during the
- * four-step NoteService split (#17434 to #17437): it still builds its role
- * classes from the old constructor. Step 4 moves that into NoteServiceBuilder
- * (coupling 10) and removes this line.
- *
  * @category Service
  * @package  OCA\OpenRegister\Service
  *
