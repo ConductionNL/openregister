@@ -3523,6 +3523,7 @@ Service/Quality/DedupAnnotationValidator.php,87,Service,Service,Service/Quality/
 Service/Quality/QualityAnnotationValidator.php,80,Service,Service,Service/Quality/QualityAnnotationValidator.php,0,,Core
 Service/Quality/QualityAuditEvaluator.php,329,Service,Compliance,Compliance/Service/Quality/QualityAuditEvaluator.php,0,,Compliance
 Service/Quality/QualityAuditPass.php,,Service,,,,,Kernel
+Service/Quality/QualityAuditPassRunner.php,,Service,,,,,Compliance
 Service/Quality/QualityScorer.php,153,Service,Compliance,Compliance/Service/Quality/QualityScorer.php,0,,Core
 Service/Quality/QualityStatisticsService.php,221,Service,Compliance,Compliance/Service/Quality/QualityStatisticsService.php,0,,Core
 Service/Quality/UniqueHintAnnotationValidatorInterface.php,,Service,,,,,Kernel
