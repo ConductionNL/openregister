@@ -3543,6 +3543,10 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Handle update of existing object.
 	 *
+	 * The old state is captured BEFORE prepareObjectForUpdate modifies the
+	 * entity: event dispatching needs the old status. Not persisting means
+	 * nothing reached storage, so for a batching caller the row changed nothing.
+	 *
 	 * @param ObjectSaveCall $call           The save call: register, schema, data, `@self` data and flags.
 	 * @param ObjectEntity   $existingObject Existing object to update
 	 *
@@ -3553,54 +3557,92 @@ class SaveObject implements SaveObjectInterface {
 	private function handleObjectUpdate(ObjectSaveCall $call, ObjectEntity $existingObject): ObjectEntity {
 		self::refuseArchivedUpdate(existingObject: $existingObject);
 		$this->recordUpdateUniqueHints(call: $call, existingObject: $existingObject);
-
-		// Capture the old state BEFORE prepareObjectForUpdate modifies the entity:
-		// event dispatching needs the old status.
 		$oldObject = self::snapshotOf(object: $existingObject);
 		$oldObjectData = $oldObject->getObject();
-
 		$preparedObject = $this->prepareUpdatedObject(call: $call, existingObject: $existingObject);
-
-		// Decide the slug once, here: a stored one is frozen. updateObject() does
-		// not decide it again; `@self` is gone from the data there (#4037).
-		$sent = new ObjectPayload(data: $call->data, selfData: $call->selfData);
-		$this->decideSlug(
-			request: new SlugRequest(entity: $preparedObject, schema: $call->schema, clientSlug: $sent->clientSlug()),
-			stored: $oldObject->getSlug()
-		);
-
-		// A record that changes its own selectielijst category (DECISIONS row 48)
-		// is refused when that category has no row, re-derived while it is still
-		// active, and refused once it has been nominated.
-		$retentionService = $this->resolveRetentionService();
-		if ($retentionService !== null) {
-			$preparedObject = $retentionService->applyClassification(
-				update: new RecordUpdate(object: $preparedObject, schema: $call->schema, previousData: $oldObjectData)
-			);
-		}
-
-		// Not persisting: nothing reached storage, so for a batching caller the row changed nothing.
+		$this->decideUpdateSlug(call: $call, prepared: $preparedObject, stored: $oldObject);
+		$preparedObject = $this->classifiedForRetention(call: $call, prepared: $preparedObject, previousData: $oldObjectData);
 		if ($call->flags->persist === false) {
 			$this->recordUnpersistedOutcome(prepared: $preparedObject, stored: $oldObjectData);
 			return $preparedObject;
 		}
 
+		return $this->persistUpdate(call: $call, prepared: $preparedObject, oldObject: $oldObject);
+	}//end handleObjectUpdate()
+
+	/**
+	 * Decide the slug of an updated object once, here: a stored one is frozen.
+	 *
+	 * The update in updateObject() does not decide it again; `@self` is gone from the data there (#4037).
+	 *
+	 * @param ObjectSaveCall $call     The save call, for the sent data and schema.
+	 * @param ObjectEntity   $prepared The prepared object.
+	 * @param ObjectEntity   $stored   The snapshot of the stored object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function decideUpdateSlug(ObjectSaveCall $call, ObjectEntity $prepared, ObjectEntity $stored): void {
+		$sent = new ObjectPayload(data: $call->data, selfData: $call->selfData);
+		$this->decideSlug(
+			request: new SlugRequest(entity: $prepared, schema: $call->schema, clientSlug: $sent->clientSlug()),
+			stored: $stored->getSlug()
+		);
+	}//end decideUpdateSlug()
+
+	/**
+	 * The prepared object after its retention classification, when retention is available.
+	 *
+	 * A record that changes its own selectielijst category (DECISIONS row 48)
+	 * is refused when that category has no row, re-derived while it is still
+	 * active, and refused once it has been nominated.
+	 *
+	 * @param ObjectSaveCall       $call         The save call, for the schema.
+	 * @param ObjectEntity         $prepared     The prepared object.
+	 * @param array<string, mixed> $previousData The stored object's data.
+	 *
+	 * @return ObjectEntity The classified object.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function classifiedForRetention(ObjectSaveCall $call, ObjectEntity $prepared, array $previousData): ObjectEntity {
+		$retentionService = $this->resolveRetentionService();
+		if ($retentionService === null) {
+			return $prepared;
+		}
+
+		return $retentionService->applyClassification(
+			update: new RecordUpdate(object: $prepared, schema: $call->schema, previousData: $previousData)
+		);
+	}//end classifiedForRetention()
+
+	/**
+	 * Write the prepared update, settle orphans and record the save outcome.
+	 *
+	 * The outcome is recorded AFTER the write, so a cascade descendant saved inside
+	 * updateObject() cannot leave its outcome behind as this frame's answer. The
+	 * strict array comparison errs toward `updated` (a reordered property reads as
+	 * a change), never toward `unchanged`, the bucket a caller acts on by skipping work.
+	 *
+	 * @param ObjectSaveCall $call      The save call: register, schema, data and flags.
+	 * @param ObjectEntity   $prepared  The prepared object.
+	 * @param ObjectEntity   $oldObject The snapshot of the stored object.
+	 *
+	 * @return ObjectEntity The updated object.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function persistUpdate(ObjectSaveCall $call, ObjectEntity $prepared, ObjectEntity $oldObject): ObjectEntity {
 		$updatedObject = $this->updateObject(
-			update: new StoredObjectUpdate(register: $call->register, schema: $call->schema, data: $call->data, existingObject: $preparedObject),
+			update: new StoredObjectUpdate(register: $call->register, schema: $call->schema, data: $call->data, existingObject: $prepared),
 			options: new ObjectUpdateOptions(silent: $call->flags->silent, oldObject: $oldObject)
 		);
-
-		$this->settleOrphans(parent: (string)$preparedObject->getUuid());
-
-		// Recorded AFTER the write, so a cascade descendant saved inside
-		// updateObject() cannot leave its outcome behind as this frame's answer.
-		// The strict array comparison errs toward `updated` (a reordered property
-		// reads as a change), never toward `unchanged`, the bucket a caller acts
-		// on by skipping work.
+		$this->settleOrphans(parent: (string)$prepared->getUuid());
 		$this->lastSaveOutcome = self::updateOutcome(updated: $updatedObject, old: $oldObject);
 
 		return $updatedObject;
-	}//end handleObjectUpdate()
+	}//end persistUpdate()
 
 	/**
 	 * A copy of an object whose data array is copied too, so later changes
