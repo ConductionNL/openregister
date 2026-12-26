@@ -90,6 +90,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Object\ClientWrite
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\MalformedJsonBody
+ * @uses \OCA\OpenRegister\Controller\Support\RawRequestBody
  */
 class ObjectsControllerPatchReadScopeTest extends TestCase {
 	use AdminFollowsGroups;

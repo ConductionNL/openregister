@@ -281,6 +281,7 @@ components:
       - ".*/lib/Controller/Support/MachineCredentialTokens[.]php"
       - ".*/lib/Controller/Support/MachineCredentialsServices[.]php"
       - ".*/lib/Controller/Support/MagicMappedTable[.]php"
+      - ".*/lib/Controller/Support/MalformedJsonBody[.]php"
       - ".*/lib/Controller/Support/McpControllerServices[.]php"
       - ".*/lib/Controller/Support/MembershipChangeRun[.]php"
       - ".*/lib/Controller/Support/MigrationStart[.]php"
