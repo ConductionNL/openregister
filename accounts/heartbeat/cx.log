@@ -686,3 +686,14 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T22:09:02Z cx-8 note ConductionNL/openregister#17606 Hydra Gates cancelled twice at the 20-minute job limit: Checkout app took 17 minutes (full fetch of all branches), gates never ran; commented on the PR, not re-run again
 2026-12-26T22:10:28Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:15:05Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+<<<<<<< HEAD
+=======
+2026-12-26T22:20:59Z cx-4 end ConductionNL/openregister#17542 plan composer: Filter, Sort, Project, Distinct, Slice, Join, LeftJoin, Minus over compiled scans (draft #17547 at 4764ccf8); reviews: approved #17712 #17717 #17730 #17731, fixed conflict and handed back #17733
+- 2026-12-26T22:20:59Z cx-4 run-end 33m reason:other: review queue taken by other workers, continued own story until time stories:ConductionNL/openregister#17542,ConductionNL/openregister#17712,ConductionNL/openregister#17717,ConductionNL/openregister#17730,ConductionNL/openregister#17731,ConductionNL/openregister#17733
+2026-12-26T22:21:08Z cx-3 end reviews 16 APPROVE posted (ConductionNL/openregister#17628,#17630,#17635,#17730,#17746,#17721,#17731,#17734,#17712,#17717,#17765,#17757,#17773,#17753,#17804,#17800); no own PRs needed action
+- 2026-12-26T22:21:08Z cx-3 run-end 42m reason:other: review queue worked for the whole run, 16 reviews posted, remaining PRs claimed by other workers stories:ConductionNL/openregister#17628,#17630,#17635,#17730,#17746,#17721,#17731,#17734,#17712,#17717,#17765,#17757,#17773,#17753,#17804,#17800
+2026-12-26T22:26:00Z cx-1 start
+pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+>>>>>>> 79829c8fadf197e319d578f375bb277744c1c2ed
+- 2026-12-26T22:33:56Z cx-5 end ConductionNL/openregister#17725 base merged into #17747; reviewed and approved #17753 #17757 #17759 #17762 #17763 #17772 #17773
+- 2026-12-26T22:33:56Z cx-5 run-end 40m reason:other: every queued review claimed by other workers; remaining time too short for a new story stories:ConductionNL/openregister#17725
