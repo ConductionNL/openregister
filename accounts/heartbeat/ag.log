@@ -102,3 +102,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T18:10:56Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T18:06:34Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T18:21:49Z ag-7 note shillinq#4231 QUESTION posted (OECD XSDs unreachable); openregister#17236 hold lifted after DECIDED on #17212
+2026-12-26T18:22:43Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:36:15Z ag-1 end ConductionNL/filinq#3189 slice PR #3207 (ScanSplitFailedException); N-Z list audited, only interfaces left
+- 2026-12-26T18:36:15Z ag-1 run-end 40m reason:other: tool-limit (composer install and a blocked call used the run) stories:ConductionNL/filinq#3189
