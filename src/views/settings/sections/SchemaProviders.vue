@@ -154,6 +154,45 @@ import { kindLabel } from '../../../modals/settings/schemaProviderForm.js'
 const BASE = '/apps/openregister/api/schema-providers'
 
 /**
+ * Change a provider and return it as stored.
+ *
+ * @param {string} id The provider's id
+ * @param {object} changes The fields to change
+ * @return {Promise<object>} The stored provider
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
+ */
+async function putProvider(id, changes) {
+	const response = await axios.put(generateUrl(BASE + '/{id}', { id }), changes)
+	return response.data
+}
+
+/**
+ * Switch the nightly update check and return its stored state.
+ *
+ * @param {boolean} enabled Whether it runs
+ * @return {Promise<object>} The stored state
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+ */
+async function putNightlyCheck(enabled) {
+	const response = await axios.put(
+		generateUrl('/apps/openregister/api/schema-provider-settings/nightly-check'),
+		{ enabled },
+	)
+	return response.data
+}
+
+/**
+ * The rows without the one with this id.
+ *
+ * @param {Array<object>} rows The rows
+ * @param {string} id The id to leave out
+ * @return {Array<object>} The other rows
+ */
+function without(rows, id) {
+	return rows.filter((row) => row.id !== id)
+}
+
+/**
  * The administrator's list of schema providers.
  *
  * Reads `GET /api/schema-providers` (with the nightly check summary admins get),
@@ -221,23 +260,40 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const response = await axios.get(generateUrl(BASE))
-				const results = response.data?.results
-				this.providers = Array.isArray(results) ? results : []
-				if (response.data?.nightlyCheck) {
-					this.nightly = response.data.nightlyCheck
-				}
+				this.applyList((await axios.get(generateUrl(BASE))).data)
 			} catch {
-				this.providers = []
-				showError(
-					this.t(
-						'openregister',
-						'The schema providers could not be loaded.',
-					),
-				)
+				this.loadFailed()
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Keep the providers and the nightly check state of a list answer.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
+		 * @param {object|undefined} data The answer's body
+		 * @return {void}
+		 */
+		applyList(data) {
+			const results = data?.results
+			this.providers = Array.isArray(results) ? results : []
+			if (data?.nightlyCheck) {
+				this.nightly = data.nightlyCheck
+			}
+		},
+
+		/**
+		 * Empty the list and say the providers could not be read.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
+		 * @return {void}
+		 */
+		loadFailed() {
+			this.providers = []
+			showError(
+				this.t('openregister', 'The schema providers could not be loaded.'),
+			)
 		},
 
 		/**
@@ -251,11 +307,7 @@ export default {
 		async toggle(provider, enabled) {
 			this.busy = provider.id
 			try {
-				const response = await axios.put(
-					generateUrl(BASE + '/{id}', { id: provider.id }),
-					{ enabled },
-				)
-				this.replace(response.data)
+				this.replace(await putProvider(provider.id, { enabled }))
 			} catch {
 				showError(
 					this.t('openregister', 'The provider could not be changed.'),
@@ -290,15 +342,11 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async remove(provider) {
-			if (provider.preset) {
-				return
-			}
+			if (provider.preset) return
 			this.busy = provider.id
 			try {
 				await axios.delete(generateUrl(BASE + '/{id}', { id: provider.id }))
-				this.providers = this.providers.filter(
-					(row) => row.id !== provider.id,
-				)
+				this.providers = without(this.providers, provider.id)
 			} catch {
 				showError(
 					this.t('openregister', 'The provider could not be removed.'),
@@ -318,13 +366,7 @@ export default {
 		async setNightly(enabled) {
 			this.savingNightly = true
 			try {
-				const response = await axios.put(
-					generateUrl(
-						'/apps/openregister/api/schema-provider-settings/nightly-check',
-					),
-					{ enabled },
-				)
-				this.nightly = response.data
+				this.nightly = await putNightlyCheck(enabled)
 			} catch {
 				showError(
 					this.t(
