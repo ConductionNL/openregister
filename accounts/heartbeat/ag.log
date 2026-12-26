@@ -266,3 +266,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
   pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:26:29Z ag-8 end ConductionNL/integriq#5277 merged main in to re-run the red issue-keywords check; reviewed thematiq#3729, opencatalogi#3930, thematiq#3773, integriq#5224 (all APPROVE)
 - 2026-12-26T09:26:29Z ag-8 run-end 44m reason:other: time used, reviews done stories:ConductionNL/integriq#5277,ConductionNL/thematiq#3729,ConductionNL/opencatalogi#3930,ConductionNL/thematiq#3773,ConductionNL/integriq#5224
+2026-12-26T09:32:29Z ag-7 end ConductionNL/dossiq#10367 PR #10448 body now says Closes; waits for a review by another account
+2026-12-26T09:32:29Z ag-7 end ConductionNL/integriq#5277 review FIXED: Tempo request lacked issueId and authorAccountId (new mapping tempo-worklog-request), handed back to jc-8
+2026-12-26T09:32:29Z ag-7 end ConductionNL/pipelinq#5611 PR #5706 archives platform-accessibility-statement; screen reader pass split to pipelinq#5705 (blocked, needs a person)
+2026-12-26T09:32:29Z ag-7 end ConductionNL/portaliq#5133,5135,5136,5139 PR #5304 archives four changes; their live demo checks moved to portaliq#5303 (blocked)
+- 2026-12-26T09:32:29Z ag-7 run-end 28m reason:other: wrapped up near the time limit; review-queue list hung after the first call stories:ConductionNL/dossiq#10367,ConductionNL/integriq#5277,ConductionNL/pipelinq#5611,ConductionNL/portaliq#5133,ConductionNL/portaliq#5135,ConductionNL/portaliq#5136,ConductionNL/portaliq#5139
