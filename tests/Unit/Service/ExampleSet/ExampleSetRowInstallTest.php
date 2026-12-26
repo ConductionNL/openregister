@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReferences
  * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
  * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun

@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * Which linked records make destroying a list entry a conflict, and how they are found.
  *
  * @covers \OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder
+ * @covers \OCA\OpenRegister\Service\Archival\LinkedRecordUuids
  * @covers \OCA\OpenRegister\Service\Archival\ReferencingSchema
  * @uses \OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator
  * @uses \OCA\OpenRegister\Service\Archival\LegalHoldService

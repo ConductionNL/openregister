@@ -91,6 +91,7 @@ use ReflectionNamedType;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableConfigForm
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\EndNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode

@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Form\ConditionValueChecks
  */
 class JourneyDefinitionTest extends TestCase {
 

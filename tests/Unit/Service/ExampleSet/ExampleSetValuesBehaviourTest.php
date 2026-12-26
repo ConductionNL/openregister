@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReferences
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment

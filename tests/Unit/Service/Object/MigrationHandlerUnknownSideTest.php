@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Object\MigrationMapping
  * @uses   \OCA\OpenRegister\Service\Object\MigrationStorage
  * @uses   \OCA\OpenRegister\Service\Object\MoveObject
+ * @uses   \OCA\OpenRegister\Service\Object\MoveFitErrors
  * @uses   \OCA\OpenRegister\Service\Object\ObjectChangeRecording
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
