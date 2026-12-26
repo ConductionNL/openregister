@@ -622,8 +622,8 @@ class AppHostSettingsService {
 	/**
 	 * Read the app's register JSON and import it through the ConfigurationService.
 	 *
-	 * The service is reached through the Core import contract it implements,
-	 * AppConfigurationImporterInterface, bound to the same ConfigurationService.
+	 * The service is reached through the Kernel import port it implements,
+	 * AppConfigurationImportInterface, bound to the same ConfigurationService.
 	 *
 	 * @param bool $force Force re-import even when already configured.
 	 *
@@ -635,7 +635,7 @@ class AppHostSettingsService {
 			return $this->registerJsonNotFound();
 		}
 
-		$configurationService = $this->container->get('OCA\OpenRegister\Service\AppConfigurationImporterInterface');
+		$configurationService = $this->container->get('OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface');
 		$before = $this->getSettings();
 		$result = $configurationService->importApp(import: new AppImport(appId: $this->appId, data: $data, version: $version, force: $force));
 

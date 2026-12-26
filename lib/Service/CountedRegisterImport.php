@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 
 /**
@@ -42,11 +42,11 @@ class CountedRegisterImport {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface       $catalog  Reads the registers and the schemas a re-import touched.
+	 * @param RegisterSchemaCatalogInterface $catalog  Reads the registers and the schemas a re-import touched.
 	 * @param ShippedAuthorizationDecision $decision The administrator's decision, shared with the guard.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ShippedAuthorizationDecision $decision,
 	) {
 	}//end __construct()

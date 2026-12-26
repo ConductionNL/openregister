@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Exception\NotImplementedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\EntityFolderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\CoreIntegrationProvider;
 use OCP\IL10N;
@@ -57,7 +58,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *                                      time (the canonical mapper
 	 *                                      varies across OR builds
 	 *                                      — MagicMapper, through
-	 *                                      MagicMapperInterface).
+	 *                                      Core's ObjectReaderFindInterface port).
 	 * @param IL10N $l10n Localisation.
 	 *
 	 * @return void
@@ -159,8 +160,7 @@ class FilesProvider extends CoreIntegrationProvider {
 		foreach ([
 			'\OCA\OpenRegister\Db\ObjectEntityMapper',
 			MagicObjectFinderInterface::class,
-			'\OCA\OpenRegister\Db\MagicMapperInterface',
-			'\OCA\OpenRegister\Db\AbstractObjectMapper',
+			ObjectReaderFindInterface::class,
 		] as $candidate
 		) {
 			try {
