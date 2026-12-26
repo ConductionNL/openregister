@@ -448,5 +448,8 @@
 2026-12-26T10:08:05Z jc-4 end reviews: openregister#17230,#17278,#17359,#17362; launchpad#4717; planninq#1771,#1772; hermiq#2655 (all approved)
 - 2026-12-26T10:08:05Z jc-4 run-end 28m reason:other: review queue exhausted, every remaining PR claimed by another worker; no story buildable in the time left stories:none
 - 2026-12-26T10:45:33Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T10:45:30Z jc-4 start (pat-check: as=juanclaude-conduction, NO-GRAPHQL)
+- 2026-12-26T11:01:58Z jc-4 end ConductionNL/openregister#16981 four classes under the coupling bound: #17465 #17469 #17470 #17471 (#17087 was already done in #17153, released)
+- 2026-12-26T11:01:58Z jc-4 run-end 17m reason:context-full stories:ConductionNL/openregister#16981
 - 2026-12-26T10:55:34Z jc-4 end ConductionNL/openregister#16981 EngineRows coupling 17 to 13 in #17465
 - 2026-12-26T10:55:34Z jc-4 run-end 36m reason:context-full stories:ConductionNL/openregister#16981
